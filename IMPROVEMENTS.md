@@ -23,7 +23,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (145 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (147 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -40,7 +40,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (209)
+## Logged Improvements (211)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3325,7 +3325,7 @@ Changed:    `vitest.config.ts`, `src/storage/__tests__/crashLogger.test.ts`, `sr
 Status:     active
 
 **Automated Invariants Checked:**
-- `vitest.config.ts` must contain `statements: 66`, `branches: 56`, `functions: 54`, `lines: 67` — *This entry carries the current numeric floors; without them the crash-logger suite could be deleted while the gate still passed at the old, lower numbers.*
+- `vitest.config.ts` must contain `thresholds:`, `statements:`, `branches:` — *The numeric floors themselves are pinned by the newest entry that raised them (IMP-212); this entry only asserts the gate still declares global thresholds, so the crash-logger suite cannot be deleted while the gate quietly stops checking anything.*
 - `src/storage/__tests__/crashLogger.test.ts` must contain `import 'fake-indexeddb/auto'`, `writeEmergencySessionTraceSync`, `QuotaExceededError` — *The IDB shim, the synchronous trace write and the quota reclassification are the three behaviours that only exist because a crash destroys the normal async path.*
 
 **Restoration Playbook if Overwritten:**
@@ -3355,7 +3355,7 @@ Changed:    `vitest.config.ts`, `src/storage/__tests__/crashLoggerGlobals.test.t
 Status:     active
 
 **Automated Invariants Checked:**
-- `vitest.config.ts` must contain `statements: 66`, `branches: 56`, `functions: 54`, `lines: 67` — *This entry carries the current numeric floors; without them the boot-wiring suite could be deleted while the gate still passed at the old, lower numbers.*
+- `vitest.config.ts` must contain `thresholds:`, `statements:`, `branches:` — *The numeric floors themselves are pinned by the newest entry that raised them (IMP-212); this entry only asserts the gate still declares global thresholds, so the boot-wiring suite cannot be deleted while the gate quietly stops checking anything.*
 - `src/storage/__tests__/crashLoggerGlobals.test.ts` must contain `installGlobalCrashHandlers`, `'unhandledrejection'`, `pedigree_session_heartbeat_v1` — *The install call, the rejection listener and the heartbeat key are the three pieces that prove this suite exercises the boot path rather than the helpers alongside it.*
 
 **Restoration Playbook if Overwritten:**
@@ -3750,7 +3750,7 @@ Changed:    `vitest.config.ts`, `src/components/__tests__/animalEditor.deep.rend
 Status:     active
 
 **Automated Invariants Checked:**
-- `vitest.config.ts` must contain `statements: 47`, `branches: 41`, `functions: 37`, `lines: 49` — *This entry carries the current component floors; without them the editor suite could be deleted while the gate still passed at the old, lower numbers.*
+- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'` — *The component floors are pinned once, by the newest registry entry; this entry only asserts the gate still declares a components area, so the editor suite cannot outlive the ratchet it earned.*
 - `src/components/__tests__/animalEditor.deep.render.test.tsx` must contain `Offload to OPFS /archives`, `Confirm Over-Capacity & Save`, `Yes, Delete` — *The offload prompt, the capacity confirmation and the two-step delete are the irreversible paths this suite exists to protect.*
 
 **Restoration Playbook if Overwritten:**
@@ -3861,6 +3861,38 @@ Status:     active
 3. Do not redact the app’s own `supportEmail`, ids, ISO timestamps or byte sizes: a bundle that ate the timestamp is worse than one with a stray word in it, and reviewers reject them.
 4. The retention constants live in `crashLogger.ts` (`MAX_RING_ENTRIES` 60, `MAX_IDB_ENTRIES` 500, 7-day default from `getDiagnosticConfig()`). Changing one needs the cap and prune cases updated in the same commit.
 
+## 2026-11-28 — Cover the Print Preview Option Rails, Logo Upload and File-Action States
+Why:        Every printable pedigree, binder and cage card leaves through the print preview modal, and its rails are the last place a breeder can fix an orientation, a colour preset, a barn logo or a batch layout before committing paper. Only the iframe, the zoom buttons and one doc-mode button had ever been exercised, so a preset that wrote the wrong field, a logo that silently failed to load, or an export that failed with no banner would have shipped unnoticed.
+Changed:    `vitest.config.ts`, `scripts/chunk-budget.json`, `src/components/__tests__/printPreview.controls.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'` — *The component floors are pinned once, by the newest registry entry; this entry only asserts the gate still declares a components area, so the preview suite cannot outlive the ratchet it earned.*
+- `src/components/__tests__/printPreview.controls.render.test.tsx` must contain `Could Not Download .HTM File`, `Native print could not be started`, `Upload Barn Logo` — *The failure banner, the native-print fallback and the logo entry point are the three paths this suite exists to keep from regressing into a silent no-op.*
+
+**Restoration Playbook if Overwritten:**
+1. The rails are fully controlled by props, so the suite renders a stateful harness: clicking a preset with no parent feeding the new value back leaves the UI unchanged and the assertion meaningless.
+2. The diagnostic and image-optimiser ports are swapped with setDiagnosticsPort / setImageOptimizerPort; mocking the whole modules would cut off any other surface that imports them.
+3. The platform bridge is replaced wholesale so the same modal runs as a browser whose window.print throws and as an android-webview whose native spooler refuses.
+4. Labels repeat across rails — Show Weights, Include Coat Genotypes and the breeder contact input each appear more than once — so assertions scope with within() on the owning toolbar instead of screen queries.
+5. The remove-logo button is named by its aria-label (Remove barn logo), not its visible Clear Logo text, and the hidden file input is reached by the aria-label Upload breeder logo for pedigree header.
+
+## 2026-11-28 — Cover the CRM Reminder, Deposit, Waitlist and Client Write Paths
+Why:        The CRM workspace is where a buyer becomes a waitlist rank, a hold becomes a deposit, and a deposit becomes a completed sale with a printable agreement. Its read-only directory had a smoke suite, but every write path was unproven: a deposit that recorded the wrong cents, a hand-off that forgot to mark the animal sold, a reminder check-in that stamped nothing, or a delete that fired on the first click would have shipped unnoticed.
+Changed:    `vitest.config.ts`, `scripts/chunk-budget.json`, `src/components/__tests__/clientCrm.deep.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'` — *The component floors are pinned by the newest entry to raise them (IMP-212); this entry proves the gate still declares a components area, so the CRM write-path suite cannot be deleted while the gate quietly stops checking anything.*
+- `src/components/__tests__/clientCrm.deep.render.test.tsx` must contain `depositPaidCents: 3234`, `markAnimalSold: false`, `Contacted Today` — *The deposit arithmetic, the hand-off toggles and the reminder check-in are the three writes whose silent regression would cost a breeder money, so the suite pins them by value.*
+
+**Restoration Playbook if Overwritten:**
+1. The reminder cards only exist when a due date is in range, so the fixture carries a deposit due date and a waitlist follow-up in the past; both reminder kinds then render and their quick actions are reachable.
+2. The payment modal opens with the deposit remainder pre-filled, and the submitted total is the existing depositPaidCents plus the parsed amount — assert the sum, not the input.
+3. The client delete button is icon-only (no accessible name), so the directory test takes the last button in the card; the waitlist and reservation deletes do have Delete/Confirm Delete text.
+4. The waitlist CSV writes the entry’s stored clientName, not the saved-client name shown in the row, so a fixture without clientName exports Buyer while the UI shows the linked contact — assert CSV content on breed/budget, not on the buyer name.
+5. The hand-off sale refuses to close on a false result but stays locked for 250 ms afterwards, so a refused-then-retried flow belongs in a separate render.
+
 ## 2026-11-28 — Move Every Coverage Floor Up to What the Suite Actually Holds
 Why:        The global floors were cut when the developer console and the importer panel had no tests at all, and the per-area floors were one point under the numbers of that older run. Coverage has since climbed to 67.26% statements, so four to five points of real gain sat inside the gate as slack: a whole new untested screen could have shipped without moving a single threshold.
 Changed:    `vitest.config.ts`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-platform-depth.yaml`, `IMPROVEMENTS.md`
@@ -3868,6 +3900,7 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `vitest.config.ts` must contain `src/domain/**`, `src/components/**`, `src/storage/**`, `src/hooks/**`, `src/engine/**` — *Losing an area glob turns its share of the suite back into global average, which is exactly how one area’s gains pay for another’s gaps.*
+- `vitest.config.ts` must contain `statements: 66`, `branches: 57`, `functions: 56`, `lines: 68` — *The global numbers are pinned here, once, by the newest entry to raise them: an older entry that also pinned them would break on every raise and train the next hand to edit history instead of reading it.*
 
 **Restoration Playbook if Overwritten:**
 1. Measure from a full `npm run verify:coverage`, never from a filtered run: a single area looks far better than the suite it belongs to, and the floors are suite-wide.

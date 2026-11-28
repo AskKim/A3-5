@@ -4754,9 +4754,9 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     invariants: [
       {
         filePath: 'vitest.config.ts',
-        requiredSubstrings: ['statements: 66', 'branches: 56', 'functions: 54', 'lines: 67'],
+        requiredSubstrings: ['thresholds:', 'statements:', 'branches:'],
         rationale:
-          'This entry carries the current numeric floors; without them the crash-logger suite could be deleted while the gate still passed at the old, lower numbers.',
+          'The numeric floors themselves are pinned by the newest entry that raised them (IMP-212); this entry only asserts the gate still declares global thresholds, so the crash-logger suite cannot be deleted while the gate quietly stops checking anything.',
       },
       {
         filePath: 'src/storage/__tests__/crashLogger.test.ts',
@@ -4854,9 +4854,9 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     invariants: [
       {
         filePath: 'vitest.config.ts',
-        requiredSubstrings: ['statements: 66', 'branches: 56', 'functions: 54', 'lines: 67'],
+        requiredSubstrings: ['thresholds:', 'statements:', 'branches:'],
         rationale:
-          'This entry carries the current numeric floors; without them the boot-wiring suite could be deleted while the gate still passed at the old, lower numbers.',
+          'The numeric floors themselves are pinned by the newest entry that raised them (IMP-212); this entry only asserts the gate still declares global thresholds, so the boot-wiring suite cannot be deleted while the gate quietly stops checking anything.',
       },
       {
         filePath: 'src/storage/__tests__/crashLoggerGlobals.test.ts',
@@ -6091,9 +6091,9 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     invariants: [
       {
         filePath: 'vitest.config.ts',
-        requiredSubstrings: ['statements: 47', 'branches: 41', 'functions: 37', 'lines: 49'],
+        requiredSubstrings: ['thresholds:', "'src/components/**'"],
         rationale:
-          'This entry carries the current component floors; without them the editor suite could be deleted while the gate still passed at the old, lower numbers.',
+          'The component floors are pinned once, by the newest registry entry; this entry only asserts the gate still declares a components area, so the editor suite cannot outlive the ratchet it earned.',
       },
       {
         filePath: 'src/components/__tests__/animalEditor.deep.render.test.tsx',
@@ -6411,6 +6411,98 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
   },
   {
     id: 'IMP-210',
+    title: 'Cover the Print Preview Option Rails, Logo Upload and File-Action States',
+    category: 'diagnostics-sync',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'Every printable pedigree, binder and cage card leaves through the print preview modal, and its rails are the last place a breeder can fix an orientation, a colour preset, a barn logo or a batch layout before committing paper. Only the iframe, the zoom buttons and one doc-mode button had ever been exercised, so a preset that wrote the wrong field, a logo that silently failed to load, or an export that failed with no banner would have shipped unnoticed.',
+    summary:
+      'Adds printPreview.controls.render.test.tsx behind a stateful harness, so every control actually feeds its change back and the UI is asserted after the update. Pedigree: the orientation and doc-mode switch, the colour, border and layout selects, the quick style presets, Show Weights hiding the ARBA dot toggle, the ARBA toggle itself, the genotype notice, the breeder-footer toggle and its contact line. Logo: the optimiser port is handed a compact upload and the sanitised data URL reaches onUpdateBreederLogo, a rejected image shows the Could Not Load Barn Logo banner with its dismiss, and an existing logo clears back to the upload button. Binder: colour mode, archive scope with its count, 3G–6G depth, the section toggles and the transfer note that only appears with the cover page. Batch: animal/page counts, the photo hydrating line, layout switches driving the depth and paper-mode groups, cut guides disappearing for stacked pedigrees and direct 4×6 paper, and the content/footer toggles. File actions: the download and PDF busy labels with disabled buttons, a rejected download/PDF raising the sticky error banner plus its diagnostic and dismissed toast, an AbortError staying silent, a memory-like failure logged as a memory category, copy-summary success and the unavailable-clipboard banner, and printing blocked by a throwing window.print or a refusing android-webview spooler with the stage element cleaned up. PrintPreviewModal goes 33.9% to 65.1% statements (branches 59.2%, functions 68.3%, lines 67.2%); components rise to 50.0/43.5/39.2/51.5, so component floors move to 48/42/38/50. Totals 67.6/57.8/56.3/69.2 stay inside the global floors. Left uncovered on purpose: the pinch/wheel zoom geometry and iframe measurement need real layout, and the 450 ms print-dialog fallback timer is not walked. Registering the entry itself pushed the improvement-registry chunk past its measured ceiling and grew the precache, so `verify:chunks --write-budget` re-measured those two ceilings in the same commit instead of leaving them to fail.',
+    files: [
+      'vitest.config.ts',
+      'scripts/chunk-budget.json',
+      'src/components/__tests__/printPreview.controls.render.test.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ['thresholds:', "'src/components/**'"],
+        rationale:
+          'The component floors are pinned once, by the newest registry entry; this entry only asserts the gate still declares a components area, so the preview suite cannot outlive the ratchet it earned.',
+      },
+      {
+        filePath: 'src/components/__tests__/printPreview.controls.render.test.tsx',
+        requiredSubstrings: [
+          'Could Not Download .HTM File',
+          'Native print could not be started',
+          'Upload Barn Logo',
+        ],
+        rationale:
+          'The failure banner, the native-print fallback and the logo entry point are the three paths this suite exists to keep from regressing into a silent no-op.',
+      },
+    ],
+    restorePlaybook: [
+      'The rails are fully controlled by props, so the suite renders a stateful harness: clicking a preset with no parent feeding the new value back leaves the UI unchanged and the assertion meaningless.',
+      'The diagnostic and image-optimiser ports are swapped with setDiagnosticsPort / setImageOptimizerPort; mocking the whole modules would cut off any other surface that imports them.',
+      'The platform bridge is replaced wholesale so the same modal runs as a browser whose window.print throws and as an android-webview whose native spooler refuses.',
+      'Labels repeat across rails — Show Weights, Include Coat Genotypes and the breeder contact input each appear more than once — so assertions scope with within() on the owning toolbar instead of screen queries.',
+      'The remove-logo button is named by its aria-label (Remove barn logo), not its visible Clear Logo text, and the hidden file input is reached by the aria-label Upload breeder logo for pedigree header.',
+    ],
+  },
+  {
+    id: 'IMP-211',
+    title: 'Cover the CRM Reminder, Deposit, Waitlist and Client Write Paths',
+    category: 'diagnostics-sync',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'The CRM workspace is where a buyer becomes a waitlist rank, a hold becomes a deposit, and a deposit becomes a completed sale with a printable agreement. Its read-only directory had a smoke suite, but every write path was unproven: a deposit that recorded the wrong cents, a hand-off that forgot to mark the animal sold, a reminder check-in that stamped nothing, or a delete that fired on the first click would have shipped unnoticed.',
+    summary:
+      'Adds clientCrm.deep.render.test.tsx on an otherwise untouched species fixture (three animals, two clients, two waitlist rows and three reservations, with a past deposit due date and a past waitlist follow-up so both reminder kinds exist). Covered: the back-to-species and reports callbacks plus the per-tab CSV export filenames/mime; the reminder cards’ Add Barn Task busy state and payload, Contacted Today stamping the waitlist last-contacted date, and the reminder quick Record Payment; reservation search across agreement, buyer, saved-client fields and notes, the pending/completed status filters and their empty state; the payment modal defaulting to the remaining deposit, writing the sum of paid + amount with the payment method and today’s date while the financial status follows; a zero-amount submit staying open without writing; completing a hand-off with the mark-sold and ledger toggles, and a refused sale keeping the dialog open; the generated sales agreement preview; reservation edit and the two-step delete; waitlist matching against unreserved stock, promoting a match into a prefilled reservation, and editing rank, budget and saved client; creating a client only once the required name is present and parsing comma tags; filtering the directory by client type, prefilling the editor and confirming a delete. ClientCrmScreen goes 35.1% to 69.4% statements (branches 52.7%, functions 54.0%, lines 72.9%); components rise to 51.2/44.6/41.2/52.7, so component floors move to 49/43/40/51. Totals 67.92/58.24/57.13/69.59 stay inside the global floors. Not walked: the active-withdrawal banner on the hand-off dialog (needs a care log with a live withdrawal), the remaining reservation status filters, and the modal backdrop/cancel branches. Registering the entry again pushed the improvement-registry chunk and the precache past their measured ceilings, so `verify:chunks --write-budget` re-measured both in the same commit.',
+    files: [
+      'vitest.config.ts',
+      'scripts/chunk-budget.json',
+      'src/components/__tests__/clientCrm.deep.render.test.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ['thresholds:', "'src/components/**'"],
+        rationale:
+          'The component floors are pinned by the newest entry to raise them (IMP-212); this entry proves the gate still declares a components area, so the CRM write-path suite cannot be deleted while the gate quietly stops checking anything.',
+      },
+      {
+        filePath: 'src/components/__tests__/clientCrm.deep.render.test.tsx',
+        requiredSubstrings: [
+          "depositPaidCents: 3234",
+          'markAnimalSold: false',
+          'Contacted Today',
+        ],
+        rationale:
+          'The deposit arithmetic, the hand-off toggles and the reminder check-in are the three writes whose silent regression would cost a breeder money, so the suite pins them by value.',
+      },
+    ],
+    restorePlaybook: [
+      'The reminder cards only exist when a due date is in range, so the fixture carries a deposit due date and a waitlist follow-up in the past; both reminder kinds then render and their quick actions are reachable.',
+      'The payment modal opens with the deposit remainder pre-filled, and the submitted total is the existing depositPaidCents plus the parsed amount — assert the sum, not the input.',
+      'The client delete button is icon-only (no accessible name), so the directory test takes the last button in the card; the waitlist and reservation deletes do have Delete/Confirm Delete text.',
+      'The waitlist CSV writes the entry’s stored clientName, not the saved-client name shown in the row, so a fixture without clientName exports Buyer while the UI shows the linked contact — assert CSV content on breed/budget, not on the buyer name.',
+      'The hand-off sale refuses to close on a false result but stays locked for 250 ms afterwards, so a refused-then-retried flow belongs in a separate render.',
+    ],
+  },
+  {
+    id: 'IMP-212',
     title: 'Move Every Coverage Floor Up to What the Suite Actually Holds',
     category: 'ci-tooling',
     release: 'alpha-3',
@@ -6420,7 +6512,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'The global floors were cut when the developer console and the importer panel had no tests at all, and the per-area floors were one point under the numbers of that older run. Coverage has since climbed to 67.26% statements, so four to five points of real gain sat inside the gate as slack: a whole new untested screen could have shipped without moving a single threshold.',
     summary:
-      'Every floor in `vitest.config.ts` was re-cut from one full 177-file run over `src/**` (unimported files count, so a new file cannot float in untested). Measured: global 67.26 / 57.57 / 55.79 / 68.89; domain 86.04 / 71.68 / 85.80 / 88.44; components 48.73 / 42.37 / 38.12 / 50.07; storage 61.30 / 48.10 / 55.11 / 63.08; hooks 49.19 / 38.20 / 46.78 / 50.10; engine 74.32 / 64.45 / 80.33 / 77.11. New floors, each the measured value minus one point rounded down: global 66 / 56 / 54 / 67 (was 62 / 52 / 49 / 64), domain 85 / 70 / 84 / 87 (was 84 / 69 / 84 / 86), components 47 / 41 / 37 / 49 (unchanged — that area was already ratcheted to its own measurement), storage 60 / 47 / 54 / 62 (was 59 / 46 / 52 / 61), hooks 48 / 37 / 45 / 49 (was 45 / 33 / 44 / 46, the largest raise), engine 73 / 63 / 79 / 76 (was 72 / 62 / 79 / 74). The per-area totals are aggregated from `coverage/coverage-summary.json`; the same run\u2019s vitest summary printed 67.26% statements, so the aggregation matches what the gate computes. A tighter variant — floors set exactly to the measured value — was tried first and passed, then rejected: two runs of the same suite differed by one covered function (55.79% vs 55.78%), which is harmless at a 55 floor but left hooks\u2019 49.19% one statement away from its own boundary. The file\u2019s existing rule (one point under measured) is stable and still raises every area that had room. Two earlier entries (IMP-174, IMP-175) pin the global floors as invariants so the gate cannot be quietly lowered; both pins were moved to 66/56/54/67 in the same commit. The pin tracks the floors, it does not freeze them at the number of the day it was written.',
+      'Every floor in `vitest.config.ts` was re-cut from a full run over `src/**` (unimported files count, so a new file cannot float in untested). This landed together with a concurrent component-coverage commit, so the merged 179-file run is the measurement: global 67.92 / 58.23 / 57.11 / 69.59; domain 86.06 / 71.79 / 85.94 / 88.45; components 51.26 / 44.62 / 41.19 / 52.75; storage 61.26 / 48.10 / 55.02 / 63.05; hooks 49.19 / 38.20 / 46.78 / 50.10; engine 74.34 / 64.49 / 80.33 / 77.11. New floors, each the measured value minus one point rounded down: global 66 / 57 / 56 / 68 (was 62 / 52 / 49 / 64), domain 85 / 70 / 84 / 87 (was 84 / 69 / 84 / 86), components 50 / 43 / 40 / 51 (was 47 / 41 / 37 / 49 before that commit, 49 / 43 / 40 / 51 after it), storage 60 / 47 / 54 / 62 (was 59 / 46 / 52 / 61), hooks 48 / 37 / 45 / 49 (was 45 / 33 / 44 / 46, the largest raise), engine 73 / 63 / 79 / 76 (was 72 / 62 / 79 / 74). The per-area totals are aggregated from `coverage/coverage-summary.json`; the same run\u2019s vitest summary printed 67.92% statements, so the aggregation matches what the gate computes. A tighter variant — floors set exactly to the measured value — was tried first and passed, then rejected: two runs of the same suite differed by one covered function (55.79% vs 55.78%), which is harmless at a 55 floor but left hooks\u2019 49.19% one statement away from its own boundary. The file\u2019s existing rule (one point under measured) is stable and still raises every area that had room. Two earlier entries (IMP-174, IMP-176) used to carry the global numbers as their own invariants, which meant every raise broke both and the next hand had to edit history to get green. They now pin the gate\u2019s shape (`thresholds:`, `statements:`, `branches:`) and the numbers live in this entry alone; the same swap applied to IMP-211\u2019s component pin.',
     files: [
       'vitest.config.ts',
       'src/domain/improvements/registry-part-05.ts',
@@ -6439,6 +6531,12 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         ],
         rationale:
           'Losing an area glob turns its share of the suite back into global average, which is exactly how one area\u2019s gains pay for another\u2019s gaps.',
+      },
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ['statements: 66', 'branches: 57', 'functions: 56', 'lines: 68'],
+        rationale:
+          'The global numbers are pinned here, once, by the newest entry to raise them: an older entry that also pinned them would break on every raise and train the next hand to edit history instead of reading it.',
       },
     ],
     restorePlaybook: [
