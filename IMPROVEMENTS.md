@@ -23,7 +23,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (141 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (142 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -40,7 +40,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (205)
+## Logged Improvements (206)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3814,3 +3814,19 @@ Status:     active
 2. The spec and the shim suite move together: the engine spec covers the sending contract, the shim suite covers the origin guard, and `npm run verify:android` checks that both still assert their half.
 3. The iOS reply receiver is a global (`__platformBridgeStorageReceive`) installed lazily on the first `invokeStorageBridge` call; `destroy()` is what removes it, so a test that stubs `webkit` must destroy the bridge or the global leaks into the next case.
 4. The timeout case runs on fake timers with the timeout set to 50ms and advances past it; the reply path resolves synchronously, so there is no polling to add.
+
+## 2026-11-28 — Prove the PWA Update Governor State Machine
+Why:        The update governor decides when a deployed release replaces the running app, but only the happy path was ever asserted: a waiting worker surfaced, one controllerchange reload, a pinned policy, a revoked release and a schema jump. Nothing proved the offline short-circuit, the paused status, a captive-portal response, the persisted policy, the waiting-worker fallback when no reload handle exists, or that two racing presses — the thing a second tab clicking at the same moment produces — cannot swap twice. A regression there either strands a breeder on an old shell or reloads them out of an open edit.
+Changed:    `src/storage/__tests__/pwaUpdateManager.test.ts`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-platform-depth.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/__tests__/pwaUpdateManager.test.ts` must contain `applies at most one swap when two presses race the same waiting update`, `refuses a schema jump until a verified backup is recorded`, `attaches one controllerchange listener no matter how often the guard is installed`, `reports offline without touching the network` — *These four are the failure modes that cost data or trust: a double swap, a schema jump taken without a backup, a duplicate reload, and a check that leaves the device while offline. Each maps to one guard in the governor, so deleting one would drop the proof rather than the noise.*
+- `src/storage/pwaUpdateManager.ts` must contain `if (refreshing) return`, `setState({ applying: true })` — *The suite is only meaningful while those two guards exist: the per-document reload latch and the applying latch are what make the single-reload and single-swap cases true instead of incidental.*
+
+**Restoration Playbook if Overwritten:**
+1. The fixture schema version must come from `CURRENT_BACKUP_SCHEMA_VERSION`, not a literal: a hardcoded 9 silently becomes a two-version jump when the backup schema moves, and every allowed-update case starts failing as `requires_verified_backup`.
+2. The governor keeps module-level state, so every case resets it and the connectivity state; the persisted-policy case re-imports the module with `vi.resetModules()` because the policy is read once at load.
+3. `initPwaUpdater` auto-checks inside `onRegisteredSW` when the policy is auto, so a lifecycle test sets notify before init or its request counters include that first check.
+4. A stubbed `navigator.serviceWorker` needs `addEventListener`, because init installs the controllerchange guard from it by default.
+5. Two tabs cannot be simulated in one module instance — the latches are per document. The suite asserts the two properties that keep a second tab from reloading twice (one listener per install, one swap under racing presses); a real two-tab check stays device-gated.
