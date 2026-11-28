@@ -15,9 +15,9 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const ROOT = process.cwd();
-const LOG = join(ROOT, 'prompts/preflight/scripts/preflight-log.mjs');
-const STATE = join(ROOT, 'prompts/preflight/scripts/preflight-state.mjs');
-const MANIFEST_REL = 'prompts/preflight/manifest/preflight.manifest.json';
+const LOG = join(ROOT, 'prompts/preflight/uni/scripts/preflight-log.mjs');
+const STATE = join(ROOT, 'prompts/preflight/uni/scripts/preflight-state.mjs');
+const MANIFEST_REL = 'prompts/preflight/uni/manifest/preflight.manifest.json';
 const STATE_REL = 'docs/handoff-state.json';
 const BRANCH = 'test-branch';
 const VERSION = '0.0.0-test';
@@ -33,7 +33,7 @@ const sweepIds = manifest.steps
 /** A throwaway workspace whose sweep is complete except for `missing`. */
 function fixture(missing: string[] = []): string {
   const dir = mkdtempSync(join(tmpdir(), 'pf-release-guard-'));
-  mkdirSync(join(dir, 'prompts/preflight/manifest'), { recursive: true });
+  mkdirSync(join(dir, 'prompts/preflight/uni/manifest'), { recursive: true });
   mkdirSync(join(dir, 'docs'), { recursive: true });
   writeFileSync(join(dir, MANIFEST_REL), JSON.stringify(manifest, null, 2));
   const history = sweepIds

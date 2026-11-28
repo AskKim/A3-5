@@ -937,9 +937,9 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'package.json must expose unified npm run verify and zero-dependency preflight:lint across coding platforms.',
   'IMP-078#prompts/start_new_backlog_prompt.md#1':
     'Backlog prompts must point to src/domain/improvementRegistry.ts rather than removed src/core/.',
-  'IMP-079#prompts/preflight/run-uni/modularity-check.md#1':
+  'IMP-079#prompts/preflight/uni/run/modularity-check.md#1':
     'modularity-check.md must remain protected, concisely titled, and marked as reusable across repositories.',
-  'IMP-079#prompts/preflight/run-uni/reusability-check.md#1':
+  'IMP-079#prompts/preflight/uni/run/reusability-check.md#1':
     'reusability-check.md must remain protected, concisely titled, and marked as reusable across repositories.',
   'IMP-079#scripts/audit-layers.ts#1':
     'audit-layers.ts must audit hooks/ and components/ without false positives from comments or string literals.',
@@ -965,8 +965,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'barnJournal must import CSV primitives from @engine/codecs/textFormats rather than domain csvExport.',
   'IMP-080#src/domain/calendarExport.ts#1':
     'calendarExport must import sha256HexPure from @engine/primitives/crypto rather than backupVault.',
-  'IMP-081#prompts/core_hygiene.md#1':
-    'core_hygiene.md must remain protected and cover both core content-free naming and PII scrubbing.',
+  'IMP-081#prompts/preflight/uni/run/core-hygiene.md#1':
+    'core-hygiene.md must remain protected and cover both core content-free naming and PII scrubbing.',
   'IMP-081#src/domain/promptRegistry.ts#1':
     'promptRegistry.ts must maintain automated invariant checks and recovery markdown generation for /prompts/*.',
   'IMP-081#src/domain/moduleCatalog.ts#1':

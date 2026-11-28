@@ -292,7 +292,7 @@
       "status": "completed",
       "completed_at": "2026-11-28T14:21:53Z",
       "touched_files": [
-        "prompts/preflight/scripts/preflight-lint.mjs"
+        "prompts/preflight/uni/scripts/preflight-lint.mjs"
       ]
     },
     {
@@ -446,7 +446,7 @@
       "status": "completed",
       "completed_at": "2026-11-28T14:29:35Z",
       "touched_files": [
-        "prompts/preflight/scripts/preflight-lint.mjs"
+        "prompts/preflight/uni/scripts/preflight-lint.mjs"
       ]
     },
     {

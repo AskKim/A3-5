@@ -1,0 +1,181 @@
+{
+  "steps": [
+    {
+      "id": "seed-handshake",
+      "file": "run/seed-handshake.md",
+      "type": "FIRST_TIME",
+      "phase": "A",
+      "runners": ["ai-studio", "freebuff"],
+      "instruction": "Seed `docs/handoff-state.json` when missing, confirm `ALIGNED` + `GUARDED`, and verify `.nojekyll`, `LICENSE` (`AGPL-3.0`), and `THIRD_PARTY_NOTICES.md`",
+      "description": "Initialize handoff state and basic repo files."
+    },
+    {
+      "id": "a11y-setup",
+      "file": "run/a11y.md",
+      "type": "FIRST_TIME",
+      "phase": "A",
+      "runners": ["ai-studio", "freebuff"],
+      "instruction": "one-time accessibility structure, landmarks, focus and contrast",
+      "description": "One-time accessibility setup."
+    },
+    {
+      "id": "crawl-setup",
+      "file": "run/crawl-setup.md",
+      "type": "FIRST_TIME",
+      "phase": "A",
+      "runners": ["ai-studio", "freebuff"],
+      "instruction": "one-time crawl, manifest and share metadata",
+      "description": "Setup crawling configuration."
+    },
+    {
+      "id": "ci-setup",
+      "file": "run/ci-setup.md",
+      "type": "FIRST_TIME",
+      "phase": "A",
+      "runners": ["ai-studio", "freebuff"],
+      "instruction": "one-time CI workflow parity check against `npm run verify`; edits `.github/workflows/` only, runs no workflow",
+      "description": "Configure CI pipeline."
+    },
+    {
+      "id": "a11y-check",
+      "file": "run/a11y-check.md",
+      "type": "REUSABLE",
+      "phase": "A",
+      "runners": ["ai-studio", "freebuff"],
+      "instruction": "diff-scoped UI/ARIA check",
+      "description": "Reusable UI/ARIA diff check."
+    },
+    {
+      "id": "modularity-check",
+      "file": "run/modularity-check.md",
+      "type": "REUSABLE",
+      "phase": "A",
+      "runners": ["ai-studio", "freebuff"],
+      "instruction": "static layer/cycle/boundary audit; run the gates only if a shell exists, otherwise record `deferred_gates` (via `--deferred-gates`) for `ci-guide` to run",
+      "description": "Layer, cycle and boundary audit."
+    },
+    {
+      "id": "reusability-check",
+      "file": "run/reusability-check.md",
+      "type": "REUSABLE",
+      "phase": "A",
+      "runners": ["ai-studio", "freebuff"],
+      "instruction": "static duplication/parameterisation/portability audit; run the gates only if a shell exists, otherwise record `deferred_gates` (via `--deferred-gates`) for `ci-guide` to run",
+      "description": "Duplication, parameterisation and portability audit."
+    },
+    {
+      "id": "core-hygiene",
+      "file": "run/core-hygiene.md",
+      "type": "REUSABLE",
+      "phase": "A",
+      "runners": ["ai-studio", "freebuff"],
+      "instruction": "single-copy hygiene/PII audit over committed content (declared identity exemption, names, real addresses and city/state, local paths, the sample dataset); never touches runtime user data",
+      "description": "Core naming purity and PII audit."
+    },
+    {
+      "id": "release-check-p1",
+      "file": "run/release-check.md",
+      "type": "REUSABLE",
+      "phase": "A",
+      "runners": ["ai-studio", "freebuff"],
+      "track": "release",
+      "instruction": "read ONLY `<!-- RELEASE_CHECK_1_START -->` through `<!-- RELEASE_CHECK_1_END -->`",
+      "description": "Phase-A release sanity check."
+    },
+    {
+      "id": "attribution-audit",
+      "file": "run/audit.md",
+      "type": "REUSABLE",
+      "phase": "A",
+      "runners": ["ai-studio", "freebuff"],
+      "instruction": "AGPL-3.0 & `THIRD_PARTY_NOTICES.md` audit from `package-lock.json` (use `npm ls --json` only if a shell exists)",
+      "description": "AGPL-3 attribution audit."
+    },
+    {
+      "id": "ver-update",
+      "file": "run/ver-update.md",
+      "type": "REUSABLE",
+      "phase": "A",
+      "runners": ["ai-studio", "freebuff"],
+      "track": "release",
+      "instruction": "SemVer & changelog sync; the duplicate guard stops a repeat",
+      "description": "Version bump and changelog sync."
+    },
+    {
+      "id": "ai-baseline",
+      "file": "run/ai.md",
+      "type": "FIRST_TIME",
+      "phase": "B",
+      "runners": ["antigravity", "freebuff"],
+      "instruction": "record the local environment baseline once: git, node, npm, `npm ci`, `tsc`, dev-server isolation",
+      "description": "Baseline environment checks."
+    },
+    {
+      "id": "scripts-lint-setup",
+      "file": "run/scripts-lint-setup.md",
+      "type": "FIRST_TIME",
+      "phase": "B",
+      "runners": ["antigravity", "freebuff"],
+      "instruction": "Verify `prompts/preflight/uni/scripts/*.mjs` exist locally and pass `node prompts/preflight/uni/scripts/preflight-lint.mjs --check-prefix`",
+      "description": "Validate preflight scripts linting."
+    },
+    {
+      "id": "backup-setup",
+      "file": "run/backup-setup.md",
+      "type": "FIRST_TIME",
+      "phase": "B",
+      "runners": ["antigravity", "freebuff"],
+      "instruction": "one-time `git bundle` snapshot and documented restore command",
+      "description": "Configure backup vault."
+    },
+    {
+      "id": "crawl-guide",
+      "file": "run/crawl-guide.md",
+      "type": "REUSABLE",
+      "phase": "B",
+      "runners": ["antigravity", "freebuff"],
+      "instruction": "subpath build plus `dist/` crawl and manifest check",
+      "description": "Reusable crawl manifest guide."
+    },
+    {
+      "id": "backup-check",
+      "file": "run/backup-check.md",
+      "type": "REUSABLE",
+      "phase": "B",
+      "runners": ["antigravity", "freebuff"],
+      "instruction": "pre-merge backup & scope check; on-device data round trips stay antigravity/human",
+      "description": "Pre-merge backup verification."
+    },
+    {
+      "id": "ci-guide",
+      "file": "run/ci-guide.md",
+      "type": "REUSABLE",
+      "phase": "B",
+      "runners": ["antigravity", "freebuff"],
+      "instruction": "CI health & `dist/` smoke gate",
+      "description": "CI health and smoke test guide."
+    },
+    {
+      "id": "release-check-p2",
+      "file": "run/release-check.md",
+      "type": "REUSABLE",
+      "phase": "B",
+      "runners": ["antigravity", "freebuff"],
+      "track": "release",
+      "human_signoff": true,
+      "instruction": "read ONLY `<!-- RELEASE_CHECK_2_START -->` through `<!-- RELEASE_CHECK_2_END -->`; its post-merge smoke is human-assisted",
+      "description": "Phase-B release sanity check."
+    },
+    {
+      "id": "release-plan",
+      "file": "run/release-plan.md",
+      "type": "REUSABLE",
+      "phase": "B",
+      "runners": ["antigravity", "freebuff"],
+      "track": "release",
+      "human_signoff": true,
+      "instruction": "release cut, post-deploy smoke test, human-only sign-off that is listed rather than performed",
+      "description": "Final release plan and sign-off."
+    }
+  ]
+}
