@@ -43,6 +43,10 @@ on:
         description: Label applied to the digest issue
         type: string
         default: "repo-health"
+      report-action-pinning:
+        description: Report `uses:` entries pinned to a moving tag instead of a commit SHA
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -71,6 +75,7 @@ jobs:
           LINK_TIMEOUT: ${{ inputs.link-timeout-seconds }}
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
+          REPORT_PINS: ${{ inputs.report-action-pinning }}
         run: |
           set -uo pipefail
           node -e '
@@ -121,10 +126,16 @@ jobs:
                   const refs = [...text.matchAll(/(?:href|src)="([^"]+)"/g)].map((m) => m[1]);
                   for (const ref of refs) {
                     if (/^(?:https?:|mailto:|tel:|data:|#|\/\/)/.test(ref)) continue;
-                    const target = path.resolve("dist", ref.replace(/^\.?\//, "").split(/[?#]/)[0]);
-                    if (ref && !fs.existsSync(target) && !fs.existsSync(path.join(target, "index.html"))) {
-                      note("internal link", `${file} → ${ref}`);
-                    }
+                    const clean = ref.split(/[?#]/)[0];
+                    if (!clean) continue;
+                    // A root-absolute ref is a site path, not a file next to the document: resolve
+                    // it under dist, and under dist with its first segment dropped, so a Pages
+                    // subpath like /Pedigree/ still maps to dist/index.html.
+                    const candidates = clean.startsWith("/")
+                      ? [path.join("dist", clean), path.join("dist", clean.split("/").slice(2).join("/") || "index.html")]
+                      : [path.resolve("dist", clean.replace(/^\.\//, ""))];
+                    const found = candidates.some((c) => fs.existsSync(c) || fs.existsSync(path.join(c, "index.html")));
+                    if (!found) note("internal link", `${file} → ${ref}`);
                   }
                 }
               } else {
@@ -142,7 +153,11 @@ jobs:
               process.env.DOCS_GLOBS.split(",").map((s) => s.trim()).filter(Boolean).forEach(collect);
               const external = new Set();
               for (const file of files) {
-                for (const m of fs.readFileSync(file, "utf8").matchAll(/https?:\/\/[^\s)>\]"'`]+/g)) external.add(m[0]);
+                // Whitelist of URL characters. Brackets and parentheses are excluded: they are
+                // markdown syntax around a link, so `[![badge](x.svg)](https://y)` would otherwise
+                // extract `x.svg)](https://y`. A quote or backtick here would close the shell
+                // quoting that wraps this script.
+                for (const m of fs.readFileSync(file, "utf8").matchAll(/https?:\/\/[A-Za-z0-9\-._~:/?#@!$&*+,;=%]+/g)) external.add(m[0].replace(/[.,;]+$/, ""));
               }
               const budget = Number(process.env.MAX_LINK_CHECKS) || 0;
               const checked = [...external].slice(0, budget);
@@ -164,15 +179,24 @@ jobs:
 
               // 5. Action pinning.
               const wfDir = ".github/workflows";
-              if (fs.existsSync(wfDir)) {
+              if (process.env.REPORT_PINS === "true" && fs.existsSync(wfDir)) {
+                const pins = [];
+                let total = 0;
                 for (const name of fs.readdirSync(wfDir).filter((n) => /\.ya?ml$/.test(n))) {
                   const text = fs.readFileSync(path.join(wfDir, name), "utf8");
                   for (const m of text.matchAll(/uses:\s*([^\s#]+)/g)) {
                     const ref = m[1];
                     if (ref.startsWith("./") || ref.startsWith("docker://")) continue;
+                    total += 1;
                     const pin = ref.split("@")[1] || "";
-                    if (!/^[0-9a-f]{40}$/.test(pin)) note("action pinning", `${name}: \`${ref}\``);
+                    if (!/^[0-9a-f]{40}$/.test(pin)) pins.push(ref.replace(/^actions\//, ""));
                   }
+                }
+                // Summarised, not listed: one line per pin turned a six-line digest into 88 lines.
+                if (pins.length) {
+                  const sample = pins.slice(0, 6).join(", ");
+                  const more = pins.length > 6 ? `, +${pins.length - 6} more` : "";
+                  findings.push(`- **action pinning:** ${pins.length} of ${total} \`uses:\` entries pin a moving tag rather than a SHA — ${sample}${more}`);
                 }
               }
 
