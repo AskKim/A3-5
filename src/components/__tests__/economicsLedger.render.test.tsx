@@ -1,0 +1,505 @@
+// @vitest-environment jsdom
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Economics workspace render coverage: the ledger KPIs, breakdown, filters and two-step delete,
+ * the entry editor round-trip, the processing-yield schedule and harvest form, and the 4-H / FFA
+ * project book with its inline feed log. Handlers are spied; no modal child is opened.
+ */
+
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { EconomicsLedgerScreen } from '../EconomicsLedgerScreen';
+import type { ActiveSpeciesData } from '../../hooks/useBarnStore';
+import type {
+  BarnDatabaseSnapshot,
+  LedgerEntry,
+  ProcessingLog,
+  YouthProjectBook,
+} from '../../domain/models';
+import {
+  addDaysIso,
+  parseWeightInputToGrams,
+  resolveSpeciesWeightUnit,
+  todayDateIso,
+} from '../../domain/models';
+import { makeAnimal, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
+
+const TS = '2026-01-15T12:00:00.000Z';
+
+const ledgerEntry = (overrides: Partial<LedgerEntry> & Pick<LedgerEntry, 'id'>): LedgerEntry => ({
+  species: 'Rabbit',
+  dateIso: '2026-11-05',
+  entryType: 'expense',
+  category: 'feed',
+  amountCents: 2500,
+  title: 'Pine shavings',
+  vendorOrParty: 'Tractor Supply',
+  notes: '',
+  createdAt: TS,
+  updatedAt: TS,
+  ...overrides,
+});
+
+const processingLog = (
+  overrides: Partial<ProcessingLog> & Pick<ProcessingLog, 'id'>
+): ProcessingLog => ({
+  species: 'Rabbit',
+  title: 'November Fryers',
+  scheduledDateIso: '',
+  harvestDateIso: '',
+  status: 'Processed',
+  animalCount: 4,
+  liveWeightGrams: 8000,
+  dressedWeightGrams: 4000,
+  peltCount: 2,
+  peltGrade: 'Prime',
+  peltColorNotes: '',
+  notes: '',
+  createdAt: TS,
+  updatedAt: TS,
+  ...overrides,
+});
+
+const projectBook = (
+  overrides: Partial<YouthProjectBook> & Pick<YouthProjectBook, 'id'>
+): YouthProjectBook => ({
+  species: 'Rabbit',
+  organization: '4-H',
+  projectTitle: 'Rabbit SAE',
+  memberName: 'Ada',
+  clubOrChapter: 'Clover Kids',
+  leaderOrAdvisor: 'Ms. Reed',
+  projectYear: '2026',
+  startDateIso: '2026-01-10',
+  endDateIso: '',
+  status: 'Active',
+  linkedAnimalIds: ['a-doe'],
+  linkedBreedingIds: [],
+  startingInventoryValueCents: 5000,
+  endingInventoryValueCents: 0,
+  feedLogs: [],
+  goalsAndReflection: '',
+  showAndCommunityNotes: '',
+  notes: '',
+  createdAt: TS,
+  updatedAt: TS,
+  ...overrides,
+});
+
+function buildBarn(overrides: {
+  ledgerEntries?: LedgerEntry[];
+  processingLogs?: ProcessingLog[];
+  youthProjectBooks?: YouthProjectBook[];
+} = {}) {
+  const settings = makeSettings({ preferredUnit: 'grams' });
+  const speciesProfile = makeSpeciesProfile('Rabbit');
+  const willow = makeAnimal('a-doe', { name: 'Willow', sex: 'Female', tattoo: 'A-9' });
+  const animals = [willow];
+  const ledgerEntries = overrides.ledgerEntries ?? [
+    ledgerEntry({ id: 'led-1', linkedAnimalId: 'a-doe' }),
+    ledgerEntry({
+      id: 'led-2',
+      dateIso: '2026-11-20',
+      entryType: 'income',
+      category: 'animal_sale',
+      amountCents: 7500,
+      title: 'Sale of Clover',
+      vendorOrParty: 'Buyer',
+      notes: 'picked up at fair',
+    }),
+  ];
+  const processingLogs = overrides.processingLogs ?? [
+    processingLog({
+      id: 'proc-1',
+      scheduledDateIso: '2026-11-01',
+      harvestDateIso: '2026-11-10',
+      processingCostCents: 1500,
+      meatValueCents: 9000,
+      peltValueCents: 2000,
+    }),
+    processingLog({
+      id: 'proc-2',
+      title: 'December Fryers',
+      status: 'Scheduled',
+      scheduledDateIso: addDaysIso(todayDateIso(), -3),
+      liveWeightGrams: 0,
+      dressedWeightGrams: 0,
+      peltCount: 0,
+      peltGrade: '',
+    }),
+  ];
+  const youthProjectBooks = overrides.youthProjectBooks ?? [
+    projectBook({
+      id: 'proj-1',
+      feedLogs: [
+        { id: 'fl-1', dateIso: '2026-11-02', feedType: 'Pellets', quantity: 5, unit: 'lbs', costCents: 1250 },
+      ],
+    }),
+  ];
+  const snapshot: BarnDatabaseSnapshot = makeEmptySnapshot({
+    settings,
+    speciesProfiles: [speciesProfile],
+    animals,
+    ledgerEntries,
+    processingLogs,
+    youthProjectBooks,
+  });
+  const activeData: ActiveSpeciesData = {
+    speciesProfile,
+    animals,
+    activeAnimals: animals,
+    archivedAnimals: [],
+    animalPhotos: [],
+    photosByAnimalId: new Map(),
+    primaryPhotoByAnimalId: new Map(),
+    herdById: new Map(animals.map((animal) => [animal.id, animal])),
+    conflictsByAnimalId: new Map(),
+    conflictedAnimalCount: 0,
+    activeConflictAnimalCount: 0,
+    coiByAnimalId: new Map(),
+    cages: [],
+    breedings: [],
+    tasks: [],
+    careLogs: [],
+    shows: [],
+    feedBatches: [],
+    feedAllocations: [],
+    ledgerEntries,
+    processingLogs,
+    youthProjectBooks,
+    clientContacts: [],
+    waitlistEntries: [],
+    animalReservations: [],
+    woolHarvests: [],
+    mileageLogs: [],
+    journalEntries: [],
+    judgeClubs: [],
+    judgeAssignments: [],
+    judgeExpenses: [],
+    testingRecordCount: 0,
+    nonTestingRecordCount: animals.length,
+    totalRecordCount: animals.length,
+  };
+  return { activeData, snapshot, settings, speciesProfile, animals };
+}
+
+function renderEconomics(
+  options: {
+    ledgerEntries?: LedgerEntry[];
+    processingLogs?: ProcessingLog[];
+    youthProjectBooks?: YouthProjectBook[];
+  } = {}
+) {
+  const { activeData, snapshot, settings, speciesProfile } = buildBarn(options);
+  const spies = {
+    onBackToHub: vi.fn(),
+    onOpenAnimal: vi.fn(),
+    onSaveLedgerEntry: vi.fn(async () => true),
+    onDeleteLedgerEntry: vi.fn(),
+    onSaveProcessingLog: vi.fn(async () => true),
+    onDeleteProcessingLog: vi.fn(),
+    onSaveYouthProjectBook: vi.fn(async () => true),
+    onDeleteYouthProjectBook: vi.fn(),
+    onSaveMileageLog: vi.fn(async () => true),
+    onDeleteMileageLog: vi.fn(),
+  };
+  const view = render(
+    <EconomicsLedgerScreen
+      activeData={activeData}
+      settings={settings}
+      onBackToHub={spies.onBackToHub}
+      onOpenAnimal={spies.onOpenAnimal}
+      onSaveLedgerEntry={spies.onSaveLedgerEntry}
+      onDeleteLedgerEntry={spies.onDeleteLedgerEntry}
+      onSaveProcessingLog={spies.onSaveProcessingLog}
+      onDeleteProcessingLog={spies.onDeleteProcessingLog}
+      onSaveYouthProjectBook={spies.onSaveYouthProjectBook}
+      onDeleteYouthProjectBook={spies.onDeleteYouthProjectBook}
+      onSaveMileageLog={spies.onSaveMileageLog}
+      onDeleteMileageLog={spies.onDeleteMileageLog}
+    />
+  );
+  return { ...spies, ...view, settings, speciesProfile };
+}
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+describe('EconomicsLedgerScreen ledger tab', () => {
+  it('renders the KPIs, category breakdown and ledger rows', () => {
+    const harness = renderEconomics();
+
+    expect(screen.getByText('Gross Revenue')).toBeTruthy();
+    expect(screen.getByText('General Barn Ledger (2)')).toBeTruthy();
+    expect(screen.getByText('Pine shavings')).toBeTruthy();
+    expect(screen.getByText('Expense · Feed & Supplements')).toBeTruthy();
+    expect(screen.getByText('Income · Animal / Offspring Sale')).toBeTruthy();
+    expect(screen.getByText(/Expense Breakdown by Category/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Willow' }));
+    expect(harness.onOpenAnimal).toHaveBeenCalledWith('a-doe');
+  });
+
+  it('filters by search, type, category and date, then clears', () => {
+    renderEconomics();
+    const search = screen.getByLabelText('Search ledger entries');
+
+    fireEvent.change(search, { target: { value: 'hay' } });
+    expect(screen.getByText('General Barn Ledger (0)')).toBeTruthy();
+    expect(screen.getByText(/No ledger entries match the current filter/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(screen.getByText('General Barn Ledger (2)')).toBeTruthy();
+
+    fireEvent.change(search, { target: { value: 'buyer' } });
+    expect(screen.getByText('General Barn Ledger (1)')).toBeTruthy();
+    expect(screen.getByText('Sale of Clover')).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText('Filter ledger entry type'), {
+      target: { value: 'expense' },
+    });
+    expect(screen.getByText('General Barn Ledger (0)')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    fireEvent.change(screen.getByLabelText('Filter ledger category'), {
+      target: { value: 'animal_sale' },
+    });
+    expect(screen.getByText('General Barn Ledger (1)')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    fireEvent.change(screen.getByLabelText('Filter from date'), { target: { value: '2026-11-10' } });
+    expect(screen.getByText('General Barn Ledger (1)')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Filter to date'), { target: { value: '2026-11-15' } });
+    expect(screen.getByText('General Barn Ledger (0)')).toBeTruthy();
+  });
+
+  it('rejects a blank title, then saves a trimmed entry', async () => {
+    const harness = renderEconomics();
+    fireEvent.click(screen.getByRole('button', { name: /Add Expense \/ Income/ }));
+
+    const dialog = screen.getByRole('dialog');
+    fireEvent.change(screen.getByLabelText('Title / Description *'), {
+      target: { value: '   ' },
+    });
+    fireEvent.change(screen.getByLabelText('Amount (USD) *'), { target: { value: '45.50' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Entry' }));
+    expect(screen.getByRole('alert').textContent).toContain(
+      'Please enter a description or item title.'
+    );
+
+    fireEvent.change(screen.getByLabelText('Title / Description *'), {
+      target: { value: '  Vet visit  ' },
+    });
+    fireEvent.change(screen.getByLabelText('Vendor / Buyer / Payee'), {
+      target: { value: ' Dr. Kim ' },
+    });
+    fireEvent.change(dialog.querySelector('textarea')!, { target: { value: ' checkup ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Entry' }));
+
+    await waitFor(() => expect(harness.onSaveLedgerEntry).toHaveBeenCalledTimes(1));
+    expect(harness.onSaveLedgerEntry).toHaveBeenCalledWith(
+      expect.objectContaining({
+        species: 'Rabbit',
+        entryType: 'expense',
+        category: 'feed',
+        amountCents: 4550,
+        title: 'Vet visit',
+        vendorOrParty: 'Dr. Kim',
+        notes: 'checkup',
+      })
+    );
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  it('edits an existing entry and confirms its deletion', async () => {
+    const harness = renderEconomics();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Edit Sale of Clover' }));
+    expect((screen.getByLabelText('Title / Description *') as HTMLInputElement).value).toBe(
+      'Sale of Clover'
+    );
+    expect((screen.getByLabelText('Amount (USD) *') as HTMLInputElement).value).toBe('75.00');
+    fireEvent.change(screen.getByLabelText('Amount (USD) *'), { target: { value: '80' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Entry' }));
+    await waitFor(() => expect(harness.onSaveLedgerEntry).toHaveBeenCalledTimes(1));
+    expect(harness.onSaveLedgerEntry).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'led-2', amountCents: 8000, entryType: 'income' })
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Pine shavings' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('button', { name: 'Confirm' })).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Pine shavings' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+    await waitFor(() => expect(harness.onDeleteLedgerEntry).toHaveBeenCalledWith('led-1'));
+  });
+});
+
+describe('EconomicsLedgerScreen processing tab', () => {
+  it('shows the butcher schedule, yield KPIs, status filter and delete', async () => {
+    const harness = renderEconomics();
+    fireEvent.click(screen.getByRole('tab', { name: /Meat & Pelt Yields/ }));
+
+    expect(screen.getByLabelText('Scheduled butcher dates')).toBeTruthy();
+    expect(screen.getByText(/Butcher Schedule: 1 overdue/)).toBeTruthy();
+    expect(screen.getByText('Processed Head')).toBeTruthy();
+    expect(screen.getByText('Weighted Dress-Out %')).toBeTruthy();
+    expect(screen.getByText('50.0%')).toBeTruthy();
+    expect(screen.getByText('Pelts Saved')).toBeTruthy();
+
+    expect(screen.getByText('Meat & Pelt Processing Logs (2)')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Filter processing status'), {
+      target: { value: 'Processed' },
+    });
+    expect(screen.getByText('Meat & Pelt Processing Logs (1)')).toBeTruthy();
+    expect(screen.queryByText('December Fryers')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete November Fryers' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+    await waitFor(() => expect(harness.onDeleteProcessingLog).toHaveBeenCalledWith('proc-1'));
+  });
+
+  it('requires a butcher date for a scheduled entry, then saves a harvested yield', async () => {
+    const harness = renderEconomics();
+    fireEvent.click(screen.getByRole('tab', { name: /Meat & Pelt Yields/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Log Butcher \/ Harvest/ }));
+
+    fireEvent.change(screen.getByLabelText('Batch or Animal Title *'), {
+      target: { value: 'Thanksgiving Pen' },
+    });
+    fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'Scheduled' } });
+    fireEvent.change(screen.getByLabelText('Scheduled Butcher Date'), { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Processing Log' }));
+    expect(screen.getByRole('alert').textContent).toContain(
+      'Scheduled processing entries require a scheduled butcher date.'
+    );
+
+    fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'Processed' } });
+    fireEvent.change(screen.getByLabelText('Scheduled Butcher Date'), {
+      target: { value: '2026-11-20' },
+    });
+    fireEvent.change(screen.getByLabelText('Actual Harvest Date'), {
+      target: { value: '2026-11-21' },
+    });
+    fireEvent.change(screen.getByLabelText(/^Live Weight \(/), { target: { value: '4' } });
+    fireEvent.change(screen.getByLabelText(/^Dressed Carcass Weight \(/), {
+      target: { value: '2' },
+    });
+    expect(screen.getByText(/\(50.0% yield\)/)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Pelts Saved Count'), { target: { value: '3' } });
+    fireEvent.change(screen.getByLabelText('Processing Cost (USD)'), {
+      target: { value: '12.00' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Processing Log' }));
+
+    await waitFor(() => expect(harness.onSaveProcessingLog).toHaveBeenCalledTimes(1));
+    const unit = resolveSpeciesWeightUnit(harness.speciesProfile, harness.settings);
+    expect(harness.onSaveProcessingLog).toHaveBeenCalledWith(
+      expect.objectContaining({
+        species: 'Rabbit',
+        title: 'Thanksgiving Pen',
+        status: 'Processed',
+        harvestDateIso: '2026-11-21',
+        animalCount: 1,
+        liveWeightGrams: parseWeightInputToGrams('4', unit),
+        dressedWeightGrams: parseWeightInputToGrams('2', unit),
+        dressOutPercent: 50,
+        peltCount: 3,
+        processingCostCents: 1200,
+      })
+    );
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+});
+
+describe('EconomicsLedgerScreen youth project tab', () => {
+  it('creates a project book after rejecting a blank title', async () => {
+    const harness = renderEconomics({ youthProjectBooks: [] });
+    fireEvent.click(screen.getByRole('tab', { name: /4-H \/ FFA Project Books/ }));
+
+    expect(screen.getByText(/No 4-H or FFA Project Record Books Yet/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: /New 4-H \/ FFA Book/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /New 4-H \/ FFA Book/ }));
+
+    fireEvent.change(screen.getByLabelText('Project Title *'), { target: { value: '  ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Project Book' }));
+    expect(screen.getByRole('alert').textContent).toContain('Please enter a project title.');
+
+    fireEvent.change(screen.getByLabelText('Project Title *'), {
+      target: { value: 'Market Pen SAE' },
+    });
+    fireEvent.change(screen.getByLabelText('Youth Member Name'), {
+      target: { value: ' Ada ' },
+    });
+    fireEvent.change(screen.getByLabelText('Starting Inventory Value (USD)'), {
+      target: { value: '25' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Project Book' }));
+
+    await waitFor(() => expect(harness.onSaveYouthProjectBook).toHaveBeenCalledTimes(1));
+    expect(harness.onSaveYouthProjectBook).toHaveBeenCalledWith(
+      expect.objectContaining({
+        species: 'Rabbit',
+        projectTitle: 'Market Pen SAE',
+        memberName: 'Ada',
+        startingInventoryValueCents: 2500,
+        feedLogs: [],
+      })
+    );
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  it('opens the feed log, appends a ration and removes a logged ration', async () => {
+    const harness = renderEconomics();
+    fireEvent.click(screen.getByRole('tab', { name: /4-H \/ FFA Project Books/ }));
+
+    expect(screen.getByText('Rabbit SAE')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Feed Log (1)' }));
+
+    fireEvent.change(screen.getByLabelText('Feed / Ration *'), {
+      target: { value: ' Timothy Hay ' },
+    });
+    fireEvent.change(screen.getByLabelText('Qty & Unit'), { target: { value: '12' } });
+    fireEvent.change(screen.getByLabelText('Feed unit'), { target: { value: 'lbs' } });
+    fireEvent.change(screen.getByLabelText('Cost (USD)'), { target: { value: '18.75' } });
+    fireEvent.click(screen.getByRole('button', { name: '+ Log Feed' }));
+
+    await waitFor(() => expect(harness.onSaveYouthProjectBook).toHaveBeenCalledTimes(1));
+    expect(harness.onSaveYouthProjectBook).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 'proj-1',
+        feedLogs: expect.arrayContaining([
+          expect.objectContaining({
+            feedType: 'Timothy Hay',
+            quantity: 12,
+            costCents: 1875,
+          }),
+        ]),
+      })
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Pellets log' }));
+    await waitFor(() => expect(harness.onSaveYouthProjectBook).toHaveBeenCalledTimes(2));
+    expect(harness.onSaveYouthProjectBook).toHaveBeenLastCalledWith(
+      expect.objectContaining({ id: 'proj-1', feedLogs: [] })
+    );
+  });
+
+  it('confirms project deletion and renders the mileage tab', async () => {
+    const harness = renderEconomics();
+    fireEvent.click(screen.getByRole('tab', { name: /4-H \/ FFA Project Books/ }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Rabbit SAE' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+    await waitFor(() => expect(harness.onDeleteYouthProjectBook).toHaveBeenCalledWith('proj-1'));
+
+    const mileageTab = screen.getByRole('tab', { name: /Mileage & Tax Log/ });
+    fireEvent.click(mileageTab);
+    expect(mileageTab.getAttribute('aria-selected')).toBe('true');
+  });
+});

@@ -23,7 +23,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (130 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (131 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -40,7 +40,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (194)
+## Logged Improvements (195)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3517,7 +3517,7 @@ Changed:    `vitest.config.ts`, `src/components/__tests__/herdRegistry.render.te
 Status:     active
 
 **Automated Invariants Checked:**
-- `vitest.config.ts` must contain `statements: 42`, `branches: 35`, `functions: 29`, `lines: 44` — *This entry carries the current component floors; without them the herd suite could be deleted while the gate still passed at the old, lower numbers.*
+- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'` — *The floors this entry earned are pinned by the newest entry; keeping only the shape here means the next ratchet cannot be blocked by a stale number while the herd suite still has to stay in place.*
 - `src/components/__tests__/herdRegistry.render.test.tsx` must contain `Select All Shown`, `Confirm Delete (4)`, `Save Entry`, `Withdrawal (2)` — *The select-all path, the two-step delete, the care-log submit and the withdrawal filter are the four contracts this suite exists to protect.*
 
 **Restoration Playbook if Overwritten:**
@@ -3642,6 +3642,21 @@ Status:     active
 2. After any move, run `npm run preflight:gen -- --write` (regenerates launcher, release runner, wiring, clean template), then `npm run preflight:lint`, then `npm run regen:ledgers`.
 3. `package.json` preflight scripts, `.github/workflows/preflight.yml` and `AGENTS.md` each name the tree explicitly — they are the three places that break silently outside the linter.
 4. Do not turn the Prompts Directory into "everything under preflight": the exclusion rules are what keep readmes, the clean template and the JSON schema doc from being listed as prompts.
+
+## 2026-11-28 — Cover the Economics Ledger, Yield and Project-Book Tabs
+Why:        The economics workspace is the money record: what a litter cost, what a harvested pen returned, and what a 4-H book owes its reader. Every one of its tables, filters and two-step deletes was unexecuted, so a filter that hid a receipt or a delete that fired without confirmation could not have been caught.
+Changed:    `vitest.config.ts`, `src/components/__tests__/economicsLedger.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `vitest.config.ts` must contain `statements: 44`, `branches: 37`, `functions: 31`, `lines: 45` — *This entry carries the current component floors; without them the economics suite could be deleted while the gate still passed at the old, lower numbers.*
+- `src/components/__tests__/economicsLedger.render.test.tsx` must contain `General Barn Ledger (2)`, `Save Processing Log`, `Save Project Book`, `Confirm` — *The ledger table, the harvest form, the project book and the destructive confirmation are the four contracts this suite exists to protect.*
+
+**Restoration Playbook if Overwritten:**
+1. The cents parser is local to the screen, so the expected amount is the literal 4550 rather than a domain helper; the weight parser is shared and asserted through resolveSpeciesWeightUnit.
+2. The empty processing draft already carries a scheduled date, so the scheduled-date error only fires after the date input is explicitly cleared.
+3. Currency assertions stay off formatted money strings because the KPI tiles and rows format independently; the suite asserts the row labels and counts instead.
+4. The modal is only reachable with role dialog once the header button opens it; the delete confirmation renders inline in the row, not in a dialog.
 
 ## 2026-11-28 — Bring @types/node Up To The Installed Node Major
 Why:        The types package trailed the runtime by two majors (`@types/node` 22 while the toolchain runs Node 24), so anything touching `node:fs`, `node:path` or the ACAO/preview tooling was typed against APIs two generations old. A types-only bump is cheap to prove: the full suite either still typechecks or it does not.
