@@ -163,6 +163,7 @@ import {
   createSpeciesCoiEvaluator,
 } from '../domain/pedigreeCalculator';
 import { parseAppDeepLinkParams } from '../domain/qrCode';
+import { resolveDeepLinkableRouteName } from '../domain/deepLinkRoutes';
 import {
   computeShowLegDeltas,
   mergeEnteredAnimalIdsWithResults,
@@ -970,6 +971,10 @@ export function useBarnStore(options?: UseBarnStoreOptions) {
         const deepTarget = parseAppDeepLinkParams(
           typeof window !== 'undefined' ? window.location.search : ''
         );
+        // `?route=` is only a hint: honour it when it names a workspace the shell may land on
+        // directly (app shortcuts, share targets, QR links), otherwise fall through to the pinned
+        // landing species. Unknown or unsafe names are ignored rather than guessed at.
+        const requestedRoute: WorkspaceRoute | null = resolveDeepLinkableRouteName(deepTarget.route);
         const deepTask = deepTarget.taskId
           ? initial.tasks.find((t) => t.id === deepTarget.taskId)
           : undefined;
@@ -1026,6 +1031,9 @@ export function useBarnStore(options?: UseBarnStoreOptions) {
                 ? 'Linked cage or pen was not found in local records on this device.'
                 : 'Linked calendar chore was not found in local records on this device.'
           );
+        } else if (requestedRoute) {
+          setActiveSpeciesName(initial.settings.defaultSpecies || 'Rabbit');
+          setRoute(requestedRoute);
         } else {
           const pinned = (initial.settings.pinnedLandingSpecies || '').trim();
           const matchedPinned = pinned

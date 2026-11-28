@@ -2,12 +2,12 @@ goal: "Raise the Alpha 3 test suite to a covered, honest floor — every reachab
 baseline:
   repository: "AskKim/A3-5"
   branch: "main"
-  commit: "IMP-176 (crash logger boot wiring), one commit after f8dd26b"
-  suites: "160 test files / 1,305 tests, all passing"
-  measured: "totals 64.27/53.86/50.41/65.88 (statements/branches/functions/lines) on the commit above"
-  floors: "global 62/52/49/64"
-  areas: "domain 85.7/71.1/85.6/88.2 · features 79.5/64.6/94.2/82.3 · app 76.2/67.5/76.0/76.3 · engine 73.2/63.2/80.0/75.9 · utils 67.6/56.8/76.9/68.4 · storage 60.1/47.0/53.8/62.0 · hooks 49.2/38.2/46.8/50.1 · components 38.6/30.7/25.9/39.9"
-  thresholds: "'src/domain/**' 84/69/84/86 · 'src/components/**' 37/29/24/38 · 'src/storage/**' 59/46/52/61 · 'src/hooks/**' 45/33/44/46 · 'src/engine/**' 72/62/79/74"
+  commit: "IMP-185 (herd registry render suite)"
+  suites: "167 test files / 1,359 tests, all passing"
+  measured: "totals 65.60/55.58/52.28/67.24 (statements/branches/functions/lines) on the commit above"
+  floors: "global 62/52/49/64 · components 42/35/29/44"
+  areas: "domain 85.8/71.3/85.6/88.2 · features 79.5/64.6/94.2/82.3 · app 76.5/67.2/75.4/76.5 · engine 73.2/63.2/80.0/75.9 · utils 67.6/56.8/76.9/68.4 · storage 60.1/47.0/53.8/62.0 · hooks 49.2/38.2/46.8/50.1 · components 43.8/36.7/30.4/45.1"
+  thresholds: "'src/domain/**' 84/69/84/86 · 'src/components/**' 42/35/29/44 · 'src/storage/**' 59/46/52/61 · 'src/hooks/**' 45/33/44/46 · 'src/engine/**' 72/62/79/74"
 status:
   - [DONE] Storage failure paths, quota recovery and IDB adapters | Failure-path tests for the storage probes plus quota recovery, covered in the IMP-132 series
   - [DONE] Components | Every component module that can mount in jsdom now has a render suite — species panels, health/settings, reports/journal/bench, photo gallery, home, migration modal, weather drawer, Gantt grid and Gantt LAN drawer, diagnostics, importers, CRM, print preview, screens smoke
@@ -17,14 +17,14 @@ status:
   - [DONE] src/storage/crashLogger.ts | 54.1% to 68.3% — config clamp/persist, Vite noise filter, memory classification, toasts with dedupe, verbose-off suppression, quota reclassification, React crashes, base64 scrubbing, listing/summary/clear, emergency trace (IMP-174)
   - [DONE] src/storage/crashLogger.ts boot wiring | 68.3% → 87.0% — `crashLoggerGlobals.test.ts` installs the real handlers once, then drives an uncaught error, a failed image, an unhandled rejection, console capture with Vite noise dropped, pagehide/resume and visibility flips; the heap sampler is walked through critical, high, storage-quota, spike and quiet-snapshot branches with stubbed `performance.memory` / `navigator.storage` (IMP-176)
   - [TODO] src/domain/importers/herdBossImporter.ts | 52.2%, 354 uncovered statements — the XLSX worksheet branch. `fflate` is already a dependency; build a minimal single-sheet workbook in-memory (or reuse an existing fixture helper under `src/domain/__tests__`), then assert header-alias detection, per-sheet species detection, skipped empty rows and the conflict preview. The CSV half is already covered
-  - [TODO] src/components/ImportExportHubScreen.tsx | 23.3%, 435 uncovered — backup/restore is the highest-stakes untested screen left. Mount with the sample snapshot, walk JSON backup export, archive import preview, and the restore dialog confirm path with the file/zip helpers stubbed at the port layer
-  - [TODO] src/components/SpeciesDashboardScreen.tsx | 29.2%, 515 uncovered — species hub — block ordering, list/gantt toggle, the lazy Gantt boundary, chore completion shortcuts
-  - [TODO] src/components/PedigreeScreen.tsx | 39.2%, 469 uncovered — depth 3/4/5/6 selector, zoom controls, subject search, trail breadcrumbs, parent-assignment dialog open/search/close
-  - [TODO] src/components/HerdScreen.tsx | 37.3%, 456 uncovered — search, sort, For Sale filter, bulk archive/delete confirmation, care-log entry form
+  - [DONE] src/components/ImportExportHubScreen.tsx | 23.3% to 44.4% — the download handlers (full JSON, records-only JSON, complete ZIP through the caution gate, raw SQLite with and without engine bytes, the encrypted-export guard) and the restore path (JSON preview then merge commit, ZIP archive commit, cancel drops the preview) with the worker ports mocked (IMP-180)
+  - [DONE] src/components/SpeciesDashboardScreen.tsx | 29.2% to 40.0% — stored block order, the up/down/top arrows, drag-drop reorder, the chore list/gantt switch across the lazy Gantt boundary, complete/open toggling, the open/done filter, calendar export and app-link copy, delete, the inline chore form, the calendar highlight, the palpation result buttons and the inline birth tray with the post-birth shift flag, plus the empty-species ready card (IMP-182)
+  - [DONE] src/components/PedigreeScreen.tsx | 39.2% to 73.6% — depth selector and the lighter 3-gen path, zoom steps/reset/Fit/keyboard, subject dropdown, ancestor drilling with the trail breadcrumb and Back, the lazy Gen 4+ branch probe and expand, the parent-assignment dialog (link candidate, cancel, create-and-link hand-off), and the print / share-card / blank-template previews (IMP-183)
+  - [DONE] src/components/HerdScreen.tsx | 37.3% to 57.5% — search across name, tattoo, variety and cage plus the clear/empty-state paths, the live filter tabs (For Sale, Withdrawal, Archived, Juniors), name/tattoo/newest-DOB/withdrawal sorts, select-all with a cancelled-then-confirmed batch delete, bulk archive/restore/growth-compare/clear, and the animal-page care-log form for weight, Health / Vet with a computed withdrawal clear date, BCS scores and palpation, including a refused save that keeps the draft, log delete and a 32-entry history with paging (IMP-185)
   - [TODO] src/components/EconomicsLedgerScreen.tsx (20.9%), src/components/JudgeNotebookScreen.tsx (24.7%), src/components/FeedLedgerScreen.tsx (33.7%) | Ledger-style tables — add a row, edit, delete and totals with handlers spied
   - [TODO] src/hooks/useBarnStore.ts | 30.8%, 1,775 uncovered — OWNED BY THE /engine AND USE-BARN CHATS. Do not edit the hook or write suites against it from this handoff; the modularity handoff carries it
   - [TODO] src/App.tsx and src/main.tsx | Boot-locked by BOOT_ENTRY_LOCK_CHECKSUMS; they stay at 0% by design. Do not weaken the lock to chase the number, and do not raise a floor that assumes they are covered
-  - [TODO] Ratchet checkpoint | Components are the only area still far under its ceiling: when src/components/** statements cross 42%, raise that floor to 40, and when storage statements cross 64%, raise storage to 63. Never raise a floor in a commit that adds no test
+  - [TODO] Ratchet checkpoint | Components are at 42/35/29/44 (measured 43.75/36.67/30.39/45.11); the next step is floor 43/36/30/45 once components statements cross 44%, and storage to 63 when its statements cross 64%. Never raise a floor in a commit that adds no test
 constraints:
   - "Honest tests only — no snapshot-only suites, no always-true assertions, no skipping a module because its branch is awkward; if a branch cannot run in jsdom (raster OCR, real WebRTC media), leave it uncovered and say so in the commit"
   - "No `as any` / `@ts-ignore` / `@ts-expect-error`; prefer a typed fixture over a cast, and delete a contrived test rather than casting around it"
@@ -46,5 +46,5 @@ environment:
   - "jsdom has no RTCPeerConnection, no PointerEvent constructor and a clientWidth of 0; the Gantt tests rely on the 560px track fallback and fire pointer events on window"
   - "Dependencies are not restored with the workspace; run npm ci from the committed lockfile before any gate"
   - "Report blockers as limitations, not passes — an unviewed UI change is not verified, and a gate that could not run is not green"
-verified: "tsc=pass | test=pass (1305) | build=pass | chunks=pass | improvements=pass (175 entries) | layers=0/0 | plans=pass | coverage=64.27/53.86/50.41/65.88"
-next_action: "Take ImportExportHubScreen (23.3%): mount it with the sample snapshot, walk JSON backup export, archive import preview and the restore confirm path with the file/zip helpers stubbed at the port layer. Backup and restore is the highest-stakes screen still under 25%, and it is the last one where an untested branch loses breeder data"
+verified: "tsc=pass | test=pass (1359) | build=pass | chunks=pass | improvements=pass (187 entries) | layers=0/0 | plans=pass | coverage=65.60/55.58/52.28/67.24"
+next_action: "Take the three ledger screens: Economics (20.9%), Judge (24.7%) and Feed (33.7%). Row add/edit/delete and the totals each screen derives are the value; handlers are spied, and the heavy lazy children are mocked at their boundary"

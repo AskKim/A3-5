@@ -1,0 +1,98 @@
+name: Reusable Branch Promotion
+
+# NOT WIRED in this repository (owner decision): promoting into `release` republishes the live
+# Pages site, which is the owner's call, never a CI side effect.
+#
+# The guard below refuses to write any branch named in `live-branches` unless the caller
+# explicitly opts in, so a mis-wired caller fails instead of republishing production.
+
+on:
+  workflow_call:
+    inputs:
+      source-branch:
+        description: Branch to promote from
+        type: string
+        default: "main"
+      target-branch:
+        description: Branch to promote into
+        type: string
+        default: "release"
+      strategy:
+        description: fast-forward, merge, or open-pr
+        type: string
+        default: "fast-forward"
+      live-branches:
+        description: Comma-separated branches that serve real users and need an explicit override
+        type: string
+        default: "release"
+      allow-live-target:
+        description: Permit writing a branch listed in live-branches
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Refuse Live Branch Unless Explicitly Allowed
+        shell: bash
+        env:
+          DST: ${{ inputs.target-branch }}
+          LIVE: ${{ inputs.live-branches }}
+          ALLOW_LIVE: ${{ inputs.allow-live-target }}
+        run: |
+          set -euo pipefail
+          if [ "$ALLOW_LIVE" = "true" ]; then
+            echo "allow-live-target is true; writing '$DST'."
+            exit 0
+          fi
+          IFS=',' read -r -a live <<< "$LIVE"
+          for branch in "${live[@]}"; do
+            branch="${branch// /}"
+            if [ "$branch" = "$DST" ]; then
+              echo "::error::Refusing to write '$DST': it is a live branch. Pass allow-live-target: true to override."
+              exit 1
+            fi
+          done
+
+      - name: Promote Source to Target Branch
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SRC: ${{ inputs.source-branch }}
+          DST: ${{ inputs.target-branch }}
+          STRATEGY: ${{ inputs.strategy }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin "$SRC" "$DST"
+          case "$STRATEGY" in
+            open-pr)
+              if ! gh pr create --base "$DST" --head "$SRC" \
+                --title "chore: promote $SRC to $DST" \
+                --body "Automated branch promotion."; then
+                gh pr view "$SRC" --json url --jq .url
+              fi
+              ;;
+            merge)
+              git checkout -B "$DST" "origin/$DST"
+              git merge --no-edit "origin/$SRC"
+              git push origin "$DST"
+              ;;
+            fast-forward)
+              git push origin "origin/${SRC}:refs/heads/${DST}"
+              ;;
+            *)
+              echo "::error::Unknown strategy '$STRATEGY' (expected fast-forward, merge or open-pr)."
+              exit 1
+              ;;
+          esac

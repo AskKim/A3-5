@@ -1,0 +1,98 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * The release runner's sweep-freshness bullet once read "Sweep freshness" while still naming
+ * `preflight-run-context.mjs`, a script that reports the phase-handoff fields and says nothing about
+ * whether the sweep actually finished. Whoever runs the release tail - human or agent - trusts the
+ * label and runs the command, so the two have to be checked against each other by a gate instead of
+ * by eye. These tests pin the bullet to the script, the flag, the reasons it promises, and the output
+ * shape a runner has to read.
+ */
+
+import { spawnSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+const ROOT = process.cwd();
+const RELEASE_CHECK_REL = 'prompts/preflight/uni/run/release-check.md';
+const SWEEP_SCRIPT_REL = 'prompts/preflight/uni/scripts/preflight-state.mjs';
+const PHASE_SCRIPT_REL = 'prompts/preflight/uni/scripts/preflight-run-context.mjs';
+
+/** Reasons the bullet promises will be absent; each must exist verbatim in the script it names. */
+const PROMISED_REASONS = [
+  'sweep_incomplete',
+  'phase_a_stale',
+  'phase_a_scope_delta',
+  'branch_mismatch',
+  'version_mismatch',
+] as const;
+
+const doc = readFileSync(join(ROOT, RELEASE_CHECK_REL), 'utf8');
+const sweepScriptSource = readFileSync(join(ROOT, SWEEP_SCRIPT_REL), 'utf8');
+
+/** The one bullet that claims to prove the sweep is fresh, however it is worded today. */
+function freshnessBullet(): string {
+  const bullet = doc
+    .split('\n')
+    .find((line) => /^\s*-\s+\*\*Sweep freshness:\*\*/.test(line));
+  expect(bullet, `${RELEASE_CHECK_REL} has no "Sweep freshness" bullet`).toBeDefined();
+  return bullet as string;
+}
+
+function scriptsNamedIn(line: string): string[] {
+  return [...line.matchAll(/prompts\/preflight\/uni\/scripts\/[A-Za-z0-9._-]+\.mjs/g)].map(
+    (match) => match[0]
+  );
+}
+
+describe('release runner — sweep freshness bullet', () => {
+  it('names the script that answers the question the label asks', () => {
+    const named = scriptsNamedIn(freshnessBullet());
+
+    expect(named).toContain(SWEEP_SCRIPT_REL);
+    // The exact drift this test exists for: a freshness claim backed by the phase-handoff report.
+    expect(named).not.toContain(PHASE_SCRIPT_REL);
+  });
+
+  it('names only scripts that exist', () => {
+    for (const rel of scriptsNamedIn(freshnessBullet())) {
+      expect(existsSync(join(ROOT, rel)), `${rel} is named but missing`).toBe(true);
+    }
+  });
+
+  it('asks for --require-sweep, without which an unfinished sweep still exits 0', () => {
+    expect(freshnessBullet()).toContain('--require-sweep');
+  });
+
+  it('promises only reasons the named script really reports', () => {
+    const bullet = freshnessBullet();
+
+    for (const reason of PROMISED_REASONS) {
+      expect(bullet, `bullet no longer promises ${reason}`).toContain(reason);
+      expect(
+        sweepScriptSource.includes(`'${reason}'`),
+        `${SWEEP_SCRIPT_REL} no longer emits ${reason}`
+      ).toBe(true);
+    }
+  });
+
+  it('names a command that really reports sweep completeness and blocked reasons', () => {
+    const result = spawnSync(process.execPath, [join(ROOT, SWEEP_SCRIPT_REL), '--require-sweep'], {
+      cwd: ROOT,
+      encoding: 'utf8',
+    });
+
+    // Exit code is deliberately not asserted: a stale state file is a legitimate 1 here, and the
+    // bullet tells the runner to read the payload rather than the status.
+    const payload = JSON.parse(result.stdout) as {
+      sweep?: { total: number; completed: number; missing: string[] };
+      blocked_reasons?: string[];
+    };
+
+    expect(payload.sweep, 'the named command reports no sweep block').toBeDefined();
+    expect(Array.isArray(payload.sweep?.missing)).toBe(true);
+    expect(Array.isArray(payload.blocked_reasons)).toBe(true);
+  });
+});

@@ -1,0 +1,237 @@
+name: Reusable Documentation Generators
+
+# Generated documentation that is cheap to produce and expensive to maintain by hand:
+#   types     — an exported-type reference for a directory
+#   routes    — a catalogue of the routes declared in the app
+#   adr-index — a table of the decision records on disk
+#   screens    — screenshots of a served build (uploaded, never committed)
+#
+# `commit-changes: false` is the default for every mode: the output is printed into the job summary
+# or uploaded as an artifact, and only a caller that says so writes it back.
+
+on:
+  workflow_call:
+    inputs:
+      mode:
+        description: types, routes, adr-index or screens
+        type: string
+        required: true
+      types-glob:
+        description: Directory scanned for exported types
+        type: string
+        default: "src/types"
+      routes-glob:
+        description: Directory scanned for route declarations
+        type: string
+        default: "src/app"
+      adr-dir:
+        description: Directory holding decision records
+        type: string
+        default: "docs/decisions"
+      adr-index-path:
+        description: Index file rewritten in adr-index mode
+        type: string
+        default: "docs/decisions/README.md"
+      output-path:
+        description: File written for types and routes when commit-changes is true
+        type: string
+        default: "docs/generated/REFERENCE.md"
+      screens-url:
+        description: URL screenshotted in screens mode
+        type: string
+        default: ""
+      screens-viewports:
+        description: Comma-separated width x height pairs
+        type: string
+        default: "390x844,1440x900"
+      commit-changes:
+        description: Write the generated output into the repository
+        type: boolean
+        default: false
+
+# Needed only by the `commit-changes: true` path; the default mode writes into the job summary or an
+# artifact and leaves the repository untouched.
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Type Reference
+        if: ${{ inputs.mode == 'types' }}
+        shell: bash
+        env:
+          TYPES_GLOB: ${{ inputs.types-glob }}
+          OUT: ${{ inputs.output-path }}
+        run: |
+          set -euo pipefail
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const root = process.env.TYPES_GLOB;
+            const files = [];
+            const walk = (p) => {
+              if (!fs.existsSync(p)) return;
+              if (fs.statSync(p).isDirectory()) for (const e of fs.readdirSync(p)) walk(path.join(p, e));
+              else if (/\.(ts|tsx)$/.test(p)) files.push(p);
+            };
+            walk(root);
+            if (!files.length) {
+              console.log(`No TypeScript files under ${root}; nothing generated.`);
+              process.exit(0);
+            }
+            const lines = ["| File | Export | Kind |", "| --- | --- | --- |"];
+            for (const f of files.sort()) {
+              const text = fs.readFileSync(f, "utf8");
+              for (const m of text.matchAll(/export\s+(?:interface|type|enum|class|const|function)\s+([A-Za-z0-9_]+)/g)) {
+                const kind = /export\s+interface/.test(text.slice(m.index, m.index + 30)) ? "interface"
+                  : /export\s+type/.test(text.slice(m.index, m.index + 25)) ? "type"
+                  : /export\s+enum/.test(text.slice(m.index, m.index + 25)) ? "enum"
+                  : /export\s+class/.test(text.slice(m.index, m.index + 25)) ? "class" : "value";
+                lines.push(`| \`${f}\` | \`${m[1]}\` | ${kind} |`);
+              }
+            }
+            const body = `${lines.join("\n")}\n`;
+            if (process.env.OUT) {
+              fs.mkdirSync(path.dirname(process.env.OUT), { recursive: true });
+              fs.writeFileSync(process.env.OUT, body);
+              console.log(`Wrote ${lines.length - 2} export(s) to ${process.env.OUT}`);
+            } else {
+              console.log(body);
+            }
+          '
+
+      - name: Route Catalog
+        if: ${{ inputs.mode == 'routes' }}
+        shell: bash
+        env:
+          ROUTES_GLOB: ${{ inputs.routes-glob }}
+          OUT: ${{ inputs.output-path }}
+        run: |
+          set -euo pipefail
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const root = process.env.ROUTES_GLOB;
+            const found = [];
+            const walk = (p) => {
+              if (!fs.existsSync(p)) return;
+              if (fs.statSync(p).isDirectory()) for (const e of fs.readdirSync(p)) walk(path.join(p, e));
+              else if (/\.(ts|tsx)$/.test(p)) {
+                const text = fs.readFileSync(p, "utf8");
+                for (const m of text.matchAll(/(?:path|to|href)\s*[:=]\s*["\x27](\/[^"\x27]*)["\x27]/g)) {
+                  found.push({ route: m[1], file: p });
+                }
+              }
+            };
+            walk(root);
+            const unique = [...new Map(found.map((r) => [r.route, r])).values()].sort((a, b) => a.route.localeCompare(b.route));
+            if (!unique.length) {
+              console.log(`No routes found under ${root}.`);
+              process.exit(0);
+            }
+            const body = ["| Route | Declared in |", "| --- | --- |", ...unique.map((r) => `| \`${r.route}\` | \`${r.file}\` |`)].join("\n") + "\n";
+            if (process.env.OUT) {
+              fs.mkdirSync(path.dirname(process.env.OUT), { recursive: true });
+              fs.writeFileSync(process.env.OUT, body);
+              console.log(`Wrote ${unique.length} route(s) to ${process.env.OUT}`);
+            } else {
+              console.log(body);
+            }
+          '
+
+      - name: ADR Index
+        if: ${{ inputs.mode == 'adr-index' }}
+        shell: bash
+        env:
+          ADR_DIR: ${{ inputs.adr-dir }}
+          INDEX: ${{ inputs.adr-index-path }}
+        run: |
+          set -euo pipefail
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const dir = process.env.ADR_DIR;
+            if (!fs.existsSync(dir)) { console.log(`No ${dir}; nothing indexed.`); process.exit(0); }
+            const records = fs.readdirSync(dir)
+              .filter((n) => /^\d{4}-.*\.md$/.test(n))
+              .sort();
+            if (!records.length) { console.log("No numbered records found."); process.exit(0); }
+            const rows = records.map((n) => {
+              const title = (fs.readFileSync(path.join(dir, n), "utf8").match(/^#\s+(.+)$/m) || [, n])[1].trim();
+              return `| [${n}](${n}) | ${title} |`;
+            });
+            const body = ["| Record | Title |", "| --- | --- |", ...rows].join("\n") + "\n";
+            console.log(`Indexed ${records.length} record(s):\n${body}`);
+            const index = process.env.INDEX;
+            if (!index) process.exit(0);
+            const start = "<!-- AUTO-DOC:adr:start -->";
+            const end = "<!-- AUTO-DOC:adr:end -->";
+            if (!fs.existsSync(index)) { fs.writeFileSync(index, `${start}\n${body}${end}\n`); console.log(`Created ${index}`); process.exit(0); }
+            const text = fs.readFileSync(index, "utf8");
+            const s = text.indexOf(start);
+            const e = text.indexOf(end);
+            if (s === -1 || e === -1) { console.log(`No adr markers in ${index}; left unchanged.`); process.exit(0); }
+            fs.writeFileSync(index, `${text.slice(0, s + start.length)}\n${body}${text.slice(e)}`);
+            console.log(`Rewrote the ADR block in ${index}.`);
+          '
+
+      - name: Screenshots
+        if: ${{ inputs.mode == 'screens' }}
+        shell: bash
+        env:
+          URL: ${{ inputs.screens-url }}
+          VIEWPORTS: ${{ inputs.screens-viewports }}
+        run: |
+          set -euo pipefail
+          if [ -z "$URL" ]; then echo "::error::screens needs screens-url"; exit 1; fi
+          if [ ! -d node_modules ]; then npm ci; fi
+          npx --yes playwright@1.49.x install --with-deps chromium
+          mkdir -p screenshots
+          node -e '
+            const { chromium } = require("playwright");
+            (async () => {
+              const browser = await chromium.launch();
+              for (const pair of process.env.VIEWPORTS.split(",")) {
+                const [w, h] = pair.trim().split("x").map(Number);
+                const page = await browser.newPage({ viewport: { width: w, height: h } });
+                await page.goto(process.env.URL, { waitUntil: "networkidle" });
+                await page.screenshot({ path: `screenshots/${w}x${h}.png`, fullPage: true });
+                console.log(`Captured ${w}x${h}`);
+                await page.close();
+              }
+              await browser.close();
+            })().catch((err) => { console.error(err); process.exit(1); });
+          '
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ inputs.mode == 'screens' }}
+        with:
+          name: screenshots
+          path: screenshots/
+          if-no-files-found: error
+
+      - name: Write Generated Output
+        if: ${{ inputs.commit-changes && (inputs.mode == 'types' || inputs.mode == 'routes' || inputs.mode == 'adr-index') }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git diff --quiet; then
+            echo "Generated docs already current."
+            exit 0
+          fi
+          git --no-pager diff --stat
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs
+          git commit -m "docs: regenerate generated references"
+          git push

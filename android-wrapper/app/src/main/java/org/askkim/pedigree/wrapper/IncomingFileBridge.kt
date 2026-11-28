@@ -31,7 +31,9 @@ class IncomingFileBridge(
         val action = intent.action ?: return
         if (action != Intent.ACTION_VIEW && action != Intent.ACTION_SEND) return
 
-        val uri: Uri? = when (action) {
+        // Explicitly non-null: an annotated `Uri?` would keep the elvis-guarded value nullable at
+        // every later use (the compiler will not smart-cast an explicitly nullable local).
+        val uri: Uri = when (action) {
             Intent.ACTION_VIEW -> intent.data
             else -> @Suppress("DEPRECATION") intent.getParcelableExtra(Intent.EXTRA_STREAM) as? Uri
         } ?: return

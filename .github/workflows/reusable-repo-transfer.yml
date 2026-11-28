@@ -1,0 +1,142 @@
+name: Reusable Repository Transfer
+
+# Three import/mirror modes that share one shape: a payload moves between repositories.
+#   flatten-zip    — unpack an uploaded archive and strip its wrapper directory
+#   sync-templates — report how a repository has drifted from its template
+#   mirror-push    — force a mirror into another remote
+#
+# The two modes that leave the repository need a token, which is `required: false` so the other
+# mode still runs without one. `dry-run` defaults to true: nothing is pushed until a caller says so.
+
+on:
+  workflow_call:
+    inputs:
+      mode:
+        description: flatten-zip, sync-templates or mirror-push
+        type: string
+        required: true
+      zip-path:
+        description: Archive to unpack in flatten-zip mode
+        type: string
+        default: ""
+      target-dir:
+        description: Destination directory for the unpacked tree
+        type: string
+        default: "."
+      strip-prefix:
+        description: Remove a single wrapper directory when the archive has exactly one
+        type: boolean
+        default: true
+      template-repo:
+        description: owner/name of the template repository, for sync-templates
+        type: string
+        default: ""
+      template-paths:
+        description: Comma-separated paths compared against the template
+        type: string
+        default: ".github"
+      mirror-url:
+        description: Remote to mirror into, for mirror-push
+        type: string
+        default: ""
+      mirror-ref:
+        description: Ref mirrored to the remote
+        type: string
+        default: "refs/heads/main:refs/heads/main"
+      token:
+        description: Token for the operation that leaves this repository
+        type: string
+        required: false
+        default: ""
+      dry-run:
+        description: Print what would change without writing
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Flatten the Uploaded Zip
+        if: ${{ inputs.mode == 'flatten-zip' }}
+        shell: bash
+        env:
+          ZIP: ${{ inputs.zip-path }}
+          TARGET: ${{ inputs.target-dir }}
+          STRIP: ${{ inputs.strip-prefix }}
+        run: |
+          set -euo pipefail
+          if [ -z "$ZIP" ] || [ ! -f "$ZIP" ]; then
+            echo "::error::flatten-zip needs an existing zip-path (got '${ZIP}')."
+            exit 1
+          fi
+          WORK=$(mktemp -d)
+          unzip -q "$ZIP" -d "$WORK"
+          mapfile -t ENTRIES < <(find "$WORK" -mindepth 1 -maxdepth 1 -printf '%f\n')
+          SRC="$WORK"
+          if [ "$STRIP" = "true" ] && [ "${#ENTRIES[@]}" -eq 1 ] && [ -d "$WORK/${ENTRIES[0]}" ]; then
+            SRC="$WORK/${ENTRIES[0]}"
+            echo "Stripping wrapper directory ${ENTRIES[0]}/"
+          fi
+          mkdir -p "$TARGET"
+          echo "Files to copy: $(find "$SRC" -type f | wc -l)"
+          cp -a "$SRC/." "$TARGET/"
+          rm -rf "$WORK"
+          git status --short | head -50
+
+      - name: Compare Against the Template
+        if: ${{ inputs.mode == 'sync-templates' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ inputs.token }}
+          TEMPLATE: ${{ inputs.template-repo }}
+          PATHS: ${{ inputs.template-paths }}
+        run: |
+          set -euo pipefail
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::sync-templates needs the token input; it stays unwired without one."
+            exit 1
+          fi
+          if [ -z "$TEMPLATE" ]; then echo "::error::sync-templates needs template-repo"; exit 1; fi
+          DRIFT=0
+          for P in ${PATHS//,/ }; do
+            LIST=$(gh api "repos/$TEMPLATE/contents/$P" --jq '.[]?|.path // empty' 2>/dev/null || true)
+            for FILE in $LIST; do
+              REMOTE=$(gh api "repos/$TEMPLATE/contents/$FILE" --jq '.content' 2>/dev/null | base64 -d || true)
+              if [ ! -f "$FILE" ]; then
+                echo "missing locally: $FILE"; DRIFT=$((DRIFT + 1)); continue
+              fi
+              if ! diff -q <(printf '%s' "$REMOTE") "$FILE" >/dev/null; then
+                echo "differs from template: $FILE"; DRIFT=$((DRIFT + 1))
+              fi
+            done
+          done
+          echo "Template drift: ${DRIFT} file(s)."
+          if [ "$DRIFT" -gt 0 ]; then echo "::warning::${DRIFT} file(s) drifted from ${TEMPLATE}"; fi
+
+      - name: Mirror to the Remote
+        if: ${{ inputs.mode == 'mirror-push' }}
+        shell: bash
+        env:
+          TOKEN: ${{ inputs.token }}
+          MIRROR: ${{ inputs.mirror-url }}
+          REF: ${{ inputs.mirror-ref }}
+          DRY_RUN: ${{ inputs.dry-run }}
+        run: |
+          set -euo pipefail
+          if [ -z "$MIRROR" ]; then echo "::error::mirror-push needs mirror-url"; exit 1; fi
+          if [ -z "$TOKEN" ]; then echo "::error::mirror-push needs the token input"; exit 1; fi
+          AUTHED=$(printf '%s' "$MIRROR" | sed -E "s#^https://#https://x-access-token:${TOKEN}@#")
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "dry-run: would push ${REF} to ${MIRROR}"
+            git ls-remote "$AUTHED" | head -5 || true
+            exit 0
+          fi
+          git push --force "$AUTHED" "$REF"

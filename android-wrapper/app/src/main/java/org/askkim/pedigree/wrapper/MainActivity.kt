@@ -160,6 +160,10 @@ class MainActivity : AppCompatActivity() {
         externalNavigationBridge.onOAuthRedirectIntent(intent)
         handleDiagnosticsShortcutIntent(intent)
         incomingFileBridge.handleIntent(intent)
+        resolveShortcutRoute(intent)?.let { route ->
+            activeStartUrl = "$ASSET_START_URL?route=$route"
+            webView?.loadUrl(activeStartUrl)
+        }
     }
 
     override fun onResume() {
@@ -211,6 +215,12 @@ class MainActivity : AppCompatActivity() {
         activeStartUrl = ASSET_START_URL
         activeOrigin = ASSET_ORIGIN
 
+        // A shortcut (or an external `pedigree://open?route=` link) opens a workspace instead of
+        // the landing screen. Only the names the PWA itself honours are forwarded.
+        resolveShortcutRoute(intent)?.let { route ->
+            activeStartUrl = "$ASSET_START_URL?route=$route"
+        }
+
         if (!BuildConfig.DEBUG) {
             return
         }
@@ -223,6 +233,13 @@ class MainActivity : AppCompatActivity() {
             activeStartUrl = overrideUrl
             activeOrigin = "https://$host" + if (uri.port != -1 && uri.port != 443) ":${uri.port}" else ""
         }
+    }
+
+    /** Pulls a `route` out of an OPEN_ROUTE intent, or null when it is not one we may forward. */
+    private fun resolveShortcutRoute(intent: Intent?): String? {
+        if (intent == null || intent.action != ACTION_OPEN_ROUTE) return null
+        val route = intent.data?.getQueryParameter("route")?.trim().orEmpty()
+        return if (DEEP_LINKABLE_ROUTES.contains(route)) route else null
     }
 
     private fun isAllowedDebugTargetUrl(candidate: String): Boolean {
@@ -873,6 +890,22 @@ class MainActivity : AppCompatActivity() {
         private const val KEY_DEBUG_TARGET_URL = "debug_target_url"
         private val BRIDGE_OBJECT_NAME = BuildConfig.BRIDGE_OBJECT_NAME
         private val ACTION_OPEN_DIAGNOSTICS = BuildConfig.ACTION_OPEN_DIAGNOSTICS
+        private const val ACTION_OPEN_ROUTE = "org.askkim.pedigree.wrapper.OPEN_ROUTE"
+
+        /** Mirrors `DEEP_LINKABLE_ROUTES` in `useBarnStore.ts`; keep the two lists in step. */
+        private val DEEP_LINKABLE_ROUTES = setOf(
+            "dashboard",
+            "herd",
+            "bench",
+            "breeding",
+            "pedigree",
+            "economics",
+            "reports",
+            "memo",
+            "journal",
+            "importExport",
+            "settings",
+        )
         private const val DEV_CORNER_DP = 80f
         private const val DEV_TAP_WINDOW_MS = 2_500L
         private const val DEV_TAP_THRESHOLD = 5

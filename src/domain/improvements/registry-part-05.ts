@@ -5020,6 +5020,369 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
   },
   {
     id: 'IMP-179',
+    title: 'Honour ?route= Deep Links and Ship Matching App Shortcuts',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'QR codes, app shortcuts and share targets all emit a ?route= deep link, but the app parsed it and then landed on the pinned species anyway — so every outward link silently went to the wrong screen.',
+    summary:
+      'A shared allowlist (\`src/domain/deepLinkRoutes.ts\`) names the eleven workspaces an outside link may open, and the boot deep-link branch now honours it instead of falling through to the pinned landing species. The allowlist is deliberately narrower than the route union: screens that need a preselected animal, cage or chore still arrive through their own parameter so a deleted record can be named. Both shortcut sets now use those names — three manifest shortcuts plus three Android long-press shortcuts whose OPEN_ROUTE intents append the validated query to the asset start URL. 4 domain cases cover the guard.',
+    files: [
+      'src/domain/deepLinkRoutes.ts',
+      'src/domain/__tests__/deepLinkRoutes.test.ts',
+      'src/hooks/useBarnStore.ts',
+      'vite.config.ts',
+      'android-wrapper/app/src/main/AndroidManifest.xml',
+      'android-wrapper/app/src/main/res/xml/shortcuts.xml',
+      'android-wrapper/app/src/main/res/values/strings.xml',
+      'android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/MainActivity.kt',
+      'docs/plans/handoff-platform-capabilities.yaml',
+      'EXTRACTION_INVENTORY.md',
+      'IMPROVEMENTS.md',
+      'MODULES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/domain/deepLinkRoutes.ts',
+        requiredSubstrings: ['DEEP_LINKABLE_ROUTE_NAMES', 'resolveDeepLinkableRouteName'],
+        rationale:
+          'One allowlist, one guard: a second list in the shell or in the manifest is how the two drift apart and a shortcut starts opening a screen that no longer exists.',
+      },
+      {
+        filePath: 'src/hooks/useBarnStore.ts',
+        requiredSubstrings: ['resolveDeepLinkableRouteName'],
+        rationale:
+          'If the boot branch stops consulting the guard, ?route= silently falls back to the pinned landing screen again — the exact bug this entry fixes.',
+      },
+      {
+        filePath: 'android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/MainActivity.kt',
+        requiredSubstrings: ['ACTION_OPEN_ROUTE', 'DEEP_LINKABLE_ROUTES'],
+        rationale:
+          'The shell must validate before it forwards: an unchecked route string reaches the WebView as a query the app may not understand.',
+      },
+    ],
+    restorePlaybook: [
+      'Keep the Kotlin DEEP_LINKABLE_ROUTES set in step with the TypeScript list; both carry a comment saying so.',
+      'Adding a route here means it must render with nothing preselected. Animal/cage/chore screens belong in the id-parameter branch, not this list.',
+    ],
+  },
+  {
+    id: 'IMP-180',
+    title: 'Cover the Import & Export Hub Backup and Restore Paths',
+    category: 'diagnostics-sync',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'The hub is where a breeder gets their barn out of the app and back in again, yet only the CSV exporter had ever executed: the JSON and ZIP downloads, the raw SQLite export, the encryption guard and the restore preview/confirm path were all untested, and a wrong filename or a wrong merge mode there loses or overwrites real records.',
+    summary:
+      'Adds `importExportHubBackupRestore.render.test.tsx` with the worker ports mocked: the timestamped full JSON backup writes a `pedigree-full-backup-*.json` chunk stream and records the export, the records-only backup strips photos and writes `pedigree-records-only-*.json`, the complete archive builds off-thread and is handed to the temp-OPFS downloader (walking the heavy-archive caution gate jsdom trips), the encrypted export refuses to run without a four-character passphrase, the raw SQLite export reports the fallback-mode error when the engine returns no bytes and downloads them with the right MIME when it does, and a dropped JSON backup opens the pre-restore inspector with merge impact before committing `onImportJson(text, "merge")`, a ZIP archive commits `onImportBackupArchive(bytes, name, mode)`, and Cancel drops the pending preview without importing. Hub coverage goes 23.3% → 44.4%; components rise to 39.6/31.5/26.5/41.0, so component floors move to 38/30/25/40. Totals 64.54/54.09/50.64/66.18 stay inside the global floors.',
+    files: [
+      'vitest.config.ts',
+      'src/components/__tests__/importExportHubBackupRestore.render.test.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ['thresholds:', "'src/components/**'", "'src/storage/**'"],
+        rationale:
+          'The newest entry owns the numbers so a later ratchet does not break this one; the shape check keeps the per-area threshold block itself from being deleted.',
+      },
+      {
+        filePath: 'src/components/__tests__/importExportHubBackupRestore.render.test.tsx',
+        requiredSubstrings: [
+          'downloadTextChunks',
+          'inspectBackupArchiveOffThread',
+          'Confirm & Merge Into Barn',
+        ],
+        rationale:
+          'The chunk downloader, the inspection worker and the confirm control are the three seams that make this a test of the hub contract rather than of the download or restore implementations.',
+      },
+    ],
+    restorePlaybook: [
+      'The hub renders one hidden file input per import route; the merge input is the first, the replace input the second. Fire `change` with a `File` built from real bytes so the handler reaches `readBlobAsText`.',
+      'Mock `offThreadWorkerClient` through `importOriginal` and override only the ZIP builders and `inspectBackupArchiveOffThread`: the nested importer and vault panels import the rest of that module and break on a partial mock.',
+      'jsdom reports a low-memory device, so a complete-archive click first shows the caution alert — click `Try .ZIP Export Anyway` before asserting the temp-OPFS download.',
+      'This repo has no jest-dom matchers: assert `(await screen.findByRole("status")).textContent` rather than `toHaveTextContent`.',
+    ],
+  },
+  {
+    id: 'IMP-181',
+    title: 'Say Which Plan a Chat Is Actually Working On',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'Several chats share one repo and one docs/plans directory. A PENDING list that cannot tell "nobody is on this" from "someone is mid-flight" makes it impossible to know which handoff is safe to pick up.',
+    summary:
+      'A plan file can carry a top-level \`held_by: <kebab-label>\` naming the chat that claimed it. The startup status block gains a third line, \`HELD: handoff-x (label)\`, and a held plan is removed from \`PENDING:\` because pending means nobody is on it. The line is omitted entirely when nothing is held, so a quiet turn costs no extra tokens. \`verify:plans\` now owns the marker: it fails on a malformed or empty label and on a hold left on a file with no open steps, and it prints held plans in its own summary.',
+    files: [
+      'GEMINI.md',
+      'prompts/master_system_prompt.md',
+      'scripts/verify-plans.ts',
+      'docs/plans/handoff-platform-capabilities.yaml',
+      'IMPROVEMENTS.md',
+      'MODULES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'scripts/verify-plans.ts',
+        requiredSubstrings: ['HELD_BY', 'held_by'],
+        rationale:
+          'The hold marker is only worth trusting if a malformed one fails a gate; otherwise a typo silently returns a claimed plan to PENDING.',
+      },
+      {
+        filePath: 'GEMINI.md',
+        requiredSubstrings: ['HELD:', 'held_by:'],
+        rationale:
+          'The status block is generated from this rule, not from memory: losing the HELD bullet loses the subsection on every future turn.',
+      },
+    ],
+    restorePlaybook: [
+      'Keep the HELD line conditional — printing an empty HELD: on every turn defeats its purpose.',
+      'A finished plan is deleted, not marked: a hold on a file with no open steps is a gate failure.',
+    ],
+  },
+  {
+    id: 'IMP-182',
+    title: 'Cover the Species Hub Blocks, Chore Views and Breeding Shortcuts',
+    category: 'diagnostics-sync',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'The species hub is the screen a breeder opens every morning, and the parts that were never executed are the parts they touch first: reordering the module cards, switching the chore list to the scheduler, and marking a palpation or a birth straight from the chore row. A regression in any of those silently removes a checkoff the whole task cascade depends on.',
+    summary:
+      'Adds `speciesDashboardHub.render.test.tsx` against the predefined sample barn with only the tasks, breeding and settings that matter swapped in. The stored block order drives the card order and the up/down/top arrows fire `onMoveHubBlock`; dragging one card onto another hands `onReorderHubBlocks` the reordered id list; the chore block switches to the lazily imported Gantt (stubbed at its own boundary) and back to the checklist, hiding the open/done filter while the scheduler is shown. The chore rows are then walked through complete/open toggling, the open/done filter, calendar export, app-link copy and delete; a new chore is saved through the inline form with its category and priority; a calendar highlight flips the filter and offers its dismiss control. The breeding shortcuts fire `onCompleteBreedingTask` for `palpated_positive` and `missed`, and the inline birth tray posts the live/stillborn counts with the post-birth shift flag before closing. SpeciesDashboardScreen goes 29.2% \u2192 40.0%; components rise to 40.3/32.1/27.5/41.7, so component floors move to 39/31/26/41. Totals 64.71/54.25/51.06/66.35 stay inside the global floors.',
+    files: [
+      'vitest.config.ts',
+      'src/components/__tests__/speciesDashboardHub.render.test.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ['thresholds:', "'src/components/**'", "'src/storage/**'"],
+        rationale:
+          'The newest entry owns the numbers so a later ratchet does not break this one; the shape check keeps the per-area threshold block itself from being deleted.',
+      },
+      {
+        filePath: 'src/components/__tests__/speciesDashboardHub.render.test.tsx',
+        requiredSubstrings: ['Chore view mode', 'Record ', 'onReorderHubBlocks'],
+        rationale:
+          'The view-mode trap (no list filter while the scheduler is shown), the birth tray control and the drag reorder callback are the three seams that make this a test of the hub contract rather than a mount smoke test.',
+      },
+    ],
+    restorePlaybook: [
+      'The Gantt child is mocked at `../BarnSchedulerGantt`: the boundary under test is the lazy/Suspense wrapper handing it the hub task list, and the scheduler has its own suites.',
+      'jsdom has no layout engine, so `Element.prototype.scrollIntoView` is stubbed once for the calendar-highlight test instead of wrapping it in a cast.',
+      'The feed block heading is `Feed Inventory & Lot Ledger (n)` while its reorder group says `Feed & Lot Ledger` — address the section by the heading and the arrows by the group label.',
+      'Two `Add Testing Data` buttons exist on an empty hub (the ready card and the settings section); take the first rather than assuming a unique name.',
+    ],
+  },
+  {
+    id: 'IMP-183',
+    title: 'Cover the Pedigree Explorer Depth, Zoom and Parent Assignment',
+    category: 'diagnostics-sync',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'The pedigree chart is the record breeders use to prove lineage, and the controls that build it had never been executed: the depth switcher, the zoom frame, the drill-down trail and the dialog that fills a missing parent. A wrong parent linked into the wrong slot is a data error that spreads through every descendant pedigree.',
+    summary:
+      'Adds `pedigreeExplorer.render.test.tsx` against a small explicit five-animal chain (Kit ← Atlas/Clover, Cedar behind Atlas, Bramble behind Cedar, one unrelated male) so every slot the assertions touch is known. The depth selector reports 4 and 6 generations and the 5-gen view offers and fires `Use 3-Gen (Lighter)`; the 7-gen view explains its on-demand sheets. Zoom steps 100% → 115% → 130% → back, resets through the percentage label, fits to the 240px floor jsdom reports and follows the region keyboard (`0`, `+`, arrows). The subject dropdown calls `onSelectSubject`, clicking an ancestor card drills in and shows the `Pedigree trail` breadcrumb with a Back control, and the root card opens the animal in the herd. At four generations the screen probes the Gen-3 ancestors through `onCheckPedigreeBranchesHaveAncestors`, hydrates the neighbourhood, and the branch toggle fetches the deeper neighbourhood before flipping to `Collapse generation 4 plus ancestors`. The parent dialog links a chosen candidate into the empty dam-sire slot through `onSaveAnimal`, cancels cleanly, and hands off to the create-and-link editor. Print, share-card and blank-template previews open with their real documents, and an animal-less species still reaches the blank template. PedigreeScreen goes 39.2% → 73.6%; components rise to 42.6/34.3/28.8/44.0, so component floors move to 41/33/27/43. Totals 65.30/54.91/51.63/66.95 stay inside the global floors.',
+    files: [
+      'vitest.config.ts',
+      'src/components/__tests__/pedigreeExplorer.render.test.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ['thresholds:', "'src/components/**'"],
+        rationale:
+          'The floors this entry earned are now pinned by the newest entry; keeping only the shape here means the next ratchet cannot be blocked by a stale number while the pedigree suite still has to stay in place.',
+      },
+      {
+        filePath: 'src/components/__tests__/pedigreeExplorer.render.test.tsx',
+        requiredSubstrings: ['Assign Parent', 'Expand generation 4 plus ancestors', 'Zoom in pedigree'],
+        rationale:
+          'The parent dialog, the lazy branch boundary and the zoom contract are the three seams that make this a test of the explorer rather than another mount smoke test.',
+      },
+    ],
+    restorePlaybook: [
+      'The herd is a hand-built chain so every slot is predictable; the subject must carry both `sireId` and `damId` or the chart renders only the root card and every slot turns into a Link button at generation 1.',
+      'Gen-3 ancestors come from the depth-3 neighbourhood probe: with `onLoadPedigreeNeighborhood` supplied, the map is walked breadth-first to depth 3, so only a slot that has a real animal produces a branch toggle that can fetch.',
+      '`FounderAndHeritabilityPanel` is mocked at its lazy boundary; it has its own suite and its tables would double every name in the document.',
+      'jsdom reports a zero-width viewport, so Fit clamps to the 240px minimum and the label lands on 22% for the 3-generation canvas.',
+    ],
+  },
+  {
+    id: 'IMP-184',
+    title: 'Leave the Standalone Engine Package Unbuilt Until a Project Needs It',
+    category: 'ci-tooling',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'The next project does not need the framework gutted out of this repo, so packaging it now would buy ceremony without a consumer — while the readiness work that makes extraction cheap later is already done and gated.',
+    summary:
+      'Owner decision: \`/engine\` stays in-tree and unbuilt until a project actually consumes it. What survives the deferral is the proof, not the intent — \`verify:extraction\` still compiles the three framework layers with the domain, app, storage, hooks and component directories absent, and \`verify:layers\` still keeps the import direction one-way with an empty allowlist and 0/0 component-to-storage coupling. Extraction later is therefore a packaging task against a tree that already refuses reach-backs, not another modularity pass. The modularity handoff is closed with this entry as its record.',
+    files: [
+      'ROADMAP.md',
+      'scripts/rehearse-engine-extraction.ts',
+      'scripts/verify-layers.ts',
+      'IMPROVEMENTS.md',
+      'MODULES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'ROADMAP.md',
+        requiredSubstrings: ['Deferred by owner'],
+        rationale:
+          'The decision has to be readable where the next planner looks, otherwise the deferral gets re-litigated as an unfinished TODO.',
+      },
+      {
+        filePath: 'scripts/rehearse-engine-extraction.ts',
+        requiredSubstrings: ['verify'],
+        rationale:
+          'The deferral keeps its value only while the isolation gate keeps running; removing that gate would make the extraction estimate a guess again.',
+      },
+    ],
+    restorePlaybook: [
+      'Un-defer by creating the package against the gated tree, not by relaxing a layer rule to make the move fit.',
+      'If the gate is ever deleted, expect extraction to surface reach-backs that were previously impossible to introduce.',
+    ],
+  },
+  {
+    id: 'IMP-185',
+    title: 'Pin A One-Line Chat Status In AGENTS.md',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'The owner tracks this work from the chat title on a phone, where a long, stale or missing title means re-reading a whole reply to learn what is happening. Nothing in the repo said what that line should contain, so it drifted with each turn and each chat.',
+    summary:
+      'Adds `AGENTS.md` §7 (`Chat Title Status Line (Required)`): every reply opens with `STATUS: <state of the work now>` after `ALIGNED` and the `GEMINI.md` pending/held line, capped at 45 characters total — one line that fits roughly two-thirds of a phone screen and is paste-ready as the chat name. It has to describe the present step or patch, be rewritten whenever the work moves, keep a commit SHA only when the SHA is the only useful fact, and be omitted exactly where the other status lines are omitted (import-only fast-boot, read-only Q&A, inline completions, handoff-only requests). The rule lives in the binding rules file so it survives chats that never see this conversation.',
+    files: [
+      'AGENTS.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'AGENTS.md',
+        requiredSubstrings: [
+          '## 7. Chat Title Status Line (Required)',
+          'STATUS: <state of the work now>',
+          '≤ 45 characters',
+        ],
+        rationale:
+          'Without the heading, the length cap and the literal `STATUS:` shape, the line degrades back to long, stale, unlabelled prose that cannot be pasted into a chat title.',
+      },
+    ],
+    restorePlaybook: [
+      'The line belongs after `ALIGNED` and the `GEMINI.md` pending status, not before them: those two are asserted by the master prompt and by existing tests, while this line is a presentation convention.',
+      'The 45-character cap is a phone-width budget, not a style preference — a longer line is truncated in the chat title on the owner’s device and loses the part that says what is happening.',
+      'Rewriting on movement is the point: a line left unchanged after the work moved is worse than no line, because it reports a finished step as current.',
+    ],
+  },
+  {
+    id: 'IMP-186',
+    title: 'Close Every Reply With The Next Owner Action',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'A reply that ends on a summary leaves the owner to work out whether anything is waiting on them — a token to add, a run to check, a decision to make — and the honest answer was usually buried in the middle of the prose or missing entirely.',
+    summary:
+      'Adds `AGENTS.md` §8 (`Turn-End Handoff Line (Required)`): every reply’s last line is `Need from you: <one concrete action, decision or answer>`, or `Need from you: nothing.` when no input is needed. The line must name the single blocking item (a yes/no, a secret for Settings → Secrets, a button in the GitHub UI, a device to test on, the next request to type), mark the rest optional rather than listing chores, and never end on "let me know if…". It stays distinct from the `STATUS:` chat-title line at the top (§7) and the `GEMINI.md` pending/held line, which report state rather than the owner’s next move.',
+    files: [
+      'AGENTS.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'AGENTS.md',
+        requiredSubstrings: [
+          '## 8. Turn-End Handoff Line (Required)',
+          'Need from you: <one concrete action, decision or answer>',
+          'Need from you: nothing.',
+        ],
+        rationale:
+          'The heading and both literal forms are the whole rule; without the `nothing.` case, models pad a finished job with invented asks, and without the concrete form they revert to "let me know".',
+      },
+    ],
+    restorePlaybook: [
+      'Three separate lines, three separate jobs — `STATUS:` (now), `PENDING:`/`HELD:` (plan state), `Need from you:` (next owner action). Collapsing them is how the next-action line disappears again.',
+      '`Need from you: nothing.` is a valid, expected ending; a rule that only allows asks produces busywork on finished tasks.',
+      'State the blocking item first: a list of options at the end of a long reply is read as optional, and the real blocker gets skipped.',
+    ],
+  },
+  {
+    id: 'IMP-187',
+    title: 'Cover the Herd Registry Toolbar, Bulk Actions and Cage-Side Care Log',
+    category: 'diagnostics-sync',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'The herd list is the screen a breeder works in every day: the search box decides which animal is found, the bulk bar decides which records are archived or deleted, and the cage-side form is the only place a weight or a medication withdrawal enters the barn. None of those controls had been executed, so a search that quietly missed a field or a delete confirmation that skipped a step would have shipped unseen.',
+    summary:
+      'Adds herdRegistry.render.test.tsx against four explicit rabbits (a For-Sale doe with two weigh-ins and a withdrawal, a buck needing attention with a shorter withdrawal, a junior and an archived doe). Search matches name, tattoo, variety and cage, clears through the inline X, and the empty state offers Clear Search. The live tabs report All 4, Bucks 1, Does 3, Juniors 1, Active 3, For Sale 1, Withdrawal 2 and Archived 1, and the For-Sale Catalog button appears only while stock exists. Sorts cover name, tattoo, newest DOB and Withdrawal Clear Date ordering. Bulk coverage selects all shown rows, cancels a Delete Selected confirmation before confirming the four-animal delete, then archives, restores, opens growth compare and clears a single checked animal. On the animal page the suite records a weight check (parsed through the species weight unit), a Health / Vet entry with medication, dosage, route and a computed withdrawal clear date, a Health Score / BCS entry, and a palpation with its offspring estimate; a refused save keeps the form and its values open, Cancel discards the draft, a delete button removes a log, and a 32-entry history pages through Show Next 30. The profile also restores an archived animal and resolves a needs-attention flag. HerdScreen goes 37.3% to 57.5% statements (lines 56.8%, branches 45.8%); components rise to 43.7/36.7/30.4/45.1, so component floors move to 42/35/29/44. Totals 65.60/55.58/52.28/67.24 stay inside the global floors.',
+    files: [
+      'vitest.config.ts',
+      'src/components/__tests__/herdRegistry.render.test.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ['statements: 42', 'branches: 35', 'functions: 29', 'lines: 44'],
+        rationale:
+          'This entry carries the current component floors; without them the herd suite could be deleted while the gate still passed at the old, lower numbers.',
+      },
+      {
+        filePath: 'src/components/__tests__/herdRegistry.render.test.tsx',
+        requiredSubstrings: ['Select All Shown', 'Confirm Delete (4)', 'Save Entry', 'Withdrawal (2)'],
+        rationale:
+          'The select-all path, the two-step delete, the care-log submit and the withdrawal filter are the four contracts this suite exists to protect.',
+      },
+    ],
+    restorePlaybook: [
+      'The care-log form is only on the animal page, so the tests render with selectedAnimalId set and the herdById map carrying that id; without the map entry the list view renders instead.',
+      'The weight assertion derives its expected grams through resolveSpeciesWeightUnit so a species-level unit override does not silently change the expectation; the input label carries the short unit.',
+      'Number inputs declare min and max (withdrawal 365, FAMACHA 5), and jsdom blocks an out-of-range submit before the handler runs, so clamp behaviour is asserted through valid values rather than values the browser refuses to submit.',
+      'Row order is read from the row buttons in document order; the log delete button is picked by index, so the fixture log array is the source of truth for which id is expected.',
+    ],
+  },
+
+  {
+    id: 'IMP-188',
     title: 'Exempt the Identity the Repository Declares for Itself From the PII Scan',
     category: 'workflow-polish',
     release: 'alpha-3',
@@ -5029,7 +5392,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'The hygiene and preflight checks require every human name, email and personal handle to be scrubbed, but the repository has to author its own commits as somebody: a future audit following `core-hygiene.md` Track B literally would redact the maintainer identity, rewrite authorship, or report the owner as a PII finding, and hardcoding one maintainer inside a reusable prompt would make every other repository exempt the wrong person.',
     summary:
-      'Adds Track B item 0 to `prompts/preflight/uni/run/core-hygiene.md`: the repository declares its own author identity in `package.json` `author`, and that declared identity is deliberate public attribution rather than PII, so it must not be flagged, anonymized or stripped from the git config, commit authors, trailer lines or the docs that cite it, and the remediation phase may not rewrite existing authorship. `@users.noreply.github.com` is GitHub\'s privacy relay, so no private mailbox is exposed. The carve-out is expressed as a field reference, never as a name, so the same prompt stays correct in a repository with a different owner. The exemption is scoped to the repository\'s own declared author: third-party names, addresses and handles stay in scope. Preflight does not restate it: those steps point at this prompt instead (IMP-181), so the exemption is written once, and PRM-008\'s invariants require both the exemption and the `package.json` `author` reference, so restoring the prompt cannot silently drop either.',
+      'Adds Track B item 0 to `prompts/preflight/uni/run/core-hygiene.md`: the repository declares its own author identity in `package.json` `author`, and that declared identity is deliberate public attribution rather than PII, so it must not be flagged, anonymized or stripped from the git config, commit authors, trailer lines or the docs that cite it, and the remediation phase may not rewrite existing authorship. `@users.noreply.github.com` is GitHub\'s privacy relay, so no private mailbox is exposed. The carve-out is expressed as a field reference, never as a name, so the same prompt stays correct in a repository with a different owner. The exemption is scoped to the repository\'s own declared author: third-party names, addresses and handles stay in scope. Preflight does not restate it: those steps point at this prompt instead (IMP-190), so the exemption is written once, and PRM-008\'s invariants require both the exemption and the `package.json` `author` reference, so restoring the prompt cannot silently drop either.',
     files: [
       'package.json',
       'prompts/preflight/uni/run/core-hygiene.md',
@@ -5066,8 +5429,9 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'The carve-out is repeated in three preflight files because each one is read on its own; if the exemption wording changes, update `core-hygiene.md` and all three together.',
     ],
   },
+
   {
-    id: 'IMP-180',
+    id: 'IMP-189',
     title: 'Scan for Real Addresses and Contributor Identity, Not Just Names',
     category: 'workflow-polish',
     release: 'alpha-3',
@@ -5077,7 +5441,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'Every check that guarded identity said only "personal legal names", so a street line, PO box, hometown, county or postal code — the owner\'s or a contributor\'s — could be committed without any check calling it PII, even though a real city/state pair identifies a person as plainly as a name does.',
     summary:
-      'Every place that said legal names now also names real postal addresses, including real city/state/region/postal-code references, and says so for the owner and for any contributor: `core-hygiene.md` Track B (item 0 adds that addresses are never exempt, item 2 treats a real place name as a finding even with no street line, item 3 covers a contributor\'s name, remediation forbids swapping one real address for another); the preflight steps stopped restating any of it in the same change (IMP-181), so this list is the only copy. Clearly synthetic placeholders (`123 Sample St, Anytown, ST 00000`, `Sample City`, `555-0100`) are named as the expected form, so fixtures and docs have somewhere safe to point.',
+      'Every place that said legal names now also names real postal addresses, including real city/state/region/postal-code references, and says so for the owner and for any contributor: `core-hygiene.md` Track B (item 0 adds that addresses are never exempt, item 2 treats a real place name as a finding even with no street line, item 3 covers a contributor\'s name, remediation forbids swapping one real address for another); the preflight steps stopped restating any of it in the same change (IMP-190), so this list is the only copy. Clearly synthetic placeholders (`123 Sample St, Anytown, ST 00000`, `Sample City`, `555-0100`) are named as the expected form, so fixtures and docs have somewhere safe to point.',
     files: [
       'prompts/preflight/uni/run/core-hygiene.md',
       'prompts/preflight/uni/run/audit.md',
@@ -5105,8 +5469,9 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'The preamble exists twice (`pf-launcher-uni.md` and its clean template) because `preflight:lint` compares them; edit both or the reset path silently reverts the rule.',
     ],
   },
+
   {
-    id: 'IMP-181',
+    id: 'IMP-190',
     title: 'One Hygiene List, With Preflight Pointing at It',
     category: 'workflow-polish',
     release: 'alpha-3',
@@ -5178,8 +5543,9 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       '`preflight:lint` compares `pf-launcher-uni.md` and `templates/pf-launcher-uni-clean.md`; edit both preambles together or the reset path wins.',
     ],
   },
+
   {
-    id: 'IMP-182',
+    id: 'IMP-191',
     title: 'Keep the PII Scan on Committed Content, Not User Records',
     category: 'workflow-polish',
     release: 'alpha-3',
@@ -5215,8 +5581,9 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'The shipped sample dataset stays fictional: named rabbitries, farms and animals that do not exist, never a real breeder\'s records with the names swapped.',
     ],
   },
+
   {
-    id: 'IMP-184',
+    id: 'IMP-192',
     title: 'Move the Hygiene Rules Into the Sweep as a Step, and Take the Audit Off the Release Track',
     category: 'workflow-polish',
     release: 'alpha-3',
@@ -5226,7 +5593,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'The hygiene rules were a standalone prompt in `prompts/` that nothing enforced: only preflight pointed at them, and the one step that applied them (`attribution-audit`) sat on the release track, so an ordinary sweep never ran it — and this project has no release to trigger it. A rule that protects people cannot depend on a trigger that never fires.',
     summary:
-      '`prompts/core_hygiene.md` becomes `prompts/preflight/uni/run/core-hygiene.md`, wired as the `core-hygiene` REUSABLE Phase A sweep step with a mate readme, so every sweep executes it and `preflight-lint` fails if either half disappears. `attribution-audit` loses its `track: release`, so attribution and hygiene run on the sweep instead of waiting for a release that does not exist. The rules are unchanged and still the single copy; the pointer lines in the audit step, the release check, the human review and the launcher now name the step path. The in-app Prompts Directory only globbed top-level `/prompts/*`, so this prompt briefly left that screen; `IMP-185` widened the directory to the whole `/prompts` tree, so it is listed there again by path.',
+      '`prompts/core_hygiene.md` becomes `prompts/preflight/uni/run/core-hygiene.md`, wired as the `core-hygiene` REUSABLE Phase A sweep step with a mate readme, so every sweep executes it and `preflight-lint` fails if either half disappears. `attribution-audit` loses its `track: release`, so attribution and hygiene run on the sweep instead of waiting for a release that does not exist. The rules are unchanged and still the single copy; the pointer lines in the audit step, the release check, the human review and the launcher now name the step path. The in-app Prompts Directory only globbed top-level `/prompts/*`, so this prompt briefly left that screen; `IMP-193` widened the directory to the whole `/prompts` tree, so it is listed there again by path.',
     files: [
       'prompts/preflight/uni/run/core-hygiene.md',
       'prompts/preflight/uni/run/read/core-hygiene-readme.md',
@@ -5278,12 +5645,13 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     restorePlaybook: [
       'The step must stay REUSABLE and on the preflight track. Moving it back to `track: release` is exactly how it stopped running in the first place.',
       'If `preflight:lint` reports a missing mate readme, restore `prompts/preflight/uni/run/read/core-hygiene-readme.md` — never delete the step to clear the error.',
-      'Do not move the prompt back to top-level `/prompts/` for visibility: the Prompts Directory lists the whole tree (`IMP-185`), and top level would still lose the lint and wiring guarantees.',
+      'Do not move the prompt back to top-level `/prompts/` for visibility: the Prompts Directory lists the whole tree (`IMP-193`), and top level would still lose the lint and wiring guarantees.',
       'Run `npm run preflight:gen -- --write` after any manifest edit: the launcher, release runner, wiring table and clean template are all rendered from it, and `preflight:lint` fails on drift.',
     ],
   },
+
   {
-    id: 'IMP-185',
+    id: 'IMP-193',
     title: 'List Every Prompt in the Directory, Including the Preflight Step Library',
     category: 'workflow-polish',
     release: 'alpha-3',
@@ -5336,8 +5704,9 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'If a new preflight file deserves better copy than the fallback, add a `CURATED_PROMPT_DESCRIPTIONS` entry keyed by its full `relativePath` (`prompts/preflight/uni/…`).',
     ],
   },
+
   {
-    id: 'IMP-186',
+    id: 'IMP-194',
     title: 'Nest the Whole Preflight Under prompts/preflight/uni and Rename run-uni to run',
     category: 'workflow-polish',
     release: 'alpha-3',

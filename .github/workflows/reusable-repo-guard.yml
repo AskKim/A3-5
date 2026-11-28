@@ -1,0 +1,203 @@
+name: Reusable Repo Guardrail
+
+# PR-only by design: protected-path enforcement depends on a pull-request label, so a push
+# would fail every commit that touches `android-wrapper/`. Read-only: every check inspects the
+# diff or the tree, so the token stays at `contents: read` and no caller has to grant more.
+
+on:
+  workflow_call:
+    inputs:
+      protected-paths:
+        description: >-
+          Comma-separated globs protected from deletion or unauthorized edits. `*-wrapper/**`
+          covers every native shell (Android today, plus the iOS/iPadOS-tablet/Windows
+          placeholders) without needing an edit when a new one is added.
+        type: string
+        default: "*-wrapper/**,.github/workflows/**,LICENSE"
+      allow-label:
+        description: PR label required to modify protected paths
+        type: string
+        default: "allow-infra-edit"
+      banned-globs:
+        description: Comma-separated globs disallowed in repository commits
+        type: string
+        default: "**/*.zip,**/*.bak,**/.DS_Store,**/Thumbs.db,**/tmp/**"
+      confinement-dirs:
+        description: >-
+          Native wrapper directories that must hold zero domain logic. A `*` expands against
+          top-level directory names, so `*-wrapper` picks up future shells automatically.
+        type: string
+        default: "*-wrapper"
+      check-confinement:
+        description: Enforce that domain logic stays inside src/ and wrappers stay pure containers
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  guard:
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    env:
+      NODE_OPTIONS: "--max-old-space-size=1024"
+    steps:
+      - name: Checkout Shallow Diff
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Enforce Protected Paths & Banned Globs
+        shell: bash
+        env:
+          PROTECTED_PATHS: ${{ inputs.protected-paths }}
+          ALLOW_LABEL: ${{ inputs.allow-label }}
+          BANNED_GLOBS: ${{ inputs.banned-globs }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: |
+          BASE="HEAD~1"
+          if [ -n "$GITHUB_BASE_REF" ]; then
+            git fetch --no-tags --depth=1 origin "$GITHUB_BASE_REF" >/dev/null 2>&1 || true
+            if git rev-parse --verify "origin/${GITHUB_BASE_REF}" >/dev/null 2>&1; then
+              BASE="origin/${GITHUB_BASE_REF}"
+            fi
+          fi
+          export BASE
+          node -e '
+            const { execSync } = require("child_process");
+            const diff = execSync(`git diff --name-status ${process.env.BASE} HEAD`, { encoding: "utf8" }).trim();
+            if (!diff) process.exit(0);
+
+            // Glob -> RegExp with real `**` semantics: `**/` spans zero or more directories,
+            // a trailing `/**` also matches the directory itself, and `*` never crosses a `/`.
+            const globToRegExp = (glob) => {
+              const parts = [];
+              for (let i = 0; i < glob.length; i++) {
+                const c = glob[i];
+                if (c === "*") {
+                  if (glob[i + 1] === "*") {
+                    const atSegmentStart = i === 0 || glob[i - 1] === "/";
+                    const atEnd = i + 2 === glob.length;
+                    const followedBySlash = glob[i + 2] === "/";
+                    if (atSegmentStart && atEnd) {
+                      if (parts[parts.length - 1] === "/") parts.pop();
+                      parts.push("(?:/.*)?");
+                      i += 1;
+                    } else if (atSegmentStart && followedBySlash) {
+                      parts.push("(?:[^/]+/)*");
+                      i += 2;
+                    } else {
+                      parts.push(".*");
+                      i += 1;
+                    }
+                  } else {
+                    parts.push("[^/]*");
+                  }
+                } else if (c === "?") {
+                  parts.push("[^/]");
+                } else if ("\\^$.|+()[]{}".includes(c)) {
+                  parts.push("\\" + c);
+                } else {
+                  parts.push(c);
+                }
+              }
+              return new RegExp("^" + parts.join("") + "$");
+            };
+
+            const protectedRe = process.env.PROTECTED_PATHS.split(",").map(g => g.trim()).filter(Boolean).map(globToRegExp);
+            const bannedRe = process.env.BANNED_GLOBS.split(",").map(g => g.trim()).filter(Boolean).map(globToRegExp);
+            const labels = (process.env.PR_LABELS || "").split(",").map(l => l.trim());
+            const hasOverride = labels.includes(process.env.ALLOW_LABEL);
+
+            const violations = [];
+            for (const line of diff.split("\n")) {
+              const [status, ...rest] = line.split("\t");
+              const file = rest[rest.length - 1];
+              if (!file) continue;
+              if (!hasOverride && protectedRe.some((r) => r.test(file))) {
+                violations.push(`Protected path touched without "${process.env.ALLOW_LABEL}": [${status}] ${file}`);
+              }
+              if (!status.startsWith("D") && bannedRe.some((r) => r.test(file))) {
+                violations.push(`Banned file pattern added/modified: ${file}`);
+              }
+            }
+            if (violations.length) {
+              console.error(violations.join("\n"));
+              process.exit(1);
+            }
+          '
+
+      - name: Enforce Wrapper Domain Confinement
+        if: ${{ inputs.check-confinement }}
+        shell: bash
+        env:
+          CONFINEMENT_DIRS: ${{ inputs.confinement-dirs }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            // A `*` entry expands against top-level directories, so `*-wrapper` covers every
+            // native shell without a config edit when a new one appears.
+            const expand = (entry) => {
+              if (!entry.includes("*")) return fs.existsSync(entry) ? [entry] : [];
+              const [prefix, suffix] = entry.split("*");
+              return fs.readdirSync(".", { withFileTypes: true })
+                .filter((e) => e.isDirectory() && e.name.startsWith(prefix) && e.name.endsWith(suffix))
+                .map((e) => e.name);
+            };
+            const dirs = process.env.CONFINEMENT_DIRS.split(",").map(s => s.trim()).filter(Boolean).flatMap(expand);
+            const errors = [];
+            const nativeExts = new Set([".kt", ".java", ".swift", ".m", ".mm"]);
+            const scriptExts = new Set([".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"]);
+            const skipDirs = new Set(["node_modules", ".gradle", "build", ".git"]);
+            // `src/` covers path-style imports (TS/Swift); `.src.` covers dotted package imports
+            // (Kotlin/Java) that mirror the app source tree.
+            const appImport = /(@engine\/|@\/|(^|[^.\w])src\/|\.src\.|\.\.\/src)/;
+
+            const walk = (dir, visit) => {
+              if (!fs.existsSync(dir)) return;
+              for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+                if (skipDirs.has(entry.name)) continue;
+                const full = path.join(dir, entry.name);
+                if (entry.isDirectory()) walk(full, visit);
+                else visit(full);
+              }
+            };
+
+            // Wrappers are pure containers: native host code only, no app imports, no domain logic.
+            for (const dir of dirs) {
+              walk(dir, (file) => {
+                const ext = path.extname(file);
+                if (scriptExts.has(ext)) {
+                  errors.push(`Domain logic outside src/: ${file} (wrappers are pure containers)`);
+                  return;
+                }
+                if (!nativeExts.has(ext)) return;
+                const text = fs.readFileSync(file, "utf8");
+                for (const line of text.split("\n")) {
+                  if (!/^\s*import\s/.test(line)) continue;
+                  if (appImport.test(line)) errors.push(`Wrapper imports app source: ${file} -> ${line.trim()}`);
+                }
+              });
+            }
+
+            // The PWA never imports wrapper code. Paths may still be *mentioned* as data
+            // (the improvements registry lists wrapper files), so only import syntax counts.
+            const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            walk("src", (file) => {
+              if (!/\.(ts|tsx|js|jsx|mjs|cjs)$/.test(file)) return;
+              const text = fs.readFileSync(file, "utf8");
+              for (const dir of dirs) {
+                const re = new RegExp(`(from\\s+|import\\s*\\(|require\\s*\\()\\s*[\\x22\\x27][^\\x22\\x27]*${esc(dir)}`);
+                if (re.test(text)) errors.push(`PWA imports wrapper code: ${file} -> ${dir}`);
+              }
+            });
+
+            if (errors.length) {
+              console.error(errors.join("\n"));
+              process.exit(1);
+            }
+            console.log(`Confinement OK: ${dirs.join(", ")} hold no domain logic; src/ imports no wrapper code.`);
+          '

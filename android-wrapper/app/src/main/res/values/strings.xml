@@ -10,6 +10,13 @@
     <string name="file_picker_unavailable">No file picker available on this device</string>
     <string name="print_unavailable">Printing is unavailable on this device</string>
     <string name="external_link_unavailable">No app available to open this link</string>
+    <string name="shortcut_dashboard_short">Dashboard</string>
+    <string name="shortcut_dashboard_long">Open the today dashboard</string>
+    <string name="shortcut_herd_short">Herd</string>
+    <string name="shortcut_herd_long">Open the herd roster</string>
+    <string name="shortcut_files_short">Files</string>
+    <string name="shortcut_files_long">Import or export a backup</string>
+    <string name="shortcut_action_open_route">org.askkim.pedigree.wrapper.OPEN_ROUTE</string>
     <string name="shortcut_diagnostics_short">Diagnostics</string>
     <string name="shortcut_diagnostics_long">Open Diagnostics &amp; Vault</string>
     <string name="dev_panel_title">Developer &amp; Diagnostics Panel</string>
