@@ -23,7 +23,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (116 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (117 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -40,7 +40,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (180)
+## Logged Improvements (181)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3441,3 +3441,16 @@ Status:     active
 **Restoration Playbook if Overwritten:**
 1. Keep the HELD line conditional — printing an empty HELD: on every turn defeats its purpose.
 2. A finished plan is deleted, not marked: a hold on a file with no open steps is a gate failure.
+
+## 2026-11-28 — Leave the Standalone Engine Package Unbuilt Until a Project Needs It
+Why:        The next project does not need the framework gutted out of this repo, so packaging it now would buy ceremony without a consumer — while the readiness work that makes extraction cheap later is already done and gated.
+Changed:    `ROADMAP.md`, `scripts/rehearse-engine-extraction.ts`, `scripts/verify-layers.ts`, `IMPROVEMENTS.md`, `MODULES.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `ROADMAP.md` must contain `Deferred by owner` — *The decision has to be readable where the next planner looks, otherwise the deferral gets re-litigated as an unfinished TODO.*
+- `scripts/rehearse-engine-extraction.ts` must contain `verify` — *The deferral keeps its value only while the isolation gate keeps running; removing that gate would make the extraction estimate a guess again.*
+
+**Restoration Playbook if Overwritten:**
+1. Un-defer by creating the package against the gated tree, not by relaxing a layer rule to make the move fit.
+2. If the gate is ever deleted, expect extraction to surface reach-backs that were previously impossible to introduce.

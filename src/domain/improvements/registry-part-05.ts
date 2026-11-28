@@ -5152,4 +5152,42 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'A finished plan is deleted, not marked: a hold on a file with no open steps is a gate failure.',
     ],
   },
+  {
+    id: 'IMP-182',
+    title: 'Leave the Standalone Engine Package Unbuilt Until a Project Needs It',
+    category: 'ci-tooling',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'The next project does not need the framework gutted out of this repo, so packaging it now would buy ceremony without a consumer — while the readiness work that makes extraction cheap later is already done and gated.',
+    summary:
+      'Owner decision: \`/engine\` stays in-tree and unbuilt until a project actually consumes it. What survives the deferral is the proof, not the intent — \`verify:extraction\` still compiles the three framework layers with the domain, app, storage, hooks and component directories absent, and \`verify:layers\` still keeps the import direction one-way with an empty allowlist and 0/0 component-to-storage coupling. Extraction later is therefore a packaging task against a tree that already refuses reach-backs, not another modularity pass. The modularity handoff is closed with this entry as its record.',
+    files: [
+      'ROADMAP.md',
+      'scripts/rehearse-engine-extraction.ts',
+      'scripts/verify-layers.ts',
+      'IMPROVEMENTS.md',
+      'MODULES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'ROADMAP.md',
+        requiredSubstrings: ['Deferred by owner'],
+        rationale:
+          'The decision has to be readable where the next planner looks, otherwise the deferral gets re-litigated as an unfinished TODO.',
+      },
+      {
+        filePath: 'scripts/rehearse-engine-extraction.ts',
+        requiredSubstrings: ['verify'],
+        rationale:
+          'The deferral keeps its value only while the isolation gate keeps running; removing that gate would make the extraction estimate a guess again.',
+      },
+    ],
+    restorePlaybook: [
+      'Un-defer by creating the package against the gated tree, not by relaxing a layer rule to make the move fit.',
+      'If the gate is ever deleted, expect extraction to surface reach-backs that were previously impossible to introduce.',
+    ],
+  },
 ];
