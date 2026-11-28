@@ -4692,4 +4692,140 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'The component closes the session on unmount, so assert `close` after `unmount()` rather than after a click.',
     ],
   },
+  {
+    id: 'IMP-173',
+    title: 'Folder READMEs Are Gated, Starting With `src/utils`',
+    category: 'ci-tooling',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'The layer READMEs are the map a reuser reads before extracting anything, and nothing kept them honest: `src/utils` had no README at all, a README could silently omit a module or cite a file that had been moved, and the reminders barrel sent readers to `src/storage/reminderScheduler.ts` and `src/app/ports/reminders.tsx` — neither of which has ever existed.',
+    summary:
+      'Adds `src/utils/README.md`, documenting all 11 utilities, the one import rule the layer audit enforces (`utils: [\'engine\']` — no domain, app, storage, hooks or components, no Node built-ins) and what the layer really is: the browser swap boundary a native build replaces wholesale (`webFileActions.ts`, `webPdfActions.ts`). Adds `npm run verify:readmes` (`scripts/verify-readmes.ts`), which walks each `src/` folder that ships a README and fails when a module in that folder is never named by it, or when it names a `.ts`/`.tsx` file that exists in no folder; it expands `part-01.ts … part-05.ts` elisions and ignores `*.test.ts(x)` citations. Wires the gate into `npm run verify` and `ci.yml`, and corrects the stale reminders header: the feature decides what is due and when, while delivery belongs to a channel that does not exist yet (matching IMP-170).',
+    files: [
+      'src/utils/README.md',
+      'scripts/verify-readmes.ts',
+      'scripts/README.md',
+      'package.json',
+      '.github/workflows/ci.yml',
+      'src/features/reminders/index.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'scripts/verify-readmes.ts',
+        requiredSubstrings: ['never named', 'exists in no folder', 'TEST_FILE', 'ELISION'],
+        rationale:
+          'Both failure modes and the two leniencies are the whole gate: dropping any of them lets a README silently lose a module or cite a moved file.',
+      },
+      {
+        filePath: 'package.json',
+        requiredSubstrings: [
+          '"verify:readmes": "tsx scripts/verify-readmes.ts"',
+          'npm run verify:readmes',
+        ],
+        rationale:
+          'A gate without an npm entry point is not run by anyone, and it must stay chained into the umbrella `verify` command.',
+      },
+      {
+        filePath: '.github/workflows/ci.yml',
+        requiredSubstrings: ['npm run verify:readmes'],
+        rationale:
+          'CI must run the README gate too, or the local umbrella is the only place that notices README drift.',
+      },
+      {
+        filePath: 'src/utils/README.md',
+        requiredSubstrings: [
+          'webFileActions.ts',
+          'webPdfActions.ts',
+          'swap boundary',
+          "utils: ['engine']",
+        ],
+        rationale:
+          'The import rule and the two swap files are the facts a reuser cannot infer from the code, which is why the README exists at all.',
+      },
+      {
+        filePath: 'src/features/reminders/index.ts',
+        requiredSubstrings: ['Delivery belongs', 'IMP-170'],
+        rationale:
+          'The header must not promise a delivery module that has never existed; IMP-170 records that scheduling and delivery are deliberately separate.',
+      },
+    ],
+    restorePlaybook: [
+      'Numbered elisions need the same prefix on both sides (`part-01.ts` … `part-05.ts`); a mismatched prefix is not expanded, and the modules it hid then fail as `never named`.',
+      'Citations of `*.test.ts(x)` are exempt by design: folder READMEs point at tests that live in another layer (the features and registry READMEs both do).',
+      'The gate only checks folders that already ship a README; requiring a README for every layer (domain, app, components, hooks, native) is a wider follow-up, not part of this entry.',
+      'If a README fails as never naming a module, add the module name to the README — never exempt the file in the gate.',
+    ],
+  },
+  {
+    id: 'IMP-174',
+    title: 'Every Layer Ships a README',
+    category: 'ci-tooling',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'IMP-173 only checked folders that already shipped a README, so `src/domain`, `src/app`, `src/components`, `src/hooks` and `src/native` — the half of the tree a contributor actually edits — had no map at all, and a citation could be satisfied by a copy sitting in `docs/archive/`.',
+    summary:
+      'Adds `README.md` to `src/domain`, `src/app`, `src/components`, `src/hooks` and `src/native`: a catalog naming every module in each folder, the import direction `audit-layers.ts` enforces for that layer, and the verification commands that cover it. Widens `verify:readmes` so every immediate `src/` subdirectory is a layer that must ship a README, instead of only checking folders that happen to have one, and tightens the citation check to source-only basenames (`docs/`, `old/`, `import/` and `export/` no longer satisfy a stale path).',
+    files: [
+      'src/domain/README.md',
+      'src/app/README.md',
+      'src/components/README.md',
+      'src/hooks/README.md',
+      'src/native/README.md',
+      'scripts/verify-readmes.ts',
+      'scripts/README.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'scripts/verify-readmes.ts',
+        requiredSubstrings: ['every layer documents the modules it owns', "'docs',", 'is a layer with no README.md'],
+        rationale:
+          'The per-layer requirement and the source-only owned set are the two things that stop the covered half of the tree shrinking back to a handful of folders.',
+      },
+      {
+        filePath: 'src/domain/README.md',
+        requiredSubstrings: ['models.ts', 'upgradeGate.ts', 'improvements/README.md'],
+        rationale:
+          'The purchase record, the release gate and the registry pointer are the pieces a reuser needs first; losing them makes the domain map useless.',
+      },
+      {
+        filePath: 'src/app/README.md',
+        requiredSubstrings: ['pedigreeAppWiring.ts', 'ports/'],
+        rationale:
+          'The wiring module and the ports boundary are the whole point of the app layer; without them the README would not describe a composition root.',
+      },
+      {
+        filePath: 'src/components/README.md',
+        requiredSubstrings: ['HerdScreen.tsx', 'ui-storage-coupling-budget.json'],
+        rationale:
+          'The screen catalog and the UI coupling budget are what keep components presentational instead of quietly reaching into storage.',
+      },
+      {
+        filePath: 'src/hooks/README.md',
+        requiredSubstrings: ['useBarnStore.ts', 'barnStore/README.md'],
+        rationale:
+          'The hook is the only public surface and the slices have their own README; a reader must be sent to both.',
+      },
+      {
+        filePath: 'src/native/README.md',
+        requiredSubstrings: ['pedigreeBridge.ts', 'Correlated replies'],
+        rationale:
+          'The bridge module and the request/reply correlation rule are the contract the wrappers implement.',
+      },
+    ],
+    restorePlaybook: [
+      'The layer list is derived from the directories in `src/`, so a new layer is covered the moment it exists — no list to update.',
+      'Each catalog line mirrors the module\'s `PART 1 — FOR HUMANS` header, so `verify:dual-audience` and a reader see the same sentence.',
+      'If a layer README fails as never naming a module, add the module to the catalog; never add the folder to an exemption.',
+    ],
+  },
 ];

@@ -57,6 +57,9 @@ jobs:
       - name: Verify dual-audience headers on src modules
         run: npm run verify:dual-audience
 
+      - name: Verify folder READMEs name their modules
+        run: npm run verify:readmes
+
       - name: Verify no finished handoff or plan files linger
         run: npm run verify:plans
 
