@@ -4754,7 +4754,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     invariants: [
       {
         filePath: 'vitest.config.ts',
-        requiredSubstrings: ['statements: 62', 'branches: 52', 'functions: 49', 'lines: 64'],
+        requiredSubstrings: ['statements: 66', 'branches: 56', 'functions: 54', 'lines: 67'],
         rationale:
           'This entry carries the current numeric floors; without them the crash-logger suite could be deleted while the gate still passed at the old, lower numbers.',
       },
@@ -4854,7 +4854,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     invariants: [
       {
         filePath: 'vitest.config.ts',
-        requiredSubstrings: ['statements: 62', 'branches: 52', 'functions: 49', 'lines: 64'],
+        requiredSubstrings: ['statements: 66', 'branches: 56', 'functions: 54', 'lines: 67'],
         rationale:
           'This entry carries the current numeric floors; without them the boot-wiring suite could be deleted while the gate still passed at the old, lower numbers.',
       },
@@ -6407,6 +6407,45 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'Order matters — paths are replaced before phones, so digit runs inside a path can never be read as a number to call. A new rule goes before the phone rules and needs a case that asserts both its marker and a survivor.',
       'Do not redact the app’s own `supportEmail`, ids, ISO timestamps or byte sizes: a bundle that ate the timestamp is worse than one with a stray word in it, and reviewers reject them.',
       'The retention constants live in `crashLogger.ts` (`MAX_RING_ENTRIES` 60, `MAX_IDB_ENTRIES` 500, 7-day default from `getDiagnosticConfig()`). Changing one needs the cap and prune cases updated in the same commit.',
+    ],
+  },
+  {
+    id: 'IMP-210',
+    title: 'Move Every Coverage Floor Up to What the Suite Actually Holds',
+    category: 'ci-tooling',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'The global floors were cut when the developer console and the importer panel had no tests at all, and the per-area floors were one point under the numbers of that older run. Coverage has since climbed to 67.26% statements, so four to five points of real gain sat inside the gate as slack: a whole new untested screen could have shipped without moving a single threshold.',
+    summary:
+      'Every floor in `vitest.config.ts` was re-cut from one full 177-file run over `src/**` (unimported files count, so a new file cannot float in untested). Measured: global 67.26 / 57.57 / 55.79 / 68.89; domain 86.04 / 71.68 / 85.80 / 88.44; components 48.73 / 42.37 / 38.12 / 50.07; storage 61.30 / 48.10 / 55.11 / 63.08; hooks 49.19 / 38.20 / 46.78 / 50.10; engine 74.32 / 64.45 / 80.33 / 77.11. New floors, each the measured value minus one point rounded down: global 66 / 56 / 54 / 67 (was 62 / 52 / 49 / 64), domain 85 / 70 / 84 / 87 (was 84 / 69 / 84 / 86), components 47 / 41 / 37 / 49 (unchanged — that area was already ratcheted to its own measurement), storage 60 / 47 / 54 / 62 (was 59 / 46 / 52 / 61), hooks 48 / 37 / 45 / 49 (was 45 / 33 / 44 / 46, the largest raise), engine 73 / 63 / 79 / 76 (was 72 / 62 / 79 / 74). The per-area totals are aggregated from `coverage/coverage-summary.json`; the same run\u2019s vitest summary printed 67.26% statements, so the aggregation matches what the gate computes. A tighter variant — floors set exactly to the measured value — was tried first and passed, then rejected: two runs of the same suite differed by one covered function (55.79% vs 55.78%), which is harmless at a 55 floor but left hooks\u2019 49.19% one statement away from its own boundary. The file\u2019s existing rule (one point under measured) is stable and still raises every area that had room. Two earlier entries (IMP-174, IMP-175) pin the global floors as invariants so the gate cannot be quietly lowered; both pins were moved to 66/56/54/67 in the same commit. The pin tracks the floors, it does not freeze them at the number of the day it was written.',
+    files: [
+      'vitest.config.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-platform-depth.yaml',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: [
+          'src/domain/**',
+          'src/components/**',
+          'src/storage/**',
+          'src/hooks/**',
+          'src/engine/**',
+        ],
+        rationale:
+          'Losing an area glob turns its share of the suite back into global average, which is exactly how one area\u2019s gains pay for another\u2019s gaps.',
+      },
+    ],
+    restorePlaybook: [
+      'Measure from a full `npm run verify:coverage`, never from a filtered run: a single area looks far better than the suite it belongs to, and the floors are suite-wide.',
+      'Read the per-area numbers from `coverage/coverage-summary.json` (the reporter is kept for this) rather than re-deriving them by hand from the text table.',
+      'Floors sit one point under the measurement, rounded down. Never lower one to make a change pass; add the test, or register the module as deliberately uncovered in the plan that introduces it.',
+      'A new top-level area needs its own glob and floor in the same commit that creates its first file, or its code silently joins the global average.',
     ],
   },
 ];
