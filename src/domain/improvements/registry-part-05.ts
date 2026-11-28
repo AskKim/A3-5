@@ -5069,4 +5069,43 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'Adding a route here means it must render with nothing preselected. Animal/cage/chore screens belong in the id-parameter branch, not this list.',
     ],
   },
+  {
+    id: 'IMP-180',
+    title: 'Say Which Plan a Chat Is Actually Working On',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'Several chats share one repo and one docs/plans directory. A PENDING list that cannot tell "nobody is on this" from "someone is mid-flight" makes it impossible to know which handoff is safe to pick up.',
+    summary:
+      'A plan file can carry a top-level \`held_by: <kebab-label>\` naming the chat that claimed it. The startup status block gains a third line, \`HELD: handoff-x (label)\`, and a held plan is removed from \`PENDING:\` because pending means nobody is on it. The line is omitted entirely when nothing is held, so a quiet turn costs no extra tokens. \`verify:plans\` now owns the marker: it fails on a malformed or empty label and on a hold left on a file with no open steps, and it prints held plans in its own summary.',
+    files: [
+      'GEMINI.md',
+      'prompts/master_system_prompt.md',
+      'scripts/verify-plans.ts',
+      'docs/plans/handoff-platform-capabilities.yaml',
+      'IMPROVEMENTS.md',
+      'MODULES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'scripts/verify-plans.ts',
+        requiredSubstrings: ['HELD_BY', 'held_by'],
+        rationale:
+          'The hold marker is only worth trusting if a malformed one fails a gate; otherwise a typo silently returns a claimed plan to PENDING.',
+      },
+      {
+        filePath: 'GEMINI.md',
+        requiredSubstrings: ['HELD:', 'held_by:'],
+        rationale:
+          'The status block is generated from this rule, not from memory: losing the HELD bullet loses the subsection on every future turn.',
+      },
+    ],
+    restorePlaybook: [
+      'Keep the HELD line conditional — printing an empty HELD: on every turn defeats its purpose.',
+      'A finished plan is deleted, not marked: a hold on a file with no open steps is a gate failure.',
+    ],
+  },
 ];
