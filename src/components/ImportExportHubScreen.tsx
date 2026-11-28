@@ -105,6 +105,7 @@ import {
   registerPausedBackgroundJob,
 } from '../app/ports/backgroundFreezeCoordinator';
 import { getDiagnosticsPort } from '../app/ports/diagnostics';
+import { getIncomingFilePort } from '../app/ports/incomingFile';
 import {
   detectCurrentBrowserCompatibility,
   DeviceCapabilityController,
@@ -940,6 +941,32 @@ export function ImportExportHubScreen({
       setRestoreInspectBusy(false);
     }
   };
+
+  // A file opened with the installed PWA (`file_handlers`) or handed over by the Android shell never
+  // touches a file input, so it enters through the same inspection/restore path the buttons use.
+  const incomingUploadRef = useRef({
+    archive: handleBackupArchiveUpload,
+    sqlite: handleSqliteUpload,
+  });
+  incomingUploadRef.current = { archive: handleBackupArchiveUpload, sqlite: handleSqliteUpload };
+  useEffect(() => {
+    const port = getIncomingFilePort();
+    if (!port.isSupported()) return;
+    return port.subscribe((handoff) => {
+      void (async () => {
+        const file = await port.toFile(handoff);
+        if (!file) return;
+        const lower = file.name.toLowerCase();
+        const isSqlite =
+          lower.endsWith('.sqlite') || lower.endsWith('.sqlite3') || lower.endsWith('.db');
+        if (isSqlite) {
+          await incomingUploadRef.current.sqlite(file);
+        } else {
+          await incomingUploadRef.current.archive(file, 'replace');
+        }
+      })();
+    });
+  }, []);
 
   const handleDeltaFilesUpload = async (files: FileList | null) => {
     if (!files || files.length === 0) return;

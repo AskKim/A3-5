@@ -5,19 +5,19 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 296
-- **Core / Foundation / Non-Content-Specific Features & Utilities:** 62 (20.9%)
+- **Total Non-Test Source Modules:** 298
+- **Core / Foundation / Non-Content-Specific Features & Utilities:** 62 (20.8%)
   - Core Foundation (`src/engine/`): 31
   - Non-Content Features (`src/features/`): 20
   - Reusable Utilities (`src/utils/`): 11
-- **Content-Specific Modules:** 234 (79.1%)
-  - Domain Engines (`src/domain/`): 88
+- **Content-Specific Modules:** 236 (79.2%)
+  - Domain Engines (`src/domain/`): 89
   - App Composition & Configs (`src/app/`): 31
   - Storage Adapters & Workers (`src/storage/`): 30
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 28
   - UI Screens & Modals (`src/components/`): 53
-  - Root Entry & Styles (`src/`): 3
+  - Root Entry & Styles (`src/`): 4
 
 ```bash
 # Print live split module listing
@@ -113,9 +113,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (234)
+## 2. Content-Specific Modules (236)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (88)
+### Domain Engines & Compatibility Facades (`src/domain/`) (89)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -192,6 +192,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/reportGenerators.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/sampleData.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/shareablePedigreeCard.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/shareTargetInbox.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/showDocuments.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/showResults.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/snapshotChecksum.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -376,10 +377,11 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/WipedStorageRecoveryModal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/WoolHarvestPanel.tsx` | Content-specific React screen, panel, or modal component. |
 
-### Application Entry & Root Styles (`src/*`) (3)
+### Application Entry & Root Styles (`src/*`) (4)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
 | `src/App.tsx` | Application root entry point or global stylesheet. |
 | `src/index.css` | Application root entry point or global stylesheet. |
 | `src/main.tsx` | Application root entry point or global stylesheet. |
+| `src/sw.ts` | Application root entry point or global stylesheet. |

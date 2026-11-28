@@ -7,26 +7,43 @@
  *
  * Incoming-file capability port (`src/app/ports/incomingFile.tsx`).
  *
- * A phone shell can be launched with `ACTION_VIEW` (a tapped `.json`/`.db` link) or `ACTION_SEND`
- * (the system share sheet). Only the shell sees that `Intent`; it forwards one `OPEN_EXTERNAL_FILE`
- * envelope, and this port is the only UI-facing way to hear about it. Parsing stays in the caller:
- * the port hands over raw bytes and never guesses a backup format.
+ * Two hosts can hand Pedigree a file from outside:
+ *
+ * - The Android shell is launched with `ACTION_VIEW` (a tapped `.json`/`.db` link) or `ACTION_SEND`
+ *   (the system share sheet). Only the shell sees that `Intent`; it forwards one
+ *   `OPEN_EXTERNAL_FILE` envelope.
+ * - An installed browser PWA is launched through the manifest's `file_handlers` entry ("Open with"),
+ *   which arrives as `window.launchQueue` handles rather than bytes.
+ *
+ * This port is the only UI-facing way to hear about both. Parsing stays in the caller: the port
+ * hands over a `File` and never guesses a backup format.
  *
  * Injectable like the other ports: `setIncomingFilePort` / `resetIncomingFilePort` for tests and
  * alternate shells, plus a provider for component-level injection.
  */
 import { createContext, useContext, type ReactNode } from 'react';
+import {
+  SHARE_INBOX_CACHE,
+  SHARE_INBOX_NAME_HEADER,
+  SHARE_INBOX_PREFIX,
+} from '../../domain/shareTargetInbox';
 import { pedigreeBridge, type IncomingExternalFile } from '../../native/pedigreeBridge';
 
 export type { IncomingExternalFile };
 
 export interface IncomingFilePort {
-  /** True when the host shell can deliver files from other apps at all (native only). */
+  /** True when the host can deliver files from other apps at all (native shell or a browser). */
   isSupported(): boolean;
   /** Subscribes to incoming files; returns an unsubscribe function. */
   subscribe(listener: (file: IncomingExternalFile) => void): () => void;
   /** Decodes the shell payload, or null when the shell could not attach bytes. */
   readBytes(file: IncomingExternalFile): Uint8Array | null;
+  /**
+   * Materializes the handoff as a `File` the import controller already understands, or null when it
+   * cannot be read (no bytes from the shell, unreadable file handle, or an already-consumed web
+   * handoff). One-shot on the web so a launched multi-hundred-MB database is not kept alive twice.
+   */
+  toFile(file: IncomingExternalFile): Promise<File | null>;
 }
 
 function decodeBase64(data: string): Uint8Array | null {
@@ -45,14 +62,191 @@ function decodeBase64(data: string): Uint8Array | null {
   }
 }
 
+function bytesToFile(bytes: Uint8Array, name: string, type: string): File {
+  // Copy into a plain ArrayBuffer first: a decoded payload can be backed by a shared buffer, which
+  // is not a valid `BlobPart`.
+  const copy = new Uint8Array(bytes.byteLength);
+  copy.set(bytes);
+  return new File([new Blob([copy.buffer], { type })], name, { type });
+}
+
 /** The native implementation: the singleton bridge's incoming-file channel. */
 export const nativeIncomingFilePort: IncomingFilePort = {
   isSupported: () => pedigreeBridge.isNativeWrapper(),
   subscribe: (listener) => pedigreeBridge.onIncomingFile(listener),
   readBytes: (file) => (file.base64Data ? decodeBase64(file.base64Data) : null),
+  toFile: async (file) => {
+    const bytes = nativeIncomingFilePort.readBytes(file);
+    return bytes ? bytesToFile(bytes, file.filename, file.mimeType) : null;
+  },
 };
 
-let activePort: IncomingFilePort = nativeIncomingFilePort;
+/* ------------------------------------------------------------------------------------------------
+ * Web host: manifest `file_handlers` -> `window.launchQueue`
+ * ---------------------------------------------------------------------------------------------- */
+
+interface LaunchQueueConsumerParams {
+  files?: FileSystemFileHandle[];
+}
+
+interface LaunchQueueLike {
+  setConsumer(consumer: (params: LaunchQueueConsumerParams) => void): void;
+}
+
+declare global {
+  interface Window {
+    /** Only present when the manifest declares `file_handlers` and the browser implements it. */
+    launchQueue?: LaunchQueueLike;
+  }
+}
+
+/** File handles are one-shot: a launched file is handed to the importer once and then released. */
+const webHandoffs = new WeakMap<IncomingExternalFile, File>();
+const webListeners = new Set<(file: IncomingExternalFile) => void>();
+/** A cold launch can deliver the file before React has mounted its subscriber. */
+const webBacklog: IncomingExternalFile[] = [];
+const WEB_BACKLOG_LIMIT = 2;
+let launchConsumerInstalled = false;
+
+function guessMimeType(fileName: string): string {
+  const lower = fileName.toLowerCase();
+  if (lower.endsWith('.json')) return 'application/json';
+  if (lower.endsWith('.zip')) return 'application/zip';
+  if (lower.endsWith('.sqlite') || lower.endsWith('.sqlite3') || lower.endsWith('.db')) {
+    return 'application/vnd.sqlite3';
+  }
+  return 'application/octet-stream';
+}
+
+function notifyWebHandoff(handoff: IncomingExternalFile): void {
+  if (webListeners.size === 0) {
+    if (webBacklog.length >= WEB_BACKLOG_LIMIT) {
+      const dropped = webBacklog.shift();
+      if (dropped) {
+        webHandoffs.delete(dropped);
+      }
+    }
+    webBacklog.push(handoff);
+    return;
+  }
+  webListeners.forEach((listener) => listener(handoff));
+}
+
+/**
+ * Records one launched file and announces it. Exported because a `launchQueue` consumer cannot be
+ * faked in jsdom, so tests drive the announcement directly.
+ */
+export function deliverLaunchedWebFile(file: File): IncomingExternalFile {
+  const handoff: IncomingExternalFile = {
+    filename: file.name,
+    mimeType: file.type || guessMimeType(file.name),
+    source: 'view',
+    sizeBytes: file.size,
+  };
+  webHandoffs.set(handoff, file);
+  notifyWebHandoff(handoff);
+  return handoff;
+}
+
+/** Installs the one-shot `launchQueue` consumer. Safe to call repeatedly and outside a browser. */
+export function installWebFileLaunchConsumer(): boolean {
+  if (launchConsumerInstalled) return true;
+  if (typeof window === 'undefined' || !window.launchQueue) return false;
+  launchConsumerInstalled = true;
+  window.launchQueue.setConsumer((params) => {
+    const handles = params.files ?? [];
+    handles.forEach((handle) => {
+      void handle
+        .getFile()
+        .then((file) => {
+          deliverLaunchedWebFile(file);
+        })
+        .catch(() => {
+          // A revoked or moved handle cannot be read; there is nothing to hand to the importer.
+        });
+    });
+  });
+  return true;
+}
+
+/**
+ * Reads and clears any file the service worker parked after a share-sheet POST. Export exists for the
+ * port tests: the worker side cannot run in jsdom, but the inbox contract it writes is real Cache API
+ * storage, so a fake `caches` proves the read-and-clear half.
+ */
+export async function collectSharedTargetFiles(): Promise<File[]> {
+  if (typeof window === 'undefined' || typeof caches === 'undefined') return [];
+  try {
+    const cache = await caches.open(SHARE_INBOX_CACHE);
+    const keys = await cache.keys();
+    const files: File[] = [];
+    for (const key of keys) {
+      if (!key.url.includes(SHARE_INBOX_PREFIX)) continue;
+      const response = await cache.match(key);
+      if (!response) continue;
+      const blob = await response.blob();
+      const encodedName = response.headers.get(SHARE_INBOX_NAME_HEADER) ?? '';
+      const name = encodedName ? decodeURIComponent(encodedName) : `shared-${files.length}`;
+      files.push(new File([blob], name, { type: blob.type || 'application/octet-stream' }));
+      await cache.delete(key);
+    }
+    // Slot order must survive `cache.keys()`, which is insertion-ordered but not guaranteed so.
+    return files.sort((a, b) => a.name.localeCompare(b.name));
+  } catch {
+    return [];
+  }
+}
+
+/** The browser implementation: files another app opened with this installed PWA. */
+export const webIncomingFilePort: IncomingFilePort = {
+  // Always supported in a browser: `file_handlers` needs `launchQueue`, but a `share_target` only
+  // needs the service worker, and both are collected through this same port.
+  isSupported: () => typeof window !== 'undefined',
+  subscribe: (listener) => {
+    installWebFileLaunchConsumer();
+    webListeners.add(listener);
+    // Replay anything that arrived during the cold launch, then keep the backlog empty.
+    while (webBacklog.length > 0) {
+      const handoff = webBacklog.shift();
+      if (handoff) listener(handoff);
+    }
+    // A share-sheet POST parks its file in the inbox; collect it on the first subscriber.
+    void collectSharedTargetFiles().then((files) => {
+      files.forEach((file) => deliverLaunchedWebFile(file));
+    });
+    return () => {
+      webListeners.delete(listener);
+    };
+  },
+  // The web host has the `File` itself, so there are no bytes to decode synchronously.
+  readBytes: () => null,
+  toFile: async (file) => {
+    const handedOff = webHandoffs.get(file) ?? null;
+    webHandoffs.delete(file);
+    return handedOff;
+  },
+};
+
+/**
+ * The default port: whichever host this build is running in. The Android shell and a browser PWA
+ * each answer one half, and a browser silently reports "unsupported" for the native half.
+ */
+export const defaultIncomingFilePort: IncomingFilePort = {
+  isSupported: () => nativeIncomingFilePort.isSupported() || webIncomingFilePort.isSupported(),
+  subscribe: (listener) => {
+    const stopNative = nativeIncomingFilePort.subscribe(listener);
+    const stopWeb = webIncomingFilePort.subscribe(listener);
+    return () => {
+      stopNative();
+      stopWeb();
+    };
+  },
+  readBytes: (file) => nativeIncomingFilePort.readBytes(file),
+  toFile: async (file) =>
+    (await webIncomingFilePort.toFile(file)) ?? (await nativeIncomingFilePort.toFile(file)),
+};
+
+let activePort: IncomingFilePort = defaultIncomingFilePort;
 
 export function getIncomingFilePort(): IncomingFilePort {
   return activePort;
@@ -66,7 +260,7 @@ export function setIncomingFilePort(next: IncomingFilePort): IncomingFilePort {
 }
 
 export function resetIncomingFilePort(): void {
-  activePort = nativeIncomingFilePort;
+  activePort = defaultIncomingFilePort;
 }
 
 const IncomingFilePortContext = createContext<IncomingFilePort | null>(null);

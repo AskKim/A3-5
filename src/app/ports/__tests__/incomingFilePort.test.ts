@@ -5,11 +5,17 @@
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { SHARE_INBOX_NAME_HEADER, shareInboxKey } from '../../../domain/shareTargetInbox';
 import {
+  collectSharedTargetFiles,
+  defaultIncomingFilePort,
+  deliverLaunchedWebFile,
   getIncomingFilePort,
+  installWebFileLaunchConsumer,
   nativeIncomingFilePort,
   resetIncomingFilePort,
   setIncomingFilePort,
+  webIncomingFilePort,
   type IncomingFilePort,
 } from '../incomingFile';
 import { pedigreeBridge } from '../../../native/pedigreeBridge';
@@ -99,10 +105,119 @@ describe('incoming file port', () => {
       isSupported: () => true,
       subscribe: () => () => undefined,
       readBytes: () => null,
+      toFile: async () => null,
     };
-    expect(setIncomingFilePort(fake)).toBe(nativeIncomingFilePort);
+    expect(setIncomingFilePort(fake)).toBe(defaultIncomingFilePort);
     expect(getIncomingFilePort()).toBe(fake);
     resetIncomingFilePort();
-    expect(getIncomingFilePort()).toBe(nativeIncomingFilePort);
+    expect(getIncomingFilePort()).toBe(defaultIncomingFilePort);
+  });
+
+  it('materializes a native envelope as a File the importer already understands', async () => {
+    const file = await nativeIncomingFilePort.toFile({
+      filename: 'herd.json',
+      mimeType: 'application/json',
+      source: 'view',
+      base64Data: 'aGk=',
+    });
+    expect(file?.name).toBe('herd.json');
+    expect(file?.type).toBe('application/json');
+    expect(await file?.text()).toBe('hi');
+    expect(
+      await nativeIncomingFilePort.toFile({ filename: 'x.json', mimeType: 'text/plain', source: 'view' })
+    ).toBeNull();
+  });
+});
+
+describe('web file launch port', () => {
+  afterEach(() => {
+    delete window.launchQueue;
+    vi.unstubAllGlobals();
+  });
+
+  it('installs nothing when the browser has no launchQueue but still collects shared files', () => {
+    expect(installWebFileLaunchConsumer()).toBe(false);
+    // `share_target` (service worker) works without `file_handlers` (launchQueue), so the port stays
+    // supported in any browser and only the launch consumer is skipped.
+    expect(webIncomingFilePort.isSupported()).toBe(true);
+  });
+
+  it('buffers a cold-launch file until the hub subscribes, then hands it over once', async () => {
+    const handoff = deliverLaunchedWebFile(
+      new File(['{"herd":[]}'], 'herd.json', { type: 'application/json' })
+    );
+    expect(handoff).toMatchObject({ filename: 'herd.json', source: 'view' });
+    expect(handoff.sizeBytes).toBe(11);
+
+    const listener = vi.fn();
+    const stop = webIncomingFilePort.subscribe(listener);
+    expect(listener).toHaveBeenCalledTimes(1);
+
+    const file = await webIncomingFilePort.toFile(listener.mock.calls[0]?.[0]);
+    expect(file?.name).toBe('herd.json');
+    // One-shot: a second read cannot resurrect the released File.
+    expect(await webIncomingFilePort.toFile(listener.mock.calls[0]?.[0])).toBeNull();
+    stop();
+  });
+
+  it('guesses a mime type for a launched database and dispatches it live', async () => {
+    const listener = vi.fn();
+    const stop = webIncomingFilePort.subscribe(listener);
+    const handoff = deliverLaunchedWebFile(new File(['x'], 'barn.db'));
+    expect(handoff.mimeType).toBe('application/vnd.sqlite3');
+    expect(listener).toHaveBeenCalledTimes(1);
+    stop();
+    deliverLaunchedWebFile(new File(['x'], 'barn.db'));
+    expect(listener).toHaveBeenCalledTimes(1);
+  });
+
+  it('collects a shared file from the inbox and clears it so a reload cannot re-import', async () => {
+    const entries = new Map<string, Response>();
+    const fakeCache = {
+      keys: async () => [...entries.keys()].map((url) => new Request(url)),
+      match: async (request: Request) => entries.get(request.url),
+      put: async (request: Request, response: Response) => {
+        entries.set(request.url, response);
+      },
+      delete: async (request: Request) => entries.delete(request.url),
+    };
+    vi.stubGlobal('caches', { open: async () => fakeCache });
+    const key = shareInboxKey(0, document.baseURI);
+    await fakeCache.put(
+      new Request(key),
+      // A string body keeps jsdom honest: its Blob body handling stringifies instead of reading.
+      new Response('{}', {
+        headers: {
+          'content-type': 'application/json',
+          [SHARE_INBOX_NAME_HEADER]: encodeURIComponent('shared herd.json'),
+        },
+      })
+    );
+
+    const files = await collectSharedTargetFiles();
+    expect(files).toHaveLength(1);
+    expect(files[0]?.name).toBe('shared herd.json');
+    expect(await files[0]?.text()).toBe('{}');
+    expect(entries.size).toBe(0);
+    expect(await collectSharedTargetFiles()).toEqual([]);
+  });
+
+  it('reads a launchQueue handle into the hub channel', async () => {
+    const getFile = vi.fn(async () => new File(['{"a":1}'], 'bundle.zip', { type: 'application/zip' }));
+    const setConsumer = vi.fn((consumer: (params: { files?: FileSystemFileHandle[] }) => void) => {
+      consumer({ files: [{ getFile } as unknown as FileSystemFileHandle] });
+    });
+    window.launchQueue = { setConsumer };
+    expect(webIncomingFilePort.isSupported()).toBe(true);
+
+    // Drain the cold-launch backlog earlier cases deliberately left behind.
+    webIncomingFilePort.subscribe(() => undefined)();
+    const listener = vi.fn();
+    webIncomingFilePort.subscribe(listener);
+    expect(installWebFileLaunchConsumer()).toBe(true);
+    expect(setConsumer).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(listener).toHaveBeenCalledTimes(1));
+    const file = await webIncomingFilePort.toFile(listener.mock.calls[0]?.[0]);
+    expect(file?.name).toBe('bundle.zip');
   });
 });
