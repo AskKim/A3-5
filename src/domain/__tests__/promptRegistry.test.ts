@@ -42,7 +42,7 @@ describe('promptRegistry — /prompts/ changelog, invariants & recovery playbook
   it('detects missing protection directives or regressions and surfaces restore playbooks', () => {
     const report = evaluatePromptInvariants(
       {
-        'prompts/core_hygiene.md': '# Broken prompt without protection flag',
+        'prompts/preflight/uni/run/core-hygiene.md': '# Broken prompt without protection flag',
       },
       [PROMPT_CHANGES_REGISTRY.find((e) => e.id === 'PRM-008')!]
     );
@@ -56,7 +56,7 @@ describe('promptRegistry — /prompts/ changelog, invariants & recovery playbook
     const md = formatPromptChangelogMarkdown();
     expect(md).toContain('# Prompt Changes & Recovery Log');
     expect(md).toContain('PRM-008');
-    expect(md).toContain('prompts/core_hygiene.md');
+    expect(md).toContain('prompts/preflight/uni/run/core-hygiene.md');
 
     const json = buildPromptRecoveryJson();
     const parsed = JSON.parse(json) as { format: string; totalEntries: number };

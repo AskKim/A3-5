@@ -27,6 +27,39 @@ export const PROMPTS_FILE_STRUCTURE_BREADCRUMB: readonly string[] = [
 export const PROMPTS_MOVED_DOCUMENTATION_NOTE =
   'Documentation Note: All prompts are protected in /prompts/ (DO_NOT_REMOVE_WITHOUT_CONFIRMATION). If these prompt files are ever moved or renamed in the repository, this Prompts Directory page (src/components/PromptsDirectoryScreen.tsx), src/domain/promptsCatalog.ts, and the /prompts/ manifest scanner in vite.config.ts must be updated to match.';
 
+/**
+ * Documentation that lives beside the prompts and must not appear as one.
+ *
+ * `/prompts` holds prompt files at its root and, since the preflight work landed,
+ * a whole step library under `prompts/preflight/uni/`. Every prompt in the tree is
+ * catalogued; these companions are skipped so a single preflight step is not
+ * listed three times (its prompt, its readme and its pristine template) and a
+ * JSON schema document is not offered as executable instructions.
+ */
+export const PROMPTS_CATALOG_NON_PROMPT_SEGMENTS: readonly string[] = [
+  'read',
+  'templates',
+  'scripts',
+  'manifest',
+];
+
+export const PROMPTS_CATALOG_NON_PROMPT_SUFFIXES: readonly string[] = [
+  '-readme.md',
+  '-wiring.md',
+  '.schema.json.md',
+];
+
+/** True for a repository-relative or rooted path the Prompts Directory lists. */
+export function isCataloguedPromptPath(rawPath: string): boolean {
+  const normalized = normalizePromptPath(rawPath);
+  if (!normalized.toLowerCase().endsWith('.md')) return false;
+  if (normalized.split('/').some((segment) => PROMPTS_CATALOG_NON_PROMPT_SEGMENTS.includes(segment))) {
+    return false;
+  }
+  const lower = normalized.toLowerCase();
+  return !PROMPTS_CATALOG_NON_PROMPT_SUFFIXES.some((suffix) => lower.endsWith(suffix));
+}
+
 export type PromptStatus = 'active' | 'archived';
 
 export interface PromptCatalogEntry {
@@ -90,14 +123,6 @@ const CURATED_PROMPT_DESCRIPTIONS: Record<string, CuratedPromptDescription> = {
       'Run alongside an exported support-report.txt, error-logs.json, or stack trace to diagnose and fix application crashes.',
     preferredOrder: 4,
   },
-  'core_hygiene.md': {
-    title: 'Core Hygiene & PII Check',
-    summary:
-      'Reusable, optimized audit and fix workflow that removes content-specific filenames and symbols from core/feature/utility modules (leaving domain modules untouched) and scans/scrubs human names, emails, physical addresses, and other PII.',
-    whenToUse:
-      'Run before releases, framework extractions, or public commits to verify core module naming purity and zero personal contact/PII leakage.',
-    preferredOrder: 7,
-  },
   'master_system_prompt_old_v4.md': {
     title: 'Master System Prompt (Archived v4)',
     summary:
@@ -122,6 +147,30 @@ const CURATED_PROMPT_DESCRIPTIONS: Record<string, CuratedPromptDescription> = {
       'Reference only — do not use as active instructions; use prompts/master_system_prompt.md instead.',
     preferredOrder: 102,
   },
+  'prompts/preflight/uni/pf-launcher-uni.md': {
+    title: 'PreFlight Launcher (Reusable Modular Release & Setup Launcher)',
+    summary:
+      'The file a sweep reads first: it handshakes with the master system prompt and the guardrails, then lists every [REUSABLE] step in order — the preflight steps and the release tail — with duplicate-step, branch/version and stale-checkpoint guards. Rendered from prompts/preflight/uni/manifest/preflight.manifest.json by `npm run preflight:gen`.',
+    whenToUse:
+      'Start any preflight run here: it says which runner executes each block and refuses to re-run a step already completed for the same branch, version and HEAD.',
+    preferredOrder: 10,
+  },
+  'prompts/preflight/uni/pf-release-uni.md': {
+    title: 'PreFlight Release Runner',
+    summary:
+      'The release tail of the preflight: version and changelog sync, the two release-check halves, then the per-release cut plan and sign-off. Rendered from the same manifest as the launcher.',
+    whenToUse:
+      'Run once the sweep steps are green and the branch is about to be versioned and tagged.',
+    preferredOrder: 11,
+  },
+  'prompts/preflight/uni/human-review-needed.md': {
+    title: 'Human Review Needed: Pre-Flight And Release Audit Guide',
+    summary:
+      'The checks an AI cannot do on your behalf: reading the exported files, verifying the deployed site by hand, confirming privacy and store copy, and signing off before a build is published. Written for a first-time maintainer, in order from staging to post-release.',
+    whenToUse:
+      'Work through it before publishing a release or a hosted build, and again before each release that changes what the public sees.',
+    preferredOrder: 12,
+  },
 };
 
 function computeUtf8ByteLength(text: string): number {
@@ -140,8 +189,17 @@ function humanizeFilename(filename: string): string {
     .join(' ');
 }
 
+function normalizePromptPath(rawKey: string): string {
+  return rawKey.replace(/\\/g, '/').replace(/^\/+/, '');
+}
+
+function toPromptsRelativePath(rawKey: string): string {
+  const normalized = normalizePromptPath(rawKey);
+  return normalized.startsWith('prompts/') ? normalized : `prompts/${normalized}`;
+}
+
 function extractFilenameFromPath(rawKey: string): string {
-  const normalized = rawKey.replace(/\\/g, '/').replace(/^\/+/, '');
+  const normalized = normalizePromptPath(rawKey);
   const segments = normalized.split('/');
   return segments[segments.length - 1] || normalized;
 }
@@ -157,7 +215,7 @@ function extractMarkdownTitle(filename: string, content: string): string {
     if (trimmed.startsWith('<!--')) continue;
     const h1Match = /^#\s+(.+)$/.exec(trimmed);
     if (h1Match && h1Match[1]) {
-      return h1Match[1].trim();
+      return stripMarkdownEmphasis(h1Match[1]);
     }
     const commentHeading = /^(?:\/\/|#)\s*([A-Za-z0-9].+)$/.exec(trimmed);
     if (commentHeading && commentHeading[1] && !commentHeading[1].startsWith('!')) {
@@ -217,19 +275,68 @@ function detectProtectionFlag(content: string): {
   };
 }
 
+const PROMPT_METADATA_LINE =
+  /^(?:[-*]\s*)?\*{0,2}(?:last updated|last-edited|owner|purpose|step id|track|allowed diff scope|companion readme|log entry|version|execution|status)\b/i;
+
+function stripMarkdownEmphasis(text: string): string {
+  return text.replace(/\*\*/g, '').replace(/`/g, '').trim();
+}
+
+/** The `- **Purpose:** …` line preflight step prompts use to state what they prove. */
+function extractPurposeLine(content: string): string | null {
+  const match = /^\s*-?\s*\*\*Purpose:\*\*\s*(.+)$/im.exec(content);
+  return match && match[1] ? stripMarkdownEmphasis(match[1]) : null;
+}
+
+/** The `> **Part 1 — For A Human …**` line, minus the repeat/cost metadata. */
+function extractHumanBrief(content: string): string | null {
+  const match =
+    /^>\s*\*\*Part 1[^*]*\*\*\s*(.+)$/im.exec(content) ??
+    /^\s*\*\*In plain terms:\*\*\s*(.+)$/im.exec(content);
+  if (!match || !match[1]) return null;
+  const withoutMeta = match[1]
+    .replace(/\s*\**\s*(?:Repeats|Runs in|Needs):?\**\s*[\s\S]*$/i, '')
+    .replace(/\*+/g, '')
+    .trim();
+  if (withoutMeta.length === 0) return null;
+  return withoutMeta.charAt(0).toUpperCase() + withoutMeta.slice(1);
+}
+
+/** `- **Step ID:**` / `- **Track & Lifecycle:**` facts preflight prompts already carry. */
+function extractPreflightStepFacts(content: string): { stepId: string | null; track: string | null } {
+  const stepIdMatch = /^\s*-?\s*\*\*Step IDs?:\*\*\s*`?([A-Za-z0-9._-]+)`?/im.exec(content);
+  const trackMatch = /^\s*-?\s*\*\*Track & Lifecycle:\*\*\s*([^(\\[]+)/im.exec(content);
+  return {
+    stepId: stepIdMatch && stepIdMatch[1] ? stepIdMatch[1].trim() : null,
+    track: trackMatch && trackMatch[1] ? trackMatch[1].trim() : null,
+  };
+}
+
 function extractFallbackSummary(content: string): string {
   const lines = content.split(/\r?\n/);
   const proseLines: string[] = [];
+  let inHtmlComment = false;
 
   for (const line of lines) {
     const trimmed = line.trim();
+
+    // Block comments hold agent protocol, not the prompt's purpose.
+    if (inHtmlComment) {
+      if (trimmed.includes('-->')) inHtmlComment = false;
+      continue;
+    }
+    if (trimmed.startsWith('<!--')) {
+      if (!trimmed.includes('-->')) inHtmlComment = true;
+      continue;
+    }
+
     if (
       !trimmed ||
       trimmed === '---' ||
-      trimmed.startsWith('<!--') ||
       trimmed.startsWith('#') ||
       trimmed.startsWith('>') ||
-      /^\*\*Last-Edited/i.test(trimmed)
+      PROMPT_METADATA_LINE.test(trimmed) ||
+      /^\*\*[^*]{3,60}:\*\*/.test(trimmed)
     ) {
       if (proseLines.length > 0) break;
       continue;
@@ -257,26 +364,36 @@ export function parsePromptEntry(
   rawContent: string,
   includeContent = true
 ): PromptCatalogEntry {
-  const filename = extractFilenameFromPath(rawFilenameOrPath);
-  const curated = CURATED_PROMPT_DESCRIPTIONS[filename];
+  const relativePath = toPromptsRelativePath(rawFilenameOrPath);
+  const filename = extractFilenameFromPath(relativePath);
+  const curated = CURATED_PROMPT_DESCRIPTIONS[relativePath] ?? CURATED_PROMPT_DESCRIPTIONS[filename];
   const status = detectArchivedStatus(filename, rawContent);
   const protection = detectProtectionFlag(rawContent);
-  const title = extractMarkdownTitle(filename, rawContent);
-  const summary = curated ? curated.summary : extractFallbackSummary(rawContent);
+  const title = curated ? curated.title : extractMarkdownTitle(filename, rawContent);
+  const stepFacts = extractPreflightStepFacts(rawContent);
+  const summary = curated
+    ? curated.summary
+    : (extractPurposeLine(rawContent) ??
+      extractHumanBrief(rawContent) ??
+      extractFallbackSummary(rawContent));
   const whenToUse = curated
     ? curated.whenToUse
     : status === 'archived'
       ? 'Archived for historical reference only; check active prompts before executing.'
-      : 'Added to /prompts/ — review the source instructions before invoking.';
+      : stepFacts.stepId
+        ? `Preflight step \`${stepFacts.stepId}\`${stepFacts.track ? ` (${stepFacts.track})` : ''} — run it standalone, or let the launcher schedule it in the track above.`
+        : `Added to ${relativePath.startsWith('prompts/preflight/uni/') ? 'prompts/preflight/uni/' : '/prompts/'} — review the source instructions before invoking.`;
   const lastEdited = extractLastEdited(rawContent);
   const lineCount = rawContent.length === 0 ? 0 : rawContent.split(/\r?\n/).length;
   const byteLength = computeUtf8ByteLength(rawContent);
 
+  const trimmedSummary = summary.length > 260 ? `${summary.slice(0, 257).trimEnd()}...` : summary;
+
   return {
     filename,
-    relativePath: `prompts/${filename}`,
+    relativePath,
     title,
-    summary,
+    summary: trimmedSummary,
     whenToUse,
     status,
     protectedDoNotRemove: protection.protectedDoNotRemove,
@@ -293,25 +410,31 @@ export function buildPromptsCatalogManifest(
   scannedAtIso: string = new Date().toISOString(),
   includeContent = true
 ): PromptsCatalogManifest {
-  const dedupedByName = new Map<string, PromptCatalogEntry>();
+  const dedupedByPath = new Map<string, PromptCatalogEntry>();
 
   for (const [key, content] of Object.entries(filesByPath)) {
     if (typeof content !== 'string') continue;
-    const filename = extractFilenameFromPath(key);
+    const relativePath = toPromptsRelativePath(key);
+    if (!isCataloguedPromptPath(relativePath)) continue;
+    const filename = extractFilenameFromPath(relativePath);
     if (!filename || filename.startsWith('.')) continue;
-    dedupedByName.set(filename, parsePromptEntry(filename, content, includeContent));
+    dedupedByPath.set(relativePath, parsePromptEntry(relativePath, content, includeContent));
   }
 
-  const entries = Array.from(dedupedByName.values()).sort((a, b) => {
+  const curatedOrder = (entry: PromptCatalogEntry): number =>
+    (CURATED_PROMPT_DESCRIPTIONS[entry.relativePath] ?? CURATED_PROMPT_DESCRIPTIONS[entry.filename])
+      ?.preferredOrder ?? 50;
+
+  const entries = Array.from(dedupedByPath.values()).sort((a, b) => {
     if (a.status !== b.status) {
       return a.status === 'active' ? -1 : 1;
     }
-    const orderA = CURATED_PROMPT_DESCRIPTIONS[a.filename]?.preferredOrder ?? 50;
-    const orderB = CURATED_PROMPT_DESCRIPTIONS[b.filename]?.preferredOrder ?? 50;
+    const orderA = curatedOrder(a);
+    const orderB = curatedOrder(b);
     if (orderA !== orderB) {
       return orderA - orderB;
     }
-    return a.filename.localeCompare(b.filename);
+    return a.relativePath.localeCompare(b.relativePath);
   });
 
   return {

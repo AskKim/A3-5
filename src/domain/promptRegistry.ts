@@ -396,7 +396,7 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
   },
   {
     id: 'PRM-006',
-    promptFile: 'prompts/preflight/run-uni/modularity-check.md',
+    promptFile: 'prompts/preflight/uni/run/modularity-check.md',
     title: 'Reusable 4-Phase Modularity Check Prompt',
     category: 'architecture-audit',
     lifecycle: 'active',
@@ -404,15 +404,15 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
     intent:
       'Provide a concise, project-agnostic modularity evaluation and remediation prompt covering layer direction, shared types, sibling isolation, cycles, and inventory sync.',
     changeSummary:
-      'Added protected reusable `modularity-check.md` and refined Phase 2–4 to enforce comment/string-safe scanning, `hooks/` & `components/` coverage, shared type placement out of UI components, all-layer cycle detection, gate-honesty reporting (no silent skips), and final `Estimated Modularity` percentage reporting; relocated from `/prompts/` into `prompts/preflight/run-uni/` and wired as a `[REUSABLE]` Phase B preflight step.',
+      'Added protected reusable `modularity-check.md` and refined Phase 2–4 to enforce comment/string-safe scanning, `hooks/` & `components/` coverage, shared type placement out of UI components, all-layer cycle detection, gate-honesty reporting (no silent skips), and final `Estimated Modularity` percentage reporting; relocated from `/prompts/` into `prompts/preflight/uni/run/` and wired as a `[REUSABLE]` Phase B preflight step.',
     trackedFiles: [
-      'prompts/preflight/run-uni/modularity-check.md',
-      'prompts/preflight/manifest/preflight.manifest.json',
-      'prompts/preflight/pf-launcher-uni.md',
+      'prompts/preflight/uni/run/modularity-check.md',
+      'prompts/preflight/uni/manifest/preflight.manifest.json',
+      'prompts/preflight/uni/pf-launcher-uni.md',
     ],
     invariants: [
       {
-        filePath: 'prompts/preflight/run-uni/modularity-check.md',
+        filePath: 'prompts/preflight/uni/run/modularity-check.md',
         requiredSubstrings: [
           '<!-- DO_NOT_REMOVE_WITHOUT_CONFIRMATION: true -->',
           '# Modularity Check',
@@ -425,12 +425,12 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
       },
     ],
     restorePlaybook: [
-      'Restore `prompts/preflight/run-uni/modularity-check.md` (protected `DO_NOT_REMOVE_WITHOUT_CONFIRMATION` line 1, `Prompt Reusability:`, `Sibling Isolation:`, `Estimated Modularity:`) and keep it wired as the `modularity-check` `[REUSABLE]` step in `prompts/preflight/manifest/preflight.manifest.json` and `prompts/preflight/pf-launcher-uni.md`.',
+      'Restore `prompts/preflight/uni/run/modularity-check.md` (protected `DO_NOT_REMOVE_WITHOUT_CONFIRMATION` line 1, `Prompt Reusability:`, `Sibling Isolation:`, `Estimated Modularity:`) and keep it wired as the `modularity-check` `[REUSABLE]` step in `prompts/preflight/uni/manifest/preflight.manifest.json` and `prompts/preflight/uni/pf-launcher-uni.md`.',
     ],
   },
   {
     id: 'PRM-007',
-    promptFile: 'prompts/preflight/run-uni/reusability-check.md',
+    promptFile: 'prompts/preflight/uni/run/reusability-check.md',
     title: 'Reusable 4-Phase Reusability Check Prompt',
     category: 'architecture-audit',
     lifecycle: 'active',
@@ -438,15 +438,15 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
     intent:
       'Provide a concise, project-agnostic reusability evaluation and refactoring prompt covering domain leakage, duplicated micro-utilities, rigid signatures, singleton teardown, and lifecycle hygiene.',
     changeSummary:
-      'Added protected reusable `reusability-check.md` and hardened Phase 2–4 to require micro-utility consolidation onto an existing canonical owner without transitive heavy dependency leaks, singleton `reset*` hooks, non-default test fixtures proving reusability, measurable duplication counts, and final `Estimated Reusability` percentage reporting; relocated from `/prompts/` into `prompts/preflight/run-uni/` and wired as a `[REUSABLE]` Phase B preflight step.',
+      'Added protected reusable `reusability-check.md` and hardened Phase 2–4 to require micro-utility consolidation onto an existing canonical owner without transitive heavy dependency leaks, singleton `reset*` hooks, non-default test fixtures proving reusability, measurable duplication counts, and final `Estimated Reusability` percentage reporting; relocated from `/prompts/` into `prompts/preflight/uni/run/` and wired as a `[REUSABLE]` Phase B preflight step.',
     trackedFiles: [
-      'prompts/preflight/run-uni/reusability-check.md',
-      'prompts/preflight/manifest/preflight.manifest.json',
-      'prompts/preflight/pf-launcher-uni.md',
+      'prompts/preflight/uni/run/reusability-check.md',
+      'prompts/preflight/uni/manifest/preflight.manifest.json',
+      'prompts/preflight/uni/pf-launcher-uni.md',
     ],
     invariants: [
       {
-        filePath: 'prompts/preflight/run-uni/reusability-check.md',
+        filePath: 'prompts/preflight/uni/run/reusability-check.md',
         requiredSubstrings: [
           '<!-- DO_NOT_REMOVE_WITHOUT_CONFIRMATION: true -->',
           '# Reusability Check',
@@ -459,12 +459,12 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
       },
     ],
     restorePlaybook: [
-      'Restore `prompts/preflight/run-uni/reusability-check.md` (protected `DO_NOT_REMOVE_WITHOUT_CONFIRMATION` line 1, `Prompt Reusability:`, `Domain & Brand Leakage in Shared Code:`, `Estimated Reusability:`) and keep it wired as the `reusability-check` `[REUSABLE]` step in `prompts/preflight/manifest/preflight.manifest.json` and `prompts/preflight/pf-launcher-uni.md`.',
+      'Restore `prompts/preflight/uni/run/reusability-check.md` (protected `DO_NOT_REMOVE_WITHOUT_CONFIRMATION` line 1, `Prompt Reusability:`, `Domain & Brand Leakage in Shared Code:`, `Estimated Reusability:`) and keep it wired as the `reusability-check` `[REUSABLE]` step in `prompts/preflight/uni/manifest/preflight.manifest.json` and `prompts/preflight/uni/pf-launcher-uni.md`.',
     ],
   },
   {
     id: 'PRM-008',
-    promptFile: 'prompts/core_hygiene.md',
+    promptFile: 'prompts/preflight/uni/run/core-hygiene.md',
     title: 'Core Hygiene & PII Check Prompt (Core Content-Free Naming + Human/Contact PII Scrub)',
     category: 'hygiene-privacy',
     lifecycle: 'active',
@@ -472,24 +472,33 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
     intent:
       'Audit and fix content-specific filenames and symbols strictly in core/feature/utility layers (exempting content-specific domain modules) and scan/scrub human names, emails, physical addresses, phone numbers, and other PII.',
     changeSummary:
-      'Created short-named, reusable `prompts/core_hygiene.md` with context-aware identifier tokenization, explicit domain-module exemption checks, single-pass linkage updates, and extended RFC-2606-safe PII/contact scanning and redaction rules; registered in `src/domain/promptsCatalog.ts`.',
-    trackedFiles: ['prompts/core_hygiene.md', 'src/domain/promptsCatalog.ts'],
+      'Created short-named, reusable `prompts/preflight/uni/run/core-hygiene.md` with context-aware identifier tokenization, explicit domain-module exemption checks, single-pass linkage updates, and extended RFC-2606-safe PII/contact scanning and redaction rules; registered in `src/domain/promptsCatalog.ts`.',
+    trackedFiles: ['prompts/preflight/uni/run/core-hygiene.md', 'src/domain/promptsCatalog.ts'],
     invariants: [
       {
-        filePath: 'prompts/core_hygiene.md',
+        filePath: 'prompts/preflight/uni/run/core-hygiene.md',
         requiredSubstrings: [
           '<!-- DO_NOT_REMOVE_WITHOUT_CONFIRMATION: true -->',
           '# Core Hygiene & PII Check',
           'Track A: Content-Specific Names & Symbols in Core/Reusable Modules',
           'Track B: Personal Identifiable Information (PII) & Human Contact Scan',
           'Prompt Reusability:',
+          'Declared Maintainer Identity (Exempt)',
+          '`author` field in `package.json`',
+          'real city/state',
+          'Local Paths & Machine Names',
+          'This list is the only copy',
+          'Scope: committed content only',
+          'committed versus entered',
         ],
         rationale:
-          'Core hygiene prompt must remain protected and cover both core naming purity (with domain exemptions) and PII scrubbing.',
+          'Core hygiene prompt must remain protected and cover both core naming purity (with domain exemptions) and PII scrubbing, without losing the exemption that keeps the repository\'s own declared git identity out of the scan.',
       },
     ],
     restorePlaybook: [
-      'Restore `prompts/core_hygiene.md` and keep it registered in `CURATED_PROMPT_DESCRIPTIONS` in `src/domain/promptsCatalog.ts`.',
+      'Restore `prompts/preflight/uni/run/core-hygiene.md` and keep it registered in `CURATED_PROMPT_DESCRIPTIONS` in `src/domain/promptsCatalog.ts`.',
+      'Track B item 0 (`Declared Maintainer Identity (Exempt)`) is part of the prompt: restoring the file without it re-arms the PII scan against the owner\'s own identity in git config, commit trailers and docs.',
+      'The exemption resolves the maintainer from `package.json` `author` at run time. Do not restore it with a name written inline — the prompt is reused in repositories with different owners, and a hardcoded maintainer would exempt the wrong person.',
     ],
   },
   {
@@ -598,7 +607,7 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
   },
   {
     id: 'PRM-012',
-    promptFile: 'prompts/preflight/pf-launcher-uni.md',
+    promptFile: 'prompts/preflight/uni/pf-launcher-uni.md',
     title: 'Preflight Launcher — Single Manifest, Generated Step Lists, Two Step Types',
     category: 'architecture-audit',
     lifecycle: 'active',
@@ -606,31 +615,31 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
     intent:
       'The preflight launcher had grown four hand-maintained copies of one step list (its own lines, a byte-identical second manifest, the wiring table and a module roster) plus a third step type that nothing enforced, so the copies disagreed and had to be re-synced by hand.',
     changeSummary:
-      '`prompts/preflight/manifest/preflight.manifest.json` is now the only place a step is declared. `scripts/gen-preflight.mjs` renders the launcher step blocks (preserving retired `AGENT_SKIP_LINE` lines by `step_id`), the module summary, `pf-launcher-uni-wiring.md` and the pristine template, and `--check` plus `preflight-lint.mjs` fail on drift. Steps are sorted by the minimum environment they need: Phase A (10 steps) is file read/edit only, Phase B (8 steps) needs git, a shell, a build, CI or the device, and each step carries an ordered runner bracket such as `[ai-studio | freebuff]` or `[antigravity | freebuff]` where first listed is preferred. `modularity-check`, `reusability-check`, `ci-setup` and `attribution-audit` moved to Phase A with their gate tails deferred to `ci-guide`; `ai-baseline` and `crawl-guide` moved to Phase B because they run `npm` and the subpath build. The duplicate root manifest, the two Google Drive export scripts and the third step type are gone, `freebuff` is now a legal ledger platform, and `preflight-state.mjs` takes the resume phase from the manifest instead of a second hardcoded list.',
+      '`prompts/preflight/uni/manifest/preflight.manifest.json` is now the only place a step is declared. `scripts/gen-preflight.mjs` renders the launcher step blocks (preserving retired `AGENT_SKIP_LINE` lines by `step_id`), the module summary, `pf-launcher-uni-wiring.md` and the pristine template, and `--check` plus `preflight-lint.mjs` fail on drift. Steps are sorted by the minimum environment they need: Phase A (10 steps) is file read/edit only, Phase B (8 steps) needs git, a shell, a build, CI or the device, and each step carries an ordered runner bracket such as `[ai-studio | freebuff]` or `[antigravity | freebuff]` where first listed is preferred. `modularity-check`, `reusability-check`, `ci-setup` and `attribution-audit` moved to Phase A with their gate tails deferred to `ci-guide`; `ai-baseline` and `crawl-guide` moved to Phase B because they run `npm` and the subpath build. The duplicate root manifest, the two Google Drive export scripts and the third step type are gone, `freebuff` is now a legal ledger platform, and `preflight-state.mjs` takes the resume phase from the manifest instead of a second hardcoded list.',
     trackedFiles: [
-      'prompts/preflight/pf-launcher-uni.md',
-      'prompts/preflight/manifest/preflight.manifest.json',
-      'prompts/preflight/manifest/manifest.schema.json',
-      'prompts/preflight/scripts/gen-preflight.mjs',
-      'prompts/preflight/scripts/preflight-lint.mjs',
+      'prompts/preflight/uni/pf-launcher-uni.md',
+      'prompts/preflight/uni/manifest/preflight.manifest.json',
+      'prompts/preflight/uni/manifest/manifest.schema.json',
+      'prompts/preflight/uni/scripts/gen-preflight.mjs',
+      'prompts/preflight/uni/scripts/preflight-lint.mjs',
     ],
     invariants: [
       {
-        filePath: 'prompts/preflight/pf-launcher-uni.md',
+        filePath: 'prompts/preflight/uni/pf-launcher-uni.md',
         requiredSubstrings: [
           'AGENT_SKIP_LINE',
           '=== CONSTRAINTS ===',
           '<!-- PHASE_A_STEPS_START -->',
           '<!-- PHASE_B_STEPS_START -->',
-          'prompts/preflight/manifest/preflight.manifest.json',
+          'prompts/preflight/uni/manifest/preflight.manifest.json',
         ],
         rationale:
           'The launcher is generated around its two step blocks, so those markers and the pointer to the single manifest have to survive every regeneration; losing them would quietly stop the retirement machinery and let the launcher and manifest disagree again.',
       },
     ],
     restorePlaybook: [
-      'Restore the launcher from the pristine template (`node prompts/preflight/scripts/preflight-reset.mjs --full`), then re-render it with `npm run preflight:gen -- --write`.',
-      'Restore `prompts/preflight/manifest/preflight.manifest.json` as the only step list; never reintroduce a second manifest copy or a third step type.',
+      'Restore the launcher from the pristine template (`node prompts/preflight/uni/scripts/preflight-reset.mjs --full`), then re-render it with `npm run preflight:gen -- --write`.',
+      'Restore `prompts/preflight/uni/manifest/preflight.manifest.json` as the only step list; never reintroduce a second manifest copy or a third step type.',
     ],
     decidedOn: '2026-11-28',
     version: '2026-11-28',
@@ -639,7 +648,7 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
   },
   {
     id: 'PRM-013',
-    promptFile: 'prompts/preflight/pf-release-uni.md',
+    promptFile: 'prompts/preflight/uni/pf-release-uni.md',
     title: 'Preflight Release Runner — Release Tail Split From The Sweep',
     category: 'architecture-audit',
     lifecycle: 'active',
@@ -649,19 +658,19 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
     changeSummary:
       'Steps now carry a `track`: `preflight` (13 steps, 7 Phase A and 6 Phase B) renders into `pf-launcher-uni.md` and always reaches the end, while `release` (5 steps: `release-check-p1`, `attribution-audit`, `ver-update`, `release-check-p2`, `release-plan`) renders into the new `pf-release-uni.md` from the same manifest. The generator rejects `human_signoff` on a preflight step, and `preflight-log.mjs` records `awaiting_human` instead of `completed` for a gated step unless `--human-signoff "<who/how>"` is passed. A release step is additionally refused outright (`RELEASE_BLOCKED`) unless every sweep step has a `completed` entry for the same branch and version, so a release can never be filed on top of an unfinished or failed sweep. That rule lives once in `sweep-status.mjs`, shared by the guard and by the `preflight-state.mjs --require-sweep` self-check the runner tells a person to run (exit 1 with `sweep_incomplete` and the missing ids), and both paths are covered by `npm test`.',
     trackedFiles: [
-      'prompts/preflight/pf-release-uni.md',
-      'prompts/preflight/pf-launcher-uni.md',
-      'prompts/preflight/manifest/preflight.manifest.json',
-      'prompts/preflight/scripts/gen-preflight.mjs',
-      'prompts/preflight/scripts/preflight-log.mjs',
-      'prompts/preflight/scripts/preflight-state.mjs',
-      'prompts/preflight/scripts/sweep-status.mjs',
-      'prompts/preflight/handoff-state.schema.json',
+      'prompts/preflight/uni/pf-release-uni.md',
+      'prompts/preflight/uni/pf-launcher-uni.md',
+      'prompts/preflight/uni/manifest/preflight.manifest.json',
+      'prompts/preflight/uni/scripts/gen-preflight.mjs',
+      'prompts/preflight/uni/scripts/preflight-log.mjs',
+      'prompts/preflight/uni/scripts/preflight-state.mjs',
+      'prompts/preflight/uni/scripts/sweep-status.mjs',
+      'prompts/preflight/uni/handoff-state.schema.json',
       'src/domain/__tests__/preflightReleaseGuard.test.ts',
     ],
     invariants: [
       {
-        filePath: 'prompts/preflight/pf-release-uni.md',
+        filePath: 'prompts/preflight/uni/pf-release-uni.md',
         requiredSubstrings: [
           '# PreFlight Release Runner',
           '## Precondition: A Finished Sweep',

@@ -7,20 +7,34 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { siteIdentityPlugin } from './scripts/siteIdentity.ts';
 import { buildPromptsCatalogManifest } from './src/domain/promptsCatalog.ts';
 
+async function collectPromptFiles(
+  dir: string,
+  relativePrefix: string,
+  filesByPath: Record<string, string>
+): Promise<void> {
+  const entries = await fs.readdir(dir, { withFileTypes: true });
+  await Promise.all(
+    entries.map(async (entry) => {
+      if (entry.name.startsWith('.')) return;
+      const fullPath = path.join(dir, entry.name);
+      const relativePath = `${relativePrefix}/${entry.name}`;
+      if (entry.isDirectory()) {
+        await collectPromptFiles(fullPath, relativePath, filesByPath);
+        return;
+      }
+      if (!entry.isFile() || !entry.name.toLowerCase().endsWith('.md')) return;
+      filesByPath[relativePath] = await fs.readFile(fullPath, 'utf8');
+    })
+  );
+}
+
 async function scanPromptsFolderOnDisk(rootDir: string) {
   const promptsDir = path.resolve(rootDir, 'prompts');
   const filesByPath: Record<string, string> = {};
   try {
-    const entries = await fs.readdir(promptsDir, { withFileTypes: true });
-    await Promise.all(
-      entries
-        .filter((entry) => entry.isFile() && !entry.name.startsWith('.'))
-        .map(async (entry) => {
-          const fullPath = path.join(promptsDir, entry.name);
-          const content = await fs.readFile(fullPath, 'utf8');
-          filesByPath[`prompts/${entry.name}`] = content;
-        })
-    );
+    // The catalog itself drops the readme/template companions; the scan only
+    // decides what to read, and markdown is the only prompt format.
+    await collectPromptFiles(promptsDir, 'prompts', filesByPath);
   } catch {
     // Return empty manifest if /prompts/ directory is temporarily missing
   }

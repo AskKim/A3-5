@@ -8,9 +8,12 @@
  * Developer Prompts Directory Screen (`src/components/PromptsDirectoryScreen.tsx`).
  *
  * Documentation & Maintenance Note:
- * If the prompt files in `/prompts/` are ever moved or renamed in the repository,
- * update the `import.meta.glob('/prompts/*', ...)` glob below, the constants in
- * `src/domain/promptsCatalog.ts`, and the `/prompts/` disk scanner in `vite.config.ts`.
+ * Prompts are listed from `/prompts/` and every subfolder under it (including
+ * `prompts/preflight/uni/`), minus the readme/template companions. If prompt files are
+ * ever moved or renamed in the repository, update the recursive `import.meta.glob`
+ * call below, the constants in `src/domain/promptsCatalog.ts`, and the recursive
+ * `/prompts/` disk scanner in `vite.config.ts` — the catalogue decides which paths
+ * count as prompts (`isCataloguedPromptPath`), so the glob must reach them all.
  */
 
 import {
@@ -40,7 +43,7 @@ import {
 } from '../domain/promptsCatalog';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 
-const BUNDLED_PROMPT_FILES = import.meta.glob('/prompts/*', {
+const BUNDLED_PROMPT_FILES = import.meta.glob('/prompts/**/*.md', {
   query: '?raw',
   import: 'default',
   eager: true,
@@ -69,7 +72,7 @@ export function PromptsDirectoryScreen({ onBackToDevelopment }: PromptsDirectory
 
   const handleForceRefresh = useCallback(async () => {
     await refreshLock.runLocked(async () => {
-      const previousFilenames = new Set(manifest.entries.map((e) => e.filename));
+      const previousFilenames = new Set(manifest.entries.map((e) => e.relativePath));
       const bundled = buildBundledSnapshot();
 
       try {
@@ -90,10 +93,10 @@ export function PromptsDirectoryScreen({ onBackToDevelopment }: PromptsDirectory
           throw new Error('Manifest response format was invalid.');
         }
 
-        const nextFilenames = new Set(parsed.entries.map((e) => e.filename));
+        const nextFilenames = new Set(parsed.entries.map((e) => e.relativePath));
         const added = parsed.entries
-          .filter((e) => !previousFilenames.has(e.filename))
-          .map((e) => e.filename);
+          .filter((e) => !previousFilenames.has(e.relativePath))
+          .map((e) => e.relativePath);
         const removed = Array.from(previousFilenames).filter((name) => !nextFilenames.has(name));
 
         setManifest(parsed);
@@ -150,20 +153,20 @@ export function PromptsDirectoryScreen({ onBackToDevelopment }: PromptsDirectory
     [manifest.entries]
   );
 
-  const toggleSourcePreview = (filename: string) => {
+  const toggleSourcePreview = (entryPath: string) => {
     setExpandedFiles((prev) => ({
       ...prev,
-      [filename]: !prev[filename],
+      [entryPath]: !prev[entryPath],
     }));
   };
 
   const renderPromptCard = (entry: PromptCatalogEntry) => {
-    const isExpanded = Boolean(expandedFiles[entry.filename]);
+    const isExpanded = Boolean(expandedFiles[entry.relativePath]);
     const isArchived = entry.status === 'archived';
 
     return (
       <article
-        key={entry.filename}
+        key={entry.relativePath}
         className={`p-4 sm:p-5 rounded-xl border space-y-2.5 ${
           isArchived
             ? 'bg-[var(--barn-canvas)]/70 border-[var(--barn-border)] opacity-90'
@@ -220,7 +223,7 @@ export function PromptsDirectoryScreen({ onBackToDevelopment }: PromptsDirectory
           {typeof entry.rawContent === 'string' && (
             <button
               type="button"
-              onClick={() => toggleSourcePreview(entry.filename)}
+              onClick={() => toggleSourcePreview(entry.relativePath)}
               aria-expanded={isExpanded}
               className="min-h-[36px] max-w-full px-3 py-1.5 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-[11px] font-semibold inline-flex items-center gap-1.5"
             >
@@ -277,15 +280,17 @@ export function PromptsDirectoryScreen({ onBackToDevelopment }: PromptsDirectory
                 </span>
               ))}
               <span aria-hidden="true">/</span>
-              <code className="text-[var(--barn-sage)] font-semibold">*.md</code>
+              <code className="text-[var(--barn-sage)] font-semibold">**/*.md</code>
             </nav>
 
             <h1 className="font-display text-2xl font-semibold text-[var(--barn-ink)]">
               Repository Prompts Directory
             </h1>
             <p className="text-xs text-[var(--barn-muted)] max-w-3xl leading-relaxed">
-              Central catalog of system and workflow prompts stored in root{' '}
-              <code className="font-mono text-[var(--barn-ink)]">{PROMPTS_FOLDER_PATH}/</code>.
+              Central catalog of system and workflow prompts stored under{' '}
+              <code className="font-mono text-[var(--barn-ink)]">{PROMPTS_FOLDER_PATH}/</code>,
+              including every preflight step prompt in{' '}
+              <code className="font-mono text-[var(--barn-ink)]">{PROMPTS_FOLDER_PATH}/preflight/</code>.
               Active prompts are separated from archived historical versions, and every protected
               file carries a{' '}
               <code className="font-mono text-[var(--barn-ink)]">

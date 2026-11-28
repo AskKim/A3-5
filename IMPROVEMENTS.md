@@ -23,7 +23,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (121 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (131 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -40,7 +40,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (185)
+## Logged Improvements (195)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -1752,21 +1752,21 @@ npm run lint && npm run build
 - **Category:** CI & Tooling (`ci-tooling`)
 - **Origin:** Session Improvement
 - **User Goal:** Optimize repository rules, prompt workflows, and preflight tooling for broad compatibility across coding platforms and models, and change the no-pending notice to NO PENDING WORK.
-- **Summary:** Updates `GEMINI.md` Startup Check notice from `NO PENDING PLANS OR HANDOFFS` to `NO PENDING WORK` with explicit cross-model/read-only applicability; reconciles `AGENTS.md`, `ROADMAP.md`, and `prompts/master_system_prompt.md` around model-agnostic `BOOT_ENTRY_LOCK_CHECKSUMS`, full three-layer boundaries (`engine/`, `features/`, `domain/`, `app/`), and CLI fallbacks; expands `CLAUDE.md`, `.cursor/rules/project.mdc`, `.windsurfrules`, and `.github/copilot-instructions.md` with inline non-negotiable guardrails and adds `.clinerules`, `.roorules`, `.aider.conf.yml`, and path-scoped `.cursor/rules/*` + `.github/instructions/*` synced in `.github/structure.txt`; fixes stale `src/core/` and AI Studio-only references in `/prompts/`; repairs invalid JSON, stray characters, JS syntax errors, missing `preflight-run-context.mjs`, and `.github/workflows/preflight.yml` in `prompts/preflight/`; and adds a unified `npm run verify` script plus `tsconfig.json` excludes.
-- **Tracked Files:** `GEMINI.md`, `AGENTS.md`, `ROADMAP.md`, `prompts/master_system_prompt.md`, `CLAUDE.md`, `.cursor/rules/project.mdc`, `.windsurfrules`, `.github/copilot-instructions.md`, `.clinerules`, `.roorules`, `.aider.conf.yml`, `.github/structure.txt`, `prompts/start_new_backlog_prompt.md`, `prompts/resume_backlog_plan_prompt.md`, `prompts/fix_error_log_prompt.md`, `prompts/preflight/preflight.config.json`, `prompts/preflight/handoff-state.schema.json`, `prompts/preflight/manifest/preflight.manifest.json`, `prompts/preflight/scripts/preflight-lint.mjs`, `prompts/preflight/scripts/preflight-log.mjs`, `prompts/preflight/scripts/gen-preflight.mjs`, `prompts/preflight/scripts/preflight-run-context.mjs`, `prompts/preflight/pf-launcher-uni.md`, `.github/workflows/preflight.yml`, `package.json`, `tsconfig.json`
+- **Summary:** Updates `GEMINI.md` Startup Check notice from `NO PENDING PLANS OR HANDOFFS` to `NO PENDING WORK` with explicit cross-model/read-only applicability; reconciles `AGENTS.md`, `ROADMAP.md`, and `prompts/master_system_prompt.md` around model-agnostic `BOOT_ENTRY_LOCK_CHECKSUMS`, full three-layer boundaries (`engine/`, `features/`, `domain/`, `app/`), and CLI fallbacks; expands `CLAUDE.md`, `.cursor/rules/project.mdc`, `.windsurfrules`, and `.github/copilot-instructions.md` with inline non-negotiable guardrails and adds `.clinerules`, `.roorules`, `.aider.conf.yml`, and path-scoped `.cursor/rules/*` + `.github/instructions/*` synced in `.github/structure.txt`; fixes stale `src/core/` and AI Studio-only references in `/prompts/`; repairs invalid JSON, stray characters, JS syntax errors, missing `preflight-run-context.mjs`, and `.github/workflows/preflight.yml` in `prompts/preflight/uni/`; and adds a unified `npm run verify` script plus `tsconfig.json` excludes.
+- **Tracked Files:** `GEMINI.md`, `AGENTS.md`, `ROADMAP.md`, `prompts/master_system_prompt.md`, `CLAUDE.md`, `.cursor/rules/project.mdc`, `.windsurfrules`, `.github/copilot-instructions.md`, `.clinerules`, `.roorules`, `.aider.conf.yml`, `.github/structure.txt`, `prompts/start_new_backlog_prompt.md`, `prompts/resume_backlog_plan_prompt.md`, `prompts/fix_error_log_prompt.md`, `prompts/preflight/uni/preflight.config.json`, `prompts/preflight/uni/handoff-state.schema.json`, `prompts/preflight/uni/manifest/preflight.manifest.json`, `prompts/preflight/uni/scripts/preflight-lint.mjs`, `prompts/preflight/uni/scripts/preflight-log.mjs`, `prompts/preflight/uni/scripts/gen-preflight.mjs`, `prompts/preflight/uni/scripts/preflight-run-context.mjs`, `prompts/preflight/uni/pf-launcher-uni.md`, `.github/workflows/preflight.yml`, `package.json`, `tsconfig.json`
 
 **Automated Invariants Checked:**
 - `GEMINI.md` must contain `NO PENDING WORK`, `Startup Check: Incomplete Plan / Work Notice` — *GEMINI.md must emit NO PENDING WORK when no incomplete plan or handoff exists and avoid legacy wording.*
   - Forbidden regression: `NO PENDING PLANS OR HANDOFFS`
 - `prompts/master_system_prompt.md` must contain `NO PENDING WORK`, `engine/`, `npm run verify` — *Master System Prompt must stay aligned with GEMINI.md NO PENDING WORK notice and three-layer boundaries.*
-- `package.json` must contain `"verify":`, `"preflight:lint": "node prompts/preflight/scripts/preflight-lint.mjs"` — *package.json must expose unified npm run verify and zero-dependency preflight:lint across coding platforms.*
+- `package.json` must contain `"verify":`, `"preflight:lint": "node prompts/preflight/uni/scripts/preflight-lint.mjs"` — *package.json must expose unified npm run verify and zero-dependency preflight:lint across coding platforms.*
 - `prompts/start_new_backlog_prompt.md` must contain `src/domain/improvementRegistry.ts` — *Backlog prompts must point to src/domain/improvementRegistry.ts rather than removed src/core/.*
   - Forbidden regression: `src/core/improvementRegistry.ts`
 
 **Restoration Playbook if Overwritten:**
 1. Keep `NO PENDING WORK` in `GEMINI.md`, `AGENTS.md`, and `prompts/master_system_prompt.md`.
 2. Keep inline non-negotiable summaries and adapters across `CLAUDE.md`, `.cursor/rules/*`, `.windsurfrules`, `.github/copilot-instructions.md`, `.clinerules`, `.roorules`, and `.aider.conf.yml`.
-3. Keep valid JSON and zero-dependency `prompts/preflight/scripts/*.mjs` plus `"verify"` in `package.json`.
+3. Keep valid JSON and zero-dependency `prompts/preflight/uni/scripts/*.mjs` plus `"verify"` in `package.json`.
 
 ### IMP-079: Reusable Modularity Check & Reusability Check Prompts + Two-Pass Boundary & Utility Consolidation
 
@@ -1774,12 +1774,12 @@ npm run lint && npm run build
 - **Category:** CI & Tooling (`ci-tooling`)
 - **Origin:** Session Improvement
 - **User Goal:** Provide project-agnostic reusable modularity and reusability evaluation/remediation prompts in /prompts/, improve both prompts, and apply two passes of modularity and reusability improvements across the codebase.
-- **Summary:** Adds reusable, protected `modularity-check.md` (`Modularity Check`) and `reusability-check.md` (`Reusability Check`), later relocated from `/prompts/` into `prompts/preflight/run-uni/` as `[REUSABLE]` preflight steps with mate readmes; expands `scripts/audit-layers.ts` to audit `hooks/` and `components/`, block `node:*` imports in browser source with comment/string-literal-safe import parsing, and verifies zero upward leaks by moving `PendingGoogleCalendarSync` from `CalendarIntegrationModals.tsx` to `src/domain/calendarExport.ts`; consolidates duplicated slugifiers, `escapeRegExp`, `escapeHtml`, `dataUrlToBinary`, and `fnv1a32Base36` onto `@engine/primitives/sanitization`, `@engine/binaryEncoding`, and `@engine/primitives/crypto`; exports `resetLazyRouteDefaults`, `resetWebFileConfiguration`, and `resetGoogleCalendarClientConfiguration` singleton reset hooks; and expands cycle/bridge test coverage in `modularLayerArchitecture.test.ts` with accurate `@engine/*` alias resolution.
-- **Tracked Files:** `prompts/preflight/run-uni/modularity-check.md`, `prompts/preflight/run-uni/reusability-check.md`, `src/domain/promptsCatalog.ts`, `scripts/audit-layers.ts`, `src/engine/primitives/sanitization.ts`, `src/engine/primitives/crypto.ts`, `src/domain/calendarExport.ts`, `src/hooks/useBarnStore.ts`, `src/utils/webPdfActions.ts`, `src/utils/lazyRoute.tsx`, `src/utils/webFileActions.ts`, `src/utils/googleCalendarClient.ts`, `src/domain/__tests__/modularLayerArchitecture.test.ts`
+- **Summary:** Adds reusable, protected `modularity-check.md` (`Modularity Check`) and `reusability-check.md` (`Reusability Check`), later relocated from `/prompts/` into `prompts/preflight/uni/run/` as `[REUSABLE]` preflight steps with mate readmes; expands `scripts/audit-layers.ts` to audit `hooks/` and `components/`, block `node:*` imports in browser source with comment/string-literal-safe import parsing, and verifies zero upward leaks by moving `PendingGoogleCalendarSync` from `CalendarIntegrationModals.tsx` to `src/domain/calendarExport.ts`; consolidates duplicated slugifiers, `escapeRegExp`, `escapeHtml`, `dataUrlToBinary`, and `fnv1a32Base36` onto `@engine/primitives/sanitization`, `@engine/binaryEncoding`, and `@engine/primitives/crypto`; exports `resetLazyRouteDefaults`, `resetWebFileConfiguration`, and `resetGoogleCalendarClientConfiguration` singleton reset hooks; and expands cycle/bridge test coverage in `modularLayerArchitecture.test.ts` with accurate `@engine/*` alias resolution.
+- **Tracked Files:** `prompts/preflight/uni/run/modularity-check.md`, `prompts/preflight/uni/run/reusability-check.md`, `src/domain/promptsCatalog.ts`, `scripts/audit-layers.ts`, `src/engine/primitives/sanitization.ts`, `src/engine/primitives/crypto.ts`, `src/domain/calendarExport.ts`, `src/hooks/useBarnStore.ts`, `src/utils/webPdfActions.ts`, `src/utils/lazyRoute.tsx`, `src/utils/webFileActions.ts`, `src/utils/googleCalendarClient.ts`, `src/domain/__tests__/modularLayerArchitecture.test.ts`
 
 **Automated Invariants Checked:**
-- `prompts/preflight/run-uni/modularity-check.md` must contain `# Modularity Check`, `Prompt Reusability:`, `DO_NOT_REMOVE_WITHOUT_CONFIRMATION` — *modularity-check.md must remain protected, concisely titled, and marked as reusable across repositories.*
-- `prompts/preflight/run-uni/reusability-check.md` must contain `# Reusability Check`, `Prompt Reusability:`, `DO_NOT_REMOVE_WITHOUT_CONFIRMATION` — *reusability-check.md must remain protected, concisely titled, and marked as reusable across repositories.*
+- `prompts/preflight/uni/run/modularity-check.md` must contain `# Modularity Check`, `Prompt Reusability:`, `DO_NOT_REMOVE_WITHOUT_CONFIRMATION` — *modularity-check.md must remain protected, concisely titled, and marked as reusable across repositories.*
+- `prompts/preflight/uni/run/reusability-check.md` must contain `# Reusability Check`, `Prompt Reusability:`, `DO_NOT_REMOVE_WITHOUT_CONFIRMATION` — *reusability-check.md must remain protected, concisely titled, and marked as reusable across repositories.*
 - `scripts/audit-layers.ts` must contain `hooks:`, `components:`, `extractSpecifiers`, `withoutComments` — *audit-layers.ts must audit hooks/ and components/ without false positives from comments or string literals.*
 - `src/engine/primitives/crypto.ts` must contain `export function fnv1a32Base36` — *Shared FNV-1a 32-bit base36 hash helper must stay in pure crypto primitives rather than duplicated across importers.*
 - `src/engine/primitives/sanitization.ts` must contain `export function escapeRegExp`, `export function slugifySegment` — *Shared escapeRegExp and slugifySegment primitives must remain in @engine/primitives/sanitization.*
@@ -1788,7 +1788,7 @@ npm run lint && npm run build
 - `src/utils/googleCalendarClient.ts` must contain `export function resetGoogleCalendarClientConfiguration` — *googleCalendarClient singleton hooks must expose resetGoogleCalendarClientConfiguration for isolated testing.*
 
 **Restoration Playbook if Overwritten:**
-1. Keep `prompts/preflight/run-uni/modularity-check.md` and `prompts/preflight/run-uni/reusability-check.md` wired as the `modularity-check` / `reusability-check` `[REUSABLE]` preflight steps in `prompts/preflight/preflight.manifest.json` and `prompts/preflight/pf-launcher-uni.md`; both left `src/domain/promptsCatalog.ts` when they moved under `prompts/preflight/`.
+1. Keep `prompts/preflight/uni/run/modularity-check.md` and `prompts/preflight/uni/run/reusability-check.md` wired as the `modularity-check` / `reusability-check` `[REUSABLE]` preflight steps in `prompts/preflight/uni/preflight.manifest.json` and `prompts/preflight/uni/pf-launcher-uni.md`; both left `src/domain/promptsCatalog.ts` when they moved under `prompts/preflight/uni/`.
 2. Keep `hooks/` and `components/` coverage plus comment/string-safe scanning in `scripts/audit-layers.ts` and keep `PendingGoogleCalendarSync` in `src/domain/calendarExport.ts`.
 3. Keep shared `escapeRegExp`, `slugifySegment`, `fnv1a32Base36`, and `dataUrlToBinary` reuse across domain and utils modules, plus `resetLazyRouteDefaults`, `resetWebFileConfiguration`, and `resetGoogleCalendarClientConfiguration`.
 
@@ -1820,17 +1820,17 @@ npm run lint && npm run build
 - **Category:** CI & Tooling (`ci-tooling`)
 - **Origin:** Session Improvement
 - **User Goal:** Audit core files for content-specific names (preserving domain modules like useBarnStore.ts), track prompt changes with recovery invariants, add an optimized core-naming + PII audit prompt, and provide a live Core/Non-Content vs Content-Specific module listing system.
-- **Summary:** Confirms `src/hooks/useBarnStore.ts` is content-specific and verifies zero content-specific filenames across `src/engine/`, `src/features/`, and `src/utils/`; adds protected reusable `prompts/core_hygiene.md` (registered in `src/domain/promptsCatalog.ts`) to audit & fix content-specific core names and human/contact PII; introduces `src/domain/promptRegistry.ts` + `PROMPT_CHANGES.md` + `scripts/verify-prompts.ts` (`npm run verify:prompts`) mirroring `improvementRegistry.ts` for `/prompts/*` recovery; and introduces `src/domain/moduleCatalog.ts` + `MODULES.md` + `scripts/list-modules.ts` (`npm run list:modules`, `npm run verify:modules`) wired into `npm run verify`.
-- **Tracked Files:** `prompts/core_hygiene.md`, `PROMPT_CHANGES.md`, `MODULES.md`, `package.json`, `src/domain/promptsCatalog.ts`, `src/domain/promptRegistry.ts`, `src/domain/moduleCatalog.ts`, `scripts/verify-prompts.ts`, `scripts/list-modules.ts`, `src/domain/__tests__/promptsCatalog.test.ts`, `src/domain/__tests__/promptRegistry.test.ts`, `src/domain/__tests__/moduleCatalog.test.ts`
+- **Summary:** Confirms `src/hooks/useBarnStore.ts` is content-specific and verifies zero content-specific filenames across `src/engine/`, `src/features/`, and `src/utils/`; adds protected reusable `prompts/preflight/uni/run/core-hygiene.md` (registered in `src/domain/promptsCatalog.ts`) to audit & fix content-specific core names and human/contact PII; introduces `src/domain/promptRegistry.ts` + `PROMPT_CHANGES.md` + `scripts/verify-prompts.ts` (`npm run verify:prompts`) mirroring `improvementRegistry.ts` for `/prompts/*` recovery; and introduces `src/domain/moduleCatalog.ts` + `MODULES.md` + `scripts/list-modules.ts` (`npm run list:modules`, `npm run verify:modules`) wired into `npm run verify`.
+- **Tracked Files:** `prompts/preflight/uni/run/core-hygiene.md`, `PROMPT_CHANGES.md`, `MODULES.md`, `package.json`, `src/domain/promptsCatalog.ts`, `src/domain/promptRegistry.ts`, `src/domain/moduleCatalog.ts`, `scripts/verify-prompts.ts`, `scripts/list-modules.ts`, `src/domain/__tests__/promptsCatalog.test.ts`, `src/domain/__tests__/promptRegistry.test.ts`, `src/domain/__tests__/moduleCatalog.test.ts`
 
 **Automated Invariants Checked:**
-- `prompts/core_hygiene.md` must contain `<!-- DO_NOT_REMOVE_WITHOUT_CONFIRMATION: true -->`, `# Core Hygiene & PII Check`, `Track B: Personal Identifiable Information (PII) & Human Contact Scan` — *core_hygiene.md must remain protected and cover both core content-free naming and PII scrubbing.*
+- `prompts/preflight/uni/run/core-hygiene.md` must contain `<!-- DO_NOT_REMOVE_WITHOUT_CONFIRMATION: true -->`, `# Core Hygiene & PII Check`, `Track B: Personal Identifiable Information (PII) & Human Contact Scan` — *core-hygiene.md must remain protected and cover both core content-free naming and PII scrubbing.*
 - `src/domain/promptRegistry.ts` must contain `export const PROMPT_CHANGES_REGISTRY`, `export function evaluatePromptInvariants`, `export function formatPromptChangelogMarkdown` — *promptRegistry.ts must maintain automated invariant checks and recovery markdown generation for /prompts/*.*
 - `src/domain/moduleCatalog.ts` must contain `export function classifyModulePath`, `export function buildModuleCatalog`, `export function verifyNoContentNamesInCoreModules` — *moduleCatalog.ts must split src/ modules into Core/Non-Content vs Content-Specific and enforce zero content tokens in core filenames.*
 - `package.json` must contain `verify:prompts`, `list:modules`, `verify:modules` — *package.json must expose prompt recovery verification and module split listing/checking scripts.*
 
 **Restoration Playbook if Overwritten:**
-1. Keep `prompts/core_hygiene.md` registered in `src/domain/promptsCatalog.ts` and tracked in `src/domain/promptRegistry.ts` (`PRM-008`).
+1. Keep `prompts/preflight/uni/run/core-hygiene.md` registered in `src/domain/promptsCatalog.ts` and tracked in `src/domain/promptRegistry.ts` (`PRM-008`).
 2. Keep `PROMPT_CHANGES.md` synced from `src/domain/promptRegistry.ts` and `MODULES.md` synced via `npx tsx scripts/list-modules.ts --write`.
 3. Keep `verify:prompts` and `verify:modules` chained into `npm run verify` in `package.json`.
 
@@ -3463,7 +3463,7 @@ Changed:    `vitest.config.ts`, `src/components/__tests__/pedigreeExplorer.rende
 Status:     active
 
 **Automated Invariants Checked:**
-- `vitest.config.ts` must contain `statements: 41`, `branches: 33`, `functions: 27`, `lines: 43` — *This entry carries the current component floors; without them the pedigree suite could be deleted while the gate still passed at the old, lower numbers.*
+- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'` — *The floors this entry earned are now pinned by the newest entry; keeping only the shape here means the next ratchet cannot be blocked by a stale number while the pedigree suite still has to stay in place.*
 - `src/components/__tests__/pedigreeExplorer.render.test.tsx` must contain `Assign Parent`, `Expand generation 4 plus ancestors`, `Zoom in pedigree` — *The parent dialog, the lazy branch boundary and the zoom contract are the three seams that make this a test of the explorer rather than another mount smoke test.*
 
 **Restoration Playbook if Overwritten:**
@@ -3510,3 +3510,163 @@ Status:     active
 1. Three separate lines, three separate jobs — `STATUS:` (now), `PENDING:`/`HELD:` (plan state), `Need from you:` (next owner action). Collapsing them is how the next-action line disappears again.
 2. `Need from you: nothing.` is a valid, expected ending; a rule that only allows asks produces busywork on finished tasks.
 3. State the blocking item first: a list of options at the end of a long reply is read as optional, and the real blocker gets skipped.
+
+## 2026-11-28 — Cover the Herd Registry Toolbar, Bulk Actions and Cage-Side Care Log
+Why:        The herd list is the screen a breeder works in every day: the search box decides which animal is found, the bulk bar decides which records are archived or deleted, and the cage-side form is the only place a weight or a medication withdrawal enters the barn. None of those controls had been executed, so a search that quietly missed a field or a delete confirmation that skipped a step would have shipped unseen.
+Changed:    `vitest.config.ts`, `src/components/__tests__/herdRegistry.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'` — *The floors this entry earned are pinned by the newest entry; keeping only the shape here means the next ratchet cannot be blocked by a stale number while the herd suite still has to stay in place.*
+- `src/components/__tests__/herdRegistry.render.test.tsx` must contain `Select All Shown`, `Confirm Delete (4)`, `Save Entry`, `Withdrawal (2)` — *The select-all path, the two-step delete, the care-log submit and the withdrawal filter are the four contracts this suite exists to protect.*
+
+**Restoration Playbook if Overwritten:**
+1. The care-log form is only on the animal page, so the tests render with selectedAnimalId set and the herdById map carrying that id; without the map entry the list view renders instead.
+2. The weight assertion derives its expected grams through resolveSpeciesWeightUnit so a species-level unit override does not silently change the expectation; the input label carries the short unit.
+3. Number inputs declare min and max (withdrawal 365, FAMACHA 5), and jsdom blocks an out-of-range submit before the handler runs, so clamp behaviour is asserted through valid values rather than values the browser refuses to submit.
+4. Row order is read from the row buttons in document order; the log delete button is picked by index, so the fixture log array is the source of truth for which id is expected.
+
+## 2026-11-28 — Exempt the Identity the Repository Declares for Itself From the PII Scan
+Why:        The hygiene and preflight checks require every human name, email and personal handle to be scrubbed, but the repository has to author its own commits as somebody: a future audit following `core-hygiene.md` Track B literally would redact the maintainer identity, rewrite authorship, or report the owner as a PII finding, and hardcoding one maintainer inside a reusable prompt would make every other repository exempt the wrong person.
+Changed:    `package.json`, `prompts/preflight/uni/run/core-hygiene.md`, `prompts/preflight/uni/run/audit.md`, `prompts/preflight/uni/run/release-check.md`, `prompts/preflight/uni/human-review-needed.md`, `src/domain/promptRegistry.ts`, `PROMPT_CHANGES.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `package.json` must contain `"author": "` — *The exemption resolves the maintainer from this field, so dropping it would leave the checks exempting nobody while every prompt still claimed to exempt someone.*
+- `prompts/preflight/uni/run/core-hygiene.md` must contain `Declared Maintainer Identity (Exempt)`, ``author` field in `package.json``, `Attribution is not a PII finding` — *Track B keeps its shape only if all three survive: the heading that marks item 0, the field it resolves the identity from, and the line that forbids rewriting authorship. Without them the audit can scrub the maintainer out of the repository, or exempt whoever a stale literal happened to name.*
+
+**Restoration Playbook if Overwritten:**
+1. The identity lives in `package.json` `author` and nowhere else. The prompts and preflight steps reference the field, so a change of maintainer is one metadata edit, never a prompt rewrite.
+2. Never restore a literal name into the prompt: it is reused across repositories, and a hardcoded maintainer would exempt the wrong person while looking correct here.
+3. Never satisfy a PII finding by editing commit authorship or the local git config — the exemption exists precisely so attribution survives an audit.
+4. The carve-out is repeated in three preflight files because each one is read on its own; if the exemption wording changes, update `core-hygiene.md` and all three together.
+
+## 2026-11-28 — Scan for Real Addresses and Contributor Identity, Not Just Names
+Why:        Every check that guarded identity said only "personal legal names", so a street line, PO box, hometown, county or postal code — the owner's or a contributor's — could be committed without any check calling it PII, even though a real city/state pair identifies a person as plainly as a name does.
+Changed:    `prompts/preflight/uni/run/core-hygiene.md`, `prompts/preflight/uni/run/audit.md`, `prompts/preflight/uni/run/release-check.md`, `prompts/preflight/uni/human-review-needed.md`, `prompts/preflight/uni/pf-launcher-uni.md`, `prompts/preflight/uni/templates/pf-launcher-uni-clean.md`, `src/domain/promptRegistry.ts`, `PROMPT_CHANGES.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `prompts/preflight/uni/run/core-hygiene.md` must contain `real city/state`, `every contributor`, `never exempt` — *The address rule is the whole change: a real city/state pair has to be a finding on its own, it has to name contributors as well as the owner, and it has to stay outside the declared-identity exemption.*
+
+**Restoration Playbook if Overwritten:**
+1. A real city/state pair is a finding with no street address beside it — do not reintroduce the assumption that an address needs a street number to identify someone.
+2. The synthetic forms are the escape hatch: `123 Sample St, Anytown, ST 00000`, `Sample City`, `555-0100`. Replacing a real address with a different real one is not a fix.
+3. Never widen the declared-identity exemption to cover an address: attribution is the author name and its noreply email, nothing else.
+4. The preamble exists twice (`pf-launcher-uni.md` and its clean template) because `preflight:lint` compares them; edit both or the reset path silently reverts the rule.
+
+## 2026-11-28 — One Hygiene List, With Preflight Pointing at It
+Why:        The hygiene rules were copied into four separate prompts, so one policy change took four passes across five files and every pass could miss a copy — and a preflight step read on its own never saw a rule that had been added to `prompts/preflight/uni/run/core-hygiene.md` rather than to itself.
+Changed:    `prompts/preflight/uni/run/core-hygiene.md`, `prompts/preflight/uni/run/audit.md`, `prompts/preflight/uni/run/release-check.md`, `prompts/preflight/uni/human-review-needed.md`, `prompts/preflight/uni/pf-launcher-uni.md`, `prompts/preflight/uni/templates/pf-launcher-uni-clean.md`, `src/domain/promptRegistry.ts`, `PROMPT_CHANGES.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `prompts/preflight/uni/run/core-hygiene.md` must contain `This list is the only copy`, `Local Paths & Machine Names`, `real city/state` — *The prompt has to claim sole ownership of the list and keep both halves that preflight used to duplicate: the address rule and the local-path rule.*
+- `prompts/preflight/uni/run/audit.md` must contain `prompts/preflight/uni/run/core-hygiene.md` — *The audit is where hygiene is grepped, so it must send the reader to the list; the forbidden terms catch a well-meaning contributor pasting the rules back in.*
+  - Forbidden regression: `personal legal names`, `real postal addresses`
+- `prompts/preflight/uni/run/release-check.md` must contain `prompts/preflight/uni/run/core-hygiene.md` — *The release gate runs last; a local copy of the rules there would drift silently until a release failed for a rule nobody had updated.*
+  - Forbidden regression: `personal legal names`, `real postal addresses`
+- `prompts/preflight/uni/human-review-needed.md` must contain `prompts/preflight/uni/run/core-hygiene.md` — *This is the human step that reads commit messages, the most likely place for someone to restate the rules by hand.*
+  - Forbidden regression: `personal legal names`, `real postal addresses`
+- `prompts/preflight/uni/pf-launcher-uni.md` must contain `prompts/preflight/uni/run/core-hygiene.md` — *The preamble is the rule every run reads first; if it enumerates its own version, the instructions above the steps disagree with the prompt they point at.*
+  - Forbidden regression: `personal legal names`, `real postal addresses`
+- `prompts/preflight/uni/templates/pf-launcher-uni-clean.md` must contain `prompts/preflight/uni/run/core-hygiene.md` — *The clean template re-arms the launcher and `preflight:lint` compares the two preambles, so a reset must not restore the duplicated wording.*
+  - Forbidden regression: `personal legal names`, `real postal addresses`
+
+**Restoration Playbook if Overwritten:**
+1. If a preflight step needs a hygiene rule, add it to `prompts/preflight/uni/run/core-hygiene.md` Track B and leave the step pointing at the file. Reintroducing an enumerated list is the regression this entry exists to prevent.
+2. The pointer is one line on purpose: a summary of the categories is fine, a copy of the rules is not.
+3. `preflight:lint` compares `pf-launcher-uni.md` and `templates/pf-launcher-uni-clean.md`; edit both preambles together or the reset path wins.
+
+## 2026-11-28 — Keep the PII Scan on Committed Content, Not User Records
+Why:        The hygiene rules never said what they applied to, so the honest reading was "all data" — wrong in both directions: it left the shipped sample dataset unexamined as data, and it implied a breeder's own records were a problem, when holding their real names, addresses and phone numbers is the whole point of the app.
+Changed:    `prompts/preflight/uni/run/core-hygiene.md`, `src/domain/promptRegistry.ts`, `PROMPT_CHANGES.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `prompts/preflight/uni/run/core-hygiene.md` must contain `Scope: committed content only`, `committed versus entered`, `src/domain/sampleData.ts` — *Without the scope line the track reads as "all data": the sample dataset goes unexamined while a user's own records look like a finding, which is the one outcome that would make the app worse.*
+
+**Restoration Playbook if Overwritten:**
+1. The scope paragraph is what stops a future agent from satisfying the check by making breeder fields optional or stripping real values out of an imported file. Those are regressions, not fixes.
+2. A future automated scan may read committed paths only. Anything that opens a user database, an exported backup or a runtime store is out of bounds.
+3. The shipped sample dataset stays fictional: named rabbitries, farms and animals that do not exist, never a real breeder's records with the names swapped.
+
+## 2026-11-28 — Move the Hygiene Rules Into the Sweep as a Step, and Take the Audit Off the Release Track
+Why:        The hygiene rules were a standalone prompt in `prompts/` that nothing enforced: only preflight pointed at them, and the one step that applied them (`attribution-audit`) sat on the release track, so an ordinary sweep never ran it — and this project has no release to trigger it. A rule that protects people cannot depend on a trigger that never fires.
+Changed:    `prompts/preflight/uni/run/core-hygiene.md`, `prompts/preflight/uni/run/read/core-hygiene-readme.md`, `prompts/preflight/uni/manifest/preflight.manifest.json`, `prompts/preflight/uni/pf-launcher-uni.md`, `prompts/preflight/uni/pf-release-uni.md`, `prompts/preflight/uni/pf-launcher-uni-wiring.md`, `prompts/preflight/uni/templates/pf-launcher-uni-clean.md`, `prompts/preflight/uni/run/audit.md`, `prompts/preflight/uni/run/release-check.md`, `prompts/preflight/uni/human-review-needed.md`, `src/domain/promptRegistry.ts`, `src/domain/promptsCatalog.ts`, `src/domain/__tests__/promptsCatalog.test.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `prompts/preflight/uni/manifest/preflight.manifest.json` must contain `"id": "core-hygiene"`, `"type": "REUSABLE"` — *The step entry is what makes the audit run: remove it from the manifest and the launcher simply stops scheduling the single list of safety rules.*
+- `prompts/preflight/uni/run/core-hygiene.md` must contain `This list is the only copy`, `prompts/preflight/uni/run/read/core-hygiene-readme.md`, `OK [core-hygiene] clean` — *The step has to stay the single copy, keep the mate link `preflight:lint` requires, and keep a pass signal a later run can record.*
+- `prompts/preflight/uni/run/read/core-hygiene-readme.md` must contain `prompts/preflight/uni/run/core-hygiene.md` — *The readmate and its prompt must link to each other or the lint gate fails the whole preflight folder.*
+- `prompts/preflight/uni/pf-launcher-uni.md` must contain `sweep track, not the release track` — *The launcher is what a runner reads first; without the note, the next tidy-up can move the step back behind a release gate and silently switch the audit off again.*
+
+**Restoration Playbook if Overwritten:**
+1. The step must stay REUSABLE and on the preflight track. Moving it back to `track: release` is exactly how it stopped running in the first place.
+2. If `preflight:lint` reports a missing mate readme, restore `prompts/preflight/uni/run/read/core-hygiene-readme.md` — never delete the step to clear the error.
+3. Do not move the prompt back to top-level `/prompts/` for visibility: the Prompts Directory lists the whole tree (`IMP-193`), and top level would still lose the lint and wiring guarantees.
+4. Run `npm run preflight:gen -- --write` after any manifest edit: the launcher, release runner, wiring table and clean template are all rendered from it, and `preflight:lint` fails on drift.
+
+## 2026-11-28 — List Every Prompt in the Directory, Including the Preflight Step Library
+Why:        The Prompts Directory exists to show what prompts this repository has, but it only globbed the top level of `/prompts`. Every preflight step prompt lives under `prompts/preflight/uni/`, so twenty-two working prompts were invisible on that screen — including the hygiene step that had just moved there.
+Changed:    `src/domain/promptsCatalog.ts`, `src/components/PromptsDirectoryScreen.tsx`, `vite.config.ts`, `src/domain/__tests__/promptsCatalog.test.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/promptsCatalog.ts` must contain `isCataloguedPromptPath`, `PROMPTS_CATALOG_NON_PROMPT_SEGMENTS` — *One exported predicate decides what the directory lists; if a second, drifting copy of that rule appears, the screen and the disk scanner can disagree about the same folder.*
+- `src/components/PromptsDirectoryScreen.tsx` must contain `import.meta.glob('/prompts/**/*.md'` — *The recursive glob is what puts the preflight prompts on the screen; narrowing it back to `/prompts/*` silently hides twenty-two of them again.*
+- `vite.config.ts` must contain `collectPromptFiles` — *The disk scanner feeds the Force Refresh path and the shipped `prompts-manifest.json`; a non-recursive scan would make Refresh claim files disappeared.*
+- `src/domain/__tests__/promptsCatalog.test.ts` must contain `prompts/preflight/uni/run/core-hygiene.md`, `toHaveLength(29)` — *The inventory test is the only thing that fails when a prompt is added or the glob stops reaching it, so it must name a real preflight step and pin the total.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the glob recursive and keep `isCataloguedPromptPath` as the single selection rule. Widening or narrowing one without the other is how the screen and the disk scan start disagreeing.
+2. The readmes (`read/`, `*-readme.md`), the pristine launcher template and the JSON schema doc are excluded on purpose: they are documentation companions, and listing them would show one preflight step three times.
+3. A new prompt added under `prompts/preflight/uni/` needs no code change — it appears on the next build or Force Refresh. Only the inventory test needs the new path added.
+4. If a new preflight file deserves better copy than the fallback, add a `CURATED_PROMPT_DESCRIPTIONS` entry keyed by its full `relativePath` (`prompts/preflight/uni/…`).
+
+## 2026-11-28 — Nest the Whole Preflight Under prompts/preflight/uni and Rename run-uni to run
+Why:        The preflight had grown into a pile of loose files, step prompts, readmes, scripts, schemas and a template sitting directly in `prompts/preflight/`, mixed in with the prompts folder itself. One folder holding one `uni` kit makes the boundary obvious: everything a sweep needs is inside `uni/`, and the step prompts live in a folder actually called `run`.
+Changed:    `prompts/preflight/uni/pf-launcher-uni.md`, `prompts/preflight/uni/pf-release-uni.md`, `prompts/preflight/uni/pf-launcher-uni-wiring.md`, `prompts/preflight/uni/pf-launcher-uni-readme.md`, `prompts/preflight/uni/human-review-needed.md`, `prompts/preflight/uni/preflight.config.json`, `prompts/preflight/uni/manifest/preflight.manifest.json`, `prompts/preflight/uni/scripts/gen-preflight.mjs`, `prompts/preflight/uni/scripts/preflight-lint.mjs`, `prompts/preflight/uni/templates/pf-launcher-uni-clean.md`, `package.json`, `.github/workflows/preflight.yml`, `AGENTS.md`, `.github/WORKFLOWS_GUIDE.md`, `src/domain/promptsCatalog.ts`, `src/domain/__tests__/promptsCatalog.test.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `prompts/preflight/uni/manifest/preflight.manifest.json` must contain `"file": "run/core-hygiene.md"` — *The manifest is the source of truth the generator and the linter both read; a step still pointing at `run-uni/` would render a launcher that names a file that does not exist.*
+- `prompts/preflight/uni/scripts/gen-preflight.mjs` must contain `const ROOT = 'prompts/preflight/uni'` — *The generator writes the launcher, release runner, wiring table and clean template; a stale root silently regenerates them over the old layout.*
+- `prompts/preflight/uni/scripts/preflight-lint.mjs` must contain `const runDir = join(root, 'run')` — *The linter is what fails when a step loses its mate readme; pointed at the wrong folder it would pass an empty set and stop protecting anything.*
+- `src/domain/promptsCatalog.ts` must contain `prompts/preflight/uni/pf-launcher-uni.md` — *The curated description is keyed by full path; a stale key means the launcher drops back to a scraped summary on the Prompts Directory.*
+- `src/domain/__tests__/promptsCatalog.test.ts` must contain `prompts/preflight/uni/run/core-hygiene.md` — *The inventory test is what notices that the recursive walk stopped reaching the step prompts after a move.*
+
+**Restoration Playbook if Overwritten:**
+1. Move the whole tree back together, never a piece: `prompts/preflight/uni/*` is one kit and every script path is written against it.
+2. After any move, run `npm run preflight:gen -- --write` (regenerates launcher, release runner, wiring, clean template), then `npm run preflight:lint`, then `npm run regen:ledgers`.
+3. `package.json` preflight scripts, `.github/workflows/preflight.yml` and `AGENTS.md` each name the tree explicitly — they are the three places that break silently outside the linter.
+4. Do not turn the Prompts Directory into "everything under preflight": the exclusion rules are what keep readmes, the clean template and the JSON schema doc from being listed as prompts.
+
+## 2026-11-28 — Cover the Economics Ledger, Yield and Project-Book Tabs
+Why:        The economics workspace is the money record: what a litter cost, what a harvested pen returned, and what a 4-H book owes its reader. Every one of its tables, filters and two-step deletes was unexecuted, so a filter that hid a receipt or a delete that fired without confirmation could not have been caught.
+Changed:    `vitest.config.ts`, `src/components/__tests__/economicsLedger.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `vitest.config.ts` must contain `statements: 44`, `branches: 37`, `functions: 31`, `lines: 45` — *This entry carries the current component floors; without them the economics suite could be deleted while the gate still passed at the old, lower numbers.*
+- `src/components/__tests__/economicsLedger.render.test.tsx` must contain `General Barn Ledger (2)`, `Save Processing Log`, `Save Project Book`, `Confirm` — *The ledger table, the harvest form, the project book and the destructive confirmation are the four contracts this suite exists to protect.*
+
+**Restoration Playbook if Overwritten:**
+1. The cents parser is local to the screen, so the expected amount is the literal 4550 rather than a domain helper; the weight parser is shared and asserted through resolveSpeciesWeightUnit.
+2. The empty processing draft already carries a scheduled date, so the scheduled-date error only fires after the date input is explicitly cleared.
+3. Currency assertions stay off formatted money strings because the KPI tiles and rows format independently; the suite asserts the row labels and counts instead.
+4. The modal is only reachable with role dialog once the header button opens it; the delete confirmation renders inline in the row, not in a dialog.
+
+## 2026-11-28 — Bring @types/node Up To The Installed Node Major
+Why:        The types package trailed the runtime by two majors (`@types/node` 22 while the toolchain runs Node 24), so anything touching `node:fs`, `node:path` or the ACAO/preview tooling was typed against APIs two generations old. A types-only bump is cheap to prove: the full suite either still typechecks or it does not.
+Changed:    `package.json`, `package-lock.json`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `package.json` must contain `"@types/node": "^26` — *The pin is the whole change; a stray downgrade would quietly re-type the tooling against Node 22 APIs and nobody would notice until a new script fails on an API the types never had.*
+
+**Restoration Playbook if Overwritten:**
+1. If the editor or `tsc` reports errors that only appear under the newer types, fix the call site; do not pin the types back below 26 unless the runtime is also downgraded.
+2. This is a devDependency only: it never ships in `dist/`, so a failed bump cannot affect the published PWA.
+3. Re-run `tsc --noEmit`, `npm test` and `npm run build` after any further types change; the suite is the brake, not the changelog.
