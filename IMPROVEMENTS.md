@@ -23,7 +23,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (143 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (144 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -40,7 +40,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (207)
+## Logged Improvements (208)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3845,3 +3845,18 @@ Status:     active
 2. The budget is exact, so a legitimate size change (a new screen, a dependency bump) needs `npm run verify:chunks -- --write-budget` in that same commit, with the diff read first — that is the point of a ratchet, not a nuisance to bypass.
 3. Precache sizes are the on-disk sum, not the plugin’s compressed estimate in the build log (which prints a smaller figure); do not mix the two when editing the file by hand.
 4. A boot-chunk addition is almost always a missing `lazy()`: check the entry chunk’s static imports before adding the name to the allowlist.
+
+## 2026-11-28 — Redact the Support Bundle Before It Leaves the Device
+Why:        The support bundle is built to be e-mailed to a maintainer, but the only scrubbing on the way out was base64-image removal and truncation. A log line carrying a breeder’s e-mail, a phone number, an absolute folder path or a passphrase typed into a form went into the bundle verbatim — and the screens encourage settings-adjacent troubleshooting, which is exactly where those values are typed.
+Changed:    `src/domain/supportBundle.ts`, `src/storage/__tests__/supportBundleRedaction.test.ts`, `src/storage/__tests__/crashLoggerRetention.test.ts`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-platform-depth.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/supportBundle.ts` must contain `[email redacted]`, `[path redacted]`, `[secret redacted]` — *The three markers are the visible half of the contract; deleting a rule while the bundle still builds is the failure mode this pins.*
+- `src/storage/__tests__/crashLoggerRetention.test.ts` must contain `kept under pressure`, `pedigree_emergency_trace_v1` — *The trim-to-one write and the session-trace fallback are the two memory-pressure paths a cleanup would most plausibly drop, because the friendly cap test still passes without them.*
+
+**Restoration Playbook if Overwritten:**
+1. Redaction is export-only: the in-app log keeps full detail so the diagnostics screen still shows what happened. Do not move these rules into `logDiagnosticEvent`, which would make the app unhelpful to the person holding the phone.
+2. Order matters — paths are replaced before phones, so digit runs inside a path can never be read as a number to call. A new rule goes before the phone rules and needs a case that asserts both its marker and a survivor.
+3. Do not redact the app’s own `supportEmail`, ids, ISO timestamps or byte sizes: a bundle that ate the timestamp is worse than one with a stray word in it, and reviewers reject them.
+4. The retention constants live in `crashLogger.ts` (`MAX_RING_ENTRIES` 60, `MAX_IDB_ENTRIES` 500, 7-day default from `getDiagnosticConfig()`). Changing one needs the cap and prune cases updated in the same commit.

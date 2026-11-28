@@ -1,0 +1,189 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Proves a support bundle cannot carry an address book, a phone number, a
+ * computer's folder layout or a passphrase out of the device, while the diagnostics stay useful.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Support-bundle redaction (`src/storage/__tests__/supportBundleRedaction.test.ts`).
+ *
+ * The bundle leaves the device by e-mail, so `diagnostics/support-report.txt` and
+ * `diagnostics/error-logs.json` are checked as the recipient receives them: the ZIP is opened and
+ * both members are scanned for the raw values that went in. A second case pins what must survive
+ * redaction — an ISO timestamp, the route, the byte sizes and the summary header — because a rule
+ * that eats the evidence is as useless as no rule at all.
+ *
+ * Scope: the opt-in `pedigree-backup.json` copy is the user's own export and is deliberately not
+ * redacted; these cases build without it (`includeData: false`) so the contract stays about the
+ * diagnostics members.
+ */
+
+import { describe, expect, it } from 'vitest';
+import { strFromU8, unzipSync } from 'fflate';
+import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+import {
+  buildErrorLogsJson,
+  buildSupportBundleZipArchive,
+  formatSupportReportText,
+  redactSensitiveText,
+  type DiagnosticLogEntry,
+  type DiagnosticSummary,
+} from '../../domain/supportBundle';
+
+const SUMMARY: DiagnosticSummary = {
+  totalEntries: 1,
+  errorCount: 1,
+  memoryWarningCount: 0,
+  crashCount: 0,
+  oldestEntryIso: '2026-11-18T12:00:00.000Z',
+  newestEntryIso: '2026-11-18T12:00:00.000Z',
+  currentMemory: {
+    usedHeapBytes: 12 * 1024 * 1024,
+    totalHeapBytes: 24 * 1024 * 1024,
+    heapLimitBytes: 1024 * 1024 * 1024,
+    heapPercent: 42,
+    deviceMemoryGb: 8,
+  },
+  config: { verboseEnabled: true, retentionDays: 7, supportEmail: 'support@example.org' },
+  sessionId: 'sess-redaction',
+  userAgent: 'Mozilla/5.0 (Linux; Android 14) keeper@example.com',
+  platformInfo: '1280x800 @1x · 8 cores',
+};
+
+function hostileEntry(): DiagnosticLogEntry {
+  return {
+    id: 'log-redact-1',
+    timestampIso: '2026-11-18T12:00:00.000Z',
+    timestampMs: 1_795_003_200_000,
+    sessionId: 'sess-redaction',
+    level: 'error',
+    category: 'storage',
+    route: '/settings/backup',
+    message: 'Restore refused for breeder@example.com — call +1 (555) 123-4567',
+    details:
+      'Opened /Users/keeper/Documents/herd.db and C:\\Users\\Keeper\\AppData\\herd.db before failing',
+    stack:
+      'Error: cannot read /data/user/0/org.askkim.pedigree/files/herd.sqlite\n    at file:///android_asset/www/assets/app.js:1:1',
+    componentStack: 'passphrase=hunter2 password: "s3cret-value" apiKey=abc123token',
+  };
+}
+
+function hostileSnapshot() {
+  const snapshot = buildFullPredefinedSampleSnapshot();
+  return {
+    ...snapshot,
+    settings: {
+      ...snapshot.settings,
+      barnName: 'Riverbend Warren',
+      breederName: 'keeper@example.com',
+    },
+  };
+}
+
+function diagnosticsMembers(includeData: boolean): {
+  report: string;
+  logs: string;
+} {
+  const result = buildSupportBundleZipArchive({
+    entries: [hostileEntry()],
+    summary: SUMMARY,
+    snapshot: hostileSnapshot(),
+    includeData,
+    includePhotos: false,
+  });
+  const files = unzipSync(result.bytes);
+  const report = files['diagnostics/support-report.txt'];
+  const logs = files['diagnostics/error-logs.json'];
+  expect(report, 'support-report.txt must be in the archive').toBeDefined();
+  expect(logs, 'error-logs.json must be in the archive').toBeDefined();
+  return { report: strFromU8(report), logs: strFromU8(logs) };
+}
+
+const LEAKS = [
+  'breeder@example.com',
+  'keeper@example.com',
+  '555) 123-4567',
+  '/Users/keeper',
+  'C:\\Users\\Keeper',
+  '/data/user/0/org.askkim.pedigree',
+  'file:///android_asset',
+  'hunter2',
+  's3cret-value',
+  'abc123token',
+];
+
+describe('support bundle redaction', () => {
+  it('exports no e-mail address, phone number, absolute path or secret into either diagnostics member', () => {
+    const { report, logs } = diagnosticsMembers(false);
+
+    for (const leak of LEAKS) {
+      expect(report, `support-report.txt leaked ${leak}`).not.toContain(leak);
+      expect(logs, `error-logs.json leaked ${leak}`).not.toContain(leak);
+    }
+
+    for (const marker of [
+      '[email redacted]',
+      '[phone redacted]',
+      '[path redacted]',
+      '[secret redacted]',
+    ]) {
+      expect(report).toContain(marker);
+      expect(logs).toContain(marker);
+    }
+  });
+
+  it('keeps the evidence: timestamps, route, sizes and header survive redaction', () => {
+    const { report, logs } = diagnosticsMembers(false);
+
+    expect(report).toContain('2026-11-18T12:00:00.000Z');
+    expect(report).toContain('route=/settings/backup');
+    expect(report).toContain('Restore refused for [email redacted]');
+    expect(report).toContain('Errors/Fatal: 1');
+    expect(report).toContain('JS Heap Memory:');
+
+    const parsed = JSON.parse(logs) as {
+      format: string;
+      entries: DiagnosticLogEntry[];
+      summary: DiagnosticSummary;
+    };
+    expect(parsed.format).toBe('community-pedigree-diagnostics-v1');
+    expect(parsed.entries).toHaveLength(1);
+    expect(parsed.entries[0].timestampIso).toBe('2026-11-18T12:00:00.000Z');
+    expect(parsed.entries[0].route).toBe('/settings/backup');
+    expect(parsed.entries[0].level).toBe('error');
+    expect(parsed.summary.sessionId).toBe('sess-redaction');
+    expect(parsed.summary.config.supportEmail).toBe('support@example.org');
+  });
+
+  it('redacts the barn and breeder names carried by the app-state summary', () => {
+    const { logs } = diagnosticsMembers(false);
+    const parsed = JSON.parse(logs) as {
+      appState: { barnName: string; breederName: string };
+    };
+
+    expect(parsed.appState.barnName).toBe('Riverbend Warren');
+    expect(parsed.appState.breederName).toBe('[email redacted]');
+  });
+
+  it('applies the same rules to the text report and the JSON payload', () => {
+    const entry = hostileEntry();
+    const report = formatSupportReportText([entry], SUMMARY, null);
+    const logs = buildErrorLogsJson([entry], SUMMARY, null);
+
+    expect(report).toContain('[phone redacted]');
+    expect(logs).toContain('[path redacted]');
+    expect(report).not.toContain('hunter2');
+    expect(logs).not.toContain('hunter2');
+  });
+
+  it('leaves ordinary diagnostic text untouched and keeps a 13-digit epoch id intact', () => {
+    expect(redactSensitiveText('QuotaExceededError after 3 retries in 1200ms')).toBe(
+      'QuotaExceededError after 3 retries in 1200ms'
+    );
+    expect(redactSensitiveText('entry 1795003200000 survived')).toBe('entry 1795003200000 survived');
+    expect(redactSensitiveText('variant=thumb-2048 bytes=1048576')).toBe(
+      'variant=thumb-2048 bytes=1048576'
+    );
+  });
+});

@@ -145,11 +145,106 @@ export function buildCompactAppStateSummary(
   };
 }
 
-export function formatSupportReportText(
+/**
+ * Support-bundle redaction.
+ *
+ * A bundle is written to be e-mailed to a maintainer, so the device-side strings it carries — log
+ * messages, details, stacks, the route and the barn's own names — must not carry a breeder's
+ * address book with them. These rules run on export only: the in-app log keeps its full detail so
+ * the diagnostics screen still shows what happened.
+ *
+ * Deliberately not redacted: the app's own `supportEmail` config, byte sizes, ids and ISO
+ * timestamps (a 13-digit epoch id would not match the phone rule, whose lookarounds reject it).
+ * The opt-in copy of barn data (`pedigree-backup.json`) is the user's own export and is left intact;
+ * the redaction contract covers the `diagnostics/` members.
+ */
+const EMAIL_PATTERN = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g;
+const FILE_URL_PATTERN = /\bfile:\/\/[^\s"'`)<>,;]+/g;
+const POSIX_PATH_PATTERN =
+  /(?<![\w.:/-])\/(?:Users|home|root|var|tmp|private|opt|mnt|media|data|storage|sdcard|Volumes)\/[^\s"'`)<>,;]+/g;
+const WINDOWS_PATH_PATTERN = /\b[A-Za-z]:\\[^\s"'`)<>,;]+/g;
+/**
+ * A phone is recognised by its separators, not by its digit count: a bare digit run is far more
+ * often an epoch id, a byte size or a hash than a number someone can call. `+1 (555) 123-4567`,
+ * `555-123-4567` and `555.123.4567` match; a 13-digit timestamp does not.
+ */
+const PHONE_PATTERN =
+  /(?<![\w.-])(?:\+\d{1,3}[\s.-]?)?(?:\(\d{2,4}\)[\s.-]?)?\d{3}[\s.-]\d{3}[\s.-]?\d{4}(?![\w.-])/g;
+/** `(555) 123-4567` / `+1 (555) 123-4567`: the area code is bracketed, so only 3+4 digits follow. */
+const PHONE_PARENS_PATTERN =
+  /(?:\+\d{1,3}[\s.-]?)?\(\d{2,4}\)[\s.-]?\d{3}[\s.-]\d{4}(?![\w.-])/g;
+const SECRET_PATTERN =
+  /\b(passphrase|password|passcode|secret|token|api[-_]?key)\b(\s*[:=]\s*)("(?:[^"\\]|\\.)*"|'[^']*'|[^\s,;}]+)/gi;
+
+/** Replaces addresses, phone numbers, absolute paths and secret assignments in exported text. */
+export function redactSensitiveText(input: string): string {
+  if (!input) return input;
+  return input
+    .replace(EMAIL_PATTERN, '[email redacted]')
+    .replace(FILE_URL_PATTERN, '[path redacted]')
+    .replace(POSIX_PATH_PATTERN, '[path redacted]')
+    .replace(WINDOWS_PATH_PATTERN, '[path redacted]')
+    .replace(PHONE_PARENS_PATTERN, '[phone redacted]')
+    .replace(PHONE_PATTERN, '[phone redacted]')
+    .replace(SECRET_PATTERN, (_match, key: string, separator: string) => `${key}${separator}[secret redacted]`);
+}
+
+/** Redacts the free-text fields of one log entry, leaving ids, levels, timing and sizes alone. */
+export function redactDiagnosticEntry(entry: DiagnosticLogEntry): DiagnosticLogEntry {
+  return {
+    ...entry,
+    route: redactSensitiveText(entry.route),
+    message: redactSensitiveText(entry.message),
+    ...(entry.stack ? { stack: redactSensitiveText(entry.stack) } : {}),
+    ...(entry.componentStack
+      ? { componentStack: redactSensitiveText(entry.componentStack) }
+      : {}),
+    ...(entry.details ? { details: redactSensitiveText(entry.details) } : {}),
+  };
+}
+
+function redactAppState(appState: CompactAppStateSummary | null): CompactAppStateSummary | null {
+  if (!appState) return null;
+  return {
+    ...appState,
+    barnName: redactSensitiveText(appState.barnName),
+    breederName: redactSensitiveText(appState.breederName),
+    defaultSpecies: redactSensitiveText(appState.defaultSpecies),
+    pinnedLandingSpecies: redactSensitiveText(appState.pinnedLandingSpecies),
+    speciesBreakdown: appState.speciesBreakdown.map((species) => ({
+      ...species,
+      name: redactSensitiveText(species.name),
+    })),
+  };
+}
+
+/** Everything the two diagnostics members are allowed to contain, redacted once. */
+function buildRedactedContext(
   entries: DiagnosticLogEntry[],
   summary: DiagnosticSummary,
   snapshot?: BarnDatabaseSnapshot | null
+): {
+  entries: DiagnosticLogEntry[];
+  summary: DiagnosticSummary;
+  appState: CompactAppStateSummary | null;
+} {
+  return {
+    entries: entries.map(redactDiagnosticEntry),
+    summary: {
+      ...summary,
+      userAgent: redactSensitiveText(summary.userAgent),
+      platformInfo: redactSensitiveText(summary.platformInfo),
+    },
+    appState: redactAppState(buildCompactAppStateSummary(snapshot)),
+  };
+}
+
+export function formatSupportReportText(
+  rawEntries: DiagnosticLogEntry[],
+  rawSummary: DiagnosticSummary,
+  snapshot?: BarnDatabaseSnapshot | null
 ): string {
+  const { entries, summary, appState } = buildRedactedContext(rawEntries, rawSummary, snapshot);
   const mem = summary.currentMemory;
   const heapUsed =
     mem.usedHeapBytes !== null ? formatByteSizePure(mem.usedHeapBytes) : 'Unavailable';
@@ -161,7 +256,6 @@ export function formatSupportReportText(
     mem.storageQuotaBytes !== undefined
       ? formatByteSizePure(mem.storageQuotaBytes)
       : 'Unavailable';
-  const appState = buildCompactAppStateSummary(snapshot);
 
   const headerLines = [
     '====================================================================',
@@ -218,17 +312,18 @@ export function formatSupportReportText(
 }
 
 export function buildErrorLogsJson(
-  entries: DiagnosticLogEntry[],
-  summary: DiagnosticSummary,
+  rawEntries: DiagnosticLogEntry[],
+  rawSummary: DiagnosticSummary,
   snapshot?: BarnDatabaseSnapshot | null
 ): string {
+  const { entries, summary, appState } = buildRedactedContext(rawEntries, rawSummary, snapshot);
   return JSON.stringify(
     {
       format: 'community-pedigree-diagnostics-v1',
       package: 'Pedigree',
       exportedAtIsoUtc: nowIsoUtc(),
       summary,
-      appState: buildCompactAppStateSummary(snapshot),
+      appState,
       entries,
     },
     null,
