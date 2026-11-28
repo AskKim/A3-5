@@ -23,7 +23,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (138 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (139 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -40,7 +40,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (202)
+## Logged Improvements (203)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3771,3 +3771,16 @@ Status:     active
 1. Do not fold these back into a capabilities-style handoff: the gate is hardware, so the file has to stay open and deletable independently of the code milestones around it.
 2. Never land the lock without the fallback path — no enrolment, no available prompt and repeated cancellation all have to open the app, or the feature can lock a breeder out of their own herd.
 3. The ingress proof is only real on a built copy: the dev server serves a stand-in worker, so a passing click-through there proves nothing about `src/sw.ts`.
+
+## 2026-11-28 — Prove the Storage Quota, Abort and Web-Lock Fallback Paths Adversarially
+Why:        Storage recovery was the one failure area with real code and no adversarial proof: the helper that retries after QuotaExceededError was tested, but the callers that decide which cache gets purged, which write counts as primary, and whether a transaction abort is retried at all were not. A wrong choice there silently deletes the fallback snapshot or reports success over a lost write at the moment a phone is full.
+Changed:    `src/storage/__tests__/quotaRecovery.test.ts`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-platform-depth.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/__tests__/quotaRecovery.test.ts` must contain `purges the temp hook and the fallback snapshot before retrying a failed primary write`, `keeps the fallback snapshot when the failed write was not the primary database`, `propagates a mid-transaction abort that is not a quota error without touching caches`, `retries a signal-carrying request that throws TypeError without the signal` — *These four cases are the decisions this suite exists to protect — which cleanup a failed write triggers, that a non-primary write leaves the fallback alone, that a non-quota abort is not retried, and that a never-granted lock still lets the write through. Deleting or renaming one would drop the proof while the suite still passed.*
+
+**Restoration Playbook if Overwritten:**
+1. The fallback snapshot is only deleted when the failing batch contains the primary database key and not the fallback key, so a test that writes both in one call must expect no delete.
+2. The diagnostic logger persists to its own IndexedDB store through the same fake factory; the write harness has to ignore non-sqlite stores or it counts the recovery log as a retry.
+3. Web-lock timeouts are real timers bounded by the `timeoutMs` option (minimum 10ms), so the never-granted-lock case asserts a resolved task rather than faking clock advance.

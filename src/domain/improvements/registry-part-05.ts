@@ -6136,4 +6136,41 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'The ingress proof is only real on a built copy: the dev server serves a stand-in worker, so a passing click-through there proves nothing about `src/sw.ts`.',
     ],
   },
+  {
+    id: 'IMP-204',
+    title: 'Prove the Storage Quota, Abort and Web-Lock Fallback Paths Adversarially',
+    category: 'stability-pwa',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'Storage recovery was the one failure area with real code and no adversarial proof: the helper that retries after QuotaExceededError was tested, but the callers that decide which cache gets purged, which write counts as primary, and whether a transaction abort is retried at all were not. A wrong choice there silently deletes the fallback snapshot or reports success over a lost write at the moment a phone is full.',
+    summary:
+      'Adds `src/storage/__tests__/quotaRecovery.test.ts` (17 cases) over `sqliteIdbPersistence.ts`, `opfsStorage.ts` and `withCrossTabLock`. QuotaExceededError is injected at the primary write, at the fallback-snapshot delete and at the retry, asserting exactly which cleanup runs each time: a primary write purges the temp hook and deletes the fallback snapshot, a non-primary or combined batch keeps it, a rejecting purge hook and an aborting delete are both swallowed, and a second quota surfaces the export-a-backup message instead of the raw error. A mid-transaction abort that is not a quota error must propagate without touching caches. `idbGet` is walked through its request-error and transaction-abort rejections. When the OPFS root resolver, the `backups/` directory or the target file handle rejects, the vault either degrades to null or propagates with no partial file left behind. `withCrossTabLock` is proven to retry a signal-carrying request after a TypeError, to run directly where Web Locks are absent, and to keep same-name tasks in call order — the hung-lock timeout itself is already asserted in `restrictedBrowserAndBfcache.test.ts`, so it is not duplicated here. `sqliteIdbPersistence.ts` goes 68.4% to 75.3% statements and 37.5% to 52.5% branches; totals rise to 67.02/57.36/55.65/68.66, all inside the current floors.',
+    files: [
+      'src/storage/__tests__/quotaRecovery.test.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-platform-depth.yaml',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/storage/__tests__/quotaRecovery.test.ts',
+        requiredSubstrings: [
+          'purges the temp hook and the fallback snapshot before retrying a failed primary write',
+          'keeps the fallback snapshot when the failed write was not the primary database',
+          'propagates a mid-transaction abort that is not a quota error without touching caches',
+          'retries a signal-carrying request that throws TypeError without the signal',
+        ],
+        rationale:
+          'These four cases are the decisions this suite exists to protect — which cleanup a failed write triggers, that a non-primary write leaves the fallback alone, that a non-quota abort is not retried, and that a never-granted lock still lets the write through. Deleting or renaming one would drop the proof while the suite still passed.',
+      },
+    ],
+    restorePlaybook: [
+      'The fallback snapshot is only deleted when the failing batch contains the primary database key and not the fallback key, so a test that writes both in one call must expect no delete.',
+      'The diagnostic logger persists to its own IndexedDB store through the same fake factory; the write harness has to ignore non-sqlite stores or it counts the recovery log as a retry.',
+      'Web-lock timeouts are real timers bounded by the `timeoutMs` option (minimum 10ms), so the never-granted-lock case asserts a resolved task rather than faking clock advance.',
+    ],
+  },
 ];
