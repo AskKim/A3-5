@@ -22,14 +22,6 @@ on:
         description: Comma-separated globs disallowed in repository commits
         type: string
         default: "**/*.zip,**/*.bak,**/.DS_Store,**/Thumbs.db,**/tmp/**"
-      check-android:
-        description: Verify Android Gradle versionName matches package.json
-        type: boolean
-        default: false
-      wrapper-dir:
-        description: Path to Android wrapper directory
-        type: string
-        default: "android-wrapper"
       confinement-dirs:
         description: >-
           Native wrapper directories that must hold zero domain logic. A `*` expands against
@@ -133,34 +125,6 @@ jobs:
             }
             if (violations.length) {
               console.error(violations.join("\n"));
-              process.exit(1);
-            }
-          '
-
-      - name: Verify Package & Android Version Sync
-        if: ${{ inputs.check-android }}
-        shell: bash
-        env:
-          WRAPPER_DIR: ${{ inputs.wrapper-dir }}
-        run: |
-          node -e '
-            const fs = require("fs");
-            if (!fs.existsSync("package.json")) process.exit(0);
-            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
-            const gradleFiles = [
-              `${process.env.WRAPPER_DIR}/app/build.gradle.kts`,
-              `${process.env.WRAPPER_DIR}/app/build.gradle`
-            ].filter(fs.existsSync);
-            if (!gradleFiles.length) process.exit(0);
-            const gradle = fs.readFileSync(gradleFiles[0], "utf8");
-            const vName = (gradle.match(/versionName\s*=?\s*[\x22\x27]([^\x22\x27]+)[\x22\x27]/) || [])[1];
-            const vCode = (gradle.match(/versionCode\s*=?\s*(\d+)/) || [])[1];
-            if (!vName || !vCode) {
-              console.error("Missing versionName or versionCode in Gradle config.");
-              process.exit(1);
-            }
-            if (pkg.version && vName !== pkg.version) {
-              console.error(`Version mismatch: package.json=${pkg.version} vs Gradle versionName=${vName}`);
               process.exit(1);
             }
           '

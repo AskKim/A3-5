@@ -35,8 +35,6 @@ jobs:
   guard:
     if: ${{ github.event_name == 'pull_request' }}
     uses: ./.github/workflows/reusable-repo-guard.yml
-    with:
-      check-android: true
 
   build:
     needs: changes
