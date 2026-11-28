@@ -5972,4 +5972,31 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'If the launchQueue consumer is ever removed, file_handlers must come out of the manifest in the same change, or "Open with" becomes a dead entry.',
     ],
   },
+  {
+    id: 'IMP-203',
+    title: 'Park the App Lock and the Installed-App Ingress Proof in Their Own Device Handoff',
+    category: 'ci-tooling',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'The platform-capabilities handoff finished with one milestone nobody in this environment could run — the native app lock — plus ingress code that had only been inspected inside a build, never exercised in an installed browser. Both sat behind a handoff file that could not be deleted while they stayed [TODO], which also held back the platform-depth handoff gated on that file.',
+    summary:
+      'Split the two hardware-gated leftovers out of `handoff-platform-capabilities` into `docs/plans/handoff-platform-device-verification.yaml` — the splash theme plus an explicit `enableOnBackInvokedCallback`, an `androidx.biometric` lock gate with a device-credential fallback and an off-by-default preference, the `USE_BIOMETRIC` widening of the literal permission allowlist in `scripts/verify-android.ts`, and the installed-app proof of `file_handlers` / `share_target` (three file types, inbox collection, no re-import on reload, offline reload, `SKIP_WAITING` update). The split file records the two facts that make the work startable without a local SDK: `build-android-apk.yml` compiles on GitHub runners via `scripts/android-build-remote.mjs`, and the dev server answers with a stand-in worker so only a built copy can prove the worker paths. With only `[DONE]` milestones left, the capabilities handoff was deleted, which unblocks `handoff-platform-depth` under its own build-order constraint.',
+    files: ['docs/plans/handoff-platform-device-verification.yaml'],
+    invariants: [
+      {
+        filePath: 'scripts/verify-android.ts',
+        requiredSubstrings: ["'android.permission.INTERNET'", "'android.permission.POST_NOTIFICATIONS'"],
+        rationale:
+          'The permission footprint is a literal allowlist, so the parked lock can only add USE_BIOMETRIC by editing this list deliberately — a manifest permission added without that edit fails the gate instead of shipping silently.',
+      },
+    ],
+    restorePlaybook: [
+      'Do not fold these back into a capabilities-style handoff: the gate is hardware, so the file has to stay open and deletable independently of the code milestones around it.',
+      'Never land the lock without the fallback path — no enrolment, no available prompt and repeated cancellation all have to open the app, or the feature can lock a breeder out of their own herd.',
+      'The ingress proof is only real on a built copy: the dev server serves a stand-in worker, so a passing click-through there proves nothing about `src/sw.ts`.',
+    ],
+  },
 ];
