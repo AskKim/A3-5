@@ -2,12 +2,12 @@ goal: "Raise the Alpha 3 test suite to a covered, honest floor — every reachab
 baseline:
   repository: "AskKim/A3-5"
   branch: "main"
-  commit: "IMP-210 (print preview controls deep render suite)"
-  suites: "178 test files / 1,493 tests, all passing"
-  measured: "totals 67.6/57.8/56.3/69.2 (statements/branches/functions/lines) on the commit above"
-  floors: "global 62/52/49/64 · components 48/42/38/50"
-  areas: "domain 86.0/71.6/85.9/88.4 · features 79.5/64.9/94.2/82.3 · app 79.6/67.5/78.1/80.7 · engine 74.3/64.5/80.3/77.1 · utils 67.9/57.2/76.9/68.7 · storage 61.3/48.1/55.1/63.1 · hooks 49.2/38.2/46.8/50.1 · components 50.0/43.5/39.2/51.5"
-  thresholds: "'src/domain/**' 84/69/84/86 · 'src/components/**' 48/42/38/50 · 'src/storage/**' 59/46/52/61 · 'src/hooks/**' 45/33/44/46 · 'src/engine/**' 72/62/79/74"
+  commit: "IMP-211 (CRM write-path deep render suite)"
+  suites: "179 test files / 1,506 tests, all passing"
+  measured: "totals 67.9/58.2/57.1/69.6 (statements/branches/functions/lines) on the commit above"
+  floors: "global 62/52/49/64 · components 49/43/40/51"
+  areas: "domain 86.1/71.8/85.9/88.5 · features 79.5/64.9/94.2/82.3 · app 79.6/67.5/78.1/80.7 · engine 74.3/64.5/80.3/77.1 · utils 67.9/57.2/76.9/68.7 · storage 61.3/48.1/55.1/63.1 · hooks 49.2/38.2/46.8/50.1 · components 51.2/44.6/41.2/52.7"
+  thresholds: "'src/domain/**' 84/69/84/86 · 'src/components/**' 49/43/40/51 · 'src/storage/**' 59/46/52/61 · 'src/hooks/**' 45/33/44/46 · 'src/engine/**' 72/62/79/74"
 status:
   - [DONE] Storage failure paths, quota recovery and IDB adapters | Failure-path tests for the storage probes plus quota recovery, covered in the IMP-132 series
   - [DONE] Components | Every component module that can mount in jsdom now has a render suite — species panels, health/settings, reports/journal/bench, photo gallery, home, migration modal, weather drawer, Gantt grid and Gantt LAN drawer, diagnostics, importers, CRM, print preview, screens smoke
@@ -28,7 +28,8 @@ status:
   - [TODO] src/App.tsx and src/main.tsx | Boot-locked by BOOT_ENTRY_LOCK_CHECKSUMS; they stay at 0% by design. Do not weaken the lock to chase the number, and do not raise a floor that assumes they are covered
   - [DONE] AnimalEditorModal | 44.0% to 59.0% — sold/deceased/cull transitions, the sale listing and Reference ownership, registration and parent links, the OPFS offload prompt, the sex-change and duplicate-tattoo guards, the over-capacity confirmation and the two-step delete (IMP-202)
   - [DONE] PrintPreviewModal | 33.9% to 65.1% — the stateful harness drives the pedigree orientation/doc-mode selects, style presets and weight toggles, the logo upload, replace and clear paths, the binder colour/depth/section controls, the batch layout, depth, paper-mode and cut-guide switches, and the download, PDF, copy-summary and print failure states including the android-webview spooler fallback (IMP-209)
-  - [TODO] Ratchet checkpoint | Components are at 48/42/38/50 (measured 50.01/43.46/39.24/51.46); the next step is floor 49/42/38/50 once components statements cross 51%, and storage to 60/47/53/62 once its statements cross 62%. Never raise a floor in a commit that adds no test
+  - [DONE] ClientCrmScreen | 35.1% to 69.4% — the reminder quick actions, reservation search/filters, deposit payment modal (including a refused zero amount), hand-off sale success and refusal, sales-agreement preview, reservation edit plus two-step delete, waitlist matching and promotion, waitlist edit, client creation with required name and parsed tags, directory type filter, editor prefill, confirmed delete and per-tab CSV export (IMP-211)
+  - [TODO] Ratchet checkpoint | Components are at 49/43/40/51 (measured 51.24/44.61/41.19/52.73); the next step is floor 50/43/40/51 once components statements cross 52%, and storage to 60/47/53/62 once its statements cross 62%. Never raise a floor in a commit that adds no test
 constraints:
   - "Honest tests only — no snapshot-only suites, no always-true assertions, no skipping a module because its branch is awkward; if a branch cannot run in jsdom (raster OCR, real WebRTC media), leave it uncovered and say so in the commit"
   - "No `as any` / `@ts-ignore` / `@ts-expect-error`; prefer a typed fixture over a cast, and delete a contrived test rather than casting around it"
@@ -50,5 +51,5 @@ environment:
   - "jsdom has no RTCPeerConnection, no PointerEvent constructor and a clientWidth of 0; the Gantt tests rely on the 560px track fallback and fire pointer events on window"
   - "Dependencies are not restored with the workspace; run npm ci from the committed lockfile before any gate"
   - "Report blockers as limitations, not passes — an unviewed UI change is not verified, and a gate that could not run is not green"
-verified: "tsc=pass | test=pass (1493) | build=pass | chunks=pass | improvements=pass (209 entries) | layers=0/0 | plans=pass | coverage=67.6/57.8/56.3/69.2"
-next_action: "Next largest uncovered component that no slice has claimed is ClientCrmScreen (35.1%, 274 uncovered statements): the contact list filters and search, the interaction log and its follow-up scheduling, tag editing and the delete confirmation. Follow the same slice pattern and ratchet the component floors in the same commit if a full point was earned"
+verified: "tsc=pass | test=pass (1506) | build=pass | chunks=pass | improvements=pass (210 entries) | layers=0/0 | plans=pass | coverage=67.9/58.2/57.1/69.6"
+next_action: "Next largest uncovered component that no slice has claimed is ExternalImporterPanel (43.4%, 270 uncovered statements): the file drop/pick staging, header-alias mapping and column preview, the skip/duplicate guards and the commit hand-off. Follow the same slice pattern and ratchet the component floors in the same commit if a full point was earned"
