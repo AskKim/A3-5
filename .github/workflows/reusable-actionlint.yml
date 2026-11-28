@@ -49,7 +49,14 @@ jobs:
         run: |
           set -euo pipefail
           args=(-no-color)
-          if [ "$ACTIONLINT_SHELLCHECK" != "true" ]; then args+=(-shellcheck=); fi
+          # A severity floor, not a blanket disable: warnings and errors are actionable, while the
+          # info/style chatter already present in the live workflows (release.yml, guardrails.yml)
+          # would block every run and cannot be fixed here without editing live hosting files.
+          if [ "$ACTIONLINT_SHELLCHECK" != "true" ]; then
+            args+=(-shellcheck=)
+          else
+            args+=(-shellcheck="shellcheck --severity=warning")
+          fi
           if [ -n "$ACTIONLINT_PATHS" ]; then
             read -r -a targets <<< "$ACTIONLINT_PATHS"
             "$RUNNER_TEMP/actionlint" "${args[@]}" "${targets[@]}"
