@@ -144,7 +144,7 @@ const purgePrimaryQuotaCaches = async (): Promise<void> => {
   await purgeOpfsTmp().catch(() => null);
 };
 
-const SQLITE_SCHEMA_VERSION = 9;
+export const SQLITE_SCHEMA_VERSION = 9;
 
 type InitSqlJs = (typeof import('sql.js'))['default'];
 
@@ -196,16 +196,15 @@ async function createSqlJsStatic(): Promise<SqlJsStatic> {
 
 // DDL schema and IndexedDB quota-safe persistence are imported from ./sqliteSchema and ./sqliteIdbPersistence.
 
-export function applySchemaMigrations(
-  db: Database,
-  options?: { force?: boolean }
-): boolean {
-  const currentVersion = readSqliteUserVersion(db);
-  if (!options?.force && currentVersion >= SQLITE_SCHEMA_VERSION) {
-    return false;
-  }
+const ALTER_TABLE_ADD_COLUMN_RE =
+  /^ALTER TABLE\s+([a-zA-Z_][a-zA-Z0-9_]*)\s+ADD COLUMN\s+([a-zA-Z_][a-zA-Z0-9_]*)\b/i;
 
-  const alterStatements = [
+/**
+ * Every column the schema has grown since the first shipped database, in the order it was added.
+ * They live outside the migration so a forward-only test can rebuild an older table shape and prove
+ * these same statements put it back.
+ */
+const ALTER_STATEMENTS: readonly string[] = [
     "ALTER TABLE barn_settings ADD COLUMN custom_colors_json TEXT NOT NULL DEFAULT '{}';",
     "ALTER TABLE barn_settings ADD COLUMN image_optimization_preset TEXT NOT NULL DEFAULT 'balanced';",
     "ALTER TABLE barn_settings ADD COLUMN extra_settings_json TEXT NOT NULL DEFAULT '{}';",
@@ -268,7 +267,29 @@ export function applySchemaMigrations(
     "ALTER TABLE cages ADD COLUMN last_maintenance_date_iso TEXT NOT NULL DEFAULT '';",
     "ALTER TABLE shows ADD COLUMN results_json TEXT NOT NULL DEFAULT '[]';",
     "ALTER TABLE barn_tasks ADD COLUMN start_date_iso TEXT NOT NULL DEFAULT '';",
-  ];
+];
+
+export interface SqliteSchemaAlterColumn {
+  table: string;
+  column: string;
+  ddl: string;
+}
+
+/** The same statements, parsed, so tests can rebuild a pre-column table shape without a second list. */
+export const SQLITE_SCHEMA_ALTER_COLUMNS: readonly SqliteSchemaAlterColumn[] =
+  ALTER_STATEMENTS.flatMap((ddl) => {
+    const match = ALTER_TABLE_ADD_COLUMN_RE.exec(ddl.trim());
+    return match ? [{ table: match[1].toLowerCase(), column: match[2].toLowerCase(), ddl }] : [];
+  });
+
+export function applySchemaMigrations(
+  db: Database,
+  options?: { force?: boolean }
+): boolean {
+  const currentVersion = readSqliteUserVersion(db);
+  if (!options?.force && currentVersion >= SQLITE_SCHEMA_VERSION) {
+    return false;
+  }
 
   const tableColumnsCache = new Map<string, Set<string>>();
   const getTableColumns = (tableName: string): Set<string> => {
@@ -297,11 +318,8 @@ export function applySchemaMigrations(
     inTransaction = true;
     db.run(PEDIGREE_SQLITE_SCHEMA);
 
-    for (const stmt of alterStatements) {
-      const match =
-        /^ALTER TABLE\s+([a-zA-Z_][a-zA-Z0-9_]*)\s+ADD COLUMN\s+([a-zA-Z_][a-zA-Z0-9_]*)\b/i.exec(
-          stmt.trim()
-        );
+    for (const stmt of ALTER_STATEMENTS) {
+      const match = ALTER_TABLE_ADD_COLUMN_RE.exec(stmt.trim());
       if (match) {
         const tableName = match[1];
         const colName = match[2].toLowerCase();
