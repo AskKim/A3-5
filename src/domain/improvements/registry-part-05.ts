@@ -5851,4 +5851,43 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'Re-run `tsc --noEmit`, `npm test` and `npm run build` after any further types change; the suite is the brake, not the changelog.',
     ],
   },
+  {
+    id: 'IMP-197',
+    title: 'Stop Pinning The Dev Port, And Make hmr:false Actually Remove The HMR Client',
+    category: 'ci-tooling',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'A copy of this repository could not run beside another dev server. `npm run dev` pinned `--port=3000` in the script, which overrode `vite.config.ts`, so a busy port silently moved the listener to 3001 while the config, the docs and the Vite client all still spoke about 3000. That is the shape of a checkout locked to its original machine: not a URL in the app, but a port nobody can change without editing tracked files.',
+    summary:
+      'The `dev` script is plain `vite` again, so `vite.config.ts` is the single source of the dev server settings and the port comes from `PORT` (`PORT=4310 npm run dev` verified serving 4310, not 3001). Because `server.hmr` and `server.ws` are deliberately false here, a dev-only `strip-vite-hmr-client` plugin now removes the `/@vite/client` tag that Vite still injects: with HMR off, that client only opens a `vite-hmr` WebSocket against the configured port, which fails whenever the server had to take a different one. Nothing in `src/` uses `import.meta.hot`, and file watching is off too, so the tag had no job. The two console errors that survive belong to the preview harness rather than to this codebase: the served HTML contains no `WebSocket` and no `@vite/client` tag at all, and the sockets carry a harness-issued token.',
+    files: [
+      'package.json',
+      'vite.config.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+      'PROMPT_CHANGES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'package.json',
+        requiredSubstrings: ['"dev": "vite"'],
+        rationale:
+          'The pinned port flag was the lock: it outranks `vite.config.ts`, so changing the port meant editing the script. Keeping the script bare is what makes the config authoritative.',
+      },
+      {
+        filePath: 'vite.config.ts',
+        requiredSubstrings: ['process.env.PORT', "name: 'strip-vite-hmr-client'"],
+        rationale:
+          'The env-driven port is the reusability half; the strip plugin is the only place `hmr: false` can be enforced on the page, since Vite injects the client regardless of that flag.',
+      },
+    ],
+    restorePlaybook: [
+      'Do not put `--port` or `--host` back into the `dev` script; set `PORT` instead, or change the default in `vite.config.ts` where host and port already live.',
+      'If HMR is ever turned back on, the strip plugin must go in the same change, or the app will run without its client.',
+      'The remaining preview WebSocket errors come from the harness bridging its own reload socket to port 3000; check that the served HTML has no `@vite/client` script before blaming the app.',
+    ],
+  },
 ];

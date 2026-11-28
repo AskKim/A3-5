@@ -108,6 +108,29 @@ export function stripDevSourceMapTrailer(text: string): string {
   return out;
 }
 
+/**
+ * Dev-only: remove Vite's HMR client from the served page.
+ *
+ * This config sets `server.hmr: false` and `server.ws: false` on purpose (no flicker loops in the
+ * preview iframes), but Vite still injects `/@vite/client`, and that client opens
+ * `new WebSocket(…?token=…, 'vite-hmr')` twice: once against the page host and once against the
+ * *configured* `server.port`. When the server had to pick another port because 3000 was taken, that
+ * second socket can never connect, so every load logs two errors for a feature that is switched off.
+ *
+ * Dropping the tag is the only place that decision can actually be enforced. Nothing in `src/` uses
+ * `import.meta.hot`, and file watching is disabled too, so the client has no job here.
+ */
+function stripViteHmrClientPlugin(): Plugin {
+  return {
+    name: 'strip-vite-hmr-client',
+    apply: 'serve',
+    enforce: 'post',
+    transformIndexHtml(html) {
+      return html.replace(/\s*<script\b[^>]*src="[^"]*\/@vite\/client"[^>]*>\s*<\/script>/g, '');
+    },
+  };
+}
+
 function devInlineSourcemapStripPlugin(): Plugin {
   return {
     name: 'dev-inline-sourcemap-strip',
@@ -394,6 +417,7 @@ export default defineConfig(() => {
     plugins: [
       devLucideDirectImportPlugin(),
       devInlineSourcemapStripPlugin(),
+      stripViteHmrClientPlugin(),
       react(),
       tailwindcss(),
       importFolderGuardPlugin(),
@@ -594,7 +618,9 @@ export default defineConfig(() => {
     },
     server: {
       host: '0.0.0.0',
-      port: 3000,
+      // Configurable so the same checkout can run beside another dev server (or in a sandbox that
+      // already holds 3000) without any code change: `PORT=4321 npm run dev`.
+      port: Number.parseInt(process.env.PORT ?? '', 10) || 3000,
       // No blanket host allow: localhost is permitted by default and extra preview hosts are
       // admitted per process through `__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS`.
       fs: {
