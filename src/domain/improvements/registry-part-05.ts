@@ -5270,4 +5270,45 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'If the gate is ever deleted, expect extraction to surface reach-backs that were previously impossible to introduce.',
     ],
   },
+  {
+    id: 'IMP-185',
+    title: 'Open a Backup With the App: File Handlers, Share Target and Real Install Screenshots',
+    category: 'stability-pwa',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'The installed app could only receive a backup through its own file picker, so tapping a backup in a file manager or sharing one from another app did nothing even though the manifest already advertised shortcuts and deep links.',
+    summary:
+      '\`file_handlers\` now has a consumer instead of being a promise: the incoming-file port grew a browser half that installs the one \`launchQueue\` consumer, buffers a cold-launch file until the hub subscribes, and materializes it as a \`File\` so the hub reuses the inspection/restore path it already had (no second import path). \`share_target\` needed a POST, which a generated Workbox worker cannot answer, so the PWA moved to \`injectManifest\` with a hand-written \`src/sw.ts\` that reproduces the previous precache, navigation fallback and font cache, parks shared files in a Cache API inbox (\`src/domain/shareTargetInbox.ts\`, three slots, name in a header) and 303-redirects to the import hub; the port collects and deletes those entries so a reload cannot re-import. \`screenshots\` are real captures of the running app at 750x1334 and 1280x720, shipped but excluded from the precache because only the install UI fetches them.',
+    files: [
+      'vite.config.ts',
+      'src/sw.ts',
+      'src/domain/shareTargetInbox.ts',
+      'src/app/ports/incomingFile.tsx',
+      'src/components/ImportExportHubScreen.tsx',
+      'public/screenshots/app-wide.png',
+      'public/screenshots/app-narrow.png',
+      'MODULES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'vite.config.ts',
+        requiredSubstrings: ["strategies: 'injectManifest'", 'share_target:', 'file_handlers:'],
+        rationale:
+          'Both ingress surfaces and the worker strategy they depend on are declared in one place; losing any of them silently removes a way into the app.',
+      },
+      {
+        filePath: 'src/sw.ts',
+        requiredSubstrings: ['self.__WB_MANIFEST', 'parkSharedFiles'],
+        rationale:
+          'The literal manifest injection point is what injectManifest searches for, and without it the build fails rather than shipping a worker with an empty precache.',
+      },
+    ],
+    restorePlaybook: [
+      'Never answer the share-target POST in generated mode: generateSW cannot, and the browser will show a blank page instead of the app.',
+      'If the launchQueue consumer is ever removed, file_handlers must come out of the manifest in the same change, or "Open with" becomes a dead entry.',
+    ],
+  },
 ];

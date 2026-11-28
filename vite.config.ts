@@ -389,6 +389,22 @@ export default defineConfig(() => {
       siteIdentityPlugin(),
       VitePWA({
         registerType: 'prompt',
+        // A `share_target` with `method: POST` cannot be answered by a generated Workbox worker, so
+        // the offline worker is hand-written in `src/sw.ts` and Workbox only injects the precache
+        // manifest into it. `rollupFormat: 'iife'` keeps it a classic script, so registration stays
+        // the same call the app already makes.
+        strategies: 'injectManifest',
+        srcDir: 'src',
+        filename: 'sw.ts',
+        injectManifest: {
+          rollupFormat: 'iife',
+          globPatterns: ['**/*.{js,css,html,ico,png,svg,wasm,woff,woff2}'],
+          // Install-UI screenshots are shipped but never fetched by the app, so they are not precached.
+          globIgnores: ['screenshots/**'],
+          // Offline-first: every chunk the app can reach must be precached, including the diagnostics
+          // panel's lazily-imported registry/rationales. Trimming them broke first-offline-open; see IMP-088.
+          maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+        },
         includeAssets: [
           'icon.svg',
           'apple-touch-icon.png',
@@ -429,6 +445,55 @@ export default defineConfig(() => {
               icons: [{ src: 'pedigree-192x192.png', sizes: '192x192', type: 'image/png' }],
             },
           ],
+          // "Open with" for a backup file. The action is the same `?route=` deep link the shortcuts
+          // use, so a launch lands on the import hub, which subscribes to the incoming-file port.
+          file_handlers: [
+            {
+              action: './?route=importExport',
+              accept: {
+                'application/json': ['.json'],
+                'application/zip': ['.zip'],
+                'application/vnd.sqlite3': ['.sqlite', '.sqlite3', '.db'],
+              },
+            },
+          ],
+          // The system share sheet can post a backup file straight to the app; the service worker
+          // parks it in the shared inbox (`src/domain/shareTargetInbox.ts`) and redirects to the hub.
+          share_target: {
+            action: './?route=importExport',
+            method: 'POST',
+            enctype: 'multipart/form-data',
+            params: {
+              files: [
+                {
+                  name: 'files',
+                  accept: [
+                    'application/json',
+                    'application/zip',
+                    'application/vnd.sqlite3',
+                    'application/octet-stream',
+                  ],
+                },
+              ],
+            },
+          },
+          // Captures of the running app (not artwork): the install UI shows what the user is installing.
+          screenshots: [
+            {
+              src: 'screenshots/app-narrow.png',
+              sizes: '750x1334',
+              type: 'image/png',
+              form_factor: 'narrow',
+              label: 'Barn hub with the species switcher',
+            },
+            {
+              src: 'screenshots/app-wide.png',
+              sizes: '1280x720',
+              type: 'image/png',
+              form_factor: 'wide',
+              label: 'The same workspace on a desktop window',
+            },
+          ],
           display_override: ['standalone'],
           launch_handler: { client_mode: 'navigate-existing' },
           // Installed-app links (QR codes, shortcut urls) stay inside the app instead of a browser tab.
@@ -455,30 +520,7 @@ export default defineConfig(() => {
             },
           ],
         },
-        workbox: {
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,wasm,woff,woff2}'],
-          // Offline-first: every chunk the app can reach must be precached, including the diagnostics
-          // panel's lazily-imported registry/rationales. Trimming them broke first-offline-open; see IMP-088.
-          maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
-          navigateFallback: 'index.html',
-          navigateFallbackDenylist: [/^\/api\//, /\/version\.json$/, /\/status\.json$/],
-          runtimeCaching: [
-            {
-              urlPattern: /^https:\/\/fonts\.(?:googleapis|gstatic)\.com\/.*/i,
-              handler: 'CacheFirst',
-              options: {
-                cacheName: 'google-fonts-cache',
-                expiration: {
-                  maxEntries: 16,
-                  maxAgeSeconds: 60 * 60 * 24 * 365,
-                },
-                cacheableResponse: {
-                  statuses: [0, 200],
-                },
-              },
-            },
-          ],
-        },
+
         devOptions: {
           enabled: false,
           type: 'module',
