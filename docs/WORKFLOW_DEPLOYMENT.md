@@ -92,12 +92,12 @@ Recorded 2026-11-28 from the repository settings. Before this date nothing was p
 | Branch | Ruleset | In force | Not in force |
 | --- | --- | --- | --- |
 | `main` | `Main` (Active) | Restrict deletions, Block force pushes | Require a pull request, required status checks, required deployments, signed commits, code scanning |
-| `release` | none | none | everything |
+| `release` | `Release` (Active) | Restrict deletions, Block force pushes | everything else — and it currently matches no branch (see below) |
 
 - The `Main` ruleset targets `Default` (i.e. `main`) with an **empty bypass list**, so it binds admins and app integrations alike: no force-push, no deletion, by anyone.
 - Direct pushes to `main` still work, which keeps the AI Studio write path intact. That is also why `reusable-repo-guard.yml` (PR-only by design) never sees those commits: it gates the review path, not the repository.
 - Required status checks stay off until a PR has produced the check names; with an empty picker the rule would block every merge.
-- `release` still needs the same two rules under a `protect-release` ruleset targeting `Include by pattern` — `release`. It is the branch serving the live Pages site, so it is the higher-risk of the two.
+- The `Release` ruleset was saved on 2026-11-28: `Include by pattern` → `release`, empty bypass, Active, same two rules as `Main`, and no "Require a pull request" because promotion into `release` is a push. GitHub reports **"Applies to 0 targets"**, and that number is correct rather than a UI glitch: this repository has no `release` branch. `git ls-remote --heads origin` returns `main`, `alpha3-preflight` and the `freebuff/*` chat branches, nothing else. The live `release` branch belongs to the separate Pages repository, so protecting it is a change to be made there. Here the ruleset is inert but harmless, and it takes effect the moment a `release` branch exists.
 
 ## Branch Promotion & GitHub Pages Deployment Flow
 

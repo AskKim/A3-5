@@ -16,14 +16,14 @@ This implementation guide provides complete, copy-paste-ready reusable (workflow
 - [DONE] `.github/workflows/reusable-paths-filter.yml` — smart change-filter gate (§2.3). Shipped 2026-11-28: diffs `origin/$GITHUB_BASE_REF…HEAD` so a multi-commit PR is seen whole, with `HEAD~1` only as the push/dispatch fallback.
 - [DONE] `.github/workflows/reusable-smoke-test.yml` — post-deploy smoke test (§2.4). Shipped 2026-11-28: waits for `navigator.serviceWorker.ready` before cutting the network, so the offline leg tests the cache rather than the network. Wired dispatch-only in `ci-reusable.yml` against the live Pages URL.
 - [DONE] `.github/workflows/reusable-android-apk.yml` — conditional Android APK builder (§2.5). Shipped 2026-11-28: stages `dist/` into `app/src/main/assets/www/` before Gradle runs (the plan's snippet assembled an empty shell), and `ci-reusable.yml` runs it only when `android-wrapper/**` changes.
-- [TODO] `.github/workflows/reusable-roundtrip-test.yml` — backup & export round-trip (§2.6)
-- [TODO] `.github/workflows/reusable-schema-guard.yml` — storage schema migration guard (§2.7)
-- [TODO] `.github/workflows/reusable-pii-scrub.yml` — fixture PII scrubber (§2.8)
-- [TODO] `.github/workflows/reusable-archive-snapshot.yml` — archive snapshot & pruning (§2.9)
+- [DONE] `.github/workflows/reusable-roundtrip-test.yml` — backup & export round-trip (§2.6). Shipped 2026-11-28 and wired, scoped to the five backup/import/export suites rather than the whole unit run: `npm test -- resilienceAndUniversalImport postImportHardening syncAndExports backupVault crmReportsAndBackupSanitization` (5 files, 60 tests, 2.8 s locally), so a round-trip regression is named instead of re-running what `ci.yml` already covers.
+- [DONE] `.github/workflows/reusable-schema-guard.yml` — storage schema migration guard (§2.7). Shipped 2026-11-28, wired **advisory** (`version-file: src/storage/webSqliteAdapter.ts`). Diffs against the PR base rather than `HEAD~1`, so a multi-commit PR is seen whole, and reuses the guard's `**` matcher.
+- [DONE] `.github/workflows/reusable-pii-scrub.yml` — fixture PII scrubber (§2.8). Shipped 2026-11-28, **not wired**: this repo has no `tests/fixtures` or `public/samples`, so the job would be a guaranteed no-op. It skips missing directories and reports the file count it scanned.
+- [DONE] `.github/workflows/reusable-archive-snapshot.yml` — archive snapshot & pruning (§2.9). Shipped 2026-11-28, **not wired**: it creates and deletes tags, which is an owner decision like branch promotion. `dry-run: true` prints the tag it would create and the ones it would prune.
 - [DEFERRED] `.github/workflows/reusable-core-sync.yml` — split-repo / core-extract sync (§2.10). **Deferred indefinitely** by owner (2026-11-28): the `/engine` extraction is being decided elsewhere and will not land in this version, so no `SYNC_TOKEN` and no target repository exist.
-- [TODO] `.github/workflows/reusable-license-check.yml` — AGPL source-offer & header check (§2.11)
+- [DONE] `.github/workflows/reusable-license-check.yml` — AGPL source-offer & header check (§2.11). Shipped 2026-11-28 and wired: `LICENSE` is AGPL-3.0 and is verified by substring; `check-headers: false` because `src/` carries no SPDX headers, so turning it on today would fail on every file.
 - [DONE] `.github/workflows/reusable-actionlint.yml` — workflow linter (§2.12). Shipped 2026-11-28 pinned to actionlint 1.7.12, no reviewdog dependency; verified locally against all 15 workflows (exit 0).
-- [TODO] `.github/workflows/reusable-triage-core.yml` — issue-to-release queue & label sync (§2.13)
+- [DONE] `.github/workflows/reusable-triage-core.yml` — issue-to-release queue & label sync (§2.13). Shipped 2026-11-28, **not wired**: both modes write (a changelog commit, a label sync) and `workflow_call` needs an issue-context caller that does not exist yet.
 - [DONE] `.github/workflows/ci-reusable.yml` — thin caller trial (§3). Shipped 2026-11-28 as a parallel workflow on `pull_request` + `workflow_dispatch` only; the existing `ci.yml` is untouched and still gates `main`. Guard, PWA audit and the Android artifact join it in later milestones.
 
 ## Notes on this saved copy
@@ -40,7 +40,7 @@ This implementation guide provides complete, copy-paste-ready reusable (workflow
 
 - **Centralized Callees, Thin Callers:** Store all `reusable-*.yml` files in a shared `.github/workflows/` library (or central template repository) and invoke them from each site via 15-to-25-line caller files.
 - **Sensible Defaults:** Every input declares a safe default (`dist`, `main`, `release`, `android-wrapper`, `AGPL-3.0`) so repositories only override values that differ.
-- **Guard-Based Portability:** Steps check `hashFiles(...) != ''` or boolean flags (`build-apk`, `check-android`) so identical YAML runs cleanly across plain static sites, React PWAs, and Kotlin WebView APK repositories.
+- **Guard-Based Portability:** Steps check `hashFiles(...) != ''` or boolean flags (`build-apk`, `check-confinement`) so identical YAML runs cleanly across plain static sites, React PWAs, and Kotlin WebView APK repositories.
 
 ### 2. Memory Management (Low-Footprint Runners & Bounded State)
 
@@ -1473,8 +1473,8 @@ jobs:
 | `reusable-branch-promote.yml` (§2.2) | none | New, and it writes to `release` — live hosting, owner decision only. |
 | `reusable-release.yml` (§1.2) | `release.yml` | `release.yml` is the live tag-release pipeline (web zip + APK). Do not replace it; treat the reusable version as the template for other sites. |
 | `reusable-android-apk.yml` (§2.5) | `build-android-apk.yml` | Same: live APK pipeline. A CI debug-APK artifact is additive; a replacement is not. |
-| `reusable-roundtrip-test.yml` (§2.6) | `ci.yml` (`npm test`) | Duplicates the unit suite unless scoped to fixture round-trips only. |
-| `reusable-schema-guard.yml` (§2.7), `reusable-pii-scrub.yml` (§2.8), `reusable-archive-snapshot.yml` (§2.9), `reusable-license-check.yml` (§2.11), `reusable-triage-core.yml` (§2.13) | none | New. |
+| `reusable-roundtrip-test.yml` (§2.6) | `ci.yml` (`npm test`) | Wired, but scoped to the five backup/import/export suites, so it names a round-trip failure instead of duplicating the unit run. |
+| `reusable-schema-guard.yml` (§2.7), `reusable-pii-scrub.yml` (§2.8), `reusable-archive-snapshot.yml` (§2.9), `reusable-license-check.yml` (§2.11), `reusable-triage-core.yml` (§2.13) | none | New. Wired: §2.7 (advisory) and §2.11. Unwired: §2.8 (no fixtures), §2.9 (writes tags), §2.13 (needs an issue caller). |
 | `reusable-actionlint.yml` (§2.12) | `guardrails.yml` | guardrails does a PyYAML key check; actionlint is the stricter static analysis. Overlapping but not equivalent. |
 | `reusable-core-sync.yml` (§2.10) | none | New; needs a `SYNC_TOKEN` and a target repository that does not exist yet (extraction is an owner decision). |
 | `ci.yml` caller (§3) | `ci.yml` | Ship it as `.github/workflows/ci-reusable.yml` for a parallel trial; the existing `ci.yml` stays byte-identical until the trial shows the reusable jobs cover its fourteen gates. |
@@ -1485,14 +1485,14 @@ jobs:
 | --- | --- | --- | --- |
 | `typecheck-command` | `npx tsc --noEmit` | `npm run lint` | `lint` is exactly `tsc --noEmit`; the script keeps one definition. |
 | `install-command` | `npm ci` | `npm ci` (unchanged) | `.npmrc` already sets `legacy-peer-deps=true`, so `npm ci` resolves without the `npm install` fallback `ci.yml` carries. |
-| `test-command` (§2.6) | `npm test -- --run` | `npm test` | `test` is already `vitest run`; the extra `--run` is redundant. |
+| `test-command` (§2.6) | `npm test -- --run` | `npm test -- <five suite names>` | `test` is already `vitest run`, so `--run` is redundant; the filter keeps the job on round-trip suites only. |
 | `manifest-path` (§1.3) | `dist/manifest.webmanifest` | matches | vite-plugin-pwa emits `dist/manifest.webmanifest`; `ci.yml` greps the same file. |
 | `sw-path` (§1.3) | `dist/sw.js` | matches | `registerType: 'prompt'` produces `sw.js` (dev uses `dev-sw.js`). |
 | `max-gzip-kb` (§1.3) | `500` | `2900`, advisory | Measured 2026-11-28: `dist/` is 145 files, 6.32 MiB raw, **2,630 KiB gzipped**. The plan's `350` would fail on the first run and even `500` is under half the real payload. Owner picked **2,900** (measured +10%) on 2026-11-28; advisory until the first run reports its own number. |
 | `check-android` (§1.1) | `false` | removed | Deleted 2026-11-28: `verify:android` already compares `package.json`, `public/version.json`, `gradle.properties` and `build.gradle.kts` in one gate, which `ci.yml` runs on push and PR. |
 | `auto-format` (§1.1) | `false` | removed | Deleted 2026-11-28 on owner instruction: nothing enabled it, and it was the only step that needed `contents: write`. |
 | `node-version` | `22` | `22` (unchanged) | Matches `ci.yml`. |
-| `wrapper-dir` | `android-wrapper` | `android-wrapper` (unchanged) | Matches the tree. |
+| `wrapper-dir` (§1.1) | `android-wrapper` | removed | Deleted with the version-sync step; confinement keys on `confinement-dirs` (`*-wrapper`), which needs no per-repo path. |
 
 ## Implementation order & verification
 

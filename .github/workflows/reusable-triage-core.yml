@@ -1,0 +1,97 @@
+name: Reusable Triage & Release Queue
+
+# Two modes, both invoked from an issue-context caller:
+#   queue-item  — on a completed issue, append a line to the rolling unreleased changelog
+#   sync-labels — reconcile the label taxonomy
+# Both write, so the caller must grant `contents: write` (queue) or `issues: write` (labels).
+
+on:
+  workflow_call:
+    inputs:
+      mode:
+        description: queue-item or sync-labels
+        type: string
+        required: true
+      queue-file:
+        description: Rolling unreleased changelog file
+        type: string
+        default: "UNRELEASED.md"
+      tracked-labels:
+        description: Labels that qualify an issue for the release queue
+        type: string
+        default: "feat,fix,offline,android"
+      labels-json:
+        description: JSON array of {name,color,description} objects
+        type: string
+        default: '[{"name":"feat","color":"0e8a16","description":"New feature"},{"name":"fix","color":"d73a4a","description":"Bug fix"},{"name":"offline","color":"1d76db","description":"Offline/PWA behavior"},{"name":"android","color":"5319e7","description":"Kotlin WebView wrapper"},{"name":"docs","color":"0075ca","description":"Documentation"},{"name":"needs-info","color":"fbca04","description":"Awaiting reproduction details"},{"name":"good-first-issue","color":"7057ff","description":"Good starter task"}]'
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  queue-release-note:
+    if: ${{ inputs.mode == 'queue-item' && github.event.issue != null }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Append Eligible Issue to the Queue File
+        shell: bash
+        env:
+          QUEUE_FILE: ${{ inputs.queue-file }}
+          TRACKED: ${{ inputs.tracked-labels }}
+          LABELS: ${{ join(github.event.issue.labels.*.name, ',') }}
+          NUM: ${{ github.event.issue.number }}
+          TITLE: ${{ github.event.issue.title }}
+        run: |
+          set -euo pipefail
+          MATCH=false
+          IFS=',' read -r -a L_ARR <<< "$LABELS"
+          for L in "${L_ARR[@]}"; do
+            if [[ ",$TRACKED," == *",$L,"* ]]; then MATCH=true; fi
+          done
+          if [ "$MATCH" = "false" ]; then
+            echo "Issue #${NUM} carries no tracked label; skipping."
+            exit 0
+          fi
+
+          ENTRY="- #${NUM}: ${TITLE}"
+          touch "$QUEUE_FILE"
+          if grep -Fq "$ENTRY" "$QUEUE_FILE"; then
+            echo "Already queued."
+            exit 0
+          fi
+
+          printf '%s\n' "$ENTRY" >> "$QUEUE_FILE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$QUEUE_FILE"
+          git commit -m "docs(changelog): queue #${NUM}"
+          git push
+
+  sync-labels:
+    if: ${{ inputs.mode == 'sync-labels' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Sync Standard Label Taxonomy
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LABELS_JSON: ${{ inputs.labels-json }}
+        run: |
+          set -euo pipefail
+          node -e '
+            const { execFileSync } = require("child_process");
+            const labels = JSON.parse(process.env.LABELS_JSON);
+            if (!Array.isArray(labels) || !labels.length) {
+              console.error("labels-json must be a non-empty JSON array.");
+              process.exit(1);
+            }
+            for (const l of labels) {
+              execFileSync("gh", ["label", "create", l.name, "--color", l.color, "--description", l.description, "--force"], { stdio: "inherit" });
+            }
+            console.log(`Synced ${labels.length} label(s).`);
+          '

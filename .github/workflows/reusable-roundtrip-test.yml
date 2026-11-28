@@ -1,0 +1,61 @@
+name: Reusable Backup & Export Round-Trip Tester
+
+# Runs the serialization / import-export suite on its own runner so a round-trip regression is
+# named as such instead of hiding inside the general test job. Nothing is written.
+
+on:
+  workflow_call:
+    inputs:
+      test-command:
+        description: Command that runs the round-trip, import and export tests
+        type: string
+        default: "npm test"
+      install-command:
+        description: Dependency install command
+        type: string
+        default: "npm ci"
+      node-version:
+        description: Node.js version
+        type: string
+        default: "22"
+      fixture-dir:
+        description: Optional fixture directory, exported to the tests as FIXTURE_DIR
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  roundtrip:
+    runs-on: ubuntu-latest
+    env:
+      NODE_OPTIONS: "--max-old-space-size=1536"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: "npm"
+
+      - name: Install Dependencies
+        shell: bash
+        env:
+          INSTALL: ${{ inputs.install-command }}
+        run: |
+          set -euo pipefail
+          read -r -a install_cmd <<< "$INSTALL"
+          "${install_cmd[@]}"
+
+      - name: Execute Round-Trip Serialization & Migration Tests
+        shell: bash
+        env:
+          FIXTURE_DIR: ${{ inputs.fixture-dir }}
+          TEST_CMD: ${{ inputs.test-command }}
+        run: |
+          set -euo pipefail
+          read -r -a test_cmd <<< "$TEST_CMD"
+          "${test_cmd[@]}"
