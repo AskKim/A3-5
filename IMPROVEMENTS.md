@@ -23,7 +23,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (131 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (132 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -40,7 +40,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (195)
+## Logged Improvements (196)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3649,7 +3649,7 @@ Changed:    `vitest.config.ts`, `src/components/__tests__/economicsLedger.render
 Status:     active
 
 **Automated Invariants Checked:**
-- `vitest.config.ts` must contain `statements: 44`, `branches: 37`, `functions: 31`, `lines: 45` — *This entry carries the current component floors; without them the economics suite could be deleted while the gate still passed at the old, lower numbers.*
+- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'` — *The floors this entry earned are pinned by the newest entry; keeping only the shape here means the next ratchet cannot be blocked by a stale number while the economics suite still has to stay in place.*
 - `src/components/__tests__/economicsLedger.render.test.tsx` must contain `General Barn Ledger (2)`, `Save Processing Log`, `Save Project Book`, `Confirm` — *The ledger table, the harvest form, the project book and the destructive confirmation are the four contracts this suite exists to protect.*
 
 **Restoration Playbook if Overwritten:**
@@ -3670,3 +3670,18 @@ Status:     active
 1. If the editor or `tsc` reports errors that only appear under the newer types, fix the call site; do not pin the types back below 26 unless the runtime is also downgraded.
 2. This is a devDependency only: it never ships in `dist/`, so a failed bump cannot affect the published PWA.
 3. Re-run `tsc --noEmit`, `npm test` and `npm run build` after any further types change; the suite is the brake, not the changelog.
+
+## 2026-11-28 — Cover the Judge Notebook Gate, Shows, Expenses and Club Contacts
+Why:        A judge reads this screen to know which bids are still open, which contracts are unsigned, what the weekend actually paid, and who the host club secretary is. None of those tables, filters or two-step deletes had been executed, so a filter that hid an unsigned contract or a delete that fired without confirmation could not have been caught.
+Changed:    `vitest.config.ts`, `src/components/__tests__/judgeNotebook.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `vitest.config.ts` must contain `statements: 45`, `branches: 38`, `functions: 34`, `lines: 47` — *This entry carries the current component floors; without them the judge suite could be deleted while the gate still passed at the old, lower numbers.*
+- `src/components/__tests__/judgeNotebook.render.test.tsx` must contain `Mark Bid Accepted`, `Save Assignment`, `Save Expense`, `Save Club Contact` — *The quick bid patch and the three editors are the contracts this suite exists to protect.*
+
+**Restoration Playbook if Overwritten:**
+1. The notebook only renders its workspace when settings.enableJudgeNotebook is true; the gate test passes the flag off with no records to see the activation card instead.
+2. The shared submit lock keeps an editor button reading Saving... during its post-settle cooldown, so the second editor in a test waits for the real button name before clicking it.
+3. Club cards render their assignment count inside the sanctioning-body line, so the count is matched as a substring rather than an exact string.
+4. The fixture keeps two shows on the same dates, but the date-conflict banner needs a pair the detector recognises; the suite does not assert that banner.

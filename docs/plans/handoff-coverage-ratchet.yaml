@@ -2,12 +2,12 @@ goal: "Raise the Alpha 3 test suite to a covered, honest floor — every reachab
 baseline:
   repository: "AskKim/A3-5"
   branch: "main"
-  commit: "IMP-188 (economics ledger render suite)"
-  suites: "168 test files / 1,368 tests, all passing"
-  measured: "totals 66.03/56.17/53.27/67.65 (statements/branches/functions/lines) on the commit above"
-  floors: "global 62/52/49/64 · components 44/37/31/45"
-  areas: "domain 85.8/71.3/85.6/88.2 · features 79.5/64.6/94.2/82.3 · app 76.5/67.2/75.4/76.5 · engine 73.2/63.2/80.0/75.9 · utils 67.6/56.8/76.9/68.4 · storage 60.1/47.0/53.8/62.0 · hooks 49.2/38.2/46.8/50.1 · components 45.3/38.6/32.8/46.6"
-  thresholds: "'src/domain/**' 84/69/84/86 · 'src/components/**' 44/37/31/45 · 'src/storage/**' 59/46/52/61 · 'src/hooks/**' 45/33/44/46 · 'src/engine/**' 72/62/79/74"
+  commit: "IMP-197 (judge notebook render suite)"
+  suites: "169 test files / 1,377 tests, all passing"
+  measured: "totals 66.46/56.62/54.46/68.06 (statements/branches/functions/lines) on the commit above"
+  floors: "global 62/52/49/64 · components 45/38/34/47"
+  areas: "domain 85.8/71.3/85.6/88.2 · features 79.5/64.6/94.2/82.3 · app 76.5/67.2/75.4/76.5 · engine 73.2/63.2/80.0/75.9 · utils 67.6/56.8/76.9/68.4 · storage 60.1/47.0/53.8/62.0 · hooks 49.2/38.2/46.8/50.1 · components 46.8/40.0/35.5/48.1"
+  thresholds: "'src/domain/**' 84/69/84/86 · 'src/components/**' 45/38/34/47 · 'src/storage/**' 59/46/52/61 · 'src/hooks/**' 45/33/44/46 · 'src/engine/**' 72/62/79/74"
 status:
   - [DONE] Storage failure paths, quota recovery and IDB adapters | Failure-path tests for the storage probes plus quota recovery, covered in the IMP-132 series
   - [DONE] Components | Every component module that can mount in jsdom now has a render suite — species panels, health/settings, reports/journal/bench, photo gallery, home, migration modal, weather drawer, Gantt grid and Gantt LAN drawer, diagnostics, importers, CRM, print preview, screens smoke
@@ -22,10 +22,11 @@ status:
   - [DONE] src/components/PedigreeScreen.tsx | 39.2% to 73.6% — depth selector and the lighter 3-gen path, zoom steps/reset/Fit/keyboard, subject dropdown, ancestor drilling with the trail breadcrumb and Back, the lazy Gen 4+ branch probe and expand, the parent-assignment dialog (link candidate, cancel, create-and-link hand-off), and the print / share-card / blank-template previews (IMP-183)
   - [DONE] src/components/HerdScreen.tsx | 37.3% to 57.5% — search across name, tattoo, variety and cage plus the clear/empty-state paths, the live filter tabs (For Sale, Withdrawal, Archived, Juniors), name/tattoo/newest-DOB/withdrawal sorts, select-all with a cancelled-then-confirmed batch delete, bulk archive/restore/growth-compare/clear, and the animal-page care-log form for weight, Health / Vet with a computed withdrawal clear date, BCS scores and palpation, including a refused save that keeps the draft, log delete and a 32-entry history with paging (IMP-185)
   - [DONE] src/components/EconomicsLedgerScreen.tsx | 20.9% to 63.1% — ledger KPIs, category breakdown, search plus type/category/date filters with Clear and the empty state, the income/expense rows with their linked animal, the editor round-trip (blank-title error, trimmed save, edit prefill), a cancelled-then-confirmed delete, the processing schedule banner with head/dress-out/pelt KPIs, the status filter, the scheduled-date requirement and a harvested yield that derives a 50% dress-out, plus project-book creation, the inline feed drawer (append and remove), a confirmed project delete and the mileage tab (IMP-188)
-  - [TODO] src/components/JudgeNotebookScreen.tsx (24.7%) and src/components/FeedLedgerScreen.tsx (33.7%) | Ledger-style tables — add a row, edit, delete and the totals each screen derives, with handlers spied and the heavy lazy children mocked at their boundary
+  - [DONE] src/components/JudgeNotebookScreen.tsx | 24.7% to 72.6% — the activation gate, KPI strip and tab counts, show search plus bid/contract/timeframe filters, the Mark Bid Accepted quick patch, the assignment editor with its blank-name and end-date errors, edit and two-step delete, expense search/category filters with the reimbursement toggle, edit, delete and a new expense that carries the reimbursable and tax flags, plus club search into the empty state, creation, editing and a confirmed delete (IMP-197)
+  - [TODO] src/components/FeedLedgerScreen.tsx (33.7%) | Feed lots, allocation rows and the inventory totals — add, edit, delete and the lot totals with handlers spied
   - [TODO] src/hooks/useBarnStore.ts | 30.8%, 1,775 uncovered — OWNED BY THE /engine AND USE-BARN CHATS. Do not edit the hook or write suites against it from this handoff; the modularity handoff carries it
   - [TODO] src/App.tsx and src/main.tsx | Boot-locked by BOOT_ENTRY_LOCK_CHECKSUMS; they stay at 0% by design. Do not weaken the lock to chase the number, and do not raise a floor that assumes they are covered
-  - [TODO] Ratchet checkpoint | Components are at 44/37/31/45 (measured 45.31/38.60/32.79/46.61); the next step is floor 45/39/33/47 once components statements cross 46%, and storage to 63 when its statements cross 64%. Never raise a floor in a commit that adds no test
+  - [TODO] Ratchet checkpoint | Components are at 45/38/34/47 (measured 46.83/39.96/35.51/48.07); the next step is floor 46/40/36/48 once components statements cross 47%, and storage to 63 when its statements cross 64%. Never raise a floor in a commit that adds no test
 constraints:
   - "Honest tests only — no snapshot-only suites, no always-true assertions, no skipping a module because its branch is awkward; if a branch cannot run in jsdom (raster OCR, real WebRTC media), leave it uncovered and say so in the commit"
   - "No `as any` / `@ts-ignore` / `@ts-expect-error`; prefer a typed fixture over a cast, and delete a contrived test rather than casting around it"
@@ -47,5 +48,5 @@ environment:
   - "jsdom has no RTCPeerConnection, no PointerEvent constructor and a clientWidth of 0; the Gantt tests rely on the 560px track fallback and fire pointer events on window"
   - "Dependencies are not restored with the workspace; run npm ci from the committed lockfile before any gate"
   - "Report blockers as limitations, not passes — an unviewed UI change is not verified, and a gate that could not run is not green"
-verified: "tsc=pass | test=pass (1368) | build=pass | chunks=pass | improvements=pass (188 entries) | layers=0/0 | plans=pass | coverage=66.03/56.17/53.27/67.65"
-next_action: "Take JudgeNotebookScreen (24.7%) and then FeedLedgerScreen (33.7%). Judge: show/class entry scoring, the club and assignment tables and their totals; Feed: lot creation, allocation rows, the inventory totals and the delete paths. Spy every handler and keep lazy children mocked"
+verified: "tsc=pass | test=pass (1377) | build=pass | chunks=pass | improvements=pass (197 entries) | layers=0/0 | plans=pass | coverage=66.46/56.62/54.46/68.06"
+next_action: "Take FeedLedgerScreen (33.7%): feed-lot creation, allocation rows against animals or litters, the inventory and cost totals each lot derives, edit and delete paths. Spy every handler, keep lazy children mocked, and treat the per-lot totals as the contract worth pinning"

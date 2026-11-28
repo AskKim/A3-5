@@ -5799,9 +5799,9 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     invariants: [
       {
         filePath: 'vitest.config.ts',
-        requiredSubstrings: ['statements: 44', 'branches: 37', 'functions: 31', 'lines: 45'],
+        requiredSubstrings: ['thresholds:', "'src/components/**'"],
         rationale:
-          'This entry carries the current component floors; without them the economics suite could be deleted while the gate still passed at the old, lower numbers.',
+          'The floors this entry earned are pinned by the newest entry; keeping only the shape here means the next ratchet cannot be blocked by a stale number while the economics suite still has to stay in place.',
       },
       {
         filePath: 'src/components/__tests__/economicsLedger.render.test.tsx',
@@ -5849,6 +5849,46 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'If the editor or `tsc` reports errors that only appear under the newer types, fix the call site; do not pin the types back below 26 unless the runtime is also downgraded.',
       'This is a devDependency only: it never ships in `dist/`, so a failed bump cannot affect the published PWA.',
       'Re-run `tsc --noEmit`, `npm test` and `npm run build` after any further types change; the suite is the brake, not the changelog.',
+    ],
+  },
+  {
+    id: 'IMP-197',
+    title: 'Cover the Judge Notebook Gate, Shows, Expenses and Club Contacts',
+    category: 'diagnostics-sync',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'A judge reads this screen to know which bids are still open, which contracts are unsigned, what the weekend actually paid, and who the host club secretary is. None of those tables, filters or two-step deletes had been executed, so a filter that hid an unsigned contract or a delete that fired without confirmation could not have been caught.',
+    summary:
+      'Adds judgeNotebook.render.test.tsx against three shows, two expenses and one host club. The activation gate is exercised in both directions: without enableJudgeNotebook and without records the notebook offers Enable The Judge\'s Notebook and calls onUpdateSettings, and with the flag on the KPI strip, tab counts, card badges and fee line render. The shows tab covers search plus bid, contract and timeframe filters, the Mark Bid Accepted quick patch through onSaveJudgeAssignment, the assignment editor (blank-name error, end-date-before-start error, trimmed save with fee, per diem, miles and default sanctioning body, then an edit that keeps the id), and a cancelled-then-confirmed delete. The expenses tab covers search and category filters, the pending-reimbursement label, the reimbursement toggle, an edit that keeps the id, a confirmed delete, and a new expense that maps dollars to cents and carries the reimbursable and tax flags. The clubs tab covers search into the empty state, creation with a blank-name error and trimmed fields, editing the role title, and a confirmed delete. JudgeNotebookScreen goes 24.7% to 72.6% statements (lines 79.0%, branches 67.8%); components rise to 46.8/40.0/35.5/48.1, so component floors move to 45/38/34/47. Totals 66.46/56.62/54.46/68.06 stay inside the global floors.',
+    files: [
+      'vitest.config.ts',
+      'src/components/__tests__/judgeNotebook.render.test.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ['statements: 45', 'branches: 38', 'functions: 34', 'lines: 47'],
+        rationale:
+          'This entry carries the current component floors; without them the judge suite could be deleted while the gate still passed at the old, lower numbers.',
+      },
+      {
+        filePath: 'src/components/__tests__/judgeNotebook.render.test.tsx',
+        requiredSubstrings: ['Mark Bid Accepted', 'Save Assignment', 'Save Expense', 'Save Club Contact'],
+        rationale:
+          'The quick bid patch and the three editors are the contracts this suite exists to protect.',
+      },
+    ],
+    restorePlaybook: [
+      'The notebook only renders its workspace when settings.enableJudgeNotebook is true; the gate test passes the flag off with no records to see the activation card instead.',
+      'The shared submit lock keeps an editor button reading Saving... during its post-settle cooldown, so the second editor in a test waits for the real button name before clicking it.',
+      'Club cards render their assignment count inside the sanctioning-body line, so the count is matched as a substring rather than an exact string.',
+      'The fixture keeps two shows on the same dates, but the date-conflict banner needs a pair the detector recognises; the suite does not assert that banner.',
     ],
   },
 ];
