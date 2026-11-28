@@ -23,7 +23,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (134 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (135 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -40,7 +40,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (198)
+## Logged Improvements (199)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3677,7 +3677,7 @@ Changed:    `vitest.config.ts`, `src/components/__tests__/judgeNotebook.render.t
 Status:     active
 
 **Automated Invariants Checked:**
-- `vitest.config.ts` must contain `statements: 45`, `branches: 38`, `functions: 34`, `lines: 47` — *This entry carries the current component floors; without them the judge suite could be deleted while the gate still passed at the old, lower numbers.*
+- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'` — *The floors this entry earned are pinned by the newest entry; keeping only the shape here means the next ratchet cannot be blocked by a stale number while the judge suite still has to stay in place.*
 - `src/components/__tests__/judgeNotebook.render.test.tsx` must contain `Mark Bid Accepted`, `Save Assignment`, `Save Expense`, `Save Club Contact` — *The quick bid patch and the three editors are the contracts this suite exists to protect.*
 
 **Restoration Playbook if Overwritten:**
@@ -3712,3 +3712,18 @@ Status:     active
 **Restoration Playbook if Overwritten:**
 1. Never answer the share-target POST in generated mode: generateSW cannot, and the browser will show a blank page instead of the app.
 2. If the launchQueue consumer is ever removed, file_handlers must come out of the manifest in the same change, or "Open with" becomes a dead entry.
+
+## 2026-11-28 — Cover the Feed Ledger: Lots, Intake Allocations and the Biosecurity Tab
+Why:        The feed ledger is the only record of which mill lot went into which pen, so a filter that hid a low-stock or recall-flagged batch, a delete that fired without confirmation, or a recall note that saved as the wrong flag would quietly break a traceback during a feed problem. None of those paths had been executed.
+Changed:    `vitest.config.ts`, `src/components/__tests__/feedLedger.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `vitest.config.ts` must contain `statements: 47`, `branches: 40`, `functions: 36`, `lines: 48` — *This entry carries the current component floors; without them the feed suite could be deleted while the gate still passed at the old, lower numbers.*
+- `src/components/__tests__/feedLedger.render.test.tsx` must contain `Confirm Recall Flag`, `Save Feed Batch`, `Save Feed Allocation` — *The recall flag save and the two editors are the contracts this suite exists to protect.*
+
+**Restoration Playbook if Overwritten:**
+1. The allocation form preselects the first batch with stock left, so the batch select already holds b1 on mount; the empty-selection branch only renders when the species has no batches at all.
+2. The quantity input is required with min 0.01 and step 0.25, so jsdom rejects round numbers as a step mismatch and silently blocks the submit; the suite enters values like 25.01 to reach the save path.
+3. The purge button reads Purging... while its submit lock is busy, so a second purge in one test has to wait for the button name rather than click by the original label.
+4. The allocation target label for a litter uses the herd names, not the breeding record's cached dam/sire names.
