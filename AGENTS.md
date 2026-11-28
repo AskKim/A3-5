@@ -184,6 +184,26 @@ there — condensed, current, and paste-ready as the chat name.
 
 ---
 
+## 8. Turn-End Handoff Line (Required)
+
+Every reply closes with the one thing the owner has to supply, decide or press next — so a finished
+answer is never mistaken for a finished job.
+
+- **Last line of every reply:** `Need from you: <one concrete action, decision or answer>`, or
+  `Need from you: nothing.` when the work genuinely needs no input. One line, no bullet list of
+  chores, no "let me know if…".
+- **Make it actionable and specific:** a yes/no on a proposed follow-up, a secret to add under
+  Settings → Project settings → Secrets, a button to press in the GitHub UI, a device to test on, or
+  the next request to type. Name the single thing that unblocks the work.
+- **Several items:** list the blocking one and mark the rest optional in the same line; never make
+  the owner read back through the reply to guess what matters.
+- **Fill the three jobs separately:** `STATUS:` (§7) names the current step at the top,
+  `Need from you:` names the next owner action at the bottom, and the `GEMINI.md` `PENDING:` / `HELD:`
+  line reports plan state — never merge or duplicate them.
+- **Omit it only where the other status lines are omitted** (§7, §0).
+
+---
+
 ## Full sweep
 
 Trigger: full sweep

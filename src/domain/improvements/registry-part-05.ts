@@ -5305,4 +5305,39 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'Rewriting on movement is the point: a line left unchanged after the work moved is worse than no line, because it reports a finished step as current.',
     ],
   },
+  {
+    id: 'IMP-186',
+    title: 'Close Every Reply With The Next Owner Action',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'A reply that ends on a summary leaves the owner to work out whether anything is waiting on them — a token to add, a run to check, a decision to make — and the honest answer was usually buried in the middle of the prose or missing entirely.',
+    summary:
+      'Adds `AGENTS.md` §8 (`Turn-End Handoff Line (Required)`): every reply’s last line is `Need from you: <one concrete action, decision or answer>`, or `Need from you: nothing.` when no input is needed. The line must name the single blocking item (a yes/no, a secret for Settings → Secrets, a button in the GitHub UI, a device to test on, the next request to type), mark the rest optional rather than listing chores, and never end on "let me know if…". It stays distinct from the `STATUS:` chat-title line at the top (§7) and the `GEMINI.md` pending/held line, which report state rather than the owner’s next move.',
+    files: [
+      'AGENTS.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'AGENTS.md',
+        requiredSubstrings: [
+          '## 8. Turn-End Handoff Line (Required)',
+          'Need from you: <one concrete action, decision or answer>',
+          'Need from you: nothing.',
+        ],
+        rationale:
+          'The heading and both literal forms are the whole rule; without the `nothing.` case, models pad a finished job with invented asks, and without the concrete form they revert to "let me know".',
+      },
+    ],
+    restorePlaybook: [
+      'Three separate lines, three separate jobs — `STATUS:` (now), `PENDING:`/`HELD:` (plan state), `Need from you:` (next owner action). Collapsing them is how the next-action line disappears again.',
+      '`Need from you: nothing.` is a valid, expected ending; a rule that only allows asks produces busywork on finished tasks.',
+      'State the blocking item first: a list of options at the end of a long reply is read as optional, and the real blocker gets skipped.',
+    ],
+  },
 ];
