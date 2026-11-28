@@ -5362,9 +5362,9 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     invariants: [
       {
         filePath: 'vitest.config.ts',
-        requiredSubstrings: ['statements: 42', 'branches: 35', 'functions: 29', 'lines: 44'],
+        requiredSubstrings: ['thresholds:', "'src/components/**'"],
         rationale:
-          'This entry carries the current component floors; without them the herd suite could be deleted while the gate still passed at the old, lower numbers.',
+          'The floors this entry earned are pinned by the newest entry; keeping only the shape here means the next ratchet cannot be blocked by a stale number while the herd suite still has to stay in place.',
       },
       {
         filePath: 'src/components/__tests__/herdRegistry.render.test.tsx',
@@ -5775,6 +5775,46 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'After any move, run `npm run preflight:gen -- --write` (regenerates launcher, release runner, wiring, clean template), then `npm run preflight:lint`, then `npm run regen:ledgers`.',
       '`package.json` preflight scripts, `.github/workflows/preflight.yml` and `AGENTS.md` each name the tree explicitly — they are the three places that break silently outside the linter.',
       'Do not turn the Prompts Directory into "everything under preflight": the exclusion rules are what keep readmes, the clean template and the JSON schema doc from being listed as prompts.',
+    ],
+  },
+  {
+    id: 'IMP-195',
+    title: 'Cover the Economics Ledger, Yield and Project-Book Tabs',
+    category: 'diagnostics-sync',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'The economics workspace is the money record: what a litter cost, what a harvested pen returned, and what a 4-H book owes its reader. Every one of its tables, filters and two-step deletes was unexecuted, so a filter that hid a receipt or a delete that fired without confirmation could not have been caught.',
+    summary:
+      'Adds economicsLedger.render.test.tsx against two ledger rows, a processed harvest, an overdue scheduled butcher date, and one 4-H book carrying a feed log. The ledger tab covers the KPI cards and category breakdown, income/expense labels with the linked animal opening through onOpenAnimal, search plus type, category and date-range filters with Clear and the empty state, the editor round-trip (blank-title error, trimmed save through the local cents parser, edit prefilled with the stored amount), and a cancelled-then-confirmed delete. The processing tab covers the overdue schedule banner, head and dress-out and pelt KPIs (50.0% from 8 kg live to 4 kg dressed), the status filter, the scheduled-date requirement, and a harvested entry that maps live and dressed weights through the species unit and derives a 50% dress-out. The youth tab covers the empty state, project creation (blank-title error, trimmed member name, starting inventory in cents), the inline feed drawer appending a ration and removing a logged one, and a confirmed project delete; the mileage tab renders its panel. EconomicsLedgerScreen goes 20.9% to 63.1% statements (lines 66.8%, branches 62.0%); components rise to 45.3/38.6/32.8/46.6, so component floors move to 44/37/31/45. Totals 66.03/56.17/53.27/67.65 stay inside the global floors.',
+    files: [
+      'vitest.config.ts',
+      'src/components/__tests__/economicsLedger.render.test.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ['statements: 44', 'branches: 37', 'functions: 31', 'lines: 45'],
+        rationale:
+          'This entry carries the current component floors; without them the economics suite could be deleted while the gate still passed at the old, lower numbers.',
+      },
+      {
+        filePath: 'src/components/__tests__/economicsLedger.render.test.tsx',
+        requiredSubstrings: ['General Barn Ledger (2)', 'Save Processing Log', 'Save Project Book', 'Confirm'],
+        rationale:
+          'The ledger table, the harvest form, the project book and the destructive confirmation are the four contracts this suite exists to protect.',
+      },
+    ],
+    restorePlaybook: [
+      'The cents parser is local to the screen, so the expected amount is the literal 4550 rather than a domain helper; the weight parser is shared and asserted through resolveSpeciesWeightUnit.',
+      'The empty processing draft already carries a scheduled date, so the scheduled-date error only fires after the date input is explicitly cleared.',
+      'Currency assertions stay off formatted money strings because the KPI tiles and rows format independently; the suite asserts the row labels and counts instead.',
+      'The modal is only reachable with role dialog once the header button opens it; the delete confirmation renders inline in the row, not in a dialog.',
     ],
   },
 ];
