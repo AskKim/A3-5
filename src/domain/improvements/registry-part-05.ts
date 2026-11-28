@@ -5270,4 +5270,74 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'If the gate is ever deleted, expect extraction to surface reach-backs that were previously impossible to introduce.',
     ],
   },
+  {
+    id: 'IMP-185',
+    title: 'Pin A One-Line Chat Status In AGENTS.md',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'The owner tracks this work from the chat title on a phone, where a long, stale or missing title means re-reading a whole reply to learn what is happening. Nothing in the repo said what that line should contain, so it drifted with each turn and each chat.',
+    summary:
+      'Adds `AGENTS.md` §7 (`Chat Title Status Line (Required)`): every reply opens with `STATUS: <state of the work now>` after `ALIGNED` and the `GEMINI.md` pending/held line, capped at 45 characters total — one line that fits roughly two-thirds of a phone screen and is paste-ready as the chat name. It has to describe the present step or patch, be rewritten whenever the work moves, keep a commit SHA only when the SHA is the only useful fact, and be omitted exactly where the other status lines are omitted (import-only fast-boot, read-only Q&A, inline completions, handoff-only requests). The rule lives in the binding rules file so it survives chats that never see this conversation.',
+    files: [
+      'AGENTS.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'AGENTS.md',
+        requiredSubstrings: [
+          '## 7. Chat Title Status Line (Required)',
+          'STATUS: <state of the work now>',
+          '≤ 45 characters',
+        ],
+        rationale:
+          'Without the heading, the length cap and the literal `STATUS:` shape, the line degrades back to long, stale, unlabelled prose that cannot be pasted into a chat title.',
+      },
+    ],
+    restorePlaybook: [
+      'The line belongs after `ALIGNED` and the `GEMINI.md` pending status, not before them: those two are asserted by the master prompt and by existing tests, while this line is a presentation convention.',
+      'The 45-character cap is a phone-width budget, not a style preference — a longer line is truncated in the chat title on the owner’s device and loses the part that says what is happening.',
+      'Rewriting on movement is the point: a line left unchanged after the work moved is worse than no line, because it reports a finished step as current.',
+    ],
+  },
+  {
+    id: 'IMP-186',
+    title: 'Close Every Reply With The Next Owner Action',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'A reply that ends on a summary leaves the owner to work out whether anything is waiting on them — a token to add, a run to check, a decision to make — and the honest answer was usually buried in the middle of the prose or missing entirely.',
+    summary:
+      'Adds `AGENTS.md` §8 (`Turn-End Handoff Line (Required)`): every reply’s last line is `Need from you: <one concrete action, decision or answer>`, or `Need from you: nothing.` when no input is needed. The line must name the single blocking item (a yes/no, a secret for Settings → Secrets, a button in the GitHub UI, a device to test on, the next request to type), mark the rest optional rather than listing chores, and never end on "let me know if…". It stays distinct from the `STATUS:` chat-title line at the top (§7) and the `GEMINI.md` pending/held line, which report state rather than the owner’s next move.',
+    files: [
+      'AGENTS.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'AGENTS.md',
+        requiredSubstrings: [
+          '## 8. Turn-End Handoff Line (Required)',
+          'Need from you: <one concrete action, decision or answer>',
+          'Need from you: nothing.',
+        ],
+        rationale:
+          'The heading and both literal forms are the whole rule; without the `nothing.` case, models pad a finished job with invented asks, and without the concrete form they revert to "let me know".',
+      },
+    ],
+    restorePlaybook: [
+      'Three separate lines, three separate jobs — `STATUS:` (now), `PENDING:`/`HELD:` (plan state), `Need from you:` (next owner action). Collapsing them is how the next-action line disappears again.',
+      '`Need from you: nothing.` is a valid, expected ending; a rule that only allows asks produces busywork on finished tasks.',
+      'State the blocking item first: a list of options at the end of a long reply is read as optional, and the real blocker gets skipped.',
+    ],
+  },
 ];

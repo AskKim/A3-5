@@ -23,7 +23,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (119 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (121 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -40,7 +40,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (183)
+## Logged Improvements (185)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3484,3 +3484,29 @@ Status:     active
 **Restoration Playbook if Overwritten:**
 1. Un-defer by creating the package against the gated tree, not by relaxing a layer rule to make the move fit.
 2. If the gate is ever deleted, expect extraction to surface reach-backs that were previously impossible to introduce.
+
+## 2026-11-28 — Pin A One-Line Chat Status In AGENTS.md
+Why:        The owner tracks this work from the chat title on a phone, where a long, stale or missing title means re-reading a whole reply to learn what is happening. Nothing in the repo said what that line should contain, so it drifted with each turn and each chat.
+Changed:    `AGENTS.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `AGENTS.md` must contain `## 7. Chat Title Status Line (Required)`, `STATUS: <state of the work now>`, `≤ 45 characters` — *Without the heading, the length cap and the literal `STATUS:` shape, the line degrades back to long, stale, unlabelled prose that cannot be pasted into a chat title.*
+
+**Restoration Playbook if Overwritten:**
+1. The line belongs after `ALIGNED` and the `GEMINI.md` pending status, not before them: those two are asserted by the master prompt and by existing tests, while this line is a presentation convention.
+2. The 45-character cap is a phone-width budget, not a style preference — a longer line is truncated in the chat title on the owner’s device and loses the part that says what is happening.
+3. Rewriting on movement is the point: a line left unchanged after the work moved is worse than no line, because it reports a finished step as current.
+
+## 2026-11-28 — Close Every Reply With The Next Owner Action
+Why:        A reply that ends on a summary leaves the owner to work out whether anything is waiting on them — a token to add, a run to check, a decision to make — and the honest answer was usually buried in the middle of the prose or missing entirely.
+Changed:    `AGENTS.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `AGENTS.md` must contain `## 8. Turn-End Handoff Line (Required)`, `Need from you: <one concrete action, decision or answer>`, `Need from you: nothing.` — *The heading and both literal forms are the whole rule; without the `nothing.` case, models pad a finished job with invented asks, and without the concrete form they revert to "let me know".*
+
+**Restoration Playbook if Overwritten:**
+1. Three separate lines, three separate jobs — `STATUS:` (now), `PENDING:`/`HELD:` (plan state), `Need from you:` (next owner action). Collapsing them is how the next-action line disappears again.
+2. `Need from you: nothing.` is a valid, expected ending; a rule that only allows asks produces busywork on finished tasks.
+3. State the blocking item first: a list of options at the end of a long reply is read as optional, and the real blocker gets skipped.
