@@ -13,6 +13,7 @@ import {
   isAlpha2Improvement,
   isAlpha3Improvement,
   findImprovementLedgerOptInViolations,
+  findImprovementIdViolations,
   findImprovementLedgerPinViolations,
   LEGACY_IMPROVEMENT_ENTRY_IDS,
 } from '../improvementRegistry';
@@ -209,6 +210,24 @@ describe('improvementRegistry — anti-wipeout tracking & drift verification', (
     expect(md).toContain('### IMP-070:');
     expect(md).toContain('- **Release Milestone:** Alpha 2 (`alpha-2`)');
     expect(md).toContain('- **Release Milestone:** Alpha 3 (`alpha-3`)');
+  });
+
+  it('allows a claimed id to be skipped, but not a run longer than ten', () => {
+    expect(findImprovementIdViolations(IMPROVEMENTS_REGISTRY)).toHaveLength(0);
+
+    const base = IMPROVEMENTS_REGISTRY[0];
+    const withIds = (ids: string[]) => ids.map((id) => ({ ...base, id }));
+
+    expect(findImprovementIdViolations(withIds(['IMP-001', 'IMP-002', 'IMP-003']))).toHaveLength(0);
+    expect(findImprovementIdViolations(withIds(['IMP-001', 'IMP-012']))).toHaveLength(0);
+
+    const longSkip = findImprovementIdViolations(withIds(['IMP-001', 'IMP-013']));
+    expect(longSkip).toHaveLength(1);
+    expect(longSkip[0].issue).toContain('IMP-002…IMP-012');
+
+    const reused = findImprovementIdViolations(withIds(['IMP-001', 'IMP-001']));
+    expect(reused).toHaveLength(1);
+    expect(reused[0].issue).toContain('reuses an id');
   });
 
   it('rejects a new improvement that never opts into the ledger contract', () => {

@@ -23,7 +23,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (133 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (134 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -40,7 +40,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (197)
+## Logged Improvements (198)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3699,3 +3699,19 @@ Status:     active
 1. Do not put `--port` or `--host` back into the `dev` script; set `PORT` instead, or change the default in `vite.config.ts` where host and port already live.
 2. If HMR is ever turned back on, the strip plugin must go in the same change, or the app will run without its client.
 3. The remaining preview WebSocket errors come from the harness bridging its own reload socket to port 3000; check that the served HTML has no `@vite/client` script before blaming the app.
+
+## 2026-11-28 — Let Improvement Ids Skip Claimed Numbers, Up To Ten In A Row
+Why:        Three pushes in a row landed after another writer had already taken the next improvement id, and each round cost a fetch, a merge and a renumber. The registry had no opinion about ids at all: the only rule lived in prose (`next free IMP-NNN`), so the choice was between a collision treadmill and an `IMPROVEMENTS.md` that silently held two entries under one anchor.
+Changed:    `src/domain/improvementRegistry.ts`, `scripts/verify-improvements.ts`, `src/domain/__tests__/improvementRegistry.test.ts`, `src/domain/improvements/README.md`, `AGENTS.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/improvementRegistry.ts` must contain `export const IMPROVEMENT_ID_MAX_SKIP = 10;`, `export function findImprovementIdViolations(` — *The allowance is the whole point: without the exported function the rule is prose again, and without the constant nobody can see the limit without reading the loop.*
+- `scripts/verify-improvements.ts` must contain `findImprovementIdViolations(IMPROVEMENTS_REGISTRY)` — *A rule the gate never calls is a comment. The call site in the verifier is what makes a duplicate or an eleven-id jump fail `npm run verify`.*
+- `src/domain/__tests__/improvementRegistry.test.ts` must contain `withIds(['IMP-001', 'IMP-012'])`, `withIds(['IMP-001', 'IMP-013'])` — *These two neighbouring cases pin the boundary: ten skipped ids pass, eleven fail. Widening the allowance silently would make both expectations meaningless.*
+- `src/domain/improvements/README.md` must contain `IMPROVEMENT_ID_MAX_SKIP` — *Authors read this file before touching the registry, so the tolerance has to be where they look, not only in the verifier output.*
+
+**Restoration Playbook if Overwritten:**
+1. Ids stay append-only anchors: a merged entry is never renumbered, and a new one may skip a claimed number but not reuse it.
+2. If the ten-id limit ever proves too tight, change `IMPROVEMENT_ID_MAX_SKIP` and the two boundary tests in the same change — never one without the other.
+3. A gap long enough to trip the gate is visible in the message as `IMP-0NN…IMP-0MM`; fill it with backfilled work or record why it is gone rather than loosening the rule on the spot.

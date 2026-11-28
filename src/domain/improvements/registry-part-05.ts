@@ -5931,4 +5931,61 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'The remaining preview WebSocket errors come from the harness bridging its own reload socket to port 3000; check that the served HTML has no `@vite/client` script before blaming the app.',
     ],
   },
+
+  {
+    id: 'IMP-199',
+    title: 'Let Improvement Ids Skip Claimed Numbers, Up To Ten In A Row',
+    category: 'ci-tooling',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'Three pushes in a row landed after another writer had already taken the next improvement id, and each round cost a fetch, a merge and a renumber. The registry had no opinion about ids at all: the only rule lived in prose (`next free IMP-NNN`), so the choice was between a collision treadmill and an `IMPROVEMENTS.md` that silently held two entries under one anchor.',
+    summary:
+      'Makes the convention executable instead of asking authors to be lucky. `findImprovementIdViolations` in `src/domain/improvementRegistry.ts` reads every id, rejects a reused or malformed one (a ledger heading and a `supersededBy` can only name one entry), and allows the sequence to skip ahead of a number a concurrent merge already claimed — as long as no run of unused ids exceeds `IMPROVEMENT_ID_MAX_SKIP` (10). `scripts/verify-improvements.ts` runs it beside the opt-in and pin checks, so `npm run verify` fails on an eleventh skipped id with the offending range spelled out. The single historical gap (`IMP-135`) and the ten-id allowance keep the current registry passing untouched.',
+    files: [
+      'src/domain/improvementRegistry.ts',
+      'scripts/verify-improvements.ts',
+      'src/domain/__tests__/improvementRegistry.test.ts',
+      'src/domain/improvements/README.md',
+      'AGENTS.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/domain/improvementRegistry.ts',
+        requiredSubstrings: [
+          'export const IMPROVEMENT_ID_MAX_SKIP = 10;',
+          'export function findImprovementIdViolations(',
+        ],
+        rationale:
+          'The allowance is the whole point: without the exported function the rule is prose again, and without the constant nobody can see the limit without reading the loop.',
+      },
+      {
+        filePath: 'scripts/verify-improvements.ts',
+        requiredSubstrings: ['findImprovementIdViolations(IMPROVEMENTS_REGISTRY)'],
+        rationale:
+          'A rule the gate never calls is a comment. The call site in the verifier is what makes a duplicate or an eleven-id jump fail `npm run verify`.',
+      },
+      {
+        filePath: 'src/domain/__tests__/improvementRegistry.test.ts',
+        requiredSubstrings: ["withIds(['IMP-001', 'IMP-012'])", "withIds(['IMP-001', 'IMP-013'])"],
+        rationale:
+          'These two neighbouring cases pin the boundary: ten skipped ids pass, eleven fail. Widening the allowance silently would make both expectations meaningless.',
+      },
+      {
+        filePath: 'src/domain/improvements/README.md',
+        requiredSubstrings: ['IMPROVEMENT_ID_MAX_SKIP'],
+        rationale:
+          'Authors read this file before touching the registry, so the tolerance has to be where they look, not only in the verifier output.',
+      },
+    ],
+    restorePlaybook: [
+      'Ids stay append-only anchors: a merged entry is never renumbered, and a new one may skip a claimed number but not reuse it.',
+      'If the ten-id limit ever proves too tight, change `IMPROVEMENT_ID_MAX_SKIP` and the two boundary tests in the same change — never one without the other.',
+      'A gap long enough to trip the gate is visible in the message as `IMP-0NN…IMP-0MM`; fill it with backfilled work or record why it is gone rather than loosening the rule on the spot.',
+    ],
+  },
 ];
