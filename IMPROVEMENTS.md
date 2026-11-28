@@ -23,7 +23,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (144 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (145 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -40,7 +40,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (208)
+## Logged Improvements (209)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3750,7 +3750,7 @@ Changed:    `vitest.config.ts`, `src/components/__tests__/animalEditor.deep.rend
 Status:     active
 
 **Automated Invariants Checked:**
-- `vitest.config.ts` must contain `statements: 47`, `branches: 41`, `functions: 37`, `lines: 49` — *This entry carries the current component floors; without them the editor suite could be deleted while the gate still passed at the old, lower numbers.*
+- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'` — *The component floors are pinned once, by the newest registry entry; this entry only asserts the gate still declares a components area, so the editor suite cannot outlive the ratchet it earned.*
 - `src/components/__tests__/animalEditor.deep.render.test.tsx` must contain `Offload to OPFS /archives`, `Confirm Over-Capacity & Save`, `Yes, Delete` — *The offload prompt, the capacity confirmation and the two-step delete are the irreversible paths this suite exists to protect.*
 
 **Restoration Playbook if Overwritten:**
@@ -3860,3 +3860,19 @@ Status:     active
 2. Order matters — paths are replaced before phones, so digit runs inside a path can never be read as a number to call. A new rule goes before the phone rules and needs a case that asserts both its marker and a survivor.
 3. Do not redact the app’s own `supportEmail`, ids, ISO timestamps or byte sizes: a bundle that ate the timestamp is worse than one with a stray word in it, and reviewers reject them.
 4. The retention constants live in `crashLogger.ts` (`MAX_RING_ENTRIES` 60, `MAX_IDB_ENTRIES` 500, 7-day default from `getDiagnosticConfig()`). Changing one needs the cap and prune cases updated in the same commit.
+
+## 2026-11-28 — Cover the Print Preview Option Rails, Logo Upload and File-Action States
+Why:        Every printable pedigree, binder and cage card leaves through the print preview modal, and its rails are the last place a breeder can fix an orientation, a colour preset, a barn logo or a batch layout before committing paper. Only the iframe, the zoom buttons and one doc-mode button had ever been exercised, so a preset that wrote the wrong field, a logo that silently failed to load, or an export that failed with no banner would have shipped unnoticed.
+Changed:    `vitest.config.ts`, `scripts/chunk-budget.json`, `src/components/__tests__/printPreview.controls.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `vitest.config.ts` must contain `statements: 48`, `branches: 42`, `functions: 38`, `lines: 50` — *This entry carries the current component floors; without them the preview suite could be deleted while the gate still passed at the old, lower numbers.*
+- `src/components/__tests__/printPreview.controls.render.test.tsx` must contain `Could Not Download .HTM File`, `Native print could not be started`, `Upload Barn Logo` — *The failure banner, the native-print fallback and the logo entry point are the three paths this suite exists to keep from regressing into a silent no-op.*
+
+**Restoration Playbook if Overwritten:**
+1. The rails are fully controlled by props, so the suite renders a stateful harness: clicking a preset with no parent feeding the new value back leaves the UI unchanged and the assertion meaningless.
+2. The diagnostic and image-optimiser ports are swapped with setDiagnosticsPort / setImageOptimizerPort; mocking the whole modules would cut off any other surface that imports them.
+3. The platform bridge is replaced wholesale so the same modal runs as a browser whose window.print throws and as an android-webview whose native spooler refuses.
+4. Labels repeat across rails — Show Weights, Include Coat Genotypes and the breeder contact input each appear more than once — so assertions scope with within() on the owning toolbar instead of screen queries.
+5. The remove-logo button is named by its aria-label (Remove barn logo), not its visible Clear Logo text, and the hidden file input is reached by the aria-label Upload breeder logo for pedigree header.

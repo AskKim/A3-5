@@ -6091,9 +6091,9 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     invariants: [
       {
         filePath: 'vitest.config.ts',
-        requiredSubstrings: ['statements: 47', 'branches: 41', 'functions: 37', 'lines: 49'],
+        requiredSubstrings: ['thresholds:', "'src/components/**'"],
         rationale:
-          'This entry carries the current component floors; without them the editor suite could be deleted while the gate still passed at the old, lower numbers.',
+          'The component floors are pinned once, by the newest registry entry; this entry only asserts the gate still declares a components area, so the editor suite cannot outlive the ratchet it earned.',
       },
       {
         filePath: 'src/components/__tests__/animalEditor.deep.render.test.tsx',
@@ -6409,4 +6409,49 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'The retention constants live in `crashLogger.ts` (`MAX_RING_ENTRIES` 60, `MAX_IDB_ENTRIES` 500, 7-day default from `getDiagnosticConfig()`). Changing one needs the cap and prune cases updated in the same commit.',
     ],
   },
-];
+  {
+    id: 'IMP-210',
+    title: 'Cover the Print Preview Option Rails, Logo Upload and File-Action States',
+    category: 'diagnostics-sync',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'Every printable pedigree, binder and cage card leaves through the print preview modal, and its rails are the last place a breeder can fix an orientation, a colour preset, a barn logo or a batch layout before committing paper. Only the iframe, the zoom buttons and one doc-mode button had ever been exercised, so a preset that wrote the wrong field, a logo that silently failed to load, or an export that failed with no banner would have shipped unnoticed.',
+    summary:
+      'Adds printPreview.controls.render.test.tsx behind a stateful harness, so every control actually feeds its change back and the UI is asserted after the update. Pedigree: the orientation and doc-mode switch, the colour, border and layout selects, the quick style presets, Show Weights hiding the ARBA dot toggle, the ARBA toggle itself, the genotype notice, the breeder-footer toggle and its contact line. Logo: the optimiser port is handed a compact upload and the sanitised data URL reaches onUpdateBreederLogo, a rejected image shows the Could Not Load Barn Logo banner with its dismiss, and an existing logo clears back to the upload button. Binder: colour mode, archive scope with its count, 3G–6G depth, the section toggles and the transfer note that only appears with the cover page. Batch: animal/page counts, the photo hydrating line, layout switches driving the depth and paper-mode groups, cut guides disappearing for stacked pedigrees and direct 4×6 paper, and the content/footer toggles. File actions: the download and PDF busy labels with disabled buttons, a rejected download/PDF raising the sticky error banner plus its diagnostic and dismissed toast, an AbortError staying silent, a memory-like failure logged as a memory category, copy-summary success and the unavailable-clipboard banner, and printing blocked by a throwing window.print or a refusing android-webview spooler with the stage element cleaned up. PrintPreviewModal goes 33.9% to 65.1% statements (branches 59.2%, functions 68.3%, lines 67.2%); components rise to 50.0/43.5/39.2/51.5, so component floors move to 48/42/38/50. Totals 67.6/57.8/56.3/69.2 stay inside the global floors. Left uncovered on purpose: the pinch/wheel zoom geometry and iframe measurement need real layout, and the 450 ms print-dialog fallback timer is not walked. Registering the entry itself pushed the improvement-registry chunk past its measured ceiling and grew the precache, so `verify:chunks --write-budget` re-measured those two ceilings in the same commit instead of leaving them to fail.',
+    files: [
+      'vitest.config.ts',
+      'scripts/chunk-budget.json',
+      'src/components/__tests__/printPreview.controls.render.test.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ['statements: 48', 'branches: 42', 'functions: 38', 'lines: 50'],
+        rationale:
+          'This entry carries the current component floors; without them the preview suite could be deleted while the gate still passed at the old, lower numbers.',
+      },
+      {
+        filePath: 'src/components/__tests__/printPreview.controls.render.test.tsx',
+        requiredSubstrings: [
+          'Could Not Download .HTM File',
+          'Native print could not be started',
+          'Upload Barn Logo',
+        ],
+        rationale:
+          'The failure banner, the native-print fallback and the logo entry point are the three paths this suite exists to keep from regressing into a silent no-op.',
+      },
+    ],
+    restorePlaybook: [
+      'The rails are fully controlled by props, so the suite renders a stateful harness: clicking a preset with no parent feeding the new value back leaves the UI unchanged and the assertion meaningless.',
+      'The diagnostic and image-optimiser ports are swapped with setDiagnosticsPort / setImageOptimizerPort; mocking the whole modules would cut off any other surface that imports them.',
+      'The platform bridge is replaced wholesale so the same modal runs as a browser whose window.print throws and as an android-webview whose native spooler refuses.',
+      'Labels repeat across rails — Show Weights, Include Coat Genotypes and the breeder contact input each appear more than once — so assertions scope with within() on the owning toolbar instead of screen queries.',
+      'The remove-logo button is named by its aria-label (Remove barn logo), not its visible Clear Logo text, and the hidden file input is reached by the aria-label Upload breeder logo for pedigree header.',
+    ],
+  },];
