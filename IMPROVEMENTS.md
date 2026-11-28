@@ -23,7 +23,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (110 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (111 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -40,7 +40,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (174)
+## Logged Improvements (175)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3348,3 +3348,17 @@ Status:     active
 1. Keep reminder biology out of Kotlin: the shell receives absolute fire instants, never lead-day rules.
 2. POST_NOTIFICATIONS is the only permission the wrapper may add; verify:android fails on anything else, deliberately.
 3. If incoming files ever need to exceed the 4 MiB base64 cap, add a same-origin staging route in PedigreeAssetPathHandler rather than raising the cap.
+
+## 2026-11-28 — Honour ?route= Deep Links and Ship Matching App Shortcuts
+Why:        QR codes, app shortcuts and share targets all emit a ?route= deep link, but the app parsed it and then landed on the pinned species anyway — so every outward link silently went to the wrong screen.
+Changed:    `src/domain/deepLinkRoutes.ts`, `src/domain/__tests__/deepLinkRoutes.test.ts`, `src/hooks/useBarnStore.ts`, `vite.config.ts`, `android-wrapper/app/src/main/AndroidManifest.xml`, `android-wrapper/app/src/main/res/xml/shortcuts.xml`, `android-wrapper/app/src/main/res/values/strings.xml`, `android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/MainActivity.kt`, `docs/plans/handoff-platform-capabilities.yaml`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`, `MODULES.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/deepLinkRoutes.ts` must contain `DEEP_LINKABLE_ROUTE_NAMES`, `resolveDeepLinkableRouteName` — *One allowlist, one guard: a second list in the shell or in the manifest is how the two drift apart and a shortcut starts opening a screen that no longer exists.*
+- `src/hooks/useBarnStore.ts` must contain `resolveDeepLinkableRouteName` — *If the boot branch stops consulting the guard, ?route= silently falls back to the pinned landing screen again — the exact bug this entry fixes.*
+- `android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/MainActivity.kt` must contain `ACTION_OPEN_ROUTE`, `DEEP_LINKABLE_ROUTES` — *The shell must validate before it forwards: an unchecked route string reaches the WebView as a query the app may not understand.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the Kotlin DEEP_LINKABLE_ROUTES set in step with the TypeScript list; both carry a comment saying so.
+2. Adding a route here means it must render with nothing preselected. Animal/cage/chore screens belong in the id-parameter branch, not this list.
