@@ -5777,4 +5777,37 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'Do not turn the Prompts Directory into "everything under preflight": the exclusion rules are what keep readmes, the clean template and the JSON schema doc from being listed as prompts.',
     ],
   },
+  {
+    id: 'IMP-195',
+    title: 'Bring @types/node Up To The Installed Node Major',
+    category: 'ci-tooling',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'The types package trailed the runtime by two majors (`@types/node` 22 while the toolchain runs Node 24), so anything touching `node:fs`, `node:path` or the ACAO/preview tooling was typed against APIs two generations old. A types-only bump is cheap to prove: the full suite either still typechecks or it does not.',
+    summary:
+      '`@types/node` moves from `^22.14.0` to `^26.6.11` in devDependencies, lockfile included. Nothing in `src/` changes: the app compiles to ES2018 for browsers and never imports a Node builtin at runtime, so the bump only affects `scripts/`, `vite.config.ts` and the tests that exercise them. Verified with `tsc --noEmit`, the full 167-file / 1359-test suite, `npm run build`, `verify:chunks` and every invariant gate, all green before the commit.',
+    files: [
+      'package.json',
+      'package-lock.json',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+      'PROMPT_CHANGES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'package.json',
+        requiredSubstrings: ['"@types/node": "^26'],
+        rationale:
+          'The pin is the whole change; a stray downgrade would quietly re-type the tooling against Node 22 APIs and nobody would notice until a new script fails on an API the types never had.',
+      },
+    ],
+    restorePlaybook: [
+      'If the editor or `tsc` reports errors that only appear under the newer types, fix the call site; do not pin the types back below 26 unless the runtime is also downgraded.',
+      'This is a devDependency only: it never ships in `dist/`, so a failed bump cannot affect the published PWA.',
+      'Re-run `tsc --noEmit`, `npm test` and `npm run build` after any further types change; the suite is the brake, not the changelog.',
+    ],
+  },
 ];
