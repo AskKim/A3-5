@@ -1,0 +1,283 @@
+// @vitest-environment jsdom
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Animal editor deep render coverage: the status transitions that open the sold, mortality and
+ * cull details, the sale listing and ownership rules, registration and parent links, the retired
+ * offload prompt, the sex-change and duplicate-tattoo guards, cage capacity and the delete flow.
+ */
+
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { AnimalEditorModal } from '../AnimalEditorModal';
+import type { Animal, CageLocation } from '../../domain/models';
+import type { AnimalSaveDraft } from '../../domain/animalConflicts';
+import { makeAnimal, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
+
+const TS = '2026-01-15T12:00:00.000Z';
+
+const speciesProfile = makeSpeciesProfile('Rabbit');
+
+const buck = makeAnimal('a-buck', { name: 'Atlas', sex: 'Male', tattoo: 'ATLAS', cageLocation: 'R-1' });
+const doe = makeAnimal('a-doe', { name: 'Willow', sex: 'Female', tattoo: 'WILLOW', cageLocation: 'R-2' });
+const kit = makeAnimal('a-kit', {
+  name: 'Clover',
+  sex: 'Unknown',
+  tattoo: 'CLOVER',
+  cageLocation: '',
+  sireId: 'a-buck',
+  damId: 'a-doe',
+  status: 'Junior',
+});
+
+const pens: CageLocation[] = [
+  {
+    id: 'cage-1',
+    species: 'Rabbit',
+    label: 'R-1',
+    section: 'Growout',
+    capacity: 1,
+    notes: '',
+    createdAt: TS,
+    updatedAt: TS,
+  },
+];
+
+function renderEditor(
+  options: {
+    animal?: Animal | null;
+    saveResult?: string | null;
+    opfsSupported?: boolean;
+    autoOffload?: boolean;
+  } = {}
+) {
+  const onSave = vi.fn(async (_draft: AnimalSaveDraft) => options.saveResult ?? 'a-kit');
+  const onClose = vi.fn();
+  const onDelete = vi.fn(async () => undefined);
+  const onOffloadRetiredAnimal = vi.fn(async () => undefined);
+  const onSetAutoOffloadRetired = vi.fn();
+  render(
+    <AnimalEditorModal
+      initialAnimal={options.animal ?? null}
+      speciesProfile={speciesProfile}
+      speciesAnimals={[buck, doe, kit]}
+      speciesCages={pens}
+      animalCareLogs={[]}
+      preferredUnit="lbs_oz"
+      currencyCode="USD"
+      defaultBreederName="Breeder"
+      defaultOwnerName="Owner"
+      opfsSupported={options.opfsSupported ?? false}
+      autoOffloadRetiredToOpfs={options.autoOffload ?? false}
+      onSave={onSave}
+      onDelete={onDelete}
+      onClose={onClose}
+      onOffloadRetiredAnimal={onOffloadRetiredAnimal}
+      onSetAutoOffloadRetired={onSetAutoOffloadRetired}
+    />
+  );
+  return { onSave, onClose, onDelete, onOffloadRetiredAnimal, onSetAutoOffloadRetired };
+}
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+describe('AnimalEditorModal status transitions', () => {
+  it('records a sale and offers the OPFS archive of the retired record', async () => {
+    const spies = renderEditor({ animal: kit, opfsSupported: true, saveResult: 'a-kit' });
+
+    fireEvent.change(screen.getByLabelText('Herd Status'), { target: { value: 'Sold' } });
+    expect(screen.getByText('Sold Stock Details')).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText('Sale Price (USD)'), { target: { value: '85.50' } });
+    fireEvent.change(screen.getByLabelText('Buyer Name'), { target: { value: 'Fair Acres' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+
+    await waitFor(() => expect(spies.onSave).toHaveBeenCalledTimes(1));
+    expect(spies.onSave.mock.calls[0][0]).toEqual(
+      expect.objectContaining({
+        id: 'a-kit',
+        status: 'Sold',
+        salePriceCents: 8550,
+        buyerName: 'Fair Acres',
+      })
+    );
+
+    await waitFor(() =>
+      expect(screen.getByText('Offload full photos & logs to OPFS', { exact: false })).toBeTruthy()
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Offload to OPFS /archives' }));
+    await waitFor(() => expect(spies.onOffloadRetiredAnimal).toHaveBeenCalledWith('a-kit'));
+    expect(spies.onClose).toHaveBeenCalled();
+  });
+
+  it('records a mortality with its date and cause', async () => {
+    const spies = renderEditor({ animal: kit });
+
+    fireEvent.change(screen.getByLabelText('Herd Status'), { target: { value: 'Deceased' } });
+    expect(screen.getByText('Mortality / Loss Details')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Cause / Category'), {
+      target: { value: 'Illness' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+
+    await waitFor(() => expect(spies.onSave).toHaveBeenCalledTimes(1));
+    expect(spies.onSave.mock.calls[0][0]).toEqual(
+      expect.objectContaining({ status: 'Deceased', deathCause: 'Illness' })
+    );
+  });
+
+  it('flags a cull decision with its date and reason', async () => {
+    const spies = renderEditor({ animal: kit });
+
+    fireEvent.click(screen.getByRole('checkbox', { name: /Flagged for Cull/ }));
+    fireEvent.change(screen.getByLabelText('Cull Reason'), {
+      target: { value: 'Low Production' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+
+    await waitFor(() => expect(spies.onSave).toHaveBeenCalledTimes(1));
+    expect(spies.onSave.mock.calls[0][0]).toEqual(
+      expect.objectContaining({ culled: true, cullReason: 'Low Production' })
+    );
+  });
+});
+
+describe('AnimalEditorModal listing and identity', () => {
+  it('lists an owned animal for sale with an asking price and description', async () => {
+    const spies = renderEditor({ animal: doe });
+
+    fireEvent.click(screen.getByRole('checkbox', { name: /Mark Available For Sale/ }));
+    fireEvent.change(screen.getByLabelText('Asking Price (USD, opt.)'), {
+      target: { value: '120' },
+    });
+    fireEvent.change(screen.getByLabelText('Buyer / Showcase Description (opt.)'), {
+      target: { value: 'Show prospect' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+
+    await waitFor(() => expect(spies.onSave).toHaveBeenCalledTimes(1));
+    expect(spies.onSave.mock.calls[0][0]).toEqual(
+      expect.objectContaining({
+        forSale: true,
+        askingPriceCents: 12000,
+        saleNotes: 'Show prospect',
+        ownershipType: 'Owned',
+      })
+    );
+  });
+
+  it('drops the sale listing when the animal is only a reference record', () => {
+    renderEditor({ animal: doe });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reference' }));
+    expect(screen.queryByRole('checkbox', { name: /Mark Available For Sale/ })).toBeNull();
+  });
+
+  it('carries registration, identity and parent links into the draft', async () => {
+    const spies = renderEditor({ animal: kit });
+
+    fireEvent.change(screen.getByLabelText('Registration #'), {
+      target: { value: 'ARBA-12345' },
+    });
+    fireEvent.change(screen.getByLabelText('Grand Champion #'), { target: { value: 'GC-9' } });
+    fireEvent.change(screen.getByLabelText('Show Legs Won'), { target: { value: '3' } });
+    fireEvent.change(screen.getByLabelText('Breed'), { target: { value: 'Holland Lop' } });
+    fireEvent.change(screen.getByLabelText('Variety / Color'), { target: { value: 'Broken' } });
+    fireEvent.change(screen.getByLabelText('Breeder'), { target: { value: 'Meadowbrook' } });
+    fireEvent.change(screen.getByLabelText('Owner'), { target: { value: 'Kim' } });
+    fireEvent.change(screen.getByLabelText('Barn Notes'), { target: { value: 'Calm' } });
+    fireEvent.change(screen.getByLabelText(/^Sire \(/), { target: { value: 'a-buck' } });
+    fireEvent.change(screen.getByLabelText(/^Dam \(/), { target: { value: 'a-doe' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+
+    await waitFor(() => expect(spies.onSave).toHaveBeenCalledTimes(1));
+    expect(spies.onSave.mock.calls[0][0]).toEqual(
+      expect.objectContaining({
+        registrationNumber: 'ARBA-12345',
+        grandChampionNumber: 'GC-9',
+        legsCount: 3,
+        breed: 'Holland Lop',
+        variety: 'Broken',
+        breederName: 'Meadowbrook',
+        ownerName: 'Kim',
+        notes: 'Calm',
+        sireId: 'a-buck',
+        damId: 'a-doe',
+      })
+    );
+  });
+});
+
+describe('AnimalEditorModal guards', () => {
+  it('blocks a sex change that would orphan recorded offspring', async () => {
+    const spies = renderEditor({ animal: buck });
+
+    fireEvent.click(screen.getByRole('button', { name: speciesProfile.femaleLabel }));
+    expect(screen.getAllByRole('alert')[0].textContent).toContain('Cannot change sex');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+    await waitFor(() =>
+      expect(
+        screen.getAllByRole('alert').some((node) => node.textContent?.includes('Cannot change sex'))
+      ).toBe(true)
+    );
+    expect(spies.onSave).not.toHaveBeenCalled();
+  });
+
+  it('requires an override to reuse another same-sex tattoo', async () => {
+    const spies = renderEditor();
+
+    fireEvent.change(screen.getByLabelText('Animal Name *'), { target: { value: 'Atlas Two' } });
+    fireEvent.change(screen.getByLabelText('Ear Tattoo / Tag ID'), { target: { value: 'ATLAS' } });
+    fireEvent.click(screen.getByRole('button', { name: speciesProfile.maleLabel }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+
+    await waitFor(() =>
+      expect(
+        screen.getAllByRole('alert').some((node) => node.textContent?.includes('override'))
+      ).toBe(true)
+    );
+    expect(spies.onSave).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByPlaceholderText('Type override'), {
+      target: { value: 'override' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+    await waitFor(() => expect(spies.onSave).toHaveBeenCalledTimes(1));
+  });
+
+  it('asks before saving into a full pen and saves on confirmation', async () => {
+    const spies = renderEditor({ animal: kit });
+
+    fireEvent.change(screen.getByLabelText('Cage / Pen Location'), { target: { value: 'R-1' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Confirm Over-Capacity & Save' })).toBeTruthy()
+    );
+    expect(spies.onSave).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm Over-Capacity & Save' }));
+    await waitFor(() => expect(spies.onSave).toHaveBeenCalledTimes(1));
+    expect(spies.onSave.mock.calls[0][0]).toEqual(
+      expect.objectContaining({ id: 'a-kit', cageLocation: 'R-1' })
+    );
+  });
+
+  it('deletes the record only after the inline confirmation', async () => {
+    const spies = renderEditor({ animal: kit });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Animal' }));
+    expect(screen.getByText('Confirm delete?')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, Delete' }));
+
+    await waitFor(() => expect(spies.onDelete).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'a-kit' })
+    ));
+    expect(spies.onClose).toHaveBeenCalled();
+  });
+});

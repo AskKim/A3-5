@@ -5994,9 +5994,9 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     invariants: [
       {
         filePath: 'vitest.config.ts',
-        requiredSubstrings: ['statements: 47', 'branches: 40', 'functions: 36', 'lines: 48'],
+        requiredSubstrings: ['thresholds:', "'src/components/**'"],
         rationale:
-          'This entry carries the current component floors; without them the feed suite could be deleted while the gate still passed at the old, lower numbers.',
+          'The floors this entry earned are pinned by the newest entry; keeping only the shape here means the next ratchet cannot be blocked by a stale number while the feed suite still has to stay in place.',
       },
       {
         filePath: 'src/components/__tests__/feedLedger.render.test.tsx',
@@ -6067,6 +6067,46 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'Ids stay append-only anchors: a merged entry is never renumbered, and a new one may skip a claimed number but not reuse it.',
       'If the ten-id limit ever proves too tight, change `IMPROVEMENT_ID_MAX_SKIP` and the two boundary tests in the same change — never one without the other.',
       'A gap long enough to trip the gate is visible in the message as `IMP-0NN…IMP-0MM`; fill it with backfilled work or record why it is gone rather than loosening the rule on the spot.',
+    ],
+  },
+  {
+    id: 'IMP-202',
+    title: 'Cover the Animal Editor Status Transitions, Listing, Guards and Delete',
+    category: 'diagnostics-sync',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'The animal editor is where a rabbit becomes sold, deceased or culled, where it is listed in the showcase, and where a pedigree link or a reused tattoo is either caught or silently written. Only the name-and-save path had been executed, so a sale price that dropped its cents, a cull reason that never reached the record, or a sex change that orphaned recorded offspring would have shipped unnoticed.',
+    summary:
+      'Adds animalEditor.deep.render.test.tsx against a buck, a doe, a junior kit and one single-capacity pen. Sold and Deceased status transitions open their detail blocks and carry sale price cents and buyer or death cause into the draft; the saved record then offers the OPFS archive prompt and offloads on request. The cull flag carries its reason, the sale listing carries asking price cents and description, and a Reference ownership drops the listing entirely. Registration, grand champion, legs, breed, variety, breeder, owner, notes and both parent selects all reach the draft. Guards are covered where they can fire: a sex change that would orphan recorded offspring blocks the save with its message, a reused same-sex tattoo demands the override phrase before it saves, and a save into a full pen asks for the over-capacity confirmation and only then writes the cage location. The inline delete confirmation calls onDelete with the record and closes. AnimalEditorModal goes 44.0% to 59.0% statements (lines 60.5%, branches 62.8%); components rise to 48.7/42.4/38.1/50.1, so component floors move to 47/41/37/49. Totals 66.96/57.32/55.58/68.6 stay inside the global floors.',
+    files: [
+      'vitest.config.ts',
+      'src/components/__tests__/animalEditor.deep.render.test.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ['statements: 47', 'branches: 41', 'functions: 37', 'lines: 49'],
+        rationale:
+          'This entry carries the current component floors; without them the editor suite could be deleted while the gate still passed at the old, lower numbers.',
+      },
+      {
+        filePath: 'src/components/__tests__/animalEditor.deep.render.test.tsx',
+        requiredSubstrings: ['Offload to OPFS /archives', 'Confirm Over-Capacity & Save', 'Yes, Delete'],
+        rationale:
+          'The offload prompt, the capacity confirmation and the two-step delete are the irreversible paths this suite exists to protect.',
+      },
+    ],
+    restorePlaybook: [
+      'The tattoo field label comes from the species id labels, so for Rabbit the label is Ear Tattoo / Tag ID rather than the generic Tattoo.',
+      'The retired-offload prompt only opens when onSave returns an id, opfsSupported is true and onOffloadRetiredAnimal is provided; without all three the editor just closes.',
+      'A sex change is blocked only when recorded offspring already point at the animal as sire or dam, so the fixture links the kit to the buck before clicking the female option.',
+      'The over-capacity guard compares the typed cage label against the occupancy summary, so the pen has to exist in speciesCages with a capacity smaller than its occupants.',
     ],
   },
 ];
