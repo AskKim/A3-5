@@ -5214,9 +5214,9 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     invariants: [
       {
         filePath: 'vitest.config.ts',
-        requiredSubstrings: ['statements: 41', 'branches: 33', 'functions: 27', 'lines: 43'],
+        requiredSubstrings: ['thresholds:', "'src/components/**'"],
         rationale:
-          'This entry carries the current component floors; without them the pedigree suite could be deleted while the gate still passed at the old, lower numbers.',
+          'The floors this entry earned are now pinned by the newest entry; keeping only the shape here means the next ratchet cannot be blocked by a stale number while the pedigree suite still has to stay in place.',
       },
       {
         filePath: 'src/components/__tests__/pedigreeExplorer.render.test.tsx',
@@ -5338,6 +5338,46 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'Three separate lines, three separate jobs — `STATUS:` (now), `PENDING:`/`HELD:` (plan state), `Need from you:` (next owner action). Collapsing them is how the next-action line disappears again.',
       '`Need from you: nothing.` is a valid, expected ending; a rule that only allows asks produces busywork on finished tasks.',
       'State the blocking item first: a list of options at the end of a long reply is read as optional, and the real blocker gets skipped.',
+    ],
+  },
+  {
+    id: 'IMP-187',
+    title: 'Cover the Herd Registry Toolbar, Bulk Actions and Cage-Side Care Log',
+    category: 'diagnostics-sync',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'The herd list is the screen a breeder works in every day: the search box decides which animal is found, the bulk bar decides which records are archived or deleted, and the cage-side form is the only place a weight or a medication withdrawal enters the barn. None of those controls had been executed, so a search that quietly missed a field or a delete confirmation that skipped a step would have shipped unseen.',
+    summary:
+      'Adds herdRegistry.render.test.tsx against four explicit rabbits (a For-Sale doe with two weigh-ins and a withdrawal, a buck needing attention with a shorter withdrawal, a junior and an archived doe). Search matches name, tattoo, variety and cage, clears through the inline X, and the empty state offers Clear Search. The live tabs report All 4, Bucks 1, Does 3, Juniors 1, Active 3, For Sale 1, Withdrawal 2 and Archived 1, and the For-Sale Catalog button appears only while stock exists. Sorts cover name, tattoo, newest DOB and Withdrawal Clear Date ordering. Bulk coverage selects all shown rows, cancels a Delete Selected confirmation before confirming the four-animal delete, then archives, restores, opens growth compare and clears a single checked animal. On the animal page the suite records a weight check (parsed through the species weight unit), a Health / Vet entry with medication, dosage, route and a computed withdrawal clear date, a Health Score / BCS entry, and a palpation with its offspring estimate; a refused save keeps the form and its values open, Cancel discards the draft, a delete button removes a log, and a 32-entry history pages through Show Next 30. The profile also restores an archived animal and resolves a needs-attention flag. HerdScreen goes 37.3% to 57.5% statements (lines 56.8%, branches 45.8%); components rise to 43.7/36.7/30.4/45.1, so component floors move to 42/35/29/44. Totals 65.60/55.58/52.28/67.24 stay inside the global floors.',
+    files: [
+      'vitest.config.ts',
+      'src/components/__tests__/herdRegistry.render.test.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ['statements: 42', 'branches: 35', 'functions: 29', 'lines: 44'],
+        rationale:
+          'This entry carries the current component floors; without them the herd suite could be deleted while the gate still passed at the old, lower numbers.',
+      },
+      {
+        filePath: 'src/components/__tests__/herdRegistry.render.test.tsx',
+        requiredSubstrings: ['Select All Shown', 'Confirm Delete (4)', 'Save Entry', 'Withdrawal (2)'],
+        rationale:
+          'The select-all path, the two-step delete, the care-log submit and the withdrawal filter are the four contracts this suite exists to protect.',
+      },
+    ],
+    restorePlaybook: [
+      'The care-log form is only on the animal page, so the tests render with selectedAnimalId set and the herdById map carrying that id; without the map entry the list view renders instead.',
+      'The weight assertion derives its expected grams through resolveSpeciesWeightUnit so a species-level unit override does not silently change the expectation; the input label carries the short unit.',
+      'Number inputs declare min and max (withdrawal 365, FAMACHA 5), and jsdom blocks an out-of-range submit before the handler runs, so clamp behaviour is asserted through valid values rather than values the browser refuses to submit.',
+      'Row order is read from the row buttons in document order; the log delete button is picked by index, so the fixture log array is the source of truth for which id is expected.',
     ],
   },
 ];

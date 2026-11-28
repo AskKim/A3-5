@@ -23,7 +23,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (121 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (122 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -40,7 +40,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (185)
+## Logged Improvements (186)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3463,7 +3463,7 @@ Changed:    `vitest.config.ts`, `src/components/__tests__/pedigreeExplorer.rende
 Status:     active
 
 **Automated Invariants Checked:**
-- `vitest.config.ts` must contain `statements: 41`, `branches: 33`, `functions: 27`, `lines: 43` — *This entry carries the current component floors; without them the pedigree suite could be deleted while the gate still passed at the old, lower numbers.*
+- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'` — *The floors this entry earned are now pinned by the newest entry; keeping only the shape here means the next ratchet cannot be blocked by a stale number while the pedigree suite still has to stay in place.*
 - `src/components/__tests__/pedigreeExplorer.render.test.tsx` must contain `Assign Parent`, `Expand generation 4 plus ancestors`, `Zoom in pedigree` — *The parent dialog, the lazy branch boundary and the zoom contract are the three seams that make this a test of the explorer rather than another mount smoke test.*
 
 **Restoration Playbook if Overwritten:**
@@ -3510,3 +3510,18 @@ Status:     active
 1. Three separate lines, three separate jobs — `STATUS:` (now), `PENDING:`/`HELD:` (plan state), `Need from you:` (next owner action). Collapsing them is how the next-action line disappears again.
 2. `Need from you: nothing.` is a valid, expected ending; a rule that only allows asks produces busywork on finished tasks.
 3. State the blocking item first: a list of options at the end of a long reply is read as optional, and the real blocker gets skipped.
+
+## 2026-11-28 — Cover the Herd Registry Toolbar, Bulk Actions and Cage-Side Care Log
+Why:        The herd list is the screen a breeder works in every day: the search box decides which animal is found, the bulk bar decides which records are archived or deleted, and the cage-side form is the only place a weight or a medication withdrawal enters the barn. None of those controls had been executed, so a search that quietly missed a field or a delete confirmation that skipped a step would have shipped unseen.
+Changed:    `vitest.config.ts`, `src/components/__tests__/herdRegistry.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `vitest.config.ts` must contain `statements: 42`, `branches: 35`, `functions: 29`, `lines: 44` — *This entry carries the current component floors; without them the herd suite could be deleted while the gate still passed at the old, lower numbers.*
+- `src/components/__tests__/herdRegistry.render.test.tsx` must contain `Select All Shown`, `Confirm Delete (4)`, `Save Entry`, `Withdrawal (2)` — *The select-all path, the two-step delete, the care-log submit and the withdrawal filter are the four contracts this suite exists to protect.*
+
+**Restoration Playbook if Overwritten:**
+1. The care-log form is only on the animal page, so the tests render with selectedAnimalId set and the herdById map carrying that id; without the map entry the list view renders instead.
+2. The weight assertion derives its expected grams through resolveSpeciesWeightUnit so a species-level unit override does not silently change the expectation; the input label carries the short unit.
+3. Number inputs declare min and max (withdrawal 365, FAMACHA 5), and jsdom blocks an out-of-range submit before the handler runs, so clamp behaviour is asserted through valid values rather than values the browser refuses to submit.
+4. Row order is read from the row buttons in document order; the log delete button is picked by index, so the fixture log array is the source of truth for which id is expected.

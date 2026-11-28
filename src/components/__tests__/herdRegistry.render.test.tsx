@@ -1,0 +1,516 @@
+// @vitest-environment jsdom
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Herd registry render coverage: the toolbar (search across every indexed field, sort orders,
+ * live filter-tab counts, For-Sale catalog), the multi-select bulk bar (archive, restore, growth
+ * compare and the two-step batch delete) and the cage-side care/weight log form on the animal
+ * page. The lazy modals are never opened here; the assertions stay on the herd contract.
+ */
+
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { HerdScreen } from '../HerdScreen';
+import type { ActiveSpeciesData } from '../../hooks/useBarnStore';
+import type { BarnDatabaseSnapshot, CareLog } from '../../domain/models';
+import {
+  addDaysIso,
+  parseWeightInputToGrams,
+  resolveSpeciesWeightUnit,
+  todayDateIso,
+} from '../../domain/models';
+import { makeAnimal, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
+
+const TS = '2026-01-15T12:00:00.000Z';
+
+function makeLog(
+  id: string,
+  animalId: string,
+  overrides: Partial<CareLog> = {}
+): CareLog {
+  return {
+    id,
+    species: 'Rabbit',
+    animalId,
+    dateIso: todayDateIso(),
+    type: 'Weight Check',
+    title: 'Routine weigh-in',
+    weightGrams: 1500,
+    showLegEarned: false,
+    notes: '',
+    createdAt: TS,
+    updatedAt: TS,
+    ...overrides,
+  };
+}
+
+const willow = makeAnimal('a-doe', {
+  name: 'Willow',
+  sex: 'Female',
+  status: 'Active',
+  tattoo: 'A-9',
+  breed: 'New Zealand',
+  variety: 'Red',
+  cageLocation: 'R-1',
+  birthDateIso: '2025-03-01',
+  forSale: true,
+  askingPriceCents: 4500,
+});
+const cedar = makeAnimal('a-buck', {
+  name: 'Cedar',
+  sex: 'Male',
+  status: 'Active',
+  tattoo: 'C-2',
+  cageLocation: 'R-2',
+  birthDateIso: '2024-06-01',
+  needsAttention: true,
+});
+const pip = makeAnimal('a-junior', {
+  name: 'Pip',
+  sex: 'Female',
+  status: 'Junior',
+  tattoo: 'P-3',
+  variety: 'Blue',
+  cageLocation: 'R-3',
+  birthDateIso: '2026-01-05',
+});
+const hazel = makeAnimal('a-arch', {
+  name: 'Hazel',
+  sex: 'Female',
+  status: 'Archived',
+  tattoo: 'H-4',
+  cageLocation: 'R-4',
+  birthDateIso: '2023-04-01',
+});
+
+const baseLogs: CareLog[] = [
+  makeLog('log-w-weight-1', 'a-doe', {
+    dateIso: '2026-11-01',
+    title: 'Weigh-in',
+    weightGrams: 1800,
+  }),
+  makeLog('log-w-weight-2', 'a-doe', {
+    dateIso: '2026-11-20',
+    title: 'Weigh-in',
+    weightGrams: 1950,
+    showLegEarned: true,
+  }),
+  makeLog('log-w-vet', 'a-doe', {
+    type: 'Health / Vet',
+    title: 'Respiratory check',
+    medicationName: 'Oxytetracycline',
+    dosage: '0.5 mL',
+    administrationRoute: 'SubQ',
+    withdrawalDays: 10,
+    withdrawalClearDateIso: addDaysIso(todayDateIso(), 10),
+    notes: 'Mild sniffle',
+  }),
+  makeLog('log-c-vet', 'a-buck', {
+    type: 'Health / Vet',
+    title: 'Deworming',
+    medicationName: 'Ivermectin',
+    withdrawalDays: 3,
+    withdrawalClearDateIso: addDaysIso(todayDateIso(), 3),
+  }),
+];
+
+function buildBarn(logs: CareLog[]) {
+  const settings = makeSettings({ preferredUnit: 'grams' });
+  const speciesProfile = makeSpeciesProfile('Rabbit');
+  const animals = [willow, cedar, pip, hazel];
+  const snapshot: BarnDatabaseSnapshot = makeEmptySnapshot({
+    settings,
+    speciesProfiles: [speciesProfile],
+    animals,
+    careLogs: logs,
+  });
+  const activeData: ActiveSpeciesData = {
+    speciesProfile,
+    animals,
+    activeAnimals: animals.filter((animal) => animal.status !== 'Archived'),
+    archivedAnimals: animals.filter((animal) => animal.status === 'Archived'),
+    animalPhotos: [],
+    photosByAnimalId: new Map(),
+    primaryPhotoByAnimalId: new Map(),
+    herdById: new Map(animals.map((animal) => [animal.id, animal])),
+    conflictsByAnimalId: new Map(),
+    conflictedAnimalCount: 0,
+    activeConflictAnimalCount: 0,
+    coiByAnimalId: new Map(),
+    cages: [],
+    breedings: [],
+    tasks: [],
+    careLogs: logs,
+    shows: [],
+    feedBatches: [],
+    feedAllocations: [],
+    ledgerEntries: [],
+    processingLogs: [],
+    youthProjectBooks: [],
+    clientContacts: [],
+    waitlistEntries: [],
+    animalReservations: [],
+    woolHarvests: [],
+    mileageLogs: [],
+    journalEntries: [],
+    judgeClubs: [],
+    judgeAssignments: [],
+    judgeExpenses: [],
+    testingRecordCount: 0,
+    nonTestingRecordCount: animals.length,
+    totalRecordCount: animals.length,
+  };
+  return { activeData, snapshot, settings, speciesProfile };
+}
+
+function renderHerd(options: { selectedAnimalId?: string | null; logs?: CareLog[] } = {}) {
+  const { activeData, snapshot, settings, speciesProfile } = buildBarn(options.logs ?? baseLogs);
+  const spies = {
+    onSelectAnimal: vi.fn(),
+    onSaveAnimal: vi.fn(),
+    onArchiveAnimals: vi.fn(),
+    onDeleteAnimalsBatch: vi.fn(),
+    onCompareGrowthForAnimals: vi.fn(),
+    onDeleteCareLog: vi.fn(),
+    onAddCareLog: vi.fn(async () => true),
+  };
+  const view = render(
+    <HerdScreen
+      snapshot={snapshot}
+      activeData={activeData}
+      allAnimals={snapshot.animals}
+      speciesProfiles={snapshot.speciesProfiles}
+      settings={settings}
+      selectedAnimalId={options.selectedAnimalId ?? null}
+      onSelectAnimal={spies.onSelectAnimal}
+      onOpenPedigreeForAnimal={vi.fn()}
+      onSaveAnimal={spies.onSaveAnimal}
+      onAddAnimalPhotos={vi.fn()}
+      onSetPrimaryAnimalPhoto={vi.fn()}
+      onUpdateAnimalPhotoCaption={vi.fn()}
+      onDeleteAnimalPhoto={vi.fn()}
+      onDeleteAnimal={vi.fn()}
+      onArchiveAnimals={spies.onArchiveAnimals}
+      onDeleteAnimalsBatch={spies.onDeleteAnimalsBatch}
+      onMigrateAnimalsSpecies={vi.fn()}
+      onToggleIncludePhotoOnPedigree={vi.fn()}
+      onAddCareLog={spies.onAddCareLog}
+      onDeleteCareLog={spies.onDeleteCareLog}
+      onConsumeWithdrawalFocus={vi.fn()}
+      onLoadFullPhoto={vi.fn(async () => null)}
+      onLoadFullPhotosBatch={vi.fn(async () => ({}))}
+      onCompareGrowthForAnimals={spies.onCompareGrowthForAnimals}
+      onOpenBarnBench={vi.fn()}
+    />
+  );
+  return { ...spies, ...view, settings, speciesProfile };
+}
+
+/** Names of the rendered herd rows, in document order. */
+function rowNames(): string[] {
+  return screen
+    .getAllByRole('button')
+    .filter((element) => element.classList.contains('text-left') && element.classList.contains('flex-1'))
+    .map((element) => element.querySelector('span.font-medium')?.textContent?.trim() ?? '');
+}
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+describe('HerdScreen registry list', () => {
+  it('filters by every indexed field and clears the search', () => {
+    renderHerd();
+    const search = screen.getByLabelText('Search Rabbit by name, ID, or tag');
+
+    expect(screen.getByRole('button', { name: 'All (4)' }).getAttribute('aria-pressed')).toBe('true');
+    expect(rowNames()).toEqual(['Willow', 'Cedar', 'Pip', 'Hazel']);
+
+    fireEvent.change(search, { target: { value: 'ced' } });
+    expect(rowNames()).toEqual(['Cedar']);
+    expect(screen.getByText('Viewing 1–1 of 1')).toBeTruthy();
+
+    fireEvent.change(search, { target: { value: 'a-9' } });
+    expect(rowNames()).toEqual(['Willow']);
+
+    fireEvent.change(search, { target: { value: 'blue' } });
+    expect(rowNames()).toEqual(['Pip']);
+
+    fireEvent.change(search, { target: { value: 'r-4' } });
+    expect(rowNames()).toEqual(['Hazel']);
+
+    fireEvent.click(screen.getByLabelText('Clear herd search'));
+    expect(rowNames()).toEqual(['Willow', 'Cedar', 'Pip', 'Hazel']);
+  });
+
+  it('shows the empty state with a clear-search affordance', () => {
+    renderHerd();
+    fireEvent.change(screen.getByLabelText('Search Rabbit by name, ID, or tag'), {
+      target: { value: 'nobody' },
+    });
+
+    expect(screen.getByText(/No rabbit records match this filter/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Clear Search “nobody”/ }));
+    expect(rowNames()).toHaveLength(4);
+  });
+
+  it('applies the live filter tabs, including For Sale and Withdrawal', () => {
+    renderHerd();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Does (3)' }));
+    expect(rowNames()).toEqual(['Willow', 'Pip', 'Hazel']);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Juniors (1)' }));
+    expect(rowNames()).toEqual(['Pip']);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Archived (1)' }));
+    expect(rowNames()).toEqual(['Hazel']);
+
+    fireEvent.click(screen.getByRole('button', { name: 'For Sale (1)' }));
+    expect(rowNames()).toEqual(['Willow']);
+    expect(screen.getByRole('button', { name: /For-Sale Catalog \(1\)/ })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Withdrawal (2)' }));
+    expect(rowNames()).toEqual(['Willow', 'Cedar']);
+    expect(screen.getByRole('button', { name: 'Withdrawal (2)' }).getAttribute('aria-pressed')).toBe(
+      'true'
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'All (4)' }));
+    expect(rowNames()).toHaveLength(4);
+  });
+
+  it('sorts by name, tattoo and newest birth date', () => {
+    renderHerd();
+    const sort = screen.getByLabelText('Sort herd list');
+
+    fireEvent.change(sort, { target: { value: 'name' } });
+    expect(rowNames()).toEqual(['Cedar', 'Hazel', 'Pip', 'Willow']);
+
+    fireEvent.change(sort, { target: { value: 'tattoo' } });
+    expect(rowNames()).toEqual(['Willow', 'Cedar', 'Hazel', 'Pip']);
+
+    fireEvent.change(sort, { target: { value: 'newest_dob' } });
+    expect(rowNames()).toEqual(['Pip', 'Willow', 'Cedar', 'Hazel']);
+
+    fireEvent.change(sort, { target: { value: 'withdrawal_soonest' } });
+    expect(rowNames().slice(0, 2)).toEqual(['Cedar', 'Willow']);
+  });
+
+  it('selects all shown rows and completes a two-step batch delete', () => {
+    renderHerd();
+
+    fireEvent.click(screen.getByLabelText(/Select All Shown \(4\)/));
+    expect(screen.getByText('4 Rabbits selected')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Selected' }));
+    expect(screen.getByRole('button', { name: 'Confirm Delete (4)' })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('button', { name: 'Confirm Delete (4)' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Delete Selected' })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Selected' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm Delete (4)' }));
+
+    expect(screen.queryByText('4 Rabbits selected')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Confirm Delete (4)' })).toBeNull();
+  });
+
+  it('archives, restores, compares and clears a single checked animal', () => {
+    renderHerd();
+    const selectCedar = () => screen.getByRole('checkbox', { name: 'Select Cedar' });
+
+    fireEvent.click(selectCedar());
+    expect(screen.getByText('1 Rabbit selected')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Compare Rate of Gain (1)' }));
+
+    fireEvent.click(screen.getByRole('button', { name: /Move to Archived/ }));
+    expect(screen.queryByText('1 Rabbit selected')).toBeNull();
+
+    fireEvent.click(selectCedar());
+    fireEvent.click(screen.getByRole('button', { name: /Restore to Active/ }));
+    expect(screen.queryByText('1 Rabbit selected')).toBeNull();
+
+    fireEvent.click(selectCedar());
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(screen.queryByText('1 Rabbit selected')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Delete Selected' })).toBeNull();
+  });
+});
+
+describe('HerdScreen animal page care log', () => {
+  const weightLabel = () => screen.getByLabelText(/^Weight \(/);
+  const openLogForm = () =>
+    fireEvent.click(screen.getByRole('button', { name: /Log Weight \/ Care/ }));
+
+  it('renders the animal page with its withdrawal banner, care history and weight trend', () => {
+    renderHerd({ selectedAnimalId: 'a-doe' });
+
+    expect(screen.getByRole('button', { name: /Back to Rabbit Herd/ })).toBeTruthy();
+    expect(screen.getByText(/Active Medication Withdrawal/)).toBeTruthy();
+    expect(screen.getAllByText(/Oxytetracycline/).length).toBeGreaterThan(0);
+    expect(screen.getByLabelText(/Weight trend chart from/)).toBeTruthy();
+    expect(screen.getByText('+1 Leg')).toBeTruthy();
+    expect(screen.getByText('Respiratory check')).toBeTruthy();
+    expect(screen.getByText(/via SubQ/)).toBeTruthy();
+  });
+
+  it('records a weight check with the parsed weight and closes the form', async () => {
+    const harness = renderHerd({ selectedAnimalId: 'a-doe' });
+    openLogForm();
+
+    fireEvent.change(weightLabel(), { target: { value: '1800' } });
+    fireEvent.change(screen.getByLabelText('Short summary'), { target: { value: 'Week 8' } });
+    fireEvent.change(screen.getByLabelText('Optional notes'), { target: { value: 'steady' } });
+    fireEvent.click(screen.getByRole('checkbox', { name: /Earned Official Show Leg/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save Entry' }));
+
+    await waitFor(() => expect(harness.onAddCareLog).toHaveBeenCalledTimes(1));
+    const unit = resolveSpeciesWeightUnit(harness.speciesProfile, harness.settings);
+    expect(harness.onAddCareLog).toHaveBeenCalledWith(
+      expect.objectContaining({
+        species: 'Rabbit',
+        animalId: 'a-doe',
+        type: 'Weight Check',
+        title: 'Week 8',
+        weightGrams: parseWeightInputToGrams('1800', unit),
+        showLegEarned: true,
+        notes: 'steady',
+        medicationName: '',
+        ultrasoundResult: '',
+      })
+    );
+    await waitFor(() => expect(screen.queryByLabelText('Entry date')).toBeNull());
+  });
+
+  it('keeps the health/vet form open when the entry is refused', async () => {
+    const harness = renderHerd({ selectedAnimalId: 'a-doe' });
+    harness.onAddCareLog.mockResolvedValueOnce(false);
+    openLogForm();
+
+    fireEvent.change(screen.getByLabelText('Care or weight log entry type'), {
+      target: { value: 'Health / Vet' },
+    });
+    fireEvent.change(screen.getByLabelText('Entry date'), { target: { value: '2026-06-01' } });
+    fireEvent.change(screen.getByLabelText('Medication or vaccine name'), {
+      target: { value: 'Penicillin' },
+    });
+    fireEvent.change(screen.getByLabelText('Dosage'), { target: { value: '0.5 mL' } });
+    fireEvent.change(screen.getByLabelText('Administration route'), { target: { value: 'SubQ' } });
+    fireEvent.change(screen.getByLabelText('Withdrawal days'), { target: { value: '300' } });
+
+    expect(screen.getByText(/Withdrawal clears:/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Save Entry' }));
+
+    await waitFor(() => expect(harness.onAddCareLog).toHaveBeenCalledTimes(1));
+    expect(harness.onAddCareLog).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'Health / Vet',
+        dateIso: '2026-06-01',
+        medicationName: 'Penicillin',
+        dosage: '0.5 mL',
+        administrationRoute: 'SubQ',
+        withdrawalDays: 300,
+        withdrawalClearDateIso: addDaysIso('2026-06-01', 300),
+      })
+    );
+    expect(screen.getByLabelText('Entry date')).toBeTruthy();
+    expect(screen.getByLabelText('Medication or vaccine name')).toBeTruthy();
+  });
+
+  it('maps health scores and scan results to their own fields', async () => {
+    const harness = renderHerd({ selectedAnimalId: 'a-doe' });
+    openLogForm();
+
+    fireEvent.change(screen.getByLabelText('Care or weight log entry type'), {
+      target: { value: 'Health Score / BCS' },
+    });
+    fireEvent.change(screen.getByLabelText('Body condition score'), { target: { value: '7.5' } });
+    fireEvent.change(screen.getByLabelText('FAMACHA eye score'), { target: { value: '5' } });
+    fireEvent.change(screen.getByLabelText('Fecal egg count (EPG)'), {
+      target: { value: '1200' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Entry' }));
+
+    await waitFor(() => expect(harness.onAddCareLog).toHaveBeenCalledTimes(1));
+    expect(harness.onAddCareLog).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'Health Score / BCS',
+        bodyConditionScore: 7.5,
+        famachaScore: 5,
+        fecalEggCount: 1200,
+        ultrasoundResult: '',
+        ultrasoundFetalCount: 0,
+      })
+    );
+  });
+
+  it('records a palpation finding with its offspring estimate', async () => {
+    const harness = renderHerd({ selectedAnimalId: 'a-doe' });
+    openLogForm();
+
+    fireEvent.change(screen.getByLabelText('Care or weight log entry type'), {
+      target: { value: 'Palpation' },
+    });
+    fireEvent.change(screen.getByLabelText('Scan or palpation result'), {
+      target: { value: 'Positive' },
+    });
+    fireEvent.change(screen.getByLabelText('Estimated offspring count'), {
+      target: { value: '6' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Entry' }));
+
+    await waitFor(() => expect(harness.onAddCareLog).toHaveBeenCalledTimes(1));
+    expect(harness.onAddCareLog).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'Palpation',
+        ultrasoundResult: 'Positive',
+        ultrasoundFetalCount: 6,
+        bodyConditionScore: 0,
+        famachaScore: 0,
+      })
+    );
+  });
+
+  it('cancels the form and deletes an existing care log', () => {
+    const harness = renderHerd({ selectedAnimalId: 'a-doe' });
+    openLogForm();
+    fireEvent.change(screen.getByLabelText('Short summary'), { target: { value: 'draft' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByLabelText('Entry date')).toBeNull();
+
+    fireEvent.click(screen.getAllByLabelText('Delete care log')[0]);
+    expect(harness.onDeleteCareLog).toHaveBeenCalledWith('log-w-weight-1');
+  });
+
+  it('pages through a long care history', () => {
+    const logs = Array.from({ length: 32 }, (_, index) =>
+      makeLog(`log-${index}`, 'a-doe', { title: `Entry ${index}` })
+    );
+    renderHerd({ selectedAnimalId: 'a-doe', logs });
+
+    expect(screen.getByText('Showing 30 of 32 care logs')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Show Next 30' }));
+    expect(screen.queryByText(/Showing 30 of 32 care logs/)).toBeNull();
+    expect(screen.getByText('Entry 31')).toBeTruthy();
+  });
+
+  it('restores an archived animal and resolves a needs-attention flag', async () => {
+    const archived = renderHerd({ selectedAnimalId: 'a-arch' });
+    fireEvent.click(screen.getByRole('button', { name: /Restore to Active Herd/ }));
+    await waitFor(() => expect(archived.onArchiveAnimals).toHaveBeenCalledWith(['a-arch'], false));
+    cleanup();
+
+    const attention = renderHerd({ selectedAnimalId: 'a-buck' });
+    expect(screen.getByText(/marked Needs Attention/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Mark Attention Resolved/ }));
+    await waitFor(() =>
+      expect(attention.onSaveAnimal).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'a-buck', needsAttention: false })
+      )
+    );
+  });
+});
