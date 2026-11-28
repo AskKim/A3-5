@@ -5270,4 +5270,39 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'If the gate is ever deleted, expect extraction to surface reach-backs that were previously impossible to introduce.',
     ],
   },
+  {
+    id: 'IMP-185',
+    title: 'Pin A One-Line Chat Status In AGENTS.md',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'The owner tracks this work from the chat title on a phone, where a long, stale or missing title means re-reading a whole reply to learn what is happening. Nothing in the repo said what that line should contain, so it drifted with each turn and each chat.',
+    summary:
+      'Adds `AGENTS.md` §7 (`Chat Title Status Line (Required)`): every reply opens with `STATUS: <state of the work now>` after `ALIGNED` and the `GEMINI.md` pending/held line, capped at 45 characters total — one line that fits roughly two-thirds of a phone screen and is paste-ready as the chat name. It has to describe the present step or patch, be rewritten whenever the work moves, keep a commit SHA only when the SHA is the only useful fact, and be omitted exactly where the other status lines are omitted (import-only fast-boot, read-only Q&A, inline completions, handoff-only requests). The rule lives in the binding rules file so it survives chats that never see this conversation.',
+    files: [
+      'AGENTS.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'AGENTS.md',
+        requiredSubstrings: [
+          '## 7. Chat Title Status Line (Required)',
+          'STATUS: <state of the work now>',
+          '≤ 45 characters',
+        ],
+        rationale:
+          'Without the heading, the length cap and the literal `STATUS:` shape, the line degrades back to long, stale, unlabelled prose that cannot be pasted into a chat title.',
+      },
+    ],
+    restorePlaybook: [
+      'The line belongs after `ALIGNED` and the `GEMINI.md` pending status, not before them: those two are asserted by the master prompt and by existing tests, while this line is a presentation convention.',
+      'The 45-character cap is a phone-width budget, not a style preference — a longer line is truncated in the chat title on the owner’s device and loses the part that says what is happening.',
+      'Rewriting on movement is the point: a line left unchanged after the work moved is worse than no line, because it reports a finished step as current.',
+    ],
+  },
 ];

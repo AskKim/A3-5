@@ -165,6 +165,25 @@ Minimum tokens and minimum round trips are requirements here, not preferences. T
 
 ---
 
+## 7. Chat Title Status Line (Required)
+
+The owner reads progress from the chat title on a phone, so every reply opens with one line that fits
+there — condensed, current, and paste-ready as the chat name.
+
+- **Place it after the other status lines:** `ALIGNED`, then the `GEMINI.md` `PENDING:` / `HELD:` /
+  `EXISTING INCOMPLETE:` / `NO PENDING WORK` line, then `STATUS: <state of the work now>`.
+- **One line, ≤ 45 characters in total** — about two-thirds of a phone screen width. No second line,
+  no paths, no trailing period, no full sentences.
+- **Say what is true now:** the plan or handoff being worked, or the patch in hand
+  (`STATUS: CI green, adding status protocol`). Rewrite it whenever the work moves — a finished step,
+  a closed plan or an old commit must never stay as the line.
+- **Condense rather than scramble:** a commit SHA appears only when it is the only useful fact
+  (`STATUS: APK fix pushed (b4c6027)`).
+- **Omit it only where the other status lines are omitted** — import-only fast-boot (§0), read-only
+  Q&A, inline completions, and handoff-only requests.
+
+---
+
 ## Full sweep
 
 Trigger: full sweep
