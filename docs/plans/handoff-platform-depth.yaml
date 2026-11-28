@@ -16,5 +16,5 @@ constraints:
   - Every new test must exercise shipped code paths; never weaken an assertion, skip a case or set a tolerance just to go green — a gate that cannot fail closed does not ship.
   - `npm run verify`, `npm run build` and `npm run verify:chunks` stay green after each milestone.
 decisions: Depth lands as gates and adversarial tests rather than refactors, so the Alpha 2 baseline stays provably intact while the failure modes get covered.
-verified: tsc=pass (npm run lint) | test=pass (npm run verify — 172 files / 1,425 tests, gates green) | build=n/a (test-only row so far; src untouched)
+verified: tsc=pass (npm run lint) | test=pass (npm run verify — 172 files / 1,424 tests, all invariant gates green) | build=pass (npm run build: 143 precache entries; verify:chunks: 106 chunks, no new cycles)
 next_action: Next row — src/storage/__tests__/schemaMigrations.test.ts — enumerate the historical `user_version` values from the migration code first, then add a fixture per version; the suite must fail on a version that has no fixture instead of skipping it.
