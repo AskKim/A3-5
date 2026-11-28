@@ -1,0 +1,172 @@
+name: Reusable Build Hygiene
+
+# Build-efficiency housekeeping in one job: warm the dependency cache, report how the bundle moved,
+# and retire the things that accumulate silently — expired artifacts and merged branches.
+#
+# Destructive steps default to the safe side: artifacts are only ever deleted after GitHub has
+# already expired them, and branch pruning is a dry run until a caller flips it.
+
+on:
+  workflow_call:
+    inputs:
+      build-command:
+        description: Command producing dist/, or empty to skip the build
+        type: string
+        default: "npm run build"
+      dist-path:
+        description: Build output directory measured by the size diff
+        type: string
+        default: "dist"
+      baseline-kb:
+        description: Expected gzip-free size of dist in KB; 0 disables the diff
+        type: number
+        default: 0
+      tolerance-percent:
+        description: Allowed growth against baseline-kb before the diff reports a regression
+        type: number
+        default: 5
+      size-diff-advisory:
+        description: Report the size diff without failing
+        type: boolean
+        default: true
+      prune-artifacts:
+        description: Delete artifacts GitHub has already expired
+        type: boolean
+        default: true
+      retention-days:
+        description: Artifact retention to report on
+        type: number
+        default: 14
+      prune-branches:
+        description: Delete branches whose pull request is merged and closed
+        type: boolean
+        default: false
+      protect-branches:
+        description: Comma-separated branches that are never pruned
+        type: string
+        default: "main,release,gh-pages"
+      dry-run:
+        description: Print every planned deletion without performing it
+        type: boolean
+        default: true
+      node-version:
+        description: Node.js version
+        type: string
+        default: "22"
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: "npm"
+
+      - name: Warm the Dependency Cache
+        shell: bash
+        env:
+          INSTALL: ${{ inputs.build-command }}
+        run: |
+          set -euo pipefail
+          if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+          if [ -z "$INSTALL" ]; then echo "No build command; cache warmed only."; fi
+
+      - name: Build and Measure the Bundle
+        if: ${{ inputs.build-command != '' }}
+        shell: bash
+        env:
+          BUILD: ${{ inputs.build-command }}
+          DIST: ${{ inputs.dist-path }}
+          BASELINE_KB: ${{ inputs.baseline-kb }}
+          TOLERANCE: ${{ inputs.tolerance-percent }}
+          ADVISORY: ${{ inputs.size-diff-advisory }}
+        run: |
+          set -euo pipefail
+          read -r -a build_cmd <<< "$BUILD"
+          "${build_cmd[@]}"
+
+          if [ ! -d "$DIST" ]; then
+            echo "::error::$DIST was not produced by the build."
+            exit 1
+          fi
+          ACTUAL=$(du -sk "$DIST" | awk '{print $1}')
+          echo "### Bundle size" >> "$GITHUB_STEP_SUMMARY"
+          echo "\`$DIST\` is **${ACTUAL} KB** across $(find "$DIST" -type f | wc -l) file(s)." >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "$BASELINE_KB" = "0" ]; then
+            echo "No baseline set; nothing to compare." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          DELTA=$(( (ACTUAL - BASELINE_KB) * 100 / BASELINE_KB ))
+          echo "Baseline ${BASELINE_KB} KB, delta ${DELTA}% (tolerance ${TOLERANCE}%)." >> "$GITHUB_STEP_SUMMARY"
+          if [ "$DELTA" -gt "$TOLERANCE" ]; then
+            if [ "$ADVISORY" = "true" ]; then
+              echo "::warning::Bundle grew ${DELTA}% over the ${BASELINE_KB} KB baseline."
+            else
+              echo "::error::Bundle grew ${DELTA}% over the ${BASELINE_KB} KB baseline."
+              exit 1
+            fi
+          fi
+
+      - name: Prune Expired Artifacts
+        if: ${{ inputs.prune-artifacts }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RETAIN: ${{ inputs.retention-days }}
+          DRY_RUN: ${{ inputs.dry-run }}
+        run: |
+          set -euo pipefail
+          # `expired` is GitHub's own flag: the artifact is past retention and already unusable.
+          gh api --paginate "repos/$REPO/actions/artifacts?per_page=100" \
+            --jq '.artifacts[] | select(.expired == true) | [.id, .name, .workflow_run.head_branch] | @tsv' > /tmp/expired.txt || true
+          COUNT=$(wc -l < /tmp/expired.txt)
+          echo "Expired artifacts: ${COUNT} (retention ${RETAIN} days)"
+          [ "$COUNT" -eq 0 ] && exit 0
+          while IFS=$'\t' read -r ID NAME BRANCH; do
+            if [ "$DRY_RUN" = "true" ]; then
+              echo "would delete ${NAME} (${BRANCH})"
+            else
+              gh api -X DELETE "repos/$REPO/actions/artifacts/$ID" && echo "deleted ${NAME} (${BRANCH})"
+            fi
+          done < /tmp/expired.txt
+
+      - name: Prune Merged Branches
+        if: ${{ inputs.prune-branches }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PROTECTED: ${{ inputs.protect-branches }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          DRY_RUN: ${{ inputs.dry-run }}
+        run: |
+          set -euo pipefail
+          PROTECTED="${DEFAULT_BRANCH},${PROTECTED}"
+          gh api --paginate "repos/$REPO/branches?per_page=100" --jq '.[].name' > /tmp/branches.txt
+          gh pr list --repo "$REPO" --state merged --limit 200 --json headRefName --jq '.[].headRefName' | sort -u > /tmp/merged.txt
+
+          CANDIDATES=0
+          while read -r BRANCH; do
+            [ -z "$BRANCH" ] && continue
+            if [[ ",$PROTECTED," == *",$BRANCH,"* ]]; then continue; fi
+            if ! grep -Fxq "$BRANCH" /tmp/merged.txt; then continue; fi
+            CANDIDATES=$((CANDIDATES + 1))
+            if [ "$DRY_RUN" = "true" ]; then
+              echo "would delete branch ${BRANCH}"
+            else
+              gh api -X DELETE "repos/$REPO/git/refs/heads/$BRANCH" && echo "deleted branch ${BRANCH}"
+            fi
+          done < /tmp/branches.txt
+          echo "Merged-branch candidates: ${CANDIDATES}"

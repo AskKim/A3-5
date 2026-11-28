@@ -2,7 +2,7 @@
 
 Created: November 22, 2026 (10:15 PM CST) | Last Edited: November 22, 2026 (10:15 PM CST)
 
-Saved to `docs/WORKFLOW_DEPLOYMENT.md` on 2026-11-28 and updated the same day to the owner's rollout decisions. The authoritative source for these workflows is now `.github/workflows/reusable-*.yml` in this repository — the plan files that specified them are deleted as their milestones finish.
+Saved to `docs/WORKFLOW_DEPLOYMENT.md` on 2026-11-28 and updated the same day to the owner's rollout decisions. The authoritative source for these workflows is `.github/workflows/reusable-*.yml` in this repository. Both plan files that specified them (`plan-primary-workflows.md`, `plan-secondary-workflows.md`) were folded into this guide and deleted on 2026-11-28, once every workflow they listed had shipped; the per-workflow record below replaces them.
 
 > **Owner decisions applied 2026-11-28**
 > - **Local reusable library.** Workflows live in `.github/workflows/reusable-*.yml` and callers use `./.github/workflows/reusable-<name>.yml`. A tag-pinned central repository is a later option, not the current source.
@@ -40,6 +40,72 @@ Reusable workflows must maintain backward compatibility across all invocation ta
 | Action Flags | `boolean` | `true` for dry runs | Prevents unintended mutation on initial run |
 | Path References | `string` | `"./"` | Normalizes build root directories |
 | Execution Modes | `choice` | First option is non-destructive | Enforces passive evaluation by default |
+
+## Shipped Library (2026-11-28)
+
+Twenty-three reusable workflows and two callers exist. Nine of the reusable files are deliberate templates: they work, nothing calls them, and each one either writes to a repository or needs a credential this repository does not have.
+
+### Callers
+
+| Caller | Triggers | Jobs |
+| --- | --- | --- |
+| `ci-reusable.yml` | `pull_request` → `main`, `workflow_dispatch` | changes, lint-workflows, guard, build, pwa-audit, android-apk, roundtrip, schema-guard, license-check, smoke |
+| `repo-ops.yml` | `workflow_dispatch` only (weekly cron written but commented) | health, hygiene, web-extras, security-data |
+
+`ci.yml` remains byte-identical and keeps gating `main`; `ci-reusable.yml` runs beside it as the trial.
+
+### Wired library
+
+| Workflow | Notes |
+| --- | --- |
+| `reusable-paths-filter.yml` | Diffs `origin/$GITHUB_BASE_REF…HEAD`, so a multi-commit PR is seen whole |
+| `reusable-build.yml` | `typecheck-command: npm run lint`; heap capped at 1536 MB |
+| `reusable-pwa-audit.yml` | `require-local-only: false` (the bundle legitimately links external sites); gzip budget 2,900 KB, still advisory |
+| `reusable-repo-guard.yml` | PR-only. Two checks: protected paths with the `allow-infra-edit` override, and wrapper confinement. Version sync and `auto-format` were deleted as duplicates |
+| `reusable-android-apk.yml` | Stages `dist/` into `app/src/main/assets/www/` before Gradle; runs only when `android-wrapper/**` changes |
+| `reusable-actionlint.yml` | Pinned to actionlint 1.7.12 |
+| `reusable-roundtrip-test.yml` | Scoped to the five backup/import/export suites |
+| `reusable-schema-guard.yml` | `advisory: true` until the storage glob is narrowed |
+| `reusable-license-check.yml` | AGPL-3.0 substring check; SPDX headers off (no file carries one) |
+| `reusable-smoke-test.yml` | `workflow_dispatch` only; waits for `navigator.serviceWorker.ready` before cutting the network |
+| `reusable-repo-health.yml` | Six checks; files or updates one digest issue, and only when it has findings |
+| `reusable-build-hygiene.yml` | Cache warm, bundle delta (no baseline yet), expired artifacts; branch pruning is a dry run |
+| `reusable-web-extras.yml` | Determinism and media sizes; Lighthouse and sitemap off |
+| `reusable-security-data.yml` | Secret scan, advisory audit, advisory licence check, JSON validation |
+
+### Templates (shipped, deliberately unwired)
+
+| Workflow | Why unwired |
+| --- | --- |
+| `reusable-release.yml` | `release.yml` is the live tag pipeline |
+| `reusable-branch-promote.yml` | Writes to `release`; refuses live branches unless explicitly overridden |
+| `reusable-archive-snapshot.yml` | Creates and deletes tags; `dry-run: true` prints the plan |
+| `reusable-pii-scrub.yml` | No fixture directories in this repository |
+| `reusable-triage-core.yml` | Both modes write, and it needs an issue-context caller |
+| `reusable-docs-sync.yml` | Commits documentation; `commit-changes: false` is the safe mode |
+| `reusable-doc-generators.yml` | Writes references or uploads screenshots; `commit-changes: false` |
+| `reusable-repo-transfer.yml` | Needs `TRANSFER_TOKEN` and a mirror remote that do not exist |
+| `reusable-community-ops.yml` | Comments on and closes issues; needs issue/PR triggers of its own |
+
+### Input overrides this repository needs
+
+| Input | Plan default | Here | Why |
+| --- | --- | --- | --- |
+| `typecheck-command` (§2.1) | `npx tsc --noEmit` | `npm run lint` | `lint` *is* `tsc --noEmit` |
+| `test-command` (§2.6) | `npm test -- --run` | `npm test -- <five suites>` | `test` is already `vitest run`; the filter keeps the job on round-trip suites |
+| `max-gzip-kb` (§1.3) | `500` | `2900`, advisory | Measured 2,630 KB gzip + 10% |
+| `site-urls` (§1.1) | `[]` | `["https://askkim.github.io/Pedigree/"]` | The live Pages URL |
+| `docs-globs` (§1.1) | `README.md,CONTRIBUTING.md,docs` | add `ARCHITECTURE.md`, `ROADMAP.md` | Both carry external links |
+| `source-dirs` (§1.2) | `src,android-wrapper` | `scripts,android-wrapper` | `MODULES.md` is generated from `src` and gated by `verify:modules` |
+| `architecture-doc` (§1.2) | `docs/ARCHITECTURE.md` | `ARCHITECTURE.md` | Kept at the root here |
+| `manifest-path` (§1.2) | `public/manifest.webmanifest` | `dist/manifest.webmanifest` | Generated by vite-plugin-pwa |
+| `asset-dirs` (§2.2) | `src/assets` | `public` | No `src/assets` in this repository |
+| `types-glob` (§3.3) | `src/types` | `src/domain` | No `src/types` |
+| `protect-branches` (§2.1) | `main,release,gh-pages` | `main,release` | Pages is served by branch, not `gh-pages` |
+
+### How a workflow change is verified
+
+`npm run verify` does not lint workflow YAML. Use `actionlint -no-color .github/workflows/*.yml` (exit 0, all 34 files on 2026-11-28), and remember that any PR touching `.github/workflows/**` needs the `allow-infra-edit` label or the guard stops it.
 
 ## Phased Development & Rollout Sequence
 
@@ -139,7 +205,7 @@ To maintain optimal runner efficiency and prevent pipeline bottlenecks, workflow
 | Node Engine Limits | `NODE_OPTIONS` | `--max-old-space-size=1536` | Caps the V8 heap so a build cannot exhaust a standard 2-vCPU runner |
 | Android Build Heap | `GRADLE_OPTS` | `-Dorg.gradle.daemon=false -Xmx1536m -XX:MaxMetaspaceSize=512m` | Caps JVM memory and metaspace, and leaves no daemon holding runner RAM |
 | Repository Fetching | `fetch-depth` | `1` | Forces shallow clones to minimize network transfer time |
-| Artifact Storage | `retention-days` | `5` | Prevents storage limit exhaustion on free/tier runner plans |
+| Artifact Storage | `retention-days` | `14` | `reusable-build-hygiene.yml` deletes only artifacts GitHub has already expired, so the window bounds reporting rather than deletion |
 | Run Concurrency | `concurrency` | `group: ${{ github.workflow }}-${{ github.ref }}`, `cancel-in-progress: true` | Terminate redundant intermediate build runs |
 
 ### Consolidated Schedule Execution

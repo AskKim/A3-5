@@ -1,0 +1,93 @@
+name: Repository Operations
+
+# Caller for the secondary operational library. Only the read-only, non-scheduled jobs are wired:
+# nothing here writes to the repository, and nothing runs on a timer until the first dispatch runs
+# have been seen. The weekly cron is written out but commented, so the schedule is a one-line
+# decision rather than an untested side effect.
+#
+# The four write-capable workflows shipped as templates, deliberately unwired — see the commented
+# block at the bottom for the exact shape each caller would take.
+
+on:
+  workflow_dispatch:
+
+# To arm the weekly sweep, uncomment and keep the one-slot decision (security-audit.yml keeps
+# Mondays at 06:00, so this stays on Sunday 02:00):
+#   schedule:
+#     - cron: "0 2 * * 0"
+
+concurrency:
+  group: repo-ops-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  health:
+    uses: ./.github/workflows/reusable-repo-health.yml
+    permissions:
+      contents: read
+      issues: write
+    with:
+      site-urls: '["https://askkim.github.io/Pedigree/"]'
+      docs-globs: "README.md,CONTRIBUTING.md,ARCHITECTURE.md,ROADMAP.md,docs"
+      expected-pages-branch: release
+
+  # No writes: a cache warm, a bundle measurement with no baseline yet, and expired-artifact cleanup.
+  # prune-branches stays off until a dry run has been read.
+  hygiene:
+    uses: ./.github/workflows/reusable-build-hygiene.yml
+    permissions:
+      contents: read
+      actions: write
+    with:
+      prune-artifacts: true
+      retention-days: 14
+      prune-branches: false
+      dry-run: true
+
+  # Determinism and media size only. Lighthouse needs a served build and measured floors, sitemap
+  # stays with public/sitemap.xml and verify:site-identity.
+  web-extras:
+    uses: ./.github/workflows/reusable-web-extras.yml
+    with:
+      asset-dirs: public
+      check-determinism: true
+      check-image-sizes: true
+      run-lighthouse: false
+      generate-sitemap: false
+
+  security-data:
+    uses: ./.github/workflows/reusable-security-data.yml
+    with:
+      audit-advisory: true
+      license-advisory: true
+
+  # Templates, unwired on purpose. Uncomment one job at a time and decide the write surface first:
+  #
+  #   docs-sync:
+  #     uses: ./.github/workflows/reusable-docs-sync.yml
+  #     permissions:
+  #       contents: write
+  #     with:
+  #       architecture-doc: ARCHITECTURE.md
+  #       manifest-path: dist/manifest.webmanifest
+  #       source-dirs: scripts,android-wrapper
+  #       commit-changes: false
+  #
+  #   doc-generators:
+  #     uses: ./.github/workflows/reusable-doc-generators.yml
+  #     permissions:
+  #       contents: write
+  #     with:
+  #       mode: adr-index
+  #       adr-dir: docs/decisions
+  #       commit-changes: false
+  #
+  #   community-ops needs issue/pull-request triggers, so it belongs in its own caller:
+  #     on:
+  #       issues: { types: [opened, labeled] }
+  #       pull_request_target: { types: [opened] }
+  #
+  #   repo-transfer needs a token and a remote that do not exist, so it stays a template entirely.

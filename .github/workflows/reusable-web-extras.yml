@@ -1,0 +1,192 @@
+name: Reusable Web Quality, Media & Determinism Checks
+
+# Four independent checks for a built web app, each switchable so a caller can adopt them one at a
+# time. Determinism is the one that finds real drift: a build that differs between two runs on the
+# same commit is non-reproducible, and its caches and CDN entries can never be trusted.
+#
+# The sitemap generator is off by default: if a repository already owns a sitemap and gates it with
+# a site-identity check, generated output must not become a second source of truth.
+
+on:
+  workflow_call:
+    inputs:
+      build-command:
+        description: Command producing dist/, needed by determinism and sitemap
+        type: string
+        default: "npm run build"
+      dist-path:
+        description: Build output directory
+        type: string
+        default: "dist"
+      asset-dirs:
+        description: Comma-separated directories scanned for media assets
+        type: string
+        default: "public"
+      image-max-kb:
+        description: Largest acceptable single image, in KB
+        type: number
+        default: 512
+      check-image-sizes:
+        description: Flag oversized media assets
+        type: boolean
+        default: true
+      check-determinism:
+        description: Build twice on the same commit and compare the output hashes
+        type: boolean
+        default: true
+      run-lighthouse:
+        description: Run Lighthouse against a served build
+        type: boolean
+        default: false
+      lighthouse-url:
+        description: URL Lighthouse audits
+        type: string
+        default: ""
+      lighthouse-advisory:
+        description: Report Lighthouse scores without failing the job
+        type: boolean
+        default: true
+      generate-sitemap:
+        description: Write dist/sitemap.xml from the built HTML
+        type: boolean
+        default: false
+      base-url:
+        description: Absolute site base used in generated sitemap URLs
+        type: string
+        default: ""
+      node-version:
+        description: Node.js version
+        type: string
+        default: "22"
+
+permissions:
+  contents: read
+
+jobs:
+  web-extras:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: "npm"
+
+      - name: Install Dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+
+      - name: Check Media Asset Sizes
+        if: ${{ inputs.check-image-sizes }}
+        shell: bash
+        env:
+          ASSET_DIRS: ${{ inputs.asset-dirs }}
+          MAX_KB: ${{ inputs.image-max-kb }}
+        run: |
+          set -euo pipefail
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const maxKb = Number(process.env.MAX_KB);
+            const oversized = [];
+            let count = 0;
+            const walk = (dir) => {
+              if (!fs.existsSync(dir)) return;
+              for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+                const full = path.join(dir, e.name);
+                if (e.isDirectory()) walk(full);
+                else if (/\.(png|jpe?g|gif|webp|avif|svg|ico|mp4|webm)$/i.test(e.name)) {
+                  count += 1;
+                  const kb = fs.statSync(full).size / 1024;
+                  if (kb > maxKb) oversized.push(`${full} — ${kb.toFixed(0)} KB`);
+                }
+              }
+            };
+            process.env.ASSET_DIRS.split(",").map((s) => s.trim()).filter(Boolean).forEach(walk);
+            if (!count) { console.log("No media assets found."); process.exit(0); }
+            if (oversized.length) {
+              console.error(`Assets over ${maxKb} KB:\n${oversized.join("\n")}`);
+              process.exit(1);
+            }
+            console.log(`Checked ${count} asset(s); all within ${maxKb} KB.`);
+          '
+
+      - name: Check Build Determinism
+        if: ${{ inputs.check-determinism }}
+        shell: bash
+        env:
+          BUILD: ${{ inputs.build-command }}
+          DIST: ${{ inputs.dist-path }}
+        run: |
+          set -euo pipefail
+          read -r -a build_cmd <<< "$BUILD"
+
+          hash_tree() {
+            find "$1" -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | awk '{print $1}'
+          }
+
+          "${build_cmd[@]}"
+          [ -d "$DIST" ] || { echo "::error::$DIST was not produced"; exit 1; }
+          FIRST=$(hash_tree "$DIST")
+          rm -rf "$DIST"
+
+          "${build_cmd[@]}"
+          SECOND=$(hash_tree "$DIST")
+
+          echo "First:  ${FIRST}"
+          echo "Second: ${SECOND}"
+          if [ "$FIRST" != "$SECOND" ]; then
+            echo "::error::Two builds of the same commit produced different output."
+            exit 1
+          fi
+          echo "Build is deterministic."
+
+      - name: Generate Sitemap
+        if: ${{ inputs.generate-sitemap }}
+        shell: bash
+        env:
+          DIST: ${{ inputs.dist-path }}
+          BASE: ${{ inputs.base-url }}
+        run: |
+          set -euo pipefail
+          if [ -z "$BASE" ]; then echo "::error::generate-sitemap needs base-url"; exit 1; fi
+          [ -d "$DIST" ] || { echo "::error::$DIST is missing; build first"; exit 1; }
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const base = process.env.BASE.replace(/\/+$/, "");
+            const dist = process.env.DIST;
+            const pages = [];
+            const walk = (dir) => {
+              for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+                const full = path.join(dir, e.name);
+                if (e.isDirectory()) walk(full);
+                else if (e.name.endsWith(".html")) pages.push(path.relative(dist, full));
+              }
+            };
+            walk(dist);
+            const urls = pages.map((p) => {
+              const clean = p.replace(/\\/g, "/").replace(/index\.html$/, "");
+              return `  <url><loc>${base}/${clean}</loc></url>`;
+            });
+            const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`;
+            fs.writeFileSync(path.join(dist, "sitemap.xml"), xml);
+            console.log(`Wrote ${pages.length} URL(s) to ${dist}/sitemap.xml`);
+          '
+
+      - name: Lighthouse Audit
+        if: ${{ inputs.run-lighthouse }}
+        shell: bash
+        continue-on-error: ${{ inputs.lighthouse-advisory }}
+        env:
+          URL: ${{ inputs.lighthouse-url }}
+        run: |
+          set -euo pipefail
+          if [ -z "$URL" ]; then echo "::error::run-lighthouse needs lighthouse-url"; exit 1; fi
+          npx --yes @lhci/cli@0.14.x autorun --collect.url="$URL" --collect.numberOfRuns=1 \
+            --upload.target=temporary-public-storage
