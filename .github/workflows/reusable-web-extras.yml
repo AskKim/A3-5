@@ -34,6 +34,10 @@ on:
         description: Build twice on the same commit and compare the output hashes
         type: boolean
         default: true
+      determinism-ignore:
+        description: Comma-separated path substrings known to embed a timestamp; listed, not failed
+        type: string
+        default: ""
       run-lighthouse:
         description: Run Lighthouse against a served build
         type: boolean
@@ -122,29 +126,57 @@ jobs:
         env:
           BUILD: ${{ inputs.build-command }}
           DIST: ${{ inputs.dist-path }}
+          IGNORE: ${{ inputs.determinism-ignore }}
         run: |
           set -euo pipefail
           read -r -a build_cmd <<< "$BUILD"
 
-          hash_tree() {
-            find "$1" -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | awk '{print $1}'
+          # Per-file hashes: a tree-wide hash says "different", which is useless for finding why.
+          snapshot() {
+            ( cd "$DIST" && find . -type f -print0 | sort -z | xargs -0 sha256sum ) > "$1"
           }
 
           "${build_cmd[@]}"
           [ -d "$DIST" ] || { echo "::error::$DIST was not produced"; exit 1; }
-          FIRST=$(hash_tree "$DIST")
+          snapshot /tmp/determinism-first.txt
           rm -rf "$DIST"
 
           "${build_cmd[@]}"
-          SECOND=$(hash_tree "$DIST")
+          snapshot /tmp/determinism-second.txt
 
-          echo "First:  ${FIRST}"
-          echo "Second: ${SECOND}"
-          if [ "$FIRST" != "$SECOND" ]; then
-            echo "::error::Two builds of the same commit produced different output."
-            exit 1
-          fi
-          echo "Build is deterministic."
+          node -e '
+            const fs = require("fs");
+            const parse = (file) => {
+              const map = new Map();
+              for (const line of fs.readFileSync(file, "utf8").split("\n").filter(Boolean)) {
+                const [hash, ...rest] = line.trim().split(/\s+/);
+                map.set(rest.join(" "), hash);
+              }
+              return map;
+            };
+            const first = parse("/tmp/determinism-first.txt");
+            const second = parse("/tmp/determinism-second.txt");
+            const ignore = (process.env.IGNORE || "").split(",").map((s) => s.trim()).filter(Boolean);
+            const differing = [];
+            for (const key of new Set([...first.keys(), ...second.keys()])) {
+              if (first.get(key) !== second.get(key)) differing.push(key);
+            }
+
+            const ignored = differing.filter((p) => ignore.some((i) => p.includes(i)));
+            const real = differing.filter((p) => !ignored.includes(p));
+
+            console.log(`Files: ${first.size} / ${second.size}; differing: ${differing.length}`);
+            for (const p of ignored) console.log(`  ignored (timestamped by design): ${p}`);
+            for (const p of real.slice(0, 10)) console.log(`  differs: ${p}`);
+
+            if (!differing.length) { console.log("Build is deterministic."); process.exit(0); }
+            if (!real.length) {
+              console.log(`Build is deterministic apart from ${ignored.length} timestamped file(s).`);
+              process.exit(0);
+            }
+            console.error(`::error::${real.length} file(s) differ between two builds of the same commit`);
+            process.exit(1);
+          '
 
       - name: Generate Sitemap
         if: ${{ inputs.generate-sitemap }}

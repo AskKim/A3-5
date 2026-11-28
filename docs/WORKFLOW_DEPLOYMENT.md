@@ -107,6 +107,24 @@ Twenty-three reusable workflows and two callers exist. Nine of the reusable file
 
 `npm run verify` does not lint workflow YAML. Use `actionlint -no-color .github/workflows/*.yml` (exit 0, all 34 files on 2026-11-28), and remember that any PR touching `.github/workflows/**` needs the `allow-infra-edit` label or the guard stops it.
 
+### Local execution trial (2026-11-28)
+
+Every `run:` block in the eight secondary workflows was executed against this tree with the caller's real inputs, a stubbed `gh`, and substituted `${{ }}` values. Running them found five defects that parsing could not:
+
+| Where | Defect | Fix |
+| --- | --- | --- |
+| `repo-health` | A `'` inside a regex character class closed the shell quoting around `node -e`, so the step died on a syntax error before doing anything | Regex is now a URL-character whitelist with no quotes or backticks |
+| `repo-health` | The URL extractor swallowed markdown syntax: `[![badge](x.svg)](https://y)` produced `x.svg)](https://y` and two false 404s | Brackets and parentheses dropped from the allowlist, trailing punctuation trimmed |
+| `repo-health` | Root-absolute links (`/Pedigree/`) were resolved as filesystem paths, flagging `dist/404.html` | Site paths resolve under `dist/`, and under `dist/` with the first segment dropped |
+| `repo-health` | 88 separate pinning lines turned the digest into a wall of text | One summary line: `N of M uses: entries pin a moving tag`, first six named |
+| `docs-sync` | Archived AI Studio exports hold broken relative links and regex fragments that look like links | New `exclude-globs` (default `docs/archive,node_modules`) and a brace filter |
+| `doc-generators` | The write step staged all of `docs/` and committed regardless of which file the mode produced | Stages only the mode's own output path, and skips paths outside the workspace |
+
+Two findings about the repository rather than the workflows:
+
+- **The build is not byte-reproducible.** `dist/prompts-manifest.json` embeds `scannedAtIso`, so one file of 145 differs between two builds of the same commit. The determinism check is per-file and names the differing files; `repo-ops.yml` passes `determinism-ignore: prompts-manifest.json`, which still lists the file as an ignored difference instead of hiding it.
+- **90 of 90 `uses:` entries pin a moving tag** (`actions/checkout@v4` and friends) rather than a commit SHA. The digest reports this every week by design; pinning is a supply-chain decision, not something a workflow should silently rewrite.
+
 ## Phased Development & Rollout Sequence
 
 Workflows must be deployed incrementally across target repositories to ensure system stability and validate resource usage.

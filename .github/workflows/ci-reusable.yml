@@ -34,6 +34,12 @@ jobs:
 
   guard:
     if: ${{ github.event_name == 'pull_request' }}
+    # A `uses:` job inherits the caller's workflow-level permissions, where every scope left out is
+    # `none` — so the guard's own `pull-requests: read` must be granted here or GitHub rejects the
+    # entire file with startup_failure before any job runs.
+    permissions:
+      contents: read
+      pull-requests: read
     uses: ./.github/workflows/reusable-repo-guard.yml
 
   build:

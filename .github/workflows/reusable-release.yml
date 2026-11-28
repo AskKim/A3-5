@@ -124,7 +124,8 @@ jobs:
           DIST: ${{ inputs.dist-dir }}
         run: |
           set -euo pipefail
-          rm -rf "${WRAPPER}/${ASSETS}"
+          # `:?` so an empty input can never expand this to `rm -rf /`.
+          rm -rf "${WRAPPER:?}/${ASSETS:?}"
           mkdir -p "${WRAPPER}/${ASSETS}"
           cp -R "${DIST}/." "${WRAPPER}/${ASSETS}/"
           test -f "${WRAPPER}/${ASSETS}/index.html"
