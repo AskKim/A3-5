@@ -23,7 +23,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (112 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (114 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -40,7 +40,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (176)
+## Logged Improvements (178)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3363,6 +3363,42 @@ Status:     active
 2. Spy on `console.error`/`console.warn` before the first install: the logger binds the originals at install time, so a later spy is never called and the captured output lands in the test report.
 3. jsdom reports no `performance.memory` and no `navigator.storage`, so stub both with `Object.defineProperty`. The quiet verbose snapshot is throttled to five minutes, so advance `Date.now` between tests or only the first quiet sample is recorded.
 4. Clear the intervals with `markCleanSessionExit()` after the file; the heartbeat and memory watchdogs are real `setInterval` handles otherwise.
+
+## 2026-11-28 — Folder READMEs Are Gated, Starting With `src/utils`
+Why:        The layer READMEs are the map a reuser reads before extracting anything, and nothing kept them honest: `src/utils` had no README at all, a README could silently omit a module or cite a file that had been moved, and the reminders barrel sent readers to a `src/storage/reminderScheduler.ts` and a `src/app/ports/reminders.tsx` that did not exist on this branch yet.
+Changed:    `src/utils/README.md`, `scripts/verify-readmes.ts`, `scripts/README.md`, `package.json`, `.github/workflows/ci.yml`, `src/features/reminders/index.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/verify-readmes.ts` must contain `never named`, `exists in no folder`, `TEST_FILE`, `ELISION` — *Both failure modes and the two leniencies are the whole gate: dropping any of them lets a README silently lose a module or cite a moved file.*
+- `package.json` must contain `"verify:readmes": "tsx scripts/verify-readmes.ts"`, `npm run verify:readmes` — *A gate without an npm entry point is not run by anyone, and it must stay chained into the umbrella `verify` command.*
+- `.github/workflows/ci.yml` must contain `npm run verify:readmes` — *CI must run the README gate too, or the local umbrella is the only place that notices README drift.*
+- `src/utils/README.md` must contain `webFileActions.ts`, `webPdfActions.ts`, `swap boundary`, `utils: ['engine']` — *The import rule and the two swap files are the facts a reuser cannot infer from the code, which is why the README exists at all.*
+- `src/features/reminders/index.ts` must contain `Delivery belongs`, `IMP-170` — *The header must keep scheduling and delivery apart and point at the entry that records the split; a barrel that claims delivery is a trap for the next person wiring a channel.*
+
+**Restoration Playbook if Overwritten:**
+1. Numbered elisions need the same prefix on both sides (`part-01.ts` … `part-05.ts`); a mismatched prefix is not expanded, and the modules it hid then fail as `never named`.
+2. Citations of `*.test.ts(x)` are exempt by design: folder READMEs point at tests that live in another layer (the features and registry READMEs both do).
+3. The gate only checks folders that already ship a README; requiring a README for every layer is the wider follow-up recorded as IMP-178.
+4. If a README fails as never naming a module, add the module name to the README — never exempt the file in the gate.
+
+## 2026-11-28 — Every Layer Ships a README
+Why:        IMP-177 only checked folders that already shipped a README, so `src/domain`, `src/app`, `src/components`, `src/hooks` and `src/native` — the half of the tree a contributor actually edits — had no map at all, and a citation could be satisfied by a copy sitting in `docs/archive/`.
+Changed:    `src/domain/README.md`, `src/app/README.md`, `src/components/README.md`, `src/hooks/README.md`, `src/native/README.md`, `src/hooks/barnStore/README.md`, `src/storage/README.md`, `scripts/verify-readmes.ts`, `scripts/README.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/verify-readmes.ts` must contain `every layer documents the modules it owns`, `'docs',`, `is a layer with no README.md` — *The per-layer requirement and the source-only owned set are the two things that stop the covered half of the tree shrinking back to a handful of folders.*
+- `src/domain/README.md` must contain `models.ts`, `upgradeGate.ts`, `improvements/README.md` — *The purchase record, the release gate and the registry pointer are the pieces a reuser needs first; losing them makes the domain map useless.*
+- `src/app/README.md` must contain `pedigreeAppWiring.ts`, `ports/` — *The wiring module and the ports boundary are the whole point of the app layer; without them the README would not describe a composition root.*
+- `src/components/README.md` must contain `HerdScreen.tsx`, `ui-storage-coupling-budget.json` — *The screen catalog and the UI coupling budget are what keep components presentational instead of quietly reaching into storage.*
+- `src/hooks/README.md` must contain `useBarnStore.ts`, `barnStore/README.md` — *The hook is the only public surface and the slices have their own README; a reader must be sent to both.*
+- `src/native/README.md` must contain `pedigreeBridge.ts`, `Correlated replies` — *The bridge module and the request/reply correlation rule are the contract the wrappers implement.*
+
+**Restoration Playbook if Overwritten:**
+1. The layer list is derived from the directories in `src/`, so a new layer is covered the moment it exists — no list to update.
+2. Each catalog line mirrors the module's `PART 1 — FOR HUMANS` header, so `verify:dual-audience` and a reader see the same sentence.
+3. If a layer README fails as never naming a module, add the module to the catalog; never add the folder to an exemption.
 
 ## 2026-11-28 — Honour ?route= Deep Links and Ship Matching App Shortcuts
 Why:        QR codes, app shortcuts and share targets all emit a ?route= deep link, but the app parsed it and then landed on the pinned species anyway — so every outward link silently went to the wrong screen.

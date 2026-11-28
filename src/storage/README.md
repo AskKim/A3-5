@@ -12,6 +12,8 @@ domain; UI and hooks talk only to this layer, never to IndexedDB, OPFS or `sql.j
 | `sqliteIdbPersistence.ts` | IndexedDB persistence of the database image, quota recovery and browser cache cleanup. |
 | `sqliteRowMappers.ts` | Row → domain mappers and numeric/enum sanitizers. |
 | `sqliteRowWriters.ts` | Domain → row upsert writers. |
+| `sqliteMutationHelpers.ts` | Transaction envelope plus the generic batch-write and multi-row-delete shapes every write path shares. |
+| `sqliteSnapshotReaders.ts` | Reads every barn table back out of the in-memory database and rebuilds the domain snapshot. |
 | `storageAdapter.ts` | The `BarnStorageAdapter` contract the UI consumes. |
 
 `applySchemaMigrations` and `readSqliteUserVersion` are exported from `webSqliteAdapter.ts` for
@@ -46,6 +48,7 @@ evictable IndexedDB.
 | `pwaUpdateManager.ts` | Manual service-worker update governor (`auto` / `notify` / `pinned`), uncached upgrade gate, single-reload handshake. |
 | `deviceCapabilityDetector.ts` | Hardware/feature signal collection and per-device dismissal state. |
 | `crashLogger.ts` | Uncaught-error capture, diagnostic ring buffer, memory logging, retention. |
+| `reminderScheduler.ts` | Persisted reminder opt-in (`pedigree.reminders.v1`), OS notification permission mapping, snoozes, the delivered-key watermark and delivery of the due batch. |
 | `vetDocsFolder.ts` | Read-only File System Access folder pointer plus external-backup reminder state. |
 | `weatherForecast.ts` | Opt-in, offline-safe, keyless forecast client with a bounded timeout. |
 
@@ -57,6 +60,13 @@ evictable IndexedDB.
 | `photoHydration.ts` | Bounded LRU full-resolution photo cache; snapshot state keeps thumbnails only. |
 | `pedigreeOcrScanner.ts` | Offline paper-pedigree OCR and scanned-PDF pipeline. |
 | `feedTagOcr.ts` | Pre-compression feed-tag/receipt OCR capture. |
+
+## Ideas and passphrases
+
+| File | Owns |
+| --- | --- |
+| `capturedIdeasStore.ts` | Offline-first suggestions-backlog persistence: dedicated IndexedDB database, OPFS `/ideas` mirror, `localStorage` fallback, quota recovery and a 500-entry cap. |
+| `passphraseCrypto.ts` | PBKDF2-SHA256 + AES-256-GCM passphrase envelopes for encrypted exports, delegating the primitives to `@engine/primitives/crypto` with clock-skew-aware UTC timestamps. |
 
 ## Rules
 

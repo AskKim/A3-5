@@ -1,0 +1,37 @@
+# `src/hooks/` — The Store Surface
+
+The one hook the React tree reads barn state through. Screens never touch `src/storage/`, IndexedDB or
+`@engine/storage/*` directly: they call `useBarnStore()` and get state plus actions.
+
+## Catalog
+
+| File | Owns |
+| --- | --- |
+| `useBarnStore.ts` | The public store: loads the snapshot, keeps it in step, exposes every read and action the screens use (animals, breeding, photos, calendar, husbandry, backups, sync, species, settings) through one flat, contract-frozen surface. |
+
+## `barnStore/` slices
+
+The store's internals live in [`barnStore/`](barnStore/README.md): policy modules, the destructive-restore
+orchestrator, shared mutation controllers, selectors, context slices and the `use*` sub-hooks. Read that
+README before adding a mutation — the split is by concern, not by feature.
+
+## Rules
+
+- **One hook, one surface.** Components import `useBarnStore` (or a `storeFacades.ts` `Pick` of it);
+  they do not import slice internals.
+- **The key set is a contract.** `src/hooks/__tests__/barnStoreContract.keys.json` and
+  `docs/contracts/barn-store-contract.md` freeze it; `npm run verify:contract` fails when a key is
+  renamed or removed without a changelog line.
+- **Layer imports.** This layer may import `@engine/*`, `@domain/*`, `src/utils`, `src/app` and
+  `src/storage` — never `src/components`.
+- **No new storage path.** Every write goes through the store's queue; a restore goes through
+  `runDestructiveRestore`.
+
+## Verification
+
+```bash
+npm test -- src/hooks/__tests__   # contract, CRUD, restore ordering, quota, cloud sync
+npm run verify:contract           # key count + snapshot hash match the contract doc
+npm run verify:layers             # import direction
+npm run verify:readmes            # this README names every module in this folder
+```

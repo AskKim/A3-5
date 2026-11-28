@@ -22,6 +22,8 @@ when the two disagree.
 | File | Owns |
 | --- | --- |
 | `restoreOrchestrator.ts` | The only destructive-restore sequence: load and refuse, safety snapshot, photo-cache clear, replace without backup bookkeeping, sync-state clear, source hook, row-count verification, rollback on mismatch, reload. See ADR `docs/decisions/0001-destructive-restore.md`. |
+| `backupImportController.ts` | The single install path for a snapshot decoded from a file, shared by the JSON backup import and the archive import: safety snapshot, photo-cache purge, conflict flags, bookkeeping strip, replace, sync reset, reload. Callers keep their own decoding and toast copy. |
+| `entityCrudController.ts` | One queue → revision → persist → outbox-diff → reload path for every flat snapshot collection (cages, ledger entries, processing logs, judge contacts, …), so a new collection gets the same guarantees for free. |
 
 ### Selectors
 
@@ -35,6 +37,7 @@ when the two disagree.
 | --- | --- |
 | `storeFacades.ts` | Nine `Pick` facades over the store (shell, animal, photo, backup, sync, species, calendar, husbandry, data) plus a compile-time proof that together they cover every key. |
 | `storePorts.ts` | `createStorePorts()` — the React-free bundle of write queue, monotonic revision allocation, logical counter and snapshot ref that the mutation slices and non-component callers share. |
+| `slicePorts.ts` | The bundle every slice is wired with (queue, snapshot ref, device id, revision and counter allocation, clock, outbox, reload, notify, failure reporting), built once per render; `SLICE_CORE_PORT_KEYS` and `slicePorts.test.ts` keep interface, key list and slice deps in step. |
 
 ### Context slices
 

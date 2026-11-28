@@ -27,6 +27,7 @@ npm run build          # leave dist/ in root form again
 | `npm run verify:improvements` | `verify-improvements.ts` | A registry invariant that no longer holds, or a ledger that drifts from its registry. |
 | `npm run verify:prompts` | `verify-prompts.ts` | A governed prompt/governance file that was moved, rewritten or dropped against `src/domain/promptRegistry.ts`. |
 | `npm run verify:modules` | `list-modules.ts --check` | `MODULES.md` disagreeing with the live `src/` tree, or a content-named module in the core layer. |
+| `npm run verify:readmes` | `verify-readmes.ts` | A layer directory under `src/` with no README, a folder README that never names one of that folder's modules, or a README naming a `.ts`/`.tsx` file no source folder owns. Numbered elisions (`part-01.ts … part-05.ts`) are expanded; `*.test.ts(x)` citations and `*.ts` globs are ignored. |
 | `npm run verify:android` | `verify-android.ts` | Static Android wrapper drift: missing files, version mismatch, unsafe manifest flags, forbidden dependency. A real APK build needs the SDK; this is the stand-in. |
 | `npm run verify:contract` | `verify-contract-changelog.ts` | A change to `barnStoreContract.keys.json` without an updated key count, SHA-256 and dated changelog line in `docs/contracts/barn-store-contract.md`. |
 | `npm run verify:coverage` | `vitest.config.ts` | Coverage below the ratcheted floor, or source files excluded from the floor. |

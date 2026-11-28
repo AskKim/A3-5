@@ -1,0 +1,113 @@
+# `src/components/` — Screens, Panels and Modals
+
+The React presentation layer. Every screen is a function component that reads state from
+`useBarnStore()` (or an `@app/ports` port) and renders; it never opens storage, talks to `indexedDB`,
+or imports `sql.js`. These are also the modules that must stay in React: the PWA is never migrated off
+this stack.
+
+## Shell, onboarding and recovery
+
+| File | Owns |
+| --- | --- |
+| `HomeSpeciesScreen.tsx` | The landing screen: name the barn on first use, then pick a species. |
+| `SpeciesDashboardScreen.tsx` | The at-a-glance hub for one species: pregnancies, today's chores, what needs attention. |
+| `CrashErrorBoundary.tsx` | The recovery screen (and support file) shown instead of a blank page after a crash. |
+| `AsyncErrorToastHost.tsx` | The non-blocking notice when a background job fails or pauses. |
+| `PWAInstallButton.tsx` | The install offer and the offline banner. |
+| `WipedStorageRecoveryModal.tsx` | Detecting browser-cleared storage and offering recovery instead of an empty barn. |
+| `AboutModal.tsx` | What the app is, and the statement that records stay on the device. |
+| `HelpDocumentationModal.tsx` | In-app help: the basic workflow plus per-species guides. |
+
+## Herd, animals and species
+
+| File | Owns |
+| --- | --- |
+| `HerdScreen.tsx` | The herd list and the full animal profile page. |
+| `AnimalEditorModal.tsx` | Add/edit one animal, with species-matched sire and dam pickers. |
+| `AnimalPhotoGallery.tsx` | The profile photo gallery with downscaling and full-size viewing. |
+| `SearchableParentPicker.tsx` | Searchable parent selection, including archived animals on request. |
+| `CarrierTraitCombobox.tsx` | Type-ahead multi-select for suspected/confirmed carrier traits. |
+| `SpeciesEditorModal.tsx` | A species' biological schedule (gestation, milestones) and master task list. |
+| `SpeciesMigrationModal.tsx` | Move animals and linked records to another species. |
+| `ArchivedHerdsModal.tsx` | Retired herds packed into archive files, with restore. |
+
+## Breeding, genetics and analytics
+
+| File | Owns |
+| --- | --- |
+| `BreedingScreen.tsx` | The breeding workspace: pair selection, possible coat colours, logging. |
+| `BreedingCalendarPanel.tsx` | The offline month calendar with moon phases and the opt-in weather strip. |
+| `CalendarIntegrationModals.tsx` | Google Calendar dispatch dialogs and their offline fallback. |
+| `CoatExplorerSandbox.tsx` | What-if pairing playground for coat colours. |
+| `ColoredGenotypeDisplay.tsx` | Colour-coded genotype rendering with its legend. |
+| `ColorGeneticsNotice.tsx` | The inline "this is a prediction, not a certainty" note. |
+| `PairingComparisonMatrix.tsx` | One animal side by side with several partners. |
+| `FounderAndHeritabilityPanel.tsx` | Founder contribution and trait heritability readouts. |
+| `GrowthAndSurvivalLab.tsx` | Weight-gain and litter-survival charts. |
+
+## Pedigree, printing and import/export
+
+| File | Owns |
+| --- | --- |
+| `PedigreeScreen.tsx` | The pedigree explorer (three to six generations). |
+| `PrintPreviewModal.tsx` | Sandboxed print preview of pedigrees and cage cards. |
+| `PedigreeOcrScannerPanel.tsx` | Paper-pedigree OCR from a photo or scanned PDF, queued for review. |
+| `ExternalImporterPanel.tsx` | Importing from other apps (including the two-file HerdBoss export) with staged files. |
+| `ImportExportHubScreen.tsx` | The single place for backups, imports, device-to-device sync and exports. |
+| `UnifiedBackupVaultPanel.tsx` | Every backup the app holds, with restore and export. |
+| `CloudAppFolderSyncPanel.tsx` | The optional cloud app-folder sync panel with a stop switch. |
+
+## Barn operations
+
+| File | Owns |
+| --- | --- |
+| `BarnBenchScreen.tsx` | The fast sequential chore-entry screen down a row of cages. |
+| `BarnSchedulerGantt.tsx` | The drag-and-drop barn timeline, priority warnings and device reconciliation. |
+| `BarnJournalScreen.tsx` | The private, date-organised journal per species. |
+| `FacilityPenBoard.tsx` | The visual cage/hutch/pasture board by barn row and occupancy. |
+| `ReportsScreen.tsx` | The species reports built from stored records. |
+| `SpeciesMemoScreen.tsx` | The permanent per-species scratch pad. |
+| `FeedLedgerScreen.tsx` | Feed stock, lot numbers from a photo, expiry clearing. |
+| `WoolHarvestPanel.tsx` | Wool/fibre harvests scored on the IAGARB scale (lazy-loaded). |
+
+## Money, clients and shows
+
+| File | Owns |
+| --- | --- |
+| `ClientCrmScreen.tsx` | Buyers, waitlists, reservations and deposits. |
+| `EconomicsLedgerScreen.tsx` | Project costs, income, yields and 4-H/FFA book figures. |
+| `MileageTaxPanel.tsx` | Mileage logging and the IRS-ready report inside the ledger. |
+| `JudgeNotebookScreen.tsx` | The optional show-judge workspace with printable contracts. |
+| `SuggestionsBacklogScreen.tsx` | Offline idea capture and review. |
+
+## Settings and developer tools
+
+| File | Owns |
+| --- | --- |
+| `SettingsAndSyncScreen.tsx` | Preferences, calendar setup, appearance and the tools launchers. |
+| `HealthReferencePanel.tsx` | Health links, the vet-PDF folder pointer and its backup reminder. |
+| `DeviceCapabilityCard.tsx` | What this device/browser can manage, with storage and memory warnings. |
+| `ImageCompressionNotice.tsx` | What the chosen image quality costs in storage. |
+| `DevelopmentScreen.tsx` | The developer/troubleshooting console workspaces. |
+| `DevelopmentErrorBoundary.tsx` | Fault containment for those developer screens. |
+| `DiagnosticsAndSupportPanel.tsx` | Crash and memory collection into one support file. |
+| `PromptsDirectoryScreen.tsx` | The prompt inventory and what each prompt is for. |
+
+## Rules
+
+- **No storage imports.** Screens read through `useBarnStore()` or an `@app/ports` port;
+  `scripts/ui-storage-coupling-budget.json` must stay empty and `verify:layers` enforces it.
+- **Dialogs** use `useAccessibleDialog` for focus trapping/restore, and `useAsyncSubmitLock` for any
+  action that writes, so a double tap cannot submit twice.
+- **Lazy routes.** Screens are loaded through `lazyRoute`; a new screen is registered there, not
+  imported eagerly into the app shell.
+- **No domain maths inline.** A calculation belongs in `@domain/*` with a test; the component renders
+  the result.
+
+## Verification
+
+```bash
+npm test -- src/components       # render/smoke suites for the Tier A screens
+npm run verify:layers            # import direction and UI coupling budget
+npm run verify:readmes           # this README names every module in this folder
+```

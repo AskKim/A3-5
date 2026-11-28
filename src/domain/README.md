@@ -1,0 +1,128 @@
+# `src/domain/` — Livestock & Pedigree Domain (`@domain/*`)
+
+The pedigree domain itself: the record shapes, the biology, the calendar maths, the import/export
+formats, sync reconciliation and the engineering registries. Pure TypeScript — no React, no JSX, and
+no `window`/`document`/`localStorage` access (the only two exceptions are the boot-lock checksums in
+`improvementRegistry.ts` and the page generator in `breederShowcase.ts`).
+
+Imports: `@engine/*` and its own files only. The domain is never imported by `@engine/*` or
+`@features/*`; `src/app`, `src/hooks`, `src/storage` and `src/components` consume it.
+
+## Records, schema and safety
+
+| File | Owns |
+| --- | --- |
+| `models.ts` | The core record shapes — animals, litters, housing, health, settings — and the shared id/date helpers. |
+| `inputSanitization.ts` | Cleaning and refusal of anything arriving from a file or form: oversize payloads, prototype keys, zip-slip paths, CSV/HTML escaping. |
+| `snapshotChecksum.ts` | The snapshot fingerprint a restore uses to prove it brought back exactly what was saved. |
+| `dataHealthCheck.ts` | Database inspection and the safe subset of repair that never destroys good records. |
+| `moduleCatalog.ts` | Which modules are generic and which are animal-specific; read by the modularity gates. |
+
+## Pedigree, genetics and breeding
+
+| File | Owns |
+| --- | --- |
+| `pedigreeCalculator.ts` | Family-tree walking and the inbreeding coefficient. |
+| `pedigreeAnalysis.ts` | Linebreeding checks and breed registration rules. |
+| `pedigreeAnalytics.ts` | Founder contribution and trait heritability. |
+| `carrierGenetics.ts` | Which carrier traits an animal has and how they pass down. |
+| `geneticsEngine.ts` | Coat-colour gene maths (still marked under development). |
+| `pairingMatrix.ts` | One candidate compared against several partners. |
+| `breedingCalendar.ts` | Breeding dates, moon phases, holidays and seasonal markers. |
+| `calendarExport.ts` | RFC 5545 calendar export of tasks and breeding dates. |
+| `barnScheduler.ts` | The barn timeline and priority ordering of upcoming jobs. |
+| `taskMaster.ts` | The master task list and chore chaining when a chore completes. |
+| `barnBench.ts` | The fast-entry queue behind the bench screen. |
+| `animalConflicts.ts` | Import clashes — duplicate tattoos, contradictory records — flagged instead of overwritten. |
+| `speciesMigration.ts` | Moving animals and linked records between species. |
+| `speciesMemo.ts` | Per-species scratch-pad tidying and formatting. |
+
+## Herd, housing and daily work
+
+| File | Owns |
+| --- | --- |
+| `facilityBoard.ts` | Cages, hutches and pastures grouped by barn row, with occupancy. |
+| `barnJournal.ts` | Private, date-organised journal entries. |
+| `barnAlerts.ts` | Which alerts a species shows: overdue breedings, low feed, chores due. |
+| `reportCatalog.ts` | The report list per species, with titles and descriptions. |
+| `reportGenerators.ts` | Building each species report from stored records. |
+| `barnBinder.ts` | A printable herd binder for one species. |
+| `growthAnalytics.ts` | Weight gain, comparative weights and litter survival. |
+| `feedInventory.ts` | Feed stock, lot numbers read from a tag photo, expiry clearing. |
+| `feedManufacturerDirectory.ts` | An on-device feed-manufacturer contact directory for recalls. |
+| `healthReference.ts` | Health reading links, the vet-PDF folder pointer and its backup reminder. |
+
+## Backups, sync and storage policy
+
+| File | Owns |
+| --- | --- |
+| `backupArchive.ts` | Packing the whole barn (photos included) into a zip or JSON file and unpacking it. |
+| `backupVault.ts` | Generational snapshot vault, older-format upgrades and readability checks. |
+| `backupStatus.ts` | Last-backup tracking and the next reminder. |
+| `archiveInspector.ts` | Dry-run inspection of a backup before a restore. |
+| `encryptedExport.ts` | Password-protected export envelopes. |
+| `syncAndExports.ts` | Multi-device merging and the export formats. |
+| `syncOutbox.ts` | The pending-change queue and field-level collision settlement. |
+| `syncConflictExpiry.ts` | When old sync conflicts leave the review log. |
+| `syncRetention.ts` | Trimming the sync log. |
+| `p2pSyncProtocol.ts` | The rules two devices follow when exchanging changes on a LAN. |
+| `cloudAppFolderSync.ts` | The optional cloud app-folder transport, including a clean stop on quota refused. |
+| `csvExport.ts` | Writing the herd out as a readable spreadsheet. |
+| `imageOptimizationSpec.ts` | Photo dimensions and quality per device budget. |
+| `photoMaintenance.ts` | Photo footprint measurement and orphan detection. |
+| `deviceCapability.ts` | How much this device can hold, from what it reports. |
+
+## Printing, shows and documents
+
+| File | Owns |
+| --- | --- |
+| `pdfExporter.ts` | A direct PDF writer — searchable pedigrees with no library. |
+| `pedigreePrintStyles.ts` | Print colours, borders and layout presets. |
+| `batchPrint.ts` | Many documents (pedigrees, cage cards) in one pass. |
+| `alternativeCertificates.ts` | Printable certificates for cases the standard form does not cover. |
+| `shareablePedigreeCard.ts` | A stand-alone pedigree card as one file. |
+| `qrCode.ts` | Offline QR generation and the record-transfer links inside them. |
+| `deepLinkRoutes.ts` | Which workspaces an outside `?route=` link may open, for QR links, app shortcuts and the Android shell. |
+| `breederShowcase.ts` | A stand-alone breeder/for-sale page with no server. |
+| `showDocuments.ts` | Show entry forms and remark cards. |
+| `showResults.ts` | Show results, awards and grand-championship progress. |
+
+## Money, people and fibre
+
+| File | Owns |
+| --- | --- |
+| `economicsLedger.ts` | Costs, income, meat/pelt yields and 4-H record-book figures. |
+| `mileageTaxLog.ts` | Business mileage and the tax-ready report. |
+| `clientCrm.ts` | Buyers, waitlists, reservations and sales agreements. |
+| `judgeNotebook.ts` | Judge assignments, contacts, travel, expenses, bids and printable forms. |
+| `woolFiber.ts` | Wool/fibre harvest figures and the German Angora judging scale. |
+
+## App metadata, governance and registries
+
+| File | Owns |
+| --- | --- |
+| `improvementRegistry.ts` | Assembles the registry parts, evaluates invariants, renders the ledger and owns `BOOT_ENTRY_LOCK_CHECKSUMS`. |
+| `ledgerContract.ts` | The rule that ledgers are rendered from registries and never hand-edited. |
+| `promptRegistry.ts` | The prompt revision changelog. |
+| `promptsCatalog.ts` | Reads `prompts/` and lists what each prompt is for. |
+| `developmentGuardrails.ts` | The safety rules the developer screens must follow. |
+| `suggestionsBacklog.ts` | Reading, tidying and exporting the idea backlog. |
+| `supportBundle.ts` | Packing logs (and optionally data) into one support file. |
+| `themePalette.ts` | The colour palette and custom-colour maths. |
+| `upgradeGate.ts` | Evaluating the published version/status manifests before an update installs. |
+| `sampleData.ts` | Example animals for trying the app safely. |
+| `milestones.ts` | Release milestones and what each must deliver. |
+
+## Subfolders
+
+- [`improvements/`](improvements/README.md) — the registry entries, their types and rationale prose.
+- `importers/` — universal/CSV/PDF/OCR pedigree importers and their format detection.
+
+## Verification
+
+```bash
+npm test                      # the domain suites are the bulk of the unit tests
+npm run verify:layers         # import direction, DOM globals, content terms
+npm run verify:improvements   # registry invariants and ledger freshness
+npm run verify:readmes        # this README names every module in this folder
+```
