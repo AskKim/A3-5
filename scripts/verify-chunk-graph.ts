@@ -11,6 +11,15 @@
  * Cycles that already exist in the bundle graph are frozen in `scripts/chunk-cycle-allowlist.json`
  * (a ratchet, same idea as `layer-allowlist.json`): new cycles fail, and entries that no longer
  * occur must be removed. Keys use chunk base names, so a content hash change does not churn them.
+ *
+ * The same run pins four hard budgets in `scripts/chunk-budget.json`, measured from the build in
+ * front of it: total chunk count, total static edges, the largest single chunk, the precache set
+ * (`dist/sw.js`, entries and on-disk bytes), and the boot closure — everything reachable through
+ * static imports from the entry chunk — as an explicit allowlist plus a byte ceiling. Growth past a
+ * budget fails; a boot chunk that appears or disappears without the list being updated fails; a
+ * budget left far behind the build warns so it gets tightened. Re-measure deliberately with
+ * `npm run verify:chunks -- --write-budget` after reading the diff, and test an alternative budget
+ * with `--budget <path>`.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,6 +27,18 @@ import path from 'node:path';
 const ROOT = path.resolve(import.meta.dirname, '..');
 const ASSETS = path.join(ROOT, 'dist', 'assets');
 const ALLOWLIST = path.join(ROOT, 'scripts', 'chunk-cycle-allowlist.json');
+
+function argumentValue(flag: string): string | null {
+  const index = process.argv.indexOf(flag);
+  if (index === -1) return null;
+  const value = process.argv[index + 1];
+  return value && !value.startsWith('--') ? value : null;
+}
+
+const BUDGET = path.resolve(
+  ROOT,
+  argumentValue('--budget') ?? path.join('scripts', 'chunk-budget.json')
+);
 
 if (!fs.existsSync(ASSETS)) {
   console.error('[verify:chunks] FAIL — no dist/assets. Run `npm run build` first.');
@@ -127,6 +148,184 @@ if (stale.length > 0) {
   console.error(`[verify:chunks] FAIL — ${stale.length} stale allowlist entr(ies); remove them:`);
   for (const key of stale) console.error(`  - ${key}`);
 }
-if (fresh.length > 0 || stale.length > 0) process.exit(1);
+const cycleFailures = [...fresh, ...stale].length;
 
-console.log('[verify:chunks] PASS — no new circular chunk imports.');
+/** ---------- Hard budgets: chunk count, edges, largest chunk, precache, boot closure ---------- */
+
+interface ChunkBudget {
+  chunkCount: number;
+  staticEdges: number;
+  largestChunkKiB: number;
+  precacheEntries: number;
+  precacheKiB: number;
+  boot: { maxChunks: number; maxKiB: number; chunks: string[] };
+}
+
+const toKiB = (bytes: number) => Math.ceil(bytes / 1024);
+
+const sizes = new Map<string, number>();
+for (const file of files) sizes.set(file, fs.statSync(path.join(ASSETS, file)).size);
+const largest = [...sizes.entries()].sort((a, b) => b[1] - a[1])[0] ?? ['none', 0];
+
+/** Everything the entry chunk pulls in statically: the bytes paid before the first paint. */
+const entry = files.find((file) => baseName(file) === 'index');
+const bootFiles = new Set<string>();
+if (entry) {
+  const queue: string[] = [entry];
+  bootFiles.add(entry);
+  while (queue.length > 0) {
+    const current = queue.shift() as string;
+    for (const next of edges.get(current) ?? []) {
+      if (bootFiles.has(next)) continue;
+      bootFiles.add(next);
+      queue.push(next);
+    }
+  }
+}
+const bootChunks = [...bootFiles].map(baseName).sort();
+const bootBytes = [...bootFiles].reduce((sum, file) => sum + (sizes.get(file) ?? 0), 0);
+
+const SW_PATH = path.join(ROOT, 'dist', 'sw.js');
+const precacheUrls: string[] = fs.existsSync(SW_PATH)
+  ? [...fs.readFileSync(SW_PATH, 'utf8').matchAll(/"url":"([^"]+)"/g)].map((match) => match[1])
+  : [];
+/**
+ * Resolves a precache URL against the files on disk, base-independently: the Pages deploy builds
+ * with `--base=/<repo>/`, so a URL there may carry a prefix the file does not. A full relative path
+ * is tried first (the `android-icons/mipmap-*` PNGs share base names across densities, so a base
+ * name alone would count the wrong file), then the path with its first segment dropped, and only a
+ * base name that is unique in the tree as a last resort.
+ */
+const DIST = path.join(ROOT, 'dist');
+const sizeByRelative = new Map<string, number>();
+const sizeByBaseName = new Map<string, number | 'ambiguous'>();
+for (const entry of fs.readdirSync(DIST, { recursive: true, withFileTypes: true })) {
+  if (!entry.isFile()) continue;
+  const full = path.join(entry.parentPath, entry.name);
+  const relative = path.relative(DIST, full).split(path.sep).join('/');
+  const size = fs.statSync(full).size;
+  sizeByRelative.set(relative, size);
+  const base = path.basename(relative);
+  sizeByBaseName.set(base, sizeByBaseName.has(base) ? 'ambiguous' : size);
+}
+
+function resolvePrecacheSize(url: string): number | null {
+  const clean = url.replace(/^\.?\//, '');
+  const direct = sizeByRelative.get(clean);
+  if (direct !== undefined) return direct;
+  const withoutBase = clean.split('/').slice(1).join('/');
+  if (withoutBase) {
+    const stripped = sizeByRelative.get(withoutBase);
+    if (stripped !== undefined) return stripped;
+  }
+  const byBase = sizeByBaseName.get(path.basename(clean));
+  return typeof byBase === 'number' ? byBase : null;
+}
+
+const precacheMissing: string[] = [];
+let precacheBytes = 0;
+for (const url of precacheUrls) {
+  const size = resolvePrecacheSize(url);
+  if (size === null) {
+    precacheMissing.push(url);
+    continue;
+  }
+  precacheBytes += size;
+}
+
+const measured: ChunkBudget = {
+  chunkCount: files.length,
+  staticEdges: edgeCount,
+  largestChunkKiB: toKiB(largest[1]),
+  precacheEntries: precacheUrls.length,
+  precacheKiB: toKiB(precacheBytes),
+  boot: { maxChunks: bootChunks.length, maxKiB: toKiB(bootBytes), chunks: bootChunks },
+};
+
+if (process.argv.includes('--write-budget')) {
+  fs.writeFileSync(BUDGET, `${JSON.stringify(measured, null, 2)}\n`);
+  console.log(`[verify:chunks] Wrote the measured budgets to ${path.relative(ROOT, BUDGET)}`);
+  process.exit(cycleFailures > 0 ? 1 : 0);
+}
+
+const budgetFailures: string[] = [];
+const budgetWarnings: string[] = [];
+
+if (!fs.existsSync(BUDGET)) {
+  budgetFailures.push(`missing ${path.relative(ROOT, BUDGET)}; run \`npm run verify:chunks -- --write-budget\``);
+} else {
+  const budget = JSON.parse(fs.readFileSync(BUDGET, 'utf8')) as ChunkBudget;
+
+  const ceiling = (
+    label: string,
+    measuredValue: number,
+    cap: number,
+    unit: string
+  ): void => {
+    if (!Number.isFinite(cap) || cap <= 0) {
+      budgetFailures.push(`${label}: budget is not a positive number (${String(cap)})`);
+      return;
+    }
+    if (measuredValue > cap) {
+      budgetFailures.push(`${label}: ${measuredValue}${unit} exceeds the ${cap}${unit} budget`);
+      return;
+    }
+    if (measuredValue < cap * 0.95) {
+      budgetWarnings.push(
+        `${label}: ${measuredValue}${unit} is well under the ${cap}${unit} budget — tighten it with --write-budget`
+      );
+    }
+  };
+
+  ceiling('chunk count', measured.chunkCount, budget.chunkCount, '');
+  ceiling('static edges', measured.staticEdges, budget.staticEdges, '');
+  ceiling(
+    `largest chunk (${largest[0]})`,
+    measured.largestChunkKiB,
+    budget.largestChunkKiB,
+    'KiB'
+  );
+  ceiling('precache entries', measured.precacheEntries, budget.precacheEntries, '');
+  ceiling('precache size', measured.precacheKiB, budget.precacheKiB, 'KiB');
+  ceiling('boot closure chunks', measured.boot.maxChunks, budget.boot.maxChunks, '');
+  ceiling('boot closure size', measured.boot.maxKiB, budget.boot.maxKiB, 'KiB');
+
+  const declaredBoot = new Set(budget.boot.chunks ?? []);
+  const measuredBoot = new Set(measured.boot.chunks);
+  const bootAdded = measured.boot.chunks.filter((name) => !declaredBoot.has(name));
+  const bootGone = [...declaredBoot].filter((name) => !measuredBoot.has(name)).sort();
+  if (bootAdded.length > 0) {
+    budgetFailures.push(
+      `boot closure gained ${bootAdded.length} chunk(s) — lazy-load them or declare them: ${bootAdded.join(', ')}`
+    );
+  }
+  if (bootGone.length > 0) {
+    budgetFailures.push(
+      `boot allowlist no longer matches the build; remove: ${bootGone.join(', ')}`
+    );
+  }
+  if (precacheMissing.length > 0) {
+    budgetFailures.push(
+      `precache manifest names ${precacheMissing.length} file(s) missing from dist: ${precacheMissing.slice(0, 5).join(', ')}`
+    );
+  }
+}
+
+console.log(
+  `[verify:chunks] budget — ${measured.chunkCount} chunks, ${measured.staticEdges} static edges, ` +
+    `largest ${measured.largestChunkKiB} KiB (${largest[0]}), precache ${measured.precacheEntries} entries / ` +
+    `${measured.precacheKiB} KiB, boot ${measured.boot.maxChunks} chunks / ${measured.boot.maxKiB} KiB`
+);
+for (const warning of budgetWarnings) console.warn(`[verify:chunks] WARNING — ${warning}`);
+
+if (budgetFailures.length > 0) {
+  console.error(`[verify:chunks] FAIL — ${budgetFailures.length} bundle budget failure(s):`);
+  for (const failure of budgetFailures) console.error(`  - ${failure}`);
+  console.error(
+    '[verify:chunks] Budgets are measured, not aspirational: justify a raise in the commit that does it (`--write-budget`), otherwise lazy-load or split the chunk.'
+  );
+}
+
+if (cycleFailures > 0 || budgetFailures.length > 0) process.exit(1);
+
+console.log('[verify:chunks] PASS — no new circular chunk imports, every bundle budget held.');

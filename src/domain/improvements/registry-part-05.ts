@@ -6324,4 +6324,48 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'Two tabs cannot be simulated in one module instance — the latches are per document. The suite asserts the two properties that keep a second tab from reloading twice (one listener per install, one swap under racing presses); a real two-tab check stays device-gated.',
     ],
   },
+  {
+    id: 'IMP-208',
+    title: 'Turn the Bundle Budgets Into Hard Measured Ratchets',
+    category: 'ci-tooling',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      '`verify:chunks` only failed on a new circular chunk import, so the other ways a release gets slower shipped silently: one more chunk per feature, one more static edge, a lazy chunk quietly pulled into the boot path, a fat chunk, or a precache set that grows until the first install is painful on a phone. The numbers existed in the build log and nowhere else, so nobody could see them move between releases.',
+    summary:
+      '`scripts/chunk-budget.json` now pins what the build in front of it measures, and `scripts/verify-chunk-graph.ts` fails when any of it grows: chunk count (106), static edges (621), the largest single chunk (549 KiB, currently the improvement registry), precache entries (143) and precache on-disk bytes (6,985 KiB, read from the manifest embedded in `dist/sw.js`), plus the boot closure — all 31 chunks reachable through static imports from the entry chunk, 1,183 KiB — held as an explicit allowlist with a byte ceiling, so a new module joining the boot path fails until it is either lazy-loaded or declared. A precache entry with no file behind it fails too. `--write-budget` re-measures, and `--budget <path>` points the gate at an alternative file so it can be proven to fail: a deliberately tightened copy of the budget produced five failures (chunk count, largest chunk, precache entries, a boot chunk that appeared, one that vanished) with exit 1. Two details the first cut got wrong and the gate now handles: the precache URL is resolved path-first with a unique-basename fallback, because `android-icons/mipmap-*` share base names across densities and a base-name lookup over-counted by 503 KiB; and the resolution is base-independent, so the Pages deploy’s `--base=/<repo>/` build measures the same 143 entries / 6,985 KiB as the root build. The ratchet then caught its own author: registering this entry grew the registry chunk by 3 KiB and the next build failed the size ceiling, which is the re-measure flow working rather than a budget to relax. Both `ci.yml` and `deploy-pages.yml` already run `verify:chunks` after their build, so the budget fails CI.',
+    files: [
+      'scripts/chunk-budget.json',
+      'scripts/verify-chunk-graph.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-platform-depth.yaml',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'scripts/verify-chunk-graph.ts',
+        requiredSubstrings: [
+          'boot closure gained',
+          'precache size',
+          '--write-budget',
+        ],
+        rationale:
+          'The boot allowlist failure, the precache ceiling and the documented re-measure flag are the three parts a future cleanup would most plausibly drop while the visible cycle check kept passing.',
+      },
+      {
+        filePath: 'scripts/chunk-budget.json',
+        requiredSubstrings: ['"largestChunkKiB"', '"precacheEntries"', '"boot"'],
+        rationale:
+          'The budget file is the ratchet’s data; without the per-chunk ceiling, the precache count and the boot closure in it, the gate would only be checking counts that rarely move.',
+      },
+    ],
+    restorePlaybook: [
+      'Re-measure only from a fresh `npm run build`: the script warns when `dist/assets` is older than `src/`, and a stale build bakes the wrong numbers into the budget.',
+      'The budget is exact, so a legitimate size change (a new screen, a dependency bump) needs `npm run verify:chunks -- --write-budget` in that same commit, with the diff read first — that is the point of a ratchet, not a nuisance to bypass.',
+      'Precache sizes are the on-disk sum, not the plugin’s compressed estimate in the build log (which prints a smaller figure); do not mix the two when editing the file by hand.',
+      'A boot-chunk addition is almost always a missing `lazy()`: check the entry chunk’s static imports before adding the name to the allowlist.',
+    ],
+  },
 ];
