@@ -5091,9 +5091,9 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     invariants: [
       {
         filePath: 'vitest.config.ts',
-        requiredSubstrings: ['statements: 62', 'branches: 52', 'functions: 49', 'lines: 64'],
+        requiredSubstrings: ['thresholds:', "'src/components/**'", "'src/storage/**'"],
         rationale:
-          'This entry carries the current numeric floors; without them the backup and restore suite could be deleted while the gate still passed at the old, lower numbers.',
+          'The newest entry owns the numbers so a later ratchet does not break this one; the shape check keeps the per-area threshold block itself from being deleted.',
       },
       {
         filePath: 'src/components/__tests__/importExportHubBackupRestore.render.test.tsx',
@@ -5154,6 +5154,86 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
   },
   {
     id: 'IMP-182',
+    title: 'Cover the Species Hub Blocks, Chore Views and Breeding Shortcuts',
+    category: 'diagnostics-sync',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'The species hub is the screen a breeder opens every morning, and the parts that were never executed are the parts they touch first: reordering the module cards, switching the chore list to the scheduler, and marking a palpation or a birth straight from the chore row. A regression in any of those silently removes a checkoff the whole task cascade depends on.',
+    summary:
+      'Adds `speciesDashboardHub.render.test.tsx` against the predefined sample barn with only the tasks, breeding and settings that matter swapped in. The stored block order drives the card order and the up/down/top arrows fire `onMoveHubBlock`; dragging one card onto another hands `onReorderHubBlocks` the reordered id list; the chore block switches to the lazily imported Gantt (stubbed at its own boundary) and back to the checklist, hiding the open/done filter while the scheduler is shown. The chore rows are then walked through complete/open toggling, the open/done filter, calendar export, app-link copy and delete; a new chore is saved through the inline form with its category and priority; a calendar highlight flips the filter and offers its dismiss control. The breeding shortcuts fire `onCompleteBreedingTask` for `palpated_positive` and `missed`, and the inline birth tray posts the live/stillborn counts with the post-birth shift flag before closing. SpeciesDashboardScreen goes 29.2% \u2192 40.0%; components rise to 40.3/32.1/27.5/41.7, so component floors move to 39/31/26/41. Totals 64.71/54.25/51.06/66.35 stay inside the global floors.',
+    files: [
+      'vitest.config.ts',
+      'src/components/__tests__/speciesDashboardHub.render.test.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ['thresholds:', "'src/components/**'", "'src/storage/**'"],
+        rationale:
+          'The newest entry owns the numbers so a later ratchet does not break this one; the shape check keeps the per-area threshold block itself from being deleted.',
+      },
+      {
+        filePath: 'src/components/__tests__/speciesDashboardHub.render.test.tsx',
+        requiredSubstrings: ['Chore view mode', 'Record ', 'onReorderHubBlocks'],
+        rationale:
+          'The view-mode trap (no list filter while the scheduler is shown), the birth tray control and the drag reorder callback are the three seams that make this a test of the hub contract rather than a mount smoke test.',
+      },
+    ],
+    restorePlaybook: [
+      'The Gantt child is mocked at `../BarnSchedulerGantt`: the boundary under test is the lazy/Suspense wrapper handing it the hub task list, and the scheduler has its own suites.',
+      'jsdom has no layout engine, so `Element.prototype.scrollIntoView` is stubbed once for the calendar-highlight test instead of wrapping it in a cast.',
+      'The feed block heading is `Feed Inventory & Lot Ledger (n)` while its reorder group says `Feed & Lot Ledger` — address the section by the heading and the arrows by the group label.',
+      'Two `Add Testing Data` buttons exist on an empty hub (the ready card and the settings section); take the first rather than assuming a unique name.',
+    ],
+  },
+  {
+    id: 'IMP-183',
+    title: 'Cover the Pedigree Explorer Depth, Zoom and Parent Assignment',
+    category: 'diagnostics-sync',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'The pedigree chart is the record breeders use to prove lineage, and the controls that build it had never been executed: the depth switcher, the zoom frame, the drill-down trail and the dialog that fills a missing parent. A wrong parent linked into the wrong slot is a data error that spreads through every descendant pedigree.',
+    summary:
+      'Adds `pedigreeExplorer.render.test.tsx` against a small explicit five-animal chain (Kit ← Atlas/Clover, Cedar behind Atlas, Bramble behind Cedar, one unrelated male) so every slot the assertions touch is known. The depth selector reports 4 and 6 generations and the 5-gen view offers and fires `Use 3-Gen (Lighter)`; the 7-gen view explains its on-demand sheets. Zoom steps 100% → 115% → 130% → back, resets through the percentage label, fits to the 240px floor jsdom reports and follows the region keyboard (`0`, `+`, arrows). The subject dropdown calls `onSelectSubject`, clicking an ancestor card drills in and shows the `Pedigree trail` breadcrumb with a Back control, and the root card opens the animal in the herd. At four generations the screen probes the Gen-3 ancestors through `onCheckPedigreeBranchesHaveAncestors`, hydrates the neighbourhood, and the branch toggle fetches the deeper neighbourhood before flipping to `Collapse generation 4 plus ancestors`. The parent dialog links a chosen candidate into the empty dam-sire slot through `onSaveAnimal`, cancels cleanly, and hands off to the create-and-link editor. Print, share-card and blank-template previews open with their real documents, and an animal-less species still reaches the blank template. PedigreeScreen goes 39.2% → 73.6%; components rise to 42.6/34.3/28.8/44.0, so component floors move to 41/33/27/43. Totals 65.30/54.91/51.63/66.95 stay inside the global floors.',
+    files: [
+      'vitest.config.ts',
+      'src/components/__tests__/pedigreeExplorer.render.test.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ['statements: 41', 'branches: 33', 'functions: 27', 'lines: 43'],
+        rationale:
+          'This entry carries the current component floors; without them the pedigree suite could be deleted while the gate still passed at the old, lower numbers.',
+      },
+      {
+        filePath: 'src/components/__tests__/pedigreeExplorer.render.test.tsx',
+        requiredSubstrings: ['Assign Parent', 'Expand generation 4 plus ancestors', 'Zoom in pedigree'],
+        rationale:
+          'The parent dialog, the lazy branch boundary and the zoom contract are the three seams that make this a test of the explorer rather than another mount smoke test.',
+      },
+    ],
+    restorePlaybook: [
+      'The herd is a hand-built chain so every slot is predictable; the subject must carry both `sireId` and `damId` or the chart renders only the root card and every slot turns into a Link button at generation 1.',
+      'Gen-3 ancestors come from the depth-3 neighbourhood probe: with `onLoadPedigreeNeighborhood` supplied, the map is walked breadth-first to depth 3, so only a slot that has a real animal produces a branch toggle that can fetch.',
+      '`FounderAndHeritabilityPanel` is mocked at its lazy boundary; it has its own suite and its tables would double every name in the document.',
+      'jsdom reports a zero-width viewport, so Fit clamps to the 240px minimum and the label lands on 22% for the 3-generation canvas.',
+    ],
+  },
+  {
+    id: 'IMP-184',
     title: 'Leave the Standalone Engine Package Unbuilt Until a Project Needs It',
     category: 'ci-tooling',
     release: 'alpha-3',

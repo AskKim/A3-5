@@ -2,12 +2,12 @@ goal: "Raise the Alpha 3 test suite to a covered, honest floor — every reachab
 baseline:
   repository: "AskKim/A3-5"
   branch: "main"
-  commit: "IMP-176 (crash logger boot wiring), one commit after f8dd26b"
-  suites: "161 test files / 1,318 tests, all passing"
-  measured: "totals 64.54/54.09/50.64/66.18 (statements/branches/functions/lines) on the commit above"
-  floors: "global 62/52/49/64"
-  areas: "domain 85.7/71.1/85.6/88.2 · features 79.5/64.6/94.2/82.3 · app 76.2/67.5/76.0/76.3 · engine 73.2/63.2/80.0/75.9 · utils 67.6/56.8/76.9/68.4 · storage 60.1/47.0/53.8/62.0 · hooks 49.2/38.2/46.8/50.1 · components 39.6/31.5/26.5/41.0"
-  thresholds: "'src/domain/**' 84/69/84/86 · 'src/components/**' 38/30/25/40 · 'src/storage/**' 59/46/52/61 · 'src/hooks/**' 45/33/44/46 · 'src/engine/**' 72/62/79/74"
+  commit: "IMP-183 (pedigree explorer render suite)"
+  suites: "165 test files / 1,330 tests, all passing"
+  measured: "totals 65.30/54.91/51.63/66.95 (statements/branches/functions/lines) on the commit above"
+  floors: "global 62/52/49/64 · components 41/33/27/43"
+  areas: "domain 85.8/71.2/85.6/88.2 · features 79.5/64.6/94.2/82.3 · app 76.5/67.2/75.4/76.5 · engine 73.2/63.2/80.0/75.9 · utils 67.6/56.8/76.9/68.4 · storage 60.1/47.0/53.8/62.0 · hooks 49.2/38.2/46.8/50.1 · components 42.6/34.3/28.8/44.0"
+  thresholds: "'src/domain/**' 84/69/84/86 · 'src/components/**' 41/33/27/43 · 'src/storage/**' 59/46/52/61 · 'src/hooks/**' 45/33/44/46 · 'src/engine/**' 72/62/79/74"
 status:
   - [DONE] Storage failure paths, quota recovery and IDB adapters | Failure-path tests for the storage probes plus quota recovery, covered in the IMP-132 series
   - [DONE] Components | Every component module that can mount in jsdom now has a render suite — species panels, health/settings, reports/journal/bench, photo gallery, home, migration modal, weather drawer, Gantt grid and Gantt LAN drawer, diagnostics, importers, CRM, print preview, screens smoke
@@ -18,13 +18,13 @@ status:
   - [DONE] src/storage/crashLogger.ts boot wiring | 68.3% → 87.0% — `crashLoggerGlobals.test.ts` installs the real handlers once, then drives an uncaught error, a failed image, an unhandled rejection, console capture with Vite noise dropped, pagehide/resume and visibility flips; the heap sampler is walked through critical, high, storage-quota, spike and quiet-snapshot branches with stubbed `performance.memory` / `navigator.storage` (IMP-176)
   - [TODO] src/domain/importers/herdBossImporter.ts | 52.2%, 354 uncovered statements — the XLSX worksheet branch. `fflate` is already a dependency; build a minimal single-sheet workbook in-memory (or reuse an existing fixture helper under `src/domain/__tests__`), then assert header-alias detection, per-sheet species detection, skipped empty rows and the conflict preview. The CSV half is already covered
   - [DONE] src/components/ImportExportHubScreen.tsx | 23.3% to 44.4% — the download handlers (full JSON, records-only JSON, complete ZIP through the caution gate, raw SQLite with and without engine bytes, the encrypted-export guard) and the restore path (JSON preview then merge commit, ZIP archive commit, cancel drops the preview) with the worker ports mocked (IMP-180)
-  - [TODO] src/components/SpeciesDashboardScreen.tsx | 29.2%, 515 uncovered — species hub — block ordering, list/gantt toggle, the lazy Gantt boundary, chore completion shortcuts
-  - [TODO] src/components/PedigreeScreen.tsx | 39.2%, 469 uncovered — depth 3/4/5/6 selector, zoom controls, subject search, trail breadcrumbs, parent-assignment dialog open/search/close
+  - [DONE] src/components/SpeciesDashboardScreen.tsx | 29.2% to 40.0% — stored block order, the up/down/top arrows, drag-drop reorder, the chore list/gantt switch across the lazy Gantt boundary, complete/open toggling, the open/done filter, calendar export and app-link copy, delete, the inline chore form, the calendar highlight, the palpation result buttons and the inline birth tray with the post-birth shift flag, plus the empty-species ready card (IMP-182)
+  - [DONE] src/components/PedigreeScreen.tsx | 39.2% to 73.6% — depth selector and the lighter 3-gen path, zoom steps/reset/Fit/keyboard, subject dropdown, ancestor drilling with the trail breadcrumb and Back, the lazy Gen 4+ branch probe and expand, the parent-assignment dialog (link candidate, cancel, create-and-link hand-off), and the print / share-card / blank-template previews (IMP-183)
   - [TODO] src/components/HerdScreen.tsx | 37.3%, 456 uncovered — search, sort, For Sale filter, bulk archive/delete confirmation, care-log entry form
   - [TODO] src/components/EconomicsLedgerScreen.tsx (20.9%), src/components/JudgeNotebookScreen.tsx (24.7%), src/components/FeedLedgerScreen.tsx (33.7%) | Ledger-style tables — add a row, edit, delete and totals with handlers spied
   - [TODO] src/hooks/useBarnStore.ts | 30.8%, 1,775 uncovered — OWNED BY THE /engine AND USE-BARN CHATS. Do not edit the hook or write suites against it from this handoff; the modularity handoff carries it
   - [TODO] src/App.tsx and src/main.tsx | Boot-locked by BOOT_ENTRY_LOCK_CHECKSUMS; they stay at 0% by design. Do not weaken the lock to chase the number, and do not raise a floor that assumes they are covered
-  - [TODO] Ratchet checkpoint | Components just moved to 38/30/25/40; the next step is floor 40/31/26/41 once components statements cross 41%, and storage to 63 when its statements cross 64%. Never raise a floor in a commit that adds no test
+  - [TODO] Ratchet checkpoint | Components just moved to 41/33/27/43; the next step is floor 43/35/29/45 once components statements cross 44%, and storage to 63 when its statements cross 64%. Never raise a floor in a commit that adds no test
 constraints:
   - "Honest tests only — no snapshot-only suites, no always-true assertions, no skipping a module because its branch is awkward; if a branch cannot run in jsdom (raster OCR, real WebRTC media), leave it uncovered and say so in the commit"
   - "No `as any` / `@ts-ignore` / `@ts-expect-error`; prefer a typed fixture over a cast, and delete a contrived test rather than casting around it"
@@ -46,5 +46,5 @@ environment:
   - "jsdom has no RTCPeerConnection, no PointerEvent constructor and a clientWidth of 0; the Gantt tests rely on the 560px track fallback and fire pointer events on window"
   - "Dependencies are not restored with the workspace; run npm ci from the committed lockfile before any gate"
   - "Report blockers as limitations, not passes — an unviewed UI change is not verified, and a gate that could not run is not green"
-verified: "tsc=pass | test=pass (1318) | build=pass | chunks=pass | improvements=pass (179 entries) | layers=0/0 | plans=pass | coverage=64.54/54.09/50.64/66.18"
-next_action: "Take SpeciesDashboardScreen (29.2%, 515 uncovered): block ordering, the list/gantt toggle and the lazy Gantt boundary, and the chore completion shortcuts. It is the largest single uncovered component left that no other handoff owns; PedigreeScreen (39.2%, 469) follows"
+verified: "tsc=pass | test=pass (1330) | build=pass | chunks=pass | improvements=pass (183 entries) | layers=0/0 | plans=pass | coverage=65.30/54.91/51.63/66.95"
+next_action: "Take HerdScreen (37.3%, 456 uncovered): the search box, sort control, For Sale filter, bulk archive/delete confirmation and the care-log entry form. The three ledger screens (Economics 20.9%, Judge 24.7%, Feed 33.7%) follow"
