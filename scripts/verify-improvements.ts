@@ -13,6 +13,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import {
   evaluateImprovementInvariants,
+  findImprovementIdViolations,
   findImprovementLedgerOptInViolations,
   findImprovementLedgerPinViolations,
   formatImprovementsMarkdown,
@@ -50,6 +51,7 @@ async function main() {
     ...findImprovementLedgerOptInViolations(IMPROVEMENTS_REGISTRY),
     ...findImprovementLedgerPinViolations(IMPROVEMENTS_REGISTRY),
   ];
+  const idViolations = findImprovementIdViolations(IMPROVEMENTS_REGISTRY);
 
   console.log(
     `[verify:improvements] Checked ${report.totalEntries} improvements across ${report.totalFilesChecked} files.`
@@ -81,6 +83,7 @@ async function main() {
     report.ok &&
     ledgerViolations.length === 0 &&
     optInViolations.length === 0 &&
+    idViolations.length === 0 &&
     freshnessViolations.length === 0
   ) {
     console.log(
@@ -135,6 +138,20 @@ async function main() {
     }
     console.error(
       '    Fix: a new entry sets `decidedOn` (plus `status`/`rejected` where relevant); only LEGACY_IMPROVEMENT_ENTRY_IDS may stay legacy. `decidedOn` must be a real YYYY-MM-DD calendar date, and `supersededBy` must name an existing entry.'
+    );
+  }
+
+  if (idViolations.length > 0) {
+    console.error(
+      `[verify:improvements] FAIL — ${idViolations.length} improvement id violation${
+        idViolations.length === 1 ? '' : 's'
+      } in src/domain/improvements/registry-part-*.ts:`
+    );
+    for (const v of idViolations) {
+      console.error(`  - [${v.entryId}] ${v.title}: ${v.issue}`);
+    }
+    console.error(
+      '    Fix: ids are merge anchors and a merged entry is never renumbered — take the next free number, skip at most ten in a row, and never reuse one.'
     );
   }
 

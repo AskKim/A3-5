@@ -5873,9 +5873,9 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     invariants: [
       {
         filePath: 'vitest.config.ts',
-        requiredSubstrings: ['statements: 45', 'branches: 38', 'functions: 34', 'lines: 47'],
+        requiredSubstrings: ['thresholds:', "'src/components/**'"],
         rationale:
-          'This entry carries the current component floors; without them the judge suite could be deleted while the gate still passed at the old, lower numbers.',
+          'The floors this entry earned are pinned by the newest entry; keeping only the shape here means the next ratchet cannot be blocked by a stale number while the judge suite still has to stay in place.',
       },
       {
         filePath: 'src/components/__tests__/judgeNotebook.render.test.tsx',
@@ -5970,6 +5970,143 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     restorePlaybook: [
       'Never answer the share-target POST in generated mode: generateSW cannot, and the browser will show a blank page instead of the app.',
       'If the launchQueue consumer is ever removed, file_handlers must come out of the manifest in the same change, or "Open with" becomes a dead entry.',
+    ],
+  },
+  {
+    id: 'IMP-200',
+    title: 'Cover the Feed Ledger: Lots, Intake Allocations and the Biosecurity Tab',
+    category: 'diagnostics-sync',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'The feed ledger is the only record of which mill lot went into which pen, so a filter that hid a low-stock or recall-flagged batch, a delete that fired without confirmation, or a recall note that saved as the wrong flag would quietly break a traceback during a feed problem. None of those paths had been executed.',
+    summary:
+      'Adds feedLedger.render.test.tsx against three lots, two allocations, two cages and one breeding. The empty ledger is rendered first (zeroed KPIs, no export, the add-first card and the allocations prompt). With stock, the KPI strip covers units, active/finished counts, spend in cents, lots/feeds, low stock and the retained-photo footprint; the recall banner names its flagged lot and its Trace Exposed Pens button switches tabs with the lot prefilled; the cards show the low-stock and depleted badges, the recall note and the purged-photo line. Search plus all four stock filters are exercised including the no-match message, as are the inline Flag Recall note save, Clear Recall Flag, the two-step batch delete, the purchase editor (blank-name error, then bag math to total quantity, cents, protein rounding, and a refused save that keeps the draft) and an edit that keeps the batch id. The allocations tab covers the preselected batch, a cage save with the sync-linked-cage option, a litter label built from the pairing, a free-text barn group, opening an animal from an allocation row and the confirmed allocation delete. The biosecurity tab covers the purge window radio writing settings silently, the purge button and its window, a no-match lot query, the chip-driven trace with linked pens and animals, and the manufacturer directory search with its copy-phone state. FeedLedgerScreen goes 33.7% to 73.9% statements (lines 74.9%, branches 60.2%); components rise to 48.1/41.8/37.3/49.4, so component floors move to 47/40/36/48. Totals 66.8/57.15/55.2/68.42 stay inside the global floors.',
+    files: [
+      'vitest.config.ts',
+      'src/components/__tests__/feedLedger.render.test.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ['thresholds:', "'src/components/**'"],
+        rationale:
+          'The floors this entry earned are pinned by the newest entry; keeping only the shape here means the next ratchet cannot be blocked by a stale number while the feed suite still has to stay in place.',
+      },
+      {
+        filePath: 'src/components/__tests__/feedLedger.render.test.tsx',
+        requiredSubstrings: ['Confirm Recall Flag', 'Save Feed Batch', 'Save Feed Allocation'],
+        rationale:
+          'The recall flag save and the two editors are the contracts this suite exists to protect.',
+      },
+    ],
+    restorePlaybook: [
+      'The allocation form preselects the first batch with stock left, so the batch select already holds b1 on mount; the empty-selection branch only renders when the species has no batches at all.',
+      'The quantity input is required with min 0.01 and step 0.25, so jsdom rejects round numbers as a step mismatch and silently blocks the submit; the suite enters values like 25.01 to reach the save path.',
+      'The purge button reads Purging... while its submit lock is busy, so a second purge in one test has to wait for the button name rather than click by the original label.',
+      'The allocation target label for a litter uses the herd names, not the breeding record\'s cached dam/sire names.',
+    ],
+  },
+
+  {
+    id: 'IMP-201',
+    title: 'Let Improvement Ids Skip Claimed Numbers, Up To Ten In A Row',
+    category: 'ci-tooling',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'Three pushes in a row landed after another writer had already taken the next improvement id, and each round cost a fetch, a merge and a renumber. The registry had no opinion about ids at all: the only rule lived in prose (`next free IMP-NNN`), so the choice was between a collision treadmill and an `IMPROVEMENTS.md` that silently held two entries under one anchor.',
+    summary:
+      'Makes the convention executable instead of asking authors to be lucky. `findImprovementIdViolations` in `src/domain/improvementRegistry.ts` reads every id, rejects a reused or malformed one (a ledger heading and a `supersededBy` can only name one entry), and allows the sequence to skip ahead of a number a concurrent merge already claimed — as long as no run of unused ids exceeds `IMPROVEMENT_ID_MAX_SKIP` (10). `scripts/verify-improvements.ts` runs it beside the opt-in and pin checks, so `npm run verify` fails on an eleventh skipped id with the offending range spelled out. The single historical gap (`IMP-135`) and the ten-id allowance keep the current registry passing untouched.',
+    files: [
+      'src/domain/improvementRegistry.ts',
+      'scripts/verify-improvements.ts',
+      'src/domain/__tests__/improvementRegistry.test.ts',
+      'src/domain/improvements/README.md',
+      'AGENTS.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/domain/improvementRegistry.ts',
+        requiredSubstrings: [
+          'export const IMPROVEMENT_ID_MAX_SKIP = 10;',
+          'export function findImprovementIdViolations(',
+        ],
+        rationale:
+          'The allowance is the whole point: without the exported function the rule is prose again, and without the constant nobody can see the limit without reading the loop.',
+      },
+      {
+        filePath: 'scripts/verify-improvements.ts',
+        requiredSubstrings: ['findImprovementIdViolations(IMPROVEMENTS_REGISTRY)'],
+        rationale:
+          'A rule the gate never calls is a comment. The call site in the verifier is what makes a duplicate or an eleven-id jump fail `npm run verify`.',
+      },
+      {
+        filePath: 'src/domain/__tests__/improvementRegistry.test.ts',
+        requiredSubstrings: ["withIds(['IMP-001', 'IMP-012'])", "withIds(['IMP-001', 'IMP-013'])"],
+        rationale:
+          'These two neighbouring cases pin the boundary: ten skipped ids pass, eleven fail. Widening the allowance silently would make both expectations meaningless.',
+      },
+      {
+        filePath: 'src/domain/improvements/README.md',
+        requiredSubstrings: ['IMPROVEMENT_ID_MAX_SKIP'],
+        rationale:
+          'Authors read this file before touching the registry, so the tolerance has to be where they look, not only in the verifier output.',
+      },
+    ],
+    restorePlaybook: [
+      'Ids stay append-only anchors: a merged entry is never renumbered, and a new one may skip a claimed number but not reuse it.',
+      'If the ten-id limit ever proves too tight, change `IMPROVEMENT_ID_MAX_SKIP` and the two boundary tests in the same change — never one without the other.',
+      'A gap long enough to trip the gate is visible in the message as `IMP-0NN…IMP-0MM`; fill it with backfilled work or record why it is gone rather than loosening the rule on the spot.',
+    ],
+  },
+  {
+    id: 'IMP-202',
+    title: 'Cover the Animal Editor Status Transitions, Listing, Guards and Delete',
+    category: 'diagnostics-sync',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'The animal editor is where a rabbit becomes sold, deceased or culled, where it is listed in the showcase, and where a pedigree link or a reused tattoo is either caught or silently written. Only the name-and-save path had been executed, so a sale price that dropped its cents, a cull reason that never reached the record, or a sex change that orphaned recorded offspring would have shipped unnoticed.',
+    summary:
+      'Adds animalEditor.deep.render.test.tsx against a buck, a doe, a junior kit and one single-capacity pen. Sold and Deceased status transitions open their detail blocks and carry sale price cents and buyer or death cause into the draft; the saved record then offers the OPFS archive prompt and offloads on request. The cull flag carries its reason, the sale listing carries asking price cents and description, and a Reference ownership drops the listing entirely. Registration, grand champion, legs, breed, variety, breeder, owner, notes and both parent selects all reach the draft. Guards are covered where they can fire: a sex change that would orphan recorded offspring blocks the save with its message, a reused same-sex tattoo demands the override phrase before it saves, and a save into a full pen asks for the over-capacity confirmation and only then writes the cage location. The inline delete confirmation calls onDelete with the record and closes. AnimalEditorModal goes 44.0% to 59.0% statements (lines 60.5%, branches 62.8%); components rise to 48.7/42.4/38.1/50.1, so component floors move to 47/41/37/49. Totals 66.96/57.32/55.58/68.6 stay inside the global floors.',
+    files: [
+      'vitest.config.ts',
+      'src/components/__tests__/animalEditor.deep.render.test.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ['statements: 47', 'branches: 41', 'functions: 37', 'lines: 49'],
+        rationale:
+          'This entry carries the current component floors; without them the editor suite could be deleted while the gate still passed at the old, lower numbers.',
+      },
+      {
+        filePath: 'src/components/__tests__/animalEditor.deep.render.test.tsx',
+        requiredSubstrings: ['Offload to OPFS /archives', 'Confirm Over-Capacity & Save', 'Yes, Delete'],
+        rationale:
+          'The offload prompt, the capacity confirmation and the two-step delete are the irreversible paths this suite exists to protect.',
+      },
+    ],
+    restorePlaybook: [
+      'The tattoo field label comes from the species id labels, so for Rabbit the label is Ear Tattoo / Tag ID rather than the generic Tattoo.',
+      'The retired-offload prompt only opens when onSave returns an id, opfsSupported is true and onOffloadRetiredAnimal is provided; without all three the editor just closes.',
+      'A sex change is blocked only when recorded offspring already point at the animal as sire or dam, so the fixture links the kit to the buck before clicking the female option.',
+      'The over-capacity guard compares the typed cage label against the occupancy summary, so the pen has to exist in speciesCages with a capacity smaller than its occupants.',
     ],
   },
   {

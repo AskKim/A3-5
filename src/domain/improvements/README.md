@@ -31,7 +31,9 @@ invariants, exports markdown/JSON, and owns `BOOT_ENTRY_LOCK_CHECKSUMS`.
 ## Rules
 
 - **Append, never renumber.** Ids and ledger headings are anchors; `docs/handoff-state.json` records
-  the newest `CHANGELOG.md` heading, and existing entries are never rewritten.
+  the newest `CHANGELOG.md` heading, and existing entries are never rewritten. Ids need not be dense:
+  when a merge already claimed the next number, take the one after it. `verify:improvements` fails on
+  a reused id, a malformed one, or a run of more than ten unused numbers (`IMPROVEMENT_ID_MAX_SKIP`).
 - **Every invariant is executable.** If `verify:improvements` cannot check it from disk, it is not an
   invariant — keep it in `summary` prose instead.
 - **Guard the guard.** When you add a gate, register an invariant that requires the gate's command in
