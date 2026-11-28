@@ -2,12 +2,12 @@ goal: "Raise the Alpha 3 test suite to a covered, honest floor — every reachab
 baseline:
   repository: "AskKim/A3-5"
   branch: "main"
-  commit: "f8dd26b (IMP-174, crash logger coverage)"
-  suites: "159 test files / 1,290 tests, all passing"
-  measured: "totals 64.02/53.67/50.24/65.63 (statements/branches/functions/lines) on the commit above"
+  commit: "IMP-176 (crash logger boot wiring), one commit after f8dd26b"
+  suites: "160 test files / 1,300 tests, all passing"
+  measured: "totals 64.26/53.86/50.39/65.88 (statements/branches/functions/lines) on the commit above"
   floors: "global 62/52/49/64"
-  areas: "domain 85.7/71.1/85.6/88.2 · features 79.5/64.6/94.2/82.3 · app 76.2/67.5/76.0/76.3 · engine 73.2/63.1/80.0/75.9 · utils 67.6/56.8/76.9/68.4 · storage 58.4/45.3/52.7/60.2 · hooks 49.2/38.2/46.8/50.1 · components 38.6/30.7/25.9/39.9"
-  thresholds: "'src/domain/**' 84/69/84/86 · 'src/components/**' 37/29/24/38 · 'src/storage/**' 56/43/50/58 · 'src/hooks/**' 45/33/44/46 · 'src/engine/**' 72/62/79/74"
+  areas: "domain 85.7/71.1/85.6/88.2 · features 79.5/64.6/94.2/82.3 · app 76.2/67.5/76.0/76.3 · engine 73.2/63.2/80.0/75.9 · utils 67.6/56.8/76.9/68.4 · storage 60.1/47.0/53.8/62.0 · hooks 49.2/38.2/46.8/50.1 · components 38.6/30.7/25.9/39.9"
+  thresholds: "'src/domain/**' 84/69/84/86 · 'src/components/**' 37/29/24/38 · 'src/storage/**' 59/46/52/61 · 'src/hooks/**' 45/33/44/46 · 'src/engine/**' 72/62/79/74"
 status:
   - [DONE] Storage failure paths, quota recovery and IDB adapters | Failure-path tests for the storage probes plus quota recovery, covered in the IMP-132 series
   - [DONE] Components | Every component module that can mount in jsdom now has a render suite — species panels, health/settings, reports/journal/bench, photo gallery, home, migration modal, weather drawer, Gantt grid and Gantt LAN drawer, diagnostics, importers, CRM, print preview, screens smoke
@@ -15,7 +15,7 @@ status:
   - [DONE] src/engine/storage/lanWebRtcTransport.ts | 14% to 84% — fake peer connection and data channel for offer/answer/apply, wrong signal types, ICE timeout, chunked sends, out-of-order reassembly, channel failures (IMP-164)
   - [DONE] src/components/BarnSchedulerGantt.tsx | 0% to 85.1% — grid, inspector, escalation banner, outbox conflicts, manual delta merge, drag/resize/keyboard rescheduling, LAN offer/answer/connect/push/folder merge with the p2p port mocked (IMP-169, IMP-171, IMP-172)
   - [DONE] src/storage/crashLogger.ts | 54.1% to 68.3% — config clamp/persist, Vite noise filter, memory classification, toasts with dedupe, verbose-off suppression, quota reclassification, React crashes, base64 scrubbing, listing/summary/clear, emergency trace (IMP-174)
-  - [WIP] src/storage/crashLogger.ts | Remaining uncovered surface is the boot-time wiring — `installGlobalCrashHandlers` (window error and unhandledrejection listeners, duplicate-install guard), `handleUnhandledRejectionReason` (BackgroundPausedError ignored, memory-like reason escalated), `inspectPreviousSessionUncleanExit` and `markCleanSessionExit` heartbeat round-trip. jsdom can dispatch all of these; extend `src/storage/__tests__/crashLogger.test.ts` beside the existing tests, drive a heartbeat blob through `setCurrentDiagnosticRoute`, and assert the previous-session entry is reported once and not twice
+  - [DONE] src/storage/crashLogger.ts boot wiring | 68.3% → 87.0% — `crashLoggerGlobals.test.ts` installs the real handlers once, then drives an uncaught error, a failed image, an unhandled rejection, console capture with Vite noise dropped, pagehide/resume and visibility flips; the heap sampler is walked through critical, high, storage-quota, spike and quiet-snapshot branches with stubbed `performance.memory` / `navigator.storage` (IMP-176)
   - [TODO] src/domain/importers/herdBossImporter.ts | 52.2%, 354 uncovered statements — the XLSX worksheet branch. `fflate` is already a dependency; build a minimal single-sheet workbook in-memory (or reuse an existing fixture helper under `src/domain/__tests__`), then assert header-alias detection, per-sheet species detection, skipped empty rows and the conflict preview. The CSV half is already covered
   - [TODO] src/components/ImportExportHubScreen.tsx | 23.3%, 435 uncovered — backup/restore is the highest-stakes untested screen left. Mount with the sample snapshot, walk JSON backup export, archive import preview, and the restore dialog confirm path with the file/zip helpers stubbed at the port layer
   - [TODO] src/components/SpeciesDashboardScreen.tsx | 29.2%, 515 uncovered — species hub — block ordering, list/gantt toggle, the lazy Gantt boundary, chore completion shortcuts
@@ -24,7 +24,7 @@ status:
   - [TODO] src/components/EconomicsLedgerScreen.tsx (20.9%), src/components/JudgeNotebookScreen.tsx (24.7%), src/components/FeedLedgerScreen.tsx (33.7%) | Ledger-style tables — add a row, edit, delete and totals with handlers spied
   - [TODO] src/hooks/useBarnStore.ts | 30.8%, 1,775 uncovered — OWNED BY THE /engine AND USE-BARN CHATS. Do not edit the hook or write suites against it from this handoff; the modularity handoff carries it
   - [TODO] src/App.tsx and src/main.tsx | Boot-locked by BOOT_ENTRY_LOCK_CHECKSUMS; they stay at 0% by design. Do not weaken the lock to chase the number, and do not raise a floor that assumes they are covered
-  - [TODO] Ratchet checkpoint | When src/components/** statements cross 42%, raise its floor to 40 in the same commit; when storage crosses 63%, raise it to 61. Never raise a floor in a commit that adds no test
+  - [TODO] Ratchet checkpoint | Components are the only area still far under its ceiling: when src/components/** statements cross 42%, raise that floor to 40, and when storage statements cross 64%, raise storage to 63. Never raise a floor in a commit that adds no test
 constraints:
   - "Honest tests only — no snapshot-only suites, no always-true assertions, no skipping a module because its branch is awkward; if a branch cannot run in jsdom (raster OCR, real WebRTC media), leave it uncovered and say so in the commit"
   - "No `as any` / `@ts-ignore` / `@ts-expect-error`; prefer a typed fixture over a cast, and delete a contrived test rather than casting around it"
@@ -46,5 +46,5 @@ environment:
   - "jsdom has no RTCPeerConnection, no PointerEvent constructor and a clientWidth of 0; the Gantt tests rely on the 560px track fallback and fire pointer events on window"
   - "Dependencies are not restored with the workspace; run npm ci from the committed lockfile before any gate"
   - "Report blockers as limitations, not passes — an unviewed UI change is not verified, and a gate that could not run is not green"
-verified: "tsc=pass | test=pass (1290) | build=pass | chunks=pass | improvements=pass (173 entries) | layers=0/0 | plans=pass | coverage=64.02/53.67/50.24/65.63"
-next_action: "Finish the WIP slice — add the boot-time crash-logger tests (global handlers, unhandled-rejection routing, unclean-exit heartbeat) to src/storage/__tests__/crashLogger.test.ts, measure, and ratchet storage only if a full point lands. Then take ImportExportHubScreen, because backup and restore is the highest-stakes screen still under 25%"
+verified: "tsc=pass | test=pass (1300) | build=pass | chunks=pass | improvements=pass (174 entries) | layers=0/0 | plans=pass | coverage=64.26/53.86/50.39/65.88"
+next_action: "Take ImportExportHubScreen (23.3%): mount it with the sample snapshot, walk JSON backup export, archive import preview and the restore confirm path with the file/zip helpers stubbed at the port layer. Backup and restore is the highest-stakes screen still under 25%, and it is the last one where an untested branch loses breeder data"
