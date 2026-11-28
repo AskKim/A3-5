@@ -1,8 +1,8 @@
 name: Reusable Repo Guardrail
 
 # PR-only by design: protected-path enforcement depends on a pull-request label, so a push
-# would fail every commit that touches `android-wrapper/`. `auto-format` needs the caller to
-# grant `contents: write`; this library declares it but a caller can only downgrade.
+# would fail every commit that touches `android-wrapper/`. Read-only: every check inspects the
+# diff or the tree, so the token stays at `contents: read` and no caller has to grant more.
 
 on:
   workflow_call:
@@ -22,14 +22,6 @@ on:
         description: Comma-separated globs disallowed in repository commits
         type: string
         default: "**/*.zip,**/*.bak,**/.DS_Store,**/Thumbs.db,**/tmp/**"
-      check-android:
-        description: Verify Android Gradle versionName matches package.json
-        type: boolean
-        default: false
-      wrapper-dir:
-        description: Path to Android wrapper directory
-        type: string
-        default: "android-wrapper"
       confinement-dirs:
         description: >-
           Native wrapper directories that must hold zero domain logic. A `*` expands against
@@ -40,17 +32,9 @@ on:
         description: Enforce that domain logic stays inside src/ and wrappers stay pure containers
         type: boolean
         default: true
-      auto-format:
-        description: Normalize CRLF and trailing whitespace on same-repo PRs
-        type: boolean
-        default: false
-      file-globs:
-        description: Paths to normalize when auto-format is enabled
-        type: string
-        default: "src,docs"
 
 permissions:
-  contents: write
+  contents: read
   pull-requests: read
 
 jobs:
@@ -145,34 +129,6 @@ jobs:
             }
           '
 
-      - name: Verify Package & Android Version Sync
-        if: ${{ inputs.check-android }}
-        shell: bash
-        env:
-          WRAPPER_DIR: ${{ inputs.wrapper-dir }}
-        run: |
-          node -e '
-            const fs = require("fs");
-            if (!fs.existsSync("package.json")) process.exit(0);
-            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
-            const gradleFiles = [
-              `${process.env.WRAPPER_DIR}/app/build.gradle.kts`,
-              `${process.env.WRAPPER_DIR}/app/build.gradle`
-            ].filter(fs.existsSync);
-            if (!gradleFiles.length) process.exit(0);
-            const gradle = fs.readFileSync(gradleFiles[0], "utf8");
-            const vName = (gradle.match(/versionName\s*=?\s*[\x22\x27]([^\x22\x27]+)[\x22\x27]/) || [])[1];
-            const vCode = (gradle.match(/versionCode\s*=?\s*(\d+)/) || [])[1];
-            if (!vName || !vCode) {
-              console.error("Missing versionName or versionCode in Gradle config.");
-              process.exit(1);
-            }
-            if (pkg.version && vName !== pkg.version) {
-              console.error(`Version mismatch: package.json=${pkg.version} vs Gradle versionName=${vName}`);
-              process.exit(1);
-            }
-          '
-
       - name: Enforce Wrapper Domain Confinement
         if: ${{ inputs.check-confinement }}
         shell: bash
@@ -245,34 +201,3 @@ jobs:
             }
             console.log(`Confinement OK: ${dirs.join(", ")} hold no domain logic; src/ imports no wrapper code.`);
           '
-
-      - name: Normalize CRLF & Trailing Whitespace
-        if: ${{ inputs.auto-format && github.event.pull_request.head.repo.full_name == github.repository }}
-        shell: bash
-        env:
-          FILE_GLOBS: ${{ inputs.file-globs }}
-        run: |
-          node -e '
-            const fs = require("fs");
-            const path = require("path");
-            const exts = new Set([".ts", ".tsx", ".js", ".jsx", ".json", ".md", ".yml", ".yaml", ".css", ".html", ".kt"]);
-            const walk = (dir) => {
-              if (!fs.existsSync(dir)) return;
-              for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-                const full = path.join(dir, entry.name);
-                if (entry.isDirectory()) walk(full);
-                else if (exts.has(path.extname(entry.name))) {
-                  const orig = fs.readFileSync(full, "utf8");
-                  const clean = orig.replace(/\r\n/g, "\n").replace(/[ \t]+$/gm, "");
-                  if (clean !== orig) fs.writeFileSync(full, clean, "utf8");
-                }
-              }
-            };
-            process.env.FILE_GLOBS.split(",").map(s => s.trim()).filter(Boolean).forEach(walk);
-          '
-          if ! git diff --quiet; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -am "chore: normalize line endings and trailing whitespace"
-            git push
-          fi

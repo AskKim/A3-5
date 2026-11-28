@@ -1,0 +1,176 @@
+name: Reusable Security & Data Checks
+
+# Four static checks that need no build: tracked secret material, vulnerable dependencies, licences
+# that cannot ship, and JSON data files that do not parse. Reading only; `npm audit` never runs
+# `fix`, and licence findings are advisory by default because transitive licences surprise.
+
+on:
+  workflow_call:
+    inputs:
+      tracked-secret-globs:
+        description: Comma-separated glob patterns of files that must never be tracked
+        type: string
+        default: ".env,.env.*,**/*.jks,**/*.keystore,**/*.pem,**/*.p12"
+      allowed-secret-files:
+        description: Comma-separated tracked files exempt from the glob check
+        type: string
+        default: ".env.example"
+      scan-content:
+        description: Also scan tracked text files for private-key blocks
+        type: boolean
+        default: true
+      run-audit:
+        description: Run npm audit
+        type: boolean
+        default: true
+      audit-level:
+        description: Severity that fails the audit check
+        type: string
+        default: "high"
+      audit-advisory:
+        description: Report audit findings without failing
+        type: boolean
+        default: true
+      run-license-check:
+        description: Inspect installed dependency licences
+        type: boolean
+        default: true
+      denied-licenses:
+        description: Comma-separated licence ids that must not appear
+        type: string
+        default: ""
+      license-advisory:
+        description: Report licence findings without failing
+        type: boolean
+        default: true
+      json-globs:
+        description: Comma-separated directories whose JSON files must parse
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  security-data:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Scan for Tracked Secret Material
+        shell: bash
+        env:
+          SECRET_GLOBS: ${{ inputs.tracked-secret-globs }}
+          ALLOWED: ${{ inputs.allowed-secret-files }}
+          SCAN_CONTENT: ${{ inputs.scan-content }}
+        run: |
+          set -euo pipefail
+          node -e '
+            const fs = require("fs");
+            const { execSync } = require("child_process");
+            const tracked = execSync("git ls-files", { encoding: "utf8" }).trim().split("\n").filter(Boolean);
+            const allowed = new Set(process.env.ALLOWED.split(",").map((s) => s.trim()).filter(Boolean));
+
+            const toRegExp = (glob) => {
+              const parts = [];
+              for (let i = 0; i < glob.length; i++) {
+                const c = glob[i];
+                if (c === "*") {
+                  if (glob[i + 1] === "*") {
+                    const atStart = i === 0 || glob[i - 1] === "/";
+                    const atEnd = i + 2 === glob.length;
+                    const slash = glob[i + 2] === "/";
+                    if (atStart && atEnd) { if (parts[parts.length - 1] === "/") parts.pop(); parts.push("(?:/.*)?"); i += 1; }
+                    else if (atStart && slash) { parts.push("(?:[^/]+/)*"); i += 2; }
+                    else { parts.push(".*"); i += 1; }
+                  } else parts.push("[^/]*");
+                } else if ("\\^$.|+()[]{}".includes(c)) parts.push("\\" + c);
+                else parts.push(c);
+              }
+              return new RegExp("^" + parts.join("") + "$");
+            };
+
+            const matchers = process.env.SECRET_GLOBS.split(",").map((s) => s.trim()).filter(Boolean).map(toRegExp);
+            const hits = tracked.filter((f) => !allowed.has(f) && matchers.some((r) => r.test(f)));
+
+            if (process.env.SCAN_CONTENT === "true") {
+              const keyRe = /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/;
+              for (const f of tracked) {
+                if (!/\.(ts|tsx|js|jsx|json|yml|yaml|md|txt|kt|properties)$/i.test(f)) continue;
+                let text = "";
+                try { text = fs.readFileSync(f, "utf8"); } catch { continue; }
+                if (keyRe.test(text)) hits.push(`${f} (private key block)`);
+              }
+            }
+
+            if (hits.length) {
+              console.error(`Secret material is tracked:\n${hits.join("\n")}`);
+              process.exit(1);
+            }
+            console.log(`Scanned ${tracked.length} tracked file(s); no secret material.`);
+          '
+
+      - name: Dependency Audit
+        if: ${{ inputs.run-audit }}
+        shell: bash
+        continue-on-error: ${{ inputs.audit-advisory }}
+        env:
+          LEVEL: ${{ inputs.audit-level }}
+        run: |
+          set -euo pipefail
+          npm audit --audit-level="$LEVEL"
+          echo "No vulnerabilities at or above ${LEVEL}."
+
+      - name: Dependency Licence Check
+        if: ${{ inputs.run-license-check }}
+        shell: bash
+        continue-on-error: ${{ inputs.license-advisory }}
+        env:
+          DENIED: ${{ inputs.denied-licenses }}
+        run: |
+          set -euo pipefail
+          if [ ! -d node_modules ]; then npm ci; fi
+          if [ -z "$DENIED" ]; then
+            npx --yes license-checker --summary
+            exit 0
+          fi
+          FAIL="$DENIED"
+          echo "Denied licences: ${FAIL}"
+          npx --yes license-checker --failOn "$FAIL"
+
+      - name: Validate JSON Data Files
+        shell: bash
+        env:
+          JSON_GLOBS: ${{ inputs.json-globs }}
+        run: |
+          set -euo pipefail
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const roots = process.env.JSON_GLOBS.split(",").map((s) => s.trim()).filter(Boolean);
+            if (!roots.length) { console.log("No json-globs configured."); process.exit(0); }
+            const files = [];
+            const walk = (p) => {
+              if (!fs.existsSync(p)) return;
+              if (fs.statSync(p).isDirectory()) for (const e of fs.readdirSync(p)) walk(path.join(p, e));
+              else if (p.endsWith(".json")) files.push(p);
+            };
+            roots.forEach(walk);
+            const bad = [];
+            for (const f of files) {
+              try { JSON.parse(fs.readFileSync(f, "utf8")); }
+              catch (err) { bad.push(`${f}: ${err.message}`); }
+            }
+            if (bad.length) {
+              console.error(`Invalid JSON:\n${bad.join("\n")}`);
+              process.exit(1);
+            }
+            console.log(`Validated ${files.length} JSON file(s).`);
+          '

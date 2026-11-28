@@ -1,0 +1,77 @@
+name: Reusable Fixture PII Scrubber
+
+# Fixtures are copied from real exports, and a real export carries real people: names, emails,
+# phone numbers, addresses. This scans the fixture directories for contact-shaped strings so one
+# cannot land in a commit. Missing directories are skipped, so a repo without fixtures is a no-op.
+
+on:
+  workflow_call:
+    inputs:
+      fixture-dirs:
+        description: Comma-separated directories to scan
+        type: string
+        default: "tests/fixtures,public/samples"
+      allowlist-regex:
+        description: Regex of contact strings that are deliberately synthetic
+        type: string
+        default: "@example\\.(com|org|net)|555-\\d{4}"
+      file-extensions:
+        description: Comma-separated extensions to read
+        type: string
+        default: ".json,.csv,.txt,.ts,.js"
+
+permissions:
+  contents: read
+
+jobs:
+  scrub-pii:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Scan Fixtures for Unredacted Emails or Phone Numbers
+        shell: bash
+        env:
+          FIXTURE_DIRS: ${{ inputs.fixture-dirs }}
+          ALLOW_RE: ${{ inputs.allowlist-regex }}
+          EXTENSIONS: ${{ inputs.file-extensions }}
+        run: |
+          set -euo pipefail
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const allow = new RegExp(process.env.ALLOW_RE, "i");
+            const exts = process.env.EXTENSIONS.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+            const emailRe = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
+            const phoneRe = /\b(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}\b/g;
+            const hits = [];
+            const scanned = [];
+
+            const walk = (dir) => {
+              if (!fs.existsSync(dir)) return;
+              for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+                const full = path.join(dir, entry.name);
+                if (entry.isDirectory()) walk(full);
+                else if (exts.includes(path.extname(entry.name).toLowerCase())) {
+                  scanned.push(full);
+                  const content = fs.readFileSync(full, "utf8");
+                  for (const m of [...(content.match(emailRe) || []), ...(content.match(phoneRe) || [])]) {
+                    if (!allow.test(m)) hits.push(`${full}: ${m}`);
+                  }
+                }
+              }
+            };
+            process.env.FIXTURE_DIRS.split(",").map((s) => s.trim()).filter(Boolean).forEach(walk);
+
+            if (!scanned.length) {
+              console.log("No fixture files found; nothing to scan.");
+              process.exit(0);
+            }
+            if (hits.length) {
+              console.error(`Potential PII in fixtures:\n${hits.join("\n")}`);
+              process.exit(1);
+            }
+            console.log(`Scanned ${scanned.length} fixture file(s); no unredacted contact strings.`);
+          '

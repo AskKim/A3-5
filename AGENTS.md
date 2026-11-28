@@ -32,7 +32,7 @@ When initializing or importing this repository into AI Studio (boot-to-ready wit
 - **Release & Branch Context:** Alpha 2 (`0.1.0-alpha.2`) is released; current development is active Alpha 3 (`0.1.0-alpha.3`) modularity on a dedicated Core Pedigree branch inside `ask-kim/pedigree`. Unrelated future apps live in separate repositories, and shared content-agnostic framework code (`@engine/*`, reusable `@features/*`) will be extracted into standalone `engine` (`/engine`) before any future transfer of `/pedigree`. Defer creating standalone `engine` (`/engine`) until full modularity is achieved across the codebase (so `engine` is equally modular, needs no subsequent rewrite, and stays distinct from the upcoming Core Pedigree release).
 - **Boot-Entry Lock Guardrail:** Boot and entry initialization files (`src/main.tsx`, `src/App.tsx`, `index.html`) are protected by SHA-256 `BOOT_ENTRY_LOCK_CHECKSUMS` in `src/domain/improvementRegistry.ts`. Do NOT alter active boot/entry initialization unless explicitly requested and safe.
 - **Architecture & Recovery Reference:** Consult `ARCHITECTURE.md`, `android-wrapper/README.md`, `ROADMAP.md`, and `IMPROVEMENTS.md` only when relevant to code-editing tasks (skip on initial AI Studio boot).
-- **Preflight Launch, Reset & Re-arm Runbook:** `prompts/preflight/pf-launcher-uni-readme.md` § *Resetting The Launcher (Agent Runbook)*. Any request to reset, re-arm, reopen a phase or start a repo fresh goes through that section's decision table, never by hand. Launcher step lines are generated from `prompts/preflight/manifest/preflight.manifest.json` (regenerate with `node prompts/preflight/scripts/gen-preflight.mjs --write`); `preflight-reset.mjs --full` deletes `docs/handoff-state.json` after copying it to `/tmp/pf-handoff-state.<ts>.json`; use `--reopen-phase A|B` to arm one phase again without discarding `history[]`.
+- **Preflight Launch, Reset & Re-arm Runbook:** `prompts/preflight/uni/pf-launcher-uni-readme.md` § *Resetting The Launcher (Agent Runbook)*. Any request to reset, re-arm, reopen a phase or start a repo fresh goes through that section's decision table, never by hand. Launcher step lines are generated from `prompts/preflight/uni/manifest/preflight.manifest.json` (regenerate with `node prompts/preflight/uni/scripts/gen-preflight.mjs --write`); `preflight-reset.mjs --full` deletes `docs/handoff-state.json` after copying it to `/tmp/pf-handoff-state.<ts>.json`; use `--reopen-phase A|B` to arm one phase again without discarding `history[]`.
 - **Plan File Deletion:** A finished `handoff-*`/`plan-*` file in `docs/plans/` is deleted in the run that finishes it, and one found already finished at startup is deleted then — never carried forward as a standing notice. Keep a finished file only when the owner explicitly says to.
 - **Token Discipline & Terse Execution:** Prioritize direct tool execution over conversational prose. Do not output verbose preambles, apologies, or speculative commentary.
 
@@ -165,6 +165,45 @@ Minimum tokens and minimum round trips are requirements here, not preferences. T
 
 ---
 
+## 7. Chat Title Status Line (Required)
+
+The owner reads progress from the chat title on a phone, so every reply opens with one line that fits
+there — condensed, current, and paste-ready as the chat name.
+
+- **Place it after the other status lines:** `ALIGNED`, then the `GEMINI.md` `PENDING:` / `HELD:` /
+  `EXISTING INCOMPLETE:` / `NO PENDING WORK` line, then `STATUS: <state of the work now>`.
+- **One line, ≤ 45 characters in total** — about two-thirds of a phone screen width. No second line,
+  no paths, no trailing period, no full sentences.
+- **Say what is true now:** the plan or handoff being worked, or the patch in hand
+  (`STATUS: CI green, adding status protocol`). Rewrite it whenever the work moves — a finished step,
+  a closed plan or an old commit must never stay as the line.
+- **Condense rather than scramble:** a commit SHA appears only when it is the only useful fact
+  (`STATUS: APK fix pushed (b4c6027)`).
+- **Omit it only where the other status lines are omitted** — import-only fast-boot (§0), read-only
+  Q&A, inline completions, and handoff-only requests.
+
+---
+
+## 8. Turn-End Handoff Line (Required)
+
+Every reply closes with the one thing the owner has to supply, decide or press next — so a finished
+answer is never mistaken for a finished job.
+
+- **Last line of every reply:** `Need from you: <one concrete action, decision or answer>`, or
+  `Need from you: nothing.` when the work genuinely needs no input. One line, no bullet list of
+  chores, no "let me know if…".
+- **Make it actionable and specific:** a yes/no on a proposed follow-up, a secret to add under
+  Settings → Project settings → Secrets, a button to press in the GitHub UI, a device to test on, or
+  the next request to type. Name the single thing that unblocks the work.
+- **Several items:** list the blocking one and mark the rest optional in the same line; never make
+  the owner read back through the reply to guess what matters.
+- **Fill the three jobs separately:** `STATUS:` (§7) names the current step at the top,
+  `Need from you:` names the next owner action at the bottom, and the `GEMINI.md` `PENDING:` / `HELD:`
+  line reports plan state — never merge or duplicate them.
+- **Omit it only where the other status lines are omitted** (§7, §0).
+
+---
+
 ## Full sweep
 
 Trigger: full sweep
@@ -196,7 +235,7 @@ lockfile is stale or a dependency change is intentional.
 | 4 | Tests | `npm test` (`vitest run`, full suite) |
 | 5 | Invariant gates | `npm run verify:improvements`, `verify:prompts`, `verify:modules`, `verify:layers`, `verify:extraction`, `verify:android`, `verify:dual-audience`, `verify:plans` |
 | 6 | Aggregate shortcut | `npm run verify` — equals steps 2–5; use it **instead of** them, never in addition |
-| 7 | Preflight | `npm run preflight:lint`; `node prompts/preflight/scripts/preflight-run-context.mjs --branch "$(git rev-parse --abbrev-ref HEAD)" --version "$(node -p "require('./package.json').version")" --dry-run` |
+| 7 | Preflight | `npm run preflight:lint`; `node prompts/preflight/uni/scripts/preflight-run-context.mjs --branch "$(git rev-parse --abbrev-ref HEAD)" --version "$(node -p "require('./package.json').version")" --dry-run` |
 | 8 | Release metadata | `package.json` version = `public/version.json` `appVersion` = `CURRENT_APP_VERSION` in `src/domain/upgradeGate.ts` = `versionName` in `android-wrapper/app/build.gradle.kts` |
 | 9 | Build (root) | `npm run build` |
 | 9b | Chunk graph | `npm run verify:chunks` — must run after `npm run build`; fails on any new circular chunk import (ratchet in `scripts/chunk-cycle-allowlist.json`) |

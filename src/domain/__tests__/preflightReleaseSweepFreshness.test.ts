@@ -16,9 +16,9 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const ROOT = process.cwd();
-const RELEASE_CHECK_REL = 'prompts/preflight/run-uni/release-check.md';
-const SWEEP_SCRIPT_REL = 'prompts/preflight/scripts/preflight-state.mjs';
-const PHASE_SCRIPT_REL = 'prompts/preflight/scripts/preflight-run-context.mjs';
+const RELEASE_CHECK_REL = 'prompts/preflight/uni/run/release-check.md';
+const SWEEP_SCRIPT_REL = 'prompts/preflight/uni/scripts/preflight-state.mjs';
+const PHASE_SCRIPT_REL = 'prompts/preflight/uni/scripts/preflight-run-context.mjs';
 
 /** Reasons the bullet promises will be absent; each must exist verbatim in the script it names. */
 const PROMISED_REASONS = [
@@ -42,7 +42,7 @@ function freshnessBullet(): string {
 }
 
 function scriptsNamedIn(line: string): string[] {
-  return [...line.matchAll(/prompts\/preflight\/scripts\/[A-Za-z0-9._-]+\.mjs/g)].map(
+  return [...line.matchAll(/prompts\/preflight\/uni\/scripts\/[A-Za-z0-9._-]+\.mjs/g)].map(
     (match) => match[0]
   );
 }

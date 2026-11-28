@@ -1,0 +1,89 @@
+name: Reusable Open-Source License Check
+
+# AGPL compliance is mostly a promise the repository keeps in its LICENSE file and, where a build
+# is shipped, in a visible source offer. This verifies the LICENSE file is present and matches the
+# declared licence, and optionally that source files carry their SPDX header.
+
+on:
+  workflow_call:
+    inputs:
+      license-id:
+        description: Expected licence family, e.g. AGPL-3.0
+        type: string
+        default: "AGPL-3.0"
+      expected-text:
+        description: Substring the LICENSE file must contain; empty derives it from license-id
+        type: string
+        default: ""
+      check-headers:
+        description: Require the SPDX header in every source file
+        type: boolean
+        default: false
+      header-substring:
+        description: Header text required when check-headers is on
+        type: string
+        default: "SPDX-License-Identifier: AGPL-3.0"
+      source-dirs:
+        description: Comma-separated directories scanned for headers
+        type: string
+        default: "src"
+
+permissions:
+  contents: read
+
+jobs:
+  verify-license:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Verify LICENSE File & Optional Source Headers
+        shell: bash
+        env:
+          LICENSE_ID: ${{ inputs.license-id }}
+          EXPECTED_TEXT: ${{ inputs.expected-text }}
+          CHECK_HEADERS: ${{ inputs.check-headers }}
+          HEADER_STR: ${{ inputs.header-substring }}
+          SRC_DIRS: ${{ inputs.source-dirs }}
+        run: |
+          set -euo pipefail
+          if [ ! -f LICENSE ]; then
+            echo "::error::No LICENSE file at the repository root."
+            exit 1
+          fi
+
+          EXPECTED="$EXPECTED_TEXT"
+          case "$LICENSE_ID" in
+            AGPL-3.0) [ -n "$EXPECTED" ] || EXPECTED="GNU AFFERO GENERAL PUBLIC LICENSE" ;;
+            GPL-3.0)  [ -n "$EXPECTED" ] || EXPECTED="GNU GENERAL PUBLIC LICENSE" ;;
+            MIT)      [ -n "$EXPECTED" ] || EXPECTED="MIT License" ;;
+            Apache-2.0) [ -n "$EXPECTED" ] || EXPECTED="Apache License" ;;
+          esac
+
+          if [ -n "$EXPECTED" ] && ! grep -q "$EXPECTED" LICENSE; then
+            echo "::error::LICENSE does not contain \"$EXPECTED\" (declared $LICENSE_ID)."
+            exit 1
+          fi
+          echo "LICENSE matches $LICENSE_ID."
+
+          if [ "$CHECK_HEADERS" != "true" ]; then
+            echo "Header check disabled."
+            exit 0
+          fi
+
+          MISSING=""
+          for DIR in ${SRC_DIRS//,/ }; do
+            [ -d "$DIR" ] || continue
+            FOUND=$(find "$DIR" -type f \( -name "*.ts" -o -name "*.tsx" -o -name "*.kt" \) \
+              ! -path "*/node_modules/*" ! -name "*.d.ts" -exec grep -L "$HEADER_STR" {} + || true)
+            MISSING="${MISSING}${FOUND}"
+          done
+
+          if [ -n "$MISSING" ]; then
+            echo "::error::Files missing the SPDX header:"
+            echo "$MISSING"
+            exit 1
+          fi
+          echo "Every scanned source file carries the SPDX header."

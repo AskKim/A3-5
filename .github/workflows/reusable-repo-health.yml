@@ -1,0 +1,223 @@
+name: Reusable Weekly Repo-Ops & Health Digest
+
+# One weekly sweep that collects every "is this repository still healthy?" signal and files them as
+# a single issue, updated in place on later runs. Nothing here writes to the repository: the only
+# side effect is the digest issue, and only when there is something to say.
+#
+# Checks:
+#   1. live site uptime      — one request per URL in `site-urls`
+#   2. internal links        — local href/src targets in built HTML resolve (skipped without `dist/`)
+#   3. external references   — URLs in the docs are still reachable (bounded by max-link-checks)
+#   4. Pages source drift    — the Pages branch matches `expected-pages-branch`
+#   5. action pinning        — `uses:` entries pinned to a commit SHA rather than a moving tag
+#   6. dependency digest     — `npm outdated`, reported, never fixed
+
+on:
+  workflow_call:
+    inputs:
+      site-urls:
+        description: JSON array of URLs to probe
+        type: string
+        default: "[]"
+      docs-globs:
+        description: Comma-separated files/directories scanned for external references
+        type: string
+        default: "README.md,CONTRIBUTING.md,docs"
+      expected-pages-branch:
+        description: Branch the Pages site is expected to be served from
+        type: string
+        default: "release"
+      max-link-checks:
+        description: Cap on external URLs checked per run
+        type: number
+        default: 200
+      link-timeout-seconds:
+        description: Per-request timeout for link checks
+        type: number
+        default: 10
+      node-version:
+        description: Node.js version
+        type: string
+        default: "22"
+      issue-label:
+        description: Label applied to the digest issue
+        type: string
+        default: "repo-health"
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: "npm"
+
+      - name: Collect Findings
+        shell: bash
+        env:
+          SITE_URLS: ${{ inputs.site-urls }}
+          DOCS_GLOBS: ${{ inputs.docs-globs }}
+          EXPECTED_PAGES_BRANCH: ${{ inputs.expected-pages-branch }}
+          MAX_LINK_CHECKS: ${{ inputs.max-link-checks }}
+          LINK_TIMEOUT: ${{ inputs.link-timeout-seconds }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -uo pipefail
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const { execSync } = require("child_process");
+            const findings = [];
+            const note = (section, line) => findings.push(`- **${section}:** ${line}`);
+
+            const safe = (cmd) => {
+              try { return execSync(cmd, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }); }
+              catch (err) { return err.stdout ? String(err.stdout) : ""; }
+            };
+
+            const withTimeout = async (url, ms) => {
+              const ac = new AbortController();
+              const t = setTimeout(() => ac.abort(), ms);
+              try {
+                const res = await fetch(url, { method: "HEAD", redirect: "follow", signal: ac.signal });
+                return { ok: res.status < 400, status: res.status };
+              } catch (err) {
+                return { ok: false, status: err.name === "AbortError" ? "timeout" : "unreachable" };
+              } finally { clearTimeout(t); }
+            };
+
+            (async () => {
+              // 1. Live sites.
+              let urls = [];
+              try { urls = JSON.parse(process.env.SITE_URLS || "[]"); } catch { note("site-urls", "input is not valid JSON; skipped"); }
+              for (const url of urls) {
+                const res = await withTimeout(url, Number(process.env.LINK_TIMEOUT) * 1000);
+                if (!res.ok) note("live site", `${url} returned ${res.status}`);
+              }
+
+              // 2. Internal links in built HTML, when a build is present.
+              if (fs.existsSync("dist")) {
+                const html = [];
+                const walk = (dir) => {
+                  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+                    const full = path.join(dir, e.name);
+                    if (e.isDirectory()) walk(full);
+                    else if (e.name.endsWith(".html")) html.push(full);
+                  }
+                };
+                walk("dist");
+                for (const file of html) {
+                  const text = fs.readFileSync(file, "utf8");
+                  const refs = [...text.matchAll(/(?:href|src)="([^"]+)"/g)].map((m) => m[1]);
+                  for (const ref of refs) {
+                    if (/^(?:https?:|mailto:|tel:|data:|#|\/\/)/.test(ref)) continue;
+                    const target = path.resolve("dist", ref.replace(/^\.?\//, "").split(/[?#]/)[0]);
+                    if (ref && !fs.existsSync(target) && !fs.existsSync(path.join(target, "index.html"))) {
+                      note("internal link", `${file} → ${ref}`);
+                    }
+                  }
+                }
+              } else {
+                findings.push("- (note) internal links skipped: no `dist/` in the workspace");
+              }
+
+              // 3. External references in docs.
+              const files = [];
+              const collect = (p) => {
+                if (!fs.existsSync(p)) return;
+                const stat = fs.statSync(p);
+                if (stat.isDirectory()) for (const e of fs.readdirSync(p)) collect(path.join(p, e));
+                else if (/\.(md|markdown)$/i.test(p)) files.push(p);
+              };
+              process.env.DOCS_GLOBS.split(",").map((s) => s.trim()).filter(Boolean).forEach(collect);
+              const external = new Set();
+              for (const file of files) {
+                for (const m of fs.readFileSync(file, "utf8").matchAll(/https?:\/\/[^\s)>\]"'`]+/g)) external.add(m[0]);
+              }
+              const budget = Number(process.env.MAX_LINK_CHECKS) || 0;
+              const checked = [...external].slice(0, budget);
+              let dead = 0;
+              for (const url of checked) {
+                const res = await withTimeout(url, Number(process.env.LINK_TIMEOUT) * 1000);
+                if (!res.ok) { dead += 1; note("dead reference", `${url} (${res.status})`); }
+              }
+              console.log(`Checked ${checked.length} of ${external.size} external URL(s); ${dead} dead.`);
+
+              // 4. Pages source drift.
+              const pages = safe(`gh api repos/${process.env.REPO}/pages 2>/dev/null`);
+              const branch = /"branch"\s*:\s*"([^"]+)"/.exec(pages)?.[1];
+              if (branch && branch !== process.env.EXPECTED_PAGES_BRANCH) {
+                note("Pages source", `serving \`${branch}\`, expected \`${process.env.EXPECTED_PAGES_BRANCH}\``);
+              } else if (!branch) {
+                findings.push("- **Pages source:** unavailable (no Pages site, or the token cannot read settings)");
+              }
+
+              // 5. Action pinning.
+              const wfDir = ".github/workflows";
+              if (fs.existsSync(wfDir)) {
+                for (const name of fs.readdirSync(wfDir).filter((n) => /\.ya?ml$/.test(n))) {
+                  const text = fs.readFileSync(path.join(wfDir, name), "utf8");
+                  for (const m of text.matchAll(/uses:\s*([^\s#]+)/g)) {
+                    const ref = m[1];
+                    if (ref.startsWith("./") || ref.startsWith("docker://")) continue;
+                    const pin = ref.split("@")[1] || "";
+                    if (!/^[0-9a-f]{40}$/.test(pin)) note("action pinning", `${name}: \`${ref}\``);
+                  }
+                }
+              }
+
+              // 6. Dependency digest.
+              const outdated = safe("npm outdated --json --long 2>/dev/null");
+              try {
+                const parsed = JSON.parse(outdated || "{}");
+                const names = Object.keys(parsed);
+                if (names.length) {
+                  findings.push(`- **dependencies:** ${names.length} outdated — ${names.slice(0, 10).join(", ")}${names.length > 10 ? ", …" : ""}`);
+                }
+              } catch { findings.push("- **dependencies:** `npm outdated` did not return JSON"); }
+
+              const body = [
+                "<!-- repo-health-digest -->",
+                `Weekly repository health digest for ${process.env.REPO}.`,
+                "",
+                ...findings,
+              ].join("\n");
+              fs.writeFileSync("/tmp/repo-health.md", body);
+              console.log(`Findings: ${findings.length}`);
+            })().catch((err) => { console.error(err); process.exit(1); });
+          '
+
+      - name: Publish or Update the Digest Issue
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          LABEL: ${{ inputs.issue-label }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          if ! grep -q '^- \*\*' /tmp/repo-health.md; then
+            echo "No findings; no issue filed."
+            exit 0
+          fi
+
+          printf '\n---\nLast checked: %s UTC — [run](%s)\n' "$(date -u +%Y-%m-%dT%H:%MZ)" "$RUN_URL" >> /tmp/repo-health.md
+          EXISTING=$(gh issue list --repo "$REPO" --state open --search 'repo-health-digest in:body' --json number --jq '.[0].number // empty')
+
+          if [ -n "$EXISTING" ]; then
+            gh issue comment "$EXISTING" --repo "$REPO" --body-file /tmp/repo-health.md
+            echo "Updated issue #${EXISTING}."
+          else
+            gh label create "$LABEL" --repo "$REPO" --color "0e8a16" --description "Weekly repository health digest" --force >/dev/null 2>&1 || true
+            gh issue create --repo "$REPO" --title "Repository health digest" --label "$LABEL" --body-file /tmp/repo-health.md
+          fi

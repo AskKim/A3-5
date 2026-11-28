@@ -3,17 +3,13 @@
   "active_branch": "main",
   "target_version": "0.1.0-alpha.3",
   "resume_cursor": null,
-  "phase_a_scope_hash": "46d28b07adbd35ea9b2545673cab53f6e13e3e682e91fe714c4e1c73a3787d5a",
-  "ai_studio_status": "completed",
-  "ai_studio_completed_at": "2026-11-28T15:03:11Z",
-  "ai_studio_commit_sha": "db98f342ed7457820bac22534d3e3294dd88de86",
-  "improvement_log_anchor": {
-    "file": "CHANGELOG.md",
-    "top_heading": "# Changelog",
-    "line_count": 26
-  },
-  "antigravity_status": "completed",
-  "antigravity_completed_at": "2026-11-28T14:29:46Z",
+  "phase_a_scope_hash": null,
+  "ai_studio_status": "pending",
+  "ai_studio_completed_at": null,
+  "ai_studio_commit_sha": null,
+  "improvement_log_anchor": null,
+  "antigravity_status": "pending",
+  "antigravity_completed_at": null,
   "history": [
     {
       "step_id": "seed-handshake",
@@ -292,7 +288,7 @@
       "status": "completed",
       "completed_at": "2026-11-28T14:21:53Z",
       "touched_files": [
-        "prompts/preflight/scripts/preflight-lint.mjs"
+        "prompts/preflight/uni/scripts/preflight-lint.mjs"
       ]
     },
     {
@@ -446,7 +442,7 @@
       "status": "completed",
       "completed_at": "2026-11-28T14:29:35Z",
       "touched_files": [
-        "prompts/preflight/scripts/preflight-lint.mjs"
+        "prompts/preflight/uni/scripts/preflight-lint.mjs"
       ]
     },
     {

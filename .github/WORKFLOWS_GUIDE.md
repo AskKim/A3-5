@@ -107,7 +107,7 @@ CI runs a subset of `npm run verify`: the registry, prompt, module, Android and 
 
 ### 9. Preflight CI (`preflight.yml`) — *Preflight Manifest & Context Verification*
 - **When to use it:** Runs automatically on pushes and Pull Requests, or manually via **Run workflow** with optional `branch`, `version`, and `dry_run` inputs.
-- **What it checks:** Validates `prompts/preflight/manifest/preflight.manifest.json` against its JSON Schema (`ajv`), regenerates preflight wiring/TOC outputs (`gen-preflight.mjs`), and executes `preflight-run-context.mjs`.
+- **What it checks:** Validates `prompts/preflight/uni/manifest/preflight.manifest.json` against its JSON Schema (`ajv`), regenerates preflight wiring/TOC outputs (`gen-preflight.mjs`), and executes `preflight-run-context.mjs`.
 
 ---
 

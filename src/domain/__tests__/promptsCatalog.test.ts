@@ -17,61 +17,107 @@ import {
 } from '../promptsCatalog';
 
 describe('promptsCatalog — /prompts/ inventory, protection flags & active/archived split', () => {
-  it('verifies all repository prompts live in root /prompts/ with DO_NOT_REMOVE_WITHOUT_CONFIRMATION', () => {
+  it('lists every prompt in the /prompts tree, including the preflight step library', () => {
     const promptsDir = path.resolve(process.cwd(), 'prompts');
-    const filenames = fs
-      .readdirSync(promptsDir)
-            .filter((name) => {
-        if (name.startsWith('.')) return false;
-        const fullPath = path.join(promptsDir, name);
-        try {
-          return fs.lstatSync(fullPath).isFile();
-        } catch {
-          return false;
-        }
-      })
-      .sort();
-
-    expect(filenames).toEqual([
-      'core_hygiene.md',
-      'fix_error_log_prompt.md',
-      'master_system_prompt.md',
-      'master_system_prompt_old_v1.md',
-      'master_system_prompt_old_v2.md',
-      'master_system_prompt_old_v4.md',
-      'resume_backlog_plan_prompt.md',
-      'start_new_backlog_prompt.md',
-    ]);
 
     const filesByPath: Record<string, string> = {};
-    for (const name of filenames) {
-      filesByPath[`/prompts/${name}`] = fs.readFileSync(path.join(promptsDir, name), 'utf8');
-    }
+    const collect = (dir: string, prefix: string): void => {
+      for (const name of fs.readdirSync(dir)) {
+        if (name.startsWith('.')) continue;
+        const fullPath = path.join(dir, name);
+        const relativePath = `${prefix}/${name}`;
+        if (fs.lstatSync(fullPath).isDirectory()) {
+          collect(fullPath, relativePath);
+          continue;
+        }
+        if (name.toLowerCase().endsWith('.md')) {
+          filesByPath[relativePath] = fs.readFileSync(fullPath, 'utf8');
+        }
+      }
+    };
+    collect(promptsDir, 'prompts');
 
     const manifest = buildPromptsCatalogManifest(filesByPath, '2026-11-18T10:00:00.000Z');
     expect(manifest.folderPath).toBe('/prompts');
-    expect(manifest.entries).toHaveLength(8);
     expect(isValidPromptsManifest(manifest)).toBe(true);
 
-    for (const entry of manifest.entries) {
+    const paths = manifest.entries.map((entry) => entry.relativePath);
+
+    expect(paths).toEqual(
+      expect.arrayContaining([
+        'prompts/fix_error_log_prompt.md',
+        'prompts/master_system_prompt.md',
+        'prompts/master_system_prompt_old_v1.md',
+        'prompts/master_system_prompt_old_v2.md',
+        'prompts/master_system_prompt_old_v4.md',
+        'prompts/resume_backlog_plan_prompt.md',
+        'prompts/start_new_backlog_prompt.md',
+        'prompts/preflight/uni/human-review-needed.md',
+        'prompts/preflight/uni/pf-launcher-uni.md',
+        'prompts/preflight/uni/pf-release-uni.md',
+        'prompts/preflight/uni/run/a11y-check.md',
+        'prompts/preflight/uni/run/a11y.md',
+        'prompts/preflight/uni/run/ai.md',
+        'prompts/preflight/uni/run/audit.md',
+        'prompts/preflight/uni/run/backup-check.md',
+        'prompts/preflight/uni/run/backup-setup.md',
+        'prompts/preflight/uni/run/ci-guide.md',
+        'prompts/preflight/uni/run/ci-setup.md',
+        'prompts/preflight/uni/run/core-hygiene.md',
+        'prompts/preflight/uni/run/crawl-guide.md',
+        'prompts/preflight/uni/run/crawl-setup.md',
+        'prompts/preflight/uni/run/guardrails.md',
+        'prompts/preflight/uni/run/modularity-check.md',
+        'prompts/preflight/uni/run/release-check.md',
+        'prompts/preflight/uni/run/release-plan.md',
+        'prompts/preflight/uni/run/reusability-check.md',
+        'prompts/preflight/uni/run/scripts-lint-setup.md',
+        'prompts/preflight/uni/run/seed-handshake.md',
+        'prompts/preflight/uni/run/ver-update.md',
+      ])
+    );
+    expect(paths).toHaveLength(29);
+
+    // Readmes, the pristine launcher template and the JSON schema doc are not prompts.
+    expect(paths.some((entryPath) => entryPath.includes('/read/'))).toBe(false);
+    expect(paths.some((entryPath) => entryPath.includes('/templates/'))).toBe(false);
+    expect(paths).not.toContain('prompts/preflight/uni/pf-launcher-uni-readme.md');
+    expect(paths).not.toContain('prompts/preflight/uni/pf-launcher-uni-wiring.md');
+    expect(paths).not.toContain('prompts/preflight/uni/handoff-state.schema.json.md');
+
+    const rootPrompts = manifest.entries.filter(
+      (entry) => !entry.relativePath.slice('prompts/'.length).includes('/')
+    );
+    expect(rootPrompts).toHaveLength(7);
+    for (const entry of rootPrompts) {
       expect(entry.protectedDoNotRemove).toBe(true);
       expect(entry.protectionFlag).toBe('DO_NOT_REMOVE_WITHOUT_CONFIRMATION');
-      expect(entry.relativePath).toBe(`prompts/${entry.filename}`);
       expect(entry.summary.length).toBeGreaterThan(20);
     }
 
+    const stepPrompts = manifest.entries.filter((entry) =>
+      entry.relativePath.startsWith('prompts/preflight/uni/run/')
+    );
+    expect(stepPrompts).toHaveLength(19);
+    for (const entry of stepPrompts) {
+      expect(entry.title.length).toBeGreaterThan(3);
+      expect(entry.summary.length).toBeGreaterThan(20);
+      // Summaries come from the step's Purpose / human brief, never its metadata header.
+      expect(entry.summary).not.toMatch(/^\*\*?Last Updated/i);
+      expect(entry.whenToUse).toContain('Preflight step');
+    }
+
+    expect(
+      manifest.entries.find((entry) => entry.relativePath === 'prompts/preflight/uni/run/core-hygiene.md')
+        ?.title
+    ).toBe('Core Hygiene & PII Check');
+
     const { active, archived } = partitionPromptsByStatus(manifest.entries);
-    expect(active.map((e) => e.filename)).toEqual([
-      'master_system_prompt.md',
-      'start_new_backlog_prompt.md',
-      'resume_backlog_plan_prompt.md',
-      'fix_error_log_prompt.md',
-      'core_hygiene.md',
-    ]);
-    expect(archived.map((e) => e.filename)).toEqual([
-      'master_system_prompt_old_v4.md',
-      'master_system_prompt_old_v2.md',
-      'master_system_prompt_old_v1.md',
+    expect(active).toHaveLength(26);
+    expect(archived.map((e) => e.relativePath)).toEqual([
+      'prompts/master_system_prompt_old_v4.md',
+      'prompts/master_system_prompt_old_v2.md',
+      'prompts/master_system_prompt_old_v1.md',
     ]);
   });
 

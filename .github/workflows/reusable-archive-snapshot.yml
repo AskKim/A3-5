@@ -1,0 +1,72 @@
+name: Reusable Archive Snapshot
+
+# Tags a timestamped pointer at a branch head and prunes all but the newest N. Writes tags, so the
+# caller has to grant `contents: write`; `dry-run: true` prints the tags it would create and prune.
+
+on:
+  workflow_call:
+    inputs:
+      source-branch:
+        description: Branch to snapshot
+        type: string
+        default: "main"
+      prefix:
+        description: Tag prefix for snapshots
+        type: string
+        default: "archive/"
+      keep-count:
+        description: How many snapshots to keep
+        type: number
+        default: 10
+      dry-run:
+        description: Print the planned tags without creating or deleting any
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create Timestamped Snapshot Tag & Prune Old Snapshots
+        shell: bash
+        env:
+          SRC: ${{ inputs.source-branch }}
+          PREFIX: ${{ inputs.prefix }}
+          KEEP: ${{ inputs.keep-count }}
+          DRY_RUN: ${{ inputs.dry-run }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin "$SRC" --tags
+          STAMP=$(date -u +"%Y%m%d-%H%M%S")
+          TAG="${PREFIX}${STAMP}"
+
+          mapfile -t EXISTING < <(git tag -l "${PREFIX}*" | sort -r)
+          PRUNE=()
+          if [ "${#EXISTING[@]}" -ge "$KEEP" ]; then
+            PRUNE=("${EXISTING[@]:$((KEEP - 1))}")
+          fi
+
+          echo "Snapshot tag: ${TAG}"
+          if [ "${#PRUNE[@]}" -gt 0 ]; then
+            printf 'Would prune: %s\n' "${PRUNE[@]}"
+          fi
+
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "dry-run: nothing created or deleted."
+            exit 0
+          fi
+
+          git tag "$TAG" "origin/$SRC"
+          git push origin "$TAG"
+          for OLD in "${PRUNE[@]}"; do
+            git push origin ":refs/tags/${OLD}" || true
+          done

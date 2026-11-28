@@ -1,0 +1,185 @@
+name: Reusable Docs & Inventory Sync
+
+# Regenerates the generated inventory block of an architecture document and checks that the
+# documentation's own relative links resolve.
+#
+# The block is rewritten only between its markers. Without markers the workflow prints the block it
+# would write instead of inventing a section in someone's document. `commit-changes: false` is the
+# safe mode: the diff is printed and nothing is pushed.
+
+on:
+  workflow_call:
+    inputs:
+      source-dirs:
+        description: Comma-separated directories to inventory
+        type: string
+        default: "src,android-wrapper"
+      architecture-doc:
+        description: Document holding the generated block
+        type: string
+        default: "docs/ARCHITECTURE.md"
+      marker:
+        description: Marker stem; the block sits between <!-- AUTO-DOC:<marker>:start --> and :end
+        type: string
+        default: "inventory"
+      manifest-path:
+        description: Web manifest to summarise; skipped when missing
+        type: string
+        default: "public/manifest.webmanifest"
+      docs-globs:
+        description: Comma-separated files/directories whose relative links are checked
+        type: string
+        default: "README.md,CONTRIBUTING.md,docs"
+      commit-changes:
+        description: Push the regenerated block; false prints the diff instead
+        type: boolean
+        default: false
+      node-version:
+        description: Node.js version
+        type: string
+        default: "22"
+
+# Write access is requested because the commit path needs it; nothing is pushed unless the caller
+# passes `commit-changes: true`, and the job is unwired until a caller decides that.
+permissions:
+  contents: write
+
+jobs:
+  docs-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+
+      - name: Check Documentation Relative Links
+        shell: bash
+        env:
+          DOCS_GLOBS: ${{ inputs.docs-globs }}
+        run: |
+          set -euo pipefail
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const files = [];
+            const collect = (p) => {
+              if (!fs.existsSync(p)) return;
+              if (fs.statSync(p).isDirectory()) for (const e of fs.readdirSync(p)) collect(path.join(p, e));
+              else if (/\.(md|markdown)$/i.test(p)) files.push(p);
+            };
+            process.env.DOCS_GLOBS.split(",").map((s) => s.trim()).filter(Boolean).forEach(collect);
+
+            const broken = [];
+            for (const file of files) {
+              const text = fs.readFileSync(file, "utf8");
+              for (const m of text.matchAll(/\[[^\]]*\]\(([^)\s]+)\)/g)) {
+                const target = m[1];
+                if (/^(?:[a-z]+:|#|\/)/i.test(target)) continue;
+                const bare = target.split("#")[0];
+                if (!bare) continue;
+                if (!fs.existsSync(path.resolve(path.dirname(file), bare))) broken.push(`${file} -> ${target}`);
+              }
+            }
+            if (broken.length) {
+              console.error(`Broken relative links:\n${broken.join("\n")}`);
+              process.exit(1);
+            }
+            console.log(`Checked ${files.length} document(s); relative links resolve.`);
+          '
+
+      - name: Regenerate the Inventory Block
+        shell: bash
+        env:
+          SOURCE_DIRS: ${{ inputs.source-dirs }}
+          DOC: ${{ inputs.architecture-doc }}
+          MARKER: ${{ inputs.marker }}
+          MANIFEST: ${{ inputs.manifest-path }}
+        run: |
+          set -euo pipefail
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+
+            const dirs = process.env.SOURCE_DIRS.split(",").map((s) => s.trim()).filter(Boolean);
+            const rows = [];
+            for (const dir of dirs) {
+              if (!fs.existsSync(dir)) { rows.push(`| \`${dir}/\` | missing | 0 | 0 |`); continue; }
+              let files = 0;
+              let lines = 0;
+              const walk = (p) => {
+                for (const e of fs.readdirSync(p, { withFileTypes: true })) {
+                  const full = path.join(p, e.name);
+                  if (e.isDirectory()) walk(full);
+                  else if (/\.(ts|tsx|kt|java|js)$/.test(e.name)) {
+                    files += 1;
+                    lines += fs.readFileSync(full, "utf8").split("\n").length;
+                  }
+                }
+              };
+              walk(dir);
+              rows.push(`| \`${dir}/\` | present | ${files} | ${lines} |`);
+            }
+
+            let manifestLine = "";
+            if (fs.existsSync(process.env.MANIFEST)) {
+              try {
+                const manifest = JSON.parse(fs.readFileSync(process.env.MANIFEST, "utf8"));
+                manifestLine = `\nManifest: \`${manifest.name ?? "unknown"}\` short name \`${manifest.short_name ?? "unknown"}\`, ${(manifest.icons || []).length} icon(s), display \`${manifest.display ?? "unknown"}\`.`;
+              } catch {
+                manifestLine = `\nManifest: \`${process.env.MANIFEST}\` is not valid JSON.`;
+              }
+            }
+
+            const block = [
+              "| Directory | Present | Source files | Lines |",
+              "| --- | --- | --- | --- |",
+              ...rows,
+            ].join("\n") + manifestLine;
+
+            const doc = process.env.DOC;
+            const start = `<!-- AUTO-DOC:${process.env.MARKER}:start -->`;
+            const end = `<!-- AUTO-DOC:${process.env.MARKER}:end -->`;
+            fs.writeFileSync("/tmp/inventory.md", block + "\n");
+
+            if (!fs.existsSync(doc)) {
+              console.log(`No ${doc}; block printed below.`);
+              console.log(block);
+              process.exit(0);
+            }
+            const text = fs.readFileSync(doc, "utf8");
+            const s = text.indexOf(start);
+            const e = text.indexOf(end);
+            if (s === -1 || e === -1 || e < s) {
+              console.log(`No ${start} / ${end} markers in ${doc}; nothing rewritten. Would write:\n${block}`);
+              process.exit(0);
+            }
+            const next = `${text.slice(0, s + start.length)}\n${block}\n${text.slice(e)}`;
+            fs.writeFileSync(doc, next);
+            console.log(`Rewrote the ${process.env.MARKER} block in ${doc}.`);
+          '
+
+      - name: Report or Commit
+        shell: bash
+        env:
+          COMMIT: ${{ inputs.commit-changes }}
+          DOC: ${{ inputs.architecture-doc }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- "$DOC"; then
+            echo "Docs already current."
+            exit 0
+          fi
+          git --no-pager diff -- "$DOC"
+          if [ "$COMMIT" != "true" ]; then
+            echo "commit-changes is false; diff shown, nothing pushed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$DOC"
+          git commit -m "docs: regenerate the inventory block"
+          git push

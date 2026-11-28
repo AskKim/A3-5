@@ -57,10 +57,10 @@ jobs:
         run: npm run preflight:lint
 
       - name: Validate preflight manifest
-        run: node prompts/preflight/scripts/gen-preflight.mjs
+        run: node prompts/preflight/uni/scripts/gen-preflight.mjs
 
       - name: Run Preflight Context Check
         env:
           TARGET_BRANCH: ${{ github.event.inputs.branch || github.ref_name }}
           TARGET_VERSION: ${{ github.event.inputs.version || '0.1.0-alpha.3' }}
-        run: node prompts/preflight/scripts/preflight-run-context.mjs --branch "$TARGET_BRANCH" --version "$TARGET_VERSION" --dry-run
+        run: node prompts/preflight/uni/scripts/preflight-run-context.mjs --branch "$TARGET_BRANCH" --version "$TARGET_VERSION" --dry-run

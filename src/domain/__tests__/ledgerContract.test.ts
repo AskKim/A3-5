@@ -73,7 +73,7 @@ const contractPrompt: PromptChangeEntry = {
 
 const firstPromptVersion: PromptChangeEntry = {
   id: 'PRM-009',
-  promptFile: 'prompts/preflight/run-uni/modularity-check.md',
+  promptFile: 'prompts/preflight/uni/run/modularity-check.md',
   title: 'A first kept prompt version needs no Supersedes line',
   category: 'architecture-audit',
   lifecycle: 'active',

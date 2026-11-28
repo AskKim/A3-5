@@ -35,9 +35,6 @@ jobs:
   guard:
     if: ${{ github.event_name == 'pull_request' }}
     uses: ./.github/workflows/reusable-repo-guard.yml
-    with:
-      check-android: true
-      auto-format: false
 
   build:
     needs: changes
@@ -74,3 +71,26 @@ jobs:
     uses: ./.github/workflows/reusable-android-apk.yml
     with:
       artifact-name: android-debug-trial
+
+  # Scoped to the backup/import/export suites: the full `npm test` run already happens in ci.yml,
+  # so this job exists to name a round-trip regression, not to run the unit suite twice.
+  roundtrip:
+    needs: changes
+    if: ${{ needs.changes.outputs.web == 'true' }}
+    uses: ./.github/workflows/reusable-roundtrip-test.yml
+    with:
+      test-command: npm test -- resilienceAndUniversalImport postImportHardening syncAndExports backupVault crmReportsAndBackupSanitization
+
+  # Advisory while the glob is still broad: any edit under src/storage trips it, and most of those
+  # are refactors rather than schema changes. Flip `advisory: false` once the glob is narrowed.
+  schema-guard:
+    if: ${{ github.event_name == 'pull_request' }}
+    uses: ./.github/workflows/reusable-schema-guard.yml
+    with:
+      version-file: src/storage/webSqliteAdapter.ts
+      advisory: true
+
+  license-check:
+    uses: ./.github/workflows/reusable-license-check.yml
+    with:
+      license-id: AGPL-3.0
