@@ -23,7 +23,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (110 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (117 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -40,7 +40,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (174)
+## Logged Improvements (181)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3348,3 +3348,111 @@ Status:     active
 1. Keep reminder biology out of Kotlin: the shell receives absolute fire instants, never lead-day rules.
 2. POST_NOTIFICATIONS is the only permission the wrapper may add; verify:android fails on anything else, deliberately.
 3. If incoming files ever need to exceed the 4 MiB base64 cap, add a same-origin staging route in PedigreeAssetPathHandler rather than raising the cap.
+
+## 2026-11-28 — Cover the Crash Logger Boot Wiring and Memory Sampler
+Why:        IMP-174 covered everything the crash logger does once an entry exists, but the one call that starts it — `installGlobalCrashHandlers()` in `src/main.tsx` — and the heap sampler it schedules were never executed in CI, so a broken listener registration or a wrong threshold would only show up in a tab that was already crashing.
+Changed:    `vitest.config.ts`, `src/storage/__tests__/crashLoggerGlobals.test.ts`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `vitest.config.ts` must contain `statements: 62`, `branches: 52`, `functions: 49`, `lines: 64` — *This entry carries the current numeric floors; without them the boot-wiring suite could be deleted while the gate still passed at the old, lower numbers.*
+- `src/storage/__tests__/crashLoggerGlobals.test.ts` must contain `installGlobalCrashHandlers`, `'unhandledrejection'`, `pedigree_session_heartbeat_v1` — *The install call, the rejection listener and the heartbeat key are the three pieces that prove this suite exercises the boot path rather than the helpers alongside it.*
+
+**Restoration Playbook if Overwritten:**
+1. `handlersInstalled` is module state, so the install can only happen once per module instance: keep these tests in their own file (each file gets a fresh registry) and call `installGlobalCrashHandlers()` from `beforeEach` — every call after the first is the early return being asserted.
+2. Spy on `console.error`/`console.warn` before the first install: the logger binds the originals at install time, so a later spy is never called and the captured output lands in the test report.
+3. jsdom reports no `performance.memory` and no `navigator.storage`, so stub both with `Object.defineProperty`. The quiet verbose snapshot is throttled to five minutes, so advance `Date.now` between tests or only the first quiet sample is recorded.
+4. Clear the intervals with `markCleanSessionExit()` after the file; the heartbeat and memory watchdogs are real `setInterval` handles otherwise.
+
+## 2026-11-28 — Folder READMEs Are Gated, Starting With `src/utils`
+Why:        The layer READMEs are the map a reuser reads before extracting anything, and nothing kept them honest: `src/utils` had no README at all, a README could silently omit a module or cite a file that had been moved, and the reminders barrel sent readers to a `src/storage/reminderScheduler.ts` and a `src/app/ports/reminders.tsx` that did not exist on this branch yet.
+Changed:    `src/utils/README.md`, `scripts/verify-readmes.ts`, `scripts/README.md`, `package.json`, `.github/workflows/ci.yml`, `src/features/reminders/index.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/verify-readmes.ts` must contain `never named`, `exists in no folder`, `TEST_FILE`, `ELISION` — *Both failure modes and the two leniencies are the whole gate: dropping any of them lets a README silently lose a module or cite a moved file.*
+- `package.json` must contain `"verify:readmes": "tsx scripts/verify-readmes.ts"`, `npm run verify:readmes` — *A gate without an npm entry point is not run by anyone, and it must stay chained into the umbrella `verify` command.*
+- `.github/workflows/ci.yml` must contain `npm run verify:readmes` — *CI must run the README gate too, or the local umbrella is the only place that notices README drift.*
+- `src/utils/README.md` must contain `webFileActions.ts`, `webPdfActions.ts`, `swap boundary`, `utils: ['engine']` — *The import rule and the two swap files are the facts a reuser cannot infer from the code, which is why the README exists at all.*
+- `src/features/reminders/index.ts` must contain `Delivery belongs`, `IMP-170` — *The header must keep scheduling and delivery apart and point at the entry that records the split; a barrel that claims delivery is a trap for the next person wiring a channel.*
+
+**Restoration Playbook if Overwritten:**
+1. Numbered elisions need the same prefix on both sides (`part-01.ts` … `part-05.ts`); a mismatched prefix is not expanded, and the modules it hid then fail as `never named`.
+2. Citations of `*.test.ts(x)` are exempt by design: folder READMEs point at tests that live in another layer (the features and registry READMEs both do).
+3. The gate only checks folders that already ship a README; requiring a README for every layer is the wider follow-up recorded as IMP-178.
+4. If a README fails as never naming a module, add the module name to the README — never exempt the file in the gate.
+
+## 2026-11-28 — Every Layer Ships a README
+Why:        IMP-177 only checked folders that already shipped a README, so `src/domain`, `src/app`, `src/components`, `src/hooks` and `src/native` — the half of the tree a contributor actually edits — had no map at all, and a citation could be satisfied by a copy sitting in `docs/archive/`.
+Changed:    `src/domain/README.md`, `src/app/README.md`, `src/components/README.md`, `src/hooks/README.md`, `src/native/README.md`, `src/hooks/barnStore/README.md`, `src/storage/README.md`, `scripts/verify-readmes.ts`, `scripts/README.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/verify-readmes.ts` must contain `every layer documents the modules it owns`, `'docs',`, `is a layer with no README.md` — *The per-layer requirement and the source-only owned set are the two things that stop the covered half of the tree shrinking back to a handful of folders.*
+- `src/domain/README.md` must contain `models.ts`, `upgradeGate.ts`, `improvements/README.md` — *The purchase record, the release gate and the registry pointer are the pieces a reuser needs first; losing them makes the domain map useless.*
+- `src/app/README.md` must contain `pedigreeAppWiring.ts`, `ports/` — *The wiring module and the ports boundary are the whole point of the app layer; without them the README would not describe a composition root.*
+- `src/components/README.md` must contain `HerdScreen.tsx`, `ui-storage-coupling-budget.json` — *The screen catalog and the UI coupling budget are what keep components presentational instead of quietly reaching into storage.*
+- `src/hooks/README.md` must contain `useBarnStore.ts`, `barnStore/README.md` — *The hook is the only public surface and the slices have their own README; a reader must be sent to both.*
+- `src/native/README.md` must contain `pedigreeBridge.ts`, `Correlated replies` — *The bridge module and the request/reply correlation rule are the contract the wrappers implement.*
+
+**Restoration Playbook if Overwritten:**
+1. The layer list is derived from the directories in `src/`, so a new layer is covered the moment it exists — no list to update.
+2. Each catalog line mirrors the module's `PART 1 — FOR HUMANS` header, so `verify:dual-audience` and a reader see the same sentence.
+3. If a layer README fails as never naming a module, add the module to the catalog; never add the folder to an exemption.
+
+## 2026-11-28 — Honour ?route= Deep Links and Ship Matching App Shortcuts
+Why:        QR codes, app shortcuts and share targets all emit a ?route= deep link, but the app parsed it and then landed on the pinned species anyway — so every outward link silently went to the wrong screen.
+Changed:    `src/domain/deepLinkRoutes.ts`, `src/domain/__tests__/deepLinkRoutes.test.ts`, `src/hooks/useBarnStore.ts`, `vite.config.ts`, `android-wrapper/app/src/main/AndroidManifest.xml`, `android-wrapper/app/src/main/res/xml/shortcuts.xml`, `android-wrapper/app/src/main/res/values/strings.xml`, `android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/MainActivity.kt`, `docs/plans/handoff-platform-capabilities.yaml`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`, `MODULES.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/deepLinkRoutes.ts` must contain `DEEP_LINKABLE_ROUTE_NAMES`, `resolveDeepLinkableRouteName` — *One allowlist, one guard: a second list in the shell or in the manifest is how the two drift apart and a shortcut starts opening a screen that no longer exists.*
+- `src/hooks/useBarnStore.ts` must contain `resolveDeepLinkableRouteName` — *If the boot branch stops consulting the guard, ?route= silently falls back to the pinned landing screen again — the exact bug this entry fixes.*
+- `android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/MainActivity.kt` must contain `ACTION_OPEN_ROUTE`, `DEEP_LINKABLE_ROUTES` — *The shell must validate before it forwards: an unchecked route string reaches the WebView as a query the app may not understand.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the Kotlin DEEP_LINKABLE_ROUTES set in step with the TypeScript list; both carry a comment saying so.
+2. Adding a route here means it must render with nothing preselected. Animal/cage/chore screens belong in the id-parameter branch, not this list.
+
+## 2026-11-28 — Cover the Import & Export Hub Backup and Restore Paths
+Why:        The hub is where a breeder gets their barn out of the app and back in again, yet only the CSV exporter had ever executed: the JSON and ZIP downloads, the raw SQLite export, the encryption guard and the restore preview/confirm path were all untested, and a wrong filename or a wrong merge mode there loses or overwrites real records.
+Changed:    `vitest.config.ts`, `src/components/__tests__/importExportHubBackupRestore.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'`, `'src/storage/**'` — *The newest entry owns the numbers so a later ratchet does not break this one; the shape check keeps the per-area threshold block itself from being deleted.*
+- `src/components/__tests__/importExportHubBackupRestore.render.test.tsx` must contain `downloadTextChunks`, `inspectBackupArchiveOffThread`, `Confirm & Merge Into Barn` — *The chunk downloader, the inspection worker and the confirm control are the three seams that make this a test of the hub contract rather than of the download or restore implementations.*
+
+**Restoration Playbook if Overwritten:**
+1. The hub renders one hidden file input per import route; the merge input is the first, the replace input the second. Fire `change` with a `File` built from real bytes so the handler reaches `readBlobAsText`.
+2. Mock `offThreadWorkerClient` through `importOriginal` and override only the ZIP builders and `inspectBackupArchiveOffThread`: the nested importer and vault panels import the rest of that module and break on a partial mock.
+3. jsdom reports a low-memory device, so a complete-archive click first shows the caution alert — click `Try .ZIP Export Anyway` before asserting the temp-OPFS download.
+4. This repo has no jest-dom matchers: assert `(await screen.findByRole("status")).textContent` rather than `toHaveTextContent`.
+
+## 2026-11-28 — Say Which Plan a Chat Is Actually Working On
+Why:        Several chats share one repo and one docs/plans directory. A PENDING list that cannot tell "nobody is on this" from "someone is mid-flight" makes it impossible to know which handoff is safe to pick up.
+Changed:    `GEMINI.md`, `prompts/master_system_prompt.md`, `scripts/verify-plans.ts`, `docs/plans/handoff-platform-capabilities.yaml`, `IMPROVEMENTS.md`, `MODULES.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/verify-plans.ts` must contain `HELD_BY`, `held_by` — *The hold marker is only worth trusting if a malformed one fails a gate; otherwise a typo silently returns a claimed plan to PENDING.*
+- `GEMINI.md` must contain `HELD:`, `held_by:` — *The status block is generated from this rule, not from memory: losing the HELD bullet loses the subsection on every future turn.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the HELD line conditional — printing an empty HELD: on every turn defeats its purpose.
+2. A finished plan is deleted, not marked: a hold on a file with no open steps is a gate failure.
+
+## 2026-11-28 — Cover the Species Hub Blocks, Chore Views and Breeding Shortcuts
+Why:        The species hub is the screen a breeder opens every morning, and the parts that were never executed are the parts they touch first: reordering the module cards, switching the chore list to the scheduler, and marking a palpation or a birth straight from the chore row. A regression in any of those silently removes a checkoff the whole task cascade depends on.
+Changed:    `vitest.config.ts`, `src/components/__tests__/speciesDashboardHub.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `vitest.config.ts` must contain `statements: 39`, `branches: 31`, `functions: 26`, `lines: 41` — *This entry carries the current component floors; without them the hub suite could be deleted while the gate still passed at the old, lower numbers.*
+- `src/components/__tests__/speciesDashboardHub.render.test.tsx` must contain `Chore view mode`, `Record `, `onReorderHubBlocks` — *The view-mode trap (no list filter while the scheduler is shown), the birth tray control and the drag reorder callback are the three seams that make this a test of the hub contract rather than a mount smoke test.*
+
+**Restoration Playbook if Overwritten:**
+1. The Gantt child is mocked at `../BarnSchedulerGantt`: the boundary under test is the lazy/Suspense wrapper handing it the hub task list, and the scheduler has its own suites.
+2. jsdom has no layout engine, so `Element.prototype.scrollIntoView` is stubbed once for the calendar-highlight test instead of wrapping it in a cast.
+3. The feed block heading is `Feed Inventory & Lot Ledger (n)` while its reorder group says `Feed & Lot Ledger` — address the section by the heading and the arrows by the group label.
+4. Two `Add Testing Data` buttons exist on an empty hub (the ready card and the settings section); take the first rather than assuming a unique name.

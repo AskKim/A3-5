@@ -407,8 +407,32 @@ export default defineConfig(() => {
           background_color: '#141814',
           display: 'standalone',
           // Installed Android/desktop launches reuse the running window instead of stacking duplicates.
+          // Long-press targets on an installed app. Each url uses the same `?route=` deep link the
+          // QR codes already emit, so a shortcut lands on a workspace instead of the landing screen.
+          shortcuts: [
+            {
+              name: 'Open dashboard',
+              short_name: 'Dashboard',
+              url: './?route=dashboard',
+              icons: [{ src: 'pedigree-192x192.png', sizes: '192x192', type: 'image/png' }],
+            },
+            {
+              name: 'Open herd',
+              short_name: 'Herd',
+              url: './?route=herd',
+              icons: [{ src: 'pedigree-192x192.png', sizes: '192x192', type: 'image/png' }],
+            },
+            {
+              name: 'Import or export',
+              short_name: 'Files',
+              url: './?route=importExport',
+              icons: [{ src: 'pedigree-192x192.png', sizes: '192x192', type: 'image/png' }],
+            },
+          ],
           display_override: ['standalone'],
           launch_handler: { client_mode: 'navigate-existing' },
+          // Installed-app links (QR codes, shortcut urls) stay inside the app instead of a browser tab.
+          handle_links: 'preferred',
           orientation: 'any',
           scope: './',
           start_url: './',

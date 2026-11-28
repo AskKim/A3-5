@@ -15,12 +15,16 @@ Whenever project rules (`GEMINI.md`, `AGENTS.md`, or `prompts/master_system_prom
 - Check `docs/plans/` (excluding `suggestions-backlog.md`) for `handoff-*.yaml`, `plan-*.yaml`, `handoff.yaml`, or an active `*.md` plan with `[WIP]`/`[TODO]` or uncompleted steps.
 - Output **names only** — no `docs/plans/` prefix, no extension, no goal text — one comma-separated line per status right after `ALIGNED` (never at the end), with a name for **every** open file:
   - files with open steps — `PENDING: handoff-<topic>, plan-<topic>`
+  - files with open steps **and** a top-level `held_by: <label>` — `HELD: handoff-<topic> (<label>)`. A held file is actively being worked by the chat that claimed it, so it never also appears on `PENDING:`; `HELD` wins.
   - files present with no open steps — `EXISTING INCOMPLETE: handoff-<topic>, plan-<topic>`
+- Omit the `HELD:` line entirely when nothing is held (that line is what makes the status cost tokens).
 - Never name just one: after scanning **all** `handoff-*.yaml` files, finishing the one you are working in says nothing about the rest.
 - Every name on the `EXISTING INCOMPLETE:` line is finished work sitting in the tree: delete that file in the same run (report `Cleared: <file>`) instead of listing it again next time. Keep one only when the owner explicitly said to keep it.
 - Only when `docs/plans/` holds no `handoff-*`/`plan-*` file at all, output ONE compact line right after `ALIGNED`:
   `NO PENDING WORK`
-- Example: `ALIGNED` / `PENDING: handoff-modularity-reusability` / `EXISTING INCOMPLETE: handoff-barn-store-improvements`.
+- Claiming rules: when you begin work in a plan another chat could pick up, add `held_by: <short-kebab-label>` (a-z, 0-9, dash) as a top-level key; drop it in the run that finishes, abandons or hands off the plan, so it returns to `PENDING:`. One label per file; unlrelated files may share one.
+- `verify:plans` owns this marker: it fails on a malformed label and on a hold left on a file with no open steps.
+- Example: `ALIGNED` / `PENDING: handoff-platform-depth, handoff-modularity-reusability` / `HELD: handoff-platform-capabilities (platform-capabilities)` / `EXISTING INCOMPLETE: handoff-barn-store-improvements`.
 
 ## Auto-Handoff for Complex Features & "Write and Build a Handoff"
 Trigger when filesystem write tools are available and asked to build/change a non-trivial feature spanning `>= 3 files` or `>= 3 steps`, OR asked to "write and build a handoff to do X" / "create and build a handoff for X" (skip in read-only/ask/PR-review modes, and skip for trivial single-feature + unit-test pairs unless requested):

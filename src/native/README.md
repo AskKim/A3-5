@@ -1,0 +1,32 @@
+# `src/native/` — Native Shell Bridge
+
+The JavaScript side of the contract that the Android WebView shell, the Apple `WKWebView` shell and the
+desktop wrappers call into. It translates a native message into an app action and back into a reply;
+it owns no UI, no storage and no domain rules.
+
+## Catalog
+
+| File | Owns |
+| --- | --- |
+| `pedigreeBridge.ts` | The bridge surface (`window.AndroidBridge` / `window.pedigreeNative`): request/reply envelopes, the back-navigation stack, native print hand-off, backup-vault delegation and file-import delivery, all dispatched into the app ports. |
+
+`pedigreeBridge.test.ts` exercises the bridge with a fake native object; it is a test, so the README
+gate does not require it to be listed as a module.
+
+## Contract
+
+- **Correlated replies.** Every request carries an id and every reply answers that id; a late or
+  unknown id is dropped rather than applied to the wrong request.
+- **The app never assumes a shell exists.** Feature detection decides whether a bridge is present, and
+  the browser fallback path stays complete when it is not.
+- **Direction of imports.** This layer may import `@engine/*` and `src/utils`; it never imports
+  `src/components`, `src/hooks` or `src/storage` directly — the app layer wires it to the store.
+
+## Verification
+
+```bash
+npm test -- src/native             # the bridge contract cases
+npm run verify:android             # the wrapper's side of the same contract, statically
+npm run verify:layers              # import direction
+npm run verify:readmes             # this README names every module in this folder
+```

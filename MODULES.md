@@ -5,13 +5,13 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 295
-- **Core / Foundation / Non-Content-Specific Features & Utilities:** 62 (21.0%)
+- **Total Non-Test Source Modules:** 296
+- **Core / Foundation / Non-Content-Specific Features & Utilities:** 62 (20.9%)
   - Core Foundation (`src/engine/`): 31
   - Non-Content Features (`src/features/`): 20
   - Reusable Utilities (`src/utils/`): 11
-- **Content-Specific Modules:** 233 (79.0%)
-  - Domain Engines (`src/domain/`): 87
+- **Content-Specific Modules:** 234 (79.1%)
+  - Domain Engines (`src/domain/`): 88
   - App Composition & Configs (`src/app/`): 31
   - Storage Adapters & Workers (`src/storage/`): 30
   - Native Bridge (`src/native/`): 1
@@ -113,9 +113,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (233)
+## 2. Content-Specific Modules (234)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (87)
+### Domain Engines & Compatibility Facades (`src/domain/`) (88)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -139,6 +139,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/cloudAppFolderSync.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/csvExport.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/dataHealthCheck.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/deepLinkRoutes.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/developmentGuardrails.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/deviceCapability.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/economicsLedger.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
