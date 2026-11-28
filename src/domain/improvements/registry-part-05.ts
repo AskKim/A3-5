@@ -6587,4 +6587,50 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'The numbers themselves live in `scripts/chunk-budget.json`, `vitest.config.ts` and the registry entries; this page explains what they mean, so do not duplicate the values.',
     ],
   },
+  {
+    id: 'IMP-214',
+    title: 'Cover the External Importer Staging Guards and Review Queue',
+    category: 'diagnostics-sync',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'The external importer is the only door through which another app’s records enter the barn, and the review queue is where a breeder decides what to overwrite, archive or attach. Only the mount, the starter template and the happy-path merge were tested: a staging cap that stopped working, a column remap that silently dropped a field, a conflict bulk rule that applied to the wrong animal or a photo batch that merged unoptimised images would all have shipped unnoticed.',
+    summary:
+      'Adds externalImporterPanel.deep.render.test.tsx (23 renders) around a stubbed off-thread parser and a swapped image-optimiser port. Covered: the count, per-file and combined-byte staging caps plus the duplicate-name replacement, the unreadable-file error and the background parse banner; the species combobox arrow/Enter selection, typed custom species, Escape and outside-press close; the starter-template failure and the switch to the spreadsheet importer; the spreadsheet mapping region’s matched/unmapped counts, samples, remap, explicit ignore and reset; unresolved sire placeholders and their toggle; the deferred-media breadcrumb toggle; the active/archived lifecycle list and the archive override that reaches the merge; new-species gestation/wean/term edits and the clamp at one day; conflict bulk rules, per-animal collapse and per-field choice reaching the commit; the duplicate-tattoo integrity notice; photo optimisation into the merge, the toggle-off path and a failed batch; a failed merge keeping the staged files; the QA report copy plus its clipboard fallback textarea; clearing an OCR scan; and the tier-1 memory caution switching to the compact preset. ExternalImporterPanel goes 43.4% to 86.6% statements (branches 78.4%, functions 82.3%, lines 88.3%); components rise to 53.0/46.2/43.2/54.4, so component floors move to 52/45/42/53. Totals 68.37/58.68/57.95/70.04 sit above the global floors. Not walked: the Home/End combobox shortcuts, the blur-close path, the workload over-limit guidance for a larger tier and the copied-report timer reset. Registering the entry pushed the improvement-registry chunk and the precache past their measured ceilings, so `verify:chunks --write-budget` re-measured both in the same commit.',
+    files: [
+      'vitest.config.ts',
+      'scripts/chunk-budget.json',
+      'src/components/__tests__/externalImporterPanel.deep.render.test.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ['statements: 52', 'branches: 45', 'functions: 42', 'lines: 53'],
+        rationale:
+          'This entry carries the current component floors; without them the importer review-queue suite could be deleted while the gate still passed at the old, lower numbers.',
+      },
+      {
+        filePath: 'src/components/__tests__/externalImporterPanel.deep.render.test.tsx',
+        requiredSubstrings: [
+          'MAX_EXTERNAL_IMPORT_FILES',
+          'csvColumnMapping',
+          'createPlaceholderAncestorsForUnlinked',
+        ],
+        rationale:
+          'The staging caps, the column remap options and the unresolved-parent toggle are the three review decisions whose silent loss would let an import write records the breeder never approved.',
+      },
+    ],
+    restorePlaybook: [
+      'Stage files with fireEvent.change on the hidden input; the panel clears the input value itself, so a second change with the same name exercises the duplicate-replacement branch.',
+      'For the byte caps, define a File’s size property instead of allocating megabytes; the guard runs before any read, so the fake size is enough.',
+      'Remember the species filter matches substrings — getByLabelText(/Male Term/) also matches the Female Term input, so pass the exact label string.',
+      'The photo path needs setImageOptimizerPort with a typed fake returning BatchImportPhotoResult; reset it in afterEach because the port is module-level.',
+      'Both the importer and the image-compression notice render role="alert", so assert on the message text when a photo batch has proven the notice rendered.',
+    ],
+  },
 ];

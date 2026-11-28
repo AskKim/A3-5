@@ -2,12 +2,12 @@ goal: "Raise the Alpha 3 test suite to a covered, honest floor — every reachab
 baseline:
   repository: "AskKim/A3-5"
   branch: "main"
-  commit: "IMP-211 (CRM write-path deep render suite)"
-  suites: "179 test files / 1,506 tests, all passing"
-  measured: "totals 67.9/58.2/57.1/69.6 (statements/branches/functions/lines) on the commit above"
-  floors: "global 62/52/49/64 · components 49/43/40/51"
-  areas: "domain 86.1/71.8/85.9/88.5 · features 79.5/64.9/94.2/82.3 · app 79.6/67.5/78.1/80.7 · engine 74.3/64.5/80.3/77.1 · utils 67.9/57.2/76.9/68.7 · storage 61.3/48.1/55.1/63.1 · hooks 49.2/38.2/46.8/50.1 · components 51.2/44.6/41.2/52.7"
-  thresholds: "'src/domain/**' 84/69/84/86 · 'src/components/**' 49/43/40/51 · 'src/storage/**' 59/46/52/61 · 'src/hooks/**' 45/33/44/46 · 'src/engine/**' 72/62/79/74"
+  commit: "IMP-214 (external importer review-queue deep render suite)"
+  suites: "180 test files / 1,529 tests, all passing"
+  measured: "totals 68.37/58.68/57.95/70.04 (statements/branches/functions/lines) on the commit above"
+  floors: "global 66/57/56/68 · components 52/45/42/53"
+  areas: "domain 86.1/71.8/86.0/88.5 · features 79.5/64.9/94.2/82.3 · app 79.7/67.5/78.1/80.7 · engine 74.4/64.5/80.3/77.1 · utils 68.0/57.5/76.9/68.8 · storage 61.3/48.1/55.0/63.1 · hooks 49.2/38.2/46.8/50.1 · components 53.0/46.2/43.2/54.4"
+  thresholds: "'src/domain/**' 85/70/84/87 · 'src/components/**' 52/45/42/53 · 'src/storage/**' 60/47/54/62 · 'src/hooks/**' 48/37/45/49 · 'src/engine/**' 73/63/79/76"
 status:
   - [DONE] Storage failure paths, quota recovery and IDB adapters | Failure-path tests for the storage probes plus quota recovery, covered in the IMP-132 series
   - [DONE] Components | Every component module that can mount in jsdom now has a render suite — species panels, health/settings, reports/journal/bench, photo gallery, home, migration modal, weather drawer, Gantt grid and Gantt LAN drawer, diagnostics, importers, CRM, print preview, screens smoke
@@ -29,7 +29,8 @@ status:
   - [DONE] AnimalEditorModal | 44.0% to 59.0% — sold/deceased/cull transitions, the sale listing and Reference ownership, registration and parent links, the OPFS offload prompt, the sex-change and duplicate-tattoo guards, the over-capacity confirmation and the two-step delete (IMP-202)
   - [DONE] PrintPreviewModal | 33.9% to 65.1% — the stateful harness drives the pedigree orientation/doc-mode selects, style presets and weight toggles, the logo upload, replace and clear paths, the binder colour/depth/section controls, the batch layout, depth, paper-mode and cut-guide switches, and the download, PDF, copy-summary and print failure states including the android-webview spooler fallback (IMP-209)
   - [DONE] ClientCrmScreen | 35.1% to 69.4% — the reminder quick actions, reservation search/filters, deposit payment modal (including a refused zero amount), hand-off sale success and refusal, sales-agreement preview, reservation edit plus two-step delete, waitlist matching and promotion, waitlist edit, client creation with required name and parsed tags, directory type filter, editor prefill, confirmed delete and per-tab CSV export (IMP-211)
-  - [TODO] Ratchet checkpoint | Components are at 49/43/40/51 (measured 51.24/44.61/41.19/52.73); the next step is floor 50/43/40/51 once components statements cross 52%, and storage to 60/47/53/62 once its statements cross 62%. Never raise a floor in a commit that adds no test
+  - [DONE] ExternalImporterPanel | 43.4% to 86.6% — every staging guard (file-count cap, per-file and combined-byte limits, duplicate-name replacement, unreadable file), the background parse banner, the species combobox arrow/Enter/custom/Escape/outside-press paths, the starter-template failure and importer switch, spreadsheet matched/unmapped counts with remap/ignore/reset, unresolved sire placeholders, deferred-media breadcrumbs, the active/archived lifecycle list and archive override, new-species schedule edits with the one-day clamp, conflict bulk and per-field rules reaching the commit, duplicate-tattoo notice, photo optimisation plus the toggle-off and failed batch, a failed merge, QA report copy with the clipboard fallback, OCR scan clearing and the tier-1 memory caution switching to compact (IMP-214)
+  - [TODO] Ratchet checkpoint | Components are at 52/45/42/53 (measured 52.98/46.21/43.17/54.44); the next step is floor 53/46/43/54 once components statements cross 54%, and storage to 61/48/55/63 once its statements cross 62%. Never raise a floor in a commit that adds no test
 constraints:
   - "Honest tests only — no snapshot-only suites, no always-true assertions, no skipping a module because its branch is awkward; if a branch cannot run in jsdom (raster OCR, real WebRTC media), leave it uncovered and say so in the commit"
   - "No `as any` / `@ts-ignore` / `@ts-expect-error`; prefer a typed fixture over a cast, and delete a contrived test rather than casting around it"
@@ -51,5 +52,5 @@ environment:
   - "jsdom has no RTCPeerConnection, no PointerEvent constructor and a clientWidth of 0; the Gantt tests rely on the 560px track fallback and fire pointer events on window"
   - "Dependencies are not restored with the workspace; run npm ci from the committed lockfile before any gate"
   - "Report blockers as limitations, not passes — an unviewed UI change is not verified, and a gate that could not run is not green"
-verified: "tsc=pass | test=pass (1506) | build=pass | chunks=pass | improvements=pass (210 entries) | layers=0/0 | plans=pass | coverage=67.9/58.2/57.1/69.6"
-next_action: "Next largest uncovered component that no slice has claimed is ExternalImporterPanel (43.4%, 270 uncovered statements): the file drop/pick staging, header-alias mapping and column preview, the skip/duplicate guards and the commit hand-off. Follow the same slice pattern and ratchet the component floors in the same commit if a full point was earned"
+verified: "tsc=pass | test=pass (1529) | build=pass | chunks=pass | improvements=pass (213 entries) | layers=0/0 | plans=pass | coverage=68.4/58.7/58.0/70.0"
+next_action: "Next largest uncovered component that no slice has claimed is DiagnosticsAndSupportPanel (27.9%, 266 uncovered statements): the support-bundle/crash export paths, the redaction and retention controls and the diagnostics tools. Follow the same slice pattern and ratchet the component floors in the same commit if a full point was earned"
