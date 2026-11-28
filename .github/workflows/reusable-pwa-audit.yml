@@ -1,0 +1,183 @@
+name: Reusable Static & PWA Verification Gate
+
+on:
+  workflow_call:
+    inputs:
+      dist-dir:
+        description: Compiled static directory to audit
+        type: string
+        default: "dist"
+      manifest-path:
+        description: Path to built web app manifest
+        type: string
+        default: "dist/manifest.webmanifest"
+      sw-path:
+        description: Path to built service worker
+        type: string
+        default: "dist/sw.js"
+      allowed-origins:
+        description: Comma-separated allowed external origins (empty = only w3.org namespaces exempt)
+        type: string
+        default: ""
+      max-gzip-kb:
+        description: Gzipped total bundle size threshold in KB
+        type: number
+        default: 500
+      fail-on-exceed:
+        description: Fail the job when the gzipped bundle exceeds the budget
+        type: boolean
+        default: false
+      require-local-only:
+        description: Fail on external URLs; when false they are reported as warnings
+        type: boolean
+        default: true
+      strict-csp:
+        description: Enforce a Content-Security-Policy meta tag in every built HTML file
+        type: boolean
+        default: false
+      artifact-name:
+        description: Optional prebuilt artifact name to download instead of building
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  audit-pwa:
+    runs-on: ubuntu-latest
+    env:
+      NODE_OPTIONS: "--max-old-space-size=1024"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v4
+        if: ${{ inputs.artifact-name == '' }}
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Download Prebuilt Dist Artifact
+        if: ${{ inputs.artifact-name != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.artifact-name }}
+          path: ${{ inputs.dist-dir }}
+
+      - name: Build Dist Inline When No Artifact Provided
+        if: ${{ inputs.artifact-name == '' }}
+        shell: bash
+        run: |
+          npm ci
+          npm run build
+
+      - name: Verify Manifest, Service Worker, External URLs, CSP & Gzip Budget
+        shell: bash
+        env:
+          DIST_DIR: ${{ inputs.dist-dir }}
+          MANIFEST_PATH: ${{ inputs.manifest-path }}
+          SW_PATH: ${{ inputs.sw-path }}
+          ALLOWED_ORIGINS: ${{ inputs.allowed-origins }}
+          MAX_GZIP_KB: ${{ inputs.max-gzip-kb }}
+          FAIL_ON_EXCEED: ${{ inputs.fail-on-exceed }}
+          REQUIRE_LOCAL: ${{ inputs.require-local-only }}
+          STRICT_CSP: ${{ inputs.strict-csp }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const zlib = require("zlib");
+            const dist = process.env.DIST_DIR;
+            const errors = [];
+            const warnings = [];
+
+            if (!fs.existsSync(dist)) {
+              console.error(`Dist directory not found: ${dist}`);
+              process.exit(1);
+            }
+
+            // 1. Manifest & icon integrity
+            if (fs.existsSync(process.env.MANIFEST_PATH)) {
+              const m = JSON.parse(fs.readFileSync(process.env.MANIFEST_PATH, "utf8"));
+              for (const key of ["name", "short_name", "start_url", "display", "icons"]) {
+                if (!m[key]) errors.push(`Manifest missing required field: ${key}`);
+              }
+              for (const icon of m.icons || []) {
+                const iconFile = path.join(dist, String(icon.src).replace(/^\.?\//, ""));
+                if (!fs.existsSync(iconFile)) errors.push(`Missing manifest icon file: ${icon.src}`);
+              }
+            } else {
+              errors.push(`Manifest not found at ${process.env.MANIFEST_PATH}`);
+            }
+
+            // 2. Service worker presence
+            if (!fs.existsSync(process.env.SW_PATH)) {
+              errors.push(`Service worker not found at ${process.env.SW_PATH}`);
+            }
+
+            // 3. Walk the build once: external URLs, CSP and gzip totals
+            const allowed = process.env.ALLOWED_ORIGINS.split(",").map(s => s.trim()).filter(Boolean);
+            const external = new Set();
+            let rawBytes = 0;
+            let gzipBytes = 0;
+
+            const walk = (dir) => {
+              for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+                const full = path.join(dir, entry.name);
+                if (entry.isDirectory()) { walk(full); continue; }
+                const buf = fs.readFileSync(full);
+                rawBytes += buf.length;
+                gzipBytes += zlib.gzipSync(buf, { level: 9 }).length;
+
+                if (/\.(html|css|js)$/.test(entry.name)) {
+                  const text = buf.toString("utf8");
+                  const urls = text.match(/https?:\/\/[^\s"'\''`)>]+/g) || [];
+                  for (const u of urls) {
+                    if (u.startsWith("http://www.w3.org/")) continue;
+                    if (allowed.some(origin => u.startsWith(origin))) continue;
+                    external.add(`${path.relative(dist, full)}: ${u}`);
+                  }
+                  if (entry.name.endsWith(".html") && process.env.STRICT_CSP === "true") {
+                    if (!/http-equiv=["'\'']Content-Security-Policy["'\'']/i.test(text)) {
+                      errors.push(`Missing Content-Security-Policy meta tag in ${full}`);
+                    }
+                  }
+                }
+              }
+            };
+            walk(dist);
+
+            // Annotations are capped so a content-heavy bundle cannot bury a pull request in
+            // warnings; the full list always lands in the step summary.
+            const externalList = [...external];
+            for (const hit of externalList.slice(0, 15)) {
+              if (process.env.REQUIRE_LOCAL === "true") errors.push(`External URL in ${hit}`);
+              else warnings.push(`External URL in ${hit}`);
+            }
+            if (externalList.length > 15) {
+              const rest = `${externalList.length - 15} more external URL references; full list in the step summary`;
+              if (process.env.REQUIRE_LOCAL === "true") errors.push(rest);
+              else warnings.push(rest);
+            }
+
+            const gzipKb = gzipBytes / 1024;
+            const details = externalList.length
+              ? `\n<details><summary>External URLs (${externalList.length})</summary>\n\n${externalList.map(u => `- ${u}`).join("\n")}\n\n</details>\n`
+              : "";
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+              `### PWA & Payload Audit\n\n- Raw size: ${(rawBytes / 1024).toFixed(1)} KB\n- Gzipped size: ${gzipKb.toFixed(1)} KB (budget ${process.env.MAX_GZIP_KB} KB)\n- External URLs: ${external.size}\n${details}`);
+
+            if (gzipKb > Number(process.env.MAX_GZIP_KB)) {
+              const msg = `Gzipped bundle (${gzipKb.toFixed(1)} KB) exceeds budget (${process.env.MAX_GZIP_KB} KB)`;
+              if (process.env.FAIL_ON_EXCEED === "true") errors.push(msg);
+              else warnings.push(msg);
+            }
+
+            for (const w of warnings) console.log(`::warning::${w}`);
+            if (errors.length) {
+              console.error(errors.join("\n"));
+              process.exit(1);
+            }
+          '

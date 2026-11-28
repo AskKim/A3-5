@@ -1,0 +1,58 @@
+name: Reusable Build & Typecheck
+
+on:
+  workflow_call:
+    inputs:
+      working-directory:
+        type: string
+        default: "."
+      node-version:
+        type: string
+        default: "22"
+      install-command:
+        type: string
+        default: "npm ci"
+      typecheck-command:
+        type: string
+        default: "npx tsc --noEmit"
+      build-command:
+        type: string
+        default: "npm run build"
+      dist-dir:
+        type: string
+        default: "dist"
+      artifact-name:
+        type: string
+        default: "web-dist"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ inputs.working-directory }}
+    env:
+      NODE_OPTIONS: "--max-old-space-size=1536"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: "npm"
+          cache-dependency-path: "${{ inputs.working-directory }}/package-lock.json"
+
+      - run: ${{ inputs.install-command }}
+      - run: ${{ inputs.typecheck-command }}
+      - run: ${{ inputs.build-command }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.artifact-name }}
+          path: "${{ inputs.working-directory }}/${{ inputs.dist-dir }}"
+          retention-days: 5

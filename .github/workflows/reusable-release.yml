@@ -1,0 +1,205 @@
+name: Reusable Dual-Artifact Release
+
+# NOT WIRED in this repository (owner decision): `release.yml` is the live tag-release path and
+# nothing here publishes. This is the template a second site can call.
+#
+# The APK job builds and stages the web bundle first: the wrapper serves `dist/` from
+# `app/src/main/assets/www/`, so assembling without that step yields an empty shell.
+
+on:
+  workflow_call:
+    inputs:
+      archive-prefix:
+        description: Prefix for the release zip and APK filenames
+        type: string
+        required: true
+      dist-dir:
+        description: Built web output directory
+        type: string
+        default: "dist"
+      build-apk:
+        description: Build and attach an Android APK alongside the web bundle
+        type: boolean
+        default: false
+      wrapper-dir:
+        description: Android wrapper directory
+        type: string
+        default: "android-wrapper"
+      gradle-task:
+        description: Gradle assemble task
+        type: string
+        default: "assembleDebug"
+      gradle-version:
+        description: Gradle version installed by setup-gradle
+        type: string
+        default: "8.13"
+      assets-dir:
+        description: Asset directory the wrapper serves from, relative to the wrapper
+        type: string
+        default: "app/src/main/assets/www"
+      prerelease-pattern:
+        description: Regex identifying prerelease tags
+        type: string
+        default: "(alpha|beta|rc)"
+      unreleased-file:
+        description: Rolling unreleased changelog file to prepend and clear
+        type: string
+        default: "UNRELEASED.md"
+      node-version:
+        description: Node.js LTS version
+        type: string
+        default: "22"
+      java-version:
+        description: JDK version for Android builds
+        type: string
+        default: "17"
+      retention-days:
+        description: Artifact retention in days
+        type: number
+        default: 5
+
+permissions:
+  contents: write
+
+jobs:
+  package-web:
+    runs-on: ubuntu-latest
+    env:
+      NODE_OPTIONS: "--max-old-space-size=1536"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: "npm"
+
+      - run: npm ci
+      - run: npm run build
+
+      - name: Archive Web Bundle & SHA-256
+        shell: bash
+        env:
+          DIST: ${{ inputs.dist-dir }}
+          PREFIX: ${{ inputs.archive-prefix }}
+        run: |
+          set -euo pipefail
+          mkdir -p release-artifacts
+          ZIP_NAME="${PREFIX}-${GITHUB_REF_NAME}-web.zip"
+          (cd "$DIST" && zip -qr "../release-artifacts/${ZIP_NAME}" .)
+          (cd release-artifacts && sha256sum "${ZIP_NAME}" > "${ZIP_NAME}.sha256")
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-release-bundle
+          path: release-artifacts/*
+          retention-days: ${{ inputs.retention-days }}
+
+  package-apk:
+    if: ${{ inputs.build-apk }}
+    runs-on: ubuntu-latest
+    env:
+      NODE_OPTIONS: "--max-old-space-size=1536"
+      GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.jvmargs=-Xmx1536m -XX:MaxMetaspaceSize=512m"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: "npm"
+
+      - run: npm ci
+      - run: npm run build -- --base=/
+
+      - name: Stage Web Assets Into Wrapper
+        shell: bash
+        env:
+          WRAPPER: ${{ inputs.wrapper-dir }}
+          ASSETS: ${{ inputs.assets-dir }}
+          DIST: ${{ inputs.dist-dir }}
+        run: |
+          set -euo pipefail
+          rm -rf "${WRAPPER}/${ASSETS}"
+          mkdir -p "${WRAPPER}/${ASSETS}"
+          cp -R "${DIST}/." "${WRAPPER}/${ASSETS}/"
+          test -f "${WRAPPER}/${ASSETS}/index.html"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: ${{ inputs.java-version }}
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: ${{ inputs.gradle-version }}
+          cache-read-only: ${{ github.ref_name != 'main' }}
+
+      - name: Build Android APK & SHA-256
+        shell: bash
+        env:
+          WRAPPER: ${{ inputs.wrapper-dir }}
+          PREFIX: ${{ inputs.archive-prefix }}
+        run: |
+          set -euo pipefail
+          ( cd "$WRAPPER" && gradle ${{ inputs.gradle-task }} --no-daemon --max-workers=2 )
+          mkdir -p release-artifacts
+          APK_SRC=$(find "$WRAPPER" -name "*.apk" -path "*outputs/apk*" | head -n 1)
+          test -n "$APK_SRC"
+          APK_NAME="${PREFIX}-${GITHUB_REF_NAME}.apk"
+          cp "$APK_SRC" "release-artifacts/${APK_NAME}"
+          (cd release-artifacts && sha256sum "${APK_NAME}" > "${APK_NAME}.sha256")
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-release-apk
+          path: release-artifacts/*
+          retention-days: ${{ inputs.retention-days }}
+
+  publish-release:
+    needs: [package-web, package-apk]
+    if: ${{ always() && needs.package-web.result == 'success' && (needs.package-apk.result == 'success' || needs.package-apk.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: collected-artifacts
+          merge-multiple: true
+
+      - name: Compile Notes & Publish GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          PRERELEASE_RE: ${{ inputs.prerelease-pattern }}
+          UNRELEASED: ${{ inputs.unreleased-file }}
+        run: |
+          set -euo pipefail
+          PREV_TAG=$(git describe --tags --abbrev=0 "${TAG}^" 2>/dev/null || echo "")
+          RANGE="${PREV_TAG:+${PREV_TAG}..}${TAG}"
+          NOTES_FILE=$(mktemp)
+          if [ -f "$UNRELEASED" ] && [ -s "$UNRELEASED" ]; then
+            cat "$UNRELEASED" >> "$NOTES_FILE"
+            echo "" >> "$NOTES_FILE"
+          fi
+          echo "### Changes" >> "$NOTES_FILE"
+          git log "$RANGE" --pretty=format:"- %s (%h)" --no-merges >> "$NOTES_FILE"
+
+          PRERELEASE_FLAG=""
+          if [[ "$TAG" =~ $PRERELEASE_RE ]]; then
+            PRERELEASE_FLAG="--prerelease"
+          fi
+
+          # shellcheck disable=SC2086
+          gh release create "$TAG" collected-artifacts/* \
+            --title "$TAG" \
+            --notes-file "$NOTES_FILE" \
+            $PRERELEASE_FLAG

@@ -1,0 +1,76 @@
+name: CI (Reusable Trial)
+
+# Parallel trial for the reusable library. The existing ci.yml stays untouched and keeps
+# running its fourteen inline gates; this workflow proves the reusable jobs cover the same
+# ground before anything is folded together. The Android debug artifact joins in a later
+# milestone.
+#
+# PWA audit runs with `require-local-only: false`: the built bundle legitimately links FDA
+# recall pages, the Google Fonts stylesheet and Graph/Outlook deeplinks, so failing on any
+# external URL would be a false positive. They are reported as warnings instead.
+#
+# Triggers deliberately exclude `release`: that branch serves the live GitHub Pages site.
+
+on:
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - 'old/**'
+  workflow_dispatch:
+
+concurrency:
+  group: ci-reusable-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    uses: ./.github/workflows/reusable-paths-filter.yml
+
+  lint-workflows:
+    uses: ./.github/workflows/reusable-actionlint.yml
+
+  guard:
+    if: ${{ github.event_name == 'pull_request' }}
+    uses: ./.github/workflows/reusable-repo-guard.yml
+    with:
+      check-android: true
+      auto-format: false
+
+  build:
+    needs: changes
+    if: ${{ needs.changes.outputs.web == 'true' }}
+    uses: ./.github/workflows/reusable-build.yml
+    with:
+      typecheck-command: npm run lint
+      artifact-name: web-dist-trial
+
+  # Targets the deployed site, so it only makes sense on a deliberate dispatch — never on a PR,
+  # where it would test the released build rather than the one under review.
+  smoke:
+    if: ${{ github.event_name == 'workflow_dispatch' }}
+    uses: ./.github/workflows/reusable-smoke-test.yml
+    with:
+      site-url: https://askkim.github.io/Pedigree/
+
+  pwa-audit:
+    needs: build
+    uses: ./.github/workflows/reusable-pwa-audit.yml
+    with:
+      artifact-name: web-dist-trial
+      # 2,900 KB = the measured 2,630 KB gzip total plus 10% headroom (owner decision, 2026-11-28).
+      # Still advisory until the first real run reports its own number; then flip fail-on-exceed.
+      max-gzip-kb: 2900
+      fail-on-exceed: false
+      require-local-only: false
+
+  # Only when the wrapper changes: a full Gradle assemble on every PR is not worth the runner
+  # minutes, and the live `build-android-apk.yml` already builds on every push to main.
+  android-apk:
+    needs: changes
+    if: ${{ needs.changes.outputs.android == 'true' }}
+    uses: ./.github/workflows/reusable-android-apk.yml
+    with:
+      artifact-name: android-debug-trial
