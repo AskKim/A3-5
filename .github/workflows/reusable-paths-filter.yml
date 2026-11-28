@@ -1,0 +1,119 @@
+name: Reusable Smart Change-Filter Gate
+
+on:
+  workflow_call:
+    inputs:
+      web-paths:
+        type: string
+        default: "src/**,public/**,index.html,package*.json,vite.config.*"
+      android-paths:
+        type: string
+        default: "android-wrapper/**"
+      docs-paths:
+        type: string
+        default: "**/*.md,docs/**"
+      ci-paths:
+        type: string
+        default: ".github/**"
+    outputs:
+      web:
+        description: True if web files changed
+        value: ${{ jobs.filter.outputs.web }}
+      android:
+        description: True if Android wrapper files changed
+        value: ${{ jobs.filter.outputs.android }}
+      docs:
+        description: True if docs changed
+        value: ${{ jobs.filter.outputs.docs }}
+      ci:
+        description: True if workflow files changed
+        value: ${{ jobs.filter.outputs.ci }}
+
+permissions:
+  contents: read
+
+jobs:
+  filter:
+    runs-on: ubuntu-latest
+    outputs:
+      web: ${{ steps.detect.outputs.web }}
+      android: ${{ steps.detect.outputs.android }}
+      docs: ${{ steps.detect.outputs.docs }}
+      ci: ${{ steps.detect.outputs.ci }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - id: detect
+        shell: bash
+        env:
+          WEB_PATHS: ${{ inputs.web-paths }}
+          ANDROID_PATHS: ${{ inputs.android-paths }}
+          DOCS_PATHS: ${{ inputs.docs-paths }}
+          CI_PATHS: ${{ inputs.ci-paths }}
+        run: |
+          # Compare the whole pull-request diff, not just the last commit: `origin/<base>` is
+          # fetched when the caller runs on a PR, and `HEAD~1` is only the fallback for a
+          # push or manual run where there is no base ref.
+          BASE="HEAD~1"
+          if [ -n "$GITHUB_BASE_REF" ]; then
+            git fetch --no-tags --depth=1 origin "$GITHUB_BASE_REF" >/dev/null 2>&1 || true
+            if git rev-parse --verify "origin/${GITHUB_BASE_REF}" >/dev/null 2>&1; then
+              BASE="origin/${GITHUB_BASE_REF}"
+            fi
+          fi
+          export BASE
+          node -e '
+            const { execSync } = require("child_process");
+            const fs = require("fs");
+            const files = execSync(`git diff --name-only ${process.env.BASE} HEAD`, { encoding: "utf8" })
+              .trim().split("\n").filter(Boolean);
+            // Glob -> RegExp with real `**` semantics: `**/` spans zero or more directories (so
+            // `**/*.md` matches a root README.md), a trailing `/**` also matches the directory
+            // itself, and a single `*` never crosses a `/`.
+            const globToRegExp = (glob) => {
+              const parts = [];
+              for (let i = 0; i < glob.length; i++) {
+                const c = glob[i];
+                if (c === "*") {
+                  if (glob[i + 1] === "*") {
+                    const atSegmentStart = i === 0 || glob[i - 1] === "/";
+                    const atEnd = i + 2 === glob.length;
+                    const followedBySlash = glob[i + 2] === "/";
+                    if (atSegmentStart && atEnd) {
+                      if (parts[parts.length - 1] === "/") parts.pop();
+                      parts.push("(?:/.*)?");
+                      i += 1;
+                    } else if (atSegmentStart && followedBySlash) {
+                      parts.push("(?:[^/]+/)*");
+                      i += 2;
+                    } else {
+                      parts.push(".*");
+                      i += 1;
+                    }
+                  } else {
+                    parts.push("[^/]*");
+                  }
+                } else if (c === "?") {
+                  parts.push("[^/]");
+                } else if ("\\^$.|+()[]{}".includes(c)) {
+                  parts.push("\\" + c);
+                } else {
+                  parts.push(c);
+                }
+              }
+              return new RegExp("^" + parts.join("") + "$");
+            };
+            const matchGroup = (globs) => {
+              const res = globs.split(",").map(g => g.trim()).filter(Boolean).map(globToRegExp);
+              return files.some(f => res.some(r => r.test(f)));
+            };
+            const out = [
+              `web=${matchGroup(process.env.WEB_PATHS)}`,
+              `android=${matchGroup(process.env.ANDROID_PATHS)}`,
+              `docs=${matchGroup(process.env.DOCS_PATHS)}`,
+              `ci=${matchGroup(process.env.CI_PATHS)}`
+            ].join("\n") + "\n";
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, out);
+          '

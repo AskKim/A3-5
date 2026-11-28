@@ -1,0 +1,359 @@
+// @vitest-environment jsdom
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Pedigree explorer behaviour coverage: the depth selector and its lighter-view escape hatch, the
+ * pinch/keyboard zoom contract, the subject dropdown, drilling into an ancestor with the trail
+ * breadcrumb and Back control, the lazy Gen 4+ branch loading, and the parent-assignment dialog
+ * (candidate link, cancel, and the create-and-link hand-off).
+ *
+ * The herd is a small explicit five-animal chain instead of the sample barn so that every slot the
+ * assertions touch is known: Kit ← Atlas/Clover, Cedar behind Atlas, Bramble behind Cedar, one
+ * unrelated male candidate, and three empty Gen-2 slots that carry Link buttons.
+ */
+
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { PedigreeScreen } from '../PedigreeScreen';
+import type { ActiveSpeciesData } from '../../hooks/useBarnStore';
+import type { Animal, BarnDatabaseSnapshot, PedigreeGenerationDepth } from '../../domain/models';
+import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+
+vi.mock('../FounderAndHeritabilityPanel', () => ({
+  FounderAndHeritabilityPanel: ({ subject }: { subject?: Animal }) => (
+    <div data-testid="founder-panel-stub">{subject ? `Founder panel · ${subject.name}` : ''}</div>
+  ),
+}));
+
+const snapshot = buildFullPredefinedSampleSnapshot();
+const speciesProfile = snapshot.speciesProfiles[0];
+const templates = snapshot.animals.filter((animal) => animal.species === speciesProfile.name);
+if (templates.length < 6) throw new Error('sample barn needs six animals for this suite');
+
+function animalFrom(
+  template: Animal,
+  overrides: Pick<Animal, 'id' | 'name' | 'sex'> & Partial<Pick<Animal, 'sireId' | 'damId'>>
+): Animal {
+  return { ...template, sireId: '', damId: '', ...overrides };
+}
+
+const kit = animalFrom(templates[0], {
+  id: 'ped-kit',
+  name: 'Kit',
+  sex: 'Female',
+  sireId: 'ped-sire',
+  damId: 'ped-dam',
+});
+const sire = animalFrom(templates[1], {
+  id: 'ped-sire',
+  name: 'Atlas',
+  sex: 'Male',
+  sireId: 'ped-grandsire',
+});
+const dam = animalFrom(templates[2], { id: 'ped-dam', name: 'Clover', sex: 'Female' });
+const grandSire = animalFrom(templates[3], {
+  id: 'ped-grandsire',
+  name: 'Cedar',
+  sex: 'Male',
+  sireId: 'ped-great',
+});
+const greatSire = animalFrom(templates[4], { id: 'ped-great', name: 'Bramble', sex: 'Male' });
+const unrelated = animalFrom(templates[5], { id: 'ped-other', name: 'Willow', sex: 'Male' });
+
+const herd = [kit, sire, dam, grandSire, greatSire, unrelated];
+const herdById = new Map(herd.map((animal) => [animal.id, animal]));
+
+const speciesAnimals: ActiveSpeciesData = {
+  speciesProfile,
+  animals: herd,
+  activeAnimals: herd,
+  archivedAnimals: [],
+  animalPhotos: [],
+  photosByAnimalId: new Map(),
+  primaryPhotoByAnimalId: new Map(),
+  herdById,
+  conflictsByAnimalId: new Map(),
+  conflictedAnimalCount: 0,
+  activeConflictAnimalCount: 0,
+  coiByAnimalId: new Map(),
+  cages: [],
+  breedings: [],
+  tasks: [],
+  careLogs: [],
+  shows: [],
+  feedBatches: [],
+  feedAllocations: [],
+  ledgerEntries: [],
+  processingLogs: [],
+  youthProjectBooks: [],
+  clientContacts: [],
+  waitlistEntries: [],
+  animalReservations: [],
+  woolHarvests: [],
+  mileageLogs: [],
+  journalEntries: [],
+  judgeClubs: [],
+  judgeAssignments: [],
+  judgeExpenses: [],
+  testingRecordCount: 0,
+  nonTestingRecordCount: herd.length,
+  totalRecordCount: herd.length,
+};
+
+function renderPedigree(options?: {
+  activeData?: ActiveSpeciesData;
+  generations?: PedigreeGenerationDepth;
+  selectedSubjectId?: string | null;
+}) {
+  const handlers = {
+    onSelectSubject: vi.fn(),
+    onChangeGenerations: vi.fn(),
+    onOpenAnimalInHerd: vi.fn(),
+    onToggleIncludePhotoOnPedigree: vi.fn(),
+    onSaveAnimal: vi.fn(),
+    onLoadPedigreeNeighborhood: vi.fn(async () => [] as Animal[]),
+    onCheckPedigreeBranchesHaveAncestors: vi.fn(async () => ({})),
+    onUpdateBreederLogo: vi.fn(),
+    onIgnoreConflicts: vi.fn(),
+    onRestoreConflictAlert: vi.fn(),
+  };
+  render(
+    <PedigreeScreen
+      activeData={options?.activeData ?? speciesAnimals}
+      allAnimals={herd}
+      speciesProfiles={snapshot.speciesProfiles}
+      settings={snapshot.settings}
+      selectedSubjectId={options?.selectedSubjectId ?? kit.id}
+      generations={options?.generations ?? 3}
+      onSelectSubject={handlers.onSelectSubject}
+      onChangeGenerations={handlers.onChangeGenerations}
+      onOpenAnimalInHerd={handlers.onOpenAnimalInHerd}
+      onToggleIncludePhotoOnPedigree={handlers.onToggleIncludePhotoOnPedigree}
+      onSaveAnimal={handlers.onSaveAnimal}
+      onIgnoreConflicts={handlers.onIgnoreConflicts}
+      onRestoreConflictAlert={handlers.onRestoreConflictAlert}
+      onLoadPedigreeNeighborhood={handlers.onLoadPedigreeNeighborhood}
+      onCheckPedigreeBranchesHaveAncestors={handlers.onCheckPedigreeBranchesHaveAncestors}
+      onUpdateBreederLogo={handlers.onUpdateBreederLogo}
+    />
+  );
+  return handlers;
+}
+
+afterEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+});
+
+describe('PedigreeScreen depth and zoom controls', () => {
+  it('reports the requested depth and offers the lighter view past four generations', () => {
+    const handlers = renderPedigree();
+
+    expect(screen.getByRole('button', { name: '3 Gen' }).getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: '4 Gen' }));
+    fireEvent.click(screen.getByRole('button', { name: '6 Gen' }));
+    expect(handlers.onChangeGenerations.mock.calls).toEqual([[4], [6]]);
+    expect(screen.queryByRole('button', { name: 'Use 3-Gen (Lighter)' })).toBeNull();
+
+    cleanup();
+    const deepHandlers = renderPedigree({ generations: 5 });
+    fireEvent.click(screen.getByRole('button', { name: 'Use 3-Gen (Lighter)' }));
+    expect(deepHandlers.onChangeGenerations).toHaveBeenCalledWith(3);
+  });
+
+  it('explains the on-demand branch loading at seven generations', () => {
+    renderPedigree({ generations: 7 });
+    expect(screen.getByText('On-Demand 7-Gen Mode:')).toBeTruthy();
+    expect(document.body.textContent).toContain('2 sheets: Sire & Dam lines');
+  });
+
+  it('steps the zoom by 15%, resets on the label, fits the view and follows the keyboard', () => {
+    renderPedigree();
+    const subjectRegion = screen.getByRole('region', {
+      name: new RegExp(`${kit.name} 3-generation pedigree chart`),
+    });
+    expect(subjectRegion).toBeTruthy();
+    expect(screen.getByRole('button', { name: '100%' })).toBeTruthy();
+
+    fireEvent.click(screen.getByLabelText('Zoom in pedigree'));
+    expect(screen.getByRole('button', { name: '115%' })).toBeTruthy();
+    fireEvent.click(screen.getByLabelText('Zoom in pedigree'));
+    expect(screen.getByRole('button', { name: '130%' })).toBeTruthy();
+    fireEvent.click(screen.getByLabelText('Zoom out pedigree'));
+    expect(screen.getByRole('button', { name: '115%' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: '115%' }));
+    expect(screen.getByRole('button', { name: '100%' })).toBeTruthy();
+
+    // jsdom reports a zero-width viewport, so Fit clamps to the 240px minimum against the canvas.
+    fireEvent.click(screen.getByRole('button', { name: 'Fit' }));
+    expect(screen.getByRole('button', { name: '22%' })).toBeTruthy();
+
+    fireEvent.keyDown(subjectRegion, { key: '0' });
+    expect(screen.getByRole('button', { name: '100%' })).toBeTruthy();
+    fireEvent.keyDown(subjectRegion, { key: '+' });
+    expect(screen.getByRole('button', { name: '115%' })).toBeTruthy();
+    fireEvent.keyDown(subjectRegion, { key: 'ArrowRight' });
+  });
+});
+
+describe('PedigreeScreen subject navigation', () => {
+  it('switches the subject from the dropdown', () => {
+    const handlers = renderPedigree();
+    fireEvent.change(screen.getByLabelText(`Select ${speciesProfile.name} Subject`), {
+      target: { value: unrelated.id },
+    });
+    expect(handlers.onSelectSubject).toHaveBeenCalledWith(unrelated.id);
+  });
+
+  it('drills into an ancestor, shows the trail and steps back through it', () => {
+    const handlers = renderPedigree();
+
+    fireEvent.click(screen.getByRole('button', { name: sire.name }));
+    expect(handlers.onSelectSubject).toHaveBeenCalledWith(sire.id);
+
+    const trail = screen.getByRole('navigation', { name: 'Pedigree trail' });
+    expect(within(trail).getByRole('button', { name: kit.name })).toBeTruthy();
+    expect(within(trail).getByRole('button', { name: sire.name })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(handlers.onSelectSubject).toHaveBeenCalledWith(sire.id);
+  });
+
+  it('opens the subject profile from the root card', () => {
+    const handlers = renderPedigree();
+    fireEvent.click(screen.getByRole('button', { name: kit.name }));
+    expect(handlers.onOpenAnimalInHerd).toHaveBeenCalledWith(kit.id);
+  });
+});
+
+describe('PedigreeScreen lazy Gen 4+ branches', () => {
+  it('probes the Gen-3 ancestors and expands their branch on demand', async () => {
+    const handlers = renderPedigree({ generations: 4 });
+
+    await waitFor(() =>
+      expect(handlers.onCheckPedigreeBranchesHaveAncestors).toHaveBeenCalledWith([greatSire.id])
+    );
+    expect(handlers.onLoadPedigreeNeighborhood).toHaveBeenCalledWith([kit.id], 3);
+
+    const branchToggle = screen.getByRole('button', {
+      name: `Expand generation 4 plus ancestors for ${greatSire.name}`,
+    });
+    fireEvent.click(branchToggle);
+
+    await waitFor(() =>
+      expect(handlers.onLoadPedigreeNeighborhood).toHaveBeenCalledWith([greatSire.id], 1)
+    );
+    expect(
+      screen.getByRole('button', {
+        name: `Collapse generation 4 plus ancestors for ${greatSire.name}`,
+      })
+    ).toBeTruthy();
+    expect(screen.getByText(/cards rendered/)).toBeTruthy();
+  });
+});
+
+describe('PedigreeScreen parent assignment dialog', () => {
+  it('links a chosen candidate into the empty slot', async () => {
+    const handlers = renderPedigree();
+
+    const linkButtons = screen.getAllByRole('button', { name: /^Link missing / });
+    expect(linkButtons.length).toBeGreaterThan(0);
+    const sireOfDam = linkButtons.find((button) =>
+      (button.getAttribute('aria-label') ?? '').includes('for slot 2-3')
+    );
+    if (!sireOfDam) throw new Error('expected the missing sire slot behind the dam');
+    fireEvent.click(sireOfDam);
+
+    const dialog = await screen.findByRole('dialog', { name: 'Assign Parent' });
+    expect(
+      within(dialog).getByText(new RegExp(`^Assign Sire \\(${speciesProfile.maleLabel}\\)`))
+    ).toBeTruthy();
+    expect(within(dialog).getByText(/Showing Rabbit candidates/)).toBeTruthy();
+
+    const candidate = within(dialog).getByRole('button', { name: new RegExp(`^${unrelated.name}`) });
+    fireEvent.click(candidate);
+
+    expect(handlers.onSaveAnimal).toHaveBeenCalledWith(
+      expect.objectContaining({ id: dam.id, sireId: unrelated.id, damId: '' })
+    );
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Assign Parent' })).toBeNull());
+  });
+
+  it('closes the dialog on cancel and hands off to the new-parent editor', async () => {
+    const handlers = renderPedigree();
+
+    fireEvent.click(screen.getAllByRole('button', { name: /^Link missing / })[0]);
+    fireEvent.click(within(await screen.findByRole('dialog', { name: 'Assign Parent' })).getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('dialog', { name: 'Assign Parent' })).toBeNull();
+    expect(handlers.onSaveAnimal).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getAllByRole('button', { name: /^Link missing / })[0]);
+    const dialog = await screen.findByRole('dialog', { name: 'Assign Parent' });
+    fireEvent.click(within(dialog).getByRole('button', { name: /^\+ Create & Link New / }));
+    expect(screen.queryByRole('dialog', { name: 'Assign Parent' })).toBeNull();
+    expect(screen.getByRole('dialog')).toBeTruthy();
+  });
+});
+
+describe('PedigreeScreen exports and empty state', () => {
+  it('opens the formal pedigree preview and the shareable card preview', async () => {
+    renderPedigree();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Export .HTM / Print PDF' }));
+    const formal = await screen.findByRole('dialog', {
+      name: `3-Generation Pedigree — ${kit.name}`,
+    });
+    expect(document.querySelector('iframe')?.getAttribute('srcdoc') ?? '').toContain(kit.name);
+    fireEvent.click(within(formal).getAllByLabelText('Close preview')[0]);
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: `3-Generation Pedigree — ${kit.name}` })).toBeNull()
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Share Card' }));
+    expect(
+      await screen.findByRole('dialog', { name: `Shareable Pedigree Card — ${kit.name}` })
+    ).toBeTruthy();
+  });
+
+  it('opens the blank template preview and re-picks its generation count', async () => {
+    renderPedigree();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Blank Template' }));
+    const preview = await screen.findByRole('dialog', {
+      name: new RegExp(`^Blank 3-Generation Pedigree Template — ${speciesProfile.name}$`),
+    });
+    fireEvent.click(within(preview).getByRole('button', { name: '5G' }));
+    expect(
+      await screen.findByRole('dialog', {
+        name: new RegExp(`^Blank 5-Generation Pedigree Template — ${speciesProfile.name}$`),
+      })
+    ).toBeTruthy();
+  });
+
+  it('offers a blank template when the species has no animals yet', () => {
+    renderPedigree({
+      activeData: {
+        ...speciesAnimals,
+        animals: [],
+        activeAnimals: [],
+        herdById: new Map(),
+        totalRecordCount: 0,
+        nonTestingRecordCount: 0,
+      },
+      selectedSubjectId: null,
+    });
+
+    expect(
+      screen.getByText(
+        new RegExp(`Add a ${speciesProfile.name.toLowerCase()} in the Herd tab`)
+      )
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Print / Export Blank Pedigree Template' }));
+    expect(
+      screen.getByRole('dialog', {
+        name: new RegExp(`^Blank 3-Generation Pedigree Template — ${speciesProfile.name}$`),
+      })
+    ).toBeTruthy();
+  });
+});

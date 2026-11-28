@@ -1,0 +1,121 @@
+name: Reusable Android Wrapper APK Builder
+
+# Additive debug-artifact builder: the live `build-android-apk.yml` remains the release path.
+# The wrapper serves the compiled PWA from `app/src/main/assets/www/`, so the web bundle is
+# staged before Gradle runs — without that step the APK ships an empty shell.
+
+on:
+  workflow_call:
+    inputs:
+      wrapper-dir:
+        description: Android wrapper directory
+        type: string
+        default: "android-wrapper"
+      gradle-task:
+        description: Gradle assemble task
+        type: string
+        default: "assembleDebug"
+      gradle-version:
+        description: Gradle version installed by setup-gradle
+        type: string
+        default: "8.13"
+      java-version:
+        description: JDK version
+        type: string
+        default: "17"
+      node-version:
+        description: Node.js version
+        type: string
+        default: "22"
+      install-command:
+        description: Dependency install command
+        type: string
+        default: "npm ci"
+      build-command:
+        description: Web build command, which must emit a root-path bundle
+        type: string
+        default: "npm run build -- --base=/"
+      stage-web-assets:
+        description: Copy dist/ into the wrapper asset directory before Gradle runs
+        type: boolean
+        default: true
+      assets-dir:
+        description: Asset directory the wrapper serves from, relative to the wrapper
+        type: string
+        default: "app/src/main/assets/www"
+      artifact-name:
+        description: Uploaded artifact name
+        type: string
+        default: "android-debug-apk"
+      artifact-path:
+        description: Glob for the built APK
+        type: string
+        default: "android-wrapper/app/build/outputs/apk/**/*.apk"
+      retention-days:
+        description: Artifact retention in days
+        type: number
+        default: 5
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    env:
+      NODE_OPTIONS: "--max-old-space-size=1536"
+      GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.jvmargs=-Xmx1536m -XX:MaxMetaspaceSize=512m"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: "npm"
+
+      - name: Install Dependencies & Build Web Bundle
+        shell: bash
+        env:
+          INSTALL: ${{ inputs.install-command }}
+          BUILD: ${{ inputs.build-command }}
+        run: |
+          set -euo pipefail
+          read -r -a install_cmd <<< "$INSTALL"
+          "${install_cmd[@]}"
+          read -r -a build_cmd <<< "$BUILD"
+          "${build_cmd[@]}"
+
+      - name: Stage Web Assets Into Wrapper
+        if: ${{ inputs.stage-web-assets }}
+        shell: bash
+        env:
+          WRAPPER: ${{ inputs.wrapper-dir }}
+          ASSETS: ${{ inputs.assets-dir }}
+        run: |
+          set -euo pipefail
+          rm -rf "${WRAPPER}/${ASSETS}"
+          mkdir -p "${WRAPPER}/${ASSETS}"
+          cp -R dist/. "${WRAPPER}/${ASSETS}/"
+          test -f "${WRAPPER}/${ASSETS}/index.html"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: ${{ inputs.java-version }}
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: ${{ inputs.gradle-version }}
+
+      - name: Assemble APK
+        working-directory: ${{ inputs.wrapper-dir }}
+        run: gradle ${{ inputs.gradle-task }} --no-daemon --max-workers=2
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.artifact-name }}
+          path: ${{ inputs.artifact-path }}
+          retention-days: ${{ inputs.retention-days }}
+          if-no-files-found: error
