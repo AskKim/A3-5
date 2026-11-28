@@ -4558,9 +4558,9 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     invariants: [
       {
         filePath: 'vitest.config.ts',
-        requiredSubstrings: ['statements: 62', 'branches: 52', 'functions: 48', 'lines: 64'],
+        requiredSubstrings: ['thresholds:', "'src/components/**'", "'src/domain/**'"],
         rationale:
-          'This entry carries the current numeric floors; without them the Gantt suite could be deleted while the gate still passed at the old, lower numbers.',
+          'A later entry pins the current numbers, so this one only guards the shape: the per-area thresholds must keep existing, or the Gantt suite could be deleted while the global gate still passed.',
       },
       {
         filePath: 'src/components/__tests__/barnSchedulerGantt.render.test.tsx',
@@ -4634,9 +4634,9 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     invariants: [
       {
         filePath: 'vitest.config.ts',
-        requiredSubstrings: ['statements: 62', 'branches: 52', 'functions: 48', 'lines: 64'],
+        requiredSubstrings: ['thresholds:', "'src/components/**'", "'src/storage/**'"],
         rationale:
-          'This entry carries the current numeric floors after the ratchet; without them the pointer-coverage tests could be deleted while the gate still passed at the old numbers.',
+          'A later entry pins the current numbers, so this one only guards the shape: the per-area thresholds must keep existing, or the pointer-coverage tests could be deleted while the global gate still passed.',
       },
       {
         filePath: 'src/components/__tests__/barnSchedulerGantt.render.test.tsx',
@@ -4694,6 +4694,146 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
   },
   {
     id: 'IMP-173',
+    title: 'Add the Web Reminder Delivery Port and Persisted Opt-In',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'The schedule builder needs a channel: an opt-in that survives reloads, a permission handshake that never nags, and delivery that cannot double-fire when a tab is reopened — with the layering rule that `src/storage` may not import `@features`.',
+    summary:
+      'Two modules instead of one: `src/storage/reminderScheduler.ts` owns the persisted state (`pedigree.reminders.v1`), the OS permission mapping, snoozes and the delivered-key watermark, and shows notifications only when permission is granted, the user opted in, the document is visible and a service worker is ready; `src/app/ports/reminders.tsx` is the composition point that builds the `@features/reminders` schedule and hands the due entries to delivery, exposed as an injectable port with a provider. Delivery is a silent no-op in every failure mode and one failing notification cannot block the batch. 13 storage cases and 4 port cases cover persistence, permission, freeze, dedupe and composition.',
+    files: [
+      'src/storage/reminderScheduler.ts',
+      'src/storage/__tests__/reminderScheduler.test.ts',
+      'src/app/ports/reminders.tsx',
+      'src/app/ports/__tests__/remindersPort.test.ts',
+      'docs/plans/handoff-platform-capabilities.yaml',
+      'EXTRACTION_INVENTORY.md',
+      'IMPROVEMENTS.md',
+      'MODULES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/storage/reminderScheduler.ts',
+        requiredSubstrings: ['deliverDueReminders', 'pedigree.reminders.v1'],
+        rationale:
+          'Delivery must stay a single, watermark-guarded path: a second notifier or an uncapped key ring either double-fires or grows storage without bound.',
+      },
+      {
+        filePath: 'src/app/ports/reminders.tsx',
+        requiredSubstrings: ['buildReminderSchedule', 'deliverDueReminders'],
+        rationale:
+          'The app layer is the only place allowed to import both halves; losing either import means the schedule and its channel drifted apart.',
+      },
+    ],
+    restorePlaybook: [
+      'Do not move delivery into `@features/reminders` and do not import `@features` from `src/storage`: the app port is the permitted composition point.',
+      'Keep the tag equal to the reminder key — it is what makes a re-open replace, not duplicate, the same notification.',
+    ],
+  },
+  {
+    id: 'IMP-174',
+    title: 'Cover the Crash Logger Config, Toasts and Retention',
+    category: 'diagnostics-sync',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'The crash logger only got exercised incidentally, yet it decides what survives a dying tab: which messages are kept, how long, what a breeder sees as a toast, and whether the next boot reports an unclean exit.',
+    summary:
+      'Adds `crashLogger.test.ts` with `fake-indexeddb` for the verbose store and real jsdom storage for the ring buffer: config defaults against missing/corrupt/invalid values, patches persisted with `supportEmail` forced empty, the Vite websocket noise filter, memory-fault classification for Errors and strings, heap sampling, toast emission with dedupe/dismiss/subscriber notification, verbose-off suppression with errors still recorded, quota reclassification to the memory category, React crash entries, base64 scrubbing and message truncation, newest-first listing with summary counts and clearing, subscriber notification, and the emergency trace compaction/dedupe/clear paths including a corrupt blob. Coverage 54.1% → 68.3%; storage rises to 57.9/44.7/51.9/59.8, so storage floors move to 56/43/50/58 and the global function floor to 49.',
+    files: [
+      'vitest.config.ts',
+      'src/storage/__tests__/crashLogger.test.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ['statements: 62', 'branches: 52', 'functions: 49', 'lines: 64'],
+        rationale:
+          'This entry carries the current numeric floors; without them the crash-logger suite could be deleted while the gate still passed at the old, lower numbers.',
+      },
+      {
+        filePath: 'src/storage/__tests__/crashLogger.test.ts',
+        requiredSubstrings: ["import 'fake-indexeddb/auto'", 'writeEmergencySessionTraceSync', 'QuotaExceededError'],
+        rationale:
+          'The IDB shim, the synchronous trace write and the quota reclassification are the three behaviours that only exist because a crash destroys the normal async path.',
+      },
+    ],
+    restorePlaybook: [
+      'Import `fake-indexeddb/auto` first: `listDiagnosticLogs`, pruning and clearing all open the verbose store, and without the shim the IDB branches silently fall back to the ring buffer.',
+      '`isMemoryLikeError` only classifies strings and `Error` instances — a plain object stringifies to "[object Object]", so pass a real `RangeError`.',
+      'The config storage key is private; seed it with `updateDiagnosticConfig(...)` and then find the `diagnostic`-named key instead of hard-coding it.',
+    ],
+  },
+  {
+    id: 'IMP-175',
+    title: 'Carry Reminders and Shared Files Across the Android Boundary',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'The web half of reminders and file ingress only matters if the shell can actually act on it: a phone must wake up for a reminder with the app closed, and a .json backup shared from another app must reach the app instead of being ignored.',
+    summary:
+      'Three small native pieces instead of one shell monolith. \`ReminderNotifications\` owns the lazily created channel and the API 33 permission gate; \`ReminderWorker\` is a one-shot WorkManager job that only displays the reminder the PWA already computed; \`ReminderScheduleBridge\` turns a SCHEDULE_REMINDERS envelope into \`enqueueUniqueWork(REPLACE)\` per key, so a re-sent schedule replaces work instead of duplicating it, and skips entries whose fire time already passed. \`IncomingFileBridge\` reads ACTION_VIEW/ACTION_SEND, parks the envelope until the page posts its first message, and emits OPEN_EXTERNAL_FILE with a 4 MiB base64 cap. On the JS side, \`scheduleNativeReminders\` and \`onIncomingFile\` were added to the existing bridge and a fourth app port (\`incomingFile\`) exposes them injectably. The only new Gradle dependency is work-runtime-ktx, and \`verify:android\`\'s permission allowlist now names POST_NOTIFICATIONS explicitly rather than forbidding every permission.',
+    files: [
+      'android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/ReminderNotifications.kt',
+      'android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/ReminderWorker.kt',
+      'android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/ReminderScheduleBridge.kt',
+      'android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/IncomingFileBridge.kt',
+      'android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/MainActivity.kt',
+      'android-wrapper/app/src/main/AndroidManifest.xml',
+      'android-wrapper/app/build.gradle.kts',
+      'scripts/verify-android.ts',
+      'src/native/pedigreeBridge.ts',
+      'src/app/ports/incomingFile.tsx',
+      'src/app/ports/__tests__/incomingFilePort.test.ts',
+      'docs/plans/handoff-platform-capabilities.yaml',
+      'EXTRACTION_INVENTORY.md',
+      'IMPROVEMENTS.md',
+      'MODULES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/ReminderScheduleBridge.kt',
+        requiredSubstrings: ['SCHEDULE_REMINDERS', 'enqueueUniqueWork'],
+        rationale:
+          'Unique work per reminder key is what keeps a re-sent schedule from stacking duplicate wake-ups; a plain enqueue would fire the same chore twice.',
+      },
+      {
+        filePath: 'android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/IncomingFileBridge.kt',
+        requiredSubstrings: ['OPEN_EXTERNAL_FILE', 'MAX_PAYLOAD_BYTES'],
+        rationale:
+          'The envelope type is the contract with the incoming-file port, and the size cap is what stops a shared multi-gigabyte file from being base64-ed into the bridge.',
+      },
+      {
+        filePath: 'src/native/pedigreeBridge.ts',
+        requiredSubstrings: ['onIncomingFile', 'scheduleNativeReminders'],
+        rationale:
+          'Both halves of the new boundary live on the singleton bridge; losing either leaves the Kotlin side talking to nobody.',
+      },
+      {
+        filePath: 'src/app/ports/incomingFile.tsx',
+        requiredSubstrings: ['readBytes', 'nativeIncomingFilePort'],
+        rationale:
+          'The port must keep decode logic out of components: file bytes arrive already parsed, once, through the injectable port.',
+      },
+    ],
+    restorePlaybook: [
+      'Keep reminder biology out of Kotlin: the shell receives absolute fire instants, never lead-day rules.',
+      'POST_NOTIFICATIONS is the only permission the wrapper may add; verify:android fails on anything else, deliberately.',
+      'If incoming files ever need to exceed the 4 MiB base64 cap, add a same-origin staging route in PedigreeAssetPathHandler rather than raising the cap.',
+    ],
+  },
+  {
+    id: 'IMP-176',
     title: 'Folder READMEs Are Gated, Starting With `src/utils`',
     category: 'ci-tooling',
     release: 'alpha-3',
@@ -4701,9 +4841,9 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     decidedOn: '2026-11-28',
     status: 'active',
     userIntent:
-      'The layer READMEs are the map a reuser reads before extracting anything, and nothing kept them honest: `src/utils` had no README at all, a README could silently omit a module or cite a file that had been moved, and the reminders barrel sent readers to `src/storage/reminderScheduler.ts` and `src/app/ports/reminders.tsx` — neither of which has ever existed.',
+      'The layer READMEs are the map a reuser reads before extracting anything, and nothing kept them honest: `src/utils` had no README at all, a README could silently omit a module or cite a file that had been moved, and the reminders barrel sent readers to a `src/storage/reminderScheduler.ts` and a `src/app/ports/reminders.tsx` that did not exist on this branch yet.',
     summary:
-      'Adds `src/utils/README.md`, documenting all 11 utilities, the one import rule the layer audit enforces (`utils: [\'engine\']` — no domain, app, storage, hooks or components, no Node built-ins) and what the layer really is: the browser swap boundary a native build replaces wholesale (`webFileActions.ts`, `webPdfActions.ts`). Adds `npm run verify:readmes` (`scripts/verify-readmes.ts`), which walks each `src/` folder that ships a README and fails when a module in that folder is never named by it, or when it names a `.ts`/`.tsx` file that exists in no folder; it expands `part-01.ts … part-05.ts` elisions and ignores `*.test.ts(x)` citations. Wires the gate into `npm run verify` and `ci.yml`, and corrects the stale reminders header: the feature decides what is due and when, while delivery belongs to a channel that does not exist yet (matching IMP-170).',
+      'Adds `src/utils/README.md`, documenting all 11 utilities, the one import rule the layer audit enforces (`utils: [\'engine\']` — no domain, app, storage, hooks or components, no Node built-ins) and what the layer really is: the browser swap boundary a native build replaces wholesale (`webFileActions.ts`, `webPdfActions.ts`). Adds `npm run verify:readmes` (`scripts/verify-readmes.ts`), which walks each `src/` folder that ships a README and fails when a module in that folder is never named by it, or when it names a `.ts`/`.tsx` file that exists in no folder; it expands `part-01.ts … part-05.ts` elisions and ignores `*.test.ts(x)` citations. Wires the gate into `npm run verify` and `ci.yml`, and corrects the stale reminders header: the feature decides what is due and when, while delivery belongs to a channel outside the barrel (the split IMP-170 records).',
     files: [
       'src/utils/README.md',
       'scripts/verify-readmes.ts',
@@ -4751,18 +4891,18 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         filePath: 'src/features/reminders/index.ts',
         requiredSubstrings: ['Delivery belongs', 'IMP-170'],
         rationale:
-          'The header must not promise a delivery module that has never existed; IMP-170 records that scheduling and delivery are deliberately separate.',
+          'The header must keep scheduling and delivery apart and point at the entry that records the split; a barrel that claims delivery is a trap for the next person wiring a channel.',
       },
     ],
     restorePlaybook: [
       'Numbered elisions need the same prefix on both sides (`part-01.ts` … `part-05.ts`); a mismatched prefix is not expanded, and the modules it hid then fail as `never named`.',
       'Citations of `*.test.ts(x)` are exempt by design: folder READMEs point at tests that live in another layer (the features and registry READMEs both do).',
-      'The gate only checks folders that already ship a README; requiring a README for every layer (domain, app, components, hooks, native) is a wider follow-up, not part of this entry.',
+      'The gate only checks folders that already ship a README; requiring a README for every layer is the wider follow-up recorded as IMP-177.',
       'If a README fails as never naming a module, add the module name to the README — never exempt the file in the gate.',
     ],
   },
   {
-    id: 'IMP-174',
+    id: 'IMP-177',
     title: 'Every Layer Ships a README',
     category: 'ci-tooling',
     release: 'alpha-3',
@@ -4770,15 +4910,17 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     decidedOn: '2026-11-28',
     status: 'active',
     userIntent:
-      'IMP-173 only checked folders that already shipped a README, so `src/domain`, `src/app`, `src/components`, `src/hooks` and `src/native` — the half of the tree a contributor actually edits — had no map at all, and a citation could be satisfied by a copy sitting in `docs/archive/`.',
+      'IMP-176 only checked folders that already shipped a README, so `src/domain`, `src/app`, `src/components`, `src/hooks` and `src/native` — the half of the tree a contributor actually edits — had no map at all, and a citation could be satisfied by a copy sitting in `docs/archive/`.',
     summary:
-      'Adds `README.md` to `src/domain`, `src/app`, `src/components`, `src/hooks` and `src/native`: a catalog naming every module in each folder, the import direction `audit-layers.ts` enforces for that layer, and the verification commands that cover it. Widens `verify:readmes` so every immediate `src/` subdirectory is a layer that must ship a README, instead of only checking folders that happen to have one, and tightens the citation check to source-only basenames (`docs/`, `old/`, `import/` and `export/` no longer satisfy a stale path).',
+      'Adds `README.md` to `src/domain`, `src/app`, `src/components`, `src/hooks` and `src/native`: a catalog naming every module in each folder, the import direction `audit-layers.ts` enforces for that layer, and the verification commands that cover it. Widens `verify:readmes` so every immediate `src/` subdirectory is a layer that must ship a README, instead of only checking folders that happen to have one, and tightens the citation check to source-only basenames (`docs/`, `old/`, `import/` and `export/` no longer satisfy a stale path). The gate immediately caught seven modules the existing READMEs had stopped naming, which were documented rather than exempted.',
     files: [
       'src/domain/README.md',
       'src/app/README.md',
       'src/components/README.md',
       'src/hooks/README.md',
       'src/native/README.md',
+      'src/hooks/barnStore/README.md',
+      'src/storage/README.md',
       'scripts/verify-readmes.ts',
       'scripts/README.md',
       'src/domain/improvements/registry-part-05.ts',
@@ -4787,7 +4929,11 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     invariants: [
       {
         filePath: 'scripts/verify-readmes.ts',
-        requiredSubstrings: ['every layer documents the modules it owns', "'docs',", 'is a layer with no README.md'],
+        requiredSubstrings: [
+          'every layer documents the modules it owns',
+          "'docs',",
+          'is a layer with no README.md',
+        ],
         rationale:
           'The per-layer requirement and the source-only owned set are the two things that stop the covered half of the tree shrinking back to a handful of folders.',
       },

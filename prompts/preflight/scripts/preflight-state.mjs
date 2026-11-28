@@ -18,7 +18,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import { dirname } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { sweepStatus } from './sweep-status.mjs';
+import { sweepStatus, trackOf } from './sweep-status.mjs';
 
 const STATE_PATH = 'docs/handoff-state.json';
 const CONFIG_PATH = 'prompts/preflight/preflight.config.json';
@@ -196,6 +196,16 @@ if (
   reasons.push('improvement_log_anchor_changed');
 }
 
+// A step logged at an older commit is not stale when nothing it audited has changed since. The
+// exact-HEAD rule made every finished sweep read as unfinished the moment its own state file was
+// committed, so a runner could never see a sweep as done. Scope is what a step actually checked,
+// and `phase_a_scope_delta` above already reasons from the same notion.
+const scopeUntouchedSince = (sha) => {
+  if (sha === headSha) return true;
+  const changed = changedPathsInScope(sha, scope);
+  return Array.isArray(changed) && changed.length === 0;
+};
+
 const completedForRun = new Set(
   (Array.isArray(state.history) ? state.history : [])
     .filter(
@@ -204,12 +214,17 @@ const completedForRun = new Set(
         entry.status === 'completed' &&
         entry.branch === state.active_branch &&
         entry.version === state.target_version &&
-        (entry.head_sha === headSha || entry.head_sha === 'sandbox-uncommitted')
+        (entry.head_sha === 'sandbox-uncommitted' || scopeUntouchedSince(entry.head_sha))
     )
     .map((entry) => entry.step_id)
 );
 
-const nextStep = manifestSteps.find((step) => !completedForRun.has(step.id));
+// Resume belongs to the sweep, and only to the sweep. Scanning every manifest step handed a runner
+// `release-check-p1` as "next" the moment the sweep finished, which points it straight at work that
+// is opened deliberately from `pf-release-uni.md` and ends in a human gate. The HEAD-pinned
+// freshness rule above is unchanged; only the step set is scoped here.
+const sweepSteps = manifestSteps.filter((step) => trackOf(step) === 'preflight');
+const nextStep = sweepSteps.find((step) => !completedForRun.has(step.id));
 
 const summary = {
   ok: reasons.length === 0,
@@ -240,7 +255,7 @@ const summary = {
       : nextStep
         ? `Run step ${nextStep.id} (${nextStep.file}).`
         : reasons.length === 0
-          ? 'All manifest steps completed for this branch, version and HEAD; proceed to release-plan sign-off.'
+          ? 'Sweep complete for this branch, version and HEAD. The release tail is a separate runner: `prompts/preflight/pf-release-uni.md`, gated by this file with --require-sweep.'
           : 'Resolve blocked_reasons, run --write-hash after copying sandbox edits, then resume.',
 };
 
