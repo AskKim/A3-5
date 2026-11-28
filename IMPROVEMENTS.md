@@ -23,7 +23,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (110 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (111 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -40,7 +40,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (174)
+## Logged Improvements (175)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3348,3 +3348,18 @@ Status:     active
 1. Keep reminder biology out of Kotlin: the shell receives absolute fire instants, never lead-day rules.
 2. POST_NOTIFICATIONS is the only permission the wrapper may add; verify:android fails on anything else, deliberately.
 3. If incoming files ever need to exceed the 4 MiB base64 cap, add a same-origin staging route in PedigreeAssetPathHandler rather than raising the cap.
+
+## 2026-11-28 — Cover the Crash Logger Boot Wiring and Memory Sampler
+Why:        IMP-174 covered everything the crash logger does once an entry exists, but the one call that starts it — `installGlobalCrashHandlers()` in `src/main.tsx` — and the heap sampler it schedules were never executed in CI, so a broken listener registration or a wrong threshold would only show up in a tab that was already crashing.
+Changed:    `vitest.config.ts`, `src/storage/__tests__/crashLoggerGlobals.test.ts`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `vitest.config.ts` must contain `statements: 62`, `branches: 52`, `functions: 49`, `lines: 64` — *This entry carries the current numeric floors; without them the boot-wiring suite could be deleted while the gate still passed at the old, lower numbers.*
+- `src/storage/__tests__/crashLoggerGlobals.test.ts` must contain `installGlobalCrashHandlers`, `'unhandledrejection'`, `pedigree_session_heartbeat_v1` — *The install call, the rejection listener and the heartbeat key are the three pieces that prove this suite exercises the boot path rather than the helpers alongside it.*
+
+**Restoration Playbook if Overwritten:**
+1. `handlersInstalled` is module state, so the install can only happen once per module instance: keep these tests in their own file (each file gets a fresh registry) and call `installGlobalCrashHandlers()` from `beforeEach` — every call after the first is the early return being asserted.
+2. Spy on `console.error`/`console.warn` before the first install: the logger binds the originals at install time, so a later spy is never called and the captured output lands in the test report.
+3. jsdom reports no `performance.memory` and no `navigator.storage`, so stub both with `Object.defineProperty`. The quiet verbose snapshot is throttled to five minutes, so advance `Date.now` between tests or only the first quiet sample is recorded.
+4. Clear the intervals with `markCleanSessionExit()` after the file; the heartbeat and memory watchdogs are real `setInterval` handles otherwise.
