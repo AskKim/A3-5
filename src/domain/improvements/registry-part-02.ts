@@ -405,7 +405,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
       },
       {
         filePath: 'src/sw.ts',
-        // The denylist moved with the hand-written worker (IMP-197): `injectManifest` means the
+        // The denylist moved with the hand-written worker (IMP-199): `injectManifest` means the
         // navigation fallback is ours, not generated, so the guard lives where it is read.
         requiredSubstrings: ['denylist: [/^\\/api\\//, /\\/version\\.json$/, /\\/status\\.json$/]'],
       },
