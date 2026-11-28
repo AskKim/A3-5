@@ -85,6 +85,20 @@ Before enforcing any workflow as a required status check in GitHub protected bra
 2. **Advisory Staging Run:** Deploy the caller to the `staging` or `main` branch with `fail-on-error: false` or advisory logging. Verify runner times, memory consumption, and output correctness.
 3. **Protected Status Enforcement:** Once verified over a minimum of 5 successful runs, promote the check to required status in the repository's branch protection rules.
 
+### Branch Protection: Current State
+
+Recorded 2026-11-28 from the repository settings. Before this date nothing was protected: the classic "Branch protection rules" page was empty and no ruleset existed, so `main` and `release` both accepted direct pushes, force-pushes and deletion.
+
+| Branch | Ruleset | In force | Not in force |
+| --- | --- | --- | --- |
+| `main` | `Main` (Active) | Restrict deletions, Block force pushes | Require a pull request, required status checks, required deployments, signed commits, code scanning |
+| `release` | none | none | everything |
+
+- The `Main` ruleset targets `Default` (i.e. `main`) with an **empty bypass list**, so it binds admins and app integrations alike: no force-push, no deletion, by anyone.
+- Direct pushes to `main` still work, which keeps the AI Studio write path intact. That is also why `reusable-repo-guard.yml` (PR-only by design) never sees those commits: it gates the review path, not the repository.
+- Required status checks stay off until a PR has produced the check names; with an empty picker the rule would block every merge.
+- `release` still needs the same two rules under a `protect-release` ruleset targeting `Include by pattern` — `release`. It is the branch serving the live Pages site, so it is the higher-risk of the two.
+
 ## Branch Promotion & GitHub Pages Deployment Flow
 
 Deployment to public production environments follows a strict promotion strategy anchored on the `main` and `release` branches.
