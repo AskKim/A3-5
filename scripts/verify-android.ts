@@ -14,6 +14,7 @@
  *   - WebView asset staging guards (assets/www/.gitkeep, syncWebAssets, preBuild hook)
  *   - Minimal dependency policy (no Firebase/GMS/Capacitor/analytics SDKs)
  *   - Native bridge name agreement between gradle.properties and src/native/pedigreeBridge.ts
+ *   - Bridge conformance spec still pins the frame protocol, storage round-trips and origin guard
  */
 
 import fs from 'node:fs';
@@ -200,6 +201,27 @@ check('Native bridge name matches the TypeScript contract', () => {
   const bridgeTs = read('src/native/pedigreeBridge.ts');
   if (bridgeTs === null) return 'missing src/native/pedigreeBridge.ts';
   return bridgeTs.includes(bridgeName) ? null : `src/native/pedigreeBridge.ts never references "${bridgeName}"`;
+});
+
+const BRIDGE_CONFORMANCE_SPEC = 'src/engine/bridge/__tests__/bridgeConformance.test.ts';
+
+check('Bridge conformance spec pins the wire protocol and the origin guard', () => {
+  const spec = read(BRIDGE_CONFORMANCE_SPEC);
+  if (spec === null) return `missing ${BRIDGE_CONFORMANCE_SPEC}`;
+  const requiredFrames = [
+    "BEGIN_BINARY_TRANSFER",
+    "base64Data",
+    "OPEN_EXTERNAL_URL",
+    "NATIVE_STORAGE_OP",
+    "dispatchBackPress",
+  ];
+  const missingFrame = requiredFrames.find((needle) => !spec.includes(needle));
+  if (missingFrame) return `${BRIDGE_CONFORMANCE_SPEC} no longer asserts "${missingFrame}"`;
+  const shimSuite = read('src/native/pedigreeBridge.test.ts');
+  if (shimSuite === null) return 'missing src/native/pedigreeBridge.test.ts';
+  return shimSuite.includes('REJECTED_UNTRUSTED_ORIGIN')
+    ? null
+    : 'src/native/pedigreeBridge.test.ts must assert REJECTED_UNTRUSTED_ORIGIN';
 });
 
 check('README documents the wrapper build path', () => {

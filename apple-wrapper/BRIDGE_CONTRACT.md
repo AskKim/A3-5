@@ -41,3 +41,12 @@ window.__platformBridgeStorageReceive({
 - **Timeout ceiling:** Client defaults to `5000ms` (`iosStorageTimeoutMs`). Timed-out requests resolve `{ ok: false, requestId, error }` and log `IOS_STORAGE_BRIDGE_TIMEOUT`.
 - **Origin guard:** Swift must reject messages whose `frameInfo.securityOrigin` does not match the bundled local app origin.
 - **Zero domain coupling:** Swift handles only opaque string keys, string/binary payloads, print HTML, and file export bytes.
+
+## 4. Conformance
+
+The JavaScript half of this contract is executable: `src/engine/bridge/__tests__/bridgeConformance.test.ts`
+pins the request/reply frames against a fake native host (Android two-frame `BEGIN_BINARY_TRANSFER` with
+the pre-116 `base64Data` fallback, `OPEN_EXTERNAL_URL`, the iOS `NATIVE_STORAGE_OP` round-trip with
+out-of-order and post-timeout replies, and back-button priority), while `src/native/pedigreeBridge.test.ts`
+pins the origin guard on the receiving side. `npm run verify:android` fails if that spec is deleted or
+stops asserting those frames.

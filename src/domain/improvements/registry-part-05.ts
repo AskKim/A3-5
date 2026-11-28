@@ -6219,4 +6219,64 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'The suite pins `SQLITE_SCHEMA_VERSION` to 9 on purpose: a schema bump must be a deliberate edit that also extends the ladder, never a silently enlarged loop.',
     ],
   },
+  {
+    id: 'IMP-206',
+    title: 'Pin the Native Bridge Wire Contract in One Executable Spec',
+    category: 'ci-tooling',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'The phone and desktop bridge protocol was written down three times in prose — the Android wrapper README, the Apple bridge contract and the iOS storage contract — but nothing executed it, so a frame shape, a reply id or an origin rule could drift between the Kotlin/Swift hosts and the TypeScript side and only surface as a failed export or a hung backup on a real device. `@engine/bridge/platformBridge.ts` was the thinnest-tested platform module at 58% statements, with its entire Android export, print and external-URL path and the whole iOS correlated-reply path untested.',
+    summary:
+      'Adds `src/engine/bridge/__tests__/bridgeConformance.test.ts` (13 cases) as the executable copy of that contract, running the content-agnostic `PlatformBridge` against a fake native host. Android: one `BEGIN_BINARY_TRANSFER` metadata frame followed by the exact byte view as a second ArrayBuffer frame under the same request id; a pre-116 WebView that throws on ArrayBuffer gets the inline `base64Data` fallback with the identical id instead of a second transfer; a host that refuses the metadata frame produces `ANDROID_EXPORT_FAILED` with nothing posted; `REQUEST_PRINT` (title flattened and capped) and `OPEN_EXTERNAL_URL` carry correlated ids; unsafe or malformed URLs never reach the host. iOS: two concurrent `NATIVE_STORAGE_OP` reads answered out of order settle each with its own payload, an unknown id is refused, a reply arriving after the timeout is dropped instead of settling twice, a `Uint8Array` write is serialized as base64 with `dataEncoding`, a reply nested under `payload` is accepted while `null`, unparseable JSON and an id-less object are refused, and `destroy()` rejects a pending round-trip and detaches the reply receiver. Back navigation: priority descending then most-recent-first, unregistering the winner restores the order, a throwing handler records `BACK_HANDLER_ERROR` and lets a lower priority handle the press, and a fully declining stack reports nothing handled. The origin half of the same contract belongs to the receiving side, so three cases were added to `src/native/pedigreeBridge.test.ts` instead (a foreign frame runs no handler, the asset and opaque `null` origins are accepted, and `getExpectedOrigin()` falls back to the asset origin) — the engine layer may not name a domain, and its own gate now proves that. `scripts/verify-android.ts` gained a static check that fails if the spec is deleted or stops asserting the frames or the origin guard, and both `apple-wrapper/BRIDGE_CONTRACT.md` and `ios-wrapper/BRIDGE_CONTRACT.md` now point at the spec. Measured over the bridge and shell suites, `platformBridge.ts` moved 58.23% → 69.81% statements, 53.62% → 66.53% branches, 90.24% → 95.12% functions and 58.02% → 69.75% lines.',
+    files: [
+      'src/engine/bridge/__tests__/bridgeConformance.test.ts',
+      'src/native/pedigreeBridge.test.ts',
+      'scripts/verify-android.ts',
+      'apple-wrapper/BRIDGE_CONTRACT.md',
+      'ios-wrapper/BRIDGE_CONTRACT.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-platform-depth.yaml',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/engine/bridge/__tests__/bridgeConformance.test.ts',
+        requiredSubstrings: [
+          'sends one correlated metadata frame and then the exact byte view',
+          'falls back to an inline base64 frame on a pre-116 WebView',
+          'resolves each concurrent request only with the reply that carries its own id',
+          'skips a handler that throws',
+        ],
+        rationale:
+          'These four cases are the contract: the two-frame export, the legacy fallback that keeps the same request id, id-based correlation when replies arrive out of order, and a broken back handler that cannot swallow the press. Deleting one would drop the proof while the suite still passed.',
+      },
+      {
+        filePath: 'src/native/pedigreeBridge.test.ts',
+        requiredSubstrings: [
+          'accepts the asset origin and the opaque "null" origin for native frames',
+          'falls back to the asset origin when the document origin is opaque',
+        ],
+        rationale:
+          'The engine layer cannot name a domain, so the receiving-side origin rules live in the shell adapter suite; these two cases are the acceptance half that the old rejection-only test never proved.',
+      },
+      {
+        filePath: 'scripts/verify-android.ts',
+        requiredSubstrings: [
+          'Bridge conformance spec pins the wire protocol and the origin guard',
+          'BRIDGE_CONFORMANCE_SPEC',
+        ],
+        rationale:
+          'The gate is what makes the pointers in both wrapper contracts real: without it the spec could be deleted and the documentation would keep claiming coverage it no longer has.',
+      },
+    ],
+    restorePlaybook: [
+      'Fixtures stay neutral on purpose: `@engine` files may not contain a domain word even in a test, so a filename like `chart.pdf` is required — the layer gate fails on `pedigree`/`barn`/`herd` and friends.',
+      'The spec and the shim suite move together: the engine spec covers the sending contract, the shim suite covers the origin guard, and `npm run verify:android` checks that both still assert their half.',
+      'The iOS reply receiver is a global (`__platformBridgeStorageReceive`) installed lazily on the first `invokeStorageBridge` call; `destroy()` is what removes it, so a test that stubs `webkit` must destroy the bridge or the global leaks into the next case.',
+      'The timeout case runs on fake timers with the timeout set to 50ms and advances past it; the reply path resolves synchronously, so there is no polling to add.',
+    ],
+  },
 ];
