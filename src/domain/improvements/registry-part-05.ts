@@ -5174,9 +5174,9 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     invariants: [
       {
         filePath: 'vitest.config.ts',
-        requiredSubstrings: ['statements: 39', 'branches: 31', 'functions: 26', 'lines: 41'],
+        requiredSubstrings: ['thresholds:', "'src/components/**'", "'src/storage/**'"],
         rationale:
-          'This entry carries the current component floors; without them the hub suite could be deleted while the gate still passed at the old, lower numbers.',
+          'The newest entry owns the numbers so a later ratchet does not break this one; the shape check keeps the per-area threshold block itself from being deleted.',
       },
       {
         filePath: 'src/components/__tests__/speciesDashboardHub.render.test.tsx',
@@ -5190,6 +5190,84 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'jsdom has no layout engine, so `Element.prototype.scrollIntoView` is stubbed once for the calendar-highlight test instead of wrapping it in a cast.',
       'The feed block heading is `Feed Inventory & Lot Ledger (n)` while its reorder group says `Feed & Lot Ledger` — address the section by the heading and the arrows by the group label.',
       'Two `Add Testing Data` buttons exist on an empty hub (the ready card and the settings section); take the first rather than assuming a unique name.',
+    ],
+  },
+  {
+    id: 'IMP-183',
+    title: 'Cover the Pedigree Explorer Depth, Zoom and Parent Assignment',
+    category: 'diagnostics-sync',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'The pedigree chart is the record breeders use to prove lineage, and the controls that build it had never been executed: the depth switcher, the zoom frame, the drill-down trail and the dialog that fills a missing parent. A wrong parent linked into the wrong slot is a data error that spreads through every descendant pedigree.',
+    summary:
+      'Adds `pedigreeExplorer.render.test.tsx` against a small explicit five-animal chain (Kit ← Atlas/Clover, Cedar behind Atlas, Bramble behind Cedar, one unrelated male) so every slot the assertions touch is known. The depth selector reports 4 and 6 generations and the 5-gen view offers and fires `Use 3-Gen (Lighter)`; the 7-gen view explains its on-demand sheets. Zoom steps 100% → 115% → 130% → back, resets through the percentage label, fits to the 240px floor jsdom reports and follows the region keyboard (`0`, `+`, arrows). The subject dropdown calls `onSelectSubject`, clicking an ancestor card drills in and shows the `Pedigree trail` breadcrumb with a Back control, and the root card opens the animal in the herd. At four generations the screen probes the Gen-3 ancestors through `onCheckPedigreeBranchesHaveAncestors`, hydrates the neighbourhood, and the branch toggle fetches the deeper neighbourhood before flipping to `Collapse generation 4 plus ancestors`. The parent dialog links a chosen candidate into the empty dam-sire slot through `onSaveAnimal`, cancels cleanly, and hands off to the create-and-link editor. Print, share-card and blank-template previews open with their real documents, and an animal-less species still reaches the blank template. PedigreeScreen goes 39.2% → 73.6%; components rise to 42.6/34.3/28.8/44.0, so component floors move to 41/33/27/43. Totals 65.30/54.91/51.63/66.95 stay inside the global floors.',
+    files: [
+      'vitest.config.ts',
+      'src/components/__tests__/pedigreeExplorer.render.test.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ['statements: 41', 'branches: 33', 'functions: 27', 'lines: 43'],
+        rationale:
+          'This entry carries the current component floors; without them the pedigree suite could be deleted while the gate still passed at the old, lower numbers.',
+      },
+      {
+        filePath: 'src/components/__tests__/pedigreeExplorer.render.test.tsx',
+        requiredSubstrings: ['Assign Parent', 'Expand generation 4 plus ancestors', 'Zoom in pedigree'],
+        rationale:
+          'The parent dialog, the lazy branch boundary and the zoom contract are the three seams that make this a test of the explorer rather than another mount smoke test.',
+      },
+    ],
+    restorePlaybook: [
+      'The herd is a hand-built chain so every slot is predictable; the subject must carry both `sireId` and `damId` or the chart renders only the root card and every slot turns into a Link button at generation 1.',
+      'Gen-3 ancestors come from the depth-3 neighbourhood probe: with `onLoadPedigreeNeighborhood` supplied, the map is walked breadth-first to depth 3, so only a slot that has a real animal produces a branch toggle that can fetch.',
+      '`FounderAndHeritabilityPanel` is mocked at its lazy boundary; it has its own suite and its tables would double every name in the document.',
+      'jsdom reports a zero-width viewport, so Fit clamps to the 240px minimum and the label lands on 22% for the 3-generation canvas.',
+    ],
+  },
+  {
+    id: 'IMP-184',
+    title: 'Leave the Standalone Engine Package Unbuilt Until a Project Needs It',
+    category: 'ci-tooling',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'The next project does not need the framework gutted out of this repo, so packaging it now would buy ceremony without a consumer — while the readiness work that makes extraction cheap later is already done and gated.',
+    summary:
+      'Owner decision: \`/engine\` stays in-tree and unbuilt until a project actually consumes it. What survives the deferral is the proof, not the intent — \`verify:extraction\` still compiles the three framework layers with the domain, app, storage, hooks and component directories absent, and \`verify:layers\` still keeps the import direction one-way with an empty allowlist and 0/0 component-to-storage coupling. Extraction later is therefore a packaging task against a tree that already refuses reach-backs, not another modularity pass. The modularity handoff is closed with this entry as its record.',
+    files: [
+      'ROADMAP.md',
+      'scripts/rehearse-engine-extraction.ts',
+      'scripts/verify-layers.ts',
+      'IMPROVEMENTS.md',
+      'MODULES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'ROADMAP.md',
+        requiredSubstrings: ['Deferred by owner'],
+        rationale:
+          'The decision has to be readable where the next planner looks, otherwise the deferral gets re-litigated as an unfinished TODO.',
+      },
+      {
+        filePath: 'scripts/rehearse-engine-extraction.ts',
+        requiredSubstrings: ['verify'],
+        rationale:
+          'The deferral keeps its value only while the isolation gate keeps running; removing that gate would make the extraction estimate a guess again.',
+      },
+    ],
+    restorePlaybook: [
+      'Un-defer by creating the package against the gated tree, not by relaxing a layer rule to make the move fit.',
+      'If the gate is ever deleted, expect extraction to surface reach-backs that were previously impossible to introduce.',
     ],
   },
 ];

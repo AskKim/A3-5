@@ -73,7 +73,8 @@ object ReminderNotifications {
             .setContentText(detail)
             .setStyle(NotificationCompat.BigTextStyle().bigText(detail))
             .setAutoCancel(true)
-            .setTag(key)
+            // The tag is applied by `manager.notify(key, …)` below; NotificationCompat.Builder
+            // has no setTag(), which only exists on the platform Notification.Builder.
             .apply { contentIntent?.let { setContentIntent(it) } }
             .build()
         return try {
