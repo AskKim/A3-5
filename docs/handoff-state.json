@@ -1,12 +1,12 @@
 {
   "schema_version": 2,
-  "active_branch": "freebuff/ae0e1ce3853e2d9932e8688e",
+  "active_branch": "main",
   "target_version": "0.1.0-alpha.3",
   "resume_cursor": null,
-  "phase_a_scope_hash": "c9f4f73b45ce5057af09dbab8f0273da356c07b590ddd74f6a8f4732914fbfa6",
+  "phase_a_scope_hash": "46d28b07adbd35ea9b2545673cab53f6e13e3e682e91fe714c4e1c73a3787d5a",
   "ai_studio_status": "completed",
-  "ai_studio_completed_at": "2026-11-28T14:29:46Z",
-  "ai_studio_commit_sha": "63e21f0afd0925717be6b1916eb3689f5a0e7762",
+  "ai_studio_completed_at": "2026-11-28T15:03:11Z",
+  "ai_studio_commit_sha": "db98f342ed7457820bac22534d3e3294dd88de86",
   "improvement_log_anchor": {
     "file": "CHANGELOG.md",
     "top_heading": "# Changelog",
@@ -17,7 +17,7 @@
   "history": [
     {
       "step_id": "seed-handshake",
-      "branch": "freebuff/ae0e1ce3853e2d9932e8688e",
+      "branch": "main",
       "version": "0.1.0-alpha.3",
       "head_sha": "069081422512554b3ffac780491487ef0a18e8d5",
       "platform": "antigravity",
@@ -27,7 +27,7 @@
     },
     {
       "step_id": "ai-baseline",
-      "branch": "freebuff/ae0e1ce3853e2d9932e8688e",
+      "branch": "main",
       "version": "0.1.0-alpha.3",
       "head_sha": "069081422512554b3ffac780491487ef0a18e8d5",
       "platform": "antigravity",
@@ -37,7 +37,7 @@
     },
     {
       "step_id": "a11y-setup",
-      "branch": "freebuff/ae0e1ce3853e2d9932e8688e",
+      "branch": "main",
       "version": "0.1.0-alpha.3",
       "head_sha": "069081422512554b3ffac780491487ef0a18e8d5",
       "platform": "antigravity",
@@ -47,7 +47,7 @@
     },
     {
       "step_id": "crawl-setup",
-      "branch": "freebuff/ae0e1ce3853e2d9932e8688e",
+      "branch": "main",
       "version": "0.1.0-alpha.3",
       "head_sha": "069081422512554b3ffac780491487ef0a18e8d5",
       "platform": "antigravity",
@@ -57,7 +57,7 @@
     },
     {
       "step_id": "a11y-check",
-      "branch": "freebuff/ae0e1ce3853e2d9932e8688e",
+      "branch": "main",
       "version": "0.1.0-alpha.3",
       "head_sha": "069081422512554b3ffac780491487ef0a18e8d5",
       "platform": "antigravity",
@@ -67,7 +67,7 @@
     },
     {
       "step_id": "crawl-guide",
-      "branch": "freebuff/ae0e1ce3853e2d9932e8688e",
+      "branch": "main",
       "version": "0.1.0-alpha.3",
       "head_sha": "069081422512554b3ffac780491487ef0a18e8d5",
       "platform": "antigravity",
@@ -77,7 +77,7 @@
     },
     {
       "step_id": "release-check-p1",
-      "branch": "freebuff/ae0e1ce3853e2d9932e8688e",
+      "branch": "main",
       "version": "0.1.0-alpha.3",
       "head_sha": "069081422512554b3ffac780491487ef0a18e8d5",
       "platform": "antigravity",
@@ -87,7 +87,7 @@
     },
     {
       "step_id": "ver-update",
-      "branch": "freebuff/ae0e1ce3853e2d9932e8688e",
+      "branch": "main",
       "version": "0.1.0-alpha.3",
       "head_sha": "069081422512554b3ffac780491487ef0a18e8d5",
       "platform": "antigravity",
@@ -97,7 +97,7 @@
     },
     {
       "step_id": "ci-setup",
-      "branch": "freebuff/ae0e1ce3853e2d9932e8688e",
+      "branch": "main",
       "version": "0.1.0-alpha.3",
       "head_sha": "8eb7bf2b93f75633ba57e288be2ff5636f51fe92",
       "platform": "freebuff",
@@ -109,7 +109,7 @@
     },
     {
       "step_id": "modularity-check",
-      "branch": "freebuff/ae0e1ce3853e2d9932e8688e",
+      "branch": "main",
       "version": "0.1.0-alpha.3",
       "head_sha": "8eb7bf2b93f75633ba57e288be2ff5636f51fe92",
       "platform": "freebuff",
@@ -119,7 +119,7 @@
     },
     {
       "step_id": "reusability-check",
-      "branch": "freebuff/ae0e1ce3853e2d9932e8688e",
+      "branch": "main",
       "version": "0.1.0-alpha.3",
       "head_sha": "8eb7bf2b93f75633ba57e288be2ff5636f51fe92",
       "platform": "freebuff",
@@ -129,7 +129,7 @@
     },
     {
       "step_id": "attribution-audit",
-      "branch": "freebuff/ae0e1ce3853e2d9932e8688e",
+      "branch": "main",
       "version": "0.1.0-alpha.3",
       "head_sha": "8eb7bf2b93f75633ba57e288be2ff5636f51fe92",
       "platform": "freebuff",
@@ -139,7 +139,7 @@
     },
     {
       "step_id": "scripts-lint-setup",
-      "branch": "freebuff/ae0e1ce3853e2d9932e8688e",
+      "branch": "main",
       "version": "0.1.0-alpha.3",
       "head_sha": "6827b43d9ff675e398c04e34c29cf92642b37979",
       "platform": "freebuff",
@@ -149,7 +149,7 @@
     },
     {
       "step_id": "backup-setup",
-      "branch": "freebuff/ae0e1ce3853e2d9932e8688e",
+      "branch": "main",
       "version": "0.1.0-alpha.3",
       "head_sha": "ecbae618f5d2dafdb924a9141f6a23e49e0e6ee8",
       "platform": "freebuff",
@@ -159,7 +159,7 @@
     },
     {
       "step_id": "backup-check",
-      "branch": "freebuff/ae0e1ce3853e2d9932e8688e",
+      "branch": "main",
       "version": "0.1.0-alpha.3",
       "head_sha": "d4564edf79a5dd97a12842a3fd12152f71a78af6",
       "platform": "freebuff",
@@ -169,7 +169,7 @@
     },
     {
       "step_id": "ci-guide",
-      "branch": "freebuff/ae0e1ce3853e2d9932e8688e",
+      "branch": "main",
       "version": "0.1.0-alpha.3",
       "head_sha": "d4564edf79a5dd97a12842a3fd12152f71a78af6",
       "platform": "freebuff",
@@ -179,7 +179,7 @@
     },
     {
       "step_id": "release-check-p2",
-      "branch": "freebuff/ae0e1ce3853e2d9932e8688e",
+      "branch": "main",
       "version": "0.1.0-alpha.3",
       "head_sha": "7b5084a3fc098c811535cee37da5ba1b4722600a",
       "platform": "freebuff",
@@ -189,7 +189,7 @@
     },
     {
       "step_id": "seed-handshake",
-      "branch": "freebuff/ae0e1ce3853e2d9932e8688e",
+      "branch": "main",
       "version": "0.1.0-alpha.3",
       "head_sha": "cbc0adc35e8635178cc50ae64c8658640e4dd2a7",
       "platform": "freebuff",
@@ -203,7 +203,7 @@
     },
     {
       "step_id": "a11y-setup",
-      "branch": "freebuff/ae0e1ce3853e2d9932e8688e",
+      "branch": "main",
       "version": "0.1.0-alpha.3",
       "head_sha": "cbc0adc35e8635178cc50ae64c8658640e4dd2a7",
       "platform": "freebuff",
@@ -215,7 +215,7 @@
     },
     {
       "step_id": "crawl-setup",
-      "branch": "freebuff/ae0e1ce3853e2d9932e8688e",
+      "branch": "main",
       "version": "0.1.0-alpha.3",
       "head_sha": "cbc0adc35e8635178cc50ae64c8658640e4dd2a7",
       "platform": "freebuff",
@@ -229,7 +229,7 @@
     },
     {
       "step_id": "ci-setup",
-      "branch": "freebuff/ae0e1ce3853e2d9932e8688e",
+      "branch": "main",
       "version": "0.1.0-alpha.3",
       "head_sha": "cbc0adc35e8635178cc50ae64c8658640e4dd2a7",
       "platform": "freebuff",
@@ -241,7 +241,7 @@
     },
     {
       "step_id": "a11y-check",
-      "branch": "freebuff/ae0e1ce3853e2d9932e8688e",
+      "branch": "main",
       "version": "0.1.0-alpha.3",
       "head_sha": "cbc0adc35e8635178cc50ae64c8658640e4dd2a7",
       "platform": "freebuff",
@@ -251,7 +251,7 @@
     },
     {
       "step_id": "modularity-check",
-      "branch": "freebuff/ae0e1ce3853e2d9932e8688e",
+      "branch": "main",
       "version": "0.1.0-alpha.3",
       "head_sha": "cbc0adc35e8635178cc50ae64c8658640e4dd2a7",
       "platform": "freebuff",
@@ -263,7 +263,7 @@
     },
     {
       "step_id": "reusability-check",
-      "branch": "freebuff/ae0e1ce3853e2d9932e8688e",
+      "branch": "main",
       "version": "0.1.0-alpha.3",
       "head_sha": "cbc0adc35e8635178cc50ae64c8658640e4dd2a7",
       "platform": "freebuff",
@@ -275,7 +275,7 @@
     },
     {
       "step_id": "ai-baseline",
-      "branch": "freebuff/ae0e1ce3853e2d9932e8688e",
+      "branch": "main",
       "version": "0.1.0-alpha.3",
       "head_sha": "cbc0adc35e8635178cc50ae64c8658640e4dd2a7",
       "platform": "freebuff",
@@ -285,7 +285,7 @@
     },
     {
       "step_id": "scripts-lint-setup",
-      "branch": "freebuff/ae0e1ce3853e2d9932e8688e",
+      "branch": "main",
       "version": "0.1.0-alpha.3",
       "head_sha": "cbc0adc35e8635178cc50ae64c8658640e4dd2a7",
       "platform": "freebuff",
@@ -297,7 +297,7 @@
     },
     {
       "step_id": "backup-setup",
-      "branch": "freebuff/ae0e1ce3853e2d9932e8688e",
+      "branch": "main",
       "version": "0.1.0-alpha.3",
       "head_sha": "cbc0adc35e8635178cc50ae64c8658640e4dd2a7",
       "platform": "freebuff",
@@ -307,7 +307,7 @@
     },
     {
       "step_id": "crawl-guide",
-      "branch": "freebuff/ae0e1ce3853e2d9932e8688e",
+      "branch": "main",
       "version": "0.1.0-alpha.3",
       "head_sha": "cbc0adc35e8635178cc50ae64c8658640e4dd2a7",
       "platform": "freebuff",
@@ -321,7 +321,7 @@
     },
     {
       "step_id": "backup-check",
-      "branch": "freebuff/ae0e1ce3853e2d9932e8688e",
+      "branch": "main",
       "version": "0.1.0-alpha.3",
       "head_sha": "cbc0adc35e8635178cc50ae64c8658640e4dd2a7",
       "platform": "freebuff",
@@ -331,7 +331,7 @@
     },
     {
       "step_id": "ci-guide",
-      "branch": "freebuff/ae0e1ce3853e2d9932e8688e",
+      "branch": "main",
       "version": "0.1.0-alpha.3",
       "head_sha": "cbc0adc35e8635178cc50ae64c8658640e4dd2a7",
       "platform": "freebuff",
@@ -343,7 +343,7 @@
     },
     {
       "step_id": "seed-handshake",
-      "branch": "freebuff/ae0e1ce3853e2d9932e8688e",
+      "branch": "main",
       "version": "0.1.0-alpha.3",
       "head_sha": "63e21f0afd0925717be6b1916eb3689f5a0e7762",
       "platform": "freebuff",
@@ -357,7 +357,7 @@
     },
     {
       "step_id": "a11y-setup",
-      "branch": "freebuff/ae0e1ce3853e2d9932e8688e",
+      "branch": "main",
       "version": "0.1.0-alpha.3",
       "head_sha": "63e21f0afd0925717be6b1916eb3689f5a0e7762",
       "platform": "freebuff",
@@ -369,7 +369,7 @@
     },
     {
       "step_id": "crawl-setup",
-      "branch": "freebuff/ae0e1ce3853e2d9932e8688e",
+      "branch": "main",
       "version": "0.1.0-alpha.3",
       "head_sha": "63e21f0afd0925717be6b1916eb3689f5a0e7762",
       "platform": "freebuff",
@@ -383,7 +383,7 @@
     },
     {
       "step_id": "ci-setup",
-      "branch": "freebuff/ae0e1ce3853e2d9932e8688e",
+      "branch": "main",
       "version": "0.1.0-alpha.3",
       "head_sha": "63e21f0afd0925717be6b1916eb3689f5a0e7762",
       "platform": "freebuff",
@@ -395,7 +395,7 @@
     },
     {
       "step_id": "a11y-check",
-      "branch": "freebuff/ae0e1ce3853e2d9932e8688e",
+      "branch": "main",
       "version": "0.1.0-alpha.3",
       "head_sha": "63e21f0afd0925717be6b1916eb3689f5a0e7762",
       "platform": "freebuff",
@@ -405,7 +405,7 @@
     },
     {
       "step_id": "modularity-check",
-      "branch": "freebuff/ae0e1ce3853e2d9932e8688e",
+      "branch": "main",
       "version": "0.1.0-alpha.3",
       "head_sha": "63e21f0afd0925717be6b1916eb3689f5a0e7762",
       "platform": "freebuff",
@@ -417,7 +417,7 @@
     },
     {
       "step_id": "reusability-check",
-      "branch": "freebuff/ae0e1ce3853e2d9932e8688e",
+      "branch": "main",
       "version": "0.1.0-alpha.3",
       "head_sha": "63e21f0afd0925717be6b1916eb3689f5a0e7762",
       "platform": "freebuff",
@@ -429,7 +429,7 @@
     },
     {
       "step_id": "ai-baseline",
-      "branch": "freebuff/ae0e1ce3853e2d9932e8688e",
+      "branch": "main",
       "version": "0.1.0-alpha.3",
       "head_sha": "63e21f0afd0925717be6b1916eb3689f5a0e7762",
       "platform": "freebuff",
@@ -439,7 +439,7 @@
     },
     {
       "step_id": "scripts-lint-setup",
-      "branch": "freebuff/ae0e1ce3853e2d9932e8688e",
+      "branch": "main",
       "version": "0.1.0-alpha.3",
       "head_sha": "63e21f0afd0925717be6b1916eb3689f5a0e7762",
       "platform": "freebuff",
@@ -451,7 +451,7 @@
     },
     {
       "step_id": "backup-setup",
-      "branch": "freebuff/ae0e1ce3853e2d9932e8688e",
+      "branch": "main",
       "version": "0.1.0-alpha.3",
       "head_sha": "63e21f0afd0925717be6b1916eb3689f5a0e7762",
       "platform": "freebuff",
@@ -461,7 +461,7 @@
     },
     {
       "step_id": "crawl-guide",
-      "branch": "freebuff/ae0e1ce3853e2d9932e8688e",
+      "branch": "main",
       "version": "0.1.0-alpha.3",
       "head_sha": "63e21f0afd0925717be6b1916eb3689f5a0e7762",
       "platform": "freebuff",
@@ -475,7 +475,7 @@
     },
     {
       "step_id": "backup-check",
-      "branch": "freebuff/ae0e1ce3853e2d9932e8688e",
+      "branch": "main",
       "version": "0.1.0-alpha.3",
       "head_sha": "63e21f0afd0925717be6b1916eb3689f5a0e7762",
       "platform": "freebuff",
@@ -485,7 +485,7 @@
     },
     {
       "step_id": "ci-guide",
-      "branch": "freebuff/ae0e1ce3853e2d9932e8688e",
+      "branch": "main",
       "version": "0.1.0-alpha.3",
       "head_sha": "63e21f0afd0925717be6b1916eb3689f5a0e7762",
       "platform": "freebuff",
@@ -494,6 +494,136 @@
       "touched_files": [
         ".github/workflows/ci.yml"
       ]
+    },
+    {
+      "step_id": "seed-handshake",
+      "branch": "main",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "db98f342ed7457820bac22534d3e3294dd88de86",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-11-28T15:02:53Z",
+      "touched_files": []
+    },
+    {
+      "step_id": "a11y-setup",
+      "branch": "main",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "db98f342ed7457820bac22534d3e3294dd88de86",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-11-28T15:02:53Z",
+      "touched_files": []
+    },
+    {
+      "step_id": "crawl-setup",
+      "branch": "main",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "db98f342ed7457820bac22534d3e3294dd88de86",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-11-28T15:02:53Z",
+      "touched_files": []
+    },
+    {
+      "step_id": "ci-setup",
+      "branch": "main",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "db98f342ed7457820bac22534d3e3294dd88de86",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-11-28T15:02:54Z",
+      "touched_files": []
+    },
+    {
+      "step_id": "a11y-check",
+      "branch": "main",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "db98f342ed7457820bac22534d3e3294dd88de86",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-11-28T15:02:54Z",
+      "touched_files": []
+    },
+    {
+      "step_id": "modularity-check",
+      "branch": "main",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "db98f342ed7457820bac22534d3e3294dd88de86",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-11-28T15:02:54Z",
+      "touched_files": []
+    },
+    {
+      "step_id": "reusability-check",
+      "branch": "main",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "db98f342ed7457820bac22534d3e3294dd88de86",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-11-28T15:02:54Z",
+      "touched_files": []
+    },
+    {
+      "step_id": "ai-baseline",
+      "branch": "main",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "db98f342ed7457820bac22534d3e3294dd88de86",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-11-28T15:02:54Z",
+      "touched_files": []
+    },
+    {
+      "step_id": "scripts-lint-setup",
+      "branch": "main",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "db98f342ed7457820bac22534d3e3294dd88de86",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-11-28T15:02:54Z",
+      "touched_files": []
+    },
+    {
+      "step_id": "backup-setup",
+      "branch": "main",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "db98f342ed7457820bac22534d3e3294dd88de86",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-11-28T15:02:54Z",
+      "touched_files": []
+    },
+    {
+      "step_id": "crawl-guide",
+      "branch": "main",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "db98f342ed7457820bac22534d3e3294dd88de86",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-11-28T15:02:54Z",
+      "touched_files": []
+    },
+    {
+      "step_id": "backup-check",
+      "branch": "main",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "db98f342ed7457820bac22534d3e3294dd88de86",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-11-28T15:02:54Z",
+      "touched_files": []
+    },
+    {
+      "step_id": "ci-guide",
+      "branch": "main",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "db98f342ed7457820bac22534d3e3294dd88de86",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-11-28T15:02:54Z",
+      "touched_files": []
     }
   ],
   "last_error": null
