@@ -5799,9 +5799,9 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     invariants: [
       {
         filePath: 'vitest.config.ts',
-        requiredSubstrings: ['statements: 44', 'branches: 37', 'functions: 31', 'lines: 45'],
+        requiredSubstrings: ['thresholds:', "'src/components/**'"],
         rationale:
-          'This entry carries the current component floors; without them the economics suite could be deleted while the gate still passed at the old, lower numbers.',
+          'The floors this entry earned are pinned by the newest entry; keeping only the shape here means the next ratchet cannot be blocked by a stale number while the economics suite still has to stay in place.',
       },
       {
         filePath: 'src/components/__tests__/economicsLedger.render.test.tsx',
@@ -5853,6 +5853,86 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
   },
   {
     id: 'IMP-197',
+    title: 'Cover the Judge Notebook Gate, Shows, Expenses and Club Contacts',
+    category: 'diagnostics-sync',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'A judge reads this screen to know which bids are still open, which contracts are unsigned, what the weekend actually paid, and who the host club secretary is. None of those tables, filters or two-step deletes had been executed, so a filter that hid an unsigned contract or a delete that fired without confirmation could not have been caught.',
+    summary:
+      'Adds judgeNotebook.render.test.tsx against three shows, two expenses and one host club. The activation gate is exercised in both directions: without enableJudgeNotebook and without records the notebook offers Enable The Judge\'s Notebook and calls onUpdateSettings, and with the flag on the KPI strip, tab counts, card badges and fee line render. The shows tab covers search plus bid, contract and timeframe filters, the Mark Bid Accepted quick patch through onSaveJudgeAssignment, the assignment editor (blank-name error, end-date-before-start error, trimmed save with fee, per diem, miles and default sanctioning body, then an edit that keeps the id), and a cancelled-then-confirmed delete. The expenses tab covers search and category filters, the pending-reimbursement label, the reimbursement toggle, an edit that keeps the id, a confirmed delete, and a new expense that maps dollars to cents and carries the reimbursable and tax flags. The clubs tab covers search into the empty state, creation with a blank-name error and trimmed fields, editing the role title, and a confirmed delete. JudgeNotebookScreen goes 24.7% to 72.6% statements (lines 79.0%, branches 67.8%); components rise to 46.8/40.0/35.5/48.1, so component floors move to 45/38/34/47. Totals 66.46/56.62/54.46/68.06 stay inside the global floors.',
+    files: [
+      'vitest.config.ts',
+      'src/components/__tests__/judgeNotebook.render.test.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ['statements: 45', 'branches: 38', 'functions: 34', 'lines: 47'],
+        rationale:
+          'This entry carries the current component floors; without them the judge suite could be deleted while the gate still passed at the old, lower numbers.',
+      },
+      {
+        filePath: 'src/components/__tests__/judgeNotebook.render.test.tsx',
+        requiredSubstrings: ['Mark Bid Accepted', 'Save Assignment', 'Save Expense', 'Save Club Contact'],
+        rationale:
+          'The quick bid patch and the three editors are the contracts this suite exists to protect.',
+      },
+    ],
+    restorePlaybook: [
+      'The notebook only renders its workspace when settings.enableJudgeNotebook is true; the gate test passes the flag off with no records to see the activation card instead.',
+      'The shared submit lock keeps an editor button reading Saving... during its post-settle cooldown, so the second editor in a test waits for the real button name before clicking it.',
+      'Club cards render their assignment count inside the sanctioning-body line, so the count is matched as a substring rather than an exact string.',
+      'The fixture keeps two shows on the same dates, but the date-conflict banner needs a pair the detector recognises; the suite does not assert that banner.',
+    ],
+  },
+
+  {
+    id: 'IMP-198',
+    title: 'Stop Pinning The Dev Port, And Make hmr:false Actually Remove The HMR Client',
+    category: 'ci-tooling',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'A copy of this repository could not run beside another dev server. `npm run dev` pinned `--port=3000` in the script, which overrode `vite.config.ts`, so a busy port silently moved the listener to 3001 while the config, the docs and the Vite client all still spoke about 3000. That is the shape of a checkout locked to its original machine: not a URL in the app, but a port nobody can change without editing tracked files.',
+    summary:
+      'The `dev` script is plain `vite` again, so `vite.config.ts` is the single source of the dev server settings and the port comes from `PORT` (`PORT=4310 npm run dev` verified serving 4310, not 3001). Because `server.hmr` and `server.ws` are deliberately false here, a dev-only `strip-vite-hmr-client` plugin now removes the `/@vite/client` tag that Vite still injects: with HMR off, that client only opens a `vite-hmr` WebSocket against the configured port, which fails whenever the server had to take a different one. Nothing in `src/` uses `import.meta.hot`, and file watching is off too, so the tag had no job. The two console errors that survive belong to the preview harness rather than to this codebase: the served HTML contains no `WebSocket` and no `@vite/client` tag at all, and the sockets carry a harness-issued token.',
+    files: [
+      'package.json',
+      'vite.config.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+      'PROMPT_CHANGES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'package.json',
+        requiredSubstrings: ['"dev": "vite"'],
+        rationale:
+          'The pinned port flag was the lock: it outranks `vite.config.ts`, so changing the port meant editing the script. Keeping the script bare is what makes the config authoritative.',
+      },
+      {
+        filePath: 'vite.config.ts',
+        requiredSubstrings: ['process.env.PORT', "name: 'strip-vite-hmr-client'"],
+        rationale:
+          'The env-driven port is the reusability half; the strip plugin is the only place `hmr: false` can be enforced on the page, since Vite injects the client regardless of that flag.',
+      },
+    ],
+    restorePlaybook: [
+      'Do not put `--port` or `--host` back into the `dev` script; set `PORT` instead, or change the default in `vite.config.ts` where host and port already live.',
+      'If HMR is ever turned back on, the strip plugin must go in the same change, or the app will run without its client.',
+      'The remaining preview WebSocket errors come from the harness bridging its own reload socket to port 3000; check that the served HTML has no `@vite/client` script before blaming the app.',
+    ],
+  },
+  {
+    id: 'IMP-199',
     title: 'Open a Backup With the App: File Handlers, Share Target and Real Install Screenshots',
     category: 'stability-pwa',
     release: 'alpha-3',
