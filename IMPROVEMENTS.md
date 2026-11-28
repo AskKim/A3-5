@@ -23,7 +23,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (147 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (148 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -40,7 +40,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (211)
+## Logged Improvements (212)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3907,3 +3907,18 @@ Status:     active
 2. Read the per-area numbers from `coverage/coverage-summary.json` (the reporter is kept for this) rather than re-deriving them by hand from the text table.
 3. Floors sit one point under the measurement, rounded down. Never lower one to make a change pass; add the test, or register the module as deliberately uncovered in the plan that introduces it.
 4. A new top-level area needs its own glob and floor in the same commit that creates its first file, or its code silently joins the global average.
+
+## 2026-11-28 — Write Down What Every Depth Gate Fails On
+Why:        The handoff added a gate per concern — bundle ceilings, coverage floors, the Android bridge spec check, and a registry invariant for every new suite — but the only place that said which gate fails on what was the handoff itself, which is deleted when it closes. The next person to touch a ceiling or a suite had to read five scripts to find out what would go red.
+Changed:    `docs/decisions/0002-platform-depth-gates.md`, `docs/README.md`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `docs/decisions/0002-platform-depth-gates.md` must contain `--write-budget`, `verify:android`, `vitest.config.ts` — *Those three name the re-measure path, the static Android gate and the coverage floors; losing them turns the page into prose that no longer matches what CI enforces.*
+- `docs/README.md` must contain `0002-platform-depth-gates.md` — *An ADR that is not on the documentation map is an ADR nobody finds.*
+
+**Restoration Playbook if Overwritten:**
+1. When a gate is added, renamed or retired, edit the table in the same commit: a stale row is worse than no row, because it promises enforcement that no longer exists.
+2. `MODULES.md` is generated — run `npx tsx scripts/list-modules.ts --write`; `npm run verify:modules` fails on a hand edit.
+3. `EXTRACTION_INVENTORY.md` is hand-kept: after adding a source file, list it in its section and update the heading count, or the classification stops being 100%.
+4. The numbers themselves live in `scripts/chunk-budget.json`, `vitest.config.ts` and the registry entries; this page explains what they mean, so do not duplicate the values.
