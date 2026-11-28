@@ -23,7 +23,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (114 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (115 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -40,7 +40,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (178)
+## Logged Improvements (179)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3413,3 +3413,18 @@ Status:     active
 **Restoration Playbook if Overwritten:**
 1. Keep the Kotlin DEEP_LINKABLE_ROUTES set in step with the TypeScript list; both carry a comment saying so.
 2. Adding a route here means it must render with nothing preselected. Animal/cage/chore screens belong in the id-parameter branch, not this list.
+
+## 2026-11-28 — Cover the Import & Export Hub Backup and Restore Paths
+Why:        The hub is where a breeder gets their barn out of the app and back in again, yet only the CSV exporter had ever executed: the JSON and ZIP downloads, the raw SQLite export, the encryption guard and the restore preview/confirm path were all untested, and a wrong filename or a wrong merge mode there loses or overwrites real records.
+Changed:    `vitest.config.ts`, `src/components/__tests__/importExportHubBackupRestore.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `vitest.config.ts` must contain `statements: 62`, `branches: 52`, `functions: 49`, `lines: 64` — *This entry carries the current numeric floors; without them the backup and restore suite could be deleted while the gate still passed at the old, lower numbers.*
+- `src/components/__tests__/importExportHubBackupRestore.render.test.tsx` must contain `downloadTextChunks`, `inspectBackupArchiveOffThread`, `Confirm & Merge Into Barn` — *The chunk downloader, the inspection worker and the confirm control are the three seams that make this a test of the hub contract rather than of the download or restore implementations.*
+
+**Restoration Playbook if Overwritten:**
+1. The hub renders one hidden file input per import route; the merge input is the first, the replace input the second. Fire `change` with a `File` built from real bytes so the handler reaches `readBlobAsText`.
+2. Mock `offThreadWorkerClient` through `importOriginal` and override only the ZIP builders and `inspectBackupArchiveOffThread`: the nested importer and vault panels import the rest of that module and break on a partial mock.
+3. jsdom reports a low-memory device, so a complete-archive click first shows the caution alert — click `Try .ZIP Export Anyway` before asserting the temp-OPFS download.
+4. This repo has no jest-dom matchers: assert `(await screen.findByRole("status")).textContent` rather than `toHaveTextContent`.
