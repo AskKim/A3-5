@@ -315,7 +315,7 @@ describe('Export Canary probe round-trip verification', () => {
   it('passes valid canary probes and flags checksum or count tampering', () => {
     const snap = makeRichSnapshot();
     const probe = buildExportCanaryProbe(snap);
-    expect(probe.format).toBe('community-pedigree-canary-v1');
+    expect(probe.format).toBe('pedigree-canary-v1');
     expect(probe.animalCount).toBe(3);
 
     expect(verifyExportCanaryRoundTrip(probe, JSON.stringify(probe))).toEqual({

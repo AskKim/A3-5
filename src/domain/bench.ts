@@ -5,7 +5,7 @@
  * PART 1 — FOR HUMANS: The logic behind the fast entry screen: it queues the next animal so chores can be logged in a run down the cages.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Pure TypeScript "Barn Bench" Fast Sequential Batch Entry Engine (`src/domain/barnBench.ts`).
+ * Pure TypeScript "Barn Bench" Fast Sequential Batch Entry Engine (`src/domain/bench.ts`).
  *
  * CROSS-PLATFORM MIGRATION GUARDRAIL:
  * 100% pure TypeScript with zero browser DOM (`window`, `document`) calls.
@@ -15,7 +15,7 @@
  * into clean `CareLog` records and `Animal` updates ready for atomic persistence.
  */
 
-import { isCageOccupyingAnimal, normalizeCageLabelKey } from './barnAlerts';
+import { isCageOccupyingAnimal, normalizeCageLabelKey } from './alerts';
 import {
   Animal,
   CageLocation,
@@ -27,19 +27,19 @@ import {
 } from './models';
 import { bumpRecordRevision } from './syncOutbox';
 
-export type BarnBenchFocusMode = 'all' | 'weight' | 'bcs' | 'nail_trim' | 'cage_move';
+export type BenchFocusMode = 'all' | 'weight' | 'bcs' | 'nail_trim' | 'cage_move';
 
-export type BarnBenchStatusFilter = 'housing' | 'active_only' | 'junior_only';
+export type BenchStatusFilter = 'housing' | 'active_only' | 'junior_only';
 
-export const BARN_BENCH_SECTION_ALL = '__ALL__';
-export const BARN_BENCH_SECTION_UNASSIGNED = '__UNASSIGNED__';
+export const BENCH_SECTION_ALL = '__ALL__';
+export const BENCH_SECTION_UNASSIGNED = '__UNASSIGNED__';
 
 /**
  * Standard 1–5 livestock & rabbit Body Condition Score quick-tap presets.
  */
-export const BARN_BENCH_BCS_PRESETS: readonly number[] = [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
+export const BENCH_BCS_PRESETS: readonly number[] = [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
 
-export interface BarnBenchRowItem {
+export interface BenchRowItem {
   animal: Animal;
   cage: CageLocation | null;
   cageLabel: string;
@@ -50,14 +50,14 @@ export interface BarnBenchRowItem {
   latestNailTrimDateIso: string;
 }
 
-export interface BarnBenchFilterOptions {
+export interface BenchFilterOptions {
   speciesName: string;
   sectionFilter?: string;
-  statusFilter?: BarnBenchStatusFilter;
+  statusFilter?: BenchStatusFilter;
   searchQuery?: string;
 }
 
-export interface BarnBenchBatchEntryDraft {
+export interface BenchBatchEntryDraft {
   animalId: string;
   dateIso?: string;
   /** Weight measurement in integer grams; omit or <= 0 to skip logging weight. */
@@ -74,7 +74,7 @@ export interface BarnBenchBatchEntryDraft {
   notes?: string;
 }
 
-export interface BarnBenchCommitPlan {
+export interface BenchCommitPlan {
   careLogs: CareLog[];
   updatedAnimal: Animal | null;
   summaryParts: string[];
@@ -108,15 +108,15 @@ export function extractSpeciesCageSections(
  * Builds the sequential Barn Bench walkthrough queue for a species, filtered by
  * cage row/section, housing status, and search text, and sorted naturally down the row.
  */
-export function buildBarnBenchQueue(params: {
+export function buildBenchQueue(params: {
   animals: readonly Animal[];
   cages: readonly CageLocation[];
   careLogs: readonly CareLog[];
-  options: BarnBenchFilterOptions;
-}): BarnBenchRowItem[] {
+  options: BenchFilterOptions;
+}): BenchRowItem[] {
   const { animals, cages, careLogs, options } = params;
   const speciesName = options.speciesName;
-  const sectionFilter = options.sectionFilter || BARN_BENCH_SECTION_ALL;
+  const sectionFilter = options.sectionFilter || BENCH_SECTION_ALL;
   const statusFilter = options.statusFilter || 'housing';
   const query = (options.searchQuery || '').trim().toLowerCase();
 
@@ -156,7 +156,7 @@ export function buildBarnBenchQueue(params: {
     }
   }
 
-  const rows: BarnBenchRowItem[] = [];
+  const rows: BenchRowItem[] = [];
 
   for (const animal of animals) {
     if (!isSameSpecies(animal.species, speciesName)) continue;
@@ -176,9 +176,9 @@ export function buildBarnBenchQueue(params: {
         ? 'Other Cages'
         : 'Unassigned';
 
-    if (sectionFilter === BARN_BENCH_SECTION_UNASSIGNED) {
+    if (sectionFilter === BENCH_SECTION_UNASSIGNED) {
       if (hasAssignedCage) continue;
-    } else if (sectionFilter !== BARN_BENCH_SECTION_ALL) {
+    } else if (sectionFilter !== BENCH_SECTION_ALL) {
       if (sectionLabel.toLowerCase() !== sectionFilter.trim().toLowerCase()) {
         continue;
       }
@@ -249,11 +249,11 @@ export function buildBarnBenchQueue(params: {
  * Purely converts a single Barn Bench sequential chore draft into typed `CareLog` records
  * and a single `_rev`-bumped `Animal` patch when weight or cage location changed.
  */
-export function buildBarnBenchCommitPlan(
+export function buildBenchCommitPlan(
   animal: Animal,
-  draft: BarnBenchBatchEntryDraft,
+  draft: BenchBatchEntryDraft,
   timestampIso: string = nowIsoUtc()
-): BarnBenchCommitPlan {
+): BenchCommitPlan {
   if (animal.offloadedArchiveKey) {
     return {
       careLogs: [],
@@ -394,8 +394,8 @@ export function buildBarnBenchCommitPlan(
  * Prefers the next unlogged row ahead (wrapping around only for unlogged items), falling back
  * to `currentIndex + 1` when auto-advancing sequentially.
  */
-export function findNextBarnBenchIndex(params: {
-  queue: readonly BarnBenchRowItem[];
+export function findNextBenchIndex(params: {
+  queue: readonly BenchRowItem[];
   currentIndex: number;
   loggedAnimalIds: ReadonlySet<string>;
   preferUnlogged?: boolean;

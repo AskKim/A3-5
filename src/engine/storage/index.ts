@@ -5,7 +5,7 @@
  * PART 1 — FOR HUMANS: The front door for storage: the shared rules every storage option has to follow.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Core Storage Module (`@engine/storage`).
+ * Storage Module (`@engine/storage`).
  * Pure content-agnostic storage contracts and abstractions.
  */
 

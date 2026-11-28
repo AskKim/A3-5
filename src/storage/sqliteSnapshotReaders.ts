@@ -18,7 +18,7 @@ import {
   AnimalPhoto,
   AnimalReservation,
   BarnDatabaseSnapshot,
-  BarnJournalEntry,
+  JournalEntry,
   BarnSettings,
   BarnTask,
   BreedingRecord,
@@ -239,7 +239,7 @@ export function readSnapshotFromDatabase(
     'SELECT * FROM mileage_logs ORDER BY date_iso DESC, created_at DESC'
   ).map((r) => mapMileageLogRow(r, ctx));
 
-  const journalEntries: BarnJournalEntry[] = safeTableQuery(
+  const journalEntries: JournalEntry[] = safeTableQuery(
     'journal_entries',
     'SELECT * FROM journal_entries ORDER BY entry_date_iso DESC, pinned DESC, created_at DESC'
   ).map((r) => mapJournalEntryRow(r, ctx));

@@ -38,7 +38,7 @@ export interface TaskEscalationEvaluation {
   urgencyScore: number; // higher = more urgent
 }
 
-export interface BarnSchedulerSummary {
+export interface SchedulerSummary {
   totalOpenCount: number;
   overdueCount: number;
   escalatedCount: number;
@@ -55,7 +55,7 @@ export interface GanttDayColumn {
   isWeekend: boolean;
 }
 
-export interface BarnGanttBarItem {
+export interface GanttBarItem {
   task: BarnTask;
   escalation: TaskEscalationEvaluation;
   effectiveStartIso: string;
@@ -69,27 +69,27 @@ export interface BarnGanttBarItem {
   isInWindow: boolean;
 }
 
-export interface BarnGanttLane {
+export interface GanttLane {
   laneId: string;
   label: string;
   subtitle: string;
   linkedAnimalId?: string;
   linkedBreedingId?: string;
   category?: TaskCategory;
-  bars: BarnGanttBarItem[];
+  bars: GanttBarItem[];
   hasEscalatedTask: boolean;
   hasOverdueTask: boolean;
 }
 
-export interface BarnGanttTimelineModel {
+export interface GanttTimelineModel {
   windowStartIso: string;
   windowEndIso: string;
   windowDays: GanttWindowDays;
   todayIso: string;
   days: GanttDayColumn[];
-  lanes: BarnGanttLane[];
+  lanes: GanttLane[];
   unscheduledTasks: Array<{ task: BarnTask; escalation: TaskEscalationEvaluation }>;
-  summary: BarnSchedulerSummary;
+  summary: SchedulerSummary;
 }
 
 const PRIORITY_RANK: Record<TaskPriority, number> = {
@@ -319,7 +319,7 @@ export function resizeTaskStartDateByDays(
 /**
  * Builds the complete Barn Scheduler Gantt timeline model for the active species.
  */
-export function buildBarnGanttTimeline(params: {
+export function buildGanttTimeline(params: {
   tasks: BarnTask[];
   breedings: BreedingRecord[];
   speciesProfile: SpeciesProfile;
@@ -328,7 +328,7 @@ export function buildBarnGanttTimeline(params: {
   grouping: GanttGroupingMode;
   includeCompleted?: boolean;
   todayIso?: string;
-}): BarnGanttTimelineModel {
+}): GanttTimelineModel {
   const todayIso = isValidYmdIso(params.todayIso) ? params.todayIso : todayDateIso();
   const windowStartIso = isValidYmdIso(params.windowStartIso)
     ? params.windowStartIso
@@ -386,12 +386,12 @@ export function buildBarnGanttTimeline(params: {
   );
 
   const unscheduledTasks: Array<{ task: BarnTask; escalation: TaskEscalationEvaluation }> = [];
-  const laneMap = new Map<string, BarnGanttLane>();
+  const laneMap = new Map<string, GanttLane>();
 
   const ensureLane = (
     laneId: string,
-    meta: Omit<BarnGanttLane, 'laneId' | 'bars' | 'hasEscalatedTask' | 'hasOverdueTask'>
-  ): BarnGanttLane => {
+    meta: Omit<GanttLane, 'laneId' | 'bars' | 'hasEscalatedTask' | 'hasOverdueTask'>
+  ): GanttLane => {
     let existing = laneMap.get(laneId);
     if (!existing) {
       existing = {
@@ -414,7 +414,7 @@ export function buildBarnGanttTimeline(params: {
       continue;
     }
 
-    let lane: BarnGanttLane;
+    let lane: GanttLane;
     if (params.grouping === 'category') {
       lane = ensureLane(`cat:${task.category}`, {
         label: task.category,

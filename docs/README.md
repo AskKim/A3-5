@@ -19,7 +19,7 @@ for everything behind it.
 
 ### Contracts
 
-- [`contracts/barn-store-contract.md`](./contracts/barn-store-contract.md) — the `useBarnStore`
+- [`contracts/store-contract.md`](./contracts/store-contract.md) — the `useBarnStore`
   public surface, its 200-key snapshot and the required changelog. `npm run verify:contract` fails
   when the snapshot and this file disagree.
 

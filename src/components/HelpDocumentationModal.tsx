@@ -39,7 +39,7 @@ interface HelpDocumentationModalProps {
   onClose: () => void;
 }
 
-type DocSectionFilter = 'all' | 'core' | 'species';
+type DocSectionFilter = 'all' | 'app' | 'species';
 
 interface SpeciesExtraGuide {
   idConvention: string;
@@ -105,7 +105,7 @@ const SPECIES_EXTRA_GUIDES: Record<string, SpeciesExtraGuide> = {
   },
 };
 
-const CORE_FEATURE_DOCS = [
+const APP_FEATURE_DOCS = [
   {
     id: 'storage',
     title: '100% Local Offline Storage & External Backups',
@@ -272,7 +272,7 @@ export function HelpDocumentationModal({
               </h2>
             </div>
             <p className="text-xs text-[var(--barn-muted)] mt-0.5">
-              Offline reference for core barn workflows, backups, printing, and per-species breeding schedules.
+              Offline reference for everyday barn workflows, backups, printing, and per-species breeding schedules.
             </p>
           </div>
           <button
@@ -291,7 +291,7 @@ export function HelpDocumentationModal({
             {(
               [
                 ['all', 'All Documentation'],
-                ['core', 'Core Features'],
+                ['app', 'App Features'],
                 ['species', `Species Guides (${orderedSpeciesEntries.length})`],
               ] as const
             ).map(([key, label]) => (
@@ -319,22 +319,22 @@ export function HelpDocumentationModal({
 
         {/* Scrollable Content */}
         <div className="flex-1 overflow-y-auto p-5 space-y-6">
-          {(sectionFilter === 'all' || sectionFilter === 'core') && (
-            <section aria-labelledby="help-core-features-heading" className="space-y-3">
+          {(sectionFilter === 'all' || sectionFilter === 'app') && (
+            <section aria-labelledby="help-app-features-heading" className="space-y-3">
               <div>
                 <h3
-                  id="help-core-features-heading"
+                  id="help-app-features-heading"
                   className="font-display text-lg font-semibold text-[var(--barn-ink)]"
                 >
-                  Core Features &amp; Workflows
+                  App Features &amp; Workflows
                 </h3>
                 <p className="text-xs text-[var(--barn-muted)] mt-0.5">
-                  Essential tools built into Community Pedigree across every species workspace.
+                  Essential tools built into The Free Pedigree Project across every species workspace.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {CORE_FEATURE_DOCS.map((doc) => {
+                {APP_FEATURE_DOCS.map((doc) => {
                   const Icon = doc.icon;
                   return (
                     <article

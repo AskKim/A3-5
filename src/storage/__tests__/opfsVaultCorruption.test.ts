@@ -192,7 +192,7 @@ describe('IndexedDB rescue dump before a destructive reset', () => {
     };
     vi.stubGlobal('indexedDB', factory);
 
-    const dumped = await dumpIndexedDbDatabaseToOpfs('community_pedigree_local_db', 'test reset');
+    const dumped = await dumpIndexedDbDatabaseToOpfs('pedigree_local_db', 'test reset');
     expect(dumped).not.toBeNull();
     expect(dumped?.kind).toBe('recovery_dump');
     expect(dumped?.fileName.startsWith('recovery-pre-reset-')).toBe(true);

@@ -14,7 +14,7 @@
  * 2. Imports — Native system restore/merge and zero-cloud peer delta sync first,
  *    followed by external format importers (HerdBoss, Evans .HTM, CSV, JSON).
  * 3. Exporters — Extensible registry of non-native format exporters (.CSV, Evans .HTM,
- *    Printable Barn Binder .HTM, Normalized Report DTO .JSON, .ICS Calendar) ready
+ *    Printable Binder .HTM, Normalized Report DTO .JSON, .ICS Calendar) ready
  *    for future external platform schemas.
  */
 
@@ -608,14 +608,14 @@ export function ImportExportHubScreen({
           await downloadBinaryFile(filename, finalBytes, 'application/zip');
           void recordBackupExport('zip', filename);
           setBackupFeedback(
-            `Saved encrypted ${filename} (${archive.animalCount} animals · ${archive.photoCount} photo files · ${archive.binderCount} Barn Binder .HTM file${archive.binderCount === 1 ? '' : 's'} · ${formatByteSizePure(finalBytes.byteLength)}).`
+            `Saved encrypted ${filename} (${archive.animalCount} animals · ${archive.photoCount} photo files · ${archive.binderCount} Binder .HTM file${archive.binderCount === 1 ? '' : 's'} · ${formatByteSizePure(finalBytes.byteLength)}).`
           );
         } else {
           const archive = await buildCompleteBackupZipToOpfsTmpOffThread(exportSnapshot);
           await downloadTempOpfsExport(baseFilename, archive, 'application/zip');
           void recordBackupExport('zip', baseFilename);
           setBackupFeedback(
-            `Saved ${baseFilename} (${archive.animalCount} animals · ${archive.photoCount} photo files · ${archive.binderCount} Barn Binder .HTM file${archive.binderCount === 1 ? '' : 's'} · ${formatByteSizePure(archive.byteSize)}).`
+            `Saved ${baseFilename} (${archive.animalCount} animals · ${archive.photoCount} photo files · ${archive.binderCount} Binder .HTM file${archive.binderCount === 1 ? '' : 's'} · ${formatByteSizePure(archive.byteSize)}).`
           );
         }
       } catch (err: unknown) {
@@ -1931,7 +1931,7 @@ export function ImportExportHubScreen({
                 disabled={zipExportBusy !== null || archiveExportLock.isSubmitting}
                 aria-busy={zipExportBusy === 'complete'}
                 onClick={() => void handleDownloadCompleteZip()}
-                title="Includes database JSON, organized animal photos, and printable Barn Binder .HTM per species"
+                title="Includes database JSON, organized animal photos, and printable Binder .HTM per species"
                 className="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold disabled:opacity-60 inline-flex items-center justify-center gap-1.5"
               >
                 <Archive className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -2753,7 +2753,7 @@ export function ImportExportHubScreen({
                   onChange={(e) => setBinderIncludeArchived(e.target.checked)}
                   className="rounded border-[var(--barn-border)] accent-[var(--barn-sage)]"
                 />
-                <span>Include archived / sold in Barn Binder</span>
+                <span>Include archived / sold in Binder</span>
               </label>
             </div>
           </div>

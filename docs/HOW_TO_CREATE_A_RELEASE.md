@@ -16,7 +16,7 @@ Use this method when the branch you want to freeze (for example, an older `relea
 4. Type the version name — for example: **`v0.1.0-alpha.1`** — and click **Create new tag: v0.1.0-alpha.1 on publish**.
 5. Right next to the tag box, click **Target** and change it from `main` to **`release`** *(or whichever branch you want to snapshot)*.
    - *Double-check this dropdown!* Setting **Target** to `release` ensures GitHub snapshots the `release` branch, not `main`.
-6. Enter a **Release title** (for example: `Community Pedigree v0.1.0-alpha.1`).
+6. Enter a **Release title** (for example: `The Free Pedigree Project v0.1.0-alpha.1`).
 7. *(Optional)* Click **Generate release notes** to auto-fill a list of changes, or write a short note of your own.
 8. If this is an alpha, beta, or test version, check **Set as a pre-release** near the bottom.
 9. Click the green **Publish release** button.

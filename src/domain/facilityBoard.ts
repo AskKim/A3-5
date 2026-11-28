@@ -22,7 +22,7 @@ import {
   isCageOccupyingAnimal,
   normalizeCageLabelKey,
   SpeciesCagesOccupancySummary,
-} from './barnAlerts';
+} from './alerts';
 import {
   addDaysIso,
   Animal,

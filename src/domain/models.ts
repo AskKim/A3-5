@@ -5,7 +5,7 @@
  * PART 1 — FOR HUMANS: The core shapes of the data: animals, litters, housing, health, and everything else a barn record holds.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Pure TypeScript Domain Models for the Community Pedigree Project (Package: Pedigree).
+ * Pure TypeScript Domain Models for the The Free Pedigree Project (Package: Pedigree).
  *
  * CROSS-PLATFORM MIGRATION GUARDRAIL:
  * This module has ZERO browser DOM (`window`, `document`) or framework dependencies.
@@ -1948,7 +1948,7 @@ export function normalizeJournalStarRating(raw: unknown): JournalStarRating {
  * Date-organized Personal Barn Journal entry supporting safe rich-text AST notes,
  * color categories, 0–5 star ratings, tags, and animal cross-links.
  */
-export interface BarnJournalEntry {
+export interface JournalEntry {
   id: string;
   species: string;
   entryDateIso: string; // YYYY-MM-DD
@@ -2200,7 +2200,7 @@ export interface BarnDatabaseSnapshot {
   animalReservations?: AnimalReservation[];
   woolHarvests?: WoolHarvest[];
   mileageLogs?: MileageLog[];
-  journalEntries?: BarnJournalEntry[];
+  journalEntries?: JournalEntry[];
   judgeClubs?: JudgeClubContact[];
   judgeAssignments?: JudgeAssignment[];
   judgeExpenses?: JudgeExpense[];

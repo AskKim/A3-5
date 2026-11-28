@@ -1,5 +1,5 @@
 /**
- * Community Pedigree — Native Wrapper Bridge
+ * The Free Pedigree Project — Native Wrapper Bridge
  * Copyright (C) 2026 Pedigree Contributors
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *

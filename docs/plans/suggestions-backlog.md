@@ -1,4 +1,4 @@
-# Community Pedigree — Saved Suggestions Backlog
+# The Free Pedigree Project — Saved Suggestions Backlog
 
 > **NOTE TO FUTURE SELF / CODING ASSISTANT:**
 > Whenever any suggestion on this list is implemented and verified, **remove that completed item from this file** (and update the "Remaining" count/numbering cleanly) so this document always reflects only unimplemented suggestions.

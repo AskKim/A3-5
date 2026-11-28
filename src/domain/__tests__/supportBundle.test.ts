@@ -92,7 +92,7 @@ describe('src/domain/ isolation & supportBundle', () => {
       format: string;
       entries: DiagnosticLogEntry[];
     };
-    expect(logsJson.format).toBe('community-pedigree-diagnostics-v1');
+    expect(logsJson.format).toBe('pedigree-diagnostics-v1');
     expect(logsJson.entries).toHaveLength(1);
 
     const zipResult = buildSupportBundleZipArchive({

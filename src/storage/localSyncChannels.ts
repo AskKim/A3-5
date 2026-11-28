@@ -57,9 +57,12 @@ import {
   trackActiveIdbTransaction,
   triggerIndexedDbOpfsDump,
 } from './storageProbes';
+import { resolveMigratedIndexedDbName } from './indexedDbMigration';
 import { getAdjustedNowIsoUtc } from './storageProtection';
 
-const SYNC_IDB_NAME = 'community_pedigree_sync_v1';
+const SYNC_IDB_NAME = 'pedigree_sync_v1';
+/** Pre-rename database name; copied into `SYNC_IDB_NAME` on first use and kept for one release. */
+const LEGACY_SYNC_IDB_NAME = 'community_pedigree_sync_v1';
 const SYNC_IDB_VERSION = 3;
 const STORE_OUTBOX = 'sync_outbox';
 const STORE_CONFLICTS = 'sync_conflicts';
@@ -73,9 +76,9 @@ const LEGACY_BACKUP_SINK_META_LS_KEY = 'pedigree.backupSinkMeta.v1';
 const DEVICE_ID_LS_KEY = 'pedigree_device_id_v1';
 const LOGICAL_COUNTER_LS_KEY = 'pedigree_logical_counter_v1';
 const SYNC_IDB_TIMEOUT_MS = 7000;
-const SYNC_OUTBOX_LOCK_NAME = 'community_pedigree_sync_outbox_v1';
-const LOGICAL_COUNTER_LOCK_NAME = 'community_pedigree_logical_counter_v1';
-export const TAB_SYNC_CHANNEL_NAME = 'community_pedigree_tab_sync_v1';
+const SYNC_OUTBOX_LOCK_NAME = 'pedigree_sync_outbox_v1';
+const LOGICAL_COUNTER_LOCK_NAME = 'pedigree_logical_counter_v1';
+export const TAB_SYNC_CHANNEL_NAME = 'pedigree_tab_sync_v1';
 export const DB_WRITE_EPOCH_LS_KEY = 'pedigree.dbWriteEpoch.v1';
 
 const CURRENT_TAB_ID = `tab-${generateUuid()}`;
@@ -223,7 +226,25 @@ export async function allocateNextLogicalCounterLocked(): Promise<number> {
   return withCrossTabLock(LOGICAL_COUNTER_LOCK_NAME, async () => allocateNextLogicalCounter());
 }
 
-function openSyncIdb(): Promise<IDBDatabase> {
+let syncIdbNamePromise: Promise<string> | null = null;
+
+function resolveSyncIdbName(): Promise<string> {
+  syncIdbNamePromise ??= resolveMigratedIndexedDbName({
+    legacyName: LEGACY_SYNC_IDB_NAME,
+    canonicalName: SYNC_IDB_NAME,
+    onLog: (event) =>
+      logDiagnosticEvent({
+        level: event.level,
+        category: 'storage',
+        message: event.message,
+        error: event.error,
+      }),
+  });
+  return syncIdbNamePromise;
+}
+
+async function openSyncIdb(): Promise<IDBDatabase> {
+  const dbName = await resolveSyncIdbName();
   return new Promise((resolve, reject) => {
     const idb = getSafeIndexedDb();
     if (!idb) {
@@ -250,7 +271,7 @@ function openSyncIdb(): Promise<IDBDatabase> {
     };
 
     try {
-      const req = idb.open(SYNC_IDB_NAME, SYNC_IDB_VERSION);
+      const req = idb.open(dbName, SYNC_IDB_VERSION);
       req.onupgradeneeded = () => {
         try {
           const db = req.result;
@@ -268,7 +289,7 @@ function openSyncIdb(): Promise<IDBDatabase> {
           }
         } catch (upgradeErr) {
           triggerIndexedDbOpfsDump(
-            SYNC_IDB_NAME,
+            dbName,
             'Sync outbox IndexedDB schema upgrade failed'
           );
           finishReject(upgradeErr);
@@ -297,7 +318,7 @@ function openSyncIdb(): Promise<IDBDatabase> {
       req.onerror = () => {
         const err = req.error;
         if (err && (err.name === 'VersionError' || /version/i.test(String(err.message || '')))) {
-          triggerIndexedDbOpfsDump(SYNC_IDB_NAME, 'Sync outbox IndexedDB VersionError');
+          triggerIndexedDbOpfsDump(dbName, 'Sync outbox IndexedDB VersionError');
         }
         finishReject(err);
       };
@@ -723,7 +744,7 @@ export function buildDeltaFilePayload(
   operations: SyncOperation[]
 ): DeltaExportFile {
   return {
-    format: 'community-pedigree-delta-v1',
+    format: 'pedigree-delta-v1',
     device_id: deviceId,
     exported_at: getAdjustedNowIsoUtc(),
     operations: operations.filter((op) => op.device_id === deviceId),
@@ -1129,7 +1150,7 @@ export async function configureBackupSyncFolder(): Promise<BackupSyncStatus> {
       'Persisted folder sync is not supported in this browser. Use Chrome/Edge/Android Chromium or export manual backups regularly.'
     );
   }
-  const handle = await picker({ id: 'community-pedigree-backup-sync', mode: 'readwrite' });
+  const handle = await picker({ id: 'pedigree-backup-sync', mode: 'readwrite' });
   if (typeof handle.requestPermission === 'function') {
     const state = await handle.requestPermission({ mode: 'readwrite' });
     if (state !== 'granted') {
@@ -1514,7 +1535,7 @@ export async function syncWithPickedDirectory(params: {
         'Folder Sync API is not supported in this browser. Use Web Share or manual delta export instead.'
       );
     }
-    dirHandle = await picker({ id: 'community-pedigree-backup-sync', mode: 'readwrite' });
+    dirHandle = await picker({ id: 'pedigree-backup-sync', mode: 'readwrite' });
   }
   await saveBackupSyncHandleToIdb(dirHandle, String(dirHandle.name || 'Sync Folder'));
   return runDirectorySyncWithHandle({

@@ -1,13 +1,13 @@
-# Community Pedigree Architecture Guide
+# The Free Pedigree Project Architecture Guide
 
-This guide provides a comprehensive dual-audience breakdown of how Community Pedigree is engineered, organized, and maintained.
+This guide provides a comprehensive dual-audience breakdown of how The Free Pedigree Project is engineered, organized, and maintained.
 
 ---
 
 ## Part 1: Plain-English Guide (Beginner & Breeder Friendly)
 
 ### 1. What This Application Does
-Community Pedigree is a free, private livestock and pet management system. It acts like a digital barn binder:
+The Free Pedigree Project is a free, private livestock and pet management system. It acts like a digital barn binder:
 - It records animal lineages, tattoos/ear tags, breed standards, and coat color genetics.
 - It calculates inbreeding percentages (Wright's Coefficient of Inbreeding, or COI) so breeders avoid accidental close inbreeding.
 - It tracks breeding dates, automatically calculates kindling/kidding schedules, and creates chore checklists.
@@ -24,7 +24,7 @@ Unlike modern apps that require you to create an account, log in with an email, 
 - `src/` — The main application code:
   - `src/components/` — The visual screens you see and interact with (the Barn Bench, Herd screen, Pedigree explorer, Settings).
   - `src/domain/` — The underlying livestock calculation and data engines (genetics math, COI math, calendar date calculations).
-  - `src/engine/` — The content-agnostic core engine (crypto, sanitization, QR coding, storage adapters, platform bridges).
+  - `src/engine/` — The content-agnostic engine (crypto, sanitization, QR coding, storage adapters, platform bridges).
   - `src/features/` — Self-contained tools for importing/exporting spreadsheets, printing documents, backups, OCR, and building calendar files.
   - `src/app/` — Settings and wiring that configure animal terminology (e.g. buck/doe vs sire/dam, litter vs kids) and connect the engine/features to the app.
   - `src/storage/` — Browser database adapters (SQLite WASM, IndexedDB, OPFS vaults, background workers, image optimization).
@@ -63,7 +63,7 @@ The codebase enforces strict structural decoupling across three layers:
 +-------------------------------------------------------------+
                               |
 +-------------------------------------------------------------+
-| Layer 1: Content-Agnostic Core (@engine/*)                    |
+| Layer 1: Content-Agnostic Engine (@engine/*)                    |
 | - ZERO livestock or pedigree domain terms                   |
 | - Primitives: crypto, sanitization, qrCodec, genericSync    |
 | - Storage: IStorageAdapter, memory/idb/opfs adapters,       |

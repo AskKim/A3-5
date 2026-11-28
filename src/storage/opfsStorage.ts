@@ -1264,7 +1264,7 @@ export async function dumpRawRecordsToOpfsRecoveryBackup(params: {
     const stamp = compactStamp(createdAtIso);
     const fileName = `recovery-pre-reset-${stamp}-${generateUuid().slice(0, 6)}.json`;
     const payload = {
-      format: 'community-pedigree-raw-recovery-dump',
+      format: 'pedigree-raw-recovery-dump',
       _schemaVersion: CURRENT_BACKUP_SCHEMA_VERSION,
       vaultKind: 'recovery_dump' as VaultBackupKind,
       sourceDbName: params.sourceDbName,

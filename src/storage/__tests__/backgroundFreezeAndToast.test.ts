@@ -229,7 +229,7 @@ describe('Mobile Background Freeze Coordinator, Emergency Session Trace & Async 
     const writtenFiles: Record<string, string> = {};
 
     const peerDeltaJson = JSON.stringify({
-      format: 'community-pedigree-delta-v1',
+      format: 'pedigree-delta-v1',
       device_id: 'peer-barn-2',
       exported_at: '2026-04-01T12:00:00.000Z',
       operations: [
@@ -284,8 +284,10 @@ describe('Mobile Background Freeze Coordinator, Emergency Session Trace & Async 
     let syncOpenCount = 0;
     let syncCloseCount = 0;
     vi.stubGlobal('indexedDB', {
-      open(dbName: string) {
-        const isSyncDb = dbName === 'community_pedigree_sync_v1';
+      open(dbName: string, version?: number) {
+        // The IndexedDB rename migration probes the database without a version; only count real
+        // versioned opens so these assertions still describe the sync operation itself.
+        const isSyncDb = dbName === 'pedigree_sync_v1' && version !== undefined;
         if (isSyncDb) syncOpenCount++;
         const req: any = { result: null, error: null };
         queueMicrotask(() => {
@@ -369,8 +371,10 @@ describe('Mobile Background Freeze Coordinator, Emergency Session Trace & Async 
     let syncOpenCount = 0;
     let syncCloseCount = 0;
     vi.stubGlobal('indexedDB', {
-      open(dbName: string) {
-        const isSyncDb = dbName === 'community_pedigree_sync_v1';
+      open(dbName: string, version?: number) {
+        // The IndexedDB rename migration probes the database without a version; only count real
+        // versioned opens so these assertions still describe the sync operation itself.
+        const isSyncDb = dbName === 'pedigree_sync_v1' && version !== undefined;
         if (isSyncDb) syncOpenCount++;
         const req: any = { result: null, error: null };
         queueMicrotask(() => {

@@ -91,7 +91,7 @@ function installSharedIdbAndWebLocks(options?: { withBroadcastChannel?: boolean 
               onabort: null,
               error: null,
               objectStore(storeName: string) {
-                const isKeyPath = dbName === 'community_pedigree_sync_v1' || env.keyPathStores.has(storeName);
+                const isKeyPath = dbName === 'pedigree_sync_v1' || env.keyPathStores.has(storeName);
                 const finishTxSoon = () => {
                   queueMicrotask(() => tx.oncomplete?.());
                 };
@@ -387,7 +387,7 @@ describe('Cross-Tab Web Locks, Stale WASM Reload & Silent Commit Sync', () => {
     };
     expect(epochMeta.epoch).toBe(3);
     expect(epochMeta.writerTabId).toBe('tab-b');
-    expect(maxConcurrency.get('community_pedigree_db_write_v1')).toBe(1);
+    expect(maxConcurrency.get('pedigree_db_write_v1')).toBe(1);
   });
 
   it('serializes simultaneous Promise.all writes from two tabs without dropping either animal', async () => {
@@ -410,7 +410,7 @@ describe('Cross-Tab Web Locks, Stale WASM Reload & Silent Commit Sync', () => {
     expect(finalA.animals.some((a) => a.id === 'race-animal-2')).toBe(true);
     expect(finalB.animals.some((a) => a.id === 'race-animal-1')).toBe(true);
     expect(finalB.animals.some((a) => a.id === 'race-animal-2')).toBe(true);
-    expect(maxConcurrency.get('community_pedigree_db_write_v1')).toBe(1);
+    expect(maxConcurrency.get('pedigree_db_write_v1')).toBe(1);
   });
 
   it('delivers remote commits silently once per epoch, ignores self-tab commits, and falls back to storage events for ES2018 Safari', () => {
@@ -502,7 +502,7 @@ describe('Cross-Tab Web Locks, Stale WASM Reload & Silent Commit Sync', () => {
     expect(allOps).toHaveLength(2);
     const counters = allOps.map((o) => o.logical_counter).sort((a, b) => a - b);
     expect(counters).toEqual([1, 2]);
-    expect(maxConcurrency.get('community_pedigree_sync_outbox_v1')).toBe(1);
+    expect(maxConcurrency.get('pedigree_sync_outbox_v1')).toBe(1);
   });
 
   it('wipes sync_outbox, sync_conflicts, and sync_checkpoints cleanly via clearAllSyncStateInIdb', async () => {

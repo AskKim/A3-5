@@ -21,7 +21,7 @@
 import {
   AnimalWithdrawalEvaluation,
   buildWithdrawalByAnimalMap,
-} from './barnAlerts';
+} from './alerts';
 import { formatCompactCarrierDisclosure } from './carrierGenetics';
 import { formatGenotypeArray } from './geneticsEngine';
 import {
@@ -255,7 +255,7 @@ export function buildBreederShowcaseResult(
     settings.customColors
   );
   const currencyCode = normalizeCurrencyCode(settings.currencyCode, 'USD');
-  const barnTitle = sanitizeSingleLineText(settings.barnName, 160) || 'Community Pedigree Barn';
+  const barnTitle = sanitizeSingleLineText(settings.barnName, 160) || 'The Free Pedigree Project Barn';
   const breederDisplay = sanitizeSingleLineText(settings.breederName, 160);
   const safeLogo = sanitizeSafeRasterImageDataUrl(settings.breederLogoDataUrl);
 
@@ -635,7 +635,7 @@ export function buildBreederShowcaseResult(
 
   const emptyStateHtml = `<section class="empty-state">
     <h2>No Animals Currently Listed For Sale</h2>
-    <p>Mark active animals as <strong>Available For Sale</strong> inside the Animal Editor in Community Pedigree${scopedSpecies ? ` (filter: ${escapeSafeHtml(scopedSpecies)})` : ''}, then re-export this standalone storefront HTML page.</p>
+    <p>Mark active animals as <strong>Available For Sale</strong> inside the Animal Editor in The Free Pedigree Project${scopedSpecies ? ` (filter: ${escapeSafeHtml(scopedSpecies)})` : ''}, then re-export this standalone storefront HTML page.</p>
   </section>`;
 
   const mainContentHtml =

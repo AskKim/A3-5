@@ -319,7 +319,7 @@ export function generateBreedingCertificateHtml(
         ${safeLogo ? `<img class="logo" src="${safeLogo}" alt="${escapeSafeHtml(settings.barnName || 'Barn Logo')}" />` : ''}
         <div>
           <h1 class="title">Official Breeding Certificate</h1>
-          <div class="subtitle">${escapeSafeHtml(settings.barnName || 'Community Pedigree')} &middot; ${escapeSafeHtml(speciesProfile.name)} Service Record</div>
+          <div class="subtitle">${escapeSafeHtml(settings.barnName || 'The Free Pedigree Project')} &middot; ${escapeSafeHtml(speciesProfile.name)} Service Record</div>
         </div>
       </div>
       <div class="subtitle">Record ID: ${escapeSafeHtml(breeding.id.slice(0, 12))}</div>
@@ -407,7 +407,7 @@ export function generateBreedingCertificateHtml(
     </div>
 
     <div class="footer-meta">
-      <div>${contactLine ? escapeSafeHtml(contactLine) : escapeSafeHtml(settings.barnName || 'Community Pedigree')}</div>
+      <div>${contactLine ? escapeSafeHtml(contactLine) : escapeSafeHtml(settings.barnName || 'The Free Pedigree Project')}</div>
       <div>Issued ${escapeSafeHtml(formatReadableDate(nowIsoUtc().slice(0, 10)))}</div>
     </div>
   </div>

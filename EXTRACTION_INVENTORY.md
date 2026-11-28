@@ -19,57 +19,57 @@ The following startup/entry files are locked during NEON modularization to prese
 
 ### 0.3 Build & Test Configuration Parity Audit (Read-Only Verified)
 - `tsconfig.json`: `"target": "ES2018"`, `"lib": ["ES2018", ...]`, `"exclude": ["dist", "import"]`, path aliases `@engine/*`, `@features/*`, `@app/*` active.
-- `tsconfig.engine.json`: Isolated ES2018 verification profile (`npm run verify:engine`) compiling strictly `extractable-core`, `extractable-feature`, and `extractable-ui-util` with zero domain/app/storage dependencies.
+- `tsconfig.engine.json`: Isolated ES2018 verification profile (`npm run verify:engine`) compiling strictly `extractable-engine`, `extractable-feature`, and `extractable-ui-util` with zero domain/app/storage dependencies.
 - `vite.config.ts`: `importFolderGuardPlugin()` blocks `/import/` resolution and dev HTTP serving, `server.fs.deny` includes `'import'` and `'import/**'`, `build.target` targets `['es2018', 'chrome68', 'safari12', 'firefox63', 'edge79']`.
 - `vitest.config.ts`: `test.exclude` excludes `'import/**'` and `'android-wrapper/**'` with matching `@engine`, `@features`, and `@app` aliases.
 
 ### 0.4 Classification Legend
-- `extractable-core` — Zero domain terms, zero `@features/*`/`@app/*`/`components`/`hooks`/`storage` imports; ready for future standalone `engine` (`/engine`) extraction.
+- `extractable-engine` — Zero domain terms, zero `@features/*`/`@app/*`/`components`/`hooks`/`storage` imports; ready for future standalone `engine` (`/engine`) extraction.
 - `extractable-feature` — Self-contained reusable feature module in `src/features/`; zero domain terms and zero sibling feature or `@app/*` imports.
 - `extractable-ui-util` — Reusable browser/React utility in `src/utils/` with domain-agnostic logic and parameterized defaults.
 - `pedigree-domain` — Livestock/pedigree domain logic, Alpha 2 compatibility facades, application composition wiring, or legacy browser storage modules scheduled for later phases.
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (119 Non-Test Files: 31 in `src/engine/`, 88 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (120 Non-Test Files: 31 in `src/engine/`, 89 in `src/domain/`)
 
-### 1.1 Content-Agnostic Engine Modules (`extractable-core` — 31 files in `src/engine/`; the two `src/domain/` compatibility shims were retired in IMP-142)
-- `src/engine/index.ts` — `extractable-core` — Top-level modular engine entry barrel exposing strictly domain-free primitives, codecs, bridge, storage, and sync surfaces.
-- `src/engine/binaryEncoding.ts` — `extractable-core` — Pure byte, UTF-8, and base64 encoding/decoding utilities.
-- `src/engine/codecs/index.ts` — `extractable-core` — Pure codecs sub-module barrel (`binaryEncoding`, `qrCodec`, `pdfDocumentExtractor`, `archiveAndCsvUtils`).
-- `src/engine/sync/index.ts` — `extractable-core` — Pure sync and integrity sub-module barrel (`genericSync`, `crypto`).
-- `src/engine/primitives/index.ts` — `extractable-core` — Pure primitives barrel export.
-- `src/engine/primitives/boundedCache.ts` — `extractable-core` — Bounded string LRU cache (`BoundedStringLruCache`) and safe object-URL revocation helper (`revokeBlobUrlSafe`).
-- `src/engine/primitives/crypto.ts` — `extractable-core` — Pure synchronous FNV-1a 64-bit hash, SHA-256 hex digest, generic AES-256-GCM/PBKDF2 envelope validation and WebCrypto encryption/decryption, JSON/ZIP extraction, and encrypted ZIP wrapper.
-- `src/engine/primitives/sanitization.ts` — `extractable-core` — Payload size limits, prototype-safe key guards, text sanitization, SQLite header check, zip-slip/zip-bomb safe extraction, CSV formula escaping, HTML escaping, raster data URL check, CSS hex check, external HTTP URL validation, plain dictionary sanitizer, and slugifier.
-- `src/engine/primitives/themeColor.ts` — `extractable-core` — Generic semantic palette mixing, relative luminance contrast math, and prefixed CSS custom property resolution.
-- `src/engine/primitives/qrCodec.ts` — `extractable-core` — Pure ISO 18004 QR matrix encoder (versions 1–12, Reed-Solomon ECC, mask scoring), SVG renderer, and generic query deep-link builder/parser.
-- `src/engine/primitives/genericSync.ts` — `extractable-core` — Generic operation log, deterministic LWW comparator, field diffing, schema-validated sync ops, WebRTC P2P wire/signal codec, and collection set impact diffing.
-- `src/engine/primitives/genericRegistries.ts` — `extractable-core` — Generic exporter catalog/registry and generic multi-platform importer registry contracts.
-- `src/engine/primitives/deviceCapabilityCore.ts` — `extractable-core` — Hardware tier classification (Tiers 1–5), storage policies, workload evaluation, browser compatibility assessment, and heavy ZIP export confirmation gate.
-- `src/engine/primitives/pdfDocumentExtractor.ts` — `extractable-core` — Pure TypeScript offline PDF `/FlateDecode` vector text & `/DCTDecode` raster JPEG page extractor.
-- `src/engine/bridge/index.ts` — `extractable-core` — Platform bridge barrel export.
-- `src/engine/bridge/platformBridge.interface.ts` — `extractable-core` — Universal platform bridge contract (`IPlatformBridge`, `PlatformCapabilities`, print/export, back stack, native storage ops).
-- `src/engine/bridge/desktopBridgeAdapter.ts` — `extractable-core` — Dependency-free runtime sniffer and delegate adapter for Electron and Tauri shells.
-- `src/engine/bridge/platformBridge.ts` — `extractable-core` — Unified cross-platform bridge with capability detection, correlated iOS `WKWebView` SQLite storage replies, print/export, safe external URL dispatch, and back handler stack.
-- `src/engine/storage/index.ts` — `extractable-core` — Storage layer barrel export.
-- `src/engine/storage/storageAdapter.interface.ts` — `extractable-core` — Pure storage adapter contract (`IStorageAdapter`, capabilities, quota, batch, transactions).
-- `src/engine/storage/browserProbes.ts` — `extractable-core` — Restricted-browser storage probes, active IDB/BroadcastChannel/WebLock/transfer-lease tracking, quota/block error detection, and OPFS fallback dumper registry.
-- `src/engine/storage/opfsStream.ts` — `extractable-core` — Worker-safe OPFS `/tmp` & directory streaming, ES2018-safe Blob chunking, orphaned temp sweep, and active OPFS handle lifecycle tracking.
-- `src/engine/storage/crossTabSync.ts` — `extractable-core` — Generic Web Locks + FIFO in-tab lock serializer and BroadcastChannel/`localStorage` cross-tab commit notification bus.
-- `src/engine/storage/lifecycleCoordinator.ts` — `extractable-core` — Cooperative background freeze coordinator, auto-resume registry, and `visibilitychange`/`pagehide` handle release dispatcher.
-- `src/engine/storage/lanWebRtcTransport.ts` — `extractable-core` — Serverless local-only (`iceServers: []`) WebRTC DataChannel transport with chunk framing and reassembly.
-- `src/engine/storage/browserStorageAdapters.ts` — `extractable-core` — `MemoryStorageAdapter`, `IndexedDbStorageAdapter`, and `OpfsStorageAdapter`.
-- `src/engine/storage/sqliteWasmStorageAdapter.ts` — `extractable-core` — SQLite 3 WASM (`sql.js`) adapter over any backing `IStorageAdapter`.
-- `src/engine/storage/nativeBridgeStorageAdapter.ts` — `extractable-core` — Native bridge persistence adapter for iOS `WKWebView` anti-eviction SQLite and desktop containers.
-- `src/engine/storage/resilientStorageAdapter.ts` — `extractable-core` — Multi-tier resilient storage orchestrator with strict iOS native bridge routing and SHA-256/FNV-1a portable bundle export/restore.
-- `src/engine/codecs/archiveAndCsvUtils.ts` — `extractable-core` — Pure archive unpacking, delimited CSV/TSV parsing, encoding detection, and file normalization helpers delegating to `@engine/primitives/*`.
-- `src/engine/codecs/textFormats.ts` — `extractable-core` — Shared RFC-4180 CSV cell escaping and RFC-5545 iCalendar text/alarm encoders used by both `@features/*` and domain facades.
+### 1.1 Content-Agnostic Engine Modules (`extractable-engine` — 31 files in `src/engine/`; the two `src/domain/` compatibility shims were retired in IMP-142)
+- `src/engine/index.ts` — `extractable-engine` — Top-level modular engine entry barrel exposing strictly domain-free primitives, codecs, bridge, storage, and sync surfaces.
+- `src/engine/binaryEncoding.ts` — `extractable-engine` — Pure byte, UTF-8, and base64 encoding/decoding utilities.
+- `src/engine/codecs/index.ts` — `extractable-engine` — Pure codecs sub-module barrel (`binaryEncoding`, `qrCodec`, `pdfDocumentExtractor`, `archiveAndCsvUtils`).
+- `src/engine/sync/index.ts` — `extractable-engine` — Pure sync and integrity sub-module barrel (`genericSync`, `crypto`).
+- `src/engine/primitives/index.ts` — `extractable-engine` — Pure primitives barrel export.
+- `src/engine/primitives/boundedCache.ts` — `extractable-engine` — Bounded string LRU cache (`BoundedStringLruCache`) and safe object-URL revocation helper (`revokeBlobUrlSafe`).
+- `src/engine/primitives/crypto.ts` — `extractable-engine` — Pure synchronous FNV-1a 64-bit hash, SHA-256 hex digest, generic AES-256-GCM/PBKDF2 envelope validation and WebCrypto encryption/decryption, JSON/ZIP extraction, and encrypted ZIP wrapper.
+- `src/engine/primitives/sanitization.ts` — `extractable-engine` — Payload size limits, prototype-safe key guards, text sanitization, SQLite header check, zip-slip/zip-bomb safe extraction, CSV formula escaping, HTML escaping, raster data URL check, CSS hex check, external HTTP URL validation, plain dictionary sanitizer, and slugifier.
+- `src/engine/primitives/themeColor.ts` — `extractable-engine` — Generic semantic palette mixing, relative luminance contrast math, and prefixed CSS custom property resolution.
+- `src/engine/primitives/qrCodec.ts` — `extractable-engine` — Pure ISO 18004 QR matrix encoder (versions 1–12, Reed-Solomon ECC, mask scoring), SVG renderer, and generic query deep-link builder/parser.
+- `src/engine/primitives/genericSync.ts` — `extractable-engine` — Generic operation log, deterministic LWW comparator, field diffing, schema-validated sync ops, WebRTC P2P wire/signal codec, and collection set impact diffing.
+- `src/engine/primitives/genericRegistries.ts` — `extractable-engine` — Generic exporter catalog/registry and generic multi-platform importer registry contracts.
+- `src/engine/primitives/deviceCapabilityProfile.ts` — `extractable-engine` — Hardware tier classification (Tiers 1–5), storage policies, workload evaluation, browser compatibility assessment, and heavy ZIP export confirmation gate.
+- `src/engine/primitives/pdfDocumentExtractor.ts` — `extractable-engine` — Pure TypeScript offline PDF `/FlateDecode` vector text & `/DCTDecode` raster JPEG page extractor.
+- `src/engine/bridge/index.ts` — `extractable-engine` — Platform bridge barrel export.
+- `src/engine/bridge/platformBridge.interface.ts` — `extractable-engine` — Universal platform bridge contract (`IPlatformBridge`, `PlatformCapabilities`, print/export, back stack, native storage ops).
+- `src/engine/bridge/desktopBridgeAdapter.ts` — `extractable-engine` — Dependency-free runtime sniffer and delegate adapter for Electron and Tauri shells.
+- `src/engine/bridge/platformBridge.ts` — `extractable-engine` — Unified cross-platform bridge with capability detection, correlated iOS `WKWebView` SQLite storage replies, print/export, safe external URL dispatch, and back handler stack.
+- `src/engine/storage/index.ts` — `extractable-engine` — Storage layer barrel export.
+- `src/engine/storage/storageAdapter.interface.ts` — `extractable-engine` — Pure storage adapter contract (`IStorageAdapter`, capabilities, quota, batch, transactions).
+- `src/engine/storage/browserProbes.ts` — `extractable-engine` — Restricted-browser storage probes, active IDB/BroadcastChannel/WebLock/transfer-lease tracking, quota/block error detection, and OPFS fallback dumper registry.
+- `src/engine/storage/opfsStream.ts` — `extractable-engine` — Worker-safe OPFS `/tmp` & directory streaming, ES2018-safe Blob chunking, orphaned temp sweep, and active OPFS handle lifecycle tracking.
+- `src/engine/storage/crossTabSync.ts` — `extractable-engine` — Generic Web Locks + FIFO in-tab lock serializer and BroadcastChannel/`localStorage` cross-tab commit notification bus.
+- `src/engine/storage/lifecycleCoordinator.ts` — `extractable-engine` — Cooperative background freeze coordinator, auto-resume registry, and `visibilitychange`/`pagehide` handle release dispatcher.
+- `src/engine/storage/lanWebRtcTransport.ts` — `extractable-engine` — Serverless local-only (`iceServers: []`) WebRTC DataChannel transport with chunk framing and reassembly.
+- `src/engine/storage/browserStorageAdapters.ts` — `extractable-engine` — `MemoryStorageAdapter`, `IndexedDbStorageAdapter`, and `OpfsStorageAdapter`.
+- `src/engine/storage/sqliteWasmStorageAdapter.ts` — `extractable-engine` — SQLite 3 WASM (`sql.js`) adapter over any backing `IStorageAdapter`.
+- `src/engine/storage/nativeBridgeStorageAdapter.ts` — `extractable-engine` — Native bridge persistence adapter for iOS `WKWebView` anti-eviction SQLite and desktop containers.
+- `src/engine/storage/resilientStorageAdapter.ts` — `extractable-engine` — Multi-tier resilient storage orchestrator with strict iOS native bridge routing and SHA-256/FNV-1a portable bundle export/restore.
+- `src/engine/codecs/archiveAndCsvUtils.ts` — `extractable-engine` — Pure archive unpacking, delimited CSV/TSV parsing, encoding detection, and file normalization helpers delegating to `@engine/primitives/*`.
+- `src/engine/codecs/textFormats.ts` — `extractable-engine` — Shared RFC-4180 CSV cell escaping and RFC-5545 iCalendar text/alarm encoders used by both `@features/*` and domain facades.
 
 ### 1.2 Alpha 2 Compatibility Facades in `src/domain/` (`pedigree-domain` — 13 files)
-These files preserve 100% of Alpha 2 public exports and domain defaults while delegating core algorithms to `@engine/primitives/*`:
+These files preserve 100% of Alpha 2 public exports and domain defaults while delegating engine algorithms to `@engine/primitives/*`:
 - `src/domain/archiveInspector.ts` — `pedigree-domain` — Delegates set impact math to `@engine/primitives/genericSync`.
-- `src/domain/deviceCapability.ts` — `pedigree-domain` — Delegates hardware/browser classification and gates to `@engine/primitives/deviceCapabilityCore`.
+- `src/domain/deviceCapability.ts` — `pedigree-domain` — Delegates hardware/browser classification and gates to `@engine/primitives/deviceCapabilityProfile`.
 - `src/domain/encryptedExport.ts` — `pedigree-domain` — Delegates envelope validation, ZIP wrapping, and extraction to `@engine/primitives/crypto`.
 - `src/domain/exporters/exporterTypes.ts` — `pedigree-domain` — Binds `GenericExporterDescriptor` to Pedigree snapshot payloads.
 - `src/domain/exporters/registry.ts` — `pedigree-domain` — Delegates exporter catalog/registry mechanics to `@engine/primitives/genericRegistries`.
@@ -86,17 +86,17 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalised) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 63 files)
+### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 64 files)
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Alternative pedigree certificate templates and layouts.
 - `src/domain/animalConflicts.ts` — `pedigree-domain` — Animal conflict detection and lineage validation rules.
 - `src/domain/backupArchive.ts` — `pedigree-domain` — Pedigree backup ZIP builder and parser.
 - `src/domain/backupStatus.ts` — `pedigree-domain` — Barn backup freshness evaluation and reminder rules.
 - `src/domain/backupVault.ts` — `pedigree-domain` — Pedigree schema v6 vault envelopes, migrations, and retired-herd archive bundles.
-- `src/domain/barnAlerts.ts` — `pedigree-domain` — Barn dashboard alerts and overdue breeding/chore checks.
-- `src/domain/barnBench.ts` — `pedigree-domain` — Quick-entry barn bench scoring and batch workflows.
-- `src/domain/barnBinder.ts` — `pedigree-domain` — Printable barn binder document assembler.
-- `src/domain/barnJournal.ts` — `pedigree-domain` — Barn journal note models and timeline grouping.
-- `src/domain/barnScheduler.ts` — `pedigree-domain` — Breeding and chore Gantt schedule builder.
+- `src/domain/alerts.ts` — `pedigree-domain` — Barn dashboard alerts and overdue breeding/chore checks.
+- `src/domain/bench.ts` — `pedigree-domain` — Quick-entry barn bench scoring and batch workflows.
+- `src/domain/binder.ts` — `pedigree-domain` — Printable barn binder document assembler.
+- `src/domain/journal.ts` — `pedigree-domain` — Barn journal note models and timeline grouping.
+- `src/domain/scheduler.ts` — `pedigree-domain` — Breeding and chore Gantt schedule builder.
 - `src/domain/batchPrint.ts` — `pedigree-domain` — Multi-animal batch pedigree print packager.
 - `src/domain/breederShowcase.ts` — `pedigree-domain` — Public breeder showcase page generator.
 - `src/domain/breedingCalendar.ts` — `pedigree-domain` — Multi-species gestation, kindling, and weaning calendar calculator.
@@ -110,6 +110,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/facilityBoard.ts` — `pedigree-domain` — Hutch, cage, pen, and stall occupancy board logic.
 - `src/domain/feedInventory.ts` — `pedigree-domain` — Feed lot inventory and consumption tracking.
 - `src/domain/feedManufacturerDirectory.ts` — `pedigree-domain` — Commercial livestock feed brand directory.
+- `src/domain/formatTags.ts` — `pedigree-domain` — Format-tag compatibility layer: canonical `pedigree-*` tags for writers and pre-rename `community-pedigree-*` acceptance for readers (IMP-199, IMP-200).
 - `src/domain/geneticsEngine.ts` — `pedigree-domain` — Coat color locus calculator and Punnett square predictor.
 - `src/domain/growthAnalytics.ts` — `pedigree-domain` — Weight gain curve and litter survival analytics.
 - `src/domain/healthReference.ts` — `pedigree-domain` — Species health reference notes and medication logs.
@@ -133,7 +134,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/mileageTaxLog.ts` — `pedigree-domain` — Agricultural travel mileage and tax deduction calculator.
 - `src/domain/milestones.ts` — `pedigree-domain` — Youth 4-H/FFA and breeder milestone trackers.
 - `src/domain/models.ts` — `pedigree-domain` — Canonical livestock/pedigree TypeScript domain interfaces.
-- `src/domain/moduleCatalog.ts` — `pedigree-domain` — Live workspace module split classifier (`core-non-content` vs `content-specific`) and core filename guard.
+- `src/domain/moduleCatalog.ts` — `pedigree-domain` — Live workspace module split classifier (`engine-non-content` vs `content-specific`) and framework filename guard.
 - `src/domain/pairingMatrix.ts` — `pedigree-domain` — Multi-pair inbreeding and coat outcome comparison matrix.
 - `src/domain/pdfExporter.ts` — `pedigree-domain` — Printable HTML/PDF pedigree certificate generator.
 - `src/domain/pedigreeAnalysis.ts` — `pedigree-domain` — Founder contribution and line-breeding analysis.
@@ -190,10 +191,10 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 
 - `src/app/index.ts` — `pedigree-domain` — Application layer barrel export.
 - `src/app/appConfig.interface.ts` — `pedigree-domain` — Multi-species registry and terminology contracts.
-- `src/app/pedigreeAppConfig.ts` — `pedigree-domain` — Lightweight Community Pedigree species/feature configuration.
+- `src/app/pedigreeAppConfig.ts` — `pedigree-domain` — Lightweight The Free Pedigree Project species/feature configuration.
 - `src/app/animalProfileSchema.ts` — `pedigree-domain` — Domain animal profile schema normalization and JSON serialization.
 - `src/app/animalCsvConfig.ts` — `pedigree-domain` — Pedigree animal CSV import/export schemas.
-- `src/app/pedigreeAppWiring.ts` — `pedigree-domain` — Sole composition layer connecting `@engine/*` primitives/storage/bridges and `@features/*` to Community Pedigree domain workflows.
+- `src/app/pedigreeAppWiring.ts` — `pedigree-domain` — Sole composition layer connecting `@engine/*` primitives/storage/bridges and `@features/*` to The Free Pedigree Project domain workflows.
 - `src/app/PlatformBridgeContext.tsx` — `pedigree-domain` — React Context provider and `usePlatformBridge()` hook for `IPlatformBridge` dependency injection across UI components.
 - `src/app/pedigreePdfActions.ts` — `pedigree-domain` — Domain PDF certificate export actions binding `src/domain/pdfExporter.ts` to content-agnostic `src/utils/webPdfActions.ts`.
 - `src/app/pedigreeCalendarClient.ts` — `pedigree-domain` — Domain Google Calendar push wrapper binding `BarnTask`/`CalendarSyncSettings` to content-agnostic `src/utils/googleCalendarClient.ts`.
@@ -222,9 +223,9 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 
 ---
 
-## 4. `src/storage/` File-by-File Inventory (28 Non-Test Files — Phase 3 Storage Alignment)
+## 4. `src/storage/` File-by-File Inventory (29 Non-Test Files — Phase 3 Storage Alignment)
 
-All legacy browser/worker storage modules are classified `pedigree-domain` in Phases 1–3 (`storageProbes`, `opfsTempStream`, `passphraseCrypto`, `backgroundFreezeCoordinator`, `p2pLanChannel`, `photoHydration`, `localSyncChannels`, `storageProtection`, `cloudAppFolderSync`, and `weatherForecast` delegate core primitives to `@engine/storage/*` & `@engine/primitives/*`):
+All legacy browser/worker storage modules are classified `pedigree-domain` in Phases 1–3 (`storageProbes`, `opfsTempStream`, `passphraseCrypto`, `backgroundFreezeCoordinator`, `p2pLanChannel`, `photoHydration`, `localSyncChannels`, `storageProtection`, `cloudAppFolderSync`, and `weatherForecast` delegate engine primitives to `@engine/storage/*` & `@engine/primitives/*`):
 - `src/storage/archiveAndImport.worker.ts` — `pedigree-domain` — Off-thread `.ZIP` backup and external archive import Web Worker.
 - `src/storage/reminderScheduler.ts` — `pedigree-domain` — Persisted reminder opt-in, snoozes, delivered-key watermark and service-worker notification delivery (IMP-173).
 - `src/storage/backgroundFreezeCoordinator.ts` — `pedigree-domain` — Page lifecycle freeze/resume flush coordinator facade over `@engine/storage/lifecycleCoordinator`.
@@ -233,6 +234,7 @@ All legacy browser/worker storage modules are classified `pedigree-domain` in Ph
 - `src/storage/crashLogger.ts` — `pedigree-domain` — Boot crash loop guard and diagnostic ring buffer.
 - `src/storage/deviceCapabilityDetector.ts` — `pedigree-domain` — Browser hardware signal probe and capability hook.
 - `src/storage/feedTagOcr.ts` — `pedigree-domain` — Feed tag image OCR runner.
+- `src/storage/indexedDbMigration.ts` — `pedigree-domain` — One-shot IndexedDB rename migration: cursor copy of every store under one `readwrite` transaction, legacy database kept as a rescue copy, legacy read fallback when a copy fails (IMP-199).
 - `src/storage/localSyncChannels.ts` — `pedigree-domain` — Cross-tab mutex/commit bus facade over `@engine/storage/crossTabSync` and directory handle store.
 - `src/storage/offThreadWorkerClient.ts` — `pedigree-domain` — Main-thread Web Worker RPC client with fallback.
 - `src/storage/opfsStorage.ts` — `pedigree-domain` — OPFS `/tmp`, `/backups`, `/archives` vault manager and IDB rescue dumps.
@@ -305,7 +307,7 @@ Guide for routing persistence through `@engine/bridge/*` and `@engine/storage/na
 ### 7.3 `IndexedDB` Touchpoints (Browser Relational & Blob Persistence)
 - `src/storage/webSqliteAdapter.ts`: `pedigree-db-store` / `sqlite_master_db` (primary browser storage holding the serialized SQLite database snapshot).
 - `src/engine/storage/browserStorageAdapters.ts`: `IndexedDbStorageAdapter` (content-agnostic key-value chunk adapter backing storage engines in standard browsers).
-- `src/storage/capturedIdeasStore.ts`: `community_pedigree_ideas_v1` (standalone offline user ideas; routes through `configureCapturedIdeasBackingStore` -> `NativeBridgeStorageAdapter` on iOS `WKWebView`).
+- `src/storage/capturedIdeasStore.ts`: `pedigree_ideas_v1` (standalone offline user ideas; copied from the pre-rename `community_pedigree_ideas_v1` on first use; routes through `configureCapturedIdeasBackingStore` -> `NativeBridgeStorageAdapter` on iOS `WKWebView`).
 - `src/storage/photoHydration.ts`: strictly transient in-memory `BoundedPhotoDataCache` LRU cache (zero exclusive user data outside the primary SQLite DB).
 - `src/storage/storageProbes.ts`: probe checking IndexedDB factory availability and storage quota.
 
@@ -314,7 +316,7 @@ Guide for routing persistence through `@engine/bridge/*` and `@engine/storage/na
 - `src/storage/opfsTempStream.ts`: streaming temporary file writer using `FileSystemWritableFileStream` for large PDF/ZIP exports without main-thread RAM bloat.
 - `src/engine/storage/browserStorageAdapters.ts`: `OpfsStorageAdapter` (content-agnostic directory handle adapter).
 - `src/storage/capturedIdeasStore.ts`: `pedigree_ideas` directory fallback.
-- `src/engine/primitives/deviceCapabilityCore.ts` & `src/engine/bridge/platformBridge.ts`: OPFS capability probe (`navigator.storage.getDirectory`).
+- `src/engine/primitives/deviceCapabilityProfile.ts` & `src/engine/bridge/platformBridge.ts`: OPFS capability probe (`navigator.storage.getDirectory`).
 
 ### 7.5 `SQLite WASM` (`sql.js`) Touchpoints
 - `src/storage/webSqliteAdapter.ts`: `sql.js` WebAssembly relational database engine running in-memory and persisting serialized byte snapshots to IndexedDB.
@@ -329,11 +331,11 @@ Guide for routing persistence through `@engine/bridge/*` and `@engine/storage/na
 The file-by-file lists above are the original audit. Modules added or split since then are classified
 here so the inventory keeps matching the tree without rewriting the sections above.
 
-### 8.1 `src/engine/` additions (all `extractable-core`)
+### 8.1 `src/engine/` additions (all `extractable-engine`)
 
 - `binaryEncoding.ts` — the encoding helpers moved down from `src/domain/`; the domain shim was
   retired in IMP-142 once every caller imported `@engine/binaryEncoding` directly.
-- `primitives/boundedCache.ts`, `primitives/deviceCapabilityCore.ts` — bounded LRU and hardware-tier
+- `primitives/boundedCache.ts`, `primitives/deviceCapabilityProfile.ts` — bounded LRU and hardware-tier
   policy lifted out of `src/storage/`.
 - `storage/browserStorageAdapters.ts` — memory and IndexedDB adapters.
 - `storage/sqliteWasmStorageAdapter.ts`, `storage/resilientStorageAdapter.ts` — `sql.js` execution and
@@ -381,7 +383,7 @@ See `src/hooks/barnStore/README.md` for the map and the contract rules.
 
 ### 8.6 Documentation added
 
-`docs/README.md` (index), `docs/contracts/barn-store-contract.md`, `docs/decisions/0001-destructive-restore.md`,
+`docs/README.md` (index), `docs/contracts/store-contract.md`, `docs/decisions/0001-destructive-restore.md`,
 and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/hooks/barnStore/`,
 `src/domain/improvements/` and `scripts/`.
 

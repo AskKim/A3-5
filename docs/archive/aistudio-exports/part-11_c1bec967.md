@@ -3962,7 +3962,7 @@ export function buildPrintableReportHtml(
   report: GeneratedReport,
   settings: Pick<BarnSettings, 'barnName' | 'breederName'>
 ): string {
-  const barnTitle = (settings.barnName || '').trim() || 'Community Pedigree';
+  const barnTitle = (settings.barnName || '').trim() || 'The Free Pedigree Project';
   const breeder = (settings.breederName || '').trim();
 
   const summaryHtml =
@@ -6146,7 +6146,7 @@ export function generateShareablePedigreeCardHtml(
       <div class="brand">
         ${safeLogo ? `<img class="logo" src="${safeLogo}" alt="${escapeSafeHtml(settings.barnName || 'Barn Logo')}" />` : ''}
         <div>
-          <div class="barn-name">${escapeSafeHtml(settings.barnName || 'Community Pedigree')}</div>
+          <div class="barn-name">${escapeSafeHtml(settings.barnName || 'The Free Pedigree Project')}</div>
           <div class="card-sub">Shareable ${depth}-Gen Pedigree Card${settings.breederName ? ` &middot; ${escapeSafeHtml(settings.breederName)}` : ''}</div>
         </div>
       </div>
@@ -6224,7 +6224,7 @@ export function generateShareablePedigreeCardHtml(
     ${
       showBreederFooter
         ? `<footer class="footer">
-            <span>${breederContactLine ? `<strong>${escapeSafeHtml(breederContactLine)}</strong>` : escapeSafeHtml(settings.barnName || 'Community Pedigree')}</span>
+            <span>${breederContactLine ? `<strong>${escapeSafeHtml(breederContactLine)}</strong>` : escapeSafeHtml(settings.barnName || 'The Free Pedigree Project')}</span>
             <span>Open-source offline pedigree record</span>
           </footer>`
         : ''
@@ -8243,7 +8243,7 @@ function slugifySectionId(title: string, index: number): string {
 export function parseSuggestionsBacklogMarkdown(rawMarkdown: string): ParsedSuggestionsBacklog {
   if (typeof rawMarkdown !== 'string' || !rawMarkdown.trim()) {
     return {
-      title: 'Community Pedigree — Saved Suggestions Backlog',
+      title: 'The Free Pedigree Project — Saved Suggestions Backlog',
       overviewHeading: null,
       auditNote: null,
       sections: [],
@@ -8253,7 +8253,7 @@ export function parseSuggestionsBacklogMarkdown(rawMarkdown: string): ParsedSugg
   }
 
   const lines = rawMarkdown.split(/\r?\n/);
-  let title = 'Community Pedigree — Saved Suggestions Backlog';
+  let title = 'The Free Pedigree Project — Saved Suggestions Backlog';
   let overviewHeading: string | null = null;
   const auditLines: string[] = [];
   const sections: BacklogSection[] = [];
@@ -8526,7 +8526,7 @@ export function buildCapturedIdeasMarkdownExport(
   exportedAtIso: string = new Date().toISOString()
 ): string {
   const lines: string[] = [
-    '# Community Pedigree — Pending Captured Ideas',
+    '# The Free Pedigree Project — Pending Captured Ideas',
     '',
     `Exported: ${exportedAtIso}`,
     `Total Ideas: ${ideas.length}`,
@@ -8585,7 +8585,7 @@ export function buildCapturedIdeasJsonExport(
  * - `diagnostics/error-logs.json`: Complete verbose structured log history within retention window
  * - Optional copy of user data (`pedigree-backup.json` + optional `photos/...`) placed at archive
  *   root so maintainers can inspect reports AND 1-click restore the exact workspace into
- *   Community Pedigree to reproduce issues.
+ *   The Free Pedigree Project to reproduce issues.
  */
 
 import { strToU8, zipSync, Zippable } from 'fflate';
@@ -8738,7 +8738,7 @@ export function formatSupportReportText(
 
   const headerLines = [
     '====================================================================',
-    'Community Pedigree — Crash & Diagnostic Support Report',
+    'The Free Pedigree Project — Crash & Diagnostic Support Report',
     '====================================================================',
     `Generated UTC:      ${nowIsoUtc()}`,
     `Active Session:     ${summary.sessionId}`,
@@ -8878,7 +8878,7 @@ export function buildSupportMailtoHref(params: {
 }): string {
   const { recipientEmail, filename, summary, includedData, includedPhotos } = params;
   const email = (recipientEmail || '').trim();
-  const subject = `[Community Pedigree] Bug Report & Diagnostic Bundle (${
+  const subject = `[The Free Pedigree Project] Bug Report & Diagnostic Bundle (${
     summary.errorCount
   } errors, ${summary.memoryWarningCount} memory warnings)`;
 
@@ -8886,7 +8886,7 @@ export function buildSupportMailtoHref(params: {
   const bodyLines = [
     'Hello,',
     '',
-    'I am sending a bug report & diagnostic export from Community Pedigree.',
+    'I am sending a bug report & diagnostic export from The Free Pedigree Project.',
     `Attached / Downloaded File: ${filename}`,
     '',
     '--- Device & Diagnostic Summary ---',
@@ -10917,7 +10917,7 @@ export function generateEvansHtmPedigree(
       <div class="header-brand">
         ${safeLogo ? `<img class="barn-logo" src="${safeLogo}" alt="${escapeHtml(settings.barnName || 'Barn Logo')}" />` : ''}
         <div>
-          <div class="barn-title">${escapeHtml(settings.barnName || 'Community Pedigree')}</div>
+          <div class="barn-title">${escapeHtml(settings.barnName || 'The Free Pedigree Project')}</div>
           <div class="sub-title">${certSubtitle}${settings.breederName ? ` &middot; Breeder: ${escapeHtml(settings.breederName)}` : ''}</div>
         </div>
       </div>

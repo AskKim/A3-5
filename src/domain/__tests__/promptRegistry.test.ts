@@ -60,7 +60,7 @@ describe('promptRegistry — /prompts/ changelog, invariants & recovery playbook
 
     const json = buildPromptRecoveryJson();
     const parsed = JSON.parse(json) as { format: string; totalEntries: number };
-    expect(parsed.format).toBe('community-pedigree-prompt-changelog');
+    expect(parsed.format).toBe('pedigree-prompt-changelog');
     expect(parsed.totalEntries).toBe(PROMPT_CHANGES_REGISTRY.length);
   });
 

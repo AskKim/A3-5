@@ -8,7 +8,7 @@
  * Central Non-Native & Extensible External Exporter Registry (`src/domain/exporters/registry.ts`).
  *
  * Mirrors `src/domain/importers/registry.ts` so every non-native format or future external platform
- * schema (CSV spreadsheets, Evans .HTM, Printable Barn Binders, Report DTO JSON, .ICS calendars,
+ * schema (CSV spreadsheets, Evans .HTM, Printable Binders, Report DTO JSON, .ICS calendars,
  * and future HerdBoss / Kintracs / Registry CSV schemas) registers in one declarative structure
  * with zero UI rewrite.
  *
@@ -18,10 +18,10 @@
 
 import { strToU8, zipSync } from 'fflate';
 import {
-  buildBarnBinderFileName,
-  buildDefaultBarnBinderOptions,
-  generateSpeciesBarnBinderHtml,
-} from '../barnBinder';
+  buildBinderFileName,
+  buildDefaultBinderOptions,
+  generateSpeciesBinderHtml,
+} from '../binder';
 import { buildBreederShowcaseResult } from '../breederShowcase';
 import { buildIcsCalendarForTasks } from '../calendarExport';
 import {
@@ -55,7 +55,7 @@ import {
 } from '../shareablePedigreeCard';
 import {
   buildPdfReadyBarnSnapshot,
-  generateEvansHtmPedigree,
+  generateEvansPedigreeHtml,
 } from '../syncAndExports';
 import {
   buildGenericExporterCatalog,
@@ -186,7 +186,7 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
         .filter((p) => p.animalId === subject.id)
         .sort((a, b) => (a.isPrimary === b.isPrimary ? a.sortOrder - b.sortOrder : a.isPrimary ? -1 : 1))[0];
 
-      const html = generateEvansHtmPedigree(
+      const html = generateEvansPedigreeHtml(
         subject,
         snapshot.animals,
         snapshot.speciesProfiles,
@@ -342,8 +342,8 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
     },
   },
   {
-    id: 'barn-binder-htm',
-    name: 'Printable Herd & Barn Binder',
+    id: 'binder-htm',
+    name: 'Printable Binder',
     formatExtension: '.HTM',
     category: 'pedigree_document',
     targetPlatform: 'Offline Browser / Print-to-PDF Herd Book',
@@ -373,12 +373,12 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
         generations ?? snapshot.settings.defaultGenerations,
         3
       );
-      const options = buildDefaultBarnBinderOptions(snapshot.settings, {
+      const options = buildDefaultBinderOptions(snapshot.settings, {
         includeArchived: Boolean(includeArchived),
         generations: binderGenerations,
       });
-      const html = generateSpeciesBarnBinderHtml(snapshot, targetSpecies, options);
-      const filename = buildBarnBinderFileName(
+      const html = generateSpeciesBinderHtml(snapshot, targetSpecies, options);
+      const filename = buildBinderFileName(
         snapshot.settings.barnName,
         targetSpecies,
         getLocalDateSlug()
@@ -388,12 +388,12 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
       ).length;
 
       return {
-        exporterId: 'barn-binder-htm',
+        exporterId: 'binder-htm',
         filename,
         mimeType: 'text/html;charset=utf-8',
         content: html,
         recordCount: speciesAnimalCount,
-        summary: `Exported ${targetSpecies} Barn Binder (${filename}) covering ${speciesAnimalCount} ${targetSpecies} record(s).`,
+        summary: `Exported ${targetSpecies} Binder (${filename}) covering ${speciesAnimalCount} ${targetSpecies} record(s).`,
         warnings:
           speciesAnimalCount === 0
             ? [`No ${targetSpecies} animals found yet — exported an empty species binder shell.`]
@@ -465,8 +465,8 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
       const generated = buildIcsCalendarForTasks(
         openTasks,
         snapshot.settings.calendarSync,
-        snapshot.settings.barnName || 'Community Pedigree',
-        scopedSpecies ? `${sanitizeFileSlug(scopedSpecies, 'barn')}-chores` : 'all-barn-chores',
+        snapshot.settings.barnName || 'The Free Pedigree Project',
+        scopedSpecies ? `${sanitizeFileSlug(scopedSpecies, 'pedigree')}-tasks` : 'all-pedigree-tasks',
         {
           animals: snapshot.animals,
           breedings: snapshot.breedings,

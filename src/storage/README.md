@@ -35,6 +35,7 @@ evictable IndexedDB.
 
 | File | Owns |
 | --- | --- |
+| `indexedDbMigration.ts` | One-shot database rename: copies every store from a pre-rename IndexedDB database into its current name and keeps the old one as a rescue copy. |
 | `localSyncChannels.ts` | `device_id`, monotonic `logical_counter`, `sync_outbox`, `sync_conflicts`, file-based and P2P delta transport. |
 | `p2pLanChannel.ts` | LAN WebRTC data channel facade (`@engine/storage/lanWebRtcTransport`) with the `CP-LAN1:` signalling prefix. |
 | `cloudAppFolderSync.ts` | Optional cloud app-folder transport with a memory-only OAuth token store. |

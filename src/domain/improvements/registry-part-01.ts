@@ -114,7 +114,7 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
       'Keep Home species cards focused strictly on navigation, sorting, due/overdue task actionability, and upcoming births.',
     files: [
       'src/domain/models.ts',
-      'src/domain/barnAlerts.ts',
+      'src/domain/alerts.ts',
       'src/hooks/useBarnStore.ts',
       'src/components/HomeSpeciesScreen.tsx',
     ],
@@ -124,7 +124,7 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
         requiredSubstrings: ['pluralizeSpeciesLabel'],
       },
       {
-        filePath: 'src/domain/barnAlerts.ts',
+        filePath: 'src/domain/alerts.ts',
         requiredSubstrings: [
           'evaluateSpeciesDueTasksAlert',
           'evaluateSpeciesArrivingBabiesAlert',
@@ -610,7 +610,7 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
         requiredSubstrings: [
           'DEVICE_CAPABILITY_TIERS',
           'classifyDeviceCapability',
-          'evaluateBarnWorkloadForTier',
+          'evaluateWorkloadForTier',
         ],
       },
       {
@@ -619,7 +619,7 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
       },
       {
         filePath: 'src/components/DeviceCapabilityCard.tsx',
-        requiredSubstrings: ['DeviceCapabilityCard', 'evaluateBarnWorkloadForTier'],
+        requiredSubstrings: ['DeviceCapabilityCard', 'evaluateWorkloadForTier'],
       },
       {
         filePath: 'src/components/HomeSpeciesScreen.tsx',
@@ -631,7 +631,7 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
       },
       {
         filePath: 'src/components/ExternalImporterPanel.tsx',
-        requiredSubstrings: ['evaluateBarnWorkloadForTier'],
+        requiredSubstrings: ['evaluateWorkloadForTier'],
       },
       {
         filePath: 'src/App.tsx',
@@ -639,7 +639,7 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
       },
     ],
     restorePlaybook: [
-      'Preserve `DEVICE_CAPABILITY_TIERS`, `classifyDeviceCapability`, and `evaluateBarnWorkloadForTier` in `src/domain/deviceCapability.ts`.',
+      'Preserve `DEVICE_CAPABILITY_TIERS`, `classifyDeviceCapability`, and `evaluateWorkloadForTier` in `src/domain/deviceCapability.ts`.',
       'Keep `useDeviceCapability` in `src/storage/deviceCapabilityDetector.ts` and `<DeviceCapabilityCard>` mounts in `HomeSpeciesScreen.tsx` and `SettingsAndSyncScreen.tsx`.',
     ],
   },
@@ -756,7 +756,7 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
     restorePlaybook: [
       'Keep `BoundedPhotoDataCache` and `hydrateSnapshotWithPhotoDataUrls` in `src/storage/photoHydration.ts` plus `lightweightPhotos` guards in `src/storage/webSqliteAdapter.ts`.',
       'Keep `archiveAndImport.worker.ts` and `offThreadWorkerClient.ts` wired into `useBarnStore.ts`, `SettingsAndSyncScreen.tsx`, `DiagnosticsAndSupportPanel.tsx`, and `ExternalImporterPanel.tsx`.',
-      'Keep `onLoadFullPhoto` / `onHydrateSnapshotForExport` props wired from `App.tsx` to galleries, pedigree print modals, Barn Binders, and backup exports.',
+      'Keep `onLoadFullPhoto` / `onHydrateSnapshotForExport` props wired from `App.tsx` to galleries, pedigree print modals, Binders, and backup exports.',
     ],
   },
 ];

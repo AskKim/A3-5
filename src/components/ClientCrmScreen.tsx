@@ -37,7 +37,7 @@ import {
   X,
 } from 'lucide-react';
 import { FormEvent, useMemo, useState } from 'react';
-import { evaluateAnimalActiveWithdrawal } from '../domain/barnAlerts';
+import { evaluateAnimalActiveWithdrawal } from '../domain/alerts';
 import {
   buildSuggestedAgreementNumber,
   CrmFollowUpReminder,

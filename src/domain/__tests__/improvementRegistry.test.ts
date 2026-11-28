@@ -70,7 +70,7 @@ describe('improvementRegistry — anti-wipeout tracking & drift verification', (
 
   it('generates readable Markdown documentation and valid JSON recovery bundles', () => {
     const md = formatImprovementsMarkdown(IMPROVEMENTS_REGISTRY, INVARIANT_RATIONALES);
-    expect(md).toContain('# Community Pedigree — App Improvements & GitHub-Overwrite Recovery Log');
+    expect(md).toContain('# The Free Pedigree Project — App Improvements & GitHub-Overwrite Recovery Log');
     expect(md).toContain('npm run verify:improvements');
     expect(md).toContain('IMP-001');
     expect(md).toContain('IMP-011');
@@ -116,7 +116,7 @@ describe('improvementRegistry — anti-wipeout tracking & drift verification', (
 
     const jsonText = buildImprovementsRecoveryJson(IMPROVEMENTS_REGISTRY, INVARIANT_RATIONALES);
     const parsed = JSON.parse(jsonText);
-    expect(parsed.format).toBe('community-pedigree-improvements-log');
+    expect(parsed.format).toBe('pedigree-improvements-log');
     expect(parsed.totalEntries).toBe(IMPROVEMENTS_REGISTRY.length);
     expect(Array.isArray(parsed.entries)).toBe(true);
     expect(parsed.entries.some((e: { id: string }) => e.id === 'IMP-017')).toBe(true);

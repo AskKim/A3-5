@@ -41,7 +41,7 @@ export interface LanP2pSessionController {
   close: () => void;
 }
 
-const DATA_CHANNEL_LABEL = 'community-pedigree-sync';
+const DATA_CHANNEL_LABEL = 'pedigree-sync';
 const CHUNK_KIND = 'cp-lan-chunk-v1';
 
 export function supportsLanWebRtcP2p(): boolean {

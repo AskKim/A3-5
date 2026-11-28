@@ -49,7 +49,7 @@ import {
   WifiOff,
   Zap,
 } from 'lucide-react';
-import React, { useCallback, useEffect, useId, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   CURRENT_BACKUP_SCHEMA_VERSION,
   VaultBackupMetadata,
@@ -61,7 +61,7 @@ import {
 } from '../domain/dataHealthCheck';
 import {
   DEVICE_CAPABILITY_TIER_LIST,
-  evaluateBarnWorkloadForTier,
+  evaluateWorkloadForTier,
   getTierStoragePolicy,
 } from '../domain/deviceCapability';
 import {
@@ -352,15 +352,24 @@ export function DevelopmentScreen({
     snapshot.careLogs.length +
     snapshot.shows.length;
 
-  const workload = evaluateBarnWorkloadForTier(totalBarnRecords, assessment);
+  const workload = evaluateWorkloadForTier(totalBarnRecords, assessment);
   const activeTierPolicy = getTierStoragePolicy(assessment.tier);
   const collectionFootprint = useMemo(
     () => computeSnapshotCollectionFootprint(snapshot),
     [snapshot]
   );
 
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
   const refreshOpfsInspector = useCallback(async () => {
     const report = await inspectOpfsNamespaces();
+    if (!mountedRef.current) return;
     setOpfsReport(report);
     setPriorSentinel(readPriorUseSentinel());
     setPruneWarning(readOpfsPruneSyncWarning());
@@ -372,6 +381,7 @@ export function DevelopmentScreen({
       loadAllSyncOperationsFromIdb(),
       loadAllSyncConflictsFromIdb(),
     ]);
+    if (!mountedRef.current) return;
     setLiveSyncOps(ops);
     setLiveSyncConflicts(conflicts);
     setNativeEvents(platformBridge.getDiagnosticEvents?.() ?? []);
@@ -2157,8 +2167,8 @@ export function DevelopmentScreen({
                   </span>
                 </div>
                 <p className="text-xs text-[var(--barn-muted)] mt-0.5">
-                  Live probe of 14 browser storage, worker, share, and imaging APIs used by Community
-                  Pedigree, plus manual worker heap reclaim.
+                  Live probe of 14 browser storage, worker, share, and imaging APIs used by The Free
+                  Pedigree Project, plus manual worker heap reclaim.
                 </p>
               </div>
               <span className="inline-flex items-center gap-1.5 shrink-0 text-[var(--barn-muted)] group-hover:text-[var(--barn-ink)] pt-0.5">

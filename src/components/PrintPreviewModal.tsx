@@ -30,7 +30,7 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import React, { ReactNode, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import type { BarnBinderOptions } from '../domain/barnBinder';
+import type { BinderOptions } from '../domain/binder';
 import {
   BATCH_PRINT_LAYOUTS,
   BatchPrintOptions,
@@ -166,8 +166,8 @@ interface PrintPreviewModalProps {
   breederLogoDataUrl?: string;
   onUpdateBreederLogo?: (dataUrl: string | undefined) => void;
   onDownloadPdf?: () => Promise<void>;
-  binderPrintOptions?: BarnBinderOptions;
-  onChangeBinderPrintOptions?: (next: BarnBinderOptions) => void;
+  binderPrintOptions?: BinderOptions;
+  onChangeBinderPrintOptions?: (next: BinderOptions) => void;
   binderArchivedCount?: number;
   batchPrintOptions?: BatchPrintOptions;
   onChangeBatchPrintOptions?: (next: BatchPrintOptions) => void;

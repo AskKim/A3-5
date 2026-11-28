@@ -5,7 +5,7 @@
  * PART 1 — FOR HUMANS: Builds a printable binder of the herd for one species, ready to keep in the barn.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Pure TypeScript Per-Species Printable Barn & Herd Binder Generator (.HTM).
+ * Pure TypeScript Per-Species Printable Binder Generator (.HTM).
  *
  * CROSS-PLATFORM MIGRATION GUARDRAIL:
  * 100% pure TypeScript HTML5 + CSS string builder with zero browser DOM (`window`, `document`)
@@ -13,7 +13,7 @@
  * standalone `.HTM` files, automatic `.ZIP` backups, and React Native / Expo.
  */
 
-import { isCageOccupyingAnimal, normalizeCageLabelKey } from './barnAlerts';
+import { isCageOccupyingAnimal, normalizeCageLabelKey } from './alerts';
 import {
   analyzeAnimalCarrierLineage,
   formatClearedProofBadge,
@@ -68,11 +68,11 @@ import {
   relativeLuminance,
 } from './themePalette';
 
-export type BarnBinderColorMode = 'color' | 'ink_saver';
+export type BinderColorMode = 'color' | 'ink_saver';
 
-export interface BarnBinderOptions {
+export interface BinderOptions {
   /** Uses Barn Color Picker accents on pure `#FFFFFF` paper (`'color'`) or pure black ink (`'ink_saver'`). */
-  colorMode: BarnBinderColorMode;
+  colorMode: BinderColorMode;
   /** Default `false` (Active & Current stock) for interactive printable preview; `true` includes Archived, Sold & Deceased. */
   includeArchived: boolean;
   /** Pedigree chart depth; inherits `BarnSettings.defaultGenerations` by default. */
@@ -92,7 +92,7 @@ export interface BarnBinderOptions {
 }
 
 export interface ResolvedBinderPalette {
-  mode: BarnBinderColorMode;
+  mode: BinderColorMode;
   paperBg: '#FFFFFF';
   ink: string;
   mutedInk: string;
@@ -150,7 +150,7 @@ function ensurePrintSafeInkHex(rawHex: string | undefined, fallbackHex: string):
  * Never outputs dark or full-colored document backgrounds regardless of UI dark mode.
  */
 export function resolveBinderPalette(
-  colorMode: BarnBinderColorMode,
+  colorMode: BinderColorMode,
   customColors?: CustomThemeColors
 ): ResolvedBinderPalette {
   if (colorMode === 'ink_saver') {
@@ -198,10 +198,10 @@ export function resolveBinderPalette(
 /**
  * Builds default binder options inheriting Barn-level settings cleanly.
  */
-export function buildDefaultBarnBinderOptions(
+export function buildDefaultBinderOptions(
   settings: BarnSettings,
-  overrides?: Partial<BarnBinderOptions>
-): BarnBinderOptions {
+  overrides?: Partial<BinderOptions>
+): BinderOptions {
   const inheritedGen =
     settings.defaultGenerations === 4 ||
     settings.defaultGenerations === 5 ||
@@ -222,7 +222,7 @@ export function buildDefaultBarnBinderOptions(
   };
 }
 
-export function buildBarnBinderFileName(
+export function buildBinderFileName(
   barnName: string | undefined,
   speciesName: string,
   dateSlug?: string
@@ -630,16 +630,16 @@ function renderPedigreeTableHtml(
 }
 
 /**
- * Generates a complete, self-contained, human-readable Printable Barn / Herd Binder `.HTM` document
+ * Generates a complete, self-contained, human-readable Printable Binder `.HTM` document
  * strictly scoped to a single livestock species, inheriting missing Barn-level defaults seamlessly.
  */
-export function generateSpeciesBarnBinderHtml(
+export function generateSpeciesBinderHtml(
   snapshot: BarnDatabaseSnapshot,
   speciesName: string,
-  rawOptions?: Partial<BarnBinderOptions>
+  rawOptions?: Partial<BinderOptions>
 ): string {
   const settings = snapshot.settings;
-  const options = buildDefaultBarnBinderOptions(settings, rawOptions);
+  const options = buildDefaultBinderOptions(settings, rawOptions);
   const sp = resolveSpeciesProfile(speciesName, snapshot.speciesProfiles);
   const effectiveUnit = resolveSpeciesWeightUnit(sp, settings, snapshot.speciesProfiles);
   const unitInherited = !sp.preferredUnit;
@@ -647,7 +647,7 @@ export function generateSpeciesBarnBinderHtml(
   const idLabels = getSpeciesIdentifierLabels(sp.name);
   const generatedIso = nowIsoUtc();
   const generatedDateLabel = formatReadableDate(generatedIso.slice(0, 10));
-  const barnTitle = (settings.barnName || '').trim() || 'Community Pedigree Barn';
+  const barnTitle = (settings.barnName || '').trim() || 'The Free Pedigree Project Barn';
   const breederTitle = (settings.breederName || '').trim() || 'Recorded Breeder';
 
   // Full species data for lineage lookups (always keep archived ancestors visible in kinship/pedigree lookups)
@@ -739,7 +739,7 @@ export function generateSpeciesBarnBinderHtml(
     ? `<section class="binder-page cover-page">
         <div class="cover-top">
           <div class="cover-eyebrow">${escapeHtml(barnTitle)} &middot; OFFICIAL ARCHIVAL HERD RECORD</div>
-          <h1 class="cover-title">${escapeHtml(sp.name)} Barn &amp; Herd Binder</h1>
+          <h1 class="cover-title">${escapeHtml(sp.name)} Binder</h1>
           <p class="cover-subtitle">
             Complete human-readable livestock registry, multi-generation pedigrees, genetics, health &amp; medical logs,
             ${escapeHtml(sp.birthEventLabel.toLowerCase())} records, show honors, kinship directory, and photograph archive.
@@ -795,7 +795,7 @@ export function generateSpeciesBarnBinderHtml(
         </div>
 
         <div class="page-foot">
-          <span>${escapeHtml(barnTitle)} &middot; ${escapeHtml(sp.name)} Barn Binder</span>
+          <span>${escapeHtml(barnTitle)} &middot; ${escapeHtml(sp.name)} Binder</span>
           <span>Generated ${escapeHtml(generatedIso.slice(0, 10))}</span>
         </div>
       </section>`
@@ -1458,7 +1458,7 @@ export function generateSpeciesBarnBinderHtml(
 <meta charset="UTF-8" />
 <meta name="color-scheme" content="light only" />
 ${palette.mode === 'color' ? '<meta name="barn-preserve-accent-ink" content="true" />' : ''}
-<title>${escapeHtml(barnTitle)} - ${escapeHtml(sp.name)} Barn Binder</title>
+<title>${escapeHtml(barnTitle)} - ${escapeHtml(sp.name)} Binder</title>
 <style>
   @page { size: letter portrait; margin: 12mm; }
   :root, html, body {

@@ -1066,7 +1066,7 @@ export function evaluateVetDocsBackupReminder(
       ageDays: setupAgeDays,
       nextDueAtIso: new Date(dueMs).toISOString(),
       headline: 'External vet folder connected — mark initial backup when ready',
-      detail: `Personal PDFs in ${folderLabel} are not included inside Community Pedigree exports; confirm when you have an external copy.`,
+      detail: `Personal PDFs in ${folderLabel} are not included inside The Free Pedigree Project exports; confirm when you have an external copy.`,
     };
   }
 

@@ -17,13 +17,14 @@ import {
   formatCompactCarrierDisclosure,
   reconcileCarrierTraitLists,
 } from './carrierGenetics';
+import { formatTagMatches } from './formatTags';
 import { formatGenotypeArray, parseGenotypeString } from './geneticsEngine';
 import {
   Animal,
   AnimalPhoto,
   AnimalReservation,
   BarnDatabaseSnapshot,
-  BarnJournalEntry,
+  JournalEntry,
   BarnSettings,
   BarnTask,
   BreedingRecord,
@@ -92,7 +93,7 @@ import {
   WaitlistEntry,
   WoolHarvest,
 } from './models';
-import { normalizeBarnJournalEntry } from './barnJournal';
+import { normalizeJournalEntry } from './journal';
 import {
   normalizeJudgeAssignment,
   normalizeJudgeClubContact,
@@ -475,7 +476,7 @@ export function buildSpeciesSafetyBackupFileName(
 }
 
 /**
- * Builds a collision-free timestamped Species `.ZIP` backup filename (JSON + Photos + Printable Barn Binder `.HTM`).
+ * Builds a collision-free timestamped Species `.ZIP` backup filename (JSON + Photos + Printable Binder `.HTM`).
  */
 export function buildSpeciesZipBackupFileName(
   barnName: string | undefined,
@@ -547,7 +548,7 @@ function buildBarnBackupEnvelopeContext(
 
   const exportedAtIsoUtc = nowIsoUtc();
   const headerPayload = {
-    format: 'community-pedigree-backup',
+    format: 'pedigree-backup',
     package: 'Pedigree',
     version: 5,
     _schemaVersion: 6,
@@ -746,8 +747,8 @@ export function parseBarnBackupJson(
     Array.isArray(raw.speciesConfigs) ||
     (raw.settings && typeof raw.settings === 'object') ||
     (raw.profile && typeof raw.profile === 'object') ||
-    raw.format === 'community-pedigree-backup' ||
-    raw.format === 'community-pedigree-vault-backup';
+    formatTagMatches(raw.format, 'pedigree-backup') ||
+    formatTagMatches(raw.format, 'pedigree-vault-backup');
   if (!hasKnownRootCollection) {
     throw new Error(
       'Backup JSON root structure is invalid (missing animals, speciesProfiles, or settings collections).'
@@ -1665,11 +1666,11 @@ export function parseBarnBackupJson(
     .map((ml: unknown) => normalizeMileageLog(ml))
     .filter((ml: MileageLog | null): ml is MileageLog => Boolean(ml));
 
-  const journalEntries: BarnJournalEntry[] = (
+  const journalEntries: JournalEntry[] = (
     Array.isArray(raw.journalEntries) ? raw.journalEntries : []
   )
-    .map((je: unknown) => normalizeBarnJournalEntry(je))
-    .filter((je: BarnJournalEntry | null): je is BarnJournalEntry => Boolean(je));
+    .map((je: unknown) => normalizeJournalEntry(je))
+    .filter((je: JournalEntry | null): je is JournalEntry => Boolean(je));
 
   const judgeClubs: JudgeClubContact[] = (
     Array.isArray(raw.judgeClubs) ? raw.judgeClubs : []
@@ -1725,19 +1726,19 @@ export {
 } from './csvExport';
 
 export {
-  buildBarnBinderFileName,
-  buildDefaultBarnBinderOptions,
+  buildBinderFileName,
+  buildDefaultBinderOptions,
   computeAnimalKinshipSummary,
-  generateSpeciesBarnBinderHtml,
+  generateSpeciesBinderHtml,
   resolveBinderPalette,
-} from './barnBinder';
+} from './binder';
 export type {
   AnimalKinshipSummary,
-  BarnBinderColorMode,
-  BarnBinderOptions,
+  BinderColorMode,
+  BinderOptions,
   BinderRelatedAnimalEntry,
   ResolvedBinderPalette,
-} from './barnBinder';
+} from './binder';
 
 function escapeHtml(raw: string): string {
   return escapeSafeHtml(raw);
@@ -1786,7 +1787,7 @@ export interface PedigreePrintOptions {
  * border/color/layout presets, optional breeder logo, ARBA `lbs.oz` dot weight notation,
  * multi-photo Family Portrait mode, IAGARB German Angora template, and fiber harvest totals.
  */
-export function generateEvansHtmPedigree(
+export function generateEvansPedigreeHtml(
   subject: Animal,
   allAnimals: Animal[],
   speciesProfiles: SpeciesProfile[],

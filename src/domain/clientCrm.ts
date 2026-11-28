@@ -12,7 +12,7 @@
  * All monetary amounts are integer cents; all calendar dates are pure ISO `YYYY-MM-DD` strings.
  */
 
-import { AnimalWithdrawalEvaluation, diffCalendarDaysIso } from './barnAlerts';
+import { AnimalWithdrawalEvaluation, diffCalendarDaysIso } from './alerts';
 import { escapeCsvCell, UTF8_BOM } from './csvExport';
 import { escapeSafeHtml, sanitizeSafeRasterImageDataUrl } from './inputSanitization';
 import {
@@ -747,7 +747,7 @@ export function generateSalesAgreementHtml(input: SalesAgreementHtmlInput): stri
   const safeLogoUrl = settings.breederLogoDataUrl
     ? sanitizeSafeRasterImageDataUrl(settings.breederLogoDataUrl)
     : '';
-  const barnTitle = settings.barnName?.trim() || 'Community Pedigree Barn';
+  const barnTitle = settings.barnName?.trim() || 'The Free Pedigree Project Barn';
   const breederDisplay = settings.breederName?.trim() || barnTitle;
   const buyerName = client?.fullName?.trim() || reservation.clientName?.trim() || 'Buyer';
   const agreementRef = reservation.agreementNumber?.trim() || reservation.id.slice(0, 8).toUpperCase();

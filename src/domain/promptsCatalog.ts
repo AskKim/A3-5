@@ -126,7 +126,7 @@ const CURATED_PROMPT_DESCRIPTIONS: Record<string, CuratedPromptDescription> = {
   'master_system_prompt_old_v4.md': {
     title: 'Master System Prompt (Archived v4)',
     summary:
-      'Superseded v4 edition of the Community Pedigree Master System Prompt preserved strictly for historical reference and diff comparison.',
+      'Superseded v4 edition of the The Free Pedigree Project Master System Prompt preserved strictly for historical reference and diff comparison.',
     whenToUse:
       'Reference only — do not use as active instructions; use prompts/master_system_prompt.md instead.',
     preferredOrder: 100,
@@ -134,7 +134,7 @@ const CURATED_PROMPT_DESCRIPTIONS: Record<string, CuratedPromptDescription> = {
   'master_system_prompt_old_v2.md': {
     title: 'Master System Prompt (Archived v2)',
     summary:
-      'Superseded v2 edition of the Community Pedigree Master System Prompt preserved strictly for historical reference and diff comparison.',
+      'Superseded v2 edition of the The Free Pedigree Project Master System Prompt preserved strictly for historical reference and diff comparison.',
     whenToUse:
       'Reference only — do not use as active instructions; use prompts/master_system_prompt.md instead.',
     preferredOrder: 101,
@@ -142,7 +142,7 @@ const CURATED_PROMPT_DESCRIPTIONS: Record<string, CuratedPromptDescription> = {
   'master_system_prompt_old_v1.md': {
     title: 'Master System Prompt (Archived v1)',
     summary:
-      'Original v1 edition of the Community Pedigree Master System Prompt retained strictly for historical audit and provenance.',
+      'Original v1 edition of the The Free Pedigree Project Master System Prompt retained strictly for historical audit and provenance.',
     whenToUse:
       'Reference only — do not use as active instructions; use prompts/master_system_prompt.md instead.',
     preferredOrder: 102,

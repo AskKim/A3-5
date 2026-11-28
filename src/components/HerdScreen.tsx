@@ -48,7 +48,7 @@ import { useVirtualWindow } from '../utils/useVirtualWindow';
 import {
   AnimalWithdrawalEvaluation,
   buildWithdrawalByAnimalMap,
-} from '../domain/barnAlerts';
+} from '../domain/alerts';
 import { AnimalSaveDraft, getConflictSortPriority } from '../domain/animalConflicts';
 import {
   analyzeAnimalCarrierLineage,
@@ -123,7 +123,7 @@ import {
 import { computeAnimalShowSummary } from '../domain/showResults';
 import {
   buildDefaultBreederContactLine,
-  generateEvansHtmPedigree,
+  generateEvansPedigreeHtml,
   generateThermalCageCardHtml,
   PedigreePrintOptions,
 } from '../domain/syncAndExports';
@@ -202,7 +202,7 @@ interface HerdScreenProps {
   ) => Promise<void>;
   onDownloadArchivedHerdBundle?: (archiveKey: string) => Promise<void>;
   onDeleteArchivedHerdBundle?: (archiveKey: string) => Promise<void>;
-  onOpenBarnBench?: () => void;
+  onOpenBench?: () => void;
   onCompareGrowthForAnimals?: (animalIds: string[]) => void;
   onUpdateSettings?: (patch: Partial<BarnSettings>, options?: { silent?: boolean }) => void;
   onSaveWoolHarvest?: (
@@ -267,7 +267,7 @@ export function HerdScreen({
   onRestoreArchivedHerdBundle,
   onDownloadArchivedHerdBundle,
   onDeleteArchivedHerdBundle,
-  onOpenBarnBench,
+  onOpenBench,
   onCompareGrowthForAnimals,
   onUpdateSettings,
   onSaveWoolHarvest,
@@ -1062,7 +1062,7 @@ export function HerdScreen({
       filename: `pedigree-${subject.tattoo || subject.id}.htm`,
       isPedigree: true,
       pedigreeSubject: subject,
-      html: generateEvansHtmPedigree(
+      html: generateEvansPedigreeHtml(
         subject,
         allAnimals,
         speciesProfiles,
@@ -2602,10 +2602,10 @@ export function HerdScreen({
                 </button>
               )}
 
-              {onOpenBarnBench && (
+              {onOpenBench && (
                 <button
                   type="button"
-                  onClick={onOpenBarnBench}
+                  onClick={onOpenBench}
                   title="Open fast sequential Barn Bench entry mode (Shortcut: K)"
                   className="min-h-[42px] max-w-full px-3.5 py-2 rounded-xl border border-[var(--barn-sage)] bg-[var(--barn-sage-tint)] text-[var(--barn-ink)] hover:brightness-105 text-xs font-semibold inline-flex items-center justify-center gap-1.5"
                 >
@@ -3271,7 +3271,7 @@ export function HerdScreen({
                           includeQrCode: Boolean(appBaseUrl),
                         }
                       )
-                    : generateEvansHtmPedigree(
+                    : generateEvansPedigreeHtml(
                         resolvedPedigreeSubject,
                         allAnimals,
                         speciesProfiles,

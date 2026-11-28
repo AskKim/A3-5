@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BARN_BENCH_SECTION_ALL,
-  BARN_BENCH_SECTION_UNASSIGNED,
-  buildBarnBenchCommitPlan,
-  buildBarnBenchQueue,
+  BENCH_SECTION_ALL,
+  BENCH_SECTION_UNASSIGNED,
+  buildBenchCommitPlan,
+  buildBenchQueue,
   extractSpeciesCageSections,
-  findNextBarnBenchIndex,
-} from '../barnBench';
+  findNextBenchIndex,
+} from '../bench';
 import { CageLocation, CareLog } from '../models';
 import { makeAnimal } from './testFixtures';
 
@@ -43,7 +43,7 @@ function makeCareLog(id: string, overrides: Partial<CareLog> = {}): CareLog {
   };
 }
 
-describe('barnBench — Fast Sequential Batch Entry Engine', () => {
+describe('bench — Fast Sequential Batch Entry Engine', () => {
   it('extracts deduplicated, species-isolated cage sections in natural numeric order', () => {
     const cages: CageLocation[] = [
       makeCage('c1', { species: 'Rabbit', label: 'R-10', section: 'Row 10' }),
@@ -121,11 +121,11 @@ describe('barnBench — Fast Sequential Batch Entry Engine', () => {
       }),
     ];
 
-    const queue = buildBarnBenchQueue({
+    const queue = buildBenchQueue({
       animals,
       cages,
       careLogs,
-      options: { speciesName: 'Rabbit', sectionFilter: BARN_BENCH_SECTION_ALL },
+      options: { speciesName: 'Rabbit', sectionFilter: BENCH_SECTION_ALL },
     });
 
     // Natural walkthrough order: Row A (R-2 before R-10) -> Row B -> Other Cages -> Unassigned
@@ -144,7 +144,7 @@ describe('barnBench — Fast Sequential Batch Entry Engine', () => {
     expect(queue[4].hasAssignedCage).toBe(false);
 
     // Filter by section
-    const rowAOnly = buildBarnBenchQueue({
+    const rowAOnly = buildBenchQueue({
       animals,
       cages,
       careLogs,
@@ -153,16 +153,16 @@ describe('barnBench — Fast Sequential Batch Entry Engine', () => {
     expect(rowAOnly.map((r) => r.animal.id)).toEqual(['a-r2', 'a-r10']);
 
     // Filter by unassigned
-    const unassignedOnly = buildBarnBenchQueue({
+    const unassignedOnly = buildBenchQueue({
       animals,
       cages,
       careLogs,
-      options: { speciesName: 'Rabbit', sectionFilter: BARN_BENCH_SECTION_UNASSIGNED },
+      options: { speciesName: 'Rabbit', sectionFilter: BENCH_SECTION_UNASSIGNED },
     });
     expect(unassignedOnly.map((r) => r.animal.id)).toEqual(['a-unassigned']);
 
     // Filter by junior_only
-    const juniorsOnly = buildBarnBenchQueue({
+    const juniorsOnly = buildBenchQueue({
       animals,
       cages,
       careLogs,
@@ -171,7 +171,7 @@ describe('barnBench — Fast Sequential Batch Entry Engine', () => {
     expect(juniorsOnly.map((r) => r.animal.id)).toEqual(['a-b1']);
 
     // Search query matching cage label
-    const searched = buildBarnBenchQueue({
+    const searched = buildBenchQueue({
       animals,
       cages,
       careLogs,
@@ -188,7 +188,7 @@ describe('barnBench — Fast Sequential Batch Entry Engine', () => {
       _rev: 3,
     });
 
-    const plan = buildBarnBenchCommitPlan(
+    const plan = buildBenchCommitPlan(
       animal,
       {
         animalId: 'a1',
@@ -226,7 +226,7 @@ describe('barnBench — Fast Sequential Batch Entry Engine', () => {
     const animal = makeAnimal('a1', { weightGrams: 4000, cageLocation: 'R-1', _rev: 2 });
 
     // Standalone note creates a Journal Note without patching animal
-    const noteOnly = buildBarnBenchCommitPlan(
+    const noteOnly = buildBenchCommitPlan(
       animal,
       { animalId: 'a1', dateIso: '2026-06-15', notes: 'Slight molt on flanks' },
       TS
@@ -237,7 +237,7 @@ describe('barnBench — Fast Sequential Batch Entry Engine', () => {
     expect(noteOnly.updatedAnimal).toBeNull();
 
     // Unassigning cage updates animal without creating empty care logs
-    const unassign = buildBarnBenchCommitPlan(
+    const unassign = buildBenchCommitPlan(
       animal,
       { animalId: 'a1', dateIso: '2026-06-15', targetCageLocation: '' },
       TS
@@ -249,7 +249,7 @@ describe('barnBench — Fast Sequential Batch Entry Engine', () => {
     expect(unassign.summaryParts).toEqual(['Unassigned Cage']);
 
     // Logging identical weight creates Weight Check CareLog without redundant Animal patch
-    const sameWeight = buildBarnBenchCommitPlan(
+    const sameWeight = buildBenchCommitPlan(
       animal,
       { animalId: 'a1', dateIso: '2026-06-15', weightGrams: 4000 },
       TS
@@ -260,7 +260,7 @@ describe('barnBench — Fast Sequential Batch Entry Engine', () => {
 
     // Offloaded archive stubs produce no changes
     const stub = makeAnimal('a-stub', { offloadedArchiveKey: 'arc-1' });
-    const stubPlan = buildBarnBenchCommitPlan(
+    const stubPlan = buildBenchCommitPlan(
       stub,
       { animalId: 'a-stub', weightGrams: 4500, nailTrimDone: true },
       TS
@@ -271,7 +271,7 @@ describe('barnBench — Fast Sequential Batch Entry Engine', () => {
   });
 
   it('advances smoothly to the next unlogged bench index and wraps cleanly when tail rows are logged', () => {
-    const queue = buildBarnBenchQueue({
+    const queue = buildBenchQueue({
       animals: [
         makeAnimal('a1', { name: 'Alpha', cageLocation: 'R-1' }),
         makeAnimal('a2', { name: 'Beta', cageLocation: 'R-2' }),
@@ -285,7 +285,7 @@ describe('barnBench — Fast Sequential Batch Entry Engine', () => {
 
     // Skip already logged a2, jump to a3 (index 2)
     expect(
-      findNextBarnBenchIndex({
+      findNextBenchIndex({
         queue,
         currentIndex: 0,
         loggedAnimalIds: new Set(['a1', 'a2']),
@@ -295,7 +295,7 @@ describe('barnBench — Fast Sequential Batch Entry Engine', () => {
 
     // Tail rows logged -> wraps around to earlier unlogged row a1 (index 0)
     expect(
-      findNextBarnBenchIndex({
+      findNextBenchIndex({
         queue,
         currentIndex: 2,
         loggedAnimalIds: new Set(['a3', 'a4']),
@@ -305,7 +305,7 @@ describe('barnBench — Fast Sequential Batch Entry Engine', () => {
 
     // All rows logged -> steps forward sequentially clamped at end
     expect(
-      findNextBarnBenchIndex({
+      findNextBenchIndex({
         queue,
         currentIndex: 2,
         loggedAnimalIds: new Set(['a1', 'a2', 'a3', 'a4']),
@@ -315,7 +315,7 @@ describe('barnBench — Fast Sequential Batch Entry Engine', () => {
 
     // Empty queue returns 0 safely
     expect(
-      findNextBarnBenchIndex({
+      findNextBenchIndex({
         queue: [],
         currentIndex: 0,
         loggedAnimalIds: new Set(),

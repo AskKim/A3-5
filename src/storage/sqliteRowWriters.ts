@@ -9,7 +9,7 @@
  */
 
 import type { Database } from 'sql.js';
-import { normalizeJournalTags } from '../domain/barnJournal';
+import { normalizeJournalTags } from '../domain/journal';
 import {
   normalizeJudgeAssignment,
   normalizeJudgeClubContact,
@@ -20,7 +20,7 @@ import {
   Animal,
   AnimalPhoto,
   AnimalReservation,
-  BarnJournalEntry,
+  JournalEntry,
   BarnSettings,
   BarnTask,
   BreedingRecord,
@@ -843,7 +843,7 @@ export function upsertMileageLogRow(db: Database, ml: MileageLog): void {
   );
 }
 
-export function upsertJournalEntryRow(db: Database, je: BarnJournalEntry): void {
+export function upsertJournalEntryRow(db: Database, je: JournalEntry): void {
   db.run(
     `INSERT OR REPLACE INTO journal_entries
      (id, species, entry_date_iso, title, body, color_category, star_rating, tags_json, pinned, linked_animal_ids_json, created_at, updated_at)

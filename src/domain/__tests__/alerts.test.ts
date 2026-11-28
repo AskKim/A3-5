@@ -18,7 +18,7 @@ import {
   getGestationSoonWindowDays,
   isCageOccupyingAnimal,
   resolveCareLogWithdrawalClearDateIso,
-} from '../barnAlerts';
+} from '../alerts';
 import { BarnTask, BreedingRecord, CageLocation, CareLog } from '../models';
 import { makeAnimal, makeSpeciesProfile } from './testFixtures';
 
@@ -65,7 +65,7 @@ function makeBreeding(id: string, overrides: Partial<BreedingRecord> = {}): Bree
   };
 }
 
-describe('barnAlerts — per-species due/overdue task alerts and babies arriving soon', () => {
+describe('alerts — per-species due/overdue task alerts and babies arriving soon', () => {
   it('detects due today and overdue tasks strictly per species while excluding completed and future tasks', () => {
     const tasks: BarnTask[] = [
       makeTask('overdue-1', { dueDateIso: '2026-11-12', title: 'Overdue Nestbox' }),
@@ -257,7 +257,7 @@ function makeHealthLog(id: string, animalId: string, overrides: Partial<CareLog>
   };
 }
 
-describe('barnAlerts — active medication withdrawal countdowns & safety warnings', () => {
+describe('alerts — active medication withdrawal countdowns & safety warnings', () => {
   it('resolves clear dates via explicit ISO or fallback dateIso + withdrawalDays and clears on the clear date itself', () => {
     const fallbackLog = makeHealthLog('l-fallback', 'a1', {
       dateIso: '2026-11-10',
@@ -411,7 +411,7 @@ function makeCage(id: string, overrides: Partial<CageLocation> = {}): CageLocati
   };
 }
 
-describe('barnAlerts — cage / pen occupancy & capacity welfare warnings', () => {
+describe('alerts — cage / pen occupancy & capacity welfare warnings', () => {
   it('counts only Active, Junior, and unarchived Retired animals as occupants with species & trimmed label matching', () => {
     const cageR1 = makeCage('r1', { label: 'Hutch R-01', capacity: 2 });
     const cageR2 = makeCage('r2', { label: 'Hutch R-02', capacity: 2 });

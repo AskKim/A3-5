@@ -5,7 +5,7 @@
  * PART 1 — FOR HUMANS: A private, date-organised journal for each species, kept on your device.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Species-Isolated Personal Barn Journal Screen (`src/components/BarnJournalScreen.tsx`).
+ * Species-Isolated Personal Barn Journal Screen (`src/components/JournalScreen.tsx`).
  *
  * Date-organized private journal featuring:
  * - Rich-text notes reusing safe plain-text AST rendering (`parseMemoBlocks`) & formatting toolbar
@@ -41,19 +41,19 @@ import {
 } from 'lucide-react';
 import React, { FormEvent, useCallback, useId, useMemo, useRef, useState } from 'react';
 import {
-  createBarnJournalEntryDraft,
-  exportBarnJournalCsv,
-  exportBarnJournalMarkdown,
+  createJournalEntryDraft,
+  exportJournalCsv,
+  exportJournalMarkdown,
   filterAndSearchJournalEntries,
   formatJournalMonthLabel,
-  generateBarnJournalHtml,
+  generateJournalHtml,
   getJournalCategoryMeta,
   groupJournalEntriesByMonthAndDate,
   normalizeJournalTags,
   summarizeJournalStats,
-} from '../domain/barnJournal';
+} from '../domain/journal';
 import {
-  BarnJournalEntry,
+  JournalEntry,
   BarnSettings,
   formatReadableDate,
   JOURNAL_COLOR_CATEGORIES,
@@ -77,14 +77,14 @@ import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLo
 import { downloadTextFile } from '../utils/webFileActions';
 import { PrintPreviewModal } from './PrintPreviewModal';
 
-export interface BarnJournalScreenProps {
+export interface JournalScreenProps {
   activeData: ActiveSpeciesData;
   settings: BarnSettings;
   onBackToHub: () => void;
   onOpenMemo?: () => void;
   onOpenAnimal: (animalId: string) => void;
   onSaveJournalEntry: (
-    draft: Omit<BarnJournalEntry, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
+    draft: Omit<JournalEntry, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
   ) => Promise<string | null> | Promise<boolean> | void;
   onDeleteJournalEntry: (id: string) => Promise<void> | void;
 }
@@ -102,7 +102,7 @@ interface JournalEditorState {
 }
 
 function makeEmptyEditorState(): JournalEditorState {
-  const draft = createBarnJournalEntryDraft('Rabbit');
+  const draft = createJournalEntryDraft('Rabbit');
   return {
     entryDateIso: draft.entryDateIso,
     title: '',
@@ -115,7 +115,7 @@ function makeEmptyEditorState(): JournalEditorState {
   };
 }
 
-function entryToEditorState(entry: BarnJournalEntry): JournalEditorState {
+function entryToEditorState(entry: JournalEntry): JournalEditorState {
   return {
     id: entry.id,
     entryDateIso: entry.entryDateIso,
@@ -216,7 +216,7 @@ function JournalRichTextBody({
   );
 }
 
-export function BarnJournalScreen({
+export function JournalScreen({
   activeData,
   settings,
   onBackToHub,
@@ -224,7 +224,7 @@ export function BarnJournalScreen({
   onOpenAnimal,
   onSaveJournalEntry,
   onDeleteJournalEntry,
-}: BarnJournalScreenProps) {
+}: JournalScreenProps) {
   const { speciesProfile, journalEntries, animals, herdById } = activeData;
   const baseId = useId();
 
@@ -282,7 +282,7 @@ export function BarnJournalScreen({
 
   const printableHtml = useMemo(() => {
     if (!printOpen) return '';
-    return generateBarnJournalHtml({
+    return generateJournalHtml({
       entries: filteredEntries,
       barnName: settings.barnName || 'Pedigree Barn',
       breederName: settings.breederName || '',
@@ -328,7 +328,7 @@ export function BarnJournalScreen({
     setEditorOpen(true);
   };
 
-  const handleOpenEdit = (entry: BarnJournalEntry) => {
+  const handleOpenEdit = (entry: JournalEntry) => {
     setEditor(entryToEditorState(entry));
     setEditorViewMode('write');
     setFormError(null);
@@ -368,8 +368,8 @@ export function BarnJournalScreen({
   };
 
   const handleQuickUpdateEntry = async (
-    entry: BarnJournalEntry,
-    patch: Partial<BarnJournalEntry>,
+    entry: JournalEntry,
+    patch: Partial<JournalEntry>,
     lockKey: string
   ) => {
     await entryActionLock.runKeyLocked(lockKey, async () => {
@@ -383,7 +383,7 @@ export function BarnJournalScreen({
   };
 
   const handleExportMarkdown = async () => {
-    const md = exportBarnJournalMarkdown(
+    const md = exportJournalMarkdown(
       filteredEntries,
       settings.barnName || 'Barn',
       speciesProfile.name,
@@ -394,7 +394,7 @@ export function BarnJournalScreen({
   };
 
   const handleExportCsv = async () => {
-    const csv = exportBarnJournalCsv(filteredEntries, animals);
+    const csv = exportJournalCsv(filteredEntries, animals);
     const slug = speciesProfile.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     await downloadTextFile(`${slug}-journal-${todayDateIso()}.csv`, csv, 'text/csv;charset=utf-8');
   };

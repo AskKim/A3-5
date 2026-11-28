@@ -101,7 +101,7 @@ describe('PrintPreviewModal .HTM download & share error surfacing', () => {
 
     const ok = await runPrintPreviewFileAction({
       action: 'share',
-      filename: 'barn-binder.htm',
+      filename: 'binder.htm',
       task: async () => {
         throw quotaErr;
       },

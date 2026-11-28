@@ -32,7 +32,7 @@ import {
   isCageOccupyingAnimal,
   normalizeCageLabelKey,
   WithdrawalDispositionWarning,
-} from '../domain/barnAlerts';
+} from '../domain/alerts';
 import {
   extractHomozygousCoatClearances,
   getAnimalCarrierDisclosures,

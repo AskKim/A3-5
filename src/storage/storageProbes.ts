@@ -7,7 +7,7 @@
  *
  * Restricted-Browser Storage Probes & Lifecycle Resource Registry (`src/storage/storageProbes.ts`).
  *
- * Thin domain facade over `@engine/storage/browserProbes` supplying Community Pedigree
+ * Thin domain facade over `@engine/storage/browserProbes` supplying The Free Pedigree Project
  * probe keys while preserving 100% of existing exports for Dedicated Web Workers
  * (`opfsTempStream.ts`) and main-thread adapters alike.
  */

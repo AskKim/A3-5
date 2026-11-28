@@ -5,7 +5,7 @@
  * PART 1 — FOR HUMANS: Stores the private barn journal entries and keeps them organised by date.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Pure TypeScript Personal Barn Journal Engine (`src/domain/barnJournal.ts`).
+ * Pure TypeScript Personal Barn Journal Engine (`src/domain/journal.ts`).
  *
  * CROSS-PLATFORM MIGRATION GUARDRAIL:
  * 100% pure TypeScript with zero browser DOM (`window`, `document`) dependencies.
@@ -17,7 +17,7 @@ import { CSV_UTF8_BOM as UTF8_BOM, escapeCsvCell } from '@engine/codecs/textForm
 import { escapeSafeHtml, sanitizeSingleLineText } from './inputSanitization';
 import {
   Animal,
-  BarnJournalEntry,
+  JournalEntry,
   formatReadableDate,
   generateUuid,
   JOURNAL_COLOR_CATEGORIES,
@@ -42,7 +42,7 @@ export interface JournalFilterCriteria {
 export interface JournalDateGroup {
   dateIso: string;
   dateLabel: string;
-  entries: BarnJournalEntry[];
+  entries: JournalEntry[];
 }
 
 export interface JournalMonthGroup {
@@ -112,7 +112,7 @@ export function normalizeJournalTags(raw: unknown): string[] {
   return out;
 }
 
-export function normalizeBarnJournalEntry(raw: unknown): BarnJournalEntry | null {
+export function normalizeJournalEntry(raw: unknown): JournalEntry | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const obj = raw as Record<string, unknown>;
   const id = typeof obj.id === 'string' && obj.id.trim() ? obj.id.trim().slice(0, 120) : '';
@@ -156,10 +156,10 @@ export function normalizeBarnJournalEntry(raw: unknown): BarnJournalEntry | null
   };
 }
 
-export function createBarnJournalEntryDraft(
+export function createJournalEntryDraft(
   species: string,
-  overrides?: Partial<BarnJournalEntry>
-): BarnJournalEntry {
+  overrides?: Partial<JournalEntry>
+): JournalEntry {
   const ts = nowIsoUtc();
   return {
     id: generateUuid(),
@@ -184,10 +184,10 @@ export function createBarnJournalEntryDraft(
  * entry date, and linked animal names/tattoos, combined with category/star/pinned/date filters.
  */
 export function filterAndSearchJournalEntries(
-  entries: BarnJournalEntry[],
+  entries: JournalEntry[],
   filters: JournalFilterCriteria,
   animals: Animal[] = []
-): BarnJournalEntry[] {
+): JournalEntry[] {
   const animalById = new Map(animals.map((a) => [a.id, a]));
   const tokens = (filters.query || '')
     .trim()
@@ -252,7 +252,7 @@ export function filterAndSearchJournalEntries(
 }
 
 export function groupJournalEntriesByMonthAndDate(
-  entries: BarnJournalEntry[]
+  entries: JournalEntry[]
 ): JournalMonthGroup[] {
   const sorted = [...entries].sort((a, b) => {
     const dateDiff = b.entryDateIso.localeCompare(a.entryDateIso);
@@ -261,14 +261,14 @@ export function groupJournalEntriesByMonthAndDate(
     return b.updatedAt.localeCompare(a.updatedAt);
   });
 
-  const monthsMap = new Map<string, Map<string, BarnJournalEntry[]>>();
+  const monthsMap = new Map<string, Map<string, JournalEntry[]>>();
 
   for (const entry of sorted) {
     const dateIso = entry.entryDateIso || 'Undated';
     const monthKey = dateIso.length >= 7 ? dateIso.slice(0, 7) : 'Undated';
     let dateMap = monthsMap.get(monthKey);
     if (!dateMap) {
-      dateMap = new Map<string, BarnJournalEntry[]>();
+      dateMap = new Map<string, JournalEntry[]>();
       monthsMap.set(monthKey, dateMap);
     }
     const list = dateMap.get(dateIso) || [];
@@ -299,7 +299,7 @@ export function groupJournalEntriesByMonthAndDate(
   return result;
 }
 
-export function summarizeJournalStats(entries: BarnJournalEntry[]): JournalStatsSummary {
+export function summarizeJournalStats(entries: JournalEntry[]): JournalStatsSummary {
   const byCategory: Record<JournalColorCategory, number> = {
     sage: 0,
     terracotta: 0,
@@ -338,8 +338,8 @@ export function summarizeJournalStats(entries: BarnJournalEntry[]): JournalStats
   };
 }
 
-export function exportBarnJournalMarkdown(
-  entries: BarnJournalEntry[],
+export function exportJournalMarkdown(
+  entries: JournalEntry[],
   barnName: string,
   speciesName: string,
   animals: Animal[] = []
@@ -379,8 +379,8 @@ export function exportBarnJournalMarkdown(
   return lines.join('\n');
 }
 
-export function exportBarnJournalCsv(
-  entries: BarnJournalEntry[],
+export function exportJournalCsv(
+  entries: JournalEntry[],
   animals: Animal[] = []
 ): string {
   const animalById = new Map(animals.map((a) => [a.id, a]));
@@ -424,8 +424,8 @@ export function exportBarnJournalCsv(
   return UTF8_BOM + lines.join('\r\n');
 }
 
-export function generateBarnJournalHtml(params: {
-  entries: BarnJournalEntry[];
+export function generateJournalHtml(params: {
+  entries: JournalEntry[];
   barnName: string;
   breederName: string;
   speciesName: string;

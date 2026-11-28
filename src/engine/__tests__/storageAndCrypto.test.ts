@@ -20,7 +20,7 @@ import {
   withCrossTabLock,
 } from '../index';
 
-describe('@engine storage & crypto core modules (non-default fixtures)', () => {
+describe('@engine storage & crypto modules (non-default fixtures)', () => {
   afterEach(() => {
     resetBackgroundFreezeCoordinatorForTests();
     resetTrackedProbeResourcesForTests();

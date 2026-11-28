@@ -12,7 +12,7 @@
  * - `diagnostics/error-logs.json`: Complete verbose structured log history within retention window
  * - Optional copy of user data (`pedigree-backup.json` + optional `photos/...`) placed at archive
  *   root so maintainers can inspect reports AND 1-click restore the exact workspace into
- *   Community Pedigree to reproduce issues.
+ *   The Free Pedigree Project to reproduce issues.
  */
 
 import { strToU8, zipSync, Zippable } from 'fflate';
@@ -224,7 +224,7 @@ export function buildErrorLogsJson(
 ): string {
   return JSON.stringify(
     {
-      format: 'community-pedigree-diagnostics-v1',
+      format: 'pedigree-diagnostics-v1',
       package: 'Pedigree',
       exportedAtIsoUtc: nowIsoUtc(),
       summary,

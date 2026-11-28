@@ -5,7 +5,7 @@
  * PART 1 — FOR HUMANS: Works out which alerts a species should show - overdue breedings, low feed, chores coming up.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Pure TypeScript Barn Alerts Engine (`src/domain/barnAlerts.ts`).
+ * Pure TypeScript Barn Alerts Engine (`src/domain/alerts.ts`).
  *
  * Evaluates per-species:
  * 1. Due / overdue tasks alert (filtering permanently ignored task IDs and

@@ -1,4 +1,4 @@
-# Agent Instructions: Community Pedigree Project
+# Agent Instructions: The Free Pedigree Project
 
 **Last-Edited Timestamp:** 2026-11-28
 
@@ -21,7 +21,7 @@ When initializing or importing this repository into AI Studio (boot-to-ready wit
 - **Minimal Initial Screen Output:**
   - Suppress multi-line migration checklists, bulleted stack summaries, and postmortems. On clean GitHub import / boot-to-ready, output **only**:
     `ALIGNED`
-    `Ready: Community Pedigree (port 3000).`
+    `Ready: The Free Pedigree Project (port 3000).`
   - On active coding tasks (non-import turns), follow `GEMINI.md` by emitting its status line right after `ALIGNED`: `PENDING: handoff-<topic>, plan-<topic>` (names only, comma-separated), `EXISTING INCOMPLETE: handoff-<topic>, plan-<topic>` for files with no open steps, or `NO PENDING WORK`.
 
 ---
@@ -51,7 +51,7 @@ When initializing or importing this repository into AI Studio (boot-to-ready wit
 
 To ensure long-term modularity, clean extraction, and test isolation, the codebase adheres to a strict three-layer boundary:
 
-### 3.1 Content-Agnostic Core Layer
+### 3.1 Content-Agnostic Engine Layer
 - **Location & Alias:** `src/engine/` (`@engine/*`). The word "core" is intentionally avoided in code and layer names (reserved for the upcoming Core Pedigree brand).
 - **Domain Independence:** Must contain **zero livestock or pedigree terms** (no references to animals, breeds, litters, pedigrees, herds, ear tags, or barn chores).
 - **Responsibilities:** Generic storage adapters, platform bridge contracts, device capability detection, binary encoding/decoding, cryptographic hashing and encryption, P2P/LAN synchronization protocols, and utility helpers.
@@ -66,7 +66,7 @@ To ensure long-term modularity, clean extraction, and test isolation, the codeba
 ### 3.3 Domain & Application Layers
 - **Domain Location & Alias:** `src/domain/` (`@domain/*`) — formerly `src/core/`; houses livestock/pedigree domain logic (genetics, calendars, models, importers/exporters registrations, improvement registry). May import `@engine/*`; never imported by `@engine/*` or `@features/*`.
 - **Application Location & Alias:** `src/app/` (`@app/*`).
-- **Responsibilities:** Assembles the content-agnostic core (`@engine/*`) with feature modules (`@features/*`).
+- **Responsibilities:** Assembles the content-agnostic engine (`@engine/*`) with feature modules (`@features/*`).
 - **Domain Logic:** Houses livestock/pedigree domain entities, multi-species configurations, phenotype/genotype definitions, breeding calendar rules, UI routing, branding, and application-level state orchestration.
 
 ---

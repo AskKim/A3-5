@@ -201,7 +201,7 @@ function renderHerd(options: { selectedAnimalId?: string | null; logs?: CareLog[
       onLoadFullPhoto={vi.fn(async () => null)}
       onLoadFullPhotosBatch={vi.fn(async () => ({}))}
       onCompareGrowthForAnimals={spies.onCompareGrowthForAnimals}
-      onOpenBarnBench={vi.fn()}
+      onOpenBench={vi.fn()}
     />
   );
   return { ...spies, ...view, settings, speciesProfile };

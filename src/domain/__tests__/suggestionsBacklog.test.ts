@@ -31,7 +31,7 @@ describe('suggestionsBacklog — markdown parser, idea sanitization & exports', 
     expect(repoParsed.overviewHeading).toContain('0 Remaining');
 
     const sampleMarkdown = [
-      '# Community Pedigree — Saved Suggestions Backlog',
+      '# The Free Pedigree Project — Saved Suggestions Backlog',
       '',
       '## Current App Suggestions & Remediation List (1 Remaining)',
       '',
@@ -136,7 +136,7 @@ describe('suggestionsBacklog — markdown parser, idea sanitization & exports', 
     expect(md).toContain('1. [2026-11-20T16:00:00.000Z] Add show carrier ledger &amp; print tag');
 
     const json = JSON.parse(buildCapturedIdeasJsonExport(entries, '2026-11-20T16:30:00.000Z'));
-    expect(json.format).toBe('community-pedigree-captured-ideas');
+    expect(json.format).toBe('pedigree-captured-ideas');
     expect(json.count).toBe(1);
     expect(json.ideas[0].id).toBe('idea-1');
   });

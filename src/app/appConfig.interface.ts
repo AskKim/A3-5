@@ -8,7 +8,7 @@
  * Application and Domain Configuration Interface (`@app/appConfig.interface.ts`).
  *
  * Layer 3 Architectural Role:
- * Assembles content-agnostic core services (@engine/*) with self-contained
+ * Assembles content-agnostic engine services (@engine/*) with self-contained
  * feature modules (@features/*), providing concrete domain terminology,
  * multi-species settings, branding, UI route hierarchies, and runtime wiring.
  */
@@ -78,8 +78,8 @@ export function createDefaultAppMetadata(
   overrides?: Partial<AppMetadataConfig>
 ): AppMetadataConfig {
   return Object.freeze({
-    appId: overrides?.appId ?? 'community-pedigree',
-    appName: overrides?.appName ?? 'Community Pedigree',
+    appId: overrides?.appId ?? 'pedigree',
+    appName: overrides?.appName ?? 'The Free Pedigree Project',
     appVersion: overrides?.appVersion ?? '0.1.0-alpha.3',
     description:
       overrides?.description ??

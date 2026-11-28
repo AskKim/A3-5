@@ -856,7 +856,7 @@ export function SettingsAndSyncScreen({
                   type="button"
                   onClick={handleOpenAboutTrigger}
                   className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)] text-xs font-semibold text-[var(--barn-ink)] inline-flex items-center gap-1.5 transition-colors shadow-2xs"
-                  title="About Community Pedigree (Version, License & Architecture)"
+                  title="About The Free Pedigree Project (Version, License & Architecture)"
                 >
                   <Info className="w-3.5 h-3.5 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
                   <span>About</span>
@@ -2358,7 +2358,7 @@ export function SettingsAndSyncScreen({
                       <button
                         type="button"
                         disabled={openDatedTasks.length === 0}
-                        onClick={() => onExportTasksToCalendar(openDatedTasks, 'open-barn-tasks')}
+                        onClick={() => onExportTasksToCalendar(openDatedTasks, 'open-pedigree-tasks')}
                         className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)] text-xs font-semibold disabled:opacity-50 transition-colors"
                       >
                         <CalendarPlus className="w-3.5 h-3.5" aria-hidden="true" />
@@ -2634,7 +2634,7 @@ export function SettingsAndSyncScreen({
         />
       )}
 
-      {/* Internal About Community Pedigree Modal */}
+      {/* Internal About The Free Pedigree Project Modal */}
       {showInternalAboutModal && (
         <AboutModal
           isOpen={showInternalAboutModal}

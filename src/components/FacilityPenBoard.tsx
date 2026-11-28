@@ -31,7 +31,7 @@ import {
   CageAssignmentCapacityWarning,
   evaluateCageAssignmentCapacityWarning,
   normalizeCageLabelKey,
-} from '../domain/barnAlerts';
+} from '../domain/alerts';
 import {
   buildCageMaintenanceTaskDraft,
   FacilityBoardFilter,

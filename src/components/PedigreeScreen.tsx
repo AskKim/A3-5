@@ -68,7 +68,7 @@ import {
   buildBlankPedigreeTemplateFileName,
   buildDefaultBreederContactLine,
   generateBlankPedigreeHtml,
-  generateEvansHtmPedigree,
+  generateEvansPedigreeHtml,
   PedigreePrintOptions,
 } from '../domain/syncAndExports';
 import { ActiveSpeciesData } from '../hooks/useBarnStore';
@@ -2409,7 +2409,7 @@ export function PedigreeScreen({
                       includeQrCode: Boolean(appBaseUrl),
                     }
                   )
-                : generateEvansHtmPedigree(
+                : generateEvansPedigreeHtml(
                     subject,
                     mergedPrintAnimals,
                     speciesProfiles,

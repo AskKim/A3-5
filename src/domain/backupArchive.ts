@@ -22,7 +22,7 @@ import {
   zipSync,
   Zippable,
 } from 'fflate';
-import { generateSpeciesBarnBinderHtml } from './barnBinder';
+import { generateSpeciesBinderHtml } from './binder';
 import {
   base64ToBytesPure,
   binaryToDataUrl,
@@ -259,7 +259,7 @@ export function buildPhotosOnlyZipArchive(
   );
 
   const manifestPayload = {
-    format: 'community-pedigree-photos-archive-v1',
+    format: 'pedigree-photos-archive-v1',
     package: 'Pedigree',
     exportedAtIsoUtc: nowIsoUtc(),
     filterSpecies: filterSpecies || null,
@@ -274,7 +274,7 @@ export function buildPhotosOnlyZipArchive(
   zipFiles['README.txt'] = [
     strToU8(
       [
-        'Community Pedigree — Portable Animal Photos Archive',
+        'The Free Pedigree Project — Portable Animal Photos Archive',
         `Exported: ${nowIsoUtc()}`,
         `Photos Included: ${manifest.length} across ${animalCount} animal(s)`,
         '',
@@ -395,7 +395,7 @@ export function buildCompleteBackupZipFiles(
   const mainJsonText = exportBarnBackupJson(scopedSnapshot, resolvedMeta);
   zipFiles['pedigree-backup.json'] = [strToU8(mainJsonText), { level: 6 }];
 
-  // Always auto-include human-readable Printable Barn Binder (.HTM) per species
+  // Always auto-include human-readable Printable Binder (.HTM) per species
   // with ALL records (including archived/sold/deceased), photos, and all dossier sections.
   const targetSpeciesNames: string[] = [];
   const seenSpecies = new Set<string>();
@@ -432,7 +432,7 @@ export function buildCompleteBackupZipFiles(
     }
     usedBinderPaths.add(binderPath);
 
-    const binderHtml = generateSpeciesBarnBinderHtml(snapshot, spName, {
+    const binderHtml = generateSpeciesBinderHtml(snapshot, spName, {
       colorMode: 'color',
       includeArchived: true,
       includePhotos: true,
@@ -446,7 +446,7 @@ export function buildCompleteBackupZipFiles(
   }
 
   const manifestPayload = {
-    format: 'community-pedigree-photos-archive-v1',
+    format: 'pedigree-photos-archive-v1',
     package: 'Pedigree',
     exportedAtIsoUtc: nowIsoUtc(),
     filterSpecies: filterSpecies || null,
@@ -461,20 +461,20 @@ export function buildCompleteBackupZipFiles(
   zipFiles['README.txt'] = [
     strToU8(
       [
-        'Community Pedigree — Complete Portable Backup Archive (.ZIP)',
+        'The Free Pedigree Project — Complete Portable Backup Archive (.ZIP)',
         `Barn: ${snapshot.settings.barnName}`,
         `Exported: ${nowIsoUtc()}`,
         `Animals: ${scopedSnapshot.animals.length}`,
         `Photos: ${manifest.length}`,
-        `Printable Barn Binders: ${binderCount}`,
+        `Printable Binders: ${binderCount}`,
         '',
         'Contents:',
         '- pedigree-backup.json: Complete herd, lineage, breeding, chore, care log, and species memo pad database.',
-        '- binder/*.htm: Complete human-readable Printable Barn Binder per species (pedigrees, health, litters, shows, kinship, photos, and signature page).',
+        '- binder/*.htm: Complete human-readable Printable Binder per species (pedigrees, health, litters, shows, kinship, photos, and signature page).',
         '- photos/: Standard viewable image files organized by species and animal.',
         '- photos/manifest.json: Index linking every image file to its animal UUID, tattoo, cover flag, and caption.',
         '',
-        'To restore or merge everything back into Community Pedigree on any phone or PC:',
+        'To restore or merge everything back into The Free Pedigree Project on any phone or PC:',
         'Open Settings -> Open Data Portability & Backups -> Restore or Merge (.JSON / .ZIP).',
       ].join('\n')
     ),
@@ -585,7 +585,7 @@ async function pushPhotoManifestToZipDeflate(
   zip.add(def);
 
   const headerObj = {
-    format: 'community-pedigree-photos-archive-v1',
+    format: 'pedigree-photos-archive-v1',
     package: 'Pedigree',
     exportedAtIsoUtc: nowIsoUtc(),
     filterSpecies: filterSpecies || null,
@@ -780,7 +780,7 @@ export async function streamPhotosOnlyZipArchive(
     await pushPhotoManifestToZipDeflate(zip, manifest, filterSpecies, flushChunks);
 
     const readme = [
-      'Community Pedigree — Portable Animal Photos Archive',
+      'The Free Pedigree Project — Portable Animal Photos Archive',
       `Exported: ${nowIsoUtc()}`,
       `Photos Included: ${manifest.length} across ${animalCount} animal(s)`,
       '',
@@ -950,7 +950,7 @@ export async function streamCompleteBackupZipArchive(
       }
       usedBinderPaths.add(binderPath);
 
-      const binderHtml = generateSpeciesBarnBinderHtml(snapshot, spName, {
+      const binderHtml = generateSpeciesBinderHtml(snapshot, spName, {
         colorMode: 'color',
         includeArchived: true,
         includePhotos: true,
@@ -966,20 +966,20 @@ export async function streamCompleteBackupZipArchive(
     await pushPhotoManifestToZipDeflate(zip, manifest, filterSpecies, flushChunks);
 
     const readme = [
-      'Community Pedigree — Complete Portable Backup Archive (.ZIP)',
+      'The Free Pedigree Project — Complete Portable Backup Archive (.ZIP)',
       `Barn: ${snapshot.settings.barnName}`,
       `Exported: ${nowIsoUtc()}`,
       `Animals: ${scopedSnapshot.animals.length}`,
       `Photos: ${manifest.length}`,
-      `Printable Barn Binders: ${binderCount}`,
+      `Printable Binders: ${binderCount}`,
       '',
       'Contents:',
       '- pedigree-backup.json: Complete herd, lineage, breeding, chore, care log, and species memo pad database.',
-      '- binder/*.htm: Complete human-readable Printable Barn Binder per species (pedigrees, health, litters, shows, kinship, photos, and signature page).',
+      '- binder/*.htm: Complete human-readable Printable Binder per species (pedigrees, health, litters, shows, kinship, photos, and signature page).',
       '- photos/: Standard viewable image files organized by species and animal.',
       '- photos/manifest.json: Index linking every image file to its animal UUID, tattoo, cover flag, and caption.',
       '',
-      'To restore or merge everything back into Community Pedigree on any phone or PC:',
+      'To restore or merge everything back into The Free Pedigree Project on any phone or PC:',
       'Open Settings -> Open Data Portability & Backups -> Restore or Merge (.JSON / .ZIP).',
     ].join('\n');
     await pushTextToZipDeflate(zip, 'README.txt', readme, flushChunks);
@@ -1165,7 +1165,7 @@ export function parseBackupArchiveInput(
   }
 
   throw new Error(
-    'This ZIP does not contain a Community Pedigree backup (pedigree-backup.json or photos/manifest.json). For third-party exports (HerdBoss / Evans), use the Multi-Platform Importer above.'
+    'This ZIP does not contain a backup from The Free Pedigree Project (pedigree-backup.json or photos/manifest.json). For third-party exports (HerdBoss / Evans), use the Multi-Platform Importer above.'
   );
 }
 

@@ -11,7 +11,7 @@ import {
   DEVICE_CAPABILITY_TIER_LIST,
   DEVICE_CAPABILITY_TIERS,
   DeviceHardwareSignals,
-  evaluateBarnWorkloadForTier,
+  evaluateWorkloadForTier,
   getHeavyZipExportGate,
   getTierStoragePolicy,
   TIER_STORAGE_POLICIES,
@@ -214,15 +214,15 @@ describe('deviceCapability — 5-tier classification, closability rules & low-me
 
   it('evaluates barn workload against device tier ceiling and suggests low-memory patches only for Tiers 1-2', () => {
     const tier2 = classifyDeviceCapability(makeSignals({ deviceMemoryGb: 2 }));
-    const okLoad = evaluateBarnWorkloadForTier(1200, tier2);
+    const okLoad = evaluateWorkloadForTier(1200, tier2);
     expect(okLoad.status).toBe('ok');
     expect(okLoad.guidance).toBeNull();
 
-    const nearLoad = evaluateBarnWorkloadForTier(2500, tier2);
+    const nearLoad = evaluateWorkloadForTier(2500, tier2);
     expect(nearLoad.status).toBe('approaching_limit');
     expect(nearLoad.guidance).toContain('2,500');
 
-    const overLoad = evaluateBarnWorkloadForTier(3400, tier2);
+    const overLoad = evaluateWorkloadForTier(3400, tier2);
     expect(overLoad.status).toBe('over_limit');
     expect(overLoad.guidance).toContain('3,000');
 

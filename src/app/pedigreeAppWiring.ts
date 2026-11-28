@@ -5,7 +5,7 @@
  * PART 1 — FOR HUMANS: Connects the reusable parts together for this app - storage, the phone or desktop shell, and the feature modules.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Application Layer Wiring: Core Storage + Platform Bridge + Decoupled Feature Modules
+ * Application Layer Wiring: Engine Storage + Platform Bridge + Decoupled Feature Modules
  * (`@app/pedigreeAppWiring.ts`).
  */
 
@@ -15,6 +15,10 @@ import {
 } from '@engine/bridge/platformBridge';
 import type { IPlatformBridge } from '@engine/bridge/platformBridge.interface';
 import type { Animal, BarnTask, WeightUnit } from '../domain/models';
+import {
+  ENCRYPTED_ENVELOPE_FORMAT,
+  LEGACY_ENCRYPTED_ENVELOPE_FORMAT,
+} from '../domain/encryptedExport';
 import {
   tryExtractGenericEncryptedEnvelopeFromZip,
   wrapGenericEncryptedZip,
@@ -27,7 +31,7 @@ import {
   type DeviceCapabilityTierNumber,
   type GenericWorkloadEvaluation,
   type HeavyZipExportGate,
-} from '@engine/primitives/deviceCapabilityCore';
+} from '@engine/primitives/deviceCapabilityProfile';
 import {
   decodeGenericP2pSignalToken,
   encodeGenericP2pSignalToken,
@@ -92,7 +96,9 @@ import { configureWebFileBridge, configureWebFileRuntime } from '../utils/webFil
 export { PEDIGREE_APP_CONFIG };
 
 const ANIMAL_PROFILES_STORAGE_KEY = 'pedigree:animal-profiles:v1';
-const PEDIGREE_VAULT_FORMAT_TAG = 'community-pedigree-vault-v1';
+const PEDIGREE_VAULT_FORMAT_TAG = 'pedigree-vault-v1';
+/** Pre-rename vault tag, still accepted on restore so vaults exported before the rename import. */
+const PEDIGREE_LEGACY_VAULT_FORMAT_TAG = 'community-pedigree-vault-v1';
 
 let cachedDefaultPedigreeBridge: IPlatformBridge | null = null;
 let runtimeDefaultsInitialized = false;
@@ -400,7 +406,7 @@ export async function restorePedigreePortableVault(
 ): Promise<{ restoredCount: number }> {
   const { restorePortableVault } = await import('@features/backup-vault');
   const res = await restorePortableVault(storage, input, {
-    expectedAppFormatTag: PEDIGREE_VAULT_FORMAT_TAG,
+    expectedAppFormatTag: [PEDIGREE_VAULT_FORMAT_TAG, PEDIGREE_LEGACY_VAULT_FORMAT_TAG],
     clearExisting: options.clearExisting,
   });
   return { restoredCount: res.restoredCount };
@@ -429,7 +435,7 @@ export async function downloadPedigreeDocumentHtml(
   return dispatchHtmlDownloadPackage(bridge, pkg, filename, 'save');
 }
 
-export function buildBarnTasksIcsFeed(
+export function buildPedigreeTasksIcsFeed(
   tasks: readonly BarnTask[],
   options: {
     calendarName?: string;
@@ -455,8 +461,8 @@ export function buildBarnTasksIcsFeed(
     }));
 
   return buildGenericIcsCalendar(events, {
-    calendarName: options.calendarName || 'Community Pedigree Tasks',
-    prodId: '-//CommunityPedigree//BarnTasks//EN',
+    calendarName: options.calendarName || 'pedigree Tasks',
+    prodId: '-//pedigree//calendar//EN',
     uidDomain: 'pedigree.local',
     dtStampIso: options.dtStampIso,
   });
@@ -486,8 +492,6 @@ export function extractPedigreeOcrSummary(
   return extractStructuredFieldsFromOcr(rawText, PEDIGREE_OCR_RULES, wordBoxes);
 }
 
-export const PEDIGREE_ENCRYPTED_ENVELOPE_FORMAT = 'community-pedigree-encrypted-v1';
-
 export function wrapPedigreeEncryptedZip(
   envelope: GenericEncryptedEnvelope,
   originalFileNameLabel?: string
@@ -495,9 +499,9 @@ export function wrapPedigreeEncryptedZip(
   return wrapGenericEncryptedZip({
     envelope,
     payloadEntryName: 'ENCRYPTED-PAYLOAD.json',
-    readmeTitle: 'Community Pedigree — Passphrase-Encrypted Backup',
+    readmeTitle: 'The Free Pedigree Project — Passphrase-Encrypted Backup',
     restoreHint:
-      'Restore via Community Pedigree -> Settings -> Import Backup with your passphrase.',
+      'Restore via The Free Pedigree Project -> Settings -> Import Backup with your passphrase.',
     originalFileNameLabel,
   });
 }
@@ -506,11 +510,18 @@ export function extractPedigreeEncryptedEnvelopeFromZip(
   bytes: Uint8Array,
   fileName?: string
 ): GenericEncryptedEnvelope | null {
-  return tryExtractGenericEncryptedEnvelopeFromZip(bytes, {
-    fileName,
-    expectedFormat: PEDIGREE_ENCRYPTED_ENVELOPE_FORMAT,
-    payloadEntryName: 'ENCRYPTED-PAYLOAD.json',
-  });
+  return (
+    tryExtractGenericEncryptedEnvelopeFromZip(bytes, {
+      fileName,
+      expectedFormat: ENCRYPTED_ENVELOPE_FORMAT,
+      payloadEntryName: 'ENCRYPTED-PAYLOAD.json',
+    }) ??
+    tryExtractGenericEncryptedEnvelopeFromZip(bytes, {
+      fileName,
+      expectedFormat: LEGACY_ENCRYPTED_ENVELOPE_FORMAT,
+      payloadEntryName: 'ENCRYPTED-PAYLOAD.json',
+    })
+  );
 }
 
 export const PEDIGREE_P2P_WIRE_CONFIG: GenericP2pWireConfig<
@@ -546,7 +557,7 @@ export function buildPedigreeRecordDeepLink(params: {
 
 export function renderPedigreeQrSvg(text: string, options?: QrSvgOptions): string {
   return renderQrSvg(text, {
-    ariaLabel: 'Community Pedigree QR code',
+    ariaLabel: 'The Free Pedigree Project QR code',
     ...options,
   });
 }

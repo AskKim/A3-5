@@ -8,7 +8,7 @@
  * SQLite Row-to-Domain Mappers & Numeric/Enum Sanitizers (`src/storage/sqliteRowMappers.ts`).
  */
 
-import { normalizeJournalTags } from '../domain/barnJournal';
+import { normalizeJournalTags } from '../domain/journal';
 import {
   normalizeJudgeAssignment,
   normalizeJudgeClubContact,
@@ -19,7 +19,7 @@ import {
   Animal,
   AnimalPhoto,
   AnimalReservation,
-  BarnJournalEntry,
+  JournalEntry,
   BarnSettings,
   BarnTask,
   BreedingRecord,
@@ -1074,7 +1074,7 @@ export function mapMileageLogRow(
 export function mapJournalEntryRow(
   r: Record<string, unknown>,
   ctx: SqliteRowMapperContext
-): BarnJournalEntry {
+): JournalEntry {
   const parsedTags = r.tags_json
     ? ctx.safeParseJson<unknown[]>(r.tags_json, [], `journal_entries(${String(r.id)}).tags_json`)
     : [];

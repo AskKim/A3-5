@@ -2,8 +2,8 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Project Name: Community Pedigree Project
- * App Name: Community Pedigree
+ * Project Name: The Free Pedigree Project
+ * App Name: The Free Pedigree Project
  * Package Name: Pedigree
  *
  * Root Cross-Platform PWA Shell.
@@ -84,9 +84,9 @@ const HerdScreen = lazyNamedRoute<
   ComponentProps<typeof import('./components/HerdScreen')['HerdScreen']>
 >(() => import('./components/HerdScreen'), 'HerdScreen', 'Herd Registry');
 
-const BarnBenchScreen = lazyNamedRoute<
-  ComponentProps<typeof import('./components/BarnBenchScreen')['BarnBenchScreen']>
->(() => import('./components/BarnBenchScreen'), 'BarnBenchScreen', 'Barn Bench');
+const BenchScreen = lazyNamedRoute<
+  ComponentProps<typeof import('./components/BenchScreen')['BenchScreen']>
+>(() => import('./components/BenchScreen'), 'BenchScreen', 'Barn Bench');
 
 const BreedingScreen = lazyNamedRoute<
   ComponentProps<typeof import('./components/BreedingScreen')['BreedingScreen']>
@@ -116,9 +116,9 @@ const SpeciesMemoScreen = lazyNamedRoute<
   ComponentProps<typeof import('./components/SpeciesMemoScreen')['SpeciesMemoScreen']>
 >(() => import('./components/SpeciesMemoScreen'), 'SpeciesMemoScreen', 'Species Memo');
 
-const BarnJournalScreen = lazyNamedRoute<
-  ComponentProps<typeof import('./components/BarnJournalScreen')['BarnJournalScreen']>
->(() => import('./components/BarnJournalScreen'), 'BarnJournalScreen', 'Personal Journal');
+const JournalScreen = lazyNamedRoute<
+  ComponentProps<typeof import('./components/JournalScreen')['JournalScreen']>
+>(() => import('./components/JournalScreen'), 'JournalScreen', 'Personal Journal');
 
 const JudgeNotebookScreen = lazyNamedRoute<
   ComponentProps<typeof import('./components/JudgeNotebookScreen')['JudgeNotebookScreen']>
@@ -937,7 +937,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                   <div className="text-[11px] text-[var(--barn-muted)]">
                     {hasOpenModal
                       ? 'Update deferred while a dialog or editor is open. Save and close your open window before applying so unsaved edits are protected.'
-                      : 'A newer cached version of Community Pedigree is ready. Apply now to reload cleanly across open tabs.'}
+                      : 'A newer cached version of The Free Pedigree Project is ready. Apply now to reload cleanly across open tabs.'}
                   </div>
                 </div>
               </div>
@@ -983,7 +983,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               ) : (
                 <>
                   <strong className="text-[var(--barn-ink)]">Install Offline Barn PWA:</strong>{' '}
-                  Add Community Pedigree to your Home Screen / Desktop for airplane-mode access and
+                  Add The Free Pedigree Project to your Home Screen / Desktop for airplane-mode access and
                   elevated storage lock.
                 </>
               )}
@@ -1623,7 +1623,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             onRestoreArchivedHerdBundle={store.restoreArchivedHerdBundle}
             onDownloadArchivedHerdBundle={store.downloadArchivedHerdBundle}
             onDeleteArchivedHerdBundle={store.deleteArchivedHerdBundle}
-            onOpenBarnBench={() => setRoute('bench')}
+            onOpenBench={() => setRoute('bench')}
             onCompareGrowthForAnimals={store.openGrowthCompareForAnimals}
             onUpdateSettings={(patch, options) => {
               void store.updateSettings(patch, options);
@@ -1636,10 +1636,10 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         )}
 
         {route === 'bench' && (
-          <BarnBenchScreen
+          <BenchScreen
             activeData={activeSpeciesData}
             settings={snapshot.settings}
-            onCommitEntry={store.commitBarnBenchEntry}
+            onCommitEntry={store.commitBenchEntry}
             onOpenAnimal={(animalId) => {
               store.setSelectedAnimalId(animalId);
               setRoute('herd');
@@ -1792,7 +1792,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         )}
 
         {route === 'journal' && (
-          <BarnJournalScreen
+          <JournalScreen
             activeData={activeSpeciesData}
             settings={snapshot.settings}
             onBackToHub={() => setRoute('dashboard')}

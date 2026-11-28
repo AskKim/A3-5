@@ -60,7 +60,7 @@ import {
 
 const CLOUD_SYNC_STATE_LS_KEY = 'pedigree.cloudSyncState.v1';
 const CLOUD_PKCE_PENDING_SS_KEY = 'pedigree.cloudPkcePending.v1';
-const CLOUD_SYNC_CROSS_TAB_LOCK = 'community_pedigree_cloud_appfolder_sync_v1';
+const CLOUD_SYNC_CROSS_TAB_LOCK = 'pedigree_cloud_appfolder_sync_v1';
 const CLOUD_REQUEST_TIMEOUT_MS = 20_000;
 
 /**

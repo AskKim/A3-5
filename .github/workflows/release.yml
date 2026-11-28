@@ -301,7 +301,7 @@ jobs:
             gh release create "$TAG_NAME" release_assets/* \
               --repo "$GH_REPO" \
               --target "$TARGET_SHA" \
-              --title "Community Pedigree $TAG_NAME" \
+              --title "The Free Pedigree Project $TAG_NAME" \
               --generate-notes \
               "${EXTRA_ARGS[@]}"
           fi

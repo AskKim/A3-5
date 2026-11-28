@@ -6,20 +6,20 @@
 [![License: AGPL-3.0](https://img.shields.io/badge/License-AGPLv3-blue.svg)](./LICENSE)
 
 - **Live Web App (GitHub Pages):** [https://askkim.github.io/Pedigree/](https://askkim.github.io/Pedigree/)
-- **Project Name:** Community Pedigree Project
-- **App Name:** Community Pedigree
+- **Project Name:** The Free Pedigree Project
+- **App Name:** The Free Pedigree Project
 - **Repository:** [`AskKim/Pedigree`](https://github.com/AskKim/Pedigree) (GitHub paths stay `AskKim/Pedigree`)
 - **Package Name:** `pedigree` (lowercase package identifier for `package.json` and the eventual `.apk` / bundle ID segment, e.g., `<reverse-domain>.pedigree`)
 - **License:** GNU AGPLv3 (`AGPL-3.0-or-later`) — see [LICENSE](./LICENSE)
 
-**Community Pedigree** is an open-source, offline-first livestock registry, cage-side breeding & chore manager, coat color genetics lab, and recursive Wright Coefficient of Inbreeding (COI) pedigree engine—initially tailored for ARBA **New Zealand Red** rabbitry workflows and built out across multi-species livestock. Launch the live web app directly in any browser at [https://askkim.github.io/Pedigree/](https://askkim.github.io/Pedigree/).
+**The Free Pedigree Project** is an open-source, offline-first livestock registry, cage-side breeding & chore manager, coat color genetics lab, and recursive Wright Coefficient of Inbreeding (COI) pedigree engine—initially tailored for ARBA **New Zealand Red** rabbitry workflows and built out across multi-species livestock. Launch the live web app directly in any browser at [https://askkim.github.io/Pedigree/](https://askkim.github.io/Pedigree/).
 
 ---
 
 ## Part 1: Plain-English Guide (Beginner Friendly)
 
-### What Is Community Pedigree?
-Community Pedigree is a digital pedigree book, breeding planner, and herd management system that works on any phone, tablet, or computer. It is built for real-world breeders, homesteaders, and farmers who need reliable records directly at cage-side or in the barn without needing an internet connection.
+### What Is The Free Pedigree Project?
+The Free Pedigree Project is a digital pedigree book, breeding planner, and herd management system that works on any phone, tablet, or computer. It is built for real-world breeders, homesteaders, and farmers who need reliable records directly at cage-side or in the barn without needing an internet connection.
 
 ### How Does the App Work?
 - **100% Offline & Private:** Everything runs directly on your device. There are no logins, passwords, tracking cookies, or monthly subscriptions.
@@ -33,7 +33,7 @@ Community Pedigree is a digital pedigree book, breeding planner, and herd manage
 4. **Permanent Safe Storage:** On phones and tablets, the app stores data in protected folders that survive system cleanups and browser updates.
 
 ### Simple Folder Guide
-- `src/` — The main app code (`components/` UI screens, `domain/` calculation & data engines, `engine/` content-agnostic core, `features/` reusable modules, `app/` app wiring, `storage/` SQLite/OPFS adapters, `hooks/` state store, `utils/` UI utilities, and `native/` device bridges).
+- `src/` — The main app code (`components/` UI screens, `domain/` calculation & data engines, `engine/` content-agnostic engine, `features/` reusable modules, `app/` app wiring, `storage/` SQLite/OPFS adapters, `hooks/` state store, `utils/` UI utilities, and `native/` device bridges).
 - `android-wrapper/` — The small native Android program that packages the web app into an installable `.apk` file for Android phones.
 - `apple-wrapper/` & `ios-wrapper/` — The native Swift blueprint and `WKWebView` SQLite contracts for running on iPhones, iPads, and Mac computers with permanent storage.
 - `desktop-wrapper/` — The lightweight blueprint for running as a standalone desktop app on Windows, macOS, and Linux.
@@ -56,7 +56,7 @@ Community Pedigree is a digital pedigree book, breeding planner, and herd manage
 ### Three-Layer Modular Boundaries
 - **Layer 1: Content-Agnostic Engine (`@engine/*`, `src/engine/`):** Contains **zero livestock or pedigree terms**. Provides pure cryptographic hashing, sanitization, QR encoding, P2P sync primitives, swappable `IStorageAdapter` implementations (`MemoryStorageAdapter`, `IndexedDbStorageAdapter`, `OpfsStorageAdapter`, `SqliteWasmStorageAdapter`, `NativeBridgeStorageAdapter`), and universal `IPlatformBridge` contracts.
 - **Layer 2: Reusable Feature Modules (`@features/*`, `src/features/`):** Decoupled, self-contained business engines (`csv-importer`, `csv-exporter`, `backup-vault`, `document-export`, `ics-calendar`, `ocr-parser`). Cross-feature sibling imports are strictly prohibited (`@features/A` cannot import `@features/B`).
-- **Layer 3: Domain & Application (`@domain/*` in `src/domain/`, `@app/*` in `src/app/`):** Multi-species terminology dictionaries, animal profile schemas, CSV mapping configs, and composition wiring binding engine and feature layers to Community Pedigree.
+- **Layer 3: Domain & Application (`@domain/*` in `src/domain/`, `@app/*` in `src/app/`):** Multi-species terminology dictionaries, animal profile schemas, CSV mapping configs, and composition wiring binding engine and feature layers to The Free Pedigree Project.
 
 ### Multi-Platform Storage Routing & Eviction Guardrails
 - **Browsers:** `sql.js` (SQLite WASM) backed by `IndexedDbStorageAdapter` or `OpfsStorageAdapter`.
@@ -96,7 +96,7 @@ Individual gates, their allowlists and what each one fails on are listed in
 See [ARCHITECTURE.md](./ARCHITECTURE.md), [ROADMAP.md](./ROADMAP.md), and
 [docs/ARCHITECTURE_GUIDE.md](./docs/ARCHITECTURE_GUIDE.md) for detailed domain architecture, modularity
 boundaries, and wrapper specifications. [docs/README.md](./docs/README.md) indexes every document,
-including the store contract ([docs/contracts/barn-store-contract.md](./docs/contracts/barn-store-contract.md))
+including the store contract ([docs/contracts/store-contract.md](./docs/contracts/store-contract.md))
 and the decision records ([docs/decisions/](./docs/decisions/)).
 
 ### GitHub Actions Workflows (Quick Guide)

@@ -46,10 +46,10 @@ import {
   decodePedigreeP2pSignal,
   encodePedigreeP2pSignal,
   extractPedigreeEncryptedEnvelopeFromZip,
-  PEDIGREE_ENCRYPTED_ENVELOPE_FORMAT,
   renderPedigreeQrSvg,
   wrapPedigreeEncryptedZip,
 } from '@app/pedigreeAppWiring';
+import { ENCRYPTED_ENVELOPE_FORMAT } from '../encryptedExport';
 import { BOOT_ENTRY_LOCK_CHECKSUMS } from '../improvementRegistry';
 
 const ROOT_DIR = process.cwd();
@@ -195,8 +195,8 @@ describe('Alpha 3 Modular Scaffold & Three-Layer Architecture Contracts', () => 
   it('validates IAppConfiguration application layer wiring interface', () => {
     const appConfig: IAppConfiguration = {
       metadata: {
-        appId: 'community-pedigree',
-        appName: 'Community Pedigree',
+        appId: 'pedigree',
+        appName: 'The Free Pedigree Project',
         appVersion: '0.1.0-alpha.3',
         description: 'Multi-species offline registry',
         copyrightNotice: 'Copyright (c) 2026',
@@ -310,8 +310,11 @@ function walkNonTestTsFiles(relDir: string): string[] {
   return results.sort();
 }
 
+// Singular *and* plural, plus the species and housing words a leak is most likely to use.
+// `does`, `ram`, `kid` and `stable` are deliberately absent: each is an ordinary English or
+// computing word ("this does", RAM, stable sort) and would fail the scan on innocent code.
 const DOMAIN_TERM_SCANNER_RE =
-  /\b(pedigree|livestock|animal|rabbit|goat|sheep|cattle|herd|litter|tattoo|eartag|ear_tag|sire|dam|buck|doe|barn|kindling|kindled|breeder|breeding|fleece|wool)\b/i;
+  /\b(pedigree|livestock|animals?|rabbits?|rabbitry|bunn(y|ies)|hutch(es)?|coops?|poultry|chickens?|roosters?|hens?|pigs?|swine|sows?|boars?|cows?|cattle|bulls?|horses?|mares?|stallions?|foals?|donkeys?|mules?|lambs?|sheep|ewes?|goats?|pastures?|flocks?|herds?|kennels?|whelps?|farrowing|calv(es|ing)?|barn|butchers?|carcass(es)?|meat|slaughter|tattoos?|sires?|dams?|litters?|breeds?|breeders?|breeding|fleece|wool|kindling|kindled|doe|bucks?)\b/i;
 
 const EXTRACTABLE_CORE_FILES: readonly string[] = Array.from(
   new Set([
@@ -367,7 +370,7 @@ describe('NEON Phases 1–2: Boot-Entry Lock, Inventory Coverage & Shared Primit
     for (const relPath of allFiles) {
       const escaped = relPath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const taggedLineRe = new RegExp(
-        `\`${escaped}\`[^\\n]*(extractable-core|extractable-feature|extractable-ui-util|pedigree-domain)`
+        `\`${escaped}\`[^\\n]*(extractable-engine|extractable-feature|extractable-ui-util|pedigree-domain)`
       );
       if (!taggedLineRe.test(inventoryText)) {
         missing.push(relPath);
@@ -397,7 +400,7 @@ describe('NEON Phases 1–2: Boot-Entry Lock, Inventory Coverage & Shared Primit
     expect(vitestConfig).toContain("'import/**'");
   });
 
-  it('enforces zero domain terms across all extractable-core, extractable-feature, and pure UI utility files', () => {
+  it('enforces zero domain terms across all extractable-engine, extractable-feature, and pure UI utility files', () => {
     const featureFiles = walkNonTestTsFiles('src/features');
     const auditedFiles = [
       ...EXTRACTABLE_CORE_FILES,
@@ -739,7 +742,7 @@ describe('NEON Phases 1–2: Boot-Entry Lock, Inventory Coverage & Shared Primit
 
     // 7. Encrypted ZIP wrap & extract + Pedigree app wiring
     const sampleEnvelope = {
-      format: PEDIGREE_ENCRYPTED_ENVELOPE_FORMAT,
+      format: ENCRYPTED_ENVELOPE_FORMAT,
       cipher: 'AES-256-GCM' as const,
       kdf: 'PBKDF2-SHA256' as const,
       iterations: 100_000,
@@ -753,13 +756,13 @@ describe('NEON Phases 1–2: Boot-Entry Lock, Inventory Coverage & Shared Primit
     const genericZip = wrapGenericEncryptedZip({ envelope: sampleEnvelope });
     expect(
       tryExtractGenericEncryptedEnvelopeFromZip(genericZip, {
-        expectedFormat: PEDIGREE_ENCRYPTED_ENVELOPE_FORMAT,
+        expectedFormat: ENCRYPTED_ENVELOPE_FORMAT,
       })?.ciphertextBase64
     ).toBe('Y2lwaGVy');
 
     const pedigreeZip = wrapPedigreeEncryptedZip(sampleEnvelope);
     expect(extractPedigreeEncryptedEnvelopeFromZip(pedigreeZip)?.format).toBe(
-      PEDIGREE_ENCRYPTED_ENVELOPE_FORMAT
+      ENCRYPTED_ENVELOPE_FORMAT
     );
 
     const p2pTok = encodePedigreeP2pSignal({
@@ -778,7 +781,7 @@ describe('NEON Phases 1–2: Boot-Entry Lock, Inventory Coverage & Shared Primit
       })
     ).toContain('animal=a-1');
     expect(renderPedigreeQrSvg('https://askkim.github.io/Pedigree/')).toContain(
-      'Community Pedigree QR code'
+      'The Free Pedigree Project QR code'
     );
   });
 

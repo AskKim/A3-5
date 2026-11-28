@@ -521,7 +521,7 @@ function buildCageCardsDocument(params: {
     })
     .join('\n');
 
-  const docTitle = `Batch Cage Cards (${subjects.length} ${sp.name}) - ${settings.barnName || 'Community Pedigree'}`;
+  const docTitle = `Batch Cage Cards (${subjects.length} ${sp.name}) - ${settings.barnName || 'The Free Pedigree Project'}`;
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -685,7 +685,7 @@ function buildStackedPedigreesDocument(params: {
       return `<section class="batch-page ped-page" data-page="${idx + 1}">
         <div class="header">
           <div>
-            <div class="barn-title">${escapeHtml(settings.barnName || 'Community Pedigree')}</div>
+            <div class="barn-title">${escapeHtml(settings.barnName || 'The Free Pedigree Project')}</div>
             <div class="sub-title">Official ${generations}-Generation ${escapeHtml(subject.species)} Pedigree Certificate${settings.breederName ? ` &middot; Breeder: ${escapeHtml(settings.breederName)}` : ''}</div>
           </div>
           <div class="sub-title">Page ${idx + 1} of ${subjects.length} &middot; Generated ${escapeHtml(generatedLabel)} &middot; Wright COI: ${coi.coiPercent.toFixed(2)}% (${escapeHtml(coi.risk.label)})</div>
@@ -733,7 +733,7 @@ function buildStackedPedigreesDocument(params: {
     })
     .join('\n');
 
-  const docTitle = `Stacked Pedigrees (${subjects.length} ${sp.name}, ${generations}G) - ${settings.barnName || 'Community Pedigree'}`;
+  const docTitle = `Stacked Pedigrees (${subjects.length} ${sp.name}, ${generations}G) - ${settings.barnName || 'The Free Pedigree Project'}`;
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -799,7 +799,7 @@ function buildMiniPedigree4UpDocument(params: {
   const pages = chunkArray(subjects, 4);
   const cutClass = options.includeCutLines ? 'with-cut-lines' : 'no-cut-lines';
   const contactLine = (options.breederContactLine || '').trim();
-  const barnTitle = settings.barnName || 'Community Pedigree';
+  const barnTitle = settings.barnName || 'The Free Pedigree Project';
 
   const pagesHtml = pages
     .map((pageAnimals, pageIdx) => {
@@ -961,7 +961,7 @@ function buildPhotoCards4x6Document(params: {
   const pages = chunkArray(subjects, isDirect4x6 ? 1 : 2);
   const cutClass = !isDirect4x6 && options.includeCutLines ? 'with-cut-lines' : 'no-cut-lines';
   const contactLine = (options.breederContactLine || '').trim();
-  const barnTitle = settings.barnName || 'Community Pedigree';
+  const barnTitle = settings.barnName || 'The Free Pedigree Project';
 
   const pagesHtml = pages
     .map((pageAnimals, pageIdx) => {

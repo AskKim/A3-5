@@ -5,7 +5,7 @@
  * PART 1 — FOR HUMANS: The About window: what the app is, and a plain statement that your records stay on your own device.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * About Community Pedigree Modal (`AboutModal.tsx`).
+ * About The Free Pedigree Project Modal (`AboutModal.tsx`).
  * Highlights offline-first architecture, local device data ownership,
  * zero-telemetry guarantee, license details, and system quick links.
  */
@@ -81,7 +81,7 @@ export function AboutModal({
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h2 id="about-modal-title" className="font-display text-xl sm:text-2xl font-bold text-[var(--barn-ink)]">
-                  Community Pedigree
+                  The Free Pedigree Project
                 </h2>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-[var(--barn-sage-tint)] text-[var(--barn-sage)] border border-[var(--barn-sage)]/40">
                   v0.1.0-alpha.3

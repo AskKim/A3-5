@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
-  buildBarnGanttTimeline,
+  buildGanttTimeline,
   buildPriorityEscalationUpdates,
   evaluateTaskPriorityEscalation,
   resizeTaskStartDateByDays,
   shiftTaskDatesByDays,
-} from '../barnScheduler';
+} from '../scheduler';
 import { BarnTask, BreedingRecord } from '../models';
 import { makeSpeciesProfile } from './testFixtures';
 
@@ -30,7 +30,7 @@ function makeTask(id: string, overrides: Partial<BarnTask> = {}): BarnTask {
   };
 }
 
-describe('barnScheduler — Smart Priority Escalation & Drag-and-Drop Gantt Timeline', () => {
+describe('scheduler — Smart Priority Escalation & Drag-and-Drop Gantt Timeline', () => {
   it('escalates overdue/due-today/tomorrow Nestbox and Birth Check tasks to High priority', () => {
     const todayIso = '2026-04-10';
 
@@ -157,7 +157,7 @@ describe('barnScheduler — Smart Priority Escalation & Drag-and-Drop Gantt Time
       dueDateIso: '',
     });
 
-    const timeline = buildBarnGanttTimeline({
+    const timeline = buildGanttTimeline({
       tasks: [tOverdue, tMulti, tUnsched],
       breedings: [breeding],
       speciesProfile: species,

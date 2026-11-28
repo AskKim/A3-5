@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   CRITICAL ARCHITECTURE RULE — NEVER CONVERT THIS PWA AWAY FROM REACT:
-  Community Pedigree's core application is strictly a React + Vite + TypeScript PWA (/src/main.tsx).
+  The Free Pedigree Project's core application is strictly a React + Vite + TypeScript PWA (/src/main.tsx).
   The /android-wrapper/ folder is ONLY a thin hybrid Kotlin WebView shell that loads the built React dist/ bundle.
   NEVER recode, rewrite, or migrate this site into Kotlin—even when recovering from boot or GitHub import failures.
 -->
@@ -16,37 +16,37 @@
     <meta name="apple-mobile-web-app-title" content="Pedigree" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <title>Community Pedigree — Free Offline-First Livestock Registry & Pedigree Generator</title>
+    <title>The Free Pedigree Project — Free Offline-First Livestock Registry & Pedigree Generator</title>
     <meta name="description" content="Free, open-source, offline-first multi-species livestock registry, pedigree generator, barn chore manager, and Wright COI genetics lab. Works 100% offline with local SQLite." />
     <meta name="keywords" content="pedigree generator, livestock registry, rabbitry software, rabbit pedigree, rabbit breeding software, barn chore manager, Wright COI calculator, coefficient of inbreeding, coat color genetics, offline PWA, animal husbandry, livestock records" />
-    <meta name="author" content="Community Pedigree Project" />
+    <meta name="author" content="The Free Pedigree Project" />
     <meta name="robots" content="index, follow" />
     <!-- Absolute public URLs resolve from package.json#homepage via %SITE_URL% (scripts/siteIdentity.ts). -->
     <link rel="canonical" href="%SITE_URL%" />
     <!-- Open Graph / Facebook / Discord -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="%SITE_URL%" />
-    <meta property="og:title" content="Community Pedigree — Free Offline Livestock Registry & Pedigree Engine" />
+    <meta property="og:title" content="The Free Pedigree Project — Free Offline Livestock Registry & Pedigree Engine" />
     <meta property="og:description" content="Free, open-source, offline-first multi-species livestock registry, pedigree generator, barn chore manager, and Wright COI genetics lab. Works 100% offline with zero cloud lock-in." />
     <meta property="og:image" content="%SITE_URL%pedigree-512x512.png" />
     <meta property="og:image:width" content="512" />
     <meta property="og:image:height" content="512" />
-    <meta property="og:image:alt" content="Community Pedigree App Icon" />
-    <meta property="og:site_name" content="Community Pedigree" />
+    <meta property="og:image:alt" content="The Free Pedigree Project App Icon" />
+    <meta property="og:site_name" content="The Free Pedigree Project" />
     <meta property="og:locale" content="en_US" />
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:url" content="%SITE_URL%" />
-    <meta name="twitter:title" content="Community Pedigree — Free Offline Livestock Registry & Pedigree Engine" />
+    <meta name="twitter:title" content="The Free Pedigree Project — Free Offline Livestock Registry & Pedigree Engine" />
     <meta name="twitter:description" content="Free, open-source, offline-first multi-species livestock registry, pedigree generator, barn chore manager, and Wright COI genetics lab. Works 100% offline." />
     <meta name="twitter:image" content="%SITE_URL%pedigree-512x512.png" />
-    <meta name="twitter:image:alt" content="Community Pedigree App Icon" />
+    <meta name="twitter:image:alt" content="The Free Pedigree Project App Icon" />
     <!-- Structured Data (JSON-LD) for Search Engine Optimization -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "WebApplication",
-        "name": "Community Pedigree",
+        "name": "The Free Pedigree Project",
         "alternateName": "Pedigree",
         "url": "%SITE_URL%",
         "applicationCategory": "ProductivityApplication",
@@ -186,9 +186,9 @@
       <div class="pedigree-preflight-wrap">
         <div class="pedigree-preflight-card">
           <div class="pedigree-preflight-badge">JavaScript Required</div>
-          <h1 class="pedigree-preflight-title">Community Pedigree Needs JavaScript Enabled</h1>
+          <h1 class="pedigree-preflight-title">The Free Pedigree Project Needs JavaScript Enabled</h1>
           <p class="pedigree-preflight-text">
-            Community Pedigree stores your herd records and pedigrees directly inside your browser
+            The Free Pedigree Project stores your herd records and pedigrees directly inside your browser
             with zero cloud servers. Please enable JavaScript in your browser settings and reload.
           </p>
         </div>
@@ -379,13 +379,13 @@
             badge: 'Emergency Cache Reset',
             title: 'Offline App Cache & Service Workers Cleared',
             intro:
-              'Community Pedigree detected ?emergency_reset=true and unregistered cached app workers so fresh scripts can load.',
+              'The Free Pedigree Project detected ?emergency_reset=true and unregistered cached app workers so fresh scripts can load.',
             bullets: [
               'Your IndexedDB / SQLite herd records and animal photos were NOT deleted.',
               'If an incomplete cached update was looping, launching fresh below will restore clean startup.'
             ],
             footerHtml:
-              '<strong>Ready when you are:</strong> Click below to launch Community Pedigree with clean browser caches.',
+              '<strong>Ready when you are:</strong> Click below to launch The Free Pedigree Project with clean browser caches.',
             buttonLabel: 'Launch Fresh App',
             onAction: function () {
               window.location.href = window.location.pathname + (window.location.hash || '');
@@ -417,7 +417,7 @@
             badge: 'Startup Recovery Guard',
             title: 'Crash-Loop Protection Activated',
             intro:
-              'Community Pedigree detected 3 interrupted startups within 60 seconds and cleared cached Service Worker scripts automatically to break any reload loop.',
+              'The Free Pedigree Project detected 3 interrupted startups within 60 seconds and cleared cached Service Worker scripts automatically to break any reload loop.',
             bullets: [
               'Your offline IndexedDB herd records and photos remain safely intact.',
               'Cached offline bundles were purged so the app can fetch clean files.'
@@ -499,11 +499,11 @@
 
         function renderBlockedNotice(reasons, isWatchdogFallback) {
           var heading = isWatchdogFallback
-            ? 'This Browser Could Not Finish Loading Community Pedigree'
+            ? 'This Browser Could Not Finish Loading The Free Pedigree Project'
             : 'Older or Restricted Browser Detected';
           var intro = isWatchdogFallback
             ? 'Your browser appears to be an older version or interrupted loading before the app could start safely.'
-            : 'To protect your herd records from silent data loss, Community Pedigree requires ES2018 browser features that are unavailable right now:';
+            : 'To protect your herd records from silent data loss, The Free Pedigree Project requires ES2018 browser features that are unavailable right now:';
           renderNoticeCard({
             badge: 'Browser Compatibility Check',
             title: heading,

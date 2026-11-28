@@ -14,7 +14,7 @@ import type { AppMetadataConfig, IAppConfiguration } from './appConfig.interface
 import { createDefaultAppMetadata } from './appConfig.interface';
 
 /**
- * Immutable baseline application metadata for Community Pedigree.
+ * Immutable baseline application metadata for The Free Pedigree Project.
  */
 export const DEFAULT_APP_METADATA: AppMetadataConfig = createDefaultAppMetadata();
 

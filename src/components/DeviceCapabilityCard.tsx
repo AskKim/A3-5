@@ -30,7 +30,7 @@ import { useId, useState } from 'react';
 import {
   buildLowMemorySettingsPatch,
   DEVICE_CAPABILITY_TIER_LIST,
-  evaluateBarnWorkloadForTier,
+  evaluateWorkloadForTier,
   getTierStoragePolicy,
 } from '../domain/deviceCapability';
 import { BarnSettings } from '../domain/models';
@@ -99,7 +99,7 @@ export function DeviceCapabilityCard({
     );
   }
 
-  const workload = evaluateBarnWorkloadForTier(totalBarnRecords, assessment);
+  const workload = evaluateWorkloadForTier(totalBarnRecords, assessment);
   const lowMemPatch = buildLowMemorySettingsPatch(settings, assessment);
   const tierPolicy = getTierStoragePolicy(tier);
 

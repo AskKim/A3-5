@@ -6,7 +6,7 @@
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Interactive Drag-and-Drop Barn Scheduler Gantt Timeline, Smart Priority Escalation,
- * and Local P2P / LAN Outbox Reconciliation Panel (`src/components/BarnSchedulerGantt.tsx`).
+ * and Local P2P / LAN Outbox Reconciliation Panel (`src/components/SchedulerGantt.tsx`).
  */
 
 import {
@@ -27,13 +27,13 @@ import {
 } from 'lucide-react';
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
-  BarnGanttBarItem,
-  buildBarnGanttTimeline,
+  GanttBarItem,
+  buildGanttTimeline,
   GanttGroupingMode,
   GanttWindowDays,
   resizeTaskStartDateByDays,
   shiftTaskDatesByDays,
-} from '../domain/barnScheduler';
+} from '../domain/scheduler';
 import { formatSystemTaskTitle } from '../domain/calendarExport';
 import {
   addDaysIso,
@@ -63,7 +63,7 @@ import {
 } from '../app/ports/p2pLanChannel';
 import { copyTextWithFallback } from '../utils/webFileActions';
 
-interface BarnSchedulerGanttProps {
+interface SchedulerGanttProps {
   speciesProfile: SpeciesProfile;
   animals: Animal[];
   tasks: BarnTask[];
@@ -99,7 +99,7 @@ interface ActiveDragState {
   deltaDays: number;
 }
 
-export function BarnSchedulerGantt({
+export function SchedulerGantt({
   speciesProfile,
   animals,
   tasks,
@@ -119,7 +119,7 @@ export function BarnSchedulerGantt({
   onResolveSyncConflict,
   onDismissSyncConflict,
   onBuildLocalDeltaJson,
-}: BarnSchedulerGanttProps) {
+}: SchedulerGanttProps) {
   const baseId = useId();
   const today = todayDateIso();
 
@@ -167,7 +167,7 @@ export function BarnSchedulerGantt({
 
   const timeline = useMemo(
     () =>
-      buildBarnGanttTimeline({
+      buildGanttTimeline({
         tasks,
         breedings,
         speciesProfile,
@@ -190,7 +190,7 @@ export function BarnSchedulerGantt({
   );
 
   const escalatedBars = useMemo(() => {
-    const out: BarnGanttBarItem[] = [];
+    const out: GanttBarItem[] = [];
     for (const lane of timeline.lanes) {
       for (const bar of lane.bars) {
         if (bar.escalation.isEscalated) {
@@ -491,7 +491,7 @@ export function BarnSchedulerGantt({
     }
   };
 
-  const getBarToneClasses = (bar: BarnGanttBarItem): string => {
+  const getBarToneClasses = (bar: GanttBarItem): string => {
     if (bar.task.completed) {
       return 'bg-[var(--barn-subtle)] border-[var(--barn-border)] text-[var(--barn-muted)] line-through';
     }

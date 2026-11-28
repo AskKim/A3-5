@@ -1,0 +1,53 @@
+goal: "Take the content word barn out of the application-state layer — the useBarnStore hook, the barnStore/ facade folder, and the BarnSettings / BarnDatabaseSnapshot / BarnTask / barnName cluster they own — without losing a stored herd, a settings row or a synced calendar event, and without colliding with the chats that already touch the hook"
+
+baseline:
+  repository: "AskKim/A3-5"
+  branch: "freebuff/99582ec652205caa256e8640"
+  commit: "IMP-203 (calendar metadata + store-contract filenames) — working tree, not committed when this handoff was last updated"
+  measured: "BarnDatabaseSnapshot 451 refs · BarnTask 201 · BarnSettings 161 · BarnStore 26 · barnName 238 · barnStore 219 · --barn-* CSS tokens roughly 8,000 (barn-border alone 2,040)"
+  ownership: "docs/plans/handoff-coverage-ratchet.yaml already marks src/hooks/useBarnStore.ts as owned by the /engine and use-barn chats, so this file does not claim it yet"
+  done_already: "IMP-201 clipped the printable Binder export; IMP-202 clipped the bench, journal, scheduler and alerts engines and screens; IMP-203 clipped the calendar metadata and renamed the store-contract artifacts"
+
+status:
+  - [TODO] Choose the vocabulary before touching a file. `workspace` is the one neutral word the codebase already uses (`WorkspaceRoute` lives in useBarnStore.ts), so `useWorkspaceStore`, `WorkspaceSettings`, `WorkspaceSnapshot`, `WorkspaceTask`, `workspaceName` are the candidates; `farm`, `site` and `operation` are the alternatives. The owner picks one and it is not changed mid-rename
+  - [TODO] Rename `src/hooks/useBarnStore.ts` to `useWorkspaceStore.ts` plus the 25 files under `src/hooks/barnStore/` (facades, sync/vault slices, entity CRUD controllers, photo cache and restore orchestration). `BarnStore` and every `BarnStore*Facade` type move with it. Coordinate with the use-barn and /engine chats first
+  - [TODO] Rename the model cluster in `src/domain/models.ts`: `BarnSettings`, `BarnDatabaseSnapshot`, `BarnTask`, `BarnTasks`, `barnName`, `barnNameOnboarded`, plus the local `barnTitle` / `barnSlug` / `barnPrefix` / `barnSummary` / `barnFallback` variables and the `barnName` parameters threaded through `calendarExport.ts` and `binder.ts`. Roughly 815 references across components, storage row mappers, app wiring and tests
+  - [TODO] Rename the `BarnHealth*` family in `src/domain/dataHealthCheck.ts` (`BarnHealthReport`, `BarnHealthIssue`, `BarnHealthRepairResult`) to `Health*`, together with its consumers in `DiagnosticsAndSupportPanel`, `DevelopmentScreen` and `useBarnStore.ts`. Internal-only, no persisted key, so it can land before or after the hook move
+  - [TODO] Internal DOM element ids `barn-task-<id>` in `SpeciesDashboardScreen.tsx` (two places) and `speciesDashboardHub.render.test.tsx` (nine assertions) — rename to `pedigree-task-<id>`; nothing is stored, only `getElementById` and scroll-into-view lookups depend on them
+  - [TODO] Persisted identifiers, each with a read-both compat path and an old-fixture test: the SQLite schema itself — table `barn_tasks` (`sqliteSchema.ts`, `sqliteRowWriters.ts`, `sqliteRowReaders`, `webSqliteAdapter.ts` migrations and deletes, the `postImportHardening` fixture) and column `barn_name` (`sqliteSchema.ts`, `sqliteRowMappers.ts`, `sqliteRowWriters.ts`); the `'barn_settings'` settings row id (`models.ts`, `sampleData.ts`, `sqliteSnapshotReaders.ts`, clientCrm test); the `'barn_palette'` print color preset (`pedigreePrintStyles.ts`); and the `barnName` / `barnNameOnboarded` JSON fields. Recommended: rename the TypeScript layer first and keep the physical table and column names behind the row mappers, or add a versioned `ALTER TABLE … RENAME` migration that still reads old backups — never edit a SQL literal alone
+  - [DONE] Calendar identity keys | IMP-203 clipped the producer id to `-//pedigree//calendar//EN` and the event UID prefix to `UID:pedigree-task-<id>@pedigree.local` while nothing has synced. They are frozen again: renaming them a second time duplicates every event that already synced
+  - [DONE] Standalone screen and export names stay as they are | Owner decision: the user-facing names outside this handoff keep their `Barn` wording — "Barn Bench", "Barn Journal", "Barn Scheduler Gantt", "Barn Chores & Breeding Calendar", "Barn Reminder", "Barn Health", "Source: Manual barn chore". They are product names, not identifiers, and no sweep should touch them
+  - [TODO] Labels that sit on store fields, decided with the store rename rather than swept: "Barn Settings", "Barn Name", "Barn Section", "Barn Color Picker", "Barn Colors (White Paper)", "My Barn", "Barn Watch", "Barn / Rabbitry Name", "Barn Standards", "Barn-level"
+  - [TODO] CSS design tokens `--barn-border`, `--barn-muted`, `--barn-sage`, `--barn-ink`, `--barn-canvas`, `--barn-surface` and the rest (roughly 8,000 `var()` references) plus the plain class names `barn-print-stage`, `barn-title`, `barn-logo`, `barn-store`, `barn-page-orientation`, `barn-preserve-accent-ink` and the `.barn-name` rule emitted by `shareablePedigreeCard.ts`. Defined in `src/index.css`, used across components. Data-free and therefore safe, but large: do it as its own slice with a token-by-token mapping and a visual check on one screen
+  - [TODO] Follow the chosen vocabulary through `docs/contracts/store-contract.md` (the file name is already neutral after IMP-203; the `useBarnStore` wording inside is not), the `BarnStorageAdapter` line in `src/storage/README.md`, and the storage READMEs
+
+scope:
+  outside_and_done: "IMP-197/198 (display rename), IMP-199/200 (persisted storage and internal ids), IMP-201 (binder), IMP-202 (bench, journal, scheduler, alerts), IMP-203 (calendar metadata and contract filenames). tsc, 169 suites / 1,373 tests, every invariant gate, the coverage floor, the build and the chunk graph were green on the working tree this handoff was written against"
+  outside_remaining: "Prose and comments that use barn in the ordinary sense (breedingCalendar, speciesMigration, models, docs), test fixture strings that model user data (`barn-backup.zip`, `barn-tablet`, `barn-secret-2026`, the `pedigree-barn-db` OPFS source name, the `BarnSync` folder name), and the user-facing product names the owner decided to keep. Every remaining code identifier is named in a TODO in this file"
+  inside_this_handoff: "useBarnStore and the barnStore/ folder, BarnSettings / BarnDatabaseSnapshot / BarnTask / barnName / barnNameOnboarded / BarnStore* / BarnStore*Facade, the persisted barn_settings and barn_palette keys, BarnHealth*, the --barn-* tokens and barn-* class names, and the store-contract doc wording"
+
+constraints:
+  - "Do not start until the owner greenlights it: this is the last barn slice on purpose, after every smaller content name has landed"
+  - "A persisted name is a data contract. Never edit `barn_settings`, `barn_palette`, `barnName` or `barnNameOnboarded` alone — add the new spelling, keep reading the old one, and add a fixture that proves an old backup and an old SQLite snapshot still load"
+  - "Do not rename the calendar UID prefix or the event-id salt as part of this work; IMP-203 clipped them once to `pedigree-task-` / `@pedigree.local` and they are frozen again because they key events"
+  - "`src/App.tsx` is SHA-256 pinned in `BOOT_ENTRY_LOCK_CHECKSUMS`: regenerate the hash in the same change as any edit to it"
+  - "No `as any` / `@ts-ignore`, no whole-file rewrites, ledgers only through the registry plus `npm run regen:ledgers`"
+  - "Confirm with the /engine and use-barn chats before editing `src/hooks/useBarnStore.ts`, which the coverage handoff assigns to them"
+  - "Comments follow the code: a comment that names a renamed file, type or artifact changes in the same edit as that rename (`barnStoreContract` → `storeContract`, `barnAlerts.ts` → `alerts.ts`, and so on). Prose that describes a barn in the ordinary sense may stay in content modules"
+  - "Framework layers (`src/engine/`, `src/features/`, `src/utils/`) carry no barn wording at all. Their only remaining mention was the boundary statement in `src/engine/README.md`, rephrased to \"animal-care term\"; keep it that way"
+
+decisions: "One vocabulary for the whole layer, chosen up front, because a half-migrated store (`useWorkspaceStore` returning `BarnStore`) is worse than either name; persisted keys get a compat reader rather than a one-way migration, matching IMP-199's tag handling; the calendar identity keys stay frozen"
+
+recipes:
+  - "Slice order: display strings, then model type names, then the hook and facades, then the persisted keys with compat, then the CSS tokens. Each slice ends with tsc, the full suite and every gate"
+  - "Gates: `npm run verify` does not fit one shell call, so run its gates in two batches, then `npm test`, `npm run verify:coverage`, `npm run build` and `npm run verify:chunks`; log to /tmp with a unique name"
+  - "Rename mechanically, verify semantically: `git grep` for the old token afterwards must return only legacy constants, registry history and prose docs"
+  - "Persisted-key compat: write the new key, read `new ?? old`, keep a `LEGACY_*` constant beside the canonical one, and test the old shape end to end"
+
+environment:
+  - "Dependencies are not restored with the workspace; run `npm ci` from the committed lockfile before any gate"
+  - "`verify:chunks` needs `dist/` from a build; `npm run verify` alone does not produce it"
+  - "The shell timeout is five minutes, which is why the gate run is split"
+
+verified: "Not started. Baseline when written: tsc pass, 169 test files / 1,373 tests pass, all invariant gates pass, build pass, chunks pass (IMP-202)"
+next_action: "Owner picks the vocabulary (recommendation: workspace), then start with the display strings and the model type names — the hook and its facades come after those, not before"

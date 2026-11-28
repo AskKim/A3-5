@@ -895,7 +895,7 @@ export function buildPromptRecoveryJson(
 ): string {
   return JSON.stringify(
     {
-      format: 'community-pedigree-prompt-changelog',
+      format: 'pedigree-prompt-changelog',
       version: 1,
       exportedAtIsoUtc: nowIsoUtc(),
       verifyCommand: 'npm run verify:prompts',

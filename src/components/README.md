@@ -61,9 +61,9 @@ this stack.
 
 | File | Owns |
 | --- | --- |
-| `BarnBenchScreen.tsx` | The fast sequential chore-entry screen down a row of cages. |
-| `BarnSchedulerGantt.tsx` | The drag-and-drop barn timeline, priority warnings and device reconciliation. |
-| `BarnJournalScreen.tsx` | The private, date-organised journal per species. |
+| `BenchScreen.tsx` | The fast sequential chore-entry screen down a row of cages. |
+| `SchedulerGantt.tsx` | The drag-and-drop barn timeline, priority warnings and device reconciliation. |
+| `JournalScreen.tsx` | The private, date-organised journal per species. |
 | `FacilityPenBoard.tsx` | The visual cage/hutch/pasture board by barn row and occupancy. |
 | `ReportsScreen.tsx` | The species reports built from stored records. |
 | `SpeciesMemoScreen.tsx` | The permanent per-species scratch pad. |

@@ -39,7 +39,7 @@ import {
 import { buildGenericIcsCalendar } from '@features/ics-calendar';
 import { extractStructuredFieldsFromOcr } from '@features/ocr-parser';
 import {
-  buildBarnTasksIcsFeed,
+  buildPedigreeTasksIcsFeed,
   createAnimalCsvSchemaConfig,
   createAnimalProfileRepository,
   deserializeAnimalProfiles,
@@ -347,6 +347,15 @@ describe('Alpha 3 Modular Boundary & Integration Verification', () => {
 
     const tampered = { ...bundle, checksumHex: '0000000000000000' };
     await expect(restorePortableStorageBundle(target, tampered)).rejects.toThrow(/checksum/i);
+
+    const legacyTarget = new MemoryStorageAdapter();
+    await legacyTarget.initialize();
+    const restoredLegacy = await restorePortableStorageBundle(legacyTarget, {
+      ...bundle,
+      format: 'core-storage-bundle',
+    });
+    expect(restoredLegacy.restoredCount).toBe(2);
+    expect(await legacyTarget.getItem('alpha:text')).toBe('hello-sqlite');
     await sqlite.close();
   });
 
@@ -585,7 +594,7 @@ describe('Alpha 3 Modular Boundary & Integration Verification', () => {
     expect(downloadCalls).toHaveLength(1);
 
     // Calendar ICS generation for BarnTask[]
-    const ics = buildBarnTasksIcsFeed([
+    const ics = buildPedigreeTasksIcsFeed([
       {
         id: 't1',
         species: 'Rabbit',

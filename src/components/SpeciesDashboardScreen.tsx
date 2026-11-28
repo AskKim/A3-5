@@ -73,7 +73,7 @@ import {
   isCageOccupyingAnimal,
   normalizeCageLabelKey,
   ShowWithdrawalConflictEvaluation,
-} from '../domain/barnAlerts';
+} from '../domain/alerts';
 import {
   BatchPrintOptions,
   buildBatchPrintFileName,
@@ -132,10 +132,10 @@ import { getImageOptimizerPort } from '../app/ports/imageOptimizer';
 import { countSpeciesNonTestingRecords } from '../domain/sampleData';
 import { SpeciesMigrationOptions } from '../domain/speciesMigration';
 import {
-  BarnBinderOptions,
-  buildBarnBinderFileName,
-  buildDefaultBarnBinderOptions,
-  generateSpeciesBarnBinderHtml,
+  BinderOptions,
+  buildBinderFileName,
+  buildDefaultBinderOptions,
+  generateSpeciesBinderHtml,
   generateThermalCageCardHtml,
   SpeciesBackupReason,
 } from '../domain/syncAndExports';
@@ -159,9 +159,9 @@ import { SpeciesEditorModal } from './SpeciesEditorModal';
 import { SpeciesMigrationModal } from './SpeciesMigrationModal';
 import type { ImportExportHubSection } from './ImportExportHubScreen';
 
-const BarnSchedulerGantt = lazyNamedRoute<
-  ComponentProps<typeof import('./BarnSchedulerGantt')['BarnSchedulerGantt']>
->(() => import('./BarnSchedulerGantt'), 'BarnSchedulerGantt', 'Barn Scheduler Gantt');
+const SchedulerGantt = lazyNamedRoute<
+  ComponentProps<typeof import('./SchedulerGantt')['SchedulerGantt']>
+>(() => import('./SchedulerGantt'), 'SchedulerGantt', 'Barn Scheduler Gantt');
 
 const EMPTY_WITHDRAWAL_MAP = new Map<string, AnimalWithdrawalEvaluation>();
 const EMPTY_SYNC_OPERATIONS: SyncOperation[] = [];
@@ -369,8 +369,8 @@ export function SpeciesDashboardScreen({
   const [showSpeciesConfigModal, setShowSpeciesConfigModal] = useState(false);
   const [showBulkMigrateModal, setShowBulkMigrateModal] = useState(false);
   const [showBinderPreview, setShowBinderPreview] = useState(false);
-  const [binderOptions, setBinderOptions] = useState<BarnBinderOptions>(() =>
-    buildDefaultBarnBinderOptions(settings)
+  const [binderOptions, setBinderOptions] = useState<BinderOptions>(() =>
+    buildDefaultBinderOptions(settings)
   );
   const [hydratedBinderSnapshot, setHydratedBinderSnapshot] =
     useState<BarnDatabaseSnapshot | null>(null);
@@ -379,7 +379,7 @@ export function SpeciesDashboardScreen({
   >(null);
 
   const openBinderPreview = () => {
-    setBinderOptions(buildDefaultBarnBinderOptions(settings));
+    setBinderOptions(buildDefaultBinderOptions(settings));
     setShowBinderPreview(true);
   };
 
@@ -404,11 +404,11 @@ export function SpeciesDashboardScreen({
     const effectiveSnapshot = binderOptions.includePhotos
       ? hydratedBinderSnapshot ?? snapshot
       : snapshot;
-    return generateSpeciesBarnBinderHtml(effectiveSnapshot, speciesProfile.name, binderOptions);
+    return generateSpeciesBinderHtml(effectiveSnapshot, speciesProfile.name, binderOptions);
   }, [showBinderPreview, snapshot, hydratedBinderSnapshot, speciesProfile.name, binderOptions]);
 
   const binderFileName = useMemo(
-    () => buildBarnBinderFileName(settings.barnName, speciesProfile.name),
+    () => buildBinderFileName(settings.barnName, speciesProfile.name),
     [settings.barnName, speciesProfile.name]
   );
 
@@ -1218,14 +1218,14 @@ export function SpeciesDashboardScreen({
           className="min-h-[40px] px-3.5 py-2 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold hover:opacity-95 inline-flex items-center gap-1.5 whitespace-nowrap"
         >
           <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
-          Printable {speciesProfile.name} Barn Binder
+          Printable {speciesProfile.name} Binder
         </button>
 
         {totalRecordCount > 0 && (
           <button
             type="button"
             onClick={() => onDownloadTimestampedSpeciesBackup(speciesProfile.name, 'manual')}
-            title="Downloads timestamped .ZIP with species JSON, organized photos, and Printable Barn Binder (.HTM)"
+            title="Downloads timestamped .ZIP with species JSON, organized photos, and Printable Binder (.HTM)"
             className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--barn-border)] text-xs font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Download className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
@@ -1385,7 +1385,7 @@ export function SpeciesDashboardScreen({
 
       {showBinderPreview && (
         <PrintPreviewModal
-          title={`${speciesProfile.name} Barn & Herd Binder`}
+          title={`${speciesProfile.name} Binder`}
           filename={binderFileName}
           htmlContent={binderPreviewHtml}
           binderPrintOptions={binderOptions}
@@ -1721,7 +1721,7 @@ export function SpeciesDashboardScreen({
                 </span>
                 <span className="min-w-0">
                   <span className="block text-xs font-bold text-[var(--barn-ink)] leading-tight">
-                    Printable Barn Binder
+                    Printable Binder
                   </span>
                   <span className="block text-[11px] text-[var(--barn-muted)] leading-tight">
                     Print, PDF or .HTM book
@@ -1855,7 +1855,7 @@ export function SpeciesDashboardScreen({
               </span>
               <span className="min-w-0">
                 <span className="block text-xs font-bold text-[var(--barn-ink)] leading-tight">
-                  Printable Barn Binder
+                  Printable Binder
                 </span>
                 <span className="block text-[11px] text-[var(--barn-muted)] leading-tight">
                   Print, PDF or .HTM book
@@ -2393,7 +2393,7 @@ export function SpeciesDashboardScreen({
                       onNavigateHome={() => onNavigate('home')}
                     >
                       <Suspense fallback={<RouteLoadingFallback label="Barn Scheduler Gantt" />}>
-                        <BarnSchedulerGantt
+                        <SchedulerGantt
                           speciesProfile={speciesProfile}
                           animals={animals}
                           tasks={tasks}

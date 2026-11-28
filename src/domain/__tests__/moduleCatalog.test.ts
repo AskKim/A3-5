@@ -10,7 +10,7 @@ import {
   buildModuleCatalog,
   classifyModulePath,
   formatModuleCatalogMarkdown,
-  verifyNoContentNamesInCoreModules,
+  verifyNoContentNamesInReusableModules,
 } from '../moduleCatalog';
 
 function collectNonTestSrcPaths(dir: string, rootDir: string, out: string[] = []): string[] {
@@ -26,8 +26,8 @@ function collectNonTestSrcPaths(dir: string, rootDir: string, out: string[] = []
   return out;
 }
 
-describe('moduleCatalog — Core/Non-Content vs Content-Specific split', () => {
-  it('classifies useBarnStore.ts as content-specific and core/features/utils as core-non-content', () => {
+describe('moduleCatalog — framework vs content-specific split', () => {
+  it('classifies useBarnStore.ts as content-specific and engine/features/utils as engine-non-content', () => {
     const storeEntry = classifyModulePath('src/hooks/useBarnStore.ts');
     expect(storeEntry.bucket).toBe('content-specific');
     expect(storeEntry.subCategory).toBe('state-hook');
@@ -38,44 +38,44 @@ describe('moduleCatalog — Core/Non-Content vs Content-Specific split', () => {
     expect(bridgeEntry.subCategory).toBe('native-wrapper');
 
     const engineEntry = classifyModulePath('src/engine/primitives/crypto.ts');
-    expect(engineEntry.bucket).toBe('core-non-content');
-    expect(engineEntry.subCategory).toBe('core-foundation');
+    expect(engineEntry.bucket).toBe('engine-non-content');
+    expect(engineEntry.subCategory).toBe('engine-foundation');
     expect(engineEntry.extractable).toBe(true);
 
     const featureEntry = classifyModulePath('src/features/ics-calendar/icsBuilder.ts');
-    expect(featureEntry.bucket).toBe('core-non-content');
+    expect(featureEntry.bucket).toBe('engine-non-content');
     expect(featureEntry.subCategory).toBe('non-content-feature');
 
     const utilEntry = classifyModulePath('src/utils/lazyRoute.tsx');
-    expect(utilEntry.bucket).toBe('core-non-content');
+    expect(utilEntry.bucket).toBe('engine-non-content');
     expect(utilEntry.subCategory).toBe('reusable-utility');
   });
 
-  it('splits live workspace src/ files with zero content-specific names in core modules', () => {
+  it('splits live workspace src/ files with zero content-specific names in framework modules', () => {
     const rootDir = process.cwd();
     const srcDir = path.join(rootDir, 'src');
     const paths = collectNonTestSrcPaths(srcDir, rootDir);
     const catalog = buildModuleCatalog(paths, {}, '2026-11-27T00:00:00.000Z');
 
     expect(catalog.totalModules).toBe(paths.length);
-    expect(catalog.coreNonContentCount).toBeGreaterThan(40);
+    expect(catalog.nonContentCount).toBeGreaterThan(40);
     expect(catalog.contentSpecificCount).toBeGreaterThan(50);
-    expect(catalog.coreNonContentCount + catalog.contentSpecificCount).toBe(catalog.totalModules);
-    expect(verifyNoContentNamesInCoreModules(catalog)).toEqual([]);
+    expect(catalog.nonContentCount + catalog.contentSpecificCount).toBe(catalog.totalModules);
+    expect(verifyNoContentNamesInReusableModules(catalog)).toEqual([]);
 
     const md = formatModuleCatalogMarkdown(catalog);
-    expect(md).toContain('## 1. Core / Foundation / Non-Content-Specific Modules');
+    expect(md).toContain('## 1. Reusable Framework / Non-Content-Specific Modules');
     expect(md).toContain('## 2. Content-Specific Modules');
     expect(md).toContain('`src/hooks/useBarnStore.ts`');
     expect(md).toContain('`src/engine/primitives/crypto.ts`');
   });
 
-  it('flags synthetic content-specific core filenames cleanly', () => {
+  it('flags synthetic content-specific framework filenames cleanly', () => {
     const badCatalog = buildModuleCatalog([
       'src/engine/primitives/barnCache.ts',
       'src/features/rabbit-export/exporter.ts',
     ]);
-    const violations = verifyNoContentNamesInCoreModules(badCatalog);
+    const violations = verifyNoContentNamesInReusableModules(badCatalog);
     expect(violations).toHaveLength(2);
     expect(violations[0]).toContain('barnCache.ts');
     expect(violations[1]).toContain('rabbit');

@@ -19,8 +19,8 @@ README before adding a mutation — the split is by concern, not by feature.
 
 - **One hook, one surface.** Components import `useBarnStore` (or a `storeFacades.ts` `Pick` of it);
   they do not import slice internals.
-- **The key set is a contract.** `src/hooks/__tests__/barnStoreContract.keys.json` and
-  `docs/contracts/barn-store-contract.md` freeze it; `npm run verify:contract` fails when a key is
+- **The key set is a contract.** `src/hooks/__tests__/storeContract.keys.json` and
+  `docs/contracts/store-contract.md` freeze it; `npm run verify:contract` fails when a key is
   renamed or removed without a changelog line.
 - **Layer imports.** This layer may import `@engine/*`, `@domain/*`, `src/utils`, `src/app` and
   `src/storage` — never `src/components`.

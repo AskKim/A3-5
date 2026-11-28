@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   applyAnimalNamePrefix,
-  BarnJournalEntry,
+  JournalEntry,
   formatWeight,
   getSpeciesIdentifierLabels,
   MileageLog,
@@ -23,7 +23,7 @@ import {
   exportSpeciesBackupJson,
   generateBarnBackupJsonChunks,
   generateBlankPedigreeHtml,
-  generateEvansHtmPedigree,
+  generateEvansPedigreeHtml,
   generateThermalCageCardHtml,
   mergeBarnSnapshots,
   parseBarnBackupJson,
@@ -149,7 +149,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     });
     const snap = makeEmptySnapshot({ animals: [sire, dam, subj] });
 
-    const html5 = generateEvansHtmPedigree(
+    const html5 = generateEvansPedigreeHtml(
       subj,
       snap.animals,
       snap.speciesProfiles,
@@ -162,7 +162,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     expect(html5).toContain('Champion &lt;Red&gt;');
     expect(html5).toContain('rowspan="16"');
 
-    const html6 = generateEvansHtmPedigree(
+    const html6 = generateEvansPedigreeHtml(
       subj,
       snap.animals,
       snap.speciesProfiles,
@@ -312,7 +312,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     });
     const snap = makeEmptySnapshot({ animals: [subj] });
 
-    const customerHtml = generateEvansHtmPedigree(
+    const customerHtml = generateEvansPedigreeHtml(
       subj,
       snap.animals,
       snap.speciesProfiles,
@@ -332,7 +332,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     expect(customerHtml).toContain('https://oakridge-example.test · (555) 010-2000');
     expect(customerHtml).toContain('Breeder Signature:');
 
-    const noFooterHtml = generateEvansHtmPedigree(
+    const noFooterHtml = generateEvansPedigreeHtml(
       subj,
       snap.animals,
       snap.speciesProfiles,
@@ -359,7 +359,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     const darkThemeSettings = makeSettings({ themeMode: 'dark' });
     const snap = makeEmptySnapshot({ settings: darkThemeSettings, animals: [subj] });
 
-    const pedigreeHtml = generateEvansHtmPedigree(
+    const pedigreeHtml = generateEvansPedigreeHtml(
       subj,
       snap.animals,
       snap.speciesProfiles,
@@ -502,7 +502,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     const profiles = [makeSpeciesProfile('Rabbit')];
     const settings = makeSettings({ barnName: 'Heritage Hutch' });
 
-    const html8 = generateEvansHtmPedigree(subject, animals, profiles, settings, 8, undefined, {
+    const html8 = generateEvansPedigreeHtml(subject, animals, profiles, settings, 8, undefined, {
       colorPreset: 'royal_navy',
       borderStyle: 'double_frame',
       layoutPreset: 'show_certificate',
@@ -695,7 +695,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
 
     const samplePng = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
 
-    const familyHtml = generateEvansHtmPedigree(
+    const familyHtml = generateEvansPedigreeHtml(
       subject,
       [subject, sire, dam],
       [makeSpeciesProfile('Rabbit')],
@@ -716,7 +716,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     expect(familyHtml).toContain('family-strip');
     expect(familyHtml).toContain('anc-photo');
 
-    const iagarbHtml = generateEvansHtmPedigree(
+    const iagarbHtml = generateEvansPedigreeHtml(
       subject,
       [subject, sire, dam],
       [makeSpeciesProfile('Rabbit')],
@@ -763,7 +763,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
       createdAt: '2026-11-12T10:00:00.000Z',
       updatedAt: '2026-11-12T10:00:00.000Z',
     };
-    const je: BarnJournalEntry = {
+    const je: JournalEntry = {
       id: 'je-round-1',
       species: 'Rabbit',
       entryDateIso: '2026-11-12',

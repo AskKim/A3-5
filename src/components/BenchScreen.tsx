@@ -5,7 +5,7 @@
  * PART 1 — FOR HUMANS: The fast entry screen for working down a row of cages: step through animals in order and log chores without leaving the screen.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * "Barn Bench" Fast Sequential Batch Entry Screen (`src/components/BarnBenchScreen.tsx`).
+ * "Barn Bench" Fast Sequential Batch Entry Screen (`src/components/BenchScreen.tsx`).
  *
  * Tap-friendly, cage-row-walkable chore sheet strictly isolated to the active species.
  * Lets breeders walk down a physical barn row logging weights, body condition scores (BCS),
@@ -37,18 +37,18 @@ import {
   buildWithdrawalByAnimalMap,
   evaluateCageAssignmentCapacityWarning,
   evaluateSpeciesCagesOccupancy,
-} from '../domain/barnAlerts';
+} from '../domain/alerts';
 import {
-  BARN_BENCH_BCS_PRESETS,
-  BARN_BENCH_SECTION_ALL,
-  BARN_BENCH_SECTION_UNASSIGNED,
-  BarnBenchBatchEntryDraft,
-  BarnBenchFocusMode,
-  BarnBenchStatusFilter,
-  buildBarnBenchQueue,
+  BENCH_BCS_PRESETS,
+  BENCH_SECTION_ALL,
+  BENCH_SECTION_UNASSIGNED,
+  BenchBatchEntryDraft,
+  BenchFocusMode,
+  BenchStatusFilter,
+  buildBenchQueue,
   extractSpeciesCageSections,
-  findNextBarnBenchIndex,
-} from '../domain/barnBench';
+  findNextBenchIndex,
+} from '../domain/bench';
 import {
   BarnSettings,
   formatReadableDate,
@@ -64,17 +64,17 @@ import {
 import { ActiveSpeciesData } from '../hooks/useBarnStore';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 
-interface BarnBenchScreenProps {
+interface BenchScreenProps {
   activeData: ActiveSpeciesData;
   settings: BarnSettings;
   onCommitEntry: (
-    draft: BarnBenchBatchEntryDraft
+    draft: BenchBatchEntryDraft
   ) => Promise<{ ok: boolean; animalId: string; summary: string[] }>;
   onOpenAnimal: (animalId: string) => void;
   onBackToHub: () => void;
 }
 
-const FOCUS_MODES: ReadonlyArray<{ id: BarnBenchFocusMode; label: string }> = [
+const FOCUS_MODES: ReadonlyArray<{ id: BenchFocusMode; label: string }> = [
   { id: 'all', label: 'All Fields' },
   { id: 'weight', label: 'Weights' },
   { id: 'bcs', label: 'BCS' },
@@ -82,13 +82,13 @@ const FOCUS_MODES: ReadonlyArray<{ id: BarnBenchFocusMode; label: string }> = [
   { id: 'cage_move', label: 'Cage Move' },
 ];
 
-export function BarnBenchScreen({
+export function BenchScreen({
   activeData,
   settings,
   onCommitEntry,
   onOpenAnimal,
   onBackToHub,
-}: BarnBenchScreenProps) {
+}: BenchScreenProps) {
   const { speciesProfile, animals, cages, careLogs, primaryPhotoByAnimalId } = activeData;
   const baseId = useId();
   const weightInputRef = useRef<HTMLInputElement | null>(null);
@@ -105,10 +105,10 @@ export function BarnBenchScreen({
   );
 
   // Queue filter & session preferences
-  const [sectionFilter, setSectionFilter] = useState<string>(BARN_BENCH_SECTION_ALL);
-  const [statusFilter, setStatusFilter] = useState<BarnBenchStatusFilter>('housing');
+  const [sectionFilter, setSectionFilter] = useState<string>(BENCH_SECTION_ALL);
+  const [statusFilter, setStatusFilter] = useState<BenchStatusFilter>('housing');
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [focusMode, setFocusMode] = useState<BarnBenchFocusMode>('all');
+  const [focusMode, setFocusMode] = useState<BenchFocusMode>('all');
   const [autoAdvance, setAutoAdvance] = useState<boolean>(true);
   const [entryDateIso, setEntryDateIso] = useState<string>(() => todayDateIso());
 
@@ -132,7 +132,7 @@ export function BarnBenchScreen({
 
   // Reset species-specific session filters when switching active species
   useEffect(() => {
-    setSectionFilter(BARN_BENCH_SECTION_ALL);
+    setSectionFilter(BENCH_SECTION_ALL);
     setStatusFilter('housing');
     setSearchQuery('');
     setActiveAnimalId(null);
@@ -170,7 +170,7 @@ export function BarnBenchScreen({
 
   const queue = useMemo(
     () =>
-      buildBarnBenchQueue({
+      buildBenchQueue({
         animals,
         cages,
         careLogs,
@@ -318,7 +318,7 @@ export function BarnBenchScreen({
     // still advances smoothly to the next expected animal in the barn row.
     const projectedLoggedIds = new Set<string>(Object.keys(loggedSessionMap));
     projectedLoggedIds.add(currentAnimalId);
-    const nextIndex = findNextBarnBenchIndex({
+    const nextIndex = findNextBenchIndex({
       queue,
       currentIndex,
       loggedAnimalIds: projectedLoggedIds,
@@ -327,7 +327,7 @@ export function BarnBenchScreen({
     const nextTargetAnimalId =
       queue.length > 1 && nextIndex !== currentIndex ? queue[nextIndex]?.animal.id ?? null : null;
 
-    const draft: BarnBenchBatchEntryDraft = {
+    const draft: BenchBatchEntryDraft = {
       animalId: currentAnimalId,
       dateIso: entryDateIso || todayDateIso(),
       weightGrams: parsedWeightGrams > 0 ? parsedWeightGrams : undefined,
@@ -446,13 +446,13 @@ export function BarnBenchScreen({
               onChange={(e) => setSectionFilter(e.target.value)}
               className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs font-medium"
             >
-              <option value={BARN_BENCH_SECTION_ALL}>All Rows &amp; Cages</option>
+              <option value={BENCH_SECTION_ALL}>All Rows &amp; Cages</option>
               {sections.map((sec) => (
                 <option key={sec} value={sec}>
                   Row / Section: {sec}
                 </option>
               ))}
-              <option value={BARN_BENCH_SECTION_UNASSIGNED}>Unassigned Animals Only</option>
+              <option value={BENCH_SECTION_UNASSIGNED}>Unassigned Animals Only</option>
             </select>
           </div>
 
@@ -466,7 +466,7 @@ export function BarnBenchScreen({
             <select
               id={`${baseId}-status-filter`}
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value as BarnBenchStatusFilter)}
+              onChange={(e) => setStatusFilter(e.target.value as BenchStatusFilter)}
               className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs font-medium"
             >
               <option value="housing">All Housed Stock (Active, Junior, Retired)</option>
@@ -590,18 +590,18 @@ export function BarnBenchScreen({
             No {speciesProfile.name} Animals Match This Bench Filter
           </h2>
           <p className="text-xs text-[var(--barn-muted)] max-w-md mx-auto">
-            {sectionFilter !== BARN_BENCH_SECTION_ALL || statusFilter !== 'housing' || searchQuery.trim()
+            {sectionFilter !== BENCH_SECTION_ALL || statusFilter !== 'housing' || searchQuery.trim()
               ? 'Try switching back to All Rows & Cages or clearing your search filter.'
               : `Add active or junior ${speciesProfile.name.toLowerCase()} records in the Herd Registry to start sequential cage-side entry.`}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-            {(sectionFilter !== BARN_BENCH_SECTION_ALL ||
+            {(sectionFilter !== BENCH_SECTION_ALL ||
               statusFilter !== 'housing' ||
               searchQuery.trim()) && (
               <button
                 type="button"
                 onClick={() => {
-                  setSectionFilter(BARN_BENCH_SECTION_ALL);
+                  setSectionFilter(BENCH_SECTION_ALL);
                   setStatusFilter('housing');
                   setSearchQuery('');
                 }}
@@ -773,7 +773,7 @@ export function BarnBenchScreen({
                   </div>
 
                   <div className="grid grid-cols-5 sm:grid-cols-9 gap-1.5" role="group" aria-label="BCS quick presets">
-                    {BARN_BENCH_BCS_PRESETS.map((score) => {
+                    {BENCH_BCS_PRESETS.map((score) => {
                       const active = !customBcsInput.trim() && selectedBcs === score;
                       return (
                         <button

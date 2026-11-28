@@ -112,8 +112,8 @@ function waitForIceGathering(
 export function createGenericLanWebRtcSession<TMessage = unknown>(
   options: GenericLanWebRtcSessionOptions<TMessage>
 ): GenericLanWebRtcController<TMessage> {
-  const channelLabel = options.dataChannelLabel || 'core-lan-sync';
-  const chunkKind = options.chunkKind || 'core-lan-chunk-v1';
+  const channelLabel = options.dataChannelLabel || 'engine-lan-sync';
+  const chunkKind = options.chunkKind || 'engine-lan-chunk-v1';
   const signalPrefixLabel = options.signalPrefixLabel || 'LAN1:...';
   const iceGatherTimeoutMs = options.iceGatherTimeoutMs ?? 2200;
   const chunkSizeChars = options.chunkSizeChars ?? 16384;

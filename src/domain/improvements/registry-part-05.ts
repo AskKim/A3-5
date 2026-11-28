@@ -309,7 +309,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'src/components/AboutModal.tsx',
         requiredSubstrings: [
-          'Community Pedigree',
+          'The Free Pedigree Project',
           '100% On-Device',
           'Zero Telemetry',
           'AGPL-3.0',
@@ -628,7 +628,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'Diagnose and eliminate extreme dev/first-load latency and shrink the initial boot bundle and startup SQLite/IndexedDB waterfall.',
     summary:
-      'Fixes `devLucideDirectImportPlugin()` in `vite.config.ts` to read `lucide-react/dist/esm/lucide-react.mjs` (instead of missing `.js`), eliminating a 2,100+ HTTP module waterfall during Vite dev startup; relocates `CURRENT_BACKUP_SCHEMA_VERSION`, `APP_SCHEMA_BUILD_TAG`, `buildEmptyFallbackSettings`, `buildEmptyShellSnapshot`, `isSampleTestingId`, species testing record counters, and `reconcileCarrierTraitLists` into `src/domain/models.ts` (with backwards-compatible facade re-exports in `backupVault.ts`, `sampleData.ts`, and `carrierGenetics.ts`); switches `barnJournal.ts`, `judgeNotebook.ts`, `mileageTaxLog.ts`, `calendarExport.ts`, `icsBuilder.ts`, `capturedIdeasStore.ts`, `pwaUpdateManager.ts`, `upgradeGate.ts`, `archiveInspector.ts`, `backupStatus.ts`, `storageProtection.ts`, `opfsStorage.ts`, `pedigreeAppWiring.ts`, and `useBarnStore.ts` to lightweight `@engine/*`/`models` imports and dynamic `import(...)` on heavy feature paths (`backupVault`, `syncAndExports`, `barnBinder`, `geneticsEngine`, `sampleData`, `pdfDocumentExtractor`); and parallelizes `initSqlJs(...)` WASM compilation with IndexedDB reads in `webSqliteAdapter.ts`.',
+      'Fixes `devLucideDirectImportPlugin()` in `vite.config.ts` to read `lucide-react/dist/esm/lucide-react.mjs` (instead of missing `.js`), eliminating a 2,100+ HTTP module waterfall during Vite dev startup; relocates `CURRENT_BACKUP_SCHEMA_VERSION`, `APP_SCHEMA_BUILD_TAG`, `buildEmptyFallbackSettings`, `buildEmptyShellSnapshot`, `isSampleTestingId`, species testing record counters, and `reconcileCarrierTraitLists` into `src/domain/models.ts` (with backwards-compatible facade re-exports in `backupVault.ts`, `sampleData.ts`, and `carrierGenetics.ts`); switches `journal.ts`, `judgeNotebook.ts`, `mileageTaxLog.ts`, `calendarExport.ts`, `icsBuilder.ts`, `capturedIdeasStore.ts`, `pwaUpdateManager.ts`, `upgradeGate.ts`, `archiveInspector.ts`, `backupStatus.ts`, `storageProtection.ts`, `opfsStorage.ts`, `pedigreeAppWiring.ts`, and `useBarnStore.ts` to lightweight `@engine/*`/`models` imports and dynamic `import(...)` on heavy feature paths (`backupVault`, `syncAndExports`, `binder`, `geneticsEngine`, `sampleData`, `pdfDocumentExtractor`); and parallelizes `initSqlJs(...)` WASM compilation with IndexedDB reads in `webSqliteAdapter.ts`.',
     files: [
       'vite.config.ts',
       'src/domain/models.ts',
@@ -636,7 +636,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'src/domain/sampleData.ts',
       'src/domain/carrierGenetics.ts',
       'src/domain/calendarExport.ts',
-      'src/domain/barnJournal.ts',
+      'src/domain/journal.ts',
       'src/domain/judgeNotebook.ts',
       'src/domain/mileageTaxLog.ts',
       'src/domain/backupStatus.ts',
@@ -673,7 +673,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         requiredSubstrings: ["import('../domain/backupVault')"],
       },
       {
-        filePath: 'src/domain/barnJournal.ts',
+        filePath: 'src/domain/journal.ts',
         requiredSubstrings: ['@engine/codecs/textFormats'],
       },
       {
@@ -684,7 +684,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     restorePlaybook: [
       'Keep `lucide-react.mjs` fallback order inside `loadLucideIconMap()` in `vite.config.ts`.',
       'Keep lightweight schema/sample/carrier helpers in `src/domain/models.ts` and dynamic imports for heavy domain modules in `webSqliteAdapter.ts`, `opfsStorage.ts`, `pedigreeAppWiring.ts`, and `useBarnStore.ts`.',
-      'Keep direct `@engine/*` subpath imports in `calendarExport.ts`, `barnJournal.ts`, `judgeNotebook.ts`, `mileageTaxLog.ts`, and `icsBuilder.ts`.',
+      'Keep direct `@engine/*` subpath imports in `calendarExport.ts`, `journal.ts`, `judgeNotebook.ts`, `mileageTaxLog.ts`, and `icsBuilder.ts`.',
     ],
   },
   {
@@ -733,7 +733,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         requiredSubstrings: [
           'export function classifyModulePath',
           'export function buildModuleCatalog',
-          'export function verifyNoContentNamesInCoreModules',
+          'export function verifyNoContentNamesInReusableModules',
         ],
       },
       {
@@ -1048,21 +1048,21 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'Make it impossible to lose or rename a store action while `useBarnStore` is split up, without a DOM test harness the project does not have.',
     summary:
-      'The store returns 200 keys through a single context value consumed by every screen, and the repo has no jsdom/testing-library renderer, so no runtime test could catch a dropped action. `barnStoreContract.test.ts` parses the hook\'s returned object literal straight from source and compares its keys against `barnStoreContract.keys.json`. Adding a key is a normal snapshot update; removing or renaming one fails by name until the snapshot and consumers move in the same commit. The parser rejects spread and computed keys so the contract cannot be silently bypassed, and a `MIN_EXPECTED_KEYS` floor stops a parser regression from passing by finding nothing. Proven against a real edit: deleting `deviceId` from the literal fails the test naming `deviceId`. `export type BarnStore = ReturnType<typeof useBarnStore>` gives the same guarantee at the type level.',
+      'The store returns 200 keys through a single context value consumed by every screen, and the repo has no jsdom/testing-library renderer, so no runtime test could catch a dropped action. `storeContract.test.ts` parses the hook\'s returned object literal straight from source and compares its keys against `storeContract.keys.json`. Adding a key is a normal snapshot update; removing or renaming one fails by name until the snapshot and consumers move in the same commit. The parser rejects spread and computed keys so the contract cannot be silently bypassed, and a `MIN_EXPECTED_KEYS` floor stops a parser regression from passing by finding nothing. Proven against a real edit: deleting `deviceId` from the literal fails the test naming `deviceId`. `export type BarnStore = ReturnType<typeof useBarnStore>` gives the same guarantee at the type level.',
     files: [
       'src/hooks/useBarnStore.ts',
-      'src/hooks/__tests__/barnStoreContract.test.ts',
-      'src/hooks/__tests__/barnStoreContract.keys.json',
+      'src/hooks/__tests__/storeContract.test.ts',
+      'src/hooks/__tests__/storeContract.keys.json',
     ],
     invariants: [
       {
-        filePath: 'src/hooks/__tests__/barnStoreContract.test.ts',
-        requiredSubstrings: ['barnStoreContract.keys.json', 'MIN_EXPECTED_KEYS', 'computed key is not allowed'],
+        filePath: 'src/hooks/__tests__/storeContract.test.ts',
+        requiredSubstrings: ['storeContract.keys.json', 'MIN_EXPECTED_KEYS', 'computed key is not allowed'],
         rationale:
           'The contract must keep comparing against its snapshot, keep its sanity floor, and keep refusing spread/computed keys.',
       },
       {
-        filePath: 'src/hooks/__tests__/barnStoreContract.keys.json',
+        filePath: 'src/hooks/__tests__/storeContract.keys.json',
         requiredSubstrings: ['"deviceId"', '"isLoading"'],
         rationale:
           'The snapshot is the record of the public surface; deleting it or trimming it to a stub would let a decomposition drop actions unnoticed.',
@@ -1075,7 +1075,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
     ],
     restorePlaybook: [
-      'When splitting the store, carry the returned keys over unchanged and update `barnStoreContract.keys.json` only in the same commit that changes a consumer.',
+      'When splitting the store, carry the returned keys over unchanged and update `storeContract.keys.json` only in the same commit that changes a consumer.',
       'Never satisfy this contract by adding spread (`...slice`) or computed keys: the parser rejects both on purpose.',
       'Extend this file into the per-slice contract as slices land; the snapshot stays the single source of truth for the public surface.',
     ],
@@ -1631,10 +1631,10 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'Let a screen import only the part of the store it needs, without changing the flat return object that the 200-key contract pins.',
     summary:
-      'Adds `src/hooks/barnStore/storeFacades.ts`: nine `Pick<BarnStore, ...>` facades (shell, animal, photo, backup, sync, species, calendar, husbandry, data) plus identity selectors, so consumers can name the slice they use and a domain-crossing call becomes visible in review. Nothing is added to the store object: the runtime surface, key order and `barnStoreContract.keys.json` are unchanged. `BarnStoreFacadeCoverage` is a compile-time `AssertNever<Exclude<keyof BarnStore, BarnStoreFacadeKeys>>`, so a new store key that no facade claims fails the typecheck instead of drifting. Typecheck and the 3-test contract gate pass unchanged.',
+      'Adds `src/hooks/barnStore/storeFacades.ts`: nine `Pick<BarnStore, ...>` facades (shell, animal, photo, backup, sync, species, calendar, husbandry, data) plus identity selectors, so consumers can name the slice they use and a domain-crossing call becomes visible in review. Nothing is added to the store object: the runtime surface, key order and `storeContract.keys.json` are unchanged. `BarnStoreFacadeCoverage` is a compile-time `AssertNever<Exclude<keyof BarnStore, BarnStoreFacadeKeys>>`, so a new store key that no facade claims fails the typecheck instead of drifting. Typecheck and the 3-test contract gate pass unchanged.',
     files: [
       'src/hooks/barnStore/storeFacades.ts',
-      'src/hooks/__tests__/barnStoreContract.keys.json',
+      'src/hooks/__tests__/storeContract.keys.json',
     ],
     invariants: [
       {
@@ -1649,7 +1649,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'The coverage assertion is the whole point: without it the facades silently fall behind the store and stop describing the surface.',
       },
       {
-        filePath: 'src/hooks/__tests__/barnStoreContract.keys.json',
+        filePath: 'src/hooks/__tests__/storeContract.keys.json',
         requiredSubstrings: ['addOptimizedAnimalPhotos'],
         rationale:
           'The contract snapshot must stay byte-identical through facade work — facades are type-level and may never add, rename or reorder a key.',
@@ -2130,7 +2130,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     files: [
       'src/components/ImportExportHubScreen.tsx',
       'src/hooks/barnStore/useSyncConflictResolution.ts',
-      'docs/contracts/barn-store-contract.md',
+      'docs/contracts/store-contract.md',
     ],
     invariants: [
       {
@@ -2160,15 +2160,15 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'The contract test froze the key set but said nothing about why it changed, so a snapshot edit could land with no explanation beyond the diff.',
     summary:
-      'Milestone 6, first half: `npm run verify:contract` compares `barnStoreContract.keys.json` against `docs/contracts/barn-store-contract.md`. The doc must declare the current key count and the snapshot’s SHA-256, and carry at least one dated changelog entry; any silent snapshot edit fails with a message naming the mismatch and telling you to add the line and update both. Added to `npm run verify`, so it runs with the rest of the gates. The changelog starts with the 200-key freeze and the 201st key added for bulk conflict resolution.',
+      'Milestone 6, first half: `npm run verify:contract` compares `storeContract.keys.json` against `docs/contracts/store-contract.md`. The doc must declare the current key count and the snapshot’s SHA-256, and carry at least one dated changelog entry; any silent snapshot edit fails with a message naming the mismatch and telling you to add the line and update both. Added to `npm run verify`, so it runs with the rest of the gates. The changelog starts with the 200-key freeze and the 201st key added for bulk conflict resolution.',
     files: [
       'scripts/verify-contract-changelog.ts',
-      'docs/contracts/barn-store-contract.md',
+      'docs/contracts/store-contract.md',
       'package.json',
     ],
     invariants: [
       {
-        filePath: 'docs/contracts/barn-store-contract.md',
+        filePath: 'docs/contracts/store-contract.md',
         requiredSubstrings: ['## Changelog', '- Keys: 200', '- SHA-256:'],
         rationale:
           'The doc is the gate’s only input; without the declared count, hash and a changelog section the gate has nothing to compare.',
@@ -2895,7 +2895,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'After the Alpha 3 slice work, the docs no longer described the tree: README/CONTRIBUTING/CLAUDE listed a six-gate verification suite that had grown to ten, ARCHITECTURE still pointed at the pre-split registry path, the module folders with the most new structure (engine, features, storage, barn-store slices, scripts, improvements) had no README, and the registry part headers claimed 85 entries when part 05 alone held 59.',
     summary:
-      'Adds `docs/README.md` (documentation index plus generated-file rules), `scripts/README.md` (every gate, allowlist, build dependency and failure meaning), and layer READMEs for `src/engine`, `src/features`, `src/storage`, `src/hooks/barnStore` and `src/domain/improvements`. Corrects the verification and registry paths in `README.md`, `CONTRIBUTING.md`, `CLAUDE.md`, `ARCHITECTURE.md`, `docs/ARCHITECTURE_GUIDE.md` and `AGENTS.md`; points the CI description at the gates `ci.yml` actually runs; rewrites the contradictory iOS placeholder README to defer to the Apple contracts; appends a dated delta to `EXTRACTION_INVENTORY.md` instead of rewriting its audit; and fixes the five registry part-module headers plus the restore-orchestrator license header order (it sat below an import). Adds JSDoc to the rev-keyed species selectors, the React-free store ports and the restore payload/deps contracts. A second pass documents the highest-traffic modules by import count: `models.ts` (202 importers), `inputSanitization`, `syncAndExports`, `syncOutbox`, `pedigreeCalculator`, `imageOptimizationSpec`, `backupVault`, `geneticsEngine`, `carrierGenetics`, `showResults`, `barnAlerts`, `deviceCapability` and `backupArchive` in the domain; `storageProtection`, `crashLogger`, `storageProbes`, `deviceCapabilityDetector`, `webImageOptimizer` and `offThreadWorkerClient` in storage; and `webFileActions`, `useAsyncSubmitLock` and `useAccessibleDialog` in utils.',
+      'Adds `docs/README.md` (documentation index plus generated-file rules), `scripts/README.md` (every gate, allowlist, build dependency and failure meaning), and layer READMEs for `src/engine`, `src/features`, `src/storage`, `src/hooks/barnStore` and `src/domain/improvements`. Corrects the verification and registry paths in `README.md`, `CONTRIBUTING.md`, `CLAUDE.md`, `ARCHITECTURE.md`, `docs/ARCHITECTURE_GUIDE.md` and `AGENTS.md`; points the CI description at the gates `ci.yml` actually runs; rewrites the contradictory iOS placeholder README to defer to the Apple contracts; appends a dated delta to `EXTRACTION_INVENTORY.md` instead of rewriting its audit; and fixes the five registry part-module headers plus the restore-orchestrator license header order (it sat below an import). Adds JSDoc to the rev-keyed species selectors, the React-free store ports and the restore payload/deps contracts. A second pass documents the highest-traffic modules by import count: `models.ts` (202 importers), `inputSanitization`, `syncAndExports`, `syncOutbox`, `pedigreeCalculator`, `imageOptimizationSpec`, `backupVault`, `geneticsEngine`, `carrierGenetics`, `showResults`, `alerts`, `deviceCapability` and `backupArchive` in the domain; `storageProtection`, `crashLogger`, `storageProbes`, `deviceCapabilityDetector`, `webImageOptimizer` and `offThreadWorkerClient` in storage; and `webFileActions`, `useAsyncSubmitLock` and `useAccessibleDialog` in utils.',
     files: [
       'README.md',
       'CONTRIBUTING.md',
@@ -2929,7 +2929,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'src/domain/geneticsEngine.ts',
       'src/domain/carrierGenetics.ts',
       'src/domain/showResults.ts',
-      'src/domain/barnAlerts.ts',
+      'src/domain/alerts.ts',
       'src/domain/deviceCapability.ts',
       'src/domain/backupArchive.ts',
       'src/storage/storageProtection.ts',
@@ -2953,7 +2953,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'docs/README.md',
-        requiredSubstrings: ['barn-store-contract.md', 'src/hooks/barnStore/README.md', 'regen:ledgers'],
+        requiredSubstrings: ['store-contract.md', 'src/hooks/barnStore/README.md', 'regen:ledgers'],
         rationale:
           'The index is only useful if it reaches the contract, the module maps and the generated-file rule.',
       },
@@ -3537,7 +3537,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'src/components/PWAInstallButton.tsx',
       'src/components/DeviceCapabilityCard.tsx',
       'src/components/UnifiedBackupVaultPanel.tsx',
-      'src/components/BarnSchedulerGantt.tsx',
+      'src/components/SchedulerGantt.tsx',
       'src/components/CloudAppFolderSyncPanel.tsx',
       'src/components/HealthReferencePanel.tsx',
       'src/components/SettingsAndSyncScreen.tsx',
@@ -3697,7 +3697,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       '`useBarnStore` was still a 6,743-line function with no internal seam, so a change to the species editor paid the cost of the whole file and every branch touched the same merge surface. The species save was the largest self-contained workflow left in it (209 lines) and the one with the most branchy rename cascade inside.',
     summary:
-      '`src/hooks/barnStore/useSpeciesProfileActions.ts` now owns `saveSpeciesProfile`: a React-free `saveSpeciesProfileAction(deps, profile)` plus a `useSpeciesProfileActions(deps)` wrapper that memoises on the same scalar dependencies the inline callback used. The slice takes the adapter lazily through `getAdapter()` (the ref is still empty while the store boots), receives `nowIsoUtc` instead of importing the storage clock, and imports only the domain normalisers it needs. `useBarnStore.ts` drops from 6,743 to 6,556 lines and keeps assembling the same 200-key return literal, so `barnStoreContract.keys.json` is untouched. Four new tests cover the plain save, the rename cascade (one snapshot replace that moves animals/settings and re-keys dismissed groups), creation of a new profile, and the persistence-failure path.',
+      '`src/hooks/barnStore/useSpeciesProfileActions.ts` now owns `saveSpeciesProfile`: a React-free `saveSpeciesProfileAction(deps, profile)` plus a `useSpeciesProfileActions(deps)` wrapper that memoises on the same scalar dependencies the inline callback used. The slice takes the adapter lazily through `getAdapter()` (the ref is still empty while the store boots), receives `nowIsoUtc` instead of importing the storage clock, and imports only the domain normalisers it needs. `useBarnStore.ts` drops from 6,743 to 6,556 lines and keeps assembling the same 200-key return literal, so `storeContract.keys.json` is untouched. Four new tests cover the plain save, the rename cascade (one snapshot replace that moves animals/settings and re-keys dismissed groups), creation of a new profile, and the persistence-failure path.',
     files: [
       'src/hooks/barnStore/useSpeciesProfileActions.ts',
       'src/hooks/useBarnStore.ts',
@@ -3716,7 +3716,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'The species save must stay in its own slice; the hook is a composer and must not take the rename cascade back inline.',
       },
       {
-        filePath: 'src/hooks/__tests__/barnStoreContract.keys.json',
+        filePath: 'src/hooks/__tests__/storeContract.keys.json',
         requiredSubstrings: ['saveSpeciesProfile'],
         rationale:
           'The public key stays part of the frozen 200-key surface even though its implementation now lives in barnStore/.',
@@ -3724,7 +3724,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
     restorePlaybook: [
       'Keep `speciesProfileAction` React-free and pass adapter access as `getAdapter()`; the adapter ref is null during the first render.',
-      'Do not move the `return {` literal out of `useBarnStore` in the same change as a slice move — `barnStoreContract.test.ts` locates it by text and would report a missing literal instead of a diff.',
+      'Do not move the `return {` literal out of `useBarnStore` in the same change as a slice move — `storeContract.test.ts` locates it by text and would report a missing literal instead of a diff.',
       'Run the contract test and `npm run verify` after any species rename change; the cascade must still happen in one `replaceSnapshot`.',
     ],
   },
@@ -3739,7 +3739,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'After the slice work, `useBarnStore` was still one unbroken 6.5k-line function: a reader had no way to see the seams while scrolling, and the frozen 200-key return literal still carried four closures (`clearStatusMessage`, `clearErrorMessage`, `dismissImportConflictAlert`, `locateConflictsInHerd`) instead of listing the keys a slice already built.',
     summary:
-      'Twenty-four banner headings now mark the hook body from the store shell through persistence, startup, calendar delivery, routing, species, animals, adapters, breeding, care logs, shows/feed, ledger, sync, restores, diagnostics and the public surface. The four inline arrows moved to `src/hooks/barnStore/storeNoticeActions.ts` as `createStoreNoticeActions` / `createLocateConflictsInHerd` factories memoised in the hook, so the return literal lists them as keys while `barnStoreContract.keys.json` stays byte-identical. `completeReservationSale` (160 lines, four entity writes in one queue slot) moved to `src/hooks/barnStore/useReservationSale.ts` with a React-free action and a `useReservationSale` wrapper; the hook is now 6,523 lines. Three notice tests and three sale tests pin the moved behaviour.',
+      'Twenty-four banner headings now mark the hook body from the store shell through persistence, startup, calendar delivery, routing, species, animals, adapters, breeding, care logs, shows/feed, ledger, sync, restores, diagnostics and the public surface. The four inline arrows moved to `src/hooks/barnStore/storeNoticeActions.ts` as `createStoreNoticeActions` / `createLocateConflictsInHerd` factories memoised in the hook, so the return literal lists them as keys while `storeContract.keys.json` stays byte-identical. `completeReservationSale` (160 lines, four entity writes in one queue slot) moved to `src/hooks/barnStore/useReservationSale.ts` with a React-free action and a `useReservationSale` wrapper; the hook is now 6,523 lines. Three notice tests and three sale tests pin the moved behaviour.',
     files: [
       'src/hooks/useBarnStore.ts',
       'src/hooks/barnStore/storeNoticeActions.ts',
@@ -3760,7 +3760,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'The notice closures and the sale workflow must stay in their slices; recreating them inline would put the `return {` literal back in the business of building behaviour.',
       },
       {
-        filePath: 'src/hooks/__tests__/barnStoreContract.keys.json',
+        filePath: 'src/hooks/__tests__/storeContract.keys.json',
         requiredSubstrings: ['clearStatusMessage', 'locateConflictsInHerd', 'completeReservationSale'],
         rationale:
           'These keys survived a move of their implementation, which is exactly what the frozen snapshot is there to prove.',
@@ -4113,7 +4113,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/domain/improvementRegistry.ts',
-        requiredSubstrings: ["'src/App.tsx': '0906bc56"],
+        requiredSubstrings: ["'src/App.tsx': '8a13c4e8"],
         rationale:
           'The boot-entry lock only protects the shell while its checksum matches the file; a shell edit that forgets to regenerate this line fails the boot-lock test.',
       },
@@ -4347,7 +4347,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/engine/storage/__tests__/lanWebRtcTransport.test.ts',
-        requiredSubstrings: ['FakePeerConnection', 'core-lan-chunk-v1', 'LAN DataChannel is not open yet'],
+        requiredSubstrings: ['FakePeerConnection', 'engine-lan-chunk-v1', 'LAN DataChannel is not open yet'],
         rationale:
           'The handshake, the chunk framing and the not-open guard are the transport contract; without them the tests would only prove the module imports.',
       },
@@ -4548,10 +4548,10 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'The drag-and-drop Gantt timeline sat at zero coverage: it is the only place a breeder nudges chore dates, applies smart escalations and reconciles a LAN outbox, and a regression there would look like chores silently moving or vanishing.',
     summary:
-      'Adds `barnSchedulerGantt.render.test.tsx`, mounting the real component against the predefined sample barn: the empty-filter copy, timeline bars with the click-to-inspect panel, `Move +1d` reschedule with its shifted due date, Done/Reopen and delete calls, a Low-priority five-day-late nestbox chore that escalates to High so the banner and `Apply N Smart Escalations` run, the 14/21/30-day window and grouping toggles, unresolved outbox collisions with keep/use-other/dismiss callbacks, a malformed manual delta rejected with an alert and a valid one merged through `onReconcileOutboxOps`, and the no-WebRTC fallback copy. Coverage goes 0% → 46.8%, totals to 63.46/53.35/49.67/65.03, so the global floors move to 62/52/48/64 and components to 36/29/24/38.',
+      'Adds `schedulerGantt.render.test.tsx`, mounting the real component against the predefined sample barn: the empty-filter copy, timeline bars with the click-to-inspect panel, `Move +1d` reschedule with its shifted due date, Done/Reopen and delete calls, a Low-priority five-day-late nestbox chore that escalates to High so the banner and `Apply N Smart Escalations` run, the 14/21/30-day window and grouping toggles, unresolved outbox collisions with keep/use-other/dismiss callbacks, a malformed manual delta rejected with an alert and a valid one merged through `onReconcileOutboxOps`, and the no-WebRTC fallback copy. Coverage goes 0% → 46.8%, totals to 63.46/53.35/49.67/65.03, so the global floors move to 62/52/48/64 and components to 36/29/24/38.',
     files: [
       'vitest.config.ts',
-      'src/components/__tests__/barnSchedulerGantt.render.test.tsx',
+      'src/components/__tests__/schedulerGantt.render.test.tsx',
       'src/domain/improvements/registry-part-05.ts',
       'IMPROVEMENTS.md',
     ],
@@ -4563,7 +4563,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'A later entry pins the current numbers, so this one only guards the shape: the per-area thresholds must keep existing, or the Gantt suite could be deleted while the global gate still passed.',
       },
       {
-        filePath: 'src/components/__tests__/barnSchedulerGantt.render.test.tsx',
+        filePath: 'src/components/__tests__/schedulerGantt.render.test.tsx',
         requiredSubstrings: [
           "role=\"button\"",
           'Apply 1 Smart Escalation',
@@ -4624,10 +4624,10 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'IMP-169 covered the Gantt grid but left its pointer path untested: dragging a bar, resizing its start edge and arrow-key nudging are the gestures that actually write new chore dates, and a sign error there would move work silently.',
     summary:
-      'Extends `barnSchedulerGantt.render.test.tsx` with the pointer and keyboard path: a two-column drag commits `onRescheduleTask` with both dates shifted two days, a same-day drag and a cancelled drag commit nothing, dragging the bar separator resizes the start edge by one day while the due date stays put, arrow keys nudge one day each way, and a chore with an unusable date lands in the unscheduled strip where `Schedule Today` reschedules it to today. Gantt coverage goes 46.8% → 64.5% (branches 70%, functions 61%), so the component statement floor moves to 37.',
+      'Extends `schedulerGantt.render.test.tsx` with the pointer and keyboard path: a two-column drag commits `onRescheduleTask` with both dates shifted two days, a same-day drag and a cancelled drag commit nothing, dragging the bar separator resizes the start edge by one day while the due date stays put, arrow keys nudge one day each way, and a chore with an unusable date lands in the unscheduled strip where `Schedule Today` reschedules it to today. Gantt coverage goes 46.8% → 64.5% (branches 70%, functions 61%), so the component statement floor moves to 37.',
     files: [
       'vitest.config.ts',
-      'src/components/__tests__/barnSchedulerGantt.render.test.tsx',
+      'src/components/__tests__/schedulerGantt.render.test.tsx',
       'src/domain/improvements/registry-part-05.ts',
       'IMPROVEMENTS.md',
     ],
@@ -4639,7 +4639,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'A later entry pins the current numbers, so this one only guards the shape: the per-area thresholds must keep existing, or the pointer-coverage tests could be deleted while the global gate still passed.',
       },
       {
-        filePath: 'src/components/__tests__/barnSchedulerGantt.render.test.tsx',
+        filePath: 'src/components/__tests__/schedulerGantt.render.test.tsx',
         requiredSubstrings: ['COLUMN_PX', 'pointerCancel', "getByRole('separator')"],
         rationale:
           'The pixel-to-column constant, the cancel branch and the resize separator are the three pieces that make the drag tests exercise real commit logic instead of a click.',
@@ -4662,15 +4662,15 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'The Gantt drawer mounts the whole LAN pairing UI — offer code, answer code, connect, push outbox, shared folder — but every one of those handlers was unreachable in tests because jsdom has no WebRTC, so a mis-wired argument would have shipped silently.',
     summary:
-      'Adds `barnSchedulerGanttLan.render.test.tsx`, mocking the `p2pLanChannel` port and driving the drawer: generating an offer passes the device id and shows the token, a rejected offer shows its error instead of a code, a pasted host offer produces the answer code, Connect refuses with no session and then completes a real one, Push Outbox is absent until the link reports connected and then sends the delta (with send failures surfaced), a picked sync folder reads peer files and merges them through `onReconcileOutboxOps`, and unmounting closes the session. Gantt coverage goes 64.5% → 85.1% (branches 79%); totals 63.79/53.55/49.98/65.38, inside the existing floors, so no ratchet is needed.',
+      'Adds `schedulerGanttLan.render.test.tsx`, mocking the `p2pLanChannel` port and driving the drawer: generating an offer passes the device id and shows the token, a rejected offer shows its error instead of a code, a pasted host offer produces the answer code, Connect refuses with no session and then completes a real one, Push Outbox is absent until the link reports connected and then sends the delta (with send failures surfaced), a picked sync folder reads peer files and merges them through `onReconcileOutboxOps`, and unmounting closes the session. Gantt coverage goes 64.5% → 85.1% (branches 79%); totals 63.79/53.55/49.98/65.38, inside the existing floors, so no ratchet is needed.',
     files: [
-      'src/components/__tests__/barnSchedulerGanttLan.render.test.tsx',
+      'src/components/__tests__/schedulerGanttLan.render.test.tsx',
       'src/domain/improvements/registry-part-05.ts',
       'IMPROVEMENTS.md',
     ],
     invariants: [
       {
-        filePath: 'src/components/__tests__/barnSchedulerGanttLan.render.test.tsx',
+        filePath: 'src/components/__tests__/schedulerGanttLan.render.test.tsx',
         requiredSubstrings: [
           "vi.mock('../../app/ports/p2pLanChannel'",
           'Paste host Offer code',
@@ -5186,7 +5186,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
     ],
     restorePlaybook: [
-      'The Gantt child is mocked at `../BarnSchedulerGantt`: the boundary under test is the lazy/Suspense wrapper handing it the hub task list, and the scheduler has its own suites.',
+      'The Gantt child is mocked at `../SchedulerGantt`: the boundary under test is the lazy/Suspense wrapper handing it the hub task list, and the scheduler has its own suites.',
       'jsdom has no layout engine, so `Element.prototype.scrollIntoView` is stubbed once for the calendar-highlight test instead of wrapping it in a cast.',
       'The feed block heading is `Feed Inventory & Lot Ledger (n)` while its reorder group says `Feed & Lot Ledger` — address the section by the heading and the arrows by the group label.',
       'Two `Add Testing Data` buttons exist on an empty hub (the ready card and the settings section); take the first rather than assuming a unique name.',
@@ -5849,6 +5849,754 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'If the editor or `tsc` reports errors that only appear under the newer types, fix the call site; do not pin the types back below 26 unless the runtime is also downgraded.',
       'This is a devDependency only: it never ships in `dist/`, so a failed bump cannot affect the published PWA.',
       'Re-run `tsc --noEmit`, `npm test` and `npm run build` after any further types change; the suite is the brake, not the changelog.',
+    ],
+  },
+  {
+    id: 'IMP-197',
+    title: 'Rename the App to The Free Pedigree Project',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'The project was renamed, so every place the old display name appeared — app UI, page title and social metadata, About dialog, settings, exports, docs and the Android store listing — had to read The Free Pedigree Project instead.',
+    summary:
+      'Replaces every human-readable occurrence of the old name (and its "Project" form) with The Free Pedigree Project across 70 tracked files: `index.html` title/social tags/JSON-LD/fallback copy, `src/App.tsx` update and home-screen prompts, `AboutModal`, the settings and help copy, `appConfig.interface.ts` default `appName`, print/export document titles, ICS calendar names, `public/404.html`, `metadata.json`, `package.json`, README/ARCHITECTURE/ROADMAP/CHANGELOG/CONTRIBUTING/MODULES/EXTRACTION_INVENTORY, the fastlane description and changelogs, the archived prompt snapshots and AI Studio exports, and the release workflow title template. Persisted identifiers were left alone in this pass — IndexedDB names, Web Locks and file format tags are data contracts — and IMP-199 moved them afterwards with a copy-on-first-open migration and legacy tag acceptance. Both boot-locked files changed, so `BOOT_ENTRY_LOCK_CHECKSUMS` was regenerated for `src/App.tsx` and `index.html`, and both ledgers were re-rendered from their registries.',
+    files: [
+      'index.html',
+      'src/App.tsx',
+      'src/app/appConfig.interface.ts',
+      'src/components/AboutModal.tsx',
+      'public/404.html',
+      'metadata.json',
+      'package.json',
+      'README.md',
+      'AGENTS.md',
+      'fastlane/metadata/android/en-US/full_description.txt',
+      'src/domain/improvementRegistry.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'index.html',
+        requiredSubstrings: [
+          '<title>The Free Pedigree Project',
+          '"name": "The Free Pedigree Project"',
+          '<meta property="og:site_name" content="The Free Pedigree Project" />',
+        ],
+        forbiddenSubstrings: ['Community Pedigree'],
+        rationale:
+          'The page title and social tags are what search engines, link previews and the installed PWA show, so the new name has to be there and the old one must not creep back in a later template refresh.',
+      },
+      {
+        filePath: 'src/app/appConfig.interface.ts',
+        requiredSubstrings: ["appName: overrides?.appName ?? 'The Free Pedigree Project'"],
+        rationale:
+          'This is the single default every screen, export and about dialog reads the app name from; a stale default would rename the app everywhere at once.',
+      },
+      {
+        filePath: 'src/components/AboutModal.tsx',
+        requiredSubstrings: ['The Free Pedigree Project'],
+        rationale:
+          'The About dialog is the in-app identity statement a breeder sees when checking the version, so it must carry the current name.',
+      },
+      {
+        filePath: 'public/404.html',
+        requiredSubstrings: ['The Free Pedigree Project - GitHub Pages SPA Fallback'],
+        rationale:
+          'The Pages fallback page is the second surface the name appears on, and the improvement registry pins this exact banner as a drift check.',
+      },
+      {
+        filePath: 'src/storage/sqliteIdbPersistence.ts',
+        requiredSubstrings: [
+          "IDB_DB_NAME = 'pedigree_local_db'",
+          "LEGACY_IDB_DB_NAME = 'community_pedigree_local_db'",
+        ],
+        rationale:
+          'Both names must stay paired: the canonical name is what the app opens, and the legacy name is what `resolveMigratedIndexedDbName` copies from on first use (IMP-199). Dropping either one either shows an empty herd or loses the rescue copy.',
+      },
+    ],
+    restorePlaybook: [
+      'Search for the old display name with `grep -rIn "Community Pedigree" --exclude-dir=node_modules --exclude-dir=dist .`; a hit means the rename regressed and the owning file needs the new name again.',
+      'Never rename a persisted identifier by editing its literal: a database rename needs `resolveMigratedIndexedDbName` plus a legacy constant (IMP-199), and a format tag needs the old spelling kept in the reader — backups from before the rename must still import.',
+      'If `src/App.tsx` or `index.html` is edited again, regenerate its SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` in the same commit or the boot-lock test fails.',
+    ],
+  },
+  {
+    id: 'IMP-198',
+    title: 'Clear the Old Brand From Identifiers, Metadata and Download Names',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'A sweep for the old name turned up four places the rename missed because the string was not a clean "Community Pedigree": a JSX sentence split across two lines, an iCalendar producer id with no space, the app slug, and the filenames and folder-picker ids the browser shows the user.',
+    summary:
+      'Fixes the Development screen probe sentence that wrapped mid-name and renames the iCalendar `prodId` to `-//The Free Pedigree Project//BarnTasks//EN` (later clipped to `-//pedigree//calendar//EN` in IMP-203). The download names a user actually sees keep the full brand (`free-pedigree-starter-template.csv`, `free-pedigree-<species>-template.csv`), while the two File System Access picker ids the browser only remembers internally are `pedigree-vet-pdfs` and `pedigree-backup-sync` (IMP-200). No persisted data format changes here: the stored format tags and IndexedDB database names still carry the old spelling so existing herds and backups keep working, and that migration is a separate decision.',
+    files: [
+      'src/components/DevelopmentScreen.tsx',
+      'src/app/pedigreeAppWiring.ts',
+      'src/app/appConfig.interface.ts',
+      'src/domain/importers/csvStarterTemplate.ts',
+      'src/storage/vetDocsFolder.ts',
+      'src/storage/localSyncChannels.ts',
+      'src/domain/__tests__/modularLayerArchitecture.test.ts',
+      'src/domain/__tests__/binder.test.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/components/DevelopmentScreen.tsx',
+        requiredSubstrings: ['used by The Free'],
+        forbiddenSubstrings: ['APIs used by Community'],
+        rationale:
+          'This sentence is why the sweep was needed: the name was split over two JSX lines, so a line-based rename walked past it. The forbidden token catches the exact shape coming back.',
+      },
+      {
+        filePath: 'src/app/pedigreeAppWiring.ts',
+        requiredSubstrings: ["-//pedigree//calendar//EN"],
+        forbiddenSubstrings: ['-//The Free Pedigree Project//BarnTasks//EN'],
+        rationale:
+          'The iCalendar producer id is the one brand string with no space in it, so both a text search and a naive replace missed it. IMP-203 clipped it the rest of the way to `pedigree`, and the old spelling stays forbidden so the content name cannot return.',
+      },
+      {
+        filePath: 'src/app/appConfig.interface.ts',
+        requiredSubstrings: ["appId: overrides?.appId ?? 'pedigree'"],
+        rationale:
+          'The app slug is an internal identity that no screen renders, so it is clipped to `pedigree` instead of carrying a product name (IMP-200).',
+      },
+      {
+        filePath: 'src/domain/importers/csvStarterTemplate.ts',
+        requiredSubstrings: ["'free-pedigree-starter-template.csv'"],
+        rationale:
+          'A starter template lands in the user downloads folder under this name, so it is public branding rather than an internal id — the class of identifier IMP-200 deliberately leaves carrying the product name.',
+      },
+      {
+        filePath: 'src/storage/vetDocsFolder.ts',
+        requiredSubstrings: ["'pedigree-vet-pdfs'"],
+        rationale:
+          'The File System Access picker id is only a key the browser remembers, never text on screen, so it takes the short `pedigree-` clip (IMP-200).',
+      },
+    ],
+    restorePlaybook: [
+      'Search for the old brand with `grep -rIn "community" --include=*.ts --include=*.tsx src` and classify each hit before renaming: brand strings belong to this entry, the ordinary word (community-service notes, community watch, GitHub community operations) does not.',
+      'Do not rename the persisted format tags or IndexedDB database names as part of a display rename; old backups carry the old tags and old installs hold the old database names. That move is IMP-199, and it is only safe because of the legacy constants and the copy migration it added.',
+      'The picker ids (`pedigree-vet-pdfs`, `pedigree-backup-sync`) are internal: changing one only makes the browser forget which folder was chosen last, because the stored directory handle is keyed separately, so existing grants keep working.',
+    ],
+  },
+  {
+    id: 'IMP-199',
+    title: 'Move Persisted Storage and Export Names to the New Brand',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'The rename deliberately stopped at the display layer, so the app still opened databases called `community_pedigree_*` and wrote backups headed `community-pedigree-*`. The owner asked for those to carry the new name too, without an existing herd ever looking empty and without an old backup or sync file failing to import.',
+    summary:
+      'Renames the persisted storage and export contracts the old brand was still written into, with compatibility at every read path. The five IndexedDB databases (herd data, sync outbox, captured ideas, diagnostics, rolling backups) open under `pedigree_*` names after a one-shot copy in `src/storage/indexedDbMigration.ts`: every store is recreated with the same key path, `autoIncrement` and indexes, records move in a single all-or-nothing transaction, the legacy database stays on disk for one release as a rescue copy, a failed copy deletes the half-created target and keeps reading the legacy name for that session, and the `pedigree_idb_migration_v1` Web Lock stops two tabs copying at once. Web Locks, the cross-tab `BroadcastChannel` name and the WebRTC data-channel label are renamed outright because they are session-scoped and hold no data. Fifteen file format tags move to `pedigree-*`, and `src/domain/formatTags.ts` plus per-constant legacy aliases keep accepting the pre-rename spelling on import, so older backups, vaults, delta files, photo archives, support bundles and passphrase-encrypted envelopes still open. The iCalendar UID domain and the Google Calendar event-id salt were left alone here because they are identity keys; IMP-200 renames them in one deliberate step, which is only safe while no install has synced a calendar.',
+    files: [
+      'src/storage/indexedDbMigration.ts',
+      'src/storage/__tests__/indexedDbMigration.test.ts',
+      'src/domain/formatTags.ts',
+      'src/storage/sqliteIdbPersistence.ts',
+      'src/storage/localSyncChannels.ts',
+      'src/storage/capturedIdeasStore.ts',
+      'src/storage/crashLogger.ts',
+      'src/storage/storageProtection.ts',
+      'src/storage/cloudAppFolderSync.ts',
+      'src/storage/p2pLanChannel.ts',
+      'src/storage/opfsStorage.ts',
+      'src/domain/backupVault.ts',
+      'src/domain/backupArchive.ts',
+      'src/domain/encryptedExport.ts',
+      'src/domain/syncAndExports.ts',
+      'src/domain/syncOutbox.ts',
+      'src/domain/cloudAppFolderSync.ts',
+      'src/domain/supportBundle.ts',
+      'src/domain/suggestionsBacklog.ts',
+      'src/domain/promptRegistry.ts',
+      'src/domain/improvementRegistry.ts',
+      'src/domain/p2pSyncProtocol.ts',
+      'src/features/backup-vault/portableVault.ts',
+      'src/app/pedigreeAppWiring.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/storage/indexedDbMigration.ts',
+        requiredSubstrings: [
+          "INDEXED_DB_MIGRATION_LOCK_NAME = 'pedigree_idb_migration_v1'",
+          'await deleteDatabaseQuietly(idb, canonicalName);',
+          'return legacyName;',
+        ],
+        rationale:
+          'The lock serialises two tabs, deleting the target after a failed copy keeps the next boot able to retry, and returning the legacy name is what stops a failed migration from presenting an empty herd.',
+      },
+      {
+        filePath: 'src/storage/sqliteIdbPersistence.ts',
+        requiredSubstrings: [
+          "IDB_DB_NAME = 'pedigree_local_db'",
+          "LEGACY_IDB_DB_NAME = 'community_pedigree_local_db'",
+          'resolveMigratedIndexedDbName',
+        ],
+        rationale:
+          'The herd database is the one rename that can look like total data loss, so the canonical name, the legacy name and the migration call must all three stay.',
+      },
+      {
+        filePath: 'src/domain/formatTags.ts',
+        requiredSubstrings: ["LEGACY_FORMAT_TAG_PREFIX = 'community-pedigree-'", 'formatTagMatches'],
+        rationale:
+          'Readers accept the pre-rename tag through this one helper, so a backup exported before the rename still imports instead of failing a format check.',
+      },
+      {
+        filePath: 'src/domain/encryptedExport.ts',
+        requiredSubstrings: [
+          "LEGACY_ENCRYPTED_ENVELOPE_FORMAT = 'community-pedigree-encrypted-v1'",
+        ],
+        rationale:
+          'Passphrase-encrypted archives are the hardest files to recover by hand, so the old envelope header has to stay readable.',
+      },
+      {
+        filePath: 'src/storage/localSyncChannels.ts',
+        requiredSubstrings: [
+          "SYNC_IDB_NAME = 'pedigree_sync_v1'",
+          "TAB_SYNC_CHANNEL_NAME = 'pedigree_tab_sync_v1'",
+        ],
+        rationale:
+          'The sync database is renamed by copy, while the BroadcastChannel is renamed outright because two tabs of the same build only ever need to agree with each other.',
+      },
+      {
+        filePath: 'src/domain/calendarExport.ts',
+        requiredSubstrings: ['@pedigree.local', 'pedigree-task:'],
+        rationale:
+          'Both are identity keys: once a device or Google account has synced an event, changing them makes the next sync create a duplicate instead of updating it. They were renamed once, before any install synced a calendar (IMP-200), and must not move again.',
+      },
+    ],
+    restorePlaybook: [
+      'Never rename a `pedigree_*` database or `pedigree-*` format tag by editing its literal alone: change the canonical constant and keep the old spelling in the legacy constant its reader checks, or existing herds stop being found and old backups stop importing.',
+      'A new IndexedDB rename goes through `resolveMigratedIndexedDbName` with a `legacyName`/`canonicalName` pair. The migration must leave the legacy database on disk and must return the legacy name when the copy fails.',
+      'The iCalendar UID domain and the Google event-id salt are frozen at `@pedigree.local` / `pedigree-task:`: they key events, so a later rename duplicates every synced event instead of moving it.',
+      'Run `npx vitest run src/storage/__tests__/indexedDbMigration.test.ts` after touching the migration: it proves the cursor copy, out-of-line keys, index recreation, the rescue copy and the no-re-run rule.',
+    ],
+  },
+  {
+    id: 'IMP-200',
+    title: 'Clip Internal Identifiers Down to the Content-Neutral Pedigree Token',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'The owner drew the line at anything a user sees: a download name keeps the full brand, but every identifier only the app or the browser reads — databases, locks, channels, format tags, the app slug, folder-picker ids, calendar identity keys — takes the short `pedigree` token instead of a product name, so the framework can later be published without content references in it.',
+    summary:
+      'Replaces the interim `free_*` / `free-*` spelling from IMP-198 and IMP-199 with the content-neutral `pedigree` token everywhere the value is internal. The five IndexedDB databases (`pedigree_local_db`, `pedigree_sync_v1`, `pedigree_ideas_v1`, `pedigree_diagnostics_v1`, `pedigree_rolling_backups`), the `pedigree_idb_migration_v1` migration lock, the `pedigree_db_write_v1` / `pedigree_sync_outbox_v1` / `pedigree_logical_counter_v1` / `pedigree_cloud_appfolder_sync_v1` Web Locks, the `pedigree_tab_sync_v1` BroadcastChannel, the `pedigree-sync` WebRTC data-channel label, the fifteen format tags, the `pedigree` app slug and the `pedigree-vet-pdfs` / `pedigree-backup-sync` picker ids all move together. The `community_*` database constants and the `community-pedigree-*` tag prefix are untouched, so the copy migration and old-backup import still work; nothing ever shipped under the interim `free_*` spelling, so it needs no alias of its own. Download names stay branded (`free-pedigree-starter-template.csv`, `free-pedigree-<species>-template.csv`). The iCalendar UID domain and the Google event-id salt are renamed in the same step — `@pedigree.local` and `pedigree-task:` — which is only safe now because no install has synced a calendar yet.',
+    files: [
+      'src/domain/formatTags.ts',
+      'src/storage/indexedDbMigration.ts',
+      'src/storage/sqliteIdbPersistence.ts',
+      'src/storage/localSyncChannels.ts',
+      'src/storage/capturedIdeasStore.ts',
+      'src/storage/crashLogger.ts',
+      'src/storage/storageProtection.ts',
+      'src/storage/cloudAppFolderSync.ts',
+      'src/storage/p2pLanChannel.ts',
+      'src/storage/opfsStorage.ts',
+      'src/storage/vetDocsFolder.ts',
+      'src/app/appConfig.interface.ts',
+      'src/app/pedigreeAppWiring.ts',
+      'src/domain/calendarExport.ts',
+      'src/domain/encryptedExport.ts',
+      'src/domain/backupVault.ts',
+      'src/domain/backupArchive.ts',
+      'src/domain/syncAndExports.ts',
+      'src/domain/syncOutbox.ts',
+      'src/domain/cloudAppFolderSync.ts',
+      'src/domain/supportBundle.ts',
+      'src/domain/suggestionsBacklog.ts',
+      'src/domain/promptRegistry.ts',
+      'src/domain/improvementRegistry.ts',
+      'src/domain/p2pSyncProtocol.ts',
+      'src/features/backup-vault/portableVault.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'src/domain/README.md',
+      'EXTRACTION_INVENTORY.md',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/domain/formatTags.ts',
+        requiredSubstrings: [
+          "FORMAT_TAG_PREFIX = 'pedigree-'",
+          "LEGACY_FORMAT_TAG_PREFIX = 'community-pedigree-'",
+        ],
+        rationale:
+          'Writers emit the short prefix and readers still accept the pre-rename one: changing either alone breaks export or import for every format in the app.',
+      },
+      {
+        filePath: 'src/storage/sqliteIdbPersistence.ts',
+        requiredSubstrings: [
+          "IDB_DB_NAME = 'pedigree_local_db'",
+          "LEGACY_IDB_DB_NAME = 'community_pedigree_local_db'",
+        ],
+        rationale:
+          'The herd database is the one identifier whose rename looks like total data loss, so the short canonical name and the pre-rename name it copies from both stay.',
+      },
+      {
+        filePath: 'src/domain/importers/csvStarterTemplate.ts',
+        requiredSubstrings: ["'free-pedigree-starter-template.csv'"],
+        rationale:
+          'This is the boundary marker: a user download keeps the product name while internal ids are clipped, so a future sweep must not clip this one too.',
+      },
+      {
+        filePath: 'src/domain/__tests__/binder.test.ts',
+        requiredSubstrings: ["'free-pedigree-archive.zip'"],
+        rationale:
+          'A downloaded archive filename stands for what the user sees in their downloads folder, so the test fixture keeps the branded spelling.',
+      },
+      {
+        filePath: 'src/domain/calendarExport.ts',
+        requiredSubstrings: ['@pedigree.local', 'pedigree-task:'],
+        forbiddenSubstrings: ['@community-pedigree.local', 'community-pedigree-task:'],
+        rationale:
+          'The UID domain and event-id salt are identity keys, renamed once here before any install synced a calendar; the forbidden tokens stop the old keys coming back and duplicating events.',
+      },
+    ],
+    restorePlaybook: [
+      'Draw the line at the user: a string that appears in a download name, a screen or a file the user opens keeps the product name, while an id only code or the browser reads takes the `pedigree` token.',
+      'The five IndexedDB names and the fifteen format tags always move as a pair with their `community_*` / `community-pedigree-*` legacy constant, through `resolveMigratedIndexedDbName` and `formatTagMatches`; never edit one literal alone.',
+      'Do not put a brand prefix back into the calendar UID domain or event-id salt: they key events, so a second rename duplicates every one already synced.',
+    ],
+  },
+  {
+    id: 'IMP-201',
+    title: 'Take the Barn Binder Export Down to the Content-Neutral Binder',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'The owner is stripping their own content out of the codebase so the framework can eventually be published on its own. The printable export was still called the "Barn Binder", a name built from a livestock word, so it comes down to plain "Binder" in the code and on screen.',
+    summary:
+      'Renames `src/domain/barnBinder.ts` to `src/domain/binder.ts` with `BinderColorMode`, `BinderOptions`, `buildDefaultBinderOptions`, `buildBinderFileName` and `generateSpeciesBinderHtml`, and moves `barnBinder.test.ts` to `binder.test.ts`. The exporter id goes from `barn-binder-htm` to `binder-htm` and its label from "Printable Herd & Barn Binder" to "Printable Binder"; the printed cover and footer, automatic ZIP README lines, backup toasts, hub copy, preview titles and the default print-preview filename (`binder.htm`) say "Binder" as well. Generated files stay under the existing `binder/*.htm` archive path and the printed heading keeps its species name. The `BarnSettings` / `barnName` store, "Barn Color Picker", "Barn Section" and "Barn / Rabbitry Name" labels are deliberately untouched: those are field names from the barn store, which is still to be renamed as its own piece of work.',
+    files: [
+      'src/domain/binder.ts',
+      'src/domain/__tests__/binder.test.ts',
+      'src/domain/backupArchive.ts',
+      'src/domain/syncAndExports.ts',
+      'src/domain/exporters/registry.ts',
+      'src/domain/pedigreeCalculator.ts',
+      'src/domain/__tests__/carrierGenetics.test.ts',
+      'src/domain/__tests__/exportersRegistry.test.ts',
+      'src/domain/__tests__/showResults.test.ts',
+      'src/components/SpeciesDashboardScreen.tsx',
+      'src/components/ImportExportHubScreen.tsx',
+      'src/components/PrintPreviewModal.tsx',
+      'src/components/__tests__/printPreviewFileActions.test.ts',
+      'src/hooks/useBarnStore.ts',
+      'src/domain/README.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'EXTRACTION_INVENTORY.md',
+      'fastlane/metadata/android/en-US/full_description.txt',
+      'MODULES.md',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/domain/binder.ts',
+        requiredSubstrings: ['generateSpeciesBinderHtml', 'BinderOptions'],
+        forbiddenSubstrings: ['BarnBinder', 'barnBinder', 'Barn Binder'],
+        rationale:
+          'The module, its public types and its generator are the identifiers every other layer imports; the forbidden spellings are exactly what this rename exists to remove.',
+      },
+      {
+        filePath: 'src/domain/exporters/registry.ts',
+        requiredSubstrings: ["id: 'binder-htm'", "exporterId: 'binder-htm'"],
+        forbiddenSubstrings: ['barn-binder-htm'],
+        rationale:
+          'The exporter id is what the hub runs and what every result reports back, so the descriptor and its payload return must keep the same short id.',
+      },
+      {
+        filePath: 'src/domain/__tests__/binder.test.ts',
+        requiredSubstrings: ['generateSpeciesBinderHtml', "'cedar-ridge-barn-rabbit-binder-2026-11-16.htm'"],
+        rationale:
+          'The suite is the only place that pins the generated download filename and the automatic ZIP inclusion, so it moves and stays asserted with the module.',
+      },
+    ],
+    restorePlaybook: [
+      'Keep the printed document, its exporter and its module on the same word: a "Binder" that still imports `barnBinder` is the content leak this entry removes.',
+      'The `barn` / `Barn` left in this area belongs to settings — `barnName`, `BarnSettings`, "Barn Section", "Barn Color Picker" — and moves only with the barn-store rename, never by a blanket search-and-replace over binder output.',
+      'Build the filename through `buildBinderFileName`; the archive path stays `binder/*.htm` and takes no product or content prefix.',
+    ],
+  },
+  {
+    id: 'IMP-202',
+    title: 'Clip the Bench, Journal, Scheduler and Alerts Engines Down to Bare Names',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'With the printable export renamed, the owner asked for every remaining barn-named feature module that is not the store to be clipped too, so the scary application-state rename is the only barn work left. The screen labels stay as they are for now because those are product names, not identifiers.',
+    summary:
+      'Renames the four self-contained engines and their screens: `barnAlerts.ts` → `alerts.ts`, `barnBench.ts` → `bench.ts`, `barnJournal.ts` → `journal.ts`, `barnScheduler.ts` → `scheduler.ts`, `BarnBenchScreen.tsx` → `BenchScreen.tsx`, `BarnJournalScreen.tsx` → `JournalScreen.tsx` and `BarnSchedulerGantt.tsx` → `SchedulerGantt.tsx`, with the six matching test files. Symbols move with them: `BARN_BENCH_*` → `BENCH_*`, `BarnBenchFocusMode` → `BenchFocusMode`, `BarnBenchBatchEntryDraft` → `BenchBatchEntryDraft`, `BarnJournalEntry` → `JournalEntry`, `BarnSchedulerSummary` → `SchedulerSummary`, `BarnGanttLane` / `BarnGanttBarItem` / `BarnGanttTimelineModel` → `Gantt*`, `BarnWorkloadEvaluation` → `WorkloadEvaluation`, and the `barnSchedulerGantt` local identifiers. `src/App.tsx` lost three imports, so `BOOT_ENTRY_LOCK_CHECKSUMS` was regenerated for it. User-facing labels ("Barn Bench", "Barn Journal", "Barn Scheduler Gantt") are deliberately unchanged. Still untouched and now covered by `docs/plans/handoff-barn-store-rename.yaml`: `BarnSettings`, `BarnDatabaseSnapshot`, `BarnTask`, `barnName`, `BarnStore*`, the `--barn-*` CSS tokens and the persisted `barn_settings` / `barn_palette` / `barnName` keys.',
+    files: [
+      'src/domain/alerts.ts',
+      'src/domain/bench.ts',
+      'src/domain/journal.ts',
+      'src/domain/scheduler.ts',
+      'src/components/BenchScreen.tsx',
+      'src/components/JournalScreen.tsx',
+      'src/components/SchedulerGantt.tsx',
+      'src/domain/__tests__/alerts.test.ts',
+      'src/domain/__tests__/bench.test.ts',
+      'src/domain/__tests__/journal.test.ts',
+      'src/domain/__tests__/scheduler.test.ts',
+      'src/components/__tests__/schedulerGantt.render.test.tsx',
+      'src/components/__tests__/schedulerGanttLan.render.test.tsx',
+      'src/domain/models.ts',
+      'src/App.tsx',
+      'src/domain/improvementRegistry.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'src/domain/README.md',
+      'src/components/README.md',
+      'EXTRACTION_INVENTORY.md',
+      'MODULES.md',
+      'IMPROVEMENTS.md',
+      'docs/plans/handoff-barn-store-rename.yaml',
+    ],
+    invariants: [
+      {
+        filePath: 'src/domain/bench.ts',
+        requiredSubstrings: ['BENCH_BCS_PRESETS', 'BenchFocusMode'],
+        forbiddenSubstrings: ['BARN_BENCH', 'BarnBench', 'barnBench'],
+        rationale:
+          'The quick-tap presets and focus modes are what the bench screen and store call, so both the module and its constants must keep the clipped names.',
+      },
+      {
+        filePath: 'src/domain/journal.ts',
+        requiredSubstrings: ['JournalEntry'],
+        forbiddenSubstrings: ['BarnJournal', 'barnJournal'],
+        rationale:
+          'The journal engine and the entry type it reads name the same feature; a half-rename leaves the store importing a module path that no longer exists.',
+      },
+      {
+        filePath: 'src/domain/scheduler.ts',
+        requiredSubstrings: ['SchedulerSummary', 'GanttLane'],
+        forbiddenSubstrings: ['BarnScheduler', 'barnScheduler'],
+        rationale:
+          'The Gantt timeline model and its summary are consumed by the scheduler drawer and the store; the forbidden spellings are the content names this entry removes.',
+      },
+      {
+        filePath: 'src/domain/alerts.ts',
+        requiredSubstrings: ['evaluateSpeciesCagesOccupancy'],
+        forbiddenSubstrings: ['barnAlerts'],
+        rationale:
+          'Species alert evaluation is imported by the dashboard through this module path, so the file keeps its evaluator and loses the content prefix.',
+      },
+      {
+        filePath: 'src/App.tsx',
+        requiredSubstrings: ["'BenchScreen'", "'JournalScreen'"],
+        forbiddenSubstrings: ['BarnBenchScreen', 'BarnJournalScreen'],
+        rationale:
+          'The lazy route boundaries are the only place the screen module names are written as strings, and the boot-lock checksum was regenerated for this file in the same change.',
+      },
+    ],
+    restorePlaybook: [
+      'Keep the module, the symbol and the test file on one word per feature: `bench`, `journal`, `scheduler`, `alerts`. A screen that still imports `barnJournal` is the leak this entry removed.',
+      'The store layer still owns `BarnSettings`, `BarnTask`, `BarnDatabaseSnapshot`, `barnName`, `BarnStore*` and the persisted `barn_settings` / `barn_palette` keys; do not sweep those from a module rename — they are `handoff-barn-store-rename.yaml`.',
+      'Any edit to `src/App.tsx` needs its SHA-256 regenerated in `BOOT_ENTRY_LOCK_CHECKSUMS` in the same change, or the boot-lock test fails.',
+    ],
+  },
+  {
+    id: 'IMP-203',
+    title: 'Catch the Calendar Metadata and Store-Contract Filenames the Earlier Renames Missed',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'The owner spotted two leftovers the sweep had walked past: the calendar export still carried the full product name in its iCalendar metadata and a `barn-task` UID prefix, and the store-contract test, snapshot and doc still had barn in their file names. Both were asked to follow the bare naming scheme, and the miss was to be recorded so we can see what got through.',
+    summary:
+      'Calendar: both ICS builders emit `PRODID:-//pedigree//calendar//EN`, the `X-WR-CALNAME` fallback is `pedigree` with a `Tasks` suffix, task events use `UID:pedigree-task-<id>@pedigree.local`, the filename slug fallbacks are `pedigree-task` / `<species>-pedigree-tasks`, the Settings export hint is `open-pedigree-tasks`, the all-species ICS default filename is `all-pedigree-tasks` (was `all-barn-chores`), and `buildBarnTasksIcsFeed` is now `buildPedigreeTasksIcsFeed`. Contract artifacts: `src/hooks/__tests__/barnStoreContract.test.ts` → `storeContract.test.ts`, `barnStoreContract.keys.json` → `storeContract.keys.json`, and `docs/contracts/barn-store-contract.md` → `store-contract.md`, with the `verify:contract` gate constants, README pointers, module inventory and registry references moved in the same change. The snapshot bytes did not change, so its SHA-256 and 200-key count stay valid. Why these were missed: IMP-200 drew the line at display strings and explicitly froze the calendar identity keys, and IMP-202 renamed the bench/journal/scheduler/alerts modules but read the contract artifacts as part of the still-deferred store. Both gaps are now closed and pinned.',
+    files: [
+      'src/domain/calendarExport.ts',
+      'src/app/pedigreeAppWiring.ts',
+      'src/components/SettingsAndSyncScreen.tsx',
+      'src/domain/__tests__/alpha3ModularWiring.test.ts',
+      'src/domain/exporters/registry.ts',
+      'src/hooks/__tests__/storeContract.test.ts',
+      'src/hooks/__tests__/storeContract.keys.json',
+      'docs/contracts/store-contract.md',
+      'scripts/verify-contract-changelog.ts',
+      'scripts/README.md',
+      'src/hooks/README.md',
+      'src/hooks/barnStore/README.md',
+      'src/hooks/barnStore/storeFacades.ts',
+      'README.md',
+      'docs/README.md',
+      'EXTRACTION_INVENTORY.md',
+      'src/domain/improvements/registry-part-04.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-barn-store-rename.yaml',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/domain/calendarExport.ts',
+        requiredSubstrings: [
+          'PRODID:-//pedigree//calendar//EN',
+          '`UID:pedigree-task-',
+          'pedigree-task:',
+        ],
+        forbiddenSubstrings: ['UID:barn-task-', 'PRODID:-//The Free Pedigree Project', 'barn-tasks'],
+        rationale:
+          'The producer id, the event UID prefix and the Google event-id salt are the calendar identity keys; all three now carry the bare `pedigree` token and the old spellings must not come back, because a second rename duplicates already-synced events.',
+      },
+      {
+        filePath: 'src/app/pedigreeAppWiring.ts',
+        requiredSubstrings: ["prodId: '-//pedigree//calendar//EN'", 'buildPedigreeTasksIcsFeed'],
+        forbiddenSubstrings: ['BarnTasks', 'buildBarnTasksIcsFeed'],
+        rationale:
+          'The modular wiring builds the second ICS feed; it must match the calendar engine on the producer id and on the exported builder name.',
+      },
+      {
+        filePath: 'src/domain/exporters/registry.ts',
+        requiredSubstrings: ["'all-pedigree-tasks'"],
+        forbiddenSubstrings: ["'all-barn-chores'"],
+        rationale:
+          'The hub builds the multi-task ICS filename here; it must use the same neutral token as the single-task hint, or the same calendar exports under two naming schemes.',
+      },
+      {
+        filePath: 'scripts/verify-contract-changelog.ts',
+        requiredSubstrings: ['storeContract.keys.json', 'docs/contracts/store-contract.md'],
+        forbiddenSubstrings: ['barnStoreContract', 'barn-store-contract'],
+        rationale:
+          'The gate resolves the snapshot and the doc by literal path; renaming the artifacts without moving the constants turns the contract check into a missing-file failure.',
+      },
+      {
+        filePath: 'docs/contracts/store-contract.md',
+        requiredSubstrings: ['## Changelog', '- Keys: 200', 'commitBenchEntry'],
+        rationale:
+          'The renamed contract doc keeps its declared key count and the changelog line that explains the bench key rename, so the gate still proves the snapshot is intentional.',
+      },
+    ],
+    restorePlaybook: [
+      'The calendar identity keys are frozen again at `@pedigree.local`, `pedigree-task-` and `pedigree-task:`. Another rename duplicates every event that already synced, so change them only with an explicit decision and a dedupe plan.',
+      'The contract is three moving parts — the test, the snapshot and the doc — plus `scripts/verify-contract-changelog.ts`. Rename them together; a partial rename fails `verify:contract` with a missing file rather than a hash mismatch.',
+      '`barnName` / `BarnTask` around the calendar code belong to `handoff-barn-store-rename.yaml`; do not clip them from a calendar edit.',
+    ],
+  },
+  {
+    id: 'IMP-204',
+    title: 'Sweep the Framework Layers for Livestock Terms and Close the Plural Bypass',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'Before the store work starts, the owner asked for one more pass over the non-content layers for animal and livestock vocabulary that is not the word barn — rabbitry, stable, the common species names — in case something leaked in before the content rules existed.',
+    summary:
+      'Audits `src/engine/`, `src/features/` and `src/utils/` — the extractable-engine, extractable-feature and pure-utility set the architecture test already scans — against a widened lexicon: species names with plurals (rabbit, bunny, goat, sheep, cattle, pig, cow, horse, lamb, chicken, poultry), housing words (rabbitry, hutch, coop, kennel, pasture, flock, herd), slaughter terms (butcher, carcass, meat, slaughter) and the existing pedigree/tattoo/sire/dam/breeding/wool set. The pass found exactly one leak: `src/engine/index.ts` said "nothing specific to animals baked in", and the plural slipped past the scanner because it only matched `\banimal\b`. The wording is now "nothing specific to one content domain baked in". The scanner itself is widened to singular and plural and to the added terms, so `src/features` (already in the audited set) cannot regress either. `does`, `ram`, `kid` and `stable` are deliberately left out of the pattern and documented in a comment, because each is an ordinary English or computing word ("this does", RAM, stable sort) and would fail innocent code. Storage and domain still carry livestock names by design — SQLite `barn_tasks` / `barn_name`, row mappers, OCR — and the store-owned ones stay in `handoff-barn-store-rename.yaml`.',
+    files: [
+      'src/engine/index.ts',
+      'src/domain/__tests__/modularLayerArchitecture.test.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/engine/index.ts',
+        requiredSubstrings: ['nothing specific to one content domain'],
+        forbiddenSubstrings: ['specific to animals'],
+        rationale:
+          'The engine entry header is the first thing a reader or extractor sees; it must state the domain-free promise without using a domain word, and the plural is what slipped through before.',
+      },
+      {
+        filePath: 'src/domain/__tests__/modularLayerArchitecture.test.ts',
+        requiredSubstrings: ['rabbitry', 'animals?', "walkNonTestTsFiles('src/features')"],
+        rationale:
+          'The widened pattern and the feature-folder audit are the durable part of this sweep: without them the next plural or species word leaks in exactly as animals did.',
+      },
+    ],
+    restorePlaybook: [
+      'When adding a term to the scanner, write the stem with an explicit plural (`animals?`, `rabbits?`); a bare `\banimal\b` cannot see "animals", which is how the engine header stayed green.',
+      'Never add `does`, `ram`, `kid` or `stable` to the pattern: they are ordinary code words and would fail innocent comments. Search for them by hand instead, as this pass did.',
+      'Only `src/engine/`, `src/features/` and `src/utils/` must stay free of these words. `src/domain/`, `src/components/`, `src/hooks/` and the domain-coupled `src/storage/` adapters are allowed to name livestock concepts.',
+    ],
+  },
+  {
+    id: 'IMP-205',
+    title: 'Give the Encrypted Envelope One Source of Truth and Bring the Never-Launched Export Formats Current',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'The owner suspected the LEGACY_ entries were tied to legacy-browser or older-device support and asked for a deep dive before deciding. If they were not, the duplicate envelope constants were to collapse to one format that becomes the source of truth, and the Evans and portable-vault formats were to be brought current because neither has ever launched.',
+    summary:
+      'The deep dive found no browser or device tie anywhere in the LEGACY_ family. Every LEGACY_ identifier in `src/` is data continuity for files or storage keys this app already wrote: the pre-rename encrypted envelope tag, the five older IndexedDB database names (`LEGACY_IDB_DB_NAME`, `LEGACY_IDEAS_IDB_NAME`, `LEGACY_LOG_IDB_NAME`, `LEGACY_SYNC_IDB_NAME`, `LEGACY_ROLLING_IDB_NAME`), the two older folder-handle localStorage keys (`LEGACY_BACKUP_SINK_HANDLE_KEY`, `LEGACY_BACKUP_SINK_META_LS_KEY`), and the ledger grandfathering lists (`LEGACY_IMPROVEMENT_ENTRY_IDS`, `LEGACY_PROMPT_ENTRY_IDS`, `LEGACY_ENTRY_HEADING`). The older-device support the owner remembered is real but is not named LEGACY_*: it is the low-memory ZIP fallback advice text in `src/engine/primitives/deviceCapabilityProfile.ts`, the browser-target notes in the improvement rationales, and the module fallback in `index.html` — none of which touches these constants. Because the tie turned out to be data rather than browsers, no legacy reader was deleted; what actually went away is the duplicate pair in the app layer. `src/app/pedigreeAppWiring.ts` had re-declared both envelope literals as `PEDIGREE_ENCRYPTED_ENVELOPE_FORMAT` and `PEDIGREE_LEGACY_ENCRYPTED_ENVELOPE_FORMAT`, so the same two strings existed twice with two naming schemes and could drift independently. The app now imports `ENCRYPTED_ENVELOPE_FORMAT` and `LEGACY_ENCRYPTED_ENVELOPE_FORMAT` from `src/domain/encryptedExport.ts`, which is the single source of truth for the format value. In the same pass, the Evans printable is named `generateEvansPedigreeHtml` like every other document generator in `src/domain` — it was the only `Htm` in a family of `…Html` names — and the portable vault envelope tag moved from `core-portable-vault-v1` to `engine-portable-vault-v1`, dropping the reserved word `core` from a persisted identifier while the format is still unreleased. The Evans generator was written without a real fixture set, so its output correctness is not established by this entry; only its name and the format constants changed.',
+    files: [
+      'src/app/pedigreeAppWiring.ts',
+      'src/domain/encryptedExport.ts',
+      'src/domain/syncAndExports.ts',
+      'src/features/backup-vault/portableVault.ts',
+      'src/domain/__tests__/modularLayerArchitecture.test.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/app/pedigreeAppWiring.ts',
+        requiredSubstrings: ['ENCRYPTED_ENVELOPE_FORMAT', 'LEGACY_ENCRYPTED_ENVELOPE_FORMAT'],
+        forbiddenSubstrings: ['PEDIGREE_ENCRYPTED_ENVELOPE_FORMAT', 'PEDIGREE_LEGACY_ENCRYPTED_ENVELOPE_FORMAT'],
+        rationale:
+          'The app must consume the domain format constants, not own a second literal: two declarations of the same tag is how the legacy spelling survived in two places after the rename.',
+      },
+      {
+        filePath: 'src/domain/encryptedExport.ts',
+        requiredSubstrings: ["ENCRYPTED_ENVELOPE_FORMAT = 'pedigree-encrypted-v1'", "LEGACY_ENCRYPTED_ENVELOPE_FORMAT = 'community-pedigree-encrypted-v1'"],
+        rationale:
+          'This module is now the only place the envelope values are written down; the canonical value is what new backups carry and the legacy value is what an older backup still reads.',
+      },
+      {
+        filePath: 'src/domain/syncAndExports.ts',
+        requiredSubstrings: ['generateEvansPedigreeHtml'],
+        forbiddenSubstrings: ['generateEvansHtmPedigree'],
+        rationale:
+          'The Evans printable is the only generator that abbreviated the output format and reversed the noun order; keeping the rename stops the family from splitting again.',
+      },
+      {
+        filePath: 'src/features/backup-vault/portableVault.ts',
+        requiredSubstrings: ["'engine-portable-vault-v1'"],
+        forbiddenSubstrings: ['core-portable-vault-v1'],
+        rationale:
+          'The portable-vault envelope tag is a persisted id that used the reserved word core; it was never released, so it is safe to keep on the layer vocabulary rather than the old core prefix.',
+      },
+    ],
+    restorePlaybook: [
+      'The envelope format is declared once, in `src/domain/encryptedExport.ts`. Never re-export a copy under an app prefix — the app shadowed the domain constant for exactly that reason and the legacy spelling then lived in two places.',
+      '`LEGACY_ENCRYPTED_ENVELOPE_FORMAT` is a reader, not a writer: it lets a pre-rename encrypted backup restore, and nothing emits it. Do not delete it because of the word legacy; check first whether a file carrying that tag could exist outside your own test devices.',
+      'If legacy browser or device support ever needs a name, it is not this one: that work lives in the device capability advice and the module fallback, and none of the LEGACY_* constants describe a browser.',
+      'The Evans printable was assembled without a real exported fixture, so treat its markup assertions as self-consistent rather than verified against a genuine external file. A real sample is still the missing proof.',
+    ],
+  },
+  {
+    id: 'IMP-206',
+    title: 'Retire the Remaining "Core" Layer Vocabulary Left Over From the Core Pedigree Pivot',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'The owner explained that "core" was adopted for the framework and engine layers when modularity work began, before the possible Core Pedigree offshoot made the word a brand risk. With Core Pedigree uncertain, the stragglers have no reason to keep it, so the residual layer names were to be brought onto the engine/framework vocabulary.',
+    summary:
+      'Rename-only sweep of the framework vocabulary that still said core. The engine primitive `deviceCapabilityCore.ts` is now `deviceCapabilityProfile.ts` (hardware tiers, storage policy, workload evaluation, browser assessment and the heavy-ZIP gate), and the engine test `storageAndCryptoCore.test.ts` is `storageAndCrypto.test.ts`. The module catalog buckets moved from `core-non-content` / `core-foundation` to `engine-non-content` / `engine-foundation`, and its API follows: `nonContentCount`, `nonContentModules` and `verifyNoContentNamesInReusableModules` — with `MODULES.md` regenerated so the generated headings read "Reusable Framework" and "Engine Foundation". The extraction inventory now tags the engine set `extractable-engine` instead of `extractable-core`, and the LAN transport defaults moved from the `core-lan-sync` label and `core-lan-chunk-v1` frame kind to `engine-lan-sync` / `engine-lan-chunk-v1` (the production domain channel overrides both, so nothing on the wire changed). Build chunk names `core-backups` / `core-domain` became `domain-backups` / `domain-foundations`, with `scripts/chunk-cycle-allowlist.json` updated in the same pass. Header prose in `@engine`, `@app` and the engine README lost the word, `AGENTS.md` §3.1/§3.3 now say engine layer, and the help documentation tab labelled "Core Features" is "App Features". Deliberately left alone: the `cp-lan-chunk-v1` frame kind (a live device-to-device wire tag, so renaming it needs a transition plan), the `core-hygiene` preflight step (its files carry DO_NOT_REMOVE, and it is generated from the preflight manifest), `.github/workflows/reusable-triage-core.yml`, ordinary English uses ("core app", "core loci", processor `cores`, the Tauri `__TAURI__.core` API), the boot-locked entry files, and historical ledger prose that records what was true when it was written. The portable storage bundle tag became `engine-storage-bundle`, with the reader still accepting `core-storage-bundle` exactly as the format-tag layer treats pre-rename backups (writers emit the canonical tag, readers accept the old one), and the portable-vault fallback app tag became `engine-app-vault`.',
+    files: [
+      'src/engine/primitives/deviceCapabilityProfile.ts',
+      'src/engine/primitives/index.ts',
+      'src/domain/moduleCatalog.ts',
+      'src/components/HelpDocumentationModal.tsx',
+      'scripts/list-modules.ts',
+      'vite.config.ts',
+      'scripts/chunk-cycle-allowlist.json',
+      'AGENTS.md',
+      'MODULES.md',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/domain/moduleCatalog.ts',
+        requiredSubstrings: ["'engine-non-content'", "'engine-foundation'", 'verifyNoContentNamesInReusableModules'],
+        forbiddenSubstrings: ["'core-non-content'", "'core-foundation'", 'verifyNoContentNamesInCoreModules'],
+        rationale:
+          'The catalog bucket names render into MODULES.md and gate the framework set; leaving core in the bucket ids would put the reserved word back in generated docs on the next regeneration.',
+      },
+      {
+        filePath: 'src/engine/primitives/index.ts',
+        requiredSubstrings: ["'./deviceCapabilityProfile'"],
+        forbiddenSubstrings: ["'./deviceCapabilityCore'"],
+        rationale:
+          'The engine barrel is the import surface every layer uses; the module must stay on the engine vocabulary or the old name returns through the barrel.',
+      },
+      {
+        filePath: 'src/engine/README.md',
+        requiredSubstrings: ['Content-Agnostic Engine'],
+        forbiddenSubstrings: ['Content-Agnostic Core'],
+        rationale:
+          'The engine README is what an extractor reads first; its title is the one line that must not reinstate the reserved word as the layer name.',
+      },
+      {
+        filePath: 'src/components/HelpDocumentationModal.tsx',
+        requiredSubstrings: ['App Features', "'app'"],
+        forbiddenSubstrings: ['Core Features'],
+        rationale:
+          'The help tab is user-facing, so "Core Features" could read as a Core Pedigree surface; the filter id moved with the label so the two cannot drift apart.',
+      },
+      {
+        filePath: 'src/engine/storage/resilientStorageAdapter.ts',
+        requiredSubstrings: ['PORTABLE_STORAGE_BUNDLE_FORMAT', 'LEGACY_PORTABLE_STORAGE_BUNDLE_FORMAT', "'engine-storage-bundle'"],
+        forbiddenSubstrings: ["format: 'core-storage-bundle'"],
+        rationale:
+          'A bundle made before the rename must still restore, so the legacy tag stays a reader constant; the writer must emit only the canonical engine tag.',
+      },
+      {
+        filePath: 'src/engine/storage/lanWebRtcTransport.ts',
+        requiredSubstrings: ['engine-lan-chunk-v1', 'engine-lan-sync'],
+        forbiddenSubstrings: ['core-lan-chunk-v1', 'core-lan-sync'],
+        rationale:
+          'These are the engine defaults only; the production domain channel passes its own chunk kind, so this rename is invisible on the wire and must not silently come back.',
+      },
+    ],
+    restorePlaybook: [
+      'The reserved word is core: layer code, catalogs and user-facing labels use engine, framework or feature. Ordinary English ("core app", "core loci", processor cores) and third-party APIs (`__TAURI__.core`) are not naming decisions and stay.',
+      '`cp-lan-chunk-v1` in `src/storage/p2pLanChannel.ts` is a live wire tag, not a leftover: an old device emits it, so changing it needs a receive-side acceptance list and a decision about one-way compatibility first.',
+      '`prompts/preflight/uni/run/core-hygiene.md` and its readme carry DO_NOT_REMOVE and are generated from `prompts/preflight/uni/manifest/preflight.manifest.json`; renaming that step means editing the manifest and regenerating, not renaming the files by hand.',
+      'Build chunk names are frozen in `scripts/chunk-cycle-allowlist.json`; renaming a chunk in `vite.config.ts` without renaming its allowlist entries fails `verify:chunks` against the fresh build.',
+      'Historical ledger prose keeps whatever the code was called when the entry was written. Only paths, invariants and live docs move.',
+    ],
+  },
+  {
+    id: 'IMP-207',
+    title: 'Stop the Development Screen Refreshing State After It Has Gone',
+    category: 'stability-pwa',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'The full coverage run of the naming sweep exited non-zero on two unhandled rejections instead of a failing test, and an unhandled rejection must not be waved through as flakiness.',
+    summary:
+      '`DevelopmentScreen` refreshes its OPFS inspector and sync counters by awaiting IndexedDB and storage probes, then setting React state. Nothing stopped those promises from landing after the screen had unmounted, which is harmless in the running app but threw `ReferenceError: window is not defined` from React DOM when a render test tore its environment down first. A mounted ref now gates both async refreshers after their awaits, so a late resolution stops instead of dispatching into a dead environment. The two errors appeared only in the coverage run (coverage instrumentation shifts the timing); the guard fixes the cause rather than the symptom, and the suite is clean under coverage again.',
+    files: [
+      'src/components/DevelopmentScreen.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/components/DevelopmentScreen.tsx',
+        requiredSubstrings: ['mountedRef.current = false', 'if (!mountedRef.current) return;'],
+        rationale:
+          'Both async refreshers set state after an await; without the guard a resolved promise can dispatch into an environment that no longer exists, which is exactly the unhandled rejection the coverage run caught.',
+      },
+    ],
+    restorePlaybook: [
+      'Any async refresh that ends in a state setter needs a liveness check after its last await, not just a dependency array. `useEffect` cleanup alone does not stop an already-queued promise.',
+      'Treat an unhandled rejection with two passing test files as a real failure: coverage and instrumentation change timing, so a race that hides in `npm test` can surface in `verify:coverage` without any assertion changing.',
     ],
   },
 ];

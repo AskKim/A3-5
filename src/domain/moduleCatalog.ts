@@ -10,11 +10,11 @@
  * Purpose:
  *   Provides a deterministic classifier and formatter that splits all non-test source modules
  *   into two clear groups:
- *   1. Core / Foundation / Non-Content-Specific Modules (`src/engine/`, `src/features/`, `src/utils/`)
+ *   1. Reusable Framework / Non-Content-Specific Modules (`src/engine/`, `src/features/`, `src/utils/`)
  *   2. Content-Specific Modules (`src/domain/`, `src/app/`, `src/storage/`, `src/native/`,
  *      `src/hooks/`, `src/components/`, and app entry files)
  *
- *   Also exposes `verifyNoContentNamesInCoreModules()` so CI checks can verify no core/feature/util
+ *   Also exposes `verifyNoContentNamesInReusableModules()` so CI checks can verify no framework/feature/util
  *   filename embeds content-specific terminology (e.g., `barn`, `pedigree`, `animal`, `rabbit`).
  *
  * CROSS-PLATFORM MIGRATION GUARDRAIL:
@@ -24,10 +24,10 @@
 
 import { nowIsoUtc } from './models';
 
-export type ModulePrimaryBucket = 'core-non-content' | 'content-specific';
+export type ModulePrimaryBucket = 'engine-non-content' | 'content-specific';
 
 export type ModuleSubCategory =
-  | 'core-foundation'
+  | 'engine-foundation'
   | 'non-content-feature'
   | 'reusable-utility'
   | 'domain-engine'
@@ -51,15 +51,15 @@ export interface ModuleClassificationEntry {
 export interface ModuleCatalogReport {
   generatedAtIso: string;
   totalModules: number;
-  coreNonContentCount: number;
+  nonContentCount: number;
   contentSpecificCount: number;
-  coreNonContentModules: ModuleClassificationEntry[];
+  nonContentModules: ModuleClassificationEntry[];
   contentSpecificModules: ModuleClassificationEntry[];
   subCategoryCounts: Record<ModuleSubCategory, number>;
 }
 
 export const MODULE_SUBCATEGORY_LABELS: Record<ModuleSubCategory, string> = {
-  'core-foundation': 'Core Engine / Foundation (`src/engine/`, `@engine/*`)',
+  'engine-foundation': 'Engine Foundation (`src/engine/`, `@engine/*`)',
   'non-content-feature': 'Non-Content-Specific Feature Modules (`src/features/`, `@features/*`)',
   'reusable-utility': 'Reusable Content-Free UI & Runtime Utilities (`src/utils/`)',
   'domain-engine': 'Domain Engines & Compatibility Facades (`src/domain/`)',
@@ -80,7 +80,7 @@ const MODULE_SUMMARY_NOTES: Record<string, string> = {
   'src/native/pedigreeBridge.ts':
     'Content-specific native Android/iOS WebView container bridge (`pedigreeNative`), consumed via `@engine/bridge` contracts.',
   'src/app/pedigreeAppWiring.ts':
-    'Sole composition root wiring content-agnostic `@engine/*` + `@features/*` to Community Pedigree domain modules.',
+    'Sole composition root wiring content-agnostic `@engine/*` + `@features/*` to The Free Pedigree Project domain modules.',
 };
 
 function normalizeRelPath(rawPath: string): string {
@@ -105,12 +105,12 @@ function defaultSummaryForSubCategory(relPath: string, subCategory: ModuleSubCat
     return MODULE_SUMMARY_NOTES[relPath];
   }
   switch (subCategory) {
-    case 'core-foundation':
-      return 'Content-agnostic core primitive, codec, bridge, or storage foundation module.';
+    case 'engine-foundation':
+      return 'Content-agnostic engine primitive, codec, bridge, or storage foundation module.';
     case 'non-content-feature':
       return 'Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service).';
     case 'reusable-utility':
-      return 'Content-free browser/React helper or hook extractable alongside core packages.';
+      return 'Content-free browser/React helper or hook extractable alongside engine packages.';
     case 'domain-engine':
       return 'Domain-specific business logic, catalog, or Alpha 2 compatibility facade.';
     case 'app-wiring':
@@ -130,7 +130,7 @@ function defaultSummaryForSubCategory(relPath: string, subCategory: ModuleSubCat
 
 /**
  * Classifies a single workspace-relative `src/` module path into its primary bucket
- * (`core-non-content` vs `content-specific`) and architectural sub-category.
+ * (`engine-non-content` vs `content-specific`) and architectural sub-category.
  */
 export function classifyModulePath(
   rawRelPath: string,
@@ -146,16 +146,16 @@ export function classifyModulePath(
   let extractable = false;
 
   if (relPath.startsWith('src/engine/')) {
-    subCategory = 'core-foundation';
-    bucket = 'core-non-content';
+    subCategory = 'engine-foundation';
+    bucket = 'engine-non-content';
     extractable = true;
   } else if (relPath.startsWith('src/features/')) {
     subCategory = 'non-content-feature';
-    bucket = 'core-non-content';
+    bucket = 'engine-non-content';
     extractable = true;
   } else if (relPath.startsWith('src/utils/')) {
     subCategory = 'reusable-utility';
-    bucket = 'core-non-content';
+    bucket = 'engine-non-content';
     extractable = true;
   } else if (relPath.startsWith('src/domain/')) {
     subCategory = 'domain-engine';
@@ -194,11 +194,11 @@ export function buildModuleCatalog(
     .filter((p) => p.startsWith('src/'))
     .sort((a, b) => a.localeCompare(b));
 
-  const coreNonContentModules: ModuleClassificationEntry[] = [];
+  const nonContentModules: ModuleClassificationEntry[] = [];
   const contentSpecificModules: ModuleClassificationEntry[] = [];
 
   const subCategoryCounts: Record<ModuleSubCategory, number> = {
-    'core-foundation': 0,
+    'engine-foundation': 0,
     'non-content-feature': 0,
     'reusable-utility': 0,
     'domain-engine': 0,
@@ -213,8 +213,8 @@ export function buildModuleCatalog(
   for (const relPath of deduped) {
     const entry = classifyModulePath(relPath, customSummaries[relPath]);
     subCategoryCounts[entry.subCategory] += 1;
-    if (entry.bucket === 'core-non-content') {
-      coreNonContentModules.push(entry);
+    if (entry.bucket === 'engine-non-content') {
+      nonContentModules.push(entry);
     } else {
       contentSpecificModules.push(entry);
     }
@@ -223,21 +223,21 @@ export function buildModuleCatalog(
   return {
     generatedAtIso,
     totalModules: deduped.length,
-    coreNonContentCount: coreNonContentModules.length,
+    nonContentCount: nonContentModules.length,
     contentSpecificCount: contentSpecificModules.length,
-    coreNonContentModules,
+    nonContentModules,
     contentSpecificModules,
     subCategoryCounts,
   };
 }
 
 /**
- * Verifies that zero modules in the Core / Foundation / Non-Content-Specific bucket
+ * Verifies that zero modules in the Reusable Framework / Non-Content-Specific bucket
  * have filenames containing content-specific domain tokens.
  */
-export function verifyNoContentNamesInCoreModules(catalog: ModuleCatalogReport): string[] {
+export function verifyNoContentNamesInReusableModules(catalog: ModuleCatalogReport): string[] {
   const violations: string[] = [];
-  for (const mod of catalog.coreNonContentModules) {
+  for (const mod of catalog.nonContentModules) {
     const subpath = mod.path.startsWith(`${mod.layerDir}/`)
       ? mod.path.slice(mod.layerDir.length + 1)
       : mod.name;
@@ -276,9 +276,9 @@ function appendSubCategorySection(
  * Formats the split module catalog as Markdown (`MODULES.md`).
  */
 export function formatModuleCatalogMarkdown(catalog: ModuleCatalogReport): string {
-  const corePct =
+  const frameworkPct =
     catalog.totalModules > 0
-      ? ((catalog.coreNonContentCount / catalog.totalModules) * 100).toFixed(1)
+      ? ((catalog.nonContentCount / catalog.totalModules) * 100).toFixed(1)
       : '0.0';
   const contentPct =
     catalog.totalModules > 0
@@ -286,7 +286,7 @@ export function formatModuleCatalogMarkdown(catalog: ModuleCatalogReport): strin
       : '0.0';
 
   const lines: string[] = [
-    '# Current Modules Split: Core / Foundation / Non-Content-Specific vs. Content-Specific',
+    '# Current Modules Split: Framework / Non-Content-Specific vs. Content-Specific',
     '',
     'Generated dynamically from `src/` via `npm run list:modules` (`src/domain/moduleCatalog.ts`).',
     'Excludes `*.test.ts*` and `__tests__/` files.',
@@ -294,8 +294,8 @@ export function formatModuleCatalogMarkdown(catalog: ModuleCatalogReport): strin
     '## Summary',
     '',
     `- **Total Non-Test Source Modules:** ${catalog.totalModules}`,
-    `- **Core / Foundation / Non-Content-Specific Features & Utilities:** ${catalog.coreNonContentCount} (${corePct}%)`,
-    `  - Core Foundation (\`src/engine/\`): ${catalog.subCategoryCounts['core-foundation']}`,
+    `- **Reusable Framework (non-content-specific):** ${catalog.nonContentCount} (${frameworkPct}%)`,
+    `  - Engine Foundation (\`src/engine/\`): ${catalog.subCategoryCounts['engine-foundation']}`,
     `  - Non-Content Features (\`src/features/\`): ${catalog.subCategoryCounts['non-content-feature']}`,
     `  - Reusable Utilities (\`src/utils/\`): ${catalog.subCategoryCounts['reusable-utility']}`,
     `- **Content-Specific Modules:** ${catalog.contentSpecificCount} (${contentPct}%)`,
@@ -314,18 +314,18 @@ export function formatModuleCatalogMarkdown(catalog: ModuleCatalogReport): strin
     '# Regenerate MODULES.md from live src/ directory',
     'npx tsx scripts/list-modules.ts --write',
     '',
-    '# Check zero content-named core modules & MODULES.md sync',
+    '# Check zero content-named framework modules & MODULES.md sync',
     'npx tsx scripts/list-modules.ts --check',
     '```',
     '',
     '---',
     '',
-    `## 1. Core / Foundation / Non-Content-Specific Modules (${catalog.coreNonContentCount})`,
+    `## 1. Reusable Framework / Non-Content-Specific Modules (${catalog.nonContentCount})`,
     '',
   ];
 
-  appendSubCategorySection(lines, catalog.coreNonContentModules, [
-    'core-foundation',
+  appendSubCategorySection(lines, catalog.nonContentModules, [
+    'engine-foundation',
     'non-content-feature',
     'reusable-utility',
   ]);

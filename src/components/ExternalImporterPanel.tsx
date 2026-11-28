@@ -39,7 +39,7 @@ import { readBlobAsArrayBuffer } from '../utils/es2018Shims';
 import { analyzeBarnAnimalConflicts } from '../domain/animalConflicts';
 import {
   DeviceCapabilityAssessment,
-  evaluateBarnWorkloadForTier,
+  evaluateWorkloadForTier,
 } from '../domain/deviceCapability';
 import {
   formatByteSizePure,
@@ -1410,7 +1410,7 @@ export function ExternalImporterPanel({
                 preview.animals.length +
                 preview.breedings.length +
                 projectedPhotos;
-              const workload = evaluateBarnWorkloadForTier(
+              const workload = evaluateWorkloadForTier(
                 projectedRecords,
                 deviceCapabilityAssessment
               );

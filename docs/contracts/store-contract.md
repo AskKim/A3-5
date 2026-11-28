@@ -1,8 +1,8 @@
 # `useBarnStore` Public Contract
 
 Every screen reaches the store through one context value, so a dropped or renamed key is a silent
-runtime break. `src/hooks/__tests__/barnStoreContract.test.ts` freezes the key set;
-`src/hooks/__tests__/barnStoreContract.keys.json` is the snapshot it compares against.
+runtime break. `src/hooks/__tests__/storeContract.test.ts` freezes the key set;
+`src/hooks/__tests__/storeContract.keys.json` is the snapshot it compares against.
 
 ## Rules
 
@@ -11,14 +11,15 @@ runtime break. `src/hooks/__tests__/barnStoreContract.test.ts` freezes the key s
   `npm run verify:contract` fails when the snapshot and this file disagree, so a key change cannot
   land without a recorded reason.
 - The hash is SHA-256 of the snapshot file's exact bytes, computed in the repo root with
-  `node -e "const fs=require('fs'),c=require('crypto');console.log(c.createHash('sha256').update(fs.readFileSync('src/hooks/__tests__/barnStoreContract.keys.json')).digest('hex'))"`.
+  `node -e "const fs=require('fs'),c=require('crypto');console.log(c.createHash('sha256').update(fs.readFileSync('src/hooks/__tests__/storeContract.keys.json')).digest('hex'))"`.
 
 ## Current
 
 - Keys: 200
-- SHA-256: 8d128741738e6cbf275e3110f1d4d6f94e8d937188826debde5b0a84b49d88d0
+- SHA-256: 92f6e40cfb3a66be1a5f433f6bb219f62c92988c6c87e7d668eb2754b7b54b3a
 
 ## Changelog
 
 - 2026-11-27 · 200 keys · Initial freeze of the return surface before the facade refactor (IMP-101).
 - 2026-11-28 · 200 keys · Key set unchanged. `resolveSyncConflict` now also accepts a list of ids so the Field Collision Review Log can clear a whole queue in one merge (IMP-111, IMP-113); recorded because the consumer-facing signature widened.
+- 2026-11-28 · 200 keys · `commitBarnBenchEntry` is renamed `commitBenchEntry` as the bench engine and screen drop the barn prefix; the key count is unchanged and every consumer moves in the same change (IMP-202).

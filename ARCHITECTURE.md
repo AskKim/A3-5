@@ -1,7 +1,7 @@
-# Community Pedigree Project — Architecture & Hybrid Wrapper Guardrails
+# The Free Pedigree Project — Architecture & Hybrid Wrapper Guardrails
 
-- **Project Name:** Community Pedigree Project
-- **App Name:** Community Pedigree
+- **Project Name:** The Free Pedigree Project
+- **App Name:** The Free Pedigree Project
 - **Repository:** [`AskKim/Pedigree`](https://github.com/AskKim/Pedigree)
 - **Package Name:** `pedigree`
 - **License:** GNU AGPLv3 (`AGPL-3.0-or-later`) — see [LICENSE](./LICENSE)
@@ -23,14 +23,14 @@ The codebase enforces strict dependency direction and domain isolation across `s
 
 1. **Content-Agnostic Engine (`@engine/*` → `src/engine/`):**
    - Zero livestock or pedigree domain terms and zero upward imports.
-   - `primitives/` (`crypto`, `sanitization`, `qrCodec`, `themeColor`, `genericSync`, `genericRegistries`, `deviceCapabilityCore`, `pdfDocumentExtractor`), `codecs/` (`archiveAndCsvUtils`, `textFormats`), `sync/`, `bridge/` (`IPlatformBridge`, `DesktopBridgeAdapter`, `PlatformBridge`), and `storage/` (`IStorageAdapter`, `MemoryStorageAdapter`, `IndexedDbStorageAdapter`, `OpfsStorageAdapter`, `SqliteWasmStorageAdapter`, `NativeBridgeStorageAdapter`, `createResilientStorageAdapter`).
+   - `primitives/` (`crypto`, `sanitization`, `qrCodec`, `themeColor`, `genericSync`, `genericRegistries`, `deviceCapabilityProfile`, `pdfDocumentExtractor`), `codecs/` (`archiveAndCsvUtils`, `textFormats`), `sync/`, `bridge/` (`IPlatformBridge`, `DesktopBridgeAdapter`, `PlatformBridge`), and `storage/` (`IStorageAdapter`, `MemoryStorageAdapter`, `IndexedDbStorageAdapter`, `OpfsStorageAdapter`, `SqliteWasmStorageAdapter`, `NativeBridgeStorageAdapter`, `createResilientStorageAdapter`).
    - Verified standalone via `npm run verify:engine` (`tsconfig.engine.json`) and `npm run verify:extraction` (`scripts/rehearse-engine-extraction.ts`).
 2. **Reusable Feature Modules (`@features/*` → `src/features/`):**
    - Decoupled feature engines (`csv-importer`, `csv-exporter`, `backup-vault`, `document-export`, `ics-calendar`, `ocr-parser`) implementing `IFeatureModule`.
    - Cross-feature sibling imports (`@features/A` importing `@features/B`) are prohibited.
 3. **Domain & Application Layers (`@domain/*` → `src/domain/`, `@app/*` → `src/app/`):**
    - `src/domain/` houses pure TypeScript livestock/pedigree rules and Alpha 2 compatibility facades. The improvement registry lives in `src/domain/improvements/` (`registry-part-*.ts` plus `rationales.ts`); `src/domain/improvementRegistry.ts` remains its public surface.
-   - `src/app/` (`pedigreeAppConfig.ts`, `pedigreeAppWiring.ts`, `PlatformBridgeContext.tsx`, `animalProfileSchema.ts`, `animalCsvConfig.ts`) serves as the sole composition root wiring `@engine/*` and `@features/*` to Community Pedigree.
+   - `src/app/` (`pedigreeAppConfig.ts`, `pedigreeAppWiring.ts`, `PlatformBridgeContext.tsx`, `animalProfileSchema.ts`, `animalCsvConfig.ts`) serves as the sole composition root wiring `@engine/*` and `@features/*` to The Free Pedigree Project.
    - Layer boundaries and zero circular dependencies are enforced by `npm run verify:layers` (`scripts/audit-layers.ts` + shrinking allowlist `scripts/layer-allowlist.json`) and `src/domain/__tests__/modularLayerArchitecture.test.ts`. Build-time circular chunk imports are caught separately by `npm run verify:chunks` (`scripts/verify-chunk-graph.ts`), which must run after `npm run build`.
 
 ## 2. Cross-Platform & Pure Domain Guardrails

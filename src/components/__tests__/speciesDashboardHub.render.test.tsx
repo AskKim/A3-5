@@ -7,7 +7,7 @@
  * reorder), the chore list/gantt switch and its lazy Gantt boundary, the chore form and row actions,
  * and the breeding checkoff shortcuts (palpation result buttons and the inline birth tray).
  *
- * The BarnSchedulerGantt child is stubbed: it has its own suites, and the boundary this file is
+ * The SchedulerGantt child is stubbed: it has its own suites, and the boundary this file is
  * responsible for is that the lazy module resolves inside the errors/lazy wrappers with the hub's
  * task list handed to it. Everything else is the real component against the predefined sample barn
  * with only the tasks, breedings and settings this file needs swapped in.
@@ -26,8 +26,8 @@ import type {
 import { todayDateIso } from '../../domain/models';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 
-vi.mock('../BarnSchedulerGantt', () => ({
-  BarnSchedulerGantt: ({
+vi.mock('../SchedulerGantt', () => ({
+  SchedulerGantt: ({
     speciesProfile,
     tasks,
   }: {

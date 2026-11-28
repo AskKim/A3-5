@@ -1,6 +1,6 @@
 # Changelog
 
-User-visible changes to Community Pedigree, newest first. Versions follow
+User-visible changes to The Free Pedigree Project, newest first. Versions follow
 [Semantic Versioning](https://semver.org/); while the project is pre-1.0, anything may change between
 alpha releases. The `v<version>` heading of the newest section is the anchor a preflight run records
 in `docs/handoff-state.json`, so keep its wording stable for the whole run.

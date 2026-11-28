@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { generateSpeciesBarnBinderHtml } from '../barnBinder';
+import { generateSpeciesBinderHtml } from '../binder';
 import {
   analyzeAnimalCarrierLineage,
   analyzePairingCarrierRisks,
@@ -16,7 +16,7 @@ import { getPlatformImporterById } from '../importers/registry';
 import { buildSpeciesHerdMap } from '../pedigreeCalculator';
 import {
   exportBarnBackupJson,
-  generateEvansHtmPedigree,
+  generateEvansPedigreeHtml,
   parseBarnBackupJson,
 } from '../syncAndExports';
 import {
@@ -199,7 +199,7 @@ describe('carrierGenetics & pedigree disclosure outputs', () => {
       suspectedCarrierOf: ['REW (cc)'],
     });
 
-    const html3 = generateEvansHtmPedigree(kit, [kit, sire, grandsire], profiles, settings, 3);
+    const html3 = generateEvansPedigreeHtml(kit, [kit, sire, grandsire], profiles, settings, 3);
     expect(html3).toContain('Suspected: REW (cc)');
     expect(html3).toContain('Lineage Potential: Dilute (dd) (Sire), Satin Coat (Sire)');
     expect(html3).toContain('Confirmed: Dilute (dd) · Suspected: Satin Coat');
@@ -207,13 +207,13 @@ describe('carrierGenetics & pedigree disclosure outputs', () => {
     expect(html3).toContain('High');
 
     // Even in compact 6-gen mode, ancestor carrier disclosures remain visible
-    const html6 = generateEvansHtmPedigree(kit, [kit, sire, grandsire], profiles, settings, 6);
+    const html6 = generateEvansPedigreeHtml(kit, [kit, sire, grandsire], profiles, settings, 6);
     expect(html6).toContain('Suspected: REW (cc)');
     expect(html6).toContain('Conf: Dilute (dd)');
     expect(html6).toContain('Susp: Satin Coat');
   });
 
-  it('includes compact carrier disclosures, Cleared proofs, Lineage Potential, and Rufus Intensity on Barn Binder', () => {
+  it('includes compact carrier disclosures, Cleared proofs, Lineage Potential, and Rufus Intensity on Binder', () => {
     const grandsire = makeAnimal('gs', {
       name: 'Atlas',
       tattoo: 'AT1',
@@ -233,7 +233,7 @@ describe('carrierGenetics & pedigree disclosure outputs', () => {
       animals: [grandsire, kit],
     });
 
-    const binderHtml = generateSpeciesBarnBinderHtml(snap, 'Rabbit', { generations: 3 });
+    const binderHtml = generateSpeciesBinderHtml(snap, 'Rabbit', { generations: 3 });
     expect(binderHtml).toContain('Confirmed Carrier Of');
     expect(binderHtml).toContain('Suspected Carrier Of');
     expect(binderHtml).toContain('Cleared (Non-Carrier Of)');

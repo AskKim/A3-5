@@ -6,7 +6,7 @@
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Pure Content-Agnostic Device Capability Tiers, Storage Retention Policies & Browser Compatibility Engine
- * (`@engine/primitives/deviceCapabilityCore.ts`).
+ * (`@engine/primitives/deviceCapabilityProfile.ts`).
  *
  * Zero DOM, zero Node built-ins, zero domain terminology.
  */

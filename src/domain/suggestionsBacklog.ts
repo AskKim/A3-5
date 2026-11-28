@@ -404,7 +404,7 @@ export function buildCapturedIdeasJsonExport(
 ): string {
   return JSON.stringify(
     {
-      format: 'community-pedigree-captured-ideas',
+      format: 'pedigree-captured-ideas',
       version: 1,
       exportedAtIso,
       count: ideas.length,
