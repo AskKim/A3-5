@@ -71,6 +71,8 @@ This implementation guide provides complete, copy-paste-ready reusable (workflow
 
 ### 1.1 Unified AI Studio & Import Guardrail (`reusable-repo-guard.yml`)
 
+> **Shipped 2026-11-28 without `auto-format` and `file-globs`, and at `contents: read`.** The whitespace normalizer was deleted on owner instruction: nothing ever enabled it, and it was the only step that needed a write token. The snippet below is the original design; the workflow file is authoritative.
+
 ```yaml
 name: Reusable Repo Guardrail
 
@@ -1429,7 +1431,6 @@ jobs:
     uses: ./.github/workflows/reusable-repo-guard.yml
     with:
       check-android: true
-      auto-format: true
 
   build:
     needs: changes
@@ -1489,7 +1490,7 @@ jobs:
 | `sw-path` (§1.3) | `dist/sw.js` | matches | `registerType: 'prompt'` produces `sw.js` (dev uses `dev-sw.js`). |
 | `max-gzip-kb` (§1.3) | `500` | `2900`, advisory | Measured 2026-11-28: `dist/` is 145 files, 6.32 MiB raw, **2,630 KiB gzipped**. The plan's `350` would fail on the first run and even `500` is under half the real payload. Owner picked **2,900** (measured +10%) on 2026-11-28; advisory until the first run reports its own number. |
 | `check-android` (§1.1) | `false` | `true` | `android-wrapper/app/build.gradle.kts` `versionName` must equal `package.json` version. |
-| `auto-format` (§1.1) | `false` | keep `false` at first | It commits and pushes to the PR branch, which needs `contents: write`. |
+| `auto-format` (§1.1) | `false` | removed | Deleted 2026-11-28 on owner instruction: nothing enabled it, and it was the only step that needed `contents: write`. |
 | `node-version` | `22` | `22` (unchanged) | Matches `ci.yml`. |
 | `wrapper-dir` | `android-wrapper` | `android-wrapper` (unchanged) | Matches the tree. |
 
@@ -1498,7 +1499,7 @@ jobs:
 Every milestone is ordered so it can be checked with a command that already exists; the reusable YAML is only as trustworthy as the gate it wraps.
 
 1. **`reusable-build.yml` + `reusable-paths-filter.yml`** — the wrapped gates are `npm ci`, `npm run lint`, `npm run build`, `npm run verify:chunks`. Verify before the workflow exists: `npm ci && npm run lint && npm run build && npm run verify:chunks`.
-2. **`reusable-repo-guard.yml`** — PR-only, `check-android: true`, `auto-format: false`. Verify: a throwaway PR touching `android-wrapper/` without the label fails, then passes once labelled.
+2. **`reusable-repo-guard.yml`** — PR-only, `check-android: true`, read-only. Verify: a throwaway PR touching `android-wrapper/` without the label fails, then passes once labelled.
 3. **`reusable-pwa-audit.yml`** — `fail-on-exceed: false` until a gzip baseline exists. Verify by running the same checks by hand against `dist/` after `npm run build`.
 4. **`reusable-actionlint.yml`** — actionlint is not installed in this environment; it runs on the runner, not locally.
 5. **`reusable-smoke-test.yml`** — only once a deployed URL exists; it needs Playwright, which is not a dependency here.
@@ -1512,14 +1513,14 @@ Every milestone is ordered so it can be checked with a command that already exis
 1. **Library home is local.** Every `reusable-*.yml` lives in this repository's `.github/workflows/`, so callers use `./.github/workflows/reusable-*.yml` and the library travels with a fork. The deployment guide's `pedigree-org/github-workflows@v1` form stays a future option for when a second site actually consumes these files.
 2. **Wire everything that does not touch `release`.** Pages already serves `release`, so no caller gains a `release` trigger, nothing publishes a release and nothing promotes a branch.
 3. **`ci.yml`: parallel trial under a different name.** The §3 caller ships as `ci-reusable.yml`; the existing `ci.yml` keeps running unchanged until the trial shows parity.
-4. **No tokens or mirror exist yet**, so §2.10 stays unwired and `auto-format` stays `false`.
+4. **No tokens or mirror exist yet**, so §2.10 stays unwired. `auto-format` is gone, so the guard is read-only.
 5. **Measured thresholds only.** `max-gzip-kb` stays advisory (`fail-on-exceed: false`) until `dist/` is measured; an unmeasured number is not a gate.
 
 ### Wiring set for this repository
 
 | Workflow | Wired here? | Notes |
 | --- | --- | --- |
-| §1.1 `reusable-repo-guard.yml` | Yes | PR-only, `check-android: true`, `auto-format: false`. |
+| §1.1 `reusable-repo-guard.yml` | Yes | PR-only, `check-android: true`, `contents: read`. Protected paths + wrapper confinement only; version sync duplicates `verify:android` and is a deletion candidate. |
 | §2.1 `reusable-build.yml` | Yes | `typecheck-command: npm run lint`. |
 | §1.3 `reusable-pwa-audit.yml` | Yes | `max-gzip-kb: 2900` with `fail-on-exceed: false` until the first run reports its own number; measured baseline is 2,630 KiB gzipped, so 2,900 leaves 10% headroom. |
 | §2.3 `reusable-paths-filter.yml` | Yes | Gates the `ci-reusable.yml` jobs. |

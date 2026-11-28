@@ -37,7 +37,6 @@ jobs:
     uses: ./.github/workflows/reusable-repo-guard.yml
     with:
       check-android: true
-      auto-format: false
 
   build:
     needs: changes
