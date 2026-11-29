@@ -1,20 +1,17 @@
 name: Repository Operations
 
-# Caller for the secondary operational library. Only the read-only, non-scheduled jobs are wired:
-# nothing here writes to the repository, and nothing runs on a timer until the first dispatch runs
-# have been seen. The weekly cron is written out but commented, so the schedule is a one-line
-# decision rather than an untested side effect.
+# Caller for the secondary operational library. Only the read-only jobs are wired: nothing here
+# writes to the repository. The first dispatch run (46225696398, 2026-11-29) finished green on all
+# four jobs, so the weekly sweep is armed below.
 #
 # The four write-capable workflows shipped as templates, deliberately unwired — see the commented
 # block at the bottom for the exact shape each caller would take.
 
 on:
   workflow_dispatch:
-
-# To arm the weekly sweep, uncomment and keep the one-slot decision (security-audit.yml keeps
-# Mondays at 06:00, so this stays on Sunday 02:00):
-#   schedule:
-#     - cron: "0 2 * * 0"
+  # One scheduled slot only: security-audit.yml owns Mondays at 06:00, so this stays Sunday 02:00.
+  schedule:
+    - cron: "0 2 * * 0"
 
 concurrency:
   group: repo-ops-${{ github.ref }}

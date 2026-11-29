@@ -52,7 +52,7 @@ Twenty-three reusable workflows and two callers exist. Nine of the reusable file
 | Caller | Triggers | Jobs |
 | --- | --- | --- |
 | `ci-reusable.yml` | `pull_request` → `main`, `workflow_dispatch` | changes, lint-workflows, guard, build, pwa-audit, android-apk, roundtrip, schema-guard, license-check, smoke |
-| `repo-ops.yml` | `workflow_dispatch` only (weekly cron written but commented) | health, hygiene, web-extras, security-data |
+| `repo-ops.yml` | `workflow_dispatch`, weekly `0 2 * * 0` (Sunday 02:00) | health, hygiene, web-extras, security-data |
 
 `ci.yml` remains byte-identical and keeps gating `main`; `ci-reusable.yml` runs beside it as the trial.
 
