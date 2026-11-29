@@ -23,7 +23,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (167 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (169 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -40,7 +40,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (231)
+## Logged Improvements (233)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -1443,7 +1443,7 @@ npm run lint && npm run build
 - **Category:** CI & Tooling (`ci-tooling`)
 - **Origin:** Session Improvement
 - **User Goal:** Optimize all GitHub Pages for utility, setup, social preview cards, and search engine discoverability.
-- **Summary:** Enhances GitHub Pages delivery and SEO discovery: configures GitHub repository description, homepage URL, and 16 topics; optimizes index.html with keyword-rich meta tags, canonical link, Open Graph preview tags, Twitter summary card, and Schema.org WebApplication structured data resolved from `%SITE_URL%` tokens instead of a hardcoded path; creates public/robots.txt, public/sitemap.xml, and public/404.html SPA router fallback templates; updates deploy-pages.yml to trigger on both main and release branches while verifying robots.txt, sitemap.xml, and 404.html in distribution; and adds GitHub Pages status badges and direct web app launch links to README.md and package.json.
+- **Summary:** Enhances GitHub Pages delivery and SEO discovery: configures GitHub repository description, homepage URL, and 16 topics; optimizes index.html with keyword-rich meta tags, canonical link, Open Graph preview tags, Twitter summary card, and Schema.org WebApplication structured data resolved from `%SITE_URL%` tokens instead of a hardcoded path; creates public/robots.txt, public/sitemap.xml, and public/404.html SPA router fallback templates; updates deploy-pages.yml to trigger on the release branch (originally both main and release, narrowed on 2026-11-29 so development on main cannot publish) while verifying robots.txt, sitemap.xml, and 404.html in distribution; and adds GitHub Pages status badges and direct web app launch links to README.md and package.json.
 - **Tracked Files:** `index.html`, `public/robots.txt`, `public/sitemap.xml`, `public/404.html`, `.github/workflows/deploy-pages.yml`, `README.md`, `package.json`
 
 **Automated Invariants Checked:**
@@ -1451,13 +1451,13 @@ npm run lint && npm run build
 - `public/robots.txt` must contain `User-agent: *`, `Sitemap: %SITE_URL%sitemap.xml` — *public/robots.txt must guide search crawlers to the sitemap.*
 - `public/sitemap.xml` must contain `<loc>%SITE_URL%</loc>` — *public/sitemap.xml must define the canonical GitHub Pages location through the build-time site URL token.*
 - `public/404.html` must contain `The Free Pedigree Project - GitHub Pages SPA Fallback` — *public/404.html must provide client-side route fallback for GitHub Pages.*
-- `.github/workflows/deploy-pages.yml` must contain `- main`, `- release`, `dist/robots.txt`, `dist/sitemap.xml` — *deploy-pages.yml must deploy from both main and release branches and verify SEO artifacts.*
+- `.github/workflows/deploy-pages.yml` must contain `- release`, `workflow_dispatch`, `dist/robots.txt`, `dist/sitemap.xml` — *deploy-pages.yml must deploy from both main and release branches and verify SEO artifacts.*
 - `package.json` must contain `"homepage": "https://askkim.github.io/Pedigree/"` — *package.json must state the official GitHub Pages homepage URL and stay the single authored source for every derived URL.*
 
 **Restoration Playbook if Overwritten:**
 1. Preserve SEO meta tags, canonical link, Open Graph, and JSON-LD structured data in `index.html`, keeping the absolute URLs as `%SITE_URL%` tokens.
 2. Keep `public/robots.txt`, `public/sitemap.xml`, and `public/404.html` in place as `%SITE_URL%` / `%SITE_BASE%` templates; `scripts/siteIdentity.ts` fills them during the build.
-3. Ensure `.github/workflows/deploy-pages.yml` triggers on `main` and `release` and verifies `dist/robots.txt` and `dist/sitemap.xml`.
+3. Ensure `.github/workflows/deploy-pages.yml` triggers on `release` only — `main` is the development branch and a push to it must never publish — and verifies `dist/robots.txt` and `dist/sitemap.xml`.
 4. Keep `"homepage"` in `package.json` as the one authored site URL and live links in `README.md`; every other URL is derived from it.
 
 ### IMP-065: Boot Stability & Stale-Chunk Recovery: 504 Outdated-Dep Auto-Reload, Pre-Boot Error Separation & Safe EOF Sourcemap Stripping
@@ -1900,11 +1900,11 @@ npm run lint && npm run build
 - **Category:** CI & Tooling (`ci-tooling`)
 - **Origin:** Session Improvement
 - **User Goal:** Stop a deploy workflow from reporting failures for conditions it cannot control, and make the dependency audit actually re-run when the npm lockfile changes.
-- **Summary:** deploy-pages.yml failed on every push because `actions/configure-pages` cannot configure a site that is served from a branch, or one that does not exist in this copy of the repository. A `guard` job now asks the Pages API (with the workflow token) for the site and its `build_type`: deployment proceeds only when Pages reports `workflow`; otherwise the run ends green with a step-summary notice naming the exact Settings change, and an unreadable response falls through to the real deploy rather than blocking it. Branch triggers, Bun tooling and the SEO artifact assertions are untouched. Separately, security-audit.yml watched `bun.lock`, a file this npm project does not have, so dependency changes never triggered the audit; it now watches `package-lock.json`.
+- **Summary:** deploy-pages.yml failed on every push because `actions/configure-pages` cannot configure a site that is served from a branch, or one that does not exist in this copy of the repository. A `guard` job now asks the Pages API (with the workflow token) for the site and its `build_type`: deployment proceeds only when Pages reports `workflow`; otherwise the run ends green with a step-summary notice naming the exact Settings change, and an unreadable response falls through to the real deploy rather than blocking it. Branch triggers, Bun tooling and the SEO artifact assertions are otherwise untouched (the trigger itself was later narrowed to `release` only). Separately, security-audit.yml watched `bun.lock`, a file this npm project does not have, so dependency changes never triggered the audit; it now watches `package-lock.json`.
 - **Tracked Files:** `.github/workflows/deploy-pages.yml`, `.github/workflows/security-audit.yml`, `IMPROVEMENTS.md`
 
 **Automated Invariants Checked:**
-- `.github/workflows/deploy-pages.yml` must contain `oven-sh/setup-bun`, `bun run build --base=`, `- main`, `- release`, `dist/robots.txt`, `dist/sitemap.xml`, `build_type`, `needs.guard.outputs.deploy` — *Pages keeps deploying from main and release with Bun and its SEO assertions, while the guard decides whether Actions may deploy at all.*
+- `.github/workflows/deploy-pages.yml` must contain `oven-sh/setup-bun`, `bun run build --base=`, `- release`, `dist/robots.txt`, `dist/sitemap.xml`, `build_type`, `needs.guard.outputs.deploy` — *Pages keeps deploying from main and release with Bun and its SEO assertions, while the guard decides whether Actions may deploy at all.*
 - `.github/workflows/security-audit.yml` must contain `package-lock.json`, `android-wrapper/app/build.gradle.kts` — *The audit must trigger on the lockfile this project actually uses; bun.lock does not exist here.*
   - Forbidden regression: `bun.lock`
 
@@ -2215,7 +2215,7 @@ npm run lint && npm run build
 - **Category:** Workflow & UI Polish (`workflow-polish`)
 - **Origin:** Session Improvement
 - **User Goal:** Let a screen import only the part of the store it needs, without changing the flat return object that the 200-key contract pins.
-- **Summary:** Adds `src/hooks/barnStore/storeFacades.ts`: nine `Pick<BarnStore, ...>` facades (shell, animal, photo, backup, sync, species, calendar, husbandry, data) plus identity selectors, so consumers can name the slice they use and a domain-crossing call becomes visible in review. Nothing is added to the store object: the runtime surface, key order and `storeContract.keys.json` are unchanged. `WorkspaceStoreFacadeCoverage` is a compile-time `AssertNever<Exclude<keyof BarnStore, BarnStoreFacadeKeys>>`, so a new store key that no facade claims fails the typecheck instead of drifting. Typecheck and the 3-test contract gate pass unchanged.
+- **Summary:** Adds `src/hooks/barnStore/storeFacades.ts`: nine `Pick<BarnStore, ...>` facades (shell, animal, photo, backup, sync, species, calendar, husbandry, data) plus identity selectors, so consumers can name the slice they use and a domain-crossing call becomes visible in review. Nothing is added to the store object: the runtime surface, key order and `storeContract.keys.json` are unchanged. `WorkspaceStoreFacadeCoverage` is a compile-time `AssertNever<Exclude<keyof BarnStore, WorkspaceStoreFacadeKeys>>`, so a new store key that no facade claims fails the typecheck instead of drifting. Typecheck and the 3-test contract gate pass unchanged.
 - **Tracked Files:** `src/hooks/workspaceStore/storeFacades.ts`, `src/hooks/__tests__/storeContract.keys.json`
 
 **Automated Invariants Checked:**
@@ -4236,6 +4236,38 @@ Status:     active
 4. A tattoo conflict is produced by typing an existing female tattoo into draft row #1; saving is blocked until the override input reads exactly "override".
 5. The save-refused message renders only inside the offspring-drafts panel, so without drafts assert the dialog stays open rather than looking for the storage text.
 6. Weight milestones are entered in the species weight unit; assert totalWeightGrams as avgWeightGrams times the live count when the row is in average mode.
+
+## 2026-11-29 — Rename the Application-State Model Cluster to the Workspace Vocabulary
+Why:        With the hook released and the CSS, tokens and print names already on the workspace vocabulary, the owner greenlit the model cluster: the types and fields every screen shares still carried the barn word.
+Changed:    `src/domain/models.ts`, `src/domain/syncAndExports.ts`, `src/domain/syncOutbox.ts`, `src/domain/inputSanitization.ts`, `src/storage/sqliteRowMappers.ts`, `src/storage/sqliteRowWriters.ts`, `src/storage/opfsStorage.ts`, `src/components/HomeSpeciesScreen.tsx`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/models.ts` must contain `export interface WorkspaceSettings`, `export interface WorkspaceSnapshot`, `export interface WorkspaceTask` — *These three types are the shared vocabulary every screen and storage mapper names; a stray barn type re-enters through the domain barrel and pulls the old wording back with it.*
+  - Forbidden regression: `export interface BarnSettings`, `export interface BarnDatabaseSnapshot`, `export interface BarnTask`
+- `src/domain/syncAndExports.ts` must contain `rawSettings.workspaceName || rawSettings.barnName`, `typeof rawSettings.barnNameOnboarded === 'boolean'` — *A backup written before the rename carries the old keys; without the fallback the stored name silently reverts to the default on import.*
+- `src/domain/syncOutbox.ts` must contain `op.field_name === 'barnName'`, `workspaceNameOnboarded` — *A device still on the old build sends the old field names, which must land on the current property rather than create a key the store never reads.*
+- `src/storage/sqliteRowMappers.ts` must contain `String(sRow.barn_name)`, `extraSettings.barnNameOnboarded` — *The physical column and the extra-settings key are data contracts; the mapper is the only place allowed to know the old spelling.*
+- `src/storage/opfsStorage.ts` must contain `snapSettings?.barnName`, `parsed.workspaceName || parsed.barnName`, `barnName: next.workspaceName` — *The archive listing reads snapshots written by earlier builds, and the prior-use sentinel is the guard against mistaking a wiped database for a fresh install, so it must work in both directions.*
+
+**Restoration Playbook if Overwritten:**
+1. Rename the TypeScript layer, never the stored one: `barn_tasks`, `barn_name`, `barn_settings`, `barn_palette` and the `extra_settings_json` keys stay exactly as they are, and the row mappers translate.
+2. Every reader that can meet pre-rename data keeps both spellings: backup JSON, the sync allowlist plus its apply mapping, the OPFS archive listing, and the prior-use sentinel.
+3. The remaining barn cluster is the hook: `useBarnStore`, `src/hooks/barnStore/` and the `BarnStore*` types. Rename them together, keep `storeContract.keys.json` byte-identical, and raise its coverage rather than lowering it.
+
+## 2026-11-29 — Pages Deploys From `release` Only, So `main` Development Can Never Publish
+Why:        The owner does not want a push to the development trunk to publish the half-finished build real people are served: AI Studio can only write to `main`, so `main` is always in the middle of something.
+Changed:    `.github/workflows/deploy-pages.yml`, `docs/WORKFLOW_DEPLOYMENT.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `.github/workflows/deploy-pages.yml` must contain `- release`, `workflow_dispatch`, `paths-ignore:`, `build_type`, `needs.guard.outputs.deploy` — *A `main` entry in the push trigger publishes development work to users the moment this repository is given an Actions-served Pages site; `workflow_dispatch` is the deliberate escape hatch.*
+  - Forbidden regression: `      - main`
+
+**Restoration Playbook if Overwritten:**
+1. Keep the `push` trigger on `release` only and leave `workflow_dispatch` in place; a development push must never be a deploy.
+2. Do not remove the `guard` job or its `needs.guard.outputs.deploy` conditions: they are what keeps a repository without an Actions-served Pages site green instead of permanently red.
+3. Publishing is still the `release` promotion in `docs/HOW_TO_UPDATE_RELEASE_FROM_MAIN.md`; never push development work to `release` to see it live.
 
 ## 2026-11-29 — Rename the Application-State Model Cluster to the Workspace Vocabulary
 Why:        With the hook released and the CSS, tokens and print names already on the workspace vocabulary, the owner greenlit the model cluster: the types and fields every screen shares still carried the barn word.

@@ -1,9 +1,11 @@
 name: Deploy to GitHub Pages
 
 on:
+  # Only the production branch deploys. `main` is where development happens (AI Studio can
+  # only write there), so a push to it must never publish a half-finished build to users.
+  # Publish deliberately with workflow_dispatch, or by promoting to `release`.
   push:
     branches:
-      - main
       - release
     paths-ignore:
       - 'old/**'

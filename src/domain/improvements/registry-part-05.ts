@@ -890,7 +890,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'Stop a deploy workflow from reporting failures for conditions it cannot control, and make the dependency audit actually re-run when the npm lockfile changes.',
     summary:
-      'deploy-pages.yml failed on every push because `actions/configure-pages` cannot configure a site that is served from a branch, or one that does not exist in this copy of the repository. A `guard` job now asks the Pages API (with the workflow token) for the site and its `build_type`: deployment proceeds only when Pages reports `workflow`; otherwise the run ends green with a step-summary notice naming the exact Settings change, and an unreadable response falls through to the real deploy rather than blocking it. Branch triggers, Bun tooling and the SEO artifact assertions are untouched. Separately, security-audit.yml watched `bun.lock`, a file this npm project does not have, so dependency changes never triggered the audit; it now watches `package-lock.json`.',
+      'deploy-pages.yml failed on every push because `actions/configure-pages` cannot configure a site that is served from a branch, or one that does not exist in this copy of the repository. A `guard` job now asks the Pages API (with the workflow token) for the site and its `build_type`: deployment proceeds only when Pages reports `workflow`; otherwise the run ends green with a step-summary notice naming the exact Settings change, and an unreadable response falls through to the real deploy rather than blocking it. Branch triggers, Bun tooling and the SEO artifact assertions are otherwise untouched (the trigger itself was later narrowed to `release` only). Separately, security-audit.yml watched `bun.lock`, a file this npm project does not have, so dependency changes never triggered the audit; it now watches `package-lock.json`.',
     files: ['.github/workflows/deploy-pages.yml', '.github/workflows/security-audit.yml', 'IMPROVEMENTS.md'],
     invariants: [
       {
@@ -898,7 +898,6 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         requiredSubstrings: [
           'oven-sh/setup-bun',
           'bun run build --base=',
-          '- main',
           '- release',
           'dist/robots.txt',
           'dist/sitemap.xml',
@@ -1631,7 +1630,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'Let a screen import only the part of the store it needs, without changing the flat return object that the 200-key contract pins.',
     summary:
-      'Adds `src/hooks/barnStore/storeFacades.ts`: nine `Pick<BarnStore, ...>` facades (shell, animal, photo, backup, sync, species, calendar, husbandry, data) plus identity selectors, so consumers can name the slice they use and a domain-crossing call becomes visible in review. Nothing is added to the store object: the runtime surface, key order and `storeContract.keys.json` are unchanged. `WorkspaceStoreFacadeCoverage` is a compile-time `AssertNever<Exclude<keyof BarnStore, BarnStoreFacadeKeys>>`, so a new store key that no facade claims fails the typecheck instead of drifting. Typecheck and the 3-test contract gate pass unchanged.',
+      'Adds `src/hooks/barnStore/storeFacades.ts`: nine `Pick<BarnStore, ...>` facades (shell, animal, photo, backup, sync, species, calendar, husbandry, data) plus identity selectors, so consumers can name the slice they use and a domain-crossing call becomes visible in review. Nothing is added to the store object: the runtime surface, key order and `storeContract.keys.json` are unchanged. `WorkspaceStoreFacadeCoverage` is a compile-time `AssertNever<Exclude<keyof BarnStore, WorkspaceStoreFacadeKeys>>`, so a new store key that no facade claims fails the typecheck instead of drifting. Typecheck and the 3-test contract gate pass unchanged.',
     files: [
       'src/hooks/workspaceStore/storeFacades.ts',
       'src/hooks/__tests__/storeContract.keys.json',
@@ -7698,6 +7697,103 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
   },
   {
     id: 'IMP-232',
+    title: 'Pages Deploys From `release` Only, So `main` Development Can Never Publish',
+    category: 'ci-tooling',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'The owner does not want a push to the development trunk to publish the half-finished build real people are served: AI Studio can only write to `main`, so `main` is always in the middle of something.',
+    summary:
+      '`deploy-pages.yml` triggered on `push` to both `main` and `release`, and its `guard` job only skips when the Pages API says this repository has no site or serves Pages from a branch. That is enough today - the live product is `AskKim/Pedigree` on its own `release` branch, this repository has no Pages site (`/A3-5/` answers 404) and the run at `11a3578` ended with `guard: success`, `build: skipped`, `deploy: skipped` - but it makes every push to `main` a live publish the moment this copy has a Pages site whose source is GitHub Actions. The trigger now lists `release` alone, with `workflow_dispatch` kept for a deliberate run and `paths-ignore: old/**` unchanged; `build`, `deploy`, the guard conditions, the Bun tooling and the SEO artifact assertions are untouched. Nothing else about hosting changes: `release` is still the only branch this workflow watches, and promoting to it remains the publish step.',
+    files: ['.github/workflows/deploy-pages.yml', 'docs/WORKFLOW_DEPLOYMENT.md'],
+    invariants: [
+      {
+        filePath: '.github/workflows/deploy-pages.yml',
+        requiredSubstrings: [
+          '- release',
+          'workflow_dispatch',
+          "paths-ignore:",
+          'build_type',
+          'needs.guard.outputs.deploy',
+        ],
+        forbiddenSubstrings: ['      - main'],
+        rationale:
+          'A `main` entry in the push trigger publishes development work to users the moment this repository is given an Actions-served Pages site; `workflow_dispatch` is the deliberate escape hatch.',
+      },
+    ],
+    restorePlaybook: [
+      'Keep the `push` trigger on `release` only and leave `workflow_dispatch` in place; a development push must never be a deploy.',
+      'Do not remove the `guard` job or its `needs.guard.outputs.deploy` conditions: they are what keeps a repository without an Actions-served Pages site green instead of permanently red.',
+      'Publishing is still the `release` promotion in `docs/HOW_TO_UPDATE_RELEASE_FROM_MAIN.md`; never push development work to `release` to see it live.',
+    ],
+  },
+  {
+    id: 'IMP-233',
+    title: 'Rename the Application-State Model Cluster to the Workspace Vocabulary',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'With the hook released and the CSS, tokens and print names already on the workspace vocabulary, the owner greenlit the model cluster: the types and fields every screen shares still carried the barn word.',
+    summary:
+      'Renames the shared state types and the field they are built around: `BarnSettings` to `WorkspaceSettings`, `BarnDatabaseSnapshot` to `WorkspaceSnapshot`, `BarnTask` / `BarnTasks` to `WorkspaceTask` / `WorkspaceTasks`, `barnName` to `workspaceName`, `barnNameOnboarded` to `workspaceNameOnboarded`, plus the local `workspaceTitle` / `workspaceSlug` / `workspacePrefix` / `workspaceSummary` / `workspaceFallback` variables and the props that carried the old field name. 186 TypeScript files move. Nothing persisted was renamed: the SQLite table `barn_tasks`, the column `barn_name`, the `barn_settings` and `barn_palette` rows and the `extra_settings_json` keys keep their spelling behind the row mappers, and every reader that can meet older data accepts the pre-rename spelling - backup JSON reads `workspaceName ?? barnName ?? warrenName` and `workspaceNameOnboarded ?? barnNameOnboarded`, the sync allowlist still admits the old field names and maps them onto the current fields when a delta lands, an OPFS archive listing reads both spellings, and the prior-use sentinel writes `barnName` beside the new name so a downgraded build still detects prior use instead of treating a wiped database as a fresh install. Writers emit the canonical name and the physical column is untouched, so a stored herd, settings row or synced calendar event is unaffected. The hook itself (`useBarnStore` and `src/hooks/barnStore/`) is the remaining slice.',
+    files: [
+      'src/domain/models.ts',
+      'src/domain/syncAndExports.ts',
+      'src/domain/syncOutbox.ts',
+      'src/domain/inputSanitization.ts',
+      'src/storage/sqliteRowMappers.ts',
+      'src/storage/sqliteRowWriters.ts',
+      'src/storage/opfsStorage.ts',
+      'src/components/HomeSpeciesScreen.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/domain/models.ts',
+        requiredSubstrings: ['export interface WorkspaceSettings', 'export interface WorkspaceSnapshot', 'export interface WorkspaceTask'],
+        forbiddenSubstrings: ['export interface BarnSettings', 'export interface BarnDatabaseSnapshot', 'export interface BarnTask'],
+        rationale:
+          'These three types are the shared vocabulary every screen and storage mapper names; a stray barn type re-enters through the domain barrel and pulls the old wording back with it.',
+      },
+      {
+        filePath: 'src/domain/syncAndExports.ts',
+        requiredSubstrings: ['rawSettings.workspaceName || rawSettings.barnName', "typeof rawSettings.barnNameOnboarded === 'boolean'"],
+        rationale:
+          'A backup written before the rename carries the old keys; without the fallback the stored name silently reverts to the default on import.',
+      },
+      {
+        filePath: 'src/domain/syncOutbox.ts',
+        requiredSubstrings: ["op.field_name === 'barnName'", 'workspaceNameOnboarded'],
+        rationale:
+          'A device still on the old build sends the old field names, which must land on the current property rather than create a key the store never reads.',
+      },
+      {
+        filePath: 'src/storage/sqliteRowMappers.ts',
+        requiredSubstrings: ['String(sRow.barn_name)', 'extraSettings.barnNameOnboarded'],
+        rationale:
+          'The physical column and the extra-settings key are data contracts; the mapper is the only place allowed to know the old spelling.',
+      },
+      {
+        filePath: 'src/storage/opfsStorage.ts',
+        requiredSubstrings: ['snapSettings?.barnName', 'parsed.workspaceName || parsed.barnName', 'barnName: next.workspaceName'],
+        rationale:
+          'The archive listing reads snapshots written by earlier builds, and the prior-use sentinel is the guard against mistaking a wiped database for a fresh install, so it must work in both directions.',
+      },
+    ],
+    restorePlaybook: [
+      'Rename the TypeScript layer, never the stored one: `barn_tasks`, `barn_name`, `barn_settings`, `barn_palette` and the `extra_settings_json` keys stay exactly as they are, and the row mappers translate.',
+      'Every reader that can meet pre-rename data keeps both spellings: backup JSON, the sync allowlist plus its apply mapping, the OPFS archive listing, and the prior-use sentinel.',
+      'The remaining barn cluster is the hook: `useBarnStore`, `src/hooks/barnStore/` and the `BarnStore*` types. Rename them together, keep `storeContract.keys.json` byte-identical, and raise its coverage rather than lowering it.',
+    ],
+  },
+  {
+    id: 'IMP-234',
     title: 'Rename the State Hook and Its Slices to the Workspace Vocabulary',
     category: 'workflow-polish',
     release: 'alpha-3',
@@ -7707,7 +7803,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'Last slice of the rename: the hook that owns every action, its 28 slice files and the types consumers annotate with were still called the barn store, and the contract gate hard-coded the old filename.',
     summary:
-      'Moves `src/hooks/useBarnStore.ts` to `src/hooks/useWorkspaceStore.ts` and the `src/hooks/barnStore/` folder to `src/hooks/workspaceStore/`, renaming `useBarnStore` to `useWorkspaceStore`, the `BarnStore` type with its `BarnStore*Facade` / `BarnStoreUnfacetedKeys` / `BarnStoreFacadeCoverage` companions to `WorkspaceStore*`, and the `BarnHealth*` result types to `Health*`. The two store test files move to `workspaceStoreIntegration.test.tsx` and `workspaceStoreActions.test.tsx`, and the contract gate reads the new source path and function name. `storeContract.keys.json` is untouched - same bytes, same 200 keys, so the public surface did not move even though the file did - and `docs/contracts/store-contract.md` is retitled. Every registry pin, rationale key and module-catalog path that names the hook file moves with it, and `MODULES.md` is regenerated. No persisted key changed.',
+      'Moves `src/hooks/useBarnStore.ts` to `src/hooks/useWorkspaceStore.ts` and the `src/hooks/barnStore/` folder to `src/hooks/workspaceStore/`, renaming `useBarnStore` to `useWorkspaceStore`, the `BarnStore` type with its `BarnStore*Facade` / `WorkspaceStoreUnfacetedKeys` / `WorkspaceStoreFacadeCoverage` companions to `WorkspaceStore*`, and the `BarnHealth*` result types to `Health*`. The two store test files move to `workspaceStoreIntegration.test.tsx` and `workspaceStoreActions.test.tsx`, and the contract gate reads the new source path and function name. `storeContract.keys.json` is untouched - same bytes, same 200 keys, so the public surface did not move even though the file did - and `docs/contracts/store-contract.md` is retitled. Every registry pin, rationale key and module-catalog path that names the hook file moves with it, and `MODULES.md` is regenerated. No persisted key changed.',
     files: [
       'src/hooks/useWorkspaceStore.ts',
       'src/hooks/workspaceStore/README.md',
