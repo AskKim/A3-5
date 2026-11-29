@@ -54,6 +54,9 @@ jobs:
     with:
       asset-dirs: public
       check-determinism: true
+      # The build bakes a scan timestamp into this file, so it can never be byte-identical. Named
+      # rather than dropped: the summary still lists it as an ignored difference.
+      determinism-ignore: prompts-manifest.json
       check-image-sizes: true
       run-lighthouse: false
       generate-sitemap: false

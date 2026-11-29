@@ -27,6 +27,8 @@ for everything behind it.
 
 - [`decisions/0001-destructive-restore.md`](./decisions/0001-destructive-restore.md) — every
   destructive restore goes through one orchestrator, in one order.
+- [`decisions/0002-platform-depth-gates.md`](./decisions/0002-platform-depth-gates.md) — what each
+  depth gate fails on, and the two rules that keep its ceilings honest.
 
 ### Plans and handoffs
 

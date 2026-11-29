@@ -237,7 +237,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Release version manifest must expose current appVersion, schemaVersion, and minDirectUpgradeSchema floor.',
   'IMP-022#public/status.json#1':
     'Remote killswitch manifest must expose allowUpdates and revokedVersions lists.',
-  'IMP-022#vite.config.ts#1':
+  'IMP-022#src/sw.ts#1':
     'Service worker navigation fallback must never intercept or precache uncached version.json / status.json manifests on root or subpaths.',
   'IMP-023#src/domain/photoMaintenance.ts#1':
     'Pure photo storage footprint analyzer, orphan cleaner, and thumbnail compactor must stay DOM-free.',

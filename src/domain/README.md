@@ -84,6 +84,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `shareablePedigreeCard.ts` | A stand-alone pedigree card as one file. |
 | `qrCode.ts` | Offline QR generation and the record-transfer links inside them. |
 | `deepLinkRoutes.ts` | Which workspaces an outside `?route=` link may open, for QR links, app shortcuts and the Android shell. |
+| `shareTargetInbox.ts` | The cache layout where a share-sheet POST parks a file until the import hub collects it. |
 | `breederShowcase.ts` | A stand-alone breeder/for-sale page with no server. |
 | `showDocuments.ts` | Show entry forms and remark cards. |
 | `showResults.ts` | Show results, awards and grand-championship progress. |

@@ -64,3 +64,18 @@ func sendReply(requestId: String, ok: Bool, data: Any? = nil, error: String? = n
 ```
 
 - `PlatformBridge` enforces a configurable timeout (`iosStorageTimeoutMs`, default `5000ms`) and rejects timed-out promises with `{ ok: false, requestId, error }`.
+
+## 4. Conformance
+
+The JavaScript half of this contract is executable, not prose:
+
+- `src/engine/bridge/__tests__/bridgeConformance.test.ts` pins the correlated `NATIVE_STORAGE_OP`
+  round-trip against a fake `webkit.messageHandlers` object — two concurrent requests resolved
+  out of order by id, a reply that arrives after the timeout being dropped instead of settling
+  twice, binary payloads sent as base64 with `dataEncoding`, a reply nested under `payload`, and
+  `destroy()` rejecting a pending request.
+- `src/native/pedigreeBridge.test.ts` pins the receiving side: the asset origin and the opaque
+  `"null"` origin are accepted, and a frame from any other origin never runs a handler.
+
+`npm run verify:android` fails if the conformance spec is deleted or stops asserting these frames,
+so this document cannot drift away from the code silently.

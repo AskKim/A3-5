@@ -321,9 +321,14 @@ describe('PedigreeBridge', () => {
       expect(timedOut).toBeNull();
     });
 
-    it('ignores native messages from untrusted origins', async () => {
+    it('ignores native messages from untrusted origins without running a back handler', async () => {
       const { posted, emitNativeMessage } = setupAndroidMock();
       bridge = createPedigreeBridge();
+      let presses = 0;
+      bridge.registerBackHandler(() => {
+        presses += 1;
+        return true;
+      }, 1);
 
       emitNativeMessage(
         JSON.stringify({ type: 'NATIVE_BACK', requestId: 'bad_req' }),
@@ -331,8 +336,48 @@ describe('PedigreeBridge', () => {
       );
       await Promise.resolve();
 
+      expect(presses).toBe(0);
       expect(posted).toHaveLength(0);
       expect(bridge.getDiagnosticEvents()[0].code).toBe('REJECTED_UNTRUSTED_ORIGIN');
+    });
+
+    it('accepts the asset origin and the opaque "null" origin for native frames', async () => {
+      const { posted, emitNativeMessage } = setupAndroidMock();
+      bridge = createPedigreeBridge();
+      let presses = 0;
+      bridge.registerBackHandler(() => {
+        presses += 1;
+        return true;
+      }, 1);
+
+      emitNativeMessage(JSON.stringify({ type: 'NATIVE_BACK', requestId: 'asset_req' }), ANDROID_ASSET_ORIGIN);
+      await Promise.resolve();
+      await Promise.resolve();
+      emitNativeMessage(JSON.stringify({ type: 'NATIVE_BACK', requestId: 'opaque_req' }), 'null');
+      await Promise.resolve();
+      await Promise.resolve();
+
+      expect(presses).toBe(2);
+      expect(JSON.parse(posted[0] as string)).toEqual({
+        type: 'NATIVE_BACK_RESULT',
+        requestId: 'asset_req',
+        payload: { handled: true },
+      });
+      expect(JSON.parse(posted[1] as string)).toEqual({
+        type: 'NATIVE_BACK_RESULT',
+        requestId: 'opaque_req',
+        payload: { handled: true },
+      });
+      expect(bridge.getDiagnosticEvents().map((entry) => entry.code)).not.toContain(
+        'REJECTED_UNTRUSTED_ORIGIN'
+      );
+    });
+
+    it('falls back to the asset origin when the document origin is opaque', () => {
+      setupMockDom('null');
+      bridge = createPedigreeBridge();
+
+      expect(bridge.getExpectedOrigin()).toBe(ANDROID_ASSET_ORIGIN);
     });
 
     it('mirrors backup snapshots via SYNC_BACKUP_SNAPSHOT + ArrayBuffer', async () => {

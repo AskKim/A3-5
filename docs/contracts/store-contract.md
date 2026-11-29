@@ -22,4 +22,4 @@ runtime break. `src/hooks/__tests__/storeContract.test.ts` freezes the key set;
 
 - 2026-11-27 · 200 keys · Initial freeze of the return surface before the facade refactor (IMP-101).
 - 2026-11-28 · 200 keys · Key set unchanged. `resolveSyncConflict` now also accepts a list of ids so the Field Collision Review Log can clear a whole queue in one merge (IMP-111, IMP-113); recorded because the consumer-facing signature widened.
-- 2026-11-28 · 200 keys · `commitBarnBenchEntry` is renamed `commitBenchEntry` as the bench engine and screen drop the barn prefix; the key count is unchanged and every consumer moves in the same change (IMP-202).
+- 2026-11-28 · 200 keys · `commitBarnBenchEntry` is renamed `commitBenchEntry` as the bench engine and screen drop the barn prefix; the key count is unchanged and every consumer moves in the same change (IMP-220).

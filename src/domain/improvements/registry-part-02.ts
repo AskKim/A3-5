@@ -404,13 +404,15 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
         requiredSubstrings: ['revokedVersions'],
       },
       {
-        filePath: 'vite.config.ts',
-        requiredSubstrings: ['navigateFallbackDenylist: [/^\\/api\\//, /\\/version\\.json$/, /\\/status\\.json$/]'],
+        filePath: 'src/sw.ts',
+        // The denylist moved with the hand-written worker (IMP-199): `injectManifest` means the
+        // navigation fallback is ours, not generated, so the guard lives where it is read.
+        requiredSubstrings: ['denylist: [/^\\/api\\//, /\\/version\\.json$/, /\\/status\\.json$/]'],
       },
     ],
     restorePlaybook: [
       'Keep `buildPedigreeBranchViewport`, `getGen3BranchIndex`, and `getGen3BranchesWithKnownAncestors` in `src/domain/pedigreeCalculator.ts` wired into `PedigreeScreen.tsx`.',
-      'Preserve `src/domain/upgradeGate.ts`, `buildVerifiedPreUpgradeJsonBackup` / `verifyPreUpgradeJsonBackup` in `src/domain/backupVault.ts`, and uncached `public/version.json` & `public/status.json` with `no-store` middleware + Workbox denylist in `vite.config.ts`.',
+      'Preserve `src/domain/upgradeGate.ts`, `buildVerifiedPreUpgradeJsonBackup` / `verifyPreUpgradeJsonBackup` in `src/domain/backupVault.ts`, and uncached `public/version.json` & `public/status.json` with `no-store` middleware + the navigation-fallback denylist in `src/sw.ts`.',
       'Keep `PwaUpdatePolicy` (`auto` / `notify` / `pinned`) + `fetchUpgradeGateDecision` in `src/storage/pwaUpdateManager.ts`, `setManualOfflineMode` + `probeNetworkConnectivity` in `src/storage/storageProtection.ts`, and UI controls in `App.tsx`, `useBarnStore.ts`, and `SettingsAndSyncScreen.tsx`.',
     ],
   },

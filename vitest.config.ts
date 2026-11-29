@@ -23,23 +23,27 @@ export default defineConfig({
       reporter: ['text-summary', 'json-summary'],
       include: ['src/**/*.{ts,tsx}'],
       exclude: ['src/**/__tests__/**', 'src/**/*.d.ts'],
-      // Ratchet, re-measured 2026-11-28 after mounting the developer console (previously zero
-      // coverage) and the external importer panel's staging flow over all of src/** (unimported
-      // files count): st 59.91, br 50.12, fn 45.66, ln 61.36. Floors sit a point under the measured
-      // values so a new untested module fails the gate instead of quietly diluting the gains.
+      // Ratchet, re-measured 2026-11-28 from the full 179-file run over all of src/** (unimported
+      // files count, so a new file cannot float in untested): st 67.92, br 58.23, fn 57.11,
+      // ln 69.59. Each floor is the measured value minus one point, rounded down: close enough
+      // that a regression fails on the next run, with enough room that the one-function wobble
+      // between two runs of the same suite does not turn the gate red on its own.
       thresholds: {
-        statements: 62,
-        branches: 52,
-        functions: 49,
-        lines: 64,
+        statements: 66,
+        branches: 57,
+        functions: 56,
+        lines: 68,
         // Per-area floors stop one area's gains paying for another's gaps: components are the
-        // thinnest shell (27.6% st) and domain the most mature (85.3% st), so a global average
-        // alone would let new untested screens ride on tested domain code.
-        'src/domain/**': { statements: 84, branches: 69, functions: 84, lines: 86 },
-        'src/components/**': { statements: 44, branches: 37, functions: 31, lines: 45 },
-        'src/storage/**': { statements: 59, branches: 46, functions: 52, lines: 61 },
-        'src/hooks/**': { statements: 45, branches: 33, functions: 44, lines: 46 },
-        'src/engine/**': { statements: 72, branches: 62, functions: 79, lines: 74 },
+        // thinnest shell (51.26% st) and domain the most mature (86.06% st), so a global average
+        // alone would let new untested screens ride on tested domain code. Measured on the same
+        // 179-file run: domain 86.06/71.79/85.94/88.45, components 51.26/44.62/41.19/52.75,
+        // storage 61.26/48.10/55.02/63.05, hooks 49.19/38.20/46.78/50.10, engine
+        // 74.34/64.49/80.33/77.11.
+        'src/domain/**': { statements: 85, branches: 70, functions: 84, lines: 87 },
+        'src/components/**': { statements: 52, branches: 45, functions: 42, lines: 53 },
+        'src/storage/**': { statements: 60, branches: 47, functions: 54, lines: 62 },
+        'src/hooks/**': { statements: 48, branches: 37, functions: 45, lines: 49 },
+        'src/engine/**': { statements: 73, branches: 63, functions: 79, lines: 76 },
       },
     },
   },

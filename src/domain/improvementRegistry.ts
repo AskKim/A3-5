@@ -185,6 +185,92 @@ export function findImprovementLedgerPinViolations(
 }
 
 /**
+ * How far the id sequence may drift before the gate complains. A concurrent merge on `main` can
+ * claim the number an author was about to use, so the next entry is allowed to skip ahead — but a
+ * run of ten unused ids is the most this registry accepts.
+ */
+export const IMPROVEMENT_ID_MAX_SKIP = 10;
+
+export interface ImprovementIdViolation {
+  entryId: string;
+  title: string;
+  issue: string;
+}
+
+function pushSkippedIdRun(
+  violations: ImprovementIdViolation[],
+  first: number,
+  last: number
+): void {
+  const skipped = last - first + 1;
+  if (skipped <= IMPROVEMENT_ID_MAX_SKIP) return;
+
+  const from = `IMP-${String(first).padStart(3, '0')}`;
+  const to = `IMP-${String(last).padStart(3, '0')}`;
+  violations.push({
+    entryId: from,
+    title: 'Improvement id sequence',
+    issue: `skips ${skipped} consecutive ids (${from}…${to}) — a merge that claimed the next number may push yours along, but never by more than ${IMPROVEMENT_ID_MAX_SKIP} in a row`,
+  });
+}
+
+/**
+ * Keeps the id sequence honest without demanding it be dense. Ledger headings, restore playbooks and
+ * `supersededBy` all name entries by id, so two entries may never share one; skipping a few numbers
+ * is fine when a merge got there first, but a long run of unused ids means the number no longer
+ * tells a reader where in the history the work landed.
+ */
+export function findImprovementIdViolations(
+  entries: readonly ImprovementEntry[] = IMPROVEMENTS_REGISTRY
+): ImprovementIdViolation[] {
+  const violations: ImprovementIdViolation[] = [];
+  const numbers = new Set<number>();
+  const seen = new Set<string>();
+
+  for (const entry of entries) {
+    if (seen.has(entry.id)) {
+      violations.push({
+        entryId: entry.id,
+        title: entry.title,
+        issue:
+          'reuses an id another entry already holds — a ledger heading and a restore playbook can only name one of them',
+      });
+      continue;
+    }
+    seen.add(entry.id);
+
+    const match = /^IMP-(\d{3,})$/.exec(entry.id);
+    if (!match) {
+      violations.push({
+        entryId: entry.id,
+        title: entry.title,
+        issue: 'is not shaped `IMP-NNN` — ids are read as numbers to check the sequence',
+      });
+      continue;
+    }
+    numbers.add(Number(match[1]));
+  }
+
+  if (numbers.size === 0) return violations;
+
+  const highest = Math.max(...numbers);
+  let runStart: number | null = null;
+
+  for (let n = 1; n <= highest; n += 1) {
+    if (!numbers.has(n)) {
+      runStart ??= n;
+      continue;
+    }
+    if (runStart !== null) {
+      pushSkippedIdRun(violations, runStart, n - 1);
+      runStart = null;
+    }
+  }
+
+  return violations;
+}
+
+/**
  * Immutable SHA-256 baseline checksums for boot/entry files locked during NEON Phases 1–2
  * to prevent accidental boot/initialization regressions during modular extraction.
  */

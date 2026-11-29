@@ -1,0 +1,600 @@
+// @vitest-environment jsdom
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Tier A render coverage for the print preview modal's option rails and file actions: the
+ * pedigree style presets, the binder and batch layout switches, barn-logo upload, and the
+ * busy / error / blocked states around download, PDF export, copy and printing.
+ */
+
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { ComponentProps, useState } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { IPlatformBridge, PlatformCapabilities, PlatformShellType } from '@engine/bridge';
+import type { BinderOptions } from '../../domain/binder';
+import type { BatchPrintOptions } from '../../domain/batchPrint';
+import {
+  PEDIGREE_BORDER_STYLES,
+  PEDIGREE_COLOR_PRESETS,
+  PEDIGREE_LAYOUT_PRESETS,
+  PEDIGREE_QUICK_STYLE_PRESETS,
+} from '../../domain/pedigreePrintStyles';
+import type { PedigreePrintOptions } from '../../domain/syncAndExports';
+import {
+  browserDiagnosticsPort,
+  resetDiagnosticsPort,
+  setDiagnosticsPort,
+  type AsyncErrorNotice,
+  type DiagnosticsPort,
+} from '../../app/ports/diagnostics';
+import {
+  browserImageOptimizerPort,
+  resetImageOptimizerPort,
+  setImageOptimizerPort,
+  type ImageOptimizerPort,
+} from '../../app/ports/imageOptimizer';
+import { PrintPreviewModal } from '../PrintPreviewModal';
+
+const LOGO_URL =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==';
+
+const BASE_HTML =
+  '<html><head><title>Willow</title><style>@page { size: letter landscape; }</style></head><body><h1>Willow</h1></body></html>';
+
+const mocks = vi.hoisted(() => {
+  const state: {
+    shellType: PlatformShellType;
+    nativeBridge: boolean;
+    printDispatched: boolean;
+  } = { shellType: 'web-browser', nativeBridge: false, printDispatched: true };
+
+  const capabilities: PlatformCapabilities = {
+    shell: 'web-browser',
+    hasNativeBridge: false,
+    hasPersistentStorage: true,
+    requiresIosStorageBridge: false,
+    supportsOpfs: true,
+    supportsIndexedDb: true,
+    supportsWebSqlite: true,
+    supportsWebWorkers: true,
+    canPrintDirect: true,
+    canShareBinary: false,
+    canAccessFileSystem: true,
+    hasHardwareBackNavigation: false,
+    hasNfc: false,
+  };
+
+  const printDocument = vi.fn(async () => state.printDispatched);
+
+  const bridge: IPlatformBridge = {
+    get shellType() {
+      return state.shellType;
+    },
+    detectCapabilities: async () => ({
+      ...capabilities,
+      shell: state.shellType,
+      hasNativeBridge: state.nativeBridge,
+    }),
+    getCapabilities: () => ({
+      ...capabilities,
+      shell: state.shellType,
+      hasNativeBridge: state.nativeBridge,
+    }),
+    exportBinary: async () => ({ ok: true, handledBy: 'web-download' }),
+    printDocument,
+    registerBackHandler: () => () => undefined,
+    logDiagnostic: () => undefined,
+  };
+
+  return {
+    state,
+    bridge,
+    printDocument,
+    canShareHtmlDocument: vi.fn(() => false),
+    downloadTextFile: vi.fn(async (): Promise<void> => undefined),
+    shareTextFileOrDownload: vi.fn(async () => ({ ok: true })),
+    copyTextWithFallback: vi.fn(
+      async (): Promise<'clipboard' | 'execCommand' | 'unsupported'> => 'clipboard'
+    ),
+  };
+});
+
+vi.mock('@app/PlatformBridgeContext', () => ({
+  usePlatformBridge: () => mocks.bridge,
+}));
+
+vi.mock('../../utils/webFileActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../utils/webFileActions')>();
+  return {
+    ...actual,
+    canShareHtmlDocument: mocks.canShareHtmlDocument,
+    downloadTextFile: mocks.downloadTextFile,
+    shareTextFileOrDownload: mocks.shareTextFileOrDownload,
+    copyTextWithFallback: mocks.copyTextWithFallback,
+  };
+});
+
+const logDiagnosticEvent = vi.fn();
+const isMemoryLikeError = vi.fn(() => false);
+const dismissAsyncErrorToast = vi.fn();
+const emitAsyncErrorToast = vi.fn(
+  (params: Parameters<DiagnosticsPort['emitAsyncErrorToast']>[0]): AsyncErrorNotice => ({
+    ...params,
+    category: params.category ?? 'storage',
+    sticky: params.sticky ?? false,
+    id: 'toast-1',
+    timestampMs: 0,
+  })
+);
+
+const diagnosticsPort: DiagnosticsPort = {
+  ...browserDiagnosticsPort,
+  logDiagnosticEvent,
+  isMemoryLikeError,
+  emitAsyncErrorToast,
+  dismissAsyncErrorToast,
+};
+
+const makeOptimizedLogo = (file: File) => ({
+  originalFileName: file.name,
+  mimeType: 'image/png',
+  width: 120,
+  height: 80,
+  originalBytes: 1200,
+  storedBytes: 600,
+  savingsPercent: 50,
+  thumbnailDataUrl: LOGO_URL,
+  dataUrl: LOGO_URL,
+});
+
+const optimizeImageFile = vi.fn(async (file: File) => makeOptimizedLogo(file));
+
+const optimizerPort: ImageOptimizerPort = {
+  ...browserImageOptimizerPort,
+  optimizeImageFile,
+};
+
+const DEFAULT_BINDER: BinderOptions = {
+  colorMode: 'color',
+  includeArchived: false,
+  generations: 3,
+  includePhotos: true,
+  includeCoverAndSignature: false,
+  includeSpeciesOverview: true,
+  includeHealthAndLitters: true,
+  includeShowsAndKinship: true,
+  breederTransferNote: '',
+};
+
+const DEFAULT_BATCH: BatchPrintOptions = {
+  layout: 'cage_cards',
+  generations: 3,
+  includePhotos: true,
+  showWeights: true,
+  showGenotypes: false,
+  showBreederFooter: false,
+  breederContactLine: '',
+  includeCutLines: true,
+  includeQrCodes: false,
+  photoCardPaperMode: 'letter_2up',
+};
+
+type ModalProps = ComponentProps<typeof PrintPreviewModal>;
+
+interface HarnessProps {
+  initialPedigree?: PedigreePrintOptions;
+  initialBinder?: BinderOptions;
+  initialBatch?: BatchPrintOptions;
+  batchCounts?: { animals: number; pages: number; hydrating?: boolean };
+  binderArchivedCount?: number;
+  modalProps?: Partial<ModalProps>;
+}
+
+function ModalHarness({
+  initialPedigree = {},
+  initialBinder = DEFAULT_BINDER,
+  initialBatch = DEFAULT_BATCH,
+  batchCounts,
+  binderArchivedCount = 0,
+  modalProps,
+}: HarnessProps) {
+  const [pedigree, setPedigree] = useState<PedigreePrintOptions>(initialPedigree);
+  const [docMode, setDocMode] =
+    useState<NonNullable<ModalProps['pedigreeDocMode']>>('formal_certificate');
+  const [binder, setBinder] = useState<BinderOptions>(initialBinder);
+  const [batch, setBatch] = useState<BatchPrintOptions>(initialBatch);
+
+  return (
+    <PrintPreviewModal
+      title="Pedigree Preview"
+      filename="willow.htm"
+      htmlContent={BASE_HTML}
+      onClose={vi.fn()}
+      {...modalProps}
+      pedigreePrintOptions={pedigree}
+      onChangePedigreePrintOptions={setPedigree}
+      pedigreeDocMode={docMode}
+      onChangePedigreeDocMode={setDocMode}
+      binderPrintOptions={binder}
+      onChangeBinderPrintOptions={setBinder}
+      binderArchivedCount={binderArchivedCount}
+      batchPrintOptions={batch}
+      onChangeBatchPrintOptions={setBatch}
+      batchAnimalCount={batchCounts?.animals ?? 0}
+      batchPageCount={batchCounts?.pages ?? 0}
+      batchPhotoHydrating={batchCounts?.hydrating ?? false}
+    />
+  );
+}
+
+const pedigreeToolbar = () =>
+  screen.getByRole('group', { name: 'Pedigree export format' }).parentElement as HTMLElement;
+
+const batchToolbar = () =>
+  screen.getByRole('group', { name: 'Batch print layout' }).parentElement
+    ?.parentElement as HTMLElement;
+
+beforeEach(() => {
+  mocks.state.shellType = 'web-browser';
+  mocks.state.nativeBridge = false;
+  mocks.state.printDispatched = true;
+  mocks.printDocument.mockClear();
+  mocks.canShareHtmlDocument.mockReset().mockReturnValue(false);
+  mocks.downloadTextFile.mockReset().mockResolvedValue(undefined);
+  mocks.shareTextFileOrDownload.mockReset().mockResolvedValue({ ok: true });
+  mocks.copyTextWithFallback.mockReset().mockResolvedValue('clipboard');
+  optimizeImageFile.mockReset().mockImplementation(async (file: File) => makeOptimizedLogo(file));
+  isMemoryLikeError.mockReset().mockReturnValue(false);
+  logDiagnosticEvent.mockClear();
+  emitAsyncErrorToast.mockClear();
+  dismissAsyncErrorToast.mockClear();
+  setDiagnosticsPort(diagnosticsPort);
+  setImageOptimizerPort(optimizerPort);
+});
+
+afterEach(() => {
+  cleanup();
+  resetDiagnosticsPort();
+  resetImageOptimizerPort();
+  vi.restoreAllMocks();
+});
+
+describe('PrintPreviewModal option rails', () => {
+  it('drives orientation, style selects, quick presets and the weight toggles', () => {
+    render(<ModalHarness initialPedigree={{ orientation: 'landscape', showWeights: true }} />);
+    const toolbar = pedigreeToolbar();
+
+    fireEvent.click(within(toolbar).getByRole('button', { name: /Portrait/ }));
+    expect(
+      within(toolbar).getByRole('button', { name: /Portrait/ }).getAttribute('aria-pressed')
+    ).toBe('true');
+
+    const colorSelect = within(toolbar).getByLabelText(
+      'Pedigree print color preset'
+    ) as HTMLSelectElement;
+    const altColor =
+      PEDIGREE_COLOR_PRESETS.find((preset) => preset.id !== 'classic_sage') ??
+      PEDIGREE_COLOR_PRESETS[0];
+    fireEvent.change(colorSelect, { target: { value: altColor.id } });
+    expect(colorSelect.value).toBe(altColor.id);
+
+    const borderSelect = within(toolbar).getByLabelText(
+      'Pedigree border style'
+    ) as HTMLSelectElement;
+    const altBorder =
+      PEDIGREE_BORDER_STYLES.find((style) => style.id !== 'classic_rule') ??
+      PEDIGREE_BORDER_STYLES[0];
+    fireEvent.change(borderSelect, { target: { value: altBorder.id } });
+    expect(borderSelect.value).toBe(altBorder.id);
+
+    const layoutSelect = within(toolbar).getByLabelText(
+      'Pedigree layout preset'
+    ) as HTMLSelectElement;
+    const altLayout =
+      PEDIGREE_LAYOUT_PRESETS.find((layout) => layout.id !== 'evans_standard') ??
+      PEDIGREE_LAYOUT_PRESETS[0];
+    fireEvent.change(layoutSelect, { target: { value: altLayout.id } });
+    expect(layoutSelect.value).toBe(altLayout.id);
+
+    const quickPreset = PEDIGREE_QUICK_STYLE_PRESETS[1] ?? PEDIGREE_QUICK_STYLE_PRESETS[0];
+    fireEvent.click(within(toolbar).getByRole('button', { name: quickPreset.label }));
+    expect(colorSelect.value).toBe(quickPreset.colorPreset);
+    expect(borderSelect.value).toBe(quickPreset.borderStyle);
+    expect(layoutSelect.value).toBe(quickPreset.layoutPreset);
+
+    fireEvent.click(within(toolbar).getByLabelText('Show Weights'));
+    expect(within(toolbar).queryByLabelText('ARBA lbs.oz (10.04)')).toBeNull();
+    fireEvent.click(within(toolbar).getByLabelText('Show Weights'));
+
+    const arbaToggle = within(toolbar).getByLabelText(
+      'ARBA lbs.oz (10.04)'
+    ) as HTMLInputElement;
+    fireEvent.click(arbaToggle);
+    expect(arbaToggle.checked).toBe(true);
+
+    fireEvent.click(within(toolbar).getByRole('button', { name: 'Shareable Card (.HTML)' }));
+    expect(screen.queryByRole('group', { name: 'Page orientation' })).toBeNull();
+    expect(within(pedigreeToolbar()).queryByLabelText('Pedigree layout preset')).toBeNull();
+    expect(within(pedigreeToolbar()).getByLabelText('Pedigree print color preset')).toBeTruthy();
+  });
+
+  it('toggles genotypes, the breeder footer and its contact line', () => {
+    render(<ModalHarness initialPedigree={{ showGenotypes: false, showWeights: false }} />);
+    const toolbar = pedigreeToolbar();
+
+    const genotypeToggle = within(toolbar).getByLabelText(
+      'Include Coat Genotypes (Unverified · Under Dev)'
+    ) as HTMLInputElement;
+    fireEvent.click(genotypeToggle);
+    expect(genotypeToggle.checked).toBe(true);
+    expect(screen.getAllByRole('note').length).toBeGreaterThan(0);
+
+    fireEvent.click(within(toolbar).getByLabelText('Breeder Signature Footer'));
+    expect(
+      within(toolbar).queryByLabelText('Optional breeder website or contact footer line')
+    ).toBeNull();
+    fireEvent.click(within(toolbar).getByLabelText('Breeder Signature Footer'));
+
+    const contactInput = within(toolbar).getByLabelText(
+      'Optional breeder website or contact footer line'
+    ) as HTMLInputElement;
+    fireEvent.change(contactInput, { target: { value: 'willowbarn.example' } });
+    expect(contactInput.value).toBe('willowbarn.example');
+  });
+
+  it('uploads a barn logo through the optimiser port', async () => {
+    const onUpdateBreederLogo = vi.fn();
+    render(<ModalHarness modalProps={{ onUpdateBreederLogo }} />);
+
+    expect(screen.getByRole('button', { name: 'Upload Barn Logo' })).toBeTruthy();
+    const fileInput = screen.getByLabelText(
+      'Upload breeder logo for pedigree header'
+    ) as HTMLInputElement;
+    const file = new File(['logo'], 'logo.png', { type: 'image/png' });
+    fireEvent.change(fileInput, { target: { files: [file] } });
+
+    await waitFor(() => expect(onUpdateBreederLogo).toHaveBeenCalledWith(LOGO_URL));
+    expect(optimizeImageFile).toHaveBeenCalledWith(file, 'compact');
+    expect(await screen.findByRole('button', { name: 'Change Logo' })).toBeTruthy();
+  });
+
+  it('reports a logo that cannot be processed and dismisses the banner', async () => {
+    optimizeImageFile.mockRejectedValueOnce(new Error('Unsupported logo image'));
+    render(<ModalHarness modalProps={{ onUpdateBreederLogo: vi.fn() }} />);
+
+    const fileInput = screen.getByLabelText(
+      'Upload breeder logo for pedigree header'
+    ) as HTMLInputElement;
+    fireEvent.change(fileInput, {
+      target: { files: [new File(['bad'], 'logo.svg', { type: 'image/svg+xml' })] },
+    });
+
+    expect(await screen.findByText('Could Not Load Barn Logo')).toBeTruthy();
+    expect(screen.getByRole('alert').textContent).toContain('Unsupported logo image');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss file export error' }));
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('clears an existing logo and falls back to the upload button', () => {
+    const onUpdateBreederLogo = vi.fn();
+    render(
+      <ModalHarness
+        initialPedigree={{ breederLogoDataUrl: LOGO_URL, showBreederLogo: true }}
+        modalProps={{ onUpdateBreederLogo }}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Remove barn logo' }));
+    expect(onUpdateBreederLogo).toHaveBeenCalledWith(undefined);
+    expect(screen.getByRole('button', { name: 'Upload Barn Logo' })).toBeTruthy();
+  });
+
+  it('switches the binder colour mode, archive scope, depth and sections', () => {
+    render(<ModalHarness binderArchivedCount={4} />);
+
+    const inkSaver = screen.getByRole('button', { name: 'Ink Saver (B&W)' });
+    fireEvent.click(inkSaver);
+    expect(inkSaver.getAttribute('aria-pressed')).toBe('true');
+
+    const archived = screen.getByLabelText(
+      'Include Archived / Sold / Deceased (4)'
+    ) as HTMLInputElement;
+    fireEvent.click(archived);
+    expect(archived.checked).toBe(true);
+
+    const depthGroup = screen.getByRole('group', { name: 'Binder pedigree depth' });
+    fireEvent.click(within(depthGroup).getByRole('button', { name: '4G' }));
+    expect(
+      within(depthGroup).getByRole('button', { name: '4G' }).getAttribute('aria-pressed')
+    ).toBe('true');
+
+    fireEvent.click(screen.getByLabelText('Photos & Captions'));
+    expect((screen.getByLabelText('Photos & Captions') as HTMLInputElement).checked).toBe(false);
+
+    fireEvent.click(screen.getByLabelText('Cover & Signature Page'));
+    const transferNote = screen.getByLabelText(
+      'Optional breeder contact or sale transfer note'
+    ) as HTMLInputElement;
+    fireEvent.change(transferNote, { target: { value: 'Pickup at the county fair' } });
+    expect(transferNote.value).toBe('Pickup at the county fair');
+  });
+
+  it('re-lays the batch sheet: counts, depth, paper mode and cut guides', () => {
+    render(
+      <ModalHarness batchCounts={{ animals: 2, pages: 3, hydrating: true }} />
+    );
+    const toolbar = batchToolbar();
+
+    expect(screen.getByText(/2 animals/).textContent).toContain('3 pages');
+    expect(screen.getByText('Loading photos...')).toBeTruthy();
+    expect(within(toolbar).getByLabelText('Cut Guides')).toBeTruthy();
+    expect(within(toolbar).getByLabelText('QR Profile Codes')).toBeTruthy();
+
+    fireEvent.click(within(toolbar).getByRole('button', { name: 'Stacked Pedigrees' }));
+    expect(screen.getByRole('group', { name: 'Batch pedigree depth' })).toBeTruthy();
+    expect(within(toolbar).queryByLabelText('Cut Guides')).toBeNull();
+    expect(within(toolbar).queryByLabelText('QR Profile Codes')).toBeNull();
+
+    const depthGroup = screen.getByRole('group', { name: 'Batch pedigree depth' });
+    fireEvent.click(within(depthGroup).getByRole('button', { name: '4G' }));
+    expect(
+      within(depthGroup).getByRole('button', { name: '4G' }).getAttribute('aria-pressed')
+    ).toBe('true');
+
+    fireEvent.click(within(toolbar).getByRole('button', { name: /4×6 Photo Cards/ }));
+    const paperGroup = screen.getByRole('group', { name: '4x6 photo card paper layout' });
+    fireEvent.click(within(paperGroup).getByRole('button', { name: 'Direct 4×6 Paper' }));
+    expect(within(toolbar).queryByLabelText('Cut Guides')).toBeNull();
+  });
+
+  it('toggles batch content options and the breeder footer note', () => {
+    render(
+      <ModalHarness
+        initialBatch={{ ...DEFAULT_BATCH, layout: 'stacked_pedigrees' }}
+        batchCounts={{ animals: 1, pages: 1 }}
+      />
+    );
+    const toolbar = batchToolbar();
+
+    expect(screen.getByText(/1 animal/).textContent).toContain('1 page');
+
+    fireEvent.click(within(toolbar).getByLabelText('Include Photos'));
+    fireEvent.click(within(toolbar).getByLabelText('Show Weights'));
+    const genotypeToggle = within(toolbar).getByLabelText(
+      'Include Coat Genotypes (Unverified · Under Dev)'
+    ) as HTMLInputElement;
+    fireEvent.click(genotypeToggle);
+    expect(genotypeToggle.checked).toBe(true);
+
+    fireEvent.click(within(toolbar).getByLabelText('Breeder Footer'));
+    const contactInput = within(toolbar).getByLabelText(
+      'Optional breeder website or contact footer line'
+    ) as HTMLInputElement;
+    fireEvent.change(contactInput, { target: { value: 'barn.example' } });
+    expect(contactInput.value).toBe('barn.example');
+  });
+});
+
+describe('PrintPreviewModal file actions', () => {
+  it('shows the download busy state, then reports and dismisses a failure', async () => {
+    let resolveDownload: () => void = () => undefined;
+    mocks.downloadTextFile.mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveDownload = resolve;
+        })
+    );
+    render(<ModalHarness />);
+
+    fireEvent.click(screen.getByRole('button', { name: /Download \.HTM/ }));
+    expect(await screen.findByText('Saving...')).toBeTruthy();
+    expect((screen.getByRole('button', { name: /Saving/ }) as HTMLButtonElement).disabled).toBe(
+      true
+    );
+
+    await act(async () => {
+      resolveDownload();
+    });
+    expect(await screen.findByRole('button', { name: /Download \.HTM/ })).toBeTruthy();
+
+    mocks.downloadTextFile.mockRejectedValueOnce(new Error('disk is full'));
+    fireEvent.click(screen.getByRole('button', { name: /Download \.HTM/ }));
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('Could Not Download .HTM File');
+    expect(alert.textContent).toContain('disk is full');
+    expect(logDiagnosticEvent).toHaveBeenCalledWith(
+      expect.objectContaining({ level: 'error', category: 'storage' })
+    );
+    expect(emitAsyncErrorToast).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'Could Not Download .HTM File', sticky: true })
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss file export error' }));
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(dismissAsyncErrorToast).toHaveBeenCalledWith('toast-1');
+
+    const abortError = Object.assign(new Error('cancelled'), { name: 'AbortError' });
+    mocks.downloadTextFile.mockRejectedValueOnce(abortError);
+    fireEvent.click(screen.getByRole('button', { name: /Download \.HTM/ }));
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: /Download \.HTM/ })).toBeTruthy()
+    );
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('shows the PDF build state and classes a memory-like failure', async () => {
+    let rejectPdf: (err: unknown) => void = () => undefined;
+    const onDownloadPdf = vi.fn(
+      () =>
+        new Promise<void>((_resolve, reject) => {
+          rejectPdf = reject;
+        })
+    );
+    render(<ModalHarness modalProps={{ onDownloadPdf }} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /Download \.PDF/ }));
+    expect(await screen.findByText('Building PDF...')).toBeTruthy();
+    expect(
+      (screen.getByRole('button', { name: /Building PDF/ }) as HTMLButtonElement).disabled
+    ).toBe(true);
+
+    isMemoryLikeError.mockReturnValue(true);
+    await act(async () => {
+      rejectPdf(new Error('out of memory'));
+    });
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('Could Not Export .PDF File');
+    expect(alert.textContent).toContain('willow.pdf');
+    expect(logDiagnosticEvent).toHaveBeenCalledWith(
+      expect.objectContaining({ category: 'memory' })
+    );
+  });
+
+  it('copies the plain-text summary and confirms it', async () => {
+    render(<ModalHarness modalProps={{ plainTextSummary: 'Willow — 2.5 lb' }} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /Copy Text/ }));
+    expect(await screen.findByText('Copied Summary')).toBeTruthy();
+    expect(mocks.copyTextWithFallback).toHaveBeenCalledWith('Willow — 2.5 lb');
+  });
+
+  it('explains when the clipboard is unavailable', async () => {
+    mocks.copyTextWithFallback.mockResolvedValue('unsupported');
+    render(<ModalHarness modalProps={{ plainTextSummary: 'Willow — 2.5 lb' }} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /Copy Text/ }));
+    expect(await screen.findByText('Could Not Copy Summary')).toBeTruthy();
+    expect(screen.getByRole('alert').textContent).toContain(
+      'Clipboard access is blocked or unavailable'
+    );
+  });
+
+  it('blocks print safely on both a throwing browser and a refusing native shell', async () => {
+    vi.spyOn(window, 'print').mockImplementation(() => {
+      throw new Error('print blocked');
+    });
+    render(<ModalHarness />);
+
+    fireEvent.click(screen.getByRole('button', { name: /Print \/ Save PDF/ }));
+    expect((await screen.findByRole('status')).textContent).toContain(
+      'blocked the print dialog'
+    );
+    expect(document.querySelector('#barn-print-stage')).toBeNull();
+
+    cleanup();
+    mocks.state.shellType = 'android-webview';
+    mocks.state.nativeBridge = true;
+    mocks.state.printDispatched = false;
+    render(<ModalHarness />);
+
+    fireEvent.click(screen.getByRole('button', { name: /Print \/ Save PDF/ }));
+    expect((await screen.findByRole('status')).textContent).toContain(
+      'Native print could not be started'
+    );
+    expect(mocks.printDocument).toHaveBeenCalledWith(
+      expect.objectContaining({ title: expect.any(String) })
+    );
+  });
+});

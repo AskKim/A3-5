@@ -1,0 +1,518 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Proves when an app update is offered, refused or applied, and that a reload
+ * happens exactly once however many times the browser announces a new worker.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Manual Service Worker Update Governor (`src/storage/__tests__/pwaUpdateManager.test.ts`).
+ *
+ * Covers the state machine the existing `es2018AndPwaUpdate` suite only samples: the policy that
+ * gates everything (auto / notify / pinned, including its persisted form), the offline short-circuit,
+ * the uncached `version.json` / `status.json` gate (paused, revoked, unverified schema jump, a
+ * non-JSON captive response, a failed response), the single-reload handshake under duplicate
+ * installation and two racing apply presses, the waiting-worker `SKIP_WAITING` fallback, the
+ * installing→installed transition, the focus/visibility auto-check, and the banner's dismiss rules.
+ */
+
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import {
+  applyPwaUpdateNow,
+  attachControllerChangeReloadGuard,
+  checkForPwaUpdateNow,
+  dismissPwaUpdateBanner,
+  getPwaUpdatePolicy,
+  getPwaUpdateState,
+  hasBlockingModalOpen,
+  initPwaUpdater,
+  markPreUpgradeBackupVerified,
+  resetPwaUpdateManagerForTests,
+  setPwaUpdatePolicy,
+} from '../pwaUpdateManager';
+import {
+  getConnectivitySnapshot,
+  resetConnectivityStateForTests,
+  setManualOfflineMode,
+} from '../storageProtection';
+import { CURRENT_BACKUP_SCHEMA_VERSION } from '../../domain/models';
+
+const POLICY_STORAGE_KEY = 'pedigree_pwa_update_policy_v1';
+
+interface FakeStorage extends Storage {
+  readonly entries: Map<string, string>;
+}
+
+function createMemoryStorage(): FakeStorage {
+  const entries = new Map<string, string>();
+  const storage = {
+    entries,
+    get length(): number {
+      return entries.size;
+    },
+    clear: () => entries.clear(),
+    getItem: (key: string): string | null => (entries.has(key) ? entries.get(key)! : null),
+    key: (index: number): string | null => Array.from(entries.keys())[index] ?? null,
+    removeItem: (key: string): void => {
+      entries.delete(key);
+    },
+    setItem: (key: string, value: string): void => {
+      entries.set(key, String(value));
+    },
+  };
+  return storage as FakeStorage;
+}
+
+interface ManifestOptions {
+  appVersion?: string;
+  schemaVersion?: number;
+  minDirectUpgradeSchema?: number;
+  allowUpdates?: boolean;
+  revokedVersions?: string[];
+  contentType?: string;
+  status?: number;
+  dateHeader?: string;
+}
+
+type FetchMock = typeof fetch & { mock: { calls: unknown[][] } };
+
+/** Builds the two-manifest fetch the governor reads, with one knob per gate decision. */
+function manifestFetch(options: ManifestOptions = {}): FetchMock {
+  const {
+    appVersion = '0.1.0-alpha.3',
+    schemaVersion = CURRENT_BACKUP_SCHEMA_VERSION,
+    minDirectUpgradeSchema = 4,
+    allowUpdates = true,
+    revokedVersions = [],
+    contentType = 'application/json',
+    status = 200,
+    dateHeader,
+  } = options;
+
+  return vi.fn(async (input: RequestInfo | URL): Promise<Response> => {
+    const url = String(input);
+    const headers: Record<string, string> = { 'content-type': contentType };
+    if (dateHeader) {
+      headers.date = dateHeader;
+    }
+    if (status !== 200) {
+      return new Response('unavailable', { status, headers });
+    }
+    const body = url.includes('status.json')
+      ? { allowUpdates, revokedVersions }
+      : { appVersion, schemaVersion, minDirectUpgradeSchema };
+    return new Response(JSON.stringify(body), { status: 200, headers });
+  }) as unknown as FetchMock;
+}
+
+interface FakeRegistration {
+  waiting: { postMessage: ReturnType<typeof vi.fn> } | null;
+  installing: unknown;
+  update: ReturnType<typeof vi.fn>;
+  addEventListener: (type: string, fn: () => void) => void;
+}
+
+function createRegistration(): {
+  registration: FakeRegistration;
+  fireUpdateFound: () => void;
+  installing: { state: string; addEventListener: (type: string, fn: () => void) => void };
+  fireStateChange: () => void;
+} {
+  let updateFoundHandler: (() => void) | null = null;
+  let stateChangeHandler: (() => void) | null = null;
+  const installing = {
+    state: 'installing',
+    addEventListener: (type: string, fn: () => void) => {
+      if (type === 'statechange') stateChangeHandler = fn;
+    },
+  };
+  const registration: FakeRegistration = {
+    waiting: null,
+    installing,
+    update: vi.fn(async () => {}),
+    addEventListener: (type, fn) => {
+      if (type === 'updatefound') updateFoundHandler = fn;
+    },
+  };
+  return {
+    registration,
+    installing,
+    fireUpdateFound: () => updateFoundHandler?.(),
+    fireStateChange: () => stateChangeHandler?.(),
+  };
+}
+
+interface DomHost {
+  emitWindow: (type: string) => void;
+  emitDocument: (type: string) => void;
+  setVisibility: (value: 'visible' | 'hidden') => void;
+  reload: ReturnType<typeof vi.fn>;
+}
+
+function createDomHost(): DomHost {
+  const windowListeners = new Map<string, Set<() => void>>();
+  const documentListeners = new Map<string, Set<() => void>>();
+  const reload = vi.fn();
+  const documentHost = {
+    visibilityState: 'visible' as 'visible' | 'hidden',
+    addEventListener: (type: string, fn: () => void) => {
+      const set = documentListeners.get(type) ?? new Set();
+      set.add(fn);
+      documentListeners.set(type, set);
+    },
+    removeEventListener: (type: string, fn: () => void) => {
+      documentListeners.get(type)?.delete(fn);
+    },
+    querySelector: vi.fn(() => null),
+  };
+  vi.stubGlobal('window', {
+    location: { reload },
+    addEventListener: (type: string, fn: () => void) => {
+      const set = windowListeners.get(type) ?? new Set();
+      set.add(fn);
+      windowListeners.set(type, set);
+    },
+    removeEventListener: (type: string, fn: () => void) => {
+      windowListeners.get(type)?.delete(fn);
+    },
+  });
+  vi.stubGlobal('document', documentHost);
+
+  return {
+    reload,
+    emitWindow: (type) => {
+      for (const fn of windowListeners.get(type) ?? []) fn();
+    },
+    emitDocument: (type) => {
+      for (const fn of documentListeners.get(type) ?? []) fn();
+    },
+    setVisibility: (value) => {
+      documentHost.visibilityState = value;
+    },
+  };
+}
+
+describe('pwaUpdateManager governor', () => {
+  beforeEach(() => {
+    vi.unstubAllGlobals();
+    resetPwaUpdateManagerForTests();
+    resetConnectivityStateForTests();
+  });
+
+  afterEach(() => {
+    resetPwaUpdateManagerForTests();
+    resetConnectivityStateForTests();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    vi.resetModules();
+  });
+
+  describe('update policy', () => {
+    it('defaults to auto, persists a chosen policy and keeps a dismissal only while pinned', () => {
+      const storage = createMemoryStorage();
+      vi.stubGlobal('localStorage', storage);
+
+      expect(getPwaUpdatePolicy()).toBe('auto');
+
+      setPwaUpdatePolicy('notify');
+      expect(getPwaUpdatePolicy()).toBe('notify');
+      expect(storage.getItem(POLICY_STORAGE_KEY)).toBe('notify');
+
+      dismissPwaUpdateBanner();
+      expect(getPwaUpdateState().dismissed).toBe(true);
+
+      setPwaUpdatePolicy('pinned');
+      expect(getPwaUpdateState().dismissed).toBe(true);
+
+      setPwaUpdatePolicy('auto');
+      expect(getPwaUpdateState().dismissed).toBe(false);
+    });
+
+    it('restores a persisted policy, falls back to auto for an unknown value and survives blocked storage', async () => {
+      const pinnedStorage = createMemoryStorage();
+      pinnedStorage.setItem(POLICY_STORAGE_KEY, 'pinned');
+      vi.stubGlobal('localStorage', pinnedStorage);
+      vi.resetModules();
+      const pinnedModule = await import('../pwaUpdateManager');
+      expect(pinnedModule.getPwaUpdatePolicy()).toBe('pinned');
+
+      const garbageStorage = createMemoryStorage();
+      garbageStorage.setItem(POLICY_STORAGE_KEY, 'sometimes');
+      vi.stubGlobal('localStorage', garbageStorage);
+      vi.resetModules();
+      const garbageModule = await import('../pwaUpdateManager');
+      expect(garbageModule.getPwaUpdatePolicy()).toBe('auto');
+
+      vi.stubGlobal('localStorage', {
+        getItem: () => {
+          throw new Error('storage blocked');
+        },
+        setItem: () => {
+          throw new Error('storage blocked');
+        },
+        removeItem: () => {
+          throw new Error('storage blocked');
+        },
+      });
+      vi.resetModules();
+      const blockedModule = await import('../pwaUpdateManager');
+      expect(blockedModule.getPwaUpdatePolicy()).toBe('auto');
+      expect(() => blockedModule.setPwaUpdatePolicy('notify')).not.toThrow();
+      expect(blockedModule.getPwaUpdatePolicy()).toBe('notify');
+    });
+
+    it('stops an automatic check and a direct swap while pinned, and force still checks', async () => {
+      const fetchImpl = manifestFetch();
+      setPwaUpdatePolicy('pinned');
+
+      expect(await checkForPwaUpdateNow({ fetchImpl })).toBe('pinned');
+      expect(fetchImpl).not.toHaveBeenCalled();
+      expect(await applyPwaUpdateNow({ fetchImpl })).toBe(false);
+      expect(getPwaUpdateState().applying).toBe(false);
+
+      expect(await checkForPwaUpdateNow({ force: true, fetchImpl })).toBe('checked');
+      expect(fetchImpl).toHaveBeenCalled();
+    });
+  });
+
+  describe('uncached version gate', () => {
+    it('reports offline without touching the network', async () => {
+      const fetchImpl = manifestFetch();
+      setManualOfflineMode(true);
+
+      expect(await checkForPwaUpdateNow({ fetchImpl })).toBe('offline');
+      expect(await checkForPwaUpdateNow({ force: true, fetchImpl })).toBe('offline');
+      expect(fetchImpl).not.toHaveBeenCalled();
+
+      setManualOfflineMode(false);
+    });
+
+    it('reports blocked when status.json pauses the release', async () => {
+      const decision = await checkForPwaUpdateNow({
+        fetchImpl: manifestFetch({ allowUpdates: false }),
+      });
+
+      expect(decision).toBe('blocked');
+      expect(getPwaUpdateState().gateDecision?.status).toBe('blocked_paused');
+      expect(getPwaUpdateState().remoteStatus?.allowUpdates).toBe(false);
+    });
+
+    it('reports blocked when status.json revokes the installed release', async () => {
+      const decision = await checkForPwaUpdateNow({
+        fetchImpl: manifestFetch({ revokedVersions: ['0.1.0-alpha.3'] }),
+      });
+
+      expect(decision).toBe('blocked');
+      expect(getPwaUpdateState().gateDecision?.status).toBe('blocked_revoked');
+    });
+
+    it('treats a captive HTML response and a failed request as no decision at all', async () => {
+      expect(
+        await checkForPwaUpdateNow({ fetchImpl: manifestFetch({ contentType: 'text/html' }) })
+      ).toBe('unavailable');
+      expect(getPwaUpdateState().gateDecision).toBeNull();
+
+      expect(await checkForPwaUpdateNow({ fetchImpl: manifestFetch({ status: 503 }) })).toBe(
+        'unavailable'
+      );
+      expect(getPwaUpdateState().gateDecision).toBeNull();
+    });
+
+    it('records the server Date header as clock skew on a successful read', async () => {
+      const skewed = new Date(Date.now() + 90_000).toUTCString();
+
+      expect(await checkForPwaUpdateNow({ fetchImpl: manifestFetch({ dateHeader: skewed }) })).toBe(
+        'checked'
+      );
+
+      const snapshot = getConnectivitySnapshot();
+      expect(typeof snapshot.clockSkewMs).toBe('number');
+      expect(snapshot.clockSkewMs).toBeGreaterThan(0);
+      expect(getPwaUpdateState().lastCheckedAtIso).not.toBeNull();
+    });
+
+    it('refuses a schema jump until a verified backup is recorded, then allows it', async () => {
+      const updateSpy = vi.fn(async () => {});
+      initPwaUpdater(() => updateSpy);
+      const schemaJump = manifestFetch({
+        schemaVersion: CURRENT_BACKUP_SCHEMA_VERSION + 2,
+      });
+
+      expect(await checkForPwaUpdateNow({ fetchImpl: schemaJump })).toBe('checked');
+      expect(getPwaUpdateState().gateDecision?.status).toBe('requires_verified_backup');
+      expect(await applyPwaUpdateNow({ fetchImpl: schemaJump })).toBe(false);
+      expect(updateSpy).not.toHaveBeenCalled();
+
+      markPreUpgradeBackupVerified(true);
+      expect(getPwaUpdateState().gateDecision?.status).toBe('allowed');
+      expect(await applyPwaUpdateNow({ fetchImpl: schemaJump })).toBe(true);
+      expect(updateSpy).toHaveBeenCalledWith(true);
+    });
+
+    it('keeps a null gate decision when a backup is verified before any manifest is read', () => {
+      markPreUpgradeBackupVerified(true);
+
+      expect(getPwaUpdateState().preUpgradeBackupVerified).toBe(true);
+      expect(getPwaUpdateState().gateDecision).toBeNull();
+    });
+  });
+
+  describe('service worker handshake', () => {
+    it('attaches one controllerchange listener no matter how often the guard is installed', () => {
+      const listeners: Array<() => void> = [];
+      const container = {
+        addEventListener: (event: 'controllerchange', fn: () => void) => {
+          if (event === 'controllerchange') listeners.push(fn);
+        },
+      };
+      const reload = vi.fn();
+
+      attachControllerChangeReloadGuard(container, reload);
+      attachControllerChangeReloadGuard(container, reload);
+      attachControllerChangeReloadGuard(undefined, reload);
+
+      expect(listeners).toHaveLength(1);
+      listeners[0]();
+      listeners[0]();
+      expect(reload).toHaveBeenCalledTimes(1);
+    });
+
+    it('applies at most one swap when two presses race the same waiting update', async () => {
+      const updateSpy = vi.fn(async () => {});
+      initPwaUpdater(() => updateSpy);
+
+      const [first, second] = await Promise.all([
+        applyPwaUpdateNow({ fetchImpl: manifestFetch() }),
+        applyPwaUpdateNow({ fetchImpl: manifestFetch() }),
+      ]);
+
+      expect([first, second].filter(Boolean)).toHaveLength(1);
+      expect(updateSpy).toHaveBeenCalledTimes(1);
+      expect(getPwaUpdateState().applying).toBe(true);
+    });
+
+    it('falls back to SKIP_WAITING when only a waiting worker is known, and reports false otherwise', async () => {
+      const { registration } = createRegistration();
+      const postMessage = vi.fn();
+      registration.waiting = { postMessage };
+
+      initPwaUpdater((options) => {
+        options?.onRegisteredSW?.(
+          './sw.js',
+          registration as unknown as ServiceWorkerRegistration
+        );
+        // A registration without a reload handle leaves the waiting-worker path in charge.
+        return undefined as unknown as (reloadPage?: boolean) => Promise<void>;
+      });
+
+      expect(await applyPwaUpdateNow({ fetchImpl: manifestFetch() })).toBe(true);
+      expect(postMessage).toHaveBeenCalledWith({ type: 'SKIP_WAITING' });
+
+      resetPwaUpdateManagerForTests();
+      initPwaUpdater(() => {
+        throw new Error('no service worker here');
+      });
+      expect(await applyPwaUpdateNow({ fetchImpl: manifestFetch() })).toBe(false);
+      expect(getPwaUpdateState().applying).toBe(false);
+    });
+
+    it('clears applying when the swap trigger rejects', async () => {
+      initPwaUpdater(() => async () => {
+        throw new Error('activation failed');
+      });
+
+      expect(await applyPwaUpdateNow({ fetchImpl: manifestFetch() })).toBe(false);
+      expect(getPwaUpdateState().applying).toBe(false);
+    });
+
+    it('surfaces an update from the installing worker reaching installed behind a controller', async () => {
+      vi.stubGlobal('navigator', {
+        serviceWorker: { controller: {}, addEventListener: vi.fn() },
+      });
+      const { registration, installing, fireUpdateFound, fireStateChange } = createRegistration();
+
+      initPwaUpdater((options) => {
+        options?.onRegisteredSW?.(
+          './sw.js',
+          registration as unknown as ServiceWorkerRegistration
+        );
+        return vi.fn(async () => {});
+      });
+
+      fireUpdateFound();
+      installing.state = 'installed';
+      fireStateChange();
+
+      expect(getPwaUpdateState().updateAvailable).toBe(true);
+      expect(getPwaUpdateState().dismissed).toBe(false);
+    });
+
+    it('checks with the registration when one is known and only auto-checks on focus while online and visible', async () => {
+      const dom = createDomHost();
+      const globalFetch = manifestFetch();
+      vi.stubGlobal('fetch', globalFetch);
+      const { registration } = createRegistration();
+
+      // Notify policy from the start, so the registration hook does no check of its own.
+      setPwaUpdatePolicy('notify');
+      initPwaUpdater((options) => {
+        options?.onRegisteredSW?.(
+          './sw.js',
+          registration as unknown as ServiceWorkerRegistration
+        );
+        return vi.fn(async () => {});
+      });
+      expect(registration.update).not.toHaveBeenCalled();
+
+      dom.emitWindow('focus');
+      expect(globalFetch).not.toHaveBeenCalled();
+
+      // Auto policy but hidden: still no request.
+      setPwaUpdatePolicy('auto');
+      dom.setVisibility('hidden');
+      dom.emitDocument('visibilitychange');
+      expect(globalFetch).not.toHaveBeenCalled();
+
+      // Auto policy, visible: one check, and the registration is asked to update.
+      dom.setVisibility('visible');
+      dom.emitWindow('focus');
+      await vi.waitFor(() => {
+        expect(registration.update).toHaveBeenCalledTimes(1);
+      });
+      expect(globalFetch).toHaveBeenCalled();
+
+      // Teardown drops the listeners.
+      const afterChecks = globalFetch.mock.calls.length;
+      resetPwaUpdateManagerForTests();
+      dom.emitWindow('focus');
+      expect(globalFetch.mock.calls.length).toBe(afterChecks);
+      expect(registration.update).toHaveBeenCalledTimes(1);
+    });
+
+    it('initialises only once so a remount cannot register a second worker hook', () => {
+      const register = vi.fn(() => vi.fn(async () => {}));
+
+      initPwaUpdater(register);
+      initPwaUpdater(register);
+
+      expect(register).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('banner and modal guard', () => {
+    it('detects an open dialog before a forced reload and tolerates a host without a document', () => {
+      expect(hasBlockingModalOpen()).toBe(false);
+
+      const dom = createDomHost();
+      expect(hasBlockingModalOpen()).toBe(false);
+      const documentHost = globalThis.document as unknown as {
+        querySelector: (selector: string) => unknown;
+      };
+      documentHost.querySelector = vi.fn((selector: string) =>
+        selector === '[role="dialog"]' ? {} : null
+      );
+      expect(hasBlockingModalOpen()).toBe(true);
+      expect(dom.reload).not.toHaveBeenCalled();
+    });
+  });
+});
