@@ -177,6 +177,15 @@ check('Assembling without staged assets fails fast', () => {
   return wiresGuard ? null : 'preBuild must depend on verifyWebAssets';
 });
 
+check('Release APK can never ship unsigned', () => {
+  const gradle = read(APP_GRADLE);
+  if (gradle === null) return `missing ${APP_GRADLE}`;
+  if (!gradle.includes('hasReleaseSigning')) return 'app/build.gradle.kts must detect a CI keystore';
+  return gradle.includes('signingConfigs.getByName("debug")')
+    ? null
+    : 'the release buildType must fall back to the debug signing config when no CI keystore is configured — an unsigned APK cannot be installed';
+});
+
 check('Dependency policy stays minimal', () => {
   const forbidden = ['firebase', 'android.gms', 'capacitor', 'crashlytics', 'amplitude', 'mixpanel'];
   for (const relPath of ['android-wrapper/app/build.gradle.kts', 'android-wrapper/build.gradle.kts']) {

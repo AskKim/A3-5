@@ -131,6 +131,11 @@ android {
             )
             if (hasReleaseSigning) {
                 signingConfig = signingConfigs.getByName("release")
+            } else {
+                // No CI keystore is configured, so sign with the local debug key rather than
+                // leave the APK unsigned. Android refuses to install an unsigned package, so
+                // the old `app-release-unsigned.apk` artifact could never be side-loaded.
+                signingConfig = signingConfigs.getByName("debug")
             }
         }
     }
