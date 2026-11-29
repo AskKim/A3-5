@@ -42,7 +42,7 @@ export default defineConfig({
         'src/domain/**': { statements: 86, branches: 71, functions: 85, lines: 88 },
         'src/components/**': { statements: 57, branches: 49, functions: 47, lines: 59 },
         'src/storage/**': { statements: 60, branches: 47, functions: 54, lines: 62 },
-        'src/hooks/**': { statements: 48, branches: 37, functions: 45, lines: 49 },
+        'src/hooks/**': { statements: 49, branches: 39, functions: 46, lines: 50 },
         'src/engine/**': { statements: 73, branches: 63, functions: 79, lines: 76 },
       },
     },
