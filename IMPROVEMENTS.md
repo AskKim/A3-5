@@ -23,7 +23,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (189 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (190 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -40,7 +40,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (253)
+## Logged Improvements (254)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -4619,9 +4619,23 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `src/hooks/__tests__/taskAndCareLogWrites.test.tsx` must contain `Could not update task completion: write failed`, `Weight Check logged.`, `Could not save Weight Check entry: write failed` — *The two failure messages are what a breeder sees when a save is refused, and the receipt is what confirms the log landed; losing any of them would leave the refusal path untested.*
-- `vitest.config.ts` must contain `'src/hooks/**': { statements: 57, branches: 44, functions: 51, lines: 59 }` — *The hooks floor this slice raised; a silent lowering puts the hook layer back under the measurement it earned here.*
+- `vitest.config.ts` must contain `'src/hooks/**': { statements:`, `'src/storage/**': { statements:` — *Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet. Deleting the block is what this catches.*
 
 **Restoration Playbook if Overwritten:**
 1. The memory adapter proxies unknown methods, so methods it does not define (including `saveTask` and `saveCareLog`) are not own properties and `vi.spyOn` refuses them; assign a throwing function and put the original back afterwards.
 2. Failure messages run through quota and memory classification: an error whose text mentions quota becomes the full-device message, so use an unrelated message when the test is about the generic branch.
 3. A care log with a weight or a leg writes the animal in the same mutation; assert both records, because a check that only reads the log would pass on a half-completed save.
+
+## 2026-11-29 — Cover Delta Operation Merge and the Wiped-Recovery Actions
+Why:        Delta sync is how another device reaches this barn, and the wiped-recovery panel is what a breeder sees when the database came back empty. Applying a delta twice must not double-apply it, and starting fresh has to say plainly what it rebuilt instead of leaving a half-reset barn.
+Changed:    `src/hooks/__tests__/deltaMergeAndWipeRecovery.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `vitest.config.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/__tests__/deltaMergeAndWipeRecovery.test.tsx` must contain `Merged 1 field operation(s) cleanly with zero collisions.`, `Delta sync checked — no new remote operations needed applying.`, `No OPFS vault backup found to restore.` — *The merge receipts and the empty-sync answer are what tells a breeder whether their other device reached this barn; losing them leaves delta sync untested in both directions.*
+- `vitest.config.ts` must contain `'src/hooks/**': { statements: 58, branches: 44, functions: 52, lines: 59 }` — *The hooks floor this slice raised; a silent lowering puts the hook layer back under the measurement it earned here.*
+
+**Restoration Playbook if Overwritten:**
+1. Outbox retention drops operations older than its window before they are persisted, so an idempotency test must stamp its operation with the current time; a fixed 2026-01 timestamp makes the second import look new.
+2. The wiped-recovery rebuild only clears the barn when the adapter implements `rebuildCleanDatabase`; the memory adapter does not, so its `initialize` fallback returns the same data and the test stubs the rebuild explicitly.
+3. Restore-with-no-backup is answered from the OPFS listing, which is the only part of that action mocked here; the restore itself lives in `useOpfsVaultActions` and is not exercised by this suite.
