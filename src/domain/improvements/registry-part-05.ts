@@ -6610,9 +6610,9 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     invariants: [
       {
         filePath: 'vitest.config.ts',
-        requiredSubstrings: ['statements: 52', 'branches: 45', 'functions: 42', 'lines: 53'],
+        requiredSubstrings: ['thresholds:', "'src/components/**'"],
         rationale:
-          'This entry carries the current component floors; without them the importer review-queue suite could be deleted while the gate still passed at the old, lower numbers.',
+          'A later entry pins the current numbers, so this one only guards the shape: the component floor must keep existing, because without it the importer review-queue suite could be deleted while the global gate still passed.',
       },
       {
         filePath: 'src/components/__tests__/externalImporterPanel.deep.render.test.tsx',
@@ -6631,6 +6631,52 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'Remember the species filter matches substrings — getByLabelText(/Male Term/) also matches the Female Term input, so pass the exact label string.',
       'The photo path needs setImageOptimizerPort with a typed fake returning BatchImportPhotoResult; reset it in afterEach because the port is module-level.',
       'Both the importer and the image-compression notice render role="alert", so assert on the message text when a photo batch has proven the notice rendered.',
+    ],
+  },
+  {
+    id: 'IMP-215',
+    title: 'Cover the Diagnostics Panel Log Tools, Exports and Recovery Actions',
+    category: 'diagnostics-sync',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'The diagnostics panel is where a breeder recovers from a wedged database, a full disk or a lost session, and where a support bundle copies private barn data off the device. Only the health scan and one unmount race were tested: a retention switch that stopped saving, a log filter that hid the crash, a support .ZIP that shipped without asking about the quota, or a rebuild that ran without the typed phrase would all have shipped unnoticed.',
+    summary:
+      'Adds diagnosticsAndSupportPanel.deep.render.test.tsx (20 renders) on a swapped diagnostics port, a mocked platform bridge and a controllable quota preflight. Covered: live log metrics and heap card, the log viewer with all/errors/memory filters, row expansion (details, stack, component stack) and collapse; verbose logging plus retention switches; the manual test log and the two-step clear; the emergency-trace banner and the native-wrapper diagnostics button; native container metadata including the old-WebView fallback and vault stats; TXT and JSON error-log downloads; recipient-email rejection before any bundle work; the hydrate-and-download bundle path with the mailto link; a shared and a cancelled share sheet; the tier-1 heavy-bundle caution with both “try anyway” and “drop photos”; the tight-quota caution with continue, drop-photos and cancel; a blocked quota and both bundle failure modes; copy-report plus its selectable-box fallback; photo footprint analysis with species breakdown, orphan pruning, oversized re-optimisation and the blocked-preflight path, and the full-res compaction confirm/cancel/execute flow; the health scan with locate-conflicts and auto-repair repairs list; DB reset success/failure and cache purge with a retained backup; the rebuild phrase gate (wrong phrase disabled, exact phrase runs, cancel); the lazily loaded improvements log with milestone filters, Markdown/JSON downloads and the clipboard fallback; and the visibleSections/collapsible props. DiagnosticsAndSupportPanel goes 27.9% to 92.4% statements (branches 80.1%, functions 86.5%, lines 92.7%); components rise to 55.01/47.96/45.10/56.55, so component floors move to 54/46/44/55. Totals 68.89/59.18/58.75/70.58 sit above the global floors. Not walked: the document-hidden skip in the 15-second refresh timer, the unavailable-native-metadata fallback, and the improvements module load failure catch.',
+    files: [
+      'vitest.config.ts',
+      'scripts/chunk-budget.json',
+      'src/components/__tests__/diagnosticsAndSupportPanel.deep.render.test.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ['statements: 54', 'branches: 46', 'functions: 44', 'lines: 55'],
+        rationale:
+          'This entry carries the current component floors; without them the diagnostics suite could be deleted while the gate still passed at the old, lower numbers.',
+      },
+      {
+        filePath: 'src/components/__tests__/diagnosticsAndSupportPanel.deep.render.test.tsx',
+        requiredSubstrings: [
+          'DESTRUCTIVE_CONFIRM_PHRASES.rebuild_local_db',
+          'Continue Despite Low Quota',
+          'Include photos',
+        ],
+        rationale:
+          'The rebuild phrase gate, the quota caution and the photo-inclusion checkbox are the three consent points that decide whether private data leaves the device or a destructive rebuild runs.',
+      },
+    ],
+    restorePlaybook: [
+      'Swap the port with setDiagnosticsPort({...browserDiagnosticsPort, ...overrides}) and reset it in afterEach; the panel reads config, logs and summary through that single module-level port.',
+      'Quota gates come from the mocked verifyStorageQuotaForDiagnosticAction, so one mutable state field (ok/confirm/blocked) drives the blocked, caution and clean paths without real storage.',
+      'The heavy-bundle caution needs deviceCapability with tier 1 and a snapshot that has at least one animal photo, because it only asks when photos would be embedded.',
+      'Unchecking the photo checkbox keeps the label mounted (it is inside the barn-data toggle), so assert .checked === false instead of the label disappearing.',
+      'The improvements log is a dynamic import of the real registry; wait for the All (n) milestone button rather than a fixed tick after opening it.',
     ],
   },
 ];

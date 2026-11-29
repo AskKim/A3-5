@@ -23,7 +23,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (149 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (150 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -40,7 +40,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (213)
+## Logged Improvements (214)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3929,7 +3929,7 @@ Changed:    `vitest.config.ts`, `scripts/chunk-budget.json`, `src/components/__t
 Status:     active
 
 **Automated Invariants Checked:**
-- `vitest.config.ts` must contain `statements: 52`, `branches: 45`, `functions: 42`, `lines: 53` — *This entry carries the current component floors; without them the importer review-queue suite could be deleted while the gate still passed at the old, lower numbers.*
+- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'` — *A later entry pins the current numbers, so this one only guards the shape: the component floor must keep existing, because without it the importer review-queue suite could be deleted while the global gate still passed.*
 - `src/components/__tests__/externalImporterPanel.deep.render.test.tsx` must contain `MAX_EXTERNAL_IMPORT_FILES`, `csvColumnMapping`, `createPlaceholderAncestorsForUnlinked` — *The staging caps, the column remap options and the unresolved-parent toggle are the three review decisions whose silent loss would let an import write records the breeder never approved.*
 
 **Restoration Playbook if Overwritten:**
@@ -3938,3 +3938,19 @@ Status:     active
 3. Remember the species filter matches substrings — getByLabelText(/Male Term/) also matches the Female Term input, so pass the exact label string.
 4. The photo path needs setImageOptimizerPort with a typed fake returning BatchImportPhotoResult; reset it in afterEach because the port is module-level.
 5. Both the importer and the image-compression notice render role="alert", so assert on the message text when a photo batch has proven the notice rendered.
+
+## 2026-11-29 — Cover the Diagnostics Panel Log Tools, Exports and Recovery Actions
+Why:        The diagnostics panel is where a breeder recovers from a wedged database, a full disk or a lost session, and where a support bundle copies private barn data off the device. Only the health scan and one unmount race were tested: a retention switch that stopped saving, a log filter that hid the crash, a support .ZIP that shipped without asking about the quota, or a rebuild that ran without the typed phrase would all have shipped unnoticed.
+Changed:    `vitest.config.ts`, `scripts/chunk-budget.json`, `src/components/__tests__/diagnosticsAndSupportPanel.deep.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `vitest.config.ts` must contain `statements: 54`, `branches: 46`, `functions: 44`, `lines: 55` — *This entry carries the current component floors; without them the diagnostics suite could be deleted while the gate still passed at the old, lower numbers.*
+- `src/components/__tests__/diagnosticsAndSupportPanel.deep.render.test.tsx` must contain `DESTRUCTIVE_CONFIRM_PHRASES.rebuild_local_db`, `Continue Despite Low Quota`, `Include photos` — *The rebuild phrase gate, the quota caution and the photo-inclusion checkbox are the three consent points that decide whether private data leaves the device or a destructive rebuild runs.*
+
+**Restoration Playbook if Overwritten:**
+1. Swap the port with setDiagnosticsPort({...browserDiagnosticsPort, ...overrides}) and reset it in afterEach; the panel reads config, logs and summary through that single module-level port.
+2. Quota gates come from the mocked verifyStorageQuotaForDiagnosticAction, so one mutable state field (ok/confirm/blocked) drives the blocked, caution and clean paths without real storage.
+3. The heavy-bundle caution needs deviceCapability with tier 1 and a snapshot that has at least one animal photo, because it only asks when photos would be embedded.
+4. Unchecking the photo checkbox keeps the label mounted (it is inside the barn-data toggle), so assert .checked === false instead of the label disappearing.
+5. The improvements log is a dynamic import of the real registry; wait for the All (n) milestone button rather than a fixed tick after opening it.
