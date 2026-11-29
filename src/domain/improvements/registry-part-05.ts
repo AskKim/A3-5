@@ -6744,7 +6744,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
     ],
     restorePlaybook: [
-      'Search for the old display name with `grep -rIn "Community Pedigree" --exclude-dir=node_modules --exclude-dir=dist .`; a hit means the rename regressed and the owning file needs the new name again.',
+      'Run `npm run verify:naming` first: it is the mechanical form of the old grep and prints every `file:line` whose spelling is not a backticked history citation. For a manual sweep, `grep -rIn` over `src/` and `index.html` for each retired word still works; a hit means the rename regressed and the owning file needs the new name again.',
       'Keep every persisted identifier declared once and read from there — `IDB_DB_NAME`, `FORMAT_TAG_PREFIX` and `PEDIGREE_VAULT_FORMAT_TAG`. IMP-257 deleted the pre-rename constants those declarations used to be paired with, so a rename is now an edit to the declaration and its consumers in the same change.',
       'If `src/App.tsx` or `index.html` is edited again, regenerate its SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` in the same commit or the boot-lock test fails.',
     ],
@@ -6758,7 +6758,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     decidedOn: '2026-11-29',
     status: 'active',
     userIntent:
-      'A sweep for the old name turned up four places the rename missed because the string was not a clean "Community Pedigree": a JSX sentence split across two lines, an iCalendar producer id with no space, the app slug, and the filenames and folder-picker ids the browser shows the user.',
+      'A sweep for the old name turned up four places the rename missed because the string was not a clean `"Community Pedigree"`: a JSX sentence split across two lines, an iCalendar producer id with no space, the app slug, and the filenames and folder-picker ids the browser shows the user.',
     summary:
       'Fixes the Development screen probe sentence that wrapped mid-name and renames the iCalendar `prodId` to `-//The Free Pedigree Project//BarnTasks//EN` (later clipped to `-//pedigree//calendar//EN` in IMP-222). The download names a user actually sees keep the full brand (`free-pedigree-starter-template.csv`, `free-pedigree-<species>-template.csv`), while the two File System Access picker ids the browser only remembers internally are `pedigree-vet-pdfs` and `pedigree-backup-sync` (IMP-219). No persisted data format changes here: the stored format tags and IndexedDB database names still carry the old spelling so existing herds and backups keep working, and that migration is a separate decision.',
     files: [
@@ -8858,14 +8858,14 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
   },
   {
     id: 'IMP-257',
-    title: 'Retire the Pre-Rename community-pedigree Spellings',
+    title: 'Retire the Pre-Rename `community-pedigree` Spellings',
     category: 'workflow-polish',
     release: 'alpha-3',
     source: 'session',
     decidedOn: '2026-11-29',
     status: 'active',
     userIntent:
-      'The project used to be called Community Pedigree. A partial rename had already moved the display name and most internal ids onto the content-neutral `pedigree` token, but the storage databases, format tags, vault tag, OCR boilerplate list and two fixtures still carried `community_pedigree` / `community-pedigree`. The owner confirmed the app has never been public and testers know not to rely on data while the database is still moving, so the old spellings are retired outright rather than kept as compatibility readers.',
+      'The project used to be called `Community Pedigree`. A partial rename had already moved the display name and most internal ids onto the content-neutral `pedigree` token, but the storage databases, format tags, vault tag, OCR boilerplate list and two fixtures still carried `community_pedigree` / `community-pedigree`. The owner confirmed the app has never been public and testers know not to rely on data while the database is still moving, so the old spellings are retired outright rather than kept as compatibility readers.',
     summary:
       'Deletes the five pre-rename IndexedDB constants (`community_pedigree_local_db`, `_sync_v1`, `_rolling_backups`, `_diagnostics_v1`, `_ideas_v1`) and the `resolveMigratedIndexedDbName` hop each module opened them through, so `sqliteIdbPersistence`, `localSyncChannels`, `storageProtection`, `crashLogger` and `capturedIdeasStore` each open their canonical `pedigree_*` database directly. `domain/formatTags` drops `LEGACY_FORMAT_TAG_PREFIX` and `legacyFormatTag` and matches the canonical tag only, `pedigreeAppWiring` restores vaults against `pedigree-vault-v1` alone, the OCR boilerplate list loses its `community pedigree` header alternative, and the legacy v4/v5 backup fixtures carry canonical tags. The generic `resolveMigratedIndexedDbName` helper and its own test stay in place for a future real rename; boot-locked files are untouched. Rebaselines `scripts/chunk-budget.json` and groups the engine cross-tab lock with the `storage-sync` chunk in `vite.config.ts` in the same change: dropping the migration imports split that module out and rebuilt a crossTabSync ↔ offThreadWorkerClient ↔ storage-sqlite ↔ storage-sync cycle, and the registry entry adds 5 KiB to the largest chunk (740 → 745 KiB). The static-edge count and all 25 frozen cycles are unchanged; boot stays at 31 chunks and falls from 1190 to 1185 KiB.',
     files: [
@@ -8919,6 +8919,43 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'Each store opens its canonical database name directly; do not reintroduce a LEGACY_*_IDB_NAME constant or a resolveMigratedIndexedDbName call unless a release with real user data actually shipped under an older name.',
       'formatTagMatches is a strict equality check on purpose: a new tag needs a writer change and a reader change in the same commit, and no tag may be silently widened again.',
       'The generic resolveMigratedIndexedDbName helper and src/storage/__tests__/indexedDbMigration.test.ts are deleted with the legacy names: nothing imported them once the copy path went, and dead code is not a foundation for the next rename.',
+    ],
+  },
+  {
+    id: 'IMP-258',
+    title: 'Gate the Retired Pre-Rename Brand Spelling',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'IMP-257 removed the last of the old two-token brand from storage keys, format tags, the vault tag, OCR and sync, but nothing stopped a later edit from typing the old name back in. The owner asked for a permanent CI gate over tracked source, config and the registry, with `docs/archive/` and the forbiddenSubstrings declarations allowed.',
+    summary:
+      'Adds `scripts/verify-naming.ts` as `npm run verify:naming`, inside `npm run verify` and as its own step in `ci.yml`. It lists tracked files with `git ls-files`, skips binaries and `docs/archive/`, and fails on the retired spelling unless the line is a forbiddenSubstrings declaration (the guard that must hold the literal names) or, in history prose only (Markdown files and narrative strings in the improvements registry), the occurrence is enclosed in backticks. A backtick span in code is a template string and never qualifies, because a template string is exactly how the old name would return at runtime. The generated ledger inherits the rule because it renders the same declarations and citations, and a copy of the registry entry for IMP-257 wraps its own mentions so the gate passes on the tree that introduced it.',
+    files: [
+      'scripts/verify-naming.ts',
+      'package.json',
+      '.github/workflows/ci.yml',
+      'scripts/README.md',
+    ],
+    invariants: [
+      {
+        filePath: 'scripts/verify-naming.ts',
+        requiredSubstrings: ['RETIRED_BRAND', 'docs/archive/'],
+        rationale:
+          'The gate has to exist with its archive exemption intact; deleting or hollowing it out would let the retired spelling return unnoticed.',
+      },
+      {
+        filePath: 'package.json',
+        requiredSubstrings: ['"verify:naming": "tsx scripts/verify-naming.ts"'],
+        rationale:
+          'A gate nobody runs protects nothing: the npm script is what puts it inside `npm run verify` and the CI chain.',
+      },
+    ],
+    restorePlaybook: [
+      'Do not widen the allowlist to silence a hit: a real database name, tag, host or fixture belongs on the canonical `pedigree` token, and a genuine historical mention belongs in backticks.',
+      'The gate reads tracked files only, so an untracked draft is invisible to it; add the file to git to have CI check it.',
     ],
   },
 ];
