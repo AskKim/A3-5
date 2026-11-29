@@ -890,7 +890,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'Stop a deploy workflow from reporting failures for conditions it cannot control, and make the dependency audit actually re-run when the npm lockfile changes.',
     summary:
-      'deploy-pages.yml failed on every push because `actions/configure-pages` cannot configure a site that is served from a branch, or one that does not exist in this copy of the repository. A `guard` job now asks the Pages API (with the workflow token) for the site and its `build_type`: deployment proceeds only when Pages reports `workflow`; otherwise the run ends green with a step-summary notice naming the exact Settings change, and an unreadable response falls through to the real deploy rather than blocking it. Branch triggers, Bun tooling and the SEO artifact assertions are untouched. Separately, security-audit.yml watched `bun.lock`, a file this npm project does not have, so dependency changes never triggered the audit; it now watches `package-lock.json`.',
+      'deploy-pages.yml failed on every push because `actions/configure-pages` cannot configure a site that is served from a branch, or one that does not exist in this copy of the repository. A `guard` job now asks the Pages API (with the workflow token) for the site and its `build_type`: deployment proceeds only when Pages reports `workflow`; otherwise the run ends green with a step-summary notice naming the exact Settings change, and an unreadable response falls through to the real deploy rather than blocking it. Branch triggers, Bun tooling and the SEO artifact assertions are otherwise untouched (the trigger itself was later narrowed to `release` only). Separately, security-audit.yml watched `bun.lock`, a file this npm project does not have, so dependency changes never triggered the audit; it now watches `package-lock.json`.',
     files: ['.github/workflows/deploy-pages.yml', '.github/workflows/security-audit.yml', 'IMPROVEMENTS.md'],
     invariants: [
       {
@@ -898,7 +898,6 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         requiredSubstrings: [
           'oven-sh/setup-bun',
           'bun run build --base=',
-          '- main',
           '- release',
           'dist/robots.txt',
           'dist/sitemap.xml',
@@ -7694,6 +7693,40 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'Rename the TypeScript layer, never the stored one: `barn_tasks`, `barn_name`, `barn_settings`, `barn_palette` and the `extra_settings_json` keys stay exactly as they are, and the row mappers translate.',
       'Every reader that can meet pre-rename data keeps both spellings: backup JSON, the sync allowlist plus its apply mapping, the OPFS archive listing, and the prior-use sentinel.',
       'The remaining barn cluster is the hook: `useBarnStore`, `src/hooks/barnStore/` and the `BarnStore*` types. Rename them together, keep `storeContract.keys.json` byte-identical, and raise its coverage rather than lowering it.',
+    ],
+  },
+  {
+    id: 'IMP-232',
+    title: 'Pages Deploys From `release` Only, So `main` Development Can Never Publish',
+    category: 'ci-tooling',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'The owner does not want a push to the development trunk to publish the half-finished build real people are served: AI Studio can only write to `main`, so `main` is always in the middle of something.',
+    summary:
+      '`deploy-pages.yml` triggered on `push` to both `main` and `release`, and its `guard` job only skips when the Pages API says this repository has no site or serves Pages from a branch. That is enough today - the live product is `AskKim/Pedigree` on its own `release` branch, this repository has no Pages site (`/A3-5/` answers 404) and the run at `11a3578` ended with `guard: success`, `build: skipped`, `deploy: skipped` - but it makes every push to `main` a live publish the moment this copy has a Pages site whose source is GitHub Actions. The trigger now lists `release` alone, with `workflow_dispatch` kept for a deliberate run and `paths-ignore: old/**` unchanged; `build`, `deploy`, the guard conditions, the Bun tooling and the SEO artifact assertions are untouched. Nothing else about hosting changes: `release` is still the only branch this workflow watches, and promoting to it remains the publish step.',
+    files: ['.github/workflows/deploy-pages.yml', 'docs/WORKFLOW_DEPLOYMENT.md'],
+    invariants: [
+      {
+        filePath: '.github/workflows/deploy-pages.yml',
+        requiredSubstrings: [
+          '- release',
+          'workflow_dispatch',
+          "paths-ignore:",
+          'build_type',
+          'needs.guard.outputs.deploy',
+        ],
+        forbiddenSubstrings: ['      - main'],
+        rationale:
+          'A `main` entry in the push trigger publishes development work to users the moment this repository is given an Actions-served Pages site; `workflow_dispatch` is the deliberate escape hatch.',
+      },
+    ],
+    restorePlaybook: [
+      'Keep the `push` trigger on `release` only and leave `workflow_dispatch` in place; a development push must never be a deploy.',
+      'Do not remove the `guard` job or its `needs.guard.outputs.deploy` conditions: they are what keeps a repository without an Actions-served Pages site green instead of permanently red.',
+      'Publishing is still the `release` promotion in `docs/HOW_TO_UPDATE_RELEASE_FROM_MAIN.md`; never push development work to `release` to see it live.',
     ],
   },
 ];
