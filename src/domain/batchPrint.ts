@@ -28,7 +28,7 @@ import {
 } from './inputSanitization';
 import {
   Animal,
-  BarnSettings,
+  WorkspaceSettings,
   formatReadableDate,
   formatSexForSpecies,
   formatWeight,
@@ -153,7 +153,7 @@ export function getBatchPrintLayoutSpec(layout: BatchPrintLayout): BatchPrintLay
 }
 
 export function buildDefaultBatchPrintOptions(
-  settings: BarnSettings,
+  settings: WorkspaceSettings,
   overrides?: Partial<BatchPrintOptions>
 ): BatchPrintOptions {
   const inheritedGen =
@@ -242,13 +242,13 @@ export function resolveBatchPrintAnimals(
 
 
 export function buildBatchPrintFileName(
-  barnName: string | undefined,
+  workspaceName: string | undefined,
   speciesName: string,
   layout: BatchPrintLayout,
   animalCount: number,
   dateSlug?: string
 ): string {
-  const trimmed = (barnName || '').trim();
+  const trimmed = (workspaceName || '').trim();
   const isDefault = !trimmed || trimmed.toLowerCase() === 'my barn';
   const prefix = isDefault ? 'pedigree' : slugifySegment(trimmed, 'pedigree');
   const spSlug = slugifySegment(speciesName, 'species');
@@ -396,7 +396,7 @@ function buildCageCardsDocument(params: {
   subjects: Animal[];
   herdById: Map<string, Animal>;
   sp: SpeciesProfile;
-  settings: BarnSettings;
+  settings: WorkspaceSettings;
   weightUnit: WeightUnit;
   options: BatchPrintOptions;
   photoDataUrlByAnimalId?: Readonly<Record<string, string | undefined>>;
@@ -469,7 +469,7 @@ function buildCageCardsDocument(params: {
           return `<article class="cage-card ${cutClass}">
             <div class="cage-top">
               <span class="cage-tattoo">${escapeHtml(animal.tattoo || 'NO-ID')}</span>
-              <span class="cage-loc">${escapeHtml(animal.cageLocation || settings.barnName || sp.name)}</span>
+              <span class="cage-loc">${escapeHtml(animal.cageLocation || settings.workspaceName || sp.name)}</span>
             </div>
             <div class="cage-body">
               ${
@@ -521,7 +521,7 @@ function buildCageCardsDocument(params: {
     })
     .join('\n');
 
-  const docTitle = `Batch Cage Cards (${subjects.length} ${sp.name}) - ${settings.barnName || 'The Free Pedigree Project'}`;
+  const docTitle = `Batch Cage Cards (${subjects.length} ${sp.name}) - ${settings.workspaceName || 'The Free Pedigree Project'}`;
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -576,7 +576,7 @@ function buildStackedPedigreesDocument(params: {
   subjects: Animal[];
   herdById: Map<string, Animal>;
   sp: SpeciesProfile;
-  settings: BarnSettings;
+  settings: WorkspaceSettings;
   weightUnit: WeightUnit;
   options: BatchPrintOptions;
   photoDataUrlByAnimalId?: Readonly<Record<string, string | undefined>>;
@@ -685,7 +685,7 @@ function buildStackedPedigreesDocument(params: {
       return `<section class="batch-page ped-page" data-page="${idx + 1}">
         <div class="header">
           <div>
-            <div class="workspace-title">${escapeHtml(settings.barnName || 'The Free Pedigree Project')}</div>
+            <div class="workspace-title">${escapeHtml(settings.workspaceName || 'The Free Pedigree Project')}</div>
             <div class="sub-title">Official ${generations}-Generation ${escapeHtml(subject.species)} Pedigree Certificate${settings.breederName ? ` &middot; Breeder: ${escapeHtml(settings.breederName)}` : ''}</div>
           </div>
           <div class="sub-title">Page ${idx + 1} of ${subjects.length} &middot; Generated ${escapeHtml(generatedLabel)} &middot; Wright COI: ${coi.coiPercent.toFixed(2)}% (${escapeHtml(coi.risk.label)})</div>
@@ -733,7 +733,7 @@ function buildStackedPedigreesDocument(params: {
     })
     .join('\n');
 
-  const docTitle = `Stacked Pedigrees (${subjects.length} ${sp.name}, ${generations}G) - ${settings.barnName || 'The Free Pedigree Project'}`;
+  const docTitle = `Stacked Pedigrees (${subjects.length} ${sp.name}, ${generations}G) - ${settings.workspaceName || 'The Free Pedigree Project'}`;
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -789,7 +789,7 @@ function buildMiniPedigree4UpDocument(params: {
   subjects: Animal[];
   herdById: Map<string, Animal>;
   sp: SpeciesProfile;
-  settings: BarnSettings;
+  settings: WorkspaceSettings;
   weightUnit: WeightUnit;
   options: BatchPrintOptions;
   photoDataUrlByAnimalId?: Readonly<Record<string, string | undefined>>;
@@ -799,7 +799,7 @@ function buildMiniPedigree4UpDocument(params: {
   const pages = chunkArray(subjects, 4);
   const cutClass = options.includeCutLines ? 'with-cut-lines' : 'no-cut-lines';
   const contactLine = (options.breederContactLine || '').trim();
-  const barnTitle = settings.barnName || 'The Free Pedigree Project';
+  const workspaceTitle = settings.workspaceName || 'The Free Pedigree Project';
 
   const pagesHtml = pages
     .map((pageAnimals, pageIdx) => {
@@ -843,7 +843,7 @@ function buildMiniPedigree4UpDocument(params: {
           return `<article class="mini-card ${cutClass}">
             <div class="mini-head">
               <div class="mini-head-left">
-                <span class="mini-barn">${escapeHtml(barnTitle)}</span>
+                <span class="mini-barn">${escapeHtml(workspaceTitle)}</span>
                 <span class="mini-kicker">&middot; 3G Mini Pedigree</span>
               </div>
               <span class="mini-coi">COI ${coi.coiPercent.toFixed(1)}%</span>
@@ -865,7 +865,7 @@ function buildMiniPedigree4UpDocument(params: {
             <div class="mini-foot">
               <span>${
                 options.showBreederFooter
-                  ? escapeHtml(contactLine || settings.breederName || barnTitle)
+                  ? escapeHtml(contactLine || settings.breederName || workspaceTitle)
                   : ''
               }</span>
               <span>${
@@ -886,7 +886,7 @@ function buildMiniPedigree4UpDocument(params: {
     })
     .join('\n');
 
-  const docTitle = `4-Up Mini Pedigrees (${subjects.length} ${sp.name}) - ${barnTitle}`;
+  const docTitle = `4-Up Mini Pedigrees (${subjects.length} ${sp.name}) - ${workspaceTitle}`;
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -950,7 +950,7 @@ function buildPhotoCards4x6Document(params: {
   subjects: Animal[];
   herdById: Map<string, Animal>;
   sp: SpeciesProfile;
-  settings: BarnSettings;
+  settings: WorkspaceSettings;
   weightUnit: WeightUnit;
   options: BatchPrintOptions;
   photoDataUrlByAnimalId?: Readonly<Record<string, string | undefined>>;
@@ -961,7 +961,7 @@ function buildPhotoCards4x6Document(params: {
   const pages = chunkArray(subjects, isDirect4x6 ? 1 : 2);
   const cutClass = !isDirect4x6 && options.includeCutLines ? 'with-cut-lines' : 'no-cut-lines';
   const contactLine = (options.breederContactLine || '').trim();
-  const barnTitle = settings.barnName || 'The Free Pedigree Project';
+  const workspaceTitle = settings.workspaceName || 'The Free Pedigree Project';
 
   const pagesHtml = pages
     .map((pageAnimals, pageIdx) => {
@@ -1014,7 +1014,7 @@ function buildPhotoCards4x6Document(params: {
               ${photoSlotHtml}
               <div class="photo4x6-summary">
                 <div class="photo4x6-kicker-row">
-                  <span class="photo4x6-barn">${escapeHtml(barnTitle)} &middot; ${escapeHtml(sp.name)} 3-Gen Card</span>
+                  <span class="photo4x6-barn">${escapeHtml(workspaceTitle)} &middot; ${escapeHtml(sp.name)} 3-Gen Card</span>
                   <span class="photo4x6-coi">COI ${coi.coiPercent.toFixed(2)}%</span>
                 </div>
                 <div class="photo4x6-title-row">
@@ -1045,7 +1045,7 @@ function buildPhotoCards4x6Document(params: {
                 options.showBreederFooter
                   ? escapeHtml(
                       contactLine ||
-                        (settings.breederName ? `Breeder: ${settings.breederName}` : barnTitle)
+                        (settings.breederName ? `Breeder: ${settings.breederName}` : workspaceTitle)
                     )
                   : ''
               }</span>
@@ -1067,7 +1067,7 @@ function buildPhotoCards4x6Document(params: {
     })
     .join('\n');
 
-  const docTitle = `4x6 Photo Pedigree Cards (${subjects.length} ${sp.name}) - ${barnTitle}`;
+  const docTitle = `4x6 Photo Pedigree Cards (${subjects.length} ${sp.name}) - ${workspaceTitle}`;
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -1139,7 +1139,7 @@ export function generateBatchPrintHtml(params: {
   subjects: readonly Animal[];
   allAnimals: Animal[];
   speciesProfiles: SpeciesProfile[];
-  settings: BarnSettings;
+  settings: WorkspaceSettings;
   speciesName: string;
   options?: Partial<BatchPrintOptions>;
   photoDataUrlByAnimalId?: Readonly<Record<string, string | undefined>>;

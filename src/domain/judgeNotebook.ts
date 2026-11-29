@@ -17,7 +17,7 @@
 import { CSV_UTF8_BOM as UTF8_BOM, escapeCsvCell } from '@engine/codecs/textFormats';
 import { escapeSafeHtml, sanitizePlainText, sanitizeSingleLineText } from './inputSanitization';
 import {
-  BarnSettings,
+  WorkspaceSettings,
   DEFAULT_IRS_MILEAGE_RATE_CENTS,
   formatCurrencyCents,
   formatReadableDate,
@@ -761,12 +761,12 @@ export function generateJudgeContractHtml(
   assignment: JudgeAssignment,
   club: JudgeClubContact | undefined,
   settings: Pick<
-    BarnSettings,
-    'barnName' | 'breederName' | 'breederEmail' | 'breederPhone' | 'breederLocation' | 'currencyCode'
+    WorkspaceSettings,
+    'workspaceName' | 'breederName' | 'breederEmail' | 'breederPhone' | 'breederLocation' | 'currencyCode'
   >
 ): string {
   const code = normalizeCurrencyCode(settings.currencyCode, 'USD');
-  const judgeName = settings.breederName || settings.barnName || 'Show Judge';
+  const judgeName = settings.breederName || settings.workspaceName || 'Show Judge';
   const dateRange =
     assignment.endDateIso && assignment.endDateIso !== assignment.showDateIso
       ? `${formatReadableDate(assignment.showDateIso)} – ${formatReadableDate(assignment.endDateIso)}`
@@ -888,12 +888,12 @@ export function generateJudgeSummaryReportHtml(params: {
   assignments: JudgeAssignment[];
   expenses: JudgeExpense[];
   mileageLogs?: MileageLog[];
-  settings: Pick<BarnSettings, 'barnName' | 'breederName' | 'currencyCode'>;
+  settings: Pick<WorkspaceSettings, 'workspaceName' | 'breederName' | 'currencyCode'>;
   scopeLabel: string;
 }): string {
   const { summary, assignments, expenses, mileageLogs = [], settings, scopeLabel } = params;
   const code = normalizeCurrencyCode(settings.currencyCode, 'USD');
-  const judgeName = settings.breederName || settings.barnName || 'Show Judge';
+  const judgeName = settings.breederName || settings.workspaceName || 'Show Judge';
 
   const assignmentRows = assignments
     .map((a) => {

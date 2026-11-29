@@ -21,7 +21,7 @@ import { AlertTriangle, ArrowLeft, ArrowRightLeft, CheckCircle2, Info, X } from 
 import React, { useMemo, useState } from 'react';
 import {
   ANIMAL_STATUSES,
-  BarnDatabaseSnapshot,
+  WorkspaceSnapshot,
   isSameSpecies,
   PREDEFINED_SPECIES_PRESETS,
 } from '../domain/models';
@@ -33,7 +33,7 @@ import {
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 
 interface SpeciesMigrationModalProps {
-  snapshot: BarnDatabaseSnapshot;
+  snapshot: WorkspaceSnapshot;
   sourceSpecies: string;
   directAnimalIds: string[];
   mode: 'single' | 'multi-select' | 'bulk-all';

@@ -70,7 +70,7 @@ import {
 } from '../domain/importers/registry';
 import {
   AnimalPhoto,
-  BarnDatabaseSnapshot,
+  WorkspaceSnapshot,
   isAnimalArchived,
   isSameSpecies,
   PREDEFINED_SPECIES_PRESETS,
@@ -94,7 +94,7 @@ import { ColorGeneticsNotice } from './ColorGeneticsNotice';
 import { ImageCompressionNotice } from './ImageCompressionNotice';
 
 interface ExternalImporterPanelProps {
-  snapshot: BarnDatabaseSnapshot;
+  snapshot: WorkspaceSnapshot;
   activeSpeciesName: string;
   deviceCapabilityAssessment?: DeviceCapabilityAssessment;
   externalOcrPreview?: {

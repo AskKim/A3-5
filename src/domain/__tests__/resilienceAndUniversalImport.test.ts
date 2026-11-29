@@ -9,7 +9,7 @@ import {
 import { resolveCsvColumnAssignments } from '../importers/csvColumnMapper';
 import { buildStarterCsvTemplate } from '../importers/csvStarterTemplate';
 import { UniversalPedigreeImporter } from '../importers/universalPedigreeImporter';
-import { BarnDatabaseSnapshot } from '../models';
+import { WorkspaceSnapshot } from '../models';
 import { buildSpeciesHerdMap, calculateAnimalCoi } from '../pedigreeCalculator';
 import { buildPdfReadyBarnSnapshot, parseBarnBackupJson } from '../syncAndExports';
 import { makeAnimal, makeEmptySnapshot, makeSettings } from './testFixtures';
@@ -99,8 +99,8 @@ describe('Pedigree cycle termination & structural data health repair', () => {
     const malformedSnapshot = {
       ...makeEmptySnapshot(),
       animals: [null as unknown as typeof buck, buck, doe],
-      animalPhotos: [null as unknown as BarnDatabaseSnapshot['animalPhotos'][number]],
-    } as BarnDatabaseSnapshot;
+      animalPhotos: [null as unknown as WorkspaceSnapshot['animalPhotos'][number]],
+    } as WorkspaceSnapshot;
 
     const before = analyzeBarnDataHealth(malformedSnapshot);
     expect(before.healthy).toBe(false);
@@ -158,7 +158,7 @@ describe('Backup JSON parser & PDF DTO snapshot resilience', () => {
     });
 
     const parsed = parseBarnBackupJson(maliciousJson, fallbackSettings);
-    expect(parsed.settings.barnName).toBe(fallbackSettings.barnName);
+    expect(parsed.settings.workspaceName).toBe(fallbackSettings.workspaceName);
     expect(parsed.animals).toHaveLength(2);
 
     const protoReplacement = parsed.animals.find((a) => a.name === 'Prototype Attempt')!;

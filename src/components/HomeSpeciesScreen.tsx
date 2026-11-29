@@ -44,9 +44,9 @@ import {
 } from '../domain/alerts';
 import { buildMultiSpeciesAgenda, formatSystemTaskTitle } from '../domain/calendarExport';
 import {
-  BarnDatabaseSnapshot,
-  BarnSettings,
-  BarnTask,
+  WorkspaceSnapshot,
+  WorkspaceSettings,
+  WorkspaceTask,
   formatReadableDate,
   isAnimalArchived,
   todayDateIso,
@@ -57,11 +57,11 @@ import { DeviceCapabilityCard } from './DeviceCapabilityCard';
 import type { ImportExportHubSection } from './ImportExportHubScreen';
 
 interface HomeSpeciesScreenProps {
-  snapshot: BarnDatabaseSnapshot;
+  snapshot: WorkspaceSnapshot;
   onOpenSpecies: (speciesName: string, route?: WorkspaceRoute) => void;
   onMoveSpeciesCard: (speciesId: string, direction: 'up' | 'down' | 'top') => void;
   onReorderSpeciesCards: (orderedIds: string[]) => void;
-  onSaveBarnName: (name: string) => void;
+  onSaveWorkspaceName: (name: string) => void;
   onHideSummaryGrid: () => void;
   onIgnoreTaskAlerts: (taskIds: string[]) => void;
   onClearTaskAlertGroup: (speciesName: string, groupSignature: string | string[]) => void;
@@ -69,11 +69,11 @@ interface HomeSpeciesScreenProps {
   dismissedWithdrawalSpecies?: readonly string[];
   onDismissWithdrawalAlert?: (speciesName: string) => void;
   onOpenWithdrawalHerd?: (speciesName: string) => void;
-  onToggleTaskCompleted?: (task: BarnTask) => void;
-  onExportTasksToCalendar?: (tasks: BarnTask[], filenameHint?: string) => void;
+  onToggleTaskCompleted?: (task: WorkspaceTask) => void;
+  onExportTasksToCalendar?: (tasks: WorkspaceTask[], filenameHint?: string) => void;
   onNavigateToAddSpecies: () => void;
   deviceCapability?: DeviceCapabilityController;
-  onApplyLowMemorySettings?: (patch: Partial<BarnSettings>) => void;
+  onApplyLowMemorySettings?: (patch: Partial<WorkspaceSettings>) => void;
   onOpenSettings?: () => void;
   onOpenImportExportHub?: (section?: ImportExportHubSection) => void;
 }
@@ -83,7 +83,7 @@ export function HomeSpeciesScreen({
   onOpenSpecies,
   onMoveSpeciesCard,
   onReorderSpeciesCards,
-  onSaveBarnName,
+  onSaveWorkspaceName,
   onHideSummaryGrid,
   onIgnoreTaskAlerts,
   onClearTaskAlertGroup,
@@ -104,14 +104,14 @@ export function HomeSpeciesScreen({
   const [agendaOpen, setAgendaOpen] = useState(false);
   const [agendaHorizonDays, setAgendaHorizonDays] = useState<7 | 14>(7);
   const [agendaSpeciesFilter, setAgendaSpeciesFilter] = useState<string>('');
-  const [onboardingBarnName, setOnboardingBarnName] = useState<string>(
-    snapshot.settings.barnName === 'My Barn' ? '' : snapshot.settings.barnName
+  const [onboardingWorkspaceName, setOnboardingBarnName] = useState<string>(
+    snapshot.settings.workspaceName === 'My Barn' ? '' : snapshot.settings.workspaceName
   );
 
   const onboardingInputId = useId();
   const today = todayDateIso();
   const pinnedName = snapshot.settings.pinnedLandingSpecies;
-  const showOnboarding = !snapshot.settings.barnNameOnboarded;
+  const showOnboarding = !snapshot.settings.workspaceNameOnboarded;
   const showSummaryGrid = snapshot.settings.showHomeSummaryGrid !== false;
 
   const archivedIdSet = useMemo(
@@ -296,7 +296,7 @@ export function HomeSpeciesScreen({
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              onSaveBarnName(onboardingBarnName.trim() || 'My Barn');
+              onSaveWorkspaceName(onboardingWorkspaceName.trim() || 'My Barn');
             }}
             className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5"
           >
@@ -307,7 +307,7 @@ export function HomeSpeciesScreen({
               id={onboardingInputId}
               type="text"
               placeholder="e.g. Copper Creek Rabbitry or Maple Hill Homestead"
-              value={onboardingBarnName}
+              value={onboardingWorkspaceName}
               onChange={(e) => setOnboardingBarnName(e.target.value)}
               className="flex-1 min-h-[42px] px-3.5 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm"
             />
@@ -321,10 +321,10 @@ export function HomeSpeciesScreen({
               </button>
               <button
                 type="button"
-                onClick={() => onSaveBarnName(snapshot.settings.barnName || 'My Barn')}
+                onClick={() => onSaveWorkspaceName(snapshot.settings.workspaceName || 'My Barn')}
                 className="min-h-[42px] max-w-full px-3 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)]"
               >
-                Use &ldquo;{snapshot.settings.barnName || 'My Barn'}&rdquo;
+                Use &ldquo;{snapshot.settings.workspaceName || 'My Barn'}&rdquo;
               </button>
             </div>
           </form>
@@ -356,7 +356,7 @@ export function HomeSpeciesScreen({
             </p>
           </div>
           <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-balance pt-1">
-            {snapshot.settings.barnName || 'My Barn'}
+            {snapshot.settings.workspaceName || 'My Barn'}
           </h1>
           <div
             role="note"

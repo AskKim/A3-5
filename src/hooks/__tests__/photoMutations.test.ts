@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { Animal, AnimalPhoto, BarnDatabaseSnapshot } from '../../domain/models';
+import type { Animal, AnimalPhoto, WorkspaceSnapshot } from '../../domain/models';
 import {
   addOptimizedAnimalPhotosAction,
   deleteAnimalPhotoAction,
@@ -38,7 +38,7 @@ const payload = (over: Record<string, unknown> = {}) =>
   }) as never;
 
 const snapshotOf = (photos: AnimalPhoto[]) =>
-  ({ animals: [animal], animalPhotos: photos, settings: {} } as unknown as BarnDatabaseSnapshot);
+  ({ animals: [animal], animalPhotos: photos, settings: {} } as unknown as WorkspaceSnapshot);
 
 function makeDeps(photos: AnimalPhoto[] = []) {
   const calls: string[] = [];

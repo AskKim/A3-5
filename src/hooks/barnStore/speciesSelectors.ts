@@ -23,7 +23,7 @@ import type {
   AnimalPhoto,
   AnimalReservation,
   JournalEntry,
-  BarnTask,
+  WorkspaceTask,
   BreedingRecord,
   CageLocation,
   CareLog,
@@ -149,10 +149,10 @@ export function selectSpeciesBreedings(
  * Tasks linked to an archived animal are hidden unless already completed.
  */
 export function selectSpeciesTasks(
-  rows: readonly BarnTask[] | undefined,
+  rows: readonly WorkspaceTask[] | undefined,
   speciesName: string,
   archivedAnimals: readonly Animal[]
-): BarnTask[] {
+): WorkspaceTask[] {
   const archivedIds = new Set(archivedAnimals.map((a) => a.id));
   const extraKey = collectionRevKey(archivedAnimals);
   return memoizeByCollectionRev(

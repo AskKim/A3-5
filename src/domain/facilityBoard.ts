@@ -26,7 +26,7 @@ import {
 import {
   addDaysIso,
   Animal,
-  BarnTask,
+  WorkspaceTask,
   CageLocation,
   HousingUnitType,
   isSameSpecies,
@@ -72,7 +72,7 @@ export interface FacilityPenCardModel {
   occupancy: CageOccupancyEvaluation;
   maintenance: CageMaintenanceEvaluation;
   feed: CageFeedEvaluation;
-  openLinkedTasks: BarnTask[];
+  openLinkedTasks: WorkspaceTask[];
 }
 
 export interface FacilitySectionGroup {
@@ -390,7 +390,7 @@ export function evaluateCageFeedStatus(cage: CageLocation): CageFeedEvaluation {
 export function buildFacilityBoardModel(params: {
   cages: readonly CageLocation[];
   animals: readonly Animal[];
-  tasks: readonly BarnTask[];
+  tasks: readonly WorkspaceTask[];
   speciesName: string;
   todayIso?: string;
 }): FacilityBoardModel {
@@ -408,7 +408,7 @@ export function buildFacilityBoardModel(params: {
   );
 
   // Index open tasks by linkedAnimalId for O(1) attachment to pens
-  const openTasksByAnimalId = new Map<string, BarnTask[]>();
+  const openTasksByAnimalId = new Map<string, WorkspaceTask[]>();
   for (const task of openSpeciesTasks) {
     if (!task.linkedAnimalId) continue;
     const bucket = openTasksByAnimalId.get(task.linkedAnimalId);
@@ -452,7 +452,7 @@ export function buildFacilityBoardModel(params: {
 
     // Collect open tasks tied to occupants OR referencing `[CageLabel]` in task title
     const seenTaskIds = new Set<string>();
-    const openLinkedTasks: BarnTask[] = [];
+    const openLinkedTasks: WorkspaceTask[] = [];
     const cageBracketNeedle = `[${cage.label.trim().toLowerCase()}]`;
     for (const occ of occupancy.occupants) {
       const animalTasks = openTasksByAnimalId.get(occ.id);
@@ -682,7 +682,7 @@ export function matchesFacilityBoardFilter(
 export function buildCageMaintenanceTaskDraft(
   cage: CageLocation,
   completedDateIso: string = todayDateIso()
-): Omit<BarnTask, 'id' | 'createdAt' | 'updatedAt'> | null {
+): Omit<WorkspaceTask, 'id' | 'createdAt' | 'updatedAt'> | null {
   const intervalDays = Math.max(0, Math.round(Number(cage.maintenanceIntervalDays) || 0));
   if (intervalDays <= 0) return null;
   const nextDue = addDaysIso(completedDateIso, intervalDays);

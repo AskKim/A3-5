@@ -7,7 +7,7 @@
  * without throwing into the caller.
  */
 import { describe, expect, it, vi } from 'vitest';
-import type { BarnDatabaseSnapshot, SpeciesProfile } from '../../domain/models';
+import type { WorkspaceSnapshot, SpeciesProfile } from '../../domain/models';
 import {
   saveSpeciesProfileAction,
   type SpeciesProfileDeps,
@@ -48,7 +48,7 @@ const snapshotOf = (profiles: SpeciesProfile[]) =>
       dismissedMemoAlertSignatures: {},
       updatedAt: '2026-01-01T00:00:00.000Z',
     },
-  }) as unknown as BarnDatabaseSnapshot;
+  }) as unknown as WorkspaceSnapshot;
 
 function makeDeps(over: Partial<SpeciesProfileDeps> = {}) {
   const calls: string[] = [];
@@ -111,7 +111,7 @@ describe('saveSpeciesProfileAction', () => {
 
     await saveSpeciesProfileAction(deps, profile({ name: 'Rabbits' }));
 
-    const renamed = (replaceSnapshot.mock.calls[0] as unknown as [BarnDatabaseSnapshot])[0];
+    const renamed = (replaceSnapshot.mock.calls[0] as unknown as [WorkspaceSnapshot])[0];
     expect(renamed.animals[0].species).toBe('Rabbits');
     expect(renamed.settings.defaultSpecies).toBe('Rabbits');
     expect(renamed.settings.pinnedLandingSpecies).toBe('Rabbits');

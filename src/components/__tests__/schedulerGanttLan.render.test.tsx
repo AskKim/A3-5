@@ -14,7 +14,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SchedulerGantt } from '../SchedulerGantt';
 import { addDaysIso, todayDateIso } from '../../domain/models';
-import type { BarnDatabaseSnapshot, BarnTask, SpeciesProfile } from '../../domain/models';
+import type { WorkspaceSnapshot, WorkspaceTask, SpeciesProfile } from '../../domain/models';
 import type { P2pReconciliationSummary } from '../../domain/p2pSyncProtocol';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 
@@ -56,9 +56,9 @@ vi.mock('../../app/ports/p2pLanChannel', () => ({
   reconcileWithPickedSyncFolder: mocks.reconcile,
 }));
 
-const snapshot: BarnDatabaseSnapshot = buildFullPredefinedSampleSnapshot();
+const snapshot: WorkspaceSnapshot = buildFullPredefinedSampleSnapshot();
 const speciesProfile: SpeciesProfile = snapshot.speciesProfiles[0];
-const task: BarnTask = {
+const task: WorkspaceTask = {
   ...snapshot.tasks.filter((t) => t.species === speciesProfile.name)[0],
   id: 'lan-handshake-task',
   dueDateIso: addDaysIso(todayDateIso(), 4),

@@ -44,8 +44,8 @@ import {
 import {
   Animal,
   AnimalPhoto,
-  BarnDatabaseSnapshot,
-  BarnSettings,
+  WorkspaceSnapshot,
+  WorkspaceSettings,
   generateUuid,
   isSameSpecies,
   nowIsoUtc,
@@ -101,7 +101,7 @@ export interface StreamingZipArchiveSummary {
 export type ParsedBackupArchive =
   | {
       kind: 'full_snapshot';
-      snapshot: BarnDatabaseSnapshot;
+      snapshot: WorkspaceSnapshot;
       photosReconstructed: number;
       sourceFormat: 'json' | 'zip';
     }
@@ -146,7 +146,7 @@ function sanitizePathSegment(raw: string, fallback: string): string {
 }
 
 function buildArchivePhotoEntries(
-  snapshot: BarnDatabaseSnapshot,
+  snapshot: WorkspaceSnapshot,
   filterSpecies?: string
 ): {
   zipFiles: Zippable;
@@ -250,7 +250,7 @@ function buildArchivePhotoEntries(
  * real image files (`photos/<Species>/<Tattoo_Name>/01-cover.webp`) + `photos/manifest.json`.
  */
 export function buildPhotosOnlyZipArchive(
-  snapshot: BarnDatabaseSnapshot,
+  snapshot: WorkspaceSnapshot,
   filterSpecies?: string
 ): BackupArchiveBuildResult {
   const { zipFiles, manifest, animalCount, totalImageBinaryBytes } = buildArchivePhotoEntries(
@@ -304,7 +304,7 @@ export function buildPhotosOnlyZipArchive(
  * Avoids base64 bloat inside the ZIP while allowing 1-click full restore or merge.
  */
 export function buildCompleteBackupZipFiles(
-  snapshot: BarnDatabaseSnapshot,
+  snapshot: WorkspaceSnapshot,
   filterSpecies?: string,
   extraMeta?: {
     backupScope?: 'barn' | 'species';
@@ -323,7 +323,7 @@ export function buildCompleteBackupZipFiles(
     filterSpecies
   );
 
-  const scopedSnapshot: BarnDatabaseSnapshot = filterSpecies
+  const scopedSnapshot: WorkspaceSnapshot = filterSpecies
     ? {
         settings: snapshot.settings,
         speciesProfiles: snapshot.speciesProfiles.filter((sp) =>
@@ -462,7 +462,7 @@ export function buildCompleteBackupZipFiles(
     strToU8(
       [
         'The Free Pedigree Project — Complete Portable Backup Archive (.ZIP)',
-        `Barn: ${snapshot.settings.barnName}`,
+        `Barn: ${snapshot.settings.workspaceName}`,
         `Exported: ${nowIsoUtc()}`,
         `Animals: ${scopedSnapshot.animals.length}`,
         `Photos: ${manifest.length}`,
@@ -492,7 +492,7 @@ export function buildCompleteBackupZipFiles(
 
 /** Builds the complete backup ZIP archive. */
 export function buildCompleteBackupZipArchive(
-  snapshot: BarnDatabaseSnapshot,
+  snapshot: WorkspaceSnapshot,
   filterSpecies?: string,
   extraMeta?: {
     backupScope?: 'barn' | 'species';
@@ -619,7 +619,7 @@ async function pushPhotoManifestToZipDeflate(
 
 async function streamArchivePhotoEntries(
   zip: Zip,
-  snapshot: BarnDatabaseSnapshot,
+  snapshot: WorkspaceSnapshot,
   filterSpecies: string | undefined,
   flushChunks: () => Promise<void>
 ): Promise<{
@@ -763,7 +763,7 @@ function createStreamingZipDriver(onChunk: (chunk: Uint8Array) => Promise<void> 
  * so large photo libraries never materialize the full archive in JS heap beforehand.
  */
 export async function streamPhotosOnlyZipArchive(
-  snapshot: BarnDatabaseSnapshot,
+  snapshot: WorkspaceSnapshot,
   onChunk: (chunk: Uint8Array) => Promise<void> | void,
   filterSpecies?: string
 ): Promise<StreamingZipArchiveSummary> {
@@ -816,7 +816,7 @@ export async function streamPhotosOnlyZipArchive(
  * decoded photo binary at a time) so large archives write directly to OPFS `/tmp` in low RAM.
  */
 export async function streamCompleteBackupZipArchive(
-  snapshot: BarnDatabaseSnapshot,
+  snapshot: WorkspaceSnapshot,
   onChunk: (chunk: Uint8Array) => Promise<void> | void,
   filterSpecies?: string,
   extraMeta?: {
@@ -835,7 +835,7 @@ export async function streamCompleteBackupZipArchive(
       flushChunks
     );
 
-    const scopedSnapshot: BarnDatabaseSnapshot = filterSpecies
+    const scopedSnapshot: WorkspaceSnapshot = filterSpecies
       ? {
           settings: snapshot.settings,
           speciesProfiles: snapshot.speciesProfiles.filter((sp) =>
@@ -967,7 +967,7 @@ export async function streamCompleteBackupZipArchive(
 
     const readme = [
       'The Free Pedigree Project — Complete Portable Backup Archive (.ZIP)',
-      `Barn: ${snapshot.settings.barnName}`,
+      `Barn: ${snapshot.settings.workspaceName}`,
       `Exported: ${nowIsoUtc()}`,
       `Animals: ${scopedSnapshot.animals.length}`,
       `Photos: ${manifest.length}`,
@@ -1028,7 +1028,7 @@ function findEntryCaseInsensitive(
 export function parseBackupArchiveInput(
   bytes: Uint8Array,
   fileName: string,
-  fallbackSettings: BarnSettings
+  fallbackSettings: WorkspaceSettings
 ): ParsedBackupArchive {
   const lowerName = (fileName || '').toLowerCase();
   const isZip = isZipMagicBytes(bytes) || lowerName.endsWith('.zip');
@@ -1174,11 +1174,11 @@ export function parseBackupArchiveInput(
  * matching by exact `animalId` first and falling back to `(species + tattoo)` or `(species + name)`.
  */
 export function mergePhotosOnlyIntoSnapshot(
-  local: BarnDatabaseSnapshot,
+  local: WorkspaceSnapshot,
   incomingPhotos: AnimalPhoto[],
   manifestEntries: BackupPhotoManifestEntry[] = []
 ): {
-  nextSnapshot: BarnDatabaseSnapshot;
+  nextSnapshot: WorkspaceSnapshot;
   photosAdded: number;
   photosUpdated: number;
   unmatchedSkipped: number;

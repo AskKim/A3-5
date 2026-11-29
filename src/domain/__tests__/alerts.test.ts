@@ -19,10 +19,10 @@ import {
   isCageOccupyingAnimal,
   resolveCareLogWithdrawalClearDateIso,
 } from '../alerts';
-import { BarnTask, BreedingRecord, CageLocation, CareLog } from '../models';
+import { WorkspaceTask, BreedingRecord, CageLocation, CareLog } from '../models';
 import { makeAnimal, makeSpeciesProfile } from './testFixtures';
 
-function makeTask(id: string, overrides: Partial<BarnTask> = {}): BarnTask {
+function makeTask(id: string, overrides: Partial<WorkspaceTask> = {}): WorkspaceTask {
   return {
     id,
     species: 'Rabbit',
@@ -67,7 +67,7 @@ function makeBreeding(id: string, overrides: Partial<BreedingRecord> = {}): Bree
 
 describe('alerts — per-species due/overdue task alerts and babies arriving soon', () => {
   it('detects due today and overdue tasks strictly per species while excluding completed and future tasks', () => {
-    const tasks: BarnTask[] = [
+    const tasks: WorkspaceTask[] = [
       makeTask('overdue-1', { dueDateIso: '2026-11-12', title: 'Overdue Nestbox' }),
       makeTask('due-today', { dueDateIso: '2026-11-15', title: 'Due Kindling Check' }),
       makeTask('future', { dueDateIso: '2026-11-20', title: 'Future Chore' }),

@@ -25,8 +25,8 @@ import type {
   RawArchiveInput,
 } from '../domain/importers/importerTypes';
 import {
-  type BarnDatabaseSnapshot,
-  type BarnSettings,
+  type WorkspaceSnapshot,
+  type WorkspaceSettings,
   getCoreClockSkewMs,
 } from '../domain/models';
 import type {
@@ -242,8 +242,8 @@ function runInWorker<TResult>(
  * metadata to the external importer worker so `postMessage` structured cloning stays instant.
  */
 export function buildImporterWorkerSnapshot(
-  snapshot: BarnDatabaseSnapshot
-): BarnDatabaseSnapshot {
+  snapshot: WorkspaceSnapshot
+): WorkspaceSnapshot {
   const photos = snapshot.animalPhotos ?? [];
   if (photos.length === 0) return snapshot;
   return {
@@ -306,7 +306,7 @@ async function runStreamedZipMainThreadFallback(
 
 /** Builds a complete backup ZIP into OPFS off the main thread. */
 export async function buildCompleteBackupZipToOpfsTmpOffThread(
-  snapshot: BarnDatabaseSnapshot,
+  snapshot: WorkspaceSnapshot,
   filterSpecies?: string,
   extraMeta?: {
     backupScope?: 'barn' | 'species';
@@ -336,7 +336,7 @@ export async function buildCompleteBackupZipToOpfsTmpOffThread(
 
 /** Builds a photos-only ZIP into OPFS off the main thread. */
 export async function buildPhotosOnlyZipToOpfsTmpOffThread(
-  snapshot: BarnDatabaseSnapshot,
+  snapshot: WorkspaceSnapshot,
   filterSpecies?: string
 ): Promise<OpfsTempZipBuildResult> {
   const workerPromise = runInWorker<OpfsTempZipBuildResult>((id) => ({
@@ -360,7 +360,7 @@ export async function buildPhotosOnlyZipToOpfsTmpOffThread(
 
 /** Builds a complete backup ZIP off the main thread. */
 export async function buildCompleteBackupZipOffThread(
-  snapshot: BarnDatabaseSnapshot,
+  snapshot: WorkspaceSnapshot,
   filterSpecies?: string,
   extraMeta?: {
     backupScope?: 'barn' | 'species';
@@ -385,7 +385,7 @@ export async function buildCompleteBackupZipOffThread(
 
 /** Builds a photos-only ZIP off the main thread. */
 export async function buildPhotosOnlyZipOffThread(
-  snapshot: BarnDatabaseSnapshot,
+  snapshot: WorkspaceSnapshot,
   filterSpecies?: string
 ): Promise<BackupArchiveBuildResult> {
   const workerPromise = runInWorker<BackupArchiveBuildResult>((id) => ({
@@ -406,7 +406,7 @@ export async function buildPhotosOnlyZipOffThread(
 export async function parseBackupArchiveOffThread(
   bytes: Uint8Array,
   fileName: string,
-  fallbackSettings: BarnSettings
+  fallbackSettings: WorkspaceSettings
 ): Promise<ParsedBackupArchive> {
   const workerPromise = runInWorker<ParsedBackupArchive>((id) => ({
     id,
@@ -427,7 +427,7 @@ export async function parseBackupArchiveOffThread(
 export async function parseExternalImportOffThread(
   platformId: string,
   inputs: RawArchiveInput[],
-  existingSnapshot: BarnDatabaseSnapshot,
+  existingSnapshot: WorkspaceSnapshot,
   options: ImporterRunOptions
 ): Promise<PlatformImportPreview> {
   const lightSnapshot = buildImporterWorkerSnapshot(existingSnapshot);
@@ -469,7 +469,7 @@ export async function buildSupportBundleZipOffThread(
 export async function inspectBackupArchiveOffThread(
   bytes: Uint8Array,
   fileName: string,
-  currentSnapshot: BarnDatabaseSnapshot,
+  currentSnapshot: WorkspaceSnapshot,
   encrypted = false
 ): Promise<{
   parsed: ParsedBackupArchive;

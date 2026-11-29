@@ -9,7 +9,7 @@ import {
   inferHousingUnitType,
   matchesFacilityBoardFilter,
 } from '../facilityBoard';
-import { BarnTask, CageLocation } from '../models';
+import { WorkspaceTask, CageLocation } from '../models';
 import { makeAnimal } from './testFixtures';
 
 const TS = '2026-11-01T00:00:00.000Z';
@@ -28,7 +28,7 @@ function makeCage(id: string, overrides: Partial<CageLocation> = {}): CageLocati
   };
 }
 
-function makeTask(id: string, overrides: Partial<BarnTask> = {}): BarnTask {
+function makeTask(id: string, overrides: Partial<WorkspaceTask> = {}): WorkspaceTask {
   return {
     id,
     species: 'Rabbit',
@@ -185,7 +185,7 @@ describe('facilityBoard — visual hutch-row board, feedlot rollups & maintenanc
       makeAnimal('sh1', { species: 'Sheep', name: 'Ewe 1', cageLocation: 'Pasture S-1' }),
     ];
 
-    const tasks: BarnTask[] = [
+    const tasks: WorkspaceTask[] = [
       makeTask('t1', { title: 'Hutch A-10: Sanitize & refill', linkedAnimalId: 'a1' }),
       makeTask('t2', { title: 'Unrelated chore', linkedAnimalId: 'a4' }),
       makeTask('t3', { species: 'Sheep', title: 'Pasture S-1: Fence check' }),

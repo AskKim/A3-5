@@ -78,7 +78,7 @@ export function WipedStorageRecoveryModal({
   const isCorruptedSqlite =
     context.reason === 'corrupted_sqlite' || Boolean(context.corruptionError);
   const priorBarnName =
-    context.sentinel?.barnName || latest?.barnName || 'Your Barn';
+    context.sentinel?.workspaceName || latest?.workspaceName || 'Your Barn';
   const priorAnimalCount =
     context.sentinel?.animalCount ??
     latest?.animalCount ??

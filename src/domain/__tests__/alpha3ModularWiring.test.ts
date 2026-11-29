@@ -593,7 +593,7 @@ describe('Alpha 3 Modular Boundary & Integration Verification', () => {
     ).toBe(true);
     expect(downloadCalls).toHaveLength(1);
 
-    // Calendar ICS generation for BarnTask[]
+    // Calendar ICS generation for WorkspaceTask[]
     const ics = buildPedigreeTasksIcsFeed([
       {
         id: 't1',

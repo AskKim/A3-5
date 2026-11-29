@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { VaultBackupMetadata } from '../../domain/backupVault';
-import type { BarnDatabaseSnapshot } from '../../domain/models';
+import type { WorkspaceSnapshot } from '../../domain/models';
 import {
   deleteOpfsVaultBackupAction,
   describeOpfsVaultBackup,
@@ -18,7 +18,7 @@ const snapshotOf = (animalCount: number, settings: Record<string, unknown> = {})
     animals: Array.from({ length: animalCount }, (_, i) => ({ id: `a${i}` })),
     animalPhotos: [{ id: 'p1' }],
     settings: { defaultSpecies: 'Rabbit', lastBackupMeta: { at: 'x' }, ...settings },
-  } as unknown as BarnDatabaseSnapshot);
+  } as unknown as WorkspaceSnapshot);
 
 const backupMeta = (over: Partial<VaultBackupMetadata> = {}): VaultBackupMetadata =>
   ({
@@ -28,7 +28,7 @@ const backupMeta = (over: Partial<VaultBackupMetadata> = {}): VaultBackupMetadat
     schemaVersion: 3,
     createdAtIso: '2026-01-01T00:00:00.000Z',
     createdByAppVersion: '1.0.0',
-    barnName: 'Test Barn',
+    workspaceName: 'Test Barn',
     animalCount: 4,
     photoCount: 2,
     speciesCount: 1,
@@ -70,7 +70,7 @@ function makeDeps(over: Partial<OpfsVaultDeps> = {}) {
     snapshotRef: { current: snapshotOf(2) },
     wipedRecoveryDetected: false,
     opfsVaultBackups: [],
-    hydrateSnapshotForExport: vi.fn(async (s: BarnDatabaseSnapshot) => s),
+    hydrateSnapshotForExport: vi.fn(async (s: WorkspaceSnapshot) => s),
     saveSafetyRollingBackup: vi.fn(async () => {
       calls.push('safety');
     }),
@@ -121,11 +121,11 @@ describe('describeOpfsVaultBackup', () => {
 describe('stripRestoredBackupBookkeeping', () => {
   it('drops last-backup and reminder bookkeeping without touching other settings', () => {
     const cleaned = stripRestoredBackupBookkeeping(
-      snapshotOf(1, { backupReminderSnoozedUntilMs: 123, barnName: 'Keep me' })
+      snapshotOf(1, { backupReminderSnoozedUntilMs: 123, workspaceName: 'Keep me' })
     );
     expect(cleaned.settings.lastBackupMeta).toBeUndefined();
     expect(cleaned.settings.backupReminderSnoozedUntilMs).toBeUndefined();
-    expect(cleaned.settings.barnName).toBe('Keep me');
+    expect(cleaned.settings.workspaceName).toBe('Keep me');
   });
 });
 
@@ -229,7 +229,7 @@ describe('restoreOpfsVaultBackupAction', () => {
     await restoreOpfsVaultBackupAction(deps, 'k');
 
     const replaced = (deps.replaceSnapshot as unknown as ReturnType<typeof vi.fn>).mock
-      .calls[0][0] as BarnDatabaseSnapshot;
+      .calls[0][0] as WorkspaceSnapshot;
     expect(replaced.settings.lastBackupMeta).toBeUndefined();
     expect(deps.setActiveSpeciesName).toHaveBeenCalledWith('Guinea Pig');
     expect(deps.clearWipedRecoveryContext).toHaveBeenCalledTimes(1);

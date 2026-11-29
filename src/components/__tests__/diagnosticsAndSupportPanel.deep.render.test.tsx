@@ -13,7 +13,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { IPlatformBridge } from '@engine/bridge';
-import type { AnimalPhoto, BarnDatabaseSnapshot } from '../../domain/models';
+import type { AnimalPhoto, WorkspaceSnapshot } from '../../domain/models';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 import type { BarnHealthReport } from '../../domain/dataHealthCheck';
 import type { PhotoStorageFootprintReport } from '../../domain/photoMaintenance';
@@ -305,7 +305,7 @@ function animalPhoto(): AnimalPhoto {
   };
 }
 
-function snapshotWith(overrides: Partial<BarnDatabaseSnapshot> = {}): BarnDatabaseSnapshot {
+function snapshotWith(overrides: Partial<WorkspaceSnapshot> = {}): WorkspaceSnapshot {
   return { ...buildFullPredefinedSampleSnapshot(), animalPhotos: [animalPhoto()], ...overrides };
 }
 

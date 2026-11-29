@@ -68,9 +68,9 @@ import {
   ImageOptimizationPresetId,
 } from '../domain/imageOptimizationSpec';
 import {
-  BarnDatabaseSnapshot,
-  BarnSettings,
-  BarnTask,
+  WorkspaceSnapshot,
+  WorkspaceSettings,
+  WorkspaceTask,
   CalendarDeliveryMode,
   CalendarSyncSettings,
   normalizeCalendarAlarmList,
@@ -211,7 +211,7 @@ function detectSmartInstallEnvironment(
 }
 
 export interface SettingsAndSyncScreenProps {
-  snapshot: BarnDatabaseSnapshot;
+  snapshot: WorkspaceSnapshot;
   activeSpeciesName: string;
   storageStatus: StorageProtectionStatus | null;
   backupStatus: BackupStatusEvaluation | null;
@@ -221,11 +221,11 @@ export interface SettingsAndSyncScreenProps {
     format: 'zip' | 'sqlite' | 'json',
     fileName?: string
   ) => Promise<void> | void;
-  onUpdateSettings: (patch: Partial<BarnSettings>, options?: { silent?: boolean }) => void;
+  onUpdateSettings: (patch: Partial<WorkspaceSettings>, options?: { silent?: boolean }) => void;
   onSaveSpecies: (profile: SpeciesProfile) => Promise<boolean | void> | void;
   onDeleteSpecies: (profile: SpeciesProfile) => void;
   onDownloadTimestampedSpeciesBackup: (speciesName: string) => Promise<void> | void;
-  onExportTasksToCalendar?: (tasks: BarnTask[], filenameHint?: string) => number;
+  onExportTasksToCalendar?: (tasks: WorkspaceTask[], filenameHint?: string) => number;
   googleAuthConnected?: boolean;
   googleUserEmail?: string | null;
   googleCalendars?: GoogleCalendarOption[];
@@ -235,9 +235,9 @@ export interface SettingsAndSyncScreenProps {
   onRefreshGoogleCalendars?: () => Promise<void>;
   deviceCapability?: DeviceCapabilityController;
   onHydrateSnapshotForExport?: (
-    targetSnapshot?: BarnDatabaseSnapshot,
+    targetSnapshot?: WorkspaceSnapshot,
     filterSpecies?: string
-  ) => Promise<BarnDatabaseSnapshot>;
+  ) => Promise<WorkspaceSnapshot>;
   opfsSupported?: boolean;
   opfsVaultBackups?: VaultBackupMetadata[];
   rollingBackups?: RollingBackupMeta[];
@@ -359,7 +359,7 @@ export function SettingsAndSyncScreen({
   );
 
   // Form State
-  const [barnName, setBarnName] = useState(settings.barnName);
+  const [workspaceName, setBarnName] = useState(settings.workspaceName);
   const [breederName, setBreederName] = useState(settings.breederName);
   const [breederEmail, setBreederEmail] = useState(settings.breederEmail || '');
   const [breederPhone, setBreederPhone] = useState(settings.breederPhone || '');
@@ -427,7 +427,7 @@ export function SettingsAndSyncScreen({
   }, [openAddSpeciesOnMount, onConsumedOpenAddSpecies]);
 
   useEffect(() => {
-    setBarnName(settings.barnName);
+    setBarnName(settings.workspaceName);
     setBreederName(settings.breederName);
     setBreederEmail(settings.breederEmail || '');
     setBreederPhone(settings.breederPhone || '');
@@ -514,8 +514,8 @@ export function SettingsAndSyncScreen({
   const handleSavePreferences = (e: React.FormEvent) => {
     e.preventDefault();
     onUpdateSettings({
-      barnName: barnName.trim() || 'My Barn',
-      barnNameOnboarded: true,
+      workspaceName: workspaceName.trim() || 'My Barn',
+      workspaceNameOnboarded: true,
       breederName: breederName.trim(),
       breederEmail: breederEmail.trim() || undefined,
       breederPhone: breederPhone.trim() || undefined,
@@ -907,7 +907,7 @@ export function SettingsAndSyncScreen({
               <div className="p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
                 <span className="text-[11px] text-[var(--workspace-muted)] block">Barn Identity</span>
                 <span className="font-semibold text-[var(--workspace-ink)] truncate block mt-0.5">
-                  {barnName || 'My Barn'}
+                  {workspaceName || 'My Barn'}
                 </span>
               </div>
 
@@ -1067,7 +1067,7 @@ export function SettingsAndSyncScreen({
                       <span>Farm &amp; Breeder Identity</span>
                     </h2>
                     <span className="font-mono text-[11px] text-[var(--workspace-muted)] truncate">
-                      {barnName || 'My Barn'}
+                      {workspaceName || 'My Barn'}
                       {breederName ? ` · ${breederName}` : ''}
                       {breederLogoDataUrl ? ' · Logo set' : ''}
                     </span>
@@ -1093,15 +1093,15 @@ export function SettingsAndSyncScreen({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label
-                        htmlFor={`${baseId}-barnName`}
+                        htmlFor={`${baseId}-workspaceName`}
                         className="block text-xs font-semibold text-[var(--workspace-ink)] mb-1"
                       >
                         Barn / Farm / Rabbitry Name
                       </label>
                       <input
-                        id={`${baseId}-barnName`}
+                        id={`${baseId}-workspaceName`}
                         type="text"
-                        value={barnName}
+                        value={workspaceName}
                         onChange={(e) => setBarnName(e.target.value)}
                         placeholder="e.g. Copper Creek Rabbitry"
                         className="w-full min-h-[42px] px-3.5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm focus:border-[var(--workspace-sage)] transition-colors"
@@ -1133,7 +1133,7 @@ export function SettingsAndSyncScreen({
                         {breederLogoDataUrl ? (
                           <img
                             src={breederLogoDataUrl}
-                            alt={`${barnName || 'Barn'} logo`}
+                            alt={`${workspaceName || 'Barn'} logo`}
                             className="h-12 max-w-[120px] w-auto object-contain rounded-xl border border-[var(--workspace-border)] bg-white p-1 shrink-0"
                           />
                         ) : (

@@ -17,13 +17,13 @@
  * its own capabilities (adapter facades, photo-cache helpers, selection state). `SLICE_CORE_PORT_KEYS`
  * and `slicePorts.test.ts` keep the interface, the key list and the slice deps in step.
  */
-import type { BarnDatabaseSnapshot } from '../../domain/models';
+import type { WorkspaceSnapshot } from '../../domain/models';
 import type { SyncOperation } from '../../domain/syncOutbox';
 
 /** Capabilities every slice shares. */
 export interface SliceCorePorts {
   enqueueStoreMutation: <T>(task: () => Promise<T>) => Promise<T>;
-  snapshotRef: { current: BarnDatabaseSnapshot | null };
+  snapshotRef: { current: WorkspaceSnapshot | null };
   deviceId: string;
   nextEntityRev: (entityUuid: string, currentRev?: number) => number;
   allocateNextLogicalCounter: () => number;

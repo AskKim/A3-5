@@ -40,7 +40,7 @@ import { OptimizedImagePayload } from '../domain/imageOptimizationSpec';
 import {
   Animal,
   AnimalConflictKind,
-  BarnSettings,
+  WorkspaceSettings,
   doesAnimalNeedAttention,
   formatSexForSpecies,
   formatWeight,
@@ -87,7 +87,7 @@ interface PedigreeScreenProps {
   activeData: ActiveSpeciesData;
   allAnimals: Animal[];
   speciesProfiles: SpeciesProfile[];
-  settings: BarnSettings;
+  settings: WorkspaceSettings;
   selectedSubjectId: string | null;
   generations: PedigreeGenerationDepth;
   onSelectSubject: (id: string) => void;
@@ -2337,7 +2337,7 @@ export function PedigreeScreen({
           currencyCode={settings.currencyCode}
           optimizationPresetId={settings.imageOptimizationPreset}
           defaultBreederName={settings.breederName}
-          defaultOwnerName={settings.barnName}
+          defaultOwnerName={settings.workspaceName}
           forcedSex={creatingParentSlot.expectedSex}
           onSave={(draft, pendingPhotos) =>
             onSaveAnimal(

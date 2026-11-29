@@ -35,7 +35,7 @@ import {
 } from '../domain/importers/pedigreeOcrParser';
 import type { PlatformImportPreview } from '../domain/importers/importerTypes';
 import {
-  BarnDatabaseSnapshot,
+  WorkspaceSnapshot,
   BiologicalSex,
   formatWeight,
   PREDEFINED_SPECIES_PRESETS,
@@ -47,7 +47,7 @@ import {
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 
 interface PedigreeOcrScannerPanelProps {
-  snapshot: BarnDatabaseSnapshot;
+  snapshot: WorkspaceSnapshot;
   activeSpeciesName: string;
   constrainedDevice?: boolean;
   onStagePreviewToImportQueue: (staged: {

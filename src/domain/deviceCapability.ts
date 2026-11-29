@@ -21,7 +21,7 @@
  */
 
 import type { ImageOptimizationPresetId } from './imageOptimizationSpec';
-import type { BarnSettings } from './models';
+import type { WorkspaceSettings } from './models';
 import {
   assessGenericBrowserCompatibility,
   classifyGenericDeviceCapability,
@@ -255,14 +255,14 @@ export function evaluateWorkloadForTier(
  */
 export function buildLowMemorySettingsPatch(
   settings: Pick<
-    BarnSettings,
+    WorkspaceSettings,
     'imageOptimizationPreset' | 'defaultGenerations' | 'includePhotoOnPedigree'
   >,
   assessment: DeviceCapabilityAssessment
-): Partial<BarnSettings> | null {
+): Partial<WorkspaceSettings> | null {
   if (!assessment.shouldApplyLowMemoryHandling) return null;
 
-  const patch: Partial<BarnSettings> = {};
+  const patch: Partial<WorkspaceSettings> = {};
   if (settings.imageOptimizationPreset !== 'compact') {
     patch.imageOptimizationPreset = 'compact';
   }

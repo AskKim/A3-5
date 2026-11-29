@@ -42,7 +42,7 @@ import {
 } from '../domain/facilityBoard';
 import {
   Animal,
-  BarnTask,
+  WorkspaceTask,
   CageLocation,
   FeedBatch,
   HOUSING_UNIT_TYPES,
@@ -68,7 +68,7 @@ export interface FacilityPenBoardProps {
   onDeleteCage: (id: string) => void;
   onAssignAnimalToCage?: (animalId: string, nextCageLabel: string) => Promise<boolean | void> | void;
   onSaveTask: (
-    draft: Omit<BarnTask, 'id' | 'createdAt' | 'updatedAt'>
+    draft: Omit<WorkspaceTask, 'id' | 'createdAt' | 'updatedAt'>
   ) => Promise<boolean | void> | void;
   onPrintCageCardsForAnimals: (animals: Animal[], titleContext: string) => void;
   feedBatches?: FeedBatch[];

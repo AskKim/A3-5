@@ -354,7 +354,7 @@ describe('WebSqliteAdapter lazy pedigree neighborhood & branch existence probes'
     expect(await adapter.loadLedgerEntryReceiptPhotoDataUrl('le-sqlite-1')).toBeNull();
   });
 
-  it('persists and clears BarnTask.startDateIso across SQLite reloads', async () => {
+  it('persists and clears WorkspaceTask.startDateIso across SQLite reloads', async () => {
     installInMemoryIdb();
     const adapter = new WebSqliteAdapter('gantt-task-tab');
     await adapter.initialize();

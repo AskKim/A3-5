@@ -43,10 +43,10 @@ import {
   AnimalPhoto,
   AnimalReservation,
   applyAnimalNamePrefix,
-  BarnDatabaseSnapshot,
+  WorkspaceSnapshot,
   JournalEntry,
-  BarnSettings,
-  BarnTask,
+  WorkspaceSettings,
+  WorkspaceTask,
   BreedingRecord,
   CageLocation,
   CareLog,
@@ -386,7 +386,7 @@ export interface ActiveSpeciesData {
   coiByAnimalId: Map<string, CoiAnalysis>;
   cages: CageLocation[];
   breedings: BreedingRecord[];
-  tasks: BarnTask[];
+  tasks: WorkspaceTask[];
   careLogs: CareLog[];
   shows: ShowEvent[];
   feedBatches: FeedBatch[];
@@ -446,7 +446,7 @@ export function useBarnStore(options?: UseBarnStoreOptions) {
   const pedigreeAncestorCacheRef = useRef<Map<string, Animal>>(new Map());
 
   const loadedPedigreeArchiveKeysRef = useRef<Set<string>>(new Set());
-  const snapshotRef = useRef<BarnDatabaseSnapshot | null>(null);
+  const snapshotRef = useRef<WorkspaceSnapshot | null>(null);
   const writeQueueRef = useRef<Promise<unknown>>(Promise.resolve());
   const backgroundMaintenanceInFlightRef = useRef<boolean>(false);
   const offloadAnimalsRef = useRef<
@@ -461,7 +461,7 @@ export function useBarnStore(options?: UseBarnStoreOptions) {
   const { clockSkewMs } = useConnectivityStatus();
   const [deviceId] = useState<string>(() => getOrCreateLocalDeviceId());
   const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [snapshot, setSnapshot] = useState<BarnDatabaseSnapshot | null>(null);
+  const [snapshot, setSnapshot] = useState<WorkspaceSnapshot | null>(null);
   snapshotRef.current = snapshot;
   const {
     photoCacheRef,
@@ -1172,7 +1172,7 @@ export function useBarnStore(options?: UseBarnStoreOptions) {
           error: err,
         });
 
-        let emergencySnapshot: BarnDatabaseSnapshot | null = null;
+        let emergencySnapshot: WorkspaceSnapshot | null = null;
         let recoverySource = 'starter snapshot';
         try {
           const rollingList = await listRollingSnapshotBackups();
@@ -1523,9 +1523,9 @@ export function useBarnStore(options?: UseBarnStoreOptions) {
 
   const hydrateSnapshotForExport = useCallback(
     async (
-      targetSnapshot?: BarnDatabaseSnapshot,
+      targetSnapshot?: WorkspaceSnapshot,
       filterSpecies?: string
-    ): Promise<BarnDatabaseSnapshot> => {
+    ): Promise<WorkspaceSnapshot> => {
       if (!targetSnapshot) {
         await writeQueueRef.current.catch(() => undefined);
       }
@@ -1557,7 +1557,7 @@ export function useBarnStore(options?: UseBarnStoreOptions) {
 
   const mirrorSnapshotToNativeVaultIfWrapped = useCallback(
     async (
-      hydratedSnapshot: BarnDatabaseSnapshot,
+      hydratedSnapshot: WorkspaceSnapshot,
       kind: 'manual' | 'monthly' | 'pre_reset' | 'pre_upgrade'
     ): Promise<boolean> => {
       if (
@@ -1612,7 +1612,7 @@ export function useBarnStore(options?: UseBarnStoreOptions) {
   );
 
   const saveSafetyRollingBackup = useCallback(
-    async (targetSnapshot: BarnDatabaseSnapshot, note?: string): Promise<void> => {
+    async (targetSnapshot: WorkspaceSnapshot, note?: string): Promise<void> => {
       const hydrated = await hydrateSnapshotForExport(targetSnapshot);
       await Promise.allSettled([
         saveRollingSnapshotBackup(hydrated),
@@ -2029,13 +2029,13 @@ export function useBarnStore(options?: UseBarnStoreOptions) {
   // =============================================================================================
 
   const updateSettingsInternal = useCallback(
-    async (patch: Partial<BarnSettings>, options?: { silent?: boolean }) => {
+    async (patch: Partial<WorkspaceSettings>, options?: { silent?: boolean }) => {
       const currentSnapshot = snapshotRef.current;
       if (!currentSnapshot) return;
       try {
         const ts = getAdjustedNowIsoUtc();
         const rev = nextEntityRev(currentSnapshot.settings.id, currentSnapshot.settings._rev);
-        const updated: BarnSettings = {
+        const updated: WorkspaceSettings = {
           ...currentSnapshot.settings,
           ...patch,
           _rev: rev,
@@ -2068,7 +2068,7 @@ export function useBarnStore(options?: UseBarnStoreOptions) {
   );
 
   const updateSettings = useCallback(
-    async (patch: Partial<BarnSettings>, options?: { silent?: boolean }) => {
+    async (patch: Partial<WorkspaceSettings>, options?: { silent?: boolean }) => {
       return enqueueStoreMutation(() => updateSettingsInternal(patch, options));
     },
     [enqueueStoreMutation, updateSettingsInternal]
@@ -2418,7 +2418,7 @@ export function useBarnStore(options?: UseBarnStoreOptions) {
       if (!snapshot) return;
       const { buildSpeciesZipBackupFileName } = await import('../domain/syncAndExports');
       const filename = buildSpeciesZipBackupFileName(
-        snapshot.settings.barnName,
+        snapshot.settings.workspaceName,
         speciesName,
         reason
       );
@@ -2802,7 +2802,7 @@ export function useBarnStore(options?: UseBarnStoreOptions) {
 
   const saveTask = useCallback(
     async (
-      taskDraft: Omit<BarnTask, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
+      taskDraft: Omit<WorkspaceTask, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
     ): Promise<boolean> => {
       const saved = await saveEntityRecord(
         entityCrudPorts,
@@ -2832,7 +2832,7 @@ export function useBarnStore(options?: UseBarnStoreOptions) {
             const ics = buildIcsCalendarForTasks(
               [task],
               calConfig,
-              currentSnapshot?.settings.barnName,
+              currentSnapshot?.settings.workspaceName,
               undefined,
               {
                 animals: currentSnapshot?.animals,
@@ -2857,7 +2857,7 @@ export function useBarnStore(options?: UseBarnStoreOptions) {
 
   const downloadOfflineIcsForTasks = useCallback(
     (
-      tasksToExport: BarnTask[],
+      tasksToExport: WorkspaceTask[],
       filenameHint?: string,
       options?: { useExternalShare?: boolean; fallbackPrefix?: string }
     ) => {
@@ -2870,7 +2870,7 @@ export function useBarnStore(options?: UseBarnStoreOptions) {
       const ics = buildIcsCalendarForTasks(
         tasksToExport,
         calConfig,
-        snapshot.settings.barnName,
+        snapshot.settings.workspaceName,
         filenameHint,
         {
           animals: snapshot.animals,
@@ -2889,7 +2889,7 @@ export function useBarnStore(options?: UseBarnStoreOptions) {
           filename: ics.filename,
           content: ics.icsContent,
           mimeType: 'text/calendar',
-          title: filenameHint || `${snapshot.settings.barnName} Barn Chores`,
+          title: filenameHint || `${snapshot.settings.workspaceName} Barn Chores`,
           text: 'Import barn chore into your calendar app',
         })
           .then((outcome) => {
@@ -2932,7 +2932,7 @@ export function useBarnStore(options?: UseBarnStoreOptions) {
   // =============================================================================================
 
   const exportTasksToCalendar = useCallback(
-    (tasksToExport: BarnTask[], filenameHint?: string) => {
+    (tasksToExport: WorkspaceTask[], filenameHint?: string) => {
       if (!snapshot) return 0;
       const dated = tasksToExport.filter((t) => /^\d{4}-\d{2}-\d{2}$/.test(t.dueDateIso || ''));
       if (dated.length === 0) {
@@ -3046,7 +3046,7 @@ export function useBarnStore(options?: UseBarnStoreOptions) {
         calendarId: calConfig.googleCalendarId || 'primary',
         tasks: queuedTasks,
         config: calConfig,
-        barnName: snapshot.settings.barnName,
+        workspaceName: snapshot.settings.workspaceName,
         context: {
           animals: snapshot.animals,
           breedings: snapshot.breedings,
@@ -3101,7 +3101,7 @@ export function useBarnStore(options?: UseBarnStoreOptions) {
   }, []);
 
   const copyTaskAppLink = useCallback(
-    async (task: BarnTask) => {
+    async (task: WorkspaceTask) => {
       const appBaseUrl =
         typeof window !== 'undefined'
           ? `${window.location.origin}${window.location.pathname}`
@@ -3119,11 +3119,11 @@ export function useBarnStore(options?: UseBarnStoreOptions) {
   );
 
   const toggleTaskCompleted = useCallback(
-    async (task: BarnTask): Promise<boolean> => {
+    async (task: WorkspaceTask): Promise<boolean> => {
       return enqueueStoreMutation(async () => {
         const ts = getAdjustedNowIsoUtc();
         const rev = nextEntityRev(task.id, task._rev);
-        const updated: BarnTask = {
+        const updated: WorkspaceTask = {
           ...task,
           completed: !task.completed,
           _rev: rev,
@@ -3162,14 +3162,14 @@ export function useBarnStore(options?: UseBarnStoreOptions) {
 
   const rescheduleTask = useCallback(
     async (
-      task: BarnTask,
+      task: WorkspaceTask,
       nextDates: { startDateIso?: string; dueDateIso: string }
     ): Promise<boolean> => {
       return enqueueStoreMutation(async () => {
         const ts = getAdjustedNowIsoUtc();
         const rev = nextEntityRev(task.id, task._rev);
         const cleanStart = nextDates.startDateIso?.trim() || '';
-        const updated: BarnTask = {
+        const updated: WorkspaceTask = {
           ...task,
           ...(cleanStart ? { startDateIso: cleanStart } : { startDateIso: '' }),
           dueDateIso: nextDates.dueDateIso.trim() || task.dueDateIso,
@@ -3208,7 +3208,7 @@ export function useBarnStore(options?: UseBarnStoreOptions) {
   );
 
   const applySmartTaskEscalations = useCallback(
-    async (tasksToEscalate?: BarnTask[]): Promise<number> => {
+    async (tasksToEscalate?: WorkspaceTask[]): Promise<number> => {
       return enqueueStoreMutation(async () => {
         const currentSnapshot = snapshotRef.current ?? snapshot;
         if (!currentSnapshot) return 0;
@@ -3219,12 +3219,12 @@ export function useBarnStore(options?: UseBarnStoreOptions) {
         if (rawUpdates.length === 0) return 0;
 
         const prevById = new Map(currentSnapshot.tasks.map((t) => [t.id, t]));
-        const revAligned: BarnTask[] = [];
+        const revAligned: WorkspaceTask[] = [];
         const ops: SyncOperation[] = [];
         for (const u of rawUpdates) {
           const prev = prevById.get(u.id);
           const rev = nextEntityRev(u.id, prev?._rev ?? u._rev);
-          const nextTask: BarnTask = { ...u, _rev: rev, updatedAt: ts };
+          const nextTask: WorkspaceTask = { ...u, _rev: rev, updatedAt: ts };
           revAligned.push(nextTask);
           ops.push(
             ...diffEntityFieldsToOperations({
@@ -3483,7 +3483,7 @@ export function useBarnStore(options?: UseBarnStoreOptions) {
     async (
       previousResults: ShowEvent['results'],
       nextResults: ShowEvent['results'],
-      snapshotForLegs: BarnDatabaseSnapshot | null,
+      snapshotForLegs: WorkspaceSnapshot | null,
       timestamp: string,
       ops: SyncOperation[]
     ) => {
@@ -4660,7 +4660,7 @@ export function useBarnStore(options?: UseBarnStoreOptions) {
         const linkedAnimal = reminder.linkedAnimalId
           ? currentSnapshot?.animals.find((a) => a.id === reminder.linkedAnimalId)
           : undefined;
-        const task: BarnTask = {
+        const task: WorkspaceTask = {
           id: taskId,
           species: speciesName,
           title: reminder.suggestedTaskTitle,
@@ -4730,7 +4730,7 @@ export function useBarnStore(options?: UseBarnStoreOptions) {
           );
           const nextDismissed = { ...(currentSnapshot.settings.dismissedTaskGroupKeys || {}) };
           delete nextDismissed[spKey];
-          const refreshedSettings: BarnSettings = {
+          const refreshedSettings: WorkspaceSettings = {
             ...currentSnapshot.settings,
             ignoredTaskIds: nextIgnored,
             dismissedTaskGroupKeys: nextDismissed,
@@ -4780,7 +4780,7 @@ export function useBarnStore(options?: UseBarnStoreOptions) {
     return enqueueStoreMutation(async () => {
       const currentSnapshot = snapshotRef.current;
       try {
-        const cleanedSettings: Partial<BarnSettings> | undefined = currentSnapshot?.settings
+        const cleanedSettings: Partial<WorkspaceSettings> | undefined = currentSnapshot?.settings
           ? {
               ...currentSnapshot.settings,
               ignoredTaskIds: (currentSnapshot.settings.ignoredTaskIds || []).filter(
@@ -4940,7 +4940,7 @@ export function useBarnStore(options?: UseBarnStoreOptions) {
       if (!currentSnapshot) return;
       try {
         await saveSafetyRollingBackup(currentSnapshot);
-        const empty: BarnDatabaseSnapshot = {
+        const empty: WorkspaceSnapshot = {
           settings: {
             ...currentSnapshot.settings,
             lastBackupMeta: undefined,
@@ -5815,7 +5815,7 @@ export function useBarnStore(options?: UseBarnStoreOptions) {
             };
           }
 
-          const incoming: BarnDatabaseSnapshot = {
+          const incoming: WorkspaceSnapshot = {
             settings: localAdjustedSnapshot.settings,
             speciesProfiles: incomingSpeciesProfiles,
             animals: resolvedAnimals,
@@ -5844,7 +5844,7 @@ export function useBarnStore(options?: UseBarnStoreOptions) {
           const merged = mergeBarnSnapshots(localAdjustedSnapshot, incoming);
           const importedIds = new Set(resolvedAnimals.map((a) => a.id));
           const flagRes = applyImportConflictAttentionFlags(merged.snapshot.animals, importedIds);
-          const finalSnapshot: BarnDatabaseSnapshot = {
+          const finalSnapshot: WorkspaceSnapshot = {
             ...merged.snapshot,
             animals: flagRes.animals,
           };

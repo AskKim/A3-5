@@ -20,7 +20,7 @@
 import { useCallback } from 'react';
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
 import type { VaultBackupMetadata } from '../../domain/backupVault';
-import type { BarnDatabaseSnapshot } from '../../domain/models';
+import type { WorkspaceSnapshot } from '../../domain/models';
 import {
   deleteOpfsVaultBackup,
   isOpfsSupported,
@@ -80,15 +80,15 @@ export interface OpfsVaultDeps {
   notify: (message: string) => void;
   reportPersistenceFailure: (action: string, error: unknown) => void;
   /** React state snapshot, read by save so a manual save captures what the user sees. */
-  snapshot: BarnDatabaseSnapshot | null;
+  snapshot: WorkspaceSnapshot | null;
   /** Latest committed snapshot, read by restore inside the queued mutation. */
-  snapshotRef: { current: BarnDatabaseSnapshot | null };
+  snapshotRef: { current: WorkspaceSnapshot | null };
   wipedRecoveryDetected: boolean;
   opfsVaultBackups: readonly VaultBackupMetadata[];
-  hydrateSnapshotForExport: (snapshot: BarnDatabaseSnapshot) => Promise<BarnDatabaseSnapshot>;
-  saveSafetyRollingBackup: (snapshot: BarnDatabaseSnapshot, note?: string) => Promise<unknown>;
-  mirrorToNativeVault: (snapshot: BarnDatabaseSnapshot) => Promise<unknown>;
-  replaceSnapshot: (snapshot: BarnDatabaseSnapshot) => Promise<void>;
+  hydrateSnapshotForExport: (snapshot: WorkspaceSnapshot) => Promise<WorkspaceSnapshot>;
+  saveSafetyRollingBackup: (snapshot: WorkspaceSnapshot, note?: string) => Promise<unknown>;
+  mirrorToNativeVault: (snapshot: WorkspaceSnapshot) => Promise<unknown>;
+  replaceSnapshot: (snapshot: WorkspaceSnapshot) => Promise<void>;
   clearPhotoCache: () => void;
   clearLocalSyncAndBackupReminderState: () => Promise<void>;
   clearWipedRecoveryContext: () => void;
@@ -99,7 +99,7 @@ export interface OpfsVaultDeps {
   recordBackupExport: (kind: 'json', fileName: string) => Promise<void>;
   enqueueStoreMutation: <T>(task: () => Promise<T>) => Promise<T>;
   /** Reads back what the adapter committed; enables post-restore row-count verification. */
-  readCommittedSnapshot?: () => Promise<BarnDatabaseSnapshot | null>;
+  readCommittedSnapshot?: () => Promise<WorkspaceSnapshot | null>;
   /** Test seam; production leaves this unset to use the real OPFS modules. */
   storage?: OpfsVaultStoragePort;
 }

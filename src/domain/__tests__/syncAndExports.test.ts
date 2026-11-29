@@ -49,14 +49,14 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     });
 
     const local = makeEmptySnapshot({
-      settings: makeSettings({ updatedAt: '2026-01-01T10:00:00.000Z', barnName: 'Old Barn' }),
+      settings: makeSettings({ updatedAt: '2026-01-01T10:00:00.000Z', workspaceName: 'Old Barn' }),
       animals: [sharedOld, localNewer],
     });
 
     const incoming = makeEmptySnapshot({
       settings: makeSettings({
         updatedAt: '2026-03-01T10:00:00.000Z',
-        barnName: 'Updated Barn',
+        workspaceName: 'Updated Barn',
         defaultGenerations: 5,
       }),
       animals: [
@@ -75,7 +75,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     expect(mergedById.get('a1')?.name).toBe('Remote Winner');
     expect(mergedById.get('a2')?.name).toBe('Local Winner');
     expect(mergedById.get('a3')?.name).toBe('Brand New');
-    expect(report.snapshot.settings.barnName).toBe('Updated Barn');
+    expect(report.snapshot.settings.workspaceName).toBe('Updated Barn');
     expect(report.snapshot.settings.defaultGenerations).toBe(5);
   });
 
@@ -91,10 +91,10 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     );
   });
 
-  it('exports clean human-readable JSON v5 backups with barnSummary and deterministic sorting, and round-trips cleanly', () => {
+  it('exports clean human-readable JSON v5 backups with workspaceSummary and deterministic sorting, and round-trips cleanly', () => {
     const snap = makeEmptySnapshot({
       settings: makeSettings({
-        barnName: 'Sunny Slope Barn',
+        workspaceName: 'Sunny Slope Barn',
         breederName: 'Breeder',
         defaultGenerations: 6,
         pinnedLandingSpecies: 'Rabbit',
@@ -121,12 +121,12 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     const parsedRaw = JSON.parse(json);
 
     expect(parsedRaw.exportedAtLocal).toBeTruthy();
-    expect(parsedRaw.barnSummary.barnName).toBe('Sunny Slope Barn');
-    expect(parsedRaw.barnSummary.breederName).toBe('Breeder');
-    expect(parsedRaw.barnSummary.counts.animals).toBe(3);
-    expect(parsedRaw.barnSummary.counts.activeAnimals).toBe(2);
-    expect(parsedRaw.barnSummary.counts.archivedAnimals).toBe(1);
-    expect(parsedRaw.barnSummary.bySpecies.find((s: { species: string }) => s.species === 'Rabbit')?.totalAnimals).toBe(2);
+    expect(parsedRaw.workspaceSummary.workspaceName).toBe('Sunny Slope Barn');
+    expect(parsedRaw.workspaceSummary.breederName).toBe('Breeder');
+    expect(parsedRaw.workspaceSummary.counts.animals).toBe(3);
+    expect(parsedRaw.workspaceSummary.counts.activeAnimals).toBe(2);
+    expect(parsedRaw.workspaceSummary.counts.archivedAnimals).toBe(1);
+    expect(parsedRaw.workspaceSummary.bySpecies.find((s: { species: string }) => s.species === 'Rabbit')?.totalAnimals).toBe(2);
     // Active Rabbit appears before Archived Rabbit; Rabbit precedes Sheep alphabetically
     expect(parsedRaw.animals.map((a: { id: string }) => a.id)).toEqual(['b1', 'b2', 's1']);
 
@@ -419,7 +419,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
       })
     );
     const snap = makeEmptySnapshot({
-      settings: makeSettings({ barnName: 'Chunked Barn', breederName: 'Alex' }),
+      settings: makeSettings({ workspaceName: 'Chunked Barn', breederName: 'Alex' }),
       animals,
       animalPhotos: [
         {
@@ -501,7 +501,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
       subject,
     ];
     const profiles = [makeSpeciesProfile('Rabbit')];
-    const settings = makeSettings({ barnName: 'Heritage Hutch' });
+    const settings = makeSettings({ workspaceName: 'Heritage Hutch' });
 
     const html8 = generateEvansPedigreeHtml(subject, animals, profiles, settings, 8, undefined, {
       colorPreset: 'royal_navy',
@@ -562,7 +562,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
       subject,
       [g5, g4, g3, g2, g1, subject],
       [makeSpeciesProfile('Rabbit')],
-      makeSettings({ barnName: 'Meadowbrook Rabbitry' }),
+      makeSettings({ workspaceName: 'Meadowbrook Rabbitry' }),
       6,
       undefined,
       {
@@ -835,7 +835,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
 
   it('round-trips breederAddress, breederZip, and breederCountry and generates blank pedigree templates', () => {
     const settings = makeSettings({
-      barnName: 'Cedar Ridge Rabbitry',
+      workspaceName: 'Cedar Ridge Rabbitry',
       breederName: 'Alex Vance',
       breederAddress: '742 Evergreen Way',
       breederLocation: 'Austin, TX',

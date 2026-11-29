@@ -18,7 +18,7 @@
  */
 import { useCallback } from 'react';
 import type { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
-import type { Animal, AnimalPhoto, BarnDatabaseSnapshot } from '../../domain/models';
+import type { Animal, AnimalPhoto, WorkspaceSnapshot } from '../../domain/models';
 import { generateUuid } from '../../domain/models';
 import {
   createOutboxOperation,
@@ -38,7 +38,7 @@ export interface PhotoMutationAdapter {
 
 export interface PhotoMutationDeps {
   enqueueStoreMutation: <T>(task: () => Promise<T>) => Promise<T>;
-  snapshotRef: { current: BarnDatabaseSnapshot | null };
+  snapshotRef: { current: WorkspaceSnapshot | null };
   adapter: PhotoMutationAdapter;
   deviceId: string;
   nextEntityRev: (entityUuid: string, currentRev?: number) => number;

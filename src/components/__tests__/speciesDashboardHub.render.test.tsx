@@ -18,8 +18,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SpeciesDashboardScreen } from '../SpeciesDashboardScreen';
 import type { ActiveSpeciesData } from '../../hooks/useBarnStore';
 import type {
-  BarnDatabaseSnapshot,
-  BarnTask,
+  WorkspaceSnapshot,
+  WorkspaceTask,
   BreedingRecord,
   SpeciesProfile,
 } from '../../domain/models';
@@ -32,7 +32,7 @@ vi.mock('../SchedulerGantt', () => ({
     tasks,
   }: {
     speciesProfile: SpeciesProfile;
-    tasks: BarnTask[];
+    tasks: WorkspaceTask[];
   }) => (
     <div data-testid="gantt-stub">
       {`${speciesProfile.name} scheduler · ${tasks.length} chores`}
@@ -46,7 +46,7 @@ Object.defineProperty(Element.prototype, 'scrollIntoView', {
   value: vi.fn(),
 });
 
-function activeDataFrom(snapshot: BarnDatabaseSnapshot, speciesName: string): ActiveSpeciesData {
+function activeDataFrom(snapshot: WorkspaceSnapshot, speciesName: string): ActiveSpeciesData {
   const speciesProfile =
     snapshot.speciesProfiles.find((profile) => profile.name === speciesName) ??
     snapshot.speciesProfiles[0];
@@ -118,7 +118,7 @@ const breeding: BreedingRecord = {
   ...timestamps,
 };
 
-function task(overrides: Partial<BarnTask> & Pick<BarnTask, 'id' | 'title'>): BarnTask {
+function task(overrides: Partial<WorkspaceTask> & Pick<WorkspaceTask, 'id' | 'title'>): WorkspaceTask {
   return {
     species: species.name,
     category: 'Care',
@@ -169,7 +169,7 @@ const hubActiveData: ActiveSpeciesData = {
 
 function renderHub(options?: {
   activeData?: ActiveSpeciesData;
-  settings?: BarnDatabaseSnapshot['settings'];
+  settings?: WorkspaceSnapshot['settings'];
   highlightedTaskId?: string | null;
 }) {
   const handlers = {

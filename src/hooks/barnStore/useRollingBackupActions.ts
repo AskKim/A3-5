@@ -15,7 +15,7 @@
  * meaningful.
  */
 import { useCallback } from 'react';
-import type { BarnDatabaseSnapshot } from '../../domain/models';
+import type { WorkspaceSnapshot } from '../../domain/models';
 import {
   deleteRollingSnapshotBackup,
   loadRollingSnapshotBackup,
@@ -36,18 +36,18 @@ export const ROLLING_BACKUP_STORAGE_PORT: RollingBackupStoragePort = {
 export interface RollingBackupDeps {
   notify: (message: string) => void;
   reportPersistenceFailure: (action: string, error: unknown) => void;
-  snapshotRef: { current: BarnDatabaseSnapshot | null };
+  snapshotRef: { current: WorkspaceSnapshot | null };
   wipedRecoveryDetected: boolean;
-  saveSafetyRollingBackup: (snapshot: BarnDatabaseSnapshot, note?: string) => Promise<unknown>;
+  saveSafetyRollingBackup: (snapshot: WorkspaceSnapshot, note?: string) => Promise<unknown>;
   clearPhotoCache: () => void;
-  replaceSnapshot: (snapshot: BarnDatabaseSnapshot) => Promise<void>;
+  replaceSnapshot: (snapshot: WorkspaceSnapshot) => Promise<void>;
   clearLocalSyncAndBackupReminderState: () => Promise<void>;
   clearWipedRecoveryContext: () => void;
   reloadFromAdapter: () => Promise<void>;
   refreshVaultAndArchives: () => Promise<void>;
   enqueueStoreMutation: <T>(task: () => Promise<T>) => Promise<T>;
   /** Reads back what the adapter committed; enables post-restore row-count verification. */
-  readCommittedSnapshot?: () => Promise<BarnDatabaseSnapshot | null>;
+  readCommittedSnapshot?: () => Promise<WorkspaceSnapshot | null>;
   /** Test seam; production leaves this unset to use the real rolling-vault module. */
   storage?: RollingBackupStoragePort;
 }

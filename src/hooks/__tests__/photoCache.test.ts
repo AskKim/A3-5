@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { BarnDatabaseSnapshot } from '../../domain/models';
+import type { WorkspaceSnapshot } from '../../domain/models';
 import { BoundedPhotoDataCache } from '../../storage/photoHydration';
 import type { StorageAdapter } from '../../storage/storageAdapter';
 import {
@@ -29,7 +29,7 @@ const snapshotWithPhotos = {
     { id: 'l1', receiptPhotoDataUrl: 'data:receipt-1' },
     { id: 'l2', receiptPhotoThumbnailDataUrl: 'data:receipt-thumb-2' },
   ],
-} as unknown as BarnDatabaseSnapshot;
+} as unknown as WorkspaceSnapshot;
 
 describe('loadAnimalPhotoDataUrlWith', () => {
   it('returns null for an empty id', async () => {

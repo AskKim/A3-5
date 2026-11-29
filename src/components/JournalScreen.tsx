@@ -54,7 +54,7 @@ import {
 } from '../domain/journal';
 import {
   JournalEntry,
-  BarnSettings,
+  WorkspaceSettings,
   formatReadableDate,
   JOURNAL_COLOR_CATEGORIES,
   JournalColorCategory,
@@ -79,7 +79,7 @@ import { PrintPreviewModal } from './PrintPreviewModal';
 
 export interface JournalScreenProps {
   activeData: ActiveSpeciesData;
-  settings: BarnSettings;
+  settings: WorkspaceSettings;
   onBackToHub: () => void;
   onOpenMemo?: () => void;
   onOpenAnimal: (animalId: string) => void;
@@ -284,7 +284,7 @@ export function JournalScreen({
     if (!printOpen) return '';
     return generateJournalHtml({
       entries: filteredEntries,
-      barnName: settings.barnName || 'Pedigree Barn',
+      workspaceName: settings.workspaceName || 'Pedigree Barn',
       breederName: settings.breederName || '',
       speciesName: speciesProfile.name,
       animals,
@@ -292,7 +292,7 @@ export function JournalScreen({
   }, [
     printOpen,
     filteredEntries,
-    settings.barnName,
+    settings.workspaceName,
     settings.breederName,
     speciesProfile.name,
     animals,
@@ -385,7 +385,7 @@ export function JournalScreen({
   const handleExportMarkdown = async () => {
     const md = exportJournalMarkdown(
       filteredEntries,
-      settings.barnName || 'Barn',
+      settings.workspaceName || 'Barn',
       speciesProfile.name,
       animals
     );

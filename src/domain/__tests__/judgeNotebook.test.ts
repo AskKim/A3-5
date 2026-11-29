@@ -28,7 +28,7 @@ import {
   summarizeJudgeNotebook,
 } from '../judgeNotebook';
 import {
-  BarnSettings,
+  WorkspaceSettings,
   DEFAULT_IRS_MILEAGE_RATE_CENTS,
   MileageLog,
 } from '../models';
@@ -283,7 +283,7 @@ describe('judgeNotebook — normalizers, conflicts, financials, exports & contra
     const expensesCsv = exportJudgeExpensesCsv([exp], [a1], 'USD');
     expect(expensesCsv).toContain("'+2+3 Hotel");
 
-    const settings: BarnSettings = makeSettings({
+    const settings: WorkspaceSettings = makeSettings({
       breederName: 'Judge <Script> Smith',
       currencyCode: 'USD',
     });

@@ -13,7 +13,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { EconomicsLedgerScreen } from '../EconomicsLedgerScreen';
 import type { ActiveSpeciesData } from '../../hooks/useBarnStore';
 import type {
-  BarnDatabaseSnapshot,
+  WorkspaceSnapshot,
   LedgerEntry,
   ProcessingLog,
   YouthProjectBook,
@@ -138,7 +138,7 @@ function buildBarn(overrides: {
       ],
     }),
   ];
-  const snapshot: BarnDatabaseSnapshot = makeEmptySnapshot({
+  const snapshot: WorkspaceSnapshot = makeEmptySnapshot({
     settings,
     speciesProfiles: [speciesProfile],
     animals,

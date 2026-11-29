@@ -13,7 +13,7 @@
  * automated tests, and React Native / Expo.
  */
 
-import type { BarnDatabaseSnapshot, PedigreeGenerationDepth } from '../models';
+import type { WorkspaceSnapshot, PedigreeGenerationDepth } from '../models';
 import type {
   GenericExportedArtifact,
   GenericExporterDescriptor,
@@ -36,7 +36,7 @@ export type ExporterScopeMode =
 export type ExporterReadinessStatus = GenericExporterReadinessStatus;
 
 export interface ExporterExecutionContext {
-  snapshot: BarnDatabaseSnapshot;
+  snapshot: WorkspaceSnapshot;
   /** Optional species filter (`undefined` or empty string means all species when supported). */
   speciesName?: string;
   /** Required when `scopeMode === 'single_animal'`. */

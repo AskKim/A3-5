@@ -38,8 +38,8 @@ import { formatSystemTaskTitle } from '../domain/calendarExport';
 import {
   addDaysIso,
   Animal,
-  BarnSettings,
-  BarnTask,
+  WorkspaceSettings,
+  WorkspaceTask,
   BreedingRecord,
   formatReadableDate,
   SpeciesProfile,
@@ -66,20 +66,20 @@ import { copyTextWithFallback } from '../utils/webFileActions';
 interface SchedulerGanttProps {
   speciesProfile: SpeciesProfile;
   animals: Animal[];
-  tasks: BarnTask[];
+  tasks: WorkspaceTask[];
   breedings: BreedingRecord[];
-  settings: BarnSettings;
+  settings: WorkspaceSettings;
   deviceId: string;
   syncOperations: SyncOperation[];
   syncConflicts: SyncConflictEntry[];
   backupSyncStatus?: BackupSyncStatus | null;
   masterBackupJson?: string;
-  onToggleTask: (task: BarnTask) => Promise<boolean | void> | void;
+  onToggleTask: (task: WorkspaceTask) => Promise<boolean | void> | void;
   onRescheduleTask: (
-    task: BarnTask,
+    task: WorkspaceTask,
     nextDates: { startDateIso?: string; dueDateIso: string }
   ) => Promise<boolean>;
-  onApplySmartEscalations: (tasksToEscalate?: BarnTask[]) => Promise<number>;
+  onApplySmartEscalations: (tasksToEscalate?: WorkspaceTask[]) => Promise<number>;
   onDeleteTask: (taskId: string) => void;
   onOpenAnimal: (animalId: string) => void;
   onReconcileOutboxOps: (
@@ -92,7 +92,7 @@ interface SchedulerGanttProps {
 }
 
 interface ActiveDragState {
-  task: BarnTask;
+  task: WorkspaceTask;
   mode: 'move' | 'resize-start';
   startClientX: number;
   trackWidthPx: number;
@@ -275,7 +275,7 @@ export function SchedulerGantt({
 
   const startBarDrag = (
     e: React.PointerEvent<HTMLElement>,
-    task: BarnTask,
+    task: WorkspaceTask,
     mode: 'move' | 'resize-start'
   ) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
@@ -294,7 +294,7 @@ export function SchedulerGantt({
   };
 
   const handleNudgeTaskDays = async (
-    task: BarnTask,
+    task: WorkspaceTask,
     deltaDays: number,
     mode: 'move' | 'resize-start'
   ) => {

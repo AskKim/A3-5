@@ -7,7 +7,7 @@
  *
  * Domain Google Calendar Client Binding (`@app/pedigreeCalendarClient.ts`).
  *
- * Layer 3 wrapper binding `BarnTask` and `CalendarSyncSettings` to the
+ * Layer 3 wrapper binding `WorkspaceTask` and `CalendarSyncSettings` to the
  * content-agnostic `src/utils/googleCalendarClient.ts` transport.
  */
 
@@ -15,7 +15,7 @@ import {
   buildGoogleCalendarEventPayload,
   type CalendarExportContext,
 } from '../domain/calendarExport';
-import type { BarnTask, CalendarSyncSettings } from '../domain/models';
+import type { WorkspaceTask, CalendarSyncSettings } from '../domain/models';
 import {
   getCurrentGoogleCalendarUser,
   getGoogleCalendarAccessToken,
@@ -48,9 +48,9 @@ import { getDefaultPedigreeBridge } from './pedigreeAppWiring';
 export async function pushTasksToGoogleCalendar(params: {
   accessToken: string;
   calendarId: string;
-  tasks: BarnTask[];
+  tasks: WorkspaceTask[];
   config: Partial<CalendarSyncSettings>;
-  barnName: string;
+  workspaceName: string;
   context?: CalendarExportContext;
 }): Promise<GoogleCalendarPushResult> {
   getDefaultPedigreeBridge();
@@ -59,7 +59,7 @@ export async function pushTasksToGoogleCalendar(params: {
     calendarId: params.calendarId,
     tasks: params.tasks,
     config: params.config,
-    calendarLabel: params.barnName,
+    calendarLabel: params.workspaceName,
     buildPayload: (task, config, calendarLabel, timeZone) =>
       buildGoogleCalendarEventPayload(task, config, calendarLabel, timeZone, params.context),
   });

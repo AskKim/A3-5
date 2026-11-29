@@ -18,8 +18,8 @@
 import { useCallback } from 'react';
 import type {
   Animal,
-  BarnDatabaseSnapshot,
-  BarnTask,
+  WorkspaceSnapshot,
+  WorkspaceTask,
   BreedingRecord,
   LitterWeightMilestone,
   ServiceFeeDirection,
@@ -67,15 +67,15 @@ export type BreedingTaskCheckoffAction =
 export interface BreedingAdapter {
   saveAnimalsBatch(animals: Animal[]): Promise<void>;
   saveBreeding(breeding: BreedingRecord): Promise<void>;
-  saveTasksBatch(tasks: BarnTask[]): Promise<void>;
-  saveTask(task: BarnTask): Promise<void>;
+  saveTasksBatch(tasks: WorkspaceTask[]): Promise<void>;
+  saveTask(task: WorkspaceTask): Promise<void>;
   deleteTasksBatch(taskIds: string[]): Promise<void>;
   deleteBreeding(breedingId: string): Promise<void>;
 }
 
 export interface BreedingDeps {
-  snapshot: BarnDatabaseSnapshot | null;
-  snapshotRef: { current: BarnDatabaseSnapshot | null };
+  snapshot: WorkspaceSnapshot | null;
+  snapshotRef: { current: WorkspaceSnapshot | null };
   activeSpeciesName: string;
   enqueueStoreMutation: <T>(task: () => Promise<T>) => Promise<T>;
   adapter: BreedingAdapter;
@@ -88,7 +88,7 @@ export interface BreedingDeps {
   notify: (message: string) => void;
   reportPersistenceFailure: (action: string, error: unknown) => void;
   isOnline: () => boolean;
-  setPendingCalendarSync: (payload: { tasks: BarnTask[]; filenameHint: string }) => void;
+  setPendingCalendarSync: (payload: { tasks: WorkspaceTask[]; filenameHint: string }) => void;
 }
 
 export interface LogBreedingParams {
@@ -247,7 +247,7 @@ export async function logBreedingAction(
         })
       );
 
-      let cascaded: BarnTask[] = [];
+      let cascaded: WorkspaceTask[] = [];
       let taskCount = 0;
       if (params.autoScheduleChores) {
         cascaded = generateCascadedTasksForBreeding(breeding, effectiveSp).map((t) => ({
@@ -294,7 +294,7 @@ export async function logBreedingAction(
             const ics = buildIcsCalendarForTasks(
               dated,
               calConfig,
-              currentSnapshot.settings.barnName,
+              currentSnapshot.settings.workspaceName,
               `${resolvedDam.name}-breeding-chores`,
               {
                 animals: [...currentSnapshot.animals, ...newlyCreatedParents],
@@ -388,7 +388,7 @@ export async function updateBreedingOutcomeAction(
             legsCount: 0,
             cageLocation: dam?.cageLocation || '',
             breederName: currentSnapshot.settings.breederName || dam?.breederName || '',
-            ownerName: currentSnapshot.settings.barnName || '',
+            ownerName: currentSnapshot.settings.workspaceName || '',
             ownershipType: 'Owned',
             sireId: existing.sireId,
             damId: existing.damId,
@@ -632,7 +632,7 @@ export async function recalculateBreedingPostBirthTasksAction(
 /** Complete a breeding-linked chore and apply its palpation / miss / birth outcome. */
 export async function completeBreedingTaskWithOutcomeAction(
   deps: BreedingDeps,
-  task: BarnTask,
+  task: WorkspaceTask,
   outcome: BreedingTaskCheckoffAction
 ): Promise<boolean> {
   return deps.enqueueStoreMutation(async () => {
@@ -643,7 +643,7 @@ export async function completeBreedingTaskWithOutcomeAction(
 
     try {
       const taskRev = deps.nextEntityRev(task.id, task._rev);
-      const completedTask: BarnTask = {
+      const completedTask: WorkspaceTask = {
         ...task,
         completed: true,
         _rev: taskRev,
@@ -901,7 +901,7 @@ export interface Breeding {
   ) => Promise<boolean>;
   recalculateBreedingPostBirthTasks: (breedingId: string) => Promise<boolean>;
   completeBreedingTaskWithOutcome: (
-    task: BarnTask,
+    task: WorkspaceTask,
     outcome: BreedingTaskCheckoffAction
   ) => Promise<boolean>;
   deleteBreeding: (id: string) => Promise<void>;
@@ -925,7 +925,7 @@ export function useBreeding(deps: BreedingDeps): Breeding {
   );
 
   const completeBreedingTaskWithOutcome = useCallback(
-    (task: BarnTask, outcome: BreedingTaskCheckoffAction) =>
+    (task: WorkspaceTask, outcome: BreedingTaskCheckoffAction) =>
       completeBreedingTaskWithOutcomeAction(deps, task, outcome),
     [deps.enqueueStoreMutation, deps.snapshot, deps.snapshotRef, deps.adapter, deps.deviceId, deps.nextEntityRev, deps.recordOutboxOps, deps.reloadFromAdapter, deps.notify, deps.reportPersistenceFailure, deps.nowIsoUtc, deps.allocateNextLogicalCounter]
   );

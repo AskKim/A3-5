@@ -33,7 +33,7 @@ import {
   normalizeMileageLog,
 } from '../domain/mileageTaxLog';
 import {
-  BarnSettings,
+  WorkspaceSettings,
   DEFAULT_IRS_MILEAGE_RATE_CENTS,
   formatCurrencyCents,
   formatReadableDate,
@@ -51,7 +51,7 @@ import { PrintPreviewModal } from './PrintPreviewModal';
 
 export interface MileageTaxPanelProps {
   activeData: ActiveSpeciesData;
-  settings: BarnSettings;
+  settings: WorkspaceSettings;
   onSaveMileageLog: (
     draft: Omit<MileageLog, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
   ) => Promise<string | null> | Promise<boolean> | void;
@@ -218,7 +218,7 @@ export function MileageTaxPanel({
     if (!printOpen) return '';
     return generateAnnualMileageTaxHtml({
       logs: mileageLogs,
-      barnName: settings.barnName || 'Pedigree Barn',
+      workspaceName: settings.workspaceName || 'Pedigree Barn',
       breederName: settings.breederName || '',
       speciesName: speciesProfile.name,
       yearLabel: yearFilter === 'all' ? 'All Years' : yearFilter,
@@ -229,7 +229,7 @@ export function MileageTaxPanel({
   }, [
     printOpen,
     mileageLogs,
-    settings.barnName,
+    settings.workspaceName,
     settings.breederName,
     speciesProfile.name,
     yearFilter,

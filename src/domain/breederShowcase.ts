@@ -35,7 +35,7 @@ import {
   Animal,
   AnimalPhoto,
   AnimalReservation,
-  BarnDatabaseSnapshot,
+  WorkspaceSnapshot,
   formatCurrencyCents,
   formatPedigreeWeight,
   formatReadableDate,
@@ -116,16 +116,16 @@ function sanitizeShowcaseFileSlug(raw: string | undefined, fallback: string): st
 }
 
 export function buildBreederShowcaseFileName(
-  barnName: string | undefined,
+  workspaceName: string | undefined,
   speciesName?: string,
   dateIso: string = nowIsoUtc().slice(0, 10)
 ): string {
-  const barnSlug = sanitizeShowcaseFileSlug(barnName, 'breeder');
+  const workspaceSlug = sanitizeShowcaseFileSlug(workspaceName, 'breeder');
   const spSlug = speciesName?.trim()
     ? `-${sanitizeShowcaseFileSlug(speciesName, 'stock')}`
     : '';
   const dateSlug = /^\d{4}-\d{2}-\d{2}$/.test(dateIso) ? dateIso : nowIsoUtc().slice(0, 10);
-  return `${barnSlug}${spSlug}-for-sale-showcase-${dateSlug}.html`;
+  return `${workspaceSlug}${spSlug}-for-sale-showcase-${dateSlug}.html`;
 }
 
 function sanitizeSafeEmail(raw: string | undefined): string {
@@ -207,7 +207,7 @@ function buildMailtoHref(
  * Builds the complete Breeder Showcase HTML page alongside summary metrics and withdrawal advisories.
  */
 export function buildBreederShowcaseResult(
-  snapshot: BarnDatabaseSnapshot,
+  snapshot: WorkspaceSnapshot,
   options: BreederShowcaseOptions = {}
 ): BreederShowcaseResult {
   const { settings } = snapshot;
@@ -255,7 +255,7 @@ export function buildBreederShowcaseResult(
     settings.customColors
   );
   const currencyCode = normalizeCurrencyCode(settings.currencyCode, 'USD');
-  const barnTitle = sanitizeSingleLineText(settings.barnName, 160) || 'The Free Pedigree Project Barn';
+  const workspaceTitle = sanitizeSingleLineText(settings.workspaceName, 160) || 'The Free Pedigree Project Barn';
   const breederDisplay = sanitizeSingleLineText(settings.breederName, 160);
   const safeLogo = sanitizeSafeRasterImageDataUrl(settings.breederLogoDataUrl);
 
@@ -273,7 +273,7 @@ export function buildBreederShowcaseResult(
   );
   const pageTitle = sanitizeSingleLineText(
     options.title ||
-      (scopedSpecies ? `${barnTitle} — ${scopedSpecies} Available Stock` : `${barnTitle} — Available Stock Showcase`),
+      (scopedSpecies ? `${workspaceTitle} — ${scopedSpecies} Available Stock` : `${workspaceTitle} — Available Stock Showcase`),
     180
   );
 
@@ -283,7 +283,7 @@ export function buildBreederShowcaseResult(
     ? renderQrSvg(qrUrl, {
         sizePx: 68,
         quietZone: 2,
-        ariaLabel: `QR code for ${barnTitle}`,
+        ariaLabel: `QR code for ${workspaceTitle}`,
         className: 'qr-svg',
       })
     : '';
@@ -417,8 +417,8 @@ export function buildBreederShowcaseResult(
     const inquiryHref = safeEmail
       ? buildMailtoHref(
           safeEmail,
-          `Inquiry: ${animal.name}${animal.tattoo ? ` (#${animal.tattoo})` : ''} — ${barnTitle}`,
-          `Hello${breederDisplay ? ` ${breederDisplay}` : ''},\n\nI saw ${animal.name} (${animal.species}${breedVariety ? `, ${breedVariety}` : ''}, listed at ${priceText}) in your ${barnTitle} showcase and would like to ask about availability.\n`
+          `Inquiry: ${animal.name}${animal.tattoo ? ` (#${animal.tattoo})` : ''} — ${workspaceTitle}`,
+          `Hello${breederDisplay ? ` ${breederDisplay}` : ''},\n\nI saw ${animal.name} (${animal.species}${breedVariety ? `, ${breedVariety}` : ''}, listed at ${priceText}) in your ${workspaceTitle} showcase and would like to ask about availability.\n`
         )
       : '';
 
@@ -859,7 +859,7 @@ export function buildBreederShowcaseResult(
   <main class="shell">
     <header class="header">
       <div class="brand-row">
-        ${safeLogo ? `<img class="workspace-logo" src="${safeLogo}" alt="${escapeSafeHtml(barnTitle)} logo" />` : ''}
+        ${safeLogo ? `<img class="workspace-logo" src="${safeLogo}" alt="${escapeSafeHtml(workspaceTitle)} logo" />` : ''}
         <div class="title-block">
           <h1>${escapeSafeHtml(pageTitle)}</h1>
           ${tagline ? `<p class="tagline">${escapeSafeHtml(tagline)}</p>` : ''}
@@ -880,7 +880,7 @@ export function buildBreederShowcaseResult(
     ${mainContentHtml}
 
     <footer class="footer">
-      <span><strong>${escapeSafeHtml(barnTitle)}</strong>${breederDisplay ? ` &middot; ${escapeSafeHtml(breederDisplay)}` : ''}</span>
+      <span><strong>${escapeSafeHtml(workspaceTitle)}</strong>${breederDisplay ? ` &middot; ${escapeSafeHtml(breederDisplay)}` : ''}</span>
       <span>${anyGenotypeShown ? 'Color genetics/genotype notes are unverified &middot; ' : ''}Zero-server static breeder showcase</span>
     </footer>
   </main>
@@ -890,7 +890,7 @@ export function buildBreederShowcaseResult(
 
   return {
     html,
-    filename: buildBreederShowcaseFileName(settings.barnName, scopedSpecies || undefined, todayIso),
+    filename: buildBreederShowcaseFileName(settings.workspaceName, scopedSpecies || undefined, todayIso),
     animalCount: prepared.length,
     speciesNames,
     reservedCount,
@@ -903,7 +903,7 @@ export function buildBreederShowcaseResult(
  * Generates a standalone, zero-server HTML Breeder Showcase & Printable Stock Sheet string.
  */
 export function generateBreederShowcaseHtml(
-  snapshot: BarnDatabaseSnapshot,
+  snapshot: WorkspaceSnapshot,
   options: BreederShowcaseOptions = {}
 ): string {
   return buildBreederShowcaseResult(snapshot, options).html;

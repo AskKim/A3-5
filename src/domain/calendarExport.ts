@@ -20,7 +20,7 @@ import { escapeRegExp, slugifySegment } from '@engine/primitives/sanitization';
 import {
   addDaysIso,
   Animal,
-  BarnTask,
+  WorkspaceTask,
   BreedingRecord,
   CalendarSyncSettings,
   isSameSpecies,
@@ -49,7 +49,7 @@ export interface CalendarExportContext {
 }
 
 export interface PendingGoogleCalendarSync {
-  tasks: BarnTask[];
+  tasks: WorkspaceTask[];
   filenameHint?: string;
 }
 
@@ -107,7 +107,7 @@ function formatUtcStamp(isoUtc: string): string {
  */
 export function buildTaskAppDeepLink(
   appBaseUrl: string | undefined,
-  task: Pick<BarnTask, 'id' | 'species'>
+  task: Pick<WorkspaceTask, 'id' | 'species'>
 ): string {
   const cleanBase = (appBaseUrl || '').trim().split(/[?#]/)[0];
   if (!cleanBase) return '';
@@ -145,7 +145,7 @@ interface FormattedTaskTitleResult {
 }
 
 function formatTaskTitleCore(
-  task: BarnTask,
+  task: WorkspaceTask,
   rawConfig?: Partial<CalendarSyncSettings>,
   context?: CalendarExportContext
 ): FormattedTaskTitleResult {
@@ -231,14 +231,14 @@ function formatTaskTitleCore(
 }
 
 /**
- * Formats an in-app `BarnTask.title` according to user preferences across the system:
+ * Formats an in-app `WorkspaceTask.title` according to user preferences across the system:
  * - Optionally excludes the animal's name prefix (`includeAnimalPrefix: false`)
  * - Optionally excludes the animal's name entirely and uses its ear number/tattoo (`includeAnimalName: false`)
- * Note: Canonical stored `BarnTask.title` values stay intact so toggling preferences updates
+ * Note: Canonical stored `WorkspaceTask.title` values stay intact so toggling preferences updates
  * existing and future tasks non-destructively.
  */
 export function formatSystemTaskTitle(
-  task: BarnTask,
+  task: WorkspaceTask,
   rawConfig?: Partial<CalendarSyncSettings>,
   context?: CalendarExportContext
 ): string {
@@ -252,7 +252,7 @@ export function formatSystemTaskTitle(
  * - Always appends `[Species]` at the end of the external calendar task title
  */
 export function formatExternalCalendarTaskSummary(
-  task: BarnTask,
+  task: WorkspaceTask,
   rawConfig?: Partial<CalendarSyncSettings>,
   context?: CalendarExportContext
 ): string {
@@ -301,14 +301,14 @@ export interface GeneratedCalendarIcs {
 }
 
 /**
- * Builds an RFC 5545 `.ics` calendar payload containing one `VEVENT` per dated `BarnTask`
+ * Builds an RFC 5545 `.ics` calendar payload containing one `VEVENT` per dated `WorkspaceTask`
  * plus optional `VALARM` display notification/alarm triggers and deep links back into the app.
  * Returns `null` if none of the provided tasks have a valid `YYYY-MM-DD` `dueDateIso`.
  */
 export function buildIcsCalendarForTasks(
-  tasks: BarnTask[],
+  tasks: WorkspaceTask[],
   rawConfig?: Partial<CalendarSyncSettings>,
-  barnName: string = 'pedigree',
+  workspaceName: string = 'pedigree',
   filenameHint?: string,
   context?: CalendarExportContext
 ): GeneratedCalendarIcs | null {
@@ -334,7 +334,7 @@ export function buildIcsCalendarForTasks(
     'PRODID:-//pedigree//calendar//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
-    `X-WR-CALNAME:${escapeIcsText(`${barnName || 'pedigree'} Tasks`)}`,
+    `X-WR-CALNAME:${escapeIcsText(`${workspaceName || 'pedigree'} Tasks`)}`,
   ];
 
   const animalById = new Map<string, Animal>();
@@ -378,7 +378,7 @@ export function buildIcsCalendarForTasks(
     const taskDeepLink = buildTaskAppDeepLink(context?.appBaseUrl, task);
 
     const descParts = [
-      barnName ? `Barn: ${barnName}` : '',
+      workspaceName ? `Barn: ${workspaceName}` : '',
       `Species: ${task.species}`,
       `Category: ${task.category}`,
       `Priority: ${task.priority}`,
@@ -466,9 +466,9 @@ export function buildDeterministicGoogleCalendarEventId(taskId: string): string 
 }
 
 function buildTaskCalendarMetadata(
-  task: BarnTask,
+  task: WorkspaceTask,
   config: CalendarSyncSettings,
-  barnName: string,
+  workspaceName: string,
   context?: CalendarExportContext
 ): {
   summaryText: string;
@@ -516,7 +516,7 @@ function buildTaskCalendarMetadata(
 
   const taskDeepLink = buildTaskAppDeepLink(context?.appBaseUrl, task);
   const descParts = [
-    barnName ? `Barn: ${barnName}` : '',
+    workspaceName ? `Barn: ${workspaceName}` : '',
     `Species: ${task.species}`,
     `Category: ${task.category}`,
     `Priority: ${task.priority}`,
@@ -537,20 +537,20 @@ function buildTaskCalendarMetadata(
 }
 
 /**
- * Builds a Google Calendar v3 event payload for a dated `BarnTask`.
+ * Builds a Google Calendar v3 event payload for a dated `WorkspaceTask`.
  * Returns `null` if the task does not have a valid `YYYY-MM-DD` due date.
  */
 export function buildGoogleCalendarEventPayload(
-  task: BarnTask,
+  task: WorkspaceTask,
   rawConfig?: Partial<CalendarSyncSettings>,
-  barnName: string = 'pedigree',
+  workspaceName: string = 'pedigree',
   timeZone: string = 'UTC',
   context?: CalendarExportContext
 ): GoogleCalendarEventPayload | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(task.dueDateIso || '')) return null;
   const config = normalizeCalendarSyncSettings(rawConfig);
   const isAllDay = config.reminderTimeLocal === 'VALUE=DATE';
-  const meta = buildTaskCalendarMetadata(task, config, barnName, context);
+  const meta = buildTaskCalendarMetadata(task, config, workspaceName, context);
   const safeTz = (timeZone || '').trim() || 'UTC';
   const alarmOffsets = getEffectiveCalendarAlarmOffsets(config);
 
@@ -598,15 +598,15 @@ export function buildGoogleCalendarEventPayload(
  * for quick browser open when online, complementing `.ics` offline/desktop app handoff.
  */
 export function buildExternalCalendarWebUrls(
-  task: BarnTask,
+  task: WorkspaceTask,
   rawConfig?: Partial<CalendarSyncSettings>,
-  barnName: string = 'pedigree',
+  workspaceName: string = 'pedigree',
   context?: CalendarExportContext
 ): { googleWebUrl: string; outlookWebUrl: string } | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(task.dueDateIso || '')) return null;
   const config = normalizeCalendarSyncSettings(rawConfig);
   const isAllDay = config.reminderTimeLocal === 'VALUE=DATE';
-  const meta = buildTaskCalendarMetadata(task, config, barnName, context);
+  const meta = buildTaskCalendarMetadata(task, config, workspaceName, context);
 
   const gStart = isAllDay
     ? meta.startDateIso.replace(/-/g, '')
@@ -644,7 +644,7 @@ export interface MultiSpeciesAgendaItem {
   subtitle: string;
   isOverdue: boolean;
   isDueToday: boolean;
-  task?: BarnTask;
+  task?: WorkspaceTask;
   breeding?: BreedingRecord;
 }
 
@@ -655,7 +655,7 @@ export interface MultiSpeciesAgendaSummary {
   overdueCount: number;
   todayCount: number;
   upcomingCount: number;
-  exportableTasks: BarnTask[];
+  exportableTasks: WorkspaceTask[];
 }
 
 /**
@@ -664,7 +664,7 @@ export interface MultiSpeciesAgendaSummary {
  * next `horizonDays` (7 or 14 days), plus any overdue open chores.
  */
 export function buildMultiSpeciesAgenda(params: {
-  tasks: BarnTask[];
+  tasks: WorkspaceTask[];
   animals: Animal[];
   breedings: BreedingRecord[];
   speciesProfiles: SpeciesProfile[];
@@ -699,7 +699,7 @@ export function buildMultiSpeciesAgenda(params: {
   };
 
   const items: MultiSpeciesAgendaItem[] = [];
-  const exportableTasks: BarnTask[] = [];
+  const exportableTasks: WorkspaceTask[] = [];
   const linkedBirthBreedingIds = new Set<string>();
 
   for (const task of params.tasks) {

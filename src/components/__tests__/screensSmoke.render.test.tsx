@@ -19,10 +19,10 @@ import { PedigreeScreen } from '../PedigreeScreen';
 import { FeedLedgerScreen } from '../FeedLedgerScreen';
 import { JudgeNotebookScreen } from '../JudgeNotebookScreen';
 import type { ActiveSpeciesData } from '../../hooks/useBarnStore';
-import type { BarnDatabaseSnapshot } from '../../domain/models';
+import type { WorkspaceSnapshot } from '../../domain/models';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 
-function activeDataFrom(snapshot: BarnDatabaseSnapshot, speciesName: string): ActiveSpeciesData {
+function activeDataFrom(snapshot: WorkspaceSnapshot, speciesName: string): ActiveSpeciesData {
   const speciesProfile =
     snapshot.speciesProfiles.find((profile) => profile.name === speciesName) ??
     snapshot.speciesProfiles[0];

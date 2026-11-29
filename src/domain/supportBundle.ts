@@ -18,7 +18,7 @@
 import { strToU8, zipSync, Zippable } from 'fflate';
 import { buildCompleteBackupZipFiles } from './backupArchive';
 import { formatByteSizePure } from './imageOptimizationSpec';
-import { BarnDatabaseSnapshot, nowIsoUtc } from './models';
+import { WorkspaceSnapshot, nowIsoUtc } from './models';
 import { exportBarnBackupJson, formatTimestampedBackupSlug } from './syncAndExports';
 
 export type DiagnosticLogLevel = 'debug' | 'info' | 'warn' | 'error' | 'fatal';
@@ -91,7 +91,7 @@ export interface SupportBundleBuildResult {
 }
 
 export interface CompactAppStateSummary {
-  barnName: string;
+  workspaceName: string;
   breederName: string;
   themeMode: string;
   preferredUnit: string;
@@ -112,12 +112,12 @@ export interface CompactAppStateSummary {
 }
 
 export function buildCompactAppStateSummary(
-  snapshot?: BarnDatabaseSnapshot | null
+  snapshot?: WorkspaceSnapshot | null
 ): CompactAppStateSummary | null {
   if (!snapshot) return null;
   const photos = snapshot.animalPhotos ?? [];
   return {
-    barnName: snapshot.settings.barnName,
+    workspaceName: snapshot.settings.workspaceName,
     breederName: snapshot.settings.breederName,
     themeMode: snapshot.settings.themeMode,
     preferredUnit: snapshot.settings.preferredUnit,
@@ -207,7 +207,7 @@ function redactAppState(appState: CompactAppStateSummary | null): CompactAppStat
   if (!appState) return null;
   return {
     ...appState,
-    barnName: redactSensitiveText(appState.barnName),
+    workspaceName: redactSensitiveText(appState.workspaceName),
     breederName: redactSensitiveText(appState.breederName),
     defaultSpecies: redactSensitiveText(appState.defaultSpecies),
     pinnedLandingSpecies: redactSensitiveText(appState.pinnedLandingSpecies),
@@ -222,7 +222,7 @@ function redactAppState(appState: CompactAppStateSummary | null): CompactAppStat
 function buildRedactedContext(
   entries: DiagnosticLogEntry[],
   summary: DiagnosticSummary,
-  snapshot?: BarnDatabaseSnapshot | null
+  snapshot?: WorkspaceSnapshot | null
 ): {
   entries: DiagnosticLogEntry[];
   summary: DiagnosticSummary;
@@ -242,7 +242,7 @@ function buildRedactedContext(
 export function formatSupportReportText(
   rawEntries: DiagnosticLogEntry[],
   rawSummary: DiagnosticSummary,
-  snapshot?: BarnDatabaseSnapshot | null
+  snapshot?: WorkspaceSnapshot | null
 ): string {
   const { entries, summary, appState } = buildRedactedContext(rawEntries, rawSummary, snapshot);
   const mem = summary.currentMemory;
@@ -277,7 +277,7 @@ export function formatSupportReportText(
     ...(appState
       ? [
           '--------------------------------------------------------------------',
-          `App State:          Barn="${appState.barnName}" · Theme=${appState.themeMode} · Default=${appState.defaultSpecies} (${appState.defaultGenerations}-Gen)`,
+          `App State:          Barn="${appState.workspaceName}" · Theme=${appState.themeMode} · Default=${appState.defaultSpecies} (${appState.defaultGenerations}-Gen)`,
           `Totals:             ${appState.speciesCount} species · ${appState.animalCount} animals · ${appState.photoCount} photos (${formatByteSizePure(appState.totalPhotoStoredBytes)}) · ${appState.breedingCount} breedings · ${appState.openTaskCount} open chores`,
           `Species Counts:     ${appState.speciesBreakdown.map((s) => `${s.name}: ${s.animals}`).join(' | ')}`,
         ]
@@ -314,7 +314,7 @@ export function formatSupportReportText(
 export function buildErrorLogsJson(
   rawEntries: DiagnosticLogEntry[],
   rawSummary: DiagnosticSummary,
-  snapshot?: BarnDatabaseSnapshot | null
+  snapshot?: WorkspaceSnapshot | null
 ): string {
   const { entries, summary, appState } = buildRedactedContext(rawEntries, rawSummary, snapshot);
   return JSON.stringify(
@@ -334,7 +334,7 @@ export function buildErrorLogsJson(
 export interface SupportBundleBuildParams {
   entries: DiagnosticLogEntry[];
   summary: DiagnosticSummary;
-  snapshot?: BarnDatabaseSnapshot | null;
+  snapshot?: WorkspaceSnapshot | null;
   includeData: boolean;
   includePhotos: boolean;
 }
@@ -356,7 +356,7 @@ export function buildSupportBundleZipArchive(
       zipFiles = built.zipFiles;
       photoCount = built.photoCount;
     } else {
-      const dbOnlySnapshot: BarnDatabaseSnapshot = {
+      const dbOnlySnapshot: WorkspaceSnapshot = {
         ...snapshot,
         animalPhotos: [],
       };

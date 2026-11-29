@@ -13,7 +13,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FeedLedgerScreen } from '../FeedLedgerScreen';
 import type { ActiveSpeciesData } from '../../hooks/useBarnStore';
 import type {
-  BarnDatabaseSnapshot,
+  WorkspaceSnapshot,
   BreedingRecord,
   CageLocation,
   FeedAllocation,
@@ -167,7 +167,7 @@ function buildBarn(
       notes: 'Morning scoop',
     }),
   ];
-  const snapshot: BarnDatabaseSnapshot = makeEmptySnapshot({
+  const snapshot: WorkspaceSnapshot = makeEmptySnapshot({
     settings,
     speciesProfiles: [speciesProfile],
     animals,

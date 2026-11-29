@@ -17,7 +17,7 @@ import { setOpfsRootResolverForTest } from '../../storage/opfsStorage';
 import { useBarnStore } from '../useBarnStore';
 import { createMemoryStorageAdapter } from './support/memoryStorageAdapter';
 import { makeSettings } from '../../domain/__tests__/testFixtures';
-import type { BarnDatabaseSnapshot } from '../../domain/models';
+import type { WorkspaceSnapshot } from '../../domain/models';
 
 type Timestamped = { id: string; createdAt: string; updatedAt: string };
 
@@ -35,7 +35,7 @@ function draftOf<T extends Timestamped>(seed: T): Omit<T, 'id' | 'createdAt' | '
   return clone as Omit<T, 'id' | 'createdAt' | 'updatedAt'>;
 }
 
-function crmSeed(): BarnDatabaseSnapshot {
+function crmSeed(): WorkspaceSnapshot {
   const raw = {
     settings: makeSettings(),
     speciesProfiles: [],
@@ -60,7 +60,7 @@ function crmSeed(): BarnDatabaseSnapshot {
 async function bootStore() {
   const sample = buildFullPredefinedSampleSnapshot();
   const crm = crmSeed();
-  const snapshot: BarnDatabaseSnapshot = {
+  const snapshot: WorkspaceSnapshot = {
     ...sample,
     ledgerEntries: crm.ledgerEntries,
     clientContacts: crm.clientContacts,
@@ -198,9 +198,9 @@ describe('barn store mutations', () => {
     const species = snapshot.speciesProfiles[0].name;
 
     await act(async () => {
-      await api().updateSettings({ barnName: 'Renamed Barn', includePhotoOnPedigree: true });
+      await api().updateSettings({ workspaceName: 'Renamed Barn', includePhotoOnPedigree: true });
     });
-    await waitFor(() => expect(api().snapshot!.settings.barnName).toBe('Renamed Barn'));
+    await waitFor(() => expect(api().snapshot!.settings.workspaceName).toBe('Renamed Barn'));
     expect(api().snapshot!.settings.includePhotoOnPedigree).toBe(true);
 
     await act(async () => {

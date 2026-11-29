@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { BarnDatabaseSnapshot } from '../../domain/models';
+import type { WorkspaceSnapshot } from '../../domain/models';
 import {
   recordBackupExportAction,
   snoozeBackupReminderAction,
@@ -18,7 +18,7 @@ function makeDeps(options: { withSnapshot: boolean }) {
     },
     updateSettingsInternal,
     snapshotRef: {
-      current: options.withSnapshot ? ({ id: 'snap-1' } as unknown as BarnDatabaseSnapshot) : null,
+      current: options.withSnapshot ? ({ id: 'snap-1' } as unknown as WorkspaceSnapshot) : null,
     },
     setLocalLastBackupMeta: setLastMeta,
     setLocalSnoozedUntilMs: setSnoozed,

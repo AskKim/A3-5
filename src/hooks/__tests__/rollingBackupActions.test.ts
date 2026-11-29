@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { BarnDatabaseSnapshot } from '../../domain/models';
+import type { WorkspaceSnapshot } from '../../domain/models';
 import {
   deleteRollingBackupAction,
   restoreRollingBackupAction,
@@ -11,7 +11,7 @@ const snapshotOf = (animalCount: number, settings: Record<string, unknown> = {})
   ({
     animals: Array.from({ length: animalCount }, (_, i) => ({ id: `a${i}` })),
     settings: { defaultSpecies: 'Rabbit', lastBackupMeta: { at: 'x' }, ...settings },
-  } as unknown as BarnDatabaseSnapshot);
+  } as unknown as WorkspaceSnapshot);
 
 function makePort(over: Partial<RollingBackupStoragePort> = {}) {
   const port: RollingBackupStoragePort = {
@@ -78,7 +78,7 @@ describe('restoreRollingBackupAction', () => {
     await restoreRollingBackupAction(deps, 'k');
 
     const replaced = (deps.replaceSnapshot as unknown as ReturnType<typeof vi.fn>).mock
-      .calls[0][0] as BarnDatabaseSnapshot;
+      .calls[0][0] as WorkspaceSnapshot;
     expect(replaced.settings.lastBackupMeta).toBeUndefined();
     expect(replaced.settings.defaultSpecies).toBe('Rabbit');
   });

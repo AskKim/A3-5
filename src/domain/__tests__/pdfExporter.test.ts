@@ -200,7 +200,7 @@ describe('ARBA lbs.oz dot notation, pedigree orientation/logo, and offline PDF e
     expect(portraitText).not.toContain('Breeder Signature:');
   });
 
-  it('round-trips BarnSettings.breederLogoDataUrl safely through JSON backup export & parse', () => {
+  it('round-trips WorkspaceSettings.breederLogoDataUrl safely through JSON backup export & parse', () => {
     const logoUrl = 'data:image/webp;base64,UklGRh4AAABXRUJQVlA4TBEAAAAvAAAAAAfQ//73v/+BiOh/AAA=';
     const snap = makeEmptySnapshot({
       settings: makeSettings({ breederLogoDataUrl: logoUrl }),
@@ -218,7 +218,7 @@ describe('ARBA lbs.oz dot notation, pedigree orientation/logo, and offline PDF e
 
   it('builds valid multi-page PDF 1.4 binaries for 7-gen (2 pages) and 8-gen (4 pages) pedigrees with custom print presets', () => {
     const profiles = [makeSpeciesProfile('Rabbit')];
-    const settings = makeSettings({ barnName: 'Multi-Sheet Rabbitry' });
+    const settings = makeSettings({ workspaceName: 'Multi-Sheet Rabbitry' });
 
     const g8 = makeAnimal('g8-pdf', { sex: 'Male', name: 'G8 Patriarch', tattoo: 'P8' });
     const g7 = makeAnimal('g7-pdf', { sex: 'Male', name: 'G7 Sire', sireId: 'g8-pdf' });
@@ -296,7 +296,7 @@ describe('ARBA lbs.oz dot notation, pedigree orientation/logo, and offline PDF e
 
   it('builds a valid offline PDF 1.4 binary for blank write-in pedigree templates', () => {
     const settings = makeSettings({
-      barnName: 'Meadowbrook Rabbitry',
+      workspaceName: 'Meadowbrook Rabbitry',
       breederName: 'Kim Breeder',
       breederAddress: '100 Barn Ln',
       breederLocation: 'Boise, ID',

@@ -18,7 +18,7 @@
 import {
   addDaysIso,
   Animal,
-  BarnTask,
+  WorkspaceTask,
   BreedScheduleOverride,
   BreedingRecord,
   generateUuid,
@@ -162,19 +162,19 @@ export function describeMilestoneOffset(
 }
 
 /**
- * Generates the complete set of cascaded `BarnTask` items for a newly logged or updated `BreedingRecord`.
+ * Generates the complete set of cascaded `WorkspaceTask` items for a newly logged or updated `BreedingRecord`.
  * Strictly tags every generated task with `breeding.species` so chores never leak across species.
  */
 export function generateCascadedTasksForBreeding(
   breeding: BreedingRecord,
   speciesProfile: SpeciesProfile
-): BarnTask[] {
+): WorkspaceTask[] {
   if (!breeding.bredDateIso || breeding.status === 'Missed') {
     return [];
   }
 
   const ts = nowIsoUtc();
-  const tasks: BarnTask[] = [];
+  const tasks: WorkspaceTask[] = [];
   const pairingTitle = `${breeding.damName} (× ${breeding.sireName})`;
 
   // 1. Species-specific configured milestones (Palpation, Nestbox/Prep, Birth Check, etc.)
@@ -249,7 +249,7 @@ export function generateCascadedTasksForBreeding(
  * rule, Weaning chore, or Rebreed readiness check on `effectiveProfile`, otherwise `null`.
  */
 export function identifyPostBirthTaskOffset(
-  task: Pick<BarnTask, 'title' | 'category'>,
+  task: Pick<WorkspaceTask, 'title' | 'category'>,
   effectiveProfile: SpeciesProfile
 ): number | null {
   const cleanTitle = (task.title || '').trim();
@@ -284,7 +284,7 @@ export function identifyPostBirthTaskOffset(
 }
 
 export interface StalePostBirthTaskEntry {
-  task: BarnTask;
+  task: WorkspaceTask;
   offsetDays: number;
   expectedDueDateIso: string;
 }
@@ -294,7 +294,7 @@ export interface StalePostBirthTaskEntry {
  * match `actualBirthDateIso + offsetDays`.
  */
 export function evaluateStalePostBirthTasksForBreeding(
-  tasks: BarnTask[],
+  tasks: WorkspaceTask[],
   breeding: Pick<BreedingRecord, 'id' | 'actualBirthDateIso' | 'status'>,
   effectiveProfile: SpeciesProfile,
   candidateBirthDateIso?: string
@@ -331,13 +331,13 @@ export function evaluateStalePostBirthTasksForBreeding(
  * Leaves completed tasks, `AFTER_BRED`, `BEFORE_BIRTH`, and unrelated chores untouched.
  */
 export function recalculatePostBirthTasksForBreeding(
-  tasks: BarnTask[],
+  tasks: WorkspaceTask[],
   breeding: BreedingRecord,
   effectiveProfile: SpeciesProfile,
   timestampIso: string = nowIsoUtc(),
   overrideActualBirthDateIso?: string
 ): {
-  updatedTasks: BarnTask[];
+  updatedTasks: WorkspaceTask[];
   shiftedCount: number;
 } {
   const { staleEntries } = evaluateStalePostBirthTasksForBreeding(
@@ -350,7 +350,7 @@ export function recalculatePostBirthTasksForBreeding(
     return { updatedTasks: [], shiftedCount: 0 };
   }
 
-  const updatedTasks: BarnTask[] = staleEntries.map(({ task, expectedDueDateIso }) => {
+  const updatedTasks: WorkspaceTask[] = staleEntries.map(({ task, expectedDueDateIso }) => {
     const prevRev =
       typeof task._rev === 'number' && Number.isFinite(task._rev) && task._rev >= 0
         ? Math.floor(task._rev)
@@ -370,12 +370,12 @@ export function recalculatePostBirthTasksForBreeding(
 }
 
 /** Returns true when a task is a breeding-linked Palpation checkoff task. */
-export function isPalpationTask(task: Pick<BarnTask, 'category' | 'linkedBreedingId'>): boolean {
+export function isPalpationTask(task: Pick<WorkspaceTask, 'category' | 'linkedBreedingId'>): boolean {
   return Boolean(task.linkedBreedingId) && task.category === 'Palpation';
 }
 
 /** Returns true when a task is a breeding-linked Birth Check checkoff task. */
-export function isBirthCheckTask(task: Pick<BarnTask, 'category' | 'linkedBreedingId'>): boolean {
+export function isBirthCheckTask(task: Pick<WorkspaceTask, 'category' | 'linkedBreedingId'>): boolean {
   return Boolean(task.linkedBreedingId) && task.category === 'Birth Check';
 }
 
@@ -385,11 +385,11 @@ export function isBirthCheckTask(task: Pick<BarnTask, 'category' | 'linkedBreedi
  * Preserves already completed tasks and any excluded task IDs.
  */
 export function getPendingBreedingCleanupTasks(
-  tasks: BarnTask[],
+  tasks: WorkspaceTask[],
   breedingId: string,
   effectiveProfile: SpeciesProfile,
   excludeTaskIds: string[] = []
-): BarnTask[] {
+): WorkspaceTask[] {
   if (!breedingId) return [];
   const excluded = new Set(excludeTaskIds);
   const cleanupMilestonePrefixes = new Set(

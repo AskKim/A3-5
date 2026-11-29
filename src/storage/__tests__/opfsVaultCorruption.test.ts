@@ -118,7 +118,7 @@ describe('wiped-storage detection after eviction', () => {
     setOpfsRootResolverForTest(async () => opfs.rootHandle);
     // Sample rows use testing IDs, so onboarding is what makes the barn count as real use.
     const snapshot = buildFullPredefinedSampleSnapshot();
-    snapshot.settings.barnNameOnboarded = true;
+    snapshot.settings.workspaceNameOnboarded = true;
     markPriorUseSentinelFromSnapshot(snapshot);
 
     const context = await detectReturningUserWipedStorage();

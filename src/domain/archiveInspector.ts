@@ -17,7 +17,7 @@ import { ParsedBackupArchive } from './backupArchive';
 import { analyzeBarnDataHealth } from './dataHealthCheck';
 import { estimateDataUrlByteLength } from './imageOptimizationSpec';
 import {
-  BarnDatabaseSnapshot,
+  WorkspaceSnapshot,
   CURRENT_BACKUP_SCHEMA_VERSION,
   isAnimalArchived,
   isSameSpecies,
@@ -37,7 +37,7 @@ export interface PreRestoreArchiveInspection {
   isPhotosOnly: boolean;
   encrypted: boolean;
   schemaVersion: number;
-  barnName: string;
+  workspaceName: string;
   updatedAtIso: string;
   animalCount: number;
   activeAnimalCount: number;
@@ -73,7 +73,7 @@ export interface PreRestoreArchiveInspection {
 }
 
 function computePhotoPayloadBytes(
-  photos: BarnDatabaseSnapshot['animalPhotos']
+  photos: WorkspaceSnapshot['animalPhotos']
 ): number {
   let sum = 0;
   for (const p of photos ?? []) {
@@ -88,8 +88,8 @@ function computePhotoPayloadBytes(
 }
 
 export function inspectSnapshotBeforeRestorePure(
-  incoming: BarnDatabaseSnapshot,
-  current?: BarnDatabaseSnapshot | null,
+  incoming: WorkspaceSnapshot,
+  current?: WorkspaceSnapshot | null,
   options?: {
     fileName?: string;
     sourceFormat?: 'json' | 'zip' | 'sqlite';
@@ -191,7 +191,7 @@ export function inspectSnapshotBeforeRestorePure(
     isPhotosOnly: false,
     encrypted: Boolean(options?.encrypted),
     schemaVersion: options?.schemaVersion ?? CURRENT_BACKUP_SCHEMA_VERSION,
-    barnName: incoming.settings.barnName || options?.defaultWorkspaceName || 'The Free Pedigree Project',
+    workspaceName: incoming.settings.workspaceName || options?.defaultWorkspaceName || 'The Free Pedigree Project',
     updatedAtIso: incoming.settings.updatedAt || '',
     animalCount: incoming.animals.length,
     activeAnimalCount: Math.max(0, incoming.animals.length - archivedAnimalCount),
@@ -219,7 +219,7 @@ export function inspectSnapshotBeforeRestorePure(
 
 export function inspectParsedArchiveBeforeRestorePure(
   parsed: ParsedBackupArchive,
-  current?: BarnDatabaseSnapshot | null,
+  current?: WorkspaceSnapshot | null,
   options?: {
     fileName?: string;
     encrypted?: boolean;
@@ -281,7 +281,7 @@ export function inspectParsedArchiveBeforeRestorePure(
     isPhotosOnly: true,
     encrypted: Boolean(options?.encrypted),
     schemaVersion: CURRENT_BACKUP_SCHEMA_VERSION,
-    barnName: current?.settings.barnName || options?.defaultPhotosOnlyName || 'Photos-Only Archive',
+    workspaceName: current?.settings.workspaceName || options?.defaultPhotosOnlyName || 'Photos-Only Archive',
     updatedAtIso: '',
     animalCount: matchedByAnimal,
     activeAnimalCount: 0,

@@ -17,7 +17,7 @@
  * dismissed alert stays dismissed — the one behaviour a refactor can silently break.
  */
 import { useCallback, type MutableRefObject } from 'react';
-import type { BarnDatabaseSnapshot, BarnSettings } from '../../domain/models';
+import type { WorkspaceSnapshot, WorkspaceSettings } from '../../domain/models';
 
 /** Species bucket key used by every dismissal map: trimmed, lower-cased. */
 export const normalizeAlertSpeciesKey = (speciesName: string): string =>
@@ -65,10 +65,10 @@ export interface AlertDismissalDeps {
   enqueueStoreMutation: <T>(task: () => Promise<T>) => Promise<T>;
   /** Writes settings into the live snapshot; the caller owns revisions, outbox and notifications. */
   updateSettingsInternal: (
-    patch: Partial<BarnSettings>,
+    patch: Partial<WorkspaceSettings>,
     options?: { silent?: boolean }
   ) => Promise<void>;
-  snapshotRef: MutableRefObject<BarnDatabaseSnapshot | null>;
+  snapshotRef: MutableRefObject<WorkspaceSnapshot | null>;
   notify: (message: string) => void;
 }
 

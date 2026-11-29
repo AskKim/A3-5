@@ -4113,7 +4113,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/domain/improvementRegistry.ts',
-        requiredSubstrings: ["'src/App.tsx': '7efe8a5a"],
+        requiredSubstrings: ["'src/App.tsx': '132a515d"],
         rationale:
           'The boot-entry lock only protects the shell while its checksum matches the file; a shell edit that forgets to regenerate this line fails the boot-lock test.',
       },
@@ -7584,6 +7584,69 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'A legacy tag earns a reader only when some device could hold a file carrying it. This one could not: the owner confirmed no encrypted file from this app exists outside it, and the tag was never the value that shipped.',
       'Do not extend the deletion to the other LEGACY_* constants. `LEGACY_IDB_*`, `LEGACY_BACKUP_SINK_*` and the ledger lists describe storage this app wrote on real devices; deleting them would strand a user\'s data.',
       'If encrypted exports later need a rename, follow `formatTags.ts`: writers emit the canonical tag, readers accept the pre-rename spelling, and a fixture proves an old file still restores.',
+    ],
+  },
+  {
+    id: 'IMP-230',
+    title: 'Rename the Application-State Model Cluster to the Workspace Vocabulary',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'With the hook released and the CSS, tokens and print names already on the workspace vocabulary, the owner greenlit the model cluster: the types and fields every screen shares still carried the barn word.',
+    summary:
+      'Renames the shared state types and the field they are built around: `BarnSettings` to `WorkspaceSettings`, `BarnDatabaseSnapshot` to `WorkspaceSnapshot`, `BarnTask` / `BarnTasks` to `WorkspaceTask` / `WorkspaceTasks`, `barnName` to `workspaceName`, `barnNameOnboarded` to `workspaceNameOnboarded`, plus the local `workspaceTitle` / `workspaceSlug` / `workspacePrefix` / `workspaceSummary` / `workspaceFallback` variables and the props that carried the old field name. 186 TypeScript files move. Nothing persisted was renamed: the SQLite table `barn_tasks`, the column `barn_name`, the `barn_settings` and `barn_palette` rows and the `extra_settings_json` keys keep their spelling behind the row mappers, and every reader that can meet older data accepts the pre-rename spelling - backup JSON reads `workspaceName ?? barnName ?? warrenName` and `workspaceNameOnboarded ?? barnNameOnboarded`, the sync allowlist still admits the old field names and maps them onto the current fields when a delta lands, an OPFS archive listing reads both spellings, and the prior-use sentinel writes `barnName` beside the new name so a downgraded build still detects prior use instead of treating a wiped database as a fresh install. Writers emit the canonical name and the physical column is untouched, so a stored herd, settings row or synced calendar event is unaffected. The hook itself (`useBarnStore` and `src/hooks/barnStore/`) is the remaining slice.',
+    files: [
+      'src/domain/models.ts',
+      'src/domain/syncAndExports.ts',
+      'src/domain/syncOutbox.ts',
+      'src/domain/inputSanitization.ts',
+      'src/storage/sqliteRowMappers.ts',
+      'src/storage/sqliteRowWriters.ts',
+      'src/storage/opfsStorage.ts',
+      'src/components/HomeSpeciesScreen.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/domain/models.ts',
+        requiredSubstrings: ['export interface WorkspaceSettings', 'export interface WorkspaceSnapshot', 'export interface WorkspaceTask'],
+        forbiddenSubstrings: ['export interface BarnSettings', 'export interface BarnDatabaseSnapshot', 'export interface BarnTask'],
+        rationale:
+          'These three types are the shared vocabulary every screen and storage mapper names; a stray barn type re-enters through the domain barrel and pulls the old wording back with it.',
+      },
+      {
+        filePath: 'src/domain/syncAndExports.ts',
+        requiredSubstrings: ['rawSettings.workspaceName || rawSettings.barnName', "typeof rawSettings.barnNameOnboarded === 'boolean'"],
+        rationale:
+          'A backup written before the rename carries the old keys; without the fallback the stored name silently reverts to the default on import.',
+      },
+      {
+        filePath: 'src/domain/syncOutbox.ts',
+        requiredSubstrings: ["op.field_name === 'barnName'", 'workspaceNameOnboarded'],
+        rationale:
+          'A device still on the old build sends the old field names, which must land on the current property rather than create a key the store never reads.',
+      },
+      {
+        filePath: 'src/storage/sqliteRowMappers.ts',
+        requiredSubstrings: ['String(sRow.barn_name)', 'extraSettings.barnNameOnboarded'],
+        rationale:
+          'The physical column and the extra-settings key are data contracts; the mapper is the only place allowed to know the old spelling.',
+      },
+      {
+        filePath: 'src/storage/opfsStorage.ts',
+        requiredSubstrings: ['snapSettings?.barnName', 'parsed.workspaceName || parsed.barnName', 'barnName: next.workspaceName'],
+        rationale:
+          'The archive listing reads snapshots written by earlier builds, and the prior-use sentinel is the guard against mistaking a wiped database for a fresh install, so it must work in both directions.',
+      },
+    ],
+    restorePlaybook: [
+      'Rename the TypeScript layer, never the stored one: `barn_tasks`, `barn_name`, `barn_settings`, `barn_palette` and the `extra_settings_json` keys stay exactly as they are, and the row mappers translate.',
+      'Every reader that can meet pre-rename data keeps both spellings: backup JSON, the sync allowlist plus its apply mapping, the OPFS archive listing, and the prior-use sentinel.',
+      'The remaining barn cluster is the hook: `useBarnStore`, `src/hooks/barnStore/` and the `BarnStore*` types. Rename them together, keep `storeContract.keys.json` byte-identical, and raise its coverage rather than lowering it.',
     ],
   },
 ];

@@ -1,7 +1,7 @@
 import {
   Animal,
-  BarnDatabaseSnapshot,
-  BarnSettings,
+  WorkspaceSnapshot,
+  WorkspaceSettings,
   PREDEFINED_SPECIES_PRESETS,
   SpeciesProfile,
 } from '../models';
@@ -32,10 +32,10 @@ export function makeSpeciesProfile(name: string): SpeciesProfile {
   };
 }
 
-export function makeSettings(overrides: Partial<BarnSettings> = {}): BarnSettings {
+export function makeSettings(overrides: Partial<WorkspaceSettings> = {}): WorkspaceSettings {
   return {
     id: 'default',
-    barnName: 'Meadowbrook Rabbitry',
+    workspaceName: 'Meadowbrook Rabbitry',
     breederName: 'Breeder',
     preferredUnit: 'lbs_oz',
     defaultSpecies: 'Rabbit',
@@ -79,7 +79,7 @@ export function makeAnimal(
   };
 }
 
-export function makeEmptySnapshot(overrides: Partial<BarnDatabaseSnapshot> = {}): BarnDatabaseSnapshot {
+export function makeEmptySnapshot(overrides: Partial<WorkspaceSnapshot> = {}): WorkspaceSnapshot {
   return {
     settings: makeSettings(),
     speciesProfiles: [makeSpeciesProfile('Rabbit'), makeSpeciesProfile('Sheep')],

@@ -30,8 +30,8 @@ import type {
 import { getTierStoragePolicy, TierStoragePolicy } from '../domain/deviceCapability';
 import {
   APP_SCHEMA_BUILD_TAG,
-  BarnDatabaseSnapshot,
-  BarnSettings,
+  WorkspaceSnapshot,
+  WorkspaceSettings,
   buildEmptyFallbackSettings,
   CURRENT_BACKUP_SCHEMA_VERSION,
   generateUuid,
@@ -123,7 +123,7 @@ export type {
 };
 
 export interface PriorUseSentinel {
-  barnName: string;
+  workspaceName: string;
   animalCount: number;
   nonTestingCount: number;
   lastSeenIso: string;
@@ -403,7 +403,7 @@ async function readVaultIndex(backupsDir: OpfsDirectoryHandle): Promise<VaultBac
         schemaVersion: Number(parsed._schemaVersion) || CURRENT_BACKUP_SCHEMA_VERSION,
         createdAtIso: String(parsed.createdAtIso || parsed.exportedAtIsoUtc || nowIsoUtc()),
         createdByAppVersion: String(parsed.createdByAppVersion || APP_SCHEMA_BUILD_TAG),
-        barnName: String(snapSettings?.barnName || 'My Barn'),
+        workspaceName: String(snapSettings?.workspaceName || snapSettings?.barnName || 'My Barn'),
         animalCount,
         photoCount,
         speciesCount,
@@ -596,7 +596,7 @@ export async function flushOpfsBackupsToSyncFolder(options?: {
 }
 
 export async function saveOpfsVaultBackup(
-  snapshot: BarnDatabaseSnapshot,
+  snapshot: WorkspaceSnapshot,
   options: {
     kind: VaultBackupKind;
     note?: string;
@@ -658,7 +658,7 @@ export async function saveOpfsVaultBackup(
       schemaVersion,
       createdAtIso,
       createdByAppVersion: envelopeCreatedBy,
-      barnName: snapshot.settings.barnName || 'My Barn',
+      workspaceName: snapshot.settings.workspaceName || 'My Barn',
       animalCount: snapshot.animals.length,
       photoCount: (snapshot.animalPhotos ?? []).length,
       speciesCount: snapshot.speciesProfiles.length,
@@ -700,7 +700,7 @@ export async function listOpfsVaultBackups(): Promise<VaultBackupMetadata[]> {
 
 export async function loadOpfsVaultBackup(
   key: string,
-  fallbackSettings: BarnSettings = buildEmptyFallbackSettings()
+  fallbackSettings: WorkspaceSettings = buildEmptyFallbackSettings()
 ): Promise<{ meta: VaultBackupMetadata | null; migrated: MigratedBackupResult } | null> {
   const backupsDir = await getOpfsSubdir('backups', false);
   if (!backupsDir) return null;
@@ -876,7 +876,7 @@ export async function listOpfsHerdArchives(): Promise<ArchivedHerdIndexEntry[]> 
 
 export async function loadOpfsHerdArchive(
   archiveKey: string,
-  fallbackSettings: BarnSettings = buildEmptyFallbackSettings()
+  fallbackSettings: WorkspaceSettings = buildEmptyFallbackSettings()
 ): Promise<{
   indexEntry: ArchivedHerdIndexEntry | null;
   unpacked: UnpackedArchivedHerdBundle;
@@ -955,10 +955,10 @@ export function readPriorUseSentinel(): PriorUseSentinel | null {
   try {
     const raw = ls.getItem(PRIOR_USE_SENTINEL_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<PriorUseSentinel>;
+    const parsed = JSON.parse(raw) as Partial<PriorUseSentinel> & { barnName?: unknown };
     if (!parsed || typeof parsed !== 'object') return null;
     return {
-      barnName: String(parsed.barnName || 'My Barn'),
+      workspaceName: String(parsed.workspaceName || parsed.barnName || 'My Barn'),
       animalCount: Number(parsed.animalCount) || 0,
       nonTestingCount: Number(parsed.nonTestingCount) || 0,
       lastSeenIso: String(parsed.lastSeenIso || ''),
@@ -968,22 +968,24 @@ export function readPriorUseSentinel(): PriorUseSentinel | null {
   }
 }
 
-export function markPriorUseSentinelFromSnapshot(snapshot: BarnDatabaseSnapshot): void {
+export function markPriorUseSentinelFromSnapshot(snapshot: WorkspaceSnapshot): void {
   const ls = getSafeLocalStorage();
   if (!ls) return;
   const nonTestingCount = snapshot.animals.filter((a) => !isSampleTestingId(a.id)).length;
-  const hasReal = hasNonTestingBarnData(snapshot) || Boolean(snapshot.settings.barnNameOnboarded);
+  const hasReal = hasNonTestingBarnData(snapshot) || Boolean(snapshot.settings.workspaceNameOnboarded);
   if (!hasReal && !readPriorUseSentinel()) {
     return;
   }
   try {
     const next: PriorUseSentinel = {
-      barnName: snapshot.settings.barnName || 'My Barn',
+      workspaceName: snapshot.settings.workspaceName || 'My Barn',
       animalCount: snapshot.animals.length,
       nonTestingCount,
       lastSeenIso: nowIsoUtc(),
     };
-    ls.setItem(PRIOR_USE_SENTINEL_KEY, JSON.stringify(next));
+    // `barnName` mirrors the current name for a pre-rename build: this sentinel is what stops
+    // a wiped database being mistaken for a fresh install, so a downgrade must still see it.
+    ls.setItem(PRIOR_USE_SENTINEL_KEY, JSON.stringify({ ...next, barnName: next.workspaceName }));
   } catch {
     // Ignore localStorage quota failures
   }
@@ -1104,7 +1106,7 @@ function recordCanaryFailureTimestamp(): void {
 }
 
 export async function runOpfsExportCanary(
-  snapshot: BarnDatabaseSnapshot
+  snapshot: WorkspaceSnapshot
 ): Promise<{ ok: boolean; skipped?: boolean; skippedHeavyZip?: boolean; reason?: string }> {
   if (!isOpfsSupported()) {
     return { ok: true, skipped: true };
@@ -1243,7 +1245,7 @@ export async function dumpRawRecordsToOpfsRecoveryBackup(params: {
   sourceDbName: string;
   reason: string;
   stores?: Record<string, unknown[]>;
-  salvagedSnapshot?: BarnDatabaseSnapshot | null;
+  salvagedSnapshot?: WorkspaceSnapshot | null;
 }): Promise<VaultBackupMetadata | null> {
   if (params.salvagedSnapshot) {
     try {
@@ -1284,7 +1286,7 @@ export async function dumpRawRecordsToOpfsRecoveryBackup(params: {
         schemaVersion: CURRENT_BACKUP_SCHEMA_VERSION,
         createdAtIso,
         createdByAppVersion: APP_SCHEMA_BUILD_TAG,
-        barnName: 'Raw Store Dump',
+        workspaceName: 'Raw Store Dump',
         animalCount: 0,
         photoCount: 0,
         speciesCount: 0,
@@ -1373,7 +1375,7 @@ export async function dumpIndexedDbDatabaseToOpfs(
     untrackDb = trackActiveIdbConnection(rescuedDb);
     const storeNames = Array.from(rescuedDb.objectStoreNames);
     const dumpedStores: Record<string, unknown[]> = {};
-    let salvagedSnapshot: BarnDatabaseSnapshot | null = null;
+    let salvagedSnapshot: WorkspaceSnapshot | null = null;
 
     if (storeNames.length > 0) {
       await new Promise<void>((resolve) => {
@@ -1391,17 +1393,17 @@ export async function dumpIndexedDbDatabaseToOpfs(
                 if (
                   row &&
                   typeof row === 'object' &&
-                  Array.isArray((row as BarnDatabaseSnapshot).animals) &&
-                  Array.isArray((row as BarnDatabaseSnapshot).speciesProfiles)
+                  Array.isArray((row as WorkspaceSnapshot).animals) &&
+                  Array.isArray((row as WorkspaceSnapshot).speciesProfiles)
                 ) {
-                  salvagedSnapshot = row as BarnDatabaseSnapshot;
+                  salvagedSnapshot = row as WorkspaceSnapshot;
                 } else if (
                   row &&
                   typeof row === 'object' &&
-                  (row as { snapshot?: BarnDatabaseSnapshot }).snapshot &&
-                  Array.isArray((row as { snapshot: BarnDatabaseSnapshot }).snapshot.animals)
+                  (row as { snapshot?: WorkspaceSnapshot }).snapshot &&
+                  Array.isArray((row as { snapshot: WorkspaceSnapshot }).snapshot.animals)
                 ) {
-                  salvagedSnapshot = (row as { snapshot: BarnDatabaseSnapshot }).snapshot;
+                  salvagedSnapshot = (row as { snapshot: WorkspaceSnapshot }).snapshot;
                 }
               }
               pending--;

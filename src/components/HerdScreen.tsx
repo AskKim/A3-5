@@ -70,8 +70,8 @@ import {
   addDaysIso,
   Animal,
   AnimalConflictKind,
-  BarnDatabaseSnapshot,
-  BarnSettings,
+  WorkspaceSnapshot,
+  WorkspaceSettings,
   CARE_LOG_TYPES,
   CareLog,
   CareLogType,
@@ -156,11 +156,11 @@ const WoolHarvestPanel = lazyNamedRoute<
 export const HERD_PAGE_SIZE = 50;
 
 interface HerdScreenProps {
-  snapshot: BarnDatabaseSnapshot;
+  snapshot: WorkspaceSnapshot;
   activeData: ActiveSpeciesData;
   allAnimals: Animal[];
   speciesProfiles: SpeciesProfile[];
-  settings: BarnSettings;
+  settings: WorkspaceSettings;
   selectedAnimalId: string | null;
   onSelectAnimal: (id: string | null) => void;
   onOpenPedigreeForAnimal: (id: string) => void;
@@ -204,7 +204,7 @@ interface HerdScreenProps {
   onDeleteArchivedHerdBundle?: (archiveKey: string) => Promise<void>;
   onOpenBench?: () => void;
   onCompareGrowthForAnimals?: (animalIds: string[]) => void;
-  onUpdateSettings?: (patch: Partial<BarnSettings>, options?: { silent?: boolean }) => void;
+  onUpdateSettings?: (patch: Partial<WorkspaceSettings>, options?: { silent?: boolean }) => void;
   onSaveWoolHarvest?: (
     draft: Omit<WoolHarvest, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
   ) => Promise<string | null> | void;
@@ -1601,7 +1601,7 @@ export function HerdScreen({
                         setPreviewDoc({
                           title: `Breeder Showcase — ${speciesProfile.name} For Sale`,
                           filename: buildBreederShowcaseFileName(
-                            settings.barnName,
+                            settings.workspaceName,
                             speciesProfile.name
                           ),
                           html: '',
@@ -2587,7 +2587,7 @@ export function HerdScreen({
                     setPreviewDoc({
                       title: `Breeder Showcase — ${speciesProfile.name} For Sale (${forSaleCount})`,
                       filename: buildBreederShowcaseFileName(
-                        settings.barnName,
+                        settings.workspaceName,
                         speciesProfile.name
                       ),
                       html: '',
@@ -3106,7 +3106,7 @@ export function HerdScreen({
             currencyCode={settings.currencyCode}
             optimizationPresetId={settings.imageOptimizationPreset}
             defaultBreederName={settings.breederName}
-            defaultOwnerName={settings.barnName}
+            defaultOwnerName={settings.workspaceName}
             opfsSupported={opfsSupported}
             autoOffloadRetiredToOpfs={Boolean(settings.autoOffloadRetiredToOpfs)}
             onSave={onSaveAnimal}
@@ -3217,7 +3217,7 @@ export function HerdScreen({
               ? familyPortraitPhotosByAnimalId
               : undefined,
         };
-        const showcaseSnapshot: BarnDatabaseSnapshot | null = previewDoc.isShowcase
+        const showcaseSnapshot: WorkspaceSnapshot | null = previewDoc.isShowcase
           ? {
               ...snapshot,
               animalPhotos: snapshot.animalPhotos.map((p) =>
@@ -3252,7 +3252,7 @@ export function HerdScreen({
                 isShareableCard && resolvedPedigreeSubject
                   ? buildShareablePedigreeCardFileName(resolvedPedigreeSubject)
                   : previewDoc.isShowcase
-                    ? buildBreederShowcaseFileName(settings.barnName, showcaseSpeciesFilter)
+                    ? buildBreederShowcaseFileName(settings.workspaceName, showcaseSpeciesFilter)
                     : previewDoc.filename
               }
               htmlContent={
@@ -3480,7 +3480,7 @@ export function HerdScreen({
           <PrintPreviewModal
             title={`Batch Print — ${getBatchPrintLayoutSpec(batchPrintOptions.layout).label} (${batchPrintSubjects.length} ${speciesProfile.name})`}
             filename={buildBatchPrintFileName(
-              settings.barnName,
+              settings.workspaceName,
               speciesProfile.name,
               batchPrintOptions.layout,
               batchPrintSubjects.length
@@ -3579,7 +3579,7 @@ function WeightTrendSvg({
   unit,
 }: {
   points: CareLog[];
-  unit: BarnSettings['preferredUnit'];
+  unit: WorkspaceSettings['preferredUnit'];
 }) {
   const width = 460;
   const height = 84;

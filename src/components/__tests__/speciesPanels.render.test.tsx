@@ -16,10 +16,10 @@ import { WoolHarvestPanel } from '../WoolHarvestPanel';
 import { MileageTaxPanel } from '../MileageTaxPanel';
 import { FounderAndHeritabilityPanel } from '../FounderAndHeritabilityPanel';
 import type { ActiveSpeciesData } from '../../hooks/useBarnStore';
-import type { BarnDatabaseSnapshot, WoolHarvest } from '../../domain/models';
+import type { WorkspaceSnapshot, WoolHarvest } from '../../domain/models';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 
-function activeDataFrom(snapshot: BarnDatabaseSnapshot, speciesName: string): ActiveSpeciesData {
+function activeDataFrom(snapshot: WorkspaceSnapshot, speciesName: string): ActiveSpeciesData {
   const speciesProfile =
     snapshot.speciesProfiles.find((profile) => profile.name === speciesName) ??
     snapshot.speciesProfiles[0];

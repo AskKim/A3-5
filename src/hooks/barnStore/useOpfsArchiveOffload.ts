@@ -17,7 +17,7 @@
  * chunk; tests inject a builder instead of running the real ZIP pipeline.
  */
 import { useCallback } from 'react';
-import type { BarnDatabaseSnapshot } from '../../domain/models';
+import type { WorkspaceSnapshot } from '../../domain/models';
 import { isOpfsSupported, saveOpfsHerdArchive } from '../../storage/opfsStorage';
 
 type BackupVaultModule = typeof import('../../domain/backupVault');
@@ -50,11 +50,11 @@ export interface OpfsOffloadResult {
 export interface OpfsArchiveOffloadDeps {
   notify: (message: string) => void;
   reportPersistenceFailure: (action: string, error: unknown) => void;
-  snapshotRef: { current: BarnDatabaseSnapshot | null };
+  snapshotRef: { current: WorkspaceSnapshot | null };
   /** Reads the adapter (not React state) so a queued offload never archives a stale barn. */
-  loadFreshSnapshot: () => Promise<BarnDatabaseSnapshot | null>;
-  hydrateSnapshotForExport: (snapshot: BarnDatabaseSnapshot) => Promise<BarnDatabaseSnapshot>;
-  replaceSnapshot: (snapshot: BarnDatabaseSnapshot) => Promise<void>;
+  loadFreshSnapshot: () => Promise<WorkspaceSnapshot | null>;
+  hydrateSnapshotForExport: (snapshot: WorkspaceSnapshot) => Promise<WorkspaceSnapshot>;
+  replaceSnapshot: (snapshot: WorkspaceSnapshot) => Promise<void>;
   clearPhotoCache: () => void;
   selectedAnimalId: string | null;
   pedigreeAnimalId: string | null;

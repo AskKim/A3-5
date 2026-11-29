@@ -546,9 +546,9 @@ export function normalizeDefaultPedigreeGenerations(
   return fallback;
 }
 
-export interface BarnSettings {
+export interface WorkspaceSettings {
   id: string;
-  barnName: string;
+  workspaceName: string;
   breederName: string;
   preferredUnit: WeightUnit;
   currencyCode?: string;
@@ -559,7 +559,7 @@ export interface BarnSettings {
   customColors?: CustomThemeColors;
   imageOptimizationPreset?: ImageOptimizationPresetId;
   showHomeSummaryGrid?: boolean;
-  barnNameOnboarded?: boolean;
+  workspaceNameOnboarded?: boolean;
   ignoredTaskIds?: string[];
   dismissedTaskGroupKeys?: Record<string, string | string[]>;
   dismissedMemoAlertSignatures?: Record<string, string>;
@@ -957,7 +957,7 @@ export interface BreedingRecord {
 /**
  * Scheduled barn chore or Master Task List cascaded task, strictly scoped to a `species`.
  */
-export interface BarnTask {
+export interface WorkspaceTask {
   id: string;
   species: string;
   title: string;
@@ -2180,14 +2180,14 @@ export interface JudgeExpense {
 /**
  * Complete in-memory snapshot of the unencrypted local database.
  */
-export interface BarnDatabaseSnapshot {
-  settings: BarnSettings;
+export interface WorkspaceSnapshot {
+  settings: WorkspaceSettings;
   speciesProfiles: SpeciesProfile[];
   animals: Animal[];
   animalPhotos: AnimalPhoto[];
   cages: CageLocation[];
   breedings: BreedingRecord[];
-  tasks: BarnTask[];
+  tasks: WorkspaceTask[];
   careLogs: CareLog[];
   shows: ShowEvent[];
   feedBatches: FeedBatch[];
@@ -2581,18 +2581,18 @@ export const applySpeciesNamePrefix = applyAnimalNamePrefix;
  */
 export function resolveSpeciesWeightUnit(
   speciesOrProfile: Pick<SpeciesProfile, 'preferredUnit'> | string | undefined,
-  settings: Pick<BarnSettings, 'preferredUnit'>,
+  settings: Pick<WorkspaceSettings, 'preferredUnit'>,
   configuredProfiles?: SpeciesProfile[]
 ): WeightUnit {
-  const barnFallback = normalizeWeightUnit(settings.preferredUnit, 'lbs_oz');
-  if (!speciesOrProfile) return barnFallback;
+  const workspaceFallback = normalizeWeightUnit(settings.preferredUnit, 'lbs_oz');
+  if (!speciesOrProfile) return workspaceFallback;
   if (typeof speciesOrProfile === 'string') {
     const match = configuredProfiles?.find((sp) => isSameSpecies(sp.name, speciesOrProfile));
-    return match?.preferredUnit ? normalizeWeightUnit(match.preferredUnit, barnFallback) : barnFallback;
+    return match?.preferredUnit ? normalizeWeightUnit(match.preferredUnit, workspaceFallback) : workspaceFallback;
   }
   return speciesOrProfile.preferredUnit
-    ? normalizeWeightUnit(speciesOrProfile.preferredUnit, barnFallback)
-    : barnFallback;
+    ? normalizeWeightUnit(speciesOrProfile.preferredUnit, workspaceFallback)
+    : workspaceFallback;
 }
 
 /**
@@ -3239,11 +3239,11 @@ export const CURRENT_BACKUP_SCHEMA_VERSION = 6;
 export const APP_SCHEMA_BUILD_TAG = 'pedigree-v6';
 
 /** Minimal settings used when storage cannot be read. */
-export function buildEmptyFallbackSettings(): BarnSettings {
+export function buildEmptyFallbackSettings(): WorkspaceSettings {
   const ts = nowIsoUtc();
   return {
     id: 'barn_settings',
-    barnName: 'My Barn',
+    workspaceName: 'My Barn',
     breederName: '',
     preferredUnit: 'lbs_oz',
     currencyCode: 'USD',
@@ -3253,7 +3253,7 @@ export function buildEmptyFallbackSettings(): BarnSettings {
     themeMode: 'dark',
     imageOptimizationPreset: 'balanced',
     showHomeSummaryGrid: true,
-    barnNameOnboarded: false,
+    workspaceNameOnboarded: false,
     ignoredTaskIds: [],
     dismissedTaskGroupKeys: {},
     dismissedMemoAlertSignatures: {},
@@ -3266,7 +3266,7 @@ export function buildEmptyFallbackSettings(): BarnSettings {
 }
 
 /** Empty snapshot with fallback settings and the preset species only. */
-export function buildEmptyShellSnapshot(): BarnDatabaseSnapshot {
+export function buildEmptyShellSnapshot(): WorkspaceSnapshot {
   const ts = nowIsoUtc();
   return {
     settings: buildEmptyFallbackSettings(),
@@ -3312,7 +3312,7 @@ export function isSampleTestingId(id: string | undefined | null): boolean {
  * (including any photos, care logs, or chores attached to seeded animals/breedings).
  */
 export function countSpeciesTestingRecords(
-  snapshot: BarnDatabaseSnapshot,
+  snapshot: WorkspaceSnapshot,
   speciesName: string
 ): number {
   const seedAnimalIds = new Set(
@@ -3425,7 +3425,7 @@ export function countSpeciesTestingRecords(
  * Counts all records scoped to `speciesName`.
  */
 export function countAllSpeciesRecords(
-  snapshot: BarnDatabaseSnapshot,
+  snapshot: WorkspaceSnapshot,
   speciesName: string
 ): number {
   const animals = snapshot.animals.filter((a) => isSameSpecies(a.species, speciesName)).length;
@@ -3510,7 +3510,7 @@ export function countAllSpeciesRecords(
  * strictly complementary to `countSpeciesTestingRecords`.
  */
 export function countSpeciesNonTestingRecords(
-  snapshot: BarnDatabaseSnapshot,
+  snapshot: WorkspaceSnapshot,
   speciesName: string
 ): number {
   return Math.max(

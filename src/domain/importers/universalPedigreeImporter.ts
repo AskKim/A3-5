@@ -25,7 +25,7 @@ import { parseGenotypeString } from '../geneticsEngine';
 import { sanitizePlainText, sanitizeSingleLineText, slugifySegment } from '../inputSanitization';
 import {
   Animal,
-  BarnDatabaseSnapshot,
+  WorkspaceSnapshot,
   BiologicalSex,
   isAnimalArchived,
   isSameSpecies,
@@ -718,7 +718,7 @@ export const UniversalPedigreeImporter: PlatformImporter = {
 
   parse(
     inputs: RawArchiveInput[],
-    existingSnapshot: BarnDatabaseSnapshot,
+    existingSnapshot: WorkspaceSnapshot,
     options: ImporterRunOptions
   ): PlatformImportPreview {
     const ts = nowIsoUtc();

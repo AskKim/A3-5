@@ -12,7 +12,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ClientCrmScreen } from '../ClientCrmScreen';
 import type { ActiveSpeciesData } from '../../hooks/useBarnStore';
-import type { BarnDatabaseSnapshot } from '../../domain/models';
+import type { WorkspaceSnapshot } from '../../domain/models';
 import { todayDateIso } from '../../domain/models';
 import { parseBarnBackupJson } from '../../domain/syncAndExports';
 import { makeAnimal, makeSettings, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
@@ -28,7 +28,7 @@ vi.mock('../../utils/webFileActions', async (importOriginal) => {
 
 const TODAY = todayDateIso();
 
-function crmSnapshot(): BarnDatabaseSnapshot {
+function crmSnapshot(): WorkspaceSnapshot {
   const raw = {
     settings: makeSettings(),
     speciesProfiles: [makeSpeciesProfile('Rabbit')],
@@ -120,7 +120,7 @@ function crmSnapshot(): BarnDatabaseSnapshot {
   return parseBarnBackupJson(JSON.stringify(raw), makeSettings());
 }
 
-function activeDataFrom(snapshot: BarnDatabaseSnapshot): ActiveSpeciesData {
+function activeDataFrom(snapshot: WorkspaceSnapshot): ActiveSpeciesData {
   const animals = snapshot.animals;
   return {
     speciesProfile: snapshot.speciesProfiles[0],

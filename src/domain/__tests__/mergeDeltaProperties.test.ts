@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { BarnDatabaseSnapshot } from '../models';
+import type { WorkspaceSnapshot } from '../models';
 import { diffSnapshotsToSyncOperations, mergeDeltaOperations } from '../syncOutbox';
 import { makeAnimal, makeEmptySnapshot } from './testFixtures';
 
@@ -20,7 +20,7 @@ const makeRng = (seed: number) => {
 
 const SEEDS = [1, 7, 42, 1234, 99991];
 
-const buildSnapshot = (rand: () => number, suffix: string, count: number): BarnDatabaseSnapshot =>
+const buildSnapshot = (rand: () => number, suffix: string, count: number): WorkspaceSnapshot =>
   makeEmptySnapshot({
     animals: Array.from({ length: count }, (_, index) =>
       makeAnimal(`a${index}`, {
@@ -32,8 +32,8 @@ const buildSnapshot = (rand: () => number, suffix: string, count: number): BarnD
   });
 
 const opsBetween = (
-  previous: BarnDatabaseSnapshot,
-  next: BarnDatabaseSnapshot,
+  previous: WorkspaceSnapshot,
+  next: WorkspaceSnapshot,
   deviceId: string,
   counterStart: number
 ) => {

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { BarnDatabaseSnapshot } from '../../domain/models';
+import type { WorkspaceSnapshot } from '../../domain/models';
 import type { SyncConflictEntry } from '../../domain/syncOutbox';
 import type { SyncConflictResolutionDeps } from '../barnStore/useSyncConflictResolution';
 import { resolveAllSyncConflictsAction } from '../barnStore/useSyncConflictResolution';
@@ -22,8 +22,8 @@ const conflict = (id: string, resolved = false): SyncConflictEntry =>
   }) as SyncConflictEntry;
 
 function makeDeps(conflicts: SyncConflictEntry[]) {
-  const snapshot = { animals: [] } as unknown as BarnDatabaseSnapshot;
-  const nextSnapshot = { animals: [], replaced: true } as unknown as BarnDatabaseSnapshot;
+  const snapshot = { animals: [] } as unknown as WorkspaceSnapshot;
+  const nextSnapshot = { animals: [], replaced: true } as unknown as WorkspaceSnapshot;
   const mergedOperations = [{ op_id: 'merged' }];
   const createOperation = vi.fn((args: Record<string, unknown>) => ({ op_id: `op-${args.entityUuid}` }));
   const mergeOperations = vi.fn(() => ({ nextSnapshot, mergedOperations }));

@@ -38,7 +38,7 @@ describe('alternativeCertificates — Pet-Sale Birth Cert & Breeding Certificate
       breederName: 'SecretBreederLLC',
     });
     const settings = makeSettings({
-      barnName: 'HiddenAcresPhone555-999-0000',
+      workspaceName: 'HiddenAcresPhone555-999-0000',
       breederName: 'breeder@secret.example',
       breederLogoDataUrl: 'data:image/png;base64,AAAA',
     });
@@ -127,7 +127,7 @@ describe('alternativeCertificates — Pet-Sale Birth Cert & Breeding Certificate
       sire,
       dam,
       makeSpeciesProfile('Rabbit'),
-      makeSettings({ barnName: 'Meadowbrook Rabbitry', currencyCode: 'USD' }),
+      makeSettings({ workspaceName: 'Meadowbrook Rabbitry', currencyCode: 'USD' }),
       {
         breederContactLine: 'contact@meadowbrook.example · (555) 123-4567',
         serviceNotes: 'Witnessed service <verified>',

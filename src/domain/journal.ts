@@ -340,14 +340,14 @@ export function summarizeJournalStats(entries: JournalEntry[]): JournalStatsSumm
 
 export function exportJournalMarkdown(
   entries: JournalEntry[],
-  barnName: string,
+  workspaceName: string,
   speciesName: string,
   animals: Animal[] = []
 ): string {
   const animalById = new Map(animals.map((a) => [a.id, a]));
   const sorted = [...entries].sort((a, b) => b.entryDateIso.localeCompare(a.entryDateIso));
   const lines: string[] = [
-    `# ${barnName || 'Barn'} — ${speciesName} Personal Journal`,
+    `# ${workspaceName || 'Barn'} — ${speciesName} Personal Journal`,
     '',
     `Exported: ${formatReadableDate(todayDateIso())} (${sorted.length} entries)`,
     '',
@@ -426,7 +426,7 @@ export function exportJournalCsv(
 
 export function generateJournalHtml(params: {
   entries: JournalEntry[];
-  barnName: string;
+  workspaceName: string;
   breederName: string;
   speciesName: string;
   animals?: Animal[];
@@ -470,7 +470,7 @@ export function generateJournalHtml(params: {
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<title>${escapeSafeHtml(params.barnName)} — ${escapeSafeHtml(params.speciesName)} Personal Journal</title>
+<title>${escapeSafeHtml(params.workspaceName)} — ${escapeSafeHtml(params.speciesName)} Personal Journal</title>
 <style>
   body { font-family: Georgia, "Times New Roman", serif; color: #1c1917; margin: 28px; line-height: 1.5; }
   h1 { font-size: 22px; margin: 0 0 4px 0; }
@@ -486,7 +486,7 @@ export function generateJournalHtml(params: {
 </style>
 </head>
 <body>
-  <h1>${escapeSafeHtml(params.barnName || 'Barn')} — ${escapeSafeHtml(params.speciesName)} Personal Journal</h1>
+  <h1>${escapeSafeHtml(params.workspaceName || 'Barn')} — ${escapeSafeHtml(params.speciesName)} Personal Journal</h1>
   <div class="meta">
     Entries: <strong>${sorted.length}</strong> ·
     Keeper: <strong>${escapeSafeHtml(params.breederName || '—')}</strong> ·

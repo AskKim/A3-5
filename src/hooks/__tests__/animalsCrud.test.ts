@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { AnimalSaveDraft } from '../../domain/animalConflicts';
-import type { Animal, BarnDatabaseSnapshot } from '../../domain/models';
+import type { Animal, WorkspaceSnapshot } from '../../domain/models';
 import {
   archiveAnimalsAction,
   deleteAnimalAction,
@@ -31,7 +31,7 @@ const snapshotOf = (animals: Animal[], settings: Record<string, unknown> = {}) =
     animals,
     animalPhotos: [{ id: 'p1', animalId: 'a1' }],
     settings: { autoOffloadRetiredToOpfs: false, ...settings },
-  } as unknown as BarnDatabaseSnapshot);
+  } as unknown as WorkspaceSnapshot);
 
 function makeDeps(over: Partial<AnimalsCrudDeps> = {}) {
   const calls: string[] = [];

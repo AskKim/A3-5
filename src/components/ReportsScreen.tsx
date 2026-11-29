@@ -39,7 +39,7 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import {
-  BarnDatabaseSnapshot,
+  WorkspaceSnapshot,
   isAnimalActive,
   isSameSpecies,
   SpeciesProfile,
@@ -74,7 +74,7 @@ const REPORT_ICON_MAP: Record<ReportIconKey, LucideIcon> = {
 };
 
 interface ReportsScreenProps {
-  snapshot: BarnDatabaseSnapshot;
+  snapshot: WorkspaceSnapshot;
   activeSpeciesName: string;
   speciesProfiles: SpeciesProfile[];
   onSelectSpecies?: (speciesName: string) => void;
@@ -255,7 +255,7 @@ export function ReportsScreen({
         ? { ...activeReport, rows: displayedRows }
         : activeReport;
     const csv = exportReportToCsv(reportForExport);
-    const filename = buildReportFileName(reportForExport, 'csv', snapshot.settings.barnName);
+    const filename = buildReportFileName(reportForExport, 'csv', snapshot.settings.workspaceName);
     try {
       await downloadTextFile(filename, csv, 'text/csv');
     } catch {
@@ -270,7 +270,7 @@ export function ReportsScreen({
         ? { ...activeReport, rows: displayedRows }
         : activeReport;
     const html = buildPrintableReportHtml(reportForPrint, snapshot.settings);
-    const filename = buildReportFileName(reportForPrint, 'htm', snapshot.settings.barnName);
+    const filename = buildReportFileName(reportForPrint, 'htm', snapshot.settings.workspaceName);
     setPrintPreview({
       title: `${reportForPrint.speciesName} — ${reportForPrint.title}`,
       filename,

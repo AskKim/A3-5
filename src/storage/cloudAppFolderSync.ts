@@ -43,7 +43,7 @@ import {
 } from '../domain/cloudAppFolderSync';
 import type { DeviceCapabilityTierNumber } from '../domain/deviceCapability';
 import { isValidSyncOperation } from '../domain/inputSanitization';
-import { BarnDatabaseSnapshot } from '../domain/models';
+import { WorkspaceSnapshot } from '../domain/models';
 import { SyncOperation } from '../domain/syncOutbox';
 import { isDocumentHidden } from './backgroundFreezeCoordinator';
 import { emitAsyncErrorToast, logDiagnosticEvent } from './crashLogger';
@@ -768,7 +768,7 @@ export interface RunCloudAppFolderSyncParams {
   trigger: 'auto_background' | 'manual';
   deviceId: string;
   loadLocalSyncOperations: () => Promise<SyncOperation[]>;
-  getSnapshotForRollingBackup: () => Promise<BarnDatabaseSnapshot | null>;
+  getSnapshotForRollingBackup: () => Promise<WorkspaceSnapshot | null>;
   onMergeRemoteOperations: (ops: SyncOperation[]) => Promise<void>;
   uploadRollingBackup?: boolean;
   transport?: CloudSyncTransport;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Animal, AnimalPhoto, BarnDatabaseSnapshot } from '../models';
+import type { Animal, AnimalPhoto, WorkspaceSnapshot } from '../models';
 import { computeSnapshotChecksum } from '../snapshotChecksum';
 
 const animal = (id: string, name: string, rev = 1): Animal =>
@@ -8,7 +8,7 @@ const animal = (id: string, name: string, rev = 1): Animal =>
 const photo = (id: string, dataUrl: string): AnimalPhoto =>
   ({ id, animalId: 'a1', species: 'Sheep', dataUrl, thumbnailDataUrl: 'thumb' }) as AnimalPhoto;
 
-const snapshot = (over: Partial<BarnDatabaseSnapshot> = {}): BarnDatabaseSnapshot =>
+const snapshot = (over: Partial<WorkspaceSnapshot> = {}): WorkspaceSnapshot =>
   ({
     settings: { defaultSpecies: 'Sheep' },
     speciesProfiles: [],
@@ -22,7 +22,7 @@ const snapshot = (over: Partial<BarnDatabaseSnapshot> = {}): BarnDatabaseSnapsho
     feedBatches: [],
     feedAllocations: [],
     ...over,
-  }) as unknown as BarnDatabaseSnapshot;
+  }) as unknown as WorkspaceSnapshot;
 
 describe('computeSnapshotChecksum', () => {
   it('ignores photo payload differences between a full read and a lightweight read', () => {

@@ -17,10 +17,10 @@ import {
   Animal,
   AnimalPhoto,
   AnimalReservation,
-  BarnDatabaseSnapshot,
+  WorkspaceSnapshot,
   JournalEntry,
-  BarnSettings,
-  BarnTask,
+  WorkspaceSettings,
+  WorkspaceTask,
   BreedingRecord,
   CageLocation,
   CareLog,
@@ -60,10 +60,10 @@ export interface StorageAdapter {
   readonly engineName: string;
 
   /** Initializes tables and seeds starter multi-species sample data on first launch if empty. */
-  initialize(options?: SnapshotLoadOptions): Promise<BarnDatabaseSnapshot>;
+  initialize(options?: SnapshotLoadOptions): Promise<WorkspaceSnapshot>;
 
   /** Reads the complete current database snapshot from local storage. */
-  loadSnapshot(options?: SnapshotLoadOptions): Promise<BarnDatabaseSnapshot>;
+  loadSnapshot(options?: SnapshotLoadOptions): Promise<WorkspaceSnapshot>;
 
   /** Loads the full-resolution base64 `dataUrl` for a single photo on demand. */
   loadAnimalPhotoDataUrl?(photoId: string): Promise<string | null>;
@@ -90,10 +90,10 @@ export interface StorageAdapter {
   queryPedigreeBranchAncestorsExist?(animalIds: string[]): Promise<Record<string, boolean>>;
 
   /** Replaces the entire local database with a new snapshot (used for Backup Import / Merge / Seed). */
-  replaceSnapshot(snapshot: BarnDatabaseSnapshot): Promise<void>;
+  replaceSnapshot(snapshot: WorkspaceSnapshot): Promise<void>;
 
-  /** Persists global BarnSettings. */
-  saveSettings(settings: BarnSettings): Promise<void>;
+  /** Persists global WorkspaceSettings. */
+  saveSettings(settings: WorkspaceSettings): Promise<void>;
 
   /** Upserts or deletes a SpeciesProfile (or batch-updates card sort order). */
   saveSpeciesProfile(profile: SpeciesProfile): Promise<void>;
@@ -119,9 +119,9 @@ export interface StorageAdapter {
   saveBreeding(breeding: BreedingRecord): Promise<void>;
   deleteBreeding(id: string): Promise<void>;
 
-  /** Upserts or deletes BarnTask records (single or batch for Master Task List cascading). */
-  saveTask(task: BarnTask): Promise<void>;
-  saveTasksBatch(tasks: BarnTask[]): Promise<void>;
+  /** Upserts or deletes WorkspaceTask records (single or batch for Master Task List cascading). */
+  saveTask(task: WorkspaceTask): Promise<void>;
+  saveTasksBatch(tasks: WorkspaceTask[]): Promise<void>;
   deleteTask(id: string): Promise<void>;
   deleteTasksBatch(ids: string[]): Promise<void>;
 
@@ -205,16 +205,16 @@ export interface StorageAdapter {
   exportRawSqliteBytes(): Promise<Uint8Array | null>;
 
   /** Inspects a `.sqlite` binary database without modifying or closing the active local database. */
-  inspectRawSqliteBytes?(bytes: Uint8Array, options?: SnapshotLoadOptions): Promise<BarnDatabaseSnapshot>;
+  inspectRawSqliteBytes?(bytes: Uint8Array, options?: SnapshotLoadOptions): Promise<WorkspaceSnapshot>;
 
   /** Imports a raw unencrypted `.sqlite` binary database file and persists it locally. */
-  importRawSqliteBytes(bytes: Uint8Array, options?: SnapshotLoadOptions): Promise<BarnDatabaseSnapshot>;
+  importRawSqliteBytes(bytes: Uint8Array, options?: SnapshotLoadOptions): Promise<WorkspaceSnapshot>;
 
   /** Closes and cleanly re-opens the local database connection without losing saved records. */
-  resetConnection?(options?: SnapshotLoadOptions): Promise<BarnDatabaseSnapshot>;
+  resetConnection?(options?: SnapshotLoadOptions): Promise<WorkspaceSnapshot>;
 
   /** Purges and rebuilds a corrupted primary IndexedDB/SQLite store cleanly from starter schema. */
-  rebuildCleanDatabase?(options?: SnapshotLoadOptions): Promise<BarnDatabaseSnapshot>;
+  rebuildCleanDatabase?(options?: SnapshotLoadOptions): Promise<WorkspaceSnapshot>;
 
   /** Checks persisted storage epoch and reloads internal state if another tab wrote newer changes. */
   syncFromPersistedStorageIfStale?(): Promise<boolean>;

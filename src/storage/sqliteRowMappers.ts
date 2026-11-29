@@ -20,8 +20,8 @@ import {
   AnimalPhoto,
   AnimalReservation,
   JournalEntry,
-  BarnSettings,
-  BarnTask,
+  WorkspaceSettings,
+  WorkspaceTask,
   BreedingRecord,
   BreedingStatus,
   CageLocation,
@@ -192,11 +192,11 @@ export function createSqliteRowMapperContext(
 export function mapSettingsRow(
   sRow: Record<string, unknown> | undefined,
   ctx: SqliteRowMapperContext
-): BarnSettings {
+): WorkspaceSettings {
   if (!sRow) {
     return {
       id: 'barn_settings',
-      barnName: 'Copper Creek Barn',
+      workspaceName: 'Copper Creek Barn',
       breederName: '',
       preferredUnit: 'lbs_oz',
       currencyCode: 'USD',
@@ -206,7 +206,7 @@ export function mapSettingsRow(
       themeMode: 'dark',
       imageOptimizationPreset: 'balanced',
       showHomeSummaryGrid: true,
-      barnNameOnboarded: false,
+      workspaceNameOnboarded: false,
       ignoredTaskIds: [],
       dismissedTaskGroupKeys: {},
       dismissedMemoAlertSignatures: {},
@@ -233,7 +233,7 @@ export function mapSettingsRow(
 
   return {
     id: String(sRow.id),
-    barnName: String(sRow.barn_name),
+    workspaceName: String(sRow.barn_name),
     breederName: String(sRow.breeder_name),
     preferredUnit: normalizeWeightUnit(sRow.preferred_unit, 'lbs_oz'),
     currencyCode: normalizeCurrencyCode(sRow.currency_code, 'USD'),
@@ -258,8 +258,10 @@ export function mapSettingsRow(
       typeof extraSettings.showHomeSummaryGrid === 'boolean'
         ? extraSettings.showHomeSummaryGrid
         : true,
-    barnNameOnboarded:
-      typeof extraSettings.barnNameOnboarded === 'boolean'
+    workspaceNameOnboarded:
+      typeof extraSettings.workspaceNameOnboarded === 'boolean'
+        ? extraSettings.workspaceNameOnboarded
+        : typeof extraSettings.barnNameOnboarded === 'boolean'
         ? extraSettings.barnNameOnboarded
         : false,
     ignoredTaskIds: ctx.safeArray<string>(extraSettings.ignoredTaskIds),
@@ -276,7 +278,7 @@ export function mapSettingsRow(
     speciesHubBlockOrder:
       extraSettings.speciesHubBlockOrder &&
       typeof extraSettings.speciesHubBlockOrder === 'object'
-        ? (extraSettings.speciesHubBlockOrder as BarnSettings['speciesHubBlockOrder'])
+        ? (extraSettings.speciesHubBlockOrder as WorkspaceSettings['speciesHubBlockOrder'])
         : {},
     includePhotoOnPedigree: Boolean(extraSettings.includePhotoOnPedigree),
     breederLogoDataUrl:
@@ -319,7 +321,7 @@ export function mapSettingsRow(
     weatherForecast: normalizeWeatherForecastSettings(extraSettings.weatherForecast),
     lastBackupMeta:
       extraSettings.lastBackupMeta && typeof extraSettings.lastBackupMeta === 'object'
-        ? (extraSettings.lastBackupMeta as BarnSettings['lastBackupMeta'])
+        ? (extraSettings.lastBackupMeta as WorkspaceSettings['lastBackupMeta'])
         : undefined,
     backupReminderSnoozedUntilMs:
       typeof extraSettings.backupReminderSnoozedUntilMs === 'number' &&
@@ -607,7 +609,7 @@ export function mapBreedingRow(
   };
 }
 
-export function mapTaskRow(r: Record<string, unknown>): BarnTask {
+export function mapTaskRow(r: Record<string, unknown>): WorkspaceTask {
   return {
     id: String(r.id),
     species: String(r.species),

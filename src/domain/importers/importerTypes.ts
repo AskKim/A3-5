@@ -15,8 +15,8 @@
 
 import {
   Animal,
-  BarnDatabaseSnapshot,
-  BarnTask,
+  WorkspaceSnapshot,
+  WorkspaceTask,
   BreedingRecord,
   CageLocation,
   CareLog,
@@ -194,7 +194,7 @@ export interface PlatformImportPreview {
   placeholderAncestorsCreated: number;
   cages: CageLocation[];
   breedings: BreedingRecord[];
-  tasks: BarnTask[];
+  tasks: WorkspaceTask[];
   careLogs: CareLog[];
   shows: ShowEvent[];
   /**
@@ -215,7 +215,7 @@ export interface PlatformImportPreview {
 }
 
 export type PlatformImporter = GenericPlatformImporter<
-  BarnDatabaseSnapshot,
+  WorkspaceSnapshot,
   ImporterRunOptions,
   PlatformImportPreview
 >;

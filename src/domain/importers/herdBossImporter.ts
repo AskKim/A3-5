@@ -19,8 +19,8 @@ import {
   addDaysIso,
   Animal,
   AnimalStatus,
-  BarnDatabaseSnapshot,
-  BarnTask,
+  WorkspaceSnapshot,
+  WorkspaceTask,
   BiologicalSex,
   BreedingRecord,
   BreedingStatus,
@@ -848,7 +848,7 @@ export const HerdBossImporter: PlatformImporter = {
 
   parse(
     inputs: RawArchiveInput[],
-    existingSnapshot: BarnDatabaseSnapshot,
+    existingSnapshot: WorkspaceSnapshot,
     options: ImporterRunOptions
   ): PlatformImportPreview {
     const ts = nowIsoUtc();
@@ -1029,7 +1029,7 @@ export const HerdBossImporter: PlatformImporter = {
     const cagesByKey = new Map<string, CageLocation>();
     const breedings: BreedingRecord[] = [];
     const careLogs: CareLog[] = [];
-    const tasks: BarnTask[] = [];
+    const tasks: WorkspaceTask[] = [];
     const shows: ShowEvent[] = [];
 
     const registerLookupToken = (
@@ -1368,7 +1368,7 @@ export const HerdBossImporter: PlatformImporter = {
         }
 
         const ownerName =
-          rawOwner || (preexistingMatch ? '' : existingSnapshot.settings.barnName);
+          rawOwner || (preexistingMatch ? '' : existingSnapshot.settings.workspaceName);
 
         const hasExplicitStatusSignal = Boolean(
           rawStatus || soldDate || deathDate || refFlag || archivedFlag || activeFlag

@@ -124,8 +124,8 @@ describe('SettingsAndSyncScreen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save Barn Preferences' }));
 
     expect(onUpdateSettings).toHaveBeenCalled();
-    const [patch] = onUpdateSettings.mock.calls[0] as [{ barnName?: string }];
-    expect(patch.barnName).toBe('Willow Bend Barn');
+    const [patch] = onUpdateSettings.mock.calls[0] as [{ workspaceName?: string }];
+    expect(patch.workspaceName).toBe('Willow Bend Barn');
   });
 
   it('consumes the add-species request handed in by the shell', () => {

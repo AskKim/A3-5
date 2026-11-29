@@ -12,7 +12,7 @@ import {
 } from '../calendarExport';
 import {
   Animal,
-  BarnTask,
+  WorkspaceTask,
   BreedingRecord,
   DEFAULT_CALENDAR_SYNC_SETTINGS,
   normalizeCalendarSyncSettings,
@@ -20,7 +20,7 @@ import {
   stripAnimalNamePrefix,
 } from '../models';
 
-function makeTask(overrides: Partial<BarnTask> = {}): BarnTask {
+function makeTask(overrides: Partial<WorkspaceTask> = {}): WorkspaceTask {
   return {
     id: 'task-1',
     species: 'Rabbit',

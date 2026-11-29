@@ -11,7 +11,7 @@
  */
 
 import {
-  BarnDatabaseSnapshot,
+  WorkspaceSnapshot,
   isSampleTestingId,
   nowEpochMs,
   PREDEFINED_SPECIES_PRESETS,
@@ -87,7 +87,7 @@ export function formatRelativeBackupAge(
 /**
  * Scans all barn collections and settings to find the newest ISO-8601 `updatedAt` timestamp.
  */
-export function getLatestSnapshotTimestamp(snapshot: BarnDatabaseSnapshot): string {
+export function getLatestSnapshotTimestamp(snapshot: WorkspaceSnapshot): string {
   let latest = snapshot.settings.updatedAt || '';
   const checkItems = (items: Array<{ updatedAt?: string }> | undefined) => {
     if (!items) return;
@@ -126,7 +126,7 @@ export function getLatestSnapshotTimestamp(snapshot: BarnDatabaseSnapshot): stri
  * Returns `true` when the user has non-sample livestock records, photos, custom species,
  * or a personalized barn/breeder setup worth backing up proactively.
  */
-export function hasNonTestingBarnData(snapshot: BarnDatabaseSnapshot): boolean {
+export function hasNonTestingBarnData(snapshot: WorkspaceSnapshot): boolean {
   const hasRealAnimals = snapshot.animals.some((a) => !isSampleTestingId(a.id));
   const hasPhotos = (snapshot.animalPhotos ?? []).length > 0;
   const hasRealBreedings = snapshot.breedings.some((b) => !isSampleTestingId(b.id));
@@ -187,7 +187,7 @@ export function hasNonTestingBarnData(snapshot: BarnDatabaseSnapshot): boolean {
  * reminder banner should be surfaced outside Settings.
  */
 export function evaluateBackupStatus(
-  snapshot: BarnDatabaseSnapshot,
+  snapshot: WorkspaceSnapshot,
   lastBackup: LastBackupMeta | null,
   nowMs: number = nowEpochMs(),
   snoozedUntilMs: number = 0,

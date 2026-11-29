@@ -13,7 +13,7 @@
  * React renderer; the sub-hook only creates the cache once and supplies callback identity.
  */
 import { useCallback, useRef, useState, type MutableRefObject } from 'react';
-import type { BarnDatabaseSnapshot } from '../../domain/models';
+import type { WorkspaceSnapshot } from '../../domain/models';
 import { detectCurrentDeviceCapability } from '../../storage/deviceCapabilityDetector';
 import { BoundedPhotoDataCache } from '../../storage/photoHydration';
 import type { StorageAdapter } from '../../storage/storageAdapter';
@@ -51,15 +51,15 @@ export function clearPhotoCache(photoCacheRef: MutableRefObject<BoundedPhotoData
 
 export interface PhotoCacheDeps {
   adapterRef: MutableRefObject<StorageAdapter | null>;
-  snapshotRef: MutableRefObject<BarnDatabaseSnapshot | null>;
+  snapshotRef: MutableRefObject<WorkspaceSnapshot | null>;
   /** Live snapshot state; the single-photo loader closes over it exactly as the hook did. */
-  snapshot: BarnDatabaseSnapshot | null;
+  snapshot: WorkspaceSnapshot | null;
 }
 
 export async function loadAnimalPhotoDataUrlWith(
   cache: BoundedPhotoDataCache,
   adapterRef: MutableRefObject<StorageAdapter | null>,
-  snapshot: BarnDatabaseSnapshot | null,
+  snapshot: WorkspaceSnapshot | null,
   photoId: string
 ): Promise<string | null> {
   if (!photoId) return null;
@@ -81,7 +81,7 @@ export async function loadAnimalPhotoDataUrlWith(
 export async function loadAnimalPhotoDataUrlsBatchWith(
   cache: BoundedPhotoDataCache | null,
   adapterRef: MutableRefObject<StorageAdapter | null>,
-  snapshotRef: MutableRefObject<BarnDatabaseSnapshot | null>,
+  snapshotRef: MutableRefObject<WorkspaceSnapshot | null>,
   photoIds: string[]
 ): Promise<Record<string, string>> {
   const uniqueIds = Array.from(new Set(photoIds.filter((id) => Boolean(id)))).slice(0, 60);
@@ -134,7 +134,7 @@ export async function loadAnimalPhotoDataUrlsBatchWith(
 export async function loadFeedBatchTagPhotoDataUrlWith(
   cache: BoundedPhotoDataCache | null,
   adapterRef: MutableRefObject<StorageAdapter | null>,
-  snapshotRef: MutableRefObject<BarnDatabaseSnapshot | null>,
+  snapshotRef: MutableRefObject<WorkspaceSnapshot | null>,
   batchId: string
 ): Promise<string | null> {
   if (!batchId) return null;
@@ -157,7 +157,7 @@ export async function loadFeedBatchTagPhotoDataUrlWith(
 export async function loadLedgerEntryReceiptPhotoDataUrlWith(
   cache: BoundedPhotoDataCache | null,
   adapterRef: MutableRefObject<StorageAdapter | null>,
-  snapshotRef: MutableRefObject<BarnDatabaseSnapshot | null>,
+  snapshotRef: MutableRefObject<WorkspaceSnapshot | null>,
   entryId: string
 ): Promise<string | null> {
   if (!entryId) return null;

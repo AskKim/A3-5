@@ -93,7 +93,7 @@ describe('breederShowcase — Zero-Server Breeder Showcase & For-Sale Catalog Ex
 
     const snapshot = makeEmptySnapshot({
       settings: makeSettings({
-        barnName: 'Briar Patch Homestead',
+        workspaceName: 'Briar Patch Homestead',
         breederName: 'Meadowbrook Breeder',
         breederEmail: 'sales@briarpatch.example',
         breederPhone: '(555) 234-5678',
@@ -364,7 +364,7 @@ describe('breederShowcase — Zero-Server Breeder Showcase & For-Sale Catalog Ex
 
     const snapshot = makeEmptySnapshot({
       settings: makeSettings({
-        barnName: '<script>evilBarn()</script> Ranch',
+        workspaceName: '<script>evilBarn()</script> Ranch',
         breederWebsite: 'javascript:alert(99)',
         breederLogoDataUrl: 'data:image/svg+xml;base64,PHN2Zz48c2NyaXB0Lz48L3N2Zz4=',
       }),

@@ -133,7 +133,7 @@ describe('journal — tag hygiene, rich notes, full-text search, grouping & expo
 
     const html = generateJournalHtml({
       entries,
-      barnName: 'Meadowbrook <Barn>',
+      workspaceName: 'Meadowbrook <Barn>',
       breederName: 'Breeder',
       speciesName: 'Rabbit',
       animals: [doe],

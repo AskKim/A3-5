@@ -17,7 +17,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PedigreeScreen } from '../PedigreeScreen';
 import type { ActiveSpeciesData } from '../../hooks/useBarnStore';
-import type { Animal, BarnDatabaseSnapshot, PedigreeGenerationDepth } from '../../domain/models';
+import type { Animal, WorkspaceSnapshot, PedigreeGenerationDepth } from '../../domain/models';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 
 vi.mock('../FounderAndHeritabilityPanel', () => ({

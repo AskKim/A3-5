@@ -39,7 +39,7 @@ import {
 } from '../domain/growthAnalytics';
 import {
   Animal,
-  BarnSettings,
+  WorkspaceSettings,
   BreedingRecord,
   formatReadableDate,
   formatSexForSpecies,
@@ -57,7 +57,7 @@ import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 
 interface GrowthAndSurvivalLabProps {
   activeData: ActiveSpeciesData;
-  settings?: BarnSettings;
+  settings?: WorkspaceSettings;
   preselectedAnimalIds?: string[] | null;
   onConsumePreselectedAnimalIds?: () => void;
   onSaveTargetWeightCurve?: (

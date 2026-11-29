@@ -32,9 +32,9 @@ import {
   Animal,
   AnimalPhoto,
   AnimalReservation,
-  BarnDatabaseSnapshot,
+  WorkspaceSnapshot,
   JournalEntry,
-  BarnSettings,
+  WorkspaceSettings,
   ClientContact,
   FeedAllocation,
   FeedBatch,
@@ -88,7 +88,7 @@ export interface BarnHealthReport {
 }
 
 export interface BarnHealthRepairResult {
-  nextSnapshot: BarnDatabaseSnapshot;
+  nextSnapshot: WorkspaceSnapshot;
   repairsApplied: string[];
   reportBefore: BarnHealthReport;
   reportAfter: BarnHealthReport;
@@ -102,7 +102,7 @@ function safeStr(v: unknown, fallback = ''): string {
   return typeof v === 'string' ? v : v === null || v === undefined ? fallback : String(v);
 }
 
-function collectUsedSpeciesNames(snapshot: BarnDatabaseSnapshot): string[] {
+function collectUsedSpeciesNames(snapshot: WorkspaceSnapshot): string[] {
   const seen = new Map<string, string>();
   const add = (raw?: unknown) => {
     const clean = safeStr(raw).trim();
@@ -182,7 +182,7 @@ function collectUsedSpeciesNames(snapshot: BarnDatabaseSnapshot): string[] {
  * Scans the entire local database snapshot for hidden structural jams that could hide records
  * or break pedigree/COI rendering.
  */
-export function analyzeBarnDataHealth(snapshot: BarnDatabaseSnapshot): BarnHealthReport {
+export function analyzeBarnDataHealth(snapshot: WorkspaceSnapshot): BarnHealthReport {
   const issues: BarnHealthIssue[] = [];
   const rawSpeciesProfiles = (Array.isArray(snapshot.speciesProfiles) ? snapshot.speciesProfiles : []).filter(
     (sp): sp is SpeciesProfile => isPlainObject(sp)
@@ -488,7 +488,7 @@ function appendRepairNote(existingNotes: string, noteLine: string): string {
 /**
  * Safely repairs all structural database jams with ZERO record deletion.
  */
-export function repairBarnDataHealth(snapshot: BarnDatabaseSnapshot): BarnHealthRepairResult {
+export function repairBarnDataHealth(snapshot: WorkspaceSnapshot): BarnHealthRepairResult {
   const reportBefore = analyzeBarnDataHealth(snapshot);
   const ts = nowIsoUtc();
   const repairsApplied: string[] = [];
@@ -672,8 +672,8 @@ export function repairBarnDataHealth(snapshot: BarnDatabaseSnapshot): BarnHealth
     }
   }
 
-  // 5. Repair invalid default/pinned species in BarnSettings
-  let nextSettings: BarnSettings = { ...snapshot.settings };
+  // 5. Repair invalid default/pinned species in WorkspaceSettings
+  let nextSettings: WorkspaceSettings = { ...snapshot.settings };
   let settingsChanged = false;
   if (dedupedSpecies.length > 0) {
     const validKeys = new Set(dedupedSpecies.map((s) => s.name.toLowerCase()));
@@ -857,7 +857,7 @@ export function repairBarnDataHealth(snapshot: BarnDatabaseSnapshot): BarnHealth
     .map((jx) => normalizeJudgeExpense(jx))
     .filter((jx): jx is JudgeExpense => Boolean(jx));
 
-  const nextSnapshot: BarnDatabaseSnapshot = {
+  const nextSnapshot: WorkspaceSnapshot = {
     ...snapshot,
     settings: nextSettings,
     speciesProfiles: dedupedSpecies,

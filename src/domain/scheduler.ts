@@ -14,7 +14,7 @@
 
 import {
   addDaysIso,
-  BarnTask,
+  WorkspaceTask,
   BreedingRecord,
   SpeciesProfile,
   TaskCategory,
@@ -56,7 +56,7 @@ export interface GanttDayColumn {
 }
 
 export interface GanttBarItem {
-  task: BarnTask;
+  task: WorkspaceTask;
   escalation: TaskEscalationEvaluation;
   effectiveStartIso: string;
   effectiveDueIso: string;
@@ -88,7 +88,7 @@ export interface GanttTimelineModel {
   todayIso: string;
   days: GanttDayColumn[];
   lanes: GanttLane[];
-  unscheduledTasks: Array<{ task: BarnTask; escalation: TaskEscalationEvaluation }>;
+  unscheduledTasks: Array<{ task: WorkspaceTask; escalation: TaskEscalationEvaluation }>;
   summary: SchedulerSummary;
 }
 
@@ -121,12 +121,12 @@ export function diffYmdDays(fromIso: string, toIso: string): number | null {
 }
 
 /**
- * Evaluates smart priority escalation rules for a single `BarnTask` relative to `todayIso`.
+ * Evaluates smart priority escalation rules for a single `WorkspaceTask` relative to `todayIso`.
  * Time-critical biological tasks (such as overdue or due-today `Nestbox` and `Birth Check` tasks)
  * automatically escalate to `High` priority with an explicit explanation.
  */
 export function evaluateTaskPriorityEscalation(
-  task: BarnTask,
+  task: WorkspaceTask,
   todayIso: string = todayDateIso()
 ): TaskEscalationEvaluation {
   const storedPriority: TaskPriority = task.priority || 'Normal';
@@ -217,15 +217,15 @@ export function evaluateTaskPriorityEscalation(
 }
 
 /**
- * Builds updated `BarnTask` objects for every open task whose stored priority is lower than
+ * Builds updated `WorkspaceTask` objects for every open task whose stored priority is lower than
  * its smart-escalated `effectivePriority`. Bumps `_rev` for deterministic sync reconciliation.
  */
 export function buildPriorityEscalationUpdates(
-  tasks: BarnTask[],
+  tasks: WorkspaceTask[],
   todayIso: string,
   timestampIso: string
-): BarnTask[] {
-  const updates: BarnTask[] = [];
+): WorkspaceTask[] {
+  const updates: WorkspaceTask[] = [];
   for (const task of tasks) {
     if (task.completed) continue;
     const evalRes = evaluateTaskPriorityEscalation(task, todayIso);
@@ -242,9 +242,9 @@ export function buildPriorityEscalationUpdates(
 }
 
 /**
- * Resolves the effective `[startDateIso, dueDateIso]` pair for a `BarnTask`.
+ * Resolves the effective `[startDateIso, dueDateIso]` pair for a `WorkspaceTask`.
  */
-export function resolveTaskSpanDates(task: Pick<BarnTask, 'startDateIso' | 'dueDateIso'>): {
+export function resolveTaskSpanDates(task: Pick<WorkspaceTask, 'startDateIso' | 'dueDateIso'>): {
   startDateIso: string;
   dueDateIso: string;
   durationDays: number;
@@ -266,10 +266,10 @@ export function resolveTaskSpanDates(task: Pick<BarnTask, 'startDateIso' | 'dueD
  * using pure UTC calendar math.
  */
 export function shiftTaskDatesByDays(
-  task: BarnTask,
+  task: WorkspaceTask,
   deltaDays: number,
   timestampIso: string
-): BarnTask | null {
+): WorkspaceTask | null {
   if (!Number.isFinite(deltaDays) || Math.round(deltaDays) === 0) return null;
   const span = resolveTaskSpanDates(task);
   if (!span) return null;
@@ -293,10 +293,10 @@ export function shiftTaskDatesByDays(
  * allowing Gantt bar duration resizing without altering `dueDateIso`.
  */
 export function resizeTaskStartDateByDays(
-  task: BarnTask,
+  task: WorkspaceTask,
   deltaStartDays: number,
   timestampIso: string
-): BarnTask | null {
+): WorkspaceTask | null {
   if (!Number.isFinite(deltaStartDays) || Math.round(deltaStartDays) === 0) return null;
   const span = resolveTaskSpanDates(task);
   if (!span) return null;
@@ -320,7 +320,7 @@ export function resizeTaskStartDateByDays(
  * Builds the complete Barn Scheduler Gantt timeline model for the active species.
  */
 export function buildGanttTimeline(params: {
-  tasks: BarnTask[];
+  tasks: WorkspaceTask[];
   breedings: BreedingRecord[];
   speciesProfile: SpeciesProfile;
   windowStartIso: string;
@@ -385,7 +385,7 @@ export function buildGanttTimeline(params: {
     (t) => params.includeCompleted || !t.completed
   );
 
-  const unscheduledTasks: Array<{ task: BarnTask; escalation: TaskEscalationEvaluation }> = [];
+  const unscheduledTasks: Array<{ task: WorkspaceTask; escalation: TaskEscalationEvaluation }> = [];
   const laneMap = new Map<string, GanttLane>();
 
   const ensureLane = (

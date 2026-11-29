@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { BarnDatabaseSnapshot } from '../../domain/models';
+import type { WorkspaceSnapshot } from '../../domain/models';
 import type { SyncOperation } from '../../domain/syncOutbox';
 import {
   deleteEntityRecord,
@@ -26,11 +26,11 @@ interface WidgetDraft {
 
 const TS = '2026-02-01T00:00:00.000Z';
 
-const widgetsOf = (snapshot: BarnDatabaseSnapshot | null): Widget[] | undefined =>
+const widgetsOf = (snapshot: WorkspaceSnapshot | null): Widget[] | undefined =>
   (snapshot as unknown as { widgets?: Widget[] } | null)?.widgets;
 
-const snapshotWith = (widgets: Widget[]): BarnDatabaseSnapshot =>
-  ({ widgets } as unknown as BarnDatabaseSnapshot);
+const snapshotWith = (widgets: Widget[]): WorkspaceSnapshot =>
+  ({ widgets } as unknown as WorkspaceSnapshot);
 
 const existingWidget: Widget = {
   id: 'w1',

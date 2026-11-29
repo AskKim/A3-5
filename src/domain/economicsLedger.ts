@@ -18,7 +18,7 @@ import { escapeCsvCell, UTF8_BOM } from './csvExport';
 import { escapeSafeHtml } from './inputSanitization';
 import {
   Animal,
-  BarnSettings,
+  WorkspaceSettings,
   BreedingRecord,
   FeedAllocation,
   FeedBatch,
@@ -874,7 +874,7 @@ export function formatProcessingLogsCsv(
  */
 export function generateYouthProjectReportHtml(params: {
   summary: YouthProjectSummary;
-  settings: BarnSettings;
+  settings: WorkspaceSettings;
   speciesProfile?: SpeciesProfile;
   generatedDateIso?: string;
 }): string {
@@ -976,7 +976,7 @@ export function generateYouthProjectReportHtml(params: {
       <div>
         <div class="org-badge">${escapeSafeHtml(project.organization)} Livestock Project Record Book</div>
         <h1>${escapeSafeHtml(project.projectTitle)}</h1>
-        <div>${escapeSafeHtml(settings.barnName || 'Barn')} · ${escapeSafeHtml(project.species)} Project (${escapeSafeHtml(project.projectYear)})</div>
+        <div>${escapeSafeHtml(settings.workspaceName || 'Barn')} · ${escapeSafeHtml(project.species)} Project (${escapeSafeHtml(project.projectYear)})</div>
       </div>
       <div style="text-align:right; font-family:system-ui,sans-serif; font-size:10px; color:#5b655c;">
         <div>Status: <strong>${escapeSafeHtml(project.status)}</strong></div>

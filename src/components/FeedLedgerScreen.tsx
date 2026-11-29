@@ -54,8 +54,8 @@ import {
 } from '../domain/feedManufacturerDirectory';
 import { formatByteSizePure } from '../domain/imageOptimizationSpec';
 import {
-  BarnDatabaseSnapshot,
-  BarnSettings,
+  WorkspaceSnapshot,
+  WorkspaceSettings,
   FEED_PURGE_WINDOW_OPTIONS,
   FeedAllocation,
   FeedAllocationTargetType,
@@ -76,9 +76,9 @@ import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLo
 import { copyTextWithFallback, downloadTextFile } from '../utils/webFileActions';
 
 export interface FeedLedgerScreenProps {
-  snapshot: BarnDatabaseSnapshot;
+  snapshot: WorkspaceSnapshot;
   activeData: ActiveSpeciesData;
-  settings: BarnSettings;
+  settings: WorkspaceSettings;
   onBackToHub: () => void;
   onOpenAnimal: (animalId: string) => void;
   onSaveFeedBatch: (
@@ -94,7 +94,7 @@ export interface FeedLedgerScreenProps {
     windowDays?: FeedPurgeWindowDays;
     silent?: boolean;
   }) => Promise<{ purgedCount: number; reclaimedBytes: number }>;
-  onUpdateSettings: (patch: Partial<BarnSettings>, options?: { silent?: boolean }) => void;
+  onUpdateSettings: (patch: Partial<WorkspaceSettings>, options?: { silent?: boolean }) => void;
   onLoadFullTagPhoto?: (batchId: string) => Promise<string | null>;
 }
 

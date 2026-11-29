@@ -152,7 +152,7 @@ describe('Reports Phase 1 — structured fields, migrations, CSV/JSON round-trip
   it('normalizes legacy v3/v4/v5 backups missing the new Phase 1 fields safely', () => {
     const legacyJson = JSON.stringify({
       version: 4,
-      settings: { barnName: 'Legacy Barn', preferredUnit: 'lbs_oz' },
+      settings: { workspaceName: 'Legacy Barn', preferredUnit: 'lbs_oz' },
       animals: [
         {
           id: 'leg-1',

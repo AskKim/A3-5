@@ -14,7 +14,7 @@ const VALID_PNG_DATA_URL =
 describe('batchPrint — multi-select cage cards, 4-up mini sheets, 4x6 photo cards & stacked pedigrees', () => {
   const speciesProfiles = [makeSpeciesProfile('Rabbit'), makeSpeciesProfile('Sheep')];
   const settings = makeSettings({
-    barnName: 'Oak Ridge Rabbitry',
+    workspaceName: 'Oak Ridge Rabbitry',
     breederName: 'Breeder',
     defaultGenerations: 4,
   });
