@@ -5,7 +5,7 @@
  * PART 1 — FOR HUMANS: Dismissing a sync conflict: it changes no data, it just stops asking.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Sync-conflict dismissal, extracted from `useBarnStore` as a sub-hook.
+ * Sync-conflict dismissal, extracted from `useWorkspaceStore` as a sub-hook.
  *
  * "Dismiss" is deliberately the quiet sibling of "resolve": it changes no data, applies no delta
  * operation and toasts nothing. It only marks one conflict resolved in IndexedDB and in the React

@@ -70,7 +70,7 @@ export type HealthIssueCode =
   | 'INVALID_SETTINGS_SPECIES'
   | 'NEGATIVE_NUMERIC_FIELD';
 
-export interface BarnHealthIssue {
+export interface HealthIssue {
   code: HealthIssueCode;
   severity: HealthIssueSeverity;
   autoRepairable: boolean;
@@ -79,19 +79,19 @@ export interface BarnHealthIssue {
   detail: string;
 }
 
-export interface BarnHealthReport {
+export interface HealthReport {
   scannedAtIso: string;
   healthy: boolean;
   autoRepairableCount: number;
   totalIssueCount: number;
-  issues: BarnHealthIssue[];
+  issues: HealthIssue[];
 }
 
-export interface BarnHealthRepairResult {
+export interface HealthRepairResult {
   nextSnapshot: WorkspaceSnapshot;
   repairsApplied: string[];
-  reportBefore: BarnHealthReport;
-  reportAfter: BarnHealthReport;
+  reportBefore: HealthReport;
+  reportAfter: HealthReport;
 }
 
 function isPlainObject(v: unknown): v is Record<string, unknown> {
@@ -182,8 +182,8 @@ function collectUsedSpeciesNames(snapshot: WorkspaceSnapshot): string[] {
  * Scans the entire local database snapshot for hidden structural jams that could hide records
  * or break pedigree/COI rendering.
  */
-export function analyzeBarnDataHealth(snapshot: WorkspaceSnapshot): BarnHealthReport {
-  const issues: BarnHealthIssue[] = [];
+export function analyzeBarnDataHealth(snapshot: WorkspaceSnapshot): HealthReport {
+  const issues: HealthIssue[] = [];
   const rawSpeciesProfiles = (Array.isArray(snapshot.speciesProfiles) ? snapshot.speciesProfiles : []).filter(
     (sp): sp is SpeciesProfile => isPlainObject(sp)
   );
@@ -488,7 +488,7 @@ function appendRepairNote(existingNotes: string, noteLine: string): string {
 /**
  * Safely repairs all structural database jams with ZERO record deletion.
  */
-export function repairBarnDataHealth(snapshot: WorkspaceSnapshot): BarnHealthRepairResult {
+export function repairBarnDataHealth(snapshot: WorkspaceSnapshot): HealthRepairResult {
   const reportBefore = analyzeBarnDataHealth(snapshot);
   const ts = nowIsoUtc();
   const repairsApplied: string[] = [];

@@ -11,7 +11,7 @@ import {
   writeStoredLastBackupMeta,
   writeStoredSnoozedUntilMs,
   type ReminderStorage,
-} from '../barnStore/backupReminder';
+} from '../workspaceStore/backupReminder';
 
 function fakeStorage(initial: Record<string, string> = {}): ReminderStorage & {
   data: Record<string, string>;

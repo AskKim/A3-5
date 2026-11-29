@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import type { SyncConflictEntry } from '../../domain/syncOutbox';
-import type { SyncConflictResolutionDeps } from '../barnStore/useSyncConflictResolution';
-import { resolveAllSyncConflictsAction } from '../barnStore/useSyncConflictResolution';
+import type { SyncConflictResolutionDeps } from '../workspaceStore/useSyncConflictResolution';
+import { resolveAllSyncConflictsAction } from '../workspaceStore/useSyncConflictResolution';
 
 const conflict = (id: string, resolved = false): SyncConflictEntry =>
   ({

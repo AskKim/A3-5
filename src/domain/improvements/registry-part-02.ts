@@ -28,7 +28,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
       'src/domain/backupVault.ts',
       'src/storage/opfsStorage.ts',
       'src/storage/webSqliteAdapter.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'src/components/UnifiedBackupVaultPanel.tsx',
       'src/components/ArchivedHerdsModal.tsx',
       'src/components/WipedStorageRecoveryModal.tsx',
@@ -66,7 +66,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
+        filePath: 'src/hooks/useWorkspaceStore.ts',
         requiredSubstrings: [
           'wipedRecoveryContext',
           'opfsVaultBackups',
@@ -196,7 +196,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
       'src/storage/crashLogger.ts',
       'src/storage/localSyncChannels.ts',
       'src/utils/useAsyncSubmitLock.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'src/components/AsyncErrorToastHost.tsx',
       'src/components/AnimalEditorModal.tsx',
       'src/components/BreedingScreen.tsx',
@@ -247,7 +247,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
+        filePath: 'src/hooks/useWorkspaceStore.ts',
         requiredSubstrings: [
           'enqueueStoreMutation',
           'registerFreezeLifecycleListener',
@@ -360,7 +360,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
       'src/components/PedigreeScreen.tsx',
       'src/storage/pwaUpdateManager.ts',
       'src/storage/storageProtection.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'src/components/SettingsAndSyncScreen.tsx',
       'src/App.tsx',
       'public/version.json',
@@ -441,7 +441,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
       'src/storage/webImageOptimizer.ts',
       'src/storage/webSqliteAdapter.ts',
       'src/utils/googleCalendarClient.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'src/components/DiagnosticsAndSupportPanel.tsx',
       'src/components/ImportExportHubScreen.tsx',
       'src/components/SettingsAndSyncScreen.tsx',
@@ -588,7 +588,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
       'src/domain/speciesMigration.ts',
       'src/domain/backupArchive.ts',
       'src/domain/syncAndExports.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'src/components/AnimalPhotoGallery.tsx',
       'src/components/HerdScreen.tsx',
       'src/domain/__tests__/stageBResilience.test.ts',
@@ -612,7 +612,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
         requiredSubstrings: ['mergeAnimalPhotosWithBlobPreservation'],
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
+        filePath: 'src/hooks/useWorkspaceStore.ts',
         requiredSubstrings: [
           'clearLocalSyncAndBackupReminderState',
           'clearAllSyncStateInIdb',
@@ -684,7 +684,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
       'src/storage/__tests__/pedigreeLazyFetch.test.ts',
       'src/domain/pedigreeCalculator.ts',
       'src/domain/__tests__/pedigreeCalculator.test.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'src/App.tsx',
       'src/components/PedigreeScreen.tsx',
       'src/components/BreedingScreen.tsx',
@@ -701,7 +701,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
         requiredSubstrings: ['queryPedigreeNeighborhood', 'queryPedigreeBranchAncestorsExist', 'mapAnimalRow'],
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
+        filePath: 'src/hooks/useWorkspaceStore.ts',
         requiredSubstrings: ['loadPedigreeNeighborhood', 'checkPedigreeBranchesHaveAncestors', 'pedigreeAncestorCacheRef'],
       },
       {
@@ -744,7 +744,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
       'src/domain/alerts.ts',
       'src/domain/binder.ts',
       'src/domain/__tests__/alerts.test.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'src/App.tsx',
       'src/components/SpeciesDashboardScreen.tsx',
       'src/components/AnimalEditorModal.tsx',
@@ -761,7 +761,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
+        filePath: 'src/hooks/useWorkspaceStore.ts',
         requiredSubstrings: ['assignAnimalToCage'],
       },
       {
@@ -813,7 +813,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
       'src/storage/webSqliteAdapter.ts',
       'src/domain/syncAndExports.ts',
       'src/domain/syncOutbox.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'src/App.tsx',
       'src/components/SpeciesEditorModal.tsx',
       'src/components/BreedingScreen.tsx',
@@ -843,7 +843,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
         requiredSubstrings: ['breed_overrides_json'],
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
+        filePath: 'src/hooks/useWorkspaceStore.ts',
         requiredSubstrings: [
           'recalculateBreedingPostBirthTasks',
           'completeBreedingTaskWithOutcome',
@@ -895,7 +895,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
       'src/domain/exporters/registry.ts',
       'src/domain/__tests__/exportersRegistry.test.ts',
       'src/components/ImportExportHubScreen.tsx',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'src/App.tsx',
       'src/components/SettingsAndSyncScreen.tsx',
       'src/components/SpeciesDashboardScreen.tsx',
@@ -925,7 +925,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
+        filePath: 'src/hooks/useWorkspaceStore.ts',
         requiredSubstrings: ["| 'importExport'"],
       },
       {
@@ -1007,7 +1007,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
       'src/storage/offThreadWorkerClient.ts',
       'src/components/ImportExportHubScreen.tsx',
       'src/components/SettingsAndSyncScreen.tsx',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'src/storage/__tests__/opfsStorage.test.ts',
       'src/storage/__tests__/photoHydrationAndWorker.test.ts',
       'src/domain/__tests__/syncAndExports.test.ts',
@@ -1069,7 +1069,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
       'src/components/DevelopmentScreen.tsx',
       'src/components/DiagnosticsAndSupportPanel.tsx',
       'src/components/SettingsAndSyncScreen.tsx',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'src/App.tsx',
     ],
     invariants: [
@@ -1129,7 +1129,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
       'src/domain/__tests__/bench.test.ts',
       'src/storage/storageAdapter.ts',
       'src/storage/webSqliteAdapter.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'src/components/BenchScreen.tsx',
       'src/components/SpeciesDashboardScreen.tsx',
       'src/components/HerdScreen.tsx',
@@ -1151,7 +1151,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
         requiredSubstrings: ['saveCareLogsBatch'],
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
+        filePath: 'src/hooks/useWorkspaceStore.ts',
         requiredSubstrings: ["| 'bench'", 'commitBenchEntry', 'buildBenchCommitPlan'],
       },
       {

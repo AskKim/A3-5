@@ -66,7 +66,7 @@ import {
   normalizeFeedPurgeWindowDays,
   todayDateIso,
 } from '../domain/models';
-import { ActiveSpeciesData } from '../hooks/useBarnStore';
+import { ActiveSpeciesData } from '../hooks/useWorkspaceStore';
 import {
   captureFeedTagWithPreCompressionOcr,
   FeedTagCaptureResult,

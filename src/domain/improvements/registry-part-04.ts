@@ -37,7 +37,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
       'src/storage/storageProbes.ts',
       'src/storage/opfsStorage.ts',
       'src/storage/webSqliteAdapter.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'src/utils/webFileActions.ts',
       'src/utils/useAccessibleDialog.ts',
       'src/components/AnimalPhotoGallery.tsx',
@@ -103,7 +103,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
+        filePath: 'src/hooks/useWorkspaceStore.ts',
         requiredSubstrings: [
           'isSyncOperationsRoute',
           'ensureMaxRevIndexInitialized',
@@ -133,7 +133,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
     files: [
       'tsconfig.json',
       'src/engine/codecs/archiveAndCsvUtils.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'src/storage/offThreadWorkerClient.ts',
       '.github/workflows/release.yml',
       'public/version.json',
@@ -162,7 +162,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         requiredSubstrings: ['Date.UTC(1899, 11, 30 + serial)'],
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
+        filePath: 'src/hooks/useWorkspaceStore.ts',
         requiredSubstrings: [
           "import('../domain/economicsLedger')",
           "import('../domain/clientCrm')",
@@ -295,7 +295,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
       'src/domain/healthReference.ts',
       'src/storage/localSyncChannels.ts',
       'src/storage/vetDocsFolder.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'src/components/HealthReferencePanel.tsx',
       'src/App.tsx',
       'src/components/SpeciesDashboardScreen.tsx',
@@ -336,7 +336,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
+        filePath: 'src/hooks/useWorkspaceStore.ts',
         requiredSubstrings: ['clearAllVetDocsFolderState'],
       },
       {
@@ -517,7 +517,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
       'src/domain/journal.ts',
       'src/storage/weatherForecast.ts',
       'src/storage/webSqliteAdapter.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'src/components/BreedingCalendarPanel.tsx',
       'src/components/MileageTaxPanel.tsx',
       'src/components/JournalScreen.tsx',
@@ -575,7 +575,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
+        filePath: 'src/hooks/useWorkspaceStore.ts',
         requiredSubstrings: ['saveMileageLog', 'deleteMileageLog', 'saveJournalEntry', 'deleteJournalEntry'],
       },
       {
@@ -612,7 +612,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
       'src/domain/sampleData.ts',
       'src/domain/speciesMigration.ts',
       'src/domain/dataHealthCheck.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'src/components/JudgeNotebookScreen.tsx',
       'src/components/SettingsAndSyncScreen.tsx',
       'src/components/SpeciesDashboardScreen.tsx',
@@ -654,7 +654,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         requiredSubstrings: ['enableJudgeNotebook'],
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
+        filePath: 'src/hooks/useWorkspaceStore.ts',
         requiredSubstrings: [
           'saveJudgeClub',
           'deleteJudgeClub',
@@ -696,7 +696,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
     files: [
       'src/domain/cloudAppFolderSync.ts',
       'src/storage/cloudAppFolderSync.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'src/components/CloudAppFolderSyncPanel.tsx',
       'src/components/ImportExportHubScreen.tsx',
       'src/components/SettingsAndSyncScreen.tsx',
@@ -725,7 +725,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
+        filePath: 'src/hooks/useWorkspaceStore.ts',
         requiredSubstrings: [
           'executeCloudAppFolderSync',
           'scheduleBackgroundCloudSync',
@@ -845,7 +845,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
       'src/storage/webSqliteAdapter.ts',
       'src/components/PrintPreviewModal.tsx',
       'src/domain/backupVault.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'src/components/DiagnosticsAndSupportPanel.tsx',
       'vite.config.ts',
       'src/utils/__tests__/printPreviewHelpers.test.ts',
@@ -1066,7 +1066,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
       'src/features/ocr-parser/ocrTextPipeline.ts',
       'src/app/pedigreeAppConfig.ts',
       'src/app/pedigreeAppWiring.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'android-wrapper/app/build.gradle.kts',
       'android-wrapper/settings.gradle.kts',
       'ios-wrapper/BRIDGE_CONTRACT.md',

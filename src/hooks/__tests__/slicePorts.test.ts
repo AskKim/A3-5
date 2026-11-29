@@ -1,19 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import type { WorkspaceSnapshot } from '../../domain/models';
-import type { AlertDismissalDeps } from '../barnStore/useAlertDismissals';
-import type { AnimalsCrudDeps } from '../barnStore/useAnimalsCrud';
-import type { BackupReminderActionDeps } from '../barnStore/useBackupReminderActions';
-import type { BreedingDeps } from '../barnStore/useBreeding';
-import type { OpfsArchiveOffloadDeps } from '../barnStore/useOpfsArchiveOffload';
-import type { OpfsVaultDeps } from '../barnStore/useOpfsVaultActions';
-import type { PhotoMutationDeps } from '../barnStore/usePhotoMutations';
-import type { RollingBackupDeps } from '../barnStore/useRollingBackupActions';
-import type { SyncConflictResolutionDeps } from '../barnStore/useSyncConflictResolution';
+import type { AlertDismissalDeps } from '../workspaceStore/useAlertDismissals';
+import type { AnimalsCrudDeps } from '../workspaceStore/useAnimalsCrud';
+import type { BackupReminderActionDeps } from '../workspaceStore/useBackupReminderActions';
+import type { BreedingDeps } from '../workspaceStore/useBreeding';
+import type { OpfsArchiveOffloadDeps } from '../workspaceStore/useOpfsArchiveOffload';
+import type { OpfsVaultDeps } from '../workspaceStore/useOpfsVaultActions';
+import type { PhotoMutationDeps } from '../workspaceStore/usePhotoMutations';
+import type { RollingBackupDeps } from '../workspaceStore/useRollingBackupActions';
+import type { SyncConflictResolutionDeps } from '../workspaceStore/useSyncConflictResolution';
 import {
   createSliceCorePorts,
   SLICE_CORE_PORT_KEYS,
   type SliceCorePorts,
-} from '../barnStore/slicePorts';
+} from '../workspaceStore/slicePorts';
 
 type Expect<T extends true> = T;
 type CoreKeysOf<D> = Extract<keyof D, keyof SliceCorePorts>;

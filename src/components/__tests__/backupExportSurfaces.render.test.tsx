@@ -15,9 +15,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BUILTIN_NON_NATIVE_EXPORTERS } from '../../domain/exporters/registry';
 import { analyzeBarnDataHealth } from '../../domain/dataHealthCheck';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
-import { SyncConflictSliceProvider } from '../../hooks/barnStore/syncConflictSlice';
-import { VaultSliceProvider } from '../../hooks/barnStore/vaultSlice';
-import { SyncStateSliceProvider } from '../../hooks/barnStore/syncStateSlice';
+import { SyncConflictSliceProvider } from '../../hooks/workspaceStore/syncConflictSlice';
+import { VaultSliceProvider } from '../../hooks/workspaceStore/vaultSlice';
+import { SyncStateSliceProvider } from '../../hooks/workspaceStore/syncStateSlice';
 import { DiagnosticsAndSupportPanel } from '../DiagnosticsAndSupportPanel';
 import { ImportExportHubScreen } from '../ImportExportHubScreen';
 

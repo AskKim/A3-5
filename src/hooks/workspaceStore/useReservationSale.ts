@@ -4,7 +4,7 @@
  *
  * PART 1 — FOR HUMANS: Completes a sale in one go, writing the payment, the animal, the waitlist and the reservation together.
  * PART 2 — FOR AI / DEVELOPERS:
- * Reservation sale completion, extracted from `useBarnStore` as a sub-hook.
+ * Reservation sale completion, extracted from `useWorkspaceStore` as a sub-hook.
  *
  * Completing a sale is one queue slot that may write four entities: the income ledger entry (unless
  * the reservation already has one), the animal's sold status and price, the waitlist entry it came

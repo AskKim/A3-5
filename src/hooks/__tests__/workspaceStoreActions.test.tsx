@@ -14,7 +14,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 import { parseBarnBackupJson } from '../../domain/syncAndExports';
 import { setOpfsRootResolverForTest } from '../../storage/opfsStorage';
-import { useBarnStore } from '../useBarnStore';
+import { useWorkspaceStore } from '../useWorkspaceStore';
 import { createMemoryStorageAdapter } from './support/memoryStorageAdapter';
 import { makeSettings } from '../../domain/__tests__/testFixtures';
 import type { WorkspaceSnapshot } from '../../domain/models';
@@ -68,7 +68,7 @@ async function bootStore() {
     animalReservations: crm.animalReservations,
   };
   const adapter = createMemoryStorageAdapter(snapshot);
-  const view = renderHook(() => useBarnStore({ storageAdapter: adapter }));
+  const view = renderHook(() => useWorkspaceStore({ storageAdapter: adapter }));
   await waitFor(() => expect(view.result.current.isLoading).toBe(false), { timeout: 10_000 });
   await waitFor(() => expect(view.result.current.snapshot).not.toBeNull(), { timeout: 10_000 });
   return { view, snapshot };

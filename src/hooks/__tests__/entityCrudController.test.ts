@@ -7,7 +7,7 @@ import {
   type EntityCrudPorts,
   type EntityDeleteSpec,
   type EntitySaveSpec,
-} from '../barnStore/entityCrudController';
+} from '../workspaceStore/entityCrudController';
 
 interface Widget {
   id: string;

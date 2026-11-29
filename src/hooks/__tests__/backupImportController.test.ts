@@ -4,7 +4,7 @@ import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtur
 import {
   installImportedSnapshot,
   type BackupImportPorts,
-} from '../barnStore/backupImportController';
+} from '../workspaceStore/backupImportController';
 
 const snapshotWith = (animals = makeEmptySnapshot().animals): WorkspaceSnapshot => ({
   ...makeEmptySnapshot(),

@@ -5,7 +5,7 @@
  * PART 1 — FOR HUMANS: Remembers the last successful export and any snooze, so the reminder does not nag.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Backup-reminder persistence policy, split out of `useBarnStore`.
+ * Backup-reminder persistence policy, split out of `useWorkspaceStore`.
  *
  * Two pieces of state survive a reload: the last successful export and the "snoozed until"
  * deadline. The hook used to inline that storage handling in four places; it now lives here so the

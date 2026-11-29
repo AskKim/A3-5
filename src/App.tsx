@@ -7,7 +7,7 @@
  * Package Name: Pedigree
  *
  * Root Cross-Platform PWA Shell.
- * Connects the offline-first local IndexedDB / SQLite store (`useBarnStore`) to:
+ * Connects the offline-first local IndexedDB / SQLite store (`useWorkspaceStore`) to:
  * - Multi-Species Barn Home (`home`)
  * - Species Selector for Herd navigation from Home (`showHerdSpeciesPicker`)
  * - Strictly Species-Isolated Barn Dashboard (`dashboard`) + Species Hub Settings
@@ -17,9 +17,9 @@
  * - Barn Preferences, PWA Storage Defense, Zero-Cloud Sync & Importers (`settings`)
  */
 
-import { SyncConflictSliceProvider } from './hooks/barnStore/syncConflictSlice';
-import { SyncStateSliceProvider } from './hooks/barnStore/syncStateSlice';
-import { VaultSliceProvider } from './hooks/barnStore/vaultSlice';
+import { SyncConflictSliceProvider } from './hooks/workspaceStore/syncConflictSlice';
+import { SyncStateSliceProvider } from './hooks/workspaceStore/syncStateSlice';
+import { VaultSliceProvider } from './hooks/workspaceStore/vaultSlice';
 import {
   AlertTriangle,
   ArrowLeftRight,
@@ -55,7 +55,7 @@ import {
   VetDocsFolderMeta,
 } from './domain/healthReference';
 import { isSameSpecies, normalizeCalendarSyncSettings } from './domain/models';
-import { useBarnStore, WorkspaceRoute } from './hooks/useBarnStore';
+import { useWorkspaceStore, WorkspaceRoute } from './hooks/useWorkspaceStore';
 import type { StorageAdapter } from './storage/storageAdapter';
 import { useDeviceCapability } from './storage/deviceCapabilityDetector';
 import { usePwaUpdateStatus } from './storage/pwaUpdateManager';
@@ -211,7 +211,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
     () => bridge ?? getDefaultPedigreeBridge(),
     [bridge]
   );
-  const store = useBarnStore({ storageAdapter, bridge: activeBridge });
+  const store = useWorkspaceStore({ storageAdapter, bridge: activeBridge });
   const deviceCapability = useDeviceCapability();
   const connectivity = useConnectivityStatus();
   const isOnline = connectivity.isEffectivelyOnline;

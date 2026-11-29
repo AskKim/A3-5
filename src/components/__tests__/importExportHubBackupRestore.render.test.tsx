@@ -16,9 +16,9 @@ import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
-import { SyncConflictSliceProvider } from '../../hooks/barnStore/syncConflictSlice';
-import { VaultSliceProvider } from '../../hooks/barnStore/vaultSlice';
-import { SyncStateSliceProvider } from '../../hooks/barnStore/syncStateSlice';
+import { SyncConflictSliceProvider } from '../../hooks/workspaceStore/syncConflictSlice';
+import { VaultSliceProvider } from '../../hooks/workspaceStore/vaultSlice';
+import { SyncStateSliceProvider } from '../../hooks/workspaceStore/syncStateSlice';
 import {
   buildCompleteBackupZipToOpfsTmpOffThread,
   inspectBackupArchiveOffThread,

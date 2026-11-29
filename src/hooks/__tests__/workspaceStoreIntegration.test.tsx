@@ -19,7 +19,7 @@ import type { SyncOperation } from '../../domain/syncOutbox';
 import { exportBarnBackupJson } from '../../domain/syncAndExports';
 import { setOpfsRootResolverForTest } from '../../storage/opfsStorage';
 import { createInMemoryOpfsMock } from '../../storage/__tests__/support/inMemoryOpfs';
-import { useBarnStore } from '../useBarnStore';
+import { useWorkspaceStore } from '../useWorkspaceStore';
 import { createMemoryStorageAdapter } from './support/memoryStorageAdapter';
 
 afterEach(() => {
@@ -30,7 +30,7 @@ afterEach(() => {
 
 function renderStore() {
   const adapter = createMemoryStorageAdapter(buildFullPredefinedSampleSnapshot());
-  const view = renderHook(() => useBarnStore({ storageAdapter: adapter }));
+  const view = renderHook(() => useWorkspaceStore({ storageAdapter: adapter }));
   return { adapter, view };
 }
 

@@ -7,7 +7,7 @@ import {
   deleteAnimalsBatchAction,
   saveAnimalAction,
   type AnimalsCrudDeps,
-} from '../barnStore/useAnimalsCrud';
+} from '../workspaceStore/useAnimalsCrud';
 
 const animal = (over: Partial<Animal> = {}): Animal =>
   ({

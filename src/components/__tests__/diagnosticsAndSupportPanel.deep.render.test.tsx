@@ -15,7 +15,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { IPlatformBridge } from '@engine/bridge';
 import type { AnimalPhoto, WorkspaceSnapshot } from '../../domain/models';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
-import type { BarnHealthReport } from '../../domain/dataHealthCheck';
+import type { HealthReport } from '../../domain/dataHealthCheck';
 import type { PhotoStorageFootprintReport } from '../../domain/photoMaintenance';
 import { DEVICE_CAPABILITY_TIERS } from '../../domain/deviceCapability';
 import { DESTRUCTIVE_CONFIRM_PHRASES } from '../../domain/developmentGuardrails';
@@ -309,7 +309,7 @@ function snapshotWith(overrides: Partial<WorkspaceSnapshot> = {}): WorkspaceSnap
   return { ...buildFullPredefinedSampleSnapshot(), animalPhotos: [animalPhoto()], ...overrides };
 }
 
-const healthyReport: BarnHealthReport = {
+const healthyReport: HealthReport = {
   scannedAtIso: '2026-11-29T10:00:00.000Z',
   healthy: true,
   autoRepairableCount: 0,
@@ -317,7 +317,7 @@ const healthyReport: BarnHealthReport = {
   issues: [],
 };
 
-const unhealthyReport: BarnHealthReport = {
+const unhealthyReport: HealthReport = {
   scannedAtIso: '2026-11-29T10:00:00.000Z',
   healthy: false,
   autoRepairableCount: 2,

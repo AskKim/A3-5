@@ -4,7 +4,7 @@ import {
   buildResolvedSyncConflict,
   dismissSyncConflictAction,
   markSyncConflictResolved,
-} from '../barnStore/useSyncConflictDismissal';
+} from '../workspaceStore/useSyncConflictDismissal';
 
 const conflict = (over: Partial<SyncConflictEntry> = {}): SyncConflictEntry =>
   ({

@@ -12,7 +12,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 import { setOpfsRootResolverForTest } from '../../storage/opfsStorage';
-import { useBarnStore } from '../useBarnStore';
+import { useWorkspaceStore } from '../useWorkspaceStore';
 import { createMemoryStorageAdapter } from './support/memoryStorageAdapter';
 
 afterEach(() => {
@@ -22,7 +22,7 @@ afterEach(() => {
 async function bootStore() {
   const snapshot = buildFullPredefinedSampleSnapshot();
   const adapter = createMemoryStorageAdapter(snapshot);
-  const view = renderHook(() => useBarnStore({ storageAdapter: adapter }));
+  const view = renderHook(() => useWorkspaceStore({ storageAdapter: adapter }));
   await waitFor(() => expect(view.result.current.isLoading).toBe(false), { timeout: 10_000 });
   await waitFor(() => expect(view.result.current.snapshot).not.toBeNull(), { timeout: 10_000 });
   return { view, snapshot };

@@ -4,7 +4,7 @@ import {
   DEFAULT_SYNC_CONFLICT_RETENTION_DAYS,
   planSyncConflictRetention,
 } from '../syncConflictExpiry';
-import { buildResolvedSyncConflict } from '../../hooks/barnStore/useSyncConflictDismissal';
+import { buildResolvedSyncConflict } from '../../hooks/workspaceStore/useSyncConflictDismissal';
 
 const conflict = (over: Partial<SyncConflictEntry> = {}): SyncConflictEntry =>
   ({

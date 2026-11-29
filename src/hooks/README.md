@@ -1,23 +1,23 @@
 # `src/hooks/` — The Store Surface
 
 The one hook the React tree reads barn state through. Screens never touch `src/storage/`, IndexedDB or
-`@engine/storage/*` directly: they call `useBarnStore()` and get state plus actions.
+`@engine/storage/*` directly: they call `useWorkspaceStore()` and get state plus actions.
 
 ## Catalog
 
 | File | Owns |
 | --- | --- |
-| `useBarnStore.ts` | The public store: loads the snapshot, keeps it in step, exposes every read and action the screens use (animals, breeding, photos, calendar, husbandry, backups, sync, species, settings) through one flat, contract-frozen surface. |
+| `useWorkspaceStore.ts` | The public store: loads the snapshot, keeps it in step, exposes every read and action the screens use (animals, breeding, photos, calendar, husbandry, backups, sync, species, settings) through one flat, contract-frozen surface. |
 
-## `barnStore/` slices
+## `workspaceStore/` slices
 
-The store's internals live in [`barnStore/`](barnStore/README.md): policy modules, the destructive-restore
+The store's internals live in [`workspaceStore/`](workspaceStore/README.md): policy modules, the destructive-restore
 orchestrator, shared mutation controllers, selectors, context slices and the `use*` sub-hooks. Read that
 README before adding a mutation — the split is by concern, not by feature.
 
 ## Rules
 
-- **One hook, one surface.** Components import `useBarnStore` (or a `storeFacades.ts` `Pick` of it);
+- **One hook, one surface.** Components import `useWorkspaceStore` (or a `storeFacades.ts` `Pick` of it);
   they do not import slice internals.
 - **The key set is a contract.** `src/hooks/__tests__/storeContract.keys.json` and
   `docs/contracts/store-contract.md` freeze it; `npm run verify:contract` fails when a key is

@@ -13,13 +13,13 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import type { ComponentProps } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BreedingScreen } from '../BreedingScreen';
-import type { ActiveSpeciesData } from '../../hooks/useBarnStore';
+import type { ActiveSpeciesData } from '../../hooks/useWorkspaceStore';
 import {
   getSpeciesIdentifierLabels,
   parseWeightInputToGrams,
   resolveSpeciesWeightUnit,
 } from '../../domain/models';
-import type { Animal, BarnTask, BreedingRecord } from '../../domain/models';
+import type { Animal, WorkspaceTask, BreedingRecord } from '../../domain/models';
 import { makeAnimal, makeSettings, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 
 const TS = '2026-01-15T12:00:00.000Z';
@@ -82,7 +82,7 @@ const missedRecord = makeBreeding({
   notes: 'Cancelled pairing',
 });
 
-const staleWeaningTask: BarnTask = {
+const staleWeaningTask: WorkspaceTask = {
   id: 'task-wean',
   species: profile.name,
   title: 'Wean kits: 8-week check',
@@ -102,7 +102,7 @@ function makeActiveData(
   overrides: {
     animals?: Animal[];
     breedings?: BreedingRecord[];
-    tasks?: BarnTask[];
+    tasks?: WorkspaceTask[];
   } = {}
 ): ActiveSpeciesData {
   const animals = overrides.animals ?? [sire, dam, rivalBuck, rivalDoe];

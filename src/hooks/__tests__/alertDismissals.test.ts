@@ -10,7 +10,7 @@ import {
   mergeIgnoredTaskIds,
   normalizeAlertSpeciesKey,
   type AlertDismissalDeps,
-} from '../barnStore/useAlertDismissals';
+} from '../workspaceStore/useAlertDismissals';
 
 function makeDeps(options: { withSnapshot?: boolean; settings?: Record<string, unknown> } = {}) {
   const notify = vi.fn();

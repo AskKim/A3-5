@@ -4,7 +4,7 @@ import type { SyncConflictEntry, SyncOperation } from '../../domain/syncOutbox';
 import {
   resolveSyncConflictAction,
   type SyncConflictResolutionDeps,
-} from '../barnStore/useSyncConflictResolution';
+} from '../workspaceStore/useSyncConflictResolution';
 
 const snapshot = { animals: [] } as unknown as WorkspaceSnapshot;
 

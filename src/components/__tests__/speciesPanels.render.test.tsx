@@ -15,7 +15,7 @@ import { SpeciesMemoScreen } from '../SpeciesMemoScreen';
 import { WoolHarvestPanel } from '../WoolHarvestPanel';
 import { MileageTaxPanel } from '../MileageTaxPanel';
 import { FounderAndHeritabilityPanel } from '../FounderAndHeritabilityPanel';
-import type { ActiveSpeciesData } from '../../hooks/useBarnStore';
+import type { ActiveSpeciesData } from '../../hooks/useWorkspaceStore';
 import type { WorkspaceSnapshot, WoolHarvest } from '../../domain/models';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 

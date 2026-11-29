@@ -27,8 +27,8 @@ function collectNonTestSrcPaths(dir: string, rootDir: string, out: string[] = []
 }
 
 describe('moduleCatalog — framework vs content-specific split', () => {
-  it('classifies useBarnStore.ts as content-specific and engine/features/utils as engine-non-content', () => {
-    const storeEntry = classifyModulePath('src/hooks/useBarnStore.ts');
+  it('classifies useWorkspaceStore.ts as content-specific and engine/features/utils as engine-non-content', () => {
+    const storeEntry = classifyModulePath('src/hooks/useWorkspaceStore.ts');
     expect(storeEntry.bucket).toBe('content-specific');
     expect(storeEntry.subCategory).toBe('state-hook');
     expect(storeEntry.extractable).toBe(false);
@@ -66,7 +66,7 @@ describe('moduleCatalog — framework vs content-specific split', () => {
     const md = formatModuleCatalogMarkdown(catalog);
     expect(md).toContain('## 1. Reusable Framework / Non-Content-Specific Modules');
     expect(md).toContain('## 2. Content-Specific Modules');
-    expect(md).toContain('`src/hooks/useBarnStore.ts`');
+    expect(md).toContain('`src/hooks/useWorkspaceStore.ts`');
     expect(md).toContain('`src/engine/primitives/crypto.ts`');
   });
 

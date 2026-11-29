@@ -5,7 +5,7 @@
  * PART 1 — FOR HUMANS: The actions behind the backup reminder: export, snooze and reset.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Backup-reminder actions, extracted from `useBarnStore` as a sub-hook.
+ * Backup-reminder actions, extracted from `useWorkspaceStore` as a sub-hook.
  *
  * The hook keeps ownership of state and persistence wiring; this slice takes the two mutation
  * helpers it needs (`enqueueStoreMutation`, `updateSettingsInternal`) plus the ref/setters it must

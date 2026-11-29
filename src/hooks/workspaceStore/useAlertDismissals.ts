@@ -5,7 +5,7 @@
  * PART 1 — FOR HUMANS: The actions for dismissing an alert, and for clearing one again.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Alert-dismissal actions, extracted from `useBarnStore` as a sub-hook.
+ * Alert-dismissal actions, extracted from `useWorkspaceStore` as a sub-hook.
  *
  * Three settings-only mutations: permanently ignoring task ids, clearing one species' overdue-task
  * alert group, and dismissing a species memo alert. The hook keeps ownership of state,

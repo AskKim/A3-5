@@ -11,7 +11,7 @@ import {
   stripRestoredBackupBookkeeping,
   type OpfsVaultDeps,
   type OpfsVaultStoragePort,
-} from '../barnStore/useOpfsVaultActions';
+} from '../workspaceStore/useOpfsVaultActions';
 
 const snapshotOf = (animalCount: number, settings: Record<string, unknown> = {}) =>
   ({

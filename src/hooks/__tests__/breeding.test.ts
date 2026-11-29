@@ -1,13 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Animal, WorkspaceSnapshot, WorkspaceTask, BreedingRecord } from '../../domain/models';
-import type { BreedingDeps } from '../barnStore/useBreeding';
+import type { BreedingDeps } from '../workspaceStore/useBreeding';
 import {
   completeBreedingTaskWithOutcomeAction,
   deleteBreedingAction,
   logBreedingAction,
   recalculateBreedingPostBirthTasksAction,
   updateBreedingOutcomeAction,
-} from '../barnStore/useBreeding';
+} from '../workspaceStore/useBreeding';
 
 const sire = { id: 's1', name: 'Buck', species: 'Rabbit', sex: 'Male', tattoo: 'B1' } as Animal;
 const dam = { id: 'd1', name: 'Doe', species: 'Rabbit', sex: 'Female', tattoo: 'D1' } as Animal;

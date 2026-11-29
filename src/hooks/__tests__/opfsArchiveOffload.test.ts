@@ -5,7 +5,7 @@ import {
   offloadAnimalsToOpfsArchiveUnqueued,
   type OpfsArchiveOffloadDeps,
   type OpfsArchiveStoragePort,
-} from '../barnStore/useOpfsArchiveOffload';
+} from '../workspaceStore/useOpfsArchiveOffload';
 
 const snapshot = { animals: [{ id: 'a1' }] } as unknown as WorkspaceSnapshot;
 

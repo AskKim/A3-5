@@ -52,7 +52,7 @@ import {
   resolveSpeciesWeightUnit,
   TargetWeightPoint,
 } from '../domain/models';
-import { ActiveSpeciesData } from '../hooks/useBarnStore';
+import { ActiveSpeciesData } from '../hooks/useWorkspaceStore';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 
 interface GrowthAndSurvivalLabProps {

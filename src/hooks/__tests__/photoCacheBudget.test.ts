@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getPhotoCacheBudgetForTier } from '../barnStore/photoCacheBudget';
+import { getPhotoCacheBudgetForTier } from '../workspaceStore/photoCacheBudget';
 
 const MIB = 1024 * 1024;
 

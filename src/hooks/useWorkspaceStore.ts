@@ -5,7 +5,7 @@
  * PART 1 — FOR HUMANS: The main hook: connects the screens to the stored data and keeps everything in step.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Portable React State & Offline Database Controller Hook (`useBarnStore`).
+ * Portable React State & Offline Database Controller Hook (`useWorkspaceStore`).
  *
  * Connects React components to the `StorageAdapter` while enforcing:
  * 1. Strict per-species filtering across Herd, Breeding, Pedigree, Tasks, Cages, and Shows.
@@ -128,7 +128,7 @@ import {
   selectSpeciesWaitlistEntries,
   selectSpeciesWoolHarvests,
   selectSpeciesYouthProjectBooks,
-} from './barnStore/speciesSelectors';
+} from './workspaceStore/speciesSelectors';
 
 import { normalizeJournalEntry } from '../domain/journal';
 import { PEDIGREE_APP_CONFIG } from '../app/pedigreeAppConfig';
@@ -243,8 +243,8 @@ import {
 import { StorageAdapter } from '../storage/storageAdapter';
 import {
   analyzeBarnDataHealth,
-  BarnHealthRepairResult,
-  BarnHealthReport,
+  HealthRepairResult,
+  HealthReport,
   repairBarnDataHealth,
 } from '../domain/dataHealthCheck';
 import {
@@ -308,45 +308,45 @@ import {
   forgetPhoto,
   rememberPhoto,
   usePhotoCache,
-} from './barnStore/usePhotoCache';
+} from './workspaceStore/usePhotoCache';
 import {
   clearStoredBackupReminderState,
   readStoredLastBackupMeta,
   readStoredSnoozedUntilMs,
   resolveEffectiveSnoozedUntilMs,
-} from './barnStore/backupReminder';
-import { useAlertDismissals } from './barnStore/useAlertDismissals';
-import { useReservationSale } from './barnStore/useReservationSale';
+} from './workspaceStore/backupReminder';
+import { useAlertDismissals } from './workspaceStore/useAlertDismissals';
+import { useReservationSale } from './workspaceStore/useReservationSale';
 import {
   createLocateConflictsInHerd,
   createStoreNoticeActions,
-} from './barnStore/storeNoticeActions';
-import { useCloudSyncActions } from './barnStore/useCloudSyncActions';
-import { useOpfsVaultActions } from './barnStore/useOpfsVaultActions';
-import { useSyncConflictDismissal } from './barnStore/useSyncConflictDismissal';
-import { useSyncConflictResolution } from './barnStore/useSyncConflictResolution';
-import { useRollingBackupActions } from './barnStore/useRollingBackupActions';
-import { useOpfsArchiveOffload } from './barnStore/useOpfsArchiveOffload';
-import { useAnimalsCrud, type AnimalsCrudAdapter } from './barnStore/useAnimalsCrud';
-import { usePhotoMutations, type PhotoMutationAdapter } from './barnStore/usePhotoMutations';
-import { useBreeding, type BreedingAdapter } from './barnStore/useBreeding';
+} from './workspaceStore/storeNoticeActions';
+import { useCloudSyncActions } from './workspaceStore/useCloudSyncActions';
+import { useOpfsVaultActions } from './workspaceStore/useOpfsVaultActions';
+import { useSyncConflictDismissal } from './workspaceStore/useSyncConflictDismissal';
+import { useSyncConflictResolution } from './workspaceStore/useSyncConflictResolution';
+import { useRollingBackupActions } from './workspaceStore/useRollingBackupActions';
+import { useOpfsArchiveOffload } from './workspaceStore/useOpfsArchiveOffload';
+import { useAnimalsCrud, type AnimalsCrudAdapter } from './workspaceStore/useAnimalsCrud';
+import { usePhotoMutations, type PhotoMutationAdapter } from './workspaceStore/usePhotoMutations';
+import { useBreeding, type BreedingAdapter } from './workspaceStore/useBreeding';
 import {
   useSpeciesProfileActions,
   type SpeciesProfileAdapter,
-} from './barnStore/useSpeciesProfileActions';
+} from './workspaceStore/useSpeciesProfileActions';
 import { planSyncConflictRetention } from '../domain/syncConflictExpiry';
 import { planSyncOperationRetention } from '../domain/syncRetention';
-import { useBackupReminderActions } from './barnStore/useBackupReminderActions';
+import { useBackupReminderActions } from './workspaceStore/useBackupReminderActions';
 import {
   deleteEntityRecord,
   saveEntityRecord,
   type EntityCrudPorts,
-} from './barnStore/entityCrudController';
+} from './workspaceStore/entityCrudController';
 import {
   installImportedSnapshot,
   type BackupImportPorts,
-} from './barnStore/backupImportController';
-import { createSliceCorePorts, type SliceCorePorts } from './barnStore/slicePorts';
+} from './workspaceStore/backupImportController';
+import { createSliceCorePorts, type SliceCorePorts } from './workspaceStore/slicePorts';
 
 export type WorkspaceRoute =
   | 'home'
@@ -368,8 +368,8 @@ export type WorkspaceRoute =
   | 'prompts'
   | 'suggestions';
 
-export type { BreedingTaskCheckoffAction } from './barnStore/useBreeding';
-export type { SpeciesProfileAdapter } from './barnStore/useSpeciesProfileActions';
+export type { BreedingTaskCheckoffAction } from './workspaceStore/useBreeding';
+export type { SpeciesProfileAdapter } from './workspaceStore/useSpeciesProfileActions';
 
 export interface ActiveSpeciesData {
   speciesProfile: SpeciesProfile;
@@ -417,7 +417,7 @@ const NON_SPECIES_ROUTES = new Set<WorkspaceRoute>([
   'suggestions',
 ]);
 
-export interface UseBarnStoreOptions {
+export interface UseWorkspaceStoreOptions {
   storageAdapter?: StorageAdapter;
   bridge?: IPlatformBridge;
 }
@@ -429,7 +429,7 @@ interface PerformanceMemory {
   jsHeapSizeLimit: number;
 }
 
-export function useBarnStore(options?: UseBarnStoreOptions) {
+export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   // =============================================================================================
   // Store shell: refs, routing history and notice state
   // =============================================================================================
@@ -6158,12 +6158,12 @@ export function useBarnStore(options?: UseBarnStoreOptions) {
     });
   }, [snapshot, enqueueStoreMutation, hydrateSnapshotForExport, saveSafetyRollingBackup, reloadFromAdapter, refreshStorageStatus, notify]);
 
-  const scanDatabaseHealth = useCallback((): BarnHealthReport | null => {
+  const scanDatabaseHealth = useCallback((): HealthReport | null => {
     if (!snapshot) return null;
     return analyzeBarnDataHealth(snapshot);
   }, [snapshot]);
 
-  const runHealthCheckAndRepair = useCallback(async (): Promise<BarnHealthRepairResult | null> => {
+  const runHealthCheckAndRepair = useCallback(async (): Promise<HealthRepairResult | null> => {
     return enqueueStoreMutation(async () => {
       const currentSnapshot = snapshotRef.current;
       if (!currentSnapshot) return null;
@@ -6530,4 +6530,4 @@ export function useBarnStore(options?: UseBarnStoreOptions) {
 }
 
 /** Public shape of the store context value; keeps the decomposition honest at the type level. */
-export type BarnStore = ReturnType<typeof useBarnStore>;
+export type WorkspaceStore = ReturnType<typeof useWorkspaceStore>;

@@ -5,10 +5,10 @@
  * PART 1 — FOR HUMANS: Decides how many photos can be held in memory at once, from what the device can manage.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Photo cache budget policy, split out of `useBarnStore`.
+ * Photo cache budget policy, split out of `useWorkspaceStore`.
  *
  * This is the shape every later slice follows: pure, testable policy moves to
- * `src/hooks/barnStore/*`, while the hook keeps state and wiring.
+ * `src/hooks/workspaceStore/*`, while the hook keeps state and wiring.
  */
 
 export interface PhotoCacheBudget {

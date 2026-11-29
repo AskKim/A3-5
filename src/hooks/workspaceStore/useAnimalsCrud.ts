@@ -5,7 +5,7 @@
  * PART 1 — FOR HUMANS: Adding, editing, archiving and deleting animals, all written through one queue.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Animal create/update/archive/delete, extracted from `useBarnStore` as a sub-hook.
+ * Animal create/update/archive/delete, extracted from `useWorkspaceStore` as a sub-hook.
  *
  * These four actions share one shape: serialise through `enqueueStoreMutation`, read the committed
  * snapshot, build revisioned rows, write rows and outbox operations together, reload, then toast.

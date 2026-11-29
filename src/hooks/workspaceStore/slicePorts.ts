@@ -7,7 +7,7 @@
  *
  * The bundle every barn-store slice is wired with.
  *
- * Each `use*` slice under `src/hooks/barnStore/` declares its own deps interface, and the store was
+ * Each `use*` slice under `src/hooks/workspaceStore/` declares its own deps interface, and the store was
  * passing the same ten capabilities to every one of them by hand at every call site: the serial write
  * queue, the snapshot ref, the device id, revision and counter allocation, the clock, the outbox,
  * reload, notify and failure reporting. A capability wired once but missed at another call site fails

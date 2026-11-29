@@ -8,7 +8,7 @@ import {
   selectSpeciesAnimals,
   selectSpeciesPhotoIndex,
   selectSpeciesTasks,
-} from '../barnStore/speciesSelectors';
+} from '../workspaceStore/speciesSelectors';
 
 const animal = (id: string, name: string, rev: number, species = 'Sheep'): Animal =>
   ({ id, name, species, _rev: rev, status: 'Active' }) as Animal;

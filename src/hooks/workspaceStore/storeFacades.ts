@@ -12,7 +12,7 @@
  * about *parts* of it: components destructured whatever they happened to need, and nothing stopped a
  * screen from reaching across domains (a photo dialog calling a sync action).
  *
- * These types are `Pick`s of `BarnStore`, so they cannot invent or rename a key: a typo fails to
+ * These types are `Pick`s of `WorkspaceStore`, so they cannot invent or rename a key: a typo fails to
  * compile and a removed store key breaks every facade that claims it. `assertStoreFacadesCoverAllKeys`
  * additionally proves the groups jointly cover the whole surface, so adding a store key forces a
  * decision about which facade owns it.
@@ -20,11 +20,11 @@
  * Runtime cost is zero: everything here is erased except the identity selectors, which return the
  * store unchanged.
  */
-import type { BarnStore } from '../useBarnStore';
+import type { WorkspaceStore } from '../useWorkspaceStore';
 
 /** App shell: identity, loaded snapshot, routing, status and backup banner state. */
-export type BarnStoreShellFacade = Pick<
-  BarnStore,
+export type WorkspaceStoreShellFacade = Pick<
+  WorkspaceStore,
   | 'appConfig'
   | 'deviceId'
   | 'isLoading'
@@ -44,8 +44,8 @@ export type BarnStoreShellFacade = Pick<
 >;
 
 /** Animal records: selection, pedigree reads, saves and the archive/delete paths. */
-export type BarnStoreAnimalFacade = Pick<
-  BarnStore,
+export type WorkspaceStoreAnimalFacade = Pick<
+  WorkspaceStore,
   | 'selectedAnimalId'
   | 'setSelectedAnimalId'
   | 'pedigreeAnimalId'
@@ -64,8 +64,8 @@ export type BarnStoreAnimalFacade = Pick<
 >;
 
 /** Photo payloads: optimized uploads, lazy data-url loads and storage maintenance. */
-export type BarnStorePhotoFacade = Pick<
-  BarnStore,
+export type WorkspaceStorePhotoFacade = Pick<
+  WorkspaceStore,
   | 'addOptimizedAnimalPhotos'
   | 'loadAnimalPhotoDataUrl'
   | 'loadAnimalPhotoDataUrlsBatch'
@@ -82,8 +82,8 @@ export type BarnStorePhotoFacade = Pick<
 >;
 
 /** Backup, vault and recovery: every path that can overwrite or trim the live barn. */
-export type BarnStoreBackupFacade = Pick<
-  BarnStore,
+export type WorkspaceStoreBackupFacade = Pick<
+  WorkspaceStore,
   | 'storageStatus'
   | 'refreshStorageStatus'
   | 'triggerPersistentStorageRequest'
@@ -119,8 +119,8 @@ export type BarnStoreBackupFacade = Pick<
 >;
 
 /** LAN/P2P and cloud sync: operation log, conflicts, cloud app-folder state. */
-export type BarnStoreSyncFacade = Pick<
-  BarnStore,
+export type WorkspaceStoreSyncFacade = Pick<
+  WorkspaceStore,
   | 'syncOperations'
   | 'syncConflicts'
   | 'buildLocalDeltaJsonPayload'
@@ -144,8 +144,8 @@ export type BarnStoreSyncFacade = Pick<
 >;
 
 /** Species workspaces and their settings, ordering and destructive resets. */
-export type BarnStoreSpeciesFacade = Pick<
-  BarnStore,
+export type WorkspaceStoreSpeciesFacade = Pick<
+  WorkspaceStore,
   | 'selectSpeciesWorkspace'
   | 'openAddSpeciesInSettings'
   | 'setOpenAddSpeciesInSettings'
@@ -176,8 +176,8 @@ export type BarnStoreSpeciesFacade = Pick<
 >;
 
 /** Calendar connection plus task scheduling. */
-export type BarnStoreCalendarFacade = Pick<
-  BarnStore,
+export type WorkspaceStoreCalendarFacade = Pick<
+  WorkspaceStore,
   | 'googleUserEmail'
   | 'googleAuthConnected'
   | 'googleCalendars'
@@ -203,8 +203,8 @@ export type BarnStoreCalendarFacade = Pick<
 >;
 
 /** Day-to-day husbandry records: housing, breeding, care, shows, feed and ledgers. */
-export type BarnStoreHusbandryFacade = Pick<
-  BarnStore,
+export type WorkspaceStoreHusbandryFacade = Pick<
+  WorkspaceStore,
   | 'saveCage'
   | 'deleteCage'
   | 'assignAnimalToCage'
@@ -252,8 +252,8 @@ export type BarnStoreHusbandryFacade = Pick<
 >;
 
 /** Import/export and database health: the escape hatches and repair tools. */
-export type BarnStoreDataFacade = Pick<
-  BarnStore,
+export type WorkspaceStoreDataFacade = Pick<
+  WorkspaceStore,
   | 'importJsonBackup'
   | 'importBackupArchiveBytes'
   | 'applyPlatformImportPreview'
@@ -268,32 +268,32 @@ export type BarnStoreDataFacade = Pick<
 >;
 
 /** Every key any facade claims. */
-export type BarnStoreFacadeKeys =
-  | keyof BarnStoreShellFacade
-  | keyof BarnStoreAnimalFacade
-  | keyof BarnStorePhotoFacade
-  | keyof BarnStoreBackupFacade
-  | keyof BarnStoreSyncFacade
-  | keyof BarnStoreSpeciesFacade
-  | keyof BarnStoreCalendarFacade
-  | keyof BarnStoreHusbandryFacade
-  | keyof BarnStoreDataFacade;
+export type WorkspaceStoreFacadeKeys =
+  | keyof WorkspaceStoreShellFacade
+  | keyof WorkspaceStoreAnimalFacade
+  | keyof WorkspaceStorePhotoFacade
+  | keyof WorkspaceStoreBackupFacade
+  | keyof WorkspaceStoreSyncFacade
+  | keyof WorkspaceStoreSpeciesFacade
+  | keyof WorkspaceStoreCalendarFacade
+  | keyof WorkspaceStoreHusbandryFacade
+  | keyof WorkspaceStoreDataFacade;
 
 /**
  * Compile-time proof that the facades cover the whole surface. If the store gains a key and no
  * facade claims it, this resolves to that key instead of `never` and the build fails here.
  */
-export type BarnStoreUnfacetedKeys = Exclude<keyof BarnStore, BarnStoreFacadeKeys>;
+export type WorkspaceStoreUnfacetedKeys = Exclude<keyof WorkspaceStore, WorkspaceStoreFacadeKeys>;
 type AssertNever<T extends never> = T;
-export type BarnStoreFacadeCoverage = AssertNever<BarnStoreUnfacetedKeys>;
+export type WorkspaceStoreFacadeCoverage = AssertNever<WorkspaceStoreUnfacetedKeys>;
 
 /** Identity selectors. They add no behaviour; they name a part of the store for a consumer. */
-export const selectShellFacade = (store: BarnStore): BarnStoreShellFacade => store;
-export const selectAnimalFacade = (store: BarnStore): BarnStoreAnimalFacade => store;
-export const selectPhotoFacade = (store: BarnStore): BarnStorePhotoFacade => store;
-export const selectBackupFacade = (store: BarnStore): BarnStoreBackupFacade => store;
-export const selectSyncFacade = (store: BarnStore): BarnStoreSyncFacade => store;
-export const selectSpeciesFacade = (store: BarnStore): BarnStoreSpeciesFacade => store;
-export const selectCalendarFacade = (store: BarnStore): BarnStoreCalendarFacade => store;
-export const selectHusbandryFacade = (store: BarnStore): BarnStoreHusbandryFacade => store;
-export const selectDataFacade = (store: BarnStore): BarnStoreDataFacade => store;
+export const selectShellFacade = (store: WorkspaceStore): WorkspaceStoreShellFacade => store;
+export const selectAnimalFacade = (store: WorkspaceStore): WorkspaceStoreAnimalFacade => store;
+export const selectPhotoFacade = (store: WorkspaceStore): WorkspaceStorePhotoFacade => store;
+export const selectBackupFacade = (store: WorkspaceStore): WorkspaceStoreBackupFacade => store;
+export const selectSyncFacade = (store: WorkspaceStore): WorkspaceStoreSyncFacade => store;
+export const selectSpeciesFacade = (store: WorkspaceStore): WorkspaceStoreSpeciesFacade => store;
+export const selectCalendarFacade = (store: WorkspaceStore): WorkspaceStoreCalendarFacade => store;
+export const selectHusbandryFacade = (store: WorkspaceStore): WorkspaceStoreHusbandryFacade => store;
+export const selectDataFacade = (store: WorkspaceStore): WorkspaceStoreDataFacade => store;

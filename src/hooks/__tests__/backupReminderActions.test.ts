@@ -4,7 +4,7 @@ import {
   recordBackupExportAction,
   snoozeBackupReminderAction,
   type BackupReminderActionDeps,
-} from '../barnStore/useBackupReminderActions';
+} from '../workspaceStore/useBackupReminderActions';
 
 function makeDeps(options: { withSnapshot: boolean }) {
   const enqueued: Array<() => Promise<unknown>> = [];
