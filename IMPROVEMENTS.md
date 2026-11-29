@@ -23,7 +23,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (184 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (185 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -40,7 +40,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (248)
+## Logged Improvements (249)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -4545,10 +4545,26 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `src/hooks/__tests__/calendarExportAndGoogleSync.test.tsx` must contain `Device is offline —`, `Google session unavailable —`, `Could not reach Google Calendar —`, `Added 1 to Google Calendar; saved offline .ICS fallback for remaining` — *These four are the sentences a breeder acts on when Google is unreachable, offline, or only partly saved; losing one leaves the fallback untested and the calendar silently empty.*
-- `vitest.config.ts` must contain `'src/hooks/**': { statements: 53, branches: 42, functions: 48, lines: 54 }` — *The hooks floor this slice raised; a silent lowering puts the hook layer back under the measurement it earned here.*
+- `vitest.config.ts` must contain `'src/hooks/**': { statements:`, `'src/components/**': { statements:` — *Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet. Deleting the block is what this catches.*
 
 **Restoration Playbook if Overwritten:**
 1. Offline is produced with `setManualOfflineMode(true)` from `storageProtection` and cleared with `resetConnectivityStateForTests()`. Do not partially mock that module: the store imports a dozen boot probes from it and a partial mock turns the initial load into a hang rather than a failure.
 2. The Google client is imported dynamically inside each action, so the mock is a whole-module `vi.mock`; it must still export `initGoogleCalendarAuth`, because the startup effect calls it whenever the snapshot selects Google delivery and a missing export rejects that promise silently.
 3. The per-task fallback sentence is the shipped wording, prefix and standard sentence run together: `Added 1 to Google Calendar; saved offline .ICS fallback for remaining Downloaded 2 calendar events (.ICS) with alarm.` Assert it as it reads rather than tidying it here.
 4. `confirmGoogleCalendarSync` needs a snapshot and a queued sync; queue it by calling `exportTasksToCalendar` first, then set or clear `getGoogleCalendarAccessToken` to choose the session branches. It always clears `pendingCalendarSync` before falling back.
+
+## 2026-11-29 — Cover the Platform Import Write and the Archived Herd Bundle Restore Paths
+Why:        Two store paths can silently lose a breeder record set. The external-import write is the only step between a reviewed preview and the barn, and the archived herd bundle actions hold the last copy of an offloaded herd — restoring, downloading or deleting one decides whether those animals come back.
+Changed:    `src/hooks/__tests__/platformImportApply.test.tsx`, `src/hooks/__tests__/archivedHerdBundles.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `vitest.config.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/__tests__/platformImportApply.test.tsx` must contain `import complete: 2 animals (3 parent links), 1 breedings, 1 logs.`, `Could not import HerdBoss data: disk full`, `applyPlatformImportPreview` — *The receipt is the only record of what an import took in, and the refusal path is what proves the barn is left untouched; losing either leaves the write untested.*
+- `src/hooks/__tests__/archivedHerdBundles.test.tsx` must contain `Archived herd bundle could not be loaded or verified.`, `Deleted archive bundle from OPFS /archives.`, `offloadedArchiveKey` — *A restore that cannot read its bundle, a deleted archive, and the stubs that point at it are the three ways an offloaded herd is lost or resurrected; all three are pinned here.*
+- `vitest.config.ts` must contain `'src/hooks/**': { statements: 55, branches: 43, functions: 50, lines: 56 }` — *The hooks floor these suites raised; a silent lowering puts the hook layer back under the measurement it earned here.*
+
+**Restoration Playbook if Overwritten:**
+1. The memory adapter declares `seed` / `read` / `writes` but does not implement them, so `adapter.read()` is a TypeError; compare state with `await adapter.loadSnapshot()`.
+2. applyPlatformImportPreview writes once through `replaceSnapshot`, so a spy on that method is how the refusal path is exercised without a real storage failure.
+3. The archive suite mocks only `loadOpfsHerdArchive`, `deleteOpfsHerdArchive` and `readOpfsHerdArchiveBlob`; the merge in `domain/backupVault` stays real, which is what makes the restored counts meaningful.
+4. Restore reloads a fresh base through `adapter.loadSnapshot` before merging, so a test that seeds the adapter after mount must wait for the reload or it will assert on the first base.
