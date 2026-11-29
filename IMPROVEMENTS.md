@@ -23,7 +23,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (163 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (164 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -40,7 +40,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (227)
+## Logged Improvements (228)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3929,7 +3929,7 @@ Changed:    `vitest.config.ts`, `scripts/chunk-budget.json`, `src/components/__t
 Status:     active
 
 **Automated Invariants Checked:**
-- `vitest.config.ts` must contain `statements: 52`, `branches: 45`, `functions: 42`, `lines: 53` — *This entry carries the current component floors; without them the importer review-queue suite could be deleted while the gate still passed at the old, lower numbers.*
+- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'` — *A later entry pins the current numbers, so this one only guards the shape: the component floor must keep existing, because without it the importer review-queue suite could be deleted while the global gate still passed.*
 - `src/components/__tests__/externalImporterPanel.deep.render.test.tsx` must contain `MAX_EXTERNAL_IMPORT_FILES`, `csvColumnMapping`, `createPlaceholderAncestorsForUnlinked` — *The staging caps, the column remap options and the unresolved-parent toggle are the three review decisions whose silent loss would let an import write records the breeder never approved.*
 
 **Restoration Playbook if Overwritten:**
@@ -3939,7 +3939,23 @@ Status:     active
 4. The photo path needs setImageOptimizerPort with a typed fake returning BatchImportPhotoResult; reset it in afterEach because the port is module-level.
 5. Both the importer and the image-compression notice render role="alert", so assert on the message text when a photo batch has proven the notice rendered.
 
-## 2026-11-28 — Rename the App to The Free Pedigree Project
+## 2026-11-29 — Cover the Diagnostics Panel Log Tools, Exports and Recovery Actions
+Why:        The diagnostics panel is where a breeder recovers from a wedged database, a full disk or a lost session, and where a support bundle copies private barn data off the device. Only the health scan and one unmount race were tested: a retention switch that stopped saving, a log filter that hid the crash, a support .ZIP that shipped without asking about the quota, or a rebuild that ran without the typed phrase would all have shipped unnoticed.
+Changed:    `vitest.config.ts`, `scripts/chunk-budget.json`, `src/components/__tests__/diagnosticsAndSupportPanel.deep.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `vitest.config.ts` must contain `statements: 54`, `branches: 46`, `functions: 44`, `lines: 55` — *This entry carries the current component floors; without them the diagnostics suite could be deleted while the gate still passed at the old, lower numbers.*
+- `src/components/__tests__/diagnosticsAndSupportPanel.deep.render.test.tsx` must contain `DESTRUCTIVE_CONFIRM_PHRASES.rebuild_local_db`, `Continue Despite Low Quota`, `Include photos` — *The rebuild phrase gate, the quota caution and the photo-inclusion checkbox are the three consent points that decide whether private data leaves the device or a destructive rebuild runs.*
+
+**Restoration Playbook if Overwritten:**
+1. Swap the port with setDiagnosticsPort({...browserDiagnosticsPort, ...overrides}) and reset it in afterEach; the panel reads config, logs and summary through that single module-level port.
+2. Quota gates come from the mocked verifyStorageQuotaForDiagnosticAction, so one mutable state field (ok/confirm/blocked) drives the blocked, caution and clean paths without real storage.
+3. The heavy-bundle caution needs deviceCapability with tier 1 and a snapshot that has at least one animal photo, because it only asks when photos would be embedded.
+4. Unchecking the photo checkbox keeps the label mounted (it is inside the barn-data toggle), so assert .checked === false instead of the label disappearing.
+5. The improvements log is a dynamic import of the real registry; wait for the All (n) milestone button rather than a fixed tick after opening it.
+
+## 2026-11-29 — Rename the App to The Free Pedigree Project
 Why:        The project was renamed, so every place the old display name appeared — app UI, page title and social metadata, About dialog, settings, exports, docs and the Android store listing — had to read The Free Pedigree Project instead.
 Changed:    `index.html`, `src/App.tsx`, `src/app/appConfig.interface.ts`, `src/components/AboutModal.tsx`, `public/404.html`, `metadata.json`, `package.json`, `README.md`, `AGENTS.md`, `fastlane/metadata/android/en-US/full_description.txt`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
@@ -3950,14 +3966,14 @@ Status:     active
 - `src/app/appConfig.interface.ts` must contain `appName: overrides?.appName ?? 'The Free Pedigree Project'` — *This is the single default every screen, export and about dialog reads the app name from; a stale default would rename the app everywhere at once.*
 - `src/components/AboutModal.tsx` must contain `The Free Pedigree Project` — *The About dialog is the in-app identity statement a breeder sees when checking the version, so it must carry the current name.*
 - `public/404.html` must contain `The Free Pedigree Project - GitHub Pages SPA Fallback` — *The Pages fallback page is the second surface the name appears on, and the improvement registry pins this exact banner as a drift check.*
-- `src/storage/sqliteIdbPersistence.ts` must contain `IDB_DB_NAME = 'pedigree_local_db'`, `LEGACY_IDB_DB_NAME = 'community_pedigree_local_db'` — *Both names must stay paired: the canonical name is what the app opens, and the legacy name is what `resolveMigratedIndexedDbName` copies from on first use (IMP-217). Dropping either one either shows an empty herd or loses the rescue copy.*
+- `src/storage/sqliteIdbPersistence.ts` must contain `IDB_DB_NAME = 'pedigree_local_db'`, `LEGACY_IDB_DB_NAME = 'community_pedigree_local_db'` — *Both names must stay paired: the canonical name is what the app opens, and the legacy name is what `resolveMigratedIndexedDbName` copies from on first use (IMP-218). Dropping either one either shows an empty herd or loses the rescue copy.*
 
 **Restoration Playbook if Overwritten:**
 1. Search for the old display name with `grep -rIn "Community Pedigree" --exclude-dir=node_modules --exclude-dir=dist .`; a hit means the rename regressed and the owning file needs the new name again.
-2. Never rename a persisted identifier by editing its literal: a database rename needs `resolveMigratedIndexedDbName` plus a legacy constant (IMP-217), and a format tag needs the old spelling kept in the reader — backups from before the rename must still import.
+2. Never rename a persisted identifier by editing its literal: a database rename needs `resolveMigratedIndexedDbName` plus a legacy constant (IMP-218), and a format tag needs the old spelling kept in the reader — backups from before the rename must still import.
 3. If `src/App.tsx` or `index.html` is edited again, regenerate its SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` in the same commit or the boot-lock test fails.
 
-## 2026-11-28 — Clear the Old Brand From Identifiers, Metadata and Download Names
+## 2026-11-29 — Clear the Old Brand From Identifiers, Metadata and Download Names
 Why:        A sweep for the old name turned up four places the rename missed because the string was not a clean "Community Pedigree": a JSX sentence split across two lines, an iCalendar producer id with no space, the app slug, and the filenames and folder-picker ids the browser shows the user.
 Changed:    `src/components/DevelopmentScreen.tsx`, `src/app/pedigreeAppWiring.ts`, `src/app/appConfig.interface.ts`, `src/domain/importers/csvStarterTemplate.ts`, `src/storage/vetDocsFolder.ts`, `src/storage/localSyncChannels.ts`, `src/domain/__tests__/modularLayerArchitecture.test.ts`, `src/domain/__tests__/binder.test.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
@@ -3965,18 +3981,18 @@ Status:     active
 **Automated Invariants Checked:**
 - `src/components/DevelopmentScreen.tsx` must contain `used by The Free` — *This sentence is why the sweep was needed: the name was split over two JSX lines, so a line-based rename walked past it. The forbidden token catches the exact shape coming back.*
   - Forbidden regression: `APIs used by Community`
-- `src/app/pedigreeAppWiring.ts` must contain `-//pedigree//calendar//EN` — *The iCalendar producer id is the one brand string with no space in it, so both a text search and a naive replace missed it. IMP-221 clipped it the rest of the way to `pedigree`, and the old spelling stays forbidden so the content name cannot return.*
+- `src/app/pedigreeAppWiring.ts` must contain `-//pedigree//calendar//EN` — *The iCalendar producer id is the one brand string with no space in it, so both a text search and a naive replace missed it. IMP-222 clipped it the rest of the way to `pedigree`, and the old spelling stays forbidden so the content name cannot return.*
   - Forbidden regression: `-//The Free Pedigree Project//BarnTasks//EN`
-- `src/app/appConfig.interface.ts` must contain `appId: overrides?.appId ?? 'pedigree'` — *The app slug is an internal identity that no screen renders, so it is clipped to `pedigree` instead of carrying a product name (IMP-218).*
-- `src/domain/importers/csvStarterTemplate.ts` must contain `'free-pedigree-starter-template.csv'` — *A starter template lands in the user downloads folder under this name, so it is public branding rather than an internal id — the class of identifier IMP-218 deliberately leaves carrying the product name.*
-- `src/storage/vetDocsFolder.ts` must contain `'pedigree-vet-pdfs'` — *The File System Access picker id is only a key the browser remembers, never text on screen, so it takes the short `pedigree-` clip (IMP-218).*
+- `src/app/appConfig.interface.ts` must contain `appId: overrides?.appId ?? 'pedigree'` — *The app slug is an internal identity that no screen renders, so it is clipped to `pedigree` instead of carrying a product name (IMP-219).*
+- `src/domain/importers/csvStarterTemplate.ts` must contain `'free-pedigree-starter-template.csv'` — *A starter template lands in the user downloads folder under this name, so it is public branding rather than an internal id — the class of identifier IMP-219 deliberately leaves carrying the product name.*
+- `src/storage/vetDocsFolder.ts` must contain `'pedigree-vet-pdfs'` — *The File System Access picker id is only a key the browser remembers, never text on screen, so it takes the short `pedigree-` clip (IMP-219).*
 
 **Restoration Playbook if Overwritten:**
 1. Search for the old brand with `grep -rIn "community" --include=*.ts --include=*.tsx src` and classify each hit before renaming: brand strings belong to this entry, the ordinary word (community-service notes, community watch, GitHub community operations) does not.
-2. Do not rename the persisted format tags or IndexedDB database names as part of a display rename; old backups carry the old tags and old installs hold the old database names. That move is IMP-217, and it is only safe because of the legacy constants and the copy migration it added.
+2. Do not rename the persisted format tags or IndexedDB database names as part of a display rename; old backups carry the old tags and old installs hold the old database names. That move is IMP-218, and it is only safe because of the legacy constants and the copy migration it added.
 3. The picker ids (`pedigree-vet-pdfs`, `pedigree-backup-sync`) are internal: changing one only makes the browser forget which folder was chosen last, because the stored directory handle is keyed separately, so existing grants keep working.
 
-## 2026-11-28 — Move Persisted Storage and Export Names to the New Brand
+## 2026-11-29 — Move Persisted Storage and Export Names to the New Brand
 Why:        The rename deliberately stopped at the display layer, so the app still opened databases called `community_pedigree_*` and wrote backups headed `community-pedigree-*`. The owner asked for those to carry the new name too, without an existing herd ever looking empty and without an old backup or sync file failing to import.
 Changed:    `src/storage/indexedDbMigration.ts`, `src/storage/__tests__/indexedDbMigration.test.ts`, `src/domain/formatTags.ts`, `src/storage/sqliteIdbPersistence.ts`, `src/storage/localSyncChannels.ts`, `src/storage/capturedIdeasStore.ts`, `src/storage/crashLogger.ts`, `src/storage/storageProtection.ts`, `src/storage/cloudAppFolderSync.ts`, `src/storage/p2pLanChannel.ts`, `src/storage/opfsStorage.ts`, `src/domain/backupVault.ts`, `src/domain/backupArchive.ts`, `src/domain/encryptedExport.ts`, `src/domain/syncAndExports.ts`, `src/domain/syncOutbox.ts`, `src/domain/cloudAppFolderSync.ts`, `src/domain/supportBundle.ts`, `src/domain/suggestionsBacklog.ts`, `src/domain/promptRegistry.ts`, `src/domain/improvementRegistry.ts`, `src/domain/p2pSyncProtocol.ts`, `src/features/backup-vault/portableVault.ts`, `src/app/pedigreeAppWiring.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
@@ -3985,10 +4001,10 @@ Status:     active
 - `src/storage/indexedDbMigration.ts` must contain `INDEXED_DB_MIGRATION_LOCK_NAME = 'pedigree_idb_migration_v1'`, `await deleteDatabaseQuietly(idb, canonicalName);`, `return legacyName;` — *The lock serialises two tabs, deleting the target after a failed copy keeps the next boot able to retry, and returning the legacy name is what stops a failed migration from presenting an empty herd.*
 - `src/storage/sqliteIdbPersistence.ts` must contain `IDB_DB_NAME = 'pedigree_local_db'`, `LEGACY_IDB_DB_NAME = 'community_pedigree_local_db'`, `resolveMigratedIndexedDbName` — *The herd database is the one rename that can look like total data loss, so the canonical name, the legacy name and the migration call must all three stay.*
 - `src/domain/formatTags.ts` must contain `LEGACY_FORMAT_TAG_PREFIX = 'community-pedigree-'`, `formatTagMatches` — *Readers accept the pre-rename tag through this one helper, so a backup exported before the rename still imports instead of failing a format check.*
-- `src/domain/encryptedExport.ts` must contain `ENCRYPTED_ENVELOPE_FORMAT = 'pedigree-encrypted-v1'` — *Passphrase-encrypted archives are the hardest files to recover by hand, so the envelope value stays declared in one place; the pre-rename spelling was deleted in IMP-228 because no encrypted file from this app has ever existed outside it.*
+- `src/domain/encryptedExport.ts` must contain `ENCRYPTED_ENVELOPE_FORMAT = 'pedigree-encrypted-v1'` — *Passphrase-encrypted archives are the hardest files to recover by hand, so the envelope value stays declared in one place; the pre-rename spelling was deleted in IMP-229 because no encrypted file from this app has ever existed outside it.*
   - Forbidden regression: `LEGACY_ENCRYPTED_ENVELOPE_FORMAT = 'community-pedigree-encrypted-v1'`
 - `src/storage/localSyncChannels.ts` must contain `SYNC_IDB_NAME = 'pedigree_sync_v1'`, `TAB_SYNC_CHANNEL_NAME = 'pedigree_tab_sync_v1'` — *The sync database is renamed by copy, while the BroadcastChannel is renamed outright because two tabs of the same build only ever need to agree with each other.*
-- `src/domain/calendarExport.ts` must contain `@pedigree.local`, `pedigree-task:` — *Both are identity keys: once a device or Google account has synced an event, changing them makes the next sync create a duplicate instead of updating it. They were renamed once, before any install synced a calendar (IMP-218), and must not move again.*
+- `src/domain/calendarExport.ts` must contain `@pedigree.local`, `pedigree-task:` — *Both are identity keys: once a device or Google account has synced an event, changing them makes the next sync create a duplicate instead of updating it. They were renamed once, before any install synced a calendar (IMP-219), and must not move again.*
 
 **Restoration Playbook if Overwritten:**
 1. Never rename a `pedigree_*` database or `pedigree-*` format tag by editing its literal alone: change the canonical constant and keep the old spelling in the legacy constant its reader checks, or existing herds stop being found and old backups stop importing.
@@ -3996,7 +4012,7 @@ Status:     active
 3. The iCalendar UID domain and the Google event-id salt are frozen at `@pedigree.local` / `pedigree-task:`: they key events, so a later rename duplicates every synced event instead of moving it.
 4. Run `npx vitest run src/storage/__tests__/indexedDbMigration.test.ts` after touching the migration: it proves the cursor copy, out-of-line keys, index recreation, the rescue copy and the no-re-run rule.
 
-## 2026-11-28 — Clip Internal Identifiers Down to the Content-Neutral Pedigree Token
+## 2026-11-29 — Clip Internal Identifiers Down to the Content-Neutral Pedigree Token
 Why:        The owner drew the line at anything a user sees: a download name keeps the full brand, but every identifier only the app or the browser reads — databases, locks, channels, format tags, the app slug, folder-picker ids, calendar identity keys — takes the short `pedigree` token instead of a product name, so the framework can later be published without content references in it.
 Changed:    `src/domain/formatTags.ts`, `src/storage/indexedDbMigration.ts`, `src/storage/sqliteIdbPersistence.ts`, `src/storage/localSyncChannels.ts`, `src/storage/capturedIdeasStore.ts`, `src/storage/crashLogger.ts`, `src/storage/storageProtection.ts`, `src/storage/cloudAppFolderSync.ts`, `src/storage/p2pLanChannel.ts`, `src/storage/opfsStorage.ts`, `src/storage/vetDocsFolder.ts`, `src/app/appConfig.interface.ts`, `src/app/pedigreeAppWiring.ts`, `src/domain/calendarExport.ts`, `src/domain/encryptedExport.ts`, `src/domain/backupVault.ts`, `src/domain/backupArchive.ts`, `src/domain/syncAndExports.ts`, `src/domain/syncOutbox.ts`, `src/domain/cloudAppFolderSync.ts`, `src/domain/supportBundle.ts`, `src/domain/suggestionsBacklog.ts`, `src/domain/promptRegistry.ts`, `src/domain/improvementRegistry.ts`, `src/domain/p2pSyncProtocol.ts`, `src/features/backup-vault/portableVault.ts`, `src/domain/improvements/registry-part-05.ts`, `src/domain/README.md`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
 Status:     active
@@ -4014,7 +4030,7 @@ Status:     active
 2. The five IndexedDB names and the fifteen format tags always move as a pair with their `community_*` / `community-pedigree-*` legacy constant, through `resolveMigratedIndexedDbName` and `formatTagMatches`; never edit one literal alone.
 3. Do not put a brand prefix back into the calendar UID domain or event-id salt: they key events, so a second rename duplicates every one already synced.
 
-## 2026-11-28 — Take the Barn Binder Export Down to the Content-Neutral Binder
+## 2026-11-29 — Take the Barn Binder Export Down to the Content-Neutral Binder
 Why:        The owner is stripping their own content out of the codebase so the framework can eventually be published on its own. The printable export was still called the "Barn Binder", a name built from a livestock word, so it comes down to plain "Binder" in the code and on screen.
 Changed:    `src/domain/binder.ts`, `src/domain/__tests__/binder.test.ts`, `src/domain/backupArchive.ts`, `src/domain/syncAndExports.ts`, `src/domain/exporters/registry.ts`, `src/domain/pedigreeCalculator.ts`, `src/domain/__tests__/carrierGenetics.test.ts`, `src/domain/__tests__/exportersRegistry.test.ts`, `src/domain/__tests__/showResults.test.ts`, `src/components/SpeciesDashboardScreen.tsx`, `src/components/ImportExportHubScreen.tsx`, `src/components/PrintPreviewModal.tsx`, `src/components/__tests__/printPreviewFileActions.test.ts`, `src/hooks/useBarnStore.ts`, `src/domain/README.md`, `src/domain/improvements/registry-part-05.ts`, `EXTRACTION_INVENTORY.md`, `fastlane/metadata/android/en-US/full_description.txt`, `MODULES.md`, `IMPROVEMENTS.md`
 Status:     active
@@ -4031,7 +4047,7 @@ Status:     active
 2. The `barn` / `Barn` left in this area belongs to settings — `barnName`, `BarnSettings`, "Barn Section", "Barn Color Picker" — and moves only with the barn-store rename, never by a blanket search-and-replace over binder output.
 3. Build the filename through `buildBinderFileName`; the archive path stays `binder/*.htm` and takes no product or content prefix.
 
-## 2026-11-28 — Clip the Bench, Journal, Scheduler and Alerts Engines Down to Bare Names
+## 2026-11-29 — Clip the Bench, Journal, Scheduler and Alerts Engines Down to Bare Names
 Why:        With the printable export renamed, the owner asked for every remaining barn-named feature module that is not the store to be clipped too, so the scary application-state rename is the only barn work left. The screen labels stay as they are for now because those are product names, not identifiers.
 Changed:    `src/domain/alerts.ts`, `src/domain/bench.ts`, `src/domain/journal.ts`, `src/domain/scheduler.ts`, `src/components/BenchScreen.tsx`, `src/components/JournalScreen.tsx`, `src/components/SchedulerGantt.tsx`, `src/domain/__tests__/alerts.test.ts`, `src/domain/__tests__/bench.test.ts`, `src/domain/__tests__/journal.test.ts`, `src/domain/__tests__/scheduler.test.ts`, `src/components/__tests__/schedulerGantt.render.test.tsx`, `src/components/__tests__/schedulerGanttLan.render.test.tsx`, `src/domain/models.ts`, `src/App.tsx`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/registry-part-05.ts`, `src/domain/README.md`, `src/components/README.md`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`, `docs/plans/handoff-barn-store-rename.yaml`
 Status:     active
@@ -4053,7 +4069,7 @@ Status:     active
 2. The store layer still owns `BarnSettings`, `BarnTask`, `BarnDatabaseSnapshot`, `barnName`, `BarnStore*` and the persisted `barn_settings` / `barn_palette` keys; do not sweep those from a module rename — they are `handoff-barn-store-rename.yaml`.
 3. Any edit to `src/App.tsx` needs its SHA-256 regenerated in `BOOT_ENTRY_LOCK_CHECKSUMS` in the same change, or the boot-lock test fails.
 
-## 2026-11-28 — Catch the Calendar Metadata and Store-Contract Filenames the Earlier Renames Missed
+## 2026-11-29 — Catch the Calendar Metadata and Store-Contract Filenames the Earlier Renames Missed
 Why:        The owner spotted two leftovers the sweep had walked past: the calendar export still carried the full product name in its iCalendar metadata and a `barn-task` UID prefix, and the store-contract test, snapshot and doc still had barn in their file names. Both were asked to follow the bare naming scheme, and the miss was to be recorded so we can see what got through.
 Changed:    `src/domain/calendarExport.ts`, `src/app/pedigreeAppWiring.ts`, `src/components/SettingsAndSyncScreen.tsx`, `src/domain/__tests__/alpha3ModularWiring.test.ts`, `src/domain/exporters/registry.ts`, `src/hooks/__tests__/storeContract.test.ts`, `src/hooks/__tests__/storeContract.keys.json`, `docs/contracts/store-contract.md`, `scripts/verify-contract-changelog.ts`, `scripts/README.md`, `src/hooks/README.md`, `src/hooks/barnStore/README.md`, `src/hooks/barnStore/storeFacades.ts`, `README.md`, `docs/README.md`, `EXTRACTION_INVENTORY.md`, `src/domain/improvements/registry-part-04.ts`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-barn-store-rename.yaml`, `IMPROVEMENTS.md`
 Status:     active
@@ -4074,7 +4090,7 @@ Status:     active
 2. The contract is three moving parts — the test, the snapshot and the doc — plus `scripts/verify-contract-changelog.ts`. Rename them together; a partial rename fails `verify:contract` with a missing file rather than a hash mismatch.
 3. `barnName` / `BarnTask` around the calendar code belong to `handoff-barn-store-rename.yaml`; do not clip them from a calendar edit.
 
-## 2026-11-28 — Sweep the Framework Layers for Livestock Terms and Close the Plural Bypass
+## 2026-11-29 — Sweep the Framework Layers for Livestock Terms and Close the Plural Bypass
 Why:        Before the store work starts, the owner asked for one more pass over the non-content layers for animal and livestock vocabulary that is not the word barn — rabbitry, stable, the common species names — in case something leaked in before the content rules existed.
 Changed:    `src/engine/index.ts`, `src/domain/__tests__/modularLayerArchitecture.test.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
@@ -4089,15 +4105,15 @@ Status:     active
 2. Never add `does`, `ram`, `kid` or `stable` to the pattern: they are ordinary code words and would fail innocent comments. Search for them by hand instead, as this pass did.
 3. Only `src/engine/`, `src/features/` and `src/utils/` must stay free of these words. `src/domain/`, `src/components/`, `src/hooks/` and the domain-coupled `src/storage/` adapters are allowed to name livestock concepts.
 
-## 2026-11-28 — Give the Encrypted Envelope One Source of Truth and Bring the Never-Launched Export Formats Current
+## 2026-11-29 — Give the Encrypted Envelope One Source of Truth and Bring the Never-Launched Export Formats Current
 Why:        The owner suspected the LEGACY_ entries were tied to legacy-browser or older-device support and asked for a deep dive before deciding. If they were not, the duplicate envelope constants were to collapse to one format that becomes the source of truth, and the Evans and portable-vault formats were to be brought current because neither has ever launched.
 Changed:    `src/app/pedigreeAppWiring.ts`, `src/domain/encryptedExport.ts`, `src/domain/syncAndExports.ts`, `src/features/backup-vault/portableVault.ts`, `src/domain/__tests__/modularLayerArchitecture.test.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/app/pedigreeAppWiring.ts` must contain `ENCRYPTED_ENVELOPE_FORMAT` — *The app must consume the domain format constant, not own a second literal; IMP-228 then deleted the pre-rename tag entirely, so the app reads exactly one value.*
+- `src/app/pedigreeAppWiring.ts` must contain `ENCRYPTED_ENVELOPE_FORMAT` — *The app must consume the domain format constant, not own a second literal; IMP-229 then deleted the pre-rename tag entirely, so the app reads exactly one value.*
   - Forbidden regression: `PEDIGREE_ENCRYPTED_ENVELOPE_FORMAT`, `PEDIGREE_LEGACY_ENCRYPTED_ENVELOPE_FORMAT`, `LEGACY_ENCRYPTED_ENVELOPE_FORMAT`
-- `src/domain/encryptedExport.ts` must contain `ENCRYPTED_ENVELOPE_FORMAT = 'pedigree-encrypted-v1'` — *This module is the only place the envelope value is written down; IMP-228 removed the pre-rename tag once the owner confirmed no encrypted file from this app has ever existed outside it.*
+- `src/domain/encryptedExport.ts` must contain `ENCRYPTED_ENVELOPE_FORMAT = 'pedigree-encrypted-v1'` — *This module is the only place the envelope value is written down; IMP-229 removed the pre-rename tag once the owner confirmed no encrypted file from this app has ever existed outside it.*
   - Forbidden regression: `community-pedigree-encrypted-v1`
 - `src/domain/syncAndExports.ts` must contain `generateEvansPedigreeHtml` — *The Evans printable is the only generator that abbreviated the output format and reversed the noun order; keeping the rename stops the family from splitting again.*
   - Forbidden regression: `generateEvansHtmPedigree`
@@ -4106,11 +4122,11 @@ Status:     active
 
 **Restoration Playbook if Overwritten:**
 1. The envelope format is declared once, in `src/domain/encryptedExport.ts`. Never re-export a copy under an app prefix — the app shadowed the domain constant for exactly that reason and the legacy spelling then lived in two places.
-2. The pre-rename `LEGACY_ENCRYPTED_ENVELOPE_FORMAT` reader was deleted in IMP-228: no encrypted file from this app has ever existed outside it, so the tag had nothing to read. Add a reader only for a tag some device actually wrote.
+2. The pre-rename `LEGACY_ENCRYPTED_ENVELOPE_FORMAT` reader was deleted in IMP-229: no encrypted file from this app has ever existed outside it, so the tag had nothing to read. Add a reader only for a tag some device actually wrote.
 3. If legacy browser or device support ever needs a name, it is not this one: that work lives in the device capability advice and the module fallback, and none of the LEGACY_* constants describe a browser.
 4. The Evans printable was assembled without a real exported fixture, so treat its markup assertions as self-consistent rather than verified against a genuine external file. A real sample is still the missing proof.
 
-## 2026-11-28 — Retire the Remaining "Core" Layer Vocabulary Left Over From the Core Pedigree Pivot
+## 2026-11-29 — Retire the Remaining "Core" Layer Vocabulary Left Over From the Core Pedigree Pivot
 Why:        The owner explained that "core" was adopted for the framework and engine layers when modularity work began, before the possible Core Pedigree offshoot made the word a brand risk. With Core Pedigree uncertain, the stragglers have no reason to keep it, so the residual layer names were to be brought onto the engine/framework vocabulary.
 Changed:    `src/engine/primitives/deviceCapabilityProfile.ts`, `src/engine/primitives/index.ts`, `src/domain/moduleCatalog.ts`, `src/components/HelpDocumentationModal.tsx`, `scripts/list-modules.ts`, `vite.config.ts`, `scripts/chunk-cycle-allowlist.json`, `AGENTS.md`, `MODULES.md`, `IMPROVEMENTS.md`
 Status:     active
@@ -4136,7 +4152,7 @@ Status:     active
 4. Build chunk names are frozen in `scripts/chunk-cycle-allowlist.json`; renaming a chunk in `vite.config.ts` without renaming its allowlist entries fails `verify:chunks` against the fresh build.
 5. Historical ledger prose keeps whatever the code was called when the entry was written. Only paths, invariants and live docs move.
 
-## 2026-11-28 — Stop the Development Screen Refreshing State After It Has Gone
+## 2026-11-29 — Stop the Development Screen Refreshing State After It Has Gone
 Why:        The full coverage run of the naming sweep exited non-zero on two unhandled rejections instead of a failing test, and an unhandled rejection must not be waved through as flakiness.
 Changed:    `src/components/DevelopmentScreen.tsx`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
@@ -4148,7 +4164,7 @@ Status:     active
 1. Any async refresh that ends in a state setter needs a liveness check after its last await, not just a dependency array. `useEffect` cleanup alone does not stop an already-queued promise.
 2. Treat an unhandled rejection with two passing test files as a real failure: coverage and instrumentation change timing, so a race that hides in `npm test` can surface in `verify:coverage` without any assertion changing.
 
-## 2026-11-28 — Move the Print CSS and Internal Element Ids Onto the Workspace Vocabulary
+## 2026-11-29 — Move the Print CSS and Internal Element Ids Onto the Workspace Vocabulary
 Why:        With the framework sweep finished, the owner picked `workspace` as the neutral word for the application-state layer and asked to start the store rename with the slices that do not touch `useBarnStore.ts`, which another chat still owns.
 Changed:    `src/index.css`, `src/components/PrintPreviewModal.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `src/domain/syncAndExports.ts`, `src/domain/shareablePedigreeCard.ts`, `src/domain/binder.ts`, `src/domain/batchPrint.ts`, `src/domain/breederShowcase.ts`, `src/domain/alternativeCertificates.ts`, `src/domain/showDocuments.ts`, `src/storage/README.md`, `src/domain/improvements/registry-part-03.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
@@ -4172,7 +4188,7 @@ Status:     active
 4. `data-preserve-accent-ink` is a DOM attribute set at print time, not a persisted marker, and carries no content word. Do not fold it into the meta rename by pattern.
 5. Still barn-named on purpose and owned by `docs/plans/handoff-barn-store-rename.yaml`: `useBarnStore` and `src/hooks/barnStore/`, `BarnSettings` / `BarnDatabaseSnapshot` / `BarnTask` / `BarnStore*` / `BarnHealth*`, `barnName`, and the persisted `barn_tasks` / `barn_name` / `barn_settings` / `barn_palette` keys.
 
-## 2026-11-28 — Give the Evans Pedigree Export Its Own File-Name Builder
+## 2026-11-29 — Give the Evans Pedigree Export Its Own File-Name Builder
 Why:        The owner asked for the Evans naming convention to be fixed, leaving the output verification for another day.
 Changed:    `src/domain/syncAndExports.ts`, `src/domain/exporters/registry.ts`, `src/domain/__tests__/syncAndExports.test.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
@@ -4188,8 +4204,8 @@ Status:     active
 2. File-name slugs follow the card builder order: tattoo, then name, then id, then a literal fallback. Keep that order so the same animal produces the same name across documents.
 3. The Evans output itself is still unverified against a real exported file; its markup assertions prove self-consistency only.
 
-## 2026-11-28 — Delete the Pre-Rename Encrypted Envelope Reader
-Why:        IMP-223 kept the pre-rename envelope tag because an older encrypted backup might exist somewhere. The owner stated that nobody has ever been in possession of an encrypted file from this app, which removes that premise.
+## 2026-11-29 — Delete the Pre-Rename Encrypted Envelope Reader
+Why:        IMP-224 kept the pre-rename envelope tag because an older encrypted backup might exist somewhere. The owner stated that nobody has ever been in possession of an encrypted file from this app, which removes that premise.
 Changed:    `src/domain/encryptedExport.ts`, `src/app/pedigreeAppWiring.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
 

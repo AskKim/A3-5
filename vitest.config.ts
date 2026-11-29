@@ -40,7 +40,7 @@ export default defineConfig({
         // storage 61.26/48.10/55.02/63.05, hooks 49.19/38.20/46.78/50.10, engine
         // 74.34/64.49/80.33/77.11.
         'src/domain/**': { statements: 85, branches: 70, functions: 84, lines: 87 },
-        'src/components/**': { statements: 52, branches: 45, functions: 42, lines: 53 },
+        'src/components/**': { statements: 54, branches: 46, functions: 44, lines: 55 },
         'src/storage/**': { statements: 60, branches: 47, functions: 54, lines: 62 },
         'src/hooks/**': { statements: 48, branches: 37, functions: 45, lines: 49 },
         'src/engine/**': { statements: 73, branches: 63, functions: 79, lines: 76 },
