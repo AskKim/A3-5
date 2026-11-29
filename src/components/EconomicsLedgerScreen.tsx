@@ -53,7 +53,7 @@ import {
 import { formatByteSizePure } from '../domain/imageOptimizationSpec';
 import { sanitizeSafeRasterImageDataUrl } from '../domain/inputSanitization';
 import {
-  BarnSettings,
+  WorkspaceSettings,
   formatCurrencyCents,
   formatReadableDate,
   formatWeight,
@@ -88,7 +88,7 @@ import { PrintPreviewModal } from './PrintPreviewModal';
 
 export interface EconomicsLedgerScreenProps {
   activeData: ActiveSpeciesData;
-  settings: BarnSettings;
+  settings: WorkspaceSettings;
   onBackToHub: () => void;
   onOpenAnimal: (animalId: string) => void;
   onSaveLedgerEntry: (

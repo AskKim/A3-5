@@ -21,8 +21,8 @@ import {
   AnimalPhoto,
   AnimalReservation,
   JournalEntry,
-  BarnSettings,
-  BarnTask,
+  WorkspaceSettings,
+  WorkspaceTask,
   BreedingRecord,
   CageLocation,
   CareLog,
@@ -100,10 +100,10 @@ function queryExistingImageColumnValue(
   }
 }
 
-export function upsertSettingsRow(db: Database, s: BarnSettings): void {
+export function upsertSettingsRow(db: Database, s: WorkspaceSettings): void {
   const extraJson = JSON.stringify({
     showHomeSummaryGrid: s.showHomeSummaryGrid ?? true,
-    barnNameOnboarded: s.barnNameOnboarded ?? false,
+    workspaceNameOnboarded: s.workspaceNameOnboarded ?? false,
     ignoredTaskIds: s.ignoredTaskIds ?? [],
     dismissedTaskGroupKeys: s.dismissedTaskGroupKeys ?? {},
     dismissedMemoAlertSignatures: s.dismissedMemoAlertSignatures ?? {},
@@ -136,7 +136,7 @@ export function upsertSettingsRow(db: Database, s: BarnSettings): void {
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       s.id || 'barn_settings',
-      s.barnName,
+      s.workspaceName,
       s.breederName,
       s.preferredUnit,
       normalizeCurrencyCode(s.currencyCode, 'USD'),
@@ -359,7 +359,7 @@ export function upsertBreedingRow(db: Database, b: BreedingRecord): void {
   );
 }
 
-export function upsertTaskRow(db: Database, t: BarnTask): void {
+export function upsertTaskRow(db: Database, t: WorkspaceTask): void {
   db.run(
     `INSERT OR REPLACE INTO barn_tasks
      (id, species, title, category, priority, start_date_iso, due_date_iso, linked_animal_id, linked_animal_name, linked_breeding_id, completed, created_at, updated_at)

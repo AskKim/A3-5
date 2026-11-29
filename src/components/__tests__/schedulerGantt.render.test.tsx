@@ -14,9 +14,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SchedulerGantt } from '../SchedulerGantt';
 import { addDaysIso, todayDateIso } from '../../domain/models';
 import type {
-  BarnDatabaseSnapshot,
-  BarnSettings,
-  BarnTask,
+  WorkspaceSnapshot,
+  WorkspaceSettings,
+  WorkspaceTask,
   BreedingRecord,
   SpeciesProfile,
 } from '../../domain/models';
@@ -25,20 +25,20 @@ import type { P2pReconciliationSummary } from '../../domain/p2pSyncProtocol';
 import { createP2pDeltaWireMessage } from '../../domain/p2pSyncProtocol';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 
-const snapshot: BarnDatabaseSnapshot = buildFullPredefinedSampleSnapshot();
+const snapshot: WorkspaceSnapshot = buildFullPredefinedSampleSnapshot();
 const speciesProfile: SpeciesProfile = snapshot.speciesProfiles[0];
-const settings: BarnSettings = snapshot.settings;
+const settings: WorkspaceSettings = snapshot.settings;
 const animals = snapshot.animals.filter((a) => a.species === speciesProfile.name);
 const breedings: BreedingRecord[] = snapshot.breedings.filter(
   (b) => b.species === speciesProfile.name
 );
-const sampleTasks: BarnTask[] = snapshot.tasks.filter((t) => t.species === speciesProfile.name);
+const sampleTasks: WorkspaceTask[] = snapshot.tasks.filter((t) => t.species === speciesProfile.name);
 
 /**
  * A clone of a real sample chore, made Low-priority and five days late so the scheduler bumps it to
  * High (nestbox work in a critical window) and the escalation banner actually appears.
  */
-function overdueTask(): BarnTask {
+function overdueTask(): WorkspaceTask {
   return {
     ...sampleTasks[0],
     id: 'gantt-overdue-task',
@@ -78,11 +78,11 @@ const reconcileSummary: P2pReconciliationSummary = {
 
 interface GanttHandlers {
   onRescheduleTask: (
-    task: BarnTask,
+    task: WorkspaceTask,
     nextDates: { startDateIso?: string; dueDateIso: string }
   ) => Promise<boolean>;
-  onToggleTask: (task: BarnTask) => Promise<boolean | void> | void;
-  onApplySmartEscalations: (tasksToEscalate?: BarnTask[]) => Promise<number>;
+  onToggleTask: (task: WorkspaceTask) => Promise<boolean | void> | void;
+  onApplySmartEscalations: (tasksToEscalate?: WorkspaceTask[]) => Promise<number>;
   onReconcileOutboxOps: (
     incomingOps: SyncOperation[],
     peerDeviceId?: string
@@ -94,7 +94,7 @@ interface GanttHandlers {
 }
 
 function renderGantt(
-  overrides: Partial<GanttHandlers> & { tasks?: BarnTask[]; syncConflicts?: SyncConflictEntry[] } = {}
+  overrides: Partial<GanttHandlers> & { tasks?: WorkspaceTask[]; syncConflicts?: SyncConflictEntry[] } = {}
 ) {
   const handlers: GanttHandlers = {
     onRescheduleTask: overrides.onRescheduleTask ?? vi.fn(async () => true),
@@ -133,7 +133,7 @@ function renderGantt(
 }
 
 /** Bars are `role="button"` divs whose label carries the effective span: `Title (start to due)`. */
-function barFor(tasks: BarnTask[], dueDateIso: string): HTMLElement {
+function barFor(tasks: WorkspaceTask[], dueDateIso: string): HTMLElement {
   const found = screen
     .getAllByRole('button')
     .find((el) => (el.getAttribute('aria-label') || '').includes(` to ${dueDateIso}`));
@@ -279,7 +279,7 @@ describe('SchedulerGantt', () => {
 });
 
 /** A chore with an explicit two-day span, so move versus resize can be told apart. */
-function spannedTask(): BarnTask {
+function spannedTask(): WorkspaceTask {
   return {
     ...sampleTasks[0],
     id: 'gantt-drag-task',
@@ -379,7 +379,7 @@ describe('SchedulerGantt pointer and keyboard scheduling', () => {
   });
 
   it('offers to schedule a chore that has no usable dates', () => {
-    const task: BarnTask = { ...sampleTasks[0], id: 'gantt-unscheduled', dueDateIso: 'not-a-date' };
+    const task: WorkspaceTask = { ...sampleTasks[0], id: 'gantt-unscheduled', dueDateIso: 'not-a-date' };
     const handlers = renderGantt({ tasks: [task] });
 
     expect(screen.getByText('Unscheduled Chores (1)')).toBeTruthy();

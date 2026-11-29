@@ -9,7 +9,7 @@
  * (`src/storage/deviceCapabilityDetector.ts`).
  *
  * Dismissal state is stored strictly in per-device `localStorage` (not inside the
- * portable BarnSettings JSON/SQLite snapshot) so restoring a desktop Tier 5 backup onto
+ * portable WorkspaceSettings JSON/SQLite snapshot) so restoring a desktop Tier 5 backup onto
  * a low-memory mobile device never suppresses critical Tier 1 / Tier 2 warnings.
  */
 

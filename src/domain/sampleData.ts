@@ -20,9 +20,9 @@ import { parseGenotypeString } from './geneticsEngine';
 import {
   addDaysIso,
   Animal,
-  BarnDatabaseSnapshot,
-  BarnSettings,
-  BarnTask,
+  WorkspaceSnapshot,
+  WorkspaceSettings,
+  WorkspaceTask,
   BreedingRecord,
   CageLocation,
   CareLog,
@@ -381,10 +381,10 @@ function seedId(speciesSlug: string, suffix: string): string {
  * keeping real/imported records in `speciesName` and leaving every other species untouched.
  */
 export function purgeSpeciesTestingDataPure(
-  snapshot: BarnDatabaseSnapshot,
+  snapshot: WorkspaceSnapshot,
   speciesName: string
 ): {
-  nextSnapshot: BarnDatabaseSnapshot;
+  nextSnapshot: WorkspaceSnapshot;
   removedAnimals: number;
   removedTotalRecords: number;
   removedAnimalIds: Set<string>;
@@ -607,10 +607,10 @@ export function purgeSpeciesTestingDataPure(
  * preserving any seeded testing records (`seed-...`), the `SpeciesProfile`, and all other species.
  */
 export function purgeSpeciesNonTestingDataPure(
-  snapshot: BarnDatabaseSnapshot,
+  snapshot: WorkspaceSnapshot,
   speciesName: string
 ): {
-  nextSnapshot: BarnDatabaseSnapshot;
+  nextSnapshot: WorkspaceSnapshot;
   removedAnimals: number;
   removedTotalRecords: number;
   removedAnimalIds: Set<string>;
@@ -833,10 +833,10 @@ export function purgeSpeciesNonTestingDataPure(
  * belonging to `speciesName` while preserving the `SpeciesProfile` schedule and all other species.
  */
 export function purgeAllSpeciesRecordsPure(
-  snapshot: BarnDatabaseSnapshot,
+  snapshot: WorkspaceSnapshot,
   speciesName: string
 ): {
-  nextSnapshot: BarnDatabaseSnapshot;
+  nextSnapshot: WorkspaceSnapshot;
   removedAnimals: number;
   removedTotalRecords: number;
   removedAnimalIds: Set<string>;
@@ -1049,7 +1049,7 @@ export interface SpeciesSeedBundle {
   animals: Animal[];
   cages: CageLocation[];
   breedings: BreedingRecord[];
-  tasks: BarnTask[];
+  tasks: WorkspaceTask[];
   careLogs: CareLog[];
   shows: ShowEvent[];
   feedBatches: FeedBatch[];
@@ -1499,7 +1499,7 @@ export function buildSampleDataForSpecies(
     })
   );
 
-  const overdueTask: BarnTask = {
+  const overdueTask: WorkspaceTask = {
     id: seedId(slug, 'task-overdue'),
     species: spec.species,
     title: `Pre-${speciesProfile.birthEventLabel} Health & Bedding Check: ${dam.name}`,
@@ -1514,7 +1514,7 @@ export function buildSampleDataForSpecies(
     updatedAt: ts,
   };
 
-  const tasks: BarnTask[] = [overdueTask, ...cascadedTasks];
+  const tasks: WorkspaceTask[] = [overdueTask, ...cascadedTasks];
 
   const careLogs: CareLog[] = [
     {
@@ -1631,17 +1631,17 @@ export function buildSampleDataForSpecies(
 }
 
 /**
- * Builds a complete initial `BarnDatabaseSnapshot` seeded with ALL predefined species
+ * Builds a complete initial `WorkspaceSnapshot` seeded with ALL predefined species
  * so every species tab has rich, strictly isolated 3-generation test data out of the box.
  */
 export function buildFullPredefinedSampleSnapshot(
-  existingSettings?: Partial<BarnSettings>,
+  existingSettings?: Partial<WorkspaceSettings>,
   referenceTodayIso?: string
-): BarnDatabaseSnapshot {
+): WorkspaceSnapshot {
   const ts = nowIsoUtc();
-  const settings: BarnSettings = {
+  const settings: WorkspaceSettings = {
     id: 'barn_settings',
-    barnName: existingSettings?.barnName || 'Copper Creek Barn',
+    workspaceName: existingSettings?.workspaceName || 'Copper Creek Barn',
     breederName: existingSettings?.breederName || '',
     preferredUnit: existingSettings?.preferredUnit || 'lbs_oz',
     defaultSpecies: existingSettings?.defaultSpecies || 'Rabbit',
@@ -1651,7 +1651,7 @@ export function buildFullPredefinedSampleSnapshot(
     customColors: existingSettings?.customColors,
     imageOptimizationPreset: existingSettings?.imageOptimizationPreset || 'balanced',
     showHomeSummaryGrid: existingSettings?.showHomeSummaryGrid ?? true,
-    barnNameOnboarded: existingSettings?.barnNameOnboarded ?? false,
+    workspaceNameOnboarded: existingSettings?.workspaceNameOnboarded ?? false,
     ignoredTaskIds: existingSettings?.ignoredTaskIds ?? [],
     dismissedTaskGroupKeys: existingSettings?.dismissedTaskGroupKeys ?? {},
     dismissedMemoAlertSignatures: existingSettings?.dismissedMemoAlertSignatures ?? {},
@@ -1665,7 +1665,7 @@ export function buildFullPredefinedSampleSnapshot(
   const animals: Animal[] = [];
   const cages: CageLocation[] = [];
   const breedings: BreedingRecord[] = [];
-  const tasks: BarnTask[] = [];
+  const tasks: WorkspaceTask[] = [];
   const careLogs: CareLog[] = [];
   const shows: ShowEvent[] = [];
   const feedBatches: FeedBatch[] = [];

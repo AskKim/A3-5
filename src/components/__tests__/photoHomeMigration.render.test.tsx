@@ -44,14 +44,14 @@ function makePhoto(id: string, isPrimary: boolean): AnimalPhoto {
 
 function renderHome(overrides: Partial<ComponentProps<typeof HomeSpeciesScreen>> = {}) {
   const onOpenSpecies = vi.fn();
-  const onSaveBarnName = vi.fn();
+  const onSaveWorkspaceName = vi.fn();
   render(
     <HomeSpeciesScreen
       snapshot={snapshot}
       onOpenSpecies={onOpenSpecies}
       onMoveSpeciesCard={vi.fn()}
       onReorderSpeciesCards={vi.fn()}
-      onSaveBarnName={onSaveBarnName}
+      onSaveWorkspaceName={onSaveWorkspaceName}
       onHideSummaryGrid={vi.fn()}
       onIgnoreTaskAlerts={vi.fn()}
       onClearTaskAlertGroup={vi.fn()}
@@ -59,7 +59,7 @@ function renderHome(overrides: Partial<ComponentProps<typeof HomeSpeciesScreen>>
       {...overrides}
     />
   );
-  return { onOpenSpecies, onSaveBarnName };
+  return { onOpenSpecies, onSaveWorkspaceName };
 }
 
 afterEach(() => {
@@ -128,14 +128,14 @@ describe('AnimalPhotoGallery', () => {
 
 describe('HomeSpeciesScreen', () => {
   it('names the barn on first run', () => {
-    const { onSaveBarnName } = renderHome();
+    const { onSaveWorkspaceName } = renderHome();
 
     expect(screen.getByText('Welcome — Name Your Barn, Rabbitry, or Farm')).toBeTruthy();
     fireEvent.change(screen.getByPlaceholderText(/Copper Creek/i), {
       target: { value: 'Willow Bend Warren' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Save Farm Name' }));
-    expect(onSaveBarnName).toHaveBeenCalledWith('Willow Bend Warren');
+    expect(onSaveWorkspaceName).toHaveBeenCalledWith('Willow Bend Warren');
   });
 
   it('lists every sample species and opens a hub', () => {

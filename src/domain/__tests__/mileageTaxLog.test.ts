@@ -161,7 +161,7 @@ describe('mileageTaxLog — IRS deduction math, annual summary & CSV/HTML export
     };
     const html = generateAnnualMileageTaxHtml({
       logs: [xssLog],
-      barnName: 'Meadowbrook <Farm>',
+      workspaceName: 'Meadowbrook <Farm>',
       breederName: 'Breeder',
       speciesName: 'Rabbit',
       yearLabel: '2026',

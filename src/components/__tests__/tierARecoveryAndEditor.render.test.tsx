@@ -34,7 +34,7 @@ function makeVaultBackup(overrides: Partial<VaultBackupMetadata> = {}): VaultBac
     schemaVersion: 6,
     createdAtIso: '2026-11-28T09:00:00.000Z',
     createdByAppVersion: '0.1.0-alpha.3',
-    barnName: 'Willow Warrening',
+    workspaceName: 'Willow Warrening',
     animalCount: 12,
     photoCount: 3,
     speciesCount: 2,
@@ -111,7 +111,7 @@ describe('WipedStorageRecoveryModal', () => {
           detected: true,
           reason: 'opfs_backups',
           sentinel: {
-            barnName: 'Willow Warrening',
+            workspaceName: 'Willow Warrening',
             animalCount: 12,
             nonTestingCount: 12,
             lastSeenIso: '2026-11-27T00:00:00.000Z',

@@ -1430,9 +1430,9 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             onReorderSpeciesCards={(ids) => {
               void store.reorderSpeciesCards(ids);
             }}
-            onSaveBarnName={(name) => {
+            onSaveWorkspaceName={(name) => {
               void store.updateSettings(
-                { barnName: name, barnNameOnboarded: true },
+                { workspaceName: name, workspaceNameOnboarded: true },
                 { silent: false }
               );
             }}
@@ -2078,7 +2078,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             <CalendarSyncConfirmModal
               pending={store.pendingCalendarSync}
               config={normalizeCalendarSyncSettings(snapshot.settings.calendarSync)}
-              barnName={snapshot.settings.barnName}
+              workspaceName={snapshot.settings.workspaceName}
               context={{
                 animals: snapshot.animals,
                 breedings: snapshot.breedings,

@@ -6,7 +6,7 @@
  * the outbox recorded once, or the ledger, animal, waitlist and reservation disagree.
  */
 import { describe, expect, it, vi } from 'vitest';
-import type { BarnDatabaseSnapshot } from '../../domain/models';
+import type { WorkspaceSnapshot } from '../../domain/models';
 import {
   completeReservationSaleAction,
   type ReservationSaleDeps,
@@ -35,7 +35,7 @@ const snapshotOf = (over: Record<string, unknown> = {}) =>
     waitlistEntries: [{ id: 'w1', _rev: 1, status: 'Waiting', species: 'Rabbit' }],
     settings: {},
     ...over,
-  }) as unknown as BarnDatabaseSnapshot;
+  }) as unknown as WorkspaceSnapshot;
 
 function makeDeps(over: Partial<ReservationSaleDeps> = {}) {
   const calls: string[] = [];

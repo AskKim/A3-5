@@ -17,7 +17,7 @@
  * slice receives them as narrow functions and decides only the write order.
  */
 import { useCallback } from 'react';
-import type { BarnDatabaseSnapshot, SpeciesProfile } from '../../domain/models';
+import type { WorkspaceSnapshot, SpeciesProfile } from '../../domain/models';
 import {
   generateUuid,
   isSameSpecies,
@@ -30,12 +30,12 @@ import { diffEntityFieldsToOperations, type SyncOperation } from '../../domain/s
 /** The adapter methods a species save uses. */
 export interface SpeciesProfileAdapter {
   saveSpeciesProfile(profile: SpeciesProfile): Promise<void>;
-  replaceSnapshot(snapshot: BarnDatabaseSnapshot): Promise<void>;
+  replaceSnapshot(snapshot: WorkspaceSnapshot): Promise<void>;
 }
 
 export interface SpeciesProfileDeps {
   enqueueStoreMutation: <T>(task: () => Promise<T>) => Promise<T>;
-  snapshotRef: { current: BarnDatabaseSnapshot | null };
+  snapshotRef: { current: WorkspaceSnapshot | null };
   /** Resolved lazily: the adapter ref is still empty while the store boots. */
   getAdapter: () => SpeciesProfileAdapter;
   deviceId: string;
@@ -100,7 +100,7 @@ export async function saveSpeciesProfileAction(
             delete nextDismissedMemos[oldKey];
           }
 
-          const renamedSnapshot: BarnDatabaseSnapshot = {
+          const renamedSnapshot: WorkspaceSnapshot = {
             ...currentSnapshot,
             settings: {
               ...currentSnapshot.settings,

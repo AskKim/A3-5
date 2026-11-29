@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { BarnDatabaseSnapshot } from '../models';
+import type { WorkspaceSnapshot } from '../models';
 import {
   buildSpeciesZipBackupFileName,
   exportBarnBackupJson,
@@ -161,7 +161,7 @@ function messyBackupJson(): string {
   });
 }
 
-function parsedMessySnapshot(): BarnDatabaseSnapshot {
+function parsedMessySnapshot(): WorkspaceSnapshot {
   return parseBarnBackupJson(messyBackupJson(), makeSettings());
 }
 

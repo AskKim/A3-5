@@ -89,9 +89,9 @@ import {
 } from '../domain/feedInventory';
 import {
   Animal,
-  BarnDatabaseSnapshot,
-  BarnSettings,
-  BarnTask,
+  WorkspaceSnapshot,
+  WorkspaceSettings,
+  WorkspaceTask,
   BreedingRecord,
   CageLocation,
   formatBreedingStatusForSpecies,
@@ -168,20 +168,20 @@ const EMPTY_SYNC_OPERATIONS: SyncOperation[] = [];
 const EMPTY_SYNC_CONFLICTS: SyncConflictEntry[] = [];
 
 interface SpeciesDashboardScreenProps {
-  snapshot: BarnDatabaseSnapshot;
+  snapshot: WorkspaceSnapshot;
   activeData: ActiveSpeciesData;
-  settings: BarnSettings;
+  settings: WorkspaceSettings;
   isPinned: boolean;
   existingSpeciesNames: string[];
   onNavigate: (route: WorkspaceRoute) => void;
   onOpenAnimal: (animalId: string) => void;
-  onToggleTask: (task: BarnTask) => Promise<boolean | void> | void;
+  onToggleTask: (task: WorkspaceTask) => Promise<boolean | void> | void;
   onCompleteBreedingTask?: (
-    task: BarnTask,
+    task: WorkspaceTask,
     outcome: BreedingTaskCheckoffAction
   ) => Promise<boolean | void> | void;
   onRecalculatePostBirthTasks?: (breedingId: string) => Promise<boolean | void> | void;
-  onSaveTask: (draft: Omit<BarnTask, 'id' | 'createdAt' | 'updatedAt'>) => Promise<boolean | void> | void;
+  onSaveTask: (draft: Omit<WorkspaceTask, 'id' | 'createdAt' | 'updatedAt'>) => Promise<boolean | void> | void;
   onDeleteTask: (id: string) => void;
   onSaveCage: (
     draft: Omit<CageLocation, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
@@ -210,8 +210,8 @@ interface SpeciesDashboardScreenProps {
   ) => Promise<void> | void;
   onMoveHubBlock?: (blockId: SpeciesHubBlockId, direction: 'up' | 'down' | 'top') => void;
   onReorderHubBlocks?: (orderedIds: SpeciesHubBlockId[]) => void;
-  onExportTaskToCalendar?: (task: BarnTask) => void;
-  onCopyTaskAppLink?: (task: BarnTask) => void;
+  onExportTaskToCalendar?: (task: WorkspaceTask) => void;
+  onCopyTaskAppLink?: (task: WorkspaceTask) => void;
   highlightedTaskId?: string | null;
   onClearHighlightedTask?: () => void;
   highlightedCageId?: string | null;
@@ -221,18 +221,18 @@ interface SpeciesDashboardScreenProps {
   onOpenSettings: () => void;
   onOpenImportExportHub?: (section?: ImportExportHubSection) => void;
   onHydrateSnapshotForExport?: (
-    targetSnapshot?: BarnDatabaseSnapshot,
+    targetSnapshot?: WorkspaceSnapshot,
     filterSpecies?: string
-  ) => Promise<BarnDatabaseSnapshot>;
+  ) => Promise<WorkspaceSnapshot>;
   deviceId?: string;
   syncOperations?: SyncOperation[];
   syncConflicts?: SyncConflictEntry[];
   backupSyncStatus?: BackupSyncStatus | null;
   onRescheduleTask?: (
-    task: BarnTask,
+    task: WorkspaceTask,
     nextDates: { startDateIso?: string; dueDateIso: string }
   ) => Promise<boolean>;
-  onApplySmartEscalations?: (tasksToEscalate?: BarnTask[]) => Promise<number>;
+  onApplySmartEscalations?: (tasksToEscalate?: WorkspaceTask[]) => Promise<number>;
   onReconcileOutboxOps?: (
     incomingOps: SyncOperation[],
     peerDeviceId?: string
@@ -373,7 +373,7 @@ export function SpeciesDashboardScreen({
     buildDefaultBinderOptions(settings)
   );
   const [hydratedBinderSnapshot, setHydratedBinderSnapshot] =
-    useState<BarnDatabaseSnapshot | null>(null);
+    useState<WorkspaceSnapshot | null>(null);
   const [hubDeleteConfirm, setHubDeleteConfirm] = useState<
     'testing' | 'non-testing' | 'all' | 'remove-species' | null
   >(null);
@@ -408,8 +408,8 @@ export function SpeciesDashboardScreen({
   }, [showBinderPreview, snapshot, hydratedBinderSnapshot, speciesProfile.name, binderOptions]);
 
   const binderFileName = useMemo(
-    () => buildBinderFileName(settings.barnName, speciesProfile.name),
-    [settings.barnName, speciesProfile.name]
+    () => buildBinderFileName(settings.workspaceName, speciesProfile.name),
+    [settings.workspaceName, speciesProfile.name]
   );
 
   const nonTestingCount = countSpeciesNonTestingRecords(snapshot, speciesProfile.name);
@@ -728,7 +728,7 @@ export function SpeciesDashboardScreen({
       mode: 'batch' as const,
       title: `QR Cage Cards — ${cageQrPrintState.titleContext} (${cageQrPrintState.animals.length})`,
       filename: buildBatchPrintFileName(
-        settings.barnName,
+        settings.workspaceName,
         speciesProfile.name,
         cageBatchPrintOptions.layout,
         cageQrPrintState.animals.length
@@ -781,7 +781,7 @@ export function SpeciesDashboardScreen({
     const entryOpts = {
       division: showDocPreview.division,
       exhibitorName: showDocPreview.exhibitorName,
-      exhibitorBarn: settings.barnName,
+      exhibitorBarn: settings.workspaceName,
       exhibitorAddress: showDocPreview.exhibitorAddress,
       exhibitorPhone: showDocPreview.exhibitorPhone,
       exhibitorEmail: showDocPreview.exhibitorEmail,
@@ -828,7 +828,7 @@ export function SpeciesDashboardScreen({
         {
           layoutMode: showDocPreview.remarkLayout,
           division: showDocPreview.division,
-          exhibitorName: showDocPreview.exhibitorName || settings.breederName || settings.barnName,
+          exhibitorName: showDocPreview.exhibitorName || settings.breederName || settings.workspaceName,
           includeExistingJudgeNotes: true,
         }
       ),
@@ -1393,7 +1393,7 @@ export function SpeciesDashboardScreen({
           binderArchivedCount={activeData.archivedAnimals.length}
           headerNotice={
             <p className="text-[11px] text-[var(--workspace-muted)]">
-              White-paper ink-safe layout &middot; Unset species preferences automatically inherit global Barn Settings ({settings.barnName || 'Pedigree'}).
+              White-paper ink-safe layout &middot; Unset species preferences automatically inherit global Barn Settings ({settings.workspaceName || 'Pedigree'}).
             </p>
           }
           onClose={() => setShowBinderPreview(false)}

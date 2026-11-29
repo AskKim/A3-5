@@ -18,14 +18,14 @@
  */
 
 import { BoundedStringLruCache, revokeBlobUrlSafe } from '@engine/primitives/boundedCache';
-import { AnimalPhoto, BarnDatabaseSnapshot, isSameSpecies } from '../domain/models';
+import { AnimalPhoto, WorkspaceSnapshot, isSameSpecies } from '../domain/models';
 
 export const BoundedPhotoDataCache = BoundedStringLruCache;
 export type BoundedPhotoDataCache = BoundedStringLruCache;
 
 export function stripPhotoDataUrlsFromSnapshot(
-  snapshot: BarnDatabaseSnapshot
-): BarnDatabaseSnapshot {
+  snapshot: WorkspaceSnapshot
+): WorkspaceSnapshot {
   const photos = snapshot.animalPhotos ?? [];
   const feedBatches = snapshot.feedBatches ?? [];
   const ledgerEntries = snapshot.ledgerEntries ?? [];
@@ -89,7 +89,7 @@ export function revokeBlobUrlIfNeeded(url: string | null | undefined): void {
 }
 
 export async function hydrateSnapshotWithPhotoDataUrls(
-  snapshot: BarnDatabaseSnapshot,
+  snapshot: WorkspaceSnapshot,
   fetchBatch: (photoIds: string[]) => Promise<Record<string, string>>,
   filterSpecies?: string,
   cache?: BoundedPhotoDataCache,
@@ -99,7 +99,7 @@ export async function hydrateSnapshotWithPhotoDataUrls(
     fetchFeedTagBatch?: (batchIds: string[]) => Promise<Record<string, string>>;
     fetchLedgerReceiptBatch?: (entryIds: string[]) => Promise<Record<string, string>>;
   }
-): Promise<BarnDatabaseSnapshot> {
+): Promise<WorkspaceSnapshot> {
   const defaultBatch = options?.isConstrained
     ? CONSTRAINED_PHOTO_HYDRATION_BATCH_SIZE
     : DEFAULT_PHOTO_HYDRATION_BATCH_SIZE;

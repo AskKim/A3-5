@@ -10,11 +10,11 @@
  * new-object-per-reload shape it gets in the browser, which is exactly what the selector memo has to
  * survive.
  */
-import type { Animal, AnimalPhoto, BarnDatabaseSnapshot, CareLog } from '../../../domain/models';
+import type { Animal, AnimalPhoto, WorkspaceSnapshot, CareLog } from '../../../domain/models';
 import type { SnapshotLoadOptions, StorageAdapter } from '../../../storage/storageAdapter';
 
 /** Method suffix → snapshot collection it upserts into. */
-const COLLECTIONS: Record<string, keyof BarnDatabaseSnapshot> = {
+const COLLECTIONS: Record<string, keyof WorkspaceSnapshot> = {
   animal: 'animals',
   animalPhoto: 'animalPhotos',
   speciesProfile: 'speciesProfiles',
@@ -43,20 +43,20 @@ type Row = { id: string };
 
 export interface MemoryStorageAdapter extends StorageAdapter {
   /** Replaces the stored dataset, as a restore or import would. */
-  seed(snapshot: BarnDatabaseSnapshot): void;
+  seed(snapshot: WorkspaceSnapshot): void;
   /** The dataset currently stored, without the deep copy `loadSnapshot` returns. */
-  read(): BarnDatabaseSnapshot;
+  read(): WorkspaceSnapshot;
   /** Writes the adapter has accepted, in order. */
   readonly writes: string[];
 }
 
 export function createMemoryStorageAdapter(
-  initial: BarnDatabaseSnapshot
+  initial: WorkspaceSnapshot
 ): MemoryStorageAdapter {
-  let current: BarnDatabaseSnapshot = structuredClone(initial);
+  let current: WorkspaceSnapshot = structuredClone(initial);
   const writes: string[] = [];
 
-  const collectionFor = (noun: string): keyof BarnDatabaseSnapshot | undefined =>
+  const collectionFor = (noun: string): keyof WorkspaceSnapshot | undefined =>
     COLLECTIONS[noun] ?? COLLECTIONS[noun.replace(/s$/, '')];
 
   const upsert = (noun: string, row: Row): void => {
@@ -80,10 +80,10 @@ export function createMemoryStorageAdapter(
 
   const base: Partial<StorageAdapter> = {
     engineName: 'In-memory test adapter',
-    initialize: async (): Promise<BarnDatabaseSnapshot> => structuredClone(current),
-    loadSnapshot: async (_options?: SnapshotLoadOptions): Promise<BarnDatabaseSnapshot> =>
+    initialize: async (): Promise<WorkspaceSnapshot> => structuredClone(current),
+    loadSnapshot: async (_options?: SnapshotLoadOptions): Promise<WorkspaceSnapshot> =>
       structuredClone(current),
-    replaceSnapshot: async (snapshot: BarnDatabaseSnapshot): Promise<void> => {
+    replaceSnapshot: async (snapshot: WorkspaceSnapshot): Promise<void> => {
       current = structuredClone(snapshot);
       writes.push('replace');
     },
@@ -92,7 +92,7 @@ export function createMemoryStorageAdapter(
       writes.push('save:settings');
     },
     exportRawSqliteBytes: async (): Promise<Uint8Array | null> => null,
-    importRawSqliteBytes: async (): Promise<BarnDatabaseSnapshot> => structuredClone(current),
+    importRawSqliteBytes: async (): Promise<WorkspaceSnapshot> => structuredClone(current),
     loadAnimalPhotoDataUrl: async (photoId: string): Promise<string | null> =>
       (current.animalPhotos ?? []).find((p) => p.id === photoId)?.dataUrl ?? null,
     syncFromPersistedStorageIfStale: async (): Promise<boolean> => false,

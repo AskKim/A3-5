@@ -4,7 +4,7 @@
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { AnimalPhoto, BarnDatabaseSnapshot } from '../../domain/models';
+import { AnimalPhoto, WorkspaceSnapshot } from '../../domain/models';
 import {
   analyzePhotoStorageFootprintPure,
   OVERSIZED_PHOTO_BYTES_THRESHOLD,
@@ -42,7 +42,7 @@ import {
   resetArchiveWorkerForTests,
 } from '../offThreadWorkerClient';
 
-function makeTestSnapshot(): BarnDatabaseSnapshot {
+function makeTestSnapshot(): WorkspaceSnapshot {
   const sample = buildFullPredefinedSampleSnapshot();
   const settings = sample.settings;
   const rabbitPhoto: AnimalPhoto = {
@@ -934,7 +934,7 @@ describe('Canvas memory guardrails, OffscreenCanvas probe, sequential hydration 
       id: `photo-seq-${idx}`,
       dataUrl: '',
     }));
-    const snap: BarnDatabaseSnapshot = {
+    const snap: WorkspaceSnapshot = {
       ...baseSnap,
       animalPhotos: extraPhotos,
     };
@@ -1107,7 +1107,7 @@ describe('Phase 3.4 feed tag & ledger receipt photo stripping and hydration', ()
     const receiptFullUrl =
       'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
-    const snap: BarnDatabaseSnapshot = {
+    const snap: WorkspaceSnapshot = {
       ...makeTestSnapshot(),
       feedBatches: [
         {

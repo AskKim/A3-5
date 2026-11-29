@@ -11,7 +11,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BreedingCalendarPanel } from '../BreedingCalendarPanel';
-import type { BarnDatabaseSnapshot, BarnSettings } from '../../domain/models';
+import type { WorkspaceSnapshot, WorkspaceSettings } from '../../domain/models';
 import type { WeatherForecastBundle } from '../../domain/breedingCalendar';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 
@@ -19,10 +19,10 @@ const CACHE_KEY = 'pedigree.weatherForecast.cache.v1';
 const CONNECTION_MESSAGE =
   'Could not reach Open-Meteo — check your internet connection and try again.';
 
-const snapshot: BarnDatabaseSnapshot = buildFullPredefinedSampleSnapshot();
+const snapshot: WorkspaceSnapshot = buildFullPredefinedSampleSnapshot();
 const speciesProfile = snapshot.speciesProfiles[0];
 
-const weatherSettings: BarnSettings = {
+const weatherSettings: WorkspaceSettings = {
   ...snapshot.settings,
   weatherForecast: {
     enabled: true,

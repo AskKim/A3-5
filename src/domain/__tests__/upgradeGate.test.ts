@@ -139,7 +139,7 @@ describe('pre-upgrade SHA-256 JSON backup creation & tamper verification', () =>
 
     // Tamper snapshot payload after signing
     const tampered = JSON.parse(jsonText);
-    tampered.snapshot.settings.barnName = 'Tampered Name';
+    tampered.snapshot.settings.workspaceName = 'Tampered Name';
     const tamperedCheck = verifyPreUpgradeJsonBackup(
       JSON.stringify(tampered),
       envelope.checksumSha256

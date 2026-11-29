@@ -451,7 +451,7 @@ export interface MinimalSnapshotForFootprint {
 
 /**
  * Pure TypeScript estimator computing per-collection record counts and byte footprint
- * across all persisted BarnDatabaseSnapshot tables so developers can spot bloat immediately.
+ * across all persisted WorkspaceSnapshot tables so developers can spot bloat immediately.
  */
 export function computeSnapshotCollectionFootprint(
   snapshot: MinimalSnapshotForFootprint | null | undefined

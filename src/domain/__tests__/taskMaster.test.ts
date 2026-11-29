@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BarnTask,
+  WorkspaceTask,
   BreedScheduleOverride,
   BreedingRecord,
   normalizeBreedScheduleOverrides,
@@ -86,7 +86,7 @@ function makeBreedingRecord(overrides: Partial<BreedingRecord> = {}): BreedingRe
   };
 }
 
-function makeManualTask(id: string, overrides: Partial<BarnTask> = {}): BarnTask {
+function makeManualTask(id: string, overrides: Partial<WorkspaceTask> = {}): WorkspaceTask {
   return {
     id,
     species: 'Rabbit',
@@ -271,7 +271,7 @@ describe('taskMaster — Per-Breed Overrides, Post-Birth Recalculation & Checkof
     const generated = generateCascadedTasksForBreeding(breeding, profile);
 
     // Mark "Check Nestbox for Kits" (+1) completed & keep others open, plus add an unrelated chore
-    const tasks: BarnTask[] = generated.map((t, idx) =>
+    const tasks: WorkspaceTask[] = generated.map((t, idx) =>
       t.category === 'Birth Check'
         ? { ...t, completed: true, _rev: 2 }
         : { ...t, _rev: idx }

@@ -23,7 +23,7 @@ import { reconcileCarrierTraitLists } from '../carrierGenetics';
 import { parseGenotypeString } from '../geneticsEngine';
 import {
   Animal,
-  BarnDatabaseSnapshot,
+  WorkspaceSnapshot,
   formatReadableDate,
   formatSexForSpecies,
   formatWeight,
@@ -427,7 +427,7 @@ export function buildInitialConflictSelections(
  */
 export function resolveAnimalsWithConflictChoices(
   importedAnimals: Animal[],
-  existingSnapshot: BarnDatabaseSnapshot,
+  existingSnapshot: WorkspaceSnapshot,
   selections: ConflictSelectionMap
 ): Animal[] {
   const ts = nowIsoUtc();

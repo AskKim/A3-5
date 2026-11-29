@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { Animal, BarnDatabaseSnapshot, BarnTask, BreedingRecord } from '../../domain/models';
+import type { Animal, WorkspaceSnapshot, WorkspaceTask, BreedingRecord } from '../../domain/models';
 import type { BreedingDeps } from '../barnStore/useBreeding';
 import {
   completeBreedingTaskWithOutcomeAction,
@@ -34,7 +34,7 @@ const breeding = (over: Partial<BreedingRecord> = {}): BreedingRecord =>
     ...over,
   }) as BreedingRecord;
 
-const task = (over: Partial<BarnTask> = {}): BarnTask =>
+const task = (over: Partial<WorkspaceTask> = {}): WorkspaceTask =>
   ({
     id: 't1',
     title: 'Palpate Doe',
@@ -44,19 +44,19 @@ const task = (over: Partial<BarnTask> = {}): BarnTask =>
     linkedAnimalIds: [],
     _rev: 1,
     ...over,
-  }) as BarnTask;
+  }) as WorkspaceTask;
 
-const snapshotOf = (over: Partial<BarnDatabaseSnapshot> = {}) =>
+const snapshotOf = (over: Partial<WorkspaceSnapshot> = {}) =>
   ({
     animals: [sire, dam],
     breedings: [breeding()],
     tasks: [],
     speciesProfiles: [],
-    settings: { barnName: 'Barn', breederName: 'Kim' },
+    settings: { workspaceName: 'Barn', breederName: 'Kim' },
     ...over,
-  }) as unknown as BarnDatabaseSnapshot;
+  }) as unknown as WorkspaceSnapshot;
 
-function makeDeps(over: Partial<BarnDatabaseSnapshot> = {}) {
+function makeDeps(over: Partial<WorkspaceSnapshot> = {}) {
   const snapshot = snapshotOf(over);
   const deps: BreedingDeps = {
     snapshot,

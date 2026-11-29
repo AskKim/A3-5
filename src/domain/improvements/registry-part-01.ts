@@ -39,7 +39,7 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
       },
       {
         filePath: 'src/domain/syncAndExports.ts',
-        requiredSubstrings: ['buildCleanBackupFileName', 'exportedAtLocal', 'barnSummary'],
+        requiredSubstrings: ['buildCleanBackupFileName', 'exportedAtLocal', 'workspaceSummary'],
       },
       {
         filePath: 'src/hooks/useBarnStore.ts',
@@ -60,7 +60,7 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
     ],
     restorePlaybook: [
       'Restore `evaluateBackupStatus` and timestamp formatters in `src/domain/backupStatus.ts`.',
-      'Ensure `exportBarnBackupJson` emits `exportedAtLocal`, `barnSummary`, and deterministically sorted animals in `src/domain/syncAndExports.ts`.',
+      'Ensure `exportBarnBackupJson` emits `exportedAtLocal`, `workspaceSummary`, and deterministically sorted animals in `src/domain/syncAndExports.ts`.',
       'Wire `lastBackupMeta`, `recordBackupExport`, and `snoozeBackupReminder` in `src/hooks/useBarnStore.ts` and connect banner/cards in `src/App.tsx`, `ImportExportHubScreen.tsx`, and `SettingsAndSyncScreen.tsx`.',
     ],
   },

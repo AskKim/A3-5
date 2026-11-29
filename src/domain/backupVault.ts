@@ -32,8 +32,8 @@ import {
   AnimalPhoto,
   AnimalStatus,
   APP_SCHEMA_BUILD_TAG,
-  BarnDatabaseSnapshot,
-  BarnSettings,
+  WorkspaceSnapshot,
+  WorkspaceSettings,
   BiologicalSex,
   buildEmptyFallbackSettings,
   buildEmptyShellSnapshot,
@@ -78,7 +78,7 @@ export interface VaultBackupMetadata {
   schemaVersion: number;
   createdAtIso: string;
   createdByAppVersion: string;
-  barnName: string;
+  workspaceName: string;
   animalCount: number;
   photoCount: number;
   speciesCount: number;
@@ -100,12 +100,12 @@ export interface VaultBackupEnvelope {
   vaultKind: VaultBackupKind;
   checksumSha256: string;
   note?: string;
-  snapshot: BarnDatabaseSnapshot;
+  snapshot: WorkspaceSnapshot;
 }
 
 /** Outcome of migrating an older backup into the current envelope. */
 export interface MigratedBackupResult {
-  snapshot: BarnDatabaseSnapshot;
+  snapshot: WorkspaceSnapshot;
   schemaVersion: number;
   migratedFromVersion: number;
   vaultKind: VaultBackupKind;
@@ -119,7 +119,7 @@ export interface ExportCanaryProbe {
   format: 'pedigree-canary-v1';
   _schemaVersion: number;
   createdAtIso: string;
-  barnName: string;
+  workspaceName: string;
   animalCount: number;
   speciesCount: number;
   sampleAnimalIds: string[];
@@ -183,7 +183,7 @@ export interface BuiltArchivedBundleResult {
   fileName: string;
   zipBytes: Uint8Array;
   indexEntry: ArchivedHerdIndexEntry;
-  nextActiveSnapshot: BarnDatabaseSnapshot;
+  nextActiveSnapshot: WorkspaceSnapshot;
   stubAnimalIds: string[];
   removedAnimalIds: string[];
 }
@@ -304,7 +304,7 @@ export function sha256HexPure(input: string | Uint8Array): string {
 // ---------------------------------------------------------------------------
 
 function buildVaultEnvelopeParts(
-  snapshot: BarnDatabaseSnapshot,
+  snapshot: WorkspaceSnapshot,
   options: {
     kind: VaultBackupKind;
     createdAtIso?: string;
@@ -343,7 +343,7 @@ function buildVaultEnvelopeParts(
 
 /** Wraps a payload in the versioned vault envelope. */
 export function buildVaultBackupEnvelope(
-  snapshot: BarnDatabaseSnapshot,
+  snapshot: WorkspaceSnapshot,
   options: {
     kind: VaultBackupKind;
     createdAtIso?: string;
@@ -356,7 +356,7 @@ export function buildVaultBackupEnvelope(
 
 /** Serialises a vault envelope to JSON text. */
 export function serializeVaultBackupEnvelope(
-  snapshot: BarnDatabaseSnapshot,
+  snapshot: WorkspaceSnapshot,
   options: {
     kind: VaultBackupKind;
     createdAtIso?: string;
@@ -383,7 +383,7 @@ export interface PreUpgradeBackupVerificationResult {
  * and validates its round-trip parse & checksum in memory before returning.
  */
 export function buildVerifiedPreUpgradeJsonBackup(
-  snapshot: BarnDatabaseSnapshot,
+  snapshot: WorkspaceSnapshot,
   createdByAppVersion: string = APP_SCHEMA_BUILD_TAG,
   note = 'Automated pre-upgrade SHA-256 verified backup'
 ): {
@@ -470,7 +470,7 @@ export function isZipMagicBytes(bytes: Uint8Array): boolean {
  * Reuses `snapshotJson` once instead of stringifying the entire snapshot tree twice in memory.
  */
 export function serializeCompressedVaultBackupZip(
-  snapshot: BarnDatabaseSnapshot,
+  snapshot: WorkspaceSnapshot,
   options: {
     kind: VaultBackupKind;
     createdAtIso?: string;
@@ -529,7 +529,7 @@ export function extractVaultJsonTextFromPayload(
  */
 export function migrateAndValidateBackupEnvelope(
   rawInput: string | Record<string, unknown>,
-  fallbackSettings: BarnSettings = buildEmptyFallbackSettings()
+  fallbackSettings: WorkspaceSettings = buildEmptyFallbackSettings()
 ): MigratedBackupResult {
   let rawObj: unknown;
   if (typeof rawInput === 'string') {
@@ -613,7 +613,7 @@ export function migrateAndValidateBackupEnvelope(
     };
   }
 
-  // Legacy or direct `pedigree-backup` / raw `BarnDatabaseSnapshot` JSON
+  // Legacy or direct `pedigree-backup` / raw `WorkspaceSnapshot` JSON
   const snapshotJson = typeof rawInput === 'string' ? rawInput : JSON.stringify(record);
   const migratedSnapshot = parseBarnBackupJson(snapshotJson, fallbackSettings);
 
@@ -633,7 +633,7 @@ export function migrateAndValidateBackupEnvelope(
  */
 export function deserializeVaultBackupPayload(
   payload: string | Uint8Array,
-  fallbackSettings: BarnSettings = buildEmptyFallbackSettings(),
+  fallbackSettings: WorkspaceSettings = buildEmptyFallbackSettings(),
   fileName = 'vault-backup'
 ): MigratedBackupResult {
   const jsonText = extractVaultJsonTextFromPayload(payload, fileName);
@@ -645,15 +645,15 @@ export function deserializeVaultBackupPayload(
 // ---------------------------------------------------------------------------
 
 /** Builds the canary marker for an export of this snapshot. */
-export function buildExportCanaryProbe(snapshot: BarnDatabaseSnapshot): ExportCanaryProbe {
+export function buildExportCanaryProbe(snapshot: WorkspaceSnapshot): ExportCanaryProbe {
   const sample = (snapshot.animals || []).slice(0, 12);
   const sampleAnimalIds = sample.map((a) => a.id);
   const sampleAnimalNames = sample.map((a) => a.name);
-  const barnName = snapshot.settings?.barnName || 'My Barn';
+  const workspaceName = snapshot.settings?.workspaceName || 'My Barn';
   const animalCount = (snapshot.animals || []).length;
   const speciesCount = (snapshot.speciesProfiles || []).length;
   const bodyToHash = JSON.stringify({
-    barnName,
+    workspaceName,
     animalCount,
     speciesCount,
     sampleAnimalIds,
@@ -663,7 +663,7 @@ export function buildExportCanaryProbe(snapshot: BarnDatabaseSnapshot): ExportCa
     format: 'pedigree-canary-v1',
     _schemaVersion: CURRENT_BACKUP_SCHEMA_VERSION,
     createdAtIso: nowIsoUtc(),
-    barnName,
+    workspaceName,
     animalCount,
     speciesCount,
     sampleAnimalIds,
@@ -693,7 +693,7 @@ export function verifyExportCanaryRoundTrip(
     }
     const recomputed = sha256HexPure(
       JSON.stringify({
-        barnName: parsed.barnName || '',
+        workspaceName: parsed.workspaceName || '',
         animalCount: Number(parsed.animalCount) || 0,
         speciesCount: Number(parsed.speciesCount) || 0,
         sampleAnimalIds: parsed.sampleAnimalIds,
@@ -774,7 +774,7 @@ export function computePedigreeReferencedIds(
 
 /** Packages retired animals into an archive bundle. */
 export function buildArchivedAnimalsBundle(
-  snapshot: BarnDatabaseSnapshot,
+  snapshot: WorkspaceSnapshot,
   targetAnimalIds: string[],
   createdAtIso: string = nowIsoUtc()
 ): BuiltArchivedBundleResult {
@@ -940,7 +940,7 @@ export function buildArchivedAnimalsBundle(
   }
 
   const stubSet = new Set(stubAnimalIds);
-  const nextSnapshot: BarnDatabaseSnapshot = {
+  const nextSnapshot: WorkspaceSnapshot = {
     ...snapshot,
     animals: nextAnimals,
     animalPhotos: (snapshot.animalPhotos ?? []).filter((p) => !targetIdSet.has(p.animalId)),
@@ -1118,7 +1118,7 @@ export function extractArchiveIndexMetadataOnly(
 /** Decodes one archived animal bundle. */
 export function unpackArchivedAnimalBundle(
   zipBytes: Uint8Array,
-  fallbackSettings: BarnSettings = buildEmptyFallbackSettings()
+  fallbackSettings: WorkspaceSettings = buildEmptyFallbackSettings()
 ): UnpackedArchivedHerdBundle {
   const sizeCheck = validateUploadFileSize(
     'herd.archive.zip',
@@ -1250,11 +1250,11 @@ export function unpackArchivedAnimalBundle(
 
 /** Merges a restored archive bundle back into a snapshot. */
 export function mergeRestoredArchiveIntoSnapshot(
-  current: BarnDatabaseSnapshot,
+  current: WorkspaceSnapshot,
   bundle: UnpackedArchivedHerdBundle,
   options: { restoreToActiveStatus?: boolean } = {}
 ): {
-  nextSnapshot: BarnDatabaseSnapshot;
+  nextSnapshot: WorkspaceSnapshot;
   restoredAnimalCount: number;
   restoredPhotoCount: number;
   restoredCareLogCount: number;

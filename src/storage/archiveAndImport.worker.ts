@@ -27,8 +27,8 @@ import {
 import type { ImporterRunOptions, RawArchiveInput } from '../domain/importers/importerTypes';
 import { getPlatformImporterById } from '../domain/importers/registry';
 import {
-  type BarnDatabaseSnapshot,
-  type BarnSettings,
+  type WorkspaceSnapshot,
+  type WorkspaceSettings,
   setCoreClockSkewMs,
 } from '../domain/models';
 import {
@@ -53,7 +53,7 @@ export type ArchiveWorkerRequest = (
   | {
       id: string;
       kind: 'buildCompleteBackupZip';
-      snapshot: BarnDatabaseSnapshot;
+      snapshot: WorkspaceSnapshot;
       filterSpecies?: string;
       extraMeta?: {
         backupScope?: 'barn' | 'species';
@@ -64,7 +64,7 @@ export type ArchiveWorkerRequest = (
   | {
       id: string;
       kind: 'buildCompleteBackupZipToOpfsTmp';
-      snapshot: BarnDatabaseSnapshot;
+      snapshot: WorkspaceSnapshot;
       filterSpecies?: string;
       extraMeta?: {
         backupScope?: 'barn' | 'species';
@@ -75,13 +75,13 @@ export type ArchiveWorkerRequest = (
   | {
       id: string;
       kind: 'buildPhotosOnlyZip';
-      snapshot: BarnDatabaseSnapshot;
+      snapshot: WorkspaceSnapshot;
       filterSpecies?: string;
     }
   | {
       id: string;
       kind: 'buildPhotosOnlyZipToOpfsTmp';
-      snapshot: BarnDatabaseSnapshot;
+      snapshot: WorkspaceSnapshot;
       filterSpecies?: string;
     }
   | {
@@ -89,14 +89,14 @@ export type ArchiveWorkerRequest = (
       kind: 'parseBackupArchive';
       bytes: Uint8Array;
       fileName: string;
-      fallbackSettings: BarnSettings;
+      fallbackSettings: WorkspaceSettings;
     }
   | {
       id: string;
       kind: 'parseExternalImport';
       platformId: string;
       inputs: RawArchiveInput[];
-      existingSnapshot: BarnDatabaseSnapshot;
+      existingSnapshot: WorkspaceSnapshot;
       options: ImporterRunOptions;
     }
   | {
@@ -109,7 +109,7 @@ export type ArchiveWorkerRequest = (
       kind: 'inspectBackupArchive';
       bytes: Uint8Array;
       fileName: string;
-      currentSnapshot: BarnDatabaseSnapshot;
+      currentSnapshot: WorkspaceSnapshot;
       encrypted?: boolean;
     }
 ) & { clockSkewMs?: number };

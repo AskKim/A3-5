@@ -18,7 +18,7 @@
  * assert the exact operation that would be created without running a real merge.
  */
 import { useCallback, type Dispatch, type SetStateAction } from 'react';
-import type { BarnDatabaseSnapshot } from '../../domain/models';
+import type { WorkspaceSnapshot } from '../../domain/models';
 import {
   createOutboxOperation,
   mergeDeltaOperations,
@@ -45,7 +45,7 @@ export type SyncConflictSide = 'winning' | 'losing';
 
 export interface SyncConflictResolutionDeps {
   enqueueStoreMutation: <T>(task: () => Promise<T>) => Promise<T>;
-  snapshotRef: { current: BarnDatabaseSnapshot | null };
+  snapshotRef: { current: WorkspaceSnapshot | null };
   syncConflicts: readonly SyncConflictEntry[];
   setSyncConflicts: Dispatch<SetStateAction<SyncConflictEntry[]>>;
   syncOperationsRef: { current: SyncOperation[] };
@@ -56,7 +56,7 @@ export interface SyncConflictResolutionDeps {
   nextEntityRev: (entityUuid: string, currentRev?: number) => number;
   nowIsoUtc: () => string;
   loadSyncOperations: () => Promise<SyncOperation[]>;
-  replaceSnapshot: (snapshot: BarnDatabaseSnapshot) => Promise<void>;
+  replaceSnapshot: (snapshot: WorkspaceSnapshot) => Promise<void>;
   replaceSyncOperations: (operations: SyncOperation[]) => Promise<unknown>;
   rebuildMaxRevIndex: (operations: SyncOperation[]) => void;
   saveConflict: (conflict: SyncConflictEntry) => Promise<unknown>;

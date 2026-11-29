@@ -22,10 +22,10 @@ import {
   Animal,
   AnimalPhoto,
   AnimalReservation,
-  BarnDatabaseSnapshot,
+  WorkspaceSnapshot,
   JournalEntry,
-  BarnSettings,
-  BarnTask,
+  WorkspaceSettings,
+  WorkspaceTask,
   BreedingRecord,
   CageLocation,
   CareLog,
@@ -185,8 +185,8 @@ export function stripPhotoBlobsForSync(photo: AnimalPhoto): AnimalPhoto {
  * such as cross-species migrations). Photo diffs always ignore image blob fields.
  */
 export function diffSnapshotsToSyncOperations(params: {
-  previous: BarnDatabaseSnapshot;
-  next: BarnDatabaseSnapshot;
+  previous: WorkspaceSnapshot;
+  next: WorkspaceSnapshot;
   deviceId: string;
   nextCounter: () => number;
   timestamp?: string;
@@ -305,7 +305,7 @@ export function diffSnapshotsToSyncOperations(params: {
 
 /** Outcome of merging a peer delta: applied, skipped and conflicts. */
 export interface DeltaMergeResult {
-  nextSnapshot: BarnDatabaseSnapshot;
+  nextSnapshot: WorkspaceSnapshot;
   mergedOperations: SyncOperation[];
   newConflicts: SyncConflictEntry[];
   appliedOpCount: number;
@@ -314,7 +314,7 @@ export interface DeltaMergeResult {
 function labelForEntity(
   type: SyncEntityType,
   uuid: string,
-  snapshot: BarnDatabaseSnapshot
+  snapshot: WorkspaceSnapshot
 ): string {
   if (type === 'animal') {
     const a = snapshot.animals.find((x) => x.id === uuid);
@@ -403,7 +403,7 @@ function getCollectionMap<T extends { id: string }>(items: T[]): Map<string, T> 
  * same-field collisions across two distinct workers log a reversible `SyncConflictEntry`.
  */
 export function mergeDeltaOperations(
-  localSnapshot: BarnDatabaseSnapshot,
+  localSnapshot: WorkspaceSnapshot,
   existingOps: SyncOperation[],
   incomingOps: SyncOperation[],
   _localDeviceId: string
@@ -443,7 +443,7 @@ export function mergeDeltaOperations(
   const photos = getCollectionMap<AnimalPhoto>(localSnapshot.animalPhotos ?? []);
   const cages = getCollectionMap<CageLocation>(localSnapshot.cages);
   const breedings = getCollectionMap<BreedingRecord>(localSnapshot.breedings);
-  const tasks = getCollectionMap<BarnTask>(localSnapshot.tasks);
+  const tasks = getCollectionMap<WorkspaceTask>(localSnapshot.tasks);
   const careLogs = getCollectionMap<CareLog>(localSnapshot.careLogs);
   const shows = getCollectionMap<ShowEvent>(localSnapshot.shows);
   const feedBatches = getCollectionMap<FeedBatch>(localSnapshot.feedBatches ?? []);
@@ -461,7 +461,7 @@ export function mergeDeltaOperations(
   const judgeAssignments = getCollectionMap<JudgeAssignment>(localSnapshot.judgeAssignments ?? []);
   const judgeExpenses = getCollectionMap<JudgeExpense>(localSnapshot.judgeExpenses ?? []);
   const speciesProfiles = getCollectionMap<SpeciesProfile>(localSnapshot.speciesProfiles);
-  let settings: BarnSettings = { ...localSnapshot.settings };
+  let settings: WorkspaceSettings = { ...localSnapshot.settings };
 
   // Track the winning op per (entity_type, entity_uuid, field_name) to detect collisions
   const lastFieldOp = new Map<string, SyncOperation>();
@@ -663,11 +663,19 @@ export function mergeDeltaOperations(
         break;
       case 'settings':
         if (op.field_name !== '__create__' && op.field_name !== '__delete__') {
+          // A device still on a pre-rename build sends the old field names; they land on the
+          // current property instead of creating a stray key the store never reads.
+          const fieldName =
+            op.field_name === 'barnName'
+              ? 'workspaceName'
+              : op.field_name === 'barnNameOnboarded'
+              ? 'workspaceNameOnboarded'
+              : op.field_name;
           const nextSettingsVal =
-            op.field_name === 'customColors'
+            fieldName === 'customColors'
               ? sanitizeCustomColors(op.new_value)
               : op.new_value;
-          (settings as unknown as Record<string, unknown>)[op.field_name] = nextSettingsVal;
+          (settings as unknown as Record<string, unknown>)[fieldName] = nextSettingsVal;
           settings.updatedAt = op.timestamp;
           if (typeof op.record_rev === 'number' && Number.isFinite(op.record_rev)) {
             settings._rev = Math.max(settings._rev ?? 0, Math.floor(op.record_rev));

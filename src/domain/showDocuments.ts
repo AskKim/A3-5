@@ -17,7 +17,7 @@
 import { escapeSafeHtml } from './inputSanitization';
 import {
   Animal,
-  BarnSettings,
+  WorkspaceSettings,
   formatReadableDate,
   formatSexForSpecies,
   nowIsoUtc,
@@ -125,13 +125,13 @@ export function generateShowEntryFormHtml(
   show: ShowEvent,
   speciesAnimals: Animal[],
   speciesProfile: SpeciesProfile,
-  settings: BarnSettings,
+  settings: WorkspaceSettings,
   options?: ShowEntryFormOptions
 ): string {
   const roster = resolveShowRosterAnimals(show, speciesAnimals);
   const division: ShowEntryDivision = options?.division === 'Youth' ? 'Youth' : 'Open';
   const exhibitorName = (options?.exhibitorName ?? settings.breederName ?? '').trim() || '__________________';
-  const exhibitorBarn = (options?.exhibitorBarn ?? settings.barnName ?? '').trim();
+  const exhibitorBarn = (options?.exhibitorBarn ?? settings.workspaceName ?? '').trim();
   const exhibitorPhone = (options?.exhibitorPhone ?? '').trim();
   const exhibitorEmail = (options?.exhibitorEmail ?? '').trim();
   const exhibitorAddress = (options?.exhibitorAddress ?? '').trim();
@@ -279,13 +279,13 @@ export function buildShowEntryPlainTextSummary(
   show: ShowEvent,
   speciesAnimals: Animal[],
   speciesProfile: SpeciesProfile,
-  settings: BarnSettings,
+  settings: WorkspaceSettings,
   options?: ShowEntryFormOptions
 ): string {
   const roster = resolveShowRosterAnimals(show, speciesAnimals);
   const division: ShowEntryDivision = options?.division === 'Youth' ? 'Youth' : 'Open';
   const exhibitorName = (options?.exhibitorName ?? settings.breederName ?? '').trim() || 'Exhibitor';
-  const exhibitorBarn = (options?.exhibitorBarn ?? settings.barnName ?? '').trim();
+  const exhibitorBarn = (options?.exhibitorBarn ?? settings.workspaceName ?? '').trim();
   const lines: string[] = [
     `${show.sanctioningBody || 'ARBA'} SHOW ENTRY - ${show.name}`,
     `Show Date: ${formatReadableDate(show.eventDateIso)}${show.location ? ` | Location: ${show.location}` : ''}`,
@@ -332,13 +332,13 @@ export function buildShowEntryMailtoUrl(
   show: ShowEvent,
   speciesAnimals: Animal[],
   speciesProfile: SpeciesProfile,
-  settings: BarnSettings,
+  settings: WorkspaceSettings,
   options?: ShowEntryFormOptions
 ): string {
   const to = encodeURIComponent((options?.secretaryEmail || '').trim());
   const subject = encodeURIComponent(
     `Show Entry: ${show.name} (${show.eventDateIso || 'Upcoming'}) - ${
-      (options?.exhibitorName ?? settings.breederName ?? settings.barnName ?? 'Exhibitor').trim()
+      (options?.exhibitorName ?? settings.breederName ?? settings.workspaceName ?? 'Exhibitor').trim()
     }`
   );
   const body = encodeURIComponent(
@@ -355,13 +355,13 @@ export function generateShowRemarkCardsHtml(
   show: ShowEvent,
   speciesAnimals: Animal[],
   speciesProfile: SpeciesProfile,
-  settings: BarnSettings,
+  settings: WorkspaceSettings,
   options?: ShowRemarkCardsOptions
 ): string {
   const roster = resolveShowRosterAnimals(show, speciesAnimals);
   const layoutMode: RemarkCardLayoutMode = options?.layoutMode === '1up' ? '1up' : '4up';
   const division: ShowEntryDivision = options?.division === 'Youth' ? 'Youth' : 'Open';
-  const exhibitorName = (options?.exhibitorName ?? settings.breederName ?? settings.barnName ?? '').trim();
+  const exhibitorName = (options?.exhibitorName ?? settings.breederName ?? settings.workspaceName ?? '').trim();
   const includeExisting = options?.includeExistingJudgeNotes ?? true;
   const resultsByAnimalId = new Map<string, ShowAnimalResult>();
   for (const r of show.results ?? []) {

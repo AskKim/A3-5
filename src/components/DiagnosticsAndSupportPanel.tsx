@@ -50,7 +50,7 @@ import type {
   ImprovementEntry,
   ImprovementRelease,
 } from '../domain/improvementRegistry';
-import { BarnDatabaseSnapshot } from '../domain/models';
+import { WorkspaceSnapshot } from '../domain/models';
 import {
   buildErrorLogsJson,
   buildSupportMailtoHref,
@@ -88,7 +88,7 @@ import {
 import type { DeviceCapabilityController } from '../app/ports/deviceCapabilityDetector';
 
 interface DiagnosticsAndSupportPanelProps {
-  snapshot: BarnDatabaseSnapshot;
+  snapshot: WorkspaceSnapshot;
   deviceCapability?: DeviceCapabilityController;
   storageStatus?: StorageProtectionStatus | null;
   onRefreshStorageStatus?: () => Promise<unknown> | void;
@@ -105,9 +105,9 @@ interface DiagnosticsAndSupportPanelProps {
   }>;
   onLocateConflicts?: () => void;
   onHydrateSnapshotForExport?: (
-    targetSnapshot?: BarnDatabaseSnapshot,
+    targetSnapshot?: WorkspaceSnapshot,
     filterSpecies?: string
-  ) => Promise<BarnDatabaseSnapshot>;
+  ) => Promise<WorkspaceSnapshot>;
   onAnalyzePhotoFootprint?: (
     presetId?: ImageOptimizationPresetId
   ) => Promise<PhotoStorageFootprintReport | null>;

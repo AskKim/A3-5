@@ -21,7 +21,7 @@ import { formatGenotypeArray } from './geneticsEngine';
 import { escapeSafeHtml, sanitizeSafeRasterImageDataUrl } from './inputSanitization';
 import {
   Animal,
-  BarnSettings,
+  WorkspaceSettings,
   formatPedigreeWeight,
   formatReadableDate,
   formatSexForSpecies,
@@ -73,7 +73,7 @@ export function generateShareablePedigreeCardHtml(
   subject: Animal,
   allAnimals: Animal[],
   speciesProfiles: SpeciesProfile[],
-  settings: BarnSettings,
+  settings: WorkspaceSettings,
   generations: PedigreeGenerationDepth = 3,
   primaryPhotoDataUrl?: string,
   options?: ShareablePedigreeCardOptions
@@ -313,9 +313,9 @@ export function generateShareablePedigreeCardHtml(
   <article class="card">
     <header class="top">
       <div class="brand">
-        ${safeLogo ? `<img class="logo" src="${safeLogo}" alt="${escapeSafeHtml(settings.barnName || 'Barn Logo')}" />` : ''}
+        ${safeLogo ? `<img class="logo" src="${safeLogo}" alt="${escapeSafeHtml(settings.workspaceName || 'Barn Logo')}" />` : ''}
         <div>
-          <div class="workspace-name">${escapeSafeHtml(settings.barnName || 'Pedigree')}</div>
+          <div class="workspace-name">${escapeSafeHtml(settings.workspaceName || 'Pedigree')}</div>
           <div class="card-sub">Shareable ${depth}-Gen Pedigree Card${settings.breederName ? ` &middot; ${escapeSafeHtml(settings.breederName)}` : ''}</div>
         </div>
       </div>
@@ -393,7 +393,7 @@ export function generateShareablePedigreeCardHtml(
     ${
       showBreederFooter
         ? `<footer class="footer">
-            <span>${breederContactLine ? `<strong>${escapeSafeHtml(breederContactLine)}</strong>` : escapeSafeHtml(settings.barnName || 'Pedigree')}</span>
+            <span>${breederContactLine ? `<strong>${escapeSafeHtml(breederContactLine)}</strong>` : escapeSafeHtml(settings.workspaceName || 'Pedigree')}</span>
             <span>Open-source offline pedigree record</span>
           </footer>`
         : ''

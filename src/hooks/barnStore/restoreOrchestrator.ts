@@ -18,14 +18,14 @@
  * their own file format, and anything specific to their source (the OPFS path switches species).
  */
 import { appPerfTimings } from '../../utils/perfTiming';
-import type { BarnDatabaseSnapshot } from '../../domain/models';
+import type { WorkspaceSnapshot } from '../../domain/models';
 import { computeSnapshotChecksum } from '../../domain/snapshotChecksum';
 import { invalidateSpeciesSelectorCache } from './speciesSelectors';
 
 /** Settings that must never ride along with a restored snapshot. */
 export function stripRestoredBackupBookkeeping(
-  snapshot: BarnDatabaseSnapshot
-): BarnDatabaseSnapshot {
+  snapshot: WorkspaceSnapshot
+): WorkspaceSnapshot {
   return {
     ...snapshot,
     settings: {
@@ -38,27 +38,27 @@ export function stripRestoredBackupBookkeeping(
 
 /** Every capability a restore source must supply to `runDestructiveRestore`. */
 export interface DestructiveRestoreDeps {
-  snapshotRef: { current: BarnDatabaseSnapshot | null };
+  snapshotRef: { current: WorkspaceSnapshot | null };
   /** After a wiped-storage recovery there is nothing left worth backing up. */
   wipedRecoveryDetected: boolean;
   saveSafetyRollingBackup: (
-    snapshot: BarnDatabaseSnapshot,
+    snapshot: WorkspaceSnapshot,
     note?: string
   ) => Promise<unknown>;
   clearPhotoCache: () => void;
-  replaceSnapshot: (snapshot: BarnDatabaseSnapshot) => Promise<void>;
+  replaceSnapshot: (snapshot: WorkspaceSnapshot) => Promise<void>;
   clearLocalSyncAndBackupReminderState: () => Promise<void>;
   clearWipedRecoveryContext: () => void;
   reloadFromAdapter: () => Promise<void>;
   /** Reads back what the adapter actually holds; enables post-replace verification. */
-  readCommittedSnapshot?: () => Promise<BarnDatabaseSnapshot | null>;
+  readCommittedSnapshot?: () => Promise<WorkspaceSnapshot | null>;
   notify: (message: string) => void;
   reportPersistenceFailure: (action: string, error: unknown) => void;
 }
 
 /** Minimum payload every restore source decodes: the snapshot to install. */
 export interface RestorePayload {
-  snapshot: BarnDatabaseSnapshot;
+  snapshot: WorkspaceSnapshot;
 }
 
 export interface DestructiveRestorePlan<P extends RestorePayload> {
@@ -80,7 +80,7 @@ export interface DestructiveRestorePlan<P extends RestorePayload> {
   verifyChecksum?: boolean;
 }
 
-const rowCounts = (snapshot: BarnDatabaseSnapshot) => ({
+const rowCounts = (snapshot: WorkspaceSnapshot) => ({
   animals: snapshot.animals.length,
   photos: (snapshot.animalPhotos ?? []).length,
 });

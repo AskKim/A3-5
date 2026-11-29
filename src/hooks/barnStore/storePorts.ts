@@ -17,14 +17,14 @@
  *  - the persisted logical sync counter,
  *  - a snapshot ref the caller owns, so actions always read the latest in-memory state.
  */
-import type { BarnDatabaseSnapshot } from '../../domain/models';
+import type { WorkspaceSnapshot } from '../../domain/models';
 import { bumpRecordRevision } from '../../domain/syncOutbox';
 import { allocateNextLogicalCounter } from '../../storage/localSyncChannels';
 
 /** Optional overrides for the ports bundle; every field has a safe default. */
 export interface StorePortsConfig {
   deviceId: string;
-  snapshotRef?: { current: BarnDatabaseSnapshot | null };
+  snapshotRef?: { current: WorkspaceSnapshot | null };
   nowIsoUtc?: () => string;
   isOnline?: () => boolean;
   notify?: (message: string) => void;
@@ -34,7 +34,7 @@ export interface StorePortsConfig {
 
 /** The shared bundle the mutation slices and non-component callers run against. */
 export interface StorePorts {
-  snapshotRef: { current: BarnDatabaseSnapshot | null };
+  snapshotRef: { current: WorkspaceSnapshot | null };
   deviceId: string;
   nowIsoUtc: () => string;
   isOnline: () => boolean;

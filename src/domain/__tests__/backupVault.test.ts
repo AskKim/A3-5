@@ -22,7 +22,7 @@ import {
   unpackArchivedAnimalBundle,
   verifyExportCanaryRoundTrip,
 } from '../backupVault';
-import { Animal, AnimalPhoto, BarnDatabaseSnapshot, CareLog } from '../models';
+import { Animal, AnimalPhoto, WorkspaceSnapshot, CareLog } from '../models';
 import { buildFullPredefinedSampleSnapshot } from '../sampleData';
 
 function makeAnimal(overrides: Partial<Animal>): Animal {
@@ -56,7 +56,7 @@ function makeAnimal(overrides: Partial<Animal>): Animal {
   };
 }
 
-function makeRichSnapshot(): BarnDatabaseSnapshot {
+function makeRichSnapshot(): WorkspaceSnapshot {
   const sample = buildFullPredefinedSampleSnapshot();
   const sire = makeAnimal({
     id: 'arch-sire',
@@ -164,7 +164,7 @@ function makeRichSnapshot(): BarnDatabaseSnapshot {
   return {
     settings: {
       ...sample.settings,
-      barnName: 'Cedar Ridge Barn',
+      workspaceName: 'Cedar Ridge Barn',
       autoOffloadRetiredToOpfs: true,
     },
     speciesProfiles: sample.speciesProfiles.slice(0, 2),
@@ -209,7 +209,7 @@ describe('backupVault envelopes, schema migration & root validation', () => {
     expect(restored.migratedFromVersion).toBe(CURRENT_BACKUP_SCHEMA_VERSION);
     expect(restored.vaultKind).toBe('monthly');
     expect(restored.checksumValid).toBe(true);
-    expect(restored.snapshot.settings.barnName).toBe('Cedar Ridge Barn');
+    expect(restored.snapshot.settings.workspaceName).toBe('Cedar Ridge Barn');
     expect(restored.snapshot.settings.autoOffloadRetiredToOpfs).toBe(true);
     expect(restored.snapshot.animals).toHaveLength(3);
   });
@@ -220,7 +220,7 @@ describe('backupVault envelopes, schema migration & root validation', () => {
     expect(direct.vaultKind).toBe('manual');
     const { envelope } = serializeVaultBackupEnvelope(snap, { kind: 'manual' });
 
-    envelope.snapshot.settings.barnName = 'Tampered Barn';
+    envelope.snapshot.settings.workspaceName = 'Tampered Barn';
     expect(() =>
       migrateAndValidateBackupEnvelope(JSON.stringify(envelope))
     ).toThrow(/checksum verification failed/i);
@@ -245,7 +245,7 @@ describe('backupVault envelopes, schema migration & root validation', () => {
       format: 'community-pedigree-backup',
       version: 4,
       settings: {
-        barnName: 'Legacy Barn',
+        workspaceName: 'Legacy Barn',
         preferredUnit: 'lbs_oz',
         defaultSpecies: 'Rabbit',
         defaultGenerations: 4,
@@ -269,7 +269,7 @@ describe('backupVault envelopes, schema migration & root validation', () => {
     expect(migrated.schemaVersion).toBe(CURRENT_BACKUP_SCHEMA_VERSION);
     expect(migrated.migratedFromVersion).toBe(4);
     expect(migrated.checksumValid).toBeNull();
-    expect(migrated.snapshot.settings.barnName).toBe('Legacy Barn');
+    expect(migrated.snapshot.settings.workspaceName).toBe('Legacy Barn');
     expect(migrated.snapshot.animals[0].offloadedArchiveKey).toBe('arch-legacy-1');
   });
 
@@ -291,7 +291,7 @@ describe('backupVault envelopes, schema migration & root validation', () => {
     const fromZip = deserializeVaultBackupPayload(zipBytes, snap.settings, 'manual-vault.vault.zip');
     expect(fromZip.checksumValid).toBe(true);
     expect(fromZip.snapshot.animals).toHaveLength(3);
-    expect(fromZip.snapshot.settings.barnName).toBe('Cedar Ridge Barn');
+    expect(fromZip.snapshot.settings.workspaceName).toBe('Cedar Ridge Barn');
 
     const fromLegacyJson = deserializeVaultBackupPayload(
       prettyJson,

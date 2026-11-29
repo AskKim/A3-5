@@ -19,7 +19,7 @@ import {
   formatExternalCalendarTaskSummary,
   type PendingGoogleCalendarSync,
 } from '../domain/calendarExport';
-import { BarnTask, CalendarSyncSettings, formatReadableDate } from '../domain/models';
+import { WorkspaceTask, CalendarSyncSettings, formatReadableDate } from '../domain/models';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 
 export function SignInWithGoogleButton({
@@ -74,7 +74,7 @@ export type { PendingGoogleCalendarSync };
 interface CalendarSyncConfirmModalProps {
   pending: PendingGoogleCalendarSync | null;
   config: CalendarSyncSettings;
-  barnName: string;
+  workspaceName: string;
   context: CalendarExportContext;
   isSignedIn: boolean;
   userEmail?: string | null;
@@ -89,7 +89,7 @@ interface CalendarSyncConfirmModalProps {
 export function CalendarSyncConfirmModal({
   pending,
   config,
-  barnName,
+  workspaceName,
   context,
   isSignedIn,
   userEmail,
@@ -117,7 +117,7 @@ export function CalendarSyncConfirmModal({
 
   const singleTaskUrls =
     datedTasks.length === 1 && isOnline
-      ? buildExternalCalendarWebUrls(datedTasks[0], config, barnName, context)
+      ? buildExternalCalendarWebUrls(datedTasks[0], config, workspaceName, context)
       : null;
 
   return (

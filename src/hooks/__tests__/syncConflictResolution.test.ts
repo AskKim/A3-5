@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { BarnDatabaseSnapshot } from '../../domain/models';
+import type { WorkspaceSnapshot } from '../../domain/models';
 import type { SyncConflictEntry, SyncOperation } from '../../domain/syncOutbox';
 import {
   resolveSyncConflictAction,
   type SyncConflictResolutionDeps,
 } from '../barnStore/useSyncConflictResolution';
 
-const snapshot = { animals: [] } as unknown as BarnDatabaseSnapshot;
+const snapshot = { animals: [] } as unknown as WorkspaceSnapshot;
 
 const conflict = (over: Partial<SyncConflictEntry> = {}): SyncConflictEntry =>
   ({
@@ -26,7 +26,7 @@ const op = (id: string) => ({ op_id: id } as unknown as SyncOperation);
 function makeDeps(over: Partial<SyncConflictResolutionDeps> = {}) {
   const calls: string[] = [];
   const applied = {
-    nextSnapshot: { animals: [{ id: 'applied' }] } as unknown as BarnDatabaseSnapshot,
+    nextSnapshot: { animals: [{ id: 'applied' }] } as unknown as WorkspaceSnapshot,
     mergedOperations: [op('m1'), op('m2')],
   };
   const createOperation = vi.fn((params: Record<string, unknown>) => {

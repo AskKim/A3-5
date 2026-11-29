@@ -8,8 +8,8 @@ import {
   summarizeTaskReconciliation,
 } from '../p2pSyncProtocol';
 import {
-  BarnDatabaseSnapshot,
-  BarnTask,
+  WorkspaceSnapshot,
+  WorkspaceTask,
 } from '../models';
 import {
   diffEntityFieldsToOperations,
@@ -56,7 +56,7 @@ describe('p2pSyncProtocol — LAN P2P Signaling, Wire Framing & Outbox Reconcili
         _rev: 1,
         createdAt: TS1,
         updatedAt: TS1,
-      } satisfies BarnTask,
+      } satisfies WorkspaceTask,
       deviceId: 'dev-a',
       nextCounter: (() => {
         let c = 0;
@@ -93,7 +93,7 @@ describe('p2pSyncProtocol — LAN P2P Signaling, Wire Framing & Outbox Reconcili
   });
 
   it('reconciles rescheduled Gantt startDateIso/dueDateIso and surfaces field conflicts', () => {
-    const baseTask: BarnTask = {
+    const baseTask: WorkspaceTask = {
       id: 'task-99',
       species: 'Rabbit',
       title: 'Wean Litter A',
@@ -110,7 +110,7 @@ describe('p2pSyncProtocol — LAN P2P Signaling, Wire Framing & Outbox Reconcili
       updatedAt: TS1,
     };
 
-    const snapshotA: BarnDatabaseSnapshot = makeEmptySnapshot({
+    const snapshotA: WorkspaceSnapshot = makeEmptySnapshot({
       tasks: [{ ...baseTask, dueDateIso: '2026-04-16', _rev: 2, updatedAt: TS1 }],
     });
 

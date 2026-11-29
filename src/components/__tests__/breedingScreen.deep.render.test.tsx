@@ -1,0 +1,543 @@
+// @vitest-environment jsdom
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Deep render coverage for BreedingScreen: the cage-side pairing logger,
+ * quick-added and archived parents, the Wright COI / Punnett rail, ledger
+ * filtering, and the litter outcome workflow (drafts, tattoo conflicts,
+ * milestones, certificate preview and stale post-birth chore shifting).
+ */
+
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import type { ComponentProps } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { BreedingScreen } from '../BreedingScreen';
+import type { ActiveSpeciesData } from '../../hooks/useBarnStore';
+import {
+  getSpeciesIdentifierLabels,
+  parseWeightInputToGrams,
+  resolveSpeciesWeightUnit,
+} from '../../domain/models';
+import type { Animal, WorkspaceTask, BreedingRecord } from '../../domain/models';
+import { makeAnimal, makeSettings, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
+
+const TS = '2026-01-15T12:00:00.000Z';
+
+const profile = makeSpeciesProfile('Rabbit');
+const settings = makeSettings();
+const idLabels = getSpeciesIdentifierLabels(profile.name);
+
+const sire = makeAnimal('sire-1', { name: 'Clover', tattoo: 'CL1', sex: 'Male' });
+const dam = makeAnimal('dam-1', { name: 'Willow', tattoo: 'WL2', sex: 'Female' });
+const rivalBuck = makeAnimal('sire-2', { name: 'Juniper', tattoo: 'JP3', sex: 'Male' });
+const rivalDoe = makeAnimal('dam-2', { name: 'Fern', tattoo: 'FN4', sex: 'Female' });
+const archivedDoe = makeAnimal('dam-arch', {
+  name: 'Hazel',
+  tattoo: 'HZ9',
+  sex: 'Female',
+  status: 'Archived',
+});
+
+function makeBreeding(
+  overrides: Partial<BreedingRecord> & Pick<BreedingRecord, 'id'>
+): BreedingRecord {
+  return {
+    species: profile.name,
+    sireId: sire.id,
+    damId: dam.id,
+    sireName: sire.name,
+    damName: dam.name,
+    bredDateIso: '2026-03-01',
+    expectedDueDateIso: '2026-04-01',
+    actualBirthDateIso: '',
+    projectedCoiPercent: 0,
+    liveCount: 0,
+    stillbornCount: 0,
+    fosteredCount: 0,
+    weanedCount: 0,
+    offspringCreated: false,
+    status: 'Bred',
+    notes: '',
+    createdAt: TS,
+    updatedAt: TS,
+    ...overrides,
+  };
+}
+
+const bredRecord = makeBreeding({ id: 'br-bred', notes: 'East nestbox, 2 fall-offs' });
+const bornRecord = makeBreeding({
+  id: 'br-born',
+  status: 'Born',
+  bredDateIso: '2026-03-05',
+  expectedDueDateIso: '2026-04-05',
+  actualBirthDateIso: '2026-04-02',
+  liveCount: 7,
+  stillbornCount: 1,
+  notes: 'West nestbox litter of 8',
+});
+const missedRecord = makeBreeding({
+  id: 'br-missed',
+  status: 'Missed',
+  notes: 'Cancelled pairing',
+});
+
+const staleWeaningTask: WorkspaceTask = {
+  id: 'task-wean',
+  species: profile.name,
+  title: 'Wean kits: 8-week check',
+  category: 'Weaning',
+  priority: 'Normal',
+  startDateIso: '',
+  dueDateIso: '2026-04-20',
+  linkedAnimalId: dam.id,
+  linkedAnimalName: dam.name,
+  linkedBreedingId: bornRecord.id,
+  completed: false,
+  createdAt: TS,
+  updatedAt: TS,
+};
+
+function makeActiveData(
+  overrides: {
+    animals?: Animal[];
+    breedings?: BreedingRecord[];
+    tasks?: WorkspaceTask[];
+  } = {}
+): ActiveSpeciesData {
+  const animals = overrides.animals ?? [sire, dam, rivalBuck, rivalDoe];
+  const breedings = overrides.breedings ?? [bredRecord, bornRecord, missedRecord];
+  return {
+    speciesProfile: profile,
+    animals,
+    activeAnimals: animals.filter((animal) => animal.status !== 'Archived'),
+    archivedAnimals: animals.filter((animal) => animal.status === 'Archived'),
+    animalPhotos: [],
+    photosByAnimalId: new Map(),
+    primaryPhotoByAnimalId: new Map(),
+    herdById: new Map(animals.map((animal) => [animal.id, animal])),
+    conflictsByAnimalId: new Map(),
+    conflictedAnimalCount: 0,
+    activeConflictAnimalCount: 0,
+    coiByAnimalId: new Map(),
+    cages: [],
+    breedings,
+    tasks: overrides.tasks ?? [],
+    careLogs: [],
+    shows: [],
+    feedBatches: [],
+    feedAllocations: [],
+    ledgerEntries: [],
+    processingLogs: [],
+    youthProjectBooks: [],
+    clientContacts: [],
+    waitlistEntries: [],
+    animalReservations: [],
+    woolHarvests: [],
+    mileageLogs: [],
+    journalEntries: [],
+    judgeClubs: [],
+    judgeAssignments: [],
+    judgeExpenses: [],
+    testingRecordCount: 0,
+    nonTestingRecordCount: animals.length,
+    totalRecordCount: animals.length,
+  } as ActiveSpeciesData;
+}
+
+type ScreenProps = ComponentProps<typeof BreedingScreen>;
+type LogParams = Parameters<ScreenProps['onLogBreeding']>[0];
+type OutcomePatch = Parameters<ScreenProps['onUpdateOutcome']>[1];
+
+function renderScreen(overrides: Partial<ScreenProps> = {}) {
+  const props = {
+    activeData: makeActiveData(),
+    settings,
+    onLogBreeding: vi.fn(async (_params: LogParams) => true),
+    onUpdateOutcome: vi.fn(async (_record: BreedingRecord, _patch: OutcomePatch) => true),
+    onRecalculatePostBirthTasks: vi.fn(async (_id: string) => true),
+    onDeleteBreeding: vi.fn(),
+    onConsumePreselectedGrowthAnimalIds: vi.fn(),
+    onSaveTargetWeightCurve: vi.fn(async () => true),
+    onUpdateSettings: vi.fn(),
+    ...overrides,
+  };
+  const view = render(<BreedingScreen {...props} />);
+  return { ...view, props };
+}
+
+function openOutcomeFor(index = 0) {
+  const buttons = screen.getAllByRole('button', {
+    name: new RegExp(`Log ${profile.birthEventLabel} / Counts`),
+  });
+  fireEvent.click(buttons[index]);
+  return screen.getByRole('dialog', { name: 'Update Litter Outcome' });
+}
+
+function submitOutcome() {
+  fireEvent.click(screen.getByRole('button', { name: 'Save Outcome' }));
+}
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+describe('BreedingScreen pairing logger', () => {
+  it('logs a selected pair with status, fee and notes, then clears the form', async () => {
+    const onLogBreeding = vi.fn(async (_params: LogParams): Promise<boolean> => true);
+    renderScreen({ onLogBreeding });
+    fireEvent.change(screen.getByLabelText(`Sire (${profile.maleLabel})`), {
+      target: { value: rivalBuck.id },
+    });
+    fireEvent.change(screen.getByLabelText(`Dam (${profile.femaleLabel})`), {
+      target: { value: rivalDoe.id },
+    });
+    fireEvent.change(screen.getByLabelText('Breeding Date'), {
+      target: { value: '2026-05-01' },
+    });
+    fireEvent.change(screen.getByLabelText('Initial Status'), {
+      target: { value: 'Planned' },
+    });
+    fireEvent.change(screen.getByLabelText('Stud or service fee direction'), {
+      target: { value: 'paid' },
+    });
+    fireEvent.change(screen.getByLabelText('Fee Amount (USD)'), {
+      target: { value: '125.50' },
+    });
+    expect((screen.getByLabelText('Fee Amount (USD)') as HTMLInputElement).value).toBe('125.50');
+    fireEvent.change(screen.getByLabelText('Cage-side breeding notes'), {
+      target: { value: '2 fall-offs at 7:15 AM' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: `Log ${profile.name} Breeding` }));
+
+    await waitFor(() => expect(onLogBreeding).toHaveBeenCalledTimes(1));
+    const payload = onLogBreeding.mock.calls[0][0];
+    expect(payload.sire?.id).toBe(rivalBuck.id);
+    expect(payload.dam?.id).toBe(rivalDoe.id);
+    expect(payload.quickSireName).toBeUndefined();
+    expect(payload.quickDamName).toBeUndefined();
+    expect(payload.bredDateIso).toBe('2026-05-01');
+    expect(payload.status).toBe('Planned');
+    expect(payload.serviceFeeDirection).toBe('paid');
+    expect(payload.serviceFeeCents).toBe(12550);
+    expect(payload.notes).toBe('2 fall-offs at 7:15 AM');
+    expect(payload.autoScheduleChores).toBe(true);
+
+    await waitFor(() =>
+      expect(
+        (screen.getByLabelText('Cage-side breeding notes') as HTMLInputElement).value
+      ).toBe('')
+    );
+    expect(
+      (screen.getByLabelText('Stud or service fee direction') as HTMLSelectElement).value
+    ).toBe('none');
+  });
+
+  it('keeps the notes when the importer refuses to save the pairing', async () => {
+    const onLogBreeding = vi.fn(async (_params: LogParams) => false);
+    renderScreen({ onLogBreeding });
+    fireEvent.change(screen.getByLabelText('Cage-side breeding notes'), {
+      target: { value: 'Retry me' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: `Log ${profile.name} Breeding` }));
+
+    await waitFor(() => expect(onLogBreeding).toHaveBeenCalledTimes(1));
+    expect((screen.getByLabelText('Cage-side breeding notes') as HTMLInputElement).value).toBe(
+      'Retry me'
+    );
+  });
+
+  it('quick-types an unlisted sire and disables logging until the name is present', async () => {
+    const onLogBreeding = vi.fn(async (_params: LogParams): Promise<boolean> => true);
+    renderScreen({ onLogBreeding });
+    const submit = screen.getByRole('button', { name: `Log ${profile.name} Breeding` });
+    expect((submit as HTMLButtonElement).disabled).toBe(false);
+
+    fireEvent.click(screen.getAllByRole('button', { name: /Or type new/ })[0]);
+    expect((submit as HTMLButtonElement).disabled).toBe(true);
+    expect(
+      screen.getByText(
+        `Auto-adds to ${profile.name} Herd as ${profile.maleLabel} (Needs Attention)`
+      )
+    ).toBeTruthy();
+    expect(screen.getByText(/Quick-added parent records start with unknown lineage/)).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText(`Sire (${profile.maleLabel})`), {
+      target: { value: 'Stranger' },
+    });
+    expect((submit as HTMLButtonElement).disabled).toBe(false);
+    fireEvent.click(submit);
+
+    await waitFor(() => expect(onLogBreeding).toHaveBeenCalledTimes(1));
+    const payload = onLogBreeding.mock.calls[0][0];
+    expect(payload.sire).toBeUndefined();
+    expect(payload.quickSireName).toBe('Stranger');
+    expect(payload.dam?.id).toBe(dam.id);
+    // A successful quick-add hands the logger back to the herd picker.
+    await waitFor(() =>
+      expect(
+        (screen.getByLabelText(`Sire (${profile.maleLabel})`) as HTMLSelectElement).value
+      ).toBe(sire.id)
+    );
+  });
+
+  it('falls back to quick-add when the species has no male parent recorded', () => {
+    renderScreen({
+      activeData: makeActiveData({ animals: [dam, rivalDoe], breedings: [bredRecord] }),
+    });
+    expect(
+      (screen.getByLabelText(`Sire (${profile.maleLabel})`) as HTMLInputElement).placeholder
+    ).toBe(`Type unlisted ${profile.maleLabel} name...`);
+    expect(
+      (screen.getByRole('button', { name: `Log ${profile.name} Breeding` }) as HTMLButtonElement)
+        .disabled
+    ).toBe(true);
+  });
+
+  it('surfaces archived parents through the searchable picker when opted in', () => {
+    renderScreen({ activeData: makeActiveData({ animals: [sire, dam, archivedDoe] }) });
+    expect(screen.queryByRole('combobox', { name: /Search Dam/ })).toBeNull();
+
+    fireEvent.click(screen.getByRole('checkbox', { name: /Include Archived \(1\)/ }));
+    const picker = screen.getByRole('combobox', { name: `Search Dam (${profile.femaleLabel})` });
+    fireEvent.change(picker, { target: { value: 'Hazel' } });
+    fireEvent.click(screen.getAllByRole('option', { name: /Hazel/ })[0]);
+    expect((picker as HTMLInputElement).value).toBe('');
+  });
+
+  it('shows COI completeness and toggles the cascaded chore preview', () => {
+    renderScreen();
+    expect(screen.getByText('Projected Offspring Inbreeding Coefficient')).toBeTruthy();
+    expect(screen.getByText(/3-Gen Known: \d+ \/ \d+/)).toBeTruthy();
+    const cascade = screen.getByRole('checkbox', { name: /Auto-cascade/ });
+    expect((cascade as HTMLInputElement).checked).toBe(true);
+    fireEvent.click(cascade);
+    expect((cascade as HTMLInputElement).checked).toBe(false);
+  });
+});
+
+describe('BreedingScreen ledger', () => {
+  it('filters the ledger by query and status, then resets an empty filter', () => {
+    renderScreen();
+    expect(screen.getByRole('heading', { level: 2, name: /Breeding & Kindling Ledger \(3\)/ })).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText('Filter breeding ledger'), {
+      target: { value: 'east nestbox' },
+    });
+    expect(
+      screen.getByRole('heading', { level: 2, name: /Breeding & Kindling Ledger \(1 of 3\)/ })
+    ).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText('Filter breeding status'), {
+      target: { value: 'Missed' },
+    });
+    expect(
+      screen.getByText(`No ${profile.name.toLowerCase()} pairings matched your filter.`)
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Reset Ledger Filter' }));
+    expect(screen.getByRole('heading', { level: 2, name: /Breeding & Kindling Ledger \(3\)/ })).toBeTruthy();
+  });
+
+  it('deletes a ledger record and recalculates stale post-birth chores', async () => {
+    const onDeleteBreeding = vi.fn();
+    const onRecalculatePostBirthTasks = vi.fn(async (_id: string) => true);
+    renderScreen({
+      activeData: makeActiveData({
+        breedings: [bredRecord, bornRecord],
+        tasks: [staleWeaningTask],
+      }),
+      onDeleteBreeding,
+      onRecalculatePostBirthTasks,
+    });
+    fireEvent.click(
+      screen.getAllByRole('button', { name: 'Delete breeding record' })[0]
+    );
+    expect(onDeleteBreeding).toHaveBeenCalledWith(bredRecord.id);
+
+    const shift = screen.getByRole('button', { name: /Shift 1 Post-Birth Chore/ });
+    fireEvent.click(shift);
+    await waitFor(() =>
+      expect(onRecalculatePostBirthTasks).toHaveBeenCalledWith(bornRecord.id)
+    );
+  });
+
+  it('opens the printable breeding certificate and edits its note', () => {
+    renderScreen();
+    fireEvent.click(screen.getAllByRole('button', { name: /Breeding Cert/ })[0]);
+    expect(
+      screen.getByRole('dialog', {
+        name: `Breeding Certificate — ${sire.name} × ${dam.name}`,
+      })
+    ).toBeTruthy();
+    const note = screen.getByLabelText('Optional breeding certificate note');
+    fireEvent.change(note, { target: { value: 'Stud service paid in full' } });
+    expect((note as HTMLInputElement).value).toBe('Stud service paid in full');
+    fireEvent.click(screen.getAllByRole('button', { name: 'Close preview' })[0]);
+    expect(screen.queryByRole('dialog', { name: /Breeding Certificate/ })).toBeNull();
+  });
+});
+
+describe('BreedingScreen litter outcome modal', () => {
+  it('saves counts, ultrasound, fee, milestones and junior drafts', async () => {
+    const onUpdateOutcome = vi.fn(
+      async (_record: BreedingRecord, _patch: OutcomePatch): Promise<boolean> => true
+    );
+    renderScreen({ onUpdateOutcome });
+    openOutcomeFor(0);
+
+    fireEvent.change(screen.getByLabelText('Actual Kindling Date'), {
+      target: { value: '2026-04-02' },
+    });
+    fireEvent.change(screen.getByLabelText('Live Born'), { target: { value: '7' } });
+    fireEvent.change(screen.getByLabelText('Stillborn'), { target: { value: '1' } });
+    fireEvent.change(screen.getByLabelText('Fostered +/-'), { target: { value: '-1' } });
+    fireEvent.change(screen.getByLabelText('Weaned'), { target: { value: '6' } });
+    fireEvent.change(screen.getByLabelText('Scan Date'), {
+      target: { value: '2026-03-20' },
+    });
+    const scanResult = screen.getByLabelText('Scan Result');
+    const confirmedOption = Array.from((scanResult as HTMLSelectElement).options).find(
+      (option) => option.value !== ''
+    );
+    expect(confirmedOption).toBeTruthy();
+    fireEvent.change(scanResult, { target: { value: confirmedOption?.value } });
+    fireEvent.change(screen.getByLabelText('Est. Fetal Count'), { target: { value: '8' } });
+    fireEvent.change(screen.getByLabelText('Ultrasound Due Date Override'), {
+      target: { value: '2026-04-10' },
+    });
+    fireEvent.change(screen.getByLabelText('Stud / Service Fee'), {
+      target: { value: 'paid' },
+    });
+    fireEvent.change(screen.getByLabelText('Amount (USD)'), { target: { value: '60.50' } });
+    fireEvent.change(screen.getByLabelText('Litter outcome notes'), {
+      target: { value: 'Litter of 7, one stillborn' },
+    });
+    fireEvent.change(screen.getByLabelText(/Auto-Create Junior/), {
+      target: { value: '2' },
+    });
+    expect(screen.getByLabelText(`${profile.offspringLabel} #1 name`)).toBeTruthy();
+    expect(
+      (screen.getByLabelText(`${profile.offspringLabel} #2 sex`) as HTMLSelectElement).value
+    ).toBe('Male');
+
+    fireEvent.click(screen.getByRole('button', { name: '+21d' }));
+    fireEvent.change(screen.getByLabelText(/Milestone 1 weight/), {
+      target: { value: '1.50' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Input: Total Litter' }));
+    expect(screen.getByText(/Avg\//)).toBeTruthy();
+
+    submitOutcome();
+
+    await waitFor(() => expect(onUpdateOutcome).toHaveBeenCalledTimes(1));
+    const [record, patch] = onUpdateOutcome.mock.calls[0];
+    expect(record.id).toBe(bredRecord.id);
+    expect(patch.status).toBe('Born');
+    expect(patch.actualBirthDateIso).toBe('2026-04-02');
+    expect(patch.liveCount).toBe(7);
+    expect(patch.stillbornCount).toBe(1);
+    expect(patch.fosteredCount).toBe(-1);
+    expect(patch.weanedCount).toBe(6);
+    expect(patch.ultrasoundResult).toBe(confirmedOption?.value);
+    expect(patch.ultrasoundFetalCount).toBe(8);
+    expect(patch.ultrasoundProjectedDueIso).toBe('2026-04-10');
+    expect(patch.serviceFeeDirection).toBe('paid');
+    expect(patch.serviceFeeCents).toBe(6050);
+    expect(patch.registerJuniorCount).toBe(2);
+    expect(patch.offspringDrafts).toHaveLength(2);
+    expect(patch.offspringDrafts?.[0].sex).toBe('Female');
+    const grams = parseWeightInputToGrams('1.50', resolveSpeciesWeightUnit(profile, settings));
+    expect(patch.litterWeightMilestones?.[0].ageDays).toBe(21);
+    expect(patch.litterWeightMilestones?.[0].avgWeightGrams).toBe(grams);
+    expect(patch.litterWeightMilestones?.[0].totalWeightGrams).toBe(grams * 7);
+    expect(patch.shiftPostBirthTasksToActualDate).toBe(false);
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  it('blocks duplicate litter IDs until the override phrase is typed', async () => {
+    const onUpdateOutcome = vi.fn(
+      async (_record: BreedingRecord, _patch: OutcomePatch): Promise<boolean> => true
+    );
+    renderScreen({ activeData: makeActiveData({ breedings: [bredRecord] }), onUpdateOutcome });
+    openOutcomeFor(0);
+    fireEvent.change(screen.getByLabelText(/Auto-Create Junior/), {
+      target: { value: '2' },
+    });
+    fireEvent.change(
+      screen.getByLabelText(`${profile.offspringLabel} #1 ${idLabels.shortLabel}`),
+      { target: { value: dam.tattoo } }
+    );
+
+    expect(screen.getByText(new RegExp(`Duplicate ${idLabels.shortLabel}`))).toBeTruthy();
+    submitOutcome();
+    await waitFor(() => expect(screen.getByText(/Type "override" below or change/)).toBeTruthy());
+    expect(onUpdateOutcome).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText(/allow duplicate/), {
+      target: { value: 'override' },
+    });
+    submitOutcome();
+    await waitFor(() => expect(onUpdateOutcome).toHaveBeenCalledTimes(1));
+    const patch = onUpdateOutcome.mock.calls[0][1];
+    expect(patch.offspringDrafts?.[0].tattoo).toBe(dam.tattoo);
+    expect(patch.offspringDrafts).toHaveLength(2);
+  });
+
+  it('keeps the dialog open when the outcome save is refused', async () => {
+    const onUpdateOutcome = vi.fn(
+      async (_record: BreedingRecord, _patch: OutcomePatch) => false
+    );
+    renderScreen({ onUpdateOutcome });
+    openOutcomeFor(0);
+    submitOutcome();
+    await waitFor(() => expect(onUpdateOutcome).toHaveBeenCalledTimes(1));
+    expect(screen.getByRole('dialog', { name: 'Update Litter Outcome' })).toBeTruthy();
+  });
+
+  it('shifts stale post-birth chores only while the checkbox is checked', async () => {
+    const onUpdateOutcome = vi.fn(
+      async (_record: BreedingRecord, _patch: OutcomePatch): Promise<boolean> => true
+    );
+    renderScreen({
+      activeData: makeActiveData({
+        breedings: [bornRecord],
+        tasks: [staleWeaningTask],
+      }),
+      onUpdateOutcome,
+    });
+    openOutcomeFor(0);
+    const shift = screen.getByRole('checkbox', {
+      name: new RegExp(`Shift 1 uncompleted post-birth chore`),
+    });
+    expect((shift as HTMLInputElement).checked).toBe(true);
+    fireEvent.click(shift);
+    submitOutcome();
+    await waitFor(() => expect(onUpdateOutcome).toHaveBeenCalledTimes(1));
+    expect(onUpdateOutcome.mock.calls[0][1].shiftPostBirthTasksToActualDate).toBe(false);
+  });
+
+  it('warns how many linked chores a Missed status will clear', () => {
+    renderScreen({
+      activeData: makeActiveData({ breedings: [bornRecord], tasks: [staleWeaningTask] }),
+    });
+    openOutcomeFor(0);
+    fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'Missed' } });
+    expect(screen.getByText(/will automatically clear/)).toBeTruthy();
+  });
+
+  it('closes the outcome dialog through cancel, the close button and the backdrop', () => {
+    renderScreen({ activeData: makeActiveData({ breedings: [bredRecord] }) });
+    openOutcomeFor(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+
+    openOutcomeFor(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Close Update Litter Outcome dialog' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+
+    const dialog = openOutcomeFor(0);
+    fireEvent.click(dialog);
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+});

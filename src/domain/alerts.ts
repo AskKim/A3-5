@@ -17,7 +17,7 @@
 import {
   addDaysIso,
   Animal,
-  BarnTask,
+  WorkspaceTask,
   BreedingRecord,
   CageLocation,
   CareLog,
@@ -32,7 +32,7 @@ import {
 
 /** Due-task alert state for one species. */
 export interface DueTaskAlertEvaluation {
-  tasks: BarnTask[];
+  tasks: WorkspaceTask[];
   overdueCount: number;
   dueTodayCount: number;
   groupSignature: string;
@@ -72,7 +72,7 @@ export function diffCalendarDaysIso(fromIso: string, toIso: string): number {
  * When tasks are completed, permanently ignored, or new tasks become due/overdue,
  * this signature changes so a previously cleared group alert will reappear for the new group.
  */
-export function buildTaskAlertGroupSignature(tasks: BarnTask[]): string {
+export function buildTaskAlertGroupSignature(tasks: WorkspaceTask[]): string {
   if (tasks.length === 0) return '';
   return tasks
     .map((t) => `${t.id}:${t.dueDateIso}`)
@@ -84,7 +84,7 @@ export function buildTaskAlertGroupSignature(tasks: BarnTask[]): string {
  * Evaluates due and overdue tasks for a single livestock species.
  */
 export function evaluateSpeciesDueTasksAlert(
-  tasks: BarnTask[],
+  tasks: WorkspaceTask[],
   speciesName: string,
   options?: {
     todayIso?: string;

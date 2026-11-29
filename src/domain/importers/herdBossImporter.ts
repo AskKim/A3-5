@@ -19,8 +19,8 @@ import {
   addDaysIso,
   Animal,
   AnimalStatus,
-  BarnDatabaseSnapshot,
-  BarnTask,
+  WorkspaceSnapshot,
+  WorkspaceTask,
   BiologicalSex,
   BreedingRecord,
   BreedingStatus,
@@ -848,7 +848,7 @@ export const HerdBossImporter: PlatformImporter = {
 
   parse(
     inputs: RawArchiveInput[],
-    existingSnapshot: BarnDatabaseSnapshot,
+    existingSnapshot: WorkspaceSnapshot,
     options: ImporterRunOptions
   ): PlatformImportPreview {
     const ts = nowIsoUtc();
@@ -914,9 +914,18 @@ export const HerdBossImporter: PlatformImporter = {
       recordDeferredImageForAnimal(animalId, entry.baseName);
     };
 
+    /** An image another animal already claimed must not be handed to this one as well. */
+    const claimedByOtherAnimal = (entry: VirtualArchiveEntry, forAnimalId: string): boolean => {
+      const key = `${entry.archiveName}::${entry.entryPath}`;
+      if (!claimedImagePaths.has(key)) return false;
+      const own = queuedImagesByAnimal.get(forAnimalId);
+      return !own?.some((q) => `${q.entry.archiveName}::${q.entry.entryPath}` === key);
+    };
+
     const resolveImageEntry = (
       rawRef: string,
-      animalHintTokens: string[]
+      animalHintTokens: string[],
+      forAnimalId: string
     ): VirtualArchiveEntry | undefined => {
       const cleaned = rawRef
         .trim()
@@ -927,16 +936,18 @@ export const HerdBossImporter: PlatformImporter = {
       const lower = cleaned.toLowerCase();
 
       const exact = imageByNormPath.get(lower);
-      if (exact) return exact;
+      if (exact && !claimedByOtherAnimal(exact, forAnimalId)) return exact;
 
       // Suffix match (e.g. CSV says `1042/front.jpg`, ZIP has `export/photos/1042/front.jpg`)
       for (const [pathKey, ent] of imageByNormPath.entries()) {
-        if (pathKey.endsWith(`/${lower}`)) return ent;
+        if (pathKey.endsWith(`/${lower}`) && !claimedByOtherAnimal(ent, forAnimalId)) return ent;
       }
 
       const base = lower.split('/').pop() || lower;
-      const baseMatches = imagesByBaseName.get(base);
-      if (!baseMatches || baseMatches.length === 0) return undefined;
+      const allBaseMatches = imagesByBaseName.get(base);
+      if (!allBaseMatches || allBaseMatches.length === 0) return undefined;
+      const baseMatches = allBaseMatches.filter((ent) => !claimedByOtherAnimal(ent, forAnimalId));
+      if (baseMatches.length === 0) return undefined;
       if (baseMatches.length === 1) return baseMatches[0];
 
       // Disambiguate shared filenames (`photo1.jpg`) using animal ID/tag folder tokens
@@ -1029,7 +1040,7 @@ export const HerdBossImporter: PlatformImporter = {
     const cagesByKey = new Map<string, CageLocation>();
     const breedings: BreedingRecord[] = [];
     const careLogs: CareLog[] = [];
-    const tasks: BarnTask[] = [];
+    const tasks: WorkspaceTask[] = [];
     const shows: ShowEvent[] = [];
 
     const registerLookupToken = (
@@ -1368,7 +1379,7 @@ export const HerdBossImporter: PlatformImporter = {
         }
 
         const ownerName =
-          rawOwner || (preexistingMatch ? '' : existingSnapshot.settings.barnName);
+          rawOwner || (preexistingMatch ? '' : existingSnapshot.settings.workspaceName);
 
         const hasExplicitStatusSignal = Boolean(
           rawStatus || soldDate || deathDate || refFlag || archivedFlag || activeFlag
@@ -2271,7 +2282,11 @@ export const HerdBossImporter: PlatformImporter = {
           const matchedAnimal = findAnimalByAnyToken(animalToken, rawSpecies);
           if (matchedAnimal) {
             const matchedEntry = fileLabel
-              ? resolveImageEntry(fileLabel, [animalToken, matchedAnimal.tattoo, matchedAnimal.name])
+              ? resolveImageEntry(
+                  fileLabel,
+                  [animalToken, matchedAnimal.tattoo, matchedAnimal.name],
+                  matchedAnimal.id
+                )
               : undefined;
             if (matchedEntry) {
               queueBinaryImageForAnimal(matchedAnimal.id, matchedEntry, caption, preferPrimary);
@@ -2286,7 +2301,11 @@ export const HerdBossImporter: PlatformImporter = {
 
     // Resolve inline photo columns collected during Pass 1
     for (const inlineRef of inlinePhotoRefs) {
-      const matchedEntry = resolveImageEntry(inlineRef.rawPhotoRef, inlineRef.tokens);
+      const matchedEntry = resolveImageEntry(
+        inlineRef.rawPhotoRef,
+        inlineRef.tokens,
+        inlineRef.animalId
+      );
       if (matchedEntry) {
         queueBinaryImageForAnimal(
           inlineRef.animalId,

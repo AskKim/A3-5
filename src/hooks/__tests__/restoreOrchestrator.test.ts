@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { Animal, BarnDatabaseSnapshot } from '../../domain/models';
+import type { Animal, WorkspaceSnapshot } from '../../domain/models';
 import {
   resetSpeciesSelectorCache,
   selectSpeciesAnimals,
@@ -14,11 +14,11 @@ const snapshotOf = (animalCount: number, photoCount = 1, settings: Record<string
     animals: Array.from({ length: animalCount }, (_, i) => ({ id: `a${i}` })),
     animalPhotos: Array.from({ length: photoCount }, (_, i) => ({ id: `p${i}` })),
     settings: { defaultSpecies: 'Rabbit', lastBackupMeta: { at: 'x' }, ...settings },
-  } as unknown as BarnDatabaseSnapshot);
+  } as unknown as WorkspaceSnapshot);
 
 function makeDeps(over: Partial<DestructiveRestoreDeps> = {}) {
   const calls: string[] = [];
-  let committed: BarnDatabaseSnapshot | null = snapshotOf(3);
+  let committed: WorkspaceSnapshot | null = snapshotOf(3);
   const deps: DestructiveRestoreDeps = {
     snapshotRef: { current: snapshotOf(2) },
     wipedRecoveryDetected: false,
@@ -26,7 +26,7 @@ function makeDeps(over: Partial<DestructiveRestoreDeps> = {}) {
       calls.push('safety');
     }),
     clearPhotoCache: vi.fn(() => calls.push('cache')),
-    replaceSnapshot: vi.fn(async (snap: BarnDatabaseSnapshot) => {
+    replaceSnapshot: vi.fn(async (snap: WorkspaceSnapshot) => {
       calls.push(`replace:${snap.animals.length}`);
       committed = snap;
     }),
@@ -49,7 +49,7 @@ const plan = {
   action: 'restore test backup',
   missingMessage: 'nothing to restore',
   safetyNote: 'Pre-test safety snapshot',
-  successMessage: (p: { snapshot: BarnDatabaseSnapshot }) =>
+  successMessage: (p: { snapshot: WorkspaceSnapshot }) =>
     `Restored ${p.snapshot.animals.length} animals.`,
 };
 
@@ -83,7 +83,7 @@ describe('runDestructiveRestore', () => {
     await runDestructiveRestore(deps, plan, async () => ({ snapshot: snapshotOf(3) }));
 
     const replaced = (deps.replaceSnapshot as unknown as ReturnType<typeof vi.fn>).mock
-      .calls[0][0] as BarnDatabaseSnapshot;
+      .calls[0][0] as WorkspaceSnapshot;
     expect(replaced.settings.lastBackupMeta).toBeUndefined();
     expect(replaced.settings.defaultSpecies).toBe('Rabbit');
   });
@@ -140,7 +140,7 @@ describe('runDestructiveRestore', () => {
     ).rejects.toThrow('Restore verification failed');
 
     const replacedValues = (deps.replaceSnapshot as unknown as ReturnType<typeof vi.fn>).mock.calls.map(
-      (c) => (c[0] as BarnDatabaseSnapshot).animals.length
+      (c) => (c[0] as WorkspaceSnapshot).animals.length
     );
     expect(replacedValues).toEqual([3, 2]);
     expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('Your previous barn was put back.'));
@@ -180,7 +180,7 @@ describe('runDestructiveRestore', () => {
     const tampered = {
       ...snapshotOf(3),
       animals: Array.from({ length: 3 }, (_, i) => ({ id: `a${i}`, name: 'tampered' })),
-    } as unknown as BarnDatabaseSnapshot;
+    } as unknown as WorkspaceSnapshot;
     const { deps } = makeDeps({
       snapshotRef: { current: previous },
       readCommittedSnapshot: vi.fn(async () => tampered),
@@ -195,7 +195,7 @@ describe('runDestructiveRestore', () => {
     ).rejects.toThrow('Restore checksum verification failed');
 
     const replacedValues = (deps.replaceSnapshot as unknown as ReturnType<typeof vi.fn>).mock.calls.map(
-      (c) => (c[0] as BarnDatabaseSnapshot).animals.length
+      (c) => (c[0] as WorkspaceSnapshot).animals.length
     );
     expect(replacedValues).toEqual([3, 2]);
     expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('Your previous barn was put back.'));

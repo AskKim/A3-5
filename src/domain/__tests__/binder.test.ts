@@ -62,12 +62,12 @@ describe('binder — printable human-readable species binders & automatic ZIP in
     expect(inkHtml).toContain('Ink Saver Monochrome');
   });
 
-  it('inherits unset species preferences (weight unit, generations, barn & breeder names) from global BarnSettings', () => {
+  it('inherits unset species preferences (weight unit, generations, barn & breeder names) from global WorkspaceSettings', () => {
     const rabbitProfile = makeSpeciesProfile('Rabbit');
     rabbitProfile.preferredUnit = undefined;
     const snap = makeEmptySnapshot({
       settings: makeSettings({
-        barnName: 'Cedar Ridge Barn',
+        workspaceName: 'Cedar Ridge Barn',
         breederName: 'Breeder B.',
         preferredUnit: 'kg',
         defaultGenerations: 4,

@@ -55,7 +55,7 @@ import {
   summarizeJudgeNotebook,
 } from '../domain/judgeNotebook';
 import {
-  BarnSettings,
+  WorkspaceSettings,
   DEFAULT_IRS_MILEAGE_RATE_CENTS,
   formatCurrencyCents,
   formatReadableDate,
@@ -79,10 +79,10 @@ import { PrintPreviewModal } from './PrintPreviewModal';
 
 export interface JudgeNotebookScreenProps {
   activeData: ActiveSpeciesData;
-  settings: BarnSettings;
+  settings: WorkspaceSettings;
   onBackToHub: () => void;
   onUpdateSettings: (
-    patch: Partial<BarnSettings>,
+    patch: Partial<WorkspaceSettings>,
     options?: { silent?: boolean }
   ) => Promise<void> | void;
   onOpenEconomics?: () => void;

@@ -54,7 +54,7 @@ import {
 } from '../domain/clientCrm';
 import {
   AnimalReservation,
-  BarnSettings,
+  WorkspaceSettings,
   CLIENT_KINDS,
   ClientContact,
   ClientKind,
@@ -81,7 +81,7 @@ import { PrintPreviewModal } from './PrintPreviewModal';
 
 export interface ClientCrmScreenProps {
   activeData: ActiveSpeciesData;
-  settings: BarnSettings;
+  settings: WorkspaceSettings;
   onBackToHub: () => void;
   onOpenAnimal: (animalId: string) => void;
   onOpenReports: () => void;

@@ -17,7 +17,7 @@
  * own format (plus the photos-only archive special case), their success toasts and error reporting.
  */
 import type { ImportConflictFlagResult } from '../../domain/animalConflicts';
-import type { BarnDatabaseSnapshot } from '../../domain/models';
+import type { WorkspaceSnapshot } from '../../domain/models';
 import { applyImportConflictAttentionFlags } from '../../domain/animalConflicts';
 import { stripRestoredBackupBookkeeping } from './restoreOrchestrator';
 
@@ -25,10 +25,10 @@ export type BackupImportMode = 'merge' | 'replace';
 
 /** Store capabilities the install path needs; built once per store render. */
 export interface BackupImportPorts {
-  snapshotRef: { current: BarnDatabaseSnapshot | null };
-  saveSafetyRollingBackup: (snapshot: BarnDatabaseSnapshot, note?: string) => Promise<unknown>;
+  snapshotRef: { current: WorkspaceSnapshot | null };
+  saveSafetyRollingBackup: (snapshot: WorkspaceSnapshot, note?: string) => Promise<unknown>;
   clearPhotoCache: () => void;
-  replaceSnapshot: (snapshot: BarnDatabaseSnapshot) => Promise<void>;
+  replaceSnapshot: (snapshot: WorkspaceSnapshot) => Promise<void>;
   clearLocalSyncAndBackupReminderState: () => Promise<void>;
   clearWipedRecoveryContext: () => void;
   reloadFromAdapter: () => Promise<void>;
@@ -47,7 +47,7 @@ export interface BackupImportPorts {
 /** What the install landed, so the caller can word its own toast. */
 export interface ImportedSnapshotResult {
   /** The snapshot the adapter now holds. */
-  snapshot: BarnDatabaseSnapshot;
+  snapshot: WorkspaceSnapshot;
   /** Warning surfaced about duplicate/mismatched animals, when the import produced one. */
   alertMessage?: string | null;
   /** Row counts folded in; only present for `mode: 'merge'`. */
@@ -63,7 +63,7 @@ export interface ImportedSnapshotResult {
  */
 export async function installImportedSnapshot(
   ports: BackupImportPorts,
-  params: { mode: BackupImportMode; incoming: BarnDatabaseSnapshot; safetyNote: string }
+  params: { mode: BackupImportMode; incoming: WorkspaceSnapshot; safetyNote: string }
 ): Promise<ImportedSnapshotResult | null> {
   const currentSnapshot = ports.snapshotRef.current;
   if (!currentSnapshot) return null;
@@ -95,7 +95,7 @@ export async function installImportedSnapshot(
     }
     ports.clearPhotoCache();
     const flagRes = applyImportConflictAttentionFlags(params.incoming.animals);
-    const nextSnapshot: BarnDatabaseSnapshot = {
+    const nextSnapshot: WorkspaceSnapshot = {
       ...stripRestoredBackupBookkeeping(params.incoming),
       animals: flagRes.animals,
     };
@@ -111,7 +111,7 @@ export async function installImportedSnapshot(
   const merged = mergeBarnSnapshots(currentSnapshot, params.incoming);
   const importedIds = new Set(params.incoming.animals.map((animal) => animal.id));
   const flagRes = applyImportConflictAttentionFlags(merged.snapshot.animals, importedIds);
-  const nextSnapshot: BarnDatabaseSnapshot = { ...merged.snapshot, animals: flagRes.animals };
+  const nextSnapshot: WorkspaceSnapshot = { ...merged.snapshot, animals: flagRes.animals };
   await ports.replaceSnapshot(nextSnapshot);
   await ports.reloadFromAdapter();
   surfaceConflictAlert(flagRes);

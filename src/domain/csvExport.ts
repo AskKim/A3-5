@@ -30,7 +30,7 @@ import { CSV_UTF8_BOM, escapeCsvCell } from '@engine/codecs/textFormats';
 import {
   Animal,
   AnimalPhoto,
-  BarnSettings,
+  WorkspaceSettings,
   formatCurrencyCents,
   formatSexForSpecies,
   formatWeight,
@@ -74,11 +74,11 @@ export function formatParentReferenceForCsv(
  * (e.g. `pedigree-export-2026-11-16.csv` or `copper-creek-barn-export-2026-11-16.csv`).
  */
 export function buildCleanCsvExportFileName(
-  barnName: string | undefined,
+  workspaceName: string | undefined,
   filterSpecies?: string,
   dateSlug?: string
 ): string {
-  const trimmed = (barnName || '').trim();
+  const trimmed = (workspaceName || '').trim();
   const isDefault = !trimmed || trimmed.toLowerCase() === 'my barn';
   const prefix = isDefault ? 'pedigree' : slugifySegment(trimmed, 'pedigree');
   const stamp = dateSlug || todayDateIso();
@@ -96,7 +96,7 @@ export function buildCleanCsvExportFileName(
 export function exportAnimalsCsv(
   animals: Animal[],
   speciesProfiles: SpeciesProfile[],
-  settings: BarnSettings,
+  settings: WorkspaceSettings,
   filterSpecies?: string,
   animalPhotos: AnimalPhoto[] = []
 ): string {

@@ -22,10 +22,10 @@ import {
   Animal,
   AnimalPhoto,
   AnimalReservation,
-  BarnDatabaseSnapshot,
+  WorkspaceSnapshot,
   JournalEntry,
-  BarnSettings,
-  BarnTask,
+  WorkspaceSettings,
+  WorkspaceTask,
   BreedingRecord,
   buildEmptyShellSnapshot,
   CageLocation,
@@ -369,7 +369,7 @@ export function readSqliteUserVersion(db: Database): number {
 export class WebSqliteAdapter implements StorageAdapter {
   private SQL: SqlJsStatic | null = null;
   private db: Database | null = null;
-  private fallbackSnapshot: BarnDatabaseSnapshot | null = null;
+  private fallbackSnapshot: WorkspaceSnapshot | null = null;
   private lastRollingSaveMs = 0;
   private wipedRecoveryContext: WipedStorageRecoveryContext | null = null;
   private corruptionRecoveryNotice: string | null = null;
@@ -491,7 +491,7 @@ export class WebSqliteAdapter implements StorageAdapter {
       }
     }
 
-    const savedFallback = await idbGet<BarnDatabaseSnapshot>(IDB_FALLBACK_SNAPSHOT_KEY).catch(
+    const savedFallback = await idbGet<WorkspaceSnapshot>(IDB_FALLBACK_SNAPSHOT_KEY).catch(
       () => undefined
     );
     if (
@@ -529,24 +529,24 @@ export class WebSqliteAdapter implements StorageAdapter {
   }
 
   private async findRecoveredBackupSnapshot(): Promise<{
-    snapshot: BarnDatabaseSnapshot;
+    snapshot: WorkspaceSnapshot;
     source: string;
   } | null> {
     if (this.ephemeralMode || (!this.backingStore && !getSafeIndexedDb())) {
       return null;
     }
-    let saved: BarnDatabaseSnapshot | undefined;
+    let saved: WorkspaceSnapshot | undefined;
     if (this.backingStore) {
       const raw = await this.backingStore.getItem(IDB_FALLBACK_SNAPSHOT_KEY).catch(() => null);
       if (typeof raw === 'string' && raw.trim()) {
         try {
-          saved = JSON.parse(raw) as BarnDatabaseSnapshot;
+          saved = JSON.parse(raw) as WorkspaceSnapshot;
         } catch {
           saved = undefined;
         }
       }
     } else {
-      saved = await idbGet<BarnDatabaseSnapshot>(IDB_FALLBACK_SNAPSHOT_KEY).catch(() => undefined);
+      saved = await idbGet<WorkspaceSnapshot>(IDB_FALLBACK_SNAPSHOT_KEY).catch(() => undefined);
     }
     if (
       saved &&
@@ -588,7 +588,7 @@ export class WebSqliteAdapter implements StorageAdapter {
     return null;
   }
 
-  private async tryRestoreIntoFreshSqliteDbLocked(snapshot: BarnDatabaseSnapshot): Promise<boolean> {
+  private async tryRestoreIntoFreshSqliteDbLocked(snapshot: WorkspaceSnapshot): Promise<boolean> {
     if (!this.SQL) return false;
     try {
       const freshDb = new this.SQL.Database();
@@ -618,20 +618,20 @@ export class WebSqliteAdapter implements StorageAdapter {
     }
   }
 
-  async initialize(options?: SnapshotLoadOptions): Promise<BarnDatabaseSnapshot> {
+  async initialize(options?: SnapshotLoadOptions): Promise<WorkspaceSnapshot> {
     return withCrossTabLock(DB_WRITE_LOCK_NAME, () => this.initializeLocked(options));
   }
 
-  private async initializeLocked(options?: SnapshotLoadOptions): Promise<BarnDatabaseSnapshot> {
+  private async initializeLocked(options?: SnapshotLoadOptions): Promise<WorkspaceSnapshot> {
     this.wipedRecoveryContext = null;
     this.corruptionRecoveryNotice = null;
     this.ephemeralMode = false;
     let hadPrimarySqliteBytes = false;
     let primarySqliteCorruptedError: string | null = null;
-    const finalizeSnapshot = (snap: BarnDatabaseSnapshot): BarnDatabaseSnapshot =>
+    const finalizeSnapshot = (snap: WorkspaceSnapshot): WorkspaceSnapshot =>
       options?.lightweightPhotos ? stripPhotoDataUrlsFromSnapshot(snap) : snap;
 
-    const tryDetectWipedStorage = async (): Promise<BarnDatabaseSnapshot | null> => {
+    const tryDetectWipedStorage = async (): Promise<WorkspaceSnapshot | null> => {
       if (this.ephemeralMode || !getSafeIndexedDb() || options?.allowSeedFresh) return null;
       const wiped = await detectReturningUserWipedStorage().catch(() => null);
       if (wiped && wiped.detected) {
@@ -723,7 +723,7 @@ export class WebSqliteAdapter implements StorageAdapter {
         try {
           applySchemaMigrations(this.db);
         } catch (migErr) {
-          let salvagedSnapshot: BarnDatabaseSnapshot | null = null;
+          let salvagedSnapshot: WorkspaceSnapshot | null = null;
           const rawStores: Record<string, unknown[]> = {};
           try {
             salvagedSnapshot = this.loadSnapshotUnlocked({ lightweightPhotos: true });
@@ -901,7 +901,7 @@ export class WebSqliteAdapter implements StorageAdapter {
   }
 
   private async persistToDiskLocked(
-    preloadedSnapshot?: BarnDatabaseSnapshot,
+    preloadedSnapshot?: WorkspaceSnapshot,
     reason?: string
   ): Promise<void> {
     if (this.ephemeralMode || (!this.backingStore && !getSafeIndexedDb())) {
@@ -1047,7 +1047,7 @@ export class WebSqliteAdapter implements StorageAdapter {
     }
   }
 
-  private loadSnapshotUnlocked(options?: SnapshotLoadOptions): BarnDatabaseSnapshot {
+  private loadSnapshotUnlocked(options?: SnapshotLoadOptions): WorkspaceSnapshot {
     if (!this.db) {
       const base = this.fallbackSnapshot ?? buildEmptyShellSnapshot();
       return options?.lightweightPhotos ? stripPhotoDataUrlsFromSnapshot(base) : base;
@@ -1055,7 +1055,7 @@ export class WebSqliteAdapter implements StorageAdapter {
     return readSnapshotFromDatabase(this.db, options, this.snapshotReaderDeps());
   }
 
-  async loadSnapshot(options?: SnapshotLoadOptions): Promise<BarnDatabaseSnapshot> {
+  async loadSnapshot(options?: SnapshotLoadOptions): Promise<WorkspaceSnapshot> {
     if (!this.db && !this.fallbackSnapshot) {
       const { buildFullPredefinedSampleSnapshot } = await import('../domain/sampleData');
       this.fallbackSnapshot = buildFullPredefinedSampleSnapshot();
@@ -1464,14 +1464,14 @@ export class WebSqliteAdapter implements StorageAdapter {
     return out;
   }
 
-  async replaceSnapshot(snapshot: BarnDatabaseSnapshot): Promise<void> {
+  async replaceSnapshot(snapshot: WorkspaceSnapshot): Promise<void> {
     return withCrossTabLock(DB_WRITE_LOCK_NAME, () =>
       this.replaceSnapshotLocked(snapshot, 'replaceSnapshot')
     );
   }
 
   private async replaceSnapshotLocked(
-    snapshot: BarnDatabaseSnapshot,
+    snapshot: WorkspaceSnapshot,
     reason = 'replaceSnapshot'
   ): Promise<void> {
     if (!this.db) {
@@ -1482,7 +1482,7 @@ export class WebSqliteAdapter implements StorageAdapter {
       const nextPhotos = (snapshot.animalPhotos ?? []).map((p) =>
         p.dataUrl ? p : { ...p, dataUrl: existingById.get(p.id) || p.thumbnailDataUrl || '' }
       );
-      const nextSnap: BarnDatabaseSnapshot = { ...snapshot, animalPhotos: nextPhotos };
+      const nextSnap: WorkspaceSnapshot = { ...snapshot, animalPhotos: nextPhotos };
       this.fallbackSnapshot = nextSnap;
       await this.persistToDiskLocked(nextSnap, reason);
       return;
@@ -1593,7 +1593,7 @@ export class WebSqliteAdapter implements StorageAdapter {
     reason: string,
     item: T,
     sqliteWrite: (db: Database, value: T) => void,
-    fallbackWrite: (snap: BarnDatabaseSnapshot, value: T) => void
+    fallbackWrite: (snap: WorkspaceSnapshot, value: T) => void
   ): Promise<void> {
     await this.withLockedWrite(reason, () => {
       if (this.db) {
@@ -1608,7 +1608,7 @@ export class WebSqliteAdapter implements StorageAdapter {
     reason: string,
     items: T[],
     sqliteWrite: (db: Database, value: T) => void,
-    fallbackWrite: (snap: BarnDatabaseSnapshot, values: T[]) => void
+    fallbackWrite: (snap: WorkspaceSnapshot, values: T[]) => void
   ): Promise<void> {
     if (items.length === 0) return;
     await this.withLockedWrite(reason, () => {
@@ -1623,7 +1623,7 @@ export class WebSqliteAdapter implements StorageAdapter {
   private async deleteEntity(
     reason: string,
     sqliteDelete: (db: Database) => void,
-    fallbackDelete: (snap: BarnDatabaseSnapshot) => void
+    fallbackDelete: (snap: WorkspaceSnapshot) => void
   ): Promise<void> {
     await this.withLockedWrite(reason, () => {
       if (this.db) {
@@ -1634,7 +1634,7 @@ export class WebSqliteAdapter implements StorageAdapter {
     });
   }
 
-  async saveSettings(settings: BarnSettings): Promise<void> {
+  async saveSettings(settings: WorkspaceSettings): Promise<void> {
     await this.withLockedWrite('saveSettings', () => {
       if (this.db) {
         upsertSettingsRow(this.db, settings);
@@ -1814,13 +1814,13 @@ export class WebSqliteAdapter implements StorageAdapter {
     );
   }
 
-  async saveTask(task: BarnTask): Promise<void> {
+  async saveTask(task: WorkspaceTask): Promise<void> {
     await this.saveEntity('saveTask', task, upsertTaskRow, (snap, t) => {
       snap.tasks = this.upsertFallbackList(snap.tasks, [t]);
     });
   }
 
-  async saveTasksBatch(tasks: BarnTask[]): Promise<void> {
+  async saveTasksBatch(tasks: WorkspaceTask[]): Promise<void> {
     await this.saveEntityBatch('saveTasksBatch', tasks, upsertTaskRow, (snap, items) => {
       snap.tasks = this.upsertFallbackList(snap.tasks, items);
     });
@@ -2298,7 +2298,7 @@ export class WebSqliteAdapter implements StorageAdapter {
   async inspectRawSqliteBytes(
     bytes: Uint8Array,
     options?: SnapshotLoadOptions
-  ): Promise<BarnDatabaseSnapshot> {
+  ): Promise<WorkspaceSnapshot> {
     const headerCheck = validateSqliteFileHeader(bytes);
     if (!headerCheck.ok) {
       throw new Error(headerCheck.error);
@@ -2325,7 +2325,7 @@ export class WebSqliteAdapter implements StorageAdapter {
   async importRawSqliteBytes(
     bytes: Uint8Array,
     options?: SnapshotLoadOptions
-  ): Promise<BarnDatabaseSnapshot> {
+  ): Promise<WorkspaceSnapshot> {
     return withCrossTabLock(DB_WRITE_LOCK_NAME, async () => {
       if (!this.SQL) {
         this.SQL = await createSqlJsStatic();
@@ -2353,7 +2353,7 @@ export class WebSqliteAdapter implements StorageAdapter {
     });
   }
 
-  async resetConnection(options?: SnapshotLoadOptions): Promise<BarnDatabaseSnapshot> {
+  async resetConnection(options?: SnapshotLoadOptions): Promise<WorkspaceSnapshot> {
     return withCrossTabLock(DB_WRITE_LOCK_NAME, async () => {
       if (this.db) {
         try {
@@ -2378,7 +2378,7 @@ export class WebSqliteAdapter implements StorageAdapter {
     });
   }
 
-  async rebuildCleanDatabase(options?: SnapshotLoadOptions): Promise<BarnDatabaseSnapshot> {
+  async rebuildCleanDatabase(options?: SnapshotLoadOptions): Promise<WorkspaceSnapshot> {
     return withCrossTabLock(DB_WRITE_LOCK_NAME, async () => {
       if (this.db) {
         try {

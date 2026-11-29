@@ -13,7 +13,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { JudgeNotebookScreen } from '../JudgeNotebookScreen';
 import type { ActiveSpeciesData } from '../../hooks/useBarnStore';
 import type {
-  BarnDatabaseSnapshot,
+  WorkspaceSnapshot,
   JudgeAssignment,
   JudgeClubContact,
   JudgeExpense,
@@ -139,7 +139,7 @@ function buildBarn(overrides: {
       taxDeductible: false,
     }),
   ];
-  const snapshot: BarnDatabaseSnapshot = makeEmptySnapshot({
+  const snapshot: WorkspaceSnapshot = makeEmptySnapshot({
     settings,
     speciesProfiles: [speciesProfile],
     animals,

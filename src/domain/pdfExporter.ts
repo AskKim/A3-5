@@ -21,7 +21,7 @@ import { formatCompactCarrierDisclosure } from './carrierGenetics';
 import { formatGenotypeArray } from './geneticsEngine';
 import {
   Animal,
-  BarnSettings,
+  WorkspaceSettings,
   formatPedigreeWeight,
   formatReadableDate,
   formatSexForSpecies,
@@ -64,7 +64,7 @@ export interface PedigreePdfExportParams {
   subject: Animal;
   allAnimals: Animal[];
   speciesProfiles: SpeciesProfile[];
-  settings: BarnSettings;
+  settings: WorkspaceSettings;
   generations?: PedigreeGenerationDepth;
   printOptions?: PedigreePrintOptions;
   subjectPhotoJpeg?: PdfRasterImage;
@@ -487,7 +487,7 @@ export function buildPedigreePdfBytes(params: PedigreePdfExportParams): Uint8Arr
 
     // --- Header Band ---
     const headerHeight = isCompactLedger ? (hasLogo ? 32 : 26) : hasLogo ? 40 : 32;
-    const barnTitle = settings.barnName || 'Pedigree';
+    const workspaceTitle = settings.workspaceName || 'Pedigree';
     const pageSuffix = slice.totalPages > 1 ? ` | Page ${slice.pageNumber}/${slice.totalPages}` : '';
     const subLeft = `${
       theme.layoutPreset === 'iagarb_angora'
@@ -500,8 +500,8 @@ export function buildPedigreePdfBytes(params: PedigreePdfExportParams): Uint8Arr
 
     if (isShowCert && !hasLogo) {
       const titleSize = isPortrait ? 15 : 16.5;
-      const titleW = estimateTextWidthPt(toPdfAscii(barnTitle), titleSize, true);
-      drawText(innerLeft + Math.max(0, (innerWidth - titleW) / 2), cursorY + 13, barnTitle, 'F2', titleSize, primaryRgb);
+      const titleW = estimateTextWidthPt(toPdfAscii(workspaceTitle), titleSize, true);
+      drawText(innerLeft + Math.max(0, (innerWidth - titleW) / 2), cursorY + 13, workspaceTitle, 'F2', titleSize, primaryRgb);
       const centeredSub = `${subLeft}  |  ${rightMeta}`;
       const subSize = isPortrait ? 7.5 : 8.2;
       const subW = estimateTextWidthPt(toPdfAscii(centeredSub), subSize, false);
@@ -521,7 +521,7 @@ export function buildPedigreePdfBytes(params: PedigreePdfExportParams): Uint8Arr
       drawText(
         titleOffsetX,
         cursorY + (isCompactLedger ? 12 : 14),
-        barnTitle,
+        workspaceTitle,
         'F2',
         isCompactLedger ? 13 : isPortrait ? 14 : 15,
         primaryRgb
@@ -974,7 +974,7 @@ export function buildPedigreePdfBytes(params: PedigreePdfExportParams): Uint8Arr
 }
 
 export interface BlankPedigreePdfExportParams {
-  settings: BarnSettings;
+  settings: WorkspaceSettings;
   speciesProfile?: SpeciesProfile;
   options?: BlankPedigreeTemplateOptions;
   breederLogoJpeg?: PdfRasterImage;
@@ -1094,7 +1094,7 @@ export function buildBlankPedigreePdfBytes(params: BlankPedigreePdfExportParams)
   }
 
   const headerTitle = includeFarmHeader
-    ? settings.barnName || 'Blank Pedigree Certificate'
+    ? settings.workspaceName || 'Blank Pedigree Certificate'
     : `${depth}-Generation Blank Pedigree Form`;
   const headerSub = includeFarmHeader
     ? `${depth}-Generation ${speciesLabel ? `${speciesLabel} ` : ''}Blank Pedigree${settings.breederName ? ` | Breeder: ${settings.breederName}` : ''}`

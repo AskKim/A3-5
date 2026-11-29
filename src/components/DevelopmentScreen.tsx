@@ -68,7 +68,7 @@ import {
   formatByteSizePure,
   ImageOptimizationPresetId,
 } from '../domain/imageOptimizationSpec';
-import { BarnDatabaseSnapshot } from '../domain/models';
+import { WorkspaceSnapshot } from '../domain/models';
 import type { PhotoStorageFootprintReport } from '../domain/photoMaintenance';
 import {
   formatTimestampedBackupSlug,
@@ -152,7 +152,7 @@ import { DiagnosticsAndSupportPanel } from './DiagnosticsAndSupportPanel';
 import type { ImportExportHubSection } from './ImportExportHubScreen';
 
 export interface DevelopmentScreenProps {
-  snapshot: BarnDatabaseSnapshot;
+  snapshot: WorkspaceSnapshot;
   engineName: string;
   storageStatus: StorageProtectionStatus | null;
   opfsSupported: boolean;
@@ -198,9 +198,9 @@ export interface DevelopmentScreenProps {
   }>;
   onLocateConflicts?: () => void;
   onHydrateSnapshotForExport?: (
-    targetSnapshot?: BarnDatabaseSnapshot,
+    targetSnapshot?: WorkspaceSnapshot,
     filterSpecies?: string
-  ) => Promise<BarnDatabaseSnapshot>;
+  ) => Promise<WorkspaceSnapshot>;
   onSaveManualOpfsVaultBackup?: (note?: string) => Promise<unknown> | void;
   onCreateVerifiedPreUpgradeBackup?: () => Promise<{
     verified: boolean;
@@ -1588,7 +1588,7 @@ export function DevelopmentScreen({
                   </span>
                   <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
                     {priorSentinel
-                      ? `${priorSentinel.barnName} · ${priorSentinel.animalCount} animals (${priorSentinel.nonTestingCount} user)`
+                      ? `${priorSentinel.workspaceName} · ${priorSentinel.animalCount} animals (${priorSentinel.nonTestingCount} user)`
                       : 'Not initialized yet'}
                   </span>
                 </div>

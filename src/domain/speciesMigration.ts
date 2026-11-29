@@ -21,8 +21,8 @@
 import {
   Animal,
   AnimalPhoto,
-  BarnDatabaseSnapshot,
-  BarnTask,
+  WorkspaceSnapshot,
+  WorkspaceTask,
   BreedingRecord,
   CageLocation,
   CareLog,
@@ -38,7 +38,7 @@ import { countAllSpeciesRecords } from './sampleData';
 import { bumpRecordRevision } from './syncOutbox';
 
 export interface SpeciesMigrationResult {
-  snapshot: BarnDatabaseSnapshot;
+  snapshot: WorkspaceSnapshot;
   sourceSpecies: string;
   targetSpecies: string;
   animalsMigrated: number;
@@ -278,7 +278,7 @@ export function resolveOrCreateTargetSpeciesProfile(
  * automatically reconnect pedigree trees once parents/offspring are also migrated.
  */
 export function migrateAnimalsToSpecies(
-  snapshot: BarnDatabaseSnapshot,
+  snapshot: WorkspaceSnapshot,
   animalIds: string[],
   targetSpeciesInput: string,
   options?: SpeciesMigrationOptions
@@ -421,9 +421,9 @@ export function migrateAnimalsToSpecies(
     return b;
   });
 
-  // 5. Migrate BarnTasks linked to moved animals/breedings (plus unlinked species tasks in full-species mode)
+  // 5. Migrate WorkspaceTasks linked to moved animals/breedings (plus unlinked species tasks in full-species mode)
   let tasksMigrated = 0;
-  const nextTasks: BarnTask[] = snapshot.tasks.map((t) => {
+  const nextTasks: WorkspaceTask[] = snapshot.tasks.map((t) => {
     const linkedToMovedAnimal = Boolean(t.linkedAnimalId && actuallyMovingIds.has(t.linkedAnimalId));
     const linkedToMovedBreeding = Boolean(
       t.linkedBreedingId && migratedBreedingIds.has(t.linkedBreedingId)
@@ -693,7 +693,7 @@ export function migrateAnimalsToSpecies(
     return jx;
   });
 
-  const nextSnapshot: BarnDatabaseSnapshot = {
+  const nextSnapshot: WorkspaceSnapshot = {
     ...snapshot,
     speciesProfiles: nextSpeciesProfiles,
     animals: nextAnimals,

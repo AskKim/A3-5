@@ -11,7 +11,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getTierStoragePolicy } from '../domain/deviceCapability';
 import {
-  BarnDatabaseSnapshot,
+  WorkspaceSnapshot,
   getCoreClockSkewMs,
   nowEpochMs,
   nowIsoUtc,
@@ -66,7 +66,7 @@ const ROLLING_STORE_NAME = 'snapshots';
 const MAX_ROLLING_BACKUPS = 3;
 const ROLLING_IDB_TIMEOUT_MS = 7000;
 
-function estimateSnapshotByteSize(snapshot: BarnDatabaseSnapshot): number {
+function estimateSnapshotByteSize(snapshot: WorkspaceSnapshot): number {
   let bytes = 512;
   bytes += (snapshot.speciesProfiles?.length || 0) * 480;
   bytes += (snapshot.animals?.length || 0) * 650;
@@ -120,7 +120,7 @@ export interface RollingBackupMeta {
 }
 
 interface StoredRollingBackup extends RollingBackupMeta {
-  snapshot: BarnDatabaseSnapshot;
+  snapshot: WorkspaceSnapshot;
 }
 
 /** Asks the browser for persistent storage, then reports the result. */
@@ -340,7 +340,7 @@ function openRollingIdbNamed(dbName: string): Promise<IDBDatabase> {
 
 /** Writes a rolling backup, optionally dehydrating photos, and prunes old ones. */
 export async function saveRollingSnapshotBackup(
-  snapshot: BarnDatabaseSnapshot,
+  snapshot: WorkspaceSnapshot,
   options?: {
     maxRollingBackups?: number;
     dehydratePhotos?: boolean;
@@ -503,13 +503,13 @@ export async function listRollingSnapshotBackups(): Promise<RollingBackupMeta[]>
 /** Loads one rolling backup by key, or `null` when it is gone. */
 export async function loadRollingSnapshotBackup(
   key: string
-): Promise<BarnDatabaseSnapshot | null> {
+): Promise<WorkspaceSnapshot | null> {
   if (!getSafeIndexedDb()) return null;
   try {
     const db = await openRollingIdb();
     const untrackDb = trackActiveIdbConnection(db);
     try {
-      return await new Promise<BarnDatabaseSnapshot | null>((resolve, reject) => {
+      return await new Promise<WorkspaceSnapshot | null>((resolve, reject) => {
         const tx = db.transaction(ROLLING_STORE_NAME, 'readonly');
         const untrackTx = trackActiveIdbTransaction(tx);
         const req = tx.objectStore(ROLLING_STORE_NAME).get(key);

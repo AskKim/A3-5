@@ -14,7 +14,7 @@
  */
 import { useCallback, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
 import type { LastBackupMeta } from '../../domain/backupStatus';
-import type { BarnDatabaseSnapshot, BarnSettings } from '../../domain/models';
+import type { WorkspaceSnapshot, WorkspaceSettings } from '../../domain/models';
 import { getAdjustedNowIsoUtc, getAdjustedNowMs } from '../../storage/storageProtection';
 import {
   clearStoredSnoozedUntilMs,
@@ -30,10 +30,10 @@ export interface BackupReminderActionDeps {
   enqueueStoreMutation: <T>(task: () => Promise<T>) => Promise<T>;
   /** Writes settings into the live snapshot; the caller owns revisions, outbox and notifications. */
   updateSettingsInternal: (
-    patch: Partial<BarnSettings>,
+    patch: Partial<WorkspaceSettings>,
     options?: { silent?: boolean }
   ) => Promise<void>;
-  snapshotRef: MutableRefObject<BarnDatabaseSnapshot | null>;
+  snapshotRef: MutableRefObject<WorkspaceSnapshot | null>;
   setLocalLastBackupMeta: Dispatch<SetStateAction<LastBackupMeta | null>>;
   setLocalSnoozedUntilMs: Dispatch<SetStateAction<number>>;
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { BarnDatabaseSnapshot } from '../../domain/models';
+import type { WorkspaceSnapshot } from '../../domain/models';
 import {
   buildDismissedMemoAlertSignatures,
   buildDismissedTaskGroupKeys,
@@ -27,7 +27,7 @@ function makeDeps(options: { withSnapshot?: boolean; settings?: Record<string, u
             dismissedMemoAlertSignatures: {},
             ...(options.settings || {}),
           },
-        } as unknown as BarnDatabaseSnapshot);
+        } as unknown as WorkspaceSnapshot);
   const deps: AlertDismissalDeps = {
     enqueueStoreMutation: async (task) => {
       enqueued.push(task);

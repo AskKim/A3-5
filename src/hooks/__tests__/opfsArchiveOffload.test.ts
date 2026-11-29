@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { BarnDatabaseSnapshot } from '../../domain/models';
+import type { WorkspaceSnapshot } from '../../domain/models';
 import {
   offloadAnimalsToOpfsArchiveAction,
   offloadAnimalsToOpfsArchiveUnqueued,
@@ -7,13 +7,13 @@ import {
   type OpfsArchiveStoragePort,
 } from '../barnStore/useOpfsArchiveOffload';
 
-const snapshot = { animals: [{ id: 'a1' }] } as unknown as BarnDatabaseSnapshot;
+const snapshot = { animals: [{ id: 'a1' }] } as unknown as WorkspaceSnapshot;
 
 const bundle = (over: Record<string, unknown> = {}) =>
   ({
     indexEntry: { animalCount: 2, archiveKey: 'arc-1' },
     zipBytes: new Uint8Array([1, 2]),
-    nextActiveSnapshot: { animals: [] } as unknown as BarnDatabaseSnapshot,
+    nextActiveSnapshot: { animals: [] } as unknown as WorkspaceSnapshot,
     removedAnimalIds: ['a1'],
     stubAnimalIds: ['a2'],
     fileName: 'archive-1.zip',
@@ -37,7 +37,7 @@ function makeDeps(over: Partial<OpfsArchiveOffloadDeps> = {}) {
     reportPersistenceFailure: vi.fn(),
     snapshotRef: { current: snapshot },
     loadFreshSnapshot: vi.fn(async () => snapshot),
-    hydrateSnapshotForExport: vi.fn(async (s: BarnDatabaseSnapshot) => s),
+    hydrateSnapshotForExport: vi.fn(async (s: WorkspaceSnapshot) => s),
     replaceSnapshot: vi.fn(async () => {
       calls.push('replace');
     }),

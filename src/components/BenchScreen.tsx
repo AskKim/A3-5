@@ -50,7 +50,7 @@ import {
   findNextBenchIndex,
 } from '../domain/bench';
 import {
-  BarnSettings,
+  WorkspaceSettings,
   formatReadableDate,
   formatSexForSpecies,
   formatWeight,
@@ -66,7 +66,7 @@ import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 
 interface BenchScreenProps {
   activeData: ActiveSpeciesData;
-  settings: BarnSettings;
+  settings: WorkspaceSettings;
   onCommitEntry: (
     draft: BenchBatchEntryDraft
   ) => Promise<{ ok: boolean; animalId: string; summary: string[] }>;

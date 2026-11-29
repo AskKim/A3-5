@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { BarnDatabaseSnapshot } from '../../domain/models';
+import type { WorkspaceSnapshot } from '../../domain/models';
 import type { AlertDismissalDeps } from '../barnStore/useAlertDismissals';
 import type { AnimalsCrudDeps } from '../barnStore/useAnimalsCrud';
 import type { BackupReminderActionDeps } from '../barnStore/useBackupReminderActions';
@@ -40,7 +40,7 @@ export type SliceWiringCoverage = [
 function buildPorts(): SliceCorePorts {
   return {
     enqueueStoreMutation: <T>(task: () => Promise<T>) => task(),
-    snapshotRef: { current: null as BarnDatabaseSnapshot | null },
+    snapshotRef: { current: null as WorkspaceSnapshot | null },
     deviceId: 'device-1',
     nextEntityRev: (_entityUuid, currentRev) => (currentRev ?? 0) + 1,
     allocateNextLogicalCounter: () => 1,

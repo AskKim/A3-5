@@ -14,7 +14,7 @@ import { makeAnimal, makeSettings, makeSpeciesProfile } from './testFixtures';
 describe('showDocuments — ARBA Show Entry Form & Remark Cards', () => {
   const rabbitProfile = makeSpeciesProfile('Rabbit');
   const settings = makeSettings({
-    barnName: 'Hilltop Rabbitry',
+    workspaceName: 'Hilltop Rabbitry',
     breederName: 'Breeder',
   });
 

@@ -10,7 +10,7 @@ import {
   normalizeWeatherForecastBundle,
   shiftMonthKey,
 } from '../breedingCalendar';
-import { BarnTask, BreedingRecord, ShowEvent } from '../models';
+import { WorkspaceTask, BreedingRecord, ShowEvent } from '../models';
 import { makeAnimal, makeSpeciesProfile } from './testFixtures';
 
 describe('breedingCalendar — offline moon phases, holidays, month grid & weather modeling', () => {
@@ -103,7 +103,7 @@ describe('breedingCalendar — offline moon phases, holidays, month grid & weath
       },
     ];
 
-    const tasks: BarnTask[] = [
+    const tasks: WorkspaceTask[] = [
       {
         id: 't-1',
         species: 'Rabbit',

@@ -160,7 +160,7 @@ describe('qrCode — ISO/IEC 18004 pure TS QR encoder, SVG renderer & deep links
 
   it('embeds scannable QR vector SVG in thermal cage cards and allows disabling QR', () => {
     const sp = makeSpeciesProfile('Rabbit');
-    const settings = makeSettings({ barnName: 'Oak Ridge' });
+    const settings = makeSettings({ workspaceName: 'Oak Ridge' });
     const sire = makeAnimal('s1', { name: 'Buck Alpha', tattoo: 'BA1', sex: 'Male' });
     const dam = makeAnimal('d1', { name: 'Doe Beta', tattoo: 'DB1', sex: 'Female' });
     const subject = makeAnimal('a1', {

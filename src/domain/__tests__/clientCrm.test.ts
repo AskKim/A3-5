@@ -9,7 +9,7 @@ import {
   formatWaitlistCsv,
   generateSalesAgreementHtml,
 } from '../clientCrm';
-import { Animal, AnimalReservation, BarnSettings, BreedingRecord, ClientContact, WaitlistEntry } from '../models';
+import { Animal, AnimalReservation, WorkspaceSettings, BreedingRecord, ClientContact, WaitlistEntry } from '../models';
 
 const TS = '2026-06-01T12:00:00.000Z';
 
@@ -86,9 +86,9 @@ function makeReservation(overrides: Partial<AnimalReservation> = {}): AnimalRese
   };
 }
 
-const baseSettings: BarnSettings = {
+const baseSettings: WorkspaceSettings = {
   id: 'barn_settings',
-  barnName: 'Copper Creek Barn',
+  workspaceName: 'Copper Creek Barn',
   breederName: 'Breeder H.',
   preferredUnit: 'lbs_oz',
   currencyCode: 'USD',

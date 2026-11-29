@@ -6,12 +6,12 @@ import {
   resizeTaskStartDateByDays,
   shiftTaskDatesByDays,
 } from '../scheduler';
-import { BarnTask, BreedingRecord } from '../models';
+import { WorkspaceTask, BreedingRecord } from '../models';
 import { makeSpeciesProfile } from './testFixtures';
 
 const TS = '2026-04-10T10:00:00.000Z';
 
-function makeTask(id: string, overrides: Partial<BarnTask> = {}): BarnTask {
+function makeTask(id: string, overrides: Partial<WorkspaceTask> = {}): WorkspaceTask {
   return {
     id,
     species: 'Rabbit',

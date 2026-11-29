@@ -23,7 +23,7 @@ import {
   parseDeltaFileTextAsync,
 } from '../localSyncChannels';
 import { createOutboxOperation } from '../../domain/syncOutbox';
-import { BarnTask, getCoreClockSkewMs, nowIsoUtc } from '../../domain/models';
+import { WorkspaceTask, getCoreClockSkewMs, nowIsoUtc } from '../../domain/models';
 import { formatTimestampedBackupSlug } from '../../domain/syncAndExports';
 import { pushTasksToGoogleCalendar } from '../../app/pedigreeCalendarClient';
 import { fetchUpgradeGateDecision, resetPwaUpdateManagerForTests } from '../pwaUpdateManager';
@@ -242,7 +242,7 @@ describe('Stage B storage & network resilience (IMP-023)', () => {
 
       vi.stubGlobal('fetch', fetchMock);
 
-      const task: BarnTask = {
+      const task: WorkspaceTask = {
         id: 'deterministic-task-id-001',
         species: 'Rabbit',
         title: 'Wean Litter',
@@ -262,7 +262,7 @@ describe('Stage B storage & network resilience (IMP-023)', () => {
         calendarId: 'primary',
         tasks: [task],
         config: {},
-        barnName: 'Sunny Barn',
+        workspaceName: 'Sunny Barn',
       });
 
       expect(res.createdCount).toBe(1);

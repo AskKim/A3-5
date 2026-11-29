@@ -944,7 +944,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
     userIntent:
       'Optimize all GitHub Pages for utility, setup, social preview cards, and search engine discoverability.',
     summary:
-      'Enhances GitHub Pages delivery and SEO discovery: configures GitHub repository description, homepage URL, and 16 topics; optimizes index.html with keyword-rich meta tags, canonical link, Open Graph preview tags, Twitter summary card, and Schema.org WebApplication structured data resolved from `%SITE_URL%` tokens instead of a hardcoded path; creates public/robots.txt, public/sitemap.xml, and public/404.html SPA router fallback templates; updates deploy-pages.yml to trigger on both main and release branches while verifying robots.txt, sitemap.xml, and 404.html in distribution; and adds GitHub Pages status badges and direct web app launch links to README.md and package.json.',
+      'Enhances GitHub Pages delivery and SEO discovery: configures GitHub repository description, homepage URL, and 16 topics; optimizes index.html with keyword-rich meta tags, canonical link, Open Graph preview tags, Twitter summary card, and Schema.org WebApplication structured data resolved from `%SITE_URL%` tokens instead of a hardcoded path; creates public/robots.txt, public/sitemap.xml, and public/404.html SPA router fallback templates; updates deploy-pages.yml to trigger on the release branch (originally both main and release, narrowed on 2026-11-29 so development on main cannot publish) while verifying robots.txt, sitemap.xml, and 404.html in distribution; and adds GitHub Pages status badges and direct web app launch links to README.md and package.json.',
     files: [
       'index.html',
       'public/robots.txt',
@@ -979,7 +979,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
       },
       {
         filePath: '.github/workflows/deploy-pages.yml',
-        requiredSubstrings: ['- main', '- release', 'dist/robots.txt', 'dist/sitemap.xml'],
+        requiredSubstrings: ['- release', 'workflow_dispatch', 'dist/robots.txt', 'dist/sitemap.xml'],
       },
       {
         filePath: 'package.json',
@@ -989,7 +989,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
     restorePlaybook: [
       'Preserve SEO meta tags, canonical link, Open Graph, and JSON-LD structured data in `index.html`, keeping the absolute URLs as `%SITE_URL%` tokens.',
       'Keep `public/robots.txt`, `public/sitemap.xml`, and `public/404.html` in place as `%SITE_URL%` / `%SITE_BASE%` templates; `scripts/siteIdentity.ts` fills them during the build.',
-      'Ensure `.github/workflows/deploy-pages.yml` triggers on `main` and `release` and verifies `dist/robots.txt` and `dist/sitemap.xml`.',
+      'Ensure `.github/workflows/deploy-pages.yml` triggers on `release` only — `main` is the development branch and a push to it must never publish — and verifies `dist/robots.txt` and `dist/sitemap.xml`.',
       'Keep `"homepage"` in `package.json` as the one authored site URL and live links in `README.md`; every other URL is derived from it.',
     ],
   },

@@ -20,7 +20,7 @@
 import { escapeSafeHtml, sanitizeSafeRasterImageDataUrl } from './inputSanitization';
 import {
   Animal,
-  BarnSettings,
+  WorkspaceSettings,
   BreedingRecord,
   formatBreedingStatusForSpecies,
   formatCurrencyCents,
@@ -63,7 +63,7 @@ export function generatePetBirthCertificateHtml(
   animal: Animal,
   allAnimals: Animal[],
   speciesProfiles: SpeciesProfile[],
-  settings: BarnSettings,
+  settings: WorkspaceSettings,
   options?: PetBirthCertificateOptions
 ): string {
   const sp = resolveSpeciesProfile(animal.species, speciesProfiles);
@@ -227,7 +227,7 @@ export function generateBreedingCertificateHtml(
   sire: Animal | undefined,
   dam: Animal | undefined,
   speciesProfile: SpeciesProfile,
-  settings: BarnSettings,
+  settings: WorkspaceSettings,
   options?: BreedingCertificateOptions
 ): string {
   const theme = resolvePedigreePrintTheme(
@@ -241,8 +241,8 @@ export function generateBreedingCertificateHtml(
       : settings.breederLogoDataUrl;
   const safeLogo = showLogo ? sanitizeSafeRasterImageDataUrl(rawLogo) : '';
   const contactLine = (options?.breederContactLine || '').trim();
-  const studOwner = (options?.studOwnerName || sire?.ownerName || settings.breederName || settings.barnName || '').trim();
-  const damOwner = (options?.damOwnerName || dam?.ownerName || settings.breederName || settings.barnName || '').trim();
+  const studOwner = (options?.studOwnerName || sire?.ownerName || settings.breederName || settings.workspaceName || '').trim();
+  const damOwner = (options?.damOwnerName || dam?.ownerName || settings.breederName || settings.workspaceName || '').trim();
   const statusDisplay = formatBreedingStatusForSpecies(breeding.status, speciesProfile);
   const currency = normalizeCurrencyCode(settings.currencyCode, 'USD');
   const serviceFeeDisplay =
@@ -316,10 +316,10 @@ export function generateBreedingCertificateHtml(
   <div class="frame">
     <div class="header">
       <div class="brand">
-        ${safeLogo ? `<img class="logo" src="${safeLogo}" alt="${escapeSafeHtml(settings.barnName || 'Barn Logo')}" />` : ''}
+        ${safeLogo ? `<img class="logo" src="${safeLogo}" alt="${escapeSafeHtml(settings.workspaceName || 'Barn Logo')}" />` : ''}
         <div>
           <h1 class="title">Official Breeding Certificate</h1>
-          <div class="subtitle">${escapeSafeHtml(settings.barnName || 'The Free Pedigree Project')} &middot; ${escapeSafeHtml(speciesProfile.name)} Service Record</div>
+          <div class="subtitle">${escapeSafeHtml(settings.workspaceName || 'The Free Pedigree Project')} &middot; ${escapeSafeHtml(speciesProfile.name)} Service Record</div>
         </div>
       </div>
       <div class="subtitle">Record ID: ${escapeSafeHtml(breeding.id.slice(0, 12))}</div>
@@ -407,7 +407,7 @@ export function generateBreedingCertificateHtml(
     </div>
 
     <div class="footer-meta">
-      <div>${contactLine ? escapeSafeHtml(contactLine) : escapeSafeHtml(settings.barnName || 'The Free Pedigree Project')}</div>
+      <div>${contactLine ? escapeSafeHtml(contactLine) : escapeSafeHtml(settings.workspaceName || 'The Free Pedigree Project')}</div>
       <div>Issued ${escapeSafeHtml(formatReadableDate(nowIsoUtc().slice(0, 10)))}</div>
     </div>
   </div>

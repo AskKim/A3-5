@@ -75,7 +75,7 @@ function hostileSnapshot() {
     ...snapshot,
     settings: {
       ...snapshot.settings,
-      barnName: 'Riverbend Warren',
+      workspaceName: 'Riverbend Warren',
       breederName: 'keeper@example.com',
     },
   };
@@ -159,10 +159,10 @@ describe('support bundle redaction', () => {
   it('redacts the barn and breeder names carried by the app-state summary', () => {
     const { logs } = diagnosticsMembers(false);
     const parsed = JSON.parse(logs) as {
-      appState: { barnName: string; breederName: string };
+      appState: { workspaceName: string; breederName: string };
     };
 
-    expect(parsed.appState.barnName).toBe('Riverbend Warren');
+    expect(parsed.appState.workspaceName).toBe('Riverbend Warren');
     expect(parsed.appState.breederName).toBe('[email redacted]');
   });
 

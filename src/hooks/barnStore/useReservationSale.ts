@@ -19,7 +19,7 @@ import { useCallback } from 'react';
 import type {
   Animal,
   AnimalReservation,
-  BarnDatabaseSnapshot,
+  WorkspaceSnapshot,
   LedgerEntry,
   WaitlistEntry,
 } from '../../domain/models';
@@ -36,9 +36,9 @@ export interface ReservationSaleAdapter {
 
 export interface ReservationSaleDeps {
   enqueueStoreMutation: <T>(task: () => Promise<T>) => Promise<T>;
-  snapshotRef: { current: BarnDatabaseSnapshot | null };
+  snapshotRef: { current: WorkspaceSnapshot | null };
   /** React-state snapshot; only a fallback for when `snapshotRef.current` is still empty. */
-  fallbackSnapshot: BarnDatabaseSnapshot | null;
+  fallbackSnapshot: WorkspaceSnapshot | null;
   getAdapter: () => ReservationSaleAdapter;
   deviceId: string;
   nextEntityRev: (entityUuid: string, currentRev?: number) => number;

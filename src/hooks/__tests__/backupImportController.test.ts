@@ -1,22 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import type { BarnDatabaseSnapshot } from '../../domain/models';
+import type { WorkspaceSnapshot } from '../../domain/models';
 import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import {
   installImportedSnapshot,
   type BackupImportPorts,
 } from '../barnStore/backupImportController';
 
-const snapshotWith = (animals = makeEmptySnapshot().animals): BarnDatabaseSnapshot => ({
+const snapshotWith = (animals = makeEmptySnapshot().animals): WorkspaceSnapshot => ({
   ...makeEmptySnapshot(),
   animals,
 });
 
 function makePorts(
   over: Partial<BackupImportPorts> = {},
-  current: BarnDatabaseSnapshot | null = snapshotWith([makeAnimal('a1')])
+  current: WorkspaceSnapshot | null = snapshotWith([makeAnimal('a1')])
 ) {
   const calls: string[] = [];
-  const replaced: BarnDatabaseSnapshot[] = [];
+  const replaced: WorkspaceSnapshot[] = [];
   const ports: BackupImportPorts = {
     snapshotRef: { current },
     saveSafetyRollingBackup: async (_snapshot, note) => {
@@ -73,7 +73,7 @@ describe('installImportedSnapshot', () => {
 
     expect(replaced[0].settings.lastBackupMeta).toBeUndefined();
     expect(replaced[0].settings.backupReminderSnoozedUntilMs).toBeUndefined();
-    expect(replaced[0].settings.barnName).toBe(incoming.settings.barnName);
+    expect(replaced[0].settings.workspaceName).toBe(incoming.settings.workspaceName);
   });
 
   it('skips the safety snapshot when the live barn is empty', async () => {

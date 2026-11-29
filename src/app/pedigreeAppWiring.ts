@@ -14,7 +14,7 @@ import {
   type PlatformBridgeOptions,
 } from '@engine/bridge/platformBridge';
 import type { IPlatformBridge } from '@engine/bridge/platformBridge.interface';
-import type { Animal, BarnTask, WeightUnit } from '../domain/models';
+import type { Animal, WorkspaceTask, WeightUnit } from '../domain/models';
 import { ENCRYPTED_ENVELOPE_FORMAT } from '../domain/encryptedExport';
 import {
   tryExtractGenericEncryptedEnvelopeFromZip,
@@ -433,7 +433,7 @@ export async function downloadPedigreeDocumentHtml(
 }
 
 export function buildPedigreeTasksIcsFeed(
-  tasks: readonly BarnTask[],
+  tasks: readonly WorkspaceTask[],
   options: {
     calendarName?: string;
     alarmMinutesList?: number[];

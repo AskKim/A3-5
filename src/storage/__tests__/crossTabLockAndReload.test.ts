@@ -5,7 +5,7 @@
 
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Animal, BarnDatabaseSnapshot } from '../../domain/models';
+import { Animal, WorkspaceSnapshot } from '../../domain/models';
 import { SyncOperation } from '../../domain/syncOutbox';
 
 vi.mock('sql.js/dist/sql-wasm.wasm?url', () => ({
@@ -372,11 +372,11 @@ describe('Cross-Tab Web Locks, Stale WASM Reload & Silent Commit Sync', () => {
     expect(adapterB.getLoadedEpoch()).toBe(3);
 
     // Verify both Alpha and Beta exist in Tab B AND in Tab A when Tab A calls loadSnapshot()
-    const snapFromB: BarnDatabaseSnapshot = await adapterB.loadSnapshot({ lightweightPhotos: true });
+    const snapFromB: WorkspaceSnapshot = await adapterB.loadSnapshot({ lightweightPhotos: true });
     expect(snapFromB.animals.some((a) => a.id === 'cross-tab-alpha')).toBe(true);
     expect(snapFromB.animals.some((a) => a.id === 'cross-tab-beta')).toBe(true);
 
-    const snapFromA: BarnDatabaseSnapshot = await adapterA.loadSnapshot({ lightweightPhotos: true });
+    const snapFromA: WorkspaceSnapshot = await adapterA.loadSnapshot({ lightweightPhotos: true });
     expect(adapterA.getLoadedEpoch()).toBe(3);
     expect(snapFromA.animals.some((a) => a.id === 'cross-tab-alpha')).toBe(true);
     expect(snapFromA.animals.some((a) => a.id === 'cross-tab-beta')).toBe(true);

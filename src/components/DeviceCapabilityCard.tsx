@@ -33,16 +33,16 @@ import {
   evaluateWorkloadForTier,
   getTierStoragePolicy,
 } from '../domain/deviceCapability';
-import { BarnSettings } from '../domain/models';
+import { WorkspaceSettings } from '../domain/models';
 import type { DeviceCapabilityController } from '../app/ports/deviceCapabilityDetector';
 
 interface DeviceCapabilityCardProps {
   location: 'home' | 'settings';
   controller: DeviceCapabilityController;
-  settings: BarnSettings;
+  settings: WorkspaceSettings;
   totalBarnRecords: number;
   isOnboardingActive?: boolean;
-  onApplyLowMemorySettings?: (patch: Partial<BarnSettings>) => void;
+  onApplyLowMemorySettings?: (patch: Partial<WorkspaceSettings>) => void;
   onOpenSettings?: () => void;
 }
 

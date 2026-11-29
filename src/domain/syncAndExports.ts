@@ -23,10 +23,10 @@ import {
   Animal,
   AnimalPhoto,
   AnimalReservation,
-  BarnDatabaseSnapshot,
+  WorkspaceSnapshot,
   JournalEntry,
-  BarnSettings,
-  BarnTask,
+  WorkspaceSettings,
+  WorkspaceTask,
   BreedingRecord,
   BreedingStatus,
   CageLocation,
@@ -231,7 +231,7 @@ function mergeAnimalPhotosWithBlobPreservation(
 
 /** Counts of rows added, updated and skipped by a snapshot merge. */
 export interface SyncMergeReport {
-  snapshot: BarnDatabaseSnapshot;
+  snapshot: WorkspaceSnapshot;
   animalsAdded: number;
   animalsUpdated: number;
   photosMerged: number;
@@ -240,12 +240,12 @@ export interface SyncMergeReport {
 }
 
 /**
- * Merges an incoming `BarnDatabaseSnapshot` (from a shared cloud folder or peer device)
+ * Merges an incoming `WorkspaceSnapshot` (from a shared cloud folder or peer device)
  * into the local snapshot using deterministic UUID + ISO-8601 `updatedAt` resolution.
  */
 export function mergeBarnSnapshots(
-  local: BarnDatabaseSnapshot,
-  incoming: BarnDatabaseSnapshot
+  local: WorkspaceSnapshot,
+  incoming: WorkspaceSnapshot
 ): SyncMergeReport {
   const settings =
     (incoming.settings?.updatedAt || '') > (local.settings?.updatedAt || '')
@@ -433,11 +433,11 @@ export type SpeciesBackupReason =
  * Default `"My Barn"` normalizes to `"pedigree"` so downloads look tidy.
  */
 export function buildCleanBackupFileName(
-  barnName: string | undefined,
+  workspaceName: string | undefined,
   format: 'json' | 'sqlite' | 'csv',
   dateSlug?: string
 ): string {
-  const trimmed = (barnName || '').trim();
+  const trimmed = (workspaceName || '').trim();
   const isDefault = !trimmed || trimmed.toLowerCase() === 'my barn';
   const prefix = isDefault ? 'pedigree' : slugifySegment(trimmed, 'pedigree');
   const stamp = dateSlug || todayDateIso();
@@ -454,12 +454,12 @@ export function buildCleanBackupFileName(
  * Builds a collision-free timestamped safety backup filename for targeted species operations.
  */
 export function buildSpeciesSafetyBackupFileName(
-  barnName: string | undefined,
+  workspaceName: string | undefined,
   speciesName: string,
   reason: SpeciesBackupReason = 'manual',
   timestampSlug?: string
 ): string {
-  const trimmed = (barnName || '').trim();
+  const trimmed = (workspaceName || '').trim();
   const isDefault = !trimmed || trimmed.toLowerCase() === 'my barn';
   const prefix = isDefault ? 'pedigree' : slugifySegment(trimmed, 'pedigree');
   const spSlug = slugifySegment(speciesName, 'species');
@@ -479,12 +479,12 @@ export function buildSpeciesSafetyBackupFileName(
  * Builds a collision-free timestamped Species `.ZIP` backup filename (JSON + Photos + Printable Binder `.HTM`).
  */
 export function buildSpeciesZipBackupFileName(
-  barnName: string | undefined,
+  workspaceName: string | undefined,
   speciesName: string,
   reason: SpeciesBackupReason = 'manual',
   timestampSlug?: string
 ): string {
-  return buildSpeciesSafetyBackupFileName(barnName, speciesName, reason, timestampSlug).replace(
+  return buildSpeciesSafetyBackupFileName(workspaceName, speciesName, reason, timestampSlug).replace(
     /\.json$/i,
     '.zip'
   );
@@ -493,7 +493,7 @@ export function buildSpeciesZipBackupFileName(
 const JSON_STREAM_CHUNK_TARGET_CHARS = 64 * 1024;
 
 function buildBarnBackupEnvelopeContext(
-  snapshot: BarnDatabaseSnapshot,
+  snapshot: WorkspaceSnapshot,
   extraMeta?: {
     backupScope?: 'barn' | 'species';
     backupReason?: SpeciesBackupReason;
@@ -555,8 +555,8 @@ function buildBarnBackupEnvelopeContext(
     exportedAtIsoUtc,
     exportedAtLocal: new Date(exportedAtIsoUtc).toLocaleString(),
     ...(extraMeta ?? {}),
-    barnSummary: {
-      barnName: snapshot.settings.barnName,
+    workspaceSummary: {
+      workspaceName: snapshot.settings.workspaceName,
       breederName: snapshot.settings.breederName,
       counts: {
         animals: sortedAnimals.length,
@@ -598,7 +598,7 @@ function buildBarnBackupEnvelopeContext(
  * with summary metadata and deterministic sorting.
  */
 export function exportBarnBackupJson(
-  snapshot: BarnDatabaseSnapshot,
+  snapshot: WorkspaceSnapshot,
   extraMeta?: {
     backupScope?: 'barn' | 'species';
     backupReason?: SpeciesBackupReason;
@@ -641,7 +641,7 @@ export function exportBarnBackupJson(
  * photo-inclusive backups never materialize a monolithic string in JS heap beforehand.
  */
 export function* generateBarnBackupJsonChunks(
-  snapshot: BarnDatabaseSnapshot,
+  snapshot: WorkspaceSnapshot,
   extraMeta?: {
     backupScope?: 'barn' | 'species';
     backupReason?: SpeciesBackupReason;
@@ -721,13 +721,13 @@ export function* generateBarnBackupJsonChunks(
 
 /**
  * Parses both current (`v5`) and legacy Kotlin demo (`v3`/`v4`) JSON backups into a normalized
- * `BarnDatabaseSnapshot`, automatically upgrading `earTag` -> `tattoo`, epoch millis -> ISO dates,
+ * `WorkspaceSnapshot`, automatically upgrading `earTag` -> `tattoo`, epoch millis -> ISO dates,
  * and `Buck`/`Doe` -> canonical biological sex + strict `species` scoping.
  */
 export function parseBarnBackupJson(
   jsonText: string,
-  fallbackSettings: BarnSettings
-): BarnDatabaseSnapshot {
+  fallbackSettings: WorkspaceSettings
+): WorkspaceSnapshot {
   const sizeCheck = validateUploadFileSize(
     'backup.json',
     jsonText.length,
@@ -774,11 +774,14 @@ export function parseBarnBackupJson(
 
   const rawSettingsCand = raw.settings ?? raw.profile;
   const rawSettings = isObj(rawSettingsCand) ? rawSettingsCand : {};
-  const settings: BarnSettings = {
+  const settings: WorkspaceSettings = {
     id: 'barn_settings',
-    barnName:
-      sanitizeSingleLineText(rawSettings.barnName || rawSettings.warrenName, 160) ||
-      fallbackSettings.barnName ||
+    workspaceName:
+      sanitizeSingleLineText(
+        rawSettings.workspaceName || rawSettings.barnName || rawSettings.warrenName,
+        160
+      ) ||
+      fallbackSettings.workspaceName ||
       'My Barn',
     breederName: sanitizeSingleLineText(rawSettings.breederName, 160) || fallbackSettings.breederName || '',
     preferredUnit: normalizeWeightUnit(rawSettings.preferredUnit, fallbackSettings.preferredUnit || 'lbs_oz'),
@@ -813,10 +816,12 @@ export function parseBarnBackupJson(
       typeof rawSettings.showHomeSummaryGrid === 'boolean'
         ? rawSettings.showHomeSummaryGrid
         : fallbackSettings.showHomeSummaryGrid ?? true,
-    barnNameOnboarded:
-      typeof rawSettings.barnNameOnboarded === 'boolean'
+    workspaceNameOnboarded:
+      typeof rawSettings.workspaceNameOnboarded === 'boolean'
+        ? rawSettings.workspaceNameOnboarded
+        : typeof rawSettings.barnNameOnboarded === 'boolean'
         ? rawSettings.barnNameOnboarded
-        : fallbackSettings.barnNameOnboarded ?? true,
+        : fallbackSettings.workspaceNameOnboarded ?? true,
     ignoredTaskIds: Array.isArray(rawSettings.ignoredTaskIds)
       ? rawSettings.ignoredTaskIds
           .filter((x: unknown): x is string => typeof x === 'string')
@@ -1180,7 +1185,7 @@ export function parseBarnBackupJson(
       };
     });
 
-  const tasks: BarnTask[] = (Array.isArray(raw.tasks) ? raw.tasks : [])
+  const tasks: WorkspaceTask[] = (Array.isArray(raw.tasks) ? raw.tasks : [])
     .filter(isObj)
     .map((t: Record<string, unknown>) => {
       const linkedAnimalId =
@@ -1807,7 +1812,7 @@ export function generateEvansPedigreeHtml(
   subject: Animal,
   allAnimals: Animal[],
   speciesProfiles: SpeciesProfile[],
-  settings: BarnSettings,
+  settings: WorkspaceSettings,
   generations: PedigreeGenerationDepth = 3,
   primaryPhotoDataUrl?: string,
   printOptions?: PedigreePrintOptions
@@ -2164,9 +2169,9 @@ export function generateEvansPedigreeHtml(
   <div class="pedigree-frame">
     <div class="header">
       <div class="header-brand">
-        ${safeLogo ? `<img class="workspace-logo" src="${safeLogo}" alt="${escapeHtml(settings.barnName || 'Barn Logo')}" />` : ''}
+        ${safeLogo ? `<img class="workspace-logo" src="${safeLogo}" alt="${escapeHtml(settings.workspaceName || 'Barn Logo')}" />` : ''}
         <div>
-          <div class="workspace-title">${escapeHtml(settings.barnName || 'Pedigree')}</div>
+          <div class="workspace-title">${escapeHtml(settings.workspaceName || 'Pedigree')}</div>
           <div class="sub-title">${certSubtitle}${settings.breederName ? ` &middot; Breeder: ${escapeHtml(settings.breederName)}` : ''}</div>
         </div>
       </div>
@@ -2258,9 +2263,9 @@ export interface BlankPedigreeTemplateOptions {
 }
 
 /**
- * Formats a concise single-line breeder address & contact string from BarnSettings.
+ * Formats a concise single-line breeder address & contact string from WorkspaceSettings.
  */
-export function buildDefaultBreederContactLine(settings: BarnSettings): string {
+export function buildDefaultBreederContactLine(settings: WorkspaceSettings): string {
   const street = (settings.breederAddress || '').trim();
   const cityState = (settings.breederLocation || '').trim();
   const zip = (settings.breederZip || '').trim();
@@ -2294,7 +2299,7 @@ export function buildBlankPedigreeTemplateFileName(
  * generations (3–6) and optional Farm / Breeder header + contact info.
  */
 export function generateBlankPedigreeHtml(
-  settings: BarnSettings,
+  settings: WorkspaceSettings,
   options?: BlankPedigreeTemplateOptions,
   speciesProfile?: SpeciesProfile
 ): string {
@@ -2387,7 +2392,7 @@ export function generateBlankPedigreeHtml(
       : `1px solid ${theme.cellBorderHex}`;
 
   const headerTitle = includeFarmHeader
-    ? escapeHtml(settings.barnName || 'Blank Pedigree Certificate')
+    ? escapeHtml(settings.workspaceName || 'Blank Pedigree Certificate')
     : `${depth}-Generation Blank Pedigree Form`;
   const headerSubtitle = includeFarmHeader
     ? `${depth}-Generation ${speciesLabel ? `${escapeHtml(speciesLabel)} ` : ''}Blank Pedigree Certificate${
@@ -2448,7 +2453,7 @@ export function generateBlankPedigreeHtml(
   <div class="pedigree-frame">
     <div class="header">
       <div class="header-brand">
-        ${safeLogo ? `<img class="workspace-logo" src="${safeLogo}" alt="${escapeHtml(settings.barnName || 'Barn Logo')}" />` : ''}
+        ${safeLogo ? `<img class="workspace-logo" src="${safeLogo}" alt="${escapeHtml(settings.workspaceName || 'Barn Logo')}" />` : ''}
         <div>
           <div class="workspace-title">${headerTitle}</div>
           <div class="sub-title">${headerSubtitle}</div>
@@ -2502,10 +2507,10 @@ export function formatTimestampedBackupSlug(date: Date = new Date(nowEpochMs()))
 }
 
 /**
- * Exports a single species subset as a valid `BarnDatabaseSnapshot` JSON string for targeted backups.
+ * Exports a single species subset as a valid `WorkspaceSnapshot` JSON string for targeted backups.
  */
 export function exportSpeciesBackupJson(
-  snapshot: BarnDatabaseSnapshot,
+  snapshot: WorkspaceSnapshot,
   speciesName: string,
   options?: { reason?: SpeciesBackupReason }
 ): string {
@@ -2617,7 +2622,7 @@ export function generateThermalCageCardHtml(
   animal: Animal,
   allAnimals: Animal[],
   speciesProfiles: SpeciesProfile[],
-  settings: BarnSettings,
+  settings: WorkspaceSettings,
   options?: ThermalCageCardOptions
 ): string {
   const sp = resolveSpeciesProfile(animal.species, speciesProfiles);
@@ -2678,7 +2683,7 @@ export function generateThermalCageCardHtml(
   <div class="card">
     <div class="top">
       <span class="tattoo">${escapeHtml(animal.tattoo || 'NO-ID')}</span>
-      <span class="cage">${escapeHtml(animal.cageLocation || settings.barnName)}</span>
+      <span class="cage">${escapeHtml(animal.cageLocation || settings.workspaceName)}</span>
     </div>
     <div class="content">
       <div class="details">
@@ -2718,7 +2723,7 @@ export function generateThermalCageCardHtml(
  * structured JSON reporting and PDF document generation.
  */
 export interface PdfReadyBarnReport {
-  barnName: string;
+  workspaceName: string;
   breederName: string;
   exportedAtIsoUtc: string;
   filterSpecies: string | null;
@@ -2751,7 +2756,7 @@ export interface PdfReadyBarnReport {
 
 /** Projects a snapshot into PDF-ready report DTOs. */
 export function buildPdfReadyBarnSnapshot(
-  snapshot: BarnDatabaseSnapshot,
+  snapshot: WorkspaceSnapshot,
   filterSpecies?: string
 ): PdfReadyBarnReport {
   const scopedAnimals = filterSpecies
@@ -2786,7 +2791,7 @@ export function buildPdfReadyBarnSnapshot(
   };
 
   return {
-    barnName: snapshot.settings.barnName,
+    workspaceName: snapshot.settings.workspaceName,
     breederName: snapshot.settings.breederName,
     exportedAtIsoUtc: nowIsoUtc(),
     filterSpecies: filterSpecies || null,

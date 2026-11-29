@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   Animal,
-  BarnDatabaseSnapshot,
+  WorkspaceSnapshot,
   BreedingRecord,
   CareLog,
 } from '../models';
@@ -27,7 +27,7 @@ import { makeAnimal, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from 
 
 const TS = '2026-11-01T12:00:00.000Z';
 
-function buildMultiSpeciesTestSnapshot(): BarnDatabaseSnapshot {
+function buildMultiSpeciesTestSnapshot(): WorkspaceSnapshot {
   const rabbitProfile = {
     ...makeSpeciesProfile('Rabbit'),
     preferredUnit: 'lbs_oz' as const,
@@ -367,7 +367,7 @@ function buildMultiSpeciesTestSnapshot(): BarnDatabaseSnapshot {
 
   return makeEmptySnapshot({
     settings: makeSettings({
-      barnName: 'Copper Creek Barn',
+      workspaceName: 'Copper Creek Barn',
       currencyCode: 'CAD',
       preferredUnit: 'lbs',
     }),
@@ -566,7 +566,7 @@ describe('reportGenerators (Phase 3)', () => {
     expect(brambleRow?.highlightTone).toBe('danger');
     expect(String(brambleRow?.cells.carriers)).toContain('DANGER');
 
-    const csvName = buildReportFileName(breedWith, 'csv', snapshot.settings.barnName);
+    const csvName = buildReportFileName(breedWith, 'csv', snapshot.settings.workspaceName);
     expect(csvName).toBe('copper-creek-barn-rabbit-breed-with-report-2026-11-01.csv'.replace('2026-11-01', breedWith.generatedAtDateIso));
   });
 
@@ -652,7 +652,7 @@ describe('reportGenerators (Phase 3)', () => {
       weightGrams: 2500,
     });
 
-    const snap: BarnDatabaseSnapshot = {
+    const snap: WorkspaceSnapshot = {
       ...base,
       animals: [...base.animals, flatBuck, invalidDateBuck],
       careLogs: [
@@ -730,7 +730,7 @@ describe('reportGenerators (Phase 3)', () => {
 
   it('builds Litter Survival & Parent Performance Report with Male/Female role switching', () => {
     const base = buildMultiSpeciesTestSnapshot();
-    const snap: BarnDatabaseSnapshot = {
+    const snap: WorkspaceSnapshot = {
       ...base,
       breedings: [
         ...base.breedings,

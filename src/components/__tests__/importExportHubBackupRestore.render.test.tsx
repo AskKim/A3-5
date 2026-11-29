@@ -68,7 +68,7 @@ const inspection: PreRestoreArchiveInspection = {
   isPhotosOnly: false,
   encrypted: false,
   schemaVersion: 3,
-  barnName: 'Willow Creek Rabbitry',
+  workspaceName: 'Willow Creek Rabbitry',
   updatedAtIso: '2026-11-28T10:00:00.000Z',
   animalCount: 12,
   activeAnimalCount: 10,

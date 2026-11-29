@@ -17,7 +17,7 @@
  * hashing them would report a false mismatch on every successful restore.
  */
 import { sha256HexPure } from '../engine/primitives/crypto';
-import type { BarnDatabaseSnapshot } from './models';
+import type { WorkspaceSnapshot } from './models';
 
 /** Payload-only fields: present in one read and absent in the other, never part of the record. */
 const VOLATILE_KEYS = new Set([
@@ -57,7 +57,7 @@ function canonicalize(value: unknown): unknown {
  * Stable SHA-256 over the snapshot's records. Two snapshots with the same ids, revisions and field
  * values hash the same regardless of collection or key order and of photo payload differences.
  */
-export function computeSnapshotChecksum(snapshot: BarnDatabaseSnapshot): string {
+export function computeSnapshotChecksum(snapshot: WorkspaceSnapshot): string {
   const settings: Record<string, unknown> = { ...snapshot.settings };
   // Restores deliberately strip these; the committed read can carry them back.
   delete settings.lastBackupMeta;

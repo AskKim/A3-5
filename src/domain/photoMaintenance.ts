@@ -17,7 +17,7 @@ import {
   ImageOptimizationPresetId,
   resolveImageOptimizationPreset,
 } from './imageOptimizationSpec';
-import { AnimalPhoto, BarnDatabaseSnapshot, nowIsoUtc } from './models';
+import { AnimalPhoto, WorkspaceSnapshot, nowIsoUtc } from './models';
 
 export const OVERSIZED_PHOTO_BYTES_THRESHOLD = 450 * 1024; // 450 KB stored photo threshold
 export const FULL_RES_PRUNABLE_MIN_BYTES = 20 * 1024; // >20 KB full payload worth pruning down to thumbnail
@@ -65,7 +65,7 @@ function resolvePhotoThumbnailBytes(photo: AnimalPhoto): number {
  * dimensions or size threshold, and full-res payloads that can be compacted cleanly to thumbnails.
  */
 export function analyzePhotoStorageFootprintPure(
-  snapshot: BarnDatabaseSnapshot,
+  snapshot: WorkspaceSnapshot,
   activePresetId?: ImageOptimizationPresetId
 ): PhotoStorageFootprintReport {
   const preset = resolveImageOptimizationPreset(
@@ -160,8 +160,8 @@ export function analyzePhotoStorageFootprintPure(
 /**
  * Removes orphan `AnimalPhoto` records whose `animalId` no longer exists in `snapshot.animals`.
  */
-export function removeOrphanPhotosFromSnapshotPure(snapshot: BarnDatabaseSnapshot): {
-  nextSnapshot: BarnDatabaseSnapshot;
+export function removeOrphanPhotosFromSnapshotPure(snapshot: WorkspaceSnapshot): {
+  nextSnapshot: WorkspaceSnapshot;
   removedPhotoIds: string[];
   removedCount: number;
   reclaimedBytes: number;
@@ -205,11 +205,11 @@ export function removeOrphanPhotosFromSnapshotPure(snapshot: BarnDatabaseSnapsho
  * `thumbnailDataUrl` previews so herd/pedigree thumbnails and metadata remain intact while freeing quota.
  */
 export function pruneFullResPayloadsFromSnapshotPure(
-  snapshot: BarnDatabaseSnapshot,
+  snapshot: WorkspaceSnapshot,
   targetPhotoIds?: string[],
   timestampIso?: string
 ): {
-  nextSnapshot: BarnDatabaseSnapshot;
+  nextSnapshot: WorkspaceSnapshot;
   prunedCount: number;
   reclaimedBytes: number;
   updatedPhotos: AnimalPhoto[];

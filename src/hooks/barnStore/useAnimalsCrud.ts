@@ -24,7 +24,7 @@ import type { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
 import type {
   Animal,
   AnimalPhoto,
-  BarnDatabaseSnapshot,
+  WorkspaceSnapshot,
 } from '../../domain/models';
 import {
   generateUuid,
@@ -51,9 +51,9 @@ export interface AnimalsCrudAdapter {
 
 export interface AnimalsCrudDeps {
   enqueueStoreMutation: <T>(task: () => Promise<T>) => Promise<T>;
-  snapshotRef: { current: BarnDatabaseSnapshot | null };
+  snapshotRef: { current: WorkspaceSnapshot | null };
   /** React-state snapshot; only a fallback for when `snapshotRef.current` is still empty. */
-  fallbackSnapshot: BarnDatabaseSnapshot | null;
+  fallbackSnapshot: WorkspaceSnapshot | null;
   adapter: AnimalsCrudAdapter;
   deviceId: string;
   nextEntityRev: (entityUuid: string, currentRev?: number) => number;
@@ -66,7 +66,7 @@ export interface AnimalsCrudDeps {
   reportPersistenceFailure: (action: string, error: unknown) => void;
   rememberPhoto: (photoId: string, dataUrl: string) => void;
   forgetPhoto: (photoId: string) => void;
-  saveSafetyRollingBackup: (snapshot: BarnDatabaseSnapshot) => Promise<unknown>;
+  saveSafetyRollingBackup: (snapshot: WorkspaceSnapshot) => Promise<unknown>;
   selectedAnimalId: string | null;
   pedigreeAnimalId: string | null;
   clearSelectedAnimal: () => void;

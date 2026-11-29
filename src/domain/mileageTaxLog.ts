@@ -369,7 +369,7 @@ export function exportMileageTaxCsv(params: {
 
 export function generateAnnualMileageTaxHtml(params: {
   logs: MileageLog[];
-  barnName: string;
+  workspaceName: string;
   breederName: string;
   speciesName: string;
   yearLabel: string;
@@ -434,7 +434,7 @@ export function generateAnnualMileageTaxHtml(params: {
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<title>${escapeSafeHtml(params.barnName)} — ${escapeSafeHtml(params.yearLabel)} Mileage &amp; Tax Report</title>
+<title>${escapeSafeHtml(params.workspaceName)} — ${escapeSafeHtml(params.yearLabel)} Mileage &amp; Tax Report</title>
 <style>
   body { font-family: Georgia, "Times New Roman", serif; color: #1c1917; margin: 28px; line-height: 1.45; }
   h1 { font-size: 22px; margin: 0 0 4px 0; }
@@ -453,7 +453,7 @@ export function generateAnnualMileageTaxHtml(params: {
 </style>
 </head>
 <body>
-  <h1>${escapeSafeHtml(params.barnName || 'Barn')} — Annual Mileage &amp; Tax Deduction Log</h1>
+  <h1>${escapeSafeHtml(params.workspaceName || 'Barn')} — Annual Mileage &amp; Tax Deduction Log</h1>
   <div class="meta">
     Tax Period: <strong>${escapeSafeHtml(params.yearLabel)}</strong> ·
     Species Scope: <strong>${escapeSafeHtml(params.speciesName)}</strong> ·

@@ -24,7 +24,7 @@ import { parseGenotypeString } from '../geneticsEngine';
 import { sanitizePlainText, sanitizeSingleLineText, slugifySegment } from '../inputSanitization';
 import {
   Animal,
-  BarnDatabaseSnapshot,
+  WorkspaceSnapshot,
   BiologicalSex,
   formatWeight,
   isSameSpecies,
@@ -1274,7 +1274,7 @@ export function buildPlatformImportPreviewFromOcrDrafts(params: {
   slots: PedigreeOcrSlotDraft[];
   speciesName: string;
   sourceFileName: string;
-  existingSnapshot: BarnDatabaseSnapshot;
+  existingSnapshot: WorkspaceSnapshot;
   attachedScanPhoto?: {
     fileName: string;
     mimeHint: string;

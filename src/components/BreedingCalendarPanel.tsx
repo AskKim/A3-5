@@ -32,8 +32,8 @@ import {
 } from '../domain/breedingCalendar';
 import {
   Animal,
-  BarnSettings,
-  BarnTask,
+  WorkspaceSettings,
+  WorkspaceTask,
   BreedingRecord,
   DEFAULT_WEATHER_FORECAST_SETTINGS,
   formatReadableDate,
@@ -57,12 +57,12 @@ import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 export interface BreedingCalendarPanelProps {
   speciesProfile: SpeciesProfile;
   breedings: BreedingRecord[];
-  tasks: BarnTask[];
+  tasks: WorkspaceTask[];
   shows: ShowEvent[];
   animals: Animal[];
-  settings?: BarnSettings;
+  settings?: WorkspaceSettings;
   onUpdateSettings?: (
-    patch: Partial<BarnSettings>,
+    patch: Partial<WorkspaceSettings>,
     options?: { silent?: boolean }
   ) => Promise<void> | void;
 }

@@ -17,10 +17,10 @@ import {
   Animal,
   AnimalPhoto,
   AnimalReservation,
-  BarnDatabaseSnapshot,
+  WorkspaceSnapshot,
   JournalEntry,
-  BarnSettings,
-  BarnTask,
+  WorkspaceSettings,
+  WorkspaceTask,
   BreedingRecord,
   CageLocation,
   CareLog,
@@ -102,7 +102,7 @@ export function readSnapshotFromDatabase(
   db: Database,
   options: SnapshotLoadOptions | undefined,
   deps: SnapshotReaderDeps
-): BarnDatabaseSnapshot {
+): WorkspaceSnapshot {
   const runQuery = (sql: string) => queryObjectsFromDb(db, sql);
   const ctx = createSqliteRowMapperContext(deps.safeParseJson);
 
@@ -125,7 +125,7 @@ export function readSnapshotFromDatabase(
   };
 
   const mappedSettings = mapSettingsRow(runQuery('SELECT * FROM barn_settings LIMIT 1')[0], ctx);
-  const settings: BarnSettings = {
+  const settings: WorkspaceSettings = {
     ...mappedSettings,
     enableJudgeNotebook: Boolean(mappedSettings.enableJudgeNotebook),
   };
@@ -158,7 +158,7 @@ export function readSnapshotFromDatabase(
     'SELECT * FROM breedings ORDER BY bred_date_iso DESC'
   ).map((r) => mapBreedingRow(r, ctx));
 
-  const tasks: BarnTask[] = runQuery(
+  const tasks: WorkspaceTask[] = runQuery(
     'SELECT * FROM barn_tasks ORDER BY completed ASC, due_date_iso ASC'
   ).map((r) => mapTaskRow(r));
 

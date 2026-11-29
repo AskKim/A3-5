@@ -25,7 +25,7 @@ import {
   addDaysIso,
   Animal,
   applyAnimalNamePrefix,
-  BarnSettings,
+  WorkspaceSettings,
   BiologicalSex,
   BREEDING_STATUSES,
   BreedingRecord,
@@ -87,7 +87,7 @@ const FounderAndHeritabilityPanel = lazyNamedRoute<
 
 interface BreedingScreenProps {
   activeData: ActiveSpeciesData;
-  settings?: BarnSettings;
+  settings?: WorkspaceSettings;
   onLogBreeding: (params: {
     sire?: Animal;
     quickSireName?: string;
@@ -131,7 +131,7 @@ interface BreedingScreenProps {
     curve: TargetWeightPoint[]
   ) => Promise<boolean> | boolean;
   onUpdateSettings?: (
-    patch: Partial<BarnSettings>,
+    patch: Partial<WorkspaceSettings>,
     options?: { silent?: boolean }
   ) => Promise<void> | void;
 }
@@ -2373,7 +2373,7 @@ export function BreedingScreen({
             speciesProfile,
             settings ?? {
               id: 'default',
-              barnName: 'Barn Registry',
+              workspaceName: 'Barn Registry',
               breederName: '',
               preferredUnit: 'lbs_oz',
               defaultSpecies: speciesProfile.name,

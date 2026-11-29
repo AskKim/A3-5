@@ -23,8 +23,8 @@ import { escapeCsvCell, UTF8_BOM } from './csvExport';
 import {
   addDaysIso,
   Animal,
-  BarnDatabaseSnapshot,
-  BarnSettings,
+  WorkspaceSnapshot,
+  WorkspaceSettings,
   BreedingRecord,
   CareLog,
   formatBreedingStatusForSpecies,
@@ -252,7 +252,7 @@ function buildMissingSpeciesReport(
 }
 
 interface ReportContext {
-  snapshot: BarnDatabaseSnapshot;
+  snapshot: WorkspaceSnapshot;
   speciesProfile: SpeciesProfile;
   spec: ReportCatalogEntrySpec;
   filter: ReportAudienceFilter;
@@ -278,7 +278,7 @@ interface ReportContext {
  * Strictly refuses to leak or invent data for unadded species.
  */
 export function generateSpeciesReport(
-  snapshot: BarnDatabaseSnapshot,
+  snapshot: WorkspaceSnapshot,
   speciesName: string,
   reportId: string,
   options: ReportGenerationOptions = {}
@@ -2892,15 +2892,15 @@ export function exportReportToCsv(report: GeneratedReport): string {
 export function buildReportFileName(
   report: GeneratedReport,
   ext: 'csv' | 'htm',
-  barnName?: string
+  workspaceName?: string
 ): string {
-  const trimmed = (barnName || '').trim();
+  const trimmed = (workspaceName || '').trim();
   const isDefault = !trimmed || trimmed.toLowerCase() === 'my barn';
-  const barnSlug = isDefault ? 'pedigree' : slugifySegment(trimmed, 'pedigree');
+  const workspaceSlug = isDefault ? 'pedigree' : slugifySegment(trimmed, 'pedigree');
   const spSlug = slugifySegment(report.speciesName, 'species');
   const repSlug = slugifySegment(report.reportId, 'report');
   const stamp = report.generatedAtDateIso || todayDateIso();
-  return `${barnSlug}-${spSlug}-${repSlug}-${stamp}.${ext}`;
+  return `${workspaceSlug}-${spSlug}-${repSlug}-${stamp}.${ext}`;
 }
 
 /**
@@ -2910,9 +2910,9 @@ export function buildReportFileName(
  */
 export function buildPrintableReportHtml(
   report: GeneratedReport,
-  settings: Pick<BarnSettings, 'barnName' | 'breederName'>
+  settings: Pick<WorkspaceSettings, 'workspaceName' | 'breederName'>
 ): string {
-  const barnTitle = (settings.barnName || '').trim() || 'Pedigree';
+  const workspaceTitle = (settings.workspaceName || '').trim() || 'Pedigree';
   const breeder = (settings.breederName || '').trim();
 
   const summaryHtml =
@@ -3001,7 +3001,7 @@ export function buildPrintableReportHtml(
   <div class="header">
     <div>
       <div class="title">${escapeHtml(report.title)}</div>
-      <div class="sub">${escapeHtml(barnTitle)}${breeder ? ` &middot; Breeder: ${escapeHtml(breeder)}` : ''} &middot; Species: ${escapeHtml(report.speciesName)} Only &middot; Filter: ${escapeHtml(report.audienceFilter)}</div>
+      <div class="sub">${escapeHtml(workspaceTitle)}${breeder ? ` &middot; Breeder: ${escapeHtml(breeder)}` : ''} &middot; Species: ${escapeHtml(report.speciesName)} Only &middot; Filter: ${escapeHtml(report.audienceFilter)}</div>
     </div>
     <div class="meta-right">
       <div>Category: ${escapeHtml(report.category)}</div>

@@ -13,7 +13,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HerdScreen } from '../HerdScreen';
 import type { ActiveSpeciesData } from '../../hooks/useBarnStore';
-import type { BarnDatabaseSnapshot, CareLog } from '../../domain/models';
+import type { WorkspaceSnapshot, CareLog } from '../../domain/models';
 import {
   addDaysIso,
   parseWeightInputToGrams,
@@ -119,7 +119,7 @@ function buildBarn(logs: CareLog[]) {
   const settings = makeSettings({ preferredUnit: 'grams' });
   const speciesProfile = makeSpeciesProfile('Rabbit');
   const animals = [willow, cedar, pip, hazel];
-  const snapshot: BarnDatabaseSnapshot = makeEmptySnapshot({
+  const snapshot: WorkspaceSnapshot = makeEmptySnapshot({
     settings,
     speciesProfiles: [speciesProfile],
     animals,

@@ -27,7 +27,7 @@
 import { sanitizeSingleLineText } from './inputSanitization';
 import type { DeviceCapabilityTierNumber } from './deviceCapability';
 import {
-  BarnDatabaseSnapshot,
+  WorkspaceSnapshot,
   nowIsoUtc,
 } from './models';
 import { SyncOperation } from './syncOutbox';
@@ -162,11 +162,11 @@ export interface CloudRollingBackupEnvelope {
   format: 'pedigree-cloud-rolling-backup-v1';
   createdAtIso: string;
   deviceId: string;
-  barnName: string;
+  workspaceName: string;
   animalCount: number;
   speciesCount: number;
   photoMetadataCount: number;
-  snapshot: BarnDatabaseSnapshot;
+  snapshot: WorkspaceSnapshot;
 }
 
 export type CloudHttpFailureKind =
@@ -757,7 +757,7 @@ export function planIncrementalCloudDeltaChunks(params: {
 }
 
 export function buildCloudRollingBackupEnvelope(params: {
-  snapshot: BarnDatabaseSnapshot;
+  snapshot: WorkspaceSnapshot;
   deviceId: string;
   createdAtIso?: string;
 }): CloudRollingBackupEnvelope {
@@ -768,7 +768,7 @@ export function buildCloudRollingBackupEnvelope(params: {
     dataUrl: '',
     thumbnailDataUrl: '',
   }));
-  const compactSnapshot: BarnDatabaseSnapshot = {
+  const compactSnapshot: WorkspaceSnapshot = {
     ...params.snapshot,
     animalPhotos: sanitizedPhotos,
   };
@@ -776,7 +776,7 @@ export function buildCloudRollingBackupEnvelope(params: {
     format: 'pedigree-cloud-rolling-backup-v1',
     createdAtIso,
     deviceId: params.deviceId,
-    barnName: compactSnapshot.settings.barnName || 'The Free Pedigree Project Barn',
+    workspaceName: compactSnapshot.settings.workspaceName || 'The Free Pedigree Project Barn',
     animalCount: compactSnapshot.animals.length,
     speciesCount: compactSnapshot.speciesProfiles.length,
     photoMetadataCount: sanitizedPhotos.length,

@@ -17,7 +17,7 @@
  * the toast copy and the failure label. Anything with cross-entity effects (show legs, feed-batch
  * allocations, reservation occupancy) stays in the store until it gets its own controller.
  */
-import type { BarnDatabaseSnapshot } from '../../domain/models';
+import type { WorkspaceSnapshot } from '../../domain/models';
 import type { SyncEntityType, SyncOperation } from '../../domain/syncOutbox';
 import { createOutboxOperation, diffEntityFieldsToOperations } from '../../domain/syncOutbox';
 
@@ -37,9 +37,9 @@ export interface EntityRowBase extends SyncableRow {
 
 /** Store capabilities the controller needs; built once per store render. */
 export interface EntityCrudPorts {
-  snapshotRef: { current: BarnDatabaseSnapshot | null };
+  snapshotRef: { current: WorkspaceSnapshot | null };
   /** Reactive snapshot, used only while the ref has not been filled yet. */
-  fallbackSnapshot: () => BarnDatabaseSnapshot | null;
+  fallbackSnapshot: () => WorkspaceSnapshot | null;
   enqueueStoreMutation: <T>(task: () => Promise<T>) => Promise<T>;
   nextEntityRev: (entityUuid: string, currentRev?: number) => number;
   recordOutboxOps: (ops: SyncOperation[]) => Promise<unknown>;
@@ -56,7 +56,7 @@ export interface EntityCrudPorts {
 export interface EntitySaveCascadeContext<TRow extends SyncableRow> {
   row: TRow;
   prev: TRow | undefined;
-  snapshot: BarnDatabaseSnapshot | null;
+  snapshot: WorkspaceSnapshot | null;
   /** Timestamp the primary row was stamped with; related rows must share it. */
   timestamp: string;
   /** Collects the operations for the related rows the cascade wrote. */
@@ -66,7 +66,7 @@ export interface EntitySaveCascadeContext<TRow extends SyncableRow> {
 /** Everything a delete cascade needs; the row may already be gone from the snapshot. */
 export interface EntityDeleteCascadeContext<TRow extends SyncableRow> {
   target: TRow | undefined;
-  snapshot: BarnDatabaseSnapshot | null;
+  snapshot: WorkspaceSnapshot | null;
   timestamp: string;
   ops: SyncOperation[];
 }
@@ -75,7 +75,7 @@ export interface EntityDeleteCascadeContext<TRow extends SyncableRow> {
 export interface EntitySaveSpec<TRow extends SyncableRow, TDraft> {
   entityType: SyncEntityType;
   /** Reads the collection out of a snapshot; `snapshot` may be null while booting. */
-  readRows: (snapshot: BarnDatabaseSnapshot | null) => TRow[] | undefined;
+  readRows: (snapshot: WorkspaceSnapshot | null) => TRow[] | undefined;
   /**
    * Builds the row to persist from the caller's draft plus the identity/revisions allocated for it.
    * Return `null` to abort the save (e.g. failed validation), which leaves the store untouched.
@@ -83,7 +83,7 @@ export interface EntitySaveSpec<TRow extends SyncableRow, TDraft> {
   build: (
     draft: TDraft,
     base: EntityRowBase,
-    snapshot: BarnDatabaseSnapshot | null,
+    snapshot: WorkspaceSnapshot | null,
     prev: TRow | undefined
   ) => TRow | null | Promise<TRow | null>;
   persist: (row: TRow) => Promise<void>;
@@ -95,7 +95,7 @@ export interface EntitySaveSpec<TRow extends SyncableRow, TDraft> {
   /** Runs after the reload and before the toast; its text is appended to the toast. */
   afterSave?: (context: EntitySaveCascadeContext<TRow>) => Promise<string | undefined>;
   /** Called when `build` returns null, so the caller can explain why nothing was saved. */
-  onAborted?: (snapshot: BarnDatabaseSnapshot | null) => void;
+  onAborted?: (snapshot: WorkspaceSnapshot | null) => void;
   /** Toast copy for a successful save. */
   describe: (row: TRow) => string;
   /** Action label reported when the write throws. */
@@ -109,7 +109,7 @@ export interface EntitySaveSpec<TRow extends SyncableRow, TDraft> {
 /** How to delete one collection's rows by id. */
 export interface EntityDeleteSpec<TRow extends SyncableRow> {
   entityType: SyncEntityType;
-  readRows: (snapshot: BarnDatabaseSnapshot | null) => TRow[] | undefined;
+  readRows: (snapshot: WorkspaceSnapshot | null) => TRow[] | undefined;
   remove: (id: string) => Promise<void>;
   /** Toast copy for a successful delete; omit when the action stays silent (sync-style writes). */
   message?: string;

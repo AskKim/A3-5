@@ -119,7 +119,7 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
         ? snapshot.animals.filter((a) => isSameSpecies(a.species, scopedSpecies))
         : snapshot.animals;
       const filename = buildCleanCsvExportFileName(
-        snapshot.settings.barnName,
+        snapshot.settings.workspaceName,
         scopedSpecies,
         getLocalDateSlug()
       );
@@ -379,7 +379,7 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
       });
       const html = generateSpeciesBinderHtml(snapshot, targetSpecies, options);
       const filename = buildBinderFileName(
-        snapshot.settings.barnName,
+        snapshot.settings.workspaceName,
         targetSpecies,
         getLocalDateSlug()
       );
@@ -415,7 +415,7 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
     compatibilityNote:
       'Built for external reporting scripts or downstream print pipelines—distinct from native system restore backups.',
     schemaFields: [
-      'barnName / breederName',
+      'workspaceName / breederName',
       'openTasksCount / activeBreedingsCount',
       'Resolved Animal DTO Rows',
       'COI % & Carrier Disclosures',
@@ -465,7 +465,7 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
       const generated = buildIcsCalendarForTasks(
         openTasks,
         snapshot.settings.calendarSync,
-        snapshot.settings.barnName || 'The Free Pedigree Project',
+        snapshot.settings.workspaceName || 'The Free Pedigree Project',
         scopedSpecies ? `${sanitizeFileSlug(scopedSpecies, 'pedigree')}-tasks` : 'all-pedigree-tasks',
         {
           animals: snapshot.animals,
@@ -716,9 +716,9 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
         { level: 6 }
       );
 
-      const barnSlug = sanitizeFileSlug(snapshot.settings.barnName, 'pedigree');
+      const workspaceSlug = sanitizeFileSlug(snapshot.settings.workspaceName, 'pedigree');
       const scopeSlug = scopedSpecies ? `-${sanitizeFileSlug(scopedSpecies, 'species')}` : '';
-      const filename = `${barnSlug}${scopeSlug}-herdboss-transfer-${getLocalDateSlug()}.zip`;
+      const filename = `${workspaceSlug}${scopeSlug}-herdboss-transfer-${getLocalDateSlug()}.zip`;
       const totalRecords = scopedAnimals.length + scopedBreedings.length + weightLogs.length;
 
       return {
@@ -835,7 +835,7 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
 
         const breederContact = [
           a.breederName || snapshot.settings.breederName || '',
-          snapshot.settings.barnName || '',
+          snapshot.settings.workspaceName || '',
         ]
           .filter(Boolean)
           .join(' — ');
@@ -871,9 +871,9 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
       });
 
       const content = buildCsvDocument(headers, rows);
-      const barnSlug = sanitizeFileSlug(snapshot.settings.barnName, 'pedigree');
+      const workspaceSlug = sanitizeFileSlug(snapshot.settings.workspaceName, 'pedigree');
       const spSlug = sanitizeFileSlug(targetSpecies, 'species');
-      const filename = `${barnSlug}-${spSlug}-registry-worksheet-${getLocalDateSlug()}.csv`;
+      const filename = `${workspaceSlug}-${spSlug}-registry-worksheet-${getLocalDateSlug()}.csv`;
 
       return {
         exporterId: 'registry-worksheet-csv',

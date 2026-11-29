@@ -88,8 +88,8 @@ import {
 } from '../domain/inputSanitization';
 import {
   AnimalPhoto,
-  BarnDatabaseSnapshot,
-  BarnSettings,
+  WorkspaceSnapshot,
+  WorkspaceSettings,
   isAnimalArchived,
   isSameSpecies,
 } from '../domain/models';
@@ -169,7 +169,7 @@ const BULK_RESOLVE_LOCK_KEY = '__bulk_conflict_resolve__';
 export type ImportExportHubSection = 'all' | 'sync' | 'backup' | 'imports' | 'exporters';
 
 interface ImportExportHubScreenProps {
-  snapshot: BarnDatabaseSnapshot;
+  snapshot: WorkspaceSnapshot;
   engineName: string;
   activeSpeciesName: string;
   deviceId: string;
@@ -181,7 +181,7 @@ interface ImportExportHubScreenProps {
     format: 'zip' | 'sqlite' | 'json',
     fileName?: string
   ) => Promise<void> | void;
-  onUpdateSettings: (patch: Partial<BarnSettings>, options?: { silent?: boolean }) => void;
+  onUpdateSettings: (patch: Partial<WorkspaceSettings>, options?: { silent?: boolean }) => void;
   onApplyPlatformImport: (
     preview: PlatformImportPreview,
     optimizedPhotos?: AnimalPhoto[],
@@ -203,9 +203,9 @@ interface ImportExportHubScreenProps {
   onImportSqliteBytes: (bytes: Uint8Array) => Promise<void>;
   deviceCapability?: DeviceCapabilityController;
   onHydrateSnapshotForExport?: (
-    targetSnapshot?: BarnDatabaseSnapshot,
+    targetSnapshot?: WorkspaceSnapshot,
     filterSpecies?: string
-  ) => Promise<BarnDatabaseSnapshot>;
+  ) => Promise<WorkspaceSnapshot>;
   onDownloadOpfsVaultBackup?: (key: string) => Promise<void>;
   onDeleteRollingBackup?: (key: string) => Promise<void>;
   onRestoreArchivedHerdBundle?: (
@@ -2496,7 +2496,7 @@ export function ImportExportHubScreen({
                         )}
                       </div>
                       <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
-                        {pendingRestoreInspection.inspection.barnName} · Mode:{' '}
+                        {pendingRestoreInspection.inspection.workspaceName} · Mode:{' '}
                         <strong className="text-[var(--workspace-ink)]">
                           {pendingRestoreInspection.mode === 'replace'
                             ? 'Replace Current Barn'

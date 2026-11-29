@@ -37,7 +37,7 @@ import {
 } from '../syncOutbox';
 import { migrateAnimalsToSpecies } from '../speciesMigration';
 import { mergeBarnSnapshots } from '../syncAndExports';
-import { AnimalPhoto, BarnTask } from '../models';
+import { AnimalPhoto, WorkspaceTask } from '../models';
 
 function makeFakeBase64DataUrl(byteSize: number, mime = 'image/jpeg'): string {
   const b64Len = Math.ceil((byteSize * 4) / 3);
@@ -693,7 +693,7 @@ describe('Stage B pure domain features (IMP-023)', () => {
       expect(idA1).not.toBe(idB);
       expect(idA1).toMatch(/^[a-v0-9]{10,64}$/);
 
-      const task: BarnTask = {
+      const task: WorkspaceTask = {
         id: 'task-uuid-abc-123',
         species: 'Rabbit',
         title: 'Place Nestbox',

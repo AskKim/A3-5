@@ -17,7 +17,7 @@
 import {
   addDaysIso,
   Animal,
-  BarnTask,
+  WorkspaceTask,
   BreedingRecord,
   ShowEvent,
   SpeciesProfile,
@@ -474,14 +474,14 @@ export function shiftMonthKey(monthKey: string, deltaMonths: number): string {
 
 /**
  * Builds a complete Sunday–Saturday monthly Breeding Calendar model containing
- * breeding pairings, due dates, births, weaning targets, BarnTasks, Shows,
+ * breeding pairings, due dates, births, weaning targets, WorkspaceTasks, Shows,
  * offline moon phases, offline holidays, and any cached/live weather forecast days.
  */
 export function buildBreedingCalendarMonth(params: {
   monthKey: string;
   speciesProfile: SpeciesProfile;
   breedings: BreedingRecord[];
-  tasks: BarnTask[];
+  tasks: WorkspaceTask[];
   shows: ShowEvent[];
   animals: Animal[];
   weatherDays?: WeatherForecastDay[];

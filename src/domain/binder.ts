@@ -24,8 +24,8 @@ import { formatGenotypeArray } from './geneticsEngine';
 import {
   Animal,
   AnimalPhoto,
-  BarnDatabaseSnapshot,
-  BarnSettings,
+  WorkspaceSnapshot,
+  WorkspaceSettings,
   BreedingRecord,
   CageLocation,
   CareLog,
@@ -75,7 +75,7 @@ export interface BinderOptions {
   colorMode: BinderColorMode;
   /** Default `false` (Active & Current stock) for interactive printable preview; `true` includes Archived, Sold & Deceased. */
   includeArchived: boolean;
-  /** Pedigree chart depth; inherits `BarnSettings.defaultGenerations` by default. */
+  /** Pedigree chart depth; inherits `WorkspaceSettings.defaultGenerations` by default. */
   generations: 3 | 4 | 5 | 6;
   /** Include animal portrait & uploaded gallery photos with captions/notes. */
   includePhotos: boolean;
@@ -199,7 +199,7 @@ export function resolveBinderPalette(
  * Builds default binder options inheriting Barn-level settings cleanly.
  */
 export function buildDefaultBinderOptions(
-  settings: BarnSettings,
+  settings: WorkspaceSettings,
   overrides?: Partial<BinderOptions>
 ): BinderOptions {
   const inheritedGen =
@@ -223,16 +223,16 @@ export function buildDefaultBinderOptions(
 }
 
 export function buildBinderFileName(
-  barnName: string | undefined,
+  workspaceName: string | undefined,
   speciesName: string,
   dateSlug?: string
 ): string {
-  const trimmed = (barnName || '').trim();
+  const trimmed = (workspaceName || '').trim();
   const isDefault = !trimmed || trimmed.toLowerCase() === 'my barn';
-  const barnPrefix = isDefault ? 'pedigree' : slugifySegment(trimmed, 'pedigree');
+  const workspacePrefix = isDefault ? 'pedigree' : slugifySegment(trimmed, 'pedigree');
   const spSlug = slugifySegment(speciesName, 'species');
   const stamp = dateSlug || todayDateIso();
-  return `${barnPrefix}-${spSlug}-binder-${stamp}.htm`;
+  return `${workspacePrefix}-${spSlug}-binder-${stamp}.htm`;
 }
 
 function formatUnitLabel(unit: WeightUnit): string {
@@ -464,7 +464,7 @@ function renderPedigreeTableHtml(
   subject: Animal,
   herdById: Map<string, Animal>,
   sp: SpeciesProfile,
-  settings: BarnSettings,
+  settings: WorkspaceSettings,
   effectiveUnit: WeightUnit,
   generations: 3 | 4 | 5 | 6,
   showPhotos: boolean,
@@ -634,7 +634,7 @@ function renderPedigreeTableHtml(
  * strictly scoped to a single livestock species, inheriting missing Barn-level defaults seamlessly.
  */
 export function generateSpeciesBinderHtml(
-  snapshot: BarnDatabaseSnapshot,
+  snapshot: WorkspaceSnapshot,
   speciesName: string,
   rawOptions?: Partial<BinderOptions>
 ): string {
@@ -647,7 +647,7 @@ export function generateSpeciesBinderHtml(
   const idLabels = getSpeciesIdentifierLabels(sp.name);
   const generatedIso = nowIsoUtc();
   const generatedDateLabel = formatReadableDate(generatedIso.slice(0, 10));
-  const barnTitle = (settings.barnName || '').trim() || 'The Free Pedigree Project Barn';
+  const workspaceTitle = (settings.workspaceName || '').trim() || 'The Free Pedigree Project Barn';
   const breederTitle = (settings.breederName || '').trim() || 'Recorded Breeder';
 
   // Full species data for lineage lookups (always keep archived ancestors visible in kinship/pedigree lookups)
@@ -738,7 +738,7 @@ export function generateSpeciesBinderHtml(
   const coverPageHtml = options.includeCoverAndSignature
     ? `<section class="binder-page cover-page">
         <div class="cover-top">
-          <div class="cover-eyebrow">${escapeHtml(barnTitle)} &middot; OFFICIAL ARCHIVAL HERD RECORD</div>
+          <div class="cover-eyebrow">${escapeHtml(workspaceTitle)} &middot; OFFICIAL ARCHIVAL HERD RECORD</div>
           <h1 class="cover-title">${escapeHtml(sp.name)} Binder</h1>
           <p class="cover-subtitle">
             Complete human-readable livestock registry, multi-generation pedigrees, genetics, health &amp; medical logs,
@@ -763,7 +763,7 @@ export function generateSpeciesBinderHtml(
           <div class="info-box">
             <div class="box-title">Barn Standards &amp; Species Inheritance</div>
             <dl class="kv-list">
-              <div><dt>Barn / Rabbitry Name</dt><dd>${escapeHtml(barnTitle)}</dd></div>
+              <div><dt>Barn / Rabbitry Name</dt><dd>${escapeHtml(workspaceTitle)}</dd></div>
               <div><dt>Owner / Breeder</dt><dd>${escapeHtml(breederTitle)}</dd></div>
               <div><dt>Weight Display Unit</dt><dd>${escapeHtml(formatUnitLabel(effectiveUnit))} <span class="muted">(${unitInherited ? 'inherited from Barn Settings' : `${escapeHtml(sp.name)} override`})</span></dd></div>
               <div><dt>Pedigree Chart Depth</dt><dd class="mono">${options.generations} Generations${options.generations === settings.defaultGenerations ? ' (inherited default)' : ''}</dd></div>
@@ -795,7 +795,7 @@ export function generateSpeciesBinderHtml(
         </div>
 
         <div class="page-foot">
-          <span>${escapeHtml(barnTitle)} &middot; ${escapeHtml(sp.name)} Binder</span>
+          <span>${escapeHtml(workspaceTitle)} &middot; ${escapeHtml(sp.name)} Binder</span>
           <span>Generated ${escapeHtml(generatedIso.slice(0, 10))}</span>
         </div>
       </section>`
@@ -1458,7 +1458,7 @@ export function generateSpeciesBinderHtml(
 <meta charset="UTF-8" />
 <meta name="color-scheme" content="light only" />
 ${palette.mode === 'color' ? '<meta name="workspace-preserve-accent-ink" content="true" />' : ''}
-<title>${escapeHtml(barnTitle)} - ${escapeHtml(sp.name)} Binder</title>
+<title>${escapeHtml(workspaceTitle)} - ${escapeHtml(sp.name)} Binder</title>
 <style>
   @page { size: letter portrait; margin: 12mm; }
   :root, html, body {

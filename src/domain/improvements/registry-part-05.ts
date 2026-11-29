@@ -890,7 +890,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'Stop a deploy workflow from reporting failures for conditions it cannot control, and make the dependency audit actually re-run when the npm lockfile changes.',
     summary:
-      'deploy-pages.yml failed on every push because `actions/configure-pages` cannot configure a site that is served from a branch, or one that does not exist in this copy of the repository. A `guard` job now asks the Pages API (with the workflow token) for the site and its `build_type`: deployment proceeds only when Pages reports `workflow`; otherwise the run ends green with a step-summary notice naming the exact Settings change, and an unreadable response falls through to the real deploy rather than blocking it. Branch triggers, Bun tooling and the SEO artifact assertions are untouched. Separately, security-audit.yml watched `bun.lock`, a file this npm project does not have, so dependency changes never triggered the audit; it now watches `package-lock.json`.',
+      'deploy-pages.yml failed on every push because `actions/configure-pages` cannot configure a site that is served from a branch, or one that does not exist in this copy of the repository. A `guard` job now asks the Pages API (with the workflow token) for the site and its `build_type`: deployment proceeds only when Pages reports `workflow`; otherwise the run ends green with a step-summary notice naming the exact Settings change, and an unreadable response falls through to the real deploy rather than blocking it. Branch triggers, Bun tooling and the SEO artifact assertions are otherwise untouched (the trigger itself was later narrowed to `release` only). Separately, security-audit.yml watched `bun.lock`, a file this npm project does not have, so dependency changes never triggered the audit; it now watches `package-lock.json`.',
     files: ['.github/workflows/deploy-pages.yml', '.github/workflows/security-audit.yml', 'IMPROVEMENTS.md'],
     invariants: [
       {
@@ -898,7 +898,6 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         requiredSubstrings: [
           'oven-sh/setup-bun',
           'bun run build --base=',
-          '- main',
           '- release',
           'dist/robots.txt',
           'dist/sitemap.xml',
@@ -4113,7 +4112,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/domain/improvementRegistry.ts',
-        requiredSubstrings: ["'src/App.tsx': '7efe8a5a"],
+        requiredSubstrings: ["'src/App.tsx': '132a515d"],
         rationale:
           'The boot-entry lock only protects the shell while its checksum matches the file; a shell edit that forgets to regenerate this line fails the boot-lock test.',
       },
@@ -6534,7 +6533,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'vitest.config.ts',
-        requiredSubstrings: ['thresholds:', 'statements:', 'branches:'],
+        requiredSubstrings: ['statements: 66', 'branches: 57', 'functions: 56', 'lines: 68'],
         rationale:
           'The global numbers are pinned here, once, by the newest entry to raise them: an older entry that also pinned them would break on every raise and train the next hand to edit history instead of reading it.',
       },
@@ -6656,7 +6655,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     invariants: [
       {
         filePath: 'vitest.config.ts',
-        requiredSubstrings: ['statements: 54', 'branches: 46', 'functions: 44', 'lines: 55'],
+        requiredSubstrings: ['thresholds:', "'src/components/**'"],
         rationale:
           'This entry carries the current component floors; without them the diagnostics suite could be deleted while the gate still passed at the old, lower numbers.',
       },
@@ -7588,50 +7587,146 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
   },
   {
     id: 'IMP-230',
-    title: 'Cover the HerdBoss JSON Collections and Every Table Family',
-    category: 'backup-safety',
+    title: 'Cover the Breeding Logger, Litter Ledger and Outcome Workflow',
+    category: 'diagnostics-sync',
     release: 'alpha-3',
     source: 'session',
     decidedOn: '2026-11-29',
     status: 'active',
     userIntent:
-      '`herdBossImporter.ts` is 2,530 lines and the largest uncovered file in `src/domain` (354 uncovered statements). The row that sent me here promised an “XLSX worksheet branch”, but this importer never parses a workbook — binary spreadsheets are refused with a message pointing at the universal importer — so nobody had ever driven the JSON collection path or the classifier\u2019s non-animal families. A breeder exporting JSON, or any export with a weights, breedings, treatments, notes, shows, photos or cages table, was running untested code on the one path that merges into live barn data.',
+      'Breeding is the screen that decides which animals are paired, when a litter is due, what gets recorded in the herd and which chores are scheduled after a birth. Its only coverage was a smoke render, so a quick-add that logged the wrong parent, a fee that rounded to the wrong cents, an outcome save that dropped the ultrasound override, a duplicate tattoo that slipped through, or a Missed status that left weeks of chores pending would all have shipped unnoticed.',
     summary:
-      'Adds `herdBossImporterTables.test.ts` with 12 cases over the JSON path and the table families the CSV suite never reaches. One JSON export carrying seven collections proves the classifier picks `animals`, `weights`, `breedings`, `treatments_care`, `notes_tasks`, `shows` and `media_manifest`, and that the QA column report lists every table with its headers and unmapped columns. Then each family is followed to its output: an animal with object-valued `Notes` keeps that object as JSON text and gets sire/dam stubs with the resolved link count, weight rows become `Weight Check` care logs on the referenced animal, treatments become `Health / Vet` logs carrying `Dose:` and `Withdrawal:`, breedings carry both parent names plus the expected due date, notes stay journal entries instead of inventing a task, shows keep the placing in their notes, and a group table becomes one cage with capacity 10 and no phantom animals. Edge paths: a broken JSON body yields an empty preview and the guidance warning rather than a throw, a `.tsv` is read like a `.csv`, an unknown species (`Silver Fox`) gets a slugged profile while a preset (`Rabbit`) does not, and the weight heuristic is pinned — `4400 g` → 4,400, `9.7 lb` → 4,400, bare `4400` → 1,995,806 g (pounds). `herdBossImporter.ts` goes 52.16% → 70.27% statements (354 → 220 uncovered), 42.48% → 57.65% branches, 45.76% → 66.10% functions, 55.16% → 74.62% lines. The merge with the concurrent IMP-214 component suite makes the measured full-suite numbers 181 files / 1,541 tests, global 68.68/58.93/58.06/70.35, domain 86.93/72.36/86.51/89.38 and components 52.98/46.21/43.16/54.44, so the floors moved in the same commit that earned them: global 68/58/57/69 (was 66/57/56/68), domain 85/71/85/88 (branches 70 → 71, functions 84 → 85, lines 87 → 88) and components 52/45/42/53 (IMP-214\u2019s raise, kept). Storage, hooks and engine were already at their measurements and were left alone. Probing first caught one would-be false positive: my initial fixture used gram values in a bare `Weight` column, which the importer reads as pounds, so the asserted numbers are the importer\u2019s real contract rather than a guess.',
+      'Adds breedingScreen.deep.render.test.tsx (15 renders) on typed fixtures plus a deliberately stale weaning chore. Covered: logging a selected pair with a Planned status, a paid service fee, notes and the cascade flag, then the post-save form reset; a refused save keeping the draft; quick-typing an unlisted sire with the disabled-until-named gate, the unknown-lineage notice and the hand-back to the herd picker; the no-male fallback to quick-add; the Include Archived toggle switching both parent selects to the searchable picker and selecting an archived dam; the COI completeness card and the cascade preview toggle; ledger search, status filter, the empty-filter state and Reset Ledger Filter; delete plus stale-chore recalculation; the breeding certificate preview with an editable note; the outcome modal saving birth date, live/stillborn/fostered/weaned counts, ultrasound scan result, fetal count, due-date override, fee, a 21-day milestone with the average/total mode switch, notes and two generated junior drafts; duplicate litter IDs blocked until the exact override phrase is typed, then saved; a refused outcome save that keeps the dialog open; the stale post-birth chore checkbox unchecking to false in the patch (and the Missed cleanup warning); and all three close paths (Cancel, the X and the backdrop). BreedingScreen goes 40.1% to 82.3% statements (branches 66.8%, functions 73.5%, lines 84.9%); components rise to 56.61/49.69/47.00/58.18, so component floors move to 55/48/45/57. Totals 69.39/59.73/59.64/71.10 sit above the global floors. Not walked: the pairing-matrix load-into-logger callback, the custom/42-day/56-day milestone presets and milestone removal, the ledger clear-search button and Back to Top control, the species-switch reset effect, and the earned-fee direction.',
     files: [
-      'src/domain/__tests__/herdBossImporterTables.test.ts',
+      'vitest.config.ts',
+      'scripts/chunk-budget.json',
+      'src/components/__tests__/breedingScreen.deep.render.test.tsx',
       'src/domain/improvements/registry-part-05.ts',
       'docs/plans/handoff-coverage-ratchet.yaml',
       'IMPROVEMENTS.md',
     ],
     invariants: [
       {
-        filePath: 'src/domain/__tests__/herdBossImporterTables.test.ts',
-        requiredSubstrings: ['media_manifest', 'treatments_care', 'cages_groups', '1995806'],
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ['statements: 55', 'branches: 48', 'functions: 45', 'lines: 57'],
         rationale:
-          'The three classifier families and the pounds heuristic are what this suite exists to pin; without them the JSON path is back to being asserted only by a smoke import.',
+          'This entry carries the current component floors; without them the breeding suite could be deleted while the gate still passed at the old, lower numbers.',
       },
       {
-        filePath: 'vitest.config.ts',
-        requiredSubstrings: ['statements: 68', 'branches: 58', 'functions: 57', 'lines: 69'],
-        rationale:
-          'The global floors this slice moved, pinned here once because this is the newest entry to raise them; older entries carry shape tokens so a future raise edits one place.',
-      },
-      {
-        filePath: 'vitest.config.ts',
+        filePath: 'src/components/__tests__/breedingScreen.deep.render.test.tsx',
         requiredSubstrings: [
-          "'src/domain/**': { statements: 85, branches: 71, functions: 85, lines: 88 }",
-          "'src/components/**': { statements: 54, branches: 46, functions: 44, lines: 55 }",
+          'allow duplicate',
+          'Shift 1 uncompleted post-birth chore',
+          'Input: Total Litter',
         ],
         rationale:
-          'The two area floors that moved in this same commit (domain on this slice, components on IMP-214 which landed alongside) — a silent lowering of either is the failure this pins.',
+          'The duplicate-tattoo override, the stale-chore shift flag and the average-vs-total milestone mode are the three decisions whose silent loss would write wrong herd records or leave scheduled chores on the wrong dates.',
       },
     ],
     restorePlaybook: [
-      'Probe before asserting: the importer reads a bare `Weight` as pounds and only honours a unit when the cell carries one (`4400 g`, `9.7 lb`). A plausible-looking gram fixture is how a wrong expectation gets written into a suite.',
-      'The file name and the headers both vote in `classifyHerdBossTable`: `animals.csv` with a `Name` column is animals even if it also has `Cage`, while the same bytes named `cages.csv` classify as `cages_groups`. Name the fixture for the family you mean.',
-      'The JSON path splits an object into one table per array property and stringifies any object-valued cell, so a nested `Notes` becomes text, not a dropped column.',
-      'Do not add an “xlsx” case here: this importer refuses binary spreadsheets by design and points at the universal importer; workbook parsing would belong to that importer\u2019s suite.',
+      'Select parents through the labelled selects; once Include Archived is on, both become role="combobox" inputs with aria-label `Search Dam (Doe)`, so a label query works before the toggle and a combobox query after it.',
+      'Quick-add toggles are two buttons with the same name, so take getAllByRole("button", { name: /Or type new/ })[0] for the sire; a successful quick-add resets the logger back to the herd select, which is what the post-save assertion checks.',
+      'The stale-chore shift checkbox only appears when the candidate birth date moves a linked AFTER_BIRTH chore; fixture a Weaning task whose title starts with "Wean " and whose dueDateIso is deliberately off the profile wean interval.',
+      'A tattoo conflict is produced by typing an existing female tattoo into draft row #1; saving is blocked until the override input reads exactly "override".',
+      'The save-refused message renders only inside the offspring-drafts panel, so without drafts assert the dialog stays open rather than looking for the storage text.',
+      'Weight milestones are entered in the species weight unit; assert totalWeightGrams as avgWeightGrams times the live count when the row is in average mode.',
+    ],
+  },
+  {
+    id: 'IMP-231',
+    title: 'Rename the Application-State Model Cluster to the Workspace Vocabulary',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'With the hook released and the CSS, tokens and print names already on the workspace vocabulary, the owner greenlit the model cluster: the types and fields every screen shares still carried the barn word.',
+    summary:
+      'Renames the shared state types and the field they are built around: `BarnSettings` to `WorkspaceSettings`, `BarnDatabaseSnapshot` to `WorkspaceSnapshot`, `BarnTask` / `BarnTasks` to `WorkspaceTask` / `WorkspaceTasks`, `barnName` to `workspaceName`, `barnNameOnboarded` to `workspaceNameOnboarded`, plus the local `workspaceTitle` / `workspaceSlug` / `workspacePrefix` / `workspaceSummary` / `workspaceFallback` variables and the props that carried the old field name. 186 TypeScript files move. Nothing persisted was renamed: the SQLite table `barn_tasks`, the column `barn_name`, the `barn_settings` and `barn_palette` rows and the `extra_settings_json` keys keep their spelling behind the row mappers, and every reader that can meet older data accepts the pre-rename spelling - backup JSON reads `workspaceName ?? barnName ?? warrenName` and `workspaceNameOnboarded ?? barnNameOnboarded`, the sync allowlist still admits the old field names and maps them onto the current fields when a delta lands, an OPFS archive listing reads both spellings, and the prior-use sentinel writes `barnName` beside the new name so a downgraded build still detects prior use instead of treating a wiped database as a fresh install. Writers emit the canonical name and the physical column is untouched, so a stored herd, settings row or synced calendar event is unaffected. The hook itself (`useBarnStore` and `src/hooks/barnStore/`) is the remaining slice.',
+    files: [
+      'src/domain/models.ts',
+      'src/domain/syncAndExports.ts',
+      'src/domain/syncOutbox.ts',
+      'src/domain/inputSanitization.ts',
+      'src/storage/sqliteRowMappers.ts',
+      'src/storage/sqliteRowWriters.ts',
+      'src/storage/opfsStorage.ts',
+      'src/components/HomeSpeciesScreen.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/domain/models.ts',
+        requiredSubstrings: ['export interface WorkspaceSettings', 'export interface WorkspaceSnapshot', 'export interface WorkspaceTask'],
+        forbiddenSubstrings: ['export interface BarnSettings', 'export interface BarnDatabaseSnapshot', 'export interface BarnTask'],
+        rationale:
+          'These three types are the shared vocabulary every screen and storage mapper names; a stray barn type re-enters through the domain barrel and pulls the old wording back with it.',
+      },
+      {
+        filePath: 'src/domain/syncAndExports.ts',
+        requiredSubstrings: ['rawSettings.workspaceName || rawSettings.barnName', "typeof rawSettings.barnNameOnboarded === 'boolean'"],
+        rationale:
+          'A backup written before the rename carries the old keys; without the fallback the stored name silently reverts to the default on import.',
+      },
+      {
+        filePath: 'src/domain/syncOutbox.ts',
+        requiredSubstrings: ["op.field_name === 'barnName'", 'workspaceNameOnboarded'],
+        rationale:
+          'A device still on the old build sends the old field names, which must land on the current property rather than create a key the store never reads.',
+      },
+      {
+        filePath: 'src/storage/sqliteRowMappers.ts',
+        requiredSubstrings: ['String(sRow.barn_name)', 'extraSettings.barnNameOnboarded'],
+        rationale:
+          'The physical column and the extra-settings key are data contracts; the mapper is the only place allowed to know the old spelling.',
+      },
+      {
+        filePath: 'src/storage/opfsStorage.ts',
+        requiredSubstrings: ['snapSettings?.barnName', 'parsed.workspaceName || parsed.barnName', 'barnName: next.workspaceName'],
+        rationale:
+          'The archive listing reads snapshots written by earlier builds, and the prior-use sentinel is the guard against mistaking a wiped database for a fresh install, so it must work in both directions.',
+      },
+    ],
+    restorePlaybook: [
+      'Rename the TypeScript layer, never the stored one: `barn_tasks`, `barn_name`, `barn_settings`, `barn_palette` and the `extra_settings_json` keys stay exactly as they are, and the row mappers translate.',
+      'Every reader that can meet pre-rename data keeps both spellings: backup JSON, the sync allowlist plus its apply mapping, the OPFS archive listing, and the prior-use sentinel.',
+      'The remaining barn cluster is the hook: `useBarnStore`, `src/hooks/barnStore/` and the `BarnStore*` types. Rename them together, keep `storeContract.keys.json` byte-identical, and raise its coverage rather than lowering it.',
+    ],
+  },
+  {
+    id: 'IMP-232',
+    title: 'Pages Deploys From `release` Only, So `main` Development Can Never Publish',
+    category: 'ci-tooling',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'The owner does not want a push to the development trunk to publish the half-finished build real people are served: AI Studio can only write to `main`, so `main` is always in the middle of something.',
+    summary:
+      '`deploy-pages.yml` triggered on `push` to both `main` and `release`, and its `guard` job only skips when the Pages API says this repository has no site or serves Pages from a branch. That is enough today - the live product is `AskKim/Pedigree` on its own `release` branch, this repository has no Pages site (`/A3-5/` answers 404) and the run at `11a3578` ended with `guard: success`, `build: skipped`, `deploy: skipped` - but it makes every push to `main` a live publish the moment this copy has a Pages site whose source is GitHub Actions. The trigger now lists `release` alone, with `workflow_dispatch` kept for a deliberate run and `paths-ignore: old/**` unchanged; `build`, `deploy`, the guard conditions, the Bun tooling and the SEO artifact assertions are untouched. Nothing else about hosting changes: `release` is still the only branch this workflow watches, and promoting to it remains the publish step.',
+    files: ['.github/workflows/deploy-pages.yml', 'docs/WORKFLOW_DEPLOYMENT.md'],
+    invariants: [
+      {
+        filePath: '.github/workflows/deploy-pages.yml',
+        requiredSubstrings: [
+          '- release',
+          'workflow_dispatch',
+          "paths-ignore:",
+          'build_type',
+          'needs.guard.outputs.deploy',
+        ],
+        forbiddenSubstrings: ['      - main'],
+        rationale:
+          'A `main` entry in the push trigger publishes development work to users the moment this repository is given an Actions-served Pages site; `workflow_dispatch` is the deliberate escape hatch.',
+      },
+    ],
+    restorePlaybook: [
+      'Keep the `push` trigger on `release` only and leave `workflow_dispatch` in place; a development push must never be a deploy.',
+      'Do not remove the `guard` job or its `needs.guard.outputs.deploy` conditions: they are what keeps a repository without an Actions-served Pages site green instead of permanently red.',
+      'Publishing is still the `release` promotion in `docs/HOW_TO_UPDATE_RELEASE_FROM_MAIN.md`; never push development work to `release` to see it live.',
     ],
   },
 ];

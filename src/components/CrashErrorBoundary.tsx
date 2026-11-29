@@ -22,7 +22,7 @@ import {
   Share2,
 } from 'lucide-react';
 import React from 'react';
-import type { BarnDatabaseSnapshot } from '../domain/models';
+import type { WorkspaceSnapshot } from '../domain/models';
 import {
   getDiagnosticsPort,
   type DiagnosticSummary,
@@ -63,7 +63,7 @@ interface CrashErrorBoundaryState {
 
 async function loadBestAvailableSnapshotForSupport(
   includePhotos: boolean
-): Promise<BarnDatabaseSnapshot | null> {
+): Promise<WorkspaceSnapshot | null> {
   try {
     const adapter = createPedigreeDomainStorageAdapter();
     const initPromise = adapter.initialize({ lightweightPhotos: !includePhotos });

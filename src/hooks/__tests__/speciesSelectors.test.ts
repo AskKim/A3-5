@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { Animal, AnimalPhoto, BarnTask } from '../../domain/models';
+import type { Animal, AnimalPhoto, WorkspaceTask } from '../../domain/models';
 import {
   collectionRevKey,
   invalidateSpeciesSelectorCache,
@@ -95,7 +95,7 @@ describe('selectSpeciesTasks', () => {
   const task = (
     id: string,
     opts: { completed?: boolean; priority?: 'High' | 'Normal' | 'Low'; animalId?: string } = {}
-  ): BarnTask =>
+  ): WorkspaceTask =>
     ({
       id,
       species: 'Sheep',
@@ -103,7 +103,7 @@ describe('selectSpeciesTasks', () => {
       priority: opts.priority ?? 'Normal',
       dueDateIso: '2026-02-01',
       linkedAnimalId: opts.animalId,
-    }) as BarnTask;
+    }) as WorkspaceTask;
 
   it('drops incomplete tasks for archived animals but keeps completed ones', () => {
     const archived = [{ ...animal('a', 'Ada', 1), status: 'Archived' as const }] as Animal[];

@@ -18,7 +18,7 @@ import { escapeSafeHtml, sanitizeSafeRasterImageDataUrl } from './inputSanitizat
 import {
   Animal,
   AnimalReservation,
-  BarnSettings,
+  WorkspaceSettings,
   BreedingRecord,
   CLIENT_KINDS,
   ClientContact,
@@ -718,7 +718,7 @@ export interface SalesAgreementHtmlInput {
   breeding?: BreedingRecord | null;
   sire?: Animal | null;
   dam?: Animal | null;
-  settings: BarnSettings;
+  settings: WorkspaceSettings;
   speciesProfile?: SpeciesProfile | null;
   activeWithdrawal?: AnimalWithdrawalEvaluation | null;
   generatedDateIso?: string;
@@ -747,8 +747,8 @@ export function generateSalesAgreementHtml(input: SalesAgreementHtmlInput): stri
   const safeLogoUrl = settings.breederLogoDataUrl
     ? sanitizeSafeRasterImageDataUrl(settings.breederLogoDataUrl)
     : '';
-  const barnTitle = settings.barnName?.trim() || 'The Free Pedigree Project Barn';
-  const breederDisplay = settings.breederName?.trim() || barnTitle;
+  const workspaceTitle = settings.workspaceName?.trim() || 'The Free Pedigree Project Barn';
+  const breederDisplay = settings.breederName?.trim() || workspaceTitle;
   const buyerName = client?.fullName?.trim() || reservation.clientName?.trim() || 'Buyer';
   const agreementRef = reservation.agreementNumber?.trim() || reservation.id.slice(0, 8).toUpperCase();
 
@@ -956,7 +956,7 @@ export function generateSalesAgreementHtml(input: SalesAgreementHtmlInput): stri
       <div class="brand">
         ${safeLogoUrl ? `<img src="${safeLogoUrl}" alt="Barn Logo" />` : ''}
         <div>
-          <h1>${escapeSafeHtml(barnTitle)}</h1>
+          <h1>${escapeSafeHtml(workspaceTitle)}</h1>
           <p>Breeder / Seller: ${escapeSafeHtml(breederDisplay)} · Species: ${escapeSafeHtml(reservation.species)}</p>
         </div>
       </div>
