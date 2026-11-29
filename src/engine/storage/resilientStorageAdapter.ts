@@ -34,13 +34,9 @@ export interface PortableStorageEntry {
   value: string;
 }
 
-/** Canonical portable-bundle format tag written by new exports. */
+/** Canonical portable-bundle format tag written and read by the engine. */
 export const PORTABLE_STORAGE_BUNDLE_FORMAT = 'engine-storage-bundle' as const;
-/** Pre-rename bundle tag, still accepted so an export made before the rename restores. */
-export const LEGACY_PORTABLE_STORAGE_BUNDLE_FORMAT = 'core-storage-bundle' as const;
-export type PortableStorageBundleFormat =
-  | typeof PORTABLE_STORAGE_BUNDLE_FORMAT
-  | typeof LEGACY_PORTABLE_STORAGE_BUNDLE_FORMAT;
+export type PortableStorageBundleFormat = typeof PORTABLE_STORAGE_BUNDLE_FORMAT;
 
 export interface PortableStorageBundle {
   format: PortableStorageBundleFormat;
@@ -211,8 +207,7 @@ export async function restorePortableStorageBundle(
 
   if (
     !parsed ||
-    (parsed.format !== PORTABLE_STORAGE_BUNDLE_FORMAT &&
-      parsed.format !== LEGACY_PORTABLE_STORAGE_BUNDLE_FORMAT) ||
+    parsed.format !== PORTABLE_STORAGE_BUNDLE_FORMAT ||
     parsed.schemaVersion !== 1 ||
     !Array.isArray(parsed.entries)
   ) {

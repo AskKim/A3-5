@@ -17,6 +17,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `snapshotChecksum.ts` | The snapshot fingerprint a restore uses to prove it brought back exactly what was saved. |
 | `dataHealthCheck.ts` | Database inspection and the safe subset of repair that never destroys good records. |
 | `moduleCatalog.ts` | Which modules are generic and which are animal-specific; read by the modularity gates. |
+| `namingPolicy.ts` | The retired-brand rule `verify:naming` applies, including its three exemptions; unit-tested so the gate cannot be widened by accident. |
 
 ## Pedigree, genetics and breeding
 

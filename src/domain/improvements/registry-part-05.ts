@@ -6713,7 +6713,6 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           '"name": "The Free Pedigree Project"',
           '<meta property="og:site_name" content="The Free Pedigree Project" />',
         ],
-        forbiddenSubstrings: ['Community Pedigree'],
         rationale:
           'The page title and social tags are what search engines, link previews and the installed PWA show, so the new name has to be there and the old one must not creep back in a later template refresh.',
       },
@@ -6738,7 +6737,6 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'src/storage/sqliteIdbPersistence.ts',
         requiredSubstrings: ["IDB_DB_NAME = 'pedigree_local_db'"],
-        forbiddenSubstrings: ['community_pedigree_local_db'],
         rationale:
           'The canonical name is the only database the app opens; IMP-257 retired the pre-rename copy path once the owner confirmed no install has ever held data under the old name.',
       },
@@ -6758,7 +6756,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     decidedOn: '2026-11-29',
     status: 'active',
     userIntent:
-      'A sweep for the old name turned up four places the rename missed because the string was not a clean `"Community Pedigree"`: a JSX sentence split across two lines, an iCalendar producer id with no space, the app slug, and the filenames and folder-picker ids the browser shows the user.',
+      'A sweep for the old name turned up four places the rename missed because the string was not always written cleanly: a JSX sentence split across two lines, an iCalendar producer id with no space, the app slug, and the filenames and folder-picker ids the browser shows the user.',
     summary:
       'Fixes the Development screen probe sentence that wrapped mid-name and renames the iCalendar `prodId` to `-//The Free Pedigree Project//BarnTasks//EN` (later clipped to `-//pedigree//calendar//EN` in IMP-222). The download names a user actually sees keep the full brand (`free-pedigree-starter-template.csv`, `free-pedigree-<species>-template.csv`), while the two File System Access picker ids the browser only remembers internally are `pedigree-vet-pdfs` and `pedigree-backup-sync` (IMP-219). No persisted data format changes here: the stored format tags and IndexedDB database names still carry the old spelling so existing herds and backups keep working, and that migration is a separate decision.',
     files: [
@@ -6822,7 +6820,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     decidedOn: '2026-11-29',
     status: 'active',
     userIntent:
-      'The rename deliberately stopped at the display layer, so the app still opened databases called `community_pedigree_*` and wrote backups headed `community-pedigree-*`. The owner asked for those to carry the new name too, without an existing herd ever looking empty and without an old backup or sync file failing to import.',
+      'The rename deliberately stopped at the display layer, so the app still opened databases under the old brand and wrote backups headed with the old tag prefix. The owner asked for those to carry the new name too, without an existing herd ever looking empty and without an old backup or sync file failing to import.',
     summary:
       'Renames the persisted storage and export contracts the old brand was still written into, with compatibility at every read path. The five IndexedDB databases (herd data, sync outbox, captured ideas, diagnostics, rolling backups) open under `pedigree_*` names after a one-shot copy in `src/storage/indexedDbMigration.ts` (both that helper and the legacy names were deleted again in IMP-257): every store is recreated with the same key path, `autoIncrement` and indexes, records move in a single all-or-nothing transaction, the legacy database stays on disk for one release as a rescue copy, a failed copy deletes the half-created target and keeps reading the legacy name for that session, and the `pedigree_idb_migration_v1` Web Lock stops two tabs copying at once. Web Locks, the cross-tab `BroadcastChannel` name and the WebRTC data-channel label are renamed outright because they are session-scoped and hold no data. Fifteen file format tags move to `pedigree-*`, and `src/domain/formatTags.ts` plus per-constant legacy aliases keep accepting the pre-rename spelling on import, so older backups, vaults, delta files, photo archives, support bundles and passphrase-encrypted envelopes still open. The iCalendar UID domain and the Google Calendar event-id salt were left alone here because they are identity keys; IMP-219 renames them in one deliberate step, which is only safe while no install has synced a calendar.',
     files: [
@@ -6855,7 +6853,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'src/storage/sqliteIdbPersistence.ts',
         requiredSubstrings: ["IDB_DB_NAME = 'pedigree_local_db'"],
-        forbiddenSubstrings: ['community_pedigree_local_db', 'LEGACY_IDB_DB_NAME'],
+        forbiddenSubstrings: ['LEGACY_IDB_DB_NAME'],
         rationale:
           'The herd database opens under one name only; IMP-257 removed the copy-from-legacy path because no device has ever written the pre-rename database.',
       },
@@ -6869,7 +6867,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'src/domain/encryptedExport.ts',
         requiredSubstrings: ["ENCRYPTED_ENVELOPE_FORMAT = 'pedigree-encrypted-v1'"],
-        forbiddenSubstrings: ["LEGACY_ENCRYPTED_ENVELOPE_FORMAT = 'community-pedigree-encrypted-v1'"],
+        forbiddenSubstrings: ["LEGACY_ENCRYPTED_ENVELOPE_FORMAT = 'pedigree-encrypted-v1'"],
         rationale:
           'Passphrase-encrypted archives are the hardest files to recover by hand, so the envelope value stays declared in one place; the pre-rename spelling was deleted in IMP-229 because no encrypted file from this app has ever existed outside it.',
       },
@@ -6906,7 +6904,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'The owner drew the line at anything a user sees: a download name keeps the full brand, but every identifier only the app or the browser reads — databases, locks, channels, format tags, the app slug, folder-picker ids, calendar identity keys — takes the short `pedigree` token instead of a product name, so the framework can later be published without content references in it.',
     summary:
-      'Replaces the interim `free_*` / `free-*` spelling from IMP-217 and IMP-218 with the content-neutral `pedigree` token everywhere the value is internal. The five IndexedDB databases (`pedigree_local_db`, `pedigree_sync_v1`, `pedigree_ideas_v1`, `pedigree_diagnostics_v1`, `pedigree_rolling_backups`), the `pedigree_idb_migration_v1` migration lock, the `pedigree_db_write_v1` / `pedigree_sync_outbox_v1` / `pedigree_logical_counter_v1` / `pedigree_cloud_appfolder_sync_v1` Web Locks, the `pedigree_tab_sync_v1` BroadcastChannel, the `pedigree-sync` WebRTC data-channel label, the fifteen format tags, the `pedigree` app slug and the `pedigree-vet-pdfs` / `pedigree-backup-sync` picker ids all move together. The `community_*` database constants and the `community-pedigree-*` tag prefix are untouched, so the copy migration and old-backup import still work; nothing ever shipped under the interim `free_*` spelling, so it needs no alias of its own. Download names stay branded (`free-pedigree-starter-template.csv`, `free-pedigree-<species>-template.csv`). The iCalendar UID domain and the Google event-id salt are renamed in the same step — `@pedigree.local` and `pedigree-task:` — which is only safe now because no install has synced a calendar yet.',
+      'Replaces the interim `free_*` / `free-*` spelling from IMP-217 and IMP-218 with the content-neutral `pedigree` token everywhere the value is internal. The five IndexedDB databases (`pedigree_local_db`, `pedigree_sync_v1`, `pedigree_ideas_v1`, `pedigree_diagnostics_v1`, `pedigree_rolling_backups`), the `pedigree_idb_migration_v1` migration lock, the `pedigree_db_write_v1` / `pedigree_sync_outbox_v1` / `pedigree_logical_counter_v1` / `pedigree_cloud_appfolder_sync_v1` Web Locks, the `pedigree_tab_sync_v1` BroadcastChannel, the `pedigree-sync` WebRTC data-channel label, the fifteen format tags, the `pedigree` app slug and the `pedigree-vet-pdfs` / `pedigree-backup-sync` picker ids all move together. The old-brand database constants and tag prefix are untouched, so the copy migration and old-backup import still work; nothing ever shipped under the interim `free_*` spelling, so it needs no alias of its own. Download names stay branded (`free-pedigree-starter-template.csv`, `free-pedigree-<species>-template.csv`). The iCalendar UID domain and the Google event-id salt are renamed in the same step — `@pedigree.local` and `pedigree-task:` — which is only safe now because no install has synced a calendar yet.',
     files: [
       'src/domain/formatTags.ts',
       'src/storage/sqliteIdbPersistence.ts',
@@ -6942,14 +6940,12 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'src/domain/formatTags.ts',
         requiredSubstrings: ["FORMAT_TAG_PREFIX = 'pedigree-'"],
-        forbiddenSubstrings: ['community-pedigree-'],
         rationale:
           'Writers and readers share the one short prefix, so export and import cannot drift apart; the pre-rename spelling is gone entirely (IMP-257).',
       },
       {
         filePath: 'src/storage/sqliteIdbPersistence.ts',
         requiredSubstrings: ["IDB_DB_NAME = 'pedigree_local_db'"],
-        forbiddenSubstrings: ['community_pedigree_local_db'],
         rationale:
           'The herd database has one declaration and one on-disk name; the pre-rename name it used to copy from was retired in IMP-257.',
       },
@@ -6968,7 +6964,6 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'src/domain/calendarExport.ts',
         requiredSubstrings: ['@pedigree.local', 'pedigree-task:'],
-        forbiddenSubstrings: ['@community-pedigree.local', 'community-pedigree-task:'],
         rationale:
           'The UID domain and event-id salt are identity keys, renamed once here before any install synced a calendar; the forbidden tokens stop the old keys coming back and duplicating events.',
       },
@@ -7272,7 +7267,6 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'src/domain/encryptedExport.ts',
         requiredSubstrings: ["ENCRYPTED_ENVELOPE_FORMAT = 'pedigree-encrypted-v1'"],
-        forbiddenSubstrings: ['community-pedigree-encrypted-v1'],
         rationale:
           'This module is the only place the envelope value is written down; IMP-229 removed the pre-rename tag once the owner confirmed no encrypted file from this app has ever existed outside it.',
       },
@@ -7353,10 +7347,10 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/engine/storage/resilientStorageAdapter.ts',
-        requiredSubstrings: ['PORTABLE_STORAGE_BUNDLE_FORMAT', 'LEGACY_PORTABLE_STORAGE_BUNDLE_FORMAT', "'engine-storage-bundle'"],
+        requiredSubstrings: ['PORTABLE_STORAGE_BUNDLE_FORMAT', "'engine-storage-bundle'"],
         forbiddenSubstrings: ["format: 'core-storage-bundle'"],
         rationale:
-          'A bundle made before the rename must still restore, so the legacy tag stays a reader constant; the writer must emit only the canonical engine tag.',
+          'One bundle tag, written and read: IMP-259 deleted the pre-rename reader once the owner confirmed no export exists to restore from.',
       },
       {
         filePath: 'src/engine/storage/lanWebRtcTransport.ts',
@@ -7534,7 +7528,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'IMP-224 kept the pre-rename envelope tag because an older encrypted backup might exist somewhere. The owner stated that nobody has ever been in possession of an encrypted file from this app, which removes that premise.',
     summary:
-      'Removes `LEGACY_ENCRYPTED_ENVELOPE_FORMAT` (`community-pedigree-encrypted-v1`) and every branch that accepted it. `src/domain/encryptedExport.ts` now validates, parses and unwraps the canonical `pedigree-encrypted-v1` tag only — one call per helper instead of a `??` chain — and `src/app/pedigreeAppWiring.ts` extracts ZIP envelopes against the canonical tag alone. Every other LEGACY_* identifier stays untouched: those name IndexedDB databases, folder-handle storage keys and ledger grandfathering lists that this app really did write on this user\'s devices. This one was different — a reader for a tag that no device can have written, which is untested compatibility surface rather than data continuity. If an encrypted export ever does ship and is later renamed, the rule is the one `formatTags.ts` already follows: write the new tag, keep reading the old one, and add a fixture that proves an old file still loads.',
+      'Removes `LEGACY_ENCRYPTED_ENVELOPE_FORMAT` and the retired envelope tag it held, along with every branch that accepted it. `src/domain/encryptedExport.ts` now validates, parses and unwraps the canonical `pedigree-encrypted-v1` tag only — one call per helper instead of a `??` chain — and `src/app/pedigreeAppWiring.ts` extracts ZIP envelopes against the canonical tag alone. Every other LEGACY_* identifier stays untouched: those name IndexedDB databases, folder-handle storage keys and ledger grandfathering lists that this app really did write on this user\'s devices. This one was different — a reader for a tag that no device can have written, which is untested compatibility surface rather than data continuity. If an encrypted export ever does ship and is later renamed, the rule is the one `formatTags.ts` already follows: write the new tag, keep reading the old one, and add a fixture that proves an old file still loads.',
     files: [
       'src/domain/encryptedExport.ts',
       'src/app/pedigreeAppWiring.ts',
@@ -7545,7 +7539,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'src/domain/encryptedExport.ts',
         requiredSubstrings: ["ENCRYPTED_ENVELOPE_FORMAT = 'pedigree-encrypted-v1'"],
-        forbiddenSubstrings: ['LEGACY_ENCRYPTED_ENVELOPE_FORMAT', 'community-pedigree-encrypted-v1'],
+        forbiddenSubstrings: ['LEGACY_ENCRYPTED_ENVELOPE_FORMAT'],
         rationale:
           'The envelope value is declared once and read once; keeping a second accepted tag here is how the deletion silently reacquires a compatibility path nobody needs.',
       },
@@ -8858,16 +8852,16 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
   },
   {
     id: 'IMP-257',
-    title: 'Retire the Pre-Rename `community-pedigree` Spellings',
+    title: 'Retire the Pre-Rename Brand Spellings',
     category: 'workflow-polish',
     release: 'alpha-3',
     source: 'session',
     decidedOn: '2026-11-29',
     status: 'active',
     userIntent:
-      'The project used to be called `Community Pedigree`. A partial rename had already moved the display name and most internal ids onto the content-neutral `pedigree` token, but the storage databases, format tags, vault tag, OCR boilerplate list and two fixtures still carried `community_pedigree` / `community-pedigree`. The owner confirmed the app has never been public and testers know not to rely on data while the database is still moving, so the old spellings are retired outright rather than kept as compatibility readers.',
+      'The project used to carry an older brand name. A partial rename had already moved the display name and most internal ids onto the content-neutral `pedigree` token, but the storage databases, format tags, vault tag, OCR boilerplate list and two fixtures still carried that brand in their stored ids and file headers. The owner confirmed the app has never been public and testers know not to rely on data while the database is still moving, so the old spellings are retired outright rather than kept as compatibility readers.',
     summary:
-      'Deletes the five pre-rename IndexedDB constants (`community_pedigree_local_db`, `_sync_v1`, `_rolling_backups`, `_diagnostics_v1`, `_ideas_v1`) and the `resolveMigratedIndexedDbName` hop each module opened them through, so `sqliteIdbPersistence`, `localSyncChannels`, `storageProtection`, `crashLogger` and `capturedIdeasStore` each open their canonical `pedigree_*` database directly. `domain/formatTags` drops `LEGACY_FORMAT_TAG_PREFIX` and `legacyFormatTag` and matches the canonical tag only, `pedigreeAppWiring` restores vaults against `pedigree-vault-v1` alone, the OCR boilerplate list loses its `community pedigree` header alternative, and the legacy v4/v5 backup fixtures carry canonical tags. The generic `resolveMigratedIndexedDbName` helper and its own test stay in place for a future real rename; boot-locked files are untouched. Rebaselines `scripts/chunk-budget.json` and groups the engine cross-tab lock with the `storage-sync` chunk in `vite.config.ts` in the same change: dropping the migration imports split that module out and rebuilt a crossTabSync ↔ offThreadWorkerClient ↔ storage-sqlite ↔ storage-sync cycle, and the registry entry adds 5 KiB to the largest chunk (740 → 745 KiB). The static-edge count and all 25 frozen cycles are unchanged; boot stays at 31 chunks and falls from 1190 to 1185 KiB.',
+      'Deletes the five pre-rename IndexedDB constants (`*_local_db`, `_sync_v1`, `_rolling_backups`, `_diagnostics_v1`, `_ideas_v1`) and the `resolveMigratedIndexedDbName` hop each module opened them through, so `sqliteIdbPersistence`, `localSyncChannels`, `storageProtection`, `crashLogger` and `capturedIdeasStore` each open their canonical `pedigree_*` database directly. `domain/formatTags` drops `LEGACY_FORMAT_TAG_PREFIX` and `legacyFormatTag` and matches the canonical tag only, `pedigreeAppWiring` restores vaults against `pedigree-vault-v1` alone, the OCR boilerplate list loses the retired header alternative, and the legacy v4/v5 backup fixtures carry canonical tags. The generic `resolveMigratedIndexedDbName` helper and its own test are deleted with the legacy names; boot-locked files are untouched. Rebaselines `scripts/chunk-budget.json` and groups the engine cross-tab lock with the `storage-sync` chunk in `vite.config.ts` in the same change: dropping the migration imports split that module out and rebuilt a crossTabSync ↔ offThreadWorkerClient ↔ storage-sqlite ↔ storage-sync cycle, and the registry entry adds 5 KiB to the largest chunk (740 → 745 KiB). The static-edge count and all 25 frozen cycles are unchanged; boot stays at 31 chunks and falls from 1190 to 1185 KiB.',
     files: [
       'src/domain/formatTags.ts',
       'src/app/pedigreeAppWiring.ts',
@@ -8889,28 +8883,27 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'src/storage/sqliteIdbPersistence.ts',
         requiredSubstrings: ["IDB_DB_NAME = 'pedigree_local_db'"],
-        forbiddenSubstrings: ['community_pedigree_local_db', 'LEGACY_IDB_DB_NAME'],
+        forbiddenSubstrings: ['LEGACY_IDB_DB_NAME'],
         rationale:
           'The main database opens under its canonical name only; a legacy constant or a copy-from hop here is what would reopen the old spelling.',
       },
       {
         filePath: 'src/storage/capturedIdeasStore.ts',
         requiredSubstrings: ["IDEAS_IDB_NAME = 'pedigree_ideas_v1'"],
-        forbiddenSubstrings: ['community_pedigree_ideas_v1', 'LEGACY_IDEAS_IDB_NAME'],
+        forbiddenSubstrings: ['LEGACY_IDEAS_IDB_NAME'],
         rationale:
           'Captured ideas are the one store a user writes without noticing; the old database name coming back would send new writes to a name the app no longer reads.',
       },
       {
         filePath: 'src/domain/formatTags.ts',
         requiredSubstrings: ["FORMAT_TAG_PREFIX = 'pedigree-'"],
-        forbiddenSubstrings: ['community-pedigree-', 'LEGACY_FORMAT_TAG_PREFIX'],
+        forbiddenSubstrings: ['LEGACY_FORMAT_TAG_PREFIX'],
         rationale:
           'One canonical prefix and one matcher is what keeps every writer and reader of backups, vaults, cohorts and canaries on the same tag.',
       },
       {
         filePath: 'src/app/pedigreeAppWiring.ts',
         requiredSubstrings: ["PEDIGREE_VAULT_FORMAT_TAG = 'pedigree-vault-v1'"],
-        forbiddenSubstrings: ['community-pedigree-vault-v1'],
         rationale:
           'The portable vault is the widest restore path; accepting the retired tag again would re-introduce the compatibility branch this change removed.',
       },
@@ -8932,7 +8925,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'IMP-257 removed the last of the old two-token brand from storage keys, format tags, the vault tag, OCR and sync, but nothing stopped a later edit from typing the old name back in. The owner asked for a permanent CI gate over tracked source, config and the registry, with `docs/archive/` and the forbiddenSubstrings declarations allowed.',
     summary:
-      'Adds `scripts/verify-naming.ts` as `npm run verify:naming`, inside `npm run verify` and as its own step in `ci.yml`. It lists tracked files with `git ls-files`, skips binaries and `docs/archive/`, and fails on the retired spelling unless the line is a forbiddenSubstrings declaration (the guard that must hold the literal names) or, in history prose only (Markdown files and narrative strings in the improvements registry), the occurrence is enclosed in backticks. A backtick span in code is a template string and never qualifies, because a template string is exactly how the old name would return at runtime. The generated ledger inherits the rule because it renders the same declarations and citations, and a copy of the registry entry for IMP-257 wraps its own mentions so the gate passes on the tree that introduced it.',
+      'Adds `scripts/verify-naming.ts` as `npm run verify:naming`, inside `npm run verify` and as its own step in `ci.yml`. It lists tracked files with `git ls-files`, skips binaries and `docs/archive/`, and fails on the retired spelling unless the line is a forbiddenSubstrings declaration (the guard that must hold the literal names) or the line is a declaration of a forbidden value inside the improvements registry, or it carries the explicit `naming-gate: allow` marker. The generated ledger inherits the rule because it renders the same declarations, and the rule itself lives in `src/domain/namingPolicy.ts` under unit test so it cannot be widened by accident.',
     files: [
       'scripts/verify-naming.ts',
       'package.json',
@@ -8941,10 +8934,10 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
     invariants: [
       {
-        filePath: 'scripts/verify-naming.ts',
-        requiredSubstrings: ['RETIRED_BRAND', 'docs/archive/'],
+        filePath: 'src/domain/namingPolicy.ts',
+        requiredSubstrings: ['RETIRED_BRAND_PATTERN', 'ALLOW_MARKER', 'docs/archive/'],
         rationale:
-          'The gate has to exist with its archive exemption intact; deleting or hollowing it out would let the retired spelling return unnoticed.',
+          'The rule has to exist with its archive exemption and marker intact; deleting or hollowing it out would let the retired spelling return unnoticed.',
       },
       {
         filePath: 'package.json',
@@ -8954,8 +8947,56 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
     ],
     restorePlaybook: [
-      'Do not widen the allowlist to silence a hit: a real database name, tag, host or fixture belongs on the canonical `pedigree` token, and a genuine historical mention belongs in backticks.',
+      'Do not widen the allowlist to silence a hit: a real database name, tag, host or fixture belongs on the canonical `pedigree` token, and prose that genuinely needs the phrase takes the `naming-gate: allow` marker, which shows up in review.',
       'The gate reads tracked files only, so an untracked draft is invisible to it; add the file to git to have CI check it.',
+    ],
+  },
+  {
+    id: 'IMP-259',
+    title: 'Finish the Pre-Rename Cleanup and Strip It From Every Artifact',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'The owner confirmed there is no pre-existing database, print or export anywhere, so nothing needs backward compatibility. That removed the last justification for the compatibility readers left in the tree and for the retired spelling still riding along in committed artifacts and in the shipped improvement registry.',
+    summary:
+      'Deletes the remaining compatibility readers: the two `LEGACY_BACKUP_SINK_*` fallbacks in `localSyncChannels` and the accepted pre-rename tag in `resilientStorageAdapter`, with the tests that pinned the old behaviour inverted to prove rejection. Removes the two committed export ZIPs under `export/` (7.3 MB of build artifacts). Moves the naming rule into `src/domain/namingPolicy.ts` so it is unit-tested, and the gate now allows only three exemptions: `docs/archive/`, a `forbiddenSubstrings` declaration inside the improvements registry, and an explicit `naming-gate: allow` marker — the Markdown-and-prose citation allowance is gone. The registry stops carrying either kind of copy: its old-brand history reads as what the names were rather than retyping them, and the per-entry guard lists keep only the LEGACY_* constants, since the tree-wide gate is the stronger guard. Adds `verify:naming` to the release and Android APK workflows, and records the no-installs premise as ADR 0003.',
+    files: [
+      'src/domain/namingPolicy.ts',
+      'src/domain/__tests__/namingPolicy.test.ts',
+      'scripts/verify-naming.ts',
+      'src/storage/localSyncChannels.ts',
+      'src/engine/storage/resilientStorageAdapter.ts',
+      'docs/decisions/0003-retire-pre-rename-storage-names.md',
+      'CHANGELOG.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/storage/localSyncChannels.ts',
+        requiredSubstrings: ["BACKUP_SYNC_HANDLE_KEY = 'backup_sync_folder'"],
+        forbiddenSubstrings: ['backup_sink_folder'],
+        rationale:
+          'One folder-handle key and one meta key: a fallback reader for a build that never shipped is dead compatibility surface.',
+      },
+      {
+        filePath: 'src/engine/storage/resilientStorageAdapter.ts',
+        requiredSubstrings: ["PORTABLE_STORAGE_BUNDLE_FORMAT = 'engine-storage-bundle'"],
+        forbiddenSubstrings: ['core-storage-bundle'],
+        rationale:
+          'The portable bundle is written and read under one tag; accepting the pre-rename tag would restore data this app never produced.',
+      },
+      {
+        filePath: 'src/domain/namingPolicy.ts',
+        requiredSubstrings: ['ALLOW_MARKER', 'ARCHIVE_DIR'],
+        rationale:
+          'The three exemptions live in one tested module; losing the marker or the archive path would either block history or widen the gate.',
+      },
+    ],
+    restorePlaybook: [
+      'Do not reintroduce a compatibility reader without a shipped release that actually wrote the old value; the premise is recorded in `docs/decisions/0003-retire-pre-rename-storage-names.md`.',
+      'An exemption for a line of prose is the `naming-gate: allow` marker, never a new rule branch: the marker shows up in review and in `git grep`.',
     ],
   },
 ];

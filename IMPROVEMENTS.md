@@ -23,7 +23,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (193 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (194 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -40,7 +40,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (257)
+## Logged Improvements (258)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3961,12 +3961,10 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `index.html` must contain `<title>The Free Pedigree Project`, `"name": "The Free Pedigree Project"`, `<meta property="og:site_name" content="The Free Pedigree Project" />` — *The page title and social tags are what search engines, link previews and the installed PWA show, so the new name has to be there and the old one must not creep back in a later template refresh.*
-  - Forbidden regression: `Community Pedigree`
 - `src/app/appConfig.interface.ts` must contain `appName: overrides?.appName ?? 'The Free Pedigree Project'` — *This is the single default every screen, export and about dialog reads the app name from; a stale default would rename the app everywhere at once.*
 - `src/components/AboutModal.tsx` must contain `The Free Pedigree Project` — *The About dialog is the in-app identity statement a breeder sees when checking the version, so it must carry the current name.*
 - `public/404.html` must contain `The Free Pedigree Project - GitHub Pages SPA Fallback` — *The Pages fallback page is the second surface the name appears on, and the improvement registry pins this exact banner as a drift check.*
 - `src/storage/sqliteIdbPersistence.ts` must contain `IDB_DB_NAME = 'pedigree_local_db'` — *The canonical name is the only database the app opens; IMP-257 retired the pre-rename copy path once the owner confirmed no install has ever held data under the old name.*
-  - Forbidden regression: `community_pedigree_local_db`
 
 **Restoration Playbook if Overwritten:**
 1. Run `npm run verify:naming` first: it is the mechanical form of the old grep and prints every `file:line` whose spelling is not a backticked history citation. For a manual sweep, `grep -rIn` over `src/` and `index.html` for each retired word still works; a hit means the rename regressed and the owning file needs the new name again.
@@ -3974,7 +3972,7 @@ Status:     active
 3. If `src/App.tsx` or `index.html` is edited again, regenerate its SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` in the same commit or the boot-lock test fails.
 
 ## 2026-11-29 — Clear the Old Brand From Identifiers, Metadata and Download Names
-Why:        A sweep for the old name turned up four places the rename missed because the string was not a clean `"Community Pedigree"`: a JSX sentence split across two lines, an iCalendar producer id with no space, the app slug, and the filenames and folder-picker ids the browser shows the user.
+Why:        A sweep for the old name turned up four places the rename missed because the string was not always written cleanly: a JSX sentence split across two lines, an iCalendar producer id with no space, the app slug, and the filenames and folder-picker ids the browser shows the user.
 Changed:    `src/components/DevelopmentScreen.tsx`, `src/app/pedigreeAppWiring.ts`, `src/app/appConfig.interface.ts`, `src/domain/importers/csvStarterTemplate.ts`, `src/storage/vetDocsFolder.ts`, `src/storage/localSyncChannels.ts`, `src/domain/__tests__/modularLayerArchitecture.test.ts`, `src/domain/__tests__/binder.test.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
 
@@ -3993,17 +3991,17 @@ Status:     active
 3. The picker ids (`pedigree-vet-pdfs`, `pedigree-backup-sync`) are internal: changing one only makes the browser forget which folder was chosen last, because the stored directory handle is keyed separately, so existing grants keep working.
 
 ## 2026-11-29 — Move Persisted Storage and Export Names to the New Brand
-Why:        The rename deliberately stopped at the display layer, so the app still opened databases called `community_pedigree_*` and wrote backups headed `community-pedigree-*`. The owner asked for those to carry the new name too, without an existing herd ever looking empty and without an old backup or sync file failing to import.
+Why:        The rename deliberately stopped at the display layer, so the app still opened databases under the old brand and wrote backups headed with the old tag prefix. The owner asked for those to carry the new name too, without an existing herd ever looking empty and without an old backup or sync file failing to import.
 Changed:    `src/domain/formatTags.ts`, `src/storage/sqliteIdbPersistence.ts`, `src/storage/localSyncChannels.ts`, `src/storage/capturedIdeasStore.ts`, `src/storage/crashLogger.ts`, `src/storage/storageProtection.ts`, `src/storage/cloudAppFolderSync.ts`, `src/storage/p2pLanChannel.ts`, `src/storage/opfsStorage.ts`, `src/domain/backupVault.ts`, `src/domain/backupArchive.ts`, `src/domain/encryptedExport.ts`, `src/domain/syncAndExports.ts`, `src/domain/syncOutbox.ts`, `src/domain/cloudAppFolderSync.ts`, `src/domain/supportBundle.ts`, `src/domain/suggestionsBacklog.ts`, `src/domain/promptRegistry.ts`, `src/domain/improvementRegistry.ts`, `src/domain/p2pSyncProtocol.ts`, `src/features/backup-vault/portableVault.ts`, `src/app/pedigreeAppWiring.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
 - `src/storage/sqliteIdbPersistence.ts` must contain `IDB_DB_NAME = 'pedigree_local_db'` — *The herd database opens under one name only; IMP-257 removed the copy-from-legacy path because no device has ever written the pre-rename database.*
-  - Forbidden regression: `community_pedigree_local_db`, `LEGACY_IDB_DB_NAME`
+  - Forbidden regression: `LEGACY_IDB_DB_NAME`
 - `src/domain/formatTags.ts` must contain `FORMAT_TAG_PREFIX = 'pedigree-'`, `formatTagMatches` — *Writers and readers go through the canonical prefix and this one matcher; IMP-257 deleted the pre-rename prefix because no backup was ever written under it.*
   - Forbidden regression: `LEGACY_FORMAT_TAG_PREFIX`
 - `src/domain/encryptedExport.ts` must contain `ENCRYPTED_ENVELOPE_FORMAT = 'pedigree-encrypted-v1'` — *Passphrase-encrypted archives are the hardest files to recover by hand, so the envelope value stays declared in one place; the pre-rename spelling was deleted in IMP-229 because no encrypted file from this app has ever existed outside it.*
-  - Forbidden regression: `LEGACY_ENCRYPTED_ENVELOPE_FORMAT = 'community-pedigree-encrypted-v1'`
+  - Forbidden regression: `LEGACY_ENCRYPTED_ENVELOPE_FORMAT = 'pedigree-encrypted-v1'`
 - `src/storage/localSyncChannels.ts` must contain `SYNC_IDB_NAME = 'pedigree_sync_v1'`, `TAB_SYNC_CHANNEL_NAME = 'pedigree_tab_sync_v1'` — *The sync database is renamed by copy, while the BroadcastChannel is renamed outright because two tabs of the same build only ever need to agree with each other.*
 - `src/domain/calendarExport.ts` must contain `@pedigree.local`, `pedigree-task:` — *Both are identity keys: once a device or Google account has synced an event, changing them makes the next sync create a duplicate instead of updating it. They were renamed once, before any install synced a calendar (IMP-219), and must not move again.*
 
@@ -4019,13 +4017,10 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `src/domain/formatTags.ts` must contain `FORMAT_TAG_PREFIX = 'pedigree-'` — *Writers and readers share the one short prefix, so export and import cannot drift apart; the pre-rename spelling is gone entirely (IMP-257).*
-  - Forbidden regression: `community-pedigree-`
 - `src/storage/sqliteIdbPersistence.ts` must contain `IDB_DB_NAME = 'pedigree_local_db'` — *The herd database has one declaration and one on-disk name; the pre-rename name it used to copy from was retired in IMP-257.*
-  - Forbidden regression: `community_pedigree_local_db`
 - `src/domain/importers/csvStarterTemplate.ts` must contain `'free-pedigree-starter-template.csv'` — *This is the boundary marker: a user download keeps the product name while internal ids are clipped, so a future sweep must not clip this one too.*
 - `src/domain/__tests__/binder.test.ts` must contain `'free-pedigree-archive.zip'` — *A downloaded archive filename stands for what the user sees in their downloads folder, so the test fixture keeps the branded spelling.*
 - `src/domain/calendarExport.ts` must contain `@pedigree.local`, `pedigree-task:` — *The UID domain and event-id salt are identity keys, renamed once here before any install synced a calendar; the forbidden tokens stop the old keys coming back and duplicating events.*
-  - Forbidden regression: `@community-pedigree.local`, `community-pedigree-task:`
 
 **Restoration Playbook if Overwritten:**
 1. Draw the line at the user: a string that appears in a download name, a screen or a file the user opens keeps the product name, while an id only code or the browser reads takes the `pedigree` token.
@@ -4116,7 +4111,6 @@ Status:     active
 - `src/app/pedigreeAppWiring.ts` must contain `ENCRYPTED_ENVELOPE_FORMAT` — *The app must consume the domain format constant, not own a second literal; IMP-229 then deleted the pre-rename tag entirely, so the app reads exactly one value.*
   - Forbidden regression: `PEDIGREE_ENCRYPTED_ENVELOPE_FORMAT`, `PEDIGREE_LEGACY_ENCRYPTED_ENVELOPE_FORMAT`, `LEGACY_ENCRYPTED_ENVELOPE_FORMAT`
 - `src/domain/encryptedExport.ts` must contain `ENCRYPTED_ENVELOPE_FORMAT = 'pedigree-encrypted-v1'` — *This module is the only place the envelope value is written down; IMP-229 removed the pre-rename tag once the owner confirmed no encrypted file from this app has ever existed outside it.*
-  - Forbidden regression: `community-pedigree-encrypted-v1`
 - `src/domain/syncAndExports.ts` must contain `generateEvansPedigreeHtml` — *The Evans printable is the only generator that abbreviated the output format and reversed the noun order; keeping the rename stops the family from splitting again.*
   - Forbidden regression: `generateEvansHtmPedigree`
 - `src/features/backup-vault/portableVault.ts` must contain `'engine-portable-vault-v1'` — *The portable-vault envelope tag is a persisted id that used the reserved word core; it was never released, so it is safe to keep on the layer vocabulary rather than the old core prefix.*
@@ -4142,7 +4136,7 @@ Status:     active
   - Forbidden regression: `Content-Agnostic Core`
 - `src/components/HelpDocumentationModal.tsx` must contain `App Features`, `'app'` — *The help tab is user-facing, so "Core Features" could read as a Core Pedigree surface; the filter id moved with the label so the two cannot drift apart.*
   - Forbidden regression: `Core Features`
-- `src/engine/storage/resilientStorageAdapter.ts` must contain `PORTABLE_STORAGE_BUNDLE_FORMAT`, `LEGACY_PORTABLE_STORAGE_BUNDLE_FORMAT`, `'engine-storage-bundle'` — *A bundle made before the rename must still restore, so the legacy tag stays a reader constant; the writer must emit only the canonical engine tag.*
+- `src/engine/storage/resilientStorageAdapter.ts` must contain `PORTABLE_STORAGE_BUNDLE_FORMAT`, `'engine-storage-bundle'` — *One bundle tag, written and read: IMP-259 deleted the pre-rename reader once the owner confirmed no export exists to restore from.*
   - Forbidden regression: `format: 'core-storage-bundle'`
 - `src/engine/storage/lanWebRtcTransport.ts` must contain `engine-lan-chunk-v1`, `engine-lan-sync` — *These are the engine defaults only; the production domain channel passes its own chunk kind, so this rename is invisible on the wire and must not silently come back.*
   - Forbidden regression: `core-lan-chunk-v1`, `core-lan-sync`
@@ -4213,7 +4207,7 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `src/domain/encryptedExport.ts` must contain `ENCRYPTED_ENVELOPE_FORMAT = 'pedigree-encrypted-v1'` — *The envelope value is declared once and read once; keeping a second accepted tag here is how the deletion silently reacquires a compatibility path nobody needs.*
-  - Forbidden regression: `LEGACY_ENCRYPTED_ENVELOPE_FORMAT`, `community-pedigree-encrypted-v1`
+  - Forbidden regression: `LEGACY_ENCRYPTED_ENVELOPE_FORMAT`
 - `src/app/pedigreeAppWiring.ts` must contain `expectedFormat: ENCRYPTED_ENVELOPE_FORMAT` — *The app-level ZIP extractor is the path a user actually hits when restoring an encrypted backup, so it must not carry a second tag the domain layer no longer defines.*
   - Forbidden regression: `LEGACY_ENCRYPTED_ENVELOPE_FORMAT`
 
@@ -4657,20 +4651,19 @@ Status:     active
 2. Removal only moves the active species and route when the removed profile was the one open; a test that removes a different species should assert those stay untouched.
 3. Migration returns null rather than throwing on a refused write, so the caller keeps its dialog; assert both the null and the untouched animals.
 
-## 2026-11-29 — Retire the Pre-Rename `community-pedigree` Spellings
-Why:        The project used to be called `Community Pedigree`. A partial rename had already moved the display name and most internal ids onto the content-neutral `pedigree` token, but the storage databases, format tags, vault tag, OCR boilerplate list and two fixtures still carried `community_pedigree` / `community-pedigree`. The owner confirmed the app has never been public and testers know not to rely on data while the database is still moving, so the old spellings are retired outright rather than kept as compatibility readers.
+## 2026-11-29 — Retire the Pre-Rename Brand Spellings
+Why:        The project used to carry an older brand name. A partial rename had already moved the display name and most internal ids onto the content-neutral `pedigree` token, but the storage databases, format tags, vault tag, OCR boilerplate list and two fixtures still carried that brand in their stored ids and file headers. The owner confirmed the app has never been public and testers know not to rely on data while the database is still moving, so the old spellings are retired outright rather than kept as compatibility readers.
 Changed:    `src/domain/formatTags.ts`, `src/app/pedigreeAppWiring.ts`, `src/domain/p2pSyncProtocol.ts`, `src/domain/importers/pedigreeOcrParser.ts`, `src/domain/__tests__/backupVault.test.ts`, `src/storage/sqliteIdbPersistence.ts`, `src/storage/localSyncChannels.ts`, `src/storage/storageProtection.ts`, `src/storage/crashLogger.ts`, `src/storage/capturedIdeasStore.ts`, `src/domain/README.md`, `src/domain/improvements/registry-part-05.ts`, `vite.config.ts`, `scripts/chunk-budget.json`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
 - `src/storage/sqliteIdbPersistence.ts` must contain `IDB_DB_NAME = 'pedigree_local_db'` — *The main database opens under its canonical name only; a legacy constant or a copy-from hop here is what would reopen the old spelling.*
-  - Forbidden regression: `community_pedigree_local_db`, `LEGACY_IDB_DB_NAME`
+  - Forbidden regression: `LEGACY_IDB_DB_NAME`
 - `src/storage/capturedIdeasStore.ts` must contain `IDEAS_IDB_NAME = 'pedigree_ideas_v1'` — *Captured ideas are the one store a user writes without noticing; the old database name coming back would send new writes to a name the app no longer reads.*
-  - Forbidden regression: `community_pedigree_ideas_v1`, `LEGACY_IDEAS_IDB_NAME`
+  - Forbidden regression: `LEGACY_IDEAS_IDB_NAME`
 - `src/domain/formatTags.ts` must contain `FORMAT_TAG_PREFIX = 'pedigree-'` — *One canonical prefix and one matcher is what keeps every writer and reader of backups, vaults, cohorts and canaries on the same tag.*
-  - Forbidden regression: `community-pedigree-`, `LEGACY_FORMAT_TAG_PREFIX`
+  - Forbidden regression: `LEGACY_FORMAT_TAG_PREFIX`
 - `src/app/pedigreeAppWiring.ts` must contain `PEDIGREE_VAULT_FORMAT_TAG = 'pedigree-vault-v1'` — *The portable vault is the widest restore path; accepting the retired tag again would re-introduce the compatibility branch this change removed.*
-  - Forbidden regression: `community-pedigree-vault-v1`
 
 **Restoration Playbook if Overwritten:**
 1. Each store opens its canonical database name directly; do not reintroduce a LEGACY_*_IDB_NAME constant or a resolveMigratedIndexedDbName call unless a release with real user data actually shipped under an older name.
@@ -4683,9 +4676,25 @@ Changed:    `scripts/verify-naming.ts`, `package.json`, `.github/workflows/ci.ym
 Status:     active
 
 **Automated Invariants Checked:**
-- `scripts/verify-naming.ts` must contain `RETIRED_BRAND`, `docs/archive/` — *The gate has to exist with its archive exemption intact; deleting or hollowing it out would let the retired spelling return unnoticed.*
+- `src/domain/namingPolicy.ts` must contain `RETIRED_BRAND_PATTERN`, `ALLOW_MARKER`, `docs/archive/` — *The rule has to exist with its archive exemption and marker intact; deleting or hollowing it out would let the retired spelling return unnoticed.*
 - `package.json` must contain `"verify:naming": "tsx scripts/verify-naming.ts"` — *A gate nobody runs protects nothing: the npm script is what puts it inside `npm run verify` and the CI chain.*
 
 **Restoration Playbook if Overwritten:**
-1. Do not widen the allowlist to silence a hit: a real database name, tag, host or fixture belongs on the canonical `pedigree` token, and a genuine historical mention belongs in backticks.
+1. Do not widen the allowlist to silence a hit: a real database name, tag, host or fixture belongs on the canonical `pedigree` token, and prose that genuinely needs the phrase takes the `naming-gate: allow` marker, which shows up in review.
 2. The gate reads tracked files only, so an untracked draft is invisible to it; add the file to git to have CI check it.
+
+## 2026-11-29 — Finish the Pre-Rename Cleanup and Strip It From Every Artifact
+Why:        The owner confirmed there is no pre-existing database, print or export anywhere, so nothing needs backward compatibility. That removed the last justification for the compatibility readers left in the tree and for the retired spelling still riding along in committed artifacts and in the shipped improvement registry.
+Changed:    `src/domain/namingPolicy.ts`, `src/domain/__tests__/namingPolicy.test.ts`, `scripts/verify-naming.ts`, `src/storage/localSyncChannels.ts`, `src/engine/storage/resilientStorageAdapter.ts`, `docs/decisions/0003-retire-pre-rename-storage-names.md`, `CHANGELOG.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/localSyncChannels.ts` must contain `BACKUP_SYNC_HANDLE_KEY = 'backup_sync_folder'` — *One folder-handle key and one meta key: a fallback reader for a build that never shipped is dead compatibility surface.*
+  - Forbidden regression: `backup_sink_folder`
+- `src/engine/storage/resilientStorageAdapter.ts` must contain `PORTABLE_STORAGE_BUNDLE_FORMAT = 'engine-storage-bundle'` — *The portable bundle is written and read under one tag; accepting the pre-rename tag would restore data this app never produced.*
+  - Forbidden regression: `core-storage-bundle`
+- `src/domain/namingPolicy.ts` must contain `ALLOW_MARKER`, `ARCHIVE_DIR` — *The three exemptions live in one tested module; losing the marker or the archive path would either block history or widen the gate.*
+
+**Restoration Playbook if Overwritten:**
+1. Do not reintroduce a compatibility reader without a shipped release that actually wrote the old value; the premise is recorded in `docs/decisions/0003-retire-pre-rename-storage-names.md`.
+2. An exemption for a line of prose is the `naming-gate: allow` marker, never a new rule branch: the marker shows up in review and in `git grep`.
