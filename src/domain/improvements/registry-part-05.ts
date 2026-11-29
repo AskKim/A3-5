@@ -8694,14 +8694,57 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'vitest.config.ts',
-        requiredSubstrings: ["'src/hooks/**': { statements: 57, branches: 44, functions: 51, lines: 58 }"],
+        requiredSubstrings: ["'src/hooks/**': { statements:", "'src/engine/**': { statements:"],
         rationale:
-          'The hooks floor this slice raised; a silent lowering puts the hook layer back under the measurement it earned here.',
+          'Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet. Deleting the block is what this catches.',
       },
     ],
     restorePlaybook: [
       'Photo payloads are measured from the data URL when it is present, so a fixture that sets only `storedBytes` can disagree with the report; set both when the exact byte total matters.',
       'The cleanup actions run a pre-check on the in-memory snapshot before hydrating, which is why the nothing-to-do cases touch neither the adapter nor the safety backup. Assert equality on `loadSnapshot()` rather than on a writes list, which this adapter does not implement.',
+    ],
+  },
+  {
+    id: 'IMP-253',
+    title: 'Cover Chore Completion, Rescheduling and Care-Log Writes',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'The daily loop is ticking chores off, moving them to another day and writing care history. A care entry that carries a weight or a leg updates the animal in the same write, so a half-finished save would leave the chore list, the log and the animal disagreeing.',
+    summary:
+      'Adds `taskAndCareLogWrites.test.tsx` (10 cases) against the mounted store on the memory adapter, with the outbox on fake IndexedDB. Completion ticks a chore off and bumps its revision, unticks a completed one, and on a refused write returns false, reports `Could not update task completion: …` and leaves the chore untouched. Rescheduling trims the dates it is given, clears a blank start date while keeping the previous due date, bumps the revision and refuses to lose the old due date when the caller sends an empty one; deleting a chore removes only that row. Care-log writes cover a weight check that carries a leg: the log is stored and the animal picks up the new weight and an extra leg in the same mutation, the message is `Weight Check logged.`; an entry for an animal that is no longer in the barn still stores the log and touches no animal; a refused write returns false, keeps the log out of the snapshot and reports it; and deleting a care log leaves the animal weight alone. `useWorkspaceStore.ts` goes 44.74% to 45.60% statements (1,172 covered, 1,398 dark), 33.45% branches, 38.72% functions, 47.10% lines, and hooks rise to 58.72/45.30/52.77/60.01, so the hooks floors move to 57/44/51/59. Totals are 72.45/62.04/63.56/74.26 over 1,740 tests in 198 files. Two findings worth keeping: the memory adapter routes `save*` through a Proxy, so `vi.spyOn(adapter, \'saveTask\')` throws because the property is not on the object — assign a throwing function and restore it instead; and a thrown error whose message contains "quota" is classified as a full device, so the failure fixture must use an unrelated message to reach the generic branch.',
+    files: [
+      'src/hooks/__tests__/taskAndCareLogWrites.test.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'vitest.config.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/hooks/__tests__/taskAndCareLogWrites.test.tsx',
+        requiredSubstrings: [
+          'Could not update task completion: write failed',
+          'Weight Check logged.',
+          'Could not save Weight Check entry: write failed',
+        ],
+        rationale:
+          'The two failure messages are what a breeder sees when a save is refused, and the receipt is what confirms the log landed; losing any of them would leave the refusal path untested.',
+      },
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ["'src/hooks/**': { statements: 57, branches: 44, functions: 51, lines: 59 }"],
+        rationale:
+          'The hooks floor this slice raised; a silent lowering puts the hook layer back under the measurement it earned here.',
+      },
+    ],
+    restorePlaybook: [
+      'The memory adapter proxies unknown methods, so methods it does not define (including `saveTask` and `saveCareLog`) are not own properties and `vi.spyOn` refuses them; assign a throwing function and put the original back afterwards.',
+      'Failure messages run through quota and memory classification: an error whose text mentions quota becomes the full-device message, so use an unrelated message when the test is about the generic branch.',
+      'A care log with a weight or a leg writes the animal in the same mutation; assert both records, because a check that only reads the log would pass on a half-completed save.',
     ],
   },
 ];

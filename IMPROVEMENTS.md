@@ -23,7 +23,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (187 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (188 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -40,7 +40,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (251)
+## Logged Improvements (252)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -4590,8 +4590,22 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `src/hooks/__tests__/photoMaintenanceActions.test.tsx` must contain `Photo check finished — zero orphan attachments found.`, `No full-resolution photo payloads needed compacting.`, `All animal photos already fit cleanly inside the active optimization preset.` — *These three are the no-op answers a breeder sees most often; if one changes the panel would claim work it did not do, so each is pinned.*
-- `vitest.config.ts` must contain `'src/hooks/**': { statements: 57, branches: 44, functions: 51, lines: 58 }` — *The hooks floor this slice raised; a silent lowering puts the hook layer back under the measurement it earned here.*
+- `vitest.config.ts` must contain `'src/hooks/**': { statements:`, `'src/engine/**': { statements:` — *Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet. Deleting the block is what this catches.*
 
 **Restoration Playbook if Overwritten:**
 1. Photo payloads are measured from the data URL when it is present, so a fixture that sets only `storedBytes` can disagree with the report; set both when the exact byte total matters.
 2. The cleanup actions run a pre-check on the in-memory snapshot before hydrating, which is why the nothing-to-do cases touch neither the adapter nor the safety backup. Assert equality on `loadSnapshot()` rather than on a writes list, which this adapter does not implement.
+
+## 2026-11-29 — Cover Chore Completion, Rescheduling and Care-Log Writes
+Why:        The daily loop is ticking chores off, moving them to another day and writing care history. A care entry that carries a weight or a leg updates the animal in the same write, so a half-finished save would leave the chore list, the log and the animal disagreeing.
+Changed:    `src/hooks/__tests__/taskAndCareLogWrites.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `vitest.config.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/__tests__/taskAndCareLogWrites.test.tsx` must contain `Could not update task completion: write failed`, `Weight Check logged.`, `Could not save Weight Check entry: write failed` — *The two failure messages are what a breeder sees when a save is refused, and the receipt is what confirms the log landed; losing any of them would leave the refusal path untested.*
+- `vitest.config.ts` must contain `'src/hooks/**': { statements: 57, branches: 44, functions: 51, lines: 59 }` — *The hooks floor this slice raised; a silent lowering puts the hook layer back under the measurement it earned here.*
+
+**Restoration Playbook if Overwritten:**
+1. The memory adapter proxies unknown methods, so methods it does not define (including `saveTask` and `saveCareLog`) are not own properties and `vi.spyOn` refuses them; assign a throwing function and put the original back afterwards.
+2. Failure messages run through quota and memory classification: an error whose text mentions quota becomes the full-device message, so use an unrelated message when the test is about the generic branch.
+3. A care log with a weight or a leg writes the animal in the same mutation; assert both records, because a check that only reads the log would pass on a half-completed save.
