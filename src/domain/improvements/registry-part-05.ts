@@ -1015,7 +1015,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
   {
     id: 'IMP-088',
     title: 'Diagnostics Chunks Stay Precached (Offline-First Beats Install Size)',
-    supersededBy: 'IMP-242',
+    supersededBy: 'IMP-243',
     category: 'stability-pwa',
     release: 'alpha-3',
     source: 'session',
@@ -1029,7 +1029,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         filePath: 'vite.config.ts',
         requiredSubstrings: ['globPatterns: ['],
         rationale:
-          'Superseded by IMP-242 on the owner\'s instruction; the precache decision moved to that entry, which pins the exclusion and the runtime cache that replaced it.',
+          'Superseded by IMP-243 on the owner instruction; that entry pins the exclusion and the runtime cache that replaced it.',
       },
     ],
     restorePlaybook: [
@@ -8206,6 +8206,46 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
   },
   {
     id: 'IMP-242',
+    title: 'Cover the Workspace Store Pedigree Neighborhood Load',
+    category: 'backup-safety',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      '`useWorkspaceStore` is the largest uncovered file in `src/` (1,776 statements dark) and the coverage row that owns it was reassigned here when the `/engine` and use-barn chats closed. The first slice is the pedigree neighbourhood: it decides which ancestors a breeder sees when they open a pedigree, it is the only reader of the per-session ancestor cache and of the offloaded OPFS herd archives, and a wrong depth or a missed hydration paints the wrong generation or an empty parent box on a real record.',
+    summary:
+      'Adds `pedigreeNeighborhood.load.test.tsx` (7 cases) against a real `useWorkspaceStore` mounted with the memory adapter, so the paths run through the hook rather than a re-implementation. Depth is pinned exactly: zero returns just the root, one returns the parents, two adds the grandparent, an unclamped 99 stops at eight generations, and a negative depth falls back to the root. Blank and repeated roots are dropped, so a duplicate id cannot double-walk the same lineage. When the adapter can answer `queryPedigreeNeighborhood`, the hook delegates to it with the cleaned roots and the clamped depth, and the adapter rows are what comes back. The two archive cases are the offloaded heritage path: a stub whose parent sits in an OPFS herd archive returns the parent and records exactly one archive read, a second walk in the same session does not read it again, and an unreadable archive leaves the stub usable instead of throwing. `useWorkspaceStore.ts` goes 30.89% to 33.57% statements (1,707 dark), 22.01% to 24.93% branches, 28.57% to 29.13% functions, 31.84% to 34.36% lines, and the hooks area rises to 50.96/40.01/47.23/51.72, so the hooks floors move in the same commit to 49/39/46/50 (was 48/37/45/49). Totals are 70.52/60.55/60.45/72.27 over 1,621 tests. Probing paid off twice: the hook startup auto-repair strips a `sireId` that points at an animal missing from the snapshot, so a fixture whose parent exists only in the archive loses the link before the loader runs and the archive test needs the parent stub present; and the store reads `snapshotRef`, not the rendered snapshot, so the first assertions on a dangling link saw an empty parent.',
+    files: [
+      'src/hooks/__tests__/pedigreeNeighborhood.load.test.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'vitest.config.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/hooks/__tests__/pedigreeNeighborhood.load.test.tsx',
+        requiredSubstrings: ['queryPedigreeNeighborhood', "['E', 'F']", 'clamps the requested depth to eight'],
+        rationale:
+          'The adapter delegation, the offloaded-parent hydration and the depth clamp are the three ways this loader can show the wrong pedigree; removing any of them is silent.',
+      },
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ["'src/hooks/**': { statements: 49, branches: 39, functions: 46, lines: 50 }"],
+        rationale:
+          'The hooks floor this slice raised; a silent lowering puts the whole hook layer back under the measurement it earned here.',
+      },
+    ],
+    restorePlaybook: [
+      'The startup health repair (`repairBarnDataHealth`) drops a `sireId` / `damId` that points at an animal absent from the snapshot, and it writes the repaired snapshot back before the loader runs. A fixture that models an offloaded parent must include the parent stub, or the link disappears and the archive is never consulted.',
+      'Inside `loadPedigreeNeighborhood` the snapshot comes from `snapshotRef`, not from the rendered `snapshot` state, so assert against what the loader returns rather than what the hook renders.',
+      'Offloaded archives are read once per mounted store (`loadedPedigreeArchiveKeysRef`); the ancestor cache is a 256-entry LRU keyed by animal id. A second walk must not re-read the archive, which is what the two-call assertion pins.',
+      'The OPFS mock in this suite replaces only `isOpfsSupported` and `loadOpfsHerdArchive` through `importOriginal`; keep it that way so the boot path still gets the real helpers.',
+    ],
+  },
+  {
+    id: 'IMP-243',
     title: 'Exclude the Diagnostics Ledger From the Precache and Cache It on First Use',
     category: 'stability-pwa',
     release: 'alpha-3',

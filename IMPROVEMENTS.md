@@ -23,7 +23,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (177 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (178 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -40,7 +40,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (241)
+## Logged Improvements (242)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -1963,7 +1963,7 @@ npm run lint && npm run build
 - **Tracked Files:** `vite.config.ts`
 
 **Automated Invariants Checked:**
-- `vite.config.ts` must contain `globPatterns: [` — *Superseded by IMP-242 on the owner's instruction; the precache decision moved to that entry, which pins the exclusion and the runtime cache that replaced it.*
+- `vite.config.ts` must contain `globPatterns: [` — *Superseded by IMP-243 on the owner instruction; that entry pins the exclusion and the runtime cache that replaced it.*
 
 **Restoration Playbook if Overwritten:**
 1. Do not exclude `improvement-registry-*.js` or `rationales-*.js` from `globPatterns`; a lazy import is still reachable, and reachable means precached.
@@ -4426,6 +4426,21 @@ Status:     active
 1. A persisted name is a data contract even in the window before real data: rename through `applySchemaMigrations` before the DDL, guard on the old table existing and the new one not, and keep the forward-only matrix building its fixtures with the old names.
 2. Never recreate the legacy table or drop the rename step while any database written by an earlier build may still open; `CREATE TABLE IF NOT EXISTS` beside an unrenamed table is silent data loss.
 3. The file formats keep their old-key readers (`barnName`, `barnNameOnboarded`); only the tables and the settings row moved.
+
+## 2026-11-29 — Cover the Workspace Store Pedigree Neighborhood Load
+Why:        `useWorkspaceStore` is the largest uncovered file in `src/` (1,776 statements dark) and the coverage row that owns it was reassigned here when the `/engine` and use-barn chats closed. The first slice is the pedigree neighbourhood: it decides which ancestors a breeder sees when they open a pedigree, it is the only reader of the per-session ancestor cache and of the offloaded OPFS herd archives, and a wrong depth or a missed hydration paints the wrong generation or an empty parent box on a real record.
+Changed:    `src/hooks/__tests__/pedigreeNeighborhood.load.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `vitest.config.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/__tests__/pedigreeNeighborhood.load.test.tsx` must contain `queryPedigreeNeighborhood`, `['E', 'F']`, `clamps the requested depth to eight` — *The adapter delegation, the offloaded-parent hydration and the depth clamp are the three ways this loader can show the wrong pedigree; removing any of them is silent.*
+- `vitest.config.ts` must contain `'src/hooks/**': { statements: 49, branches: 39, functions: 46, lines: 50 }` — *The hooks floor this slice raised; a silent lowering puts the whole hook layer back under the measurement it earned here.*
+
+**Restoration Playbook if Overwritten:**
+1. The startup health repair (`repairBarnDataHealth`) drops a `sireId` / `damId` that points at an animal absent from the snapshot, and it writes the repaired snapshot back before the loader runs. A fixture that models an offloaded parent must include the parent stub, or the link disappears and the archive is never consulted.
+2. Inside `loadPedigreeNeighborhood` the snapshot comes from `snapshotRef`, not from the rendered `snapshot` state, so assert against what the loader returns rather than what the hook renders.
+3. Offloaded archives are read once per mounted store (`loadedPedigreeArchiveKeysRef`); the ancestor cache is a 256-entry LRU keyed by animal id. A second walk must not re-read the archive, which is what the two-call assertion pins.
+4. The OPFS mock in this suite replaces only `isOpfsSupported` and `loadOpfsHerdArchive` through `importOriginal`; keep it that way so the boot path still gets the real helpers.
 
 ## 2026-11-29 — Exclude the Diagnostics Ledger From the Precache and Cache It on First Use
 Why:        Owner instruction: keep the app running lean and pre-optimised in case it is ever exposed. The ledger is a developer-monitoring surface, not a livestock feature, and a slower first open of it is accepted. This reverses IMP-088, which had chosen install size over a first-offline-open edge.
