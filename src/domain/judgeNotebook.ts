@@ -35,6 +35,7 @@ import {
   nowIsoUtc,
   todayDateIso,
 } from './models';
+import { renderHtmlDocument } from '@engine/render/htmlDocument';
 
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -775,12 +776,9 @@ export function generateJudgeContractHtml(
     assignment.actualMiles > 0 ? assignment.actualMiles : assignment.estimatedMiles;
   const estMileageValue = Math.round(milesBasis * assignment.mileageReimbursementRateCents);
 
-  return `<!DOCTYPE html>
-<html lang="en-US">
-<head>
-<meta charset="utf-8" />
-<title>Judging Agreement — ${escapeSafeHtml(assignment.showName)}</title>
-<style>
+  return renderHtmlDocument({
+    title: `Judging Agreement — ${escapeSafeHtml(assignment.showName)}`,
+    styles: `
   body { font-family: Georgia, "Times New Roman", serif; color: #1f241f; margin: 28px auto; max-width: 780px; line-height: 1.5; }
   h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: -0.01em; }
   .subtitle { color: #525c52; font-size: 13px; margin-bottom: 18px; border-bottom: 2px solid #4f6d54; padding-bottom: 10px; }
@@ -796,9 +794,8 @@ export function generateJudgeContractHtml(
   .sigs { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 34px; }
   .sig-line { border-top: 1px solid #2b322b; padding-top: 6px; font-size: 12px; color: #475047; }
   @media print { body { margin: 12px; } }
-</style>
-</head>
-<body>
+`,
+    body: `
   <h1>Show Judging Agreement &amp; Engagement Contract</h1>
   <div class="subtitle">
     ${escapeSafeHtml(assignment.sanctioningBody)} · ${escapeSafeHtml(assignment.species)} Show
@@ -876,8 +873,10 @@ ${escapeSafeHtml(
       <div class="sig-line"><strong>Club Representative</strong> (${escapeSafeHtml(club?.contactPerson || assignment.clubName || 'Show Secretary')}) · Date: ____________</div>
     </div>
   </div>
-</body>
-</html>`;
+`,
+    language: 'en-US',
+    charset: 'utf-8',
+  });
 }
 
 /**
@@ -911,12 +910,9 @@ export function generateJudgeSummaryReportHtml(params: {
     })
     .join('');
 
-  return `<!DOCTYPE html>
-<html lang="en-US">
-<head>
-<meta charset="utf-8" />
-<title>Judge's Notebook Summary — ${escapeSafeHtml(summary.yearLabel)}</title>
-<style>
+  return renderHtmlDocument({
+    title: `Judge's Notebook Summary — ${escapeSafeHtml(summary.yearLabel)}`,
+    styles: `
   body { font-family: system-ui, -apple-system, sans-serif; color: #1e231e; margin: 24px; line-height: 1.45; }
   h1 { font-size: 20px; margin: 0 0 4px; }
   .meta { font-size: 12px; color: #566056; margin-bottom: 16px; }
@@ -927,9 +923,8 @@ export function generateJudgeSummaryReportHtml(params: {
   table { width: 100%; border-collapse: collapse; font-size: 12px; }
   th, td { border: 1px solid #d5dcd3; padding: 6px 8px; text-align: left; }
   th { background: #eef2ec; font-size: 11px; text-transform: uppercase; }
-</style>
-</head>
-<body>
+`,
+    body: `
   <h1>The Judge's Notebook — ${escapeSafeHtml(scopeLabel)} (${escapeSafeHtml(summary.yearLabel)})</h1>
   <div class="meta">Judge: ${escapeSafeHtml(judgeName)} · Generated ${escapeSafeHtml(formatReadableDate(todayDateIso()))}</div>
   <div class="kpis">
@@ -955,6 +950,8 @@ export function generateJudgeSummaryReportHtml(params: {
       ${assignmentRows || '<tr><td colspan="8">No judging assignments in selected scope.</td></tr>'}
     </tbody>
   </table>
-</body>
-</html>`;
+`,
+    language: 'en-US',
+    charset: 'utf-8',
+  });
 }

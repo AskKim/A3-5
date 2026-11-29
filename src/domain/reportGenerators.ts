@@ -38,6 +38,7 @@ import {
   isSameSpecies,
   normalizeCurrencyCode,
   normalizeOwnershipType,
+  parseIsoUtcMs,
   pluralizeSpeciesLabel,
   resolveSpeciesWeightUnit,
   ShowEvent,
@@ -61,6 +62,7 @@ import {
 import { buildReportCatalogForSpecies, ReportCatalogEntrySpec } from './reportCatalog';
 import { computeAnimalShowSummary } from './showResults';
 import { evaluateReservationFinancials, formatPreferredContactLabel } from './clientCrm';
+import { renderHtmlDocument } from '@engine/render/htmlDocument';
 
 export type ReportAudienceFilter =
   | 'All'
@@ -125,24 +127,6 @@ export interface GeneratedReport {
 }
 
 const escapeHtml = escapeSafeHtml;
-
-function parseIsoUtcMs(iso: string | undefined): number | null {
-  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
-  const [yStr, mStr, dStr] = iso.split('-');
-  const year = Number(yStr);
-  const month = Number(mStr);
-  const day = Number(dStr);
-  const date = new Date(Date.UTC(year, month - 1, day));
-  if (
-    date.getUTCFullYear() !== year ||
-    date.getUTCMonth() !== month - 1 ||
-    date.getUTCDate() !== day
-  ) {
-    return null;
-  }
-  const ms = date.getTime();
-  return Number.isFinite(ms) ? ms : null;
-}
 
 function diffDaysIso(fromIso: string | undefined, toIso: string | undefined): number | null {
   const a = parseIsoUtcMs(fromIso);
@@ -2961,13 +2945,9 @@ export function buildPrintableReportHtml(
         </table>`
       : `<div class="empty">${escapeHtml(report.emptyMessage)}</div>`;
 
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="color-scheme" content="light only" />
-<title>${escapeHtml(report.speciesName)} — ${escapeHtml(report.title)}</title>
-<style>
+  return renderHtmlDocument({
+    title: `${escapeHtml(report.speciesName)} — ${escapeHtml(report.title)}`,
+    styles: `
   @page { size: landscape; margin: 10mm; }
   :root, html, body { color-scheme: light only; background: #ffffff; color: #1e241e; }
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 16px; font-size: 12px; }
@@ -2995,9 +2975,8 @@ export function buildPrintableReportHtml(
     }
     * { -webkit-print-color-adjust: economy !important; print-color-adjust: economy !important; }
   }
-</style>
-</head>
-<body>
+`,
+    body: `
   <div class="header">
     <div>
       <div class="title">${escapeHtml(report.title)}</div>
@@ -3010,6 +2989,9 @@ export function buildPrintableReportHtml(
   </div>
   ${summaryHtml}
   ${tableHtml}
-</body>
-</html>`;
+`,
+    metaTags: [
+      `<meta name="color-scheme" content="light only" />`,
+    ],
+  });
 }

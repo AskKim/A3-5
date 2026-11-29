@@ -29,6 +29,7 @@ import {
   todayDateIso,
 } from './models';
 import { MAX_SPECIES_MEMO_CHARS, sanitizeSpeciesMemo } from './speciesMemo';
+import { renderHtmlDocument } from '@engine/render/htmlDocument';
 
 export interface JournalFilterCriteria {
   query?: string;
@@ -466,12 +467,9 @@ export function generateJournalHtml(params: {
     })
     .join('\n');
 
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8" />
-<title>${escapeSafeHtml(params.workspaceName)} — ${escapeSafeHtml(params.speciesName)} Personal Journal</title>
-<style>
+  return renderHtmlDocument({
+    title: `${escapeSafeHtml(params.workspaceName)} — ${escapeSafeHtml(params.speciesName)} Personal Journal`,
+    styles: `
   body { font-family: Georgia, "Times New Roman", serif; color: #1c1917; margin: 28px; line-height: 1.5; }
   h1 { font-size: 22px; margin: 0 0 4px 0; }
   .meta { font-size: 12px; color: #57534e; margin-bottom: 18px; }
@@ -483,9 +481,8 @@ export function generateJournalHtml(params: {
   .submeta { font-size: 11px; color: #57534e; margin-bottom: 6px; }
   pre.body { font-family: inherit; white-space: pre-wrap; margin: 0; font-size: 12px; }
   @media print { body { margin: 14mm; } }
-</style>
-</head>
-<body>
+`,
+    body: `
   <h1>${escapeSafeHtml(params.workspaceName || 'Barn')} — ${escapeSafeHtml(params.speciesName)} Personal Journal</h1>
   <div class="meta">
     Entries: <strong>${sorted.length}</strong> ·
@@ -493,6 +490,7 @@ export function generateJournalHtml(params: {
     Printed: <strong>${escapeSafeHtml(formatReadableDate(todayDateIso()))}</strong>
   </div>
   ${cards || '<p>No journal entries recorded.</p>'}
-</body>
-</html>`;
+`,
+    charset: 'utf-8',
+  });
 }

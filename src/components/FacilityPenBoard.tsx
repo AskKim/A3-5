@@ -52,6 +52,7 @@ import {
 } from '../domain/models';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { useAsyncKeyedLock } from '../utils/useAsyncSubmitLock';
+import { useSpeciesReset } from '../utils/useSpeciesReset';
 
 export interface FacilityPenBoardProps {
   speciesProfile: SpeciesProfile;
@@ -165,13 +166,13 @@ export function FacilityPenBoard({
   const actionLock = useAsyncKeyedLock();
   const highlightScrolledRef = useRef<string | null>(null);
 
-  useEffect(() => {
+  useSpeciesReset(speciesProfile.name, () => {
     setFilter('all');
     setSelectedSectionKey('all');
     setEditingCageId(null);
     setEditDraft(null);
     setPendingCageAssignConfirm(null);
-  }, [speciesProfile.name]);
+  });
 
   useEffect(() => {
     if (!highlightedCageId || highlightScrolledRef.current === highlightedCageId) return;

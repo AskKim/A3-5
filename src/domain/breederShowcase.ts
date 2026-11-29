@@ -62,6 +62,7 @@ import {
 import { renderQrSvg } from './qrCode';
 import { computeAnimalShowSummary } from './showResults';
 import { buildWoolHarvestSummaryByAnimalId, formatWoolWeightSummary } from './woolFiber';
+import { renderHtmlDocument } from '@engine/render/htmlDocument';
 
 export type BreederShowcaseLayoutMode = 'showcase_and_sheet' | 'stock_sheet_only';
 
@@ -759,15 +760,9 @@ export function buildBreederShowcaseResult(
 </script>`
       : '';
 
-  const html = `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="color-scheme" content="light only" />
-<meta name="workspace-preserve-accent-ink" content="true" />
-<title>${escapeSafeHtml(pageTitle)}</title>
-<style>
+  const html = renderHtmlDocument({
+    title: `${escapeSafeHtml(pageTitle)}`,
+    styles: `
   :root, html, body { color-scheme: light only; background: #ffffff; color: ${theme.inkHex}; margin: 0; padding: 0; }
   * { box-sizing: border-box; }
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Georgia, serif; padding: 18px; line-height: 1.45; }
@@ -853,9 +848,8 @@ export function buildBreederShowcaseResult(
     .sheet-print-block { display: block !important; page-break-before: always; }
     .header { border-width: 1px; margin-bottom: 10px; }
   }
-</style>
-</head>
-<body>
+`,
+    body: `
   <main class="shell">
     <header class="header">
       <div class="brand-row">
@@ -885,8 +879,13 @@ export function buildBreederShowcaseResult(
     </footer>
   </main>
   ${progressiveScriptHtml}
-</body>
-</html>`;
+`,
+    metaTags: [
+      `<meta name="viewport" content="width=device-width, initial-scale=1.0" />`,
+      `<meta name="color-scheme" content="light only" />`,
+      `<meta name="workspace-preserve-accent-ink" content="true" />`,
+    ],
+  });
 
   return {
     html,

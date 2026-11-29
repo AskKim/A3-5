@@ -26,6 +26,7 @@ import {
   SpeciesProfile,
 } from './models';
 import { computeDaysBetweenDateIso } from './woolFiber';
+import { renderHtmlDocument } from '@engine/render/htmlDocument';
 
 export type ShowEntryDivision = 'Open' | 'Youth';
 export type RemarkCardLayoutMode = '4up' | '1up';
@@ -169,15 +170,9 @@ export function generateShowEntryFormHtml(
 
   const totalFees = roster.length * baseFeeEach + furEntriesCount * furFeeEach;
 
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="color-scheme" content="light only" />
-<meta name="workspace-page-orientation" content="portrait" />
-<title>Show Entry Form - ${escapeSafeHtml(show.name)}</title>
-<style>
+  return renderHtmlDocument({
+    title: `Show Entry Form - ${escapeSafeHtml(show.name)}`,
+    styles: `
   @page { size: letter portrait; margin: 11mm; }
   :root, html, body { color-scheme: light only; background: #ffffff; color: #111827; margin: 0; padding: 0; }
   body { font-family: Arial, Helvetica, sans-serif; padding: 14px; max-width: 8.3in; margin: 0 auto; font-size: 11px; }
@@ -203,9 +198,8 @@ export function generateShowEntryFormHtml(
     body { padding: 0; max-width: none; }
     * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
   }
-</style>
-</head>
-<body>
+`,
+    body: `
   <div class="header">
     <div>
       <h1 class="title">Official ${escapeSafeHtml(show.sanctioningBody || 'ARBA')} Show Entry Form</h1>
@@ -268,8 +262,13 @@ export function generateShowEntryFormHtml(
     <div class="sig-line">Exhibitor Signature (or Parent/Guardian for Youth)</div>
     <div class="sig-line">Date Signed</div>
   </div>
-</body>
-</html>`;
+`,
+    metaTags: [
+      `<meta name="viewport" content="width=device-width, initial-scale=1.0" />`,
+      `<meta name="color-scheme" content="light only" />`,
+      `<meta name="workspace-page-orientation" content="portrait" />`,
+    ],
+  });
 }
 
 /**
@@ -436,15 +435,9 @@ export function generateShowRemarkCardsHtml(
           return chunks.join('\n');
         })();
 
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="color-scheme" content="light only" />
-<meta name="workspace-page-orientation" content="landscape" />
-<title>Show Remark Cards - ${escapeSafeHtml(show.name)}</title>
-<style>
+  return renderHtmlDocument({
+    title: `Show Remark Cards - ${escapeSafeHtml(show.name)}`,
+    styles: `
   @page { size: ${layoutMode === '1up' ? '6in 4in' : 'letter landscape'}; margin: ${layoutMode === '1up' ? '4mm' : '8mm'}; }
   :root, html, body { color-scheme: light only; background: #ffffff; color: #111827; margin: 0; padding: 0; }
   body { font-family: Arial, Helvetica, sans-serif; padding: ${layoutMode === '1up' ? '4px' : '10px'}; }
@@ -469,10 +462,14 @@ export function generateShowRemarkCardsHtml(
     body { padding: 0; }
     * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
   }
-</style>
-</head>
-<body>
+`,
+    body: `
   ${pagesHtml || '<p>No entered animals attached to this show event yet.</p>'}
-</body>
-</html>`;
+`,
+    metaTags: [
+      `<meta name="viewport" content="width=device-width, initial-scale=1.0" />`,
+      `<meta name="color-scheme" content="light only" />`,
+      `<meta name="workspace-page-orientation" content="landscape" />`,
+    ],
+  });
 }

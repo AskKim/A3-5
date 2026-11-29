@@ -14,6 +14,7 @@
  * biosecurity image purge eligibility.
  */
 
+import { escapeCsvCell } from '@engine/codecs/csvCells';
 import { diffCalendarDaysIso } from './facilityBoard';
 import { FEED_MANUFACTURER_DIRECTORY } from './feedManufacturerDirectory';
 import {
@@ -632,14 +633,6 @@ export function traceFeedLotToCagesAndLitters(params: {
   return out.sort(
     (a, b) => Number(b.hasRecallFlag) - Number(a.hasRecallFlag) || a.lotNumber.localeCompare(b.lotNumber)
   );
-}
-
-function escapeCsvCell(value: unknown): string {
-  const s = String(value ?? '');
-  if (/[",\r\n]/.test(s)) {
-    return `"${s.replace(/"/g, '""')}"`;
-  }
-  return s;
 }
 
 /**

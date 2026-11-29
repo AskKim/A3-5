@@ -19,7 +19,12 @@
  */
 
 import { nowIsoUtc } from './models';
-import { formatLedgerHeader, isRealCalendarDate } from './ledgerContract';
+import {
+  clipLedgerProse,
+  formatLedgerHeader,
+  isRealCalendarDate,
+  LEDGER_PROSE_LIMITS,
+} from './ledgerContract';
 import { REGISTRY_PART_01 } from './improvements/registry-part-01';
 import { REGISTRY_PART_02 } from './improvements/registry-part-02';
 import { REGISTRY_PART_03 } from './improvements/registry-part-03';
@@ -276,7 +281,7 @@ export function findImprovementIdViolations(
  */
 export const BOOT_ENTRY_LOCK_CHECKSUMS: Readonly<Record<string, string>> = {
   'src/main.tsx': 'b77239b90e2ab0ca96469ccd8692531d17fddc73267cc9aab3a3638a49a663dc',
-  'src/App.tsx': '16cd092bb236104e1323e79921752ca3ee7f0aa75bc4aeab7f13b8a6b6478b72',
+  'src/App.tsx': 'a2e3f26878a3fd8e693a9f37f4a361d711c90c380b9c1270ce857f6c51cd12bc',
   'index.html': 'dbc1553667bb3cde445c58afcbfb05ca8ae849bfc8b18a3b35c6b43f4428f523',
 };
 
@@ -438,7 +443,9 @@ function pushInvariantLines(
   lines.push('**Automated Invariants Checked:**');
   for (const [invIdx, inv] of entry.invariants.entries()) {
     const reqList = inv.requiredSubstrings.map((s) => `\`${s}\``).join(', ');
-    const suffix = why[invIdx] ? ` — *${why[invIdx]}*` : '';
+    const suffix = why[invIdx]
+      ? ` — *${clipLedgerProse(why[invIdx], LEDGER_PROSE_LIMITS.rationale)}*`
+      : '';
     lines.push(`- \`${inv.filePath}\` must contain ${reqList}${suffix}`);
     if (inv.forbiddenSubstrings && inv.forbiddenSubstrings.length > 0) {
       const forbList = inv.forbiddenSubstrings.map((s) => `\`${s}\``).join(', ');
@@ -508,7 +515,7 @@ export function formatImprovementsMarkdown(
     if (entry.decidedOn) {
       const status = entry.status ?? 'active';
       lines.push(`## ${entry.decidedOn} — ${entry.title}`);
-      lines.push(`Why:        ${entry.userIntent}`);
+      lines.push(`Why:        ${clipLedgerProse(entry.userIntent, LEDGER_PROSE_LIMITS.why)}`);
       lines.push(`Changed:    ${formatChangedPaths(entry)}`);
       if (entry.rejected) {
         lines.push(`Rejected:   ${entry.rejected}`);
@@ -542,8 +549,8 @@ export function formatImprovementsMarkdown(
       `- **Category:** ${IMPROVEMENT_CATEGORY_LABELS[entry.category]} (\`${entry.category}\`)`
     );
     lines.push(`- **Origin:** ${sourceBadge}`);
-    lines.push(`- **User Goal:** ${entry.userIntent}`);
-    lines.push(`- **Summary:** ${entry.summary}`);
+    lines.push(`- **User Goal:** ${clipLedgerProse(entry.userIntent, LEDGER_PROSE_LIMITS.why)}`);
+    lines.push(`- **Summary:** ${clipLedgerProse(entry.summary, LEDGER_PROSE_LIMITS.summary)}`);
     lines.push(`- **Tracked Files:** ${entry.files.map((f) => `\`${f}\``).join(', ')}`);
     lines.push('');
     pushInvariantLines(lines, entry, resolveEntryRationales(entry, rationales));

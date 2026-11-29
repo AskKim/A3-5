@@ -72,6 +72,7 @@ import {
   FeedTagCaptureResult,
 } from '../app/ports/feedTagOcr';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
+import { useSpeciesReset } from '../utils/useSpeciesReset';
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { copyTextWithFallback, downloadTextFile } from '../utils/webFileActions';
 
@@ -292,7 +293,7 @@ export function FeedLedgerScreen({
   });
 
   // Reset species-scoped selections cleanly if active species switches
-  useEffect(() => {
+  useSpeciesReset(speciesProfile.name, () => {
     setBatchSearch('');
     setBatchFilter('all');
     setBatchModalOpen(false);
@@ -304,7 +305,7 @@ export function FeedLedgerScreen({
     setAllocBatchId('');
     setAllocTargetId('');
     setLotTraceQuery('');
-  }, [speciesProfile.name]);
+  });
 
   useEffect(() => {
     if (!lightboxBatch || lightboxBatch.tagPhotoDataUrl || !onLoadFullTagPhoto) {

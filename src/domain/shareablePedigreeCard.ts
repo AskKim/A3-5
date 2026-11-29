@@ -47,6 +47,7 @@ import {
   formatWoolWeightSummary,
   summarizeAnimalWoolHarvests,
 } from './woolFiber';
+import { renderHtmlDocument } from '@engine/render/htmlDocument';
 
 export interface ShareablePedigreeCardOptions extends PedigreePrintOptions {
   /** Optional PWA base URL used to embed a scannable QR profile link when desired. */
@@ -249,15 +250,9 @@ export function generateShareablePedigreeCardHtml(
     badges.push(`<span class="badge accent">${subjShow.totalPoints} pts</span>`);
   }
 
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="color-scheme" content="light only" />
-<meta name="workspace-preserve-accent-ink" content="true" />
-<title>Pedigree Card - ${escapeSafeHtml(subject.name)}</title>
-<style>
+  return renderHtmlDocument({
+    title: `Pedigree Card - ${escapeSafeHtml(subject.name)}`,
+    styles: `
   :root, html, body { color-scheme: light only; background: #ffffff; color: ${theme.inkHex}; margin: 0; padding: 0; }
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Georgia, serif; padding: 14px; }
   .card { max-width: 680px; margin: 0 auto; background: #ffffff; border: ${cardBorder}; border-radius: ${cardRadius}; padding: 16px; box-sizing: border-box; }
@@ -307,9 +302,8 @@ export function generateShareablePedigreeCardHtml(
     .card { max-width: none; }
     :root, html, body, .card, .node, .badge { background: #ffffff !important; }
   }
-</style>
-</head>
-<body>
+`,
+    body: `
   <article class="card">
     <header class="top">
       <div class="brand">
@@ -399,6 +393,11 @@ export function generateShareablePedigreeCardHtml(
         : ''
     }
   </article>
-</body>
-</html>`;
+`,
+    metaTags: [
+      `<meta name="viewport" content="width=device-width, initial-scale=1.0" />`,
+      `<meta name="color-scheme" content="light only" />`,
+      `<meta name="workspace-preserve-accent-ink" content="true" />`,
+    ],
+  });
 }

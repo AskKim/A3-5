@@ -22,6 +22,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import React, { useEffect, useId, useMemo, useState } from 'react';
+import { useSpeciesReset } from '../utils/useSpeciesReset';
 import {
   buildPresetGenotypeWithConfirmations,
   buildSandboxHypotheticalAnimal,
@@ -81,10 +82,10 @@ function SandboxGenotypeEditor({
   const [stagedChecks, setStagedChecks] = useState<Record<string, boolean>>({});
   const [showLocusGrid, setShowLocusGrid] = useState(true);
 
-  useEffect(() => {
+  useSpeciesReset(speciesProfile.name, () => {
     setStagedPreset(null);
     setStagedChecks({});
-  }, [speciesProfile.name]);
+  });
 
   const parsedByLocus = useMemo(() => {
     const map = new Map<string, { allele1: string; allele2: string }>();
@@ -486,13 +487,13 @@ export function CoatExplorerSandbox({
   const [customNotesRaw, setCustomNotesRaw] = useState<string>('');
 
   // Reset sandbox cleanly whenever species changes
-  useEffect(() => {
+  useSpeciesReset(speciesProfile.name, () => {
     const nextPresets = getSpeciesVarietyPresets(speciesProfile.name);
     setSingleRaw(nextPresets[0]?.conservativeGenotype || '');
     setSireRaw(nextPresets[0]?.conservativeGenotype || '');
     setDamRaw(nextPresets[1]?.conservativeGenotype || nextPresets[0]?.conservativeGenotype || '');
     setCustomNotesRaw('');
-  }, [speciesProfile.name]);
+  });
 
   const allHerdPool = useMemo(() => [...females, ...males], [females, males]);
 

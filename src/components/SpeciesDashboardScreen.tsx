@@ -60,6 +60,7 @@ import {
 } from 'lucide-react';
 import React, { ComponentProps, Suspense, useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { lazyNamedRoute, RouteErrorBoundary, RouteLoadingFallback } from '../utils/lazyRoute';
+import { useSpeciesReset } from '../utils/useSpeciesReset';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import {
@@ -612,12 +613,12 @@ export function SpeciesDashboardScreen({
   const [quickStillbornCount, setQuickStillbornCount] = useState('0');
   const [quickShiftPostBirth, setQuickShiftPostBirth] = useState(true);
 
-  useEffect(() => {
+  useSpeciesReset(speciesProfile.name, () => {
     setActiveBirthCheckoffTaskId(null);
     setShowFullFacilityBoard(false);
     setCageQrPrintState(null);
     setShowDocPreview(null);
-  }, [speciesProfile.name]);
+  });
 
   useEffect(() => {
     if (!highlightedCageId) return;

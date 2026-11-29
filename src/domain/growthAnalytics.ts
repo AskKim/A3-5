@@ -22,6 +22,7 @@ import {
   LitterWeightMilestone,
   normalizeLitterWeightMilestones,
   normalizeTargetWeightCurve,
+  parseIsoUtcMs,
   SpeciesProfile,
   TargetWeightPoint,
   todayDateIso,
@@ -187,24 +188,6 @@ export const GROWTH_CHART_COLORS: ReadonlyArray<string> = [
   '#a63d40', // Crimson
   '#526a40', // Olive
 ];
-
-function parseIsoUtcMs(iso: string | undefined): number | null {
-  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso.trim())) return null;
-  const [yStr, mStr, dStr] = iso.trim().split('-');
-  const year = Number(yStr);
-  const month = Number(mStr);
-  const day = Number(dStr);
-  const dt = new Date(Date.UTC(year, month - 1, day));
-  if (
-    dt.getUTCFullYear() !== year ||
-    dt.getUTCMonth() !== month - 1 ||
-    dt.getUTCDate() !== day
-  ) {
-    return null;
-  }
-  const ms = dt.getTime();
-  return Number.isFinite(ms) ? ms : null;
-}
 
 /**
  * Computes exact signed UTC calendar day difference (`toIso - fromIso`), or `null` if invalid.

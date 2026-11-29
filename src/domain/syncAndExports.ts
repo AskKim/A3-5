@@ -142,6 +142,7 @@ import {
   slugifySegment,
   validateUploadFileSize,
 } from './inputSanitization';
+import { renderHtmlDocument } from '@engine/render/htmlDocument';
 
 /**
  * Deterministic UUID + ISO-8601 `updatedAt` record merge helper.
@@ -2091,15 +2092,9 @@ export function generateEvansPedigreeHtml(
     ? `Family Portrait ${depth}-Generation ${escapeHtml(subject.species)} Pedigree`
     : `Official ${depth}-Generation ${escapeHtml(subject.species)} Pedigree Certificate`;
 
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="color-scheme" content="light only" />
-<meta name="workspace-page-orientation" content="${orientation}" />
-<meta name="workspace-preserve-accent-ink" content="${preserveColorInk ? 'true' : 'false'}" />
-<title>Pedigree - ${escapeHtml(subject.name)} (${escapeHtml(subject.tattoo || subject.id)})</title>
-<style>
+  return renderHtmlDocument({
+    title: `Pedigree - ${escapeHtml(subject.name)} (${escapeHtml(subject.tattoo || subject.id)})`,
+    styles: `
   @page { size: letter ${orientation}; margin: ${ultraCompactMode ? '6mm' : compactMode ? '8mm' : isPortrait ? '10mm' : '12mm'}; }
   :root, html, body { color-scheme: light only; background: #ffffff; color: ${theme.inkHex}; }
   body { font-family: Georgia, "Times New Roman", serif; margin: ${ultraCompactMode ? '6px' : compactMode ? '8px' : '16px'}; max-width: ${pageWidthCss}; }
@@ -2163,9 +2158,8 @@ export function generateEvansPedigreeHtml(
       print-color-adjust: ${preserveColorInk ? 'exact' : 'economy'} !important;
     }
   }
-</style>
-</head>
-<body>
+`,
+    body: `
   <div class="pedigree-frame">
     <div class="header">
       <div class="header-brand">
@@ -2245,8 +2239,13 @@ export function generateEvansPedigreeHtml(
         : ''
     }
   </div>
-</body>
-</html>`;
+`,
+    metaTags: [
+      `<meta name="color-scheme" content="light only" />`,
+      `<meta name="workspace-page-orientation" content="${orientation}" />`,
+      `<meta name="workspace-preserve-accent-ink" content="${preserveColorInk ? 'true' : 'false'}" />`,
+    ],
+  });
 }
 
 /** Options for a printable blank pedigree form. */
@@ -2400,15 +2399,9 @@ export function generateBlankPedigreeHtml(
       }`
     : `${speciesLabel ? `${escapeHtml(speciesLabel)} ` : ''}Registry Template &middot; Barn / Breeder: ____________________________________`;
 
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="color-scheme" content="light only" />
-<meta name="workspace-page-orientation" content="${orientation}" />
-<meta name="workspace-preserve-accent-ink" content="${preserveColorInk ? 'true' : 'false'}" />
-<title>Blank ${depth}-Gen Pedigree Template${speciesLabel ? ` - ${escapeHtml(speciesLabel)}` : ''}</title>
-<style>
+  return renderHtmlDocument({
+    title: `Blank ${depth}-Gen Pedigree Template${speciesLabel ? ` - ${escapeHtml(speciesLabel)}` : ''}`,
+    styles: `
   @page { size: letter ${orientation}; margin: ${compactMode ? '8mm' : isPortrait ? '10mm' : '12mm'}; }
   :root, html, body { color-scheme: light only; background: #ffffff; color: ${theme.inkHex}; }
   body { font-family: Georgia, "Times New Roman", serif; margin: ${compactMode ? '8px' : '16px'}; max-width: ${pageWidthCss}; }
@@ -2447,9 +2440,8 @@ export function generateBlankPedigreeHtml(
       print-color-adjust: ${preserveColorInk ? 'exact' : 'economy'} !important;
     }
   }
-</style>
-</head>
-<body>
+`,
+    body: `
   <div class="pedigree-frame">
     <div class="header">
       <div class="header-brand">
@@ -2494,8 +2486,13 @@ export function generateBlankPedigreeHtml(
       <div>Breeder Signature: ___________________________ &nbsp;&nbsp; Date: _______________</div>
     </div>
   </div>
-</body>
-</html>`;
+`,
+    metaTags: [
+      `<meta name="color-scheme" content="light only" />`,
+      `<meta name="workspace-page-orientation" content="${orientation}" />`,
+      `<meta name="workspace-preserve-accent-ink" content="${preserveColorInk ? 'true' : 'false'}" />`,
+    ],
+  });
 }
 
 /**
@@ -2643,13 +2640,9 @@ export function generateThermalCageCardHtml(
       })
     : '';
 
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="color-scheme" content="light only" />
-<title>Cage Card - ${escapeHtml(animal.tattoo || animal.name)}</title>
-<style>
+  return renderHtmlDocument({
+    title: `Cage Card - ${escapeHtml(animal.tattoo || animal.name)}`,
+    styles: `
   @page { size: 4in 2.25in; margin: 0.12in; }
   :root, html, body { color-scheme: light only; background: #ffffff; color: #000000; }
   body { font-family: Arial, Helvetica, sans-serif; margin: 0; padding: 8px; }
@@ -2677,9 +2670,8 @@ export function generateThermalCageCardHtml(
       print-color-adjust: economy !important;
     }
   }
-</style>
-</head>
-<body>
+`,
+    body: `
   <div class="card">
     <div class="top">
       <span class="tattoo">${escapeHtml(animal.tattoo || 'NO-ID')}</span>
@@ -2714,8 +2706,11 @@ export function generateThermalCageCardHtml(
       ${geno ? ` | ${escapeHtml(geno)} (genetics in dev)` : ''}
     </div>
   </div>
-</body>
-</html>`;
+`,
+    metaTags: [
+      `<meta name="color-scheme" content="light only" />`,
+    ],
+  });
 }
 
 /**

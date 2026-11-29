@@ -40,7 +40,10 @@ import {
   renderQrSvg,
   type QrSvgOptions,
 } from '@engine/primitives/qrCodec';
-import type { IStorageAdapter } from '@engine/storage/storageAdapter.interface';
+import {
+  hasStorageOperation,
+  type IStorageAdapter,
+} from '@engine/storage/storageAdapter.interface';
 import type { PortableStorageBundle } from '@engine/storage/resilientStorageAdapter';
 import { NativeBridgeStorageAdapter } from '@engine/storage/nativeBridgeStorageAdapter';
 import type { VaultExportResult } from '@features/backup-vault';
@@ -259,8 +262,8 @@ export function createAnimalProfileRepository(storage: IStorageAdapter): AnimalP
     );
     const normalized = profiles.map((p) => normalizeAnimalProfileRecord(p, p.species || 'Rabbit'));
     await storage.setItem(ANIMAL_PROFILES_STORAGE_KEY, serializeAnimalProfiles(normalized));
-    if (storage.flush) {
-      await storage.flush();
+    if (hasStorageOperation(storage, 'flush')) {
+      await storage.flush?.();
     }
     return normalized.length;
   }

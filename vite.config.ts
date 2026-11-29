@@ -634,8 +634,12 @@ export default defineConfig(() => {
                 priority: 12,
               },
               {
+                // `engine/render/htmlDocument` is the shared page shell for the 21 export builders.
+                // It is grouped here on purpose: two boot-resident exporters import it, so a
+                // standalone shared module would become a 32nd boot chunk (+1 KiB) for ~700 bytes
+                // of string building. Grouping keeps boot at 31 chunks / 1,190 KiB.
                 name: 'domain-foundations',
-                test: /[\\/]src[\\/]domain[\\/](models|sampleData|geneticsEngine|pedigreeCalculator|dataHealthCheck)\.ts$/,
+                test: /[\\/]src[\\/]domain[\\/](models|sampleData|geneticsEngine|pedigreeCalculator|dataHealthCheck)\.ts$|[\\/]src[\\/]engine[\\/]render[\\/]htmlDocument\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 11,
               },

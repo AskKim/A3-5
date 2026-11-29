@@ -48,6 +48,7 @@ import {
   PedigreeSlot,
 } from './pedigreeCalculator';
 import { buildAnimalProfileDeepLink, renderQrSvg } from './qrCode';
+import { renderHtmlDocument } from '@engine/render/htmlDocument';
 
 export type BatchPrintLayout =
   | 'cage_cards'
@@ -523,13 +524,9 @@ function buildCageCardsDocument(params: {
 
   const docTitle = `Batch Cage Cards (${subjects.length} ${sp.name}) - ${settings.workspaceName || 'The Free Pedigree Project'}`;
 
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="color-scheme" content="light only" />
-<title>${escapeHtml(docTitle)}</title>
-<style>
+  return renderHtmlDocument({
+    title: `${escapeHtml(docTitle)}`,
+    styles: `
   @page { size: letter portrait; margin: 0.35in; }
   :root, html, body { color-scheme: light only; background: #ffffff; color: #000000; }
   body { font-family: Arial, Helvetica, sans-serif; margin: 0; padding: 10px; }
@@ -564,12 +561,14 @@ function buildCageCardsDocument(params: {
     }
     * { -webkit-print-color-adjust: economy !important; print-color-adjust: economy !important; }
   }
-</style>
-</head>
-<body>
+`,
+    body: `
 ${pagesHtml}
-</body>
-</html>`;
+`,
+    metaTags: [
+      `<meta name="color-scheme" content="light only" />`,
+    ],
+  });
 }
 
 function buildStackedPedigreesDocument(params: {
@@ -735,13 +734,9 @@ function buildStackedPedigreesDocument(params: {
 
   const docTitle = `Stacked Pedigrees (${subjects.length} ${sp.name}, ${generations}G) - ${settings.workspaceName || 'The Free Pedigree Project'}`;
 
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="color-scheme" content="light only" />
-<title>${escapeHtml(docTitle)}</title>
-<style>
+  return renderHtmlDocument({
+    title: `${escapeHtml(docTitle)}`,
+    styles: `
   @page { size: letter landscape; margin: ${compactMode ? '8mm' : '10mm'}; }
   :root, html, body { color-scheme: light only; background: #ffffff; color: #1e241e; }
   body { font-family: Georgia, "Times New Roman", serif; margin: 0; padding: ${compactMode ? '8px' : '14px'}; }
@@ -777,12 +772,14 @@ function buildStackedPedigreesDocument(params: {
     }
     * { -webkit-print-color-adjust: economy !important; print-color-adjust: economy !important; }
   }
-</style>
-</head>
-<body>
+`,
+    body: `
 ${pagesHtml}
-</body>
-</html>`;
+`,
+    metaTags: [
+      `<meta name="color-scheme" content="light only" />`,
+    ],
+  });
 }
 
 function buildMiniPedigree4UpDocument(params: {
@@ -888,13 +885,9 @@ function buildMiniPedigree4UpDocument(params: {
 
   const docTitle = `4-Up Mini Pedigrees (${subjects.length} ${sp.name}) - ${workspaceTitle}`;
 
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="color-scheme" content="light only" />
-<title>${escapeHtml(docTitle)}</title>
-<style>
+  return renderHtmlDocument({
+    title: `${escapeHtml(docTitle)}`,
+    styles: `
   @page { size: letter landscape; margin: 0.25in; }
   :root, html, body { color-scheme: light only; background: #ffffff; color: #111111; }
   body { font-family: Georgia, "Times New Roman", serif; margin: 0; padding: 8px; }
@@ -938,12 +931,14 @@ function buildMiniPedigree4UpDocument(params: {
     }
     * { -webkit-print-color-adjust: economy !important; print-color-adjust: economy !important; }
   }
-</style>
-</head>
-<body>
+`,
+    body: `
 ${pagesHtml}
-</body>
-</html>`;
+`,
+    metaTags: [
+      `<meta name="color-scheme" content="light only" />`,
+    ],
+  });
 }
 
 function buildPhotoCards4x6Document(params: {
@@ -1069,13 +1064,9 @@ function buildPhotoCards4x6Document(params: {
 
   const docTitle = `4x6 Photo Pedigree Cards (${subjects.length} ${sp.name}) - ${workspaceTitle}`;
 
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="color-scheme" content="light only" />
-<title>${escapeHtml(docTitle)}</title>
-<style>
+  return renderHtmlDocument({
+    title: `${escapeHtml(docTitle)}`,
+    styles: `
   @page { size: ${isDirect4x6 ? '6in 4in' : 'letter portrait'}; margin: ${isDirect4x6 ? '0.12in' : '0.35in'}; }
   :root, html, body { color-scheme: light only; background: #ffffff; color: #111111; }
   body { font-family: Georgia, "Times New Roman", serif; margin: 0; padding: ${isDirect4x6 ? '4px' : '10px'}; }
@@ -1123,12 +1114,14 @@ function buildPhotoCards4x6Document(params: {
     }
     * { -webkit-print-color-adjust: economy !important; print-color-adjust: economy !important; }
   }
-</style>
-</head>
-<body>
+`,
+    body: `
 ${pagesHtml}
-</body>
-</html>`;
+`,
+    metaTags: [
+      `<meta name="color-scheme" content="light only" />`,
+    ],
+  });
 }
 
 /**
@@ -1173,20 +1166,18 @@ export function generateBatchPrintHtml(params: {
   }
 
   if (scopedSubjects.length === 0) {
-    return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="color-scheme" content="light only" />
-<title>Batch Print - No Animals Selected</title>
-<style>
+    return renderHtmlDocument({
+      title: `Batch Print - No Animals Selected`,
+      styles: `
   :root, html, body { color-scheme: light only; background: #ffffff; color: #111111; font-family: Arial, Helvetica, sans-serif; padding: 24px; }
-</style>
-</head>
-<body>
+`,
+      body: `
   <p>No ${escapeHtml(sp.name)} animals are selected for batch printing.</p>
-</body>
-</html>`;
+`,
+      metaTags: [
+        `<meta name="color-scheme" content="light only" />`,
+      ],
+    });
   }
 
   const shared = {

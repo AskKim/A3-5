@@ -694,7 +694,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
       },
       {
         filePath: 'src/App.tsx',
-        requiredSubstrings: ['FeedLedgerScreen', "route === 'feed'"],
+        requiredSubstrings: ['FeedLedgerScreen', 'route === ROUTES.feed'],
       },
     ],
     restorePlaybook: [
@@ -840,7 +840,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
       },
       {
         filePath: 'src/App.tsx',
-        requiredSubstrings: ['EconomicsLedgerScreen', "route === 'economics'"],
+        requiredSubstrings: ['EconomicsLedgerScreen', 'route === ROUTES.economics'],
       },
     ],
     restorePlaybook: [
@@ -1072,7 +1072,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
       },
       {
         filePath: 'src/App.tsx',
-        requiredSubstrings: ['ClientCrmScreen', "route === 'crm'"],
+        requiredSubstrings: ['ClientCrmScreen', 'route === ROUTES.crm'],
       },
     ],
     restorePlaybook: [
