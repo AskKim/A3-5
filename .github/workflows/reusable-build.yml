@@ -6,9 +6,9 @@ on:
       working-directory:
         type: string
         default: "."
-      node-version:
+      node-version-file:
         type: string
-        default: "22"
+        default: ".nvmrc"
       install-command:
         type: string
         default: "npm ci"
@@ -43,7 +43,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: ${{ inputs.node-version }}
+          node-version-file: ${{ inputs.node-version-file }}
           cache: "npm"
           cache-dependency-path: "${{ inputs.working-directory }}/package-lock.json"
 

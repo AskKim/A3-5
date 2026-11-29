@@ -7842,4 +7842,99 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'Registry pins, rationale keys and the module catalog follow the path; run `npm run regen:ledgers` and `npx tsx scripts/list-modules.ts --write` rather than editing generated files.',
     ],
   },
+  {
+    id: 'IMP-235',
+    title: 'One Node.js Version: `.nvmrc` Feeds Every Workflow',
+    category: 'ci-tooling',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'Repeated attempts to move the app to Node 26 kept finding Node 22 still in place; the owner asked what was still calling 22 and why.',
+    summary:
+      'Nothing had slid back: Node 22 was never removed. Twenty-five separate literals declared it - eight inline `node-version: "22"` steps in `ci.yml`, `preflight.yml`, `release.yml`, `build-android-apk.yml`, `security-audit.yml`, `reusable-doc-generators.yml`, `reusable-pwa-audit.yml`, `reusable-security-data.yml` and `reusable-smoke-test.yml`, plus ten reusable-workflow inputs defaulting to `"22"` - while `package.json` had no `engines` field and the repository had no `.nvmrc`, so no file named the intended runtime and a bump had to touch every workflow at once. That is also why CI failed while local runs passed: `@types/node` is ^26.6.11, so the code compiles against Node 26 types, but the runner installed Node 22, where `incomingFilePort.test.ts` returns `[object Blob]` instead of the expected body. The version now lives in one place: `.nvmrc` holds `26` (26.13.1 Lithium is the current LTS), `package.json` declares `engines.node: ">=26"`, every `actions/setup-node` step reads `node-version-file: .nvmrc`, and the reusable workflows take a `node-version-file` input defaulting to `.nvmrc` instead of a `node-version` string, so callers pass nothing and a future bump edits one file. Verified by running the full suite under a downloaded Node 26.13.1: 183 files, 1569 tests, and the port test that failed on the runner passes.',
+    files: [
+      '.nvmrc',
+      'package.json',
+      '.github/workflows/ci.yml',
+      '.github/workflows/preflight.yml',
+      '.github/workflows/release.yml',
+      '.github/workflows/build-android-apk.yml',
+      '.github/workflows/security-audit.yml',
+      '.github/workflows/reusable-build.yml',
+      '.github/workflows/reusable-android-apk.yml',
+      '.github/workflows/reusable-release.yml',
+    ],
+    invariants: [
+      {
+        filePath: '.nvmrc',
+        requiredSubstrings: ['26'],
+        forbiddenSubstrings: ['22'],
+        rationale:
+          'The single declaration of the Node.js major every workflow, editor and local shell resolves; it has to match the `@types/node` major the app compiles against.',
+      },
+      {
+        filePath: '.github/workflows/ci.yml',
+        requiredSubstrings: ['node-version-file: .nvmrc'],
+        forbiddenSubstrings: ['node-version: "22"', "node-version: '22'"],
+        rationale:
+          'A literal here is how `22` kept reappearing: the version comes from `.nvmrc`, the one place the toolchain is declared.',
+      },
+      {
+        filePath: '.github/workflows/preflight.yml',
+        requiredSubstrings: ['node-version-file: .nvmrc'],
+        forbiddenSubstrings: ['node-version: "22"', "node-version: '22'"],
+        rationale:
+          'A literal here is how `22` kept reappearing: the version comes from `.nvmrc`, the one place the toolchain is declared.',
+      },
+      {
+        filePath: '.github/workflows/release.yml',
+        requiredSubstrings: ['node-version-file: .nvmrc'],
+        forbiddenSubstrings: ['node-version: "22"', "node-version: '22'"],
+        rationale:
+          'The release build must run on the same major the app is compiled and tested against, and that major lives in `.nvmrc`.',
+      },
+      {
+        filePath: '.github/workflows/build-android-apk.yml',
+        requiredSubstrings: ['node-version-file: .nvmrc'],
+        forbiddenSubstrings: ['node-version: "22"', "node-version: '22'"],
+        rationale:
+          'The APK ships the bundle this job builds; a different Node major here is a different bundle from the one CI verified.',
+      },
+      {
+        filePath: '.github/workflows/security-audit.yml',
+        requiredSubstrings: ['node-version-file: .nvmrc'],
+        forbiddenSubstrings: ['node-version: "22"', "node-version: '22'"],
+        rationale:
+          'A literal here is how `22` kept reappearing: the version comes from `.nvmrc`, the one place the toolchain is declared.',
+      },
+      {
+        filePath: '.github/workflows/reusable-build.yml',
+        requiredSubstrings: ['node-version-file:', 'default: ".nvmrc"'],
+        forbiddenSubstrings: ['node-version:', 'default: "22"'],
+        rationale:
+          'Reusable workflows must take the file path, not a version string, or every caller inherits a pinned major it never chose.',
+      },
+      {
+        filePath: '.github/workflows/reusable-android-apk.yml',
+        requiredSubstrings: ['node-version-file:', 'default: ".nvmrc"'],
+        forbiddenSubstrings: ['node-version:', 'default: "22"'],
+        rationale:
+          'Reusable workflows must take the file path, not a version string, or every caller inherits a pinned major it never chose.',
+      },
+      {
+        filePath: '.github/workflows/reusable-release.yml',
+        requiredSubstrings: ['node-version-file:', 'default: ".nvmrc"'],
+        forbiddenSubstrings: ['node-version:', 'default: "22"'],
+        rationale:
+          'Reusable workflows must take the file path, not a version string, or every caller inherits a pinned major it never chose.',
+      },
+    ],
+    restorePlaybook: [
+      'Declare the runtime once: `.nvmrc` plus `engines.node` in `package.json`; never add a `node-version:` literal to a workflow again.',
+      'Point every `actions/setup-node` step at `node-version-file: .nvmrc`, and keep the reusable workflows taking a `node-version-file` input rather than a version string.',
+      'Keep the Node major equal to the `@types/node` major, or the typecheck compiles against APIs the runner does not have.',
+    ],
+  },
 ];

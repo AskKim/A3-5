@@ -23,7 +23,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (169 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (170 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -40,7 +40,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (233)
+## Logged Improvements (234)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -4302,3 +4302,33 @@ Status:     active
 1. Move the hook and the whole slice folder together, then the two store test files, and point the contract gate at the new path in the same change; the snapshot content is frozen.
 2. Rename the `BarnStore*` and `BarnHealth*` types with the file so no consumer annotates with a name that no longer exists.
 3. Registry pins, rationale keys and the module catalog follow the path; run `npm run regen:ledgers` and `npx tsx scripts/list-modules.ts --write` rather than editing generated files.
+
+## 2026-11-29 — One Node.js Version: `.nvmrc` Feeds Every Workflow
+Why:        Repeated attempts to move the app to Node 26 kept finding Node 22 still in place; the owner asked what was still calling 22 and why.
+Changed:    `.nvmrc`, `package.json`, `.github/workflows/ci.yml`, `.github/workflows/preflight.yml`, `.github/workflows/release.yml`, `.github/workflows/build-android-apk.yml`, `.github/workflows/security-audit.yml`, `.github/workflows/reusable-build.yml`, `.github/workflows/reusable-android-apk.yml`, `.github/workflows/reusable-release.yml`
+Status:     active
+
+**Automated Invariants Checked:**
+- `.nvmrc` must contain `26` — *The single declaration of the Node.js major every workflow, editor and local shell resolves; it has to match the `@types/node` major the app compiles against.*
+  - Forbidden regression: `22`
+- `.github/workflows/ci.yml` must contain `node-version-file: .nvmrc` — *A literal here is how `22` kept reappearing: the version comes from `.nvmrc`, the one place the toolchain is declared.*
+  - Forbidden regression: `node-version: "22"`, `node-version: '22'`
+- `.github/workflows/preflight.yml` must contain `node-version-file: .nvmrc` — *A literal here is how `22` kept reappearing: the version comes from `.nvmrc`, the one place the toolchain is declared.*
+  - Forbidden regression: `node-version: "22"`, `node-version: '22'`
+- `.github/workflows/release.yml` must contain `node-version-file: .nvmrc` — *The release build must run on the same major the app is compiled and tested against, and that major lives in `.nvmrc`.*
+  - Forbidden regression: `node-version: "22"`, `node-version: '22'`
+- `.github/workflows/build-android-apk.yml` must contain `node-version-file: .nvmrc` — *The APK ships the bundle this job builds; a different Node major here is a different bundle from the one CI verified.*
+  - Forbidden regression: `node-version: "22"`, `node-version: '22'`
+- `.github/workflows/security-audit.yml` must contain `node-version-file: .nvmrc` — *A literal here is how `22` kept reappearing: the version comes from `.nvmrc`, the one place the toolchain is declared.*
+  - Forbidden regression: `node-version: "22"`, `node-version: '22'`
+- `.github/workflows/reusable-build.yml` must contain `node-version-file:`, `default: ".nvmrc"` — *Reusable workflows must take the file path, not a version string, or every caller inherits a pinned major it never chose.*
+  - Forbidden regression: `node-version:`, `default: "22"`
+- `.github/workflows/reusable-android-apk.yml` must contain `node-version-file:`, `default: ".nvmrc"` — *Reusable workflows must take the file path, not a version string, or every caller inherits a pinned major it never chose.*
+  - Forbidden regression: `node-version:`, `default: "22"`
+- `.github/workflows/reusable-release.yml` must contain `node-version-file:`, `default: ".nvmrc"` — *Reusable workflows must take the file path, not a version string, or every caller inherits a pinned major it never chose.*
+  - Forbidden regression: `node-version:`, `default: "22"`
+
+**Restoration Playbook if Overwritten:**
+1. Declare the runtime once: `.nvmrc` plus `engines.node` in `package.json`; never add a `node-version:` literal to a workflow again.
+2. Point every `actions/setup-node` step at `node-version-file: .nvmrc`, and keep the reusable workflows taking a `node-version-file` input rather than a version string.
+3. Keep the Node major equal to the `@types/node` major, or the typecheck compiles against APIs the runner does not have.

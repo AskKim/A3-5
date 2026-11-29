@@ -14,10 +14,10 @@ on:
         description: Dependency install command
         type: string
         default: "npm ci"
-      node-version:
-        description: Node.js version
+      node-version-file:
+        description: File holding the Node.js version (repo root `.nvmrc`)
         type: string
-        default: "22"
+        default: ".nvmrc"
       fixture-dir:
         description: Optional fixture directory, exported to the tests as FIXTURE_DIR
         type: string
@@ -38,7 +38,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: ${{ inputs.node-version }}
+          node-version-file: ${{ inputs.node-version-file }}
           cache: "npm"
 
       - name: Install Dependencies
