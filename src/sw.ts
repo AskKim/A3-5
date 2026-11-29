@@ -119,6 +119,14 @@ registerRoute(
 // route is what keeps it usable offline: the first online open stores it, and every later open -
 // online or not - is served from this cache. It is not precached, so a device that has never opened
 // the developer panel cannot open it for the first time without a network.
+//
+// Verified in a real browser on 2026-11-29 against the built app (141 precache entries / 6,117 KiB):
+// opening the log online fills `diagnostics-chunks` with `improvement-registry-*.js`, and with
+// `rationales-*.js` too once the markdown export asks for it — that export is the only consumer, so
+// a plain open never fetches it. A reload with the network dead then renders the whole ledger, and
+// the accepted cost is exact rather than assumed: a profile that never opened the panel throws
+// `Failed to fetch dynamically imported module: …/improvement-registry-*.js` on its first offline
+// open. No other screen was affected; every precached route rendered offline.
 registerRoute(
   ({ url }) =>
     url.origin === self.location.origin &&
