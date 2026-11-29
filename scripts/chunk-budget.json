@@ -1,9 +1,9 @@
 {
   "chunkCount": 106,
   "staticEdges": 621,
-  "largestChunkKiB": 666,
+  "largestChunkKiB": 670,
   "precacheEntries": 143,
-  "precacheKiB": 7160,
+  "precacheKiB": 7165,
   "boot": {
     "maxChunks": 31,
     "maxKiB": 1189,

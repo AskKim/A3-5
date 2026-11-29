@@ -36,10 +36,10 @@ export default defineConfig({
         // Per-area floors stop one area's gains paying for another's gaps: components are the
         // thinnest shell (58.33% st) and domain the most mature (86.16% st), so a global average
         // alone would let new untested screens ride on tested domain code. Measured on the same
-        // 184-file run: domain 86.16/72.02/85.93/88.57, components 58.33/50.65/48.38/60.02,
+        // 186-file run: domain 87.45/72.86/86.65/89.95, components 58.36/50.67/48.38/60.03,
         // storage 61.95/48.22/55.96/63.75, hooks 49.20/38.20/46.79/50.11, engine
         // 74.48/64.57/80.51/77.26.
-        'src/domain/**': { statements: 85, branches: 70, functions: 84, lines: 87 },
+        'src/domain/**': { statements: 86, branches: 71, functions: 85, lines: 88 },
         'src/components/**': { statements: 57, branches: 49, functions: 47, lines: 59 },
         'src/storage/**': { statements: 60, branches: 47, functions: 54, lines: 62 },
         'src/hooks/**': { statements: 48, branches: 37, functions: 45, lines: 49 },
