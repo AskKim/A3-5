@@ -23,7 +23,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (191 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (192 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -40,7 +40,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (255)
+## Logged Improvements (256)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3965,11 +3965,12 @@ Status:     active
 - `src/app/appConfig.interface.ts` must contain `appName: overrides?.appName ?? 'The Free Pedigree Project'` — *This is the single default every screen, export and about dialog reads the app name from; a stale default would rename the app everywhere at once.*
 - `src/components/AboutModal.tsx` must contain `The Free Pedigree Project` — *The About dialog is the in-app identity statement a breeder sees when checking the version, so it must carry the current name.*
 - `public/404.html` must contain `The Free Pedigree Project - GitHub Pages SPA Fallback` — *The Pages fallback page is the second surface the name appears on, and the improvement registry pins this exact banner as a drift check.*
-- `src/storage/sqliteIdbPersistence.ts` must contain `IDB_DB_NAME = 'pedigree_local_db'`, `LEGACY_IDB_DB_NAME = 'community_pedigree_local_db'` — *Both names must stay paired: the canonical name is what the app opens, and the legacy name is what `resolveMigratedIndexedDbName` copies from on first use (IMP-218). Dropping either one either shows an empty herd or loses the rescue copy.*
+- `src/storage/sqliteIdbPersistence.ts` must contain `IDB_DB_NAME = 'pedigree_local_db'` — *The canonical name is the only database the app opens; IMP-257 retired the pre-rename copy path once the owner confirmed no install has ever held data under the old name.*
+  - Forbidden regression: `community_pedigree_local_db`
 
 **Restoration Playbook if Overwritten:**
 1. Search for the old display name with `grep -rIn "Community Pedigree" --exclude-dir=node_modules --exclude-dir=dist .`; a hit means the rename regressed and the owning file needs the new name again.
-2. Never rename a persisted identifier by editing its literal: a database rename needs `resolveMigratedIndexedDbName` plus a legacy constant (IMP-218), and a format tag needs the old spelling kept in the reader — backups from before the rename must still import.
+2. Keep every persisted identifier declared once and read from there — `IDB_DB_NAME`, `FORMAT_TAG_PREFIX` and `PEDIGREE_VAULT_FORMAT_TAG`. IMP-257 deleted the pre-rename constants those declarations used to be paired with, so a rename is now an edit to the declaration and its consumers in the same change.
 3. If `src/App.tsx` or `index.html` is edited again, regenerate its SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` in the same commit or the boot-lock test fails.
 
 ## 2026-11-29 — Clear the Old Brand From Identifiers, Metadata and Download Names
@@ -3993,32 +3994,34 @@ Status:     active
 
 ## 2026-11-29 — Move Persisted Storage and Export Names to the New Brand
 Why:        The rename deliberately stopped at the display layer, so the app still opened databases called `community_pedigree_*` and wrote backups headed `community-pedigree-*`. The owner asked for those to carry the new name too, without an existing herd ever looking empty and without an old backup or sync file failing to import.
-Changed:    `src/storage/indexedDbMigration.ts`, `src/storage/__tests__/indexedDbMigration.test.ts`, `src/domain/formatTags.ts`, `src/storage/sqliteIdbPersistence.ts`, `src/storage/localSyncChannels.ts`, `src/storage/capturedIdeasStore.ts`, `src/storage/crashLogger.ts`, `src/storage/storageProtection.ts`, `src/storage/cloudAppFolderSync.ts`, `src/storage/p2pLanChannel.ts`, `src/storage/opfsStorage.ts`, `src/domain/backupVault.ts`, `src/domain/backupArchive.ts`, `src/domain/encryptedExport.ts`, `src/domain/syncAndExports.ts`, `src/domain/syncOutbox.ts`, `src/domain/cloudAppFolderSync.ts`, `src/domain/supportBundle.ts`, `src/domain/suggestionsBacklog.ts`, `src/domain/promptRegistry.ts`, `src/domain/improvementRegistry.ts`, `src/domain/p2pSyncProtocol.ts`, `src/features/backup-vault/portableVault.ts`, `src/app/pedigreeAppWiring.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Changed:    `src/domain/formatTags.ts`, `src/storage/sqliteIdbPersistence.ts`, `src/storage/localSyncChannels.ts`, `src/storage/capturedIdeasStore.ts`, `src/storage/crashLogger.ts`, `src/storage/storageProtection.ts`, `src/storage/cloudAppFolderSync.ts`, `src/storage/p2pLanChannel.ts`, `src/storage/opfsStorage.ts`, `src/domain/backupVault.ts`, `src/domain/backupArchive.ts`, `src/domain/encryptedExport.ts`, `src/domain/syncAndExports.ts`, `src/domain/syncOutbox.ts`, `src/domain/cloudAppFolderSync.ts`, `src/domain/supportBundle.ts`, `src/domain/suggestionsBacklog.ts`, `src/domain/promptRegistry.ts`, `src/domain/improvementRegistry.ts`, `src/domain/p2pSyncProtocol.ts`, `src/features/backup-vault/portableVault.ts`, `src/app/pedigreeAppWiring.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/storage/indexedDbMigration.ts` must contain `INDEXED_DB_MIGRATION_LOCK_NAME = 'pedigree_idb_migration_v1'`, `await deleteDatabaseQuietly(idb, canonicalName);`, `return legacyName;` — *The lock serialises two tabs, deleting the target after a failed copy keeps the next boot able to retry, and returning the legacy name is what stops a failed migration from presenting an empty herd.*
-- `src/storage/sqliteIdbPersistence.ts` must contain `IDB_DB_NAME = 'pedigree_local_db'`, `LEGACY_IDB_DB_NAME = 'community_pedigree_local_db'`, `resolveMigratedIndexedDbName` — *The herd database is the one rename that can look like total data loss, so the canonical name, the legacy name and the migration call must all three stay.*
-- `src/domain/formatTags.ts` must contain `LEGACY_FORMAT_TAG_PREFIX = 'community-pedigree-'`, `formatTagMatches` — *Readers accept the pre-rename tag through this one helper, so a backup exported before the rename still imports instead of failing a format check.*
+- `src/storage/sqliteIdbPersistence.ts` must contain `IDB_DB_NAME = 'pedigree_local_db'` — *The herd database opens under one name only; IMP-257 removed the copy-from-legacy path because no device has ever written the pre-rename database.*
+  - Forbidden regression: `community_pedigree_local_db`, `LEGACY_IDB_DB_NAME`
+- `src/domain/formatTags.ts` must contain `FORMAT_TAG_PREFIX = 'pedigree-'`, `formatTagMatches` — *Writers and readers go through the canonical prefix and this one matcher; IMP-257 deleted the pre-rename prefix because no backup was ever written under it.*
+  - Forbidden regression: `LEGACY_FORMAT_TAG_PREFIX`
 - `src/domain/encryptedExport.ts` must contain `ENCRYPTED_ENVELOPE_FORMAT = 'pedigree-encrypted-v1'` — *Passphrase-encrypted archives are the hardest files to recover by hand, so the envelope value stays declared in one place; the pre-rename spelling was deleted in IMP-229 because no encrypted file from this app has ever existed outside it.*
   - Forbidden regression: `LEGACY_ENCRYPTED_ENVELOPE_FORMAT = 'community-pedigree-encrypted-v1'`
 - `src/storage/localSyncChannels.ts` must contain `SYNC_IDB_NAME = 'pedigree_sync_v1'`, `TAB_SYNC_CHANNEL_NAME = 'pedigree_tab_sync_v1'` — *The sync database is renamed by copy, while the BroadcastChannel is renamed outright because two tabs of the same build only ever need to agree with each other.*
 - `src/domain/calendarExport.ts` must contain `@pedigree.local`, `pedigree-task:` — *Both are identity keys: once a device or Google account has synced an event, changing them makes the next sync create a duplicate instead of updating it. They were renamed once, before any install synced a calendar (IMP-219), and must not move again.*
 
 **Restoration Playbook if Overwritten:**
-1. Never rename a `pedigree_*` database or `pedigree-*` format tag by editing its literal alone: change the canonical constant and keep the old spelling in the legacy constant its reader checks, or existing herds stop being found and old backups stop importing.
-2. A new IndexedDB rename goes through `resolveMigratedIndexedDbName` with a `legacyName`/`canonicalName` pair. The migration must leave the legacy database on disk and must return the legacy name when the copy fails.
+1. Never rename a `pedigree_*` database or `pedigree-*` format tag by editing its literal alone while installs exist that wrote the old spelling; IMP-257 removed the legacy constants because nothing ever shipped under the pre-rename names, and reintroducing them needs real user data behind the rename.
+2. There is no IndexedDB rename migration in the tree any more: IMP-257 deleted `src/storage/indexedDbMigration.ts` and its test together with the copy path. A genuine future rename reintroduces that helper alongside the migration, not before it.
 3. The iCalendar UID domain and the Google event-id salt are frozen at `@pedigree.local` / `pedigree-task:`: they key events, so a later rename duplicates every synced event instead of moving it.
-4. Run `npx vitest run src/storage/__tests__/indexedDbMigration.test.ts` after touching the migration: it proves the cursor copy, out-of-line keys, index recreation, the rescue copy and the no-re-run rule.
 
 ## 2026-11-29 — Clip Internal Identifiers Down to the Content-Neutral Pedigree Token
 Why:        The owner drew the line at anything a user sees: a download name keeps the full brand, but every identifier only the app or the browser reads — databases, locks, channels, format tags, the app slug, folder-picker ids, calendar identity keys — takes the short `pedigree` token instead of a product name, so the framework can later be published without content references in it.
-Changed:    `src/domain/formatTags.ts`, `src/storage/indexedDbMigration.ts`, `src/storage/sqliteIdbPersistence.ts`, `src/storage/localSyncChannels.ts`, `src/storage/capturedIdeasStore.ts`, `src/storage/crashLogger.ts`, `src/storage/storageProtection.ts`, `src/storage/cloudAppFolderSync.ts`, `src/storage/p2pLanChannel.ts`, `src/storage/opfsStorage.ts`, `src/storage/vetDocsFolder.ts`, `src/app/appConfig.interface.ts`, `src/app/pedigreeAppWiring.ts`, `src/domain/calendarExport.ts`, `src/domain/encryptedExport.ts`, `src/domain/backupVault.ts`, `src/domain/backupArchive.ts`, `src/domain/syncAndExports.ts`, `src/domain/syncOutbox.ts`, `src/domain/cloudAppFolderSync.ts`, `src/domain/supportBundle.ts`, `src/domain/suggestionsBacklog.ts`, `src/domain/promptRegistry.ts`, `src/domain/improvementRegistry.ts`, `src/domain/p2pSyncProtocol.ts`, `src/features/backup-vault/portableVault.ts`, `src/domain/improvements/registry-part-05.ts`, `src/domain/README.md`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Changed:    `src/domain/formatTags.ts`, `src/storage/sqliteIdbPersistence.ts`, `src/storage/localSyncChannels.ts`, `src/storage/capturedIdeasStore.ts`, `src/storage/crashLogger.ts`, `src/storage/storageProtection.ts`, `src/storage/cloudAppFolderSync.ts`, `src/storage/p2pLanChannel.ts`, `src/storage/opfsStorage.ts`, `src/storage/vetDocsFolder.ts`, `src/app/appConfig.interface.ts`, `src/app/pedigreeAppWiring.ts`, `src/domain/calendarExport.ts`, `src/domain/encryptedExport.ts`, `src/domain/backupVault.ts`, `src/domain/backupArchive.ts`, `src/domain/syncAndExports.ts`, `src/domain/syncOutbox.ts`, `src/domain/cloudAppFolderSync.ts`, `src/domain/supportBundle.ts`, `src/domain/suggestionsBacklog.ts`, `src/domain/promptRegistry.ts`, `src/domain/improvementRegistry.ts`, `src/domain/p2pSyncProtocol.ts`, `src/features/backup-vault/portableVault.ts`, `src/domain/improvements/registry-part-05.ts`, `src/domain/README.md`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/domain/formatTags.ts` must contain `FORMAT_TAG_PREFIX = 'pedigree-'`, `LEGACY_FORMAT_TAG_PREFIX = 'community-pedigree-'` — *Writers emit the short prefix and readers still accept the pre-rename one: changing either alone breaks export or import for every format in the app.*
-- `src/storage/sqliteIdbPersistence.ts` must contain `IDB_DB_NAME = 'pedigree_local_db'`, `LEGACY_IDB_DB_NAME = 'community_pedigree_local_db'` — *The herd database is the one identifier whose rename looks like total data loss, so the short canonical name and the pre-rename name it copies from both stay.*
+- `src/domain/formatTags.ts` must contain `FORMAT_TAG_PREFIX = 'pedigree-'` — *Writers and readers share the one short prefix, so export and import cannot drift apart; the pre-rename spelling is gone entirely (IMP-257).*
+  - Forbidden regression: `community-pedigree-`
+- `src/storage/sqliteIdbPersistence.ts` must contain `IDB_DB_NAME = 'pedigree_local_db'` — *The herd database has one declaration and one on-disk name; the pre-rename name it used to copy from was retired in IMP-257.*
+  - Forbidden regression: `community_pedigree_local_db`
 - `src/domain/importers/csvStarterTemplate.ts` must contain `'free-pedigree-starter-template.csv'` — *This is the boundary marker: a user download keeps the product name while internal ids are clipped, so a future sweep must not clip this one too.*
 - `src/domain/__tests__/binder.test.ts` must contain `'free-pedigree-archive.zip'` — *A downloaded archive filename stands for what the user sees in their downloads folder, so the test fixture keeps the branded spelling.*
 - `src/domain/calendarExport.ts` must contain `@pedigree.local`, `pedigree-task:` — *The UID domain and event-id salt are identity keys, renamed once here before any install synced a calendar; the forbidden tokens stop the old keys coming back and duplicating events.*
@@ -4026,7 +4029,7 @@ Status:     active
 
 **Restoration Playbook if Overwritten:**
 1. Draw the line at the user: a string that appears in a download name, a screen or a file the user opens keeps the product name, while an id only code or the browser reads takes the `pedigree` token.
-2. The five IndexedDB names and the fifteen format tags always move as a pair with their `community_*` / `community-pedigree-*` legacy constant, through `resolveMigratedIndexedDbName` and `formatTagMatches`; never edit one literal alone.
+2. The five IndexedDB names and the fifteen format tags each have one canonical declaration and no legacy constant since IMP-257; a rename edits that declaration and its consumers in the same change.
 3. Do not put a brand prefix back into the calendar UID domain or event-id salt: they key events, so a second rename duplicates every one already synced.
 
 ## 2026-11-29 — Take the Barn Binder Export Down to the Content-Neutral Binder
@@ -4216,7 +4219,7 @@ Status:     active
 
 **Restoration Playbook if Overwritten:**
 1. A legacy tag earns a reader only when some device could hold a file carrying it. This one could not: the owner confirmed no encrypted file from this app exists outside it, and the tag was never the value that shipped.
-2. Do not extend the deletion to the other LEGACY_* constants. `LEGACY_IDB_*`, `LEGACY_BACKUP_SINK_*` and the ledger lists describe storage this app wrote on real devices; deleting them would strand a user's data.
+2. The five `LEGACY_IDB_*` database constants were retired in IMP-257 once the copy path went and no install could hold the pre-rename name. What remains a legacy reader is `LEGACY_BACKUP_SINK_*` and the ledger lists: those describe storage this app wrote on real devices, and deleting them would strand a user's data.
 3. If encrypted exports later need a rename, follow `formatTags.ts`: writers emit the canonical tag, readers accept the pre-rename spelling, and a fixture proves an old file still restores.
 
 ## 2026-11-29 — Cover the Breeding Logger, Litter Ledger and Outcome Workflow
@@ -4653,3 +4656,23 @@ Status:     active
 1. The record-count refusal runs before the last-profile rule, so a single-species barn with animals is told about the records, not the count of profiles; assert the order if either message is ever reworded.
 2. Removal only moves the active species and route when the removed profile was the one open; a test that removes a different species should assert those stay untouched.
 3. Migration returns null rather than throwing on a refused write, so the caller keeps its dialog; assert both the null and the untouched animals.
+
+## 2026-11-29 — Retire the Pre-Rename community-pedigree Spellings
+Why:        The project used to be called Community Pedigree. A partial rename had already moved the display name and most internal ids onto the content-neutral `pedigree` token, but the storage databases, format tags, vault tag, OCR boilerplate list and two fixtures still carried `community_pedigree` / `community-pedigree`. The owner confirmed the app has never been public and testers know not to rely on data while the database is still moving, so the old spellings are retired outright rather than kept as compatibility readers.
+Changed:    `src/domain/formatTags.ts`, `src/app/pedigreeAppWiring.ts`, `src/domain/p2pSyncProtocol.ts`, `src/domain/importers/pedigreeOcrParser.ts`, `src/domain/__tests__/backupVault.test.ts`, `src/storage/sqliteIdbPersistence.ts`, `src/storage/localSyncChannels.ts`, `src/storage/storageProtection.ts`, `src/storage/crashLogger.ts`, `src/storage/capturedIdeasStore.ts`, `src/domain/README.md`, `src/domain/improvements/registry-part-05.ts`, `vite.config.ts`, `scripts/chunk-budget.json`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/sqliteIdbPersistence.ts` must contain `IDB_DB_NAME = 'pedigree_local_db'` — *The main database opens under its canonical name only; a legacy constant or a copy-from hop here is what would reopen the old spelling.*
+  - Forbidden regression: `community_pedigree_local_db`, `LEGACY_IDB_DB_NAME`
+- `src/storage/capturedIdeasStore.ts` must contain `IDEAS_IDB_NAME = 'pedigree_ideas_v1'` — *Captured ideas are the one store a user writes without noticing; the old database name coming back would send new writes to a name the app no longer reads.*
+  - Forbidden regression: `community_pedigree_ideas_v1`, `LEGACY_IDEAS_IDB_NAME`
+- `src/domain/formatTags.ts` must contain `FORMAT_TAG_PREFIX = 'pedigree-'` — *One canonical prefix and one matcher is what keeps every writer and reader of backups, vaults, cohorts and canaries on the same tag.*
+  - Forbidden regression: `community-pedigree-`, `LEGACY_FORMAT_TAG_PREFIX`
+- `src/app/pedigreeAppWiring.ts` must contain `PEDIGREE_VAULT_FORMAT_TAG = 'pedigree-vault-v1'` — *The portable vault is the widest restore path; accepting the retired tag again would re-introduce the compatibility branch this change removed.*
+  - Forbidden regression: `community-pedigree-vault-v1`
+
+**Restoration Playbook if Overwritten:**
+1. Each store opens its canonical database name directly; do not reintroduce a LEGACY_*_IDB_NAME constant or a resolveMigratedIndexedDbName call unless a release with real user data actually shipped under an older name.
+2. formatTagMatches is a strict equality check on purpose: a new tag needs a writer change and a reader change in the same commit, and no tag may be silently widened again.
+3. The generic resolveMigratedIndexedDbName helper and src/storage/__tests__/indexedDbMigration.test.ts are deleted with the legacy names: nothing imported them once the copy path went, and dead code is not a foundation for the next rename.

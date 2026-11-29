@@ -419,7 +419,7 @@ function isBoilerplatePedigreeLine(line: string): boolean {
   if (!s) return true;
   if (/^[_=\-|*•·.]{2,}$/.test(s)) return true;
   if (
-    /^(?:pedigree(?:\s+certificate)?|certificate\s+of\s+pedigree|official\s+(?:\d+-generation\s+)?pedigree(?:\s*\(.*\))?|parents\s*(?:\(gen\s*1\))?|grandparents\s*(?:\(gen\s*2\))?|great[- ]?grandparents\s*(?:\(gen\s*3\))?|gen(?:eration)?\s*[1-8]|page\s*\d+(?:\s*of\s*\d+)?|community\s+pedigree|arba\s+pedigree|i\s+hereby\s+certify\b.*|breeder\s+signature\s*:.*|notice\s*:\s*color\s+genetics\b.*|printed\s+\d{4}.*|wright\s+coi\s*:.*)$/i.test(
+    /^(?:pedigree(?:\s+certificate)?|certificate\s+of\s+pedigree|official\s+(?:\d+-generation\s+)?pedigree(?:\s*\(.*\))?|parents\s*(?:\(gen\s*1\))?|grandparents\s*(?:\(gen\s*2\))?|great[- ]?grandparents\s*(?:\(gen\s*3\))?|gen(?:eration)?\s*[1-8]|page\s*\d+(?:\s*of\s*\d+)?|arba\s+pedigree|i\s+hereby\s+certify\b.*|breeder\s+signature\s*:.*|notice\s*:\s*color\s+genetics\b.*|printed\s+\d{4}.*|wright\s+coi\s*:.*)$/i.test(
       s
     )
   ) {

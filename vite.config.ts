@@ -623,8 +623,12 @@ export default defineConfig(() => {
                 priority: 14,
               },
               {
+                // The engine cross-tab lock belongs with the sync channels: removing the IndexedDB
+                // migration hop (IMP-257) left `@engine/storage/crossTabSync` in its own chunk and
+                // rebuilt a crossTabSync <-> offThreadWorkerClient <-> storage-sqlite <-> storage-sync
+                // cycle that the frozen ratchet refuses as new.
                 name: 'storage-sync',
-                test: /[\\/]src[\\/]storage[\\/](localSyncChannels|cloudAppFolderSync|passphraseCrypto)\.ts$/,
+                test: /[\\/]src[\\/](?:storage[\\/](?:localSyncChannels|cloudAppFolderSync|passphraseCrypto)|engine[\\/]storage[\\/]crossTabSync)\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 13,
               },

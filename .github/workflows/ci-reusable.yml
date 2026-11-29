@@ -94,7 +94,7 @@ jobs:
     if: ${{ github.event_name == 'pull_request' }}
     uses: ./.github/workflows/reusable-schema-guard.yml
     with:
-      schema-globs: "src/storage/sqliteSchema.ts,src/storage/indexedDbMigration.ts,src/engine/storage/sqliteWasmStorageAdapter.ts"
+      schema-globs: "src/storage/sqliteSchema.ts,src/engine/storage/sqliteWasmStorageAdapter.ts"
       version-file: src/storage/webSqliteAdapter.ts
       advisory: false
 

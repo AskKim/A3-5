@@ -231,7 +231,7 @@ describe('backupVault envelopes, schema migration & root validation', () => {
     expect(() =>
       migrateAndValidateBackupEnvelope(
         JSON.stringify({
-          format: 'community-pedigree-vault-backup',
+          format: 'pedigree-vault-backup',
           _schemaVersion: 6,
           snapshot: { animals: 'bad' },
         })
@@ -242,7 +242,7 @@ describe('backupVault envelopes, schema migration & root validation', () => {
   it('migrates legacy v4/v5 direct backup payloads cleanly to schema v6', () => {
     const snap = makeRichSnapshot();
     const legacyV4 = {
-      format: 'community-pedigree-backup',
+      format: 'pedigree-backup',
       version: 4,
       settings: {
         workspaceName: 'Legacy Workspace',

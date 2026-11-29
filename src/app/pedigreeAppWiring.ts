@@ -94,8 +94,6 @@ export { PEDIGREE_APP_CONFIG };
 
 const ANIMAL_PROFILES_STORAGE_KEY = 'pedigree:animal-profiles:v1';
 const PEDIGREE_VAULT_FORMAT_TAG = 'pedigree-vault-v1';
-/** Pre-rename vault tag, still accepted on restore so vaults exported before the rename import. */
-const PEDIGREE_LEGACY_VAULT_FORMAT_TAG = 'community-pedigree-vault-v1';
 
 let cachedDefaultPedigreeBridge: IPlatformBridge | null = null;
 let runtimeDefaultsInitialized = false;
@@ -403,7 +401,7 @@ export async function restorePedigreePortableVault(
 ): Promise<{ restoredCount: number }> {
   const { restorePortableVault } = await import('@features/backup-vault');
   const res = await restorePortableVault(storage, input, {
-    expectedAppFormatTag: [PEDIGREE_VAULT_FORMAT_TAG, PEDIGREE_LEGACY_VAULT_FORMAT_TAG],
+    expectedAppFormatTag: PEDIGREE_VAULT_FORMAT_TAG,
     clearExisting: options.clearExisting,
   });
   return { restoredCount: res.restoredCount };

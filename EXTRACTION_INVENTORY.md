@@ -111,7 +111,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/facilityBoard.ts` — `pedigree-domain` — Hutch, cage, pen, and stall occupancy board logic.
 - `src/domain/feedInventory.ts` — `pedigree-domain` — Feed lot inventory and consumption tracking.
 - `src/domain/feedManufacturerDirectory.ts` — `pedigree-domain` — Commercial livestock feed brand directory.
-- `src/domain/formatTags.ts` — `pedigree-domain` — Format-tag compatibility layer: canonical `pedigree-*` tags for writers and pre-rename `community-pedigree-*` acceptance for readers (IMP-199, IMP-200).
+- `src/domain/formatTags.ts` — `pedigree-domain` — Format-tag matcher: canonical `pedigree-*` tags for writers and readers, exact-match only since the pre-rename names were retired (IMP-199, IMP-200, IMP-257).
 - `src/domain/geneticsEngine.ts` — `pedigree-domain` — Coat color locus calculator and Punnett square predictor.
 - `src/domain/growthAnalytics.ts` — `pedigree-domain` — Weight gain curve and litter survival analytics.
 - `src/domain/healthReference.ts` — `pedigree-domain` — Species health reference notes and medication logs.
@@ -235,7 +235,6 @@ All legacy browser/worker storage modules are classified `pedigree-domain` in Ph
 - `src/storage/crashLogger.ts` — `pedigree-domain` — Boot crash loop guard and diagnostic ring buffer.
 - `src/storage/deviceCapabilityDetector.ts` — `pedigree-domain` — Browser hardware signal probe and capability hook.
 - `src/storage/feedTagOcr.ts` — `pedigree-domain` — Feed tag image OCR runner.
-- `src/storage/indexedDbMigration.ts` — `pedigree-domain` — One-shot IndexedDB rename migration: cursor copy of every store under one `readwrite` transaction, legacy database kept as a rescue copy, legacy read fallback when a copy fails (IMP-199).
 - `src/storage/localSyncChannels.ts` — `pedigree-domain` — Cross-tab mutex/commit bus facade over `@engine/storage/crossTabSync` and directory handle store.
 - `src/storage/offThreadWorkerClient.ts` — `pedigree-domain` — Main-thread Web Worker RPC client with fallback.
 - `src/storage/opfsStorage.ts` — `pedigree-domain` — OPFS `/tmp`, `/backups`, `/archives` vault manager and IDB rescue dumps.
@@ -308,7 +307,7 @@ Guide for routing persistence through `@engine/bridge/*` and `@engine/storage/na
 ### 7.3 `IndexedDB` Touchpoints (Browser Relational & Blob Persistence)
 - `src/storage/webSqliteAdapter.ts`: `pedigree-db-store` / `sqlite_master_db` (primary browser storage holding the serialized SQLite database snapshot).
 - `src/engine/storage/browserStorageAdapters.ts`: `IndexedDbStorageAdapter` (content-agnostic key-value chunk adapter backing storage engines in standard browsers).
-- `src/storage/capturedIdeasStore.ts`: `pedigree_ideas_v1` (standalone offline user ideas; copied from the pre-rename `community_pedigree_ideas_v1` on first use; routes through `configureCapturedIdeasBackingStore` -> `NativeBridgeStorageAdapter` on iOS `WKWebView`).
+- `src/storage/capturedIdeasStore.ts`: `pedigree_ideas_v1` (standalone offline user ideas; routes through `configureCapturedIdeasBackingStore` -> `NativeBridgeStorageAdapter` on iOS `WKWebView`).
 - `src/storage/photoHydration.ts`: strictly transient in-memory `BoundedPhotoDataCache` LRU cache (zero exclusive user data outside the primary SQLite DB).
 - `src/storage/storageProbes.ts`: probe checking IndexedDB factory availability and storage quota.
 
