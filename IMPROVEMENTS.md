@@ -23,7 +23,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (148 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (149 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -40,7 +40,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (212)
+## Logged Improvements (213)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3900,7 +3900,7 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `vitest.config.ts` must contain `src/domain/**`, `src/components/**`, `src/storage/**`, `src/hooks/**`, `src/engine/**` — *Losing an area glob turns its share of the suite back into global average, which is exactly how one area’s gains pay for another’s gaps.*
-- `vitest.config.ts` must contain `statements: 66`, `branches: 57`, `functions: 56`, `lines: 68` — *The global numbers are pinned here, once, by the newest entry to raise them: an older entry that also pinned them would break on every raise and train the next hand to edit history instead of reading it.*
+- `vitest.config.ts` must contain `statements: 67`, `branches: 57`, `functions: 56`, `lines: 68` — *The global numbers are pinned here, once, by the newest entry to raise them: an older entry that also pinned them would break on every raise and train the next hand to edit history instead of reading it.*
 
 **Restoration Playbook if Overwritten:**
 1. Measure from a full `npm run verify:coverage`, never from a filtered run: a single area looks far better than the suite it belongs to, and the floors are suite-wide.
@@ -3922,3 +3922,17 @@ Status:     active
 2. `MODULES.md` is generated — run `npx tsx scripts/list-modules.ts --write`; `npm run verify:modules` fails on a hand edit.
 3. `EXTRACTION_INVENTORY.md` is hand-kept: after adding a source file, list it in its section and update the heading count, or the classification stops being 100%.
 4. The numbers themselves live in `scripts/chunk-budget.json`, `vitest.config.ts` and the registry entries; this page explains what they mean, so do not duplicate the values.
+
+## 2026-11-28 — Cover the HerdBoss JSON Collections and Every Table Family
+Why:        `herdBossImporter.ts` is 2,530 lines and the largest uncovered file in `src/domain` (354 uncovered statements). The row that sent me here promised an “XLSX worksheet branch”, but this importer never parses a workbook — binary spreadsheets are refused with a message pointing at the universal importer — so nobody had ever driven the JSON collection path or the classifier’s non-animal families. A breeder exporting JSON, or any export with a weights, breedings, treatments, notes, shows, photos or cages table, was running untested code on the one path that merges into live barn data.
+Changed:    `src/domain/__tests__/herdBossImporterTables.test.ts`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/__tests__/herdBossImporterTables.test.ts` must contain `media_manifest`, `treatments_care`, `cages_groups`, `1995806` — *The three classifier families and the pounds heuristic are what this suite exists to pin; without them the JSON path is back to being asserted only by a smoke import.*
+
+**Restoration Playbook if Overwritten:**
+1. Probe before asserting: the importer reads a bare `Weight` as pounds and only honours a unit when the cell carries one (`4400 g`, `9.7 lb`). A plausible-looking gram fixture is how a wrong expectation gets written into a suite.
+2. The file name and the headers both vote in `classifyHerdBossTable`: `animals.csv` with a `Name` column is animals even if it also has `Cage`, while the same bytes named `cages.csv` classify as `cages_groups`. Name the fixture for the family you mean.
+3. The JSON path splits an object into one table per array property and stringifies any object-valued cell, so a nested `Notes` becomes text, not a dropped column.
+4. Do not add an “xlsx” case here: this importer refuses binary spreadsheets by design and points at the universal importer; workbook parsing would belong to that importer’s suite.

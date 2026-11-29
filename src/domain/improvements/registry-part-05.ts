@@ -6534,7 +6534,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'vitest.config.ts',
-        requiredSubstrings: ['statements: 66', 'branches: 57', 'functions: 56', 'lines: 68'],
+        requiredSubstrings: ['statements: 67', 'branches: 57', 'functions: 56', 'lines: 68'],
         rationale:
           'The global numbers are pinned here, once, by the newest entry to raise them: an older entry that also pinned them would break on every raise and train the next hand to edit history instead of reading it.',
       },
@@ -6585,6 +6585,39 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       '`MODULES.md` is generated — run `npx tsx scripts/list-modules.ts --write`; `npm run verify:modules` fails on a hand edit.',
       '`EXTRACTION_INVENTORY.md` is hand-kept: after adding a source file, list it in its section and update the heading count, or the classification stops being 100%.',
       'The numbers themselves live in `scripts/chunk-budget.json`, `vitest.config.ts` and the registry entries; this page explains what they mean, so do not duplicate the values.',
+    ],
+  },
+  {
+    id: 'IMP-214',
+    title: 'Cover the HerdBoss JSON Collections and Every Table Family',
+    category: 'backup-safety',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      '`herdBossImporter.ts` is 2,530 lines and the largest uncovered file in `src/domain` (354 uncovered statements). The row that sent me here promised an “XLSX worksheet branch”, but this importer never parses a workbook — binary spreadsheets are refused with a message pointing at the universal importer — so nobody had ever driven the JSON collection path or the classifier\u2019s non-animal families. A breeder exporting JSON, or any export with a weights, breedings, treatments, notes, shows, photos or cages table, was running untested code on the one path that merges into live barn data.',
+    summary:
+      'Adds `herdBossImporterTables.test.ts` with 12 cases over the JSON path and the table families the CSV suite never reaches. One JSON export carrying seven collections proves the classifier picks `animals`, `weights`, `breedings`, `treatments_care`, `notes_tasks`, `shows` and `media_manifest`, and that the QA column report lists every table with its headers and unmapped columns. Then each family is followed to its output: an animal with object-valued `Notes` keeps that object as JSON text and gets sire/dam stubs with the resolved link count, weight rows become `Weight Check` care logs on the referenced animal, treatments become `Health / Vet` logs carrying `Dose:` and `Withdrawal:`, breedings carry both parent names plus the expected due date, notes stay journal entries instead of inventing a task, shows keep the placing in their notes, and a group table becomes one cage with capacity 10 and no phantom animals. Edge paths: a broken JSON body yields an empty preview and the guidance warning rather than a throw, a `.tsv` is read like a `.csv`, an unknown species (`Silver Fox`) gets a slugged profile while a preset (`Rabbit`) does not, and the weight heuristic is pinned — `4400 g` → 4,400, `9.7 lb` → 4,400, bare `4400` → 1,995,806 g (pounds). `herdBossImporter.ts` goes 52.16% → 70.27% statements (354 → 220 uncovered), 42.48% → 57.65% branches, 45.76% → 66.10% functions, 55.16% → 74.62% lines. On the full suite that is domain 86.06 → 86.90 statements and 88.45 → 89.35 lines, global 67.92 → 68.22, so the floors moved with it in the same commit: global statements 66 → 67, domain branches 70 → 71, functions 84 → 85 and lines 87 → 88. Components and the other areas stayed below their floors\u2019 next step and were left alone. Probing first caught one would-be false positive: my initial fixture used gram values in a bare `Weight` column, which the importer reads as pounds, so the asserted numbers are the importer\u2019s real contract rather than a guess.',
+    files: [
+      'src/domain/__tests__/herdBossImporterTables.test.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/domain/__tests__/herdBossImporterTables.test.ts',
+        requiredSubstrings: ['media_manifest', 'treatments_care', 'cages_groups', '1995806'],
+        rationale:
+          'The three classifier families and the pounds heuristic are what this suite exists to pin; without them the JSON path is back to being asserted only by a smoke import.',
+      },
+    ],
+    restorePlaybook: [
+      'Probe before asserting: the importer reads a bare `Weight` as pounds and only honours a unit when the cell carries one (`4400 g`, `9.7 lb`). A plausible-looking gram fixture is how a wrong expectation gets written into a suite.',
+      'The file name and the headers both vote in `classifyHerdBossTable`: `animals.csv` with a `Name` column is animals even if it also has `Cage`, while the same bytes named `cages.csv` classify as `cages_groups`. Name the fixture for the family you mean.',
+      'The JSON path splits an object into one table per array property and stringifies any object-valued cell, so a nested `Notes` becomes text, not a dropped column.',
+      'Do not add an “xlsx” case here: this importer refuses binary spreadsheets by design and points at the universal importer; workbook parsing would belong to that importer\u2019s suite.',
     ],
   },
 ];
