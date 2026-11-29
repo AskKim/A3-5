@@ -39,7 +39,7 @@ export default defineConfig({
         // 183-file run: domain 86.16/72.02/85.93/88.57, components 56.61/49.69/47.00/58.18,
         // storage 61.95/48.22/55.96/63.75, hooks 49.20/38.20/46.79/50.11, engine
         // 74.48/64.57/80.51/77.26.
-        'src/domain/**': { statements: 85, branches: 70, functions: 84, lines: 87 },
+        'src/domain/**': { statements: 86, branches: 71, functions: 85, lines: 88 },
         'src/components/**': { statements: 55, branches: 48, functions: 45, lines: 57 },
         'src/storage/**': { statements: 60, branches: 47, functions: 54, lines: 62 },
         'src/hooks/**': { statements: 48, branches: 37, functions: 45, lines: 49 },
