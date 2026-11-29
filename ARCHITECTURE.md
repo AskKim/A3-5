@@ -36,7 +36,7 @@ The codebase enforces strict dependency direction and domain isolation across `s
 ## 2. Cross-Platform & Pure Domain Guardrails
 
 1. **100% Pure TypeScript Domain Layer (`src/domain/`):**
-   - `models.ts`: Canonical entities (`BarnSettings`, `SpeciesProfile`, `Animal`, `CageLocation`, `BreedingRecord`, `BarnTask`, `CareLog`, `ShowEvent`) with globally unique `id` (UUID v4), ISO-8601 UTC `updatedAt` timestamps, per-species weight unit overrides (`lbs_oz`, `lbs`, `kg`, `grams`), and species-aware identifier labels.
+   - `models.ts`: Canonical entities (`WorkspaceSettings`, `SpeciesProfile`, `Animal`, `CageLocation`, `BreedingRecord`, `WorkspaceTask`, `CareLog`, `ShowEvent`) with globally unique `id` (UUID v4), ISO-8601 UTC `updatedAt` timestamps, per-species weight unit overrides (`lbs_oz`, `lbs`, `kg`, `grams`), and species-aware identifier labels.
    - `pedigreeCalculator.ts`: Recursive pedigree slot builder (3–8 gen), lazy Gen 4+ branch viewport helper (`buildPedigreeBranchViewport`), exact topological Wright COI / coancestry engine, depth-8 shared ancestor path contributions, pedigree completeness summaries, and cycle prevention.
    - `geneticsEngine.ts`: Multi-species coat color loci, allele inference, and Punnett test-breeding simulator across 11 predefined species plus custom-species fallback (flagged under development / incomplete via `ColorGeneticsNotice` and export notices pending domain-expert sign-off).
    - `taskMaster.ts`: Automated Master Task List chore cascading from configurable species milestone offsets, per-breed schedule overrides, and post-birth task recalculation.
@@ -47,7 +47,7 @@ The codebase enforces strict dependency direction and domain isolation across `s
    - **Zero Browser DOM Coupling:** Domain modules in `src/domain/` do not import from `src/storage/`, `src/hooks/`, `src/components/`, or `src/utils/`, so pure domain logic remains portable to React Native / Expo.
 
 2. **Pluggable Storage Adapter (`src/storage/`), Multi-Shell Contracts & Optional Client OAuth (`src/utils/`):**
-   - `storageAdapter.ts`: Defines the `BarnStorageAdapter` contract.
+   - `storageAdapter.ts`: Defines the `StorageAdapter` contract.
    - `webSqliteAdapter.ts`: Executes standard relational SQLite (`PEDIGREE_SQLITE_SCHEMA`) in the browser via `sql.js` WebAssembly and persists the unencrypted `.sqlite` binary inside IndexedDB (or an injected `IStorageAdapter` `backingStore` for native shells). The adapter is split by concern: `sqliteSchema.ts` (DDL, shared with the native wrappers), `sqliteIdbPersistence.ts` (persistence and quota recovery), `sqliteRowMappers.ts` (row → domain) and `sqliteRowWriters.ts` (domain → row).
    - **Native Apple & Desktop Shell Blueprints (`apple-wrapper/`, `ios-wrapper/`, `desktop-wrapper/`):** Define `WKScriptMessageHandler` (`WKWebView` native SQLite storage preventing 7-day WebKit ITP eviction) and Electron/Tauri IPC contracts routed through `@engine/bridge/*` and `NativeBridgeStorageAdapter`.
    - **Why SQLite-First Wins Cross-Platform:** The exact same `PEDIGREE_SQLITE_SCHEMA` SQL runs in native SQLite containers on Android/iOS/desktop, and users can export/sync a literal unencrypted `.sqlite` database file across devices via Google Drive, OneDrive, Dropbox, or Syncthing.

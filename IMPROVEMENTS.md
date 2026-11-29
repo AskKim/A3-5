@@ -23,7 +23,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (169 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (170 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -40,7 +40,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (233)
+## Logged Improvements (234)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -4302,3 +4302,18 @@ Status:     active
 1. Move the hook and the whole slice folder together, then the two store test files, and point the contract gate at the new path in the same change; the snapshot content is frozen.
 2. Rename the `BarnStore*` and `BarnHealth*` types with the file so no consumer annotates with a name that no longer exists.
 3. Registry pins, rationale keys and the module catalog follow the path; run `npm run regen:ledgers` and `npx tsx scripts/list-modules.ts --write` rather than editing generated files.
+
+## 2026-11-29 — Point the Architecture Docs at the Current Type and Adapter Names
+Why:        The rename is only finished if the documents a new contributor reads first describe the code that exists now; two of them still named types that no longer exist and one named an interface that never did.
+Changed:    `ARCHITECTURE.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `ARCHITECTURE.md` must contain ``models.ts`: Canonical entities (`WorkspaceSettings``, `Defines the `StorageAdapter` contract` — *These two lines are the first description of the domain models and the storage contract a contributor reads; a stale or invented type name sends them looking for a symbol that is not in the tree.*
+  - Forbidden regression: `BarnStorageAdapter`, `BarnSettings`
+- `EXTRACTION_INVENTORY.md` must contain `Alpha 2 `StorageAdapter` contract`, ``WorkspaceSnapshot`` — *The inventory is the extraction map; a contract name that does not exist makes the extraction read as if the storage boundary were already branded.*
+  - Forbidden regression: `BarnStorageAdapter`, `BarnDatabaseSnapshot`
+
+**Restoration Playbook if Overwritten:**
+1. Describe the interface that exists: `StorageAdapter` in `src/storage/storageAdapter.ts`. Never reintroduce `BarnStorageAdapter`; it was never a symbol in this tree.
+2. Keep the live docs on the current vocabulary (`WorkspaceSettings`, `WorkspaceSnapshot`, `WorkspaceTask`); `docs/archive/aistudio-exports/` is a historical record and stays as written.
