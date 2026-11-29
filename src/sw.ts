@@ -127,6 +127,13 @@ registerRoute(
 // the accepted cost is exact rather than assumed: a profile that never opened the panel throws
 // `Failed to fetch dynamically imported module: …/improvement-registry-*.js` on its first offline
 // open. No other screen was affected; every precached route rendered offline.
+//
+// Check D is not only a screenshot: Import / Export was driven offline with a real backup file. The
+// app's own 2.9 MB `.json` export (1,988 animals across 11 species) went back in through "Restore /
+// Replace" while `fetch` to an uncached URL was failing, the pre-restore inspector read every count
+// from that file (1,988 animals / 62 active / 11 breedings / 65 chores), Confirm & Replace wrote it
+// ("Restored 1988 animals & 0 photos from JSON backup.") with no failed requests, and the offline
+// reload afterwards listed the restored herd.
 registerRoute(
   ({ url }) =>
     url.origin === self.location.origin &&
