@@ -89,7 +89,7 @@ const expense = (overrides: Partial<JudgeExpense> & Pick<JudgeExpense, 'id'>): J
   ...overrides,
 });
 
-function buildBarn(overrides: {
+function buildWorkspace(overrides: {
   judgeAssignments?: JudgeAssignment[];
   judgeClubs?: JudgeClubContact[];
   judgeExpenses?: JudgeExpense[];
@@ -194,7 +194,7 @@ function renderJudge(
     enableJudgeNotebook?: boolean;
   } = {}
 ) {
-  const { activeData, snapshot, settings } = buildBarn(options);
+  const { activeData, snapshot, settings } = buildWorkspace(options);
   const spies = {
     onBackToHub: vi.fn(),
     onUpdateSettings: vi.fn(),

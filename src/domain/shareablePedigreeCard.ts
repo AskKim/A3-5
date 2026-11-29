@@ -307,7 +307,7 @@ export function generateShareablePedigreeCardHtml(
   <article class="card">
     <header class="top">
       <div class="brand">
-        ${safeLogo ? `<img class="logo" src="${safeLogo}" alt="${escapeSafeHtml(settings.workspaceName || 'Barn Logo')}" />` : ''}
+        ${safeLogo ? `<img class="logo" src="${safeLogo}" alt="${escapeSafeHtml(settings.workspaceName || 'Workspace Logo')}" />` : ''}
         <div>
           <div class="workspace-name">${escapeSafeHtml(settings.workspaceName || 'Pedigree')}</div>
           <div class="card-sub">Shareable ${depth}-Gen Pedigree Card${settings.breederName ? ` &middot; ${escapeSafeHtml(settings.breederName)}` : ''}</div>

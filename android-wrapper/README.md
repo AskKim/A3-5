@@ -48,3 +48,12 @@ Without that toolchain you can still:
 - run `npm run verify:android` for the static gate, and
 - trigger the real APK build remotely: `node scripts/android-build-remote.mjs --ref main` (needs a
   `GH_TOKEN` with `actions:write`), or `gh workflow run build-android-apk.yml`.
+
+## Release signing
+
+`assembleRelease` signs with the keystore supplied through `ANDROID_KEYSTORE_PATH`,
+`ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`. When none of them
+are present — the normal case for a local build and for CI without the `ANDROID_KEYSTORE_BASE64`
+secret — the release build falls back to the debug signing key so the APK still installs for
+sideload testing. An unsigned APK is rejected by Android, so the fallback is deliberate; the
+Build Android APK workflow warns when it is used and verifies both APKs with `apksigner`.

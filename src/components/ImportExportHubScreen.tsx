@@ -94,9 +94,9 @@ import {
   isSameSpecies,
 } from '../domain/models';
 import {
-  exportBarnBackupJson,
+  exportWorkspaceBackupJson,
   formatTimestampedBackupSlug,
-  generateBarnBackupJsonChunks,
+  generateWorkspaceBackupJsonChunks,
 } from '../domain/syncAndExports';
 import type { SyncConflictEntry, SyncOperation } from '../domain/syncOutbox';
 import {
@@ -476,7 +476,7 @@ export function ImportExportHubScreen({
         const stampSlug = formatTimestampedBackupSlug();
         const baseFilename = `pedigree-full-backup-${stampSlug}.json`;
         if (encryptBackupExport) {
-          const rawJson = exportBarnBackupJson(exportSnapshot);
+          const rawJson = exportWorkspaceBackupJson(exportSnapshot);
           const filename = `pedigree-full-backup-${stampSlug}-encrypted.json`;
           const outputJson = JSON.stringify(
             await encryptTextWithPassphrase(rawJson, backupExportPassphrase, {
@@ -494,7 +494,7 @@ export function ImportExportHubScreen({
         } else {
           await downloadTextChunks(
             baseFilename,
-            generateBarnBackupJsonChunks(exportSnapshot),
+            generateWorkspaceBackupJsonChunks(exportSnapshot),
             'application/json'
           );
           void recordBackupExport('json', baseFilename);
@@ -534,7 +534,7 @@ export function ImportExportHubScreen({
         const stampSlug = formatTimestampedBackupSlug();
         const baseFilename = `pedigree-records-only-${stampSlug}.json`;
         if (encryptBackupExport) {
-          const rawJson = exportBarnBackupJson(lightSnapshot);
+          const rawJson = exportWorkspaceBackupJson(lightSnapshot);
           const filename = `pedigree-records-only-${stampSlug}-encrypted.json`;
           const outputJson = JSON.stringify(
             await encryptTextWithPassphrase(rawJson, backupExportPassphrase, {
@@ -552,7 +552,7 @@ export function ImportExportHubScreen({
         } else {
           await downloadTextChunks(
             baseFilename,
-            generateBarnBackupJsonChunks(lightSnapshot),
+            generateWorkspaceBackupJsonChunks(lightSnapshot),
             'application/json'
           );
           void recordBackupExport('json', baseFilename);
@@ -1069,7 +1069,7 @@ export function ImportExportHubScreen({
       const resumed = await resumePersistedDirectorySyncIfGranted({
         deviceId: ctx.deviceId,
         localOperations: ctx.syncOperations,
-        masterBackupJson: exportBarnBackupJson(exportSnapshot),
+        masterBackupJson: exportWorkspaceBackupJson(exportSnapshot),
         passphrase: activePass,
       });
       if (!resumed.resumed) {
@@ -1169,7 +1169,7 @@ export function ImportExportHubScreen({
         const res = await syncWithPickedDirectory({
           deviceId,
           localOperations: syncOperations,
-          masterBackupJson: exportBarnBackupJson(exportSnapshot),
+          masterBackupJson: exportWorkspaceBackupJson(exportSnapshot),
           passphrase: encryptOutgoingSync ? syncPassphrase : undefined,
         });
         if (res.incomingOps.length > 0) {
@@ -1296,7 +1296,7 @@ export function ImportExportHubScreen({
               Import / Export Hub
             </h1>
             <p className="text-xs sm:text-sm text-[var(--workspace-muted)] leading-relaxed">
-              Collaborate across multiple devices with zero-cloud sync, safeguard your barn with
+              Collaborate across multiple devices with zero-cloud sync, safeguard your workspace with
               redundant system backups, restore or import pedigree files, and export open formats.
             </p>
           </div>
@@ -1319,7 +1319,7 @@ export function ImportExportHubScreen({
             >
               <ArrowLeft className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <Settings className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-              <span>Barn Settings</span>
+              <span>Workspace Settings</span>
             </button>
           </div>
         </div>
@@ -1327,7 +1327,7 @@ export function ImportExportHubScreen({
         {/* Live Telemetry Summary Strip */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
           <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-            <div className="text-[11px] text-[var(--workspace-muted)]">Barn Records</div>
+            <div className="text-[11px] text-[var(--workspace-muted)]">Workspace Records</div>
             <div className="font-mono font-semibold tabular-nums mt-0.5 truncate">
               {snapshot.animals.length} animals · {snapshot.breedings.length} breedings
             </div>
@@ -1441,7 +1441,7 @@ export function ImportExportHubScreen({
                 Sync / Multi-Device
               </h2>
               <p className="text-sm leading-relaxed text-[var(--workspace-ink)]/90">
-                Keep your barn records up to date across multiple phones, tablets, and computers—built
+                Keep your workspace records up to date across multiple phones, tablets, and computers—built
                 for both additional farm workers and family members helping with daily care. Field
                 edits merge cleanly without overwriting another person&apos;s changes on a different
                 field of the same animal.
@@ -1516,7 +1516,7 @@ export function ImportExportHubScreen({
                       type={showSyncPassphrase ? 'text' : 'password'}
                       value={syncPassphrase}
                       onChange={(e) => setSyncPassphrase(e.target.value)}
-                      placeholder="Shared barn passphrase (min 4 chars — never saved)"
+                      placeholder="Shared workspace passphrase (min 4 chars — never saved)"
                       autoComplete="off"
                       className="flex-1 min-w-0 min-h-[44px] sm:min-h-[40px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs sm:text-sm"
                     />
@@ -2499,8 +2499,8 @@ export function ImportExportHubScreen({
                         {pendingRestoreInspection.inspection.workspaceName} · Mode:{' '}
                         <strong className="text-[var(--workspace-ink)]">
                           {pendingRestoreInspection.mode === 'replace'
-                            ? 'Replace Current Barn'
-                            : 'Merge Into Current Barn'}
+                            ? 'Replace Current Workspace'
+                            : 'Merge Into Current Workspace'}
                         </strong>
                         {pendingRestoreInspection.inspection.isPhotosOnly
                           ? ' · Photos-Only Archive'
@@ -2579,7 +2579,7 @@ export function ImportExportHubScreen({
                           Replace Impact Summary
                         </div>
                         <p className="text-[var(--workspace-muted)]">
-                          Current barn (
+                          Current workspace (
                           {pendingRestoreInspection.inspection.replaceImpact.currentAnimalCount}{' '}
                           animals) &rarr; Incoming (
                           {pendingRestoreInspection.inspection.animalCount} animals, net{' '}
@@ -2597,7 +2597,7 @@ export function ImportExportHubScreen({
                               existing local animal(s) are not in this backup.
                             </strong>
                           )}{' '}
-                          A safety backup of your current barn is saved first.
+                          A safety backup of your current workspace is saved first.
                         </p>
                       </div>
                     )}
@@ -2644,8 +2644,8 @@ export function ImportExportHubScreen({
                       {restoreCommitLock.isSubmitting
                         ? 'Applying Restore...'
                         : pendingRestoreInspection.mode === 'replace'
-                        ? 'Confirm & Replace Barn Data'
-                        : 'Confirm & Merge Into Barn'}
+                        ? 'Confirm & Replace Workspace Data'
+                        : 'Confirm & Merge Into Workspace'}
                     </button>
                     <button
                       type="button"

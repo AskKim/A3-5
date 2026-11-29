@@ -1383,7 +1383,7 @@ export function AnimalEditorModal({
                   Archived / Non-Active (Retain for Pedigrees Only)
                 </strong>
                 <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
-                  Moves this animal out of the active herd and active barn chores while keeping its
+                  Moves this animal out of the active herd and active chores while keeping its
                   lineage available when linking pedigrees.
                 </span>
               </span>
@@ -2325,7 +2325,7 @@ export function AnimalEditorModal({
               htmlFor={`${baseId}-notes`}
               className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
             >
-              Barn Notes
+              Animal Notes
             </label>
             <textarea
               id={`${baseId}-notes`}

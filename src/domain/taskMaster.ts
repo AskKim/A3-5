@@ -11,7 +11,7 @@
  * 100% pure TypeScript with zero browser DOM dependencies.
  *
  * Logging a single breeding event automatically calculates and generates downstream
- * barn chores (e.g., Day 14 Palpation, Day 28 Nestbox placement, Day 31 Kindling window,
+ * chores (e.g., Day 14 Palpation, Day 28 Nestbox placement, Day 31 Kindling window,
  * Day 42 Weaning, and Rebreed readiness) using the user-configurable offsets on `SpeciesProfile`.
  */
 

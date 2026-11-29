@@ -179,7 +179,7 @@ export interface ComparativeGrowthChartModel {
 }
 
 export const GROWTH_CHART_COLORS: ReadonlyArray<string> = [
-  '#2d5a3d', // Barn sage
+  '#2d5a3d', // Workspace sage
   '#b85d3b', // Terracotta
   '#2e5c78', // Slate blue
   '#8c6239', // Warm chestnut
@@ -873,10 +873,10 @@ export function buildAnimalGrowthSeries(params: {
 }
 
 /**
- * Computes a native Barn Cohort Benchmark curve by grouping actual weighed species observations
+ * Computes a native Cohort Benchmark curve by grouping actual weighed species observations
  * into 7-day age buckets (zero invented weights).
  */
-export function buildBarnCohortBenchmarkCurve(params: {
+export function buildWorkspaceCohortBenchmarkCurve(params: {
   animals: Animal[];
   careLogs: CareLog[];
   speciesName: string;
@@ -920,7 +920,7 @@ export function buildBarnCohortBenchmarkCurve(params: {
 
 /**
  * Builds the complete multi-animal Comparative Rate of Gain chart model on an age-in-days axis
- * with optional Target/Goal curve and Barn Cohort Benchmark overlays.
+ * with optional Target/Goal curve and Cohort Benchmark overlays.
  */
 export function buildComparativeGrowthChartModel(params: {
   animals: Animal[];
@@ -958,7 +958,7 @@ export function buildComparativeGrowthChartModel(params: {
   }
 
   const cohortCurve = includeCohortBenchmark
-    ? buildBarnCohortBenchmarkCurve({
+    ? buildWorkspaceCohortBenchmarkCurve({
         animals: speciesAnimals,
         careLogs,
         speciesName: speciesProfile.name,

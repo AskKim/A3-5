@@ -20,7 +20,7 @@ import { AsyncErrorToastHost } from '../AsyncErrorToastHost';
 const NOTICE: AsyncErrorNotice = {
   id: 'toast-1',
   title: 'Storage write failed',
-  detail: 'The barn snapshot could not be written.',
+  detail: 'The workspace snapshot could not be written.',
   timestampMs: 1_764_000_000_000,
   severity: 'error',
   sticky: true,

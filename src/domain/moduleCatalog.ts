@@ -15,7 +15,7 @@
  *      `src/hooks/`, `src/components/`, and app entry files)
  *
  *   Also exposes `verifyNoContentNamesInReusableModules()` so CI checks can verify no framework/feature/util
- *   filename embeds content-specific terminology (e.g., `barn`, `pedigree`, `animal`, `rabbit`).
+ *   filename embeds content-specific terminology (e.g., `workspace`, `pedigree`, `animal`, `rabbit`).
  *
  * CROSS-PLATFORM MIGRATION GUARDRAIL:
  *   100% pure TypeScript with zero browser DOM (`window`, `document`) or Node (`fs`, `path`) imports.
@@ -72,11 +72,11 @@ export const MODULE_SUBCATEGORY_LABELS: Record<ModuleSubCategory, string> = {
 };
 
 const CONTENT_FILENAME_TOKEN_REGEX =
-  /\b(barn|pedigree|animal|rabbit|herd|breed|breeding|livestock|litter|cage|wool|feed|judge|vet|show|flock|stud|hutch|kindling|tattooing?|eartag)\b/i;
+  /\b(workspace|pedigree|animal|rabbit|herd|breed|breeding|livestock|litter|cage|wool|feed|judge|vet|show|flock|stud|hutch|kindling|tattooing?|eartag)\b/i;
 
 const MODULE_SUMMARY_NOTES: Record<string, string> = {
   'src/hooks/useWorkspaceStore.ts':
-    'Content-specific Zustand/React barn state store orchestrating species isolation, breeding chore cascades, and persistence.',
+    'Content-specific Zustand/React workspace state store orchestrating species isolation, breeding chore cascades, and persistence.',
   'src/native/pedigreeBridge.ts':
     'Content-specific native Android/iOS WebView container bridge (`pedigreeNative`), consumed via `@engine/bridge` contracts.',
   'src/app/pedigreeAppWiring.ts':

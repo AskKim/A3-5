@@ -44,7 +44,7 @@ import {
   nowIsoUtc,
   PREDEFINED_SPECIES_PRESETS,
 } from './models';
-import { parseBarnBackupJson } from './syncAndExports';
+import { parseWorkspaceBackupJson } from './syncAndExports';
 
 export {
   APP_SCHEMA_BUILD_TAG,
@@ -166,7 +166,7 @@ export interface ArchivedHerdIndexEntry {
   animals: ArchivedAnimalSummary[];
 }
 
-/** Decoded archive bundle ready to merge back into the barn. */
+/** Decoded archive bundle ready to merge back into the workspace. */
 export interface UnpackedArchivedHerdBundle {
   archiveKey: string;
   createdAtIso: string;
@@ -601,7 +601,7 @@ export function migrateAndValidateBackupEnvelope(
       }
     }
 
-    const migratedSnapshot = parseBarnBackupJson(rawSnapshotJson, fallbackSettings);
+    const migratedSnapshot = parseWorkspaceBackupJson(rawSnapshotJson, fallbackSettings);
     return {
       snapshot: migratedSnapshot,
       schemaVersion: CURRENT_BACKUP_SCHEMA_VERSION,
@@ -615,7 +615,7 @@ export function migrateAndValidateBackupEnvelope(
 
   // Legacy or direct `pedigree-backup` / raw `WorkspaceSnapshot` JSON
   const snapshotJson = typeof rawInput === 'string' ? rawInput : JSON.stringify(record);
-  const migratedSnapshot = parseBarnBackupJson(snapshotJson, fallbackSettings);
+  const migratedSnapshot = parseWorkspaceBackupJson(snapshotJson, fallbackSettings);
 
   return {
     snapshot: migratedSnapshot,
@@ -649,7 +649,7 @@ export function buildExportCanaryProbe(snapshot: WorkspaceSnapshot): ExportCanar
   const sample = (snapshot.animals || []).slice(0, 12);
   const sampleAnimalIds = sample.map((a) => a.id);
   const sampleAnimalNames = sample.map((a) => a.name);
-  const workspaceName = snapshot.settings?.workspaceName || 'My Barn';
+  const workspaceName = snapshot.settings?.workspaceName || 'My Workspace';
   const animalCount = (snapshot.animals || []).length;
   const speciesCount = (snapshot.speciesProfiles || []).length;
   const bodyToHash = JSON.stringify({
@@ -1053,7 +1053,7 @@ export function extractArchiveIndexMetadataOnly(
 
   const ts = nowIsoUtc();
   const fallback = buildEmptyFallbackSettings();
-  const normalizedSnap = parseBarnBackupJson(
+  const normalizedSnap = parseWorkspaceBackupJson(
     JSON.stringify({
       format: 'pedigree-backup',
       version: 5,
@@ -1172,7 +1172,7 @@ export function unpackArchivedAnimalBundle(
   }
 
   // Re-normalize animals & care logs through existing pure parser
-  const normalizedSnap = parseBarnBackupJson(
+  const normalizedSnap = parseWorkspaceBackupJson(
     JSON.stringify({
       format: 'pedigree-backup',
       version: 5,

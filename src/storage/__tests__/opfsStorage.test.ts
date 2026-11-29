@@ -266,7 +266,7 @@ describe('opfsStorage Backup Vault retention, monthly scheduling & recovery dump
     const snap = buildFullPredefinedSampleSnapshot();
 
     const meta = await dumpRawRecordsToOpfsRecoveryBackup({
-      sourceDbName: 'pedigree-barn-db',
+      sourceDbName: 'pedigree-workspace-db',
       reason: 'Simulated VersionError rescue',
       salvagedSnapshot: snap,
     });
@@ -316,7 +316,7 @@ describe('opfsStorage Archived Herds, Wiped-Storage Detection & Export Canary', 
     snap.animals.push({
       ...snap.animals[0],
       id: 'user-custom-animal-1',
-      name: 'Barn Champion',
+      name: 'Workspace Champion',
       tattoo: 'BC1',
     });
     markPriorUseSentinelFromSnapshot(snap);
@@ -578,81 +578,6 @@ describe('opfsStorage Phase B: Tier 1/2 caps, pre-prune sync offload, mixed .vau
     expect(afterFlushList.filter((b) => b.kind === 'manual')).toHaveLength(tier1Policy.manualCap);
     const archiveDirNode = syncMock.rootNode.dirs.get('pedigree-vault-archive');
     expect(archiveDirNode!.files.size).toBe(tier1Policy.manualCap + 2);
-  });
-
-  it('migrates legacy pedigree.backupSinkMeta.v1 localStorage key and backup_sink_folder IDB handle transparently', async () => {
-    const lsStore = installLocalStorageShim();
-    lsStore.set(
-      'pedigree.backupSinkMeta.v1',
-      JSON.stringify({
-        folderName: 'Legacy Sync Drive',
-        configuredAtIso: '2025-01-02T03:04:05.000Z',
-        lastPushFileName: 'old-vault.vault.zip',
-        lastPushAtIso: '2025-01-03T04:05:06.000Z',
-      })
-    );
-
-    const handlesMap = new Map<string, any>([
-      [
-        'backup_sink_folder',
-        {
-          key: 'backup_sink_folder',
-          folderName: 'Legacy Sync Drive',
-          configuredAtIso: '2025-01-02T03:04:05.000Z',
-          handle: {
-            kind: 'directory',
-            name: 'Legacy Sync Drive',
-            queryPermission: async () => 'granted',
-            requestPermission: async () => 'granted',
-          },
-        },
-      ],
-    ]);
-
-    vi.stubGlobal('window', {
-      showDirectoryPicker: async () => {
-        throw new Error('Not called during status read');
-      },
-    });
-    vi.stubGlobal('indexedDB', {
-      open() {
-        const req: any = { result: null, error: null };
-        queueMicrotask(() => {
-          req.result = {
-            close() {},
-            transaction() {
-              const tx: any = {
-                onabort: null,
-                objectStore() {
-                  return {
-                    get(k: string) {
-                      const gReq: any = { result: undefined, onsuccess: null, onerror: null };
-                      queueMicrotask(() => {
-                        gReq.result = handlesMap.get(k);
-                        gReq.onsuccess?.();
-                      });
-                      return gReq;
-                    },
-                  };
-                },
-              };
-              return tx;
-            },
-          };
-          req.onsuccess?.();
-        });
-        return req;
-      },
-    });
-
-    const status = await getPersistedBackupSyncStatus();
-    expect(status.supported).toBe(true);
-    expect(status.configured).toBe(true);
-    expect(status.folderName).toBe('Legacy Sync Drive');
-    expect(status.permissionState).toBe('granted');
-    expect(status.lastPushFileName).toBe('old-vault.vault.zip');
-    expect(lsStore.has('pedigree.backupSyncMeta.v1')).toBe(true);
-    expect(lsStore.has('pedigree.backupSinkMeta.v1')).toBe(false);
   });
 
   it('self-heals vault-index.json across mixed .vault.zip and legacy .json files and caps recovery_dump entries', async () => {

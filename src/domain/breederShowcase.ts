@@ -87,7 +87,7 @@ export interface BreederShowcaseOptions {
   includeQrCode?: boolean;
   /** Layout mode: interactive cards + printable stock sheet, or compact stock sheet only. */
   layoutMode?: BreederShowcaseLayoutMode;
-  /** Print accent palette preset (defaults to classic_sage inheriting custom barn colors). */
+  /** Print accent palette preset (defaults to classic_sage inheriting custom workspace colors). */
   colorPreset?: PedigreeColorPresetId;
   /** Calendar date YYYY-MM-DD override for deterministic output & withdrawal checks. */
   todayIso?: string;
@@ -256,7 +256,7 @@ export function buildBreederShowcaseResult(
     settings.customColors
   );
   const currencyCode = normalizeCurrencyCode(settings.currencyCode, 'USD');
-  const workspaceTitle = sanitizeSingleLineText(settings.workspaceName, 160) || 'The Free Pedigree Project Barn';
+  const workspaceTitle = sanitizeSingleLineText(settings.workspaceName, 160) || 'The Free Pedigree Project';
   const breederDisplay = sanitizeSingleLineText(settings.breederName, 160);
   const safeLogo = sanitizeSafeRasterImageDataUrl(settings.breederLogoDataUrl);
 
@@ -536,7 +536,7 @@ export function buildBreederShowcaseResult(
             <div class="card-titles">
               <div class="eyebrow">${escapeSafeHtml(a.species)}${a.tattoo ? ` &middot; <span class="mono">#${escapeSafeHtml(a.tattoo)}</span>` : ''}</div>
               <h2 class="animal-name">${escapeSafeHtml(a.name)}</h2>
-              <div class="breed-line">${escapeSafeHtml(entry.breedVariety || 'Purebred / Barn Stock')}</div>
+              <div class="breed-line">${escapeSafeHtml(entry.breedVariety || 'Purebred / Stock')}</div>
             </div>
             <div class="price-col">
               <div class="price-tag">${escapeSafeHtml(entry.priceText)}</div>
@@ -865,7 +865,7 @@ export function buildBreederShowcaseResult(
       </div>
       ${
         qrSvg
-          ? `<div class="header-right"><div class="qr-wrap" data-qr-url="${escapeSafeHtml(qrUrl)}">${qrSvg}<div class="qr-label">Barn Info</div></div></div>`
+          ? `<div class="header-right"><div class="qr-wrap" data-qr-url="${escapeSafeHtml(qrUrl)}">${qrSvg}<div class="qr-label">Details</div></div></div>`
           : ''
       }
     </header>

@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Spots the case where the browser has cleared the app data, and offers recovery instead of pretending the barn is empty.
+ * PART 1 — FOR HUMANS: Spots the case where the browser has cleared the app data, and offers recovery instead of pretending the workspace is empty.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Wiped Browser Storage Detection & Recovery Dialog (`WipedStorageRecoveryModal`).
@@ -77,8 +77,8 @@ export function WipedStorageRecoveryModal({
   );
   const isCorruptedSqlite =
     context.reason === 'corrupted_sqlite' || Boolean(context.corruptionError);
-  const priorBarnName =
-    context.sentinel?.workspaceName || latest?.workspaceName || 'Your Barn';
+  const priorWorkspaceName =
+    context.sentinel?.workspaceName || latest?.workspaceName || 'Your Workspace';
   const priorAnimalCount =
     context.sentinel?.animalCount ??
     latest?.animalCount ??
@@ -209,7 +209,7 @@ export function WipedStorageRecoveryModal({
               ) : (
                 <>
                   The primary local database appears empty, but evidence of prior use was detected
-                  for <strong className="text-[var(--workspace-ink)]">{priorBarnName}</strong>
+                  for <strong className="text-[var(--workspace-ink)]">{priorWorkspaceName}</strong>
                   {priorAnimalCount > 0 ? ` (${priorAnimalCount} prior records)` : ''}. Sample
                   herds were paused so nothing is overwritten.
                 </>

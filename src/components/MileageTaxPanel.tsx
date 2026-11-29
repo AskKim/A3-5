@@ -218,7 +218,7 @@ export function MileageTaxPanel({
     if (!printOpen) return '';
     return generateAnnualMileageTaxHtml({
       logs: mileageLogs,
-      workspaceName: settings.workspaceName || 'Pedigree Barn',
+      workspaceName: settings.workspaceName || 'Workspace',
       breederName: settings.breederName || '',
       speciesName: speciesProfile.name,
       yearLabel: yearFilter === 'all' ? 'All Years' : yearFilter,
@@ -787,7 +787,7 @@ export function MileageTaxPanel({
                 <input
                   id={`${baseId}-origin`}
                   type="text"
-                  placeholder="Home Barn"
+                  placeholder="Home Facility"
                   value={form.origin}
                   onChange={(e) => setForm((p) => ({ ...p, origin: e.target.value }))}
                   className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"

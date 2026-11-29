@@ -90,7 +90,7 @@ describe('Alpha 3 Modular Boundary & Integration Verification', () => {
 
   it('enforces one-way layer imports, zero cross-feature imports, and zero domain terms across @engine primitives/storage/bridge and all @features/*', () => {
     const forbiddenDomainTerms =
-      /\b(pedigree|livestock|animal|rabbit|goat|sheep|cattle|herd|litter|tattoo|eartag|ear_tag|sire|dam|buck|doe|barn)\b/i;
+      /\b(pedigree|livestock|animal|rabbit|goat|sheep|cattle|herd|litter|tattoo|eartag|ear_tag|sire|dam|buck|doe|workspace)\b/i;
 
     const featureDirs = getFeatureDirectories();
     expect(featureDirs).toEqual(
@@ -348,14 +348,9 @@ describe('Alpha 3 Modular Boundary & Integration Verification', () => {
     const tampered = { ...bundle, checksumHex: '0000000000000000' };
     await expect(restorePortableStorageBundle(target, tampered)).rejects.toThrow(/checksum/i);
 
-    const legacyTarget = new MemoryStorageAdapter();
-    await legacyTarget.initialize();
-    const restoredLegacy = await restorePortableStorageBundle(legacyTarget, {
-      ...bundle,
-      format: 'core-storage-bundle',
-    });
-    expect(restoredLegacy.restoredCount).toBe(2);
-    expect(await legacyTarget.getItem('alpha:text')).toBe('hello-sqlite');
+    await expect(
+      restorePortableStorageBundle(target, { ...bundle, format: 'core-storage-bundle' } as never)
+    ).rejects.toThrow(/format/i);
     await sqlite.close();
   });
 

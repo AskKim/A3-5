@@ -56,7 +56,7 @@ export type ArchiveWorkerRequest = (
       snapshot: WorkspaceSnapshot;
       filterSpecies?: string;
       extraMeta?: {
-        backupScope?: 'barn' | 'species';
+        backupScope?: 'workspace' | 'species';
         backupReason?: SpeciesBackupReason;
         targetSpecies?: string;
       };
@@ -67,7 +67,7 @@ export type ArchiveWorkerRequest = (
       snapshot: WorkspaceSnapshot;
       filterSpecies?: string;
       extraMeta?: {
-        backupScope?: 'barn' | 'species';
+        backupScope?: 'workspace' | 'species';
         backupReason?: SpeciesBackupReason;
         targetSpecies?: string;
       };

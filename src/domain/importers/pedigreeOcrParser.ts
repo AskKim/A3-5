@@ -419,7 +419,7 @@ function isBoilerplatePedigreeLine(line: string): boolean {
   if (!s) return true;
   if (/^[_=\-|*•·.]{2,}$/.test(s)) return true;
   if (
-    /^(?:pedigree(?:\s+certificate)?|certificate\s+of\s+pedigree|official\s+(?:\d+-generation\s+)?pedigree(?:\s*\(.*\))?|parents\s*(?:\(gen\s*1\))?|grandparents\s*(?:\(gen\s*2\))?|great[- ]?grandparents\s*(?:\(gen\s*3\))?|gen(?:eration)?\s*[1-8]|page\s*\d+(?:\s*of\s*\d+)?|community\s+pedigree|arba\s+pedigree|i\s+hereby\s+certify\b.*|breeder\s+signature\s*:.*|notice\s*:\s*color\s+genetics\b.*|printed\s+\d{4}.*|wright\s+coi\s*:.*)$/i.test(
+    /^(?:pedigree(?:\s+certificate)?|certificate\s+of\s+pedigree|official\s+(?:\d+-generation\s+)?pedigree(?:\s*\(.*\))?|parents\s*(?:\(gen\s*1\))?|grandparents\s*(?:\(gen\s*2\))?|great[- ]?grandparents\s*(?:\(gen\s*3\))?|gen(?:eration)?\s*[1-8]|page\s*\d+(?:\s*of\s*\d+)?|arba\s+pedigree|i\s+hereby\s+certify\b.*|breeder\s+signature\s*:.*|notice\s*:\s*color\s+genetics\b.*|printed\s+\d{4}.*|wright\s+coi\s*:.*)$/i.test(
       s
     )
   ) {
@@ -710,7 +710,7 @@ export function parsePedigreeSlotLines(
     }
   }
 
-  // Extract trailing parenthetical tattoo if embedded in name, e.g. "Oakridge Barnaby (OR-101)"
+  // Extract trailing parenthetical tattoo if embedded in name, e.g. "Oakridge Bramble (OR-101)"
   const parenTag = name.match(/^(.+?)\s*\(([A-Za-z0-9#-]{2,20})\)\s*$/);
   if (parenTag) {
     const tagInsideParens = parenTag[2].trim();
@@ -1267,7 +1267,7 @@ export function parsePedigreeOcrResult(
 
 /**
  * Converts reviewed/edited OCR pedigree slot drafts directly into a standard `PlatformImportPreview`
- * with deterministic IDs, 3-generation parent linking, preexisting barn animal matching,
+ * with deterministic IDs, 3-generation parent linking, preexisting workspace animal matching,
  * and per-field contradiction checks for the Import Review Queue.
  */
 export function buildPlatformImportPreviewFromOcrDrafts(params: {

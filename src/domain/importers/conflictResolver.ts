@@ -12,7 +12,7 @@
  * 100% pure TypeScript with zero browser DOM (`window`, `document`) dependencies.
  *
  * Responsibilities:
- * 1. Matches incoming imported animal rows against preexisting barn animals within the SAME species
+ * 1. Matches incoming imported animal rows against preexisting workspace animals within the SAME species
  *    (by exact ID, Registration #, Tag/Tattoo, or Name + Birth Date).
  * 2. Distinguishes harmless blank-field enrichments from genuine data contradictions.
  * 3. Applies user-selected per-field resolutions (`'existing' | 'incoming' | 'combine'`) while
@@ -219,7 +219,7 @@ function isSameParentAnimal(
 }
 
 /**
- * Compares an existing barn `Animal` and an incoming imported `Animal` (with the same `id`),
+ * Compares an existing workspace `Animal` and an incoming imported `Animal` (with the same `id`),
  * returning all fields where BOTH sides have non-empty values that genuinely contradict.
  */
 export function buildAnimalContradictions(
@@ -597,7 +597,7 @@ export function resolveAnimalsWithConflictChoices(
     };
   });
 
-  // Final cycle-safety pass across combined barn + imported herd per species
+  // Final cycle-safety pass across combined workspace + imported herd per species
   const combinedAnimals = new Map<string, Animal>();
   for (const a of existingSnapshot.animals) combinedAnimals.set(a.id, a);
   for (const a of resolvedList) combinedAnimals.set(a.id, a);

@@ -189,7 +189,7 @@ describe('AnimalEditorModal listing and identity', () => {
     fireEvent.change(screen.getByLabelText('Variety / Color'), { target: { value: 'Broken' } });
     fireEvent.change(screen.getByLabelText('Breeder'), { target: { value: 'Meadowbrook' } });
     fireEvent.change(screen.getByLabelText('Owner'), { target: { value: 'Kim' } });
-    fireEvent.change(screen.getByLabelText('Barn Notes'), { target: { value: 'Calm' } });
+    fireEvent.change(screen.getByLabelText('Animal Notes'), { target: { value: 'Calm' } });
     fireEvent.change(screen.getByLabelText(/^Sire \(/), { target: { value: 'a-buck' } });
     fireEvent.change(screen.getByLabelText(/^Dam \(/), { target: { value: 'a-doe' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));

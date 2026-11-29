@@ -11,9 +11,9 @@ Excludes `*.test.ts*` and `__tests__/` files.
   - Non-Content Features (`src/features/`): 20
   - Reusable Utilities (`src/utils/`): 12
 - **Content-Specific Modules:** 242 (78.8%)
-  - Domain Engines (`src/domain/`): 90
+  - Domain Engines (`src/domain/`): 91
   - App Composition & Configs (`src/app/`): 31
-  - Storage Adapters & Workers (`src/storage/`): 31
+  - Storage Adapters & Workers (`src/storage/`): 30
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 32
   - UI Screens & Modals (`src/components/`): 53
@@ -118,7 +118,7 @@ npx tsx scripts/list-modules.ts --check
 
 ## 2. Content-Specific Modules (242)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (90)
+### Domain Engines & Compatibility Facades (`src/domain/`) (91)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -180,6 +180,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/milestones.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/models.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/moduleCatalog.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/namingPolicy.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/p2pSyncProtocol.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pairingMatrix.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pdfExporter.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -249,7 +250,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/app/ports/weatherForecast.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ports/webSqliteMaintenance.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 
-### Content-Bound Storage Adapters & Workers (`src/storage/`) (31)
+### Content-Bound Storage Adapters & Workers (`src/storage/`) (30)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -260,7 +261,6 @@ npx tsx scripts/list-modules.ts --check
 | `src/storage/crashLogger.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/deviceCapabilityDetector.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/feedTagOcr.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
-| `src/storage/indexedDbMigration.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/localSyncChannels.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/offThreadWorkerClient.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/opfsStorage.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
@@ -295,7 +295,7 @@ npx tsx scripts/list-modules.ts --check
 
 | Module Path | Purpose / Notes |
 | --- | --- |
-| `src/hooks/useWorkspaceStore.ts` | Content-specific Zustand/React barn state store orchestrating species isolation, breeding chore cascades, and persistence. |
+| `src/hooks/useWorkspaceStore.ts` | Content-specific Zustand/React workspace state store orchestrating species isolation, breeding chore cascades, and persistence. |
 | `src/hooks/workspaceStore/backupImportController.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/backupReminder.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/entityCrudController.ts` | Content-specific application state hook. |

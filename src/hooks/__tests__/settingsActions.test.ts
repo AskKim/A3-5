@@ -62,7 +62,7 @@ describe('updateSettingsInternalAction', () => {
     expect((h.recordOutboxOps.mock.calls[0] as unknown as [unknown[]])[0].length).toBeGreaterThan(0);
     expect(h.deps.snapshotRef.current?.settings.defaultSpecies).toBe('Sheep');
     expect(h.renderUpdates).toHaveLength(1);
-    expect(h.notify).toHaveBeenCalledWith('Barn preferences saved locally.');
+    expect(h.notify).toHaveBeenCalledWith('Workspace preferences saved locally.');
   });
 
   it('stays quiet when the caller asks for silence', async () => {
@@ -96,7 +96,7 @@ describe('updateSettingsInternalAction', () => {
     await updateSettingsInternalAction(h.deps, { defaultSpecies: 'Sheep' });
 
     expect(h.reportPersistenceFailure).toHaveBeenCalledWith(
-      'save barn preferences',
+      'save workspace preferences',
       expect.any(Error)
     );
     expect(h.recordOutboxOps).not.toHaveBeenCalled();

@@ -173,7 +173,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         ],
       },
       {
-        // `bench` moved into the care-log slice with IMP-249; it must stay a dynamic import there.
+        // `bench` moved into the care-log slice with IMP-269; it must stay a dynamic import there.
         filePath: 'src/hooks/workspaceStore/useCareLogActions.ts',
         requiredSubstrings: ["import('../../domain/bench')"],
         rationale:
@@ -649,7 +649,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
       {
         filePath: 'src/storage/webSqliteAdapter.ts',
         requiredSubstrings: [
-          'SQLITE_SCHEMA_VERSION = 9',
+          'SQLITE_SCHEMA_VERSION = 10',
           'judge_clubs',
           'judge_assignments',
           'judge_expenses',

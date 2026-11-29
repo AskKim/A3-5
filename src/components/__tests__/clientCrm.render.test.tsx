@@ -12,7 +12,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ClientCrmScreen } from '../ClientCrmScreen';
 import type { ActiveSpeciesData } from '../../hooks/useWorkspaceStore';
 import type { WorkspaceSnapshot } from '../../domain/models';
-import { parseBarnBackupJson } from '../../domain/syncAndExports';
+import { parseWorkspaceBackupJson } from '../../domain/syncAndExports';
 import { makeAnimal, makeSettings, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 
 const TS = '2026-11-01T12:00:00.000Z';
@@ -90,7 +90,7 @@ function crmSnapshot(): WorkspaceSnapshot {
       },
     ],
   };
-  return parseBarnBackupJson(JSON.stringify(raw), makeSettings());
+  return parseWorkspaceBackupJson(JSON.stringify(raw), makeSettings());
 }
 
 function activeDataFrom(snapshot: WorkspaceSnapshot): ActiveSpeciesData {

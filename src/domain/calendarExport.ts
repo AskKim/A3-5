@@ -378,12 +378,12 @@ export function buildIcsCalendarForTasks(
     const taskDeepLink = buildTaskAppDeepLink(context?.appBaseUrl, task);
 
     const descParts = [
-      workspaceName ? `Barn: ${workspaceName}` : '',
+      workspaceName ? `Workspace: ${workspaceName}` : '',
       `Species: ${task.species}`,
       `Category: ${task.category}`,
       `Priority: ${task.priority}`,
       animalLine,
-      task.linkedBreedingId ? 'Source: Breeding milestone cascade' : 'Source: Manual barn chore',
+      task.linkedBreedingId ? 'Source: Breeding milestone cascade' : 'Source: Manual chore',
       taskDeepLink ? `Open Task in App: ${taskDeepLink}` : '',
     ].filter(Boolean);
 
@@ -409,7 +409,7 @@ export function buildIcsCalendarForTasks(
         lines.push(
           'BEGIN:VALARM',
           'ACTION:DISPLAY',
-          `DESCRIPTION:${escapeIcsText(`Barn Reminder: ${summaryText}`)}`,
+          `DESCRIPTION:${escapeIcsText(`Reminder: ${summaryText}`)}`,
           `TRIGGER:${formatIcsAlarmTrigger(offsetMins)}`,
           'END:VALARM'
         );
@@ -516,12 +516,12 @@ function buildTaskCalendarMetadata(
 
   const taskDeepLink = buildTaskAppDeepLink(context?.appBaseUrl, task);
   const descParts = [
-    workspaceName ? `Barn: ${workspaceName}` : '',
+    workspaceName ? `Workspace: ${workspaceName}` : '',
     `Species: ${task.species}`,
     `Category: ${task.category}`,
     `Priority: ${task.priority}`,
     animalLine,
-    task.linkedBreedingId ? 'Source: Breeding milestone cascade' : 'Source: Manual barn chore',
+    task.linkedBreedingId ? 'Source: Breeding milestone cascade' : 'Source: Manual chore',
     taskDeepLink ? `Open Task in App: ${taskDeepLink}` : '',
   ].filter(Boolean);
 

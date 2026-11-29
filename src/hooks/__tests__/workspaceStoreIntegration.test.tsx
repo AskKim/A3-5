@@ -16,7 +16,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { Animal } from '../../domain/models';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 import type { SyncOperation } from '../../domain/syncOutbox';
-import { exportBarnBackupJson } from '../../domain/syncAndExports';
+import { exportWorkspaceBackupJson } from '../../domain/syncAndExports';
 import { setOpfsRootResolverForTest } from '../../storage/opfsStorage';
 import { createInMemoryOpfsMock } from '../../storage/__tests__/support/inMemoryOpfs';
 import { useWorkspaceStore } from '../useWorkspaceStore';
@@ -45,7 +45,7 @@ async function booted(view: StoreView): Promise<void> {
   });
 }
 
-describe('barn store render loop', () => {
+describe('workspace store render loop', () => {
   it('saves an animal through the store and shows it in the derived species list', async () => {
     const { view } = renderStore();
     await booted(view);
@@ -78,7 +78,7 @@ describe('barn store render loop', () => {
     };
 
     await act(async () => {
-      await view.result.current.importJsonBackup(exportBarnBackupJson(restoredSnapshot), 'replace');
+      await view.result.current.importJsonBackup(exportWorkspaceBackupJson(restoredSnapshot), 'replace');
     });
 
     await waitFor(() =>
@@ -92,7 +92,7 @@ describe('barn store render loop', () => {
     ).toBe(restoredName);
   });
 
-  it('offloads an animal into the OPFS archive and reloads the stub-only barn', async () => {
+  it('offloads an animal into the OPFS archive and reloads the stub-only workspace', async () => {
     const mock = createInMemoryOpfsMock();
     setOpfsRootResolverForTest(async () => mock.rootHandle);
 
@@ -120,7 +120,7 @@ describe('barn store render loop', () => {
     );
     const after = view.result.current.snapshot!.animals.find((a) => a.id === target.id);
     if (result!.stubCount > 0) {
-      // A stub keeps the pedigree link but leaves the active barn.
+      // A stub keeps the pedigree link but leaves the active workspace.
       expect(after?.archived).toBe(true);
       expect(after?.status).not.toBe('Active');
     } else {

@@ -2,13 +2,13 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: A second HerdBoss import must update the animals already in the barn, not
+ * PART 1 — FOR HUMANS: A second HerdBoss import must update the animals already in the workspace, not
  * duplicate them, and it must show the breeder which fields disagree before anything is committed.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * HerdBoss merge preview and value vocabulary (`src/domain/__tests__/herdBossMergePreview.test.ts`).
  *
- * The importer's own suite drives a fresh barn. This one drives an existing one, because matching a
+ * The importer's own suite drives a fresh workspace. This one drives an existing one, because matching a
  * preexisting animal is where an import can quietly do damage: a re-imported tag must resolve to the
  * existing id, and every field the two disagree about must surface in `conflicts` instead of being
  * overwritten in silence. The remaining cases pin the vocabulary a breeder actually types —
@@ -80,7 +80,7 @@ describe('HerdBoss merge preview', () => {
     ]);
   });
 
-  it('reports no conflict when the barn already holds exactly what the archive says', () => {
+  it('reports no conflict when the workspace already holds exactly what the archive says', () => {
     const existing = makeEmptySnapshot({
       animals: [
         // The stored sex is the canonical value; `Doe` in the archive resolves to the same thing.

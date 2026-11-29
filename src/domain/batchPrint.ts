@@ -250,7 +250,7 @@ export function buildBatchPrintFileName(
   dateSlug?: string
 ): string {
   const trimmed = (workspaceName || '').trim();
-  const isDefault = !trimmed || trimmed.toLowerCase() === 'my barn';
+  const isDefault = !trimmed || trimmed.toLowerCase() === 'my workspace';
   const prefix = isDefault ? 'pedigree' : slugifySegment(trimmed, 'pedigree');
   const spSlug = slugifySegment(speciesName, 'species');
   const layoutSlug =
@@ -840,7 +840,7 @@ function buildMiniPedigree4UpDocument(params: {
           return `<article class="mini-card ${cutClass}">
             <div class="mini-head">
               <div class="mini-head-left">
-                <span class="mini-barn">${escapeHtml(workspaceTitle)}</span>
+                <span class="mini-workspace">${escapeHtml(workspaceTitle)}</span>
                 <span class="mini-kicker">&middot; 3G Mini Pedigree</span>
               </div>
               <span class="mini-coi">COI ${coi.coiPercent.toFixed(1)}%</span>
@@ -898,7 +898,7 @@ function buildMiniPedigree4UpDocument(params: {
   .mini-card.with-cut-lines { outline: 1px dashed #888888; outline-offset: 4px; }
   .mini-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; border-bottom: 1.5px solid #2d5a3d; padding-bottom: 2px; margin-bottom: 4px; }
   .mini-head-left { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .mini-barn { font-size: 10px; font-weight: bold; color: #1e3f2a; }
+  .mini-workspace { font-size: 10px; font-weight: bold; color: #1e3f2a; }
   .mini-kicker { font-size: 8px; color: #434d42; font-family: Arial, Helvetica, sans-serif; }
   .mini-coi { font-family: "Courier New", monospace; font-size: 8.5px; font-weight: bold; flex-shrink: 0; }
   .mini-subject { display: flex; align-items: center; gap: 7px; margin-bottom: 4px; padding: 3px 5px; border: 1px solid #bbbbbb; background: #ffffff; }
@@ -1009,7 +1009,7 @@ function buildPhotoCards4x6Document(params: {
               ${photoSlotHtml}
               <div class="photo4x6-summary">
                 <div class="photo4x6-kicker-row">
-                  <span class="photo4x6-barn">${escapeHtml(workspaceTitle)} &middot; ${escapeHtml(sp.name)} 3-Gen Card</span>
+                  <span class="photo4x6-workspace">${escapeHtml(workspaceTitle)} &middot; ${escapeHtml(sp.name)} 3-Gen Card</span>
                   <span class="photo4x6-coi">COI ${coi.coiPercent.toFixed(2)}%</span>
                 </div>
                 <div class="photo4x6-title-row">
@@ -1082,7 +1082,7 @@ function buildPhotoCards4x6Document(params: {
   .photo4x6-ph-label { font-family: Arial, Helvetica, sans-serif; font-size: 8px; margin-top: 3px; text-transform: uppercase; letter-spacing: 0.05em; }
   .photo4x6-summary { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
   .photo4x6-kicker-row { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-family: Arial, Helvetica, sans-serif; font-size: 8.5px; color: #434d42; }
-  .photo4x6-barn { font-weight: bold; color: #1e3f2a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .photo4x6-workspace { font-weight: bold; color: #1e3f2a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .photo4x6-coi { font-family: "Courier New", monospace; font-weight: bold; flex-shrink: 0; }
   .photo4x6-title-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 2px; }
   .photo4x6-name { font-size: 14.5px; font-weight: bold; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

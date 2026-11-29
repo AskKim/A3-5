@@ -7,7 +7,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { repairBarnDataHealth } from '../dataHealthCheck';
+import { repairWorkspaceDataHealth } from '../dataHealthCheck';
 import {
   buildJudgeContractFileName,
   buildJudgeCsvFileName,
@@ -33,7 +33,7 @@ import {
   MileageLog,
 } from '../models';
 import { migrateAnimalsToSpecies } from '../speciesMigration';
-import { exportBarnBackupJson, mergeBarnSnapshots, parseBarnBackupJson } from '../syncAndExports';
+import { exportWorkspaceBackupJson, mergeWorkspaceSnapshots, parseWorkspaceBackupJson } from '../syncAndExports';
 import { diffSnapshotsToSyncOperations } from '../syncOutbox';
 import { makeEmptySnapshot, makeSettings } from './testFixtures';
 
@@ -140,7 +140,7 @@ describe('judgeNotebook — normalizers, conflicts, financials, exports & contra
       species: 'Rabbit',
       dateIso: '2026-06-14',
       purpose: 'Show Travel',
-      origin: 'Home Barn',
+      origin: 'Home Facility',
       destination: 'Cedar Rapids',
       roundTrip: true,
       miles: 210,
@@ -331,8 +331,8 @@ describe('judgeNotebook — normalizers, conflicts, financials, exports & contra
     snapA.judgeExpenses = [exp];
 
     // JSON export & parse
-    const exported = exportBarnBackupJson(snapA);
-    const parsed = parseBarnBackupJson(exported, makeSettings());
+    const exported = exportWorkspaceBackupJson(snapA);
+    const parsed = parseWorkspaceBackupJson(exported, makeSettings());
     expect(parsed.settings.enableJudgeNotebook).toBe(true);
     expect(parsed.judgeClubs).toHaveLength(1);
     expect(parsed.judgeAssignments).toHaveLength(1);
@@ -352,7 +352,7 @@ describe('judgeNotebook — normalizers, conflicts, financials, exports & contra
     expect(ops.some((o) => o.entity_type === 'judgeExpense' && o.entity_uuid === 'je-1')).toBe(true);
 
     // Merge snapshot
-    const mergeReport = mergeBarnSnapshots(emptySnap, snapA);
+    const mergeReport = mergeWorkspaceSnapshots(emptySnap, snapA);
     expect(mergeReport.snapshot.judgeClubs).toHaveLength(1);
     expect(mergeReport.snapshot.judgeAssignments).toHaveLength(1);
     expect(mergeReport.snapshot.judgeExpenses).toHaveLength(1);
@@ -367,7 +367,7 @@ describe('judgeNotebook — normalizers, conflicts, financials, exports & contra
     expect(migrated.snapshot.judgeExpenses?.[0].species).toBe('Guinea Pig');
 
     // Data health check
-    const repaired = repairBarnDataHealth(migrated.snapshot);
+    const repaired = repairWorkspaceDataHealth(migrated.snapshot);
     expect(repaired.nextSnapshot.judgeClubs).toHaveLength(1);
     expect(repaired.nextSnapshot.judgeAssignments).toHaveLength(1);
     expect(repaired.nextSnapshot.judgeExpenses).toHaveLength(1);

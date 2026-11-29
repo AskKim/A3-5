@@ -181,7 +181,7 @@ export async function deleteSpeciesProfileAction(
           return;
         }
         if (currentSnapshot.speciesProfiles.length <= 1) {
-          deps.notify('At least one species must remain in your barn.');
+          deps.notify('At least one species must remain in your workspace.');
           return;
         }
         await deps.saveSafetyRollingBackup(currentSnapshot);

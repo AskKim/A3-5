@@ -11,7 +11,7 @@
  * CROSS-PLATFORM MIGRATION GUARDRAIL:
  * 100% pure TypeScript with zero browser DOM (`window`, `document`) dependencies.
  * Bundled statically so breeders have hotlines, recall links, lot-code decoding hints,
- * and regulatory reporting contacts even in zero-signal barns.
+ * and regulatory reporting contacts even in zero-signal workspaces.
  */
 
 export type FeedDirectoryCategory =
@@ -197,7 +197,7 @@ export const FEED_MANUFACTURER_DIRECTORY: ReadonlyArray<FeedManufacturerContact>
   },
   {
     id: 'arba-community-feed-watch',
-    name: 'ARBA & Barn Biosecurity Feed-Issue Watch',
+    name: 'Biosecurity & Feed-Issue Watch',
     parentCompany: 'Community & Specialty Breeder Biosecurity Resources',
     category: 'community_watch',
     hotlinePhone: '1-309-664-7500',
@@ -207,7 +207,7 @@ export const FEED_MANUFACTURER_DIRECTORY: ReadonlyArray<FeedManufacturerContact>
     communityWatchNote:
       'Cross-check regional mill alerts with local breeders, freeze a 1 lb labeled retain sample from suspect lots, and flag the lot in your ledger to trace exposed cages & litters.',
     lotCodeHint:
-      'Always log both the mill code and lot string so multi-barn growers can compare exact plant/shift batches.',
+      'Always log both the mill code and lot string so multi-facility growers can compare exact plant/shift batches.',
     speciesFocus: ['Rabbit', 'Guinea Pig', 'Goat', 'Sheep'],
     aliases: ['arba', 'community', 'watch', 'biosecurity', 'mycotoxin', 'feed issue'],
   },

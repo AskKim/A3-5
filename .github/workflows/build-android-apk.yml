@@ -63,6 +63,7 @@ jobs:
             npm install --legacy-peer-deps --no-audit --no-fund
           fi
           npm run verify:improvements
+          npm run verify:naming
           npm run verify:prompts
           npm run verify:layers
           npm run verify:engine
@@ -132,6 +133,11 @@ jobs:
           path: android-wrapper/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
+      - name: Warn when the release APK falls back to the debug signing key
+        if: steps.keystore.outputs.signed != 'true'
+        run: |
+          echo "::warning::No ANDROID_KEYSTORE_BASE64 secret is configured, so the release APK is signed with the debug key. It installs for testing but cannot be published to a store under this identity."
+
       - name: Build Release APK
         working-directory: android-wrapper
         env:
@@ -140,6 +146,19 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: gradle assembleRelease --no-daemon
+
+      # An unsigned APK cannot be installed, so every upload is verified here instead of
+      # shipping a file the owner can only watch Android reject.
+      - name: Verify both APKs are signed
+        run: |
+          BUILD_TOOLS="$(ls -d "${ANDROID_HOME}/build-tools/"* | sort -V | tail -n 1)"
+          for apk in android-wrapper/app/build/outputs/apk/debug/*.apk android-wrapper/app/build/outputs/apk/release/*.apk; do
+            case "$apk" in
+              *-unsigned.apk) echo "::error::$apk is unsigned and cannot be installed"; exit 1 ;;
+            esac
+            "$BUILD_TOOLS/apksigner" verify "$apk"
+            echo "signed: $apk"
+          done
 
       - name: Clean up temporary keystore
         if: always() && steps.keystore.outputs.keystore_path != ''

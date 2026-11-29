@@ -56,7 +56,7 @@ describe('improvementRegistry — anti-wipeout tracking & drift verification', (
     // Simulate a GitHub overwrite wiping a critical helper in syncAndExports.ts and re-enabling devOptions SW
     const driftedDisk: Record<string, string> = {
       ...mockDisk,
-      'src/domain/syncAndExports.ts': 'export function exportBarnBackupJson() {}',
+      'src/domain/syncAndExports.ts': 'export function exportWorkspaceBackupJson() {}',
       'vite.config.ts': `${mockDisk['vite.config.ts']}\ndevOptions: {\n      enabled: true`,
     };
 

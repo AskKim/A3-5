@@ -307,16 +307,16 @@ describe('restore preview and commit', () => {
     fireEvent.change(firstFileInput(), { target: { files: [file] } });
 
     const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
-    expect(region.textContent).toMatch(/Merge Into Current Barn/);
+    expect(region.textContent).toMatch(/Merge Into Current Workspace/);
     expect(region.textContent).toMatch(/Will add/);
 
-    fireEvent.click(within(region).getByRole('button', { name: /Confirm & Merge Into Barn/i }));
+    fireEvent.click(within(region).getByRole('button', { name: /Confirm & Merge Into Workspace/i }));
 
     await waitFor(() => expect(onImportJson).toHaveBeenCalledWith(expect.any(String), 'merge'));
     expect((await screen.findByRole('status')).textContent).toMatch(/Merged JSON backup/);
   });
 
-  it('previews a ZIP archive and replaces the barn on confirm', async () => {
+  it('previews a ZIP archive and replaces the workspace on confirm', async () => {
     const onImportBackupArchive = vi.fn(async () => undefined);
     renderHub({ initialSection: 'imports', onImportBackupArchive });
 
@@ -330,7 +330,7 @@ describe('restore preview and commit', () => {
 
     const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
     const replaceButton = within(region).queryByRole('button', {
-      name: /Confirm & Replace Barn Data/i,
+      name: /Confirm & Replace Workspace Data/i,
     });
     if (replaceButton) {
       fireEvent.click(replaceButton);
@@ -338,7 +338,7 @@ describe('restore preview and commit', () => {
         expect(onImportBackupArchive).toHaveBeenCalledWith(expect.any(Uint8Array), 'pedigree-archive.zip', 'replace')
       );
     } else {
-      fireEvent.click(within(region).getByRole('button', { name: /Confirm & Merge Into Barn/i }));
+      fireEvent.click(within(region).getByRole('button', { name: /Confirm & Merge Into Workspace/i }));
       await waitFor(() =>
         expect(onImportBackupArchive).toHaveBeenCalledWith(expect.any(Uint8Array), 'pedigree-archive.zip', 'merge')
       );

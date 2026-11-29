@@ -645,7 +645,7 @@ describe('DiagnosticsAndSupportPanel exports', () => {
     expect(mocks.downloadBinaryFile).not.toHaveBeenCalled();
   });
 
-  it('hydrates the export snapshot and downloads a bundle with barn data and photos', async () => {
+  it('hydrates the export snapshot and downloads a bundle with workspace data and photos', async () => {
     const { onHydrateSnapshotForExport, snapshot } = renderPanel();
 
     fireEvent.change(screen.getByLabelText(/Recipient Email/i), {
@@ -670,7 +670,7 @@ describe('DiagnosticsAndSupportPanel exports', () => {
       screen.getByRole('link', { name: /Open Email Draft \(support@example\.com\)/i })
     ).toBeTruthy();
 
-    fireEvent.click(screen.getByLabelText(/Include a copy of my barn data/i));
+    fireEvent.click(screen.getByLabelText(/Include a copy of my-workspace data/i));
     expect(screen.getByRole('button', { name: /Send Bug Report \(\.ZIP\)/i })).toBeTruthy();
     expect(screen.queryByLabelText(/Include photos/i)).toBeNull();
   });
@@ -689,7 +689,7 @@ describe('DiagnosticsAndSupportPanel exports', () => {
     );
     expect(mocks.downloadBinaryFile).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByLabelText(/Include a copy of my barn data/i));
+    fireEvent.click(screen.getByLabelText(/Include a copy of my-workspace data/i));
     mocks.state.shareMode = 'cancelled';
     fireEvent.click(screen.getByRole('button', { name: /Send Bug Report \(\.ZIP\)/i }));
 

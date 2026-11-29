@@ -5,7 +5,7 @@
  * PART 1 — FOR HUMANS: The logic behind the fast entry screen: it queues the next animal so chores can be logged in a run down the cages.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Pure TypeScript "Barn Bench" Fast Sequential Batch Entry Engine (`src/domain/bench.ts`).
+ * Pure TypeScript "Bench" Fast Sequential Batch Entry Engine (`src/domain/bench.ts`).
  *
  * CROSS-PLATFORM MIGRATION GUARDRAIL:
  * 100% pure TypeScript with zero browser DOM (`window`, `document`) calls.
@@ -83,7 +83,7 @@ export interface BenchCommitPlan {
 
 /**
  * Extracts distinct non-empty physical cage row / section names for a single species,
- * sorted naturally so row buttons match barn layout (`Row A`, `Row B`, `Pasture 1`, etc.).
+ * sorted naturally so row buttons match workspace layout (`Row A`, `Row B`, `Pasture 1`, etc.).
  */
 export function extractSpeciesCageSections(
   cages: readonly CageLocation[],
@@ -105,7 +105,7 @@ export function extractSpeciesCageSections(
 }
 
 /**
- * Builds the sequential Barn Bench walkthrough queue for a species, filtered by
+ * Builds the sequential Bench walkthrough queue for a species, filtered by
  * cage row/section, housing status, and search text, and sorted naturally down the row.
  */
 export function buildBenchQueue(params: {
@@ -246,7 +246,7 @@ export function buildBenchQueue(params: {
 }
 
 /**
- * Purely converts a single Barn Bench sequential chore draft into typed `CareLog` records
+ * Purely converts a single Bench sequential chore draft into typed `CareLog` records
  * and a single `_rev`-bumped `Animal` patch when weight or cage location changed.
  */
 export function buildBenchCommitPlan(
@@ -297,7 +297,7 @@ export function buildBenchCommitPlan(
       animalId: animal.id,
       dateIso,
       type: 'Weight Check',
-      title: 'Barn Bench Weight Check',
+      title: 'Bench Weight Check',
       weightGrams: validWeightGrams,
       showLegEarned: false,
       notes: cleanNotes,
@@ -353,7 +353,7 @@ export function buildBenchCommitPlan(
       animalId: animal.id,
       dateIso,
       type: 'Journal Note',
-      title: 'Barn Bench Note',
+      title: 'Bench Note',
       weightGrams: 0,
       showLegEarned: false,
       notes: cleanNotes,
@@ -390,7 +390,7 @@ export function buildBenchCommitPlan(
 }
 
 /**
- * Picks the next row index in a Barn Bench queue after saving or skipping `currentIndex`.
+ * Picks the next row index in a Bench queue after saving or skipping `currentIndex`.
  * Prefers the next unlogged row ahead (wrapping around only for unlogged items), falling back
  * to `currentIndex + 1` when auto-advancing sequentially.
  */

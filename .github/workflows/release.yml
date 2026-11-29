@@ -91,6 +91,7 @@ jobs:
         run: |
           npm test
           npm run verify:improvements
+          npm run verify:naming
           npm run verify:prompts
           npm run verify:dual-audience
           npm run lint

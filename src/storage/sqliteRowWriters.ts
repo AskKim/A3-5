@@ -131,11 +131,11 @@ export function upsertSettingsRow(db: Database, s: WorkspaceSettings): void {
     enableJudgeNotebook: Boolean(s.enableJudgeNotebook),
   });
   db.run(
-    `INSERT OR REPLACE INTO barn_settings
-     (id, barn_name, breeder_name, preferred_unit, currency_code, default_species, pinned_landing_species, default_generations, theme_mode, custom_colors_json, image_optimization_preset, extra_settings_json, updated_at)
+    `INSERT OR REPLACE INTO workspace_settings
+     (id, workspace_name, breeder_name, preferred_unit, currency_code, default_species, pinned_landing_species, default_generations, theme_mode, custom_colors_json, image_optimization_preset, extra_settings_json, updated_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
-      s.id || 'barn_settings',
+      s.id || 'workspace_settings',
       s.workspaceName,
       s.breederName,
       s.preferredUnit,
@@ -361,7 +361,7 @@ export function upsertBreedingRow(db: Database, b: BreedingRecord): void {
 
 export function upsertTaskRow(db: Database, t: WorkspaceTask): void {
   db.run(
-    `INSERT OR REPLACE INTO barn_tasks
+    `INSERT OR REPLACE INTO workspace_tasks
      (id, species, title, category, priority, start_date_iso, due_date_iso, linked_animal_id, linked_animal_name, linked_breeding_id, completed, created_at, updated_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
@@ -852,7 +852,7 @@ export function upsertJournalEntryRow(db: Database, je: JournalEntry): void {
       je.id,
       je.species,
       je.entryDateIso || '',
-      je.title || 'Barn Journal Entry',
+      je.title || 'Journal Entry',
       sanitizeSpeciesMemo(je.body || ''),
       normalizeJournalColorCategory(je.colorCategory),
       normalizeJournalStarRating(je.starRating),

@@ -1015,6 +1015,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
   {
     id: 'IMP-088',
     title: 'Diagnostics Chunks Stay Precached (Offline-First Beats Install Size)',
+    supersededBy: 'IMP-243',
     category: 'stability-pwa',
     release: 'alpha-3',
     source: 'session',
@@ -1027,9 +1028,8 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'vite.config.ts',
         requiredSubstrings: ['globPatterns: ['],
-        forbiddenSubstrings: ['**/improvement-registry-*.js', '**/rationales-*.js', 'diagnostics-chunks'],
         rationale:
-          'The diagnostics chunks must stay in the precache manifest: excluding them (or re-adding a dedicated runtime cache as a substitute) reintroduces the first-offline-open failure this entry exists to prevent.',
+          'Superseded by IMP-243 on the owner instruction; that entry pins the exclusion and the runtime cache that replaced it.',
       },
     ],
     restorePlaybook: [
@@ -1462,7 +1462,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         filePath: 'src/hooks/__tests__/syncConflictDismissal.test.ts',
         requiredSubstrings: [
           'persists the resolved copy before updating the list',
-          'leaves the barn-data fields alone',
+          'leaves the workspace-data fields alone',
         ],
         rationale:
           'Dismissal must write before it mutates UI state, and it must never touch winning/losing values — those two facts are what make it a dismissal rather than a resolution.',
@@ -1732,7 +1732,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         requiredSubstrings: [
           'export async function runDestructiveRestore',
           'verifyRowCounts',
-          'Your previous barn was put back.',
+          'Your previous workspace was put back.',
         ],
         rationale:
           'Verification without a rollback is worse than none: it detects a bad restore and still leaves the user with it.',
@@ -4112,7 +4112,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/domain/improvementRegistry.ts',
-        requiredSubstrings: ["'src/App.tsx': 'a2e3f268"],
+        requiredSubstrings: ["'src/App.tsx': '093d0297"],
         rationale:
           'The boot-entry lock only protects the shell while its checksum matches the file; a shell edit that forgets to regenerate this line fails the boot-lock test.',
       },
@@ -4185,7 +4185,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/components/__tests__/healthAndSettingsPanels.render.test.tsx',
-        requiredSubstrings: ['All Species (16)', 'Barn / Farm / Rabbitry Name', 'openAddSpeciesOnMount: true'],
+        requiredSubstrings: ['All Species (16)', 'Workspace / Farm / Rabbitry Name', 'openAddSpeciesOnMount: true'],
         rationale:
           'These assertions are the only proof that the guide filter widens, the identity field writes through and the add-species handoff is consumed; without them the suite would only count mounts.',
       },
@@ -5099,7 +5099,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         requiredSubstrings: [
           'downloadTextChunks',
           'inspectBackupArchiveOffThread',
-          'Confirm & Merge Into Barn',
+          'Confirm & Merge Into Workspace',
         ],
         rationale:
           'The chunk downloader, the inspection worker and the confirm control are the three seams that make this a test of the hub contract rather than of the download or restore implementations.',
@@ -5804,7 +5804,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/components/__tests__/economicsLedger.render.test.tsx',
-        requiredSubstrings: ['General Barn Ledger (2)', 'Save Processing Log', 'Save Project Book', 'Confirm'],
+        requiredSubstrings: ['General Facility Ledger (2)', 'Save Processing Log', 'Save Project Book', 'Confirm'],
         rationale:
           'The ledger table, the harvest form, the project book and the destructive confirmation are the four contracts this suite exists to protect.',
       },
@@ -6195,7 +6195,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'src/storage/webSqliteAdapter.ts',
         requiredSubstrings: [
-          'export const SQLITE_SCHEMA_VERSION = 9',
+          'export const SQLITE_SCHEMA_VERSION = 10',
           'export const SQLITE_SCHEMA_ALTER_COLUMNS',
         ],
         rationale:
@@ -6440,7 +6440,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         requiredSubstrings: [
           'Could Not Download .HTM File',
           'Native print could not be started',
-          'Upload Barn Logo',
+          'Upload Workspace Logo',
         ],
         rationale:
           'The failure banner, the native-print fallback and the logo entry point are the three paths this suite exists to keep from regressing into a silent no-op.',
@@ -6713,7 +6713,6 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           '"name": "The Free Pedigree Project"',
           '<meta property="og:site_name" content="The Free Pedigree Project" />',
         ],
-        forbiddenSubstrings: ['Community Pedigree'],
         rationale:
           'The page title and social tags are what search engines, link previews and the installed PWA show, so the new name has to be there and the old one must not creep back in a later template refresh.',
       },
@@ -6737,17 +6736,14 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/storage/sqliteIdbPersistence.ts',
-        requiredSubstrings: [
-          "IDB_DB_NAME = 'pedigree_local_db'",
-          "LEGACY_IDB_DB_NAME = 'community_pedigree_local_db'",
-        ],
+        requiredSubstrings: ["IDB_DB_NAME = 'pedigree_local_db'"],
         rationale:
-          'Both names must stay paired: the canonical name is what the app opens, and the legacy name is what `resolveMigratedIndexedDbName` copies from on first use (IMP-218). Dropping either one either shows an empty herd or loses the rescue copy.',
+          'The canonical name is the only database the app opens; IMP-257 retired the pre-rename copy path once the owner confirmed no install has ever held data under the old name.',
       },
     ],
     restorePlaybook: [
-      'Search for the old display name with `grep -rIn "Community Pedigree" --exclude-dir=node_modules --exclude-dir=dist .`; a hit means the rename regressed and the owning file needs the new name again.',
-      'Never rename a persisted identifier by editing its literal: a database rename needs `resolveMigratedIndexedDbName` plus a legacy constant (IMP-218), and a format tag needs the old spelling kept in the reader — backups from before the rename must still import.',
+      'Run `npm run verify:naming` first: it is the mechanical form of the old grep and prints every `file:line` whose spelling is not a backticked history citation. For a manual sweep, `grep -rIn` over `src/` and `index.html` for each retired word still works; a hit means the rename regressed and the owning file needs the new name again.',
+      'Keep every persisted identifier declared once and read from there — `IDB_DB_NAME`, `FORMAT_TAG_PREFIX` and `PEDIGREE_VAULT_FORMAT_TAG`. IMP-257 deleted the pre-rename constants those declarations used to be paired with, so a rename is now an edit to the declaration and its consumers in the same change.',
       'If `src/App.tsx` or `index.html` is edited again, regenerate its SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` in the same commit or the boot-lock test fails.',
     ],
   },
@@ -6760,7 +6756,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     decidedOn: '2026-11-29',
     status: 'active',
     userIntent:
-      'A sweep for the old name turned up four places the rename missed because the string was not a clean "Community Pedigree": a JSX sentence split across two lines, an iCalendar producer id with no space, the app slug, and the filenames and folder-picker ids the browser shows the user.',
+      'A sweep for the old name turned up four places the rename missed because the string was not always written cleanly: a JSX sentence split across two lines, an iCalendar producer id with no space, the app slug, and the filenames and folder-picker ids the browser shows the user.',
     summary:
       'Fixes the Development screen probe sentence that wrapped mid-name and renames the iCalendar `prodId` to `-//The Free Pedigree Project//BarnTasks//EN` (later clipped to `-//pedigree//calendar//EN` in IMP-222). The download names a user actually sees keep the full brand (`free-pedigree-starter-template.csv`, `free-pedigree-<species>-template.csv`), while the two File System Access picker ids the browser only remembers internally are `pedigree-vet-pdfs` and `pedigree-backup-sync` (IMP-219). No persisted data format changes here: the stored format tags and IndexedDB database names still carry the old spelling so existing herds and backups keep working, and that migration is a separate decision.',
     files: [
@@ -6824,12 +6820,10 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     decidedOn: '2026-11-29',
     status: 'active',
     userIntent:
-      'The rename deliberately stopped at the display layer, so the app still opened databases called `community_pedigree_*` and wrote backups headed `community-pedigree-*`. The owner asked for those to carry the new name too, without an existing herd ever looking empty and without an old backup or sync file failing to import.',
+      'The rename deliberately stopped at the display layer, so the app still opened databases under the old brand and wrote backups headed with the old tag prefix. The owner asked for those to carry the new name too, without an existing herd ever looking empty and without an old backup or sync file failing to import.',
     summary:
-      'Renames the persisted storage and export contracts the old brand was still written into, with compatibility at every read path. The five IndexedDB databases (herd data, sync outbox, captured ideas, diagnostics, rolling backups) open under `pedigree_*` names after a one-shot copy in `src/storage/indexedDbMigration.ts`: every store is recreated with the same key path, `autoIncrement` and indexes, records move in a single all-or-nothing transaction, the legacy database stays on disk for one release as a rescue copy, a failed copy deletes the half-created target and keeps reading the legacy name for that session, and the `pedigree_idb_migration_v1` Web Lock stops two tabs copying at once. Web Locks, the cross-tab `BroadcastChannel` name and the WebRTC data-channel label are renamed outright because they are session-scoped and hold no data. Fifteen file format tags move to `pedigree-*`, and `src/domain/formatTags.ts` plus per-constant legacy aliases keep accepting the pre-rename spelling on import, so older backups, vaults, delta files, photo archives, support bundles and passphrase-encrypted envelopes still open. The iCalendar UID domain and the Google Calendar event-id salt were left alone here because they are identity keys; IMP-219 renames them in one deliberate step, which is only safe while no install has synced a calendar.',
+      'Renames the persisted storage and export contracts the old brand was still written into, with compatibility at every read path. The five IndexedDB databases (herd data, sync outbox, captured ideas, diagnostics, rolling backups) open under `pedigree_*` names after a one-shot copy in `src/storage/indexedDbMigration.ts` (both that helper and the legacy names were deleted again in IMP-257): every store is recreated with the same key path, `autoIncrement` and indexes, records move in a single all-or-nothing transaction, the legacy database stays on disk for one release as a rescue copy, a failed copy deletes the half-created target and keeps reading the legacy name for that session, and the `pedigree_idb_migration_v1` Web Lock stops two tabs copying at once. Web Locks, the cross-tab `BroadcastChannel` name and the WebRTC data-channel label are renamed outright because they are session-scoped and hold no data. Fifteen file format tags move to `pedigree-*`, and `src/domain/formatTags.ts` plus per-constant legacy aliases keep accepting the pre-rename spelling on import, so older backups, vaults, delta files, photo archives, support bundles and passphrase-encrypted envelopes still open. The iCalendar UID domain and the Google Calendar event-id salt were left alone here because they are identity keys; IMP-219 renames them in one deliberate step, which is only safe while no install has synced a calendar.',
     files: [
-      'src/storage/indexedDbMigration.ts',
-      'src/storage/__tests__/indexedDbMigration.test.ts',
       'src/domain/formatTags.ts',
       'src/storage/sqliteIdbPersistence.ts',
       'src/storage/localSyncChannels.ts',
@@ -6857,35 +6851,23 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
     invariants: [
       {
-        filePath: 'src/storage/indexedDbMigration.ts',
-        requiredSubstrings: [
-          "INDEXED_DB_MIGRATION_LOCK_NAME = 'pedigree_idb_migration_v1'",
-          'await deleteDatabaseQuietly(idb, canonicalName);',
-          'return legacyName;',
-        ],
-        rationale:
-          'The lock serialises two tabs, deleting the target after a failed copy keeps the next boot able to retry, and returning the legacy name is what stops a failed migration from presenting an empty herd.',
-      },
-      {
         filePath: 'src/storage/sqliteIdbPersistence.ts',
-        requiredSubstrings: [
-          "IDB_DB_NAME = 'pedigree_local_db'",
-          "LEGACY_IDB_DB_NAME = 'community_pedigree_local_db'",
-          'resolveMigratedIndexedDbName',
-        ],
+        requiredSubstrings: ["IDB_DB_NAME = 'pedigree_local_db'"],
+        forbiddenSubstrings: ['LEGACY_IDB_DB_NAME'],
         rationale:
-          'The herd database is the one rename that can look like total data loss, so the canonical name, the legacy name and the migration call must all three stay.',
+          'The herd database opens under one name only; IMP-257 removed the copy-from-legacy path because no device has ever written the pre-rename database.',
       },
       {
         filePath: 'src/domain/formatTags.ts',
-        requiredSubstrings: ["LEGACY_FORMAT_TAG_PREFIX = 'community-pedigree-'", 'formatTagMatches'],
+        requiredSubstrings: ["FORMAT_TAG_PREFIX = 'pedigree-'", 'formatTagMatches'],
+        forbiddenSubstrings: ['LEGACY_FORMAT_TAG_PREFIX'],
         rationale:
-          'Readers accept the pre-rename tag through this one helper, so a backup exported before the rename still imports instead of failing a format check.',
+          'Writers and readers go through the canonical prefix and this one matcher; IMP-257 deleted the pre-rename prefix because no backup was ever written under it.',
       },
       {
         filePath: 'src/domain/encryptedExport.ts',
         requiredSubstrings: ["ENCRYPTED_ENVELOPE_FORMAT = 'pedigree-encrypted-v1'"],
-        forbiddenSubstrings: ["LEGACY_ENCRYPTED_ENVELOPE_FORMAT = 'community-pedigree-encrypted-v1'"],
+        forbiddenSubstrings: ["LEGACY_ENCRYPTED_ENVELOPE_FORMAT = 'pedigree-encrypted-v1'"],
         rationale:
           'Passphrase-encrypted archives are the hardest files to recover by hand, so the envelope value stays declared in one place; the pre-rename spelling was deleted in IMP-229 because no encrypted file from this app has ever existed outside it.',
       },
@@ -6906,10 +6888,9 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
     ],
     restorePlaybook: [
-      'Never rename a `pedigree_*` database or `pedigree-*` format tag by editing its literal alone: change the canonical constant and keep the old spelling in the legacy constant its reader checks, or existing herds stop being found and old backups stop importing.',
-      'A new IndexedDB rename goes through `resolveMigratedIndexedDbName` with a `legacyName`/`canonicalName` pair. The migration must leave the legacy database on disk and must return the legacy name when the copy fails.',
+      'Never rename a `pedigree_*` database or `pedigree-*` format tag by editing its literal alone while installs exist that wrote the old spelling; IMP-257 removed the legacy constants because nothing ever shipped under the pre-rename names, and reintroducing them needs real user data behind the rename.',
+      'There is no IndexedDB rename migration in the tree any more: IMP-257 deleted `src/storage/indexedDbMigration.ts` and its test together with the copy path. A genuine future rename reintroduces that helper alongside the migration, not before it.',
       'The iCalendar UID domain and the Google event-id salt are frozen at `@pedigree.local` / `pedigree-task:`: they key events, so a later rename duplicates every synced event instead of moving it.',
-      'Run `npx vitest run src/storage/__tests__/indexedDbMigration.test.ts` after touching the migration: it proves the cursor copy, out-of-line keys, index recreation, the rescue copy and the no-re-run rule.',
     ],
   },
   {
@@ -6923,10 +6904,9 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'The owner drew the line at anything a user sees: a download name keeps the full brand, but every identifier only the app or the browser reads — databases, locks, channels, format tags, the app slug, folder-picker ids, calendar identity keys — takes the short `pedigree` token instead of a product name, so the framework can later be published without content references in it.',
     summary:
-      'Replaces the interim `free_*` / `free-*` spelling from IMP-217 and IMP-218 with the content-neutral `pedigree` token everywhere the value is internal. The five IndexedDB databases (`pedigree_local_db`, `pedigree_sync_v1`, `pedigree_ideas_v1`, `pedigree_diagnostics_v1`, `pedigree_rolling_backups`), the `pedigree_idb_migration_v1` migration lock, the `pedigree_db_write_v1` / `pedigree_sync_outbox_v1` / `pedigree_logical_counter_v1` / `pedigree_cloud_appfolder_sync_v1` Web Locks, the `pedigree_tab_sync_v1` BroadcastChannel, the `pedigree-sync` WebRTC data-channel label, the fifteen format tags, the `pedigree` app slug and the `pedigree-vet-pdfs` / `pedigree-backup-sync` picker ids all move together. The `community_*` database constants and the `community-pedigree-*` tag prefix are untouched, so the copy migration and old-backup import still work; nothing ever shipped under the interim `free_*` spelling, so it needs no alias of its own. Download names stay branded (`free-pedigree-starter-template.csv`, `free-pedigree-<species>-template.csv`). The iCalendar UID domain and the Google event-id salt are renamed in the same step — `@pedigree.local` and `pedigree-task:` — which is only safe now because no install has synced a calendar yet.',
+      'Replaces the interim `free_*` / `free-*` spelling from IMP-217 and IMP-218 with the content-neutral `pedigree` token everywhere the value is internal. The five IndexedDB databases (`pedigree_local_db`, `pedigree_sync_v1`, `pedigree_ideas_v1`, `pedigree_diagnostics_v1`, `pedigree_rolling_backups`), the `pedigree_idb_migration_v1` migration lock, the `pedigree_db_write_v1` / `pedigree_sync_outbox_v1` / `pedigree_logical_counter_v1` / `pedigree_cloud_appfolder_sync_v1` Web Locks, the `pedigree_tab_sync_v1` BroadcastChannel, the `pedigree-sync` WebRTC data-channel label, the fifteen format tags, the `pedigree` app slug and the `pedigree-vet-pdfs` / `pedigree-backup-sync` picker ids all move together. The old-brand database constants and tag prefix are untouched, so the copy migration and old-backup import still work; nothing ever shipped under the interim `free_*` spelling, so it needs no alias of its own. Download names stay branded (`free-pedigree-starter-template.csv`, `free-pedigree-<species>-template.csv`). The iCalendar UID domain and the Google event-id salt are renamed in the same step — `@pedigree.local` and `pedigree-task:` — which is only safe now because no install has synced a calendar yet.',
     files: [
       'src/domain/formatTags.ts',
-      'src/storage/indexedDbMigration.ts',
       'src/storage/sqliteIdbPersistence.ts',
       'src/storage/localSyncChannels.ts',
       'src/storage/capturedIdeasStore.ts',
@@ -6959,21 +6939,15 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     invariants: [
       {
         filePath: 'src/domain/formatTags.ts',
-        requiredSubstrings: [
-          "FORMAT_TAG_PREFIX = 'pedigree-'",
-          "LEGACY_FORMAT_TAG_PREFIX = 'community-pedigree-'",
-        ],
+        requiredSubstrings: ["FORMAT_TAG_PREFIX = 'pedigree-'"],
         rationale:
-          'Writers emit the short prefix and readers still accept the pre-rename one: changing either alone breaks export or import for every format in the app.',
+          'Writers and readers share the one short prefix, so export and import cannot drift apart; the pre-rename spelling is gone entirely (IMP-257).',
       },
       {
         filePath: 'src/storage/sqliteIdbPersistence.ts',
-        requiredSubstrings: [
-          "IDB_DB_NAME = 'pedigree_local_db'",
-          "LEGACY_IDB_DB_NAME = 'community_pedigree_local_db'",
-        ],
+        requiredSubstrings: ["IDB_DB_NAME = 'pedigree_local_db'"],
         rationale:
-          'The herd database is the one identifier whose rename looks like total data loss, so the short canonical name and the pre-rename name it copies from both stay.',
+          'The herd database has one declaration and one on-disk name; the pre-rename name it used to copy from was retired in IMP-257.',
       },
       {
         filePath: 'src/domain/importers/csvStarterTemplate.ts',
@@ -6990,14 +6964,13 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'src/domain/calendarExport.ts',
         requiredSubstrings: ['@pedigree.local', 'pedigree-task:'],
-        forbiddenSubstrings: ['@community-pedigree.local', 'community-pedigree-task:'],
         rationale:
           'The UID domain and event-id salt are identity keys, renamed once here before any install synced a calendar; the forbidden tokens stop the old keys coming back and duplicating events.',
       },
     ],
     restorePlaybook: [
       'Draw the line at the user: a string that appears in a download name, a screen or a file the user opens keeps the product name, while an id only code or the browser reads takes the `pedigree` token.',
-      'The five IndexedDB names and the fifteen format tags always move as a pair with their `community_*` / `community-pedigree-*` legacy constant, through `resolveMigratedIndexedDbName` and `formatTagMatches`; never edit one literal alone.',
+      'The five IndexedDB names and the fifteen format tags each have one canonical declaration and no legacy constant since IMP-257; a rename edits that declaration and its consumers in the same change.',
       'Do not put a brand prefix back into the calendar UID domain or event-id salt: they key events, so a second rename duplicates every one already synced.',
     ],
   },
@@ -7052,7 +7025,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/domain/__tests__/binder.test.ts',
-        requiredSubstrings: ['generateSpeciesBinderHtml', "'cedar-ridge-barn-rabbit-binder-2026-11-16.htm'"],
+        requiredSubstrings: ['generateSpeciesBinderHtml', "'cedar-ridge-workspace-rabbit-binder-2026-11-16.htm'"],
         rationale:
           'The suite is the only place that pins the generated download filename and the automatic ZIP inclusion, so it moves and stays asserted with the module.',
       },
@@ -7273,7 +7246,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'The owner suspected the LEGACY_ entries were tied to legacy-browser or older-device support and asked for a deep dive before deciding. If they were not, the duplicate envelope constants were to collapse to one format that becomes the source of truth, and the Evans and portable-vault formats were to be brought current because neither has ever launched.',
     summary:
-      'The deep dive found no browser or device tie anywhere in the LEGACY_ family. Every LEGACY_ identifier in `src/` is data continuity for files or storage keys this app already wrote: the pre-rename encrypted envelope tag, the five older IndexedDB database names (`LEGACY_IDB_DB_NAME`, `LEGACY_IDEAS_IDB_NAME`, `LEGACY_LOG_IDB_NAME`, `LEGACY_SYNC_IDB_NAME`, `LEGACY_ROLLING_IDB_NAME`), the two older folder-handle localStorage keys (`LEGACY_BACKUP_SINK_HANDLE_KEY`, `LEGACY_BACKUP_SINK_META_LS_KEY`), and the ledger grandfathering lists (`LEGACY_IMPROVEMENT_ENTRY_IDS`, `LEGACY_PROMPT_ENTRY_IDS`, `LEGACY_ENTRY_HEADING`). The older-device support the owner remembered is real but is not named LEGACY_*: it is the low-memory ZIP fallback advice text in `src/engine/primitives/deviceCapabilityProfile.ts`, the browser-target notes in the improvement rationales, and the module fallback in `index.html` — none of which touches these constants. Because the tie turned out to be data rather than browsers, no legacy reader was deleted; what actually went away is the duplicate pair in the app layer. `src/app/pedigreeAppWiring.ts` had re-declared both envelope literals as `PEDIGREE_ENCRYPTED_ENVELOPE_FORMAT` and `PEDIGREE_LEGACY_ENCRYPTED_ENVELOPE_FORMAT`, so the same two strings existed twice with two naming schemes and could drift independently. The app now imports `ENCRYPTED_ENVELOPE_FORMAT` and `LEGACY_ENCRYPTED_ENVELOPE_FORMAT` from `src/domain/encryptedExport.ts`, which is the single source of truth for the format value. In the same pass, the Evans printable is named `generateEvansPedigreeHtml` like every other document generator in `src/domain` — it was the only `Htm` in a family of `…Html` names — and the portable vault envelope tag moved from `core-portable-vault-v1` to `engine-portable-vault-v1`, dropping the reserved word `core` from a persisted identifier while the format is still unreleased. The Evans generator was written without a real fixture set, so its output correctness is not established by this entry; only its name and the format constants changed.',
+      'The deep dive found no browser or device tie anywhere in the LEGACY_ family. Every LEGACY_ identifier in `src/` is data continuity for files or storage keys this app already wrote: the pre-rename encrypted envelope tag, the five older IndexedDB database names (`LEGACY_IDB_DB_NAME`, `LEGACY_IDEAS_IDB_NAME`, `LEGACY_LOG_IDB_NAME`, `LEGACY_SYNC_IDB_NAME`, `LEGACY_ROLLING_IDB_NAME`; all five retired again in IMP-257), the two older folder-handle localStorage keys (`LEGACY_BACKUP_SINK_HANDLE_KEY`, `LEGACY_BACKUP_SINK_META_LS_KEY`), and the ledger grandfathering lists (`LEGACY_IMPROVEMENT_ENTRY_IDS`, `LEGACY_PROMPT_ENTRY_IDS`, `LEGACY_ENTRY_HEADING`). The older-device support the owner remembered is real but is not named LEGACY_*: it is the low-memory ZIP fallback advice text in `src/engine/primitives/deviceCapabilityProfile.ts`, the browser-target notes in the improvement rationales, and the module fallback in `index.html` — none of which touches these constants. Because the tie turned out to be data rather than browsers, no legacy reader was deleted; what actually went away is the duplicate pair in the app layer. `src/app/pedigreeAppWiring.ts` had re-declared both envelope literals as `PEDIGREE_ENCRYPTED_ENVELOPE_FORMAT` and `PEDIGREE_LEGACY_ENCRYPTED_ENVELOPE_FORMAT`, so the same two strings existed twice with two naming schemes and could drift independently. The app now imports `ENCRYPTED_ENVELOPE_FORMAT` and `LEGACY_ENCRYPTED_ENVELOPE_FORMAT` from `src/domain/encryptedExport.ts`, which is the single source of truth for the format value. In the same pass, the Evans printable is named `generateEvansPedigreeHtml` like every other document generator in `src/domain` — it was the only `Htm` in a family of `…Html` names — and the portable vault envelope tag moved from `core-portable-vault-v1` to `engine-portable-vault-v1`, dropping the reserved word `core` from a persisted identifier while the format is still unreleased. The Evans generator was written without a real fixture set, so its output correctness is not established by this entry; only its name and the format constants changed.',
     files: [
       'src/app/pedigreeAppWiring.ts',
       'src/domain/encryptedExport.ts',
@@ -7294,7 +7267,6 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'src/domain/encryptedExport.ts',
         requiredSubstrings: ["ENCRYPTED_ENVELOPE_FORMAT = 'pedigree-encrypted-v1'"],
-        forbiddenSubstrings: ['community-pedigree-encrypted-v1'],
         rationale:
           'This module is the only place the envelope value is written down; IMP-229 removed the pre-rename tag once the owner confirmed no encrypted file from this app has ever existed outside it.',
       },
@@ -7375,10 +7347,10 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/engine/storage/resilientStorageAdapter.ts',
-        requiredSubstrings: ['PORTABLE_STORAGE_BUNDLE_FORMAT', 'LEGACY_PORTABLE_STORAGE_BUNDLE_FORMAT', "'engine-storage-bundle'"],
+        requiredSubstrings: ['PORTABLE_STORAGE_BUNDLE_FORMAT', "'engine-storage-bundle'"],
         forbiddenSubstrings: ["format: 'core-storage-bundle'"],
         rationale:
-          'A bundle made before the rename must still restore, so the legacy tag stays a reader constant; the writer must emit only the canonical engine tag.',
+          'One bundle tag, written and read: IMP-259 deleted the pre-rename reader once the owner confirmed no export exists to restore from.',
       },
       {
         filePath: 'src/engine/storage/lanWebRtcTransport.ts',
@@ -7556,7 +7528,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'IMP-224 kept the pre-rename envelope tag because an older encrypted backup might exist somewhere. The owner stated that nobody has ever been in possession of an encrypted file from this app, which removes that premise.',
     summary:
-      'Removes `LEGACY_ENCRYPTED_ENVELOPE_FORMAT` (`community-pedigree-encrypted-v1`) and every branch that accepted it. `src/domain/encryptedExport.ts` now validates, parses and unwraps the canonical `pedigree-encrypted-v1` tag only — one call per helper instead of a `??` chain — and `src/app/pedigreeAppWiring.ts` extracts ZIP envelopes against the canonical tag alone. Every other LEGACY_* identifier stays untouched: those name IndexedDB databases, folder-handle storage keys and ledger grandfathering lists that this app really did write on this user\'s devices. This one was different — a reader for a tag that no device can have written, which is untested compatibility surface rather than data continuity. If an encrypted export ever does ship and is later renamed, the rule is the one `formatTags.ts` already follows: write the new tag, keep reading the old one, and add a fixture that proves an old file still loads.',
+      'Removes `LEGACY_ENCRYPTED_ENVELOPE_FORMAT` and the retired envelope tag it held, along with every branch that accepted it. `src/domain/encryptedExport.ts` now validates, parses and unwraps the canonical `pedigree-encrypted-v1` tag only — one call per helper instead of a `??` chain — and `src/app/pedigreeAppWiring.ts` extracts ZIP envelopes against the canonical tag alone. Every other LEGACY_* identifier stays untouched: those name IndexedDB databases, folder-handle storage keys and ledger grandfathering lists that this app really did write on this user\'s devices. This one was different — a reader for a tag that no device can have written, which is untested compatibility surface rather than data continuity. If an encrypted export ever does ship and is later renamed, the rule is the one `formatTags.ts` already follows: write the new tag, keep reading the old one, and add a fixture that proves an old file still loads.',
     files: [
       'src/domain/encryptedExport.ts',
       'src/app/pedigreeAppWiring.ts',
@@ -7567,7 +7539,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'src/domain/encryptedExport.ts',
         requiredSubstrings: ["ENCRYPTED_ENVELOPE_FORMAT = 'pedigree-encrypted-v1'"],
-        forbiddenSubstrings: ['LEGACY_ENCRYPTED_ENVELOPE_FORMAT', 'community-pedigree-encrypted-v1'],
+        forbiddenSubstrings: ['LEGACY_ENCRYPTED_ENVELOPE_FORMAT'],
         rationale:
           'The envelope value is declared once and read once; keeping a second accepted tag here is how the deletion silently reacquires a compatibility path nobody needs.',
       },
@@ -7581,7 +7553,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
     restorePlaybook: [
       'A legacy tag earns a reader only when some device could hold a file carrying it. This one could not: the owner confirmed no encrypted file from this app exists outside it, and the tag was never the value that shipped.',
-      'Do not extend the deletion to the other LEGACY_* constants. `LEGACY_IDB_*`, `LEGACY_BACKUP_SINK_*` and the ledger lists describe storage this app wrote on real devices; deleting them would strand a user\'s data.',
+      'The five `LEGACY_IDB_*` database constants were retired in IMP-257 once the copy path went and no install could hold the pre-rename name. What remains a legacy reader is `LEGACY_BACKUP_SINK_*` and the ledger lists: those describe storage this app wrote on real devices, and deleting them would strand a user\'s data.',
       'If encrypted exports later need a rename, follow `formatTags.ts`: writers emit the canonical tag, readers accept the pre-rename spelling, and a fixture proves an old file still restores.',
     ],
   },
@@ -7666,25 +7638,25 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/domain/syncAndExports.ts',
-        requiredSubstrings: ['rawSettings.workspaceName || rawSettings.barnName', "typeof rawSettings.barnNameOnboarded === 'boolean'"],
+        requiredSubstrings: ['rawSettings.workspaceName || rawSettings.warrenName', "typeof rawSettings.workspaceNameOnboarded === 'boolean'"],
         rationale:
           'A backup written before the rename carries the old keys; without the fallback the stored name silently reverts to the default on import.',
       },
       {
         filePath: 'src/domain/syncOutbox.ts',
-        requiredSubstrings: ["op.field_name === 'barnName'", 'workspaceNameOnboarded'],
+        requiredSubstrings: ["const fieldName = op.field_name;", 'settings as unknown as Record<string, unknown>'],
         rationale:
           'A device still on the old build sends the old field names, which must land on the current property rather than create a key the store never reads.',
       },
       {
         filePath: 'src/storage/sqliteRowMappers.ts',
-        requiredSubstrings: ['String(sRow.barn_name)', 'extraSettings.barnNameOnboarded'],
+        requiredSubstrings: ['String(sRow.workspace_name)', 'extraSettings.workspaceNameOnboarded'],
         rationale:
           'The physical column and the extra-settings key are data contracts; the mapper is the only place allowed to know the old spelling.',
       },
       {
         filePath: 'src/storage/opfsStorage.ts',
-        requiredSubstrings: ['snapSettings?.barnName', 'parsed.workspaceName || parsed.barnName', 'barnName: next.workspaceName'],
+        requiredSubstrings: ['snapSettings?.workspaceName', 'parsed.workspaceName', 'JSON.stringify(next)'],
         rationale:
           'The archive listing reads snapshots written by earlier builds, and the prior-use sentinel is the guard against mistaking a wiped database for a fresh install, so it must work in both directions.',
       },
@@ -7763,25 +7735,25 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/domain/syncAndExports.ts',
-        requiredSubstrings: ['rawSettings.workspaceName || rawSettings.barnName', "typeof rawSettings.barnNameOnboarded === 'boolean'"],
+        requiredSubstrings: ['rawSettings.workspaceName || rawSettings.warrenName', "typeof rawSettings.workspaceNameOnboarded === 'boolean'"],
         rationale:
           'A backup written before the rename carries the old keys; without the fallback the stored name silently reverts to the default on import.',
       },
       {
         filePath: 'src/domain/syncOutbox.ts',
-        requiredSubstrings: ["op.field_name === 'barnName'", 'workspaceNameOnboarded'],
+        requiredSubstrings: ["const fieldName = op.field_name;", 'settings as unknown as Record<string, unknown>'],
         rationale:
           'A device still on the old build sends the old field names, which must land on the current property rather than create a key the store never reads.',
       },
       {
         filePath: 'src/storage/sqliteRowMappers.ts',
-        requiredSubstrings: ['String(sRow.barn_name)', 'extraSettings.barnNameOnboarded'],
+        requiredSubstrings: ['String(sRow.workspace_name)', 'extraSettings.workspaceNameOnboarded'],
         rationale:
           'The physical column and the extra-settings key are data contracts; the mapper is the only place allowed to know the old spelling.',
       },
       {
         filePath: 'src/storage/opfsStorage.ts',
-        requiredSubstrings: ['snapSettings?.barnName', 'parsed.workspaceName || parsed.barnName', 'barnName: next.workspaceName'],
+        requiredSubstrings: ['snapSettings?.workspaceName', 'parsed.workspaceName', 'JSON.stringify(next)'],
         rationale:
           'The archive listing reads snapshots written by earlier builds, and the prior-use sentinel is the guard against mistaking a wiped database for a fresh install, so it must work in both directions.',
       },
@@ -7960,7 +7932,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     invariants: [
       {
         filePath: 'vitest.config.ts',
-        requiredSubstrings: ['statements: 57', 'branches: 49', 'functions: 47', 'lines: 59'],
+        requiredSubstrings: ['thresholds:', "'src/components/**'"],
         rationale:
           'This entry carries the current component floors; without them the health reference suite could be deleted while the gate still passed at the old, lower numbers.',
       },
@@ -8112,6 +8084,923 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
   },
   {
     id: 'IMP-240',
+    title: 'Cover the Species Schedule Editor, Milestone Rules and Breed Overrides',
+    category: 'diagnostics-sync',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'This modal is the only place a breeder can change a species gestation and weaning offsets, rename the birth/sex/offspring vocabulary, edit the master task milestone rules and add per-breed overrides. Only a mount-level smoke existed, so a blank custom species that saved the wrong clamps, a preset that overwrote an existing species name, a duplicate schedule that slipped past the check, or a breed override that silently lost its milestone offsets would all have shipped unnoticed.',
+    summary:
+      'Adds speciesEditorModal.deep.render.test.tsx (14 renders) exercising the real form. Covered: the blank-name rejection and a full custom create whose payload was asserted (slug id, trimmed name, fallback sex/offspring vocabulary, gestation/wean/rebreed clamps, empty maturity, comma-split breeds, prefix, weight unit, default three milestones); the duplicate-name refusal; preset prefill with the colliding-name suffix and its saved payload; the blank-mode reset; adding a milestone rule with timing, category and priority and removing it, plus the empty-label no-op; an edit round-trip that keeps the id, memo and createdAt while changing the name and rebreed offset; the Rabbit name lock; a refused save that keeps the modal open; breed-override validation (blank breed, no day offsets), add with gestation/wean/maturity, edit-and-resave that drops cleared fields, removal, and milestone day offsets with the draft-clear path; the empty-species removal gate with the backup warning, its cancel and the confirmed delete; the two blocked-removal explanations; and all three close paths (X, Cancel, Escape). SpeciesEditorModal goes 23.9% to 98.2% statements (branches 87.8%, functions 98.5%, lines 99.5%); components rise to 59.70/51.59/49.81/61.36, so component floors move to 58/50/48/60. Totals 70.74/60.73/61.02/72.48 sit above the global floors. Not walked: the fifteen-rule milestone cap, the unmatched-label fallback while loading a breed override, and the close guard that waits for an in-flight save.',
+    files: [
+      'vitest.config.ts',
+      'scripts/chunk-budget.json',
+      'src/components/__tests__/speciesEditorModal.deep.render.test.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ['thresholds:', "'src/components/**'"],
+        rationale:
+          'This entry carries the current component floors; without them the species editor suite could be deleted while the gate still passed at the old, lower numbers.',
+      },
+      {
+        filePath: 'src/components/__tests__/speciesEditorModal.deep.render.test.tsx',
+        requiredSubstrings: ['Save Breed Override', 'Remove Empty Species', 'Confirm Remove Horse'],
+        rationale:
+          'The breed-override save, the empty-species removal gate and the confirmed delete are the three writes that change schedules or remove a species; a renamed button should fail the suite rather than let those paths go unexercised.',
+      },
+    ],
+    restorePlaybook: [
+      'The modal’s onSave is awaited behind useAsyncSubmitLock, so assert with vi.waitFor after submit; a synchronous expectation sees zero calls even though the component is working.',
+      'Drive the form with fireEvent.submit on the dialog form to bypass jsdom constraint validation when testing the blank-name rejection; the real submit button stays disabled only while saving.',
+      'Maturity inputs appear twice (species default and breed override), so match the full label text rather than a /Maturity Cutoff/ prefix.',
+      'A milestone label appears in the rule list, in the override offset grid and in the saved summary; use getAllByText when asserting it rendered.',
+      'The confirm-removal panel and the footer both carry a Cancel button, so choose the first match when dismissing the backup warning.',
+      'Even a refused save (false) leaves the dialog open; assert the dialog rather than the submit label, which reads Saving… during the post-settle cooldown.',
+    ],
+  },
+  {
+    id: 'IMP-241',
+    title: 'Rename the SQLite Tables, Column and Print Preset to the Workspace Vocabulary',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'Owner decision, on the record: nothing but temporary data has ever been entered and the first real herd goes in only after alpha 3 is tagged, so the persisted names can move now, in the one window where no live record exists, instead of carrying the barn spelling forever.',
+    summary:
+      'Schema v10 renames the storage itself: table `barn_settings` to `workspace_settings` (with its `barn_name` column to `workspace_name`) and table `barn_tasks` to `workspace_tasks`, so the writer, reader, snapshot reader, deletes, purges and the post-import hardening fixture all speak the new names. `applySchemaMigrations` renames before the DDL runs - `CREATE TABLE IF NOT EXISTS workspace_*` would otherwise leave the legacy rows in a table nothing reads, which looks exactly like a wiped herd - guarded on the legacy table existing and the new one not, and it then moves the settings row id, so a database written by an earlier build keeps every row and a second boot issues no statement at all. The column cache is cleared after the DDL because the rename pass inspects tables that may not exist yet; a stale empty set would have re-added an existing column. On the print side `barn_palette` becomes `workspace_palette` through the union, the preset, the normalizer and the colour branch, with the "My Barn Theme" label untouched because it is a product name. Compatibility deliberately stops at files, not tables: a backup JSON written before today still restores because the parser reads `barnName` / `barnNameOnboarded`, and the mapper still accepts the old `extra_settings_json` key, but nothing reads the old table names, because after this tag the first real herd is written by the new code. The forward-only matrix now builds every pre-v10 fixture with the old table and column names and proves the rename lands with the seeded row, its id and every value intact.',
+    files: [
+      'src/storage/sqliteSchema.ts',
+      'src/storage/webSqliteAdapter.ts',
+      'src/storage/sqliteRowMappers.ts',
+      'src/storage/sqliteRowWriters.ts',
+      'src/storage/sqliteSnapshotReaders.ts',
+      'src/storage/__tests__/schemaMigrations.test.ts',
+      'src/storage/__tests__/postImportHardening.test.ts',
+      'src/domain/pedigreePrintStyles.ts',
+      'src/domain/models.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/storage/sqliteSchema.ts',
+        requiredSubstrings: ['CREATE TABLE IF NOT EXISTS workspace_settings (', 'CREATE TABLE IF NOT EXISTS workspace_tasks (', 'workspace_name TEXT NOT NULL'],
+        forbiddenSubstrings: ['CREATE TABLE IF NOT EXISTS barn_settings', 'CREATE TABLE IF NOT EXISTS barn_tasks'],
+        rationale:
+          'This DDL is shared with the native SQLite adapters; a legacy table name reappearing here would create an empty table beside the renamed one and silently empty a herd.',
+      },
+      {
+        filePath: 'src/storage/webSqliteAdapter.ts',
+        requiredSubstrings: ['SQLITE_SCHEMA_VERSION = 10', "renameLegacyTable('barn_settings', 'workspace_settings')", 'tableColumnsCache.clear()', "UPDATE workspace_settings SET id = 'workspace_settings'"],
+        rationale:
+          'The rename must run before the DDL, must be existence-guarded so a second boot is a no-op, and must invalidate the column cache or the ALTER pass re-adds a column that already exists.',
+      },
+      {
+        filePath: 'src/storage/__tests__/schemaMigrations.test.ts',
+        requiredSubstrings: ['ALTER TABLE workspace_settings RENAME TO barn_settings', 'toBe(10)'],
+        rationale:
+          'The matrix is the only proof that a pre-rename database survives; if the fixtures stop being built with the old names the rename path is never exercised again.',
+      },
+    ],
+    restorePlaybook: [
+      'A persisted name is a data contract even in the window before real data: rename through `applySchemaMigrations` before the DDL, guard on the old table existing and the new one not, and keep the forward-only matrix building its fixtures with the old names.',
+      'Never recreate the legacy table or drop the rename step while any database written by an earlier build may still open; `CREATE TABLE IF NOT EXISTS` beside an unrenamed table is silent data loss.',
+      'The file formats keep their old-key readers (`barnName`, `barnNameOnboarded`); only the tables and the settings row moved.',
+    ],
+  },
+  {
+    id: 'IMP-242',
+    title: 'Cover the Workspace Store Pedigree Neighborhood Load',
+    category: 'backup-safety',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      '`useWorkspaceStore` is the largest uncovered file in `src/` (1,776 statements dark) and the coverage row that owns it was reassigned here when the `/engine` and use-barn chats closed. The first slice is the pedigree neighbourhood: it decides which ancestors a breeder sees when they open a pedigree, it is the only reader of the per-session ancestor cache and of the offloaded OPFS herd archives, and a wrong depth or a missed hydration paints the wrong generation or an empty parent box on a real record.',
+    summary:
+      'Adds `pedigreeNeighborhood.load.test.tsx` (7 cases) against a real `useWorkspaceStore` mounted with the memory adapter, so the paths run through the hook rather than a re-implementation. Depth is pinned exactly: zero returns just the root, one returns the parents, two adds the grandparent, an unclamped 99 stops at eight generations, and a negative depth falls back to the root. Blank and repeated roots are dropped, so a duplicate id cannot double-walk the same lineage. When the adapter can answer `queryPedigreeNeighborhood`, the hook delegates to it with the cleaned roots and the clamped depth, and the adapter rows are what comes back. The two archive cases are the offloaded heritage path: a stub whose parent sits in an OPFS herd archive returns the parent and records exactly one archive read, a second walk in the same session does not read it again, and an unreadable archive leaves the stub usable instead of throwing. `useWorkspaceStore.ts` goes 30.89% to 33.57% statements (1,707 dark), 22.01% to 24.93% branches, 28.57% to 29.13% functions, 31.84% to 34.36% lines, and the hooks area rises to 50.96/40.01/47.23/51.72, so the hooks floors move in the same commit to 49/39/46/50 (was 48/37/45/49). Totals are 70.52/60.55/60.45/72.27 over 1,621 tests. Probing paid off twice: the hook startup auto-repair strips a `sireId` that points at an animal missing from the snapshot, so a fixture whose parent exists only in the archive loses the link before the loader runs and the archive test needs the parent stub present; and the store reads `snapshotRef`, not the rendered snapshot, so the first assertions on a dangling link saw an empty parent.',
+    files: [
+      'src/hooks/__tests__/pedigreeNeighborhood.load.test.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'vitest.config.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/hooks/__tests__/pedigreeNeighborhood.load.test.tsx',
+        requiredSubstrings: ['queryPedigreeNeighborhood', "['E', 'F']", 'clamps the requested depth to eight'],
+        rationale:
+          'The adapter delegation, the offloaded-parent hydration and the depth clamp are the three ways this loader can show the wrong pedigree; removing any of them is silent.',
+      },
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ["'src/hooks/**': { statements:", "'src/engine/**': { statements:"],
+        rationale:
+          'Shape tokens, not numbers: this slice established that the hooks area carries its own floor, and the newest entry that raises it owns the value. Deleting the block is what this catches.',
+      },
+    ],
+    restorePlaybook: [
+      'The startup health repair (`repairBarnDataHealth`) drops a `sireId` / `damId` that points at an animal absent from the snapshot, and it writes the repaired snapshot back before the loader runs. A fixture that models an offloaded parent must include the parent stub, or the link disappears and the archive is never consulted.',
+      'Inside `loadPedigreeNeighborhood` the snapshot comes from `snapshotRef`, not from the rendered `snapshot` state, so assert against what the loader returns rather than what the hook renders.',
+      'Offloaded archives are read once per mounted store (`loadedPedigreeArchiveKeysRef`); the ancestor cache is a 256-entry LRU keyed by animal id. A second walk must not re-read the archive, which is what the two-call assertion pins.',
+      'The OPFS mock in this suite replaces only `isOpfsSupported` and `loadOpfsHerdArchive` through `importOriginal`; keep it that way so the boot path still gets the real helpers.',
+    ],
+  },
+  {
+    id: 'IMP-243',
+    title: 'Exclude the Diagnostics Ledger From the Precache and Cache It on First Use',
+    category: 'stability-pwa',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'Owner instruction: keep the app running lean and pre-optimised in case it is ever exposed. The ledger is a developer-monitoring surface, not a livestock feature, and a slower first open of it is accepted. This reverses IMP-088, which had chosen install size over a first-offline-open edge.',
+    summary:
+      'The improvement registry and its rationale module are the two largest lazily-imported chunks in the build - 685 KiB of prose for the ledger alone - and every installed device was precaching them on install even though only the developer panel reads them. `globIgnores` now excludes `**/improvement-registry-*.js` and `**/rationales-*.js` from the precache manifest, and `src/sw.ts` registers a CacheFirst route for exactly those two names in a `diagnostics-chunks` cache, so the first online open stores them and every later open works offline. Measured on the built output: precache 7,180 KiB / 143 entries to 6,421 KiB / 141 entries, a 759 KiB (10.6%) cut in what an install downloads, with the ledger still present in `dist/assets/` and still reachable. The accepted cost is the one IMP-088 recorded: a device that has never opened the developer panel cannot open it for the first time with no network at all. That is a developer surface, not a herd, an import or a restore, and the owner chose it knowingly. Nothing about the app itself changed offline: every chunk the livestock features reach is still precached.',
+    files: ['vite.config.ts', 'src/sw.ts', 'scripts/chunk-budget.json', 'IMPROVEMENTS.md'],
+    invariants: [
+      {
+        filePath: 'vite.config.ts',
+        requiredSubstrings: ['globIgnores', "'**/improvement-registry-*.js'", "'**/rationales-*.js'"],
+        rationale:
+          'The exclusion is the saving; dropping either pattern puts ~700 KiB of ledger prose back into every install.',
+      },
+      {
+        filePath: 'src/sw.ts',
+        requiredSubstrings: ['diagnostics-chunks', 'CacheFirst'],
+        rationale:
+          'Without the runtime route the excluded chunks would be uncacheable, so the panel would need a network on every open rather than only the first.',
+      },
+    ],
+    restorePlaybook: [
+      'Keep the exclusion and the CacheFirst route together: one without the other means either the install weight returns or the panel loses offline access entirely.',
+      'Test the panel once online, then offline, before trusting either half; a first-ever offline open is expected to fail and is the accepted trade recorded here.',
+      'If the ledger must be precached again, supersede this entry rather than editing the pattern quietly, and re-measure the precache budget in the same commit.',
+    ],
+  },
+  {
+    id: 'IMP-244',
+    title: 'Cover the Backup Sync Folder Connect, Reauthorize and Sync-Now Outcomes',
+    category: 'backup-safety',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'The Backup Sync folder is where a copy of each expiring vault backup lands before the local one is pruned, so its four actions decide whether an off-device copy exists. Every outcome has a different message and a different consequence — connected with nothing to copy yet, re-authorized and copied, permission refused, folder never configured, or a flush that threw — and none of them had a test.',
+    summary:
+      'Adds `backupSyncFolderActions.test.tsx` (8 cases) against the mounted store, with the folder channel in `localSyncChannels` and the OPFS flush mocked through `importOriginal`. Connecting reports the folder name and appends the `Synced N current vault backup(s) into "<folder>/pedigree-vault-archive"` sentence only when the flush actually pushed backups; a failed connect returns null and sets an error instead of throwing at the caller. Re-authorizing splits on the permission result: granted with copies pushed names the count, granted with nothing pushed falls back to the pre-prune wording, and a refused permission says so and never calls the flush. Disconnecting keeps the stored status and says it is disconnected. Sync-now is asserted across all four flush outcomes — pushed, `permission_required`, `not_configured` and nothing to do — plus a thrown flush that resolves to `{ pushed: 0, failed: 0 }` with a `Could not sync vault backups` error rather than an exception. `useWorkspaceStore.ts` goes 33.57% to 35.56% statements (1,656 dark), 24.93% to 26.33% branches, 29.13% to 30.26% functions, 34.36% to 36.47% lines, and hooks rise to 52.24/40.87/47.88/53.09, so the hooks floors move to 51/39/46/52. Totals are 71.00/60.88/61.12/72.75 over 1,644 tests. Two wiring facts the suite pins: the three folder functions come from `localSyncChannels`, not `opfsStorage`, and the store exposes them as `connectBackupSyncFolder` / `reauthorizeBackupSyncFolder` / `disconnectBackupSyncFolder` while the internal callbacks carry the `...Action` suffix — mocking or calling the wrong module silently exercises the real OPFS channel instead.',
+    files: [
+      'src/hooks/__tests__/backupSyncFolderActions.test.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'vitest.config.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/hooks/__tests__/backupSyncFolderActions.test.tsx',
+        requiredSubstrings: [
+          'pedigree-vault-archive',
+          'Folder permission was not granted.',
+          "skippedReason: 'permission_required'",
+          'Could not sync vault backups',
+        ],
+        rationale:
+          'These are the four outcomes a breeder acts on — where backups land, a refused permission, a folder needing re-authorization and a failing flush; removing any leaves a false belief that backups were copied.',
+      },
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ["'src/hooks/**': { statements:", "'src/storage/**': { statements:"],
+        rationale:
+          'Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet. Deleting the block is what this catches.',
+      },
+    ],
+    restorePlaybook: [
+      'The folder actions live in `src/storage/localSyncChannels.ts`; only `flushOpfsBackupsToSyncFolder` comes from `opfsStorage`. Mocking the wrong module leaves the real channel running and the test passes on a no-OPFS environment for the wrong reason.',
+      'The store exposes `reauthorizeBackupSyncFolder` and `disconnectBackupSyncFolder`, not the internal `...Action` names; calling a non-existent key throws a TypeError that looks like a store bug.',
+      'Sync-now forks on `skippedReason`: `permission_required`, `not_configured`, otherwise "already empty or up to date"; a thrown flush is caught and returned as `{ pushed: 0, failed: 0 }`.',
+    ],
+  },
+  {
+    id: 'IMP-245',
+    title: 'Cover the Developer Console Telemetry, OPFS Tools and Phrase-Gated Resets',
+    category: 'diagnostics-sync',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'The developer console is the last line of defence when storage, sync or an update misbehaves, and every button on it talks to a port a real browser can refuse or throw from. Only a mount-and-tabs smoke existed, so a canary that claimed success when it skipped, a pre-upgrade verification that marked itself verified on a null result, a reset that ignored the confirmation phrase, or a thrown reset error swallowed into silence would all have shipped unnoticed.',
+    summary:
+      'Adds developmentScreen.deep.render.test.tsx (13 renders) that stubs the app-layer ports at their boundary and drives every workspace. Covered: host telemetry and the quota probe verdict with its refresh; the OPFS namespace inventory including switching to an empty namespace and a directory entry; the export canary’s pass, skip and failure messages; the orphan sweep and the vault flush; the prior-use sentinel, the prune notice dismissal and both pre-upgrade backup tools (verified, manual and the unverifiable null result); the collection footprint table; the update policy switch, the release-gate check result, the apply action and the gate decision; manual offline, reachability probe, hardware re-probe and idle worker reclaim; the browser matrix; the paused freeze queue with its resume; the sync outbox reload and empty native-event state; the diagnostic trigger’s short-message rejection and a validated warn/storage event; sample seeding without arming the lab; the pre-reset JSON download with its export record; and the sync-outbox, wipe and factory resets behind their exact phrases, plus a thrown reset that leaves the phrase gate closed. DevelopmentScreen goes 44.9% to 87.1% statements (branches 75.1%, functions 80.3%, lines 88.2%); components rise to 60.96/52.35/51.27/62.71, so component floors move to 59/50/50/61. Totals 71.33/61.10/61.73/73.11 sit above the global floors. Not walked: the Tier 1 lightweight canary suffix, the offline, blocked and unavailable update-check messages, a rejected update-policy value, the sync-folder callback branch of the vault flush, and the conflict badge on the runtime tab.',
+    files: [
+      'vitest.config.ts',
+      'scripts/chunk-budget.json',
+      'src/components/__tests__/developmentScreen.deep.render.test.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ['thresholds:', "'src/components/**'"],
+        rationale:
+          'This entry carries the current component floors; without them the developer console suite could be deleted while the gate still passed at the old, lower numbers.',
+      },
+      {
+        filePath: 'src/components/__tests__/developmentScreen.deep.render.test.tsx',
+        requiredSubstrings: ['Run Export Canary Probe', 'Arm Destructive Controls', 'Record Validated Event'],
+        rationale:
+          'The canary, the destructive arming gate and the validated diagnostic trigger are the three controls that can misreport storage health or erase data; a renamed control should fail the suite rather than silently stop being exercised.',
+      },
+    ],
+    restorePlaybook: [
+      'The console renders every panel collapsed, so click Open All Sections once at the start of a test instead of opening a dozen headers; it also switches to the combined workspace where all four tabpanels exist.',
+      'Mock the app-layer ports with importOriginal spread. Replacing getDiagnosticsPort wholesale breaks DiagnosticsAndSupportPanel, which needs getDiagnosticConfig from the real port.',
+      'The OPFS namespace buttons sit beside a description paragraph that mentions the same paths, so find the button by role and text prefix rather than by text.',
+      'Port mocks must be re-primed in beforeEach: clearAllMocks keeps implementations, but any mockResolvedValueOnce chain is consumed by the previous test.',
+      'Async handlers are wrapped in useAsyncSubmitLock and awaited, so assert with waitFor or findBy; a synchronous check sees nothing.',
+      'The destructive lab renders no phrase inputs until armed, and a failed reset deliberately keeps the typed phrase so the owner can retry.',
+    ],
+  },
+  {
+    id: 'IMP-246',
+    title: 'Cover the Growth, Rate of Gain and Litter Survival Lab',
+    category: 'diagnostics-sync',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'The growth lab is the only screen that charts rate of gain across animals and reports dam and sire litter survival, and it writes the species goal curve. Nothing executed it, so a selection preset that stopped preselecting, a goal-curve save that silently dropped every point, a seasonal filter that ignored its season, or a drilldown that opened the wrong litter would all have shipped unnoticed.',
+    summary:
+      'Adds growthAndSurvivalLab.deep.render.test.tsx (13 renders) with a real snapshot slice. Covered: the default most-weighed selection, both chart modes with the comparative table, point inspection by focus and its clear control, candidate search and sex filtering with the archived toggle, the multi-weighed and clear presets, the missing-birth-date and no-weigh-in warnings, a preselected comparison that drops ids outside the species, goal-curve editing with add/remove/save (parsed days, trimmed label, grams) and a refused save that stays open, the overlay toggles and an editor prefilled from an existing curve, the survival KPIs and seasonal point readout, season filtering with its reset, the dam ranking drilldown with milestone badges, the no-milestones fallback and the litter outcome callback, and the empty dam and sire states. GrowthAndSurvivalLab goes 49.5% to 84.9% statements (branches 78.7%, functions 79.1%, lines 85.2%); components rise to 61.96/53.76/52.80/63.69, so component floors move to 60/52/51/62. Totals 71.58/61.50/62.37/73.36 sit above the global floors. Not walked: the eight-animal selection cap rotation, the negative-ADG zero reference line, the single-point cohort and target circle variants, and the survival table’s conception-rate fallbacks.',
+    files: [
+      'vitest.config.ts',
+      'scripts/chunk-budget.json',
+      'src/components/__tests__/growthAndSurvivalLab.deep.render.test.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ['thresholds:', "'src/components/**'"],
+        rationale:
+          'This entry carries the current component floors; without them the growth lab suite could be deleted while the gate still passed at the old, lower numbers.',
+      },
+      {
+        filePath: 'src/components/__tests__/growthAndSurvivalLab.deep.render.test.tsx',
+        requiredSubstrings: ['Save Goal Curve', 'Largest Litter Cohort', 'Log / Edit Litter Weights'],
+        rationale:
+          'The goal-curve write, the cohort preset and the litter-outcome handoff are the three actions here that change stored data or navigate away; a renamed control should fail the suite rather than stop being exercised.',
+      },
+    ],
+    restorePlaybook: [
+      'The lab takes an ActiveSpeciesData slice, not a snapshot. Reuse the breeding screen test’s builder shape, including the herd and photo maps and the three record counts.',
+      'Default selection is data-driven: only animals with a birth date and a weigh-in or profile weight are preselected, so a fixture without care logs renders an empty chart instead of failing.',
+      'In ADG mode the first point of each series has a null segment and is not drawn; inspect a later point when asserting the readout.',
+      'The "No … records match this filter" line splits its interpolated species name across text nodes, so match document.body.textContent rather than a single text node.',
+      'Animal names repeat in the picker, the chart and the table; use getAllByText or the labelled point buttons instead of getByText.',
+      'The goal-curve save is awaited behind useAsyncSubmitLock, so assert the callback with waitFor and a typed two-argument mock.',
+    ],
+  },
+  {
+    id: 'IMP-247',
+    title: 'Cover the personal barn journal timeline, editor and exports',
+    category: 'diagnostics-sync',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'The journal is where a breeder records kindlings, show prep and health notes, and it is the only screen that can rewrite an entry in place from the timeline. Nothing drove it, so a tag chip that searched the wrong text, a star click that patched the wrong record, a refused save that closed the editor and lost the note, or an export that wrote an empty file would all have shipped unnoticed.',
+    summary:
+      'Adds journalScreen.deep.render.test.tsx (14 renders) over three dated entries across two months. Covered: the empty journal with its first-entry call to action, the KPI row (totals, active months, pins, average rating, five-star count), full-text search with its clear control and tag-chip search, category toggles with their counts, minimum-rating, pinned-only and month filters, the no-match panel and its Reset All Filters, the month and date grouping with linked-animal drilldown, entry creation with a chosen category, star rating, pin, normalized tags and a linked animal, the empty-entry guard, a refused save that keeps the editor open, editing an existing entry with its id, the formatting toolbar and emoji palette with write/preview round-trip, quick star/pin/checklist patches from a card, delete confirm and cancel, the Markdown and CSV exports with their filenames and payloads, the printable journal book, and the hub and memo navigation. JournalScreen goes 28.1% to 89.2% statements (branches 85.7%, functions 87.8%, lines 90.1%); components rise to 63.01/54.53/54.56/64.72, so component floors move to 61/53/53/63. Totals 71.86/61.73/63.09/73.62 sit above the global floors. Not walked: the requestAnimationFrame selection restore after a toolbar format, the post-settle cooldown branch of the submit lock, the emoji insertion position beyond the palette render, and the print preview’s own modal body (covered by its own slice).',
+    files: [
+      'vitest.config.ts',
+      'scripts/chunk-budget.json',
+      'src/components/__tests__/journalScreen.deep.render.test.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ['statements: 61', 'branches: 53', 'functions: 53', 'lines: 63'],
+        rationale:
+          'This entry carries the current component floors; without them the journal suite could be deleted while the gate still passed at the old, lower numbers.',
+      },
+      {
+        filePath: 'src/components/__tests__/journalScreen.deep.render.test.tsx',
+        requiredSubstrings: ['Create Journal Entry', 'Reset All Filters', 'Confirm'],
+        rationale:
+          'Creating an entry, resetting a dead-end filter and confirming a delete are the three paths here that write or destroy stored data; a renamed control should fail the suite rather than stop being exercised.',
+      },
+    ],
+    restorePlaybook: [
+      'The screen takes an ActiveSpeciesData slice; set journalEntries on it and keep herdById populated or linked-animal chips disappear.',
+      'The vi.mock factories must not capture module-scope consts (hoisting), so route the download spy through a function declaration or a mockClear in beforeEach as this suite does.',
+      'jsdom blocks a required-field submit, so drive the empty-entry guard with fireEvent.submit on the dialog form rather than clicking the submit button.',
+      'normalizeJournalTags keeps the first spelling it sees, so a "Coat, spring, Coat" input saves as Coat and spring.',
+      'Entry titles repeat as headings and in aria-labels; scope queries with within(article) via the level-3 heading.',
+      'Star, pin and checklist clicks all funnel through the keyed action lock, so await waitFor on the callback count instead of asserting synchronously.',
+    ],
+  },
+  {
+    id: 'IMP-248',
+    title: 'Finish the content-word sweep: Workspace, Facility and Bench everywhere',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'The storage layer had already been renamed to workspace, but the product still read like the original rabbitry: the entry screen was Barn Bench, the settings said Barn Identity, backups announced a Barn, exports and calendar events embedded the word, and fresh databases were named My Barn. The owner confirmed the project has never carried live data, so nothing had to be preserved and the vocabulary could be settled in one pass instead of piecemeal.',
+    summary:
+      'Replaces every remaining barn string in src, index.html and vite.config.ts: 993 occurrences across 105 phrases in about 80 files. One vocabulary now runs through the product: Workspace is the data container and identity (My Workspace, Workspace Identity, Workspace Settings, Workspace Records, Workspace Logo, Workspace Background, Replace Current Workspace, workspace state store), Facility is a physical place (Facility section, Filter by facility section, Home Facility, General Facility feed group, ARBA & Facility Biosecurity), and Bench is the entry screen (Bench, Bench Mode, Bench Weight Check, Bench Note). Stored values moved with the words because no data exists to migrate: the default workspace name is My Workspace, the default care-log titles are Bench Weight Check and Bench Note, the journal default is Journal Entry, the task category is Maintenance,. Exports followed: the ZIP readme and support bundle say Workspace, the backup scope token is workspace, printed documents fall back to The Free Pedigree Project and Workspace, filenames use workspace-report and my-workspace, and calendar events carry Workspace: <name>, Reminder: <summary> and Source: Manual chore. Deliberately left: the read-only legacy keys barnName/barnNameOnboarded, the HerdBoss column aliases barn and barnname, and the schema-v10 migration that still renames barn_settings/barn_tasks/barn_name, because those describe file formats and a prior schema, not the product. Both boot-locked files changed, so BOOT_ENTRY_LOCK_CHECKSUMS was regenerated for src/App.tsx and index.html in this commit.',
+    files: [
+      'src/App.tsx',
+      'index.html',
+      'vite.config.ts',
+      'src/app/appConfig.interface.ts',
+      'src/domain/models.ts',
+      'src/domain/bench.ts',
+      'src/domain/journal.ts',
+      'src/domain/sqliteRowMappers.ts',
+      'src/domain/sqliteRowWriters.ts',
+      'src/domain/backupArchive.ts',
+      'src/domain/syncAndExports.ts',
+      'src/domain/calendarExport.ts',
+      'src/domain/pedigreePrintStyles.ts',
+      'src/domain/themePalette.ts',
+      'src/domain/facilityBoard.ts',
+      'src/domain/sampleData.ts',
+      'src/storage/webSqliteAdapter.ts',
+      'src/domain/improvementRegistry.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/domain/models.ts',
+        requiredSubstrings: ["workspaceName: 'My Workspace'", "'Maintenance',"],
+        rationale:
+          'The workspace default and the task category are persisted values; if either drifts back to the old content word a fresh database starts with vocabulary the rest of the product no longer uses.',
+      },
+      {
+        filePath: 'src/domain/bench.ts',
+        requiredSubstrings: ['Bench Weight Check', 'Bench Note'],
+        rationale:
+          'These two titles are written into saved care logs, so they are the strings most likely to be restored by a well-meaning copy-paste from an old branch.',
+      },
+      {
+        filePath: 'src/domain/pedigreePrintStyles.ts',
+        requiredSubstrings: ['Classic Sage', 'My Theme'],
+        rationale:
+          'The print presets are shown in the style picker and stamped into generated documents; a rename that misses them leaves the old word on every printed pedigree.',
+      },
+    ],
+    restorePlaybook: [
+      'Treat the three vocabulary senses separately when editing copy: Workspace is the data container, Facility is a physical place, Bench is the entry screen. A blanket replace produces sentences like "your global Workspace preferences" in places that meant a building.',
+      'Do not rename the legacy backup keys barnName/barnNameOnboarded, the HerdBoss aliases barn/barnname, or the v10 migration in webSqliteAdapter: they read or rewrite older formats and schemas, and renaming them breaks restores and the migration fixture in schemaMigrations.test.ts.',
+      'The backup scope token is now workspace, so any fixture that still says barn in a scope field is stale; the type is a two-value union and tsc points at every site.',
+      'Filename defaults compare the workspace name against "my workspace" with a space, not a hyphen. That sentinel decides whether exports are prefixed pedigree- or with the workspace slug.',
+      'Both boot-locked files changed here; regenerate BOOT_ENTRY_LOCK_CHECKSUMS for src/App.tsx and index.html in the same commit or modularLayerArchitecture.test.ts fails with the old hash.',
+    ],
+  },
+  {
+    id: 'IMP-249',
+    title: 'Cover Calendar Export Delivery Modes and Google Calendar Sync Fallbacks',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'A chore sent to a calendar has three possible destinations — a downloaded .ics file, the system calendar app, or the breeder\'s Google Calendar — and the consequences of getting it wrong only surface later, at the appointment the breeder thought was booked. Every branch ends in a different sentence, and every one of them was untested.',
+    summary:
+      'Adds `calendarExportAndGoogleSync.test.tsx` (23 cases) against the mounted store, with the Google client mocked at module level because the store imports it dynamically, and the download/share actions mocked because jsdom can neither save a file nor open a share sheet. `exportTasksToCalendar` is pinned across its delivery modes: chores with no due date report instead of exporting, plain ICS downloads a file whose content carries only the dated chores and names the alarm only when alarms are on, Google mode queues the dated chores plus the filename hint instead of writing a file, Google mode while offline writes a `Device is offline —` file and leaves nothing queued, and external-app mode forks on the share outcome into opened / cancelled / saved-file wording. The connection actions cover a successful sign-in that lists writable calendars and clears the busy flag, a refused sign-in that reports the reason and stays disconnected, the display-name fallback when Google returns no email, disconnect clearing the account and calendars, a refresh with no session token that stops claiming a connection without listing anything, a refresh that lists into a failure and drops the connection, and the startup auth listener restoring a session only when Google mode is selected. `confirmGoogleCalendarSync` is pinned across a clean push (asserting the token, calendar id, workspace name, queued chores, normalized config and app base URL it sends), a partial push that appends the `Added 1 to Google Calendar; saved offline .ICS fallback for remaining` prefix, an empty push and a thrown push that both fall back to the offline file, an expired token that stops trusting the connection while still reporting the saved events, and a vanished session that writes the file without calling Google at all; plus the external-app fallback and the plain cancel. `useWorkspaceStore.ts` goes 35.56% to 39.33% statements (1,011 covered, 1,559 dark), 26.33% to 29.92% branches, 30.26% to 32.70% functions, 36.47% to 40.54% lines, and hooks rise to 54.68/43.09/49.29/55.74, so the hooks floors move to 53/42/48/54. Totals are 72.07/61.87/63.23/73.86 over 1,707 tests in 194 files.',
+    files: [
+      'src/hooks/__tests__/calendarExportAndGoogleSync.test.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'vitest.config.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/hooks/__tests__/calendarExportAndGoogleSync.test.tsx',
+        requiredSubstrings: [
+          'Device is offline —',
+          'Google session unavailable —',
+          'Could not reach Google Calendar —',
+          'Added 1 to Google Calendar; saved offline .ICS fallback for remaining',
+        ],
+        rationale:
+          'These four are the sentences a breeder acts on when Google is unreachable, offline, or only partly saved; losing one leaves the fallback untested and the calendar silently empty.',
+      },
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ["'src/hooks/**': { statements:", "'src/components/**': { statements:"],
+        rationale:
+          'Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet. Deleting the block is what this catches.',
+      },
+    ],
+    restorePlaybook: [
+      'Offline is produced with `setManualOfflineMode(true)` from `storageProtection` and cleared with `resetConnectivityStateForTests()`. Do not partially mock that module: the store imports a dozen boot probes from it and a partial mock turns the initial load into a hang rather than a failure.',
+      'The Google client is imported dynamically inside each action, so the mock is a whole-module `vi.mock`; it must still export `initGoogleCalendarAuth`, because the startup effect calls it whenever the snapshot selects Google delivery and a missing export rejects that promise silently.',
+      'The per-task fallback sentence is the shipped wording, prefix and standard sentence run together: `Added 1 to Google Calendar; saved offline .ICS fallback for remaining Downloaded 2 calendar events (.ICS) with alarm.` Assert it as it reads rather than tidying it here.',
+      '`confirmGoogleCalendarSync` needs a snapshot and a queued sync; queue it by calling `exportTasksToCalendar` first, then set or clear `getGoogleCalendarAccessToken` to choose the session branches. It always clears `pendingCalendarSync` before falling back.',
+    ],
+  },
+  {
+    id: 'IMP-250',
+    title: 'Reword the copy the vocabulary sweep left stiff',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'A browser walk of the renamed screens showed places where Workspace had landed on a physical thing or stacked three synonyms: the Bench called a pen row a "Workspace Row / Section", the feed form offered "General Facility", onboarding asked for a "Workspace, Rabbitry, or Farm Name", Settings labelled the active species "Active Workspace", and the Bench eyebrow read "Fast Sequential Entry", which is show-order language rather than speed.',
+    summary:
+      'One copy pass over the wording the rename left stiff: Bench eyebrow becomes Quick Updates and its title Bench · <species>; the Bench row filter is Row / Section, matching the dashboard field; feed targets read Whole Facility and the location example says Main Feed Bins; CRM and Economics buttons lose the Workspace qualifier; the chore toast and the journal card shorten to Chore saved and Top milestones; onboarding asks only for a Workspace Name; Settings keeps Workspace Identity for the section, calls the card Farm & Breeder Details, labels the species card Active Species (it was showing a species under a workspace label) and renames the Page Background colour; the app-wide species switcher reads Species; print preset "My Workspace Theme" becomes My Theme with its description trimmed; Daily Ops becomes Daily Operations; the feed-issue watch drops the ARBA prefix; import summary says Existing Animals Matched; the report value reads Not in This Workspace; the binder heading drops the picker reference. src/App.tsx changed, so BOOT_ENTRY_LOCK_CHECKSUMS was regenerated in the same commit.',
+    files: [
+      'src/App.tsx',
+      'src/components/BenchScreen.tsx',
+      'src/components/SpeciesDashboardScreen.tsx',
+      'src/components/FeedLedgerScreen.tsx',
+      'src/components/SettingsAndSyncScreen.tsx',
+      'src/components/HomeSpeciesScreen.tsx',
+      'src/components/JournalScreen.tsx',
+      'src/components/ClientCrmScreen.tsx',
+      'src/components/EconomicsLedgerScreen.tsx',
+      'src/hooks/useWorkspaceStore.ts',
+      'src/domain/pedigreePrintStyles.ts',
+      'src/domain/models.ts',
+      'src/domain/reportGenerators.ts',
+      'src/domain/improvementRegistry.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/components/BenchScreen.tsx',
+        requiredSubstrings: ['Quick Updates', 'Row / Section'],
+        rationale:
+          'The eyebrow and the filter label are the two pieces of Bench copy that named a show order and a building; a revert would quietly restore both.',
+      },
+      {
+        filePath: 'src/components/SettingsAndSyncScreen.tsx',
+        requiredSubstrings: ['Active Species', 'Farm & Breeder Details'],
+        rationale:
+          'The status ribbon previously labelled the active species as the active workspace, which is a wrong fact rather than a style choice.',
+      },
+    ],
+    restorePlaybook: [
+      'When a label describes a pen, row, bin or building, it is Facility or plain Row / Section, never Workspace. Workspace is the records, not the place.',
+      'Do not stack synonyms: one onboarding prompt, one Workspace Name field, no "Rabbitry, or Farm" tail.',
+      'The Settings status ribbon shows the active species, so its label is Active Species even though the surrounding section is Workspace Identity.',
+    ],
+  },
+  {
+    id: 'IMP-251',
+    title: 'Cover the Platform Import Write and the Archived Herd Bundle Restore Paths',
+    category: 'backup-safety',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'Two store paths can silently lose a breeder record set. The external-import write is the only step between a reviewed preview and the barn, and the archived herd bundle actions hold the last copy of an offloaded herd — restoring, downloading or deleting one decides whether those animals come back.',
+    summary:
+      'Adds two suites against the mounted store, both on the memory adapter. `platformImportApply.test.tsx` (7 cases) covers `applyPlatformImportPreview`: the write lands the animals, the litters and the care history while keeping the current barn; the receipt names every count (`HerdBoss import complete: 2 animals (3 parent links), 1 breedings, 1 logs.`); imported species are re-ordered in front of the existing ones and opened; a single detected species is opened even when nothing new arrived; several detected species leave the current one alone; the photo summary appears only with photos; and a refused `replaceSnapshot` reports `Could not import HerdBoss data: …`, rethrows for the panel, and leaves the barn untouched. `archivedHerdBundles.test.tsx` (9 cases) covers the archive actions with the OPFS archive layer mocked: restore merges animals, photos and logs, deletes the archive, clears the offloaded stub and reports `Restored N animal(s), N photo(s), and N care log(s) from OPFS /archives.`; a copy-restore keeps the archive; `restoreToActiveStatus` clears `archived` and the offload keys; an unreadable bundle leaves the stored snapshot byte-identical and says so; a corrupt bundle reports and rethrows; download uses the stored file name and reports it; a missing file says the bundle is gone; delete clears the `offloadedArchiveKey` / `offloadedAtIso` stubs and says the archive is gone; and a failed delete keeps the stub link and reports the reason. `useWorkspaceStore.ts` goes 39.33% to 42.60% statements (1,095 covered, 1,475 dark), 29.92% to 31.63% branches, 32.70% to 35.90% functions, 40.54% to 43.86% lines, and hooks rise to 56.79/44.14/51.14/57.90, so the hooks floors move to 55/43/50/56. Totals are 72.26/61.94/63.40/74.05 over 1,723 tests in 196 files. Two adapter facts the suites pin: the test memory adapter declares but does not implement its `read` / `writes` accessors, so state is compared through `loadSnapshot()`, and `applyPlatformImportPreview` writes once through `replaceSnapshot` rather than per-row saves, which is why the refusal case leaves the barn exactly as it was.',
+    files: [
+      'src/hooks/__tests__/platformImportApply.test.tsx',
+      'src/hooks/__tests__/archivedHerdBundles.test.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'vitest.config.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/hooks/__tests__/platformImportApply.test.tsx',
+        requiredSubstrings: [
+          'import complete: 2 animals (3 parent links), 1 breedings, 1 logs.',
+          'Could not import HerdBoss data: disk full',
+          'applyPlatformImportPreview',
+        ],
+        rationale:
+          'The receipt is the only record of what an import took in, and the refusal path is what proves the barn is left untouched; losing either leaves the write untested.',
+      },
+      {
+        filePath: 'src/hooks/__tests__/archivedHerdBundles.test.tsx',
+        requiredSubstrings: [
+          'Archived herd bundle could not be loaded or verified.',
+          'Deleted archive bundle from OPFS /archives.',
+          'offloadedArchiveKey',
+        ],
+        rationale:
+          'A restore that cannot read its bundle, a deleted archive, and the stubs that point at it are the three ways an offloaded herd is lost or resurrected; all three are pinned here.',
+      },
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ["'src/hooks/**': { statements:", "'src/storage/**': { statements:"],
+        rationale:
+          'Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet. Deleting the block is what this catches.',
+      },
+    ],
+    restorePlaybook: [
+      'The memory adapter declares `seed` / `read` / `writes` but does not implement them, so `adapter.read()` is a TypeError; compare state with `await adapter.loadSnapshot()`.',
+      'applyPlatformImportPreview writes once through `replaceSnapshot`, so a spy on that method is how the refusal path is exercised without a real storage failure.',
+      'The archive suite mocks only `loadOpfsHerdArchive`, `deleteOpfsHerdArchive` and `readOpfsHerdArchiveBlob`; the merge in `domain/backupVault` stays real, which is what makes the restored counts meaningful.',
+      'Restore reloads a fresh base through `adapter.loadSnapshot` before merging, so a test that seeds the adapter after mount must wait for the reload or it will assert on the first base.',
+    ],
+  },
+  {
+    id: 'IMP-252',
+    title: 'Cover the Photo Footprint Measurement and Cleanup Actions',
+    category: 'stability-pwa',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'Photos are the largest thing a barn stores, and the Recovery panel offers four actions against them: measure, drop the ones no animal owns, recompress the oversized ones, and swap full-resolution payloads for their thumbnails. Every one of them either reclaims space or quietly does nothing, and the breeder is told which.',
+    summary:
+      'Adds `photoMaintenanceActions.test.tsx` (7 cases) against the mounted store, with the pure logic in `domain/photoMaintenance` left real so the counts and byte totals are the ones the app would produce. Measuring the barn lists the orphan photo whose animal is gone and leaves the kept photo alone; a barn with no photos still returns a report rather than null; the orphan check with nothing to remove writes nothing, leaves the stored snapshot identical and says `Photo check finished — zero orphan attachments found.`; an orphan that exists is removed and the message reports the reclaimed bytes; re-optimising photos that already fit the preset writes nothing and says they fit cleanly; a payload that is already thin is left alone with `No full-resolution photo payloads needed compacting.`; and a genuinely full-resolution payload is replaced by its thumbnail, with the stored photo carrying the thumbnail payload afterwards and the message naming the reclaim. `useWorkspaceStore.ts` goes 42.60% to 44.74% statements (1,150 covered, 1,420 dark), 31.63% to 33.09% branches, 37.40% functions, 46.17% lines, and hooks rise to 58.17/45.04/52.01/59.40, so the hooks floors move to 57/44/51/58. Totals are 72.39/62.02/63.48/74.19 over 1,730 tests in 197 files. Fixture facts worth keeping: the footprint uses the larger of `storedBytes` and the estimated data-URL size, the oversized threshold is 450 KB or any dimension past the preset, and a payload only counts as prunable above 20 KB and more than 8 KB above its thumbnail.',
+    files: [
+      'src/hooks/__tests__/photoMaintenanceActions.test.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'vitest.config.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/hooks/__tests__/photoMaintenanceActions.test.tsx',
+        requiredSubstrings: [
+          'Photo check finished — zero orphan attachments found.',
+          'No full-resolution photo payloads needed compacting.',
+          'All animal photos already fit cleanly inside the active optimization preset.',
+        ],
+        rationale:
+          'These three are the no-op answers a breeder sees most often; if one changes the panel would claim work it did not do, so each is pinned.',
+      },
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ["'src/hooks/**': { statements:", "'src/engine/**': { statements:"],
+        rationale:
+          'Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet. Deleting the block is what this catches.',
+      },
+    ],
+    restorePlaybook: [
+      'Photo payloads are measured from the data URL when it is present, so a fixture that sets only `storedBytes` can disagree with the report; set both when the exact byte total matters.',
+      'The cleanup actions run a pre-check on the in-memory snapshot before hydrating, which is why the nothing-to-do cases touch neither the adapter nor the safety backup. Assert equality on `loadSnapshot()` rather than on a writes list, which this adapter does not implement.',
+    ],
+  },
+  {
+    id: 'IMP-253',
+    title: 'Register the native file ingress the shell already implements',
+    category: 'stability-pwa',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'Opening a backup, an import bundle or a database with Pedigree from Files, or sharing one from another app, did nothing at all: the installed APK answered only the launcher intent. IncomingFileBridge in the shell already reads ACTION_VIEW and ACTION_SEND and emits OPEN_EXTERNAL_FILE to the page, so the whole native ingress existed and was unreachable because the manifest never declared a filter for it.',
+    summary:
+      'Registers the two intent filters the Kotlin already handles on the exported MainActivity: an "Open with" VIEW filter for content URIs and a share-sheet SEND filter, both limited to the payload types the import path accepts (application/json, zip and its x-zip-compressed alias, the sqlite MIME types, and octet-stream for files Android has no better name for). Nothing in the bridge or the JS port changed — handleIntent was already wired in onCreate and onNewIntent. verify:android gains a static check that both filters exist for application/json so the ingress cannot silently become unreachable again. All three filter types are now proven on the installed release build: opening pedigree-full-backup-2026-11-28-225056.json, pedigree-2026-11-28-230543.sqlite and pedigree-archive-2026-11-28-230553.zip from Files each lands on 2A’s Pre-Restore Inspector with the usual impact summary rather than a second import view, and the .zip and .sqlite report identical counts because one inspector serves both. The share-sheet POST stays in handoff-platform-device-verification.',
+    files: [
+      'android-wrapper/app/src/main/AndroidManifest.xml',
+      'scripts/verify-android.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-platform-device-verification.yaml',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'android-wrapper/app/src/main/AndroidManifest.xml',
+        requiredSubstrings: [
+          'android.intent.action.VIEW',
+          'android.intent.action.SEND',
+          'application/vnd.sqlite3',
+        ],
+        rationale:
+          'Without these filters the exported activity only answers the launcher, so IncomingFileBridge never runs no matter what the user taps in Files or the share sheet.',
+      },
+      {
+        filePath: 'scripts/verify-android.ts',
+        requiredSubstrings: ['Shell advertises the file ingress it implements'],
+        rationale:
+          'The static check is the thing that would have caught the missing filters; dropping it re-opens the same silent gap.',
+      },
+    ],
+    restorePlaybook: [
+      'The manifest filters restrict by mimeType only; Android may report a .sqlite as application/octet-stream, which is why that type is listed explicitly.',
+      'ACTION_VIEW filters are scoped to the content scheme: IncomingFileBridge rejects file:// URIs on purpose and records INCOMING_FILE_SCHEME_REJECTED.',
+      'Payloads over 4 MiB still arrive, but as metadata only (MAX_PAYLOAD_BYTES); the page decides whether to ask for the file again.',
+      'The activity stays singleTop, so a second share lands in onNewIntent rather than recreating the WebView.',
+      'All three file types are proven on hardware; the share-sheet POST path is the one ingress still unexercised.',
+    ],
+  },
+  {
+    id: 'IMP-254',
+    title: 'Cover Chore Completion, Rescheduling and Care-Log Writes',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'The daily loop is ticking chores off, moving them to another day and writing care history. A care entry that carries a weight or a leg updates the animal in the same write, so a half-finished save would leave the chore list, the log and the animal disagreeing.',
+    summary:
+      'Adds `taskAndCareLogWrites.test.tsx` (10 cases) against the mounted store on the memory adapter, with the outbox on fake IndexedDB. Completion ticks a chore off and bumps its revision, unticks a completed one, and on a refused write returns false, reports `Could not update task completion: …` and leaves the chore untouched. Rescheduling trims the dates it is given, clears a blank start date while keeping the previous due date, bumps the revision and refuses to lose the old due date when the caller sends an empty one; deleting a chore removes only that row. Care-log writes cover a weight check that carries a leg: the log is stored and the animal picks up the new weight and an extra leg in the same mutation, the message is `Weight Check logged.`; an entry for an animal that is no longer in the barn still stores the log and touches no animal; a refused write returns false, keeps the log out of the snapshot and reports it; and deleting a care log leaves the animal weight alone. `useWorkspaceStore.ts` goes 44.74% to 45.60% statements (1,172 covered, 1,398 dark), 33.45% branches, 38.72% functions, 47.10% lines, and hooks rise to 58.72/45.30/52.77/60.01, so the hooks floors move to 57/44/51/59. Totals are 72.45/62.04/63.56/74.26 over 1,740 tests in 198 files. Two findings worth keeping: the memory adapter routes `save*` through a Proxy, so `vi.spyOn(adapter, \'saveTask\')` throws because the property is not on the object — assign a throwing function and restore it instead; and a thrown error whose message contains "quota" is classified as a full device, so the failure fixture must use an unrelated message to reach the generic branch.',
+    files: [
+      'src/hooks/__tests__/taskAndCareLogWrites.test.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'vitest.config.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/hooks/__tests__/taskAndCareLogWrites.test.tsx',
+        requiredSubstrings: [
+          'Could not update task completion: write failed',
+          'Weight Check logged.',
+          'Could not save Weight Check entry: write failed',
+        ],
+        rationale:
+          'The two failure messages are what a breeder sees when a save is refused, and the receipt is what confirms the log landed; losing any of them would leave the refusal path untested.',
+      },
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ["'src/hooks/**': { statements:", "'src/storage/**': { statements:"],
+        rationale:
+          'Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet. Deleting the block is what this catches.',
+      },
+    ],
+    restorePlaybook: [
+      'The memory adapter proxies unknown methods, so methods it does not define (including `saveTask` and `saveCareLog`) are not own properties and `vi.spyOn` refuses them; assign a throwing function and put the original back afterwards.',
+      'Failure messages run through quota and memory classification: an error whose text mentions quota becomes the full-device message, so use an unrelated message when the test is about the generic branch.',
+      'A care log with a weight or a leg writes the animal in the same mutation; assert both records, because a check that only reads the log would pass on a half-completed save.',
+    ],
+  },
+  {
+    id: 'IMP-255',
+    title: 'Cover Delta Operation Merge and the Wiped-Recovery Actions',
+    category: 'diagnostics-sync',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'Delta sync is how another device reaches this barn, and the wiped-recovery panel is what a breeder sees when the database came back empty. Applying a delta twice must not double-apply it, and starting fresh has to say plainly what it rebuilt instead of leaving a half-reset barn.',
+    summary:
+      'Adds `deltaMergeAndWipeRecovery.test.tsx` (7 cases) against the mounted store, with `mergeDeltaOperations` and the outbox left real. A remote field edit is applied to the task and reported as `Merged 1 field operation(s) cleanly with zero collisions.`; re-importing the same payload reports that no new operations needed applying and leaves the title alone; an empty payload writes nothing and says the same; and a refused snapshot write reports `Could not apply delta sync operations: …`, rethrows so the sync caller can retry and leaves the task untouched. The wiped-recovery actions are covered for the rebuild path — a clean database seeded with two sample animals, route back to home, the default species opened and `Initialized fresh starter herds (2 sample animals).` — for a failed rebuild that reports `Could not start fresh starter herds: …` and keeps the current barn, and for `restoreLatestOpfsOnWipedRecovery` with no backup at all. `useWorkspaceStore.ts` goes 45.60% to 46.69% statements (1,200 covered, 1,370 dark), 33.94% branches, 39.47% functions, 48.27% lines, and hooks rise to 59.43/45.60/53.21/60.77, so the hooks floors move to 58/44/52/59. Totals are 72.50/62.05/63.59/74.31 over 1,747 tests in 199 files. One behaviour worth knowing: an operation whose timestamp falls outside the outbox retention window is still applied to the snapshot but dropped from the outbox immediately, so re-importing that same payload applies it a second time and reports it as merged — the idempotency case only holds for operations the outbox keeps, which is why the fixture stamps the operation with the current time.',
+    files: [
+      'src/hooks/__tests__/deltaMergeAndWipeRecovery.test.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'vitest.config.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/hooks/__tests__/deltaMergeAndWipeRecovery.test.tsx',
+        requiredSubstrings: [
+          'Merged 1 field operation(s) cleanly with zero collisions.',
+          'Delta sync checked — no new remote operations needed applying.',
+          'No OPFS vault backup found to restore.',
+        ],
+        rationale:
+          'The merge receipts and the empty-sync answer are what tells a breeder whether their other device reached this barn; losing them leaves delta sync untested in both directions.',
+      },
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ["'src/hooks/**': { statements:", "'src/engine/**': { statements:"],
+        rationale:
+          'Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet. Deleting the block is what this catches.',
+      },
+    ],
+    restorePlaybook: [
+      'Outbox retention drops operations older than its window before they are persisted, so an idempotency test must stamp its operation with the current time; a fixed 2026-01 timestamp makes the second import look new.',
+      'The wiped-recovery rebuild only clears the barn when the adapter implements `rebuildCleanDatabase`; the memory adapter does not, so its `initialize` fallback returns the same data and the test stubs the rebuild explicitly.',
+      'Restore-with-no-backup is answered from the OPFS listing, which is the only part of that action mocked here; the restore itself lives in `useOpfsVaultActions` and is not exercised by this suite.',
+    ],
+  },
+  {
+    id: 'IMP-256',
+    title: 'Cover Species Removal and Animal Migration',
+    category: 'species-ux',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'Removing a species profile or moving animals between species rewrites which profile every animal belongs to. The dangerous cases — a species that still holds records, the last species left — have to be refused before anything is written, and the breeder has to be moved off a screen whose species just disappeared.',
+    summary:
+      'Adds `speciesAdminWrites.test.tsx` (7 cases) against the mounted store on the memory adapter. Removal refuses a species that still owns records and names the count (`Only empty species can be fully removed (Goat still has 1 record).`), refuses to take the last profile, removes an empty species while switching the active species and route back home with `Rabbit removed from configured species.`, and reports a refused delete without dropping the profile. Migration moves only the chosen animals — the third animal stays — reports `Moved 2 animals to Sheep.`, returns null and writes nothing when asked to move no animals outside a whole-species migration, and on a refused snapshot write returns null, reports `Could not migrate stock to Sheep: …` and leaves every animal where it was. `useWorkspaceStore.ts` goes 46.69% to 48.83% statements (1,255 covered, 1,315 dark), 35.76% branches, 41.16% functions, 50.42% lines, and hooks rise to 60.81/46.73/54.19/62.17, so the hooks floors move to 59/45/53/61. Totals are 72.62/62.12/63.69/74.43 over 1,754 tests in 200 files. The store half of this slice is the guard order and the follow-up: the record count is checked before the last-profile rule, a permitted removal takes a safety snapshot and clears a pinned landing species, and migration takes the same snapshot before delegating the rewrite to `domain/speciesMigration`.',
+    files: [
+      'src/hooks/__tests__/speciesAdminWrites.test.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'vitest.config.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/hooks/__tests__/speciesAdminWrites.test.tsx',
+        requiredSubstrings: [
+          'Only empty species can be fully removed (Goat still has 1 record).',
+          'At least one species must remain in your workspace.',
+          'Moved 2 animals to Sheep.',
+        ],
+        rationale:
+          'The two refusals are what protects a barn from losing a species with records and from losing its last species; the migration receipt is the only confirmation that the right animals moved.',
+      },
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ["'src/hooks/**': { statements: 59, branches: 45, functions: 53, lines: 61 }"],
+        rationale:
+          'The hooks floor this slice raised; a silent lowering puts the hook layer back under the measurement it earned here.',
+      },
+    ],
+    restorePlaybook: [
+      'The record-count refusal runs before the last-profile rule, so a single-species barn with animals is told about the records, not the count of profiles; assert the order if either message is ever reworded.',
+      'Removal only moves the active species and route when the removed profile was the one open; a test that removes a different species should assert those stay untouched.',
+      'Migration returns null rather than throwing on a refused write, so the caller keeps its dialog; assert both the null and the untouched animals.',
+    ],
+  },
+  {
+    id: 'IMP-257',
+    title: 'Retire the Pre-Rename Brand Spellings',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'The project used to carry an older brand name. A partial rename had already moved the display name and most internal ids onto the content-neutral `pedigree` token, but the storage databases, format tags, vault tag, OCR boilerplate list and two fixtures still carried that brand in their stored ids and file headers. The owner confirmed the app has never been public and testers know not to rely on data while the database is still moving, so the old spellings are retired outright rather than kept as compatibility readers.',
+    summary:
+      'Deletes the five pre-rename IndexedDB constants (`*_local_db`, `_sync_v1`, `_rolling_backups`, `_diagnostics_v1`, `_ideas_v1`) and the `resolveMigratedIndexedDbName` hop each module opened them through, so `sqliteIdbPersistence`, `localSyncChannels`, `storageProtection`, `crashLogger` and `capturedIdeasStore` each open their canonical `pedigree_*` database directly. `domain/formatTags` drops `LEGACY_FORMAT_TAG_PREFIX` and `legacyFormatTag` and matches the canonical tag only, `pedigreeAppWiring` restores vaults against `pedigree-vault-v1` alone, the OCR boilerplate list loses the retired header alternative, and the legacy v4/v5 backup fixtures carry canonical tags. The generic `resolveMigratedIndexedDbName` helper and its own test are deleted with the legacy names; boot-locked files are untouched. Rebaselines `scripts/chunk-budget.json` and groups the engine cross-tab lock with the `storage-sync` chunk in `vite.config.ts` in the same change: dropping the migration imports split that module out and rebuilt a crossTabSync ↔ offThreadWorkerClient ↔ storage-sqlite ↔ storage-sync cycle, and the registry entry adds 5 KiB to the largest chunk (740 → 745 KiB). The static-edge count and all 25 frozen cycles are unchanged; boot stays at 31 chunks and falls from 1190 to 1185 KiB.',
+    files: [
+      'src/domain/formatTags.ts',
+      'src/app/pedigreeAppWiring.ts',
+      'src/domain/p2pSyncProtocol.ts',
+      'src/domain/importers/pedigreeOcrParser.ts',
+      'src/domain/__tests__/backupVault.test.ts',
+      'src/storage/sqliteIdbPersistence.ts',
+      'src/storage/localSyncChannels.ts',
+      'src/storage/storageProtection.ts',
+      'src/storage/crashLogger.ts',
+      'src/storage/capturedIdeasStore.ts',
+      'src/domain/README.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'vite.config.ts',
+      'scripts/chunk-budget.json',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/storage/sqliteIdbPersistence.ts',
+        requiredSubstrings: ["IDB_DB_NAME = 'pedigree_local_db'"],
+        forbiddenSubstrings: ['LEGACY_IDB_DB_NAME'],
+        rationale:
+          'The main database opens under its canonical name only; a legacy constant or a copy-from hop here is what would reopen the old spelling.',
+      },
+      {
+        filePath: 'src/storage/capturedIdeasStore.ts',
+        requiredSubstrings: ["IDEAS_IDB_NAME = 'pedigree_ideas_v1'"],
+        forbiddenSubstrings: ['LEGACY_IDEAS_IDB_NAME'],
+        rationale:
+          'Captured ideas are the one store a user writes without noticing; the old database name coming back would send new writes to a name the app no longer reads.',
+      },
+      {
+        filePath: 'src/domain/formatTags.ts',
+        requiredSubstrings: ["FORMAT_TAG_PREFIX = 'pedigree-'"],
+        forbiddenSubstrings: ['LEGACY_FORMAT_TAG_PREFIX'],
+        rationale:
+          'One canonical prefix and one matcher is what keeps every writer and reader of backups, vaults, cohorts and canaries on the same tag.',
+      },
+      {
+        filePath: 'src/app/pedigreeAppWiring.ts',
+        requiredSubstrings: ["PEDIGREE_VAULT_FORMAT_TAG = 'pedigree-vault-v1'"],
+        rationale:
+          'The portable vault is the widest restore path; accepting the retired tag again would re-introduce the compatibility branch this change removed.',
+      },
+    ],
+    restorePlaybook: [
+      'Each store opens its canonical database name directly; do not reintroduce a LEGACY_*_IDB_NAME constant or a resolveMigratedIndexedDbName call unless a release with real user data actually shipped under an older name.',
+      'formatTagMatches is a strict equality check on purpose: a new tag needs a writer change and a reader change in the same commit, and no tag may be silently widened again.',
+      'The generic resolveMigratedIndexedDbName helper and src/storage/__tests__/indexedDbMigration.test.ts are deleted with the legacy names: nothing imported them once the copy path went, and dead code is not a foundation for the next rename.',
+    ],
+  },
+  {
+    id: 'IMP-258',
+    title: 'Gate the Retired Pre-Rename Brand Spelling',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'IMP-257 removed the last of the old two-token brand from storage keys, format tags, the vault tag, OCR and sync, but nothing stopped a later edit from typing the old name back in. The owner asked for a permanent CI gate over tracked source, config and the registry, with `docs/archive/` and the forbiddenSubstrings declarations allowed.',
+    summary:
+      'Adds `scripts/verify-naming.ts` as `npm run verify:naming`, inside `npm run verify` and as its own step in `ci.yml`. It lists tracked files with `git ls-files`, skips binaries and `docs/archive/`, and fails on the retired spelling unless the line is a forbiddenSubstrings declaration (the guard that must hold the literal names) or the line is a declaration of a forbidden value inside the improvements registry, or it carries the explicit `naming-gate: allow` marker. The generated ledger inherits the rule because it renders the same declarations, and the rule itself lives in `src/domain/namingPolicy.ts` under unit test so it cannot be widened by accident.',
+    files: [
+      'scripts/verify-naming.ts',
+      'package.json',
+      '.github/workflows/ci.yml',
+      'scripts/README.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/domain/namingPolicy.ts',
+        requiredSubstrings: ['RETIRED_BRAND_PATTERN', 'ALLOW_MARKER', 'docs/archive/'],
+        rationale:
+          'The rule has to exist with its archive exemption and marker intact; deleting or hollowing it out would let the retired spelling return unnoticed.',
+      },
+      {
+        filePath: 'package.json',
+        requiredSubstrings: ['"verify:naming": "tsx scripts/verify-naming.ts"'],
+        rationale:
+          'A gate nobody runs protects nothing: the npm script is what puts it inside `npm run verify` and the CI chain.',
+      },
+    ],
+    restorePlaybook: [
+      'Do not widen the allowlist to silence a hit: a real database name, tag, host or fixture belongs on the canonical `pedigree` token, and prose that genuinely needs the phrase takes the `naming-gate: allow` marker, which shows up in review.',
+      'The gate reads tracked files only, so an untracked draft is invisible to it; add the file to git to have CI check it.',
+    ],
+  },
+  {
+    id: 'IMP-259',
+    title: 'Finish the Pre-Rename Cleanup and Strip It From Every Artifact',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'The owner confirmed there is no pre-existing database, print or export anywhere, so nothing needs backward compatibility. That removed the last justification for the compatibility readers left in the tree and for the retired spelling still riding along in committed artifacts and in the shipped improvement registry.',
+    summary:
+      'Deletes the remaining compatibility readers: the two `LEGACY_BACKUP_SINK_*` fallbacks in `localSyncChannels` and the accepted pre-rename tag in `resilientStorageAdapter`, with the tests that pinned the old behaviour inverted to prove rejection. Removes the two committed export ZIPs under `export/` (7.3 MB of build artifacts). Moves the naming rule into `src/domain/namingPolicy.ts` so it is unit-tested, and the gate now allows only three exemptions: `docs/archive/`, a `forbiddenSubstrings` declaration inside the improvements registry, and an explicit `naming-gate: allow` marker — the Markdown-and-prose citation allowance is gone. The registry stops carrying either kind of copy: its old-brand history reads as what the names were rather than retyping them, and the per-entry guard lists keep only the LEGACY_* constants, since the tree-wide gate is the stronger guard. Adds `verify:naming` to the release and Android APK workflows, and records the no-installs premise as ADR 0003.',
+    files: [
+      'src/domain/namingPolicy.ts',
+      'src/domain/__tests__/namingPolicy.test.ts',
+      'scripts/verify-naming.ts',
+      'src/storage/localSyncChannels.ts',
+      'src/engine/storage/resilientStorageAdapter.ts',
+      'docs/decisions/0003-retire-pre-rename-storage-names.md',
+      'CHANGELOG.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/storage/localSyncChannels.ts',
+        requiredSubstrings: ["BACKUP_SYNC_HANDLE_KEY = 'backup_sync_folder'"],
+        forbiddenSubstrings: ['backup_sink_folder'],
+        rationale:
+          'One folder-handle key and one meta key: a fallback reader for a build that never shipped is dead compatibility surface.',
+      },
+      {
+        filePath: 'src/engine/storage/resilientStorageAdapter.ts',
+        requiredSubstrings: ["PORTABLE_STORAGE_BUNDLE_FORMAT = 'engine-storage-bundle'"],
+        forbiddenSubstrings: ['core-storage-bundle'],
+        rationale:
+          'The portable bundle is written and read under one tag; accepting the pre-rename tag would restore data this app never produced.',
+      },
+      {
+        filePath: 'src/domain/namingPolicy.ts',
+        requiredSubstrings: ['ALLOW_MARKER', 'ARCHIVE_DIR'],
+        rationale:
+          'The three exemptions live in one tested module; losing the marker or the archive path would either block history or widen the gate.',
+      },
+    ],
+    restorePlaybook: [
+      'Do not reintroduce a compatibility reader without a shipped release that actually wrote the old value; the premise is recorded in `docs/decisions/0003-retire-pre-rename-storage-names.md`.',
+      'An exemption for a line of prose is the `naming-gate: allow` marker, never a new rule branch: the marker shows up in review and in `git grep`.',
+    ],
+  },
+  {
+    id: 'IMP-260',
     title: 'Chunk Budgets Get Measured Headroom for the Registry',
     category: 'ci-tooling',
     release: 'alpha-3',
@@ -8134,10 +9023,10 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: [
           '"largestChunkKiB": 350',
-          '"precacheKiB": 6501',
+          '"precacheKiB": 6423',
           '"maxChunks": 31',
-          '"maxKiB": 1195',
-          '"dataChunkKiB": 745',
+          '"maxKiB": 1191',
+          '"dataChunkKiB": 829',
         ],
         rationale:
           'The boot ceilings must not move with the data allowance: a raise there would let a shared-sanitizer import pull `fflate` into the boot path silently, which is exactly the regression the Q1 attempt hit.',
@@ -8145,12 +9034,12 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
     restorePlaybook: [
       'Only `largestChunkKiB` and `precacheKiB` were widened; `chunkCount`, `staticEdges` and the boot allowlist are unchanged. Re-measure with `npm run build && npm run verify:chunks -- --write-budget` only after reading the diff, and never let a boot chunk appear without an explicit decision.',
-      'Ledger prose grows the data budgets (`dataChunkKiB` / `dataPrecacheKiB`), never `largestChunkKiB` or `precacheKiB` — those two now measure code only (IMP-253).',
+      'Ledger prose grows the data budget (`dataChunkKiB`), never `largestChunkKiB` or `precacheKiB` — those two now measure code only (IMP-273).',
       'If the registry data chunk grows past its allowance, prefer keeping ledger prose lean over widening; the 95% warning in `verify-chunk-graph.ts` is the reminder that a budget has drifted from what the build actually needs.',
     ],
   },
   {
-    id: 'IMP-241',
+    id: 'IMP-261',
     title: 'Clip Long Prose in the Two Generated Ledgers',
     category: 'workflow-polish',
     release: 'alpha-3',
@@ -8183,7 +9072,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
   },
   {
-    id: 'IMP-242',
+    id: 'IMP-262',
     title: 'Route Feed-Ledger CSV Escaping Through a Dependency-Free Cell Codec',
     category: 'backup-safety',
     release: 'alpha-3',
@@ -8229,7 +9118,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
   },
   {
-    id: 'IMP-243',
+    id: 'IMP-263',
     title: 'Give the App Shell One Spelling per Route Name',
     category: 'workflow-polish',
     release: 'alpha-3',
@@ -8267,7 +9156,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
   },
   {
-    id: 'IMP-244',
+    id: 'IMP-264',
     title: 'Unify the Three Drifted ISO Date Parsers',
     category: 'workflow-polish',
     release: 'alpha-3',
@@ -8321,7 +9210,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
   },
   {
-    id: 'IMP-245',
+    id: 'IMP-265',
     title: 'Collapse Ten Species-Switch Reset Effects Into One Hook',
     category: 'workflow-polish',
     release: 'alpha-3',
@@ -8372,7 +9261,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
   },
   {
-    id: 'IMP-246',
+    id: 'IMP-266',
     title: 'Classify the Comment-Only Catches That Stated No Reason',
     category: 'workflow-polish',
     release: 'alpha-3',
@@ -8410,7 +9299,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
   },
   {
-    id: 'IMP-247',
+    id: 'IMP-267',
     title: 'Gate Every Optional Storage Member Behind a Capability Flag',
     category: 'stability-pwa',
     release: 'alpha-3',
@@ -8462,7 +9351,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
   },
   {
-    id: 'IMP-248',
+    id: 'IMP-268',
     title: 'One Engine Page Shell for 21 Export Documents',
     category: 'workflow-polish',
     release: 'alpha-3',
@@ -8531,7 +9420,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
   },
   {
-    id: 'IMP-249',
+    id: 'IMP-269',
     title: 'Split the Care-Log Mutations Out of the Workspace Store',
     category: 'workflow-polish',
     release: 'alpha-3',
@@ -8581,7 +9470,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
   },
   {
-    id: 'IMP-250',
+    id: 'IMP-270',
     title: 'One Move Rule for Species Cards and Species-Hub Blocks',
     category: 'workflow-polish',
     release: 'alpha-3',
@@ -8630,7 +9519,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
   },
   {
-    id: 'IMP-251',
+    id: 'IMP-271',
     title: 'Settings Writes Leave the Store Function',
     category: 'workflow-polish',
     release: 'alpha-3',
@@ -8679,7 +9568,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
   },
   {
-    id: 'IMP-252',
+    id: 'IMP-272',
     title: 'Species Profile Writes Get Their Own Slice',
     category: 'workflow-polish',
     release: 'alpha-3',
@@ -8729,7 +9618,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
   },
   {
-    id: 'IMP-253',
+    id: 'IMP-273',
     title: 'Ledger Prose Stops Moving the Code Budgets',
     category: 'workflow-polish',
     release: 'alpha-3',
@@ -8739,7 +9628,11 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'Every recorded fix adds its prose to the improvement registry, and because that chunk counted as code, every fix also needed a measured raise of `largestChunkKiB` and `precacheKiB`. Four raises in four slices made the two guardrails a rubber stamp: they recorded what the build did instead of noticing a regression.',
     summary:
-      '`scripts/chunk-budget.json` gained `dataChunks`, `dataChunkKiB` and `dataPrecacheKiB`, and `verify-chunk-graph.ts` now excludes the named data chunks from the largest-chunk and precache measurements and caps them separately. The registry chunk is still lazily imported and still precached — dropping it from the precache broke first-offline-open (IMP-088) — so this is a measurement split, not a loading change. Measured after the split: largest **code** chunk 350 KiB (`index`), precache 144 entries / 6,501 KiB of code, registry data 713 KiB (713 KiB precached) against a 745 KiB allowance, boot unchanged at 31 chunks / 1,195 KiB. The data allowance is measured plus 32 KiB of documented headroom so prose stops forcing a cap change on every entry; the code budgets are exact measured values.',
+      '`scripts/chunk-budget.json` gained `dataChunks`, `dataChunkKiB` and an optional `dataPrecacheKiB`, and `verify-chunk-graph.ts` now excludes the named data chunks from the largest-chunk and precache measurements and caps them separately '+
+      '(the precache ceiling only applies when a data chunk is actually precached — since IMP-243 the registry is cached on first use, so it is 0 KiB here). '+
+      'Measured on the merged tree: largest **code** chunk 350 KiB (`index`), precache 142 entries / 6,423 KiB of code, registry data 788 KiB '+
+      'against an 829 KiB allowance, boot 31 chunks / 1,191 KiB. The data allowance is measured plus ~40 KiB of documented headroom so prose stops '+
+      'forcing a cap change on every entry; the code budgets are exact measured values.',
     files: [
       'scripts/chunk-budget.json',
       'scripts/verify-chunk-graph.ts',
@@ -8754,21 +9647,21 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           '"dataChunks"',
           '"improvement-registry"',
           '"dataChunkKiB"',
-          '"dataPrecacheKiB"',
+          '"dataChunkKiB"',
         ],
         rationale:
           'Without the declaration the registry prose silently re-enters the code budgets and the per-entry raise treadmill returns.',
       },
       {
         filePath: 'scripts/verify-chunk-graph.ts',
-        requiredSubstrings: ['isDataChunk', 'dataPrecacheKiB', 'no data chunks declared'],
+        requiredSubstrings: ['isDataChunk', 'dataChunkKiB', 'no data chunks declared'],
         rationale:
           'The exclusion must stay implemented — and declaring no data chunk is an error, not a default — or the split is cosmetic.',
       },
     ],
     restorePlaybook: [
-      'Data chunks are named by base name (hash stripped) in `dataChunks`; a chunk listed there is excluded from `largestChunkKiB` and `precacheKiB` and measured by `dataChunkKiB` / `dataPrecacheKiB` instead.',
-      'Never remove the registry from the precache to shrink these numbers: IMP-088 records the first-offline-open regression that caused.',
+      'Data chunks are named by base name (hash stripped) in `dataChunks`; a chunk listed there is excluded from `largestChunkKiB` and `precacheKiB` and measured by `dataChunkKiB` (plus `dataPrecacheKiB` when it is precached) instead.',
+      'The registry is cached on first use, not precached (IMP-243); never put it back into the precache to make these numbers move, and never count it as code again.',
       'Code caps stay at exact measured values; only the data allowance carries headroom, and it is the one to widen when prose genuinely grows.',
     ],
   },

@@ -7,7 +7,7 @@
  *
  * Per-Animal Multi-Photo Gallery, Live Optimizer & Lightbox (`src/components/AnimalPhotoGallery.tsx`).
  *
- * Directly optimizes end-user camera/file uploads through `optimizeImageFile` using the barn's
+ * Directly optimizes end-user camera/file uploads through `optimizeImageFile` using the workspace's
  * active compression preset, displays real-time byte savings, supports multiple photos per animal,
  * cover/primary photo selection, captions, and full-screen inspection.
  */

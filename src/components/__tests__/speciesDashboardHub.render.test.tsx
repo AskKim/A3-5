@@ -9,7 +9,7 @@
  *
  * The SchedulerGantt child is stubbed: it has its own suites, and the boundary this file is
  * responsible for is that the lazy module resolves inside the errors/lazy wrappers with the hub's
- * task list handed to it. Everything else is the real component against the predefined sample barn
+ * task list handed to it. Everything else is the real component against the predefined sample workspace
  * with only the tasks, breedings and settings this file needs swapped in.
  */
 
@@ -506,7 +506,7 @@ describe('SpeciesDashboardScreen empty species', () => {
       },
     });
 
-    expect(screen.getByText(`${species.name} Barn Hub is Ready`)).toBeTruthy();
+    expect(screen.getByText(`${species.name} Workspace Hub is Ready`)).toBeTruthy();
     fireEvent.click(screen.getAllByRole('button', { name: 'Add Testing Data' })[0]);
     expect(handlers.onSeedSpeciesSample).toHaveBeenCalledWith(species.name);
 

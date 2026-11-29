@@ -17,6 +17,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `snapshotChecksum.ts` | The snapshot fingerprint a restore uses to prove it brought back exactly what was saved. |
 | `dataHealthCheck.ts` | Database inspection and the safe subset of repair that never destroys good records. |
 | `moduleCatalog.ts` | Which modules are generic and which are animal-specific; read by the modularity gates. |
+| `namingPolicy.ts` | The retired-brand rule `verify:naming` applies, including its three exemptions; unit-tested so the gate cannot be widened by accident. |
 
 ## Pedigree, genetics and breeding
 
@@ -26,7 +27,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `pedigreeAnalysis.ts` | Linebreeding checks and breed registration rules. |
 | `pedigreeAnalytics.ts` | Founder contribution and trait heritability. |
 | `carrierGenetics.ts` | Which carrier traits an animal has and how they pass down. |
-| `formatTags.ts` | Persisted format tags: writers emit `pedigree-*`, readers also accept the pre-rename `community-pedigree-*` spelling. |
+| `formatTags.ts` | Persisted format tags: writers and readers share the canonical `pedigree-*` spelling through one matcher. |
 | `geneticsEngine.ts` | Coat-colour gene maths (still marked under development). |
 | `pairingMatrix.ts` | One candidate compared against several partners. |
 | `breedingCalendar.ts` | Breeding dates, moon phases, holidays and seasonal markers. |

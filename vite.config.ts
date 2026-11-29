@@ -438,9 +438,10 @@ export default defineConfig(() => {
           rollupFormat: 'iife',
           globPatterns: ['**/*.{js,css,html,ico,png,svg,wasm,woff,woff2}'],
           // Install-UI screenshots are shipped but never fetched by the app, so they are not precached.
-          globIgnores: ['screenshots/**'],
-          // Offline-first: every chunk the app can reach must be precached, including the diagnostics
-          // panel's lazily-imported registry/rationales. Trimming them broke first-offline-open; see IMP-088.
+          // The diagnostics ledger is excluded on purpose: it is ~700 KiB of prose that only the
+          // developer panel reads, and it is fetched and cached on first online open instead
+          // (`src/sw.ts` routes it CacheFirst). Owner decision 2026-11-29, reversing IMP-088.
+          globIgnores: ['screenshots/**', '**/improvement-registry-*.js', '**/rationales-*.js'],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         },
         includeAssets: [
@@ -456,7 +457,7 @@ export default defineConfig(() => {
           short_name: 'Pedigree',
           lang: 'en-US',
           description:
-            '100% Free Offline-First Multi-Species Livestock Registry, Pedigree & Barn Chore Manager.',
+            '100% Free Offline-First Multi-Species Livestock Registry, Pedigree & Chore Manager.',
           theme_color: '#141814',
           background_color: '#141814',
           display: 'standalone',
@@ -522,7 +523,7 @@ export default defineConfig(() => {
               sizes: '750x1334',
               type: 'image/png',
               form_factor: 'narrow',
-              label: 'Barn hub with the species switcher',
+              label: 'Workspace hub with the species switcher',
             },
             {
               src: 'screenshots/app-wide.png',
@@ -622,8 +623,12 @@ export default defineConfig(() => {
                 priority: 14,
               },
               {
+                // The engine cross-tab lock belongs with the sync channels: removing the IndexedDB
+                // migration hop (IMP-257) left `@engine/storage/crossTabSync` in its own chunk and
+                // rebuilt a crossTabSync <-> offThreadWorkerClient <-> storage-sqlite <-> storage-sync
+                // cycle that the frozen ratchet refuses as new.
                 name: 'storage-sync',
-                test: /[\\/]src[\\/]storage[\\/](localSyncChannels|cloudAppFolderSync|passphraseCrypto)\.ts$/,
+                test: /[\\/]src[\\/](?:storage[\\/](?:localSyncChannels|cloudAppFolderSync|passphraseCrypto)|engine[\\/]storage[\\/]crossTabSync)\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 13,
               },

@@ -8,7 +8,7 @@
  * Species-Isolated Breeding Simulator, Coat Color Punnett Lab & Master Task List Logger (`Breeding`).
  *
  * Strictly filters Sire (`Male`) and Dam (`Female`) candidates to `activeData.speciesProfile.name`.
- * Logging a breeding automatically cascades downstream barn chores via the `Master Task List`.
+ * Logging a breeding automatically cascades downstream chores via the `Master Task List`.
  */
 
 import { AlertTriangle, FileText, Loader2, Plus, RefreshCw, Search, Trash2, UserPlus, X } from 'lucide-react';
@@ -747,7 +747,7 @@ export function BreedingScreen({
               </h2>
               <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
                 Select or quick-type a {speciesProfile.maleLabel} and {speciesProfile.femaleLabel} to
-                test Wright COI, coat color Punnett ratios, and auto-schedule barn tasks.
+                test Wright COI, coat color Punnett ratios, and auto-schedule workspace tasks.
               </p>
             </div>
             {archivedCount > 0 && (
@@ -2374,7 +2374,7 @@ export function BreedingScreen({
             speciesProfile,
             settings ?? {
               id: 'default',
-              workspaceName: 'Barn Registry',
+              workspaceName: 'Registry',
               breederName: '',
               preferredUnit: 'lbs_oz',
               defaultSpecies: speciesProfile.name,

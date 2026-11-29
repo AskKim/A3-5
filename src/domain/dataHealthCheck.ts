@@ -20,7 +20,7 @@
  * - Ensures every animal with photos has exactly one `isPrimary` photo.
  */
 
-import { analyzeBarnAnimalConflicts } from './animalConflicts';
+import { analyzeWorkspaceAnimalConflicts } from './animalConflicts';
 import { normalizeJournalEntry } from './journal';
 import {
   normalizeJudgeAssignment,
@@ -182,7 +182,7 @@ function collectUsedSpeciesNames(snapshot: WorkspaceSnapshot): string[] {
  * Scans the entire local database snapshot for hidden structural jams that could hide records
  * or break pedigree/COI rendering.
  */
-export function analyzeBarnDataHealth(snapshot: WorkspaceSnapshot): HealthReport {
+export function analyzeWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthReport {
   const issues: HealthIssue[] = [];
   const rawSpeciesProfiles = (Array.isArray(snapshot.speciesProfiles) ? snapshot.speciesProfiles : []).filter(
     (sp): sp is SpeciesProfile => isPlainObject(sp)
@@ -290,7 +290,7 @@ export function analyzeBarnDataHealth(snapshot: WorkspaceSnapshot): HealthReport
       autoRepairable: true,
       count: danglingCount,
       title: `${danglingCount} dangling parent link(s) pointing to deleted/missing animals`,
-      detail: 'Auto-repair saves the old ID into Barn Notes and clears the broken pointer cleanly.',
+      detail: 'Auto-repair saves the old ID into Animal Notes and clears the broken pointer cleanly.',
     });
   }
   if (crossSpeciesCount > 0) {
@@ -300,7 +300,7 @@ export function analyzeBarnDataHealth(snapshot: WorkspaceSnapshot): HealthReport
       autoRepairable: true,
       count: crossSpeciesCount,
       title: `${crossSpeciesCount} cross-species parent link(s)`,
-      detail: 'Auto-repair documents the mismatched parent in Barn Notes and unlinks it safely.',
+      detail: 'Auto-repair documents the mismatched parent in Animal Notes and unlinks it safely.',
     });
   }
   if (cyclicCount > 0) {
@@ -325,7 +325,7 @@ export function analyzeBarnDataHealth(snapshot: WorkspaceSnapshot): HealthReport
   }
 
   // 3b. Warning-only checks: Duplicate within-species IDs/tattoos & parent sex mismatches
-  const conflictSummaries = analyzeBarnAnimalConflicts(rawAnimals);
+  const conflictSummaries = analyzeWorkspaceAnimalConflicts(rawAnimals);
   const dupGroups = new Map<string, { species: string; tattoo: string; count: number; sameSexCollision: boolean }>();
   let duplicateTattooAnimalsCount = 0;
   let parentSexMismatchCount = 0;
@@ -488,8 +488,8 @@ function appendRepairNote(existingNotes: string, noteLine: string): string {
 /**
  * Safely repairs all structural database jams with ZERO record deletion.
  */
-export function repairBarnDataHealth(snapshot: WorkspaceSnapshot): HealthRepairResult {
-  const reportBefore = analyzeBarnDataHealth(snapshot);
+export function repairWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthRepairResult {
+  const reportBefore = analyzeWorkspaceDataHealth(snapshot);
   const ts = nowIsoUtc();
   const repairsApplied: string[] = [];
 
@@ -589,7 +589,7 @@ export function repairBarnDataHealth(snapshot: WorkspaceSnapshot): HealthRepairR
         );
         animal.sireId = '';
         changed = true;
-        repairsApplied.push(`Unlinked missing sire ID on "${animal.name}" (saved ID in Barn Notes).`);
+        repairsApplied.push(`Unlinked missing sire ID on "${animal.name}" (saved ID in Animal Notes).`);
       } else if (!isSameSpecies(sire.species, animal.species)) {
         animal.notes = appendRepairNote(
           animal.notes,
@@ -619,7 +619,7 @@ export function repairBarnDataHealth(snapshot: WorkspaceSnapshot): HealthRepairR
         );
         animal.damId = '';
         changed = true;
-        repairsApplied.push(`Unlinked missing dam ID on "${animal.name}" (saved ID in Barn Notes).`);
+        repairsApplied.push(`Unlinked missing dam ID on "${animal.name}" (saved ID in Animal Notes).`);
       } else if (!isSameSpecies(dam.species, animal.species)) {
         animal.notes = appendRepairNote(
           animal.notes,
@@ -879,7 +879,7 @@ export function repairBarnDataHealth(snapshot: WorkspaceSnapshot): HealthRepairR
     judgeExpenses: workingJudgeExpenses,
   };
 
-  const reportAfter = analyzeBarnDataHealth(nextSnapshot);
+  const reportAfter = analyzeWorkspaceDataHealth(nextSnapshot);
 
   return {
     nextSnapshot,

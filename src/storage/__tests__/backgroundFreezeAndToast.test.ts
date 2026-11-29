@@ -230,14 +230,14 @@ describe('Mobile Background Freeze Coordinator, Emergency Session Trace & Async 
 
     const peerDeltaJson = JSON.stringify({
       format: 'pedigree-delta-v1',
-      device_id: 'peer-barn-2',
+      device_id: 'peer-workspace-2',
       exported_at: '2026-04-01T12:00:00.000Z',
       operations: [
         {
           op_id: 'op-peer-1',
           entity_type: 'animal',
           entity_uuid: 'anim-1',
-          device_id: 'peer-barn-2',
+          device_id: 'peer-workspace-2',
           timestamp: '2026-04-01T12:00:00.000Z',
           logical_counter: 1,
           field_name: 'weightGrams',
@@ -248,14 +248,14 @@ describe('Mobile Background Freeze Coordinator, Emergency Session Trace & Async 
 
     const fakeEntries: Array<[string, any]> = [
       [
-        'delta_peer-barn-2.json',
+        'delta_peer-workspace-2.json',
         {
           kind: 'file',
           async getFile() {
             // Simulate user locking phone screen after first peer file finishes reading
             docState.visibilityState = 'hidden';
             return {
-              name: 'delta_peer-barn-2.json',
+              name: 'delta_peer-workspace-2.json',
               size: peerDeltaJson.length,
               async text() {
                 return peerDeltaJson;
@@ -265,7 +265,7 @@ describe('Mobile Background Freeze Coordinator, Emergency Session Trace & Async 
         },
       ],
       [
-        'delta_peer-barn-3.json',
+        'delta_peer-workspace-3.json',
         {
           kind: 'file',
           async getFile() {
@@ -285,8 +285,8 @@ describe('Mobile Background Freeze Coordinator, Emergency Session Trace & Async 
     let syncCloseCount = 0;
     vi.stubGlobal('indexedDB', {
       open(dbName: string, version?: number) {
-        // The IndexedDB rename migration probes the database without a version; only count real
-        // versioned opens so these assertions still describe the sync operation itself.
+        // Anything probing the database without a version is not the sync operation; only count
+        // versioned opens so these assertions describe the sync operation itself.
         const isSyncDb = dbName === 'pedigree_sync_v1' && version !== undefined;
         if (isSyncDb) syncOpenCount++;
         const req: any = { result: null, error: null };
@@ -321,7 +321,7 @@ describe('Mobile Background Freeze Coordinator, Emergency Session Trace & Async 
     });
 
     const dirHandle = {
-      name: 'Barn Sync Folder',
+      name: 'Workspace Sync Folder',
       async *entries() {
         for (const pair of fakeEntries) {
           yield pair;
@@ -372,8 +372,8 @@ describe('Mobile Background Freeze Coordinator, Emergency Session Trace & Async 
     let syncCloseCount = 0;
     vi.stubGlobal('indexedDB', {
       open(dbName: string, version?: number) {
-        // The IndexedDB rename migration probes the database without a version; only count real
-        // versioned opens so these assertions still describe the sync operation itself.
+        // Anything probing the database without a version is not the sync operation; only count
+        // versioned opens so these assertions describe the sync operation itself.
         const isSyncDb = dbName === 'pedigree_sync_v1' && version !== undefined;
         if (isSyncDb) syncOpenCount++;
         const req: any = { result: null, error: null };

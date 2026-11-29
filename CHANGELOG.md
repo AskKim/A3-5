@@ -16,6 +16,11 @@ Earlier alpha releases predate this file; `IMPROVEMENTS.md` carries the full eng
   terminology instead of the default livestock wording.
 - All-day calendar entries, so a breeding, kindling or weaning date no longer shifts by timezone.
 
+### Changed
+
+- Fresh start: the stored data names and file tags no longer carry the project's old name. Nothing
+  has shipped yet, so there is no migration to run — update and carry on.
+
 ### Improved
 
 - Settings and the Import/Export Hub got a polish pass, with clearer warnings before destructive

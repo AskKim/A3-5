@@ -2,12 +2,12 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The landing screen: name your barn on first use, then choose which species you are working in.
+ * PART 1 — FOR HUMANS: The landing screen: name your workspace on first use, then choose which species you are working in.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Multi-Species Barn Home Landing Screen (`Home`).
+ * Multi-Species Workspace Home Landing Screen (`Home`).
  *
- * Displays first-time Farm/Barn Name onboarding, optional condensed summary strip,
+ * Displays first-time Farm/Workspace Name onboarding, optional condensed summary strip,
  * reorderable per-species workspace cards with targeted Due/Overdue Task alerts and
  * Upcoming Birth alerts, and a bottom "Add Species" link into Settings.
  */
@@ -104,8 +104,8 @@ export function HomeSpeciesScreen({
   const [agendaOpen, setAgendaOpen] = useState(false);
   const [agendaHorizonDays, setAgendaHorizonDays] = useState<7 | 14>(7);
   const [agendaSpeciesFilter, setAgendaSpeciesFilter] = useState<string>('');
-  const [onboardingWorkspaceName, setOnboardingBarnName] = useState<string>(
-    snapshot.settings.workspaceName === 'My Barn' ? '' : snapshot.settings.workspaceName
+  const [onboardingWorkspaceName, setOnboardingWorkspaceName] = useState<string>(
+    snapshot.settings.workspaceName === 'My Workspace' ? '' : snapshot.settings.workspaceName
   );
 
   const onboardingInputId = useId();
@@ -140,7 +140,7 @@ export function HomeSpeciesScreen({
     [activeTasks]
   );
 
-  const totalBarnRecords =
+  const totalWorkspaceRecords =
     snapshot.animals.length +
     (snapshot.animalPhotos?.length ?? 0) +
     snapshot.breedings.length +
@@ -278,37 +278,37 @@ export function HomeSpeciesScreen({
 
   return (
     <div className="space-y-6">
-      {/* First-Time Barn / Farm Name Onboarding Prompt */}
+      {/* First-Time Workspace / Farm Name Onboarding Prompt */}
       {showOnboarding && (
         <section
-          aria-label="Set Your Barn or Farm Name"
+          aria-label="Set Your Workspace Name"
           className="bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-2xl p-4 sm:p-5 space-y-3"
         >
           <div className="space-y-1">
             <h2 className="font-display text-lg font-semibold">
-              Welcome — Name Your Barn, Rabbitry, or Farm
+              Welcome — Name Your Workspace
             </h2>
             <p className="text-xs text-[var(--workspace-muted)]">
-              This name appears on your barn dashboard and printed pedigrees. You can change it
+              This name appears on your workspace dashboard and printed pedigrees. You can change it
               anytime in Settings.
             </p>
           </div>
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              onSaveWorkspaceName(onboardingWorkspaceName.trim() || 'My Barn');
+              onSaveWorkspaceName(onboardingWorkspaceName.trim() || 'My Workspace');
             }}
             className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5"
           >
             <label htmlFor={onboardingInputId} className="sr-only">
-              Barn, Rabbitry, or Farm Name
+              Workspace Name
             </label>
             <input
               id={onboardingInputId}
               type="text"
               placeholder="e.g. Copper Creek Rabbitry or Maple Hill Homestead"
               value={onboardingWorkspaceName}
-              onChange={(e) => setOnboardingBarnName(e.target.value)}
+              onChange={(e) => setOnboardingWorkspaceName(e.target.value)}
               className="flex-1 min-h-[42px] px-3.5 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm"
             />
             <div className="flex flex-wrap items-center gap-2 max-w-full">
@@ -321,10 +321,10 @@ export function HomeSpeciesScreen({
               </button>
               <button
                 type="button"
-                onClick={() => onSaveWorkspaceName(snapshot.settings.workspaceName || 'My Barn')}
+                onClick={() => onSaveWorkspaceName(snapshot.settings.workspaceName || 'My Workspace')}
                 className="min-h-[42px] max-w-full px-3 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)]"
               >
-                Use &ldquo;{snapshot.settings.workspaceName || 'My Barn'}&rdquo;
+                Use &ldquo;{snapshot.settings.workspaceName || 'My Workspace'}&rdquo;
               </button>
             </div>
           </form>
@@ -337,14 +337,14 @@ export function HomeSpeciesScreen({
           location="home"
           controller={deviceCapability}
           settings={snapshot.settings}
-          totalBarnRecords={totalBarnRecords}
+          totalWorkspaceRecords={totalWorkspaceRecords}
           isOnboardingActive={showOnboarding}
           onApplyLowMemorySettings={onApplyLowMemorySettings}
           onOpenSettings={onOpenSettings}
         />
       )}
 
-      {/* Barn Hero Header */}
+      {/* Workspace Hero Header */}
       <section className="space-y-3.5">
         <div className="space-y-1.5 max-w-2xl">
           <div className="space-y-0.5">
@@ -356,7 +356,7 @@ export function HomeSpeciesScreen({
             </p>
           </div>
           <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-balance pt-1">
-            {snapshot.settings.workspaceName || 'My Barn'}
+            {snapshot.settings.workspaceName || 'My Workspace'}
           </h1>
           <div
             role="note"
@@ -372,7 +372,7 @@ export function HomeSpeciesScreen({
             </span>
           </div>
           <p className="text-sm text-[var(--workspace-muted)]">
-            Choose a livestock species below to open its isolated barn hub, manage records, or
+            Choose a livestock species below to open its isolated workspace hub, manage records, or
             reorder cards to match your daily chore route.
           </p>
         </div>
@@ -417,10 +417,10 @@ export function HomeSpeciesScreen({
         )}
       </section>
 
-      {/* Multi-Species Week-Ahead Barn Agenda (All Added Species) */}
+      {/* Multi-Species Week-Ahead Workspace Agenda (All Added Species) */}
       {snapshot.speciesProfiles.length > 0 && (
         <section
-          aria-label="Multi-Species Barn Calendar Agenda"
+          aria-label="Workspace Agenda — Next 7 Days"
           className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl overflow-hidden"
         >
           <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-2">
@@ -432,7 +432,7 @@ export function HomeSpeciesScreen({
             >
               <CalendarDays className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
               <span className="text-xs sm:text-sm font-semibold text-[var(--workspace-ink)]">
-                Barn Agenda &mdash; Next {agendaHorizonDays} Days
+                Workspace Agenda &mdash; Next {agendaHorizonDays} Days
               </span>
               <span className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
                 {agenda.items.length === 0
@@ -456,7 +456,7 @@ export function HomeSpeciesScreen({
                       agenda.exportableTasks,
                       agendaSpeciesFilter
                         ? `${agendaSpeciesFilter}-next-${agendaHorizonDays}d-agenda`
-                        : `barn-all-species-next-${agendaHorizonDays}d-agenda`
+                        : `workspace-all-species-next-${agendaHorizonDays}d-agenda`
                     )
                   }
                   className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-45 whitespace-nowrap"

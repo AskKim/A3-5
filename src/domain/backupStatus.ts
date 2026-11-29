@@ -85,7 +85,7 @@ export function formatRelativeBackupAge(
 }
 
 /**
- * Scans all barn collections and settings to find the newest ISO-8601 `updatedAt` timestamp.
+ * Scans all workspace collections and settings to find the newest ISO-8601 `updatedAt` timestamp.
  */
 export function getLatestSnapshotTimestamp(snapshot: WorkspaceSnapshot): string {
   let latest = snapshot.settings.updatedAt || '';
@@ -124,9 +124,9 @@ export function getLatestSnapshotTimestamp(snapshot: WorkspaceSnapshot): string 
 
 /**
  * Returns `true` when the user has non-sample livestock records, photos, custom species,
- * or a personalized barn/breeder setup worth backing up proactively.
+ * or a personalized workspace/breeder setup worth backing up proactively.
  */
-export function hasNonTestingBarnData(snapshot: WorkspaceSnapshot): boolean {
+export function hasNonTestingWorkspaceData(snapshot: WorkspaceSnapshot): boolean {
   const hasRealAnimals = snapshot.animals.some((a) => !isSampleTestingId(a.id));
   const hasPhotos = (snapshot.animalPhotos ?? []).length > 0;
   const hasRealBreedings = snapshot.breedings.some((b) => !isSampleTestingId(b.id));
@@ -195,7 +195,7 @@ export function evaluateBackupStatus(
 ): BackupStatusEvaluation {
   const latestRecordUpdatedAt = getLatestSnapshotTimestamp(snapshot);
   const latestChangeLabel = formatLocalDateTimeReadable(latestRecordUpdatedAt);
-  const hasRealData = hasNonTestingBarnData(snapshot);
+  const hasRealData = hasNonTestingWorkspaceData(snapshot);
 
   const exportMs = lastBackup ? new Date(lastBackup.exportedAtIso).getTime() : NaN;
   const hasValidLastBackup = Boolean(lastBackup && !Number.isNaN(exportMs));
@@ -218,9 +218,9 @@ export function evaluateBackupStatus(
     : '';
 
   let level: BackupHealthLevel = 'up_to_date';
-  let headline = 'Barn data backed up externally';
+  let headline = 'Workspace data backed up externally';
   let detail = hasValidLastBackup
-    ? `Your latest barn edits are covered by your ${lastExportLabel} export.`
+    ? `Your latest workspace edits are covered by your ${lastExportLabel} export.`
     : 'No local backup file has been saved yet.';
 
   if (!hasValidLastBackup) {

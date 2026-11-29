@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { repairBarnDataHealth } from '../dataHealthCheck';
+import { repairWorkspaceDataHealth } from '../dataHealthCheck';
 import {
   applyFeedAllocationToBatch,
   evaluateFeedInventorySummary,
@@ -25,9 +25,9 @@ import {
 } from '../models';
 import { countAllSpeciesRecords, purgeAllSpeciesRecordsPure } from '../sampleData';
 import {
-  exportBarnBackupJson,
-  mergeBarnSnapshots,
-  parseBarnBackupJson,
+  exportWorkspaceBackupJson,
+  mergeWorkspaceSnapshots,
+  parseWorkspaceBackupJson,
 } from '../syncAndExports';
 import { makeAnimal, makeEmptySnapshot } from './testFixtures';
 
@@ -315,18 +315,18 @@ describe('feedInventory — OCR parsing, biosecurity purge, allocations & tracea
       feedAllocations: [alloc],
     });
 
-    const json = exportBarnBackupJson(snap);
-    const parsed = parseBarnBackupJson(json, snap.settings);
+    const json = exportWorkspaceBackupJson(snap);
+    const parsed = parseWorkspaceBackupJson(json, snap.settings);
     expect(parsed.settings.feedTagPurgeWindowDays).toBe(90);
     expect(parsed.feedBatches).toHaveLength(1);
     expect(parsed.feedBatches[0].lotNumber).toBe('K12-9012');
     expect(parsed.feedAllocations).toHaveLength(1);
 
-    const merged = mergeBarnSnapshots(makeEmptySnapshot(), parsed);
+    const merged = mergeWorkspaceSnapshots(makeEmptySnapshot(), parsed);
     expect(merged.snapshot.feedBatches).toHaveLength(1);
     expect(merged.snapshot.feedAllocations).toHaveLength(1);
 
-    const repaired = repairBarnDataHealth(parsed);
+    const repaired = repairWorkspaceDataHealth(parsed);
     expect(repaired.nextSnapshot.feedBatches).toHaveLength(1);
     expect(countAllSpeciesRecords(parsed, 'Rabbit')).toBe(2);
 

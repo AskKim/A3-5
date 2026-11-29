@@ -125,7 +125,7 @@ describe('vetDocsFolder — read-only PDF folder pointer, bounded scanning & rem
       ['notes.docx', createMockPdfFileHandle('notes.docx', 200, 'application/octet-stream')],
       ['dosage-charts', level2Dir],
     ]);
-    const rootDir = createMockDirHandle('Barn Vet Docs', [
+    const rootDir = createMockDirHandle('Workspace Vet Docs', [
       ['rabbits', level1Dir],
       ['emergency-contacts.pdf', createMockPdfFileHandle('emergency-contacts.pdf', 250)],
       ['photo.jpg', createMockPdfFileHandle('photo.jpg', 999, 'image/jpeg')],

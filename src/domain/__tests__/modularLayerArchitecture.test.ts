@@ -316,7 +316,7 @@ function walkNonTestTsFiles(relDir: string): string[] {
 // `does`, `ram`, `kid` and `stable` are deliberately absent: each is an ordinary English or
 // computing word ("this does", RAM, stable sort) and would fail the scan on innocent code.
 const DOMAIN_TERM_SCANNER_RE =
-  /\b(pedigree|livestock|animals?|rabbits?|rabbitry|bunn(y|ies)|hutch(es)?|coops?|poultry|chickens?|roosters?|hens?|pigs?|swine|sows?|boars?|cows?|cattle|bulls?|horses?|mares?|stallions?|foals?|donkeys?|mules?|lambs?|sheep|ewes?|goats?|pastures?|flocks?|herds?|kennels?|whelps?|farrowing|calv(es|ing)?|barn|butchers?|carcass(es)?|meat|slaughter|tattoos?|sires?|dams?|litters?|breeds?|breeders?|breeding|fleece|wool|kindling|kindled|doe|bucks?)\b/i;
+  /\b(pedigree|livestock|animals?|rabbits?|rabbitry|bunn(y|ies)|hutch(es)?|coops?|poultry|chickens?|roosters?|hens?|pigs?|swine|sows?|boars?|cows?|cattle|bulls?|horses?|mares?|stallions?|foals?|donkeys?|mules?|lambs?|sheep|ewes?|goats?|pastures?|flocks?|herds?|kennels?|whelps?|farrowing|calv(es|ing)?|workspace|butchers?|carcass(es)?|meat|slaughter|tattoos?|sires?|dams?|litters?|breeds?|breeders?|breeding|fleece|wool|kindling|kindled|doe|bucks?)\b/i;
 
 const EXTRACTABLE_CORE_FILES: readonly string[] = Array.from(
   new Set([
@@ -770,11 +770,11 @@ describe('NEON Phases 1–2: Boot-Entry Lock, Inventory Coverage & Shared Primit
     const p2pTok = encodePedigreeP2pSignal({
       v: 1,
       type: 'answer',
-      deviceId: 'barn-tablet',
+      deviceId: 'workspace-tablet',
       sdp: 'v=0',
       createdAtIso: '2026-11-24T00:00:00Z',
     });
-    expect(decodePedigreeP2pSignal(p2pTok).deviceId).toBe('barn-tablet');
+    expect(decodePedigreeP2pSignal(p2pTok).deviceId).toBe('workspace-tablet');
     expect(
       buildPedigreeRecordDeepLink({
         baseUrl: 'https://askkim.github.io/Pedigree/',

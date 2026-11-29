@@ -19,7 +19,7 @@
  * - Raw IndexedDB / SQLite migration failure dump to OPFS `/backups/recovery-pre-reset-*.json`
  */
 
-import { hasNonTestingBarnData } from '../domain/backupStatus';
+import { hasNonTestingWorkspaceData } from '../domain/backupStatus';
 import type {
   ArchivedHerdIndexEntry,
   MigratedBackupResult,
@@ -403,7 +403,7 @@ async function readVaultIndex(backupsDir: OpfsDirectoryHandle): Promise<VaultBac
         schemaVersion: Number(parsed._schemaVersion) || CURRENT_BACKUP_SCHEMA_VERSION,
         createdAtIso: String(parsed.createdAtIso || parsed.exportedAtIsoUtc || nowIsoUtc()),
         createdByAppVersion: String(parsed.createdByAppVersion || APP_SCHEMA_BUILD_TAG),
-        workspaceName: String(snapSettings?.workspaceName || snapSettings?.barnName || 'My Barn'),
+        workspaceName: String(snapSettings?.workspaceName || 'My Workspace'),
         animalCount,
         photoCount,
         speciesCount,
@@ -658,7 +658,7 @@ export async function saveOpfsVaultBackup(
       schemaVersion,
       createdAtIso,
       createdByAppVersion: envelopeCreatedBy,
-      workspaceName: snapshot.settings.workspaceName || 'My Barn',
+      workspaceName: snapshot.settings.workspaceName || 'My Workspace',
       animalCount: snapshot.animals.length,
       photoCount: (snapshot.animalPhotos ?? []).length,
       speciesCount: snapshot.speciesProfiles.length,
@@ -955,10 +955,10 @@ export function readPriorUseSentinel(): PriorUseSentinel | null {
   try {
     const raw = ls.getItem(PRIOR_USE_SENTINEL_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<PriorUseSentinel> & { barnName?: unknown };
+    const parsed = JSON.parse(raw) as Partial<PriorUseSentinel> & { workspaceName?: unknown };
     if (!parsed || typeof parsed !== 'object') return null;
     return {
-      workspaceName: String(parsed.workspaceName || parsed.barnName || 'My Barn'),
+      workspaceName: String(parsed.workspaceName || 'My Workspace'),
       animalCount: Number(parsed.animalCount) || 0,
       nonTestingCount: Number(parsed.nonTestingCount) || 0,
       lastSeenIso: String(parsed.lastSeenIso || ''),
@@ -972,20 +972,18 @@ export function markPriorUseSentinelFromSnapshot(snapshot: WorkspaceSnapshot): v
   const ls = getSafeLocalStorage();
   if (!ls) return;
   const nonTestingCount = snapshot.animals.filter((a) => !isSampleTestingId(a.id)).length;
-  const hasReal = hasNonTestingBarnData(snapshot) || Boolean(snapshot.settings.workspaceNameOnboarded);
+  const hasReal = hasNonTestingWorkspaceData(snapshot) || Boolean(snapshot.settings.workspaceNameOnboarded);
   if (!hasReal && !readPriorUseSentinel()) {
     return;
   }
   try {
     const next: PriorUseSentinel = {
-      workspaceName: snapshot.settings.workspaceName || 'My Barn',
+      workspaceName: snapshot.settings.workspaceName || 'My Workspace',
       animalCount: snapshot.animals.length,
       nonTestingCount,
       lastSeenIso: nowIsoUtc(),
     };
-    // `barnName` mirrors the current name for a pre-rename build: this sentinel is what stops
-    // a wiped database being mistaken for a fresh install, so a downgrade must still see it.
-    ls.setItem(PRIOR_USE_SENTINEL_KEY, JSON.stringify({ ...next, barnName: next.workspaceName }));
+    ls.setItem(PRIOR_USE_SENTINEL_KEY, JSON.stringify(next));
   } catch {
     // Ignore localStorage quota failures
   }

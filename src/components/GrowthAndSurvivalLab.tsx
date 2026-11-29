@@ -9,7 +9,7 @@
  *
  * Consumes pure domain math from `src/domain/growthAnalytics.ts` to chart:
  * 1. Multi-select animal weight-at-age & Rate of Gain (ADG) on an age-in-days X-axis
- *    with user-configured target/goal weight overlays and native Barn Cohort Benchmarks.
+ *    with user-configured target/goal weight overlays and native Cohort Benchmarks.
  * 2. Maternal & sire litter survival rates (Live Birth %, Weaning Survival %) and seasonal
  *    3-week / 6-week / 8-week weight-gain milestones.
  */
@@ -491,7 +491,7 @@ export function GrowthAndSurvivalLab({
             {speciesProfile.name} Rate of Gain &amp; Litter Survival Analytics
           </h2>
           <p className="text-xs text-[var(--workspace-muted)]">
-            Compare individual growth curves against your barn cohort or custom goal curve, and
+            Compare individual growth curves against your workspace cohort or custom goal curve, and
             track seasonal {speciesProfile.femaleLabel.toLowerCase()} /{' '}
             {speciesProfile.maleLabel.toLowerCase()} litter survival &amp; weaning weights.
           </p>
@@ -705,7 +705,7 @@ export function GrowthAndSurvivalLab({
               </div>
 
               <label className="flex items-center justify-between gap-2 cursor-pointer">
-                <span>Barn Cohort Benchmark (7-day mean)</span>
+                <span>Cohort Benchmark (7-day mean)</span>
                 <input
                   type="checkbox"
                   checked={showCohortBenchmark}
@@ -857,7 +857,7 @@ export function GrowthAndSurvivalLab({
                 {showCohortBenchmark && chartModel.cohortCurve.length > 0 && (
                   <span className="inline-flex items-center gap-1.5">
                     <span className="w-4 border-t-2 border-dotted border-[var(--workspace-muted)]" />
-                    Barn Cohort Avg
+                    Workspace Cohort Avg
                   </span>
                 )}
                 {showTargetCurve && chartModel.targetCurve.length > 0 && chartMode === 'weight' && (
@@ -981,7 +981,7 @@ export function GrowthAndSurvivalLab({
                     Age (Days from Birth)
                   </text>
 
-                  {/* Barn Cohort Benchmark Overlay (Weight Mode) */}
+                  {/* Cohort Benchmark Overlay (Weight Mode) */}
                   {chartMode === 'weight' &&
                     showCohortBenchmark &&
                     chartModel.cohortCurve.length >= 1 && (

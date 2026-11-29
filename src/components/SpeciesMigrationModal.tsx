@@ -462,7 +462,7 @@ export function SpeciesMigrationModal({
                     <li>
                       <strong className="text-[var(--workspace-ink)]">Linked records moving:</strong>{' '}
                       {previewResult.photosMigrated} photos, {previewResult.careLogsMigrated} care/weight logs,{' '}
-                      {previewResult.tasksMigrated} barn chores, {previewResult.breedingsMigrated} breeding
+                      {previewResult.tasksMigrated} chores, {previewResult.breedingsMigrated} breeding
                       records, {previewResult.cagesMigratedOrAdded} cage/pen locations,{' '}
                       {previewResult.showsUpdated} show entries
                       {previewResult.feedBatchesMigrated > 0 ||

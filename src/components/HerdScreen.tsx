@@ -2607,11 +2607,11 @@ export function HerdScreen({
                 <button
                   type="button"
                   onClick={onOpenBench}
-                  title="Open fast sequential Barn Bench entry mode (Shortcut: K)"
+                  title="Open fast sequential Bench entry mode (Shortcut: K)"
                   className="min-h-[42px] max-w-full px-3.5 py-2 rounded-xl border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)] hover:brightness-105 text-xs font-semibold inline-flex items-center justify-center gap-1.5"
                 >
                   <ClipboardCheck className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-                  <span>Barn Bench</span>
+                  <span>Bench</span>
                 </button>
               )}
 

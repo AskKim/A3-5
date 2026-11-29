@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The core shapes of the data: animals, litters, housing, health, and everything else a barn record holds.
+ * PART 1 — FOR HUMANS: The core shapes of the data: animals, litters, housing, health, and everything else a workspace record holds.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Pure TypeScript Domain Models for the The Free Pedigree Project (Package: Pedigree).
@@ -165,7 +165,7 @@ export type OwnershipType = 'Owned' | 'Reference' | 'Outside';
 
 /** Ownership options with UI labels. */
 export const OWNERSHIP_TYPES: ReadonlyArray<{ value: OwnershipType; label: string }> = [
-  { value: 'Owned', label: 'Owned in My Barn' },
+  { value: 'Owned', label: 'Owned in My Workspace' },
   { value: 'Reference', label: 'Pedigree Reference' },
   { value: 'Outside', label: 'Outside Stock' },
 ];
@@ -177,7 +177,7 @@ export function normalizeOwnershipType(
 ): OwnershipType {
   if (typeof raw !== 'string') return fallback;
   const clean = raw.trim().toLowerCase();
-  if (clean === 'owned' || clean === 'in barn' || clean === 'my barn') return 'Owned';
+  if (clean === 'owned' || clean === 'in workspace' || clean === 'my workspace') return 'Owned';
   if (clean === 'reference' || clean === 'pedigree reference') return 'Reference';
   if (clean === 'outside' || clean === 'outside stock') return 'Outside';
   return fallback;
@@ -226,7 +226,7 @@ export function normalizeCurrencyCode(raw: unknown, fallback = 'USD'): string {
   return /^[A-Z]{3}$/.test(clean) ? clean : fallback;
 }
 
-/** Formats integer cents in the barn's currency code. */
+/** Formats integer cents in the workspace's currency code. */
 export function formatCurrencyCents(
   cents: number | undefined,
   currencyCode = 'USD'
@@ -359,7 +359,7 @@ export interface CalendarSyncSettings {
   googleCalendarName: string;
 }
 
-/** Calendar settings for a new barn: offline ICS, 15-minute reminder. */
+/** Calendar settings for a new workspace: offline ICS, 15-minute reminder. */
 export const DEFAULT_CALENDAR_SYNC_SETTINGS: CalendarSyncSettings = {
   autoAddNewTasks: false,
   includeBreedingTasks: true,
@@ -513,7 +513,7 @@ export function normalizeWeatherForecastSettings(raw?: unknown): WeatherForecast
 }
 
 /**
- * Global Barn preferences stored locally on the user's device.
+ * Global Workspace preferences stored locally on the user's device.
  * `pinnedLandingSpecies`:
  *   - `""` (empty string) opens on the Multi-Species Home Landing Page.
  *   - Any configured species name (e.g. `"Rabbit"`, `"Goat"`) opens directly inside that species' hub.
@@ -591,7 +591,7 @@ export interface WorkspaceSettings {
 
 /**
  * Configurable care or biological milestone rule attached to a `SpeciesProfile`.
- * Used by the Master Task List engine to automatically cascade barn chores when a breeding is logged.
+ * Used by the Master Task List engine to automatically cascade chores when a breeding is logged.
  */
 export interface SpeciesMilestoneTemplate {
   label: string;
@@ -955,7 +955,7 @@ export interface BreedingRecord {
 }
 
 /**
- * Scheduled barn chore or Master Task List cascaded task, strictly scoped to a `species`.
+ * Scheduled chore or Master Task List cascaded task, strictly scoped to a `species`.
  */
 export interface WorkspaceTask {
   id: string;
@@ -1161,7 +1161,7 @@ export interface FeedBatch {
 }
 
 /**
- * Feed intake / allocation entry linked directly to a cage/pen, litter (breeding), animal, or barn group.
+ * Feed intake / allocation entry linked directly to a cage/pen, litter (breeding), animal, or workspace group.
  */
 export interface FeedAllocation {
   id: string;
@@ -1209,7 +1209,7 @@ export const LEDGER_CATEGORY_OPTIONS: ReadonlyArray<{
   { value: 'equipment', label: 'Cages, Hutches & Equipment', defaultType: 'expense' },
   { value: 'processing', label: 'Butcher & Pelt Processing', defaultType: 'expense' },
   { value: 'show_entry', label: 'Show Entries & Travel', defaultType: 'expense' },
-  { value: 'supplies', label: 'Barn Supplies & Tattoos', defaultType: 'expense' },
+  { value: 'supplies', label: 'Supplies & Tattoos', defaultType: 'expense' },
   { value: 'animal_sale', label: 'Animal / Offspring Sale', defaultType: 'income' },
   { value: 'stud_fee', label: 'Stud / Service Fee', defaultType: 'income' },
   { value: 'meat_pelt_sale', label: 'Meat & Pelt Sale', defaultType: 'income' },
@@ -1255,7 +1255,7 @@ export function normalizeLedgerCategory(
 }
 
 /**
- * General barn income or expense entry with optional animal, litter, feed lot, or 4-H/FFA project
+ * General workspace income or expense entry with optional animal, litter, feed lot, or 4-H/FFA project
  * linkage and optional compressed receipt photo attachment.
  */
 export interface LedgerEntry {
@@ -1477,7 +1477,7 @@ export const PREFERRED_CONTACT_METHODS: ReadonlyArray<{
   { value: 'sms', label: 'Text / SMS' },
   { value: 'phone', label: 'Phone Call' },
   { value: 'email', label: 'Email' },
-  { value: 'in_person', label: 'In Person / Barn Visit' },
+  { value: 'in_person', label: 'In Person / Visit' },
   { value: 'other', label: 'Other' },
 ];
 
@@ -1491,7 +1491,7 @@ export function normalizePreferredContactMethod(
   if (clean === 'email' || clean === 'mail') return 'email';
   if (clean === 'phone' || clean === 'call') return 'phone';
   if (clean === 'sms' || clean === 'text') return 'sms';
-  if (clean === 'in_person' || clean === 'in person' || clean === 'barn') return 'in_person';
+  if (clean === 'in_person' || clean === 'in person' || clean === 'workspace') return 'in_person';
   if (clean === 'other') return 'other';
   return fallback;
 }
@@ -1813,7 +1813,7 @@ export type MileageTripPurpose =
   | 'Veterinary'
   | 'Delivery / Pickup'
   | 'Breeding Service'
-  | 'Barn Maintenance'
+  | 'Maintenance'
   | 'Other';
 
 /** All mileage purposes. */
@@ -1823,7 +1823,7 @@ export const MILEAGE_TRIP_PURPOSES: ReadonlyArray<MileageTripPurpose> = [
   'Veterinary',
   'Delivery / Pickup',
   'Breeding Service',
-  'Barn Maintenance',
+  'Maintenance',
   'Other',
 ];
 
@@ -1853,14 +1853,14 @@ export function normalizeMileageTripPurpose(
     return 'Breeding Service';
   }
   if (clean.includes('maint') || clean.includes('repair') || clean.includes('build')) {
-    return 'Barn Maintenance';
+    return 'Maintenance';
   }
   if (clean === 'other') return 'Other';
   return fallback;
 }
 
 /**
- * Barn & livestock travel mileage entry for annual tax-ready reporting.
+ * Workspace & livestock travel mileage entry for annual tax-ready reporting.
  */
 export interface MileageLog {
   id: string;
@@ -1885,7 +1885,7 @@ export interface MileageLog {
   updatedAt: string;
 }
 
-/** Colour category of a barn journal entry. */
+/** Colour category of a journal entry. */
 export type JournalColorCategory =
   | 'sage'
   | 'terracotta'
@@ -1903,7 +1903,7 @@ export interface JournalCategoryMeta {
 
 /** Journal categories with labels and accent colours. */
 export const JOURNAL_COLOR_CATEGORIES: ReadonlyArray<JournalCategoryMeta> = [
-  { id: 'sage', label: 'Daily Barn Ops', hexAccent: '#4F6D54' },
+  { id: 'sage', label: 'Daily Operations', hexAccent: '#4F6D54' },
   { id: 'terracotta', label: 'Breeding & Litters', hexAccent: '#B85D43' },
   { id: 'amber', label: 'Shows & Milestones', hexAccent: '#C28127' },
   { id: 'sky', label: 'Weather & Observations', hexAccent: '#3B7EA1' },
@@ -1945,7 +1945,7 @@ export function normalizeJournalStarRating(raw: unknown): JournalStarRating {
 }
 
 /**
- * Date-organized Personal Barn Journal entry supporting safe rich-text AST notes,
+ * Date-organized Personal Journal entry supporting safe rich-text AST notes,
  * color categories, 0–5 star ratings, tags, and animal cross-links.
  */
 export interface JournalEntry {
@@ -2603,7 +2603,7 @@ export const applySpeciesNamePrefix = applyAnimalNamePrefix;
 
 /**
  * Resolves the effective display/input weight unit for a given species, honoring any
- * per-species override before falling back to the barn-wide default `settings.preferredUnit`.
+ * per-species override before falling back to the workspace-wide default `settings.preferredUnit`.
  */
 export function resolveSpeciesWeightUnit(
   speciesOrProfile: Pick<SpeciesProfile, 'preferredUnit'> | string | undefined,
@@ -3268,8 +3268,8 @@ export const APP_SCHEMA_BUILD_TAG = 'pedigree-v6';
 export function buildEmptyFallbackSettings(): WorkspaceSettings {
   const ts = nowIsoUtc();
   return {
-    id: 'barn_settings',
-    workspaceName: 'My Barn',
+    id: 'workspace_settings',
+    workspaceName: 'My Workspace',
     breederName: '',
     preferredUnit: 'lbs_oz',
     currencyCode: 'USD',

@@ -10,7 +10,7 @@
  *
  * Features:
  * - Strictly species-isolated Feed Batch purchases & Intake Allocations linked to
- *   Cages/Pens, Active Litters, Animals, or General Barn.
+ *   Cages/Pens, Active Litters, Animals, or General Facility.
  * - Pre-compression client-side OCR (`captureFeedTagWithPreCompressionOcr`) on feed tag
  *   photos to index mill lot numbers, mill codes, net weights, crude protein %, and brands,
  *   with clickable candidate chips and full manual override for faded mill stamps.
@@ -254,7 +254,7 @@ export function FeedLedgerScreen({
   const [allocBatchId, setAllocBatchId] = useState('');
   const [allocTargetType, setAllocTargetType] = useState<FeedAllocationTargetType>('cage');
   const [allocTargetId, setAllocTargetId] = useState('');
-  const [allocCustomLabel, setAllocCustomLabel] = useState('General Barn');
+  const [allocCustomLabel, setAllocCustomLabel] = useState('Whole Facility');
   const [allocQty, setAllocQty] = useState('');
   const [allocUnit, setAllocUnit] = useState('lbs');
   const [allocDateIso, setAllocDateIso] = useState(todayDateIso());
@@ -635,12 +635,12 @@ export function FeedLedgerScreen({
     }
 
     let resolvedTargetId = '';
-    let resolvedTargetLabel = allocCustomLabel.trim() || 'General Barn';
+    let resolvedTargetLabel = allocCustomLabel.trim() || 'General Facility';
 
     if (allocTargetType === 'cage') {
       const cage = cages.find((c) => c.id === allocTargetId);
       if (!cage) {
-        setAllocFeedback('Choose a cage / pen or switch target type to General Barn.');
+        setAllocFeedback('Choose a cage / pen or switch target type to Whole Facility.');
         return;
       }
       resolvedTargetId = cage.id;
@@ -1332,7 +1332,7 @@ export function FeedLedgerScreen({
                       <option value="cage">Cage / Pen ({cages.length})</option>
                       <option value="litter">Litter / Pairing ({breedings.length})</option>
                       <option value="animal">Individual {speciesProfile.name} ({activeAnimals.length})</option>
-                      <option value="general">General Barn Group</option>
+                      <option value="general">Whole Facility</option>
                     </select>
                   </label>
 
@@ -1442,13 +1442,13 @@ export function FeedLedgerScreen({
                 {allocTargetType === 'general' && (
                   <label className="block space-y-1">
                     <span className="text-xs font-medium text-[var(--workspace-muted)]">
-                      Barn Group / Section Label
+                      Workspace Group / Section Label
                     </span>
                     <input
                       type="text"
                       value={allocCustomLabel}
                       onChange={(e) => setAllocCustomLabel(e.target.value)}
-                      placeholder="e.g. Growout Row B or Main Barn Bins"
+                      placeholder="e.g. Growout Row B or Main Feed Bins"
                       className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs sm:text-sm"
                     />
                   </label>
@@ -1866,7 +1866,7 @@ export function FeedLedgerScreen({
                 <p className="text-xs text-[var(--workspace-muted)]">
                   Bundled directly inside the offline PWA so mill hotlines, lot-code decoding
                   tips, FDA CVM reporting, and ARBA feed-issue watch links remain available even
-                  without barn cell signal.
+                  without workspace cell signal.
                 </p>
               </div>
             </div>
@@ -1899,7 +1899,7 @@ export function FeedLedgerScreen({
                   <option value="all">All Categories</option>
                   <option value="manufacturer">Manufacturers</option>
                   <option value="regulatory">Regulatory (FDA CVM)</option>
-                  <option value="community_watch">Barn Watch</option>
+                  <option value="community_watch">Feed Watch</option>
                 </select>
 
                 <label className="inline-flex items-center gap-1.5 text-xs text-[var(--workspace-muted)] cursor-pointer select-none px-2">

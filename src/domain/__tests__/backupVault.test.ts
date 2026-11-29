@@ -45,8 +45,8 @@ function makeAnimal(overrides: Partial<Animal>): Animal {
     grandChampionNumber: '',
     legsCount: 0,
     cageLocation: 'R-1',
-    breederName: 'Barn Owner',
-    ownerName: 'Barn Owner',
+    breederName: 'Workspace Owner',
+    ownerName: 'Workspace Owner',
     sireId: '',
     damId: '',
     notes: 'Original notes',
@@ -164,7 +164,7 @@ function makeRichSnapshot(): WorkspaceSnapshot {
   return {
     settings: {
       ...sample.settings,
-      workspaceName: 'Cedar Ridge Barn',
+      workspaceName: 'Cedar Ridge Workspace',
       autoOffloadRetiredToOpfs: true,
     },
     speciesProfiles: sample.speciesProfiles.slice(0, 2),
@@ -199,7 +199,7 @@ describe('backupVault envelopes, schema migration & root validation', () => {
       const expectedHex = createHash('sha256').update(payload, 'utf8').digest('hex');
       expect(sha256HexPure(payload)).toBe(expectedHex);
     }
-    const unicodeSample = '🐇 Barn #1 — Pedigree UTF-8 Block Boundary Check '.repeat(5);
+    const unicodeSample = '🐇 Workspace #1 — Pedigree UTF-8 Block Boundary Check '.repeat(5);
     expect(sha256HexPure(unicodeSample)).toBe(
       createHash('sha256').update(unicodeSample, 'utf8').digest('hex')
     );
@@ -209,7 +209,7 @@ describe('backupVault envelopes, schema migration & root validation', () => {
     expect(restored.migratedFromVersion).toBe(CURRENT_BACKUP_SCHEMA_VERSION);
     expect(restored.vaultKind).toBe('monthly');
     expect(restored.checksumValid).toBe(true);
-    expect(restored.snapshot.settings.workspaceName).toBe('Cedar Ridge Barn');
+    expect(restored.snapshot.settings.workspaceName).toBe('Cedar Ridge Workspace');
     expect(restored.snapshot.settings.autoOffloadRetiredToOpfs).toBe(true);
     expect(restored.snapshot.animals).toHaveLength(3);
   });
@@ -220,7 +220,7 @@ describe('backupVault envelopes, schema migration & root validation', () => {
     expect(direct.vaultKind).toBe('manual');
     const { envelope } = serializeVaultBackupEnvelope(snap, { kind: 'manual' });
 
-    envelope.snapshot.settings.workspaceName = 'Tampered Barn';
+    envelope.snapshot.settings.workspaceName = 'Tampered Workspace';
     expect(() =>
       migrateAndValidateBackupEnvelope(JSON.stringify(envelope))
     ).toThrow(/checksum verification failed/i);
@@ -231,7 +231,7 @@ describe('backupVault envelopes, schema migration & root validation', () => {
     expect(() =>
       migrateAndValidateBackupEnvelope(
         JSON.stringify({
-          format: 'community-pedigree-vault-backup',
+          format: 'pedigree-vault-backup',
           _schemaVersion: 6,
           snapshot: { animals: 'bad' },
         })
@@ -242,10 +242,10 @@ describe('backupVault envelopes, schema migration & root validation', () => {
   it('migrates legacy v4/v5 direct backup payloads cleanly to schema v6', () => {
     const snap = makeRichSnapshot();
     const legacyV4 = {
-      format: 'community-pedigree-backup',
+      format: 'pedigree-backup',
       version: 4,
       settings: {
-        workspaceName: 'Legacy Barn',
+        workspaceName: 'Legacy Workspace',
         preferredUnit: 'lbs_oz',
         defaultSpecies: 'Rabbit',
         defaultGenerations: 4,
@@ -269,7 +269,7 @@ describe('backupVault envelopes, schema migration & root validation', () => {
     expect(migrated.schemaVersion).toBe(CURRENT_BACKUP_SCHEMA_VERSION);
     expect(migrated.migratedFromVersion).toBe(4);
     expect(migrated.checksumValid).toBeNull();
-    expect(migrated.snapshot.settings.workspaceName).toBe('Legacy Barn');
+    expect(migrated.snapshot.settings.workspaceName).toBe('Legacy Workspace');
     expect(migrated.snapshot.animals[0].offloadedArchiveKey).toBe('arch-legacy-1');
   });
 
@@ -291,7 +291,7 @@ describe('backupVault envelopes, schema migration & root validation', () => {
     const fromZip = deserializeVaultBackupPayload(zipBytes, snap.settings, 'manual-vault.vault.zip');
     expect(fromZip.checksumValid).toBe(true);
     expect(fromZip.snapshot.animals).toHaveLength(3);
-    expect(fromZip.snapshot.settings.workspaceName).toBe('Cedar Ridge Barn');
+    expect(fromZip.snapshot.settings.workspaceName).toBe('Cedar Ridge Workspace');
 
     const fromLegacyJson = deserializeVaultBackupPayload(
       prettyJson,

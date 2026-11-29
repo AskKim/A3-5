@@ -74,7 +74,7 @@ describe('dismissSyncConflictAction', () => {
     expect(calls).toEqual(['save', 'setState']);
   });
 
-  it('leaves the barn-data fields alone — dismissal applies no value', async () => {
+  it('leaves the workspace-data fields alone — dismissal applies no value', async () => {
     const { deps } = makeDeps();
     await dismissSyncConflictAction(deps, 'c1');
     const saved = (deps.saveConflict as unknown as ReturnType<typeof vi.fn>).mock.calls[0][0] as SyncConflictEntry;

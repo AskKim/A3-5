@@ -12,7 +12,7 @@
  *
  * Implements:
  * - Immutable append-only operation outbox (`SyncOperation` entries keyed by `op_id`)
- * - Additive set-union semantics for grow-only barn logs (breedings, weights/care logs, shows)
+ * - Additive set-union semantics for grow-only workspace logs (breedings, weights/care logs, shows)
  * - Field-level merging so Worker A editing weight + Worker B editing cage location merge cleanly
  * - Deterministic `timestamp + logical_counter + device_id` tie-breaking with non-destructive
  *   audit entries in `sync_conflicts` whenever two devices collide on the exact same field.
@@ -388,7 +388,7 @@ function labelForEntity(
     const jx = (snapshot.judgeExpenses ?? []).find((x) => x.id === uuid);
     return jx ? `${jx.description} (${jx.dateIso})` : uuid;
   }
-  if (type === 'settings') return 'Barn Settings';
+  if (type === 'settings') return 'Workspace Settings';
   return uuid;
 }
 
@@ -663,14 +663,7 @@ export function mergeDeltaOperations(
         break;
       case 'settings':
         if (op.field_name !== '__create__' && op.field_name !== '__delete__') {
-          // A device still on a pre-rename build sends the old field names; they land on the
-          // current property instead of creating a stray key the store never reads.
-          const fieldName =
-            op.field_name === 'barnName'
-              ? 'workspaceName'
-              : op.field_name === 'barnNameOnboarded'
-              ? 'workspaceNameOnboarded'
-              : op.field_name;
+          const fieldName = op.field_name;
           const nextSettingsVal =
             fieldName === 'customColors'
               ? sanitizeCustomColors(op.new_value)

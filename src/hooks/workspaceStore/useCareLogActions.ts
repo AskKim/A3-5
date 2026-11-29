@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The three care-log actions — log an entry, save a Barn Bench batch, delete an entry.
+ * PART 1 — FOR HUMANS: The three care-log actions — log an entry, save a Bench batch, delete an entry.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Care-log actions, extracted from `useWorkspaceStore` as a sub-hook.
@@ -37,7 +37,7 @@ export interface CareLogAdapterPort {
   deleteCareLog(id: string): Promise<void>;
 }
 
-/** The outcome a Barn Bench save reports back to its screen. */
+/** The outcome a Bench save reports back to its screen. */
 export interface BenchCommitResult {
   ok: boolean;
   animalId: string;
@@ -196,7 +196,7 @@ export async function commitBenchEntryAction(
       deps.notify(`${animal.name}: ${plan.summaryParts.join(' · ')} saved.`);
       return { ok: true, animalId: animal.id, summary: plan.summaryParts };
     } catch (err) {
-      deps.reportPersistenceFailure(`save Barn Bench entry for ${animal.name}`, err);
+      deps.reportPersistenceFailure(`save Bench entry for ${animal.name}`, err);
       return { ok: false, animalId: animal.id, summary: [] };
     }
   });

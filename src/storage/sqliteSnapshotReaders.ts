@@ -7,7 +7,7 @@
  *
  * SQLite Snapshot Row Readers (`src/storage/sqliteSnapshotReaders.ts`).
  *
- * Reads every barn table out of an in-memory `sql.js` database and rebuilds the
+ * Reads every workspace table out of an in-memory `sql.js` database and rebuilds the
  * domain snapshot. Kept out of `WebSqliteAdapter` so the adapter owns only
  * connection lifecycle, persistence and write routing.
  */
@@ -124,7 +124,7 @@ export function readSnapshotFromDatabase(
     }
   };
 
-  const mappedSettings = mapSettingsRow(runQuery('SELECT * FROM barn_settings LIMIT 1')[0], ctx);
+  const mappedSettings = mapSettingsRow(runQuery('SELECT * FROM workspace_settings LIMIT 1')[0], ctx);
   const settings: WorkspaceSettings = {
     ...mappedSettings,
     enableJudgeNotebook: Boolean(mappedSettings.enableJudgeNotebook),
@@ -159,7 +159,7 @@ export function readSnapshotFromDatabase(
   ).map((r) => mapBreedingRow(r, ctx));
 
   const tasks: WorkspaceTask[] = runQuery(
-    'SELECT * FROM barn_tasks ORDER BY completed ASC, due_date_iso ASC'
+    'SELECT * FROM workspace_tasks ORDER BY completed ASC, due_date_iso ASC'
   ).map((r) => mapTaskRow(r));
 
   const careLogs: CareLog[] = runQuery('SELECT * FROM care_logs ORDER BY date_iso DESC').map((r) =>

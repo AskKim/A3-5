@@ -72,7 +72,7 @@ needs 25 ratcheted cycles and why `verify:chunks` exists.
   `sanitizeCsvFormulaCell` + `sanitizePlainText` + 20,000-char cap.
 - Feature wrapper: [`features/csv-exporter/csvExporter.ts:32`](../src/features/csv-exporter/csvExporter.ts#L32)
   → same function, different cap.
-- **Fork (fixed 2026-11-29, IMP-242/Q1)**: `domain/feedInventory.ts` defined its own RFC-4180-only
+- **Fork (fixed 2026-11-29, IMP-262/Q1)**: `domain/feedInventory.ts` defined its own RFC-4180-only
   `escapeCsvCell` — no formula sanitization, no length cap — and the feed-ledger builder used *that*
   copy at the old lines 707/711.
 
@@ -129,7 +129,7 @@ or five), and **three suppressed the missing-dependency warning** (`eslint-disab
 react-hooks/exhaustive-deps`) — the same suppressed-dependency pattern in 3 files. "Switch species"
 therefore behaved differently per screen, and stale fields were invisible to the compiler.
 
-**Fixed 2026-11-29 (IMP-245).** All ten now call `useSpeciesReset(speciesName, reset)`
+**Fixed 2026-11-29 (IMP-265).** All ten now call `useSpeciesReset(speciesName, reset)`
 ([useSpeciesReset.ts](../src/utils/useSpeciesReset.ts)): the hook owns the trigger, each screen keeps
 its own field list, and the callback is read through a ref, so no suppression is needed. Re-measured:
 **10 copies → 1 hook, 3 suppressions → 0**. The hook is its own shared chunk, so the chunk graph moved
@@ -142,7 +142,7 @@ to 107 chunks / 635 static edges / 144 precache entries with the boot closure un
 | Helper | Copies | State |
 | --- | --- | --- |
 | `escapeCsvCell` | engine, features, domain | see 1.3 — one is unsafe |
-| `parseIsoUtcMs` | ~~growthAnalytics:191, pedigreeAnalytics:614, reportGenerators:129~~ — **fixed, IMP-244** | three different validations, and the report copy omitted `.trim()`, so padded dates parsed in analytics but not in reports. Now one exported parser in [models.ts](../src/domain/models.ts) (the module all three already import), pinned by `modelsDateParsing.test.ts` |
+| `parseIsoUtcMs` | ~~growthAnalytics:191, pedigreeAnalytics:614, reportGenerators:129~~ — **fixed, IMP-264** | three different validations, and the report copy omitted `.trim()`, so padded dates parsed in analytics but not in reports. Now one exported parser in [models.ts](../src/domain/models.ts) (the module all three already import), pinned by `modelsDateParsing.test.ts` |
 | `escapeHtml` | batchPrint:277, binder:121, syncAndExports:1748 | three identical one-line wrappers over `escapeSafeHtml` |
 | `toUint8Array` | engine/bridge/desktopBridgeAdapter, engine/bridge/platformBridge, native/pedigreeBridge | same coercion copied per bridge |
 
@@ -205,35 +205,35 @@ at its limit. Adding one ~1.6 KB improvement-registry entry moved `improvement-r
 and precache to 7,174 KiB, failing the gate; reverting the entry restored PASS. Consequence: every
 future ledger entry overflows the budget, and no import change can be validated through
 `verify:chunks` until headroom exists again (raise with justification, or split the registry prose out
-of the boot chunk). **Resolved 2026-11-29 (IMP-240):** `largestChunkKiB` 676 → 688 and `precacheKiB` 7,171 → 7,190, with the boot ceilings left at 31 / 1,189 so boot regressions still fail.
+of the boot chunk). **Resolved 2026-11-29 (IMP-260):** `largestChunkKiB` 676 → 688 and `precacheKiB` 7,171 → 7,190, with the boot ceilings left at 31 / 1,189 so boot regressions still fail.
 
-**Split out of the code budgets 2026-11-29 (IMP-253).** The registry chunk is lazily imported and
-must stay precached (IMP-088 records the first-offline-open regression that trimming it caused), but
-counting its prose as code meant every ledger entry forced a measured raise of `largestChunkKiB` and
-`precacheKiB` — four in four Q7 slices, which turned two guardrails into a record of what the build
-already did. `chunk-budget.json` now declares `dataChunks: ["improvement-registry"]` with its own
-`dataChunkKiB` / `dataPrecacheKiB` ceilings, and `verify-chunk-graph.ts` excludes those chunks from the
-code measurements (and fails if no data chunk is declared, so the split cannot be dropped silently).
-Re-measured after the split: largest **code** chunk 350 KiB (`index`), precache 144 entries /
-6,501 KiB, registry data 715 KiB / 715 KiB precached against a 745 KiB allowance, boot unchanged at
-31 chunks / 1,195 KiB. Adding an entry moved the data chunk 713 → 715 KiB while both code caps stayed
-exactly where they were — the treadmill is gone, and prose growth is still bounded and visible.
+**Split out of the code budgets 2026-11-29 (IMP-273).** The registry chunk carries every entry's prose
+and is fetched only when the diagnostics panel opens; since upstream's IMP-243 it is cached on first
+use rather than precached. Counting its bytes as code still meant every ledger entry forced a measured
+raise of `largestChunkKiB` and `precacheKiB` — four in four Q7 slices, which turned two guardrails into
+a record of what the build already did. `chunk-budget.json` now declares
+`dataChunks: ["improvement-registry"]` with its own `dataChunkKiB` ceiling (and an optional
+`dataPrecacheKiB` for a data chunk that is precached), and `verify-chunk-graph.ts` excludes those
+chunks from the code measurements, failing if no data chunk is declared so the split cannot be dropped
+silently. Measured on the merged tree: largest **code** chunk 350 KiB (`index`), precache 142 entries /
+6,423 KiB, registry data 788 KiB against an 829 KiB allowance, boot 31 chunks / 1,191 KiB. Adding an
+entry now moves only the data chunk; both code caps stay where they are.
 
-Raises since, each measured rather than guessed: **IMP-243** needed nothing (the route map stayed
-inside 684 KiB and boot 1,189). **IMP-244** moved `largestChunkKiB` 688 → 690 and `boot.maxKiB`
+Raises since, each measured rather than guessed: **IMP-263** needed nothing (the route map stayed
+inside 684 KiB and boot 1,189). **IMP-264** moved `largestChunkKiB` 688 → 690 and `boot.maxKiB`
 1,189 → 1,190 — the shared date parser lives in the eager domain chunk while the three copies it
-replaced sat in lazy ones. **IMP-245** moved `chunkCount` 106 → 107, `staticEdges` 632 → 635 and
+replaced sat in lazy ones. **IMP-265** moved `chunkCount` 106 → 107, `staticEdges` 632 → 635 and
 `precacheEntries` 143 → 144 for the shared `useSpeciesReset` hook chunk, with boot unchanged.
-**IMP-246** is comment-only; its registry entry (like every entry) took `largestChunkKiB` 690 → 694,
-while precache landed exactly on its existing 7,190 KiB ceiling. **IMP-247** (storage capability
-flags) took 694 → 697 and 7,190 → 7,194. **IMP-248** extracted the shared page shell and **held every budget
+**IMP-266** is comment-only; its registry entry (like every entry) took `largestChunkKiB` 690 → 694,
+while precache landed exactly on its existing 7,190 KiB ceiling. **IMP-267** (storage capability
+flags) took 694 → 697 and 7,190 → 7,194. **IMP-268** extracted the shared page shell and **held every budget
 it could**: 107 chunks, 635 edges and boot 31 chunks / 1,190 KiB are unchanged; only the registry
 entry moved `largestChunkKiB` 697 → 701 and `precacheKiB` 7,194 → 7,197 (144 entries). The shell is
 statically reachable from two boot-resident exporters (`judgeNotebook`, `mileageTaxLog`), so as a
 standalone shared module it landed as a 32nd boot chunk at 1,191 KiB — the first attempt did exactly
 that. Grouping `engine/render/htmlDocument` into the existing `domain-foundations` chunk in
 `vite.config.ts` puts the same bytes in a chunk boot already loads, so the allowlist and the boot
-ceilings stay untouched; the config line carries the reason, and IMP-248's invariant fails if the
+ceilings stay untouched; the config line carries the reason, and IMP-268's invariant fails if the
 grouping is dropped. Cycles stayed at 25 throughout.
 
 ### 2.6 Dead code: 139 of 1,672 runtime exports referenced nowhere
@@ -348,7 +348,7 @@ The round-1 prop counts (51/41/38) include non-store props; these are the real c
 The five screens bind 138 store keys between them (with overlap) out of the 187 the hook returns —
 which is exactly the surface the unused `storeFacades` selects in theory.
 
-### 4.3 The export/print layer is 21 independent HTML documents — **fixed, IMP-248**
+### 4.3 The export/print layer is 21 independent HTML documents — **fixed, IMP-268**
 
 `return \`<!DOCTYPE html>` appears **21 times across 12 domain modules**:
 `batchPrint` ×5, `syncAndExports` ×3, `judgeNotebook` ×2, `showDocuments` ×2,
@@ -375,7 +375,7 @@ resolution and ancestor formatting instead of sharing a page shell. This is the 
 "same job, many independent implementations" cluster in the repo — bigger than the helper forks
 in §2.1, and it is where the branch-density table above keeps pointing.
 
-**Resolved 2026-11-29 (IMP-248): one shell, CSS stays per template.** `@engine/render/htmlDocument`
+**Resolved 2026-11-29 (IMP-268): one shell, CSS stays per template.** `@engine/render/htmlDocument`
 now emits the doctype, `<html lang>`, head, charset line, ordered extra metas, title, `<style>` and
 `<body>` wrapper; the 21 builders pass `title`, `styles`, `body` and only the head lines that actually
 differ (`language`, `charset`, `metaTags`). Styles and body are inserted verbatim, so the ~1,000 CSS
@@ -463,7 +463,7 @@ Call sites per copy (production only) — this is what de-duplicating actually c
 `escapeHtml` is the dangerous one to unify: 336 sites depend on byte-identical HTML output, so a
 merge has to be behaviour-preserving across four print pipelines (see §4.3).
 
-### 5.4 Routing was stringly typed despite two canonical lists — **fixed, IMP-243**
+### 5.4 Routing was stringly typed despite two canonical lists — **fixed, IMP-263**
 `src/App.tsx` held **143** route-name literals across 18 route names: **56** `route === '…'`/`!== '…'`
 comparisons, **53** `setRoute(…)` sites (49 direct calls, one ternary, three species shortcuts),
 14 keyboard-shortcut ids, 7 nav ids, 6 mobile-nav ids, and the remainder in prompt-return state and a
@@ -472,7 +472,7 @@ and [`DEEP_LINKABLE_ROUTE_NAMES`](../src/domain/deepLinkRoutes.ts#L15), whose he
 shell mirrors the same list — three encodings of one vocabulary, only one of them checked by the
 compiler.
 
-IMP-243 added `const ROUTES = { … } as const satisfies Record<WorkspaceRoute, WorkspaceRoute>` under
+IMP-263 added `const ROUTES = { … } as const satisfies Record<WorkspaceRoute, WorkspaceRoute>` under
 `ROUTE_LABELS` and read every navigation site through it. Re-measured: **0** route ids remain at
 runtime call sites — the 18-entry map and one `'settings' | 'development'` type union are the only
 spellings left. The `satisfies` clause is the compiler check: a route missing from the map fails
@@ -519,7 +519,7 @@ selected — serves the *profile/bundle runtime*, and its single `flush` call is
 calls `batch`/`beginTransaction`/`close` on a backend that lacks them, and every `flush` is guarded.
 Downgraded from S1 to latent — see the corrected triage.
 
-**Closed 2026-11-29 (IMP-247) — capability-flagged, not no-op methods.** `StorageCapabilities` now
+**Closed 2026-11-29 (IMP-267) — capability-flagged, not no-op methods.** `StorageCapabilities` now
 carries `supportsFlush` and `supportsClose` beside the existing `supportsTransactions` (which covers
 both `batch` and `beginTransaction`, exactly the split in the matrix), and
 `hasStorageOperation(adapter, op)` is the only supported way to ask whether an optional member is usable: it requires the flag *and*
@@ -541,7 +541,7 @@ without crashing local DB or remaining chunks"), [crashLogger.ts:135](../src/sto
 leftover `// Fall through` comments that were switch annotations, not catch reasons. That is the
 short list to audit; the other 221 at least claim they are ignorable.
 
-**Audited 2026-11-29 (IMP-246).** Re-measured with the rule "comment-only `catch` whose comment does
+**Audited 2026-11-29 (IMP-266).** Re-measured with the rule "comment-only `catch` whose comment does
 not name both the swallowed failure and the safe continuation": 35 sites (the audit's 24 used a
 narrower wording list, so both counts were classified). Every site was read with its surrounding code;
 **none hid a live failure** — each has an explicit fallback, rebuild or upward-reject path directly
@@ -661,13 +661,13 @@ because dependencies are not installed in this environment.
 
 | # | Finding | Why it is serious | Effort |
 | --- | --- | --- | --- |
-| 1 | ~~Unsafe CSV fork~~ (§1.3) — **fixed, IMP-242** | Feed-ledger export now escapes through the dependency-free `@engine/codecs/csvCells`, so it gets `sanitizeCsvFormulaCell` and the 20k cap; boot closure stayed 31 chunks / 1,189 KiB | XS |
-| 2 | 245 silent catches (§2.3, §6.2) | Swallowed failures in SQLite/OPFS/sync. **Audited, IMP-246:** every comment-only catch that stated no reason was read with its surrounding code; each has a fallback/rebuild/upward-reject path below, 10 comments rewritten, no live failure found | XS read, S fix |
-| 3 | ~~Drifted species-reset effects~~ (§1.5) — **fixed, IMP-245** | One `useSpeciesReset` trigger, no dependency suppressions; each screen still owns its field list, which is the part that legitimately differs | S–M |
-| 4 | ~~`parseIsoUtcMs` drift~~ (§2.1) — **fixed, IMP-244** | One parser in `models.ts` with a pinned test; report ranges and analytics now read padded dates identically | S |
+| 1 | ~~Unsafe CSV fork~~ (§1.3) — **fixed, IMP-262** | Feed-ledger export now escapes through the dependency-free `@engine/codecs/csvCells`, so it gets `sanitizeCsvFormulaCell` and the 20k cap; boot closure stayed 31 chunks / 1,189 KiB | XS |
+| 2 | 245 silent catches (§2.3, §6.2) | Swallowed failures in SQLite/OPFS/sync. **Audited, IMP-266:** every comment-only catch that stated no reason was read with its surrounding code; each has a fallback/rebuild/upward-reject path below, 10 comments rewritten, no live failure found | XS read, S fix |
+| 3 | ~~Drifted species-reset effects~~ (§1.5) — **fixed, IMP-265** | One `useSpeciesReset` trigger, no dependency suppressions; each screen still owns its field list, which is the part that legitimately differs | S–M |
+| 4 | ~~`parseIsoUtcMs` drift~~ (§2.1) — **fixed, IMP-264** | One parser in `models.ts` with a pinned test; report ranges and analytics now read padded dates identically | S |
 | 5 | God store + escape hatches (§1.1, §6.3) | Not a bug itself: 6,101-line function, 187 keys, 30.85% statement coverage, 97 non-null assertions — it is what makes every other fix risky | XL |
-| 6 | ~~21 export templates~~ (§4.3) — **fixed, IMP-248** | The wrapper is now one engine shell with byte-identical output; the per-template CSS stays, because unifying it would change exported documents | L |
-| 7 | ~~Storage capability divergence~~ (§6.1) — **fixed, IMP-247** | Latent, so the fix is a contract change rather than a bug fix: `supportsFlush`/`supportsClose` flags plus `hasStorageOperation`/`assertStorageOperation`, with every flag pinned to method presence by a five-backend parity test. No no-op members were added | M |
+| 6 | ~~21 export templates~~ (§4.3) — **fixed, IMP-268** | The wrapper is now one engine shell with byte-identical output; the per-template CSS stays, because unifying it would change exported documents | L |
+| 7 | ~~Storage capability divergence~~ (§6.1) — **fixed, IMP-267** | Latent, so the fix is a contract change rather than a bug fix: `supportsFlush`/`supportsClose` flags plus `hasStorageOperation`/`assertStorageOperation`, with every flag pinned to method presence by a five-backend parity test. No no-op members were added | M |
 
 ### B. Most improvement for the least work
 
@@ -675,7 +675,7 @@ because dependencies are not installed in this environment.
 | --- | --- | --- | --- |
 | 1 | Repoint `conflictResolver` at `models.ts` | **1 line** | Removes the production importer → demo-data dependency; `isSampleTestingId` already exists at [models.ts:3306](../src/domain/models.ts#L3306) |
 | 2 | Swap `feedInventory`'s `escapeCsvCell` for the engine codec | **~10 lines** | Closes finding A2; the import direction already exists at [csvExport.ts:29](../src/domain/csvExport.ts#L29) and [mileageTaxLog.ts:15](../src/domain/mileageTaxLog.ts#L15); a `feedInventory.test.ts` already covers the exporter |
-| 3 | ~~One `ROUTES` constant~~ — **fixed, IMP-243** | **S** | Replaces 143 route-name literals in `App.tsx` (56 comparisons, 53 `setRoute(…)` sites, shortcut and nav ids) with one map typed by the existing `WorkspaceRoute` union; boot closure and chunk graph unchanged |
+| 3 | ~~One `ROUTES` constant~~ — **fixed, IMP-263** | **S** | Replaces 143 route-name literals in `App.tsx` (56 comparisons, 53 `setRoute(…)` sites, shortcut and nav ids) with one map typed by the existing `WorkspaceRoute` union; boot closure and chunk graph unchanged |
 | 4 | Test-fixture factory | **S** | 11 render suites paste the same snapshot literal; one helper removes drift from the suites that guard the UI |
 | 5 | `useSpeciesReset()` hook | **S–M** | 10 copied effects → 1, and the 3 suppressed-dependency bugs go away with them |
 | 6 | Audit the 24 catches with no safety wording | **XS** | Each is either a bug or a comment fix; smallest list in the audit |
@@ -702,7 +702,7 @@ the callers were traced. The first fixes should come from rows 1–3.
 **Execution queue (owner-approved set):** Q1 CSV escape → Q2 route constants → Q3 `parseIsoUtcMs` →
 Q4 `useSpeciesReset` → Q5 the 24-catch audit → A1 storage capability contract → Q6 export shell →
 Q7 store split. Tracked in [`plans/handoff-spaghetti-audit.yaml`](./plans/handoff-spaghetti-audit.yaml);
-A1 landed as IMP-247 and Q6 as IMP-248, and the A1 handoff was deleted in the run that finished it, as
+A1 landed as IMP-267 and Q6 as IMP-268, and the A1 handoff was deleted in the run that finished it, as
 the AGENTS rule requires. Only Q7 remains.
 
 ## Ratchet baseline (one number per finding — each fix must lower its own)
@@ -713,19 +713,19 @@ wrong fix.
 
 | # | Metric | Baseline | Where |
 | --- | --- | --- | --- |
-| R1 | CSV escaper definitions in `src/` | **3** (was 4 — the unsafe `feedInventory` fork is gone, IMP-242): the `csvCells` pair plus the csv-exporter wrapper; boot closure unchanged at 31 chunks / 1,189 KiB | §1.3 |
-| R2 | Route-name literals at `App.tsx` runtime call sites | **0** (was 143 — 56 comparisons, 53 `setRoute(…)` sites, 14 shortcut ids, 13 nav ids, 6 mobile-nav ids, 2 prompt-return ids; IMP-243); the 18-entry `ROUTES` map and one type union still spell names | §5.4 |
+| R1 | CSV escaper definitions in `src/` | **3** (was 4 — the unsafe `feedInventory` fork is gone, IMP-262): the `csvCells` pair plus the csv-exporter wrapper; boot closure unchanged at 31 chunks / 1,189 KiB | §1.3 |
+| R2 | Route-name literals at `App.tsx` runtime call sites | **0** (was 143 — 56 comparisons, 53 `setRoute(…)` sites, 14 shortcut ids, 13 nav ids, 6 mobile-nav ids, 2 prompt-return ids; IMP-263); the 18-entry `ROUTES` map and one type union still spell names | §5.4 |
 | R3 | `parseIsoUtcMs` copies | **1** (was 3 — one exported parser in `models.ts`, verified by `modelsDateParsing.test.ts`; the three local calls now read the shared export, so a fourth copy would be a new definition, not an import) | §2.1 |
-| R4 | Species-switch reset effects | **1 hook, 0 suppressions** (was 10 copies with 3 suppressed deps — IMP-245; the field lists still differ per screen, the trigger does not) | §1.5 |
-| R5 | Comment-only catches with no safety wording | **0 unclassified** (was 24; re-measured 35 with the broader rule — 10 comments rewritten to name the failure and its fallback, the rest already stated one, no live failure found — IMP-246) | §6.2 |
-| R6 | `<!DOCTYPE html>` emitters in `src/` (tests and registry prose aside) | **1** (was 21 across 12 modules — IMP-248 moved them onto `@engine/render/htmlDocument`; per-exporter CSS is unchanged on purpose) | §4.3 |
-| R7 | `useWorkspaceStore` size | **slices 1–4 landed (IMP-249…252): file 6,533 → 6,030 lines, function 6,101 → 5,592 lines**; 187 keys unchanged and `verify:contract` green; 97 non-null assertions untouched | §1.1, §6.3 |
+| R4 | Species-switch reset effects | **1 hook, 0 suppressions** (was 10 copies with 3 suppressed deps — IMP-265; the field lists still differ per screen, the trigger does not) | §1.5 |
+| R5 | Comment-only catches with no safety wording | **0 unclassified** (was 24; re-measured 35 with the broader rule — 10 comments rewritten to name the failure and its fallback, the rest already stated one, no live failure found — IMP-266) | §6.2 |
+| R6 | `<!DOCTYPE html>` emitters in `src/` (tests and registry prose aside) | **1** (was 21 across 12 modules — IMP-268 moved them onto `@engine/render/htmlDocument`; per-exporter CSS is unchanged on purpose) | §4.3 |
+| R7 | `useWorkspaceStore` size | **slices 1–4 landed (IMP-269…252): file 6,533 → 6,030 lines, function 6,101 → 5,592 lines**; 187 keys unchanged and `verify:contract` green; 97 non-null assertions untouched | §1.1, §6.3 |
 | R8 | Largest screen | 4,773 lines, depth 15, 1,675 deep lines | §3.1 |
 | R9 | Untouched-by-fix hygiene counts | `catch {}` empty 0 · module cycles 0 · type escapes 0 · layer allowlist `[]` · `window.confirm` 0 · `innerHTML` 1 | §2.3, §6.6 |
 | R10 | Allowlisted chunk cycles | 25 | §2.5 |
-| R12 | Rendered ledger size | `IMPROVEMENTS.md` **619,456 → 561,830 bytes** (−9.3%) and `PROMPT_CHANGES.md` **24,005 → 21,753** (−9.4%) after `LEDGER_PROSE_LIMITS` (Why 240, Summary 320, rationale 180 — IMP-241); checks and numbered recovery steps emitted whole | §2.2 |
-| R11 | Chunk-budget headroom | Code budgets exact-measured after the data split (IMP-253): largest code chunk **350 KiB**, precache **6,501 KiB**, boot 31 chunks / **1,195 KiB**; the registry prose has its own 745 KiB allowance (measured 715), so ledger entries no longer move the code caps | §2.5 |
-| R13 | Optional storage members reachable without a capability check | **0** (was 4 members on 2 backends that lacked them — IMP-247: flags + `hasStorageOperation`, pinned flag-to-method by `storageOperationParity.test.ts`) | §6.1 |
+| R12 | Rendered ledger size | `IMPROVEMENTS.md` **619,456 → 561,830 bytes** (−9.3%) and `PROMPT_CHANGES.md` **24,005 → 21,753** (−9.4%) after `LEDGER_PROSE_LIMITS` (Why 240, Summary 320, rationale 180 — IMP-261); checks and numbered recovery steps emitted whole | §2.2 |
+| R11 | Chunk-budget headroom | Code budgets exact-measured after the data split (IMP-273): largest code chunk **350 KiB**, precache **6,423 KiB**, boot 31 chunks / **1,191 KiB**; the registry prose has its own 829 KiB allowance (measured 788), so ledger entries no longer move the code caps | §2.5 |
+| R13 | Optional storage members reachable without a capability check | **0** (was 4 members on 2 backends that lacked them — IMP-267: flags + `hasStorageOperation`, pinned flag-to-method by `storageOperationParity.test.ts`) | §6.1 |
 
 R9 exists so a fix cannot trade one clean row for another: if a change adds an empty catch, a type
 escape, a layer import, a blocking dialog or a second `innerHTML`, that is a regression even if its
@@ -763,8 +763,8 @@ _blocked until dependencies are installed so `npm run build` + `verify:chunks` c
 | Wire `storeFacades` into screens | Retires 51/41/38-prop wiring | L |
 | Split `buildReportBody` per report kind | One function, 28 kinds, clear seams | L |
 | Split `useWorkspaceStore` into its 28 slices | Largest structural win, largest risk | XL |
-| ~~One page shell for the 21 HTML exporters~~ — **fixed, IMP-248** | Biggest same-job-many-times cluster; the wrapper collapsed 21 → 1 with byte-identical output | L |
+| ~~One page shell for the 21 HTML exporters~~ — **fixed, IMP-268** | Biggest same-job-many-times cluster; the wrapper collapsed 21 → 1 with byte-identical output | L |
 | Split the 86-member `StorageAdapter` into narrower ports | Unblocks test doubles and adapter work | L |
 | One route-name constant instead of 109 literals in `App.tsx` | Cheap, compiler-checked, kills the third copy of the list | S |
-| ~~Give OPFS + native backends `batch`/`beginTransaction`/`flush`/`close`~~ — **fixed, IMP-247** as capability flags instead | Latent optional-member trap only — no production caller today (verified §6.1) | M |
+| ~~Give OPFS + native backends `batch`/`beginTransaction`/`flush`/`close`~~ — **fixed, IMP-267** as capability flags instead | Latent optional-member trap only — no production caller today (verified §6.1) | M |
 | Audit the 24 catches with no safety wording | Smallest possible list; each is either a bug or a comment fix | XS |

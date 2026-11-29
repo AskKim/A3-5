@@ -91,7 +91,7 @@ describe('healthReference — curated wikis, PDF metadata normalization & extern
     expect(normalizeVetDocsFolderMeta(null)).toEqual(createDefaultVetDocsFolderMeta());
 
     const normalized = normalizeVetDocsFolderMeta({
-      folderName: '  Barn Vet\r\n\u202EGuides\u0007  ',
+      folderName: '  Workspace Vet\r\n\u202EGuides\u0007  ',
       folderLocationNote: '  /sdcard/Documents/VetPDFs\t ',
       configuredAtIso: '2026-11-01T12:00:00.000Z',
       pdfCount: 12.6,
@@ -101,7 +101,7 @@ describe('healthReference — curated wikis, PDF metadata normalization & extern
       snoozedUntilMs: -50,
     });
 
-    expect(normalized.folderName).toBe('Barn Vet Guides');
+    expect(normalized.folderName).toBe('Workspace Vet Guides');
     expect(normalized.folderLocationNote).toBe('/sdcard/Documents/VetPDFs');
     expect(normalized.configuredAtIso).toBe('2026-11-01T12:00:00.000Z');
     expect(normalized.pdfCount).toBe(13);
@@ -161,7 +161,7 @@ describe('healthReference — curated wikis, PDF metadata normalization & extern
     // Configured 2 days ago (< 7d grace): initial_unverified, no intrusive banner yet
     const graceMeta = normalizeVetDocsFolderMeta({
       ...def,
-      folderName: 'Barn Vet PDFs',
+      folderName: 'Vet PDFs',
       configuredAtIso: new Date(baseMs - 2 * MS_PER_DAY).toISOString(),
     });
     const inGrace = evaluateVetDocsBackupReminder(graceMeta, baseMs, true);

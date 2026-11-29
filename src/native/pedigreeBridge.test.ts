@@ -108,7 +108,7 @@ describe('PedigreeBridge', () => {
       bridge = createPedigreeBridge();
       const payload = new Uint8Array([1, 2, 3, 4]);
       const result = await bridge.exportOrShareBinary({
-        filename: 'barn-backup.zip',
+        filename: 'workspace-backup.zip',
         mimeType: 'application/zip',
         mode: 'save',
         bytes: payload,
@@ -116,7 +116,7 @@ describe('PedigreeBridge', () => {
 
       expect(result).toEqual({ ok: true, handledBy: 'web-download' });
       expect(createObjectURL).toHaveBeenCalledTimes(1);
-      expect(createdAnchors[0].download).toBe('barn-backup.zip');
+      expect(createdAnchors[0].download).toBe('workspace-backup.zip');
       expect(createdAnchors[0].click).toHaveBeenCalledTimes(1);
 
       vi.advanceTimersByTime(10000);

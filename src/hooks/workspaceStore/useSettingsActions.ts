@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Saving barn preferences (every settings toggle in the app) and pinning a species hub as the startup page.
+ * PART 1 — FOR HUMANS: Saving workspace preferences (every settings toggle in the app) and pinning a species hub as the startup page.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Settings-write actions, extracted from `useWorkspaceStore` as a sub-hook.
@@ -84,10 +84,10 @@ export async function updateSettingsInternalAction(
     deps.snapshotRef.current = { ...currentSnapshot, settings: updated };
     deps.setSnapshot((prev) => (prev ? { ...prev, settings: updated } : prev));
     if (!options?.silent) {
-      deps.notify('Barn preferences saved locally.');
+      deps.notify('Workspace preferences saved locally.');
     }
   } catch (err) {
-    deps.reportPersistenceFailure('save barn preferences', err);
+    deps.reportPersistenceFailure('save workspace preferences', err);
   }
 }
 

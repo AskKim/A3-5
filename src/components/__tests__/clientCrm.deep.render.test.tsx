@@ -14,7 +14,7 @@ import { ClientCrmScreen } from '../ClientCrmScreen';
 import type { ActiveSpeciesData } from '../../hooks/useWorkspaceStore';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import { todayDateIso } from '../../domain/models';
-import { parseBarnBackupJson } from '../../domain/syncAndExports';
+import { parseWorkspaceBackupJson } from '../../domain/syncAndExports';
 import { makeAnimal, makeSettings, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 
 const mocks = vi.hoisted(() => ({
@@ -117,7 +117,7 @@ function crmSnapshot(): WorkspaceSnapshot {
       },
     ],
   };
-  return parseBarnBackupJson(JSON.stringify(raw), makeSettings());
+  return parseWorkspaceBackupJson(JSON.stringify(raw), makeSettings());
 }
 
 function activeDataFrom(snapshot: WorkspaceSnapshot): ActiveSpeciesData {
@@ -226,7 +226,7 @@ describe('ClientCrmScreen navigation and exports', () => {
 });
 
 describe('ClientCrmScreen reminders', () => {
-  it('turns reminders into barn tasks, contact check-ins and payments', async () => {
+  it('turns reminders into workspace tasks, contact check-ins and payments', async () => {
     let resolveTask: (value: boolean) => void = () => undefined;
     const { handlers } = renderCrm();
     handlers.onCreateReminderTask.mockImplementation(
@@ -237,10 +237,10 @@ describe('ClientCrmScreen reminders', () => {
     );
     const reminders = screen.getByLabelText('CRM Follow-Up and Deposit Reminders');
 
-    fireEvent.click(within(reminders).getAllByRole('button', { name: 'Add Barn Task' })[0]);
+    fireEvent.click(within(reminders).getAllByRole('button', { name: 'Add Task' })[0]);
     expect(await within(reminders).findByText('Adding...')).toBeTruthy();
     resolveTask(true);
-    expect(await within(reminders).findByText('Add Barn Task')).toBeTruthy();
+    expect(await within(reminders).findByText('Add Task')).toBeTruthy();
     expect(handlers.onCreateReminderTask).toHaveBeenCalledWith(
       'Rabbit',
       expect.objectContaining({ entityType: expect.any(String), title: expect.any(String) })

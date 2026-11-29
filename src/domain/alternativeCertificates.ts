@@ -253,7 +253,7 @@ export function generateBreedingCertificateHtml(
             ? ' (Stud Fee Paid)'
             : ''
         }`
-      : 'None / In-Barn Pairing';
+      : 'None / On-Site Pairing';
   const notesDisplay = (options?.serviceNotes ?? breeding.notes ?? '').trim();
 
   const renderAnimalCard = (
@@ -308,7 +308,7 @@ export function generateBreedingCertificateHtml(
   <div class="frame">
     <div class="header">
       <div class="brand">
-        ${safeLogo ? `<img class="logo" src="${safeLogo}" alt="${escapeSafeHtml(settings.workspaceName || 'Barn Logo')}" />` : ''}
+        ${safeLogo ? `<img class="logo" src="${safeLogo}" alt="${escapeSafeHtml(settings.workspaceName || 'Workspace Logo')}" />` : ''}
         <div>
           <h1 class="title">Official Breeding Certificate</h1>
           <div class="subtitle">${escapeSafeHtml(settings.workspaceName || 'The Free Pedigree Project')} &middot; ${escapeSafeHtml(speciesProfile.name)} Service Record</div>

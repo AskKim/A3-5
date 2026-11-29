@@ -5,7 +5,7 @@
  * PART 1 — FOR HUMANS: A private, date-organised journal for each species, kept on your device.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Species-Isolated Personal Barn Journal Screen (`src/components/JournalScreen.tsx`).
+ * Species-Isolated Personal Journal Screen (`src/components/JournalScreen.tsx`).
  *
  * Date-organized private journal featuring:
  * - Rich-text notes reusing safe plain-text AST rendering (`parseMemoBlocks`) & formatting toolbar
@@ -284,7 +284,7 @@ export function JournalScreen({
     if (!printOpen) return '';
     return generateJournalHtml({
       entries: filteredEntries,
-      workspaceName: settings.workspaceName || 'Pedigree Barn',
+      workspaceName: settings.workspaceName || 'Workspace',
       breederName: settings.breederName || '',
       speciesName: speciesProfile.name,
       animals,
@@ -349,7 +349,7 @@ export function JournalScreen({
         ...(editor.id ? { id: editor.id } : {}),
         species: speciesProfile.name,
         entryDateIso: editor.entryDateIso || todayDateIso(),
-        title: cleanTitle || 'Barn Journal Entry',
+        title: cleanTitle || 'Journal Entry',
         body: cleanBody,
         colorCategory: editor.colorCategory,
         starRating: editor.starRating,
@@ -385,7 +385,7 @@ export function JournalScreen({
   const handleExportMarkdown = async () => {
     const md = exportJournalMarkdown(
       filteredEntries,
-      settings.workspaceName || 'Barn',
+      settings.workspaceName || 'Workspace',
       speciesProfile.name,
       animals
     );
@@ -427,7 +427,7 @@ export function JournalScreen({
             )}
           </div>
           <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight">
-            {speciesProfile.name} Personal Barn Journal
+            {speciesProfile.name} Personal Journal
           </h1>
           <p className="text-xs text-[var(--workspace-muted)]">
             Date-organized breeding diary, show prep notes, color categories, star ratings, tags,
@@ -507,7 +507,7 @@ export function JournalScreen({
           <div className="text-xl font-bold font-mono tabular-nums text-[var(--workspace-sage)]">
             {stats.fiveStarCount}
           </div>
-          <div className="text-[11px] text-[var(--workspace-muted)]">Top barn milestones</div>
+          <div className="text-[11px] text-[var(--workspace-muted)]">Top milestones</div>
         </div>
       </div>
 
@@ -1158,7 +1158,7 @@ export function JournalScreen({
                     ref={bodyTextareaRef}
                     rows={8}
                     maxLength={MAX_SPECIES_MEMO_CHARS}
-                    placeholder="Write formatted barn notes using **bold**, *italic*, ## headings, - bullets, or - [ ] checklists..."
+                    placeholder="Write formatted workspace notes using **bold**, *italic*, ## headings, - bullets, or - [ ] checklists..."
                     value={editor.body}
                     onChange={(e) => setEditor((p) => ({ ...p, body: e.target.value }))}
                     className="w-full p-3 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs sm:text-sm leading-relaxed resize-y"
@@ -1277,7 +1277,7 @@ export function JournalScreen({
 
       {printOpen && (
         <PrintPreviewModal
-          title={`${speciesProfile.name} Personal Barn Journal (${filteredEntries.length} entries)`}
+          title={`${speciesProfile.name} Personal Journal (${filteredEntries.length} entries)`}
           htmlContent={printableHtml}
           filename={`${speciesProfile.name
             .toLowerCase()

@@ -5,14 +5,14 @@
  * PART 1 — FOR HUMANS: Preferences, calendar setup, appearance, and the buttons that launch backups and tools.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Barn Preferences, Calendar Integration, Appearance Studio & Backup/Tool Launchers (`Settings`).
+ * Workspace Preferences, Calendar Integration, Appearance Studio & Backup/Tool Launchers (`Settings`).
  * Logically organized with a default-open Top Navigation & Status Hub plus 6 collapsible subunits
  * (all defaulting to collapsed until expanded individually or via "Open All"):
  * - Top Unit (Open by default): Title, "Open All / Collapse All" control, unified Quick Launchers
  *   (Backup Hub, Health Library, Help Guides, Developer, About, Prompts), Jump-to-Section nav,
  *   and Live Status strip.
- * 1. Farm & Breeder Identity (Barn name, Breeder name, Logo, Contact & Address with 100% Local Privacy)
- * 2. Species, Workspace & Pedigree Standards (Merged Species/Workspace Setup + Units, Currency & Pedigree)
+ * 1. Farm & Breeder Details (Workspace name, Breeder name, Logo, Contact & Address with 100% Local Privacy)
+ * 2. Species & Pedigree Standards (Merged Species Setup + Units, Currency & Pedigree)
  * 3. Appearance & Custom Color Studio (Theme mode, Warm presets, Custom color pickers)
  * 4. Calendar Integration & Task Alarms (Destination modes, Google calendar, Automated dispatch, Alarms)
  * 5. Device Storage, Photos & Memory (Storage meter, Compression presets, OPFS auto-offload, Device tier)
@@ -359,7 +359,7 @@ export function SettingsAndSyncScreen({
   );
 
   // Form State
-  const [workspaceName, setBarnName] = useState(settings.workspaceName);
+  const [workspaceName, setWorkspaceName] = useState(settings.workspaceName);
   const [breederName, setBreederName] = useState(settings.breederName);
   const [breederEmail, setBreederEmail] = useState(settings.breederEmail || '');
   const [breederPhone, setBreederPhone] = useState(settings.breederPhone || '');
@@ -427,7 +427,7 @@ export function SettingsAndSyncScreen({
   }, [openAddSpeciesOnMount, onConsumedOpenAddSpecies]);
 
   useEffect(() => {
-    setBarnName(settings.workspaceName);
+    setWorkspaceName(settings.workspaceName);
     setBreederName(settings.breederName);
     setBreederEmail(settings.breederEmail || '');
     setBreederPhone(settings.breederPhone || '');
@@ -500,7 +500,7 @@ export function SettingsAndSyncScreen({
     });
   };
 
-  const triggerSavedFeedback = (msg = 'Barn preferences saved successfully.') => {
+  const triggerSavedFeedback = (msg = 'Workspace preferences saved successfully.') => {
     if (saveNoticeTimerRef.current !== null) {
       window.clearTimeout(saveNoticeTimerRef.current);
     }
@@ -514,7 +514,7 @@ export function SettingsAndSyncScreen({
   const handleSavePreferences = (e: React.FormEvent) => {
     e.preventDefault();
     onUpdateSettings({
-      workspaceName: workspaceName.trim() || 'My Barn',
+      workspaceName: workspaceName.trim() || 'My Workspace',
       workspaceNameOnboarded: true,
       breederName: breederName.trim(),
       breederEmail: breederEmail.trim() || undefined,
@@ -556,7 +556,7 @@ export function SettingsAndSyncScreen({
       }
       setBreederLogoDataUrl(nextUrl);
       onUpdateSettings({ breederLogoDataUrl: nextUrl }, { silent: true });
-      triggerSavedFeedback('Barn logo uploaded and saved.');
+      triggerSavedFeedback('Workspace logo uploaded and saved.');
     } catch (err) {
       setLogoError(err instanceof Error ? err.message : 'Could not optimize logo image.');
     } finally {
@@ -568,7 +568,7 @@ export function SettingsAndSyncScreen({
     setLogoError(null);
     setBreederLogoDataUrl('');
     onUpdateSettings({ breederLogoDataUrl: undefined }, { silent: true });
-    triggerSavedFeedback('Barn logo removed.');
+    triggerSavedFeedback('Workspace logo removed.');
   };
 
   const colorPickersForMode: Array<{
@@ -594,7 +594,7 @@ export function SettingsAndSyncScreen({
         },
         {
           key: 'darkCanvas',
-          label: 'Barn Background',
+          label: 'Page Background',
           hint: 'Deep outer page background',
         },
         {
@@ -631,7 +631,7 @@ export function SettingsAndSyncScreen({
         },
       ];
 
-  const totalBarnRecords =
+  const totalWorkspaceRecords =
     snapshot.animals.length +
     allPhotos.length +
     snapshot.breedings.length +
@@ -719,7 +719,7 @@ export function SettingsAndSyncScreen({
           <div className="space-y-1.5 min-w-0 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[var(--workspace-muted)]">
               <Settings className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-              <span>Barn Configuration &amp; Master Preferences</span>
+              <span>Workspace Configuration &amp; Master Preferences</span>
               <span aria-hidden="true">·</span>
               <span className="font-semibold text-[var(--workspace-ink)]">v0.1.0-alpha.3</span>
               <span aria-hidden="true">·</span>
@@ -905,14 +905,14 @@ export function SettingsAndSyncScreen({
             {/* Live Status Indicators Ribbon */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
               <div className="p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-                <span className="text-[11px] text-[var(--workspace-muted)] block">Barn Identity</span>
+                <span className="text-[11px] text-[var(--workspace-muted)] block">Workspace Identity</span>
                 <span className="font-semibold text-[var(--workspace-ink)] truncate block mt-0.5">
-                  {workspaceName || 'My Barn'}
+                  {workspaceName || 'My Workspace'}
                 </span>
               </div>
 
               <div className="p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-                <span className="text-[11px] text-[var(--workspace-muted)] block">Active Workspace</span>
+                <span className="text-[11px] text-[var(--workspace-muted)] block">Active Species</span>
                 <span className="font-semibold text-[var(--workspace-ink)] truncate block mt-0.5">
                   {activeSpeciesName || defaultSpecies || 'All Species'}
                 </span>
@@ -1037,13 +1037,13 @@ export function SettingsAndSyncScreen({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* =========================================================================
               LEFT COLUMN (6 Columns):
-              1. Farm & Breeder Identity
-              2. Species, Workspace & Pedigree Standards
+              1. Farm & Breeder Details
+              2. Species & Pedigree Standards
               5. Device Storage, Photos & Memory
              ========================================================================= */}
           <div className="lg:col-span-6 space-y-5">
             {/* -----------------------------------------------------------------------
-                SUBUNIT 1: Farm & Breeder Identity (Default: Collapsed)
+                SUBUNIT 1: Farm & Breeder Details (Default: Collapsed)
                ----------------------------------------------------------------------- */}
             <section
               id={`${baseId}-section-identity`}
@@ -1067,13 +1067,13 @@ export function SettingsAndSyncScreen({
                       <span>Farm &amp; Breeder Identity</span>
                     </h2>
                     <span className="font-mono text-[11px] text-[var(--workspace-muted)] truncate">
-                      {workspaceName || 'My Barn'}
+                      {workspaceName || 'My Workspace'}
                       {breederName ? ` · ${breederName}` : ''}
                       {breederLogoDataUrl ? ' · Logo set' : ''}
                     </span>
                   </div>
                   <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
-                    Barn name, breeder identity, printed pedigree logo, and local contact details
+                    Workspace name, breeder identity, printed pedigree logo, and local contact details
                   </p>
                 </div>
                 <span className="inline-flex items-center shrink-0 text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] pt-1">
@@ -1096,13 +1096,13 @@ export function SettingsAndSyncScreen({
                         htmlFor={`${baseId}-workspaceName`}
                         className="block text-xs font-semibold text-[var(--workspace-ink)] mb-1"
                       >
-                        Barn / Farm / Rabbitry Name
+                        Workspace / Farm / Rabbitry Name
                       </label>
                       <input
                         id={`${baseId}-workspaceName`}
                         type="text"
                         value={workspaceName}
-                        onChange={(e) => setBarnName(e.target.value)}
+                        onChange={(e) => setWorkspaceName(e.target.value)}
                         placeholder="e.g. Copper Creek Rabbitry"
                         className="w-full min-h-[42px] px-3.5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm focus:border-[var(--workspace-sage)] transition-colors"
                       />
@@ -1126,14 +1126,14 @@ export function SettingsAndSyncScreen({
                     </div>
                   </div>
 
-                  {/* Barn / Rabbitry Logo */}
+                  {/* Workspace / Rabbitry Logo */}
                   <div className="p-3.5 rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
                         {breederLogoDataUrl ? (
                           <img
                             src={breederLogoDataUrl}
-                            alt={`${workspaceName || 'Barn'} logo`}
+                            alt={`${workspaceName || 'Workspace'} logo`}
                             className="h-12 max-w-[120px] w-auto object-contain rounded-xl border border-[var(--workspace-border)] bg-white p-1 shrink-0"
                           />
                         ) : (
@@ -1143,10 +1143,10 @@ export function SettingsAndSyncScreen({
                         )}
                         <div className="min-w-0">
                           <div className="text-xs font-semibold text-[var(--workspace-ink)]">
-                            Barn Logo (Printed Pedigree Header)
+                            Workspace Logo (Printed Pedigree Header)
                           </div>
                           <p className="text-[11px] text-[var(--workspace-muted)]">
-                            Optional raster image (PNG/JPG/WebP) printed next to your barn title on formal pedigrees &amp; PDFs.
+                            Optional raster image (PNG/JPG/WebP) printed next to your workspace title on formal pedigrees &amp; PDFs.
                           </p>
                         </div>
                       </div>
@@ -1158,7 +1158,7 @@ export function SettingsAndSyncScreen({
                           accept="image/png,image/jpeg,image/webp,image/gif"
                           onChange={handleUploadBreederLogo}
                           className="sr-only"
-                          aria-label="Upload barn or rabbitry logo"
+                          aria-label="Upload workspace or rabbitry logo"
                         />
                         <button
                           type="button"
@@ -1173,7 +1173,7 @@ export function SettingsAndSyncScreen({
                           <button
                             type="button"
                             onClick={handleClearBreederLogo}
-                            aria-label="Remove barn logo"
+                            aria-label="Remove workspace logo"
                             className="min-h-[36px] px-2.5 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-danger)]/10 text-xs font-medium text-[var(--workspace-danger)] inline-flex items-center gap-1 transition-colors"
                           >
                             <X className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1193,7 +1193,7 @@ export function SettingsAndSyncScreen({
                   <div className="p-4 rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3.5">
                     <div>
                       <div className="text-xs font-semibold text-[var(--workspace-ink)]">
-                        Barn Contact &amp; Address Info (Optional)
+                        Workspace Contact &amp; Address Info (Optional)
                       </div>
                       <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5 leading-relaxed">
                         Used to populate printed pedigree headers/footers, upcoming local weather forecasts,
@@ -1356,7 +1356,7 @@ export function SettingsAndSyncScreen({
             </section>
 
             {/* -----------------------------------------------------------------------
-                SUBUNIT 2: Species, Workspace & Pedigree Standards (Default: Collapsed)
+                SUBUNIT 2: Species & Pedigree Standards (Default: Collapsed)
                 Merged: Species & Workspace Setup + Units, Currency & Pedigree Standards
                ----------------------------------------------------------------------- */}
             <section
@@ -1454,10 +1454,10 @@ export function SettingsAndSyncScreen({
                           onChange={(e) => setPinnedLandingSpecies(e.target.value)}
                           className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-medium"
                         >
-                          <option value="">All-Species Barn Home Page (Summary Cards)</option>
+                          <option value="">All-Species Workspace Home Page (Summary Cards)</option>
                           {speciesProfiles.map((sp) => (
                             <option key={sp.id} value={sp.name}>
-                              Open Directly Inside {sp.name} Barn Hub
+                              Open Directly Inside {sp.name} Workspace Hub
                             </option>
                           ))}
                         </select>
@@ -1785,7 +1785,7 @@ export function SettingsAndSyncScreen({
                         location="settings"
                         controller={deviceCapability}
                         settings={settings}
-                        totalBarnRecords={totalBarnRecords}
+                        totalWorkspaceRecords={totalWorkspaceRecords}
                         onApplyLowMemorySettings={(patch) => onUpdateSettings(patch)}
                       />
                     </div>
@@ -1888,7 +1888,7 @@ export function SettingsAndSyncScreen({
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-semibold text-[var(--workspace-ink)]">
-                        Barn Palette Presets
+                        Workspace Palette Presets
                       </span>
                       <button
                         type="button"
@@ -2193,7 +2193,7 @@ export function SettingsAndSyncScreen({
                           }
                           className="w-4 h-4 accent-[var(--workspace-sage)] rounded"
                         />
-                        <span>Include manually created barn chores</span>
+                        <span>Include manually created chores</span>
                       </label>
                     </div>
                   </div>
@@ -2501,7 +2501,7 @@ export function SettingsAndSyncScreen({
                             {canPromptInstall ? (
                               <>
                                 Your Chromium browser supports direct one-tap offline installation. Tap{' '}
-                                <strong>Install App Now</strong> above for full-screen barn mode and elevated storage protection.
+                                <strong>Install App Now</strong> above for full-screen workspace mode and elevated storage protection.
                               </>
                             ) : (
                               <>
@@ -2616,7 +2616,7 @@ export function SettingsAndSyncScreen({
               className="min-h-[44px] px-6 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-2 hover:opacity-95 shadow-xs transition-opacity"
             >
               <Save className="w-4 h-4" aria-hidden="true" />
-              <span>Save Barn Preferences</span>
+              <span>Save Workspace Preferences</span>
             </button>
           </div>
         </div>

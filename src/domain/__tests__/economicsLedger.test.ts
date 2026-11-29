@@ -4,7 +4,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { repairBarnDataHealth } from '../dataHealthCheck';
+import { repairWorkspaceDataHealth } from '../dataHealthCheck';
 import {
   calculateDressOutPercent,
   computeAnimalProfitMargins,
@@ -164,7 +164,7 @@ describe('economicsLedger — P&L margins, processing yields & 4-H/FFA project b
         category: 'vet',
         amountCents: 1500,
         title: 'Nail & Ear Check',
-        vendorOrParty: 'Barn Vet',
+        vendorOrParty: 'Workspace Vet',
         linkedAnimalId: 'a-buck',
         receiptPhotoDataUrl: 'data:image/webp;base64,AAA',
         notes: '',
@@ -503,7 +503,7 @@ describe('economicsLedger — P&L margins, processing yields & 4-H/FFA project b
       ],
     });
 
-    const repaired = repairBarnDataHealth(snapshot);
+    const repaired = repairWorkspaceDataHealth(snapshot);
     expect(repaired.nextSnapshot.ledgerEntries?.[0]?.amountCents).toBe(0);
     expect(repaired.nextSnapshot.processingLogs?.[0]?.liveWeightGrams).toBe(0);
 

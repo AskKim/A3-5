@@ -9,7 +9,7 @@ Saved to `docs/WORKFLOW_DEPLOYMENT.md` on 2026-11-28 and updated the same day to
 > - **Resource caps:** Node `--max-old-space-size=1536` and Gradle `-Xmx1536m`. The earlier `4096` / `-Xmx3072m` values were stale and are replaced below.
 > - **Consolidated maintenance runs Sunday 02:00 UTC** (`0 2 * * 0`). `security-audit.yml` keeps its Monday `0 6 * * 1`, so the two never collide.
 > - **Nothing that touches `release` is wired.** Pages already serves `release`; `deploy-pages.yml`, `release.yml` and `build-android-apk.yml` stay exactly as they are.
-> - **Node comes from `.nvmrc` (2026-11-29).** The runtime major is declared once, in `.nvmrc` (`26`, matching `@types/node` ^26), with `engines.node: ">=26"` in `package.json`. Every `actions/setup-node` step reads `node-version-file: .nvmrc`, and the reusable workflows take a `node-version-file` input defaulting to `.nvmrc` instead of a `node-version` string, so a future bump edits one file. The 25 hardcoded `"22"` literals are gone; `verify:improvements` (IMP-233) fails if one returns.
+> - **Node comes from `.nvmrc` (2026-11-29).** The runtime major is declared once, in `.nvmrc` (`26`, matching `@types/node` ^26), with `engines.node: ">=26"` in `package.json`. Every `actions/setup-node` step reads `node-version-file: .nvmrc`, and the reusable workflows take a `node-version-file` input defaulting to `.nvmrc` instead of a `node-version` string, so a future bump edits one file. The 25 hardcoded `"22"` literals are gone; `verify:improvements` (IMP-233) fails if one returns. The file deliberately holds the **major**, never a patch: `setup-node` resolves the newest 26.x LTS on every run, so a runner patch release needs no commit, and the same job's `npm test` and `npm run lint` catch any drift it brings — `26` sits one step behind the bleeding edge and three majors ahead of the Node 20 AI Studio still writes, which is why a pinned `26.13.1` was rejected (owner decision, 2026-11-29). AI Studio's own runtime does not read `.nvmrc`, so an AI Studio boot can still be on 20; CI is the authority on what ships.
 > - **`deploy-pages.yml` is `release`-only (2026-11-29).** The trigger no longer lists `main`: development happens there (AI Studio can only write to `main`), and a push to it must never publish in-progress work. `workflow_dispatch` remains for deliberate runs, and the `guard` job still skips cleanly in a repository with no Pages site or with a branch Pages source.
 > - Paste corruption from the original export was repaired on save: Google Docs header removed, private-use block markers stripped, flow diagrams re-aligned, and the broken `... ]; principle` guard line restored to `... ]; then`.
 
@@ -52,7 +52,7 @@ Twenty-three reusable workflows and two callers exist. Nine of the reusable file
 | Caller | Triggers | Jobs |
 | --- | --- | --- |
 | `ci-reusable.yml` | `pull_request` → `main`, `workflow_dispatch` | changes, lint-workflows, guard, build, pwa-audit, android-apk, roundtrip, schema-guard, license-check, smoke |
-| `repo-ops.yml` | `workflow_dispatch` only (weekly cron written but commented) | health, hygiene, web-extras, security-data |
+| `repo-ops.yml` | `workflow_dispatch`, weekly `0 2 * * 0` (Sunday 02:00) | health, hygiene, web-extras, security-data |
 
 `ci.yml` remains byte-identical and keeps gating `main`; `ci-reusable.yml` runs beside it as the trial.
 
@@ -67,7 +67,7 @@ Twenty-three reusable workflows and two callers exist. Nine of the reusable file
 | `reusable-android-apk.yml` | Stages `dist/` into `app/src/main/assets/www/` before Gradle; runs only when `android-wrapper/**` changes |
 | `reusable-actionlint.yml` | Pinned to actionlint 1.7.12 |
 | `reusable-roundtrip-test.yml` | Scoped to the five backup/import/export suites |
-| `reusable-schema-guard.yml` | `advisory: true` until the storage glob is narrowed |
+| `reusable-schema-guard.yml` | Blocking; globs name the schema surface (DDL, both adapters, migrations) rather than all of `src/storage` |
 | `reusable-license-check.yml` | AGPL-3.0 substring check; SPDX headers off (no file carries one) |
 | `reusable-smoke-test.yml` | `workflow_dispatch` only; waits for `navigator.serviceWorker.ready` before cutting the network |
 | `reusable-repo-health.yml` | Six checks; files or updates one digest issue, and only when it has findings |

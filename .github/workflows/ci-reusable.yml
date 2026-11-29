@@ -87,14 +87,16 @@ jobs:
     with:
       test-command: npm test -- resilienceAndUniversalImport postImportHardening syncAndExports backupVault crmReportsAndBackupSanitization
 
-  # Advisory while the glob is still broad: any edit under src/storage trips it, and most of those
-  # are refactors rather than schema changes. Flip `advisory: false` once the glob is narrowed.
+  # Blocking, now that the globs name the schema surface (DDL, the two adapters, migrations) instead
+  # of all of src/storage: a rename under that directory no longer trips it, while a schema edit
+  # without a SQLITE_SCHEMA_VERSION bump fails the job.
   schema-guard:
     if: ${{ github.event_name == 'pull_request' }}
     uses: ./.github/workflows/reusable-schema-guard.yml
     with:
+      schema-globs: "src/storage/sqliteSchema.ts,src/engine/storage/sqliteWasmStorageAdapter.ts"
       version-file: src/storage/webSqliteAdapter.ts
-      advisory: true
+      advisory: false
 
   license-check:
     uses: ./.github/workflows/reusable-license-check.yml

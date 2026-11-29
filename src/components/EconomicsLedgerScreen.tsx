@@ -803,7 +803,7 @@ export function EconomicsLedgerScreen({
             {speciesProfile.name} Economics, Yields &amp; 4-H Books
           </h1>
           <p className="text-xs text-[var(--workspace-muted)]">
-            Track barn expenses &amp; receipts, automated animal/litter P&amp;L margins, meat &amp; pelt
+            Track workspace expenses &amp; receipts, automated animal/litter P&amp;L margins, meat &amp; pelt
             harvest yields, and printable 4-H / FFA youth project record books.
           </p>
         </div>
@@ -1058,11 +1058,11 @@ export function EconomicsLedgerScreen({
             </section>
           )}
 
-          {/* Filter Bar & General Barn Ledger Table */}
+          {/* Filter Bar & General Facility Ledger Table */}
           <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 space-y-4">
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
               <h2 className="text-sm font-bold text-[var(--workspace-ink)]">
-                General Barn Ledger ({filteredLedgerEntries.length})
+                General Facility Ledger ({filteredLedgerEntries.length})
               </h2>
               <div className="flex flex-wrap items-center gap-2">
                 <div className="relative">
@@ -2089,7 +2089,7 @@ export function EconomicsLedgerScreen({
           >
             <div className="flex items-center justify-between gap-2">
               <h2 id="ledger-modal-title" className="text-base font-bold">
-                {ledgerDraft.id ? 'Edit Ledger Entry' : 'Add Barn Expense or Income'}
+                {ledgerDraft.id ? 'Edit Ledger Entry' : 'Add Expense or Income'}
               </h2>
               <button
                 type="button"
@@ -2215,7 +2215,7 @@ export function EconomicsLedgerScreen({
                   }
                   className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 >
-                  <option value="">None (General Barn)</option>
+                  <option value="">None (General Facility)</option>
                   {animals.map((a) => (
                     <option key={a.id} value={a.id}>
                       {a.name} {a.tattoo ? `(${a.tattoo})` : ''}

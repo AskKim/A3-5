@@ -776,7 +776,7 @@ export function buildCloudRollingBackupEnvelope(params: {
     format: 'pedigree-cloud-rolling-backup-v1',
     createdAtIso,
     deviceId: params.deviceId,
-    workspaceName: compactSnapshot.settings.workspaceName || 'The Free Pedigree Project Barn',
+    workspaceName: compactSnapshot.settings.workspaceName || 'The Free Pedigree Project',
     animalCount: compactSnapshot.animals.length,
     speciesCount: compactSnapshot.speciesProfiles.length,
     photoMetadataCount: sanitizedPhotos.length,

@@ -26,7 +26,6 @@ import { isQuotaExceededError } from '@engine/storage/browserProbes';
 import { logDiagnosticEvent } from './crashLogger';
 import { detectCurrentDeviceCapability } from './deviceCapabilityDetector';
 import { isOpfsSupported } from './opfsTempStream';
-import { resolveMigratedIndexedDbName } from './indexedDbMigration';
 import { stripPhotoDataUrlsFromSnapshot } from './photoHydration';
 import {
   getSafeIndexedDb,
@@ -60,8 +59,6 @@ function queryNativeContainerInfo(timeoutMs = 400): Promise<PlatformContainerInf
 }
 
 const ROLLING_IDB_NAME = 'pedigree_rolling_backups';
-/** Pre-rename database name; copied into `ROLLING_IDB_NAME` on first use and kept for one release. */
-const LEGACY_ROLLING_IDB_NAME = 'community_pedigree_rolling_backups';
 const ROLLING_STORE_NAME = 'snapshots';
 const MAX_ROLLING_BACKUPS = 3;
 const ROLLING_IDB_TIMEOUT_MS = 7000;
@@ -239,25 +236,9 @@ export async function checkStorageStatus(): Promise<StorageProtectionStatus> {
   };
 }
 
-let rollingIdbNamePromise: Promise<string> | null = null;
-
-function resolveRollingIdbName(): Promise<string> {
-  rollingIdbNamePromise ??= resolveMigratedIndexedDbName({
-    legacyName: LEGACY_ROLLING_IDB_NAME,
-    canonicalName: ROLLING_IDB_NAME,
-    onLog: (event) =>
-      logDiagnosticEvent({
-        level: event.level,
-        category: 'storage',
-        message: event.message,
-        error: event.error,
-      }),
-  });
-  return rollingIdbNamePromise;
-}
 
 function openRollingIdb(): Promise<IDBDatabase> {
-  return resolveRollingIdbName().then((dbName) => openRollingIdbNamed(dbName));
+  return openRollingIdbNamed(ROLLING_IDB_NAME);
 }
 
 function openRollingIdbNamed(dbName: string): Promise<IDBDatabase> {

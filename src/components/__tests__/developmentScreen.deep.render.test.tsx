@@ -1,0 +1,601 @@
+// @vitest-environment jsdom
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Developer console, depth. The console is where an operator goes when storage,
+ * sync or a reset misbehaves, and every one of those buttons talks to a port
+ * that a real browser can refuse or throw from. This suite builds the console
+ * with the app-layer ports stubbed at their boundary and drives the telemetry,
+ * the OPFS tools, the release gate, the manual diagnostic trigger, the sync
+ * outbox and all four phrase-gated resets, including their failure paths.
+ */
+
+import 'fake-indexeddb/auto';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  detectCurrentBrowserCompatibility,
+  detectCurrentDeviceCapability,
+  type DeviceCapabilityController,
+} from '../../storage/deviceCapabilityDetector';
+import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+import { DevelopmentScreen } from '../DevelopmentScreen';
+
+const portState = vi.hoisted(() => ({
+  logDiagnosticEvent: vi.fn(),
+  setPolicy: vi.fn(),
+  checkNow: vi.fn(async () => 'checked' as const),
+  applyUpdate: vi.fn(async () => true),
+  markBackupVerified: vi.fn(),
+  clearPruneWarning: vi.fn(),
+  inspectOpfs: vi.fn(),
+  runCanary: vi.fn(),
+  sweepTmp: vi.fn(),
+  flushVault: vi.fn(),
+  terminateWorker: vi.fn(() => true),
+  resumeJob: vi.fn(async () => undefined),
+  setManualOffline: vi.fn(),
+  probeNow: vi.fn(async () => ({})),
+  loadSyncOps: vi.fn(async () => []),
+}));
+
+const connectivity = {
+  navigatorOnline: true,
+  manualOffline: false,
+  probeStatus: 'idle' as const,
+  probeDetail: '',
+  lastProbeAtIso: null,
+  clockSkewMs: null,
+  clockDriftWarning: false,
+  isEffectivelyOnline: true,
+  reason: 'online' as const,
+};
+
+const pwaState = {
+  updateAvailable: true,
+  offlineReady: false,
+  applying: false,
+  dismissed: false,
+  policy: 'auto' as const,
+  checking: false,
+  lastCheckedAtIso: '2026-11-29T08:00:00.000Z',
+  remoteVersion: { appVersion: '9.9.9', schemaVersion: 9 },
+  remoteStatus: null,
+  gateDecision: { headline: 'Schema gate holds the swap', detail: 'Remote schema is newer.' },
+  preUpgradeBackupVerified: true,
+};
+
+vi.mock('../../app/ports/diagnostics', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../app/ports/diagnostics')>();
+  return {
+    ...actual,
+    getDiagnosticsPort: () => ({
+      ...actual.getDiagnosticsPort(),
+      logDiagnosticEvent: portState.logDiagnosticEvent,
+    }),
+  };
+});
+
+vi.mock('../../app/ports/pwaUpdateManager', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../app/ports/pwaUpdateManager')>()),
+  usePwaUpdateStatus: () => ({
+    state: pwaState,
+    applyUpdate: portState.applyUpdate,
+    dismissUpdate: vi.fn(),
+    setPolicy: portState.setPolicy,
+    checkNow: portState.checkNow,
+    markBackupVerified: portState.markBackupVerified,
+  }),
+}));
+
+vi.mock('../../app/ports/opfsStorage', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../app/ports/opfsStorage')>()),
+  inspectOpfsNamespaces: portState.inspectOpfs,
+  runOpfsExportCanary: portState.runCanary,
+  sweepOrphanedOpfsTmpOnBoot: portState.sweepTmp,
+  flushOpfsBackupsToSyncFolder: portState.flushVault,
+  readPriorUseSentinel: () => ({
+    workspaceName: 'Willow Creek',
+    animalCount: 4,
+    nonTestingCount: 3,
+    lastSeenIso: '2026-11-28T10:00:00.000Z',
+  }),
+  readOpfsPruneSyncWarning: () => ({
+    count: 2,
+    lastFileName: 'vault-2026-11.json',
+    kind: 'pre_reset',
+    reason: 'not_configured',
+    timestampIso: '2026-11-28T10:00:00.000Z',
+    message: 'Two vault snapshots could not be copied to the sync folder.',
+  }),
+  clearOpfsPruneSyncWarning: portState.clearPruneWarning,
+  getActiveOpfsHandleCount: () => 2,
+  getActiveTempFiles: () => ['export-staging.zip'],
+}));
+
+vi.mock('../../app/ports/backgroundFreezeCoordinator', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../app/ports/backgroundFreezeCoordinator')>()),
+  getPausedBackgroundJobs: () => [
+    {
+      taskId: 'task-1',
+      label: 'Photo re-optimization',
+      pausedAtMs: 1,
+      severity: 'severity',
+      severityReason: 'Interrupted twice by tab freeze.',
+    },
+  ],
+  subscribePausedBackgroundJobs: () => () => undefined,
+  resumePausedBackgroundJob: portState.resumeJob,
+}));
+
+vi.mock('../../app/ports/offThreadWorkerClient', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../app/ports/offThreadWorkerClient')>()),
+  terminateIdleArchiveWorker: portState.terminateWorker,
+}));
+
+vi.mock('../../app/ports/localSyncChannels', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../app/ports/localSyncChannels')>()),
+  loadAllSyncOperationsFromIdb: portState.loadSyncOps,
+  loadAllSyncConflictsFromIdb: async () => [],
+  getCurrentTabId: () => 'tab-abcdef1234567890',
+}));
+
+vi.mock('../../app/ports/storageProtection', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../app/ports/storageProtection')>()),
+  useConnectivityStatus: () => ({
+    ...connectivity,
+    setManualOffline: portState.setManualOffline,
+    probeNow: portState.probeNow,
+  }),
+  verifyStorageQuotaForDiagnosticAction: async () => ({
+    level: 'ok' as const,
+    allowed: true,
+    requiresConfirmation: false,
+    opfsSupported: true,
+    storageApiSupported: true,
+    persisted: false,
+    percentUsed: 12,
+    usageBytes: 2_400_000,
+    quotaBytes: 20_000_000,
+    remainingBytes: 17_600_000,
+    estimatedRequiredBytes: 512 * 1024,
+    headline: 'Quota headroom OK for the archive probe',
+    detail: '17.6 MB remains, well above the 512 KB estimate.',
+    statusSnapshot: emptyStatus(),
+  }),
+}));
+
+function emptyStatus() {
+  return {
+    supported: true,
+    persisted: false,
+    usageBytes: 2_400_000,
+    quotaBytes: 20_000_000,
+    percentUsed: 12,
+    checkedAtIso: '2026-11-29T00:00:00.000Z',
+    isNativeWrapper: false,
+    nativeContainerInfo: null,
+  };
+}
+
+function makeDeviceCapability(): DeviceCapabilityController {
+  const assessment = detectCurrentDeviceCapability();
+  return {
+    assessment,
+    browserCompatibility: detectCurrentBrowserCompatibility(assessment),
+    homeDismissed: false,
+    settingsDismissed: false,
+    homeVisible: true,
+    settingsVisible: true,
+    canCloseOnHome: true,
+    canCloseInSettings: true,
+    dismissOnHome: vi.fn(),
+    reopenOnHome: vi.fn(),
+    dismissInSettings: vi.fn(),
+    reopenInSettings: vi.fn(),
+    refreshDetection: vi.fn(),
+  };
+}
+
+function opfsReport() {
+  return {
+    supported: true,
+    inspectedAtIso: '2026-11-29T00:00:00.000Z',
+    totalFiles: 3,
+    totalBytes: 8192,
+    namespaces: [
+      {
+        namespace: 'tmp' as const,
+        exists: true,
+        fileCount: 0,
+        totalBytes: 0,
+        entries: [],
+      },
+      {
+        namespace: 'backups' as const,
+        exists: true,
+        fileCount: 2,
+        totalBytes: 8192,
+        entries: [
+          { name: 'vault-2026-11.json', kind: 'file' as const, byteSize: 4096 },
+          { name: 'archive', kind: 'directory' as const, byteSize: 4096 },
+        ],
+      },
+      {
+        namespace: 'archives' as const,
+        exists: true,
+        fileCount: 1,
+        totalBytes: 0,
+        entries: [{ name: 'bundle.zip', kind: 'file' as const, byteSize: 0 }],
+      },
+    ],
+  };
+}
+
+function renderConsole(overrides: Partial<React.ComponentProps<typeof DevelopmentScreen>> = {}) {
+  const snapshot = buildFullPredefinedSampleSnapshot();
+  const deviceCapability = makeDeviceCapability();
+  const handlers = {
+    onBackToSettings: vi.fn(),
+    onRefreshStorageStatus: vi.fn(async () => emptyStatus()),
+    onRequestPersistentStorage: vi.fn(),
+    onPurgeOpfsTmp: vi.fn(async () => ({ filesRemoved: 0, bytesFreed: 0 })),
+    onClearLocalSyncAndReminderState: vi.fn(async () => undefined),
+    recordBackupExport: vi.fn(),
+    onScanDatabaseHealth: vi.fn(() => null),
+    onRepairDatabaseHealth: vi.fn(async () => null),
+    onResetDatabaseConnection: vi.fn(async () => undefined),
+    onPurgeCorruptedCaches: vi.fn(async () => ({
+      cachesCleared: 0,
+      serviceWorkersUnregistered: 0,
+      backupFilename: null,
+    })),
+    onSeedAllSpecies: vi.fn(async () => undefined),
+    onClearAllRecords: vi.fn(async () => undefined),
+    onRestoreFactoryDefaults: vi.fn(async () => undefined),
+  };
+  render(
+    <DevelopmentScreen
+      snapshot={snapshot}
+      engineName="SQLite WASM + IndexedDB"
+      storageStatus={emptyStatus()}
+      opfsSupported
+      opfsVaultBackups={[]}
+      deviceCapability={deviceCapability}
+      deviceId="dev-abc"
+      {...handlers}
+      {...overrides}
+    />
+  );
+  return { ...handlers, deviceCapability };
+}
+
+function openEverything() {
+  fireEvent.click(screen.getByRole('button', { name: /Open All Sections/i }));
+}
+
+afterEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+  portState.inspectOpfs.mockResolvedValue(opfsReport());
+  portState.runCanary.mockResolvedValue({ ok: true, skipped: false, skippedHeavyZip: false });
+  portState.sweepTmp.mockResolvedValue({ filesRemoved: 2, bytesFreed: 4096 });
+  portState.flushVault.mockResolvedValue({ pushed: 1, skippedReason: null });
+});
+
+beforeEach(() => {
+  portState.inspectOpfs.mockResolvedValue(opfsReport());
+  portState.runCanary.mockResolvedValue({ ok: true, skipped: false, skippedHeavyZip: false });
+  portState.sweepTmp.mockResolvedValue({ filesRemoved: 2, bytesFreed: 4096 });
+  portState.flushVault.mockResolvedValue({ pushed: 1, skippedReason: null });
+  Object.defineProperty(URL, 'createObjectURL', {
+    configurable: true,
+    value: vi.fn(() => 'blob:development-screen'),
+  });
+  Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: vi.fn() });
+});
+
+describe('DevelopmentScreen storage workspaces', () => {
+  it('renders host telemetry, the quota probe verdict and the OPFS namespace inventory', async () => {
+    const { onRefreshStorageStatus } = renderConsole();
+    openEverything();
+
+    expect(screen.getByText('Detected Hardware Class')).toBeTruthy();
+    expect(screen.getByText(/Storage & Quota Headroom/)).toBeTruthy();
+    expect(screen.getByText('0 local snapshot(s)')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Run Quota Pre-Flight Probe' }));
+    await waitFor(() =>
+      expect(screen.getByText('Quota headroom OK for the archive probe')).toBeTruthy()
+    );
+    expect(screen.getByText(/17.6 MB remains/)).toBeTruthy();
+    expect(onRefreshStorageStatus).toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh Quota Status' }));
+    await waitFor(() => expect(onRefreshStorageStatus).toHaveBeenCalledTimes(2));
+
+    expect(screen.getAllByText('/backups').length).toBeGreaterThan(0);
+    expect(screen.getByText('vault-2026-11.json')).toBeTruthy();
+    expect(screen.getByText('DIR')).toBeTruthy();
+
+    const namespaceButton = (path: string) => {
+      const button = screen
+        .getAllByRole('button')
+        .find((el) => (el.textContent ?? '').startsWith(path));
+      if (!button) throw new Error(`No OPFS namespace button for ${path}`);
+      return button;
+    };
+    fireEvent.click(namespaceButton('/tmp'));
+    expect(document.body.textContent).toMatch(/is currently empty/);
+    fireEvent.click(namespaceButton('/archives'));
+    expect(screen.getByText('bundle.zip')).toBeTruthy();
+  });
+
+  it('runs the canary, sweeps orphan temp files and flushes vaults to the sync folder', async () => {
+    renderConsole();
+    openEverything();
+
+    fireEvent.click(screen.getByRole('button', { name: /Run Export Canary Probe/i }));
+    await waitFor(() =>
+      expect(screen.getByText(/OPFS \/tmp round-trip canary passed cleanly/)).toBeTruthy()
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Sweep Orphan \/tmp/i }));
+    await waitFor(() =>
+      expect(screen.getByText(/Swept 2 stale \/tmp file\(s\)/)).toBeTruthy()
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Flush Vault to Sync Folder/i }));
+    await waitFor(() =>
+      expect(screen.getByText(/Pushed 1 OPFS vault snapshot\(s\)/)).toBeTruthy()
+    );
+    expect(portState.flushVault).toHaveBeenCalled();
+  });
+
+  it('reports a skipped or failed canary instead of claiming success', async () => {
+    portState.runCanary
+      .mockResolvedValueOnce({ ok: false, skipped: true, reason: 'tab hidden' })
+      .mockResolvedValueOnce({ ok: false, skipped: false, reason: 'checksum mismatch' });
+    renderConsole();
+    openEverything();
+
+    fireEvent.click(screen.getByRole('button', { name: /Run Export Canary Probe/i }));
+    await waitFor(() =>
+      expect(screen.getByText(/Export canary skipped \(OPFS unavailable or browser tab hidden\)/)).toBeTruthy()
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Run Export Canary Probe/i }));
+    await waitFor(() =>
+      expect(screen.getByText(/OPFS canary failed: checksum mismatch/)).toBeTruthy()
+    );
+  });
+
+  it('dismisses the prune offload notice and honours the pre-upgrade backup tools', async () => {
+    const onCreateVerifiedPreUpgradeBackup = vi.fn(async () => ({
+      verified: true,
+      checksumSha256: 'abcdef1234567890abcdef',
+      fileName: 'pre-upgrade.json',
+    }));
+    const onSaveManualOpfsVaultBackup = vi.fn(async () => undefined);
+    renderConsole({ onCreateVerifiedPreUpgradeBackup, onSaveManualOpfsVaultBackup });
+    openEverything();
+
+    expect(screen.getByText(/OPFS Prune Offload Notice \(not_configured\)/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss Warning' }));
+    expect(portState.clearPruneWarning).toHaveBeenCalled();
+    expect(screen.queryByText(/OPFS Prune Offload Notice/)).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Create & Verify Pre-Upgrade Backup' }));
+    await waitFor(() =>
+      expect(screen.getByText(/Verified OPFS snapshot pre-upgrade\.json \(SHA-256 abcdef123456\.\.\.\)/)).toBeTruthy()
+    );
+    expect(portState.markBackupVerified).toHaveBeenCalledWith(true);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save Manual OPFS Snapshot' }));
+    await waitFor(() =>
+      expect(screen.getByText('Saved manual OPFS Vault snapshot.')).toBeTruthy()
+    );
+    expect(onSaveManualOpfsVaultBackup).toHaveBeenCalledWith('Manual Development Vault snapshot');
+  });
+
+  it('surfaces a failed pre-upgrade verification as feedback rather than a silent no-op', async () => {
+    renderConsole({
+      onCreateVerifiedPreUpgradeBackup: vi.fn(async () => null),
+    });
+    openEverything();
+    fireEvent.click(screen.getByRole('button', { name: 'Create & Verify Pre-Upgrade Backup' }));
+    await waitFor(() =>
+      expect(
+        screen.getByText(/Pre-upgrade snapshot could not be SHA-256 verified in this browser/)
+      ).toBeTruthy()
+    );
+    expect(portState.markBackupVerified).not.toHaveBeenCalled();
+  });
+});
+
+describe('DevelopmentScreen runtime workspaces', () => {
+  it('drives the update policy, release-gate check and the apply action', async () => {
+    renderConsole();
+    openEverything();
+
+    expect(screen.getByText(/v9\.9\.9/)).toBeTruthy();
+    expect(screen.getByText(/Gate Decision: Schema gate holds the swap/)).toBeTruthy();
+    expect(screen.getByText('Verified')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Check Release Manifest Now' }));
+    await waitFor(() =>
+      expect(screen.getByText('Verified remote version.json & status.json manifests.')).toBeTruthy()
+    );
+    expect(portState.checkNow).toHaveBeenCalledWith(true);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Apply Available Update' }));
+    expect(portState.applyUpdate).toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: /Pinned Hold/ }));
+    expect(portState.setPolicy).toHaveBeenCalledWith('pinned');
+    expect(screen.getByText('Update policy set to "pinned".')).toBeTruthy();
+  });
+
+  it('toggles manual offline, probes reachability and reclaims the idle worker', async () => {
+    const { deviceCapability } = renderConsole();
+    openEverything();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Enable Manual Offline Mode' }));
+    expect(portState.setManualOffline).toHaveBeenCalledWith(true);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Test Live Reachability & Time' }));
+    expect(portState.probeNow).toHaveBeenCalledWith({ timeoutMs: 3500 });
+
+    expect(screen.getByText('WebAssembly (SQLite)')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Re-probe Hardware' }));
+    expect(deviceCapability.refreshDetection).toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Terminate Idle Archive Worker' }));
+    expect(screen.getByText(/Terminated idle Archive\/Import Web Worker/)).toBeTruthy();
+    expect(deviceCapability.refreshDetection).toHaveBeenCalledTimes(2);
+  });
+
+  it('lists the paused freeze queue, resumes a job and reloads the sync counters', async () => {
+    renderConsole();
+    openEverything();
+
+    expect(screen.getByText(/Photo re-optimization/)).toBeTruthy();
+    expect(screen.getByText(/Interrupted twice by tab freeze/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Resume' }));
+    expect(portState.resumeJob).toHaveBeenCalledWith('task-1');
+
+    expect(screen.getByText('dev-abc')).toBeTruthy();
+    expect(screen.getByText('Not connected')).toBeTruthy();
+    const before = portState.loadSyncOps.mock.calls.length;
+    fireEvent.click(screen.getByRole('button', { name: 'Reload Sync Outbox State' }));
+    await waitFor(() =>
+      expect(portState.loadSyncOps.mock.calls.length).toBeGreaterThan(before)
+    );
+    expect(screen.getByText(/No native WebView bridge events recorded in this session/)).toBeTruthy();
+  });
+
+  it('rejects a short diagnostic message and then records a validated event', async () => {
+    renderConsole();
+    openEverything();
+
+    const message = screen.getByPlaceholderText('Manual heap / storage verification breadcrumb');
+    fireEvent.change(message, { target: { value: 'no' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Record Validated Event' }));
+    expect(screen.getByRole('alert').textContent).toMatch(
+      /Diagnostic message must be at least 3 printable characters/
+    );
+    expect(portState.logDiagnosticEvent).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText('Level'), { target: { value: 'warn' } });
+    fireEvent.change(screen.getByLabelText('Category'), { target: { value: 'storage' } });
+    fireEvent.change(message, { target: { value: 'Heap checked after photo prune' } });
+    fireEvent.change(
+      screen.getByPlaceholderText('Observed behavior or reproduction context...'),
+      { target: { value: 'Ran after the 507 breaker tripped.' } }
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Record Validated Event' }));
+
+    expect(portState.logDiagnosticEvent).toHaveBeenCalledTimes(1);
+    const event = portState.logDiagnosticEvent.mock.calls[0][0];
+    expect(event.level).toBe('warn');
+    expect(event.category).toBe('storage');
+    expect(event.message).toBe('Heap checked after photo prune');
+    expect(event.details.note).toBe('Ran after the 507 breaker tripped.');
+    expect(
+      screen.getByText(/Recorded validated \[warn\/storage\] event into diagnostic log/)
+    ).toBeTruthy();
+    expect((message as HTMLInputElement).value).toBe('');
+  });
+
+  it('seeds sample testing herds without arming the destructive lab', async () => {
+    const { onSeedAllSpecies } = renderConsole();
+    openEverything();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Seed Sample Testing Data' }));
+    await waitFor(() => expect(onSeedAllSpecies).toHaveBeenCalledTimes(1));
+    expect(
+      screen.getByText('Seeded sample testing animals across predefined species.')
+    ).toBeTruthy();
+  });
+});
+
+describe('DevelopmentScreen maintenance resets', () => {
+  it('downloads a pre-reset JSON snapshot and records the export', async () => {
+    const onHydrateSnapshotForExport = vi.fn(async () => buildFullPredefinedSampleSnapshot());
+    const { recordBackupExport } = renderConsole({ onHydrateSnapshotForExport });
+    openEverything();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Download Pre-Reset JSON' }));
+    await waitFor(() =>
+      expect(screen.getByText(/Saved pre-reset JSON backup pedigree-full-backup-/)).toBeTruthy()
+    );
+    expect(recordBackupExport).toHaveBeenCalledWith('json', expect.stringMatching(/\.json$/));
+    expect(onHydrateSnapshotForExport).toHaveBeenCalledTimes(1);
+  });
+
+  it('runs the sync-outbox, wipe and factory resets only after the exact phrase', async () => {
+    const {
+      onClearLocalSyncAndReminderState,
+      onClearAllRecords,
+      onRestoreFactoryDefaults,
+    } = renderConsole();
+    openEverything();
+
+    fireEvent.click(screen.getByRole('button', { name: /Arm Destructive Controls/i }));
+    expect(screen.getAllByText(/Safety Armed/i).length).toBeGreaterThan(0);
+
+    fireEvent.change(screen.getByPlaceholderText('RESET SYNC'), {
+      target: { value: 'reset sync' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Reset Sync Outbox' }));
+    await waitFor(() => expect(onClearLocalSyncAndReminderState).toHaveBeenCalledTimes(1));
+    expect(
+      screen.getByText(/Cleared local delta sync outbox queue, conflict log, and reminder snooze/)
+    ).toBeTruthy();
+    expect(portState.logDiagnosticEvent).toHaveBeenCalledWith(
+      expect.objectContaining({ level: 'warn', category: 'storage' })
+    );
+
+    fireEvent.change(screen.getByPlaceholderText('WIPE RECORDS'), {
+      target: { value: 'WIPE RECORDS' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Wipe All Records' }));
+    await waitFor(() => expect(onClearAllRecords).toHaveBeenCalledTimes(1));
+    expect(
+      screen.getByText('All animal, breeding, cage, task, care log, and show records cleared.')
+    ).toBeTruthy();
+
+    fireEvent.change(screen.getByPlaceholderText('FACTORY RESET'), {
+      target: { value: 'FACTORY RESET' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Factory Reset App' }));
+    await waitFor(() => expect(onRestoreFactoryDefaults).toHaveBeenCalledTimes(1));
+    expect(
+      screen.getByText('App restored to factory defaults and sample herds reloaded.')
+    ).toBeTruthy();
+  });
+
+  it('shows the thrown message when a reset fails and leaves the phrase gate closed', async () => {
+    renderConsole({
+      onClearAllRecords: vi.fn(async () => {
+        throw new Error('SQLite handle is locked by another tab.');
+      }),
+    });
+    openEverything();
+
+    fireEvent.click(screen.getByRole('button', { name: /Arm Destructive Controls/i }));
+    fireEvent.change(screen.getByPlaceholderText('WIPE RECORDS'), {
+      target: { value: 'WIPE RECORDS' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Wipe All Records' }));
+    await waitFor(() =>
+      expect(screen.getByRole('alert').textContent).toMatch(
+        /SQLite handle is locked by another tab/
+      )
+    );
+    expect((screen.getByPlaceholderText('WIPE RECORDS') as HTMLInputElement).value).toBe(
+      'WIPE RECORDS'
+    );
+  });
+});

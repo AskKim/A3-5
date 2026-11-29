@@ -5,10 +5,10 @@
  * PART 1 — FOR HUMANS: The fast entry screen for working down a row of cages: step through animals in order and log chores without leaving the screen.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * "Barn Bench" Fast Sequential Batch Entry Screen (`src/components/BenchScreen.tsx`).
+ * "Bench" Fast Sequential Batch Entry Screen (`src/components/BenchScreen.tsx`).
  *
  * Tap-friendly, cage-row-walkable chore sheet strictly isolated to the active species.
- * Lets breeders walk down a physical barn row logging weights, body condition scores (BCS),
+ * Lets breeders walk down a physical workspace row logging weights, body condition scores (BCS),
  * nail trims / hoof grooming, cage moves (with live capacity checks), and quick notes
  * with automatic advance and zero modal switching.
  */
@@ -316,7 +316,7 @@ export function BenchScreen({
     const currentAnimalName = activeRow.animal.name;
 
     // Precompute next target animal BEFORE commit so a cage move re-sorting the queue
-    // still advances smoothly to the next expected animal in the barn row.
+    // still advances smoothly to the next expected animal in the workspace row.
     const projectedLoggedIds = new Set<string>(Object.keys(loggedSessionMap));
     projectedLoggedIds.add(currentAnimalId);
     const nextIndex = findNextBenchIndex({
@@ -389,12 +389,12 @@ export function BenchScreen({
                 <span>{speciesProfile.name} Hub</span>
               </button>
               <span className="text-[11px] font-mono uppercase tracking-wide px-2 py-0.5 rounded-md bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] font-semibold">
-                Fast Sequential Entry
+                Quick Updates
               </span>
             </div>
             <h1 className="font-display text-xl sm:text-2xl font-semibold flex items-center gap-2">
               <ClipboardCheck className="w-5 h-5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-              <span>{speciesProfile.name} Barn Bench</span>
+              <span>Bench · {speciesProfile.name}</span>
             </h1>
             <p className="text-xs text-[var(--workspace-muted)]">
               Walk down each cage row and log weights, body condition scores, nail trims, or cage moves with auto-advance.
@@ -439,7 +439,7 @@ export function BenchScreen({
               htmlFor={`${baseId}-section-filter`}
               className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
             >
-              Barn Row / Section
+              Row / Section
             </label>
             <select
               id={`${baseId}-section-filter`}
@@ -550,7 +550,7 @@ export function BenchScreen({
             aria-valuenow={progressPercent}
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-label="Barn Bench session completion"
+            aria-label="Bench session completion"
             className="h-2 w-full rounded-full bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] overflow-hidden"
           >
             <div

@@ -318,7 +318,11 @@ if (!fs.existsSync(BUDGET)) {
   ceiling('precache entries', measured.precacheEntries, budget.precacheEntries, '');
   ceiling('precache size', measured.precacheKiB, budget.precacheKiB, 'KiB');
   ceiling('data chunk size', measured.dataChunkKiB ?? 0, budget.dataChunkKiB ?? 0, 'KiB');
-  ceiling('data precache size', measured.dataPrecacheKiB ?? 0, budget.dataPrecacheKiB ?? 0, 'KiB');
+  // A data chunk that is precached gets its own cache ceiling; one cached on first use (the
+  // registry, since IMP-243) has nothing to cap here and must not carry a stale budget.
+  if ((measured.dataPrecacheKiB ?? 0) > 0) {
+    ceiling('data precache size', measured.dataPrecacheKiB ?? 0, budget.dataPrecacheKiB ?? 0, 'KiB');
+  }
   if (dataChunkNames.length === 0) {
     budgetFailures.push(
       'no data chunks declared — the registry prose chunk would count as code and every ledger entry would need a budget raise'
