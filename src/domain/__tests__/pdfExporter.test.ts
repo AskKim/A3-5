@@ -82,7 +82,7 @@ describe('ARBA lbs.oz dot notation, pedigree orientation/logo, and offline PDF e
 
     expect(portraitHtml).toContain('@page { size: letter portrait;');
     expect(portraitHtml).toContain('max-width: 8.5in;');
-    expect(portraitHtml).toContain(`class="barn-logo" src="${logoUrl}"`);
+    expect(portraitHtml).toContain(`class="workspace-logo" src="${logoUrl}"`);
     expect(portraitHtml).toContain('4.12');
     expect(portraitHtml).toContain('10.04');
     expect(portraitHtml).toContain('10.12');
@@ -102,7 +102,7 @@ describe('ARBA lbs.oz dot notation, pedigree orientation/logo, and offline PDF e
       }
     );
     expect(hiddenLogoHtml).toContain('@page { size: letter landscape;');
-    expect(hiddenLogoHtml).not.toContain('class="barn-logo"');
+    expect(hiddenLogoHtml).not.toContain('class="workspace-logo"');
   });
 
   it('builds a valid offline PDF 1.4 binary with exact xref offsets, Portrait/Landscape MediaBox, and JPEG XObjects', () => {

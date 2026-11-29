@@ -884,8 +884,8 @@ export function AnimalEditorModal({
       aria-label={isEditing ? `Edit ${initialAnimal?.name}` : `Register ${speciesProfile.name}`}
       className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4"
     >
-      <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--barn-border)]">
+      <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--workspace-border)]">
           <div>
             <h2 className="font-display text-lg font-semibold">
               {pendingOffloadPrompt
@@ -894,7 +894,7 @@ export function AnimalEditorModal({
                 ? `Edit ${initialAnimal?.name}`
                 : `Add ${speciesProfile.name} Record`}
             </h2>
-            <p className="text-xs text-[var(--barn-muted)]">
+            <p className="text-xs text-[var(--workspace-muted)]">
               Species: {speciesProfile.name} · Parent links restricted to {speciesProfile.name} herd
             </p>
           </div>
@@ -902,7 +902,7 @@ export function AnimalEditorModal({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="min-h-[40px] min-w-[40px] rounded-lg hover:bg-[var(--barn-subtle)] flex items-center justify-center"
+            className="min-h-[40px] min-w-[40px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
           >
             <X className="w-5 h-5" />
           </button>
@@ -910,11 +910,11 @@ export function AnimalEditorModal({
 
         {pendingOffloadPrompt ? (
           <div className="p-6 space-y-4">
-            <div className="p-4 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] space-y-2 text-xs">
-              <div className="font-semibold text-sm text-[var(--barn-ink)]">
+            <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2 text-xs">
+              <div className="font-semibold text-sm text-[var(--workspace-ink)]">
                 Offload full photos &amp; logs to OPFS <code className="font-mono">/archives</code>?
               </div>
-              <p className="text-[var(--barn-muted)] leading-relaxed">
+              <p className="text-[var(--workspace-muted)] leading-relaxed">
                 <strong>{pendingOffloadPrompt.animalName}</strong> was saved as{' '}
                 <strong>{pendingOffloadPrompt.status}</strong>. You can keep its record in the local
                 Archived tab, or compress its full-resolution photos and care logs into an{' '}
@@ -924,25 +924,25 @@ export function AnimalEditorModal({
               </p>
             </div>
 
-            <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs cursor-pointer">
+            <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs cursor-pointer">
               <input
                 type="checkbox"
                 checked={rememberAutoOffload}
                 onChange={(e) => setRememberAutoOffload(e.target.checked)}
-                className="mt-0.5 rounded border-[var(--barn-border)] accent-[var(--barn-sage)]"
+                className="mt-0.5 rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
               />
               <span>
-                <strong className="text-[var(--barn-ink)]">
+                <strong className="text-[var(--workspace-ink)]">
                   Always auto-offload Sold/Deceased records
                 </strong>
-                <span className="block text-[11px] text-[var(--barn-muted)] mt-0.5">
+                <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
                   Automatically archives future Sold or Deceased animals without prompting (can be
                   changed anytime in Import &amp; Settings).
                 </span>
               </span>
             </label>
 
-            <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-[var(--barn-border)]">
+            <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-[var(--workspace-border)]">
               <button
                 type="button"
                 disabled={offloadingNow}
@@ -952,7 +952,7 @@ export function AnimalEditorModal({
                   }
                   onClose();
                 }}
-                className="min-h-[42px] px-4 py-2 rounded-lg border border-[var(--barn-border)] text-xs font-medium hover:bg-[var(--barn-subtle)]"
+                className="min-h-[42px] px-4 py-2 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)]"
               >
                 Keep in Archived Tab
               </button>
@@ -971,7 +971,7 @@ export function AnimalEditorModal({
                     onClose();
                   }
                 }}
-                className="min-h-[42px] px-4 py-2 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold hover:opacity-95 disabled:opacity-50"
+                className="min-h-[42px] px-4 py-2 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 disabled:opacity-50"
               >
                 {offloadingNow ? 'Offloading to /archives...' : 'Offload to OPFS /archives'}
               </button>
@@ -982,11 +982,11 @@ export function AnimalEditorModal({
           {remoteUpdatedWhileOpen && initialAnimal && !concurrentConflict && (
             <div
               role="status"
-              className="p-3 rounded-xl bg-[var(--barn-terracotta-tint)]/75 border border-[var(--barn-terracotta)]/70 flex flex-wrap items-center justify-between gap-2 text-xs"
+              className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)]/75 border border-[var(--workspace-terracotta)]/70 flex flex-wrap items-center justify-between gap-2 text-xs"
             >
               <div className="flex items-start gap-2 min-w-0">
                 <AlertTriangle
-                  className="w-4 h-4 text-[var(--barn-terracotta)] shrink-0 mt-0.5"
+                  className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
                   aria-hidden="true"
                 />
                 <span>
@@ -997,7 +997,7 @@ export function AnimalEditorModal({
               <button
                 type="button"
                 onClick={() => applyLatestRemoteAnimalToForm(initialAnimal)}
-                className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-[11px] font-semibold hover:bg-[var(--barn-subtle)] shrink-0"
+                className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)] shrink-0"
               >
                 Load Latest From Other Tab
               </button>
@@ -1007,7 +1007,7 @@ export function AnimalEditorModal({
             <div className="sm:col-span-2">
               <label
                 htmlFor={`${baseId}-name`}
-                className="block text-xs font-medium text-[var(--barn-muted)] mb-1"
+                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
               >
                 Animal Name *
               </label>
@@ -1018,14 +1018,14 @@ export function AnimalEditorModal({
                 placeholder="e.g. Copper Creek Ruby Rose"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-sm"
+                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
               />
             </div>
 
             <div>
               <label
                 htmlFor={`${baseId}-tattoo`}
-                className="block text-xs font-medium text-[var(--barn-muted)] mb-1"
+                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
               >
                 {idLabels.fieldLabel}
               </label>
@@ -1038,7 +1038,7 @@ export function AnimalEditorModal({
                   setTattoo(e.target.value);
                   setSubmitGuardError(null);
                 }}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-sm font-mono"
+                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono"
               />
             </div>
           </div>
@@ -1046,18 +1046,18 @@ export function AnimalEditorModal({
           {requiresDuplicateOverrideOnCreate && (
             <div
               role="alert"
-              className="p-3.5 rounded-xl bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] space-y-2.5 text-xs"
+              className="p-3.5 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] space-y-2.5 text-xs"
             >
               <div className="flex items-start gap-2">
                 <AlertTriangle
-                  className="w-4 h-4 text-[var(--barn-terracotta)] shrink-0 mt-0.5"
+                  className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
                   aria-hidden="true"
                 />
                 <div className="space-y-1">
-                  <div className="font-semibold text-[var(--barn-ink)]">
+                  <div className="font-semibold text-[var(--workspace-ink)]">
                     Duplicate {idLabels.shortLabel} for Same-Sex {speciesProfile.name}
                   </div>
-                  <p className="text-[var(--barn-ink)]/90">
+                  <p className="text-[var(--workspace-ink)]/90">
                     <span className="font-mono font-semibold">{tattoo.trim()}</span> is already used by{' '}
                     {sameSexTattooCollisions
                       .slice(0, 3)
@@ -1075,7 +1075,7 @@ export function AnimalEditorModal({
               <div className="flex flex-col sm:flex-row sm:items-center gap-2 pt-0.5">
                 <label
                   htmlFor={`${baseId}-dup-override`}
-                  className="text-[11px] font-medium text-[var(--barn-ink)] shrink-0"
+                  className="text-[11px] font-medium text-[var(--workspace-ink)] shrink-0"
                 >
                   To reuse anyway, type <code className="font-mono font-semibold">override</code>:
                 </label>
@@ -1090,10 +1090,10 @@ export function AnimalEditorModal({
                     setDuplicateOverrideInput(e.target.value);
                     setSubmitGuardError(null);
                   }}
-                  className="w-full sm:w-44 min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs font-mono"
+                  className="w-full sm:w-44 min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-mono"
                 />
                 {overrideConfirmed && (
-                  <span className="text-[11px] font-semibold text-[var(--barn-sage)]">
+                  <span className="text-[11px] font-semibold text-[var(--workspace-sage)]">
                     Override confirmed
                   </span>
                 )}
@@ -1102,13 +1102,13 @@ export function AnimalEditorModal({
           )}
 
           {!requiresDuplicateOverrideOnCreate && allSameSpeciesTattooPeers.length > 0 && (
-            <div className="p-2.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-terracotta)]/50 text-xs text-[var(--barn-muted)] flex items-start gap-2">
+            <div className="p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-terracotta)]/50 text-xs text-[var(--workspace-muted)] flex items-start gap-2">
               <AlertTriangle
-                className="w-4 h-4 text-[var(--barn-terracotta)] shrink-0 mt-0.5"
+                className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
                 aria-hidden="true"
               />
               <span>
-                Note: <span className="font-mono text-[var(--barn-ink)]">{tattoo.trim()}</span> also
+                Note: <span className="font-mono text-[var(--workspace-ink)]">{tattoo.trim()}</span> also
                 appears on {allSameSpeciesTattooPeers.length} other {speciesProfile.name.toLowerCase()}{' '}
                 record(s):{' '}
                 {allSameSpeciesTattooPeers
@@ -1122,13 +1122,13 @@ export function AnimalEditorModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <span className="block text-xs font-medium text-[var(--barn-muted)] mb-1">
+              <span className="block text-xs font-medium text-[var(--workspace-muted)] mb-1">
                 Sex{forcedSex ? ` (Locked to ${forcedSex} for pedigree slot)` : ''}
               </span>
               <div
                 role="group"
                 aria-label="Sex"
-                className="grid grid-cols-3 gap-1.5 p-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                className="grid grid-cols-3 gap-1.5 p-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
               >
                 {(
                   [
@@ -1150,10 +1150,10 @@ export function AnimalEditorModal({
                       }}
                       className={`min-h-[36px] px-2.5 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
                         sex === val
-                          ? 'bg-[var(--barn-accent-fill)] text-[var(--barn-accent-on-fill)]'
+                          ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
                           : lockedOut
                           ? 'opacity-40 cursor-not-allowed'
-                          : 'hover:bg-[var(--barn-subtle)]'
+                          : 'hover:bg-[var(--workspace-subtle)]'
                       }`}
                     >
                       {label}
@@ -1162,7 +1162,7 @@ export function AnimalEditorModal({
                 })}
               </div>
               {sexChangeMismatchError && (
-                <p role="alert" className="text-[11px] text-[var(--barn-danger)] font-medium mt-1">
+                <p role="alert" className="text-[11px] text-[var(--workspace-danger)] font-medium mt-1">
                   {sexChangeMismatchError}
                 </p>
               )}
@@ -1171,7 +1171,7 @@ export function AnimalEditorModal({
             <div>
               <label
                 htmlFor={`${baseId}-status`}
-                className="block text-xs font-medium text-[var(--barn-muted)] mb-1"
+                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
               >
                 Herd Status
               </label>
@@ -1194,7 +1194,7 @@ export function AnimalEditorModal({
                     setDeceasedDateIso(todayDateIso());
                   }
                 }}
-                className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-sm"
+                className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
               >
                 {ANIMAL_STATUSES.map((st) => (
                   <option key={st} value={st}>
@@ -1207,13 +1207,13 @@ export function AnimalEditorModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
             <div className="sm:col-span-2">
-              <span className="block text-xs font-medium text-[var(--barn-muted)] mb-1">
+              <span className="block text-xs font-medium text-[var(--workspace-muted)] mb-1">
                 Ownership Classification
               </span>
               <div
                 role="group"
                 aria-label="Ownership Classification"
-                className="grid grid-cols-3 gap-1.5 p-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                className="grid grid-cols-3 gap-1.5 p-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
               >
                 {OWNERSHIP_TYPES.map((opt) => (
                   <button
@@ -1223,8 +1223,8 @@ export function AnimalEditorModal({
                     onClick={() => setOwnershipType(opt.value)}
                     className={`min-h-[36px] px-2 py-1 rounded-md text-xs font-medium transition-colors truncate ${
                       ownershipType === opt.value
-                        ? 'bg-[var(--barn-accent-fill)] text-[var(--barn-accent-on-fill)]'
-                        : 'hover:bg-[var(--barn-subtle)]'
+                        ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
+                        : 'hover:bg-[var(--workspace-subtle)]'
                     }`}
                   >
                     {opt.value === 'Owned'
@@ -1240,7 +1240,7 @@ export function AnimalEditorModal({
             <div>
               <label
                 htmlFor={`${baseId}-purchase-cost`}
-                className="block text-xs font-medium text-[var(--barn-muted)] mb-1"
+                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
               >
                 Acquisition Cost ({resolvedCurrency}, opt.)
               </label>
@@ -1252,19 +1252,19 @@ export function AnimalEditorModal({
                 placeholder="0.00"
                 value={purchaseCostInput}
                 onChange={(e) => setPurchaseCostInput(e.target.value)}
-                className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-sm font-mono tabular-nums"
+                className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
               />
             </div>
           </div>
 
           {status === 'Sold' && (
-            <div className="p-3.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] space-y-3">
-              <div className="text-xs font-semibold text-[var(--barn-ink)]">Sold Stock Details</div>
+            <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3">
+              <div className="text-xs font-semibold text-[var(--workspace-ink)]">Sold Stock Details</div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label
                     htmlFor={`${baseId}-sold-date`}
-                    className="block text-xs font-medium text-[var(--barn-muted)] mb-1"
+                    className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
                   >
                     Sold Date
                   </label>
@@ -1273,13 +1273,13 @@ export function AnimalEditorModal({
                     type="date"
                     value={soldDateIso}
                     onChange={(e) => setSoldDateIso(e.target.value)}
-                    className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-sm font-mono"
+                    className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm font-mono"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor={`${baseId}-sale-price`}
-                    className="block text-xs font-medium text-[var(--barn-muted)] mb-1"
+                    className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
                   >
                     Sale Price ({resolvedCurrency})
                   </label>
@@ -1291,13 +1291,13 @@ export function AnimalEditorModal({
                     placeholder="0.00"
                     value={salePriceInput}
                     onChange={(e) => setSalePriceInput(e.target.value)}
-                    className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-sm font-mono tabular-nums"
+                    className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor={`${baseId}-buyer-name`}
-                    className="block text-xs font-medium text-[var(--barn-muted)] mb-1"
+                    className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
                   >
                     Buyer Name
                   </label>
@@ -1307,7 +1307,7 @@ export function AnimalEditorModal({
                     placeholder="Buyer / Farm name"
                     value={buyerName}
                     onChange={(e) => setBuyerName(e.target.value)}
-                    className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-sm"
+                    className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm"
                   />
                 </div>
               </div>
@@ -1315,15 +1315,15 @@ export function AnimalEditorModal({
           )}
 
           {status === 'Deceased' && (
-            <div className="p-3.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] space-y-3">
-              <div className="text-xs font-semibold text-[var(--barn-ink)]">
+            <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3">
+              <div className="text-xs font-semibold text-[var(--workspace-ink)]">
                 Mortality / Loss Details
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label
                     htmlFor={`${baseId}-deceased-date`}
-                    className="block text-xs font-medium text-[var(--barn-muted)] mb-1"
+                    className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
                   >
                     Date Deceased
                   </label>
@@ -1332,13 +1332,13 @@ export function AnimalEditorModal({
                     type="date"
                     value={deceasedDateIso}
                     onChange={(e) => setDeceasedDateIso(e.target.value)}
-                    className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-sm font-mono"
+                    className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm font-mono"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor={`${baseId}-death-cause`}
-                    className="block text-xs font-medium text-[var(--barn-muted)] mb-1"
+                    className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
                   >
                     Cause / Category
                   </label>
@@ -1349,7 +1349,7 @@ export function AnimalEditorModal({
                     placeholder="e.g. Illness, Predator, Birth Complication"
                     value={deathCause}
                     onChange={(e) => setDeathCause(e.target.value)}
-                    className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-sm"
+                    className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm"
                   />
                   <datalist id="death-cause-suggestions">
                     <option value="Illness" />
@@ -1366,7 +1366,7 @@ export function AnimalEditorModal({
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs cursor-pointer">
+            <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs cursor-pointer">
               <input
                 type="checkbox"
                 checked={archived}
@@ -1376,13 +1376,13 @@ export function AnimalEditorModal({
                   if (checked) setForSale(false);
                   setPendingCapacityWarning(null);
                 }}
-                className="mt-0.5 rounded border-[var(--barn-border)] accent-[var(--barn-sage)]"
+                className="mt-0.5 rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
               />
               <span>
-                <strong className="text-[var(--barn-ink)]">
+                <strong className="text-[var(--workspace-ink)]">
                   Archived / Non-Active (Retain for Pedigrees Only)
                 </strong>
-                <span className="block text-[11px] text-[var(--barn-muted)] mt-0.5">
+                <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
                   Moves this animal out of the active herd and active barn chores while keeping its
                   lineage available when linking pedigrees.
                 </span>
@@ -1392,22 +1392,22 @@ export function AnimalEditorModal({
             <label
               className={`flex items-start gap-2.5 p-3 rounded-xl border text-xs cursor-pointer transition-colors ${
                 needsAttention
-                  ? 'bg-[var(--barn-terracotta-tint)] border-[var(--barn-terracotta)]'
-                  : 'bg-[var(--barn-canvas)] border-[var(--barn-border)]'
+                  ? 'bg-[var(--workspace-terracotta-tint)] border-[var(--workspace-terracotta)]'
+                  : 'bg-[var(--workspace-canvas)] border-[var(--workspace-border)]'
               }`}
             >
               <input
                 type="checkbox"
                 checked={needsAttention}
                 onChange={(e) => setNeedsAttention(e.target.checked)}
-                className="mt-0.5 rounded border-[var(--barn-border)] accent-[var(--barn-terracotta)]"
+                className="mt-0.5 rounded border-[var(--workspace-border)] accent-[var(--workspace-terracotta)]"
               />
               <span>
-                <strong className="text-[var(--barn-ink)] inline-flex items-center gap-1">
-                  <AlertCircle className="w-3.5 h-3.5 text-[var(--barn-terracotta)]" aria-hidden="true" />
+                <strong className="text-[var(--workspace-ink)] inline-flex items-center gap-1">
+                  <AlertCircle className="w-3.5 h-3.5 text-[var(--workspace-terracotta)]" aria-hidden="true" />
                   Needs Attention (Review / Complete Record)
                 </strong>
-                <span className="block text-[11px] text-[var(--barn-muted)] mt-0.5">
+                <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
                   Shows a reminder on Home &amp; Species Hub until details ({idLabels.shortLabel.toLowerCase()}, pedigree, breed)
                   are finished. Uncheck once resolved.
                 </span>
@@ -1423,8 +1423,8 @@ export function AnimalEditorModal({
               <div
                 className={`rounded-xl border p-3.5 space-y-3 text-xs transition-colors ${
                   forSale
-                    ? 'bg-[var(--barn-sage-tint)]/45 border-[var(--barn-sage)]'
-                    : 'bg-[var(--barn-canvas)] border-[var(--barn-border)]'
+                    ? 'bg-[var(--workspace-sage-tint)]/45 border-[var(--workspace-sage)]'
+                    : 'bg-[var(--workspace-canvas)] border-[var(--workspace-border)]'
                 }`}
               >
                 <label className="flex items-start gap-2.5 cursor-pointer">
@@ -1432,13 +1432,13 @@ export function AnimalEditorModal({
                     type="checkbox"
                     checked={forSale}
                     onChange={(e) => setForSale(e.target.checked)}
-                    className="mt-0.5 rounded border-[var(--barn-border)] accent-[var(--barn-sage)]"
+                    className="mt-0.5 rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
                   />
                   <span>
-                    <strong className="text-[var(--barn-ink)]">
+                    <strong className="text-[var(--workspace-ink)]">
                       Mark Available For Sale (Include in Breeder Showcase Catalog)
                     </strong>
-                    <span className="block text-[11px] text-[var(--barn-muted)] mt-0.5">
+                    <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
                       Lists this animal with photo, asking price, and summarized pedigree in your
                       zero-server For-Sale Showcase HTML &amp; printable buyer stock sheet.
                     </span>
@@ -1450,10 +1450,10 @@ export function AnimalEditorModal({
                     {activeWithdrawal?.isActive && (
                       <div
                         role="status"
-                        className="p-2.5 rounded-lg bg-[var(--barn-terracotta-tint)]/75 border border-[var(--barn-terracotta)]/70 flex items-start gap-2 text-[11px]"
+                        className="p-2.5 rounded-lg bg-[var(--workspace-terracotta-tint)]/75 border border-[var(--workspace-terracotta)]/70 flex items-start gap-2 text-[11px]"
                       >
                         <ShieldAlert
-                          className="w-3.5 h-3.5 text-[var(--barn-terracotta)] mt-0.5 shrink-0"
+                          className="w-3.5 h-3.5 text-[var(--workspace-terracotta)] mt-0.5 shrink-0"
                           aria-hidden="true"
                         />
                         <span>
@@ -1467,7 +1467,7 @@ export function AnimalEditorModal({
                       <div>
                         <label
                           htmlFor={`${baseId}-asking-price`}
-                          className="block text-xs font-medium text-[var(--barn-muted)] mb-1"
+                          className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
                         >
                           Asking Price ({resolvedCurrency}, opt.)
                         </label>
@@ -1479,13 +1479,13 @@ export function AnimalEditorModal({
                           placeholder="Leave blank for Inquire"
                           value={askingPriceInput}
                           onChange={(e) => setAskingPriceInput(e.target.value)}
-                          className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-sm font-mono tabular-nums"
+                          className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
                         />
                       </div>
                       <div className="sm:col-span-2">
                         <label
                           htmlFor={`${baseId}-sale-notes`}
-                          className="block text-xs font-medium text-[var(--barn-muted)] mb-1"
+                          className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
                         >
                           Buyer / Showcase Description (opt.)
                         </label>
@@ -1495,7 +1495,7 @@ export function AnimalEditorModal({
                           placeholder="e.g. Show prospect, sweet temperament, ready for pickup after weaning"
                           value={saleNotes}
                           onChange={(e) => setSaleNotes(e.target.value)}
-                          className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-sm"
+                          className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm"
                         />
                       </div>
                     </div>
@@ -1504,7 +1504,7 @@ export function AnimalEditorModal({
               </div>
             )}
 
-          <div className="rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] p-3 space-y-3 text-xs">
+          <div className="rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] p-3 space-y-3 text-xs">
             <label className="flex items-start gap-2.5 cursor-pointer">
               <input
                 type="checkbox"
@@ -1517,13 +1517,13 @@ export function AnimalEditorModal({
                     setCullDateIso(todayDateIso());
                   }
                 }}
-                className="mt-0.5 rounded border-[var(--barn-border)] accent-[var(--barn-terracotta)]"
+                className="mt-0.5 rounded border-[var(--workspace-border)] accent-[var(--workspace-terracotta)]"
               />
               <span>
-                <strong className="text-[var(--barn-ink)]">
+                <strong className="text-[var(--workspace-ink)]">
                   Flagged for Cull / Breeding Removal
                 </strong>
-                <span className="block text-[11px] text-[var(--barn-muted)] mt-0.5">
+                <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
                   Marks this animal for the Cull Decision Report with optional date and reason.
                 </span>
               </span>
@@ -1534,7 +1534,7 @@ export function AnimalEditorModal({
                 <div>
                   <label
                     htmlFor={`${baseId}-cull-date`}
-                    className="block text-xs font-medium text-[var(--barn-muted)] mb-1"
+                    className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
                   >
                     Cull / Decision Date
                   </label>
@@ -1543,13 +1543,13 @@ export function AnimalEditorModal({
                     type="date"
                     value={cullDateIso}
                     onChange={(e) => setCullDateIso(e.target.value)}
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-sm font-mono"
+                    className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm font-mono"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor={`${baseId}-cull-reason`}
-                    className="block text-xs font-medium text-[var(--barn-muted)] mb-1"
+                    className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
                   >
                     Cull Reason
                   </label>
@@ -1560,7 +1560,7 @@ export function AnimalEditorModal({
                     placeholder="e.g. Conformation, Low Production, Disposition"
                     value={cullReason}
                     onChange={(e) => setCullReason(e.target.value)}
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-sm"
+                    className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm"
                   />
                   <datalist id="cull-reason-suggestions">
                     <option value="Conformation" />
@@ -1579,7 +1579,7 @@ export function AnimalEditorModal({
             <div className="sm:col-span-2">
               <label
                 htmlFor={`${baseId}-breed`}
-                className="block text-xs font-medium text-[var(--barn-muted)] mb-1"
+                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
               >
                 Breed
               </label>
@@ -1589,7 +1589,7 @@ export function AnimalEditorModal({
                 list="breed-suggestions"
                 value={breed}
                 onChange={(e) => setBreed(e.target.value)}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-sm"
+                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
               />
               <datalist id="breed-suggestions">
                 {speciesProfile.exampleBreeds.map((b) => (
@@ -1601,7 +1601,7 @@ export function AnimalEditorModal({
             <div>
               <label
                 htmlFor={`${baseId}-variety`}
-                className="block text-xs font-medium text-[var(--barn-muted)] mb-1"
+                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
               >
                 Variety / Color
               </label>
@@ -1611,14 +1611,14 @@ export function AnimalEditorModal({
                 placeholder="e.g. Red"
                 value={variety}
                 onChange={(e) => setVariety(e.target.value)}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-sm"
+                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
               />
             </div>
 
             <div>
               <label
                 htmlFor={`${baseId}-cage`}
-                className="block text-xs font-medium text-[var(--barn-muted)] mb-1"
+                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
               >
                 Cage / Pen Location
               </label>
@@ -1632,7 +1632,7 @@ export function AnimalEditorModal({
                   setCageLocation(e.target.value);
                   setPendingCapacityWarning(null);
                 }}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-sm font-mono"
+                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono"
               />
               <datalist id="cage-suggestions">
                 {speciesCages.map((c) => {
@@ -1648,10 +1648,10 @@ export function AnimalEditorModal({
                 <div
                   className={`mt-1 text-[11px] font-mono tabular-nums flex items-center gap-1 ${
                     liveCageCapacityWarning?.wouldExceed || matchedCageEval.isOverCapacity
-                      ? 'text-[var(--barn-danger)] font-semibold'
+                      ? 'text-[var(--workspace-danger)] font-semibold'
                       : matchedCageEval.isAtCapacity
-                        ? 'text-[var(--barn-terracotta)] font-medium'
-                        : 'text-[var(--barn-muted)]'
+                        ? 'text-[var(--workspace-terracotta)] font-medium'
+                        : 'text-[var(--workspace-muted)]'
                   }`}
                 >
                   {(liveCageCapacityWarning?.wouldExceed || matchedCageEval.isOverCapacity) && (
@@ -1671,7 +1671,7 @@ export function AnimalEditorModal({
             <div>
               <label
                 htmlFor={`${baseId}-birth-date`}
-                className="block text-xs font-medium text-[var(--barn-muted)] mb-1"
+                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
               >
                 Birth Date
               </label>
@@ -1680,14 +1680,14 @@ export function AnimalEditorModal({
                 type="date"
                 value={birthDateIso}
                 onChange={(e) => setBirthDateIso(e.target.value)}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-sm font-mono"
+                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono"
               />
             </div>
 
             <div>
               <label
                 htmlFor={`${baseId}-weight`}
-                className="block text-xs font-medium text-[var(--barn-muted)] mb-1"
+                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
               >
                 Weight ({weightMeta.unitLabel})
               </label>
@@ -1699,14 +1699,14 @@ export function AnimalEditorModal({
                 placeholder={weightMeta.placeholder}
                 value={weightInput}
                 onChange={(e) => setWeightInput(e.target.value)}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-sm font-mono tabular-nums"
+                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
               />
             </div>
 
             <div>
               <label
                 htmlFor={`${baseId}-legs`}
-                className="block text-xs font-medium text-[var(--barn-muted)] mb-1"
+                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
               >
                 Show Legs Won
               </label>
@@ -1717,17 +1717,17 @@ export function AnimalEditorModal({
                 max="99"
                 value={legsCount}
                 onChange={(e) => setLegsCount(e.target.value)}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-sm font-mono tabular-nums"
+                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
               />
             </div>
           </div>
 
-          <div className="border-t border-[var(--barn-border)] pt-4 space-y-3">
+          <div className="border-t border-[var(--workspace-border)] pt-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 <label
                   htmlFor={`${baseId}-genotype`}
-                  className="text-xs font-medium text-[var(--barn-muted)]"
+                  className="text-xs font-medium text-[var(--workspace-muted)]"
                 >
                   {speciesGeneticsSpec
                     ? `${speciesProfile.name} Coat Color Genotype Loci (${speciesGeneticsSpec.loci.map((l) => l.locus).join(', ')})`
@@ -1740,7 +1740,7 @@ export function AnimalEditorModal({
                   aria-label={`Apply ${speciesProfile.name} variety genotype preset`}
                   value=""
                   onChange={(e) => handleSelectVarietyPreset(e.target.value)}
-                  className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                  className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                 >
                   <option value="">
                     Conservative baseline from {speciesProfile.name} variety...
@@ -1755,15 +1755,15 @@ export function AnimalEditorModal({
             </div>
 
             {stagedPreset && (
-              <div className="p-3.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-sage)] space-y-2.5 text-xs">
+              <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-sage)] space-y-2.5 text-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <div className="font-semibold text-[var(--barn-ink)]">
+                    <div className="font-semibold text-[var(--workspace-ink)]">
                       Verify Optional Modifiers for &ldquo;{stagedPreset.variety}&rdquo;
                     </div>
-                    <div className="text-[11px] text-[var(--barn-muted)]">
+                    <div className="text-[11px] text-[var(--workspace-muted)]">
                       Conservative baseline:{' '}
-                      <code className="font-mono text-[var(--barn-ink)]">
+                      <code className="font-mono text-[var(--workspace-ink)]">
                         {buildPresetGenotypeWithConfirmations(
                           stagedPreset,
                           Object.entries(stagedPresetChecks)
@@ -1778,7 +1778,7 @@ export function AnimalEditorModal({
                 {(stagedPreset.optionalConfirmations || []).map((opt) => (
                   <label
                     key={opt.locus}
-                    className="flex items-start gap-2.5 p-2 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] cursor-pointer"
+                    className="flex items-start gap-2.5 p-2 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] cursor-pointer"
                   >
                     <input
                       type="checkbox"
@@ -1789,18 +1789,18 @@ export function AnimalEditorModal({
                           [opt.locus]: e.target.checked,
                         }))
                       }
-                      className="mt-0.5 rounded border-[var(--barn-border)] accent-[var(--barn-sage)]"
+                      className="mt-0.5 rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
                     />
                     <span>
-                      <strong className="text-[var(--barn-ink)]">{opt.label}</strong>
-                      <span className="block text-[11px] text-[var(--barn-muted)] mt-0.5">
+                      <strong className="text-[var(--workspace-ink)]">{opt.label}</strong>
+                      <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
                         {opt.explanation}
                       </span>
                     </span>
                   </label>
                 ))}
                 {stagedPreset.note && (
-                  <p className="text-[11px] text-[var(--barn-muted)]">{stagedPreset.note}</p>
+                  <p className="text-[11px] text-[var(--workspace-muted)]">{stagedPreset.note}</p>
                 )}
                 <div className="flex justify-end gap-2">
                   <button
@@ -1809,14 +1809,14 @@ export function AnimalEditorModal({
                       setStagedPreset(null);
                       setStagedPresetChecks({});
                     }}
-                    className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--barn-border)] text-xs"
+                    className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] text-xs"
                   >
                     Cancel
                   </button>
                   <button
                     type="button"
                     onClick={handleApplyStagedPreset}
-                    className="min-h-[34px] px-3.5 py-1 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold"
+                    className="min-h-[34px] px-3.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold"
                   >
                     Apply Preset
                   </button>
@@ -1835,14 +1835,14 @@ export function AnimalEditorModal({
                 }
                 value={genotypeRaw}
                 onChange={(e) => setGenotypeRaw(e.target.value)}
-                className="flex-1 min-h-[42px] px-3 py-2 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-sm font-mono"
+                className="flex-1 min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono"
               />
               {speciesGeneticsSpec && (
                 <button
                   type="button"
                   onClick={() => setShowLocusBuilder((v) => !v)}
                   aria-expanded={showLocusBuilder}
-                  className="min-h-[42px] px-3.5 py-2 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)] text-xs font-medium whitespace-nowrap shrink-0"
+                  className="min-h-[42px] px-3.5 py-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium whitespace-nowrap shrink-0"
                 >
                   {showLocusBuilder
                     ? 'Hide Locus Builder'
@@ -1852,16 +1852,16 @@ export function AnimalEditorModal({
             </div>
 
             {speciesGeneticsSpec && showLocusBuilder && (
-              <div className="p-3.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] space-y-3">
+              <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="font-semibold text-[var(--barn-ink)]">
+                  <span className="font-semibold text-[var(--workspace-ink)]">
                     {speciesProfile.name} Locus Allele Builder
                   </span>
                   {genotypeRaw.trim() && (
                     <button
                       type="button"
                       onClick={() => setGenotypeRaw('')}
-                      className="text-[11px] text-[var(--barn-muted)] hover:text-[var(--barn-ink)] underline"
+                      className="text-[11px] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] underline"
                     >
                       Clear all loci
                     </button>
@@ -1886,14 +1886,14 @@ export function AnimalEditorModal({
                     return (
                       <div
                         key={locusDef.locus}
-                        className="p-2.5 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] space-y-1.5"
+                        className="p-2.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-1.5"
                       >
                         <div className="flex items-center justify-between gap-1.5">
-                          <span className="text-xs font-semibold text-[var(--barn-ink)] truncate">
+                          <span className="text-xs font-semibold text-[var(--workspace-ink)] truncate">
                             <span className="font-mono">{locusDef.locus}</span> · {locusDef.name}
                           </span>
                           {modeNote && (
-                            <span className="text-[10px] text-[var(--barn-muted)] shrink-0">
+                            <span className="text-[10px] text-[var(--workspace-muted)] shrink-0">
                               {modeNote}
                             </span>
                           )}
@@ -1914,7 +1914,7 @@ export function AnimalEditorModal({
                                 )
                               )
                             }
-                            className="flex-1 min-h-[34px] px-2 py-1 rounded-md bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs font-mono"
+                            className="flex-1 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono"
                           >
                             <option value="_">_ (Unverified)</option>
                             {locusDef.alleles.map((al) => (
@@ -1924,7 +1924,7 @@ export function AnimalEditorModal({
                             ))}
                           </select>
                           {isXLinkedMale ? (
-                            <span className="min-h-[34px] px-2.5 py-1 rounded-md bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs font-mono text-[var(--barn-muted)] inline-flex items-center">
+                            <span className="min-h-[34px] px-2.5 py-1 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono text-[var(--workspace-muted)] inline-flex items-center">
                               Y
                             </span>
                           ) : (
@@ -1943,7 +1943,7 @@ export function AnimalEditorModal({
                                   )
                                 )
                               }
-                              className="flex-1 min-h-[34px] px-2 py-1 rounded-md bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs font-mono"
+                              className="flex-1 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono"
                             >
                               <option value="_">_ (Unverified)</option>
                               {locusDef.alleles.map((al) => (
@@ -1954,7 +1954,7 @@ export function AnimalEditorModal({
                             </select>
                           )}
                         </div>
-                        <p className="text-[10px] text-[var(--barn-muted)] leading-snug">
+                        <p className="text-[10px] text-[var(--workspace-muted)] leading-snug">
                           {locusDef.description}
                         </p>
                       </div>
@@ -1965,7 +1965,7 @@ export function AnimalEditorModal({
             )}
 
             {!speciesGeneticsSpec && (
-              <p className="text-[11px] text-[var(--barn-muted)]">
+              <p className="text-[11px] text-[var(--workspace-muted)]">
                 Custom species stores genotypes as plain-text breeder notes without Rabbit locus assumptions.
               </p>
             )}
@@ -1975,7 +1975,7 @@ export function AnimalEditorModal({
                 <div>
                   <label
                     htmlFor="editor-rufus-select"
-                    className="block text-xs font-medium text-[var(--barn-muted)] mb-1"
+                    className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
                   >
                     Rufus Intensity (Polygenic Pigment Richness)
                   </label>
@@ -1983,7 +1983,7 @@ export function AnimalEditorModal({
                     id="editor-rufus-select"
                     value={rufusLevel}
                     onChange={(e) => setRufusLevel(normalizeRufusLevel(e.target.value))}
-                    className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-sm"
+                    className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
                   >
                     {RUFUS_LEVEL_OPTIONS.map((opt) => (
                       <option key={opt.value || 'none'} value={opt.value}>
@@ -1993,7 +1993,7 @@ export function AnimalEditorModal({
                   </select>
                 </div>
                 <div className="flex items-end">
-                  <p className="text-[11px] text-[var(--barn-muted)] pb-1">
+                  <p className="text-[11px] text-[var(--workspace-muted)] pb-1">
                     Tracked separately from Mendelian Wide-Band (<code className="font-mono">W / w</code>): rich Reds can have High Rufus without being proven{' '}
                     <code className="font-mono">ww</code>.
                   </p>
@@ -2003,10 +2003,10 @@ export function AnimalEditorModal({
 
             <div className="pt-2 space-y-3">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <span className="text-xs font-medium text-[var(--barn-muted)]">
+                <span className="text-xs font-medium text-[var(--workspace-muted)]">
                   Hidden Genetic Traits, Carrier Disclosures &amp; Branch Clearances
                 </span>
-                <span className="text-[11px] text-[var(--barn-muted)]">
+                <span className="text-[11px] text-[var(--workspace-muted)]">
                   Displayed compactly on this animal&apos;s and descendants&apos; pedigrees
                 </span>
               </div>
@@ -2065,16 +2065,16 @@ export function AnimalEditorModal({
                 />
 
                 {clearedCarrierOf.length > 0 && (
-                  <div className="space-y-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] p-3">
-                    <div className="text-[11px] font-medium text-[var(--barn-muted)]">
+                  <div className="space-y-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] p-3">
+                    <div className="text-[11px] font-medium text-[var(--workspace-muted)]">
                       Clearance Verification Details
                     </div>
                     {clearedCarrierOf.map((rec) => (
                       <div
                         key={rec.trait}
-                        className="flex flex-wrap items-center justify-between gap-2 text-xs py-1 border-b last:border-b-0 border-[var(--barn-border)]/60"
+                        className="flex flex-wrap items-center justify-between gap-2 text-xs py-1 border-b last:border-b-0 border-[var(--workspace-border)]/60"
                       >
-                        <span className="font-medium text-[var(--barn-ink)]">{rec.trait}</span>
+                        <span className="font-medium text-[var(--workspace-ink)]">{rec.trait}</span>
                         <div className="flex items-center gap-2">
                           <select
                             aria-label={`Proof type for ${rec.trait}`}
@@ -2084,7 +2084,7 @@ export function AnimalEditorModal({
                                 proofType: e.target.value as ClearedCarrierProofType,
                               })
                             }
-                            className="min-h-[34px] px-2 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs"
+                            className="min-h-[34px] px-2 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
                           >
                             {Object.entries(CLEARED_CARRIER_PROOF_LABELS).map(([k, lbl]) => (
                               <option key={k} value={k}>
@@ -2093,7 +2093,7 @@ export function AnimalEditorModal({
                             ))}
                           </select>
                           {rec.proofType === 'test_bred' && (
-                            <label className="inline-flex items-center gap-1 text-[11px] text-[var(--barn-muted)]">
+                            <label className="inline-flex items-center gap-1 text-[11px] text-[var(--workspace-muted)]">
                               <span>Matings:</span>
                               <input
                                 type="number"
@@ -2106,7 +2106,7 @@ export function AnimalEditorModal({
                                     testBreedingCount: Math.max(1, Number(e.target.value) || 1),
                                   })
                                 }
-                                className="w-14 min-h-[34px] px-2 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] font-mono tabular-nums text-xs"
+                                className="w-14 min-h-[34px] px-2 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono tabular-nums text-xs"
                               />
                             </label>
                           )}
@@ -2117,7 +2117,7 @@ export function AnimalEditorModal({
                 )}
 
                 {liveHomozygousClearances.length > 0 && (
-                  <p className="text-[11px] text-[var(--barn-sage)]">
+                  <p className="text-[11px] text-[var(--workspace-sage)]">
                     Explicit homozygous genotype loci also clear ancestral alerts automatically:{' '}
                     <span className="font-mono">
                       {liveHomozygousClearances.map((g) => `${g.trait} (${g.pair})`).join(', ')}
@@ -2128,19 +2128,19 @@ export function AnimalEditorModal({
             </div>
           </div>
 
-          <div className="border-t border-[var(--barn-border)] pt-4 space-y-3">
+          <div className="border-t border-[var(--workspace-border)] pt-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-3">
-                <span className="text-xs font-medium text-[var(--barn-muted)]">
+                <span className="text-xs font-medium text-[var(--workspace-muted)]">
                   Lineage Parents ({speciesProfile.name} Only)
                 </span>
                 {archivedParentCount > 0 && (
-                  <label className="inline-flex items-center gap-1.5 text-xs text-[var(--barn-ink)] cursor-pointer select-none">
+                  <label className="inline-flex items-center gap-1.5 text-xs text-[var(--workspace-ink)] cursor-pointer select-none">
                     <input
                       type="checkbox"
                       checked={includeArchivedParents}
                       onChange={(e) => setIncludeArchivedParents(e.target.checked)}
-                      className="rounded border-[var(--barn-border)] accent-[var(--barn-sage)]"
+                      className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
                     />
                     Include Archived ({archivedParentCount})
                   </label>
@@ -2149,7 +2149,7 @@ export function AnimalEditorModal({
               {projectedCoi && (() => {
                 const comp = getPedigreeCompletenessSummary(projectedCoi);
                 return (
-                  <span className="text-xs font-mono tabular-nums text-[var(--barn-sage)]">
+                  <span className="text-xs font-mono tabular-nums text-[var(--workspace-sage)]">
                     Projected COI: {projectedCoi.coiPercent.toFixed(2)}% ({projectedCoi.risk.label}) ·{' '}
                     {comp.known3Gen}/{comp.max3Gen} 3-gen
                     {comp.isIncompleteZeroOutcross ? ' (incomplete pedigree)' : ''}
@@ -2162,7 +2162,7 @@ export function AnimalEditorModal({
               <div>
                 <label
                   htmlFor={`${baseId}-sire`}
-                  className="block text-xs font-medium text-[var(--barn-muted)] mb-1"
+                  className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
                 >
                   Sire ({speciesProfile.maleLabel})
                 </label>
@@ -2181,7 +2181,7 @@ export function AnimalEditorModal({
                     id={`${baseId}-sire`}
                     value={sireId}
                     onChange={(e) => setSireId(e.target.value)}
-                    className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-sm"
+                    className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
                   >
                     <option value="">Unknown / Foundation {speciesProfile.maleLabel}</option>
                     {sireId && !sireCandidates.some((c) => c.id === sireId) && (
@@ -2200,7 +2200,7 @@ export function AnimalEditorModal({
                   </select>
                 )}
                 {hasMismatchedCurrentSire && currentSireObj && (
-                  <p className="text-[11px] text-[var(--barn-terracotta)] font-medium mt-1">
+                  <p className="text-[11px] text-[var(--workspace-terracotta)] font-medium mt-1">
                     Warning: Linked sire &ldquo;{currentSireObj.name}&rdquo; is recorded as{' '}
                     {currentSireObj.sex}. Select a {speciesProfile.maleLabel} or Unknown to resolve.
                   </p>
@@ -2210,7 +2210,7 @@ export function AnimalEditorModal({
               <div>
                 <label
                   htmlFor={`${baseId}-dam`}
-                  className="block text-xs font-medium text-[var(--barn-muted)] mb-1"
+                  className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
                 >
                   Dam ({speciesProfile.femaleLabel})
                 </label>
@@ -2229,7 +2229,7 @@ export function AnimalEditorModal({
                     id={`${baseId}-dam`}
                     value={damId}
                     onChange={(e) => setDamId(e.target.value)}
-                    className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-sm"
+                    className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
                   >
                     <option value="">Unknown / Foundation {speciesProfile.femaleLabel}</option>
                     {damId && !damCandidates.some((c) => c.id === damId) && (
@@ -2248,7 +2248,7 @@ export function AnimalEditorModal({
                   </select>
                 )}
                 {hasMismatchedCurrentDam && currentDamObj && (
-                  <p className="text-[11px] text-[var(--barn-terracotta)] font-medium mt-1">
+                  <p className="text-[11px] text-[var(--workspace-terracotta)] font-medium mt-1">
                     Warning: Linked dam &ldquo;{currentDamObj.name}&rdquo; is recorded as{' '}
                     {currentDamObj.sex}. Select a {speciesProfile.femaleLabel} or Unknown to resolve.
                   </p>
@@ -2261,7 +2261,7 @@ export function AnimalEditorModal({
             <div>
               <label
                 htmlFor={`${baseId}-reg`}
-                className="block text-xs font-medium text-[var(--barn-muted)] mb-1"
+                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
               >
                 Registration #
               </label>
@@ -2270,13 +2270,13 @@ export function AnimalEditorModal({
                 type="text"
                 value={registrationNumber}
                 onChange={(e) => setRegistrationNumber(e.target.value)}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-sm font-mono"
+                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono"
               />
             </div>
             <div>
               <label
                 htmlFor={`${baseId}-gc`}
-                className="block text-xs font-medium text-[var(--barn-muted)] mb-1"
+                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
               >
                 Grand Champion #
               </label>
@@ -2285,13 +2285,13 @@ export function AnimalEditorModal({
                 type="text"
                 value={grandChampionNumber}
                 onChange={(e) => setGrandChampionNumber(e.target.value)}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-sm font-mono"
+                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono"
               />
             </div>
             <div>
               <label
                 htmlFor={`${baseId}-breeder`}
-                className="block text-xs font-medium text-[var(--barn-muted)] mb-1"
+                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
               >
                 Breeder
               </label>
@@ -2300,13 +2300,13 @@ export function AnimalEditorModal({
                 type="text"
                 value={breederName}
                 onChange={(e) => setBreederName(e.target.value)}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-sm"
+                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
               />
             </div>
             <div>
               <label
                 htmlFor={`${baseId}-owner`}
-                className="block text-xs font-medium text-[var(--barn-muted)] mb-1"
+                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
               >
                 Owner
               </label>
@@ -2315,7 +2315,7 @@ export function AnimalEditorModal({
                 type="text"
                 value={ownerName}
                 onChange={(e) => setOwnerName(e.target.value)}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-sm"
+                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
               />
             </div>
           </div>
@@ -2323,7 +2323,7 @@ export function AnimalEditorModal({
           <div>
             <label
               htmlFor={`${baseId}-notes`}
-              className="block text-xs font-medium text-[var(--barn-muted)] mb-1"
+              className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
             >
               Barn Notes
             </label>
@@ -2332,12 +2332,12 @@ export function AnimalEditorModal({
               rows={2}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-sm"
+              className="w-full px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
             />
           </div>
 
           {/* Direct Photo Upload & Compression Strip */}
-          <div className="border-t border-[var(--barn-border)] pt-4 space-y-2.5">
+          <div className="border-t border-[var(--workspace-border)] pt-4 space-y-2.5">
             <input
               ref={photoInputRef}
               type="file"
@@ -2351,11 +2351,11 @@ export function AnimalEditorModal({
             />
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <span className="text-xs font-medium text-[var(--barn-muted)]">
+                <span className="text-xs font-medium text-[var(--workspace-muted)]">
                   Attach Animal Photos (Auto-Optimized to {activePreset.maxDimension}px WebP)
                 </span>
                 {stagedPhotos.length > 0 && (
-                  <div className="text-[11px] font-mono text-[var(--barn-sage)]">
+                  <div className="text-[11px] font-mono text-[var(--workspace-sage)]">
                     Staged {stagedPhotos.length} photo{stagedPhotos.length === 1 ? '' : 's'} ·{' '}
                     {formatByteSizePure(
                       stagedPhotos.reduce((a, b) => a + b.storedBytes, 0)
@@ -2373,7 +2373,7 @@ export function AnimalEditorModal({
                 type="button"
                 disabled={isOptimizingPhotos}
                 onClick={() => photoInputRef.current?.click()}
-                className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--barn-border)] text-xs font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1.5"
+                className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5"
               >
                 <Camera className="w-3.5 h-3.5" aria-hidden="true" />
                 {isOptimizingPhotos ? 'Optimizing...' : '+ Select Photo(s)'}
@@ -2383,7 +2383,7 @@ export function AnimalEditorModal({
             {photoError && (
               <div
                 role="alert"
-                className="p-2.5 rounded-xl bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] text-xs"
+                className="p-2.5 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs"
               >
                 {photoError}
               </div>
@@ -2394,7 +2394,7 @@ export function AnimalEditorModal({
                 {stagedPhotos.map((p, idx) => (
                   <div
                     key={`${p.originalFileName}-${idx}`}
-                    className="relative w-16 h-16 rounded-xl overflow-hidden border border-[var(--barn-border)] shrink-0"
+                    className="relative w-16 h-16 rounded-xl overflow-hidden border border-[var(--workspace-border)] shrink-0"
                   >
                     <img
                       src={p.thumbnailDataUrl}
@@ -2423,19 +2423,19 @@ export function AnimalEditorModal({
               (culled && !initialAnimal?.culled)) && (
               <div
                 role="status"
-                className="p-3 rounded-xl bg-[var(--barn-terracotta-tint)]/75 border border-[var(--barn-terracotta)]/70 flex items-start gap-2.5 text-xs"
+                className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)]/75 border border-[var(--workspace-terracotta)]/70 flex items-start gap-2.5 text-xs"
               >
                 <ShieldAlert
-                  className="w-4 h-4 text-[var(--barn-terracotta)] mt-0.5 shrink-0"
+                  className="w-4 h-4 text-[var(--workspace-terracotta)] mt-0.5 shrink-0"
                   aria-hidden="true"
                 />
                 <div className="space-y-0.5">
-                  <div className="font-semibold text-[var(--barn-ink)] font-mono tabular-nums">
+                  <div className="font-semibold text-[var(--workspace-ink)] font-mono tabular-nums">
                     Active Medication Withdrawal ({activeWithdrawal.countdownLabel} · clears{' '}
                     {formatReadableDate(activeWithdrawal.clearDateIso)})
                   </div>
-                  <p className="text-[var(--barn-muted)]">
-                    Medications: <strong className="text-[var(--barn-ink)]">{activeWithdrawal.medicationSummary}</strong>.
+                  <p className="text-[var(--workspace-muted)]">
+                    Medications: <strong className="text-[var(--workspace-ink)]">{activeWithdrawal.medicationSummary}</strong>.
                     You will be asked to confirm before saving this change.
                   </p>
                 </div>
@@ -2445,18 +2445,18 @@ export function AnimalEditorModal({
           {pendingWithdrawalWarning && (
             <div
               role="alert"
-              className="p-4 rounded-xl bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] space-y-3 text-xs"
+              className="p-4 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] space-y-3 text-xs"
             >
               <div className="flex items-start gap-2.5">
                 <ShieldAlert
-                  className="w-5 h-5 text-[var(--barn-terracotta)] mt-0.5 shrink-0"
+                  className="w-5 h-5 text-[var(--workspace-terracotta)] mt-0.5 shrink-0"
                   aria-hidden="true"
                 />
                 <div className="space-y-1">
-                  <div className="font-semibold text-[var(--barn-ink)]">
+                  <div className="font-semibold text-[var(--workspace-ink)]">
                     {pendingWithdrawalWarning.headline}
                   </div>
-                  <p className="text-[var(--barn-ink)] leading-relaxed">
+                  <p className="text-[var(--workspace-ink)] leading-relaxed">
                     {pendingWithdrawalWarning.detail}
                   </p>
                 </div>
@@ -2466,7 +2466,7 @@ export function AnimalEditorModal({
                   type="button"
                   disabled={submitLock.isSubmitting}
                   onClick={() => setPendingWithdrawalWarning(null)}
-                  className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-xs font-medium hover:bg-[var(--barn-subtle)] disabled:opacity-55"
+                  className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-55"
                 >
                   Keep Editing
                 </button>
@@ -2474,7 +2474,7 @@ export function AnimalEditorModal({
                   type="button"
                   disabled={submitLock.isSubmitting}
                   onClick={() => void checkCapacityThenSave()}
-                  className="min-h-[36px] px-3.5 py-1.5 rounded-lg bg-[var(--barn-accent-fill)] text-[var(--barn-accent-on-fill)] text-xs font-semibold hover:opacity-95 disabled:opacity-55"
+                  className="min-h-[36px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] text-xs font-semibold hover:opacity-95 disabled:opacity-55"
                 >
                   {submitLock.isSubmitting ? 'Saving...' : 'Confirm Withdrawal Hold & Save'}
                 </button>
@@ -2485,18 +2485,18 @@ export function AnimalEditorModal({
           {pendingCapacityWarning && (
             <div
               role="alert"
-              className="p-4 rounded-xl bg-[var(--barn-terracotta-tint)] border border-[var(--barn-danger)] space-y-3 text-xs"
+              className="p-4 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-danger)] space-y-3 text-xs"
             >
               <div className="flex items-start gap-2.5">
                 <AlertTriangle
-                  className="w-5 h-5 text-[var(--barn-danger)] mt-0.5 shrink-0"
+                  className="w-5 h-5 text-[var(--workspace-danger)] mt-0.5 shrink-0"
                   aria-hidden="true"
                 />
                 <div className="space-y-1">
-                  <div className="font-semibold text-[var(--barn-ink)]">
+                  <div className="font-semibold text-[var(--workspace-ink)]">
                     {pendingCapacityWarning.headline}
                   </div>
-                  <p className="text-[var(--barn-ink)] leading-relaxed">
+                  <p className="text-[var(--workspace-ink)] leading-relaxed">
                     {pendingCapacityWarning.detail}
                   </p>
                 </div>
@@ -2506,7 +2506,7 @@ export function AnimalEditorModal({
                   type="button"
                   disabled={submitLock.isSubmitting}
                   onClick={() => setPendingCapacityWarning(null)}
-                  className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-xs font-medium hover:bg-[var(--barn-subtle)] disabled:opacity-55"
+                  className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-55"
                 >
                   Keep Editing
                 </button>
@@ -2514,7 +2514,7 @@ export function AnimalEditorModal({
                   type="button"
                   disabled={submitLock.isSubmitting}
                   onClick={() => void executeSave()}
-                  className="min-h-[36px] px-3.5 py-1.5 rounded-lg bg-[var(--barn-accent-fill)] text-[var(--barn-accent-on-fill)] text-xs font-semibold hover:opacity-95 disabled:opacity-55"
+                  className="min-h-[36px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] text-xs font-semibold hover:opacity-95 disabled:opacity-55"
                 >
                   {submitLock.isSubmitting ? 'Saving...' : 'Confirm Over-Capacity & Save'}
                 </button>
@@ -2525,18 +2525,18 @@ export function AnimalEditorModal({
           {concurrentConflict && (
             <div
               role="alert"
-              className="p-4 rounded-xl bg-[var(--barn-terracotta-tint)] border border-[var(--barn-danger)] space-y-3 text-xs"
+              className="p-4 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-danger)] space-y-3 text-xs"
             >
               <div className="flex items-start gap-2.5">
                 <AlertCircle
-                  className="w-5 h-5 text-[var(--barn-danger)] mt-0.5 shrink-0"
+                  className="w-5 h-5 text-[var(--workspace-danger)] mt-0.5 shrink-0"
                   aria-hidden="true"
                 />
                 <div className="space-y-1">
-                  <div className="font-semibold text-[var(--barn-ink)]">
+                  <div className="font-semibold text-[var(--workspace-ink)]">
                     Concurrent Edit Conflict Detected
                   </div>
-                  <p className="text-[var(--barn-ink)] leading-relaxed">
+                  <p className="text-[var(--workspace-ink)] leading-relaxed">
                     {concurrentConflict.message} Your typed entries have been kept intact.
                     Conflicting field(s):{' '}
                     <strong>
@@ -2551,7 +2551,7 @@ export function AnimalEditorModal({
                   type="button"
                   disabled={submitLock.isSubmitting}
                   onClick={() => applyLatestRemoteAnimalToForm(concurrentConflict.remoteAnimal)}
-                  className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-xs font-medium hover:bg-[var(--barn-subtle)] disabled:opacity-55"
+                  className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-55"
                 >
                   Load Latest From Other Tab
                 </button>
@@ -2559,7 +2559,7 @@ export function AnimalEditorModal({
                   type="button"
                   disabled={submitLock.isSubmitting}
                   onClick={() => void executeSave(true)}
-                  className="min-h-[36px] px-3.5 py-1.5 rounded-lg bg-[var(--barn-danger)] text-[var(--barn-on-danger)] text-xs font-semibold hover:opacity-95 disabled:opacity-55"
+                  className="min-h-[36px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-xs font-semibold hover:opacity-95 disabled:opacity-55"
                 >
                   {submitLock.isSubmitting ? 'Saving...' : 'Overwrite With My Edits'}
                 </button>
@@ -2570,17 +2570,17 @@ export function AnimalEditorModal({
           {submitGuardError && (
             <div
               role="alert"
-              className="p-3 rounded-xl bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] text-xs font-medium text-[var(--barn-ink)]"
+              className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs font-medium text-[var(--workspace-ink)]"
             >
               {submitGuardError}
             </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[var(--barn-border)]">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[var(--workspace-border)]">
             {isEditing && onDelete ? (
               confirmDelete ? (
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-[var(--barn-danger)] font-medium">
+                  <span className="text-xs text-[var(--workspace-danger)] font-medium">
                     Confirm delete?
                   </span>
                   <button
@@ -2592,7 +2592,7 @@ export function AnimalEditorModal({
                         onClose();
                       });
                     }}
-                    className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-danger)] text-[var(--barn-on-danger)] text-xs font-semibold disabled:opacity-55"
+                    className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-xs font-semibold disabled:opacity-55"
                   >
                     {submitLock.isSubmitting ? 'Deleting...' : 'Yes, Delete'}
                   </button>
@@ -2600,7 +2600,7 @@ export function AnimalEditorModal({
                     type="button"
                     disabled={submitLock.isSubmitting}
                     onClick={() => setConfirmDelete(false)}
-                    className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--barn-border)] text-xs disabled:opacity-55"
+                    className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs disabled:opacity-55"
                   >
                     Cancel
                   </button>
@@ -2610,7 +2610,7 @@ export function AnimalEditorModal({
                   type="button"
                   disabled={submitLock.isSubmitting}
                   onClick={() => setConfirmDelete(true)}
-                  className="min-h-[42px] px-4 py-2 rounded-lg border border-[var(--barn-border)] text-xs font-medium text-[var(--barn-danger)] hover:bg-[var(--barn-subtle)] disabled:opacity-55"
+                  className="min-h-[42px] px-4 py-2 rounded-lg border border-[var(--workspace-border)] text-xs font-medium text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] disabled:opacity-55"
                 >
                   Delete Animal
                 </button>
@@ -2624,7 +2624,7 @@ export function AnimalEditorModal({
                 type="button"
                 disabled={submitLock.isSubmitting}
                 onClick={onClose}
-                className="min-h-[42px] px-4 py-2 rounded-lg border border-[var(--barn-border)] text-xs font-medium hover:bg-[var(--barn-subtle)] disabled:opacity-55"
+                className="min-h-[42px] px-4 py-2 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-55"
               >
                 Cancel
               </button>
@@ -2632,7 +2632,7 @@ export function AnimalEditorModal({
                 type="submit"
                 disabled={submitLock.isSubmitting}
                 aria-busy={submitLock.isSubmitting}
-                className="min-h-[42px] px-5 py-2 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold hover:opacity-95 disabled:opacity-60 inline-flex items-center justify-center gap-1.5"
+                className="min-h-[42px] px-5 py-2 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 disabled:opacity-60 inline-flex items-center justify-center gap-1.5"
               >
                 {submitLock.isSubmitting && (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />

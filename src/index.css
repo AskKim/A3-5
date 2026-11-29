@@ -8,59 +8,59 @@
 }
 
 :root {
-  --barn-canvas: #f2e9da;
-  --barn-surface: #faf5eb;
-  --barn-subtle: #e6dac6;
-  --barn-border: #cfc0a8;
-  --barn-ink: #241e18;
-  --barn-muted: #63584a;
-  --barn-sage: #2d5e3f;
-  --barn-on-sage: #fff8f0;
-  --barn-sage-tint: #dcebd9;
-  --barn-accent-fill: #8c3f20;
-  --barn-accent-on-fill: #fff8f0;
-  --barn-terracotta: #a84b28;
-  --barn-terracotta-tint: #f5e1d5;
-  --barn-slate: #366685;
-  --barn-slate-tint: #dde8ef;
-  --barn-danger: #b5382b;
-  --barn-on-danger: #fff8f0;
+  --workspace-canvas: #f2e9da;
+  --workspace-surface: #faf5eb;
+  --workspace-subtle: #e6dac6;
+  --workspace-border: #cfc0a8;
+  --workspace-ink: #241e18;
+  --workspace-muted: #63584a;
+  --workspace-sage: #2d5e3f;
+  --workspace-on-sage: #fff8f0;
+  --workspace-sage-tint: #dcebd9;
+  --workspace-accent-fill: #8c3f20;
+  --workspace-accent-on-fill: #fff8f0;
+  --workspace-terracotta: #a84b28;
+  --workspace-terracotta-tint: #f5e1d5;
+  --workspace-slate: #366685;
+  --workspace-slate-tint: #dde8ef;
+  --workspace-danger: #b5382b;
+  --workspace-on-danger: #fff8f0;
   /* Domain-neutral UI token aliases for reusable utilities (e.g. src/utils/lazyRoute.tsx) */
-  --ui-surface: var(--barn-surface);
-  --ui-subtle: var(--barn-subtle);
-  --ui-border: var(--barn-border);
-  --ui-muted: var(--barn-muted);
-  --ui-primary: var(--barn-sage);
-  --ui-on-primary: var(--barn-on-sage);
-  --ui-accent: var(--barn-terracotta);
-  --ui-accent-tint: var(--barn-terracotta-tint);
-  --ui-danger: var(--barn-danger);
+  --ui-surface: var(--workspace-surface);
+  --ui-subtle: var(--workspace-subtle);
+  --ui-border: var(--workspace-border);
+  --ui-muted: var(--workspace-muted);
+  --ui-primary: var(--workspace-sage);
+  --ui-on-primary: var(--workspace-on-sage);
+  --ui-accent: var(--workspace-terracotta);
+  --ui-accent-tint: var(--workspace-terracotta-tint);
+  --ui-danger: var(--workspace-danger);
 }
 
 .dark {
-  --barn-canvas: #0f1611;
-  --barn-surface: #172219;
-  --barn-subtle: #212f24;
-  --barn-border: #2e4032;
-  --barn-ink: #efece4;
-  --barn-muted: #a7b4a6;
-  --barn-sage: #8dd6a3;
-  --barn-on-sage: #0d2616;
-  --barn-sage-tint: #1f3927;
-  --barn-accent-fill: #783519;
-  --barn-accent-on-fill: #fff8f0;
-  --barn-terracotta: #e89572;
-  --barn-terracotta-tint: #38251c;
-  --barn-slate: #88c0e6;
-  --barn-slate-tint: #1d3240;
-  --barn-danger: #f28b82;
-  --barn-on-danger: #0d2616;
+  --workspace-canvas: #0f1611;
+  --workspace-surface: #172219;
+  --workspace-subtle: #212f24;
+  --workspace-border: #2e4032;
+  --workspace-ink: #efece4;
+  --workspace-muted: #a7b4a6;
+  --workspace-sage: #8dd6a3;
+  --workspace-on-sage: #0d2616;
+  --workspace-sage-tint: #1f3927;
+  --workspace-accent-fill: #783519;
+  --workspace-accent-on-fill: #fff8f0;
+  --workspace-terracotta: #e89572;
+  --workspace-terracotta-tint: #38251c;
+  --workspace-slate: #88c0e6;
+  --workspace-slate-tint: #1d3240;
+  --workspace-danger: #f28b82;
+  --workspace-on-danger: #0d2616;
 }
 
 html,
 body {
-  background-color: var(--barn-canvas);
-  color: var(--barn-ink);
+  background-color: var(--workspace-canvas);
+  color: var(--workspace-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
@@ -74,7 +74,7 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--barn-sage);
+  outline: 2px solid var(--workspace-sage);
   outline-offset: 2px;
 }
 
@@ -189,8 +189,8 @@ html.pedigree-low-power .backdrop-blur-md {
     print-color-adjust: economy !important;
   }
 
-  #barn-print-stage[data-preserve-accent-ink="true"],
-  #barn-print-stage[data-preserve-accent-ink="true"] * {
+  #workspace-print-stage[data-preserve-accent-ink="true"],
+  #workspace-print-stage[data-preserve-accent-ink="true"] * {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }

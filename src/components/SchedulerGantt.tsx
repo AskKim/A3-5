@@ -493,15 +493,15 @@ export function SchedulerGantt({
 
   const getBarToneClasses = (bar: GanttBarItem): string => {
     if (bar.task.completed) {
-      return 'bg-[var(--barn-subtle)] border-[var(--barn-border)] text-[var(--barn-muted)] line-through';
+      return 'bg-[var(--workspace-subtle)] border-[var(--workspace-border)] text-[var(--workspace-muted)] line-through';
     }
     if (bar.escalation.isOverdue || bar.escalation.isCriticalTimeWindow) {
-      return 'bg-[var(--barn-danger)] text-[var(--barn-on-danger)] border-transparent';
+      return 'bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] border-transparent';
     }
     if (bar.escalation.effectivePriority === 'High') {
-      return 'bg-[var(--barn-terracotta)] text-[var(--barn-on-terracotta)] border-transparent';
+      return 'bg-[var(--workspace-terracotta)] text-[var(--workspace-on-terracotta)] border-transparent';
     }
-    return 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)] border-transparent';
+    return 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] border-transparent';
   };
 
   return (
@@ -510,22 +510,22 @@ export function SchedulerGantt({
       {(timeline.summary.escalatedCount > 0 || timeline.summary.criticalNestboxOrBirthCount > 0) && (
         <div
           role="status"
-          className="rounded-xl bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs"
+          className="rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs"
         >
           <div className="flex items-start gap-2 min-w-0 flex-1">
             <AlertTriangle
-              className="w-4 h-4 text-[var(--barn-terracotta)] shrink-0 mt-0.5"
+              className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
               aria-hidden="true"
             />
             <div className="min-w-0 space-y-0.5">
-              <div className="font-semibold text-[var(--barn-ink)]">
+              <div className="font-semibold text-[var(--workspace-ink)]">
                 Smart Priority Escalation:{' '}
                 <span className="font-mono tabular-nums">
                   {timeline.summary.escalatedCount}
                 </span>{' '}
                 chore{timeline.summary.escalatedCount === 1 ? '' : 's'} queued for priority boost
                 {timeline.summary.criticalNestboxOrBirthCount > 0 && (
-                  <span className="text-[var(--barn-danger)]">
+                  <span className="text-[var(--workspace-danger)]">
                     {' '}
                     ({timeline.summary.criticalNestboxOrBirthCount} critical nestbox /{' '}
                     {speciesProfile.birthEventLabel.toLowerCase()})
@@ -533,7 +533,7 @@ export function SchedulerGantt({
                 )}
               </div>
               {escalatedBars.length > 0 && (
-                <div className="text-[11px] text-[var(--barn-muted)] truncate">
+                <div className="text-[11px] text-[var(--workspace-muted)] truncate">
                   {escalatedBars
                     .slice(0, 3)
                     .map(
@@ -551,7 +551,7 @@ export function SchedulerGantt({
               type="button"
               disabled={escalatingBusy}
               onClick={() => void handleApplyEscalationsClick()}
-              className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--barn-accent-fill)] text-[var(--barn-accent-on-fill)] text-[11px] font-semibold whitespace-nowrap disabled:opacity-60"
+              className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] text-[11px] font-semibold whitespace-nowrap disabled:opacity-60"
             >
               {escalatingBusy
                 ? 'Escalating...'
@@ -566,19 +566,19 @@ export function SchedulerGantt({
       {/* Scheduler Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex flex-wrap items-center gap-1.5">
-          <div className="inline-flex items-center rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] p-0.5">
+          <div className="inline-flex items-center rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0.5">
             <button
               type="button"
               onClick={() => setWindowStartIso((prev) => addDaysIso(prev, -7))}
               aria-label="Shift Gantt timeline back 7 days"
-              className="min-h-[30px] min-w-[30px] rounded-md hover:bg-[var(--barn-subtle)] flex items-center justify-center"
+              className="min-h-[30px] min-w-[30px] rounded-md hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
             >
               <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
             <button
               type="button"
               onClick={() => setWindowStartIso(addDaysIso(today, -3))}
-              className="min-h-[30px] px-2.5 rounded-md hover:bg-[var(--barn-subtle)] font-medium whitespace-nowrap"
+              className="min-h-[30px] px-2.5 rounded-md hover:bg-[var(--workspace-subtle)] font-medium whitespace-nowrap"
             >
               Today
             </button>
@@ -586,13 +586,13 @@ export function SchedulerGantt({
               type="button"
               onClick={() => setWindowStartIso((prev) => addDaysIso(prev, 7))}
               aria-label="Shift Gantt timeline forward 7 days"
-              className="min-h-[30px] min-w-[30px] rounded-md hover:bg-[var(--barn-subtle)] flex items-center justify-center"
+              className="min-h-[30px] min-w-[30px] rounded-md hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
             >
               <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
           </div>
 
-          <div className="inline-flex items-center rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] p-0.5">
+          <div className="inline-flex items-center rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0.5">
             {([14, 21, 30] as const).map((daysOpt) => (
               <button
                 key={daysOpt}
@@ -601,8 +601,8 @@ export function SchedulerGantt({
                 onClick={() => setWindowDays(daysOpt)}
                 className={`min-h-[30px] px-2 py-0.5 rounded-md font-mono text-[11px] font-medium transition-colors whitespace-nowrap ${
                   windowDays === daysOpt
-                    ? 'bg-[var(--barn-accent-fill)] text-[var(--barn-accent-on-fill)]'
-                    : 'text-[var(--barn-muted)]'
+                    ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
+                    : 'text-[var(--workspace-muted)]'
                 }`}
               >
                 {daysOpt}d
@@ -617,18 +617,18 @@ export function SchedulerGantt({
                 prev === 'breeding_or_animal' ? 'category' : 'breeding_or_animal'
               )
             }
-            className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
-            <Layers className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+            <Layers className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
             Group: {grouping === 'breeding_or_animal' ? 'Breeding / Animal' : 'Category'}
           </button>
 
-          <label className="inline-flex items-center gap-1.5 px-2 py-1 text-[11px] text-[var(--barn-muted)] cursor-pointer select-none">
+          <label className="inline-flex items-center gap-1.5 px-2 py-1 text-[11px] text-[var(--workspace-muted)] cursor-pointer select-none">
             <input
               type="checkbox"
               checked={includeCompleted}
               onChange={(e) => setIncludeCompleted(e.target.checked)}
-              className="accent-[var(--barn-sage)]"
+              className="accent-[var(--workspace-sage)]"
             />
             Show Done
           </label>
@@ -640,16 +640,16 @@ export function SchedulerGantt({
           onClick={() => setShowP2pDrawer((v) => !v)}
           className={`min-h-[34px] px-3 py-1 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap transition-colors ${
             p2pState === 'connected'
-              ? 'bg-[var(--barn-sage-tint)] border-[var(--barn-sage)] text-[var(--barn-ink)]'
+              ? 'bg-[var(--workspace-sage-tint)] border-[var(--workspace-sage)] text-[var(--workspace-ink)]'
               : unresolvedConflicts.length > 0
-              ? 'bg-[var(--barn-terracotta-tint)] border-[var(--barn-terracotta)] text-[var(--barn-ink)]'
-              : 'border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)] text-[var(--barn-ink)]'
+              ? 'bg-[var(--workspace-terracotta-tint)] border-[var(--workspace-terracotta)] text-[var(--workspace-ink)]'
+              : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-[var(--workspace-ink)]'
           }`}
         >
-          <Wifi className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+          <Wifi className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
           LAN P2P Outbox
           {unresolvedConflicts.length > 0 && (
-            <span className="font-mono text-[11px] text-[var(--barn-danger)] font-semibold">
+            <span className="font-mono text-[11px] text-[var(--workspace-danger)] font-semibold">
               ({unresolvedConflicts.length} conflict{unresolvedConflicts.length === 1 ? '' : 's'})
             </span>
           )}
@@ -658,17 +658,17 @@ export function SchedulerGantt({
 
       {/* Collapsible P2P / LAN Outbox Reconciliation Drawer */}
       {showP2pDrawer && (
-        <div className="p-4 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] space-y-4 text-xs">
+        <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-4 text-xs">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
-              <h3 className="font-semibold text-[var(--barn-ink)] flex items-center gap-1.5">
-                <Radio className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+              <h3 className="font-semibold text-[var(--workspace-ink)] flex items-center gap-1.5">
+                <Radio className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                 Local P2P / LAN Outbox Reconciliation (Zero Server)
               </h3>
-              <p className="text-[11px] text-[var(--barn-muted)] mt-0.5">
-                Device ID: <span className="font-mono text-[var(--barn-ink)]">{deviceId}</span> ·{' '}
+              <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
+                Device ID: <span className="font-mono text-[var(--workspace-ink)]">{deviceId}</span> ·{' '}
                 Outbox ops: <span className="font-mono">{syncOperations.length}</span> · Link:{' '}
-                <span className="font-mono font-semibold text-[var(--barn-ink)]">{p2pState}</span>
+                <span className="font-mono font-semibold text-[var(--workspace-ink)]">{p2pState}</span>
               </p>
             </div>
             {p2pState === 'connected' && (
@@ -676,7 +676,7 @@ export function SchedulerGantt({
                 <button
                   type="button"
                   onClick={handleSendOutboxOverP2p}
-                  className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+                  className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
                 >
                   <Send className="w-3.5 h-3.5" aria-hidden="true" />
                   Push Outbox to Peer
@@ -684,7 +684,7 @@ export function SchedulerGantt({
                 <button
                   type="button"
                   onClick={() => sessionRef.current?.close()}
-                  className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)]"
+                  className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)]"
                 >
                   Disconnect
                 </button>
@@ -693,28 +693,28 @@ export function SchedulerGantt({
           </div>
 
           {p2pStatusText && (
-            <div className="px-3 py-2 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-[11px] text-[var(--barn-ink)]">
+            <div className="px-3 py-2 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[11px] text-[var(--workspace-ink)]">
               {p2pStatusText}
             </div>
           )}
           {p2pError && (
             <div
               role="alert"
-              className="px-3 py-2 rounded-lg bg-[var(--barn-terracotta-tint)] border border-[var(--barn-danger)] text-[11px] text-[var(--barn-danger)] font-medium"
+              className="px-3 py-2 rounded-lg bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-danger)] text-[11px] text-[var(--workspace-danger)] font-medium"
             >
               {p2pError}
             </div>
           )}
 
           {lastSummary && (
-            <div className="font-mono text-[11px] text-[var(--barn-muted)] tabular-nums">
+            <div className="font-mono text-[11px] text-[var(--workspace-muted)] tabular-nums">
               Last Reconcile ({lastSummary.peerDeviceId}): {lastSummary.appliedOpCount} applied of{' '}
               {lastSummary.receivedOpsCount} ops ({lastSummary.taskOpsReceivedCount} task ops) ·{' '}
               {lastSummary.newConflictCount} new conflict(s)
             </div>
           )}
           {lastPeerAck && (
-            <div className="font-mono text-[11px] text-[var(--barn-sage)] tabular-nums">
+            <div className="font-mono text-[11px] text-[var(--workspace-sage)] tabular-nums">
               Ack from {lastPeerAck.senderDeviceId}: merged {lastPeerAck.appliedCount}/
               {lastPeerAck.receivedCount} ops ({lastPeerAck.taskOpsCount} task ops)
             </div>
@@ -722,8 +722,8 @@ export function SchedulerGantt({
 
           {/* Direct WebRTC Pairing (Host / Join) */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div className="p-3 rounded-xl bg-[var(--barn-surface)] border border-[var(--barn-border)] space-y-2">
-              <div className="font-semibold text-[var(--barn-ink)]">
+            <div className="p-3 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-2">
+              <div className="font-semibold text-[var(--workspace-ink)]">
                 1. Host Device (Same Wi-Fi / LAN)
               </div>
               <div className="flex flex-wrap gap-2">
@@ -731,7 +731,7 @@ export function SchedulerGantt({
                   type="button"
                   disabled={p2pBusy || !supportsLanWebRtcP2p()}
                   onClick={() => void handleCreateOffer()}
-                  className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--barn-accent-fill)] text-[var(--barn-accent-on-fill)] text-[11px] font-semibold disabled:opacity-50"
+                  className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] text-[11px] font-semibold disabled:opacity-50"
                 >
                   Generate LAN Offer Code
                 </button>
@@ -739,7 +739,7 @@ export function SchedulerGantt({
                   <button
                     type="button"
                     onClick={() => void copyTextWithFallback(localOfferToken)}
-                    className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] text-[11px] inline-flex items-center gap-1"
+                    className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-[11px] inline-flex items-center gap-1"
                   >
                     <Copy className="w-3 h-3" aria-hidden="true" />
                     Copy Offer
@@ -752,7 +752,7 @@ export function SchedulerGantt({
                   aria-label="Local LAN Offer Code"
                   rows={2}
                   value={localOfferToken}
-                  className="w-full p-2 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono text-[10px]"
+                  className="w-full p-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono text-[10px]"
                 />
               )}
               <div className="flex gap-1.5">
@@ -762,21 +762,21 @@ export function SchedulerGantt({
                   placeholder="Paste peer CP-LAN1 Answer code..."
                   value={remoteAnswerInput}
                   onChange={(e) => setRemoteAnswerInput(e.target.value)}
-                  className="flex-1 min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono text-[11px]"
+                  className="flex-1 min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono text-[11px]"
                 />
                 <button
                   type="button"
                   disabled={p2pBusy || !remoteAnswerInput.trim()}
                   onClick={() => void handleCompleteHandshake()}
-                  className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] font-semibold text-[11px] disabled:opacity-50"
+                  className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] font-semibold text-[11px] disabled:opacity-50"
                 >
                   Connect
                 </button>
               </div>
             </div>
 
-            <div className="p-3 rounded-xl bg-[var(--barn-surface)] border border-[var(--barn-border)] space-y-2">
-              <div className="font-semibold text-[var(--barn-ink)]">
+            <div className="p-3 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-2">
+              <div className="font-semibold text-[var(--workspace-ink)]">
                 2. Joining Peer Device
               </div>
               <div className="flex gap-1.5">
@@ -786,13 +786,13 @@ export function SchedulerGantt({
                   placeholder="Paste host CP-LAN1 Offer code..."
                   value={remoteOfferInput}
                   onChange={(e) => setRemoteOfferInput(e.target.value)}
-                  className="flex-1 min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono text-[11px]"
+                  className="flex-1 min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono text-[11px]"
                 />
                 <button
                   type="button"
                   disabled={p2pBusy || !remoteOfferInput.trim() || !supportsLanWebRtcP2p()}
                   onClick={() => void handleAcceptOffer()}
-                  className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] font-semibold text-[11px] disabled:opacity-50"
+                  className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold text-[11px] disabled:opacity-50"
                 >
                   Create Answer
                 </button>
@@ -804,12 +804,12 @@ export function SchedulerGantt({
                     aria-label="Generated LAN Answer Code"
                     rows={2}
                     value={localAnswerToken}
-                    className="w-full p-2 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono text-[10px]"
+                    className="w-full p-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono text-[10px]"
                   />
                   <button
                     type="button"
                     onClick={() => void copyTextWithFallback(localAnswerToken)}
-                    className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] text-[11px] inline-flex items-center gap-1"
+                    className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-[11px] inline-flex items-center gap-1"
                   >
                     <Copy className="w-3 h-3" aria-hidden="true" />
                     Copy Answer Back to Host
@@ -817,7 +817,7 @@ export function SchedulerGantt({
                 </div>
               )}
               {!supportsLanWebRtcP2p() && (
-                <p className="text-[11px] text-[var(--barn-muted)]">
+                <p className="text-[11px] text-[var(--workspace-muted)]">
                   WebRTC is unavailable in this browser; use Folder Sync or Manual Delta JSON below.
                 </p>
               )}
@@ -825,9 +825,9 @@ export function SchedulerGantt({
           </div>
 
           {/* Shared LAN Folder & Manual Delta Fallback */}
-          <div className="p-3 rounded-xl bg-[var(--barn-surface)] border border-[var(--barn-border)] space-y-2.5">
+          <div className="p-3 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-semibold text-[var(--barn-ink)]">
+              <span className="font-semibold text-[var(--workspace-ink)]">
                 Shared Folder / Manual Delta Reconciliation
               </span>
               <div className="flex flex-wrap items-center gap-2">
@@ -835,9 +835,9 @@ export function SchedulerGantt({
                   type="button"
                   disabled={p2pBusy}
                   onClick={() => void handleFolderSyncClick()}
-                  className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1.5 text-[11px] font-medium"
+                  className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 text-[11px] font-medium"
                 >
-                  <FolderSync className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+                  <FolderSync className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                   {backupSyncStatus?.configured
                     ? `Sync Folder (${backupSyncStatus.folderName})`
                     : 'Pick Shared LAN / SyncThing Folder'}
@@ -845,7 +845,7 @@ export function SchedulerGantt({
                 <button
                   type="button"
                   onClick={() => void copyTextWithFallback(onBuildLocalDeltaJson().content)}
-                  className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1 text-[11px]"
+                  className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 text-[11px]"
                 >
                   <Copy className="w-3 h-3" aria-hidden="true" />
                   Copy My Delta JSON
@@ -860,13 +860,13 @@ export function SchedulerGantt({
                 placeholder="Paste peer delta_*.json or wire JSON to reconcile offline..."
                 value={manualDeltaInput}
                 onChange={(e) => setManualDeltaInput(e.target.value)}
-                className="flex-1 min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono text-[11px]"
+                className="flex-1 min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono text-[11px]"
               />
               <button
                 type="button"
                 disabled={p2pBusy || !manualDeltaInput.trim()}
                 onClick={() => void handleManualReconcileClick()}
-                className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--barn-accent-fill)] text-[var(--barn-accent-on-fill)] text-[11px] font-semibold disabled:opacity-50 inline-flex items-center gap-1"
+                className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] text-[11px] font-semibold disabled:opacity-50 inline-flex items-center gap-1"
               >
                 <RefreshCw className="w-3 h-3" aria-hidden="true" />
                 Merge
@@ -877,21 +877,21 @@ export function SchedulerGantt({
           {/* Unresolved Field Collisions */}
           {unresolvedConflicts.length > 0 && (
             <div className="space-y-2">
-              <div className="font-semibold text-[var(--barn-terracotta)]">
+              <div className="font-semibold text-[var(--workspace-terracotta)]">
                 Unresolved Outbox Collisions ({unresolvedConflicts.length})
               </div>
-              <div className="divide-y divide-[var(--barn-border)] border border-[var(--barn-border)] rounded-xl bg-[var(--barn-surface)]">
+              <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-surface)]">
                 {unresolvedConflicts.slice(0, 6).map((c) => (
                   <div
                     key={c.conflict_id}
                     className="p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px]"
                   >
                     <div className="min-w-0 space-y-0.5">
-                      <div className="font-semibold text-[var(--barn-ink)] truncate">
+                      <div className="font-semibold text-[var(--workspace-ink)] truncate">
                         [{c.entity_type}] {c.entity_label} · field{' '}
                         <span className="font-mono">{c.field_name}</span>
                       </div>
-                      <div className="text-[var(--barn-muted)] font-mono truncate">
+                      <div className="text-[var(--workspace-muted)] font-mono truncate">
                         Applied ({c.winning_device_id}): {JSON.stringify(c.winning_value)} · Other (
                         {c.losing_device_id}): {JSON.stringify(c.losing_value)}
                       </div>
@@ -900,14 +900,14 @@ export function SchedulerGantt({
                       <button
                         type="button"
                         onClick={() => void onResolveSyncConflict(c.conflict_id, 'winning')}
-                        className="min-h-[28px] px-2 py-0.5 rounded-md border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)]"
+                        className="min-h-[28px] px-2 py-0.5 rounded-md border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]"
                       >
                         Keep Applied
                       </button>
                       <button
                         type="button"
                         onClick={() => void onResolveSyncConflict(c.conflict_id, 'losing')}
-                        className="min-h-[28px] px-2 py-0.5 rounded-md bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] font-semibold"
+                        className="min-h-[28px] px-2 py-0.5 rounded-md bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] font-semibold"
                       >
                         Use Other
                       </button>
@@ -915,7 +915,7 @@ export function SchedulerGantt({
                         type="button"
                         onClick={() => void onDismissSyncConflict(c.conflict_id)}
                         aria-label={`Dismiss conflict ${c.conflict_id}`}
-                        className="min-h-[28px] px-1.5 rounded-md text-[var(--barn-muted)] hover:text-[var(--barn-ink)]"
+                        className="min-h-[28px] px-1.5 rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
                       >
                         <X className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
@@ -930,15 +930,15 @@ export function SchedulerGantt({
 
       {/* Interactive Gantt Chart Grid */}
       {timeline.lanes.length === 0 ? (
-        <div className="p-6 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-center text-xs text-[var(--barn-muted)]">
+        <div className="p-6 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-center text-xs text-[var(--workspace-muted)]">
           No scheduled {speciesProfile.name.toLowerCase()} chores match the active filter.
         </div>
       ) : (
-        <div className="border border-[var(--barn-border)] rounded-xl bg-[var(--barn-canvas)] overflow-x-auto">
+        <div className="border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)] overflow-x-auto">
           <div className="min-w-[720px]">
             {/* Header Row */}
-            <div className="flex border-b border-[var(--barn-border)] bg-[var(--barn-subtle)]">
-              <div className="w-44 shrink-0 px-3 py-2 text-[11px] font-semibold text-[var(--barn-muted)] border-r border-[var(--barn-border)]">
+            <div className="flex border-b border-[var(--workspace-border)] bg-[var(--workspace-subtle)]">
+              <div className="w-44 shrink-0 px-3 py-2 text-[11px] font-semibold text-[var(--workspace-muted)] border-r border-[var(--workspace-border)]">
                 Lane / Target
               </div>
               <div
@@ -950,12 +950,12 @@ export function SchedulerGantt({
                   <div
                     key={day.dateIso}
                     title={day.dateIso}
-                    className={`py-1.5 text-center border-r last:border-r-0 border-[var(--barn-border)]/50 ${
+                    className={`py-1.5 text-center border-r last:border-r-0 border-[var(--workspace-border)]/50 ${
                       day.isToday
-                        ? 'bg-[var(--barn-sage-tint)] font-bold text-[var(--barn-ink)]'
+                        ? 'bg-[var(--workspace-sage-tint)] font-bold text-[var(--workspace-ink)]'
                         : day.isWeekend
-                        ? 'bg-[var(--barn-subtle)]/70 text-[var(--barn-muted)]'
-                        : 'text-[var(--barn-muted)]'
+                        ? 'bg-[var(--workspace-subtle)]/70 text-[var(--workspace-muted)]'
+                        : 'text-[var(--workspace-muted)]'
                     }`}
                   >
                     <div className="text-[9px] uppercase tracking-wider">{day.weekdayShort}</div>
@@ -966,23 +966,23 @@ export function SchedulerGantt({
             </div>
 
             {/* Lane Rows */}
-            <div className="divide-y divide-[var(--barn-border)]">
+            <div className="divide-y divide-[var(--workspace-border)]">
               {timeline.lanes.map((lane) => {
                 const barsToShow = lane.bars.filter((b) => b.isInWindow);
                 return (
                   <div key={lane.laneId} className="flex items-stretch">
-                    <div className="w-44 shrink-0 px-3 py-2.5 border-r border-[var(--barn-border)] flex flex-col justify-center min-w-0">
-                      <div className="text-xs font-semibold text-[var(--barn-ink)] truncate">
+                    <div className="w-44 shrink-0 px-3 py-2.5 border-r border-[var(--workspace-border)] flex flex-col justify-center min-w-0">
+                      <div className="text-xs font-semibold text-[var(--workspace-ink)] truncate">
                         {lane.label}
                       </div>
-                      <div className="text-[10px] text-[var(--barn-muted)] truncate">
+                      <div className="text-[10px] text-[var(--workspace-muted)] truncate">
                         {lane.subtitle}
                       </div>
                       {lane.linkedAnimalId && (
                         <button
                           type="button"
                           onClick={() => onOpenAnimal(lane.linkedAnimalId!)}
-                          className="text-[10px] text-[var(--barn-sage)] underline text-left mt-0.5 truncate"
+                          className="text-[10px] text-[var(--workspace-sage)] underline text-left mt-0.5 truncate"
                         >
                           Open animal
                         </button>
@@ -998,11 +998,11 @@ export function SchedulerGantt({
                         {timeline.days.map((day) => (
                           <div
                             key={day.dateIso}
-                            className={`border-r last:border-r-0 border-[var(--barn-border)]/35 ${
+                            className={`border-r last:border-r-0 border-[var(--workspace-border)]/35 ${
                               day.isToday
-                                ? 'bg-[var(--barn-sage-tint)]/45'
+                                ? 'bg-[var(--workspace-sage-tint)]/45'
                                 : day.isWeekend
-                                ? 'bg-[var(--barn-subtle)]/30'
+                                ? 'bg-[var(--workspace-subtle)]/30'
                                 : ''
                             }`}
                           />
@@ -1010,7 +1010,7 @@ export function SchedulerGantt({
                       </div>
 
                       {barsToShow.length === 0 ? (
-                        <div className="relative z-10 px-2 py-1 text-[11px] text-[var(--barn-muted)] font-mono">
+                        <div className="relative z-10 px-2 py-1 text-[11px] text-[var(--workspace-muted)] font-mono">
                           {lane.bars.length} chore{lane.bars.length === 1 ? '' : 's'} outside current{' '}
                           {windowDays}d window ({lane.bars[0]?.effectiveDueIso})
                         </div>
@@ -1066,7 +1066,7 @@ export function SchedulerGantt({
                                     left: `${leftPct + widthPct}%`,
                                     width: `${tailWidthPct}%`,
                                   }}
-                                  className="absolute h-3 bg-[var(--barn-danger)]/35 border-y border-r border-dashed border-[var(--barn-danger)] rounded-r-md pointer-events-none"
+                                  className="absolute h-3 bg-[var(--workspace-danger)]/35 border-y border-r border-dashed border-[var(--workspace-danger)] rounded-r-md pointer-events-none"
                                 />
                               )}
 
@@ -1099,7 +1099,7 @@ export function SchedulerGantt({
                                 className={`absolute z-10 h-7 rounded-lg border px-1.5 flex items-center gap-1 select-none cursor-grab active:cursor-grabbing text-[11px] font-medium shadow-xs transition-shadow ${getBarToneClasses(
                                   bar
                                 )} ${
-                                  isSelected ? 'ring-2 ring-[var(--barn-ink)] ring-offset-1' : ''
+                                  isSelected ? 'ring-2 ring-[var(--workspace-ink)] ring-offset-1' : ''
                                 } ${rescheduleBusyId === bar.task.id ? 'opacity-60' : ''}`}
                               >
                                 <span
@@ -1131,12 +1131,12 @@ export function SchedulerGantt({
 
       {/* Selected Task Keyboard/Touch Inspector & Quick Actions */}
       {selectedTask && (
-        <div className="p-3.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+        <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
           <div className="min-w-0 space-y-0.5">
-            <div className="font-semibold text-[var(--barn-ink)] truncate">
+            <div className="font-semibold text-[var(--workspace-ink)] truncate">
               {formatSystemTaskTitle(selectedTask, settings.calendarSync, taskTitleContext)}
             </div>
-            <div className="text-[11px] text-[var(--barn-muted)] font-mono tabular-nums">
+            <div className="text-[11px] text-[var(--workspace-muted)] font-mono tabular-nums">
               {selectedTask.startDateIso
                 ? `${formatReadableDate(selectedTask.startDateIso)} → ${formatReadableDate(selectedTask.dueDateIso)}`
                 : `Due ${formatReadableDate(selectedTask.dueDateIso)}`}{' '}
@@ -1150,7 +1150,7 @@ export function SchedulerGantt({
               disabled={rescheduleBusyId === selectedTask.id}
               onClick={() => void handleNudgeTaskDays(selectedTask, -1, 'resize-start')}
               title="Extend span 1 day earlier"
-              className="min-h-[32px] px-2 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] font-mono text-[11px]"
+              className="min-h-[32px] px-2 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] font-mono text-[11px]"
             >
               Start -1d
             </button>
@@ -1158,7 +1158,7 @@ export function SchedulerGantt({
               type="button"
               disabled={rescheduleBusyId === selectedTask.id}
               onClick={() => void handleNudgeTaskDays(selectedTask, -1, 'move')}
-              className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] font-mono text-[11px]"
+              className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] font-mono text-[11px]"
             >
               Move -1d
             </button>
@@ -1166,14 +1166,14 @@ export function SchedulerGantt({
               type="button"
               disabled={rescheduleBusyId === selectedTask.id}
               onClick={() => void handleNudgeTaskDays(selectedTask, 1, 'move')}
-              className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] font-mono text-[11px]"
+              className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] font-mono text-[11px]"
             >
               Move +1d
             </button>
             <button
               type="button"
               onClick={() => void onToggleTask(selectedTask)}
-              className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] font-semibold inline-flex items-center gap-1 text-[11px]"
+              className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold inline-flex items-center gap-1 text-[11px]"
             >
               <Check className="w-3.5 h-3.5" aria-hidden="true" />
               {selectedTask.completed ? 'Reopen' : 'Done'}
@@ -1185,7 +1185,7 @@ export function SchedulerGantt({
                 setSelectedTaskId(null);
               }}
               aria-label={`Delete chore ${selectedTask.title}`}
-              className="min-h-[32px] min-w-[32px] rounded-lg border border-[var(--barn-border)] text-[var(--barn-muted)] hover:text-[var(--barn-danger)] flex items-center justify-center"
+              className="min-h-[32px] min-w-[32px] rounded-lg border border-[var(--workspace-border)] text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] flex items-center justify-center"
             >
               <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
@@ -1195,8 +1195,8 @@ export function SchedulerGantt({
 
       {/* Unscheduled Tasks Strip */}
       {timeline.unscheduledTasks.length > 0 && (
-        <div className="p-3 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] space-y-2 text-xs">
-          <div className="font-semibold text-[var(--barn-muted)] flex items-center gap-1.5">
+        <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2 text-xs">
+          <div className="font-semibold text-[var(--workspace-muted)] flex items-center gap-1.5">
             <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
             Unscheduled Chores ({timeline.unscheduledTasks.length})
           </div>
@@ -1204,7 +1204,7 @@ export function SchedulerGantt({
             {timeline.unscheduledTasks.map(({ task }) => (
               <div
                 key={task.id}
-                className="px-2.5 py-1.5 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] flex items-center gap-2"
+                className="px-2.5 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] flex items-center gap-2"
               >
                 <span className="truncate max-w-[200px]">
                   {formatSystemTaskTitle(task, settings.calendarSync, taskTitleContext)}
@@ -1214,7 +1214,7 @@ export function SchedulerGantt({
                   onClick={() =>
                     void onRescheduleTask(task, { startDateIso: '', dueDateIso: today })
                   }
-                  className="text-[11px] font-semibold text-[var(--barn-sage)] underline whitespace-nowrap"
+                  className="text-[11px] font-semibold text-[var(--workspace-sage)] underline whitespace-nowrap"
                 >
                   Schedule Today
                 </button>

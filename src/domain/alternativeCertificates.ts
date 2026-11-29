@@ -93,7 +93,7 @@ export function generatePetBirthCertificateHtml(
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="color-scheme" content="light only" />
-<meta name="barn-page-orientation" content="landscape" />
+<meta name="workspace-page-orientation" content="landscape" />
 <title>Birth Certificate - ${escapeSafeHtml(animal.name)}</title>
 <style>
   @page { size: letter landscape; margin: 12mm; }
@@ -279,7 +279,7 @@ export function generateBreedingCertificateHtml(
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="color-scheme" content="light only" />
-<meta name="barn-page-orientation" content="portrait" />
+<meta name="workspace-page-orientation" content="portrait" />
 <title>Breeding Certificate - ${escapeSafeHtml(breeding.sireName)} x ${escapeSafeHtml(breeding.damName)}</title>
 <style>
   @page { size: letter portrait; margin: 12mm; }

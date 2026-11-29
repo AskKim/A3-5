@@ -15,10 +15,7 @@ import {
 } from '@engine/bridge/platformBridge';
 import type { IPlatformBridge } from '@engine/bridge/platformBridge.interface';
 import type { Animal, BarnTask, WeightUnit } from '../domain/models';
-import {
-  ENCRYPTED_ENVELOPE_FORMAT,
-  LEGACY_ENCRYPTED_ENVELOPE_FORMAT,
-} from '../domain/encryptedExport';
+import { ENCRYPTED_ENVELOPE_FORMAT } from '../domain/encryptedExport';
 import {
   tryExtractGenericEncryptedEnvelopeFromZip,
   wrapGenericEncryptedZip,
@@ -510,18 +507,11 @@ export function extractPedigreeEncryptedEnvelopeFromZip(
   bytes: Uint8Array,
   fileName?: string
 ): GenericEncryptedEnvelope | null {
-  return (
-    tryExtractGenericEncryptedEnvelopeFromZip(bytes, {
-      fileName,
-      expectedFormat: ENCRYPTED_ENVELOPE_FORMAT,
-      payloadEntryName: 'ENCRYPTED-PAYLOAD.json',
-    }) ??
-    tryExtractGenericEncryptedEnvelopeFromZip(bytes, {
-      fileName,
-      expectedFormat: LEGACY_ENCRYPTED_ENVELOPE_FORMAT,
-      payloadEntryName: 'ENCRYPTED-PAYLOAD.json',
-    })
-  );
+  return tryExtractGenericEncryptedEnvelopeFromZip(bytes, {
+    fileName,
+    expectedFormat: ENCRYPTED_ENVELOPE_FORMAT,
+    payloadEntryName: 'ENCRYPTED-PAYLOAD.json',
+  });
 }
 
 export const PEDIGREE_P2P_WIRE_CONFIG: GenericP2pWireConfig<

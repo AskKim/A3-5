@@ -1457,7 +1457,7 @@ export function generateSpeciesBinderHtml(
 <head>
 <meta charset="UTF-8" />
 <meta name="color-scheme" content="light only" />
-${palette.mode === 'color' ? '<meta name="barn-preserve-accent-ink" content="true" />' : ''}
+${palette.mode === 'color' ? '<meta name="workspace-preserve-accent-ink" content="true" />' : ''}
 <title>${escapeHtml(barnTitle)} - ${escapeHtml(sp.name)} Binder</title>
 <style>
   @page { size: letter portrait; margin: 12mm; }

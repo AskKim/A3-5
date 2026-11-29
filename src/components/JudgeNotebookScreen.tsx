@@ -313,12 +313,12 @@ function getBidStatusToneClass(status: JudgeBidStatus): string {
     case 'Contracted':
     case 'Completed':
     case 'Bid Accepted':
-      return 'border-[var(--barn-sage)] bg-[var(--barn-sage-tint)] text-[var(--barn-ink)]';
+      return 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)]';
     case 'Declined':
     case 'Cancelled':
-      return 'border-[var(--barn-terracotta)] bg-[var(--barn-terracotta-tint)] text-[var(--barn-ink)]';
+      return 'border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-ink)]';
     default:
-      return 'border-[var(--barn-border)] bg-[var(--barn-canvas)] text-[var(--barn-ink)]';
+      return 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-ink)]';
   }
 }
 
@@ -760,23 +760,23 @@ export function JudgeNotebookScreen({
           <button
             type="button"
             onClick={onBackToHub}
-            className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center gap-2"
+            className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-2"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             <span>Back to {speciesProfile.name} Hub</span>
           </button>
         </div>
 
-        <section className="max-w-2xl mx-auto bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-6 sm:p-8 space-y-5">
+        <section className="max-w-2xl mx-auto bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-6 sm:p-8 space-y-5">
           <div className="flex items-start gap-3">
-            <div className="w-11 h-11 rounded-xl bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)]/40 text-[var(--barn-sage)] flex items-center justify-center shrink-0">
+            <div className="w-11 h-11 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/40 text-[var(--workspace-sage)] flex items-center justify-center shrink-0">
               <Gavel className="w-5 h-5" aria-hidden="true" />
             </div>
             <div className="space-y-1">
               <h1 className="font-display text-2xl font-semibold">
                 The Judge&apos;s Notebook
               </h1>
-              <p className="text-xs sm:text-sm text-[var(--barn-muted)]">
+              <p className="text-xs sm:text-sm text-[var(--workspace-muted)]">
                 Optional workspace for licensed show judges officiating {speciesProfile.name} events.
                 Keep your judging calendar, club contacts, bid pipeline, contracts, travel mileage,
                 and judging expenses cleanly organized offline alongside your barn records.
@@ -785,27 +785,27 @@ export function JudgeNotebookScreen({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div className="p-3.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] space-y-1">
-              <div className="font-semibold text-[var(--barn-ink)]">Show Schedule &amp; Conflict Alerts</div>
-              <p className="text-[var(--barn-muted)]">
+            <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-1">
+              <div className="font-semibold text-[var(--workspace-ink)]">Show Schedule &amp; Conflict Alerts</div>
+              <p className="text-[var(--workspace-muted)]">
                 Track inquiries, bids, and contracted weekends with automatic double-booking overlap checks.
               </p>
             </div>
-            <div className="p-3.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] space-y-1">
-              <div className="font-semibold text-[var(--barn-ink)]">Contracts &amp; Fee Ledger</div>
-              <p className="text-[var(--barn-muted)]">
+            <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-1">
+              <div className="font-semibold text-[var(--workspace-ink)]">Contracts &amp; Fee Ledger</div>
+              <p className="text-[var(--workspace-muted)]">
                 Store contract numbers, judging fees, per diem, lodging terms, and print/PDF agreements.
               </p>
             </div>
-            <div className="p-3.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] space-y-1">
-              <div className="font-semibold text-[var(--barn-ink)]">Travel Mileage &amp; Reimbursements</div>
-              <p className="text-[var(--barn-muted)]">
+            <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-1">
+              <div className="font-semibold text-[var(--workspace-ink)]">Travel Mileage &amp; Reimbursements</div>
+              <p className="text-[var(--workspace-muted)]">
                 Link assignments to Mileage Tax trips and separate reimbursable club expenses from tax deductions.
               </p>
             </div>
-            <div className="p-3.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] space-y-1">
-              <div className="font-semibold text-[var(--barn-ink)]">Host Club Directory</div>
-              <p className="text-[var(--barn-muted)]">
+            <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-1">
+              <div className="font-semibold text-[var(--workspace-ink)]">Host Club Directory</div>
+              <p className="text-[var(--workspace-muted)]">
                 Keep show secretary contacts, venue addresses, and sanctioning bodies ready for quick bids.
               </p>
             </div>
@@ -816,7 +816,7 @@ export function JudgeNotebookScreen({
               type="button"
               disabled={actionLock.isKeyLocked('enable-notebook')}
               onClick={handleEnableNotebook}
-              className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold hover:opacity-95 disabled:opacity-60 inline-flex items-center gap-2"
+              className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 disabled:opacity-60 inline-flex items-center gap-2"
             >
               <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
               <span>Enable The Judge&apos;s Notebook</span>
@@ -824,7 +824,7 @@ export function JudgeNotebookScreen({
             <button
               type="button"
               onClick={onBackToHub}
-              className="min-h-[44px] px-4 py-2.5 rounded-xl border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] text-xs font-medium"
+              className="min-h-[44px] px-4 py-2.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium"
             >
               Not Right Now
             </button>
@@ -843,27 +843,27 @@ export function JudgeNotebookScreen({
             <button
               type="button"
               onClick={onBackToHub}
-              className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
+              className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
             >
               <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{speciesProfile.name} Hub</span>
             </button>
-            <span className="text-xs text-[var(--barn-muted)]">· Optional Show Judge Module</span>
+            <span className="text-xs text-[var(--workspace-muted)]">· Optional Show Judge Module</span>
           </div>
           <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight flex items-center gap-2.5">
-            <Gavel className="w-6 h-6 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+            <Gavel className="w-6 h-6 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
             <span>The Judge&apos;s Notebook</span>
           </h1>
-          <p className="text-xs sm:text-sm text-[var(--barn-muted)]">
+          <p className="text-xs sm:text-sm text-[var(--workspace-muted)]">
             Assigned {speciesProfile.name.toLowerCase()} shows, bids, judging contracts, club contacts,
             travel mileage, and judging expense logs.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <label className="inline-flex items-center gap-1.5 text-xs bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-xl px-3 min-h-[40px]">
-            <Calendar className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
-            <span className="text-[var(--barn-muted)]">Year:</span>
+          <label className="inline-flex items-center gap-1.5 text-xs bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-xl px-3 min-h-[40px]">
+            <Calendar className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
+            <span className="text-[var(--workspace-muted)]">Year:</span>
             <select
               aria-label="Filter by year"
               value={yearFilter}
@@ -883,9 +883,9 @@ export function JudgeNotebookScreen({
             type="button"
             onClick={handleDownloadAssignmentsCsv}
             disabled={filteredAssignments.length === 0}
-            className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center gap-1.5 disabled:opacity-50"
+            className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 disabled:opacity-50"
           >
-            <Download className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+            <Download className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
             <span>Shows CSV</span>
           </button>
 
@@ -893,18 +893,18 @@ export function JudgeNotebookScreen({
             type="button"
             onClick={handleDownloadExpensesCsv}
             disabled={filteredExpenses.length === 0}
-            className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center gap-1.5 disabled:opacity-50"
+            className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 disabled:opacity-50"
           >
-            <Download className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+            <Download className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
             <span>Expenses CSV</span>
           </button>
 
           <button
             type="button"
             onClick={() => setPrintSummaryOpen(true)}
-            className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--barn-sage)] bg-[var(--barn-sage-tint)] hover:brightness-105 text-xs font-semibold inline-flex items-center gap-1.5"
+            className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] hover:brightness-105 text-xs font-semibold inline-flex items-center gap-1.5"
           >
-            <Printer className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+            <Printer className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
             <span>Annual Report</span>
           </button>
         </div>
@@ -912,8 +912,8 @@ export function JudgeNotebookScreen({
 
       {/* Re-enable banner if module disabled while historical records exist */}
       {!isEnabled && (
-        <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-xl px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-3">
-          <span className="text-[var(--barn-muted)]">
+        <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-xl px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-3">
+          <span className="text-[var(--workspace-muted)]">
             The Judge&apos;s Notebook dashboard shortcut is currently hidden in Barn Preferences,
             but your existing judging records remain preserved here.
           </span>
@@ -921,7 +921,7 @@ export function JudgeNotebookScreen({
             type="button"
             disabled={actionLock.isKeyLocked('enable-notebook')}
             onClick={handleEnableNotebook}
-            className="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] font-semibold"
+            className="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold"
           >
             Pin Shortcut to Hub
           </button>
@@ -932,22 +932,22 @@ export function JudgeNotebookScreen({
       {dateConflicts.length > 0 && (
         <div
           role="alert"
-          className="bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] rounded-2xl p-4 space-y-2 text-xs"
+          className="bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] rounded-2xl p-4 space-y-2 text-xs"
         >
-          <div className="flex items-center gap-2 font-semibold text-[var(--barn-ink)]">
+          <div className="flex items-center gap-2 font-semibold text-[var(--workspace-ink)]">
             <AlertTriangle
-              className="w-4 h-4 text-[var(--barn-terracotta)] shrink-0"
+              className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0"
               aria-hidden="true"
             />
             <span>
               {dateConflicts.length} Show Date Overlap{dateConflicts.length === 1 ? '' : 's'} Detected
             </span>
           </div>
-          <ul className="space-y-1 pl-6 list-disc text-[var(--barn-muted)]">
+          <ul className="space-y-1 pl-6 list-disc text-[var(--workspace-muted)]">
             {dateConflicts.map((c) => (
               <li key={`${c.assignmentIdA}:${c.assignmentIdB}`}>
-                <strong className="text-[var(--barn-ink)]">{c.showNameA}</strong> ({c.dateRangeA})
-                overlaps <strong className="text-[var(--barn-ink)]">{c.showNameB}</strong> (
+                <strong className="text-[var(--workspace-ink)]">{c.showNameA}</strong> ({c.dateRangeA})
+                overlaps <strong className="text-[var(--workspace-ink)]">{c.showNameB}</strong> (
                 {c.dateRangeB})
               </li>
             ))}
@@ -960,51 +960,51 @@ export function JudgeNotebookScreen({
         aria-label="Judging overview metrics"
         className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"
       >
-        <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 space-y-1">
-          <div className="text-[11px] font-medium text-[var(--barn-muted)] uppercase tracking-wider">
+        <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-1">
+          <div className="text-[11px] font-medium text-[var(--workspace-muted)] uppercase tracking-wider">
             Shows &amp; Bid Pipeline
           </div>
           <div className="font-mono text-xl font-bold tabular-nums">
             {summary.totalAssignments} show{summary.totalAssignments === 1 ? '' : 's'}
           </div>
-          <div className="text-[11px] text-[var(--barn-muted)] font-mono tabular-nums">
+          <div className="text-[11px] text-[var(--workspace-muted)] font-mono tabular-nums">
             {summary.upcomingAssignmentsCount} upcoming · {summary.pendingBidsCount} pending bids ·{' '}
             {summary.completedShowsCount} done
           </div>
         </div>
 
-        <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 space-y-1">
-          <div className="text-[11px] font-medium text-[var(--barn-muted)] uppercase tracking-wider">
+        <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-1">
+          <div className="text-[11px] font-medium text-[var(--workspace-muted)] uppercase tracking-wider">
             Contracts &amp; Host Clubs
           </div>
           <div className="font-mono text-xl font-bold tabular-nums">
             {summary.unsignedContractsCount} unsigned
           </div>
-          <div className="text-[11px] text-[var(--barn-muted)] font-mono tabular-nums">
+          <div className="text-[11px] text-[var(--workspace-muted)] font-mono tabular-nums">
             {summary.totalClubsCount} club contact{summary.totalClubsCount === 1 ? '' : 's'} in directory
           </div>
         </div>
 
-        <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 space-y-1">
-          <div className="text-[11px] font-medium text-[var(--barn-muted)] uppercase tracking-wider">
+        <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-1">
+          <div className="text-[11px] font-medium text-[var(--workspace-muted)] uppercase tracking-wider">
             Travel Mileage ({summary.yearLabel})
           </div>
           <div className="font-mono text-xl font-bold tabular-nums">
             {summary.totalMiles.toFixed(1)} mi
           </div>
-          <div className="text-[11px] text-[var(--barn-muted)] font-mono tabular-nums">
+          <div className="text-[11px] text-[var(--workspace-muted)] font-mono tabular-nums">
             Allowance est. {formatCurrencyCents(summary.mileageAllowanceCents, currencyCode)}
           </div>
         </div>
 
-        <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 space-y-1">
-          <div className="text-[11px] font-medium text-[var(--barn-muted)] uppercase tracking-wider">
+        <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-1">
+          <div className="text-[11px] font-medium text-[var(--workspace-muted)] uppercase tracking-wider">
             Net Judging Earnings
           </div>
           <div className="font-mono text-xl font-bold tabular-nums">
             {formatCurrencyCents(summary.netJudgingEarningsCents, currencyCode)}
           </div>
-          <div className="text-[11px] text-[var(--barn-muted)] font-mono tabular-nums">
+          <div className="text-[11px] text-[var(--workspace-muted)] font-mono tabular-nums">
             Unpaid fees/reimb:{' '}
             {formatCurrencyCents(
               summary.unpaidFeesCents + summary.pendingReimbursementCents,
@@ -1018,7 +1018,7 @@ export function JudgeNotebookScreen({
       <div
         role="tablist"
         aria-label="Judge's Notebook sections"
-        className="flex flex-wrap gap-1.5 bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-1.5"
+        className="flex flex-wrap gap-1.5 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-1.5"
       >
         {(
           [
@@ -1055,8 +1055,8 @@ export function JudgeNotebookScreen({
               onClick={() => setActiveTab(tab.id)}
               className={`min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors inline-flex items-center gap-2 ${
                 active
-                  ? 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)]'
-                  : 'text-[var(--barn-muted)] hover:text-[var(--barn-ink)] hover:bg-[var(--barn-subtle)]'
+                  ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
+                  : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)]'
               }`}
             >
               <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -1069,11 +1069,11 @@ export function JudgeNotebookScreen({
       {/* TAB 1: SHOWS & BIDS */}
       {activeTab === 'assignments' && (
         <section className="space-y-4">
-          <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2 flex-1">
               <div className="relative flex-1 min-w-[200px]">
                 <Search
-                  className="w-4 h-4 text-[var(--barn-muted)] absolute left-3 top-1/2 -translate-y-1/2"
+                  className="w-4 h-4 text-[var(--workspace-muted)] absolute left-3 top-1/2 -translate-y-1/2"
                   aria-hidden="true"
                 />
                 <input
@@ -1082,7 +1082,7 @@ export function JudgeNotebookScreen({
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search show name, club, breeds, location..."
                   aria-label="Search shows and bids"
-                  className="w-full min-h-[40px] pl-9 pr-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                  className="w-full min-h-[40px] pl-9 pr-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                 />
               </div>
 
@@ -1092,7 +1092,7 @@ export function JudgeNotebookScreen({
                 onChange={(e) =>
                   setBidStatusFilter(e.target.value as 'all' | JudgeBidStatus)
                 }
-                className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
               >
                 <option value="all">All Bid Statuses</option>
                 {JUDGE_BID_STATUSES.map((st) => (
@@ -1108,7 +1108,7 @@ export function JudgeNotebookScreen({
                 onChange={(e) =>
                   setContractStatusFilter(e.target.value as 'all' | JudgeContractStatus)
                 }
-                className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
               >
                 <option value="all">All Contracts</option>
                 {JUDGE_CONTRACT_STATUSES.map((st) => (
@@ -1126,7 +1126,7 @@ export function JudgeNotebookScreen({
                     e.target.value as 'all' | 'upcoming' | 'past' | 'unpaid'
                   )
                 }
-                className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
               >
                 <option value="all">All Dates</option>
                 <option value="upcoming">Upcoming</option>
@@ -1138,7 +1138,7 @@ export function JudgeNotebookScreen({
             <button
               type="button"
               onClick={() => handleOpenNewAssignment()}
-              className="min-h-[42px] px-4 py-2 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold inline-flex items-center justify-center gap-2 shrink-0"
+              className="min-h-[42px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center justify-center gap-2 shrink-0"
             >
               <Plus className="w-4 h-4" aria-hidden="true" />
               <span>Add Show / Bid</span>
@@ -1146,16 +1146,16 @@ export function JudgeNotebookScreen({
           </div>
 
           {filteredAssignments.length === 0 ? (
-            <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-8 text-center space-y-3">
+            <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-8 text-center space-y-3">
               <p className="text-sm font-semibold">No matching judging shows or bids yet</p>
-              <p className="text-xs text-[var(--barn-muted)] max-w-md mx-auto">
+              <p className="text-xs text-[var(--workspace-muted)] max-w-md mx-auto">
                 Log your first judging inquiry, submitted bid, or confirmed show weekend to track
                 conflicts, contracts, fees, and mileage.
               </p>
               <button
                 type="button"
                 onClick={() => handleOpenNewAssignment()}
-                className="min-h-[40px] px-4 py-2 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5"
+                className="min-h-[40px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5"
               >
                 <Plus className="w-4 h-4" aria-hidden="true" />
                 <span>Log Show Assignment</span>
@@ -1176,12 +1176,12 @@ export function JudgeNotebookScreen({
                 return (
                   <article
                     key={a.id}
-                    className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 sm:p-5 space-y-3"
+                    className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 space-y-3"
                   >
                     <div className="flex flex-col md:flex-row md:items-start justify-between gap-3">
                       <div className="space-y-1 min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <h2 className="font-display text-lg font-semibold text-[var(--barn-ink)]">
+                          <h2 className="font-display text-lg font-semibold text-[var(--workspace-ink)]">
                             {a.showName}
                           </h2>
                           <span
@@ -1189,13 +1189,13 @@ export function JudgeNotebookScreen({
                           >
                             {a.bidStatus}
                           </span>
-                          <span className="px-2 py-0.5 rounded-md border border-[var(--barn-border)] bg-[var(--barn-canvas)] text-[11px] font-medium text-[var(--barn-muted)]">
+                          <span className="px-2 py-0.5 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[11px] font-medium text-[var(--workspace-muted)]">
                             Contract: {a.contractStatus}
                           </span>
                         </div>
-                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--barn-muted)]">
-                          <span className="inline-flex items-center gap-1 font-medium text-[var(--barn-ink)]">
-                            <Calendar className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--workspace-muted)]">
+                          <span className="inline-flex items-center gap-1 font-medium text-[var(--workspace-ink)]">
+                            <Calendar className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                             {dateDisplay}
                           </span>
                           {a.clubName && (
@@ -1212,7 +1212,7 @@ export function JudgeNotebookScreen({
                           )}
                         </div>
                         {(a.assignmentRole || a.breedsAssigned) && (
-                          <p className="text-xs text-[var(--barn-muted)]">
+                          <p className="text-xs text-[var(--workspace-muted)]">
                             {a.assignmentRole}
                             {a.assignmentRole && a.breedsAssigned ? ' · ' : ''}
                             {a.breedsAssigned}
@@ -1224,9 +1224,9 @@ export function JudgeNotebookScreen({
                         <button
                           type="button"
                           onClick={() => setPreviewContractAssignmentId(a.id)}
-                          className="min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
+                          className="min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
                         >
-                          <Printer className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+                          <Printer className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                           <span>Contract</span>
                         </button>
                         <button
@@ -1235,16 +1235,16 @@ export function JudgeNotebookScreen({
                             setActiveTab('expenses');
                             handleOpenNewExpense(a.id);
                           }}
-                          className="min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
+                          className="min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
                         >
-                          <Receipt className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+                          <Receipt className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                           <span>+ Expense</span>
                         </button>
                         <button
                           type="button"
                           onClick={() => handleOpenEditAssignment(a)}
                           aria-label={`Edit ${a.showName}`}
-                          className="min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
+                          className="min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
                         >
                           <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Edit</span>
@@ -1260,14 +1260,14 @@ export function JudgeNotebookScreen({
                                   setConfirmDeleteAssignmentId(null);
                                 })
                               }
-                              className="min-h-[36px] px-2.5 py-1 rounded-xl bg-[var(--barn-terracotta)] text-white text-xs font-semibold"
+                              className="min-h-[36px] px-2.5 py-1 rounded-xl bg-[var(--workspace-terracotta)] text-white text-xs font-semibold"
                             >
                               Confirm Delete
                             </button>
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteAssignmentId(null)}
-                              className="min-h-[36px] px-2 py-1 rounded-xl border border-[var(--barn-border)] text-xs"
+                              className="min-h-[36px] px-2 py-1 rounded-xl border border-[var(--workspace-border)] text-xs"
                             >
                               Cancel
                             </button>
@@ -1277,7 +1277,7 @@ export function JudgeNotebookScreen({
                             type="button"
                             onClick={() => setConfirmDeleteAssignmentId(a.id)}
                             aria-label={`Delete ${a.showName}`}
-                            className="min-h-[36px] min-w-[36px] rounded-xl border border-[var(--barn-border)] hover:bg-[var(--barn-terracotta-tint)] text-[var(--barn-muted)] hover:text-[var(--barn-terracotta)] inline-flex items-center justify-center"
+                            className="min-h-[36px] min-w-[36px] rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-muted)] hover:text-[var(--workspace-terracotta)] inline-flex items-center justify-center"
                           >
                             <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                           </button>
@@ -1286,7 +1286,7 @@ export function JudgeNotebookScreen({
                     </div>
 
                     {/* Financials & Quick Status Footer */}
-                    <div className="pt-2.5 border-t border-[var(--barn-border)]/70 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 text-xs">
+                    <div className="pt-2.5 border-t border-[var(--workspace-border)]/70 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 text-xs">
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono tabular-nums">
                         <span>
                           Fee+PerDiem:{' '}
@@ -1322,7 +1322,7 @@ export function JudgeNotebookScreen({
                                 'accept-bid'
                               )
                             }
-                            className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--barn-sage)] text-[11px] font-semibold hover:bg-[var(--barn-sage-tint)]"
+                            className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--workspace-sage)] text-[11px] font-semibold hover:bg-[var(--workspace-sage-tint)]"
                           >
                             Mark Bid Accepted
                           </button>
@@ -1345,7 +1345,7 @@ export function JudgeNotebookScreen({
                                   'sign-contract'
                                 )
                               }
-                              className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--barn-sage)] text-[11px] font-semibold hover:bg-[var(--barn-sage-tint)]"
+                              className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--workspace-sage)] text-[11px] font-semibold hover:bg-[var(--workspace-sage-tint)]"
                             >
                               Mark Contract Signed
                             </button>
@@ -1365,8 +1365,8 @@ export function JudgeNotebookScreen({
                             }
                             className={`min-h-[30px] px-2.5 py-1 rounded-lg border text-[11px] font-semibold inline-flex items-center gap-1 ${
                               a.feePaid
-                                ? 'border-[var(--barn-sage)] bg-[var(--barn-sage-tint)]'
-                                : 'border-[var(--barn-border)] hover:bg-[var(--barn-subtle)]'
+                                ? 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)]'
+                                : 'border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]'
                             }`}
                           >
                             <Check className="w-3 h-3" aria-hidden="true" />
@@ -1386,12 +1386,12 @@ export function JudgeNotebookScreen({
       {/* TAB 2: CONTRACTS & BID PIPELINE */}
       {activeTab === 'contracts' && (
         <section className="space-y-4">
-          <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="font-display text-lg font-semibold">
                 Contracts &amp; Bid Response Pipeline
               </h2>
-              <p className="text-xs text-[var(--barn-muted)]">
+              <p className="text-xs text-[var(--workspace-muted)]">
                 Track submitted bids, response deadlines, signed contracts, and generate printable
                 Judging Agreements for clubs.
               </p>
@@ -1399,17 +1399,17 @@ export function JudgeNotebookScreen({
             <button
               type="button"
               onClick={() => handleOpenNewAssignment()}
-              className="min-h-[40px] px-3.5 py-2 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5"
+              className="min-h-[40px] px-3.5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5"
             >
               <Plus className="w-4 h-4" aria-hidden="true" />
               <span>New Show Contract</span>
             </button>
           </div>
 
-          <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl overflow-x-auto">
+          <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-[var(--barn-border)] bg-[var(--barn-canvas)] text-[11px] uppercase tracking-wider text-[var(--barn-muted)]">
+                <tr className="border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[11px] uppercase tracking-wider text-[var(--workspace-muted)]">
                   <th className="py-3 px-4">Show Date</th>
                   <th className="py-3 px-4">Show &amp; Club</th>
                   <th className="py-3 px-4">Bid Status / Due</th>
@@ -1418,36 +1418,36 @@ export function JudgeNotebookScreen({
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[var(--barn-border)]">
+              <tbody className="divide-y divide-[var(--workspace-border)]">
                 {scopedAssignmentsForReport.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-8 px-4 text-center text-[var(--barn-muted)]">
+                    <td colSpan={6} className="py-8 px-4 text-center text-[var(--workspace-muted)]">
                       No contracts or bids recorded for this scope yet.
                     </td>
                   </tr>
                 ) : (
                   scopedAssignmentsForReport.map((a) => (
-                    <tr key={a.id} className="hover:bg-[var(--barn-canvas)]/60">
+                    <tr key={a.id} className="hover:bg-[var(--workspace-canvas)]/60">
                       <td className="py-3 px-4 font-mono tabular-nums whitespace-nowrap">
                         {a.showDateIso}
                       </td>
                       <td className="py-3 px-4">
-                        <div className="font-semibold text-[var(--barn-ink)]">{a.showName}</div>
-                        <div className="text-[11px] text-[var(--barn-muted)]">
+                        <div className="font-semibold text-[var(--workspace-ink)]">{a.showName}</div>
+                        <div className="text-[11px] text-[var(--workspace-muted)]">
                           {a.clubName || 'No club assigned'} · {a.sanctioningBody}
                         </div>
                       </td>
                       <td className="py-3 px-4">
                         <div className="font-medium">{a.bidStatus}</div>
                         {a.bidResponseDueIso && (
-                          <div className="text-[11px] text-[var(--barn-muted)] font-mono">
+                          <div className="text-[11px] text-[var(--workspace-muted)] font-mono">
                             Due {a.bidResponseDueIso}
                           </div>
                         )}
                       </td>
                       <td className="py-3 px-4">
                         <div className="font-medium">{a.contractStatus}</div>
-                        <div className="text-[11px] text-[var(--barn-muted)] font-mono">
+                        <div className="text-[11px] text-[var(--workspace-muted)] font-mono">
                           {a.contractNumber ? `#${a.contractNumber}` : 'No #'}
                           {a.contractSignedDateIso ? ` · Signed ${a.contractSignedDateIso}` : ''}
                         </div>
@@ -1456,7 +1456,7 @@ export function JudgeNotebookScreen({
                         <div>
                           {formatCurrencyCents(a.judgingFeeCents + a.perDiemCents, currencyCode)}
                         </div>
-                        <div className="text-[11px] text-[var(--barn-muted)]">
+                        <div className="text-[11px] text-[var(--workspace-muted)]">
                           {a.feePaid
                             ? `Paid ${a.feePaidDateIso || ''}`
                             : 'Unpaid'}
@@ -1467,7 +1467,7 @@ export function JudgeNotebookScreen({
                           <button
                             type="button"
                             onClick={() => setPreviewContractAssignmentId(a.id)}
-                            className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--barn-sage)] bg-[var(--barn-sage-tint)] text-xs font-semibold inline-flex items-center gap-1"
+                            className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-xs font-semibold inline-flex items-center gap-1"
                           >
                             <Printer className="w-3.5 h-3.5" aria-hidden="true" />
                             <span>View Agreement</span>
@@ -1475,7 +1475,7 @@ export function JudgeNotebookScreen({
                           <button
                             type="button"
                             onClick={() => handleOpenEditAssignment(a)}
-                            className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] text-xs"
+                            className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs"
                           >
                             Terms
                           </button>
@@ -1494,22 +1494,22 @@ export function JudgeNotebookScreen({
       {activeTab === 'expenses' && (
         <section className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-            <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 space-y-1">
-              <div className="text-[11px] text-[var(--barn-muted)] uppercase">Total Expenses</div>
+            <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-1">
+              <div className="text-[11px] text-[var(--workspace-muted)] uppercase">Total Expenses</div>
               <div className="font-mono text-lg font-bold tabular-nums">
                 {formatCurrencyCents(summary.totalExpensesCents, currencyCode)}
               </div>
             </div>
-            <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 space-y-1">
-              <div className="text-[11px] text-[var(--barn-muted)] uppercase">
+            <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-1">
+              <div className="text-[11px] text-[var(--workspace-muted)] uppercase">
                 Pending Club Reimbursement
               </div>
               <div className="font-mono text-lg font-bold tabular-nums">
                 {formatCurrencyCents(summary.pendingReimbursementCents, currencyCode)}
               </div>
             </div>
-            <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 space-y-1">
-              <div className="text-[11px] text-[var(--barn-muted)] uppercase">
+            <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-1">
+              <div className="text-[11px] text-[var(--workspace-muted)] uppercase">
                 Unreimbursed Tax-Deductible
               </div>
               <div className="font-mono text-lg font-bold tabular-nums">
@@ -1519,10 +1519,10 @@ export function JudgeNotebookScreen({
           </div>
 
           {/* Linked Mileage Log Integration Strip */}
-          <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 space-y-2.5">
+          <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Car className="w-4 h-4 text-[var(--barn-sage)]" aria-hidden="true" />
+                <Car className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
                 <h2 className="font-display text-base font-semibold">
                   Show Travel Mileage Integration ({summary.totalMiles.toFixed(1)} mi total)
                 </h2>
@@ -1531,24 +1531,24 @@ export function JudgeNotebookScreen({
                 <button
                   type="button"
                   onClick={onOpenEconomics}
-                  className="min-h-[34px] px-3 py-1 rounded-xl border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] text-xs font-medium"
+                  className="min-h-[34px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium"
                 >
                   Open Mileage Tax Log ({mileageLogs.length} trips)
                 </button>
               )}
             </div>
-            <p className="text-xs text-[var(--barn-muted)]">
+            <p className="text-xs text-[var(--workspace-muted)]">
               Each show assignment uses Actual Miles first, then any linked Mileage Tax Log trip,
               then Estimated Miles. Edit any assignment to link a recorded Mileage Log trip.
             </p>
           </div>
 
           {/* Expense Toolbar */}
-          <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2 flex-1">
               <div className="relative flex-1 min-w-[200px]">
                 <Search
-                  className="w-4 h-4 text-[var(--barn-muted)] absolute left-3 top-1/2 -translate-y-1/2"
+                  className="w-4 h-4 text-[var(--workspace-muted)] absolute left-3 top-1/2 -translate-y-1/2"
                   aria-hidden="true"
                 />
                 <input
@@ -1557,7 +1557,7 @@ export function JudgeNotebookScreen({
                   onChange={(e) => setExpenseSearch(e.target.value)}
                   placeholder="Search expense, vendor, linked show..."
                   aria-label="Search judging expenses"
-                  className="w-full min-h-[40px] pl-9 pr-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                  className="w-full min-h-[40px] pl-9 pr-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                 />
               </div>
               <select
@@ -1566,7 +1566,7 @@ export function JudgeNotebookScreen({
                 onChange={(e) =>
                   setExpenseCategoryFilter(e.target.value as 'all' | JudgeExpenseCategory)
                 }
-                className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
               >
                 <option value="all">All Categories</option>
                 {JUDGE_EXPENSE_CATEGORIES.map((cat) => (
@@ -1579,7 +1579,7 @@ export function JudgeNotebookScreen({
             <button
               type="button"
               onClick={() => handleOpenNewExpense()}
-              className="min-h-[42px] px-4 py-2 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold inline-flex items-center gap-2 shrink-0"
+              className="min-h-[42px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-2 shrink-0"
             >
               <Plus className="w-4 h-4" aria-hidden="true" />
               <span>Log Judging Expense</span>
@@ -1587,9 +1587,9 @@ export function JudgeNotebookScreen({
           </div>
 
           {filteredExpenses.length === 0 ? (
-            <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-8 text-center space-y-2">
+            <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-8 text-center space-y-2">
               <p className="text-sm font-semibold">No judging expenses logged in this filter</p>
-              <p className="text-xs text-[var(--barn-muted)]">
+              <p className="text-xs text-[var(--workspace-muted)]">
                 Record airfare, hotel, meals, judging coats, or license renewals and track club
                 reimbursements.
               </p>
@@ -1603,21 +1603,21 @@ export function JudgeNotebookScreen({
                 return (
                   <div
                     key={exp.id}
-                    className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+                    className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
                   >
                     <div className="space-y-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-[11px] text-[var(--barn-muted)]">
+                        <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
                           {exp.dateIso}
                         </span>
-                        <span className="font-semibold text-sm text-[var(--barn-ink)]">
+                        <span className="font-semibold text-sm text-[var(--workspace-ink)]">
                           {exp.description}
                         </span>
-                        <span className="px-2 py-0.5 rounded-md border border-[var(--barn-border)] bg-[var(--barn-canvas)] text-[11px]">
+                        <span className="px-2 py-0.5 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[11px]">
                           {exp.category}
                         </span>
                       </div>
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[var(--barn-muted)]">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[var(--workspace-muted)]">
                         {exp.vendor && <span>Vendor: {exp.vendor}</span>}
                         {linkedShow && <span>Show: {linkedShow.showName}</span>}
                         <span>
@@ -1641,8 +1641,8 @@ export function JudgeNotebookScreen({
                           onClick={() => handleQuickMarkExpenseReimbursed(exp)}
                           className={`min-h-[34px] px-2.5 py-1 rounded-lg border text-[11px] font-semibold ${
                             exp.reimbursed
-                              ? 'border-[var(--barn-sage)] bg-[var(--barn-sage-tint)]'
-                              : 'border-[var(--barn-border)] hover:bg-[var(--barn-subtle)]'
+                              ? 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)]'
+                              : 'border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]'
                           }`}
                         >
                           {exp.reimbursed ? 'Reimbursed' : 'Mark Reimbursed'}
@@ -1652,7 +1652,7 @@ export function JudgeNotebookScreen({
                         type="button"
                         onClick={() => handleOpenEditExpense(exp)}
                         aria-label={`Edit ${exp.description}`}
-                        className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)]"
+                        className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]"
                       >
                         Edit
                       </button>
@@ -1667,14 +1667,14 @@ export function JudgeNotebookScreen({
                                 setConfirmDeleteExpenseId(null);
                               })
                             }
-                            className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--barn-terracotta)] text-white font-semibold"
+                            className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-terracotta)] text-white font-semibold"
                           >
                             Confirm
                           </button>
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteExpenseId(null)}
-                            className="min-h-[34px] px-2 py-1 rounded-lg border border-[var(--barn-border)]"
+                            className="min-h-[34px] px-2 py-1 rounded-lg border border-[var(--workspace-border)]"
                           >
                             Cancel
                           </button>
@@ -1684,7 +1684,7 @@ export function JudgeNotebookScreen({
                           type="button"
                           onClick={() => setConfirmDeleteExpenseId(exp.id)}
                           aria-label={`Delete ${exp.description}`}
-                          className="min-h-[34px] min-w-[34px] rounded-lg border border-[var(--barn-border)] hover:bg-[var(--barn-terracotta-tint)] text-[var(--barn-muted)] hover:text-[var(--barn-terracotta)] inline-flex items-center justify-center"
+                          className="min-h-[34px] min-w-[34px] rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-muted)] hover:text-[var(--workspace-terracotta)] inline-flex items-center justify-center"
                         >
                           <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
@@ -1701,10 +1701,10 @@ export function JudgeNotebookScreen({
       {/* TAB 4: CLUB CONTACTS DIRECTORY */}
       {activeTab === 'clubs' && (
         <section className="space-y-4">
-          <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="relative flex-1 min-w-[200px]">
               <Search
-                className="w-4 h-4 text-[var(--barn-muted)] absolute left-3 top-1/2 -translate-y-1/2"
+                className="w-4 h-4 text-[var(--workspace-muted)] absolute left-3 top-1/2 -translate-y-1/2"
                 aria-hidden="true"
               />
               <input
@@ -1713,14 +1713,14 @@ export function JudgeNotebookScreen({
                 onChange={(e) => setClubSearch(e.target.value)}
                 placeholder="Search club name, secretary, city, venue..."
                 aria-label="Search host clubs"
-                className="w-full min-h-[40px] pl-9 pr-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                className="w-full min-h-[40px] pl-9 pr-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
               />
             </div>
 
             <button
               type="button"
               onClick={handleOpenNewClub}
-              className="min-h-[42px] px-4 py-2 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold inline-flex items-center justify-center gap-2 shrink-0"
+              className="min-h-[42px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center justify-center gap-2 shrink-0"
             >
               <Plus className="w-4 h-4" aria-hidden="true" />
               <span>Add Club Contact</span>
@@ -1728,16 +1728,16 @@ export function JudgeNotebookScreen({
           </div>
 
           {filteredClubs.length === 0 ? (
-            <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-8 text-center space-y-3">
+            <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-8 text-center space-y-3">
               <p className="text-sm font-semibold">No host clubs saved yet</p>
-              <p className="text-xs text-[var(--barn-muted)] max-w-md mx-auto">
+              <p className="text-xs text-[var(--workspace-muted)] max-w-md mx-auto">
                 Add show clubs, superintendents, and secretaries so new judging bids and contracts
                 auto-fill venue and contact details.
               </p>
               <button
                 type="button"
                 onClick={handleOpenNewClub}
-                className="min-h-[40px] px-4 py-2 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5"
+                className="min-h-[40px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5"
               >
                 <Plus className="w-4 h-4" aria-hidden="true" />
                 <span>Add First Club</span>
@@ -1750,14 +1750,14 @@ export function JudgeNotebookScreen({
                 return (
                   <article
                     key={club.id}
-                    className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 space-y-3 text-xs"
+                    className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-3 text-xs"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <h3 className="font-display text-base font-semibold text-[var(--barn-ink)]">
+                        <h3 className="font-display text-base font-semibold text-[var(--workspace-ink)]">
                           {club.clubName}
                         </h3>
-                        <div className="text-[11px] text-[var(--barn-muted)]">
+                        <div className="text-[11px] text-[var(--workspace-muted)]">
                           {club.sanctioningBody} · {showCount} assignment{showCount === 1 ? '' : 's'}
                         </div>
                       </div>
@@ -1766,7 +1766,7 @@ export function JudgeNotebookScreen({
                           type="button"
                           onClick={() => handleOpenEditClub(club)}
                           aria-label={`Edit ${club.clubName}`}
-                          className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)]"
+                          className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]"
                         >
                           Edit
                         </button>
@@ -1781,14 +1781,14 @@ export function JudgeNotebookScreen({
                                   setConfirmDeleteClubId(null);
                                 })
                               }
-                              className="min-h-[34px] px-2 py-1 rounded-lg bg-[var(--barn-terracotta)] text-white font-semibold"
+                              className="min-h-[34px] px-2 py-1 rounded-lg bg-[var(--workspace-terracotta)] text-white font-semibold"
                             >
                               Delete
                             </button>
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteClubId(null)}
-                              className="min-h-[34px] px-2 py-1 rounded-lg border border-[var(--barn-border)]"
+                              className="min-h-[34px] px-2 py-1 rounded-lg border border-[var(--workspace-border)]"
                             >
                               Cancel
                             </button>
@@ -1798,7 +1798,7 @@ export function JudgeNotebookScreen({
                             type="button"
                             onClick={() => setConfirmDeleteClubId(club.id)}
                             aria-label={`Delete ${club.clubName}`}
-                            className="min-h-[34px] min-w-[34px] rounded-lg border border-[var(--barn-border)] hover:bg-[var(--barn-terracotta-tint)] text-[var(--barn-muted)] hover:text-[var(--barn-terracotta)] inline-flex items-center justify-center"
+                            className="min-h-[34px] min-w-[34px] rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-muted)] hover:text-[var(--workspace-terracotta)] inline-flex items-center justify-center"
                           >
                             <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                           </button>
@@ -1806,10 +1806,10 @@ export function JudgeNotebookScreen({
                       </div>
                     </div>
 
-                    <div className="space-y-1 text-[var(--barn-muted)]">
+                    <div className="space-y-1 text-[var(--workspace-muted)]">
                       {club.contactPerson && (
                         <div>
-                          <strong className="text-[var(--barn-ink)]">{club.contactPerson}</strong>
+                          <strong className="text-[var(--workspace-ink)]">{club.contactPerson}</strong>
                           {club.roleTitle ? ` (${club.roleTitle})` : ''}
                         </div>
                       )}
@@ -1836,14 +1836,14 @@ export function JudgeNotebookScreen({
                       {club.notes && <p className="pt-1 text-[11px]">{club.notes}</p>}
                     </div>
 
-                    <div className="pt-2 border-t border-[var(--barn-border)]/70">
+                    <div className="pt-2 border-t border-[var(--workspace-border)]/70">
                       <button
                         type="button"
                         onClick={() => {
                           setActiveTab('assignments');
                           handleOpenNewAssignment(club);
                         }}
-                        className="min-h-[34px] px-3 py-1 rounded-xl border border-[var(--barn-sage)] bg-[var(--barn-sage-tint)] text-xs font-semibold inline-flex items-center gap-1.5"
+                        className="min-h-[34px] px-3 py-1 rounded-xl border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-xs font-semibold inline-flex items-center gap-1.5"
                       >
                         <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>New Show Bid for Club</span>
@@ -1872,14 +1872,14 @@ export function JudgeNotebookScreen({
         >
           <form
             onSubmit={(e) => void handleSubmitAssignment(e)}
-            className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 space-y-4 focus:outline-none"
+            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 space-y-4 focus:outline-none"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 id={`${baseId}-assign-title`} className="font-display text-xl font-semibold">
                   {assignmentForm.id ? 'Edit Show Assignment' : 'New Show Assignment / Bid'}
                 </h2>
-                <p className="text-xs text-[var(--barn-muted)]">
+                <p className="text-xs text-[var(--workspace-muted)]">
                   Manage show dates, bid progress, contract terms, fee payments, and mileage.
                 </p>
               </div>
@@ -1887,7 +1887,7 @@ export function JudgeNotebookScreen({
                 type="button"
                 onClick={closeAssignmentModal}
                 aria-label="Close show assignment modal"
-                className="min-h-[38px] min-w-[38px] rounded-lg hover:bg-[var(--barn-subtle)] flex items-center justify-center"
+                className="min-h-[38px] min-w-[38px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1896,7 +1896,7 @@ export function JudgeNotebookScreen({
             {assignmentError && (
               <div
                 role="alert"
-                className="p-3 rounded-xl bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] text-xs font-medium"
+                className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs font-medium"
               >
                 {assignmentError}
               </div>
@@ -1916,7 +1916,7 @@ export function JudgeNotebookScreen({
                     setAssignmentForm((prev) => ({ ...prev, showName: e.target.value }))
                   }
                   placeholder="e.g., Tri-County Spring Double Open"
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </div>
 
@@ -1939,7 +1939,7 @@ export function JudgeNotebookScreen({
                       venueAddress: club && !prev.venueAddress ? club.venueName : prev.venueAddress,
                     }));
                   }}
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 >
                   <option value="">— Custom / Unlinked Club —</option>
                   {judgeClubs.map((c) => (
@@ -1962,7 +1962,7 @@ export function JudgeNotebookScreen({
                     setAssignmentForm((prev) => ({ ...prev, clubName: e.target.value }))
                   }
                   placeholder="Host club or fairgrounds"
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </div>
 
@@ -1978,7 +1978,7 @@ export function JudgeNotebookScreen({
                     setAssignmentForm((prev) => ({ ...prev, sanctioningBody: e.target.value }))
                   }
                   placeholder="ARBA, ADGA, 4-H..."
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </div>
 
@@ -1994,7 +1994,7 @@ export function JudgeNotebookScreen({
                     setAssignmentForm((prev) => ({ ...prev, assignmentRole: e.target.value }))
                   }
                   placeholder="All-Breed Open & Youth"
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </div>
 
@@ -2010,7 +2010,7 @@ export function JudgeNotebookScreen({
                   onChange={(e) =>
                     setAssignmentForm((prev) => ({ ...prev, showDateIso: e.target.value }))
                   }
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono"
+                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
                 />
               </div>
 
@@ -2025,7 +2025,7 @@ export function JudgeNotebookScreen({
                   onChange={(e) =>
                     setAssignmentForm((prev) => ({ ...prev, endDateIso: e.target.value }))
                   }
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono"
+                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
                 />
               </div>
 
@@ -2040,7 +2040,7 @@ export function JudgeNotebookScreen({
                   onChange={(e) =>
                     setAssignmentForm((prev) => ({ ...prev, location: e.target.value }))
                   }
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </div>
 
@@ -2055,7 +2055,7 @@ export function JudgeNotebookScreen({
                   onChange={(e) =>
                     setAssignmentForm((prev) => ({ ...prev, venueAddress: e.target.value }))
                   }
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </div>
 
@@ -2071,7 +2071,7 @@ export function JudgeNotebookScreen({
                     setAssignmentForm((prev) => ({ ...prev, breedsAssigned: e.target.value }))
                   }
                   placeholder="Holland Lop, Mini Rex, Netherland Dwarf, BIS"
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </div>
 
@@ -2088,7 +2088,7 @@ export function JudgeNotebookScreen({
                       bidStatus: e.target.value as JudgeBidStatus,
                     }))
                   }
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 >
                   {JUDGE_BID_STATUSES.map((st) => (
                     <option key={st} value={st}>
@@ -2111,7 +2111,7 @@ export function JudgeNotebookScreen({
                       contractStatus: e.target.value as JudgeContractStatus,
                     }))
                   }
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 >
                   {JUDGE_CONTRACT_STATUSES.map((st) => (
                     <option key={st} value={st}>
@@ -2132,7 +2132,7 @@ export function JudgeNotebookScreen({
                   onChange={(e) =>
                     setAssignmentForm((prev) => ({ ...prev, bidSubmittedDateIso: e.target.value }))
                   }
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono"
+                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
                 />
               </div>
 
@@ -2147,7 +2147,7 @@ export function JudgeNotebookScreen({
                   onChange={(e) =>
                     setAssignmentForm((prev) => ({ ...prev, bidResponseDueIso: e.target.value }))
                   }
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono"
+                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
                 />
               </div>
 
@@ -2162,7 +2162,7 @@ export function JudgeNotebookScreen({
                   onChange={(e) =>
                     setAssignmentForm((prev) => ({ ...prev, contractNumber: e.target.value }))
                   }
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono"
+                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
                 />
               </div>
 
@@ -2180,7 +2180,7 @@ export function JudgeNotebookScreen({
                       contractSignedDateIso: e.target.value,
                     }))
                   }
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono"
+                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
                 />
               </div>
 
@@ -2198,7 +2198,7 @@ export function JudgeNotebookScreen({
                     setAssignmentForm((prev) => ({ ...prev, judgingFeeDollars: e.target.value }))
                   }
                   placeholder="0.00"
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono"
+                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
                 />
               </div>
 
@@ -2216,7 +2216,7 @@ export function JudgeNotebookScreen({
                     setAssignmentForm((prev) => ({ ...prev, perDiemDollars: e.target.value }))
                   }
                   placeholder="0.00"
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono"
+                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
                 />
               </div>
 
@@ -2234,7 +2234,7 @@ export function JudgeNotebookScreen({
                     setAssignmentForm((prev) => ({ ...prev, estimatedMiles: e.target.value }))
                   }
                   placeholder="0.0"
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono"
+                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
                 />
               </div>
 
@@ -2252,7 +2252,7 @@ export function JudgeNotebookScreen({
                     setAssignmentForm((prev) => ({ ...prev, actualMiles: e.target.value }))
                   }
                   placeholder="0.0"
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono"
+                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
                 />
               </div>
 
@@ -2272,7 +2272,7 @@ export function JudgeNotebookScreen({
                       mileageReimbursementRateCents: e.target.value,
                     }))
                   }
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono"
+                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
                 />
               </div>
 
@@ -2286,7 +2286,7 @@ export function JudgeNotebookScreen({
                   onChange={(e) =>
                     setAssignmentForm((prev) => ({ ...prev, linkedMileageLogId: e.target.value }))
                   }
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 >
                   <option value="">— None Linked —</option>
                   {mileageLogs.map((m) => (
@@ -2305,7 +2305,7 @@ export function JudgeNotebookScreen({
                     onChange={(e) =>
                       setAssignmentForm((prev) => ({ ...prev, hotelProvided: e.target.checked }))
                     }
-                    className="w-4 h-4 accent-[var(--barn-sage)]"
+                    className="w-4 h-4 accent-[var(--workspace-sage)]"
                   />
                   <span>Hotel / Lodging Provided by Host Club</span>
                 </label>
@@ -2317,7 +2317,7 @@ export function JudgeNotebookScreen({
                     onChange={(e) =>
                       setAssignmentForm((prev) => ({ ...prev, feePaid: e.target.checked }))
                     }
-                    className="w-4 h-4 accent-[var(--barn-sage)]"
+                    className="w-4 h-4 accent-[var(--workspace-sage)]"
                   />
                   <span>Judging Fee Paid</span>
                 </label>
@@ -2330,7 +2330,7 @@ export function JudgeNotebookScreen({
                     onChange={(e) =>
                       setAssignmentForm((prev) => ({ ...prev, feePaidDateIso: e.target.value }))
                     }
-                    className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono"
+                    className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
                   />
                 )}
               </div>
@@ -2350,7 +2350,7 @@ export function JudgeNotebookScreen({
                     }))
                   }
                   placeholder="Airfare/mileage cap, airport pickup, youth workshop, breed limits..."
-                  className="w-full px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </div>
 
@@ -2365,23 +2365,23 @@ export function JudgeNotebookScreen({
                   onChange={(e) =>
                     setAssignmentForm((prev) => ({ ...prev, notes: e.target.value }))
                   }
-                  className="w-full px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--barn-border)]">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--workspace-border)]">
               <button
                 type="button"
                 onClick={closeAssignmentModal}
-                className="min-h-[42px] px-4 py-2 rounded-xl border border-[var(--barn-border)] text-xs font-medium"
+                className="min-h-[42px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitLock.isSubmitting}
-                className="min-h-[42px] px-5 py-2 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold disabled:opacity-60"
+                className="min-h-[42px] px-5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60"
               >
                 {submitLock.isSubmitting ? 'Saving...' : 'Save Assignment'}
               </button>
@@ -2405,14 +2405,14 @@ export function JudgeNotebookScreen({
         >
           <form
             onSubmit={(e) => void handleSubmitClub(e)}
-            className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 space-y-4 focus:outline-none"
+            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 space-y-4 focus:outline-none"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 id={`${baseId}-club-title`} className="font-display text-xl font-semibold">
                   {clubForm.id ? 'Edit Club Contact' : 'New Show Club Contact'}
                 </h2>
-                <p className="text-xs text-[var(--barn-muted)]">
+                <p className="text-xs text-[var(--workspace-muted)]">
                   Keep show secretaries, superintendents, and venue details handy.
                 </p>
               </div>
@@ -2420,7 +2420,7 @@ export function JudgeNotebookScreen({
                 type="button"
                 onClick={closeClubModal}
                 aria-label="Close club contact modal"
-                className="min-h-[38px] min-w-[38px] rounded-lg hover:bg-[var(--barn-subtle)] flex items-center justify-center"
+                className="min-h-[38px] min-w-[38px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -2429,7 +2429,7 @@ export function JudgeNotebookScreen({
             {clubError && (
               <div
                 role="alert"
-                className="p-3 rounded-xl bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] text-xs font-medium"
+                className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs font-medium"
               >
                 {clubError}
               </div>
@@ -2446,7 +2446,7 @@ export function JudgeNotebookScreen({
                   required
                   value={clubForm.clubName}
                   onChange={(e) => setClubForm((p) => ({ ...p, clubName: e.target.value }))}
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </div>
               <div>
@@ -2458,7 +2458,7 @@ export function JudgeNotebookScreen({
                   type="text"
                   value={clubForm.sanctioningBody}
                   onChange={(e) => setClubForm((p) => ({ ...p, sanctioningBody: e.target.value }))}
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </div>
               <div>
@@ -2470,7 +2470,7 @@ export function JudgeNotebookScreen({
                   type="text"
                   value={clubForm.contactPerson}
                   onChange={(e) => setClubForm((p) => ({ ...p, contactPerson: e.target.value }))}
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </div>
               <div>
@@ -2483,7 +2483,7 @@ export function JudgeNotebookScreen({
                   value={clubForm.roleTitle}
                   onChange={(e) => setClubForm((p) => ({ ...p, roleTitle: e.target.value }))}
                   placeholder="Show Secretary / Judge Chair"
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </div>
               <div>
@@ -2495,7 +2495,7 @@ export function JudgeNotebookScreen({
                   type="email"
                   value={clubForm.email}
                   onChange={(e) => setClubForm((p) => ({ ...p, email: e.target.value }))}
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </div>
               <div>
@@ -2507,7 +2507,7 @@ export function JudgeNotebookScreen({
                   type="tel"
                   value={clubForm.phone}
                   onChange={(e) => setClubForm((p) => ({ ...p, phone: e.target.value }))}
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </div>
               <div>
@@ -2519,7 +2519,7 @@ export function JudgeNotebookScreen({
                   type="text"
                   value={clubForm.cityState}
                   onChange={(e) => setClubForm((p) => ({ ...p, cityState: e.target.value }))}
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </div>
               <div className="sm:col-span-2">
@@ -2531,7 +2531,7 @@ export function JudgeNotebookScreen({
                   type="text"
                   value={clubForm.venueName}
                   onChange={(e) => setClubForm((p) => ({ ...p, venueName: e.target.value }))}
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </div>
               <div className="sm:col-span-2">
@@ -2543,23 +2543,23 @@ export function JudgeNotebookScreen({
                   rows={2}
                   value={clubForm.notes}
                   onChange={(e) => setClubForm((p) => ({ ...p, notes: e.target.value }))}
-                  className="w-full px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--barn-border)]">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--workspace-border)]">
               <button
                 type="button"
                 onClick={closeClubModal}
-                className="min-h-[42px] px-4 py-2 rounded-xl border border-[var(--barn-border)] text-xs font-medium"
+                className="min-h-[42px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitLock.isSubmitting}
-                className="min-h-[42px] px-5 py-2 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold disabled:opacity-60"
+                className="min-h-[42px] px-5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60"
               >
                 {submitLock.isSubmitting ? 'Saving...' : 'Save Club Contact'}
               </button>
@@ -2583,14 +2583,14 @@ export function JudgeNotebookScreen({
         >
           <form
             onSubmit={(e) => void handleSubmitExpense(e)}
-            className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 space-y-4 focus:outline-none"
+            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 space-y-4 focus:outline-none"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 id={`${baseId}-exp-title`} className="font-display text-xl font-semibold">
                   {expenseForm.id ? 'Edit Judging Expense' : 'Log Judging Expense'}
                 </h2>
-                <p className="text-xs text-[var(--barn-muted)]">
+                <p className="text-xs text-[var(--workspace-muted)]">
                   Track lodging, airfare, rental cars, meals, coats, or license fees.
                 </p>
               </div>
@@ -2598,7 +2598,7 @@ export function JudgeNotebookScreen({
                 type="button"
                 onClick={closeExpenseModal}
                 aria-label="Close expense modal"
-                className="min-h-[38px] min-w-[38px] rounded-lg hover:bg-[var(--barn-subtle)] flex items-center justify-center"
+                className="min-h-[38px] min-w-[38px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -2607,7 +2607,7 @@ export function JudgeNotebookScreen({
             {expenseError && (
               <div
                 role="alert"
-                className="p-3 rounded-xl bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] text-xs font-medium"
+                className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs font-medium"
               >
                 {expenseError}
               </div>
@@ -2624,7 +2624,7 @@ export function JudgeNotebookScreen({
                   onChange={(e) =>
                     setExpenseForm((p) => ({ ...p, assignmentId: e.target.value }))
                   }
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 >
                   <option value="">— General Judging Overhead (Unlinked) —</option>
                   {judgeAssignments.map((a) => (
@@ -2645,7 +2645,7 @@ export function JudgeNotebookScreen({
                   required
                   value={expenseForm.dateIso}
                   onChange={(e) => setExpenseForm((p) => ({ ...p, dateIso: e.target.value }))}
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono"
+                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
                 />
               </div>
 
@@ -2662,7 +2662,7 @@ export function JudgeNotebookScreen({
                       category: e.target.value as JudgeExpenseCategory,
                     }))
                   }
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 >
                   {JUDGE_EXPENSE_CATEGORIES.map((cat) => (
                     <option key={cat} value={cat}>
@@ -2685,7 +2685,7 @@ export function JudgeNotebookScreen({
                     setExpenseForm((p) => ({ ...p, description: e.target.value }))
                   }
                   placeholder="2-night hotel near fairgrounds"
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </div>
 
@@ -2698,7 +2698,7 @@ export function JudgeNotebookScreen({
                   type="text"
                   value={expenseForm.vendor}
                   onChange={(e) => setExpenseForm((p) => ({ ...p, vendor: e.target.value }))}
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </div>
 
@@ -2717,7 +2717,7 @@ export function JudgeNotebookScreen({
                     setExpenseForm((p) => ({ ...p, amountDollars: e.target.value }))
                   }
                   placeholder="0.00"
-                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono"
+                  className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
                 />
               </div>
 
@@ -2733,7 +2733,7 @@ export function JudgeNotebookScreen({
                         reimbursed: e.target.checked ? p.reimbursed : false,
                       }))
                     }
-                    className="w-4 h-4 accent-[var(--barn-sage)]"
+                    className="w-4 h-4 accent-[var(--workspace-sage)]"
                   />
                   <span>Club Reimbursable</span>
                 </label>
@@ -2746,7 +2746,7 @@ export function JudgeNotebookScreen({
                       onChange={(e) =>
                         setExpenseForm((p) => ({ ...p, reimbursed: e.target.checked }))
                       }
-                      className="w-4 h-4 accent-[var(--barn-sage)]"
+                      className="w-4 h-4 accent-[var(--workspace-sage)]"
                     />
                     <span>Reimbursed</span>
                   </label>
@@ -2760,7 +2760,7 @@ export function JudgeNotebookScreen({
                     onChange={(e) =>
                       setExpenseForm((p) => ({ ...p, reimbursedDateIso: e.target.value }))
                     }
-                    className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono"
+                    className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
                   />
                 )}
 
@@ -2771,7 +2771,7 @@ export function JudgeNotebookScreen({
                     onChange={(e) =>
                       setExpenseForm((p) => ({ ...p, taxDeductible: e.target.checked }))
                     }
-                    className="w-4 h-4 accent-[var(--barn-sage)]"
+                    className="w-4 h-4 accent-[var(--workspace-sage)]"
                   />
                   <span>Tax-Deductible</span>
                 </label>
@@ -2786,23 +2786,23 @@ export function JudgeNotebookScreen({
                   rows={2}
                   value={expenseForm.notes}
                   onChange={(e) => setExpenseForm((p) => ({ ...p, notes: e.target.value }))}
-                  className="w-full px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--barn-border)]">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--workspace-border)]">
               <button
                 type="button"
                 onClick={closeExpenseModal}
-                className="min-h-[42px] px-4 py-2 rounded-xl border border-[var(--barn-border)] text-xs font-medium"
+                className="min-h-[42px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitLock.isSubmitting}
-                className="min-h-[42px] px-5 py-2 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold disabled:opacity-60"
+                className="min-h-[42px] px-5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60"
               >
                 {submitLock.isSubmitting ? 'Saving...' : 'Save Expense'}
               </button>

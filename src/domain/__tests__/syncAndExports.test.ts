@@ -17,6 +17,7 @@ import {
   buildBlankPedigreeTemplateFileName,
   buildCleanBackupFileName,
   buildDefaultBreederContactLine,
+  buildEvansPedigreeFileName,
   buildSpeciesSafetyBackupFileName,
   exportAnimalsCsv,
   exportBarnBackupJson,
@@ -515,7 +516,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     expect(html8).toContain('class="cell leaf sire"');
     expect(html8).toContain('border: 4px double #1B365D');
     expect(html8).toContain('flex-direction: column; align-items: center; text-align: center;');
-    expect(html8).toContain('<meta name="barn-preserve-accent-ink" content="true" />');
+    expect(html8).toContain('<meta name="workspace-preserve-accent-ink" content="true" />');
     expect(html8).toContain('#1B365D'); // Royal Navy primary ink
     expect(html8).toContain('background: #ffffff !important;');
 
@@ -553,6 +554,9 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     });
 
     expect(buildShareablePedigreeCardFileName(subject)).toBe('pedigree-card-dzy-42.html');
+    expect(buildEvansPedigreeFileName(subject, 3, '2026-11-16')).toBe(
+      'pedigree-dzy-42-3gen-2026-11-16.htm'
+    );
 
     const cardHtml = generateShareablePedigreeCardHtml(
       subject,

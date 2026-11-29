@@ -356,7 +356,7 @@ export function SpeciesDashboardScreen({
       setTaskFilter(neededFilter);
       return;
     }
-    const el = document.getElementById(`barn-task-${target.id}`);
+    const el = document.getElementById(`pedigree-task-${target.id}`);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
@@ -1131,14 +1131,14 @@ export function SpeciesDashboardScreen({
   const speciesSettingsSection = (
     <section
       aria-label={`${speciesProfile.name} Settings`}
-      className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-5 space-y-4"
+      className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 space-y-4"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="font-display text-lg font-semibold">
             {speciesProfile.name} Hub Settings
           </h2>
-          <p className="text-xs text-[var(--barn-muted)] mt-0.5">
+          <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
             Startup pin, testing dataset toggles, schedule configuration, and safe per-species
             backups
           </p>
@@ -1149,16 +1149,16 @@ export function SpeciesDashboardScreen({
             <button
               type="button"
               onClick={() => onOpenImportExportHub('all')}
-              className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--barn-border)] text-xs font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+              className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
             >
-              <ArrowLeftRight className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+              <ArrowLeftRight className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
               Import / Export Hub
             </button>
           )}
           <button
             type="button"
             onClick={onOpenSettings}
-            className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--barn-border)] text-xs font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Settings className="w-3.5 h-3.5" aria-hidden="true" />
             Barn Settings
@@ -1173,8 +1173,8 @@ export function SpeciesDashboardScreen({
           onClick={() => onTogglePinSpecies(speciesProfile.name)}
           className={`min-h-[40px] px-3.5 py-2 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition-colors ${
             isPinned
-              ? 'bg-[var(--barn-accent-fill)] text-[var(--barn-accent-on-fill)] border-transparent'
-              : 'border-[var(--barn-border)] text-[var(--barn-ink)] hover:bg-[var(--barn-subtle)]'
+              ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] border-transparent'
+              : 'border-[var(--workspace-border)] text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)]'
           }`}
         >
           <Pin className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1186,7 +1186,7 @@ export function SpeciesDashboardScreen({
         <button
           type="button"
           onClick={() => setShowSpeciesConfigModal(true)}
-          className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--barn-border)] text-xs font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+          className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
         >
           <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
           Edit {speciesProfile.name} Schedule, Weight Unit &amp; Milestones
@@ -1196,7 +1196,7 @@ export function SpeciesDashboardScreen({
           <button
             type="button"
             onClick={() => setHubDeleteConfirm('testing')}
-            className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--barn-border)] text-xs font-medium text-[var(--barn-muted)] hover:text-[var(--barn-danger)] hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
             Delete Testing Data ({testingRecordCount})
@@ -1205,7 +1205,7 @@ export function SpeciesDashboardScreen({
           <button
             type="button"
             onClick={() => onSeedSpeciesSample(speciesProfile.name)}
-            className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--barn-border)] text-xs font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Plus className="w-3.5 h-3.5" aria-hidden="true" />
             Add Testing Data
@@ -1215,7 +1215,7 @@ export function SpeciesDashboardScreen({
         <button
           type="button"
           onClick={openBinderPreview}
-          className="min-h-[40px] px-3.5 py-2 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold hover:opacity-95 inline-flex items-center gap-1.5 whitespace-nowrap"
+          className="min-h-[40px] px-3.5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 inline-flex items-center gap-1.5 whitespace-nowrap"
         >
           <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
           Printable {speciesProfile.name} Binder
@@ -1226,9 +1226,9 @@ export function SpeciesDashboardScreen({
             type="button"
             onClick={() => onDownloadTimestampedSpeciesBackup(speciesProfile.name, 'manual')}
             title="Downloads timestamped .ZIP with species JSON, organized photos, and Printable Binder (.HTM)"
-            className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--barn-border)] text-xs font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
-            <Download className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+            <Download className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
             Backup {speciesProfile.name} (.ZIP + Binder)
           </button>
         )}
@@ -1237,9 +1237,9 @@ export function SpeciesDashboardScreen({
           <button
             type="button"
             onClick={() => setShowBulkMigrateModal(true)}
-            className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--barn-border)] text-xs font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
-            <ArrowRightLeft className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+            <ArrowRightLeft className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
             Migrate All {speciesProfile.name} Stock
           </button>
         )}
@@ -1248,7 +1248,7 @@ export function SpeciesDashboardScreen({
           <button
             type="button"
             onClick={() => setHubDeleteConfirm('non-testing')}
-            className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--barn-border)] text-xs font-medium text-[var(--barn-terracotta)] hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium text-[var(--workspace-terracotta)] hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
             Clear Non-Testing Data ({nonTestingCount})
@@ -1259,7 +1259,7 @@ export function SpeciesDashboardScreen({
           <button
             type="button"
             onClick={() => setHubDeleteConfirm('all')}
-            className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--barn-border)] text-xs font-semibold text-[var(--barn-danger)] hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-semibold text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
             Delete All {speciesProfile.name} Records ({totalRecordCount})
@@ -1269,7 +1269,7 @@ export function SpeciesDashboardScreen({
             type="button"
             disabled={!canRemoveEmptySpecies}
             onClick={() => setHubDeleteConfirm('remove-species')}
-            className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--barn-border)] text-xs font-semibold text-[var(--barn-danger)] hover:bg-[var(--barn-subtle)] disabled:opacity-45 disabled:pointer-events-none inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-semibold text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] disabled:opacity-45 disabled:pointer-events-none inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
             Remove Empty {speciesProfile.name} Species
@@ -1277,7 +1277,7 @@ export function SpeciesDashboardScreen({
         )}
       </div>
 
-      <p className="text-xs text-[var(--barn-muted)]">
+      <p className="text-xs text-[var(--workspace-muted)]">
         {totalRecordCount > 0
           ? `Note: Only empty species can be fully removed. Delete or migrate all ${totalRecordCount} ${speciesProfile.name} record${totalRecordCount === 1 ? '' : 's'} first if you want to remove this species.`
           : existingSpeciesNames.length <= 1
@@ -1286,8 +1286,8 @@ export function SpeciesDashboardScreen({
       </p>
 
       {hubDeleteConfirm && (
-        <div className="p-4 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-danger)]/60 space-y-3 text-xs">
-          <div className="font-semibold text-[var(--barn-ink)]">
+        <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-danger)]/60 space-y-3 text-xs">
+          <div className="font-semibold text-[var(--workspace-ink)]">
             {hubDeleteConfirm === 'testing'
               ? `Delete ${testingRecordCount} sample/testing records in ${speciesProfile.name}?`
               : hubDeleteConfirm === 'non-testing'
@@ -1296,7 +1296,7 @@ export function SpeciesDashboardScreen({
               ? `Remove empty ${speciesProfile.name} species from your barn?`
               : `Recommend Backing Up Before Deleting All ${totalRecordCount} ${speciesProfile.name} Records`}
           </div>
-          <p className="text-[var(--barn-muted)]">
+          <p className="text-[var(--workspace-muted)]">
             {hubDeleteConfirm === 'testing'
               ? `Real and imported ${speciesProfile.name} animals, breedings, and photos stay intact.`
               : hubDeleteConfirm === 'non-testing'
@@ -1317,7 +1317,7 @@ export function SpeciesDashboardScreen({
                       : 'pre-remove-species'
                   )
                 }
-                className="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+                className="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
               >
                 <Download className="w-3.5 h-3.5" aria-hidden="true" />
                 Download Timestamped {speciesProfile.name} Safety Backup
@@ -1337,7 +1337,7 @@ export function SpeciesDashboardScreen({
                 }
                 setHubDeleteConfirm(null);
               }}
-              className="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-[var(--barn-danger)] text-[var(--barn-on-danger)] text-xs font-semibold whitespace-nowrap"
+              className="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-xs font-semibold whitespace-nowrap"
             >
               {hubDeleteConfirm === 'testing'
                 ? `Confirm Delete ${speciesProfile.name} Testing Data`
@@ -1350,7 +1350,7 @@ export function SpeciesDashboardScreen({
             <button
               type="button"
               onClick={() => setHubDeleteConfirm(null)}
-              className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--barn-border)] text-xs"
+              className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs"
             >
               Cancel
             </button>
@@ -1392,7 +1392,7 @@ export function SpeciesDashboardScreen({
           onChangeBinderPrintOptions={setBinderOptions}
           binderArchivedCount={activeData.archivedAnimals.length}
           headerNotice={
-            <p className="text-[11px] text-[var(--barn-muted)]">
+            <p className="text-[11px] text-[var(--workspace-muted)]">
               White-paper ink-safe layout &middot; Unset species preferences automatically inherit global Barn Settings ({settings.barnName || 'Pedigree'}).
             </p>
           }
@@ -1405,11 +1405,11 @@ export function SpeciesDashboardScreen({
   if (animals.length === 0 && breedings.length === 0 && tasks.length === 0) {
     return (
       <div className="space-y-6">
-        <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-8 text-center space-y-4">
+        <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-8 text-center space-y-4">
           <h2 className="font-display text-2xl font-semibold">
             {speciesProfile.name} Barn Hub is Ready
           </h2>
-          <p className="text-sm text-[var(--barn-muted)] max-w-lg mx-auto">
+          <p className="text-sm text-[var(--workspace-muted)] max-w-lg mx-auto">
             No {speciesProfile.name.toLowerCase()} records are logged yet. Register your first{' '}
             {speciesProfile.maleLabel.toLowerCase()} or{' '}
             {speciesProfile.femaleLabel.toLowerCase()}, or load testing records to try pedestals and
@@ -1419,42 +1419,42 @@ export function SpeciesDashboardScreen({
             <button
               type="button"
               onClick={() => onNavigate('herd')}
-              className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold"
+              className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold"
             >
               Open {speciesProfile.name} Herd
             </button>
             <button
               type="button"
               onClick={() => onSeedSpeciesSample(speciesProfile.name)}
-              className="min-h-[44px] px-4 py-2.5 rounded-xl border border-[var(--barn-border)] text-xs font-medium hover:bg-[var(--barn-subtle)]"
+              className="min-h-[44px] px-4 py-2.5 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)]"
             >
               Add Testing Data
             </button>
             <button
               type="button"
               onClick={() => onNavigate('memo')}
-              className="min-h-[44px] px-4 py-2.5 rounded-xl border-2 border-[var(--barn-sage)] bg-[var(--barn-sage-tint)] text-[var(--barn-ink)] text-xs font-semibold hover:brightness-105 transition-all inline-flex items-center gap-2"
+              className="min-h-[44px] px-4 py-2.5 rounded-xl border-2 border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)] text-xs font-semibold hover:brightness-105 transition-all inline-flex items-center gap-2"
             >
-              <span className="p-1 rounded-md bg-[var(--barn-sage)] text-[var(--barn-on-sage)] inline-flex items-center justify-center">
+              <span className="p-1 rounded-md bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] inline-flex items-center justify-center">
                 <StickyNote className="w-3.5 h-3.5" aria-hidden="true" />
               </span>
               <span>Open {speciesProfile.name} Note / Memo Pad</span>
-              <ArrowRight className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+              <ArrowRight className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
             </button>
             <button
               type="button"
               onClick={() => onNavigate('journal')}
-              className="min-h-[44px] px-4 py-2.5 rounded-xl border border-[var(--barn-border)] text-xs font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center gap-2"
+              className="min-h-[44px] px-4 py-2.5 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-2"
             >
-              <BookOpen className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+              <BookOpen className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
               <span>Personal Journal ({activeData.journalEntries.length})</span>
             </button>
             <button
               type="button"
               onClick={() => onNavigate('economics')}
-              className="min-h-[44px] px-4 py-2.5 rounded-xl border border-[var(--barn-border)] text-xs font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center gap-2"
+              className="min-h-[44px] px-4 py-2.5 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-2"
             >
-              <DollarSign className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+              <DollarSign className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
               <span>Economics, Yields &amp; 4-H Books</span>
             </button>
             {(settings.enableJudgeNotebook ||
@@ -1465,9 +1465,9 @@ export function SpeciesDashboardScreen({
               <button
                 type="button"
                 onClick={() => onNavigate('judge')}
-                className="min-h-[44px] px-4 py-2.5 rounded-xl border border-[var(--barn-border)] text-xs font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center gap-2"
+                className="min-h-[44px] px-4 py-2.5 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-2"
               >
-                <Gavel className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+                <Gavel className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                 <span>
                   Judge&apos;s Notebook ({activeData.judgeAssignments.length})
                 </span>
@@ -1477,9 +1477,9 @@ export function SpeciesDashboardScreen({
               <button
                 type="button"
                 onClick={() => onOpenHealthReference('all')}
-                className="min-h-[44px] px-4 py-2.5 rounded-xl border border-[var(--barn-border)] text-xs font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center gap-2"
+                className="min-h-[44px] px-4 py-2.5 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-2"
               >
-                <HeartPulse className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+                <HeartPulse className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                 <span>Health Wikis &amp; Vet PDFs</span>
               </button>
             )}
@@ -1497,13 +1497,13 @@ export function SpeciesDashboardScreen({
       {showSummaryGrid ? (
         <div className="flex flex-col lg:flex-row lg:items-stretch gap-2">
           <div className="flex-1 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <section className="flex-1 bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-xl p-1.5 grid grid-cols-2 sm:grid-cols-4 gap-1">
+            <section className="flex-1 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-xl p-1.5 grid grid-cols-2 sm:grid-cols-4 gap-1">
               <button
                 type="button"
                 onClick={() => onNavigate('herd')}
-                className="text-left px-3 py-1.5 rounded-lg hover:bg-[var(--barn-subtle)] transition-colors flex items-center justify-between gap-2"
+                className="text-left px-3 py-1.5 rounded-lg hover:bg-[var(--workspace-subtle)] transition-colors flex items-center justify-between gap-2"
               >
-                <span className="text-xs text-[var(--barn-muted)] truncate">
+                <span className="text-xs text-[var(--workspace-muted)] truncate">
                   {speciesProfile.name} Herd
                 </span>
                 <span className="font-mono text-xs font-semibold tabular-nums whitespace-nowrap">
@@ -1514,9 +1514,9 @@ export function SpeciesDashboardScreen({
               <button
                 type="button"
                 onClick={() => onNavigate('breeding')}
-                className="text-left px-3 py-1.5 rounded-lg hover:bg-[var(--barn-subtle)] transition-colors flex items-center justify-between gap-2"
+                className="text-left px-3 py-1.5 rounded-lg hover:bg-[var(--workspace-subtle)] transition-colors flex items-center justify-between gap-2"
               >
-                <span className="text-xs text-[var(--barn-muted)] truncate">
+                <span className="text-xs text-[var(--workspace-muted)] truncate">
                   {speciesProfile.birthEventLabel}s
                 </span>
                 <span className="font-mono text-xs font-semibold tabular-nums whitespace-nowrap">
@@ -1525,14 +1525,14 @@ export function SpeciesDashboardScreen({
               </button>
 
               <div className="px-3 py-1.5 rounded-lg flex items-center justify-between gap-2">
-                <span className="text-xs text-[var(--barn-muted)] truncate">Open Chores</span>
+                <span className="text-xs text-[var(--workspace-muted)] truncate">Open Chores</span>
                 <span className="font-mono text-xs font-semibold tabular-nums">
                   {openTasksCount}
                 </span>
               </div>
 
               <div className="px-3 py-1.5 rounded-lg flex items-center justify-between gap-2">
-                <span className="text-xs text-[var(--barn-muted)] truncate">Cages / Shows</span>
+                <span className="text-xs text-[var(--workspace-muted)] truncate">Cages / Shows</span>
                 <span className="font-mono text-xs font-semibold tabular-nums">
                   {cages.length} / {upcomingShows.length}
                 </span>
@@ -1543,7 +1543,7 @@ export function SpeciesDashboardScreen({
               <button
                 type="button"
                 onClick={onHideSummaryGrid}
-                className="self-end sm:self-center text-[11px] text-[var(--barn-muted)] hover:text-[var(--barn-ink)] underline whitespace-nowrap shrink-0"
+                className="self-end sm:self-center text-[11px] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] underline whitespace-nowrap shrink-0"
               >
                 Hide strip
               </button>
@@ -1554,80 +1554,80 @@ export function SpeciesDashboardScreen({
             <button
               type="button"
               onClick={() => onNavigate('bench')}
-              className="bg-[var(--barn-surface)] border-2 border-[var(--barn-sage)] hover:bg-[var(--barn-sage-tint)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors shadow-sm"
+              className="bg-[var(--workspace-surface)] border-2 border-[var(--workspace-sage)] hover:bg-[var(--workspace-sage-tint)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors shadow-sm"
             >
               <span className="inline-flex items-center gap-2.5 min-w-0">
-                <span className="w-7 h-7 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] inline-flex items-center justify-center shrink-0">
+                <span className="w-7 h-7 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] inline-flex items-center justify-center shrink-0">
                   <ClipboardCheck className="w-4 h-4" aria-hidden="true" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-xs font-bold text-[var(--barn-ink)] leading-tight">
+                  <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
                     Barn Bench Mode
                   </span>
-                  <span className="block text-[11px] text-[var(--barn-muted)] leading-tight">
+                  <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight">
                     Fast row weights, BCS &amp; trims
                   </span>
                 </span>
               </span>
-              <ArrowRight className="w-4 h-4 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+              <ArrowRight className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
             </button>
 
             <button
               type="button"
               onClick={() => onNavigate('memo')}
-              className="bg-[var(--barn-sage-tint)] border-2 border-[var(--barn-sage)] hover:brightness-105 rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-all shadow-sm"
+              className="bg-[var(--workspace-sage-tint)] border-2 border-[var(--workspace-sage)] hover:brightness-105 rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-all shadow-sm"
             >
               <span className="inline-flex items-center gap-2.5 min-w-0">
-                <span className="w-7 h-7 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] inline-flex items-center justify-center shrink-0">
+                <span className="w-7 h-7 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] inline-flex items-center justify-center shrink-0">
                   <StickyNote className="w-4 h-4" aria-hidden="true" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-xs font-bold text-[var(--barn-ink)] leading-tight">
+                  <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
                     {speciesProfile.name} Note Pad
                   </span>
-                  <span className="block text-[11px] text-[var(--barn-muted)] leading-tight">
+                  <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight">
                     Open permanent scratch pad
                   </span>
                 </span>
               </span>
-              <ArrowRight className="w-4 h-4 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+              <ArrowRight className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
             </button>
 
             <button
               type="button"
               onClick={() => onNavigate('journal')}
-              className="bg-[var(--barn-surface)] border border-[var(--barn-border)] hover:border-[var(--barn-sage)] hover:bg-[var(--barn-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors"
+              className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors"
             >
               <span className="inline-flex items-center gap-2.5 min-w-0">
-                <span className="w-7 h-7 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-[var(--barn-sage)] inline-flex items-center justify-center shrink-0">
+                <span className="w-7 h-7 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-sage)] inline-flex items-center justify-center shrink-0">
                   <BookOpen className="w-4 h-4" aria-hidden="true" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-xs font-bold text-[var(--barn-ink)] leading-tight">
+                  <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
                     Personal Journal
                   </span>
-                  <span className="block text-[11px] text-[var(--barn-muted)] leading-tight font-mono tabular-nums">
+                  <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight font-mono tabular-nums">
                     {activeData.journalEntries.length} entr{activeData.journalEntries.length === 1 ? 'y' : 'ies'}
                   </span>
                 </span>
               </span>
-              <ArrowRight className="w-4 h-4 text-[var(--barn-muted)] shrink-0" aria-hidden="true" />
+              <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
             </button>
 
             <button
               type="button"
               onClick={() => onNavigate('feed')}
-              className="bg-[var(--barn-surface)] border border-[var(--barn-border)] hover:border-[var(--barn-sage)] hover:bg-[var(--barn-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors"
+              className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors"
             >
               <span className="inline-flex items-center gap-2.5 min-w-0">
-                <span className="w-7 h-7 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-[var(--barn-sage)] inline-flex items-center justify-center shrink-0">
+                <span className="w-7 h-7 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-sage)] inline-flex items-center justify-center shrink-0">
                   <Package className="w-4 h-4" aria-hidden="true" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-xs font-bold text-[var(--barn-ink)] leading-tight">
+                  <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
                     Feed &amp; Lot Ledger
                   </span>
-                  <span className="block text-[11px] text-[var(--barn-muted)] leading-tight font-mono tabular-nums">
+                  <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight font-mono tabular-nums">
                     {feedSummary.activeBatches} active lot{feedSummary.activeBatches === 1 ? '' : 's'}
                     {feedSummary.recallFlaggedBatches.length > 0
                       ? ` · ${feedSummary.recallFlaggedBatches.length} flagged`
@@ -1635,44 +1635,44 @@ export function SpeciesDashboardScreen({
                   </span>
                 </span>
               </span>
-              <ArrowRight className="w-4 h-4 text-[var(--barn-muted)] shrink-0" aria-hidden="true" />
+              <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
             </button>
 
             <button
               type="button"
               onClick={() => onNavigate('economics')}
-              className="bg-[var(--barn-surface)] border border-[var(--barn-border)] hover:border-[var(--barn-sage)] hover:bg-[var(--barn-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors"
+              className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors"
             >
               <span className="inline-flex items-center gap-2.5 min-w-0">
-                <span className="w-7 h-7 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-[var(--barn-sage)] inline-flex items-center justify-center shrink-0">
+                <span className="w-7 h-7 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-sage)] inline-flex items-center justify-center shrink-0">
                   <DollarSign className="w-4 h-4" aria-hidden="true" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-xs font-bold text-[var(--barn-ink)] leading-tight">
+                  <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
                     Economics &amp; 4-H Ledger
                   </span>
-                  <span className="block text-[11px] text-[var(--barn-muted)] leading-tight font-mono tabular-nums">
+                  <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight font-mono tabular-nums">
                     {activeData.ledgerEntries.length} ledger · {activeData.processingLogs.length} yield · {activeData.youthProjectBooks.length} 4-H
                   </span>
                 </span>
               </span>
-              <ArrowRight className="w-4 h-4 text-[var(--barn-muted)] shrink-0" aria-hidden="true" />
+              <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
             </button>
 
             <button
               type="button"
               onClick={() => onNavigate('crm')}
-              className="bg-[var(--barn-surface)] border border-[var(--barn-border)] hover:border-[var(--barn-sage)] hover:bg-[var(--barn-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors"
+              className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors"
             >
               <span className="inline-flex items-center gap-2.5 min-w-0">
-                <span className="w-7 h-7 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-[var(--barn-sage)] inline-flex items-center justify-center shrink-0">
+                <span className="w-7 h-7 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-sage)] inline-flex items-center justify-center shrink-0">
                   <Users className="w-4 h-4" aria-hidden="true" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-xs font-bold text-[var(--barn-ink)] leading-tight">
+                  <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
                     Client CRM &amp; Deposits
                   </span>
-                  <span className="block text-[11px] text-[var(--barn-muted)] leading-tight font-mono tabular-nums">
+                  <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight font-mono tabular-nums">
                     {crmSummary.activeWaitlistCount} waitlist · {crmSummary.activeReservationsCount} holds
                     {crmSummary.overdueReminderCount + crmSummary.dueSoonReminderCount > 0
                       ? ` · ${crmSummary.overdueReminderCount + crmSummary.dueSoonReminderCount} due`
@@ -1680,7 +1680,7 @@ export function SpeciesDashboardScreen({
                   </span>
                 </span>
               </span>
-              <ArrowRight className="w-4 h-4 text-[var(--barn-muted)] shrink-0" aria-hidden="true" />
+              <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
             </button>
 
             {(settings.enableJudgeNotebook ||
@@ -1691,66 +1691,66 @@ export function SpeciesDashboardScreen({
               <button
                 type="button"
                 onClick={() => onNavigate('judge')}
-                className="bg-[var(--barn-surface)] border border-[var(--barn-border)] hover:border-[var(--barn-sage)] hover:bg-[var(--barn-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors"
+                className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors"
               >
                 <span className="inline-flex items-center gap-2.5 min-w-0">
-                  <span className="w-7 h-7 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-[var(--barn-sage)] inline-flex items-center justify-center shrink-0">
+                  <span className="w-7 h-7 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-sage)] inline-flex items-center justify-center shrink-0">
                     <Gavel className="w-4 h-4" aria-hidden="true" />
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-xs font-bold text-[var(--barn-ink)] leading-tight">
+                    <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
                       Judge&apos;s Notebook
                     </span>
-                    <span className="block text-[11px] text-[var(--barn-muted)] leading-tight font-mono tabular-nums">
+                    <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight font-mono tabular-nums">
                       {activeData.judgeAssignments.length} show{activeData.judgeAssignments.length === 1 ? '' : 's'} · {activeData.judgeClubs.length} club{activeData.judgeClubs.length === 1 ? '' : 's'}
                     </span>
                   </span>
                 </span>
-                <ArrowRight className="w-4 h-4 text-[var(--barn-muted)] shrink-0" aria-hidden="true" />
+                <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
               </button>
             )}
 
             <button
               type="button"
               onClick={openBinderPreview}
-              className="bg-[var(--barn-surface)] border border-[var(--barn-border)] hover:border-[var(--barn-sage)] hover:bg-[var(--barn-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors"
+              className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors"
             >
               <span className="inline-flex items-center gap-2.5 min-w-0">
-                <span className="w-7 h-7 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-[var(--barn-sage)] inline-flex items-center justify-center shrink-0">
+                <span className="w-7 h-7 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-sage)] inline-flex items-center justify-center shrink-0">
                   <BookOpen className="w-4 h-4" aria-hidden="true" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-xs font-bold text-[var(--barn-ink)] leading-tight">
+                  <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
                     Printable Binder
                   </span>
-                  <span className="block text-[11px] text-[var(--barn-muted)] leading-tight">
+                  <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight">
                     Print, PDF or .HTM book
                   </span>
                 </span>
               </span>
-              <ArrowRight className="w-4 h-4 text-[var(--barn-muted)] shrink-0" aria-hidden="true" />
+              <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
             </button>
 
             {onOpenHealthReference && (
               <button
                 type="button"
                 onClick={() => onOpenHealthReference('all')}
-                className="bg-[var(--barn-surface)] border border-[var(--barn-border)] hover:border-[var(--barn-sage)] hover:bg-[var(--barn-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors"
+                className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors"
               >
                 <span className="inline-flex items-center gap-2.5 min-w-0">
-                  <span className="w-7 h-7 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-[var(--barn-sage)] inline-flex items-center justify-center shrink-0">
+                  <span className="w-7 h-7 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-sage)] inline-flex items-center justify-center shrink-0">
                     <HeartPulse className="w-4 h-4" aria-hidden="true" />
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-xs font-bold text-[var(--barn-ink)] leading-tight">
+                    <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
                       Health Wikis &amp; Vet PDFs
                     </span>
-                    <span className="block text-[11px] text-[var(--barn-muted)] leading-tight">
+                    <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight">
                       Care guides &amp; local PDF folder
                     </span>
                   </span>
                 </span>
-                <ArrowRight className="w-4 h-4 text-[var(--barn-muted)] shrink-0" aria-hidden="true" />
+                <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
               </button>
             )}
           </div>
@@ -1760,80 +1760,80 @@ export function SpeciesDashboardScreen({
           <button
             type="button"
             onClick={() => onNavigate('bench')}
-            className="w-full sm:w-auto max-w-full bg-[var(--barn-surface)] border-2 border-[var(--barn-sage)] hover:bg-[var(--barn-sage-tint)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-colors shadow-sm"
+            className="w-full sm:w-auto max-w-full bg-[var(--workspace-surface)] border-2 border-[var(--workspace-sage)] hover:bg-[var(--workspace-sage-tint)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-colors shadow-sm"
           >
             <span className="inline-flex items-center gap-2.5 min-w-0">
-              <span className="w-7 h-7 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] inline-flex items-center justify-center shrink-0">
+              <span className="w-7 h-7 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] inline-flex items-center justify-center shrink-0">
                 <ClipboardCheck className="w-4 h-4" aria-hidden="true" />
               </span>
               <span className="min-w-0">
-                <span className="block text-xs font-bold text-[var(--barn-ink)] leading-tight">
+                <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
                   Barn Bench Mode
                 </span>
-                <span className="block text-[11px] text-[var(--barn-muted)] leading-tight">
+                <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight">
                   Fast row weights, BCS &amp; trims
                 </span>
               </span>
             </span>
-            <ArrowRight className="w-4 h-4 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+            <ArrowRight className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
           </button>
 
           <button
             type="button"
             onClick={() => onNavigate('feed')}
-            className="w-full sm:w-auto max-w-full bg-[var(--barn-surface)] border border-[var(--barn-border)] hover:border-[var(--barn-sage)] hover:bg-[var(--barn-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-colors"
+            className="w-full sm:w-auto max-w-full bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-colors"
           >
             <span className="inline-flex items-center gap-2.5 min-w-0">
-              <span className="w-7 h-7 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-[var(--barn-sage)] inline-flex items-center justify-center shrink-0">
+              <span className="w-7 h-7 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-sage)] inline-flex items-center justify-center shrink-0">
                 <Package className="w-4 h-4" aria-hidden="true" />
               </span>
               <span className="min-w-0">
-                <span className="block text-xs font-bold text-[var(--barn-ink)] leading-tight">
+                <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
                   Feed &amp; Lot Ledger
                 </span>
-                <span className="block text-[11px] text-[var(--barn-muted)] leading-tight font-mono tabular-nums">
+                <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight font-mono tabular-nums">
                   {feedSummary.activeBatches} active lot{feedSummary.activeBatches === 1 ? '' : 's'}
                 </span>
               </span>
             </span>
-            <ArrowRight className="w-4 h-4 text-[var(--barn-muted)] shrink-0" aria-hidden="true" />
+            <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
           </button>
 
           <button
             type="button"
             onClick={() => onNavigate('economics')}
-            className="w-full sm:w-auto max-w-full bg-[var(--barn-surface)] border border-[var(--barn-border)] hover:border-[var(--barn-sage)] hover:bg-[var(--barn-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-colors"
+            className="w-full sm:w-auto max-w-full bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-colors"
           >
             <span className="inline-flex items-center gap-2.5 min-w-0">
-              <span className="w-7 h-7 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-[var(--barn-sage)] inline-flex items-center justify-center shrink-0">
+              <span className="w-7 h-7 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-sage)] inline-flex items-center justify-center shrink-0">
                 <DollarSign className="w-4 h-4" aria-hidden="true" />
               </span>
               <span className="min-w-0">
-                <span className="block text-xs font-bold text-[var(--barn-ink)] leading-tight">
+                <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
                   Economics &amp; 4-H Ledger
                 </span>
-                <span className="block text-[11px] text-[var(--barn-muted)] leading-tight font-mono tabular-nums">
+                <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight font-mono tabular-nums">
                   {activeData.ledgerEntries.length} ledger · {activeData.youthProjectBooks.length} 4-H
                 </span>
               </span>
             </span>
-            <ArrowRight className="w-4 h-4 text-[var(--barn-muted)] shrink-0" aria-hidden="true" />
+            <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
           </button>
 
           <button
             type="button"
             onClick={() => onNavigate('crm')}
-            className="w-full sm:w-auto max-w-full bg-[var(--barn-surface)] border border-[var(--barn-border)] hover:border-[var(--barn-sage)] hover:bg-[var(--barn-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-colors"
+            className="w-full sm:w-auto max-w-full bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-colors"
           >
             <span className="inline-flex items-center gap-2.5 min-w-0">
-              <span className="w-7 h-7 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-[var(--barn-sage)] inline-flex items-center justify-center shrink-0">
+              <span className="w-7 h-7 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-sage)] inline-flex items-center justify-center shrink-0">
                 <Users className="w-4 h-4" aria-hidden="true" />
               </span>
               <span className="min-w-0">
-                <span className="block text-xs font-bold text-[var(--barn-ink)] leading-tight">
+                <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
                   Client CRM &amp; Deposits
                 </span>
-                <span className="block text-[11px] text-[var(--barn-muted)] leading-tight font-mono tabular-nums">
+                <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight font-mono tabular-nums">
                   {crmSummary.activeWaitlistCount} waitlist · {crmSummary.activeReservationsCount} holds
                   {crmSummary.overdueReminderCount + crmSummary.dueSoonReminderCount > 0
                     ? ` · ${crmSummary.overdueReminderCount + crmSummary.dueSoonReminderCount} due`
@@ -1841,70 +1841,70 @@ export function SpeciesDashboardScreen({
                 </span>
               </span>
             </span>
-            <ArrowRight className="w-4 h-4 text-[var(--barn-muted)] shrink-0" aria-hidden="true" />
+            <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
           </button>
 
           <button
             type="button"
             onClick={openBinderPreview}
-            className="w-full sm:w-auto max-w-full bg-[var(--barn-surface)] border border-[var(--barn-border)] hover:border-[var(--barn-sage)] hover:bg-[var(--barn-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-colors"
+            className="w-full sm:w-auto max-w-full bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-colors"
           >
             <span className="inline-flex items-center gap-2.5 min-w-0">
-              <span className="w-7 h-7 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-[var(--barn-sage)] inline-flex items-center justify-center shrink-0">
+              <span className="w-7 h-7 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-sage)] inline-flex items-center justify-center shrink-0">
                 <BookOpen className="w-4 h-4" aria-hidden="true" />
               </span>
               <span className="min-w-0">
-                <span className="block text-xs font-bold text-[var(--barn-ink)] leading-tight">
+                <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
                   Printable Binder
                 </span>
-                <span className="block text-[11px] text-[var(--barn-muted)] leading-tight">
+                <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight">
                   Print, PDF or .HTM book
                 </span>
               </span>
             </span>
-            <ArrowRight className="w-4 h-4 text-[var(--barn-muted)] shrink-0" aria-hidden="true" />
+            <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
           </button>
 
           <button
             type="button"
             onClick={() => onNavigate('memo')}
-            className="w-full sm:w-auto max-w-full bg-[var(--barn-sage-tint)] border-2 border-[var(--barn-sage)] hover:brightness-105 rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-all shadow-sm"
+            className="w-full sm:w-auto max-w-full bg-[var(--workspace-sage-tint)] border-2 border-[var(--workspace-sage)] hover:brightness-105 rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-all shadow-sm"
           >
             <span className="inline-flex items-center gap-2.5 min-w-0">
-              <span className="w-7 h-7 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] inline-flex items-center justify-center shrink-0">
+              <span className="w-7 h-7 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] inline-flex items-center justify-center shrink-0">
                 <StickyNote className="w-4 h-4" aria-hidden="true" />
               </span>
               <span className="min-w-0">
-                <span className="block text-xs font-bold text-[var(--barn-ink)] leading-tight">
+                <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
                   {speciesProfile.name} Note Pad
                 </span>
-                <span className="block text-[11px] text-[var(--barn-muted)] leading-tight">
+                <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight">
                   Open permanent scratch pad
                 </span>
               </span>
             </span>
-            <ArrowRight className="w-4 h-4 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+            <ArrowRight className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
           </button>
 
           <button
             type="button"
             onClick={() => onNavigate('journal')}
-            className="w-full sm:w-auto max-w-full bg-[var(--barn-surface)] border border-[var(--barn-border)] hover:border-[var(--barn-sage)] hover:bg-[var(--barn-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-colors"
+            className="w-full sm:w-auto max-w-full bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-colors"
           >
             <span className="inline-flex items-center gap-2.5 min-w-0">
-              <span className="w-7 h-7 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-[var(--barn-sage)] inline-flex items-center justify-center shrink-0">
+              <span className="w-7 h-7 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-sage)] inline-flex items-center justify-center shrink-0">
                 <BookOpen className="w-4 h-4" aria-hidden="true" />
               </span>
               <span className="min-w-0">
-                <span className="block text-xs font-bold text-[var(--barn-ink)] leading-tight">
+                <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
                   Personal Journal
                 </span>
-                <span className="block text-[11px] text-[var(--barn-muted)] leading-tight font-mono tabular-nums">
+                <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight font-mono tabular-nums">
                   {activeData.journalEntries.length} entr{activeData.journalEntries.length === 1 ? 'y' : 'ies'}
                 </span>
               </span>
             </span>
-            <ArrowRight className="w-4 h-4 text-[var(--barn-muted)] shrink-0" aria-hidden="true" />
+            <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
           </button>
 
           {(settings.enableJudgeNotebook ||
@@ -1915,22 +1915,22 @@ export function SpeciesDashboardScreen({
             <button
               type="button"
               onClick={() => onNavigate('judge')}
-              className="w-full sm:w-auto max-w-full bg-[var(--barn-surface)] border border-[var(--barn-border)] hover:border-[var(--barn-sage)] hover:bg-[var(--barn-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-colors"
+              className="w-full sm:w-auto max-w-full bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-colors"
             >
               <span className="inline-flex items-center gap-2.5 min-w-0">
-                <span className="w-7 h-7 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-[var(--barn-sage)] inline-flex items-center justify-center shrink-0">
+                <span className="w-7 h-7 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-sage)] inline-flex items-center justify-center shrink-0">
                   <Gavel className="w-4 h-4" aria-hidden="true" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-xs font-bold text-[var(--barn-ink)] leading-tight">
+                  <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
                     Judge&apos;s Notebook
                   </span>
-                  <span className="block text-[11px] text-[var(--barn-muted)] leading-tight font-mono tabular-nums">
+                  <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight font-mono tabular-nums">
                     {activeData.judgeAssignments.length} show{activeData.judgeAssignments.length === 1 ? '' : 's'}
                   </span>
                 </span>
               </span>
-              <ArrowRight className="w-4 h-4 text-[var(--barn-muted)] shrink-0" aria-hidden="true" />
+              <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
             </button>
           )}
 
@@ -1938,22 +1938,22 @@ export function SpeciesDashboardScreen({
             <button
               type="button"
               onClick={() => onOpenHealthReference('all')}
-              className="w-full sm:w-auto max-w-full bg-[var(--barn-surface)] border border-[var(--barn-border)] hover:border-[var(--barn-sage)] hover:bg-[var(--barn-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-colors"
+              className="w-full sm:w-auto max-w-full bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-colors"
             >
               <span className="inline-flex items-center gap-2.5 min-w-0">
-                <span className="w-7 h-7 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-[var(--barn-sage)] inline-flex items-center justify-center shrink-0">
+                <span className="w-7 h-7 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-sage)] inline-flex items-center justify-center shrink-0">
                   <HeartPulse className="w-4 h-4" aria-hidden="true" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-xs font-bold text-[var(--barn-ink)] leading-tight">
+                  <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
                     Health Wikis &amp; Vet PDFs
                   </span>
-                  <span className="block text-[11px] text-[var(--barn-muted)] leading-tight">
+                  <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight">
                     Care guides &amp; local PDF folder
                   </span>
                 </span>
               </span>
-              <ArrowRight className="w-4 h-4 text-[var(--barn-muted)] shrink-0" aria-hidden="true" />
+              <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
             </button>
           )}
         </div>
@@ -1963,16 +1963,16 @@ export function SpeciesDashboardScreen({
       {(attentionAlert.shouldShow || conflictedAnimalCount > 0) && (
         <section
           aria-label={`${speciesProfile.name} records needing attention`}
-          className="bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] rounded-2xl p-4 sm:p-5 space-y-3"
+          className="bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] rounded-2xl p-4 sm:p-5 space-y-3"
         >
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex items-start gap-2.5 min-w-0">
               <AlertCircle
-                className="w-5 h-5 text-[var(--barn-terracotta)] mt-0.5 shrink-0"
+                className="w-5 h-5 text-[var(--workspace-terracotta)] mt-0.5 shrink-0"
                 aria-hidden="true"
               />
               <div className="space-y-0.5">
-                <h2 className="text-sm font-semibold text-[var(--barn-ink)]">
+                <h2 className="text-sm font-semibold text-[var(--workspace-ink)]">
                   {attentionAlert.shouldShow ? (
                     <>
                       {attentionAlert.animals.length} {speciesProfile.name}{' '}
@@ -1987,7 +1987,7 @@ export function SpeciesDashboardScreen({
                     </>
                   )}
                 </h2>
-                <p className="text-xs text-[var(--barn-muted)]">
+                <p className="text-xs text-[var(--workspace-muted)]">
                   {attentionAlert.shouldShow
                     ? 'Review and complete details (such as ID/tag, breed, or pedigree) or clear the flag once finished.'
                     : 'Soft conflict warnings remain active until duplicate tattoos or parent sex mismatches are resolved.'}
@@ -2004,7 +2004,7 @@ export function SpeciesDashboardScreen({
                 <button
                   type="button"
                   onClick={onLocateConflicts}
-                  className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+                  className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
                 >
                   Locate Conflicts ({conflictedAnimalCount})
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -2013,7 +2013,7 @@ export function SpeciesDashboardScreen({
               <button
                 type="button"
                 onClick={() => onNavigate('herd')}
-                className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--barn-surface)] border border-[var(--barn-terracotta)]/50 text-xs font-semibold hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+                className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-terracotta)]/50 text-xs font-semibold hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
               >
                 Open {speciesProfile.name} Herd
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -2028,19 +2028,19 @@ export function SpeciesDashboardScreen({
                   key={flagged.id}
                   type="button"
                   onClick={() => onOpenAnimal(flagged.id)}
-                  className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] hover:border-[var(--barn-terracotta)] text-xs font-medium text-[var(--barn-ink)] inline-flex items-center gap-1.5"
+                  className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-terracotta)] text-xs font-medium text-[var(--workspace-ink)] inline-flex items-center gap-1.5"
                 >
                   <span>{flagged.name}</span>
                   {flagged.tattoo && (
-                    <span className="font-mono text-[11px] text-[var(--barn-muted)]">
+                    <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
                       ({flagged.tattoo})
                     </span>
                   )}
-                  <ArrowRight className="w-3 h-3 text-[var(--barn-terracotta)]" aria-hidden="true" />
+                  <ArrowRight className="w-3 h-3 text-[var(--workspace-terracotta)]" aria-hidden="true" />
                 </button>
               ))}
               {attentionAlert.animals.length > 8 && (
-                <span className="text-xs text-[var(--barn-muted)] px-1">
+                <span className="text-xs text-[var(--workspace-muted)] px-1">
                   +{attentionAlert.animals.length - 8} more in Herd
                 </span>
               )}
@@ -2054,22 +2054,22 @@ export function SpeciesDashboardScreen({
         <section
           role="status"
           aria-label={`${speciesProfile.name} cages over capacity`}
-          className="bg-[var(--barn-terracotta-tint)] border border-[var(--barn-danger)] rounded-2xl p-4 sm:p-5 space-y-2.5"
+          className="bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-danger)] rounded-2xl p-4 sm:p-5 space-y-2.5"
         >
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex items-start gap-2.5 min-w-0">
               <AlertTriangle
-                className="w-5 h-5 text-[var(--barn-danger)] mt-0.5 shrink-0"
+                className="w-5 h-5 text-[var(--workspace-danger)] mt-0.5 shrink-0"
                 aria-hidden="true"
               />
               <div className="space-y-0.5">
-                <h2 className="text-sm font-semibold text-[var(--barn-ink)] font-mono tabular-nums">
+                <h2 className="text-sm font-semibold text-[var(--workspace-ink)] font-mono tabular-nums">
                   {cagesOccupancySummary.totalOverCapacityCount}{' '}
                   {speciesProfile.name}{' '}
                   {cagesOccupancySummary.totalOverCapacityCount === 1 ? 'Cage / Pen' : 'Cages / Pens'}{' '}
                   Over Capacity
                 </h2>
-                <p className="text-xs text-[var(--barn-muted)]">
+                <p className="text-xs text-[var(--workspace-muted)]">
                   {cagesOccupancySummary.overCapacityCages
                     .slice(0, 4)
                     .map((ev) => `${ev.cage.label} (${ev.ratioLabel})`)
@@ -2086,7 +2086,7 @@ export function SpeciesDashboardScreen({
                 const el = document.getElementById('species-cages-block');
                 el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
               }}
-              className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--barn-surface)] border border-[var(--barn-danger)]/50 text-xs font-semibold hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-danger)]/50 text-xs font-semibold hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
             >
               Review Cages
               <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -2101,7 +2101,7 @@ export function SpeciesDashboardScreen({
           <h2 className="font-display text-base sm:text-lg font-semibold">
             {speciesProfile.name} Barn Modules
           </h2>
-          <span className="text-xs text-[var(--barn-muted)]">
+          <span className="text-xs text-[var(--workspace-muted)]">
             Use ↑ ↓ / ⤒ arrows (or drag blocks) to sort
           </span>
         </div>
@@ -2127,7 +2127,7 @@ export function SpeciesDashboardScreen({
               <div
                 role="group"
                 aria-label={`Reorder ${blockLabelMap[blockId]} block`}
-                className="inline-flex items-center rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] p-0.5 shrink-0"
+                className="inline-flex items-center rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0.5 shrink-0"
               >
                 {index > 1 && (
                   <button
@@ -2135,7 +2135,7 @@ export function SpeciesDashboardScreen({
                     onClick={() => onMoveHubBlock?.(blockId, 'top')}
                     title={`Move ${blockLabelMap[blockId]} to top (#1)`}
                     aria-label={`Move ${blockLabelMap[blockId]} to top`}
-                    className="min-h-[30px] min-w-[26px] rounded-md text-[var(--barn-muted)] hover:text-[var(--barn-ink)] hover:bg-[var(--barn-subtle)] flex items-center justify-center transition-colors"
+                    className="min-h-[30px] min-w-[26px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center transition-colors"
                   >
                     <ArrowUpToLine className="w-3.5 h-3.5" />
                   </button>
@@ -2146,7 +2146,7 @@ export function SpeciesDashboardScreen({
                   onClick={() => onMoveHubBlock?.(blockId, 'up')}
                   title={`Move ${blockLabelMap[blockId]} up`}
                   aria-label={`Move ${blockLabelMap[blockId]} up`}
-                  className="min-h-[30px] min-w-[26px] rounded-md text-[var(--barn-muted)] hover:text-[var(--barn-ink)] hover:bg-[var(--barn-subtle)] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors"
+                  className="min-h-[30px] min-w-[26px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors"
                 >
                   <ArrowUp className="w-3.5 h-3.5" />
                 </button>
@@ -2156,7 +2156,7 @@ export function SpeciesDashboardScreen({
                   onClick={() => onMoveHubBlock?.(blockId, 'down')}
                   title={`Move ${blockLabelMap[blockId]} down`}
                   aria-label={`Move ${blockLabelMap[blockId]} down`}
-                  className="min-h-[30px] min-w-[26px] rounded-md text-[var(--barn-muted)] hover:text-[var(--barn-ink)] hover:bg-[var(--barn-subtle)] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors"
+                  className="min-h-[30px] min-w-[26px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors"
                 >
                   <ArrowDown className="w-3.5 h-3.5" />
                 </button>
@@ -2190,10 +2190,10 @@ export function SpeciesDashboardScreen({
               },
             };
 
-            const cardClass = `bg-[var(--barn-surface)] border rounded-2xl p-5 space-y-4 transition-colors ${
+            const cardClass = `bg-[var(--workspace-surface)] border rounded-2xl p-5 space-y-4 transition-colors ${
               isDragTarget
-                ? 'border-[var(--barn-sage)] ring-2 ring-[var(--barn-sage)]/40'
-                : 'border-[var(--barn-border)]'
+                ? 'border-[var(--workspace-sage)] ring-2 ring-[var(--workspace-sage)]/40'
+                : 'border-[var(--workspace-border)]'
             }`;
 
             if (blockId === 'tasks') {
@@ -2203,7 +2203,7 @@ export function SpeciesDashboardScreen({
                     <div className="flex items-start gap-1.5 min-w-0">
                       <span
                         title="Drag block to reorder"
-                        className="text-[var(--barn-muted)] cursor-grab active:cursor-grabbing hidden sm:inline-flex mt-1 shrink-0"
+                        className="text-[var(--workspace-muted)] cursor-grab active:cursor-grabbing hidden sm:inline-flex mt-1 shrink-0"
                         aria-hidden="true"
                       >
                         <GripVertical className="w-4 h-4" />
@@ -2213,11 +2213,11 @@ export function SpeciesDashboardScreen({
                           <h2 className="font-display text-lg font-semibold truncate">
                             {speciesProfile.name} Master Task List
                           </h2>
-                          <span className="text-[11px] font-mono text-[var(--barn-muted)] tabular-nums shrink-0">
+                          <span className="text-[11px] font-mono text-[var(--workspace-muted)] tabular-nums shrink-0">
                             #{index + 1}
                           </span>
                         </div>
-                        <p className="text-xs text-[var(--barn-muted)]">
+                        <p className="text-xs text-[var(--workspace-muted)]">
                           Tap any checkbox cage-side to mark completed
                         </p>
                       </div>
@@ -2228,7 +2228,7 @@ export function SpeciesDashboardScreen({
                       <div
                         role="group"
                         aria-label="Chore view mode"
-                        className="inline-flex rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] p-0.5"
+                        className="inline-flex rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0.5"
                       >
                         <button
                           type="button"
@@ -2237,8 +2237,8 @@ export function SpeciesDashboardScreen({
                           title="Compact Chore Checklist"
                           className={`min-h-[30px] px-2 py-0.5 rounded-md text-[11px] font-medium inline-flex items-center gap-1 whitespace-nowrap ${
                             taskViewMode === 'list'
-                              ? 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)] font-semibold'
-                              : 'text-[var(--barn-muted)] hover:text-[var(--barn-ink)]'
+                              ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold'
+                              : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
                           }`}
                         >
                           <List className="w-3.5 h-3.5" aria-hidden="true" />
@@ -2251,8 +2251,8 @@ export function SpeciesDashboardScreen({
                           title="Interactive Barn Scheduler Gantt & LAN P2P Sync"
                           className={`min-h-[30px] px-2 py-0.5 rounded-md text-[11px] font-medium inline-flex items-center gap-1 whitespace-nowrap ${
                             taskViewMode === 'gantt'
-                              ? 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)] font-semibold'
-                              : 'text-[var(--barn-muted)] hover:text-[var(--barn-ink)]'
+                              ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold'
+                              : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
                           }`}
                         >
                           <GanttChart className="w-3.5 h-3.5" aria-hidden="true" />
@@ -2260,15 +2260,15 @@ export function SpeciesDashboardScreen({
                         </button>
                       </div>
                       {taskViewMode === 'list' && (
-                        <div className="flex items-center p-0.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
+                        <div className="flex items-center p-0.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
                           <button
                             type="button"
                             aria-pressed={taskFilter === 'open'}
                             onClick={() => setTaskFilter('open')}
                             className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                               taskFilter === 'open'
-                                ? 'bg-[var(--barn-accent-fill)] text-[var(--barn-accent-on-fill)]'
-                                : 'text-[var(--barn-muted)]'
+                                ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
+                                : 'text-[var(--workspace-muted)]'
                             }`}
                           >
                             Open ({openTasksCount})
@@ -2279,8 +2279,8 @@ export function SpeciesDashboardScreen({
                             onClick={() => setTaskFilter('completed')}
                             className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                               taskFilter === 'completed'
-                                ? 'bg-[var(--barn-accent-fill)] text-[var(--barn-accent-on-fill)]'
-                                : 'text-[var(--barn-muted)]'
+                                ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
+                                : 'text-[var(--workspace-muted)]'
                             }`}
                           >
                             Done ({tasks.length - openTasksCount})
@@ -2292,7 +2292,7 @@ export function SpeciesDashboardScreen({
                         type="button"
                         aria-expanded={showNewTaskForm}
                         onClick={() => setShowNewTaskForm((v) => !v)}
-                        className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
+                        className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
                       >
                         <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                         Add Chore
@@ -2303,7 +2303,7 @@ export function SpeciesDashboardScreen({
                   {showNewTaskForm && (
                     <form
                       onSubmit={submitTask}
-                      className="border-t border-b border-[var(--barn-border)] py-4 space-y-3"
+                      className="border-t border-b border-[var(--workspace-border)] py-4 space-y-3"
                     >
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <input
@@ -2313,14 +2313,14 @@ export function SpeciesDashboardScreen({
                           placeholder={`e.g. Check water line or ${speciesProfile.femaleLabel.toLowerCase()} condition`}
                           value={taskTitle}
                           onChange={(e) => setTaskTitle(e.target.value)}
-                          className="min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                          className="min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                         />
                         <input
                           type="date"
                           aria-label="Chore due date"
                           value={taskDueIso}
                           onChange={(e) => setTaskDueIso(e.target.value)}
-                          className="min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs font-mono"
+                          className="min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono"
                         />
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -2328,7 +2328,7 @@ export function SpeciesDashboardScreen({
                           aria-label="Chore category"
                           value={taskCategory}
                           onChange={(e) => setTaskCategory(e.target.value as TaskCategory)}
-                          className="min-h-[40px] px-2.5 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                          className="min-h-[40px] px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                         >
                           {TASK_CATEGORIES.map((c) => (
                             <option key={c} value={c}>
@@ -2340,7 +2340,7 @@ export function SpeciesDashboardScreen({
                           aria-label="Chore priority"
                           value={taskPriority}
                           onChange={(e) => setTaskPriority(e.target.value as TaskPriority)}
-                          className="min-h-[40px] px-2.5 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                          className="min-h-[40px] px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                         >
                           {TASK_PRIORITIES.map((p) => (
                             <option key={p} value={p}>
@@ -2352,7 +2352,7 @@ export function SpeciesDashboardScreen({
                           aria-label="Linked animal"
                           value={taskAnimalId}
                           onChange={(e) => setTaskAnimalId(e.target.value)}
-                          className="min-h-[40px] px-2.5 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                          className="min-h-[40px] px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                         >
                           <option value="">No linked animal</option>
                           {activeData.activeAnimals.map((a) => (
@@ -2367,7 +2367,7 @@ export function SpeciesDashboardScreen({
                           type="button"
                           disabled={taskSubmitLock.isSubmitting}
                           onClick={() => setShowNewTaskForm(false)}
-                          className="min-h-[36px] px-3 py-1 rounded-lg border border-[var(--barn-border)] text-xs disabled:opacity-50"
+                          className="min-h-[36px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] text-xs disabled:opacity-50"
                         >
                           Cancel
                         </button>
@@ -2375,7 +2375,7 @@ export function SpeciesDashboardScreen({
                           type="submit"
                           disabled={taskSubmitLock.isSubmitting}
                           aria-busy={taskSubmitLock.isSubmitting}
-                          className="min-h-[36px] px-4 py-1 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-65"
+                          className="min-h-[36px] px-4 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-65"
                         >
                           {taskSubmitLock.isSubmitting && (
                             <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
@@ -2446,13 +2446,13 @@ export function SpeciesDashboardScreen({
                       </Suspense>
                     </RouteErrorBoundary>
                   ) : visibleTasks.length === 0 ? (
-                    <p className="text-sm text-[var(--barn-muted)] py-3">
+                    <p className="text-sm text-[var(--workspace-muted)] py-3">
                       {taskFilter === 'open'
                         ? `All ${speciesProfile.name.toLowerCase()} barn chores are caught up.`
                         : 'No completed chores yet.'}
                     </p>
                   ) : (
-                    <div className="divide-y divide-[var(--barn-border)]">
+                    <div className="divide-y divide-[var(--workspace-border)]">
                       {visibleTasks.map((t) => {
                         const isOverdue = !t.completed && t.dueDateIso && t.dueDateIso < today;
                         const isHighlighted = highlightedTaskId === t.id;
@@ -2478,10 +2478,10 @@ export function SpeciesDashboardScreen({
                         return (
                           <div
                             key={t.id}
-                            id={`barn-task-${t.id}`}
+                            id={`pedigree-task-${t.id}`}
                             className={`py-3 first:pt-1 last:pb-1 space-y-2 transition-colors ${
                               isHighlighted
-                                ? 'rounded-xl px-2.5 -mx-2.5 bg-[var(--barn-sage)]/10 ring-2 ring-[var(--barn-sage)]'
+                                ? 'rounded-xl px-2.5 -mx-2.5 bg-[var(--workspace-sage)]/10 ring-2 ring-[var(--workspace-sage)]'
                                 : ''
                             }`}
                           >
@@ -2499,7 +2499,7 @@ export function SpeciesDashboardScreen({
                                       ? `Mark ${displayTitle} open`
                                       : `Complete ${displayTitle}`
                                   }
-                                  className="min-h-[40px] min-w-[40px] -ml-2 rounded-lg flex items-center justify-center text-[var(--barn-sage)] hover:bg-[var(--barn-subtle)] shrink-0 disabled:opacity-60"
+                                  className="min-h-[40px] min-w-[40px] -ml-2 rounded-lg flex items-center justify-center text-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] shrink-0 disabled:opacity-60"
                                 >
                                   {t.completed ? (
                                     <CheckSquare className="w-5 h-5" />
@@ -2510,18 +2510,18 @@ export function SpeciesDashboardScreen({
                                 <div className="min-w-0 pt-1">
                                   <div
                                     className={`text-sm font-medium ${
-                                      t.completed ? 'line-through text-[var(--barn-muted)]' : ''
+                                      t.completed ? 'line-through text-[var(--workspace-muted)]' : ''
                                     }`}
                                   >
                                     {displayTitle}
                                   </div>
-                                  <div className="text-xs text-[var(--barn-muted)] mt-0.5 flex flex-wrap items-center gap-1.5">
+                                  <div className="text-xs text-[var(--workspace-muted)] mt-0.5 flex flex-wrap items-center gap-1.5">
                                     <span>{t.category}</span>
                                     <span aria-hidden="true">·</span>
                                     <span
                                       className={
                                         isOverdue
-                                          ? 'text-[var(--barn-danger)] font-medium font-mono tabular-nums'
+                                          ? 'text-[var(--workspace-danger)] font-medium font-mono tabular-nums'
                                           : 'font-mono tabular-nums'
                                       }
                                     >
@@ -2534,7 +2534,7 @@ export function SpeciesDashboardScreen({
                                     {t.priority === 'High' && (
                                       <>
                                         <span aria-hidden="true">·</span>
-                                        <span className="text-[var(--barn-terracotta)] font-medium">
+                                        <span className="text-[var(--workspace-terracotta)] font-medium">
                                           High priority
                                         </span>
                                       </>
@@ -2545,7 +2545,7 @@ export function SpeciesDashboardScreen({
                                         <button
                                           type="button"
                                           onClick={() => onOpenAnimal(t.linkedAnimalId)}
-                                          className="underline hover:text-[var(--barn-ink)]"
+                                          className="underline hover:text-[var(--workspace-ink)]"
                                         >
                                           {t.linkedAnimalName || 'View animal'}
                                         </button>
@@ -2557,7 +2557,7 @@ export function SpeciesDashboardScreen({
                                         <button
                                           type="button"
                                           onClick={() => onClearHighlightedTask?.()}
-                                          className="text-[var(--barn-sage)] font-semibold underline"
+                                          className="text-[var(--workspace-sage)] font-semibold underline"
                                         >
                                           Opened from calendar (dismiss)
                                         </button>
@@ -2579,9 +2579,9 @@ export function SpeciesDashboardScreen({
                                                 })
                                               )
                                             }
-                                            className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)]/50 text-xs font-semibold text-[var(--barn-ink)] hover:brightness-95 inline-flex items-center gap-1 disabled:opacity-55 whitespace-nowrap"
+                                            className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/50 text-xs font-semibold text-[var(--workspace-ink)] hover:brightness-95 inline-flex items-center gap-1 disabled:opacity-55 whitespace-nowrap"
                                           >
-                                            <Check className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+                                            <Check className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                                             Palpated +
                                           </button>
                                           <button
@@ -2592,7 +2592,7 @@ export function SpeciesDashboardScreen({
                                                 onCompleteBreedingTask(t, { kind: 'missed' })
                                               )
                                             }
-                                            className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] text-xs font-medium text-[var(--barn-terracotta)] hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1 disabled:opacity-55 whitespace-nowrap"
+                                            className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-xs font-medium text-[var(--workspace-terracotta)] hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 disabled:opacity-55 whitespace-nowrap"
                                           >
                                             <X className="w-3.5 h-3.5" aria-hidden="true" />
                                             Missed / Open
@@ -2621,9 +2621,9 @@ export function SpeciesDashboardScreen({
                                                 setQuickShiftPostBirth(true);
                                               }
                                             }}
-                                            className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)]/50 text-xs font-semibold text-[var(--barn-ink)] hover:brightness-95 inline-flex items-center gap-1 disabled:opacity-55 whitespace-nowrap"
+                                            className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/50 text-xs font-semibold text-[var(--workspace-ink)] hover:brightness-95 inline-flex items-center gap-1 disabled:opacity-55 whitespace-nowrap"
                                           >
-                                            <Check className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+                                            <Check className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                                             Record {speciesProfile.birthEventLabel}
                                           </button>
                                           <button
@@ -2634,7 +2634,7 @@ export function SpeciesDashboardScreen({
                                                 onCompleteBreedingTask(t, { kind: 'missed' })
                                               )
                                             }
-                                            className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] text-xs font-medium text-[var(--barn-terracotta)] hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1 disabled:opacity-55 whitespace-nowrap"
+                                            className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-xs font-medium text-[var(--workspace-terracotta)] hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 disabled:opacity-55 whitespace-nowrap"
                                           >
                                             <X className="w-3.5 h-3.5" aria-hidden="true" />
                                             Missed / False
@@ -2653,7 +2653,7 @@ export function SpeciesDashboardScreen({
                                     onClick={() => onExportTaskToCalendar(t)}
                                     title="Add chore to system calendar (.ICS)"
                                     aria-label={`Add ${displayTitle} to system calendar`}
-                                    className="min-h-[36px] min-w-[36px] rounded-lg text-[var(--barn-muted)] hover:text-[var(--barn-sage)] hover:bg-[var(--barn-subtle)] flex items-center justify-center"
+                                    className="min-h-[36px] min-w-[36px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
                                   >
                                     <CalendarPlus className="w-4 h-4" />
                                   </button>
@@ -2664,7 +2664,7 @@ export function SpeciesDashboardScreen({
                                     onClick={() => onCopyTaskAppLink(t)}
                                     title="Copy direct app link for calendar event"
                                     aria-label={`Copy app link for ${displayTitle}`}
-                                    className="min-h-[36px] min-w-[36px] rounded-lg text-[var(--barn-muted)] hover:text-[var(--barn-sage)] hover:bg-[var(--barn-subtle)] flex items-center justify-center"
+                                    className="min-h-[36px] min-w-[36px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
                                   >
                                     <Link2 className="w-4 h-4" />
                                   </button>
@@ -2678,7 +2678,7 @@ export function SpeciesDashboardScreen({
                                     onDeleteTask(t.id);
                                   }}
                                   aria-label={`Delete chore ${displayTitle}`}
-                                  className="min-h-[36px] min-w-[36px] rounded-lg text-[var(--barn-muted)] hover:text-[var(--barn-danger)] hover:bg-[var(--barn-subtle)] flex items-center justify-center"
+                                  className="min-h-[36px] min-w-[36px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
                                 >
                                   <Trash2 className="w-4 h-4" />
                                 </button>
@@ -2705,13 +2705,13 @@ export function SpeciesDashboardScreen({
                                     }
                                   });
                                 }}
-                                className="ml-8 p-3 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] space-y-2.5 text-xs"
+                                className="ml-8 p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5 text-xs"
                               >
                                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                                   <div>
                                     <label
                                       htmlFor={`${baseId}-qb-date-${t.id}`}
-                                      className="block text-[11px] text-[var(--barn-muted)] mb-1"
+                                      className="block text-[11px] text-[var(--workspace-muted)] mb-1"
                                     >
                                       {speciesProfile.birthEventLabel} Date
                                     </label>
@@ -2721,13 +2721,13 @@ export function SpeciesDashboardScreen({
                                       required
                                       value={quickBirthDateIso}
                                       onChange={(e) => setQuickBirthDateIso(e.target.value)}
-                                      className="w-full min-h-[36px] px-2 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] font-mono"
+                                      className="w-full min-h-[36px] px-2 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono"
                                     />
                                   </div>
                                   <div>
                                     <label
                                       htmlFor={`${baseId}-qb-live-${t.id}`}
-                                      className="block text-[11px] text-[var(--barn-muted)] mb-1"
+                                      className="block text-[11px] text-[var(--workspace-muted)] mb-1"
                                     >
                                       Live Born
                                     </label>
@@ -2737,13 +2737,13 @@ export function SpeciesDashboardScreen({
                                       min={0}
                                       value={quickLiveCount}
                                       onChange={(e) => setQuickLiveCount(e.target.value)}
-                                      className="w-full min-h-[36px] px-2 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] font-mono tabular-nums"
+                                      className="w-full min-h-[36px] px-2 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono tabular-nums"
                                     />
                                   </div>
                                   <div>
                                     <label
                                       htmlFor={`${baseId}-qb-still-${t.id}`}
-                                      className="block text-[11px] text-[var(--barn-muted)] mb-1"
+                                      className="block text-[11px] text-[var(--workspace-muted)] mb-1"
                                     >
                                       Stillborn
                                     </label>
@@ -2753,16 +2753,16 @@ export function SpeciesDashboardScreen({
                                       min={0}
                                       value={quickStillbornCount}
                                       onChange={(e) => setQuickStillbornCount(e.target.value)}
-                                      className="w-full min-h-[36px] px-2 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] font-mono tabular-nums"
+                                      className="w-full min-h-[36px] px-2 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono tabular-nums"
                                     />
                                   </div>
                                 </div>
-                                <label className="flex items-center gap-2 text-[11px] text-[var(--barn-muted)] cursor-pointer">
+                                <label className="flex items-center gap-2 text-[11px] text-[var(--workspace-muted)] cursor-pointer">
                                   <input
                                     type="checkbox"
                                     checked={quickShiftPostBirth}
                                     onChange={(e) => setQuickShiftPostBirth(e.target.checked)}
-                                    className="accent-[var(--barn-sage)]"
+                                    className="accent-[var(--workspace-sage)]"
                                   />
                                   Shift pending weaning/rebreed chores to actual date
                                 </label>
@@ -2771,14 +2771,14 @@ export function SpeciesDashboardScreen({
                                     type="button"
                                     disabled={isRowBusy}
                                     onClick={() => setActiveBirthCheckoffTaskId(null)}
-                                    className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--barn-border)] text-xs"
+                                    className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] text-xs"
                                   >
                                     Cancel
                                   </button>
                                   <button
                                     type="submit"
                                     disabled={isRowBusy}
-                                    className="min-h-[34px] px-3.5 py-1 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-60"
+                                    className="min-h-[34px] px-3.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-60"
                                   >
                                     {isRowBusy && (
                                       <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
@@ -2804,7 +2804,7 @@ export function SpeciesDashboardScreen({
                     <div className="flex items-start gap-1.5 min-w-0">
                       <span
                         title="Drag block to reorder"
-                        className="text-[var(--barn-muted)] cursor-grab active:cursor-grabbing hidden sm:inline-flex mt-1 shrink-0"
+                        className="text-[var(--workspace-muted)] cursor-grab active:cursor-grabbing hidden sm:inline-flex mt-1 shrink-0"
                         aria-hidden="true"
                       >
                         <GripVertical className="w-4 h-4" />
@@ -2814,11 +2814,11 @@ export function SpeciesDashboardScreen({
                           <h2 className="font-display text-lg font-semibold truncate">
                             Upcoming {speciesProfile.birthEventLabel}s &amp; Active Pairings
                           </h2>
-                          <span className="text-[11px] font-mono text-[var(--barn-muted)] tabular-nums shrink-0">
+                          <span className="text-[11px] font-mono text-[var(--workspace-muted)] tabular-nums shrink-0">
                             #{index + 1}
                           </span>
                         </div>
-                        <p className="text-xs text-[var(--barn-muted)]">
+                        <p className="text-xs text-[var(--workspace-muted)]">
                           Calculated from {speciesProfile.gestationDays}-day {speciesProfile.name}{' '}
                           gestation
                         </p>
@@ -2830,7 +2830,7 @@ export function SpeciesDashboardScreen({
                       <button
                         type="button"
                         onClick={() => onNavigate('breeding')}
-                        className="min-h-[38px] max-w-full px-3.5 py-1.5 rounded-lg border border-[var(--barn-border)] text-xs font-medium hover:bg-[var(--barn-subtle)]"
+                        className="min-h-[38px] max-w-full px-3.5 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)]"
                       >
                         Open Breeding Lab
                       </button>
@@ -2838,12 +2838,12 @@ export function SpeciesDashboardScreen({
                   </div>
 
                   {activeGestations.length === 0 ? (
-                    <p className="text-sm text-[var(--barn-muted)] py-2">
+                    <p className="text-sm text-[var(--workspace-muted)] py-2">
                       No active {speciesProfile.name.toLowerCase()} pairings right now.
                     </p>
                   ) : (
                     <>
-                      <div className="divide-y divide-[var(--barn-border)]">
+                      <div className="divide-y divide-[var(--workspace-border)]">
                       {activeGestations.map((b) => {
                         const staleCount = stalePostBirthByBreedingId.get(b.id) ?? 0;
                         return (
@@ -2852,13 +2852,13 @@ export function SpeciesDashboardScreen({
                               <div className="font-medium text-sm">
                                 {b.damName} × {b.sireName}
                               </div>
-                              <span className="text-xs font-mono tabular-nums text-[var(--barn-sage)] font-medium">
+                              <span className="text-xs font-mono tabular-nums text-[var(--workspace-sage)] font-medium">
                                 {formatBreedingStatusForSpecies(b.status, speciesProfile)} · COI{' '}
                                 {b.projectedCoiPercent.toFixed(2)}%
                               </span>
                             </div>
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                              <div className="text-xs text-[var(--barn-muted)] font-mono tabular-nums">
+                              <div className="text-xs text-[var(--workspace-muted)] font-mono tabular-nums">
                                 Bred {formatReadableDate(b.bredDateIso)} ·{' '}
                                 {b.actualBirthDateIso
                                   ? `${speciesProfile.birthEventLabel}: ${formatReadableDate(
@@ -2880,12 +2880,12 @@ export function SpeciesDashboardScreen({
                                       onRecalculatePostBirthTasks(b.id)
                                     )
                                   }
-                                  className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--barn-sage)] bg-[var(--barn-sage-tint)] text-xs font-semibold text-[var(--barn-ink)] hover:brightness-95 inline-flex items-center gap-1 disabled:opacity-55 whitespace-nowrap"
+                                  className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-xs font-semibold text-[var(--workspace-ink)] hover:brightness-95 inline-flex items-center gap-1 disabled:opacity-55 whitespace-nowrap"
                                 >
                                   {breedingRecalcLock.isKeyLocked(b.id) ? (
                                     <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" />
                                   ) : (
-                                    <RefreshCw className="w-3 h-3 text-[var(--barn-sage)]" aria-hidden="true" />
+                                    <RefreshCw className="w-3 h-3 text-[var(--workspace-sage)]" aria-hidden="true" />
                                   )}
                                   Shift {staleCount} Post-Birth Chore{staleCount === 1 ? '' : 's'}
                                 </button>
@@ -2913,7 +2913,7 @@ export function SpeciesDashboardScreen({
                     <div className="flex items-start gap-1.5 min-w-0">
                       <span
                         title="Drag block to reorder"
-                        className="text-[var(--barn-muted)] cursor-grab active:cursor-grabbing hidden sm:inline-flex mt-1 shrink-0"
+                        className="text-[var(--workspace-muted)] cursor-grab active:cursor-grabbing hidden sm:inline-flex mt-1 shrink-0"
                         aria-hidden="true"
                       >
                         <GripVertical className="w-4 h-4" />
@@ -2923,24 +2923,24 @@ export function SpeciesDashboardScreen({
                           <h2 className="font-display text-lg font-semibold truncate">
                             {speciesProfile.name} Cages &amp; Pens ({cages.length})
                           </h2>
-                          <span className="text-[11px] font-mono text-[var(--barn-muted)] tabular-nums shrink-0">
+                          <span className="text-[11px] font-mono text-[var(--workspace-muted)] tabular-nums shrink-0">
                             #{index + 1}
                           </span>
                         </div>
-                        <p className="text-xs text-[var(--barn-muted)]">
+                        <p className="text-xs text-[var(--workspace-muted)]">
                           Visual hutch-row board, feedlot links &amp; QR cage cards
                           {cagesOccupancySummary.shouldShowOverCapacityAlert && (
-                            <span className="ml-1.5 font-semibold text-[var(--barn-danger)] font-mono tabular-nums">
+                            <span className="ml-1.5 font-semibold text-[var(--workspace-danger)] font-mono tabular-nums">
                               · {cagesOccupancySummary.totalOverCapacityCount} over capacity
                             </span>
                           )}
                           {facilityBoardModel.totals.maintenanceDueOrOverdue > 0 && (
-                            <span className="ml-1.5 font-semibold text-[var(--barn-terracotta)] font-mono tabular-nums">
+                            <span className="ml-1.5 font-semibold text-[var(--workspace-terracotta)] font-mono tabular-nums">
                               · {facilityBoardModel.totals.maintenanceDueOrOverdue} maint due
                             </span>
                           )}
                           {facilityBoardModel.totals.lowFeedPens > 0 && (
-                            <span className="ml-1.5 font-semibold text-[var(--barn-terracotta)] font-mono tabular-nums">
+                            <span className="ml-1.5 font-semibold text-[var(--workspace-terracotta)] font-mono tabular-nums">
                               · {facilityBoardModel.totals.lowFeedPens} low feed
                             </span>
                           )}
@@ -2953,7 +2953,7 @@ export function SpeciesDashboardScreen({
                       <div
                         role="group"
                         aria-label="Housing view mode"
-                        className="inline-flex rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] p-0.5"
+                        className="inline-flex rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0.5"
                       >
                         <button
                           type="button"
@@ -2962,8 +2962,8 @@ export function SpeciesDashboardScreen({
                           title="Visual Hutch-Row & Pen Board"
                           className={`min-h-[32px] px-2 py-1 rounded-md text-[11px] font-medium inline-flex items-center gap-1 ${
                             cageViewMode === 'board'
-                              ? 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)] font-semibold'
-                              : 'text-[var(--barn-muted)] hover:text-[var(--barn-ink)]'
+                              ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold'
+                              : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
                           }`}
                         >
                           <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" />
@@ -2976,8 +2976,8 @@ export function SpeciesDashboardScreen({
                           title="Compact Cage List"
                           className={`min-h-[32px] px-2 py-1 rounded-md text-[11px] font-medium inline-flex items-center gap-1 ${
                             cageViewMode === 'list'
-                              ? 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)] font-semibold'
-                              : 'text-[var(--barn-muted)] hover:text-[var(--barn-ink)]'
+                              ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold'
+                              : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
                           }`}
                         >
                           <List className="w-3.5 h-3.5" aria-hidden="true" />
@@ -2988,7 +2988,7 @@ export function SpeciesDashboardScreen({
                         type="button"
                         onClick={() => setShowFullFacilityBoard(true)}
                         title="Expand full-screen Hutch-Row & Pasture Board"
-                        className="min-h-[38px] px-2.5 py-1.5 rounded-lg border border-[var(--barn-border)] text-xs font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1"
+                        className="min-h-[38px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1"
                       >
                         <Maximize2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                         <span className="hidden sm:inline">Expand</span>
@@ -3006,7 +3006,7 @@ export function SpeciesDashboardScreen({
                             );
                           }}
                           title="Print QR-coded cage cards for all housed animals"
-                          className="min-h-[38px] px-2.5 py-1.5 rounded-lg border border-[var(--barn-border)] text-xs font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1"
+                          className="min-h-[38px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1"
                         >
                           <QrCode className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                           <span className="hidden sm:inline">QR Cards</span>
@@ -3016,7 +3016,7 @@ export function SpeciesDashboardScreen({
                         type="button"
                         aria-expanded={showNewCageForm}
                         onClick={() => setShowNewCageForm((v) => !v)}
-                        className="min-h-[38px] max-w-full px-3 py-1.5 rounded-lg border border-[var(--barn-border)] text-xs font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1"
+                        className="min-h-[38px] max-w-full px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1"
                       >
                         <Plus className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                         <span>Add Location</span>
@@ -3027,7 +3027,7 @@ export function SpeciesDashboardScreen({
                   {showNewCageForm && (
                     <form
                       onSubmit={submitCage}
-                      className="border-t border-b border-[var(--barn-border)] py-3 space-y-2.5"
+                      className="border-t border-b border-[var(--workspace-border)] py-3 space-y-2.5"
                     >
                       <div className="grid grid-cols-3 gap-2">
                         <input
@@ -3037,7 +3037,7 @@ export function SpeciesDashboardScreen({
                           placeholder="Label (Hutch R-09)"
                           value={cageLabel}
                           onChange={(e) => setCageLabel(e.target.value)}
-                          className="col-span-2 min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs font-mono"
+                          className="col-span-2 min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono"
                         />
                         <input
                           type="number"
@@ -3046,7 +3046,7 @@ export function SpeciesDashboardScreen({
                           value={cageCapacity}
                           onChange={(e) => setCageCapacity(e.target.value)}
                           aria-label="Cage capacity"
-                          className="min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs font-mono tabular-nums"
+                          className="min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono tabular-nums"
                         />
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -3056,7 +3056,7 @@ export function SpeciesDashboardScreen({
                           placeholder="Row / Barn Section (e.g., Row A, North Pasture)"
                           value={cageSection}
                           onChange={(e) => setCageSection(e.target.value)}
-                          className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                          className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                         />
                         <select
                           aria-label="Housing unit type"
@@ -3064,7 +3064,7 @@ export function SpeciesDashboardScreen({
                           onChange={(e) =>
                             setCageUnitType(e.target.value as HousingUnitType | '')
                           }
-                          className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                          className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                         >
                           <option value="">Unit Type (Auto-detect)</option>
                           {HOUSING_UNIT_TYPES.map((t) => (
@@ -3077,14 +3077,14 @@ export function SpeciesDashboardScreen({
                       <button
                         type="button"
                         onClick={() => setShowCageAdvancedFields((v) => !v)}
-                        className="text-[11px] font-medium text-[var(--barn-sage)] hover:underline"
+                        className="text-[11px] font-medium text-[var(--workspace-sage)] hover:underline"
                       >
                         {showCageAdvancedFields
                           ? 'Hide Feedlot Inventory & Maintenance Schedule'
                           : '+ Link Feedlot Inventory & Recurring Maintenance (Optional)'}
                       </button>
                       {showCageAdvancedFields && (
-                        <div className="p-2.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] space-y-2">
+                        <div className="p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2">
                           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                             <input
                               type="text"
@@ -3092,7 +3092,7 @@ export function SpeciesDashboardScreen({
                               placeholder="Feedlot / Bin (e.g., 16% Pellet Bin)"
                               value={cageFeedLotName}
                               onChange={(e) => setCageFeedLotName(e.target.value)}
-                              className="sm:col-span-2 min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs"
+                              className="sm:col-span-2 min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
                             />
                             <input
                               type="text"
@@ -3100,7 +3100,7 @@ export function SpeciesDashboardScreen({
                               placeholder="Daily ration (e.g., 4 oz/head)"
                               value={cageDailyRationNote}
                               onChange={(e) => setCageDailyRationNote(e.target.value)}
-                              className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs"
+                              className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
                             />
                           </div>
                           <div className="grid grid-cols-3 gap-2">
@@ -3112,7 +3112,7 @@ export function SpeciesDashboardScreen({
                               placeholder="Stock qty"
                               value={cageFeedStockRemaining}
                               onChange={(e) => setCageFeedStockRemaining(e.target.value)}
-                              className="min-h-[34px] px-2 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs font-mono tabular-nums"
+                              className="min-h-[34px] px-2 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-mono tabular-nums"
                             />
                             <input
                               type="text"
@@ -3120,7 +3120,7 @@ export function SpeciesDashboardScreen({
                               placeholder="Unit (lbs/bales)"
                               value={cageFeedStockUnit}
                               onChange={(e) => setCageFeedStockUnit(e.target.value)}
-                              className="min-h-[34px] px-2 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs"
+                              className="min-h-[34px] px-2 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
                             />
                             <input
                               type="number"
@@ -3130,7 +3130,7 @@ export function SpeciesDashboardScreen({
                               placeholder="Low alert at"
                               value={cageFeedLowThreshold}
                               onChange={(e) => setCageFeedLowThreshold(e.target.value)}
-                              className="min-h-[34px] px-2 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs font-mono tabular-nums"
+                              className="min-h-[34px] px-2 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-mono tabular-nums"
                             />
                           </div>
                           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -3140,7 +3140,7 @@ export function SpeciesDashboardScreen({
                               placeholder="Maintenance task (e.g., Sanitize & bedding)"
                               value={cageMaintLabel}
                               onChange={(e) => setCageMaintLabel(e.target.value)}
-                              className="sm:col-span-2 min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs"
+                              className="sm:col-span-2 min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
                             />
                             <input
                               type="number"
@@ -3150,7 +3150,7 @@ export function SpeciesDashboardScreen({
                               placeholder="Every N days"
                               value={cageMaintIntervalDays}
                               onChange={(e) => setCageMaintIntervalDays(e.target.value)}
-                              className="min-h-[34px] px-2 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs font-mono tabular-nums"
+                              className="min-h-[34px] px-2 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-mono tabular-nums"
                             />
                           </div>
                         </div>
@@ -3160,7 +3160,7 @@ export function SpeciesDashboardScreen({
                           type="button"
                           disabled={cageSubmitLock.isSubmitting}
                           onClick={() => setShowNewCageForm(false)}
-                          className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--barn-border)] text-xs disabled:opacity-50"
+                          className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] text-xs disabled:opacity-50"
                         >
                           Cancel
                         </button>
@@ -3168,7 +3168,7 @@ export function SpeciesDashboardScreen({
                           type="submit"
                           disabled={cageSubmitLock.isSubmitting}
                           aria-busy={cageSubmitLock.isSubmitting}
-                          className="min-h-[34px] px-3.5 py-1 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-65"
+                          className="min-h-[34px] px-3.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-65"
                         >
                           {cageSubmitLock.isSubmitting && (
                             <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
@@ -3198,9 +3198,9 @@ export function SpeciesDashboardScreen({
                       onOpenFeedLedger={() => onNavigate('feed')}
                     />
                   ) : cages.length === 0 ? (
-                    <p className="text-sm text-[var(--barn-muted)]">No locations added yet.</p>
+                    <p className="text-sm text-[var(--workspace-muted)]">No locations added yet.</p>
                   ) : (
-                    <div className="divide-y divide-[var(--barn-border)] max-h-[28rem] overflow-y-auto">
+                    <div className="divide-y divide-[var(--workspace-border)] max-h-[28rem] overflow-y-auto">
                       {cages.map((c) => {
                         const evalItem = cagesOccupancySummary.byCageId.get(c.id);
                         const occupants = evalItem?.occupants ?? [];
@@ -3234,19 +3234,19 @@ export function SpeciesDashboardScreen({
                             <div className="flex items-start justify-between gap-2">
                               <div className="min-w-0 flex-1 space-y-1">
                                 <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                                  <span className="font-mono font-semibold text-sm text-[var(--barn-ink)]">
+                                  <span className="font-mono font-semibold text-sm text-[var(--workspace-ink)]">
                                     {c.label}
                                   </span>
-                                  <span className="text-[var(--barn-muted)]">
+                                  <span className="text-[var(--workspace-muted)]">
                                     · {c.section || 'Barn'} ·
                                   </span>
                                   <span
                                     className={`font-mono tabular-nums inline-flex items-center gap-1 ${
                                       isOverCapacity
-                                        ? 'font-semibold text-[var(--barn-danger)]'
+                                        ? 'font-semibold text-[var(--workspace-danger)]'
                                         : isAtCapacity
-                                          ? 'font-semibold text-[var(--barn-terracotta)]'
-                                          : 'text-[var(--barn-muted)]'
+                                          ? 'font-semibold text-[var(--workspace-terracotta)]'
+                                          : 'text-[var(--workspace-muted)]'
                                     }`}
                                   >
                                     {isOverCapacity && (
@@ -3257,7 +3257,7 @@ export function SpeciesDashboardScreen({
                                 </div>
 
                                 {occupants.length > 0 ? (
-                                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[var(--barn-ink)]">
+                                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[var(--workspace-ink)]">
                                     {occupants.map((occ) => {
                                       const unassignBusy = cageAssignLock.isKeyLocked(
                                         `unassign:${occ.id}`
@@ -3265,16 +3265,16 @@ export function SpeciesDashboardScreen({
                                       return (
                                         <span
                                           key={occ.id}
-                                          className="inline-flex items-center gap-1 rounded-md border border-[var(--barn-border)] bg-[var(--barn-canvas)] px-2 py-0.5"
+                                          className="inline-flex items-center gap-1 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] px-2 py-0.5"
                                         >
                                           <button
                                             type="button"
                                             onClick={() => onOpenAnimal(occ.id)}
-                                            className="font-medium hover:text-[var(--barn-sage)] hover:underline text-left"
+                                            className="font-medium hover:text-[var(--workspace-sage)] hover:underline text-left"
                                           >
                                             {occ.name}
                                             {occ.tattoo ? (
-                                              <span className="font-mono text-[11px] text-[var(--barn-muted)] ml-1">
+                                              <span className="font-mono text-[11px] text-[var(--workspace-muted)] ml-1">
                                                 ({occ.tattoo})
                                               </span>
                                             ) : null}
@@ -3286,7 +3286,7 @@ export function SpeciesDashboardScreen({
                                               onClick={() => void handleUnassignFromCage(c.id, occ.id)}
                                               aria-label={`Remove ${occ.name} from ${c.label}`}
                                               title={`Remove ${occ.name} from ${c.label}`}
-                                              className="min-h-[22px] min-w-[22px] rounded text-[var(--barn-muted)] hover:text-[var(--barn-danger)] hover:bg-[var(--barn-subtle)] inline-flex items-center justify-center disabled:opacity-45"
+                                              className="min-h-[22px] min-w-[22px] rounded text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center disabled:opacity-45"
                                             >
                                               <X className="w-3 h-3" aria-hidden="true" />
                                             </button>
@@ -3296,7 +3296,7 @@ export function SpeciesDashboardScreen({
                                     })}
                                   </div>
                                 ) : (
-                                  <div className="text-[var(--barn-muted)]">Open / Unassigned</div>
+                                  <div className="text-[var(--workspace-muted)]">Open / Unassigned</div>
                                 )}
                               </div>
 
@@ -3315,7 +3315,7 @@ export function SpeciesDashboardScreen({
                                   }}
                                   aria-label={`Edit ${c.label} capacity or section`}
                                   title="Edit capacity or section"
-                                  className="min-h-[36px] min-w-[36px] rounded-lg text-[var(--barn-muted)] hover:text-[var(--barn-ink)] hover:bg-[var(--barn-subtle)] flex items-center justify-center"
+                                  className="min-h-[36px] min-w-[36px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
                                 >
                                   <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
                                 </button>
@@ -3330,7 +3330,7 @@ export function SpeciesDashboardScreen({
                                   }}
                                   aria-label={`Remove location ${c.label}`}
                                   title={`Remove ${c.label}`}
-                                  className="min-h-[36px] min-w-[36px] rounded-lg text-[var(--barn-muted)] hover:text-[var(--barn-danger)] hover:bg-[var(--barn-subtle)] flex items-center justify-center"
+                                  className="min-h-[36px] min-w-[36px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                                 </button>
@@ -3338,7 +3338,7 @@ export function SpeciesDashboardScreen({
                             </div>
 
                             {isEditingThisCage && (
-                              <div className="p-2.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] space-y-2">
+                              <div className="p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2">
                                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                                   <input
                                     type="text"
@@ -3346,7 +3346,7 @@ export function SpeciesDashboardScreen({
                                     value={editingCageLabel}
                                     onChange={(e) => setEditingCageLabel(e.target.value)}
                                     placeholder="Label"
-                                    className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs font-mono"
+                                    className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-mono"
                                   />
                                   <input
                                     type="text"
@@ -3354,7 +3354,7 @@ export function SpeciesDashboardScreen({
                                     value={editingCageSection}
                                     onChange={(e) => setEditingCageSection(e.target.value)}
                                     placeholder="Section"
-                                    className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs"
+                                    className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
                                   />
                                   <input
                                     type="number"
@@ -3363,7 +3363,7 @@ export function SpeciesDashboardScreen({
                                     aria-label={`Edit capacity for ${c.label}`}
                                     value={editingCageCapacity}
                                     onChange={(e) => setEditingCageCapacity(e.target.value)}
-                                    className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs font-mono tabular-nums"
+                                    className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-mono tabular-nums"
                                   />
                                 </div>
                                 <div className="flex justify-end gap-2">
@@ -3371,7 +3371,7 @@ export function SpeciesDashboardScreen({
                                     type="button"
                                     disabled={isEditBusy}
                                     onClick={() => setEditingCageId(null)}
-                                    className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-xs"
+                                    className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs"
                                   >
                                     Cancel
                                   </button>
@@ -3379,7 +3379,7 @@ export function SpeciesDashboardScreen({
                                     type="button"
                                     disabled={isEditBusy || !editingCageLabel.trim()}
                                     onClick={() => void handleSaveEditedCage(c)}
-                                    className="min-h-[32px] px-3 py-1 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-55"
+                                    className="min-h-[32px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-55"
                                   >
                                     <Check className="w-3.5 h-3.5" aria-hidden="true" />
                                     {isEditBusy ? 'Saving...' : 'Save'}
@@ -3392,7 +3392,7 @@ export function SpeciesDashboardScreen({
                               <div className="flex flex-wrap items-center gap-2">
                                 <div className="relative flex-1 min-w-[200px] max-w-sm">
                                   <UserPlus
-                                    className="w-3.5 h-3.5 text-[var(--barn-muted)] pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2"
+                                    className="w-3.5 h-3.5 text-[var(--workspace-muted)] pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2"
                                     aria-hidden="true"
                                   />
                                   <select
@@ -3405,7 +3405,7 @@ export function SpeciesDashboardScreen({
                                         void handleQuickAssignSelect(c, picked);
                                       }
                                     }}
-                                    className="w-full min-h-[36px] pl-8 pr-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs text-[var(--barn-ink)] disabled:opacity-55"
+                                    className="w-full min-h-[36px] pl-8 pr-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs text-[var(--workspace-ink)] disabled:opacity-55"
                                   >
                                     <option value="">
                                       {isAssignBusy
@@ -3442,18 +3442,18 @@ export function SpeciesDashboardScreen({
                             {pendingConfirmForCage && (
                               <div
                                 role="alert"
-                                className="p-3 rounded-xl bg-[var(--barn-terracotta-tint)] border border-[var(--barn-danger)] space-y-2 text-xs"
+                                className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-danger)] space-y-2 text-xs"
                               >
                                 <div className="flex items-start gap-2">
                                   <AlertTriangle
-                                    className="w-4 h-4 text-[var(--barn-danger)] mt-0.5 shrink-0"
+                                    className="w-4 h-4 text-[var(--workspace-danger)] mt-0.5 shrink-0"
                                     aria-hidden="true"
                                   />
                                   <div className="space-y-0.5">
-                                    <div className="font-semibold text-[var(--barn-ink)]">
+                                    <div className="font-semibold text-[var(--workspace-ink)]">
                                       {pendingConfirmForCage.warning.headline}
                                     </div>
-                                    <p className="text-[var(--barn-muted)]">
+                                    <p className="text-[var(--workspace-muted)]">
                                       {pendingConfirmForCage.warning.detail}
                                     </p>
                                   </div>
@@ -3463,7 +3463,7 @@ export function SpeciesDashboardScreen({
                                     type="button"
                                     disabled={isAssignBusy}
                                     onClick={() => setPendingCageAssignConfirm(null)}
-                                    className="min-h-[32px] px-3 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-xs font-medium hover:bg-[var(--barn-subtle)]"
+                                    className="min-h-[32px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)]"
                                   >
                                     Cancel
                                   </button>
@@ -3471,7 +3471,7 @@ export function SpeciesDashboardScreen({
                                     type="button"
                                     disabled={isAssignBusy}
                                     onClick={() => void handleConfirmOverCapacityAssign()}
-                                    className="min-h-[32px] px-3 py-1 rounded-lg bg-[var(--barn-accent-fill)] text-[var(--barn-accent-on-fill)] text-xs font-semibold hover:opacity-95 disabled:opacity-55"
+                                    className="min-h-[32px] px-3 py-1 rounded-lg bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] text-xs font-semibold hover:opacity-95 disabled:opacity-55"
                                   >
                                     {isAssignBusy ? 'Assigning...' : 'Assign Anyway'}
                                   </button>
@@ -3494,7 +3494,7 @@ export function SpeciesDashboardScreen({
                   <div className="flex items-start gap-1.5 min-w-0">
                     <span
                       title="Drag block to reorder"
-                      className="text-[var(--barn-muted)] cursor-grab active:cursor-grabbing hidden sm:inline-flex mt-1 shrink-0"
+                      className="text-[var(--workspace-muted)] cursor-grab active:cursor-grabbing hidden sm:inline-flex mt-1 shrink-0"
                       aria-hidden="true"
                     >
                       <GripVertical className="w-4 h-4" />
@@ -3504,11 +3504,11 @@ export function SpeciesDashboardScreen({
                         <h2 className="font-display text-lg font-semibold truncate">
                           Shows &amp; Events
                         </h2>
-                        <span className="text-[11px] font-mono text-[var(--barn-muted)] tabular-nums shrink-0">
+                        <span className="text-[11px] font-mono text-[var(--workspace-muted)] tabular-nums shrink-0">
                           #{index + 1}
                         </span>
                       </div>
-                      <p className="text-xs text-[var(--barn-muted)]">
+                      <p className="text-xs text-[var(--workspace-muted)]">
                         Show strings &amp; entry deadlines for {speciesProfile.name}
                       </p>
                     </div>
@@ -3520,7 +3520,7 @@ export function SpeciesDashboardScreen({
                       type="button"
                       aria-expanded={showEditorOpen}
                       onClick={openNewShowEditor}
-                      className="min-h-[38px] max-w-full px-3 py-1.5 rounded-lg border border-[var(--barn-border)] text-xs font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1"
+                      className="min-h-[38px] max-w-full px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1"
                     >
                       <Plus className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                       <span>Add Show</span>
@@ -3529,12 +3529,12 @@ export function SpeciesDashboardScreen({
                 </div>
 
                 {shows.length === 0 ? (
-                  <p className="text-sm text-[var(--barn-muted)]">
+                  <p className="text-sm text-[var(--workspace-muted)]">
                     No shows scheduled. Click &ldquo;Add Show&rdquo; to track entries, placements,
                     awards, judge notes, and E-Leg certificates.
                   </p>
                 ) : (
-                  <div className="divide-y divide-[var(--barn-border)]">
+                  <div className="divide-y divide-[var(--workspace-border)]">
                     {shows.map((s) => {
                       const mergedIds = mergeEnteredAnimalIdsWithResults(
                         s.enteredAnimalIds ?? [],
@@ -3559,17 +3559,17 @@ export function SpeciesDashboardScreen({
                               <div className="flex flex-wrap items-center gap-1.5">
                                 <span className="text-sm font-semibold">{s.name}</span>
                                 {totalLegsInShow > 0 && (
-                                  <span className="px-1.5 py-0.5 rounded-md bg-[var(--barn-sage-tint)] text-[var(--barn-sage)] font-mono text-[10px] font-semibold">
+                                  <span className="px-1.5 py-0.5 rounded-md bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] font-mono text-[10px] font-semibold">
                                     {totalLegsInShow} Leg{totalLegsInShow === 1 ? '' : 's'}
                                   </span>
                                 )}
                                 {totalELegsInShow > 0 && (
-                                  <span className="px-1.5 py-0.5 rounded-md border border-[var(--barn-border)] bg-[var(--barn-canvas)] text-[var(--barn-ink)] font-mono text-[10px]">
+                                  <span className="px-1.5 py-0.5 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-ink)] font-mono text-[10px]">
                                     {totalELegsInShow} E-Leg Vault
                                   </span>
                                 )}
                               </div>
-                              <div className="text-xs text-[var(--barn-muted)]">
+                              <div className="text-xs text-[var(--workspace-muted)]">
                                 {s.sanctioningBody} · {formatReadableDate(s.eventDateIso)}
                                 {s.location ? ` · ${s.location}` : ''}
                                 {s.entryDeadlineIso
@@ -3577,7 +3577,7 @@ export function SpeciesDashboardScreen({
                                   : ''}
                               </div>
                               {s.notes && (
-                                <p className="text-[11px] text-[var(--barn-muted)] mt-0.5">
+                                <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
                                   {s.notes}
                                 </p>
                               )}
@@ -3587,24 +3587,24 @@ export function SpeciesDashboardScreen({
                                 type="button"
                                 onClick={() => openShowDocumentPreview(s, 'entry_form')}
                                 title="Preview, print, or email ARBA Show Entry Form"
-                                className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap"
+                                className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap"
                               >
-                                <FileText className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+                                <FileText className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                                 <span>Entry Form</span>
                               </button>
                               <button
                                 type="button"
                                 onClick={() => openShowDocumentPreview(s, 'remark_cards')}
                                 title="Print 4-up or 1-up Show Remark Cards"
-                                className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap"
+                                className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap"
                               >
-                                <Printer className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+                                <Printer className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                                 <span>Remark Cards</span>
                               </button>
                               <button
                                 type="button"
                                 onClick={() => openEditShowEditor(s)}
-                                className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap"
+                                className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap"
                               >
                                 <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
                                 <span>Results</span>
@@ -3613,7 +3613,7 @@ export function SpeciesDashboardScreen({
                                 type="button"
                                 onClick={() => onDeleteShow(s.id)}
                                 aria-label={`Remove ${s.name}`}
-                                className="min-h-[34px] min-w-[34px] rounded-lg text-[var(--barn-muted)] hover:text-[var(--barn-danger)] hover:bg-[var(--barn-subtle)] flex items-center justify-center shrink-0"
+                                className="min-h-[34px] min-w-[34px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
@@ -3629,13 +3629,13 @@ export function SpeciesDashboardScreen({
                                 return (
                                   <div
                                     key={animalId}
-                                    className="px-2.5 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs space-y-1"
+                                    className="px-2.5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs space-y-1"
                                   >
                                     <div className="flex flex-wrap items-center justify-between gap-2">
                                       <button
                                         type="button"
                                         onClick={() => onOpenAnimal(animalId)}
-                                        className="font-semibold text-[var(--barn-ink)] hover:text-[var(--barn-sage)] underline text-left"
+                                        className="font-semibold text-[var(--workspace-ink)] hover:text-[var(--workspace-sage)] underline text-left"
                                       >
                                         {animal
                                           ? `${animal.name}${animal.tattoo ? ` (${animal.tattoo})` : ''}`
@@ -3643,32 +3643,32 @@ export function SpeciesDashboardScreen({
                                       </button>
                                       <div className="flex flex-wrap items-center gap-1.5">
                                         {res?.classPlacement && (
-                                          <span className="px-1.5 py-0.5 rounded bg-[var(--barn-surface)] border border-[var(--barn-border)] font-medium text-[10.5px]">
+                                          <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-medium text-[10.5px]">
                                             {res.classPlacement}
                                           </span>
                                         )}
                                         {res?.awards.map((code) => (
                                           <span
                                             key={code}
-                                            className="px-1.5 py-0.5 rounded bg-[var(--barn-sage-tint)] text-[var(--barn-sage)] font-mono font-semibold text-[10px]"
+                                            className="px-1.5 py-0.5 rounded bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] font-mono font-semibold text-[10px]"
                                           >
                                             {code}
                                           </span>
                                         ))}
                                         {(res?.legsEarned ?? 0) > 0 && (
-                                          <span className="px-1.5 py-0.5 rounded bg-[var(--barn-terracotta-tint)] text-[var(--barn-terracotta)] font-mono font-semibold text-[10px]">
+                                          <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] font-mono font-semibold text-[10px]">
                                             +{res!.legsEarned} Leg{res!.legsEarned === 1 ? '' : 's'}
                                           </span>
                                         )}
                                         {(res?.pointsEarned ?? 0) > 0 && (
-                                          <span className="font-mono text-[10.5px] text-[var(--barn-muted)]">
+                                          <span className="font-mono text-[10.5px] text-[var(--workspace-muted)]">
                                             {res!.pointsEarned} pts
                                           </span>
                                         )}
                                       </div>
                                     </div>
                                     {(res?.judgeName || res?.judgeNotes || res?.legCertificateNumber) && (
-                                      <div className="text-[11px] text-[var(--barn-muted)]">
+                                      <div className="text-[11px] text-[var(--workspace-muted)]">
                                         {res.judgeName ? `Judge: ${res.judgeName}` : ''}
                                         {res.judgeName && res.legCertificateNumber ? ' · ' : ''}
                                         {res.legCertificateNumber
@@ -3701,7 +3701,7 @@ export function SpeciesDashboardScreen({
                                                   .join(' · '),
                                               })
                                             }
-                                            className="group relative w-11 h-11 rounded-lg overflow-hidden border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:border-[var(--barn-sage)]"
+                                            className="group relative w-11 h-11 rounded-lg overflow-hidden border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:border-[var(--workspace-sage)]"
                                             title={att.caption || att.fileName}
                                           >
                                             <img
@@ -3736,7 +3736,7 @@ export function SpeciesDashboardScreen({
                   <div className="flex items-start gap-1.5 min-w-0">
                     <span
                       title="Drag block to reorder"
-                      className="text-[var(--barn-muted)] cursor-grab active:cursor-grabbing hidden sm:inline-flex mt-1 shrink-0"
+                      className="text-[var(--workspace-muted)] cursor-grab active:cursor-grabbing hidden sm:inline-flex mt-1 shrink-0"
                       aria-hidden="true"
                     >
                       <GripVertical className="w-4 h-4" />
@@ -3746,11 +3746,11 @@ export function SpeciesDashboardScreen({
                         <h2 className="font-display text-lg font-semibold truncate">
                           Feed Inventory &amp; Lot Ledger ({feedBatches.length})
                         </h2>
-                        <span className="text-[11px] font-mono text-[var(--barn-muted)] tabular-nums shrink-0">
+                        <span className="text-[11px] font-mono text-[var(--workspace-muted)] tabular-nums shrink-0">
                           #{index + 1}
                         </span>
                       </div>
-                      <p className="text-xs text-[var(--barn-muted)]">
+                      <p className="text-xs text-[var(--workspace-muted)]">
                         Mill lot OCR stamps, intake allocations &amp; 30/60/90d tag biosecurity purge
                       </p>
                     </div>
@@ -3760,7 +3760,7 @@ export function SpeciesDashboardScreen({
                     <button
                       type="button"
                       onClick={() => onNavigate('feed')}
-                      className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+                      className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
                     >
                       <Package className="w-3.5 h-3.5" aria-hidden="true" />
                       Open Feed Ledger
@@ -3769,23 +3769,23 @@ export function SpeciesDashboardScreen({
                 </div>
 
                 {feedSummary.recallFlaggedBatches.length > 0 && (
-                  <div className="rounded-xl border border-[var(--barn-danger)] bg-[var(--barn-terracotta-tint)] px-3 py-2 text-xs text-[var(--barn-ink)] flex items-center justify-between gap-2">
+                  <div className="rounded-xl border border-[var(--workspace-danger)] bg-[var(--workspace-terracotta-tint)] px-3 py-2 text-xs text-[var(--workspace-ink)] flex items-center justify-between gap-2">
                     <span className="font-semibold">
                       {feedSummary.recallFlaggedBatches.length} lot(s) flagged for recall check
                     </span>
                     <button
                       type="button"
                       onClick={() => onNavigate('feed')}
-                      className="text-xs font-semibold underline text-[var(--barn-danger)] shrink-0"
+                      className="text-xs font-semibold underline text-[var(--workspace-danger)] shrink-0"
                     >
                       Trace Lots
                     </button>
                   </div>
                 )}
 
-                <div className="grid grid-cols-3 gap-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] p-3 text-xs">
+                <div className="grid grid-cols-3 gap-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] p-3 text-xs">
                   <div>
-                    <div className="text-[10.5px] text-[var(--barn-muted)]">Active Stock</div>
+                    <div className="text-[10.5px] text-[var(--workspace-muted)]">Active Stock</div>
                     <div className="font-mono font-semibold tabular-nums truncate">
                       {feedSummary.totalsByUnit.length > 0
                         ? feedSummary.totalsByUnit.map((t) => `${t.remaining} ${t.unit}`).join(' · ')
@@ -3793,27 +3793,27 @@ export function SpeciesDashboardScreen({
                     </div>
                   </div>
                   <div>
-                    <div className="text-[10.5px] text-[var(--barn-muted)]">Indexed Lots</div>
+                    <div className="text-[10.5px] text-[var(--workspace-muted)]">Indexed Lots</div>
                     <div className="font-mono font-semibold tabular-nums">
                       {feedSummary.lotsIndexedCount} / {feedSummary.totalBatches}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[10.5px] text-[var(--barn-muted)]">Tag Photos</div>
+                    <div className="text-[10.5px] text-[var(--workspace-muted)]">Tag Photos</div>
                     <div className="font-mono font-semibold tabular-nums inline-flex items-center gap-1">
-                      <ShieldCheck className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+                      <ShieldCheck className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                       {feedSummary.retainedTagPhotosCount} kept
                     </div>
                   </div>
                 </div>
 
                 {feedBatches.length === 0 ? (
-                  <p className="text-xs text-[var(--barn-muted)]">
+                  <p className="text-xs text-[var(--workspace-muted)]">
                     No {speciesProfile.name} feed batches logged yet. Scan a sewn bag tag or record a
                     purchase to track mill lots and cage intake.
                   </p>
                 ) : (
-                  <div className="divide-y divide-[var(--barn-border)] border border-[var(--barn-border)] rounded-xl bg-[var(--barn-canvas)]">
+                  <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)]">
                     {feedBatches.slice(0, 3).map((b) => {
                       const low = isFeedBatchLowStock(b);
                       return (
@@ -3822,10 +3822,10 @@ export function SpeciesDashboardScreen({
                           className="px-3 py-2 flex items-center justify-between gap-2 text-xs"
                         >
                           <div className="min-w-0">
-                            <div className="font-semibold text-[var(--barn-ink)] truncate">
+                            <div className="font-semibold text-[var(--workspace-ink)] truncate">
                               {[b.brand, b.productName].filter(Boolean).join(' · ')}
                             </div>
-                            <div className="text-[11px] font-mono text-[var(--barn-muted)] truncate">
+                            <div className="text-[11px] font-mono text-[var(--workspace-muted)] truncate">
                               {b.lotNumber ? `Lot ${b.lotNumber}` : 'No lot indexed'} ·{' '}
                               {formatReadableDate(b.purchaseDateIso)}
                             </div>
@@ -3834,10 +3834,10 @@ export function SpeciesDashboardScreen({
                             <div
                               className={`font-mono tabular-nums font-semibold ${
                                 b.recallFlagged
-                                  ? 'text-[var(--barn-danger)]'
+                                  ? 'text-[var(--workspace-danger)]'
                                   : low
-                                    ? 'text-[var(--barn-terracotta)]'
-                                    : 'text-[var(--barn-ink)]'
+                                    ? 'text-[var(--workspace-terracotta)]'
+                                    : 'text-[var(--workspace-ink)]'
                               }`}
                             >
                               {b.remainingQuantity} {b.bagWeightUnit}
@@ -3911,7 +3911,7 @@ export function SpeciesDashboardScreen({
             cageQrPreviewDoc.mode === 'batch' ? cageQrPrintState?.animals.length : undefined
           }
           headerNotice={
-            <p className="text-[11px] text-[var(--barn-muted)]">
+            <p className="text-[11px] text-[var(--workspace-muted)]">
               Scanning any printed QR code with a phone camera opens that animal&apos;s local
               profile directly in this PWA.
             </p>
@@ -3930,9 +3930,9 @@ export function SpeciesDashboardScreen({
           plainTextSummary={renderedShowDocument.plainTextSummary}
           onClose={() => setShowDocPreview(null)}
           extraToolbarContent={
-            <div className="w-full flex flex-wrap items-end gap-2 pt-2 border-t border-[var(--barn-border)] text-xs">
+            <div className="w-full flex flex-wrap items-end gap-2 pt-2 border-t border-[var(--workspace-border)] text-xs">
               <label className="flex flex-col gap-0.5">
-                <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--barn-muted)]">
+                <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
                   Document
                 </span>
                 <select
@@ -3947,7 +3947,7 @@ export function SpeciesDashboardScreen({
                         : prev
                     )
                   }
-                  className="min-h-[32px] px-2 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] text-xs"
+                  className="min-h-[32px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs"
                 >
                   <option value="entry_form">Show Entry Form</option>
                   <option value="remark_cards">Show Remark Cards</option>
@@ -3955,7 +3955,7 @@ export function SpeciesDashboardScreen({
               </label>
 
               <label className="flex flex-col gap-0.5">
-                <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--barn-muted)]">
+                <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
                   Division
                 </span>
                 <select
@@ -3967,7 +3967,7 @@ export function SpeciesDashboardScreen({
                         : prev
                     )
                   }
-                  className="min-h-[32px] px-2 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] text-xs"
+                  className="min-h-[32px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs"
                 >
                   <option value="Open">Open</option>
                   <option value="Youth">Youth</option>
@@ -3975,7 +3975,7 @@ export function SpeciesDashboardScreen({
               </label>
 
               <label className="flex flex-col gap-0.5">
-                <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--barn-muted)]">
+                <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
                   Exhibitor
                 </span>
                 <input
@@ -3987,14 +3987,14 @@ export function SpeciesDashboardScreen({
                     )
                   }
                   placeholder="Exhibitor Name"
-                  className="min-h-[32px] px-2 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] text-xs w-36"
+                  className="min-h-[32px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs w-36"
                 />
               </label>
 
               {showDocPreview.kind === 'entry_form' ? (
                 <>
                   <label className="flex flex-col gap-0.5">
-                    <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--barn-muted)]">
+                    <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
                       Secretary Email
                     </span>
                     <input
@@ -4006,11 +4006,11 @@ export function SpeciesDashboardScreen({
                         )
                       }
                       placeholder="secretary@club.org"
-                      className="min-h-[32px] px-2 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] text-xs w-40"
+                      className="min-h-[32px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs w-40"
                     />
                   </label>
                   <label className="flex flex-col gap-0.5">
-                    <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--barn-muted)]">
+                    <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
                       Fee / Animal ($)
                     </span>
                     <input
@@ -4022,10 +4022,10 @@ export function SpeciesDashboardScreen({
                         )
                       }
                       placeholder="e.g. 5.00"
-                      className="min-h-[32px] px-2 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] text-xs w-20"
+                      className="min-h-[32px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs w-20"
                     />
                   </label>
-                  <label className="inline-flex items-center gap-1.5 min-h-[32px] px-2 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] cursor-pointer">
+                  <label className="inline-flex items-center gap-1.5 min-h-[32px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={showDocPreview.includeFurWool}
@@ -4040,7 +4040,7 @@ export function SpeciesDashboardScreen({
                 </>
               ) : (
                 <label className="flex flex-col gap-0.5">
-                  <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--barn-muted)]">
+                  <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
                     Card Layout
                   </span>
                   <select
@@ -4052,7 +4052,7 @@ export function SpeciesDashboardScreen({
                           : prev
                       )
                     }
-                    className="min-h-[32px] px-2 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] text-xs"
+                    className="min-h-[32px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs"
                   >
                     <option value="4up">4-Up Letter Sheet</option>
                     <option value="1up">1-Up (4x6 Index / Thermal)</option>
@@ -4081,19 +4081,19 @@ export function SpeciesDashboardScreen({
         >
           <form
             onSubmit={submitShow}
-            className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl w-full max-w-3xl max-h-[92dvh] flex flex-col overflow-hidden shadow-xl"
+            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-3xl max-h-[92dvh] flex flex-col overflow-hidden shadow-xl"
           >
-            <div className="px-5 py-4 border-b border-[var(--barn-border)] flex items-center justify-between gap-3">
+            <div className="px-5 py-4 border-b border-[var(--workspace-border)] flex items-center justify-between gap-3">
               <div>
                 <h3 className="font-display text-lg font-semibold flex items-center gap-2">
-                  <Award className="w-5 h-5 text-[var(--barn-sage)]" aria-hidden="true" />
+                  <Award className="w-5 h-5 text-[var(--workspace-sage)]" aria-hidden="true" />
                   <span>
                     {editingShowId
                       ? `Edit Show & Results — ${speciesProfile.name}`
                       : `Log ${speciesProfile.name} Show, Results & E-Legs`}
                   </span>
                 </h3>
-                <p className="text-xs text-[var(--barn-muted)]">
+                <p className="text-xs text-[var(--workspace-muted)]">
                   Record class placements, BOB/BOS/BIS/GCH awards, judge notes, earned legs/points,
                   and compressed E-Leg certificates.
                 </p>
@@ -4103,7 +4103,7 @@ export function SpeciesDashboardScreen({
                 disabled={showSubmitLock.isSubmitting}
                 onClick={closeShowEditor}
                 aria-label="Close show editor"
-                className="min-h-[36px] min-w-[36px] rounded-lg text-[var(--barn-muted)] hover:bg-[var(--barn-subtle)] flex items-center justify-center shrink-0"
+                className="min-h-[36px] min-w-[36px] rounded-lg text-[var(--workspace-muted)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -4114,7 +4114,7 @@ export function SpeciesDashboardScreen({
                 <div className="sm:col-span-2">
                   <label
                     htmlFor={`${baseId}-modal-show-name`}
-                    className="block text-[var(--barn-muted)] font-medium mb-1"
+                    className="block text-[var(--workspace-muted)] font-medium mb-1"
                   >
                     Show Name *
                   </label>
@@ -4125,13 +4125,13 @@ export function SpeciesDashboardScreen({
                     placeholder="e.g. Heartland Fall Classic Double Open"
                     value={showName}
                     onChange={(e) => setShowName(e.target.value)}
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-sm"
+                    className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor={`${baseId}-modal-show-location`}
-                    className="block text-[var(--barn-muted)] font-medium mb-1"
+                    className="block text-[var(--workspace-muted)] font-medium mb-1"
                   >
                     Location / Fairgrounds
                   </label>
@@ -4141,13 +4141,13 @@ export function SpeciesDashboardScreen({
                     placeholder="City, State"
                     value={showLocation}
                     onChange={(e) => setShowLocation(e.target.value)}
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                    className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor={`${baseId}-modal-show-sanction`}
-                    className="block text-[var(--barn-muted)] font-medium mb-1"
+                    className="block text-[var(--workspace-muted)] font-medium mb-1"
                   >
                     Sanctioning Body
                   </label>
@@ -4155,7 +4155,7 @@ export function SpeciesDashboardScreen({
                     id={`${baseId}-modal-show-sanction`}
                     value={showSanction}
                     onChange={(e) => setShowSanction(e.target.value)}
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                    className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                   >
                     {SHOW_SANCTIONS.map((s) => (
                       <option key={s} value={s}>
@@ -4167,7 +4167,7 @@ export function SpeciesDashboardScreen({
                 <div>
                   <label
                     htmlFor={`${baseId}-modal-show-date`}
-                    className="block text-[var(--barn-muted)] font-medium mb-1"
+                    className="block text-[var(--workspace-muted)] font-medium mb-1"
                   >
                     Event Date *
                   </label>
@@ -4180,13 +4180,13 @@ export function SpeciesDashboardScreen({
                       setShowDateIso(e.target.value);
                       setPendingShowWithdrawalWarning(null);
                     }}
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono"
+                    className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor={`${baseId}-modal-show-deadline`}
-                    className="block text-[var(--barn-muted)] font-medium mb-1"
+                    className="block text-[var(--workspace-muted)] font-medium mb-1"
                   >
                     Entry Deadline
                   </label>
@@ -4195,13 +4195,13 @@ export function SpeciesDashboardScreen({
                     type="date"
                     value={showDeadlineIso}
                     onChange={(e) => setShowDeadlineIso(e.target.value)}
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono"
+                    className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
                   />
                 </div>
                 <div className="sm:col-span-2">
                   <label
                     htmlFor={`${baseId}-modal-show-notes`}
-                    className="block text-[var(--barn-muted)] font-medium mb-1"
+                    className="block text-[var(--workspace-muted)] font-medium mb-1"
                   >
                     General Show Notes
                   </label>
@@ -4211,7 +4211,7 @@ export function SpeciesDashboardScreen({
                     placeholder="Coop numbers, travel logistics, or secretary contacts"
                     value={showNotes}
                     onChange={(e) => setShowNotes(e.target.value)}
-                    className="w-full min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                    className="w-full min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                   />
                 </div>
               </div>
@@ -4219,11 +4219,11 @@ export function SpeciesDashboardScreen({
               {/* Show String Selector */}
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-semibold text-[var(--barn-ink)]">
+                  <span className="font-semibold text-[var(--workspace-ink)]">
                     Show String ({showAnimalIds.length} entered)
                   </span>
                   {animals.length > activeData.activeAnimals.length && (
-                    <label className="inline-flex items-center gap-1.5 text-[11px] text-[var(--barn-muted)] cursor-pointer">
+                    <label className="inline-flex items-center gap-1.5 text-[11px] text-[var(--workspace-muted)] cursor-pointer">
                       <input
                         type="checkbox"
                         checked={showIncludeArchivedEntries}
@@ -4234,18 +4234,18 @@ export function SpeciesDashboardScreen({
                   )}
                 </div>
                 {(showIncludeArchivedEntries ? animals : activeData.activeAnimals).length === 0 ? (
-                  <p className="text-[var(--barn-muted)]">
+                  <p className="text-[var(--workspace-muted)]">
                     No {speciesProfile.name.toLowerCase()} animals recorded yet.
                   </p>
                 ) : (
-                  <div className="max-h-36 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5 border border-[var(--barn-border)] rounded-xl p-2.5 bg-[var(--barn-canvas)]">
+                  <div className="max-h-36 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5 border border-[var(--workspace-border)] rounded-xl p-2.5 bg-[var(--workspace-canvas)]">
                     {(showIncludeArchivedEntries ? animals : activeData.activeAnimals).map((a) => {
                       const checked = showAnimalIds.includes(a.id);
                       const wEval = showDateWithdrawalByAnimalId.get(a.id);
                       return (
                         <label
                           key={a.id}
-                          className="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-[var(--barn-subtle)] cursor-pointer"
+                          className="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-[var(--workspace-subtle)] cursor-pointer"
                         >
                           <input
                             type="checkbox"
@@ -4261,7 +4261,7 @@ export function SpeciesDashboardScreen({
                             <span className="font-medium">{a.name}</span>
                             {a.tattoo ? ` (${a.tattoo})` : ''}
                             {wEval?.isActive && (
-                              <span className="text-[10.5px] font-medium text-[var(--barn-terracotta)] ml-1 font-mono">
+                              <span className="text-[10.5px] font-medium text-[var(--workspace-terracotta)] ml-1 font-mono">
                                 · Hold {formatReadableDate(wEval.clearDateIso)}
                               </span>
                             )}
@@ -4276,7 +4276,7 @@ export function SpeciesDashboardScreen({
               {showPhotoError && (
                 <div
                   role="alert"
-                  className="p-2.5 rounded-xl bg-[var(--barn-terracotta-tint)] border border-[var(--barn-danger)] text-[var(--barn-danger)] font-medium"
+                  className="p-2.5 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-danger)] text-[var(--workspace-danger)] font-medium"
                 >
                   {showPhotoError}
                 </div>
@@ -4285,7 +4285,7 @@ export function SpeciesDashboardScreen({
               {/* Per-Animal Structured Placements, Awards, Judge Notes & E-Leg Vault */}
               {showAnimalIds.length > 0 && (
                 <div className="space-y-3 pt-1">
-                  <div className="font-semibold text-[var(--barn-ink)]">
+                  <div className="font-semibold text-[var(--workspace-ink)]">
                     Entered Animal Placements, Awards &amp; E-Leg Vault
                   </div>
                   {showAnimalIds.map((animalId) => {
@@ -4307,20 +4307,20 @@ export function SpeciesDashboardScreen({
                     return (
                       <div
                         key={animalId}
-                        className="p-3.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] space-y-2.5"
+                        className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="min-w-0">
-                            <span className="font-semibold text-sm text-[var(--barn-ink)]">
+                            <span className="font-semibold text-sm text-[var(--workspace-ink)]">
                               {animal ? `${animal.name} (${animal.tattoo || 'No ID'})` : animalId}
                             </span>
                             {animal && (
-                              <span className="text-[11px] text-[var(--barn-muted)] ml-2">
+                              <span className="text-[11px] text-[var(--workspace-muted)] ml-2">
                                 {animal.variety || animal.breed} · Current legs: {animal.legsCount}
                               </span>
                             )}
                             {wEval?.isActive && (
-                              <span className="text-[11px] font-semibold text-[var(--barn-terracotta)] ml-2">
+                              <span className="text-[11px] font-semibold text-[var(--workspace-terracotta)] ml-2">
                                 Withdrawal Hold ({wEval.medicationSummary})
                               </span>
                             )}
@@ -4330,7 +4330,7 @@ export function SpeciesDashboardScreen({
                             onClick={() =>
                               setShowAnimalIds((prev) => prev.filter((id) => id !== animalId))
                             }
-                            className="text-[11px] text-[var(--barn-muted)] hover:text-[var(--barn-danger)] underline"
+                            className="text-[11px] text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] underline"
                           >
                             Remove from Show
                           </button>
@@ -4348,7 +4348,7 @@ export function SpeciesDashboardScreen({
                                 classPlacement: e.target.value,
                               }))
                             }
-                            className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)]"
+                            className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
                           />
                           <input
                             type="text"
@@ -4361,12 +4361,12 @@ export function SpeciesDashboardScreen({
                                 judgeName: e.target.value,
                               }))
                             }
-                            className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)]"
+                            className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
                           />
                         </div>
 
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="text-[11px] text-[var(--barn-muted)] mr-1">Awards:</span>
+                          <span className="text-[11px] text-[var(--workspace-muted)] mr-1">Awards:</span>
                           {SHOW_AWARD_OPTIONS.map((opt) => {
                             const selected = res.awards.includes(opt.code);
                             return (
@@ -4378,8 +4378,8 @@ export function SpeciesDashboardScreen({
                                 onClick={() => toggleAnimalShowAward(animalId, opt.code)}
                                 className={`min-h-[28px] px-2 py-0.5 rounded-lg border font-mono text-[11px] font-semibold transition-colors ${
                                   selected
-                                    ? 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)] border-transparent'
-                                    : 'bg-[var(--barn-surface)] border-[var(--barn-border)] text-[var(--barn-muted)] hover:text-[var(--barn-ink)]'
+                                    ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] border-transparent'
+                                    : 'bg-[var(--workspace-surface)] border-[var(--workspace-border)] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
                                 }`}
                               >
                                 {opt.code}
@@ -4392,7 +4392,7 @@ export function SpeciesDashboardScreen({
                           <div>
                             <label
                               htmlFor={`${baseId}-legs-${animalId}`}
-                              className="block text-[10.5px] text-[var(--barn-muted)] mb-0.5"
+                              className="block text-[10.5px] text-[var(--workspace-muted)] mb-0.5"
                             >
                               Legs Earned
                             </label>
@@ -4411,13 +4411,13 @@ export function SpeciesDashboardScreen({
                                   ),
                                 }))
                               }
-                              className="w-full min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] font-mono tabular-nums"
+                              className="w-full min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono tabular-nums"
                             />
                           </div>
                           <div>
                             <label
                               htmlFor={`${baseId}-pts-${animalId}`}
-                              className="block text-[10.5px] text-[var(--barn-muted)] mb-0.5"
+                              className="block text-[10.5px] text-[var(--workspace-muted)] mb-0.5"
                             >
                               Show Points
                             </label>
@@ -4438,13 +4438,13 @@ export function SpeciesDashboardScreen({
                                       : undefined,
                                 }));
                               }}
-                              className="w-full min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] font-mono tabular-nums"
+                              className="w-full min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono tabular-nums"
                             />
                           </div>
                           <div>
                             <label
                               htmlFor={`${baseId}-cert-${animalId}`}
-                              className="block text-[10.5px] text-[var(--barn-muted)] mb-0.5"
+                              className="block text-[10.5px] text-[var(--workspace-muted)] mb-0.5"
                             >
                               E-Leg Cert #
                             </label>
@@ -4459,7 +4459,7 @@ export function SpeciesDashboardScreen({
                                   legCertificateNumber: e.target.value,
                                 }))
                               }
-                              className="w-full min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] font-mono"
+                              className="w-full min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono"
                             />
                           </div>
                         </div>
@@ -4475,21 +4475,21 @@ export function SpeciesDashboardScreen({
                               judgeNotes: e.target.value,
                             }))
                           }
-                          className="w-full px-2.5 py-1.5 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)]"
+                          className="w-full px-2.5 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
                         />
 
                         {/* E-Leg Certificate Photo Vault */}
                         <div className="pt-1 space-y-2">
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="text-[11px] font-medium text-[var(--barn-muted)]">
+                            <span className="text-[11px] font-medium text-[var(--workspace-muted)]">
                               E-Leg Certificate Vault ({res.eLegAttachments.length}/
                               {MAX_SHOW_ELEG_ATTACHMENTS_PER_RESULT})
                             </span>
-                            <label className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+                            <label className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer">
                               {isUploading ? (
                                 <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
                               ) : (
-                                <Camera className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+                                <Camera className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                               )}
                               <span>
                                 {isUploading ? 'Compressing...' : 'Attach E-Leg Photo'}
@@ -4517,7 +4517,7 @@ export function SpeciesDashboardScreen({
                               {res.eLegAttachments.map((att) => (
                                 <div
                                   key={att.id}
-                                  className="p-2 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] flex items-center gap-2"
+                                  className="p-2 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] flex items-center gap-2"
                                 >
                                   <button
                                     type="button"
@@ -4528,7 +4528,7 @@ export function SpeciesDashboardScreen({
                                         subtitle: att.caption || att.fileName,
                                       })
                                     }
-                                    className="w-12 h-12 rounded-md overflow-hidden border border-[var(--barn-border)] shrink-0"
+                                    className="w-12 h-12 rounded-md overflow-hidden border border-[var(--workspace-border)] shrink-0"
                                     title="View full E-Leg certificate"
                                   >
                                     <img
@@ -4553,9 +4553,9 @@ export function SpeciesDashboardScreen({
                                           ),
                                         }))
                                       }
-                                      className="w-full min-h-[28px] px-2 py-0.5 rounded bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-[11px]"
+                                      className="w-full min-h-[28px] px-2 py-0.5 rounded bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[11px]"
                                     />
-                                    <div className="text-[10px] text-[var(--barn-muted)] font-mono truncate">
+                                    <div className="text-[10px] text-[var(--workspace-muted)] font-mono truncate">
                                       {att.width}×{att.height} ·{' '}
                                       {Math.max(1, Math.round(att.storedBytes / 1024))} KB
                                     </div>
@@ -4571,7 +4571,7 @@ export function SpeciesDashboardScreen({
                                         ),
                                       }))
                                     }
-                                    className="min-h-[30px] min-w-[30px] rounded-md text-[var(--barn-muted)] hover:text-[var(--barn-danger)] hover:bg-[var(--barn-subtle)] flex items-center justify-center shrink-0"
+                                    className="min-h-[30px] min-w-[30px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0"
                                   >
                                     <X className="w-3.5 h-3.5" />
                                   </button>
@@ -4589,19 +4589,19 @@ export function SpeciesDashboardScreen({
               {pendingShowWithdrawalWarning?.hasConflict && (
                 <div
                   role="alert"
-                  className="p-3 rounded-xl bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] space-y-2 text-xs"
+                  className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] space-y-2 text-xs"
                 >
                   <div className="flex items-start gap-2">
                     <ShieldAlert
-                      className="w-4 h-4 text-[var(--barn-terracotta)] mt-0.5 shrink-0"
+                      className="w-4 h-4 text-[var(--workspace-terracotta)] mt-0.5 shrink-0"
                       aria-hidden="true"
                     />
                     <div className="space-y-1 min-w-0">
-                      <div className="font-semibold text-[var(--barn-ink)]">
+                      <div className="font-semibold text-[var(--workspace-ink)]">
                         Medication Withdrawal Overlaps Show Date (
                         {formatReadableDate(pendingShowWithdrawalWarning.showDateIso)})
                       </div>
-                      <p className="text-[var(--barn-muted)]">
+                      <p className="text-[var(--workspace-muted)]">
                         {pendingShowWithdrawalWarning.conflicts
                           .map(
                             (c) =>
@@ -4619,7 +4619,7 @@ export function SpeciesDashboardScreen({
                       type="button"
                       disabled={showSubmitLock.isSubmitting}
                       onClick={() => setPendingShowWithdrawalWarning(null)}
-                      className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-xs font-medium hover:bg-[var(--barn-subtle)] disabled:opacity-50"
+                      className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
                     >
                       Adjust Selection
                     </button>
@@ -4627,7 +4627,7 @@ export function SpeciesDashboardScreen({
                       type="button"
                       disabled={showSubmitLock.isSubmitting}
                       onClick={() => void executeSaveShow()}
-                      className="min-h-[32px] px-3 py-1 rounded-lg bg-[var(--barn-accent-fill)] text-[var(--barn-accent-on-fill)] text-xs font-semibold hover:opacity-95 disabled:opacity-65"
+                      className="min-h-[32px] px-3 py-1 rounded-lg bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] text-xs font-semibold hover:opacity-95 disabled:opacity-65"
                     >
                       {showSubmitLock.isSubmitting ? 'Saving...' : 'Save Show Anyway'}
                     </button>
@@ -4636,7 +4636,7 @@ export function SpeciesDashboardScreen({
               )}
             </div>
 
-            <div className="px-5 py-3.5 border-t border-[var(--barn-border)] bg-[var(--barn-canvas)]/60 flex flex-wrap items-center justify-between gap-2">
+            <div className="px-5 py-3.5 border-t border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/60 flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5">
                 {showAnimalIds.length > 0 && (
                   <>
@@ -4661,9 +4661,9 @@ export function SpeciesDashboardScreen({
                           'entry_form'
                         )
                       }
-                      className="min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
+                      className="min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
                     >
-                      <FileText className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+                      <FileText className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                       Entry Form
                     </button>
                     <button
@@ -4687,9 +4687,9 @@ export function SpeciesDashboardScreen({
                           'remark_cards'
                         )
                       }
-                      className="min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
+                      className="min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
                     >
-                      <Printer className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+                      <Printer className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                       Remark Cards
                     </button>
                   </>
@@ -4700,7 +4700,7 @@ export function SpeciesDashboardScreen({
                   type="button"
                   disabled={showSubmitLock.isSubmitting}
                   onClick={closeShowEditor}
-                  className="min-h-[38px] px-4 py-1.5 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-surface)] text-xs font-medium disabled:opacity-50"
+                  className="min-h-[38px] px-4 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium disabled:opacity-50"
                 >
                   Cancel
                 </button>
@@ -4708,7 +4708,7 @@ export function SpeciesDashboardScreen({
                   type="submit"
                   disabled={showSubmitLock.isSubmitting || Boolean(showPhotoBusyAnimalId)}
                   aria-busy={showSubmitLock.isSubmitting}
-                  className="min-h-[38px] px-4 py-1.5 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-65"
+                  className="min-h-[38px] px-4 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-65"
                 >
                   {showSubmitLock.isSubmitting && (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
@@ -4738,12 +4738,12 @@ export function SpeciesDashboardScreen({
           }}
           className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-xs flex items-center justify-center p-4"
         >
-          <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl">
-            <div className="px-4 py-3 border-b border-[var(--barn-border)] flex items-center justify-between gap-2">
+          <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl">
+            <div className="px-4 py-3 border-b border-[var(--workspace-border)] flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <div className="text-sm font-semibold truncate">{eLegLightbox.title}</div>
                 {eLegLightbox.subtitle && (
-                  <div className="text-xs text-[var(--barn-muted)] truncate">
+                  <div className="text-xs text-[var(--workspace-muted)] truncate">
                     {eLegLightbox.subtitle}
                   </div>
                 )}
@@ -4752,7 +4752,7 @@ export function SpeciesDashboardScreen({
                 type="button"
                 onClick={closeELegLightbox}
                 aria-label="Close certificate preview"
-                className="min-h-[36px] min-w-[36px] rounded-lg hover:bg-[var(--barn-subtle)] flex items-center justify-center shrink-0"
+                className="min-h-[36px] min-w-[36px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>

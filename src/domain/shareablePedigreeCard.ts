@@ -255,7 +255,7 @@ export function generateShareablePedigreeCardHtml(
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="color-scheme" content="light only" />
-<meta name="barn-preserve-accent-ink" content="true" />
+<meta name="workspace-preserve-accent-ink" content="true" />
 <title>Pedigree Card - ${escapeSafeHtml(subject.name)}</title>
 <style>
   :root, html, body { color-scheme: light only; background: #ffffff; color: ${theme.inkHex}; margin: 0; padding: 0; }
@@ -264,7 +264,7 @@ export function generateShareablePedigreeCardHtml(
   .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1.5px solid ${theme.borderHex}; padding-bottom: 10px; margin-bottom: 12px; flex-wrap: wrap; }
   .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .logo { max-height: 36px; max-width: 96px; object-fit: contain; border-radius: 4px; }
-  .barn-name { font-size: 14px; font-weight: 700; color: ${theme.primaryHex}; }
+  .workspace-name { font-size: 14px; font-weight: 700; color: ${theme.primaryHex}; }
   .card-sub { font-size: 11px; color: ${theme.mutedInkHex}; }
   .hero { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 12px; flex-wrap: wrap; }
   .portrait { width: 88px; height: 88px; object-fit: cover; border-radius: 8px; border: 1px solid ${theme.cellBorderHex}; flex-shrink: 0; }
@@ -315,7 +315,7 @@ export function generateShareablePedigreeCardHtml(
       <div class="brand">
         ${safeLogo ? `<img class="logo" src="${safeLogo}" alt="${escapeSafeHtml(settings.barnName || 'Barn Logo')}" />` : ''}
         <div>
-          <div class="barn-name">${escapeSafeHtml(settings.barnName || 'Pedigree')}</div>
+          <div class="workspace-name">${escapeSafeHtml(settings.barnName || 'Pedigree')}</div>
           <div class="card-sub">Shareable ${depth}-Gen Pedigree Card${settings.breederName ? ` &middot; ${escapeSafeHtml(settings.breederName)}` : ''}</div>
         </div>
       </div>

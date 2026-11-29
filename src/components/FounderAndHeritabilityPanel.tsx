@@ -93,16 +93,16 @@ export function FounderAndHeritabilityPanel({
   }, [founderLossReport.founderLedger, founderFilter]);
 
   const statusTextColor = (status: FounderStatusCode): string => {
-    if (status === 'Lost') return 'text-[var(--barn-danger)] font-semibold';
-    if (status === 'Endangered') return 'text-[var(--barn-terracotta)] font-semibold';
-    return 'text-[var(--barn-sage)] font-semibold';
+    if (status === 'Lost') return 'text-[var(--workspace-danger)] font-semibold';
+    if (status === 'Endangered') return 'text-[var(--workspace-terracotta)] font-semibold';
+    return 'text-[var(--workspace-sage)] font-semibold';
   };
 
   const renderCohortSvgChart = () => {
     const cohorts = heritabilityReport.cohorts;
     if (cohorts.length < 2) {
       return (
-        <div className="p-4 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs text-[var(--barn-muted)]">
+        <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs text-[var(--workspace-muted)]">
           Record birth dates (`YYYY-MM-DD`) across at least 2 birth years to plot chronological
           Effective Founders (<span className="font-mono">fe</span>), Mean COI, and Weight{' '}
           <span className="font-mono">h²</span> trends.
@@ -146,7 +146,7 @@ export function FounderAndHeritabilityPanel({
 
     return (
       <div className="space-y-3">
-        <div className="rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] p-3 overflow-x-auto">
+        <div className="rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] p-3 overflow-x-auto">
           <svg
             viewBox={`0 0 ${width} ${height}`}
             role="img"
@@ -162,7 +162,7 @@ export function FounderAndHeritabilityPanel({
                     x2={width - padR}
                     y1={y}
                     y2={y}
-                    stroke="var(--barn-border)"
+                    stroke="var(--workspace-border)"
                     strokeWidth="1"
                     strokeDasharray={frac === 0 ? undefined : '3 3'}
                   />
@@ -171,7 +171,7 @@ export function FounderAndHeritabilityPanel({
                     y={y + 3}
                     textAnchor="end"
                     fontSize="10"
-                    fill="var(--barn-muted)"
+                    fill="var(--workspace-muted)"
                     className="font-mono"
                   >
                     {(maxFe * frac).toFixed(1)}
@@ -181,7 +181,7 @@ export function FounderAndHeritabilityPanel({
                     y={y + 3}
                     textAnchor="start"
                     fontSize="10"
-                    fill="var(--barn-muted)"
+                    fill="var(--workspace-muted)"
                     className="font-mono"
                   >
                     {(maxCoi * frac).toFixed(0)}%
@@ -192,7 +192,7 @@ export function FounderAndHeritabilityPanel({
 
             <polyline
               fill="none"
-              stroke="var(--barn-sage)"
+              stroke="var(--workspace-sage)"
               strokeWidth="2.5"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -200,7 +200,7 @@ export function FounderAndHeritabilityPanel({
             />
             <polyline
               fill="none"
-              stroke="var(--barn-terracotta)"
+              stroke="var(--workspace-terracotta)"
               strokeWidth="2"
               strokeDasharray="5 3"
               strokeLinecap="round"
@@ -210,7 +210,7 @@ export function FounderAndHeritabilityPanel({
             {h2Coords.length >= 2 && (
               <polyline
                 fill="none"
-                stroke="var(--barn-slate)"
+                stroke="var(--workspace-slate)"
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -222,8 +222,8 @@ export function FounderAndHeritabilityPanel({
               const x = xAt(i);
               return (
                 <g key={c.year}>
-                  <circle cx={x} cy={yFe(c.meanEffectiveFoundersFe)} r="3.5" fill="var(--barn-sage)" />
-                  <circle cx={x} cy={yCoi(c.meanCoiPercent)} r="3" fill="var(--barn-terracotta)" />
+                  <circle cx={x} cy={yFe(c.meanEffectiveFoundersFe)} r="3.5" fill="var(--workspace-sage)" />
+                  <circle cx={x} cy={yCoi(c.meanCoiPercent)} r="3" fill="var(--workspace-terracotta)" />
                   {c.cumulativeWeightH2 !== null && (
                     <rect
                       x={x - 3}
@@ -231,7 +231,7 @@ export function FounderAndHeritabilityPanel({
                       width="6"
                       height="6"
                       rx="1"
-                      fill="var(--barn-slate)"
+                      fill="var(--workspace-slate)"
                     />
                   )}
                   <text
@@ -239,7 +239,7 @@ export function FounderAndHeritabilityPanel({
                     y={height - 8}
                     textAnchor="middle"
                     fontSize="10"
-                    fill="var(--barn-muted)"
+                    fill="var(--workspace-muted)"
                     className="font-mono"
                   >
                     {c.year}
@@ -248,25 +248,25 @@ export function FounderAndHeritabilityPanel({
               );
             })}
           </svg>
-          <div className="flex flex-wrap items-center gap-4 pt-2 border-t border-[var(--barn-border)]/70 text-[11px] text-[var(--barn-muted)]">
+          <div className="flex flex-wrap items-center gap-4 pt-2 border-t border-[var(--workspace-border)]/70 text-[11px] text-[var(--workspace-muted)]">
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-3 h-0.5 bg-[var(--barn-sage)] inline-block" />
+              <span className="w-3 h-0.5 bg-[var(--workspace-sage)] inline-block" />
               Mean Effective Founders (<span className="font-mono">fe</span>, left axis)
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-3 h-0.5 bg-[var(--barn-terracotta)] border-b border-dashed inline-block" />
+              <span className="w-3 h-0.5 bg-[var(--workspace-terracotta)] border-b border-dashed inline-block" />
               Mean Wright COI % (right axis)
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-xs bg-[var(--barn-slate)] inline-block" />
+              <span className="w-2.5 h-2.5 rounded-xs bg-[var(--workspace-slate)] inline-block" />
               Cumulative Weight <span className="font-mono">h²</span> (0.00–1.00 normalized)
             </span>
           </div>
         </div>
 
-        <div className="overflow-x-auto border border-[var(--barn-border)] rounded-xl">
+        <div className="overflow-x-auto border border-[var(--workspace-border)] rounded-xl">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[var(--barn-subtle)] text-[var(--barn-muted)]">
+            <thead className="bg-[var(--workspace-subtle)] text-[var(--workspace-muted)]">
               <tr>
                 <th className="px-3 py-2 font-medium">Birth Year</th>
                 <th className="px-3 py-2 font-medium text-right">Stock</th>
@@ -276,10 +276,10 @@ export function FounderAndHeritabilityPanel({
                 <th className="px-3 py-2 font-medium text-right">Cumulative Weight h²</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[var(--barn-border)] font-mono tabular-nums">
+            <tbody className="divide-y divide-[var(--workspace-border)] font-mono tabular-nums">
               {cohorts.map((c) => (
-                <tr key={c.year} className="hover:bg-[var(--barn-subtle)]/50">
-                  <td className="px-3 py-2 font-semibold text-[var(--barn-ink)]">{c.year}</td>
+                <tr key={c.year} className="hover:bg-[var(--workspace-subtle)]/50">
+                  <td className="px-3 py-2 font-semibold text-[var(--workspace-ink)]">{c.year}</td>
                   <td className="px-3 py-2 text-right">{c.animalCount}</td>
                   <td className="px-3 py-2 text-right">
                     {c.meanEffectiveFoundersFe > 0 ? c.meanEffectiveFoundersFe.toFixed(2) : '—'}
@@ -309,30 +309,30 @@ export function FounderAndHeritabilityPanel({
     return (
       <section
         aria-label={`${subject.name} Founder Contributions & Species Diversity`}
-        className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-5 sm:p-6 space-y-5"
+        className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 sm:p-6 space-y-5"
       >
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="font-display text-lg font-semibold flex items-center gap-2">
-              <GitBranch className="w-4 h-4 text-[var(--barn-sage)]" aria-hidden="true" />
+              <GitBranch className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
               Founder Contributions &amp; Genetic Bottleneck Analysis
             </h2>
-            <p className="text-xs text-[var(--barn-muted)] mt-0.5">
+            <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
               Exact path-summed ancestor fractions (0.5^depth) and Lacy effective founders (
               <span className="font-mono">fe = 1 / Σpᵢ²</span>) for{' '}
-              <strong className="text-[var(--barn-ink)]">{subject.name}</strong>
+              <strong className="text-[var(--workspace-ink)]">{subject.name}</strong>
             </p>
           </div>
 
-          <div className="inline-flex p-0.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
+          <div className="inline-flex p-0.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
             <button
               type="button"
               aria-pressed={ancestorScope === 'founders'}
               onClick={() => setAncestorScope('founders')}
               className={`min-h-[32px] px-2.5 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
                 ancestorScope === 'founders'
-                  ? 'bg-[var(--barn-accent-fill)] text-[var(--barn-accent-on-fill)]'
-                  : 'text-[var(--barn-muted)]'
+                  ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
+                  : 'text-[var(--workspace-muted)]'
               }`}
             >
               Founders ({subjectAnalysis.founders.length})
@@ -343,8 +343,8 @@ export function FounderAndHeritabilityPanel({
               onClick={() => setAncestorScope('all_ancestors')}
               className={`min-h-[32px] px-2.5 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
                 ancestorScope === 'all_ancestors'
-                  ? 'bg-[var(--barn-accent-fill)] text-[var(--barn-accent-on-fill)]'
-                  : 'text-[var(--barn-muted)]'
+                  ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
+                  : 'text-[var(--workspace-muted)]'
               }`}
             >
               Top Ancestors ({subjectAnalysis.topAncestors.length})
@@ -354,46 +354,46 @@ export function FounderAndHeritabilityPanel({
 
         {/* 4-Metric Strip */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div className="p-3 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
-            <div className="text-[11px] text-[var(--barn-muted)]">Effective Founders (fe)</div>
+          <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+            <div className="text-[11px] text-[var(--workspace-muted)]">Effective Founders (fe)</div>
             <div className="font-mono text-xl font-semibold tabular-nums mt-0.5">
               {subjectAnalysis.effectiveFoundersFe > 0
                 ? subjectAnalysis.effectiveFoundersFe.toFixed(2)
                 : '0.00'}
             </div>
-            <div className="text-[11px] text-[var(--barn-muted)] font-mono tabular-nums">
+            <div className="text-[11px] text-[var(--workspace-muted)] font-mono tabular-nums">
               of {subjectAnalysis.knownFounderCount} known founders
             </div>
           </div>
 
-          <div className="p-3 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
-            <div className="text-[11px] text-[var(--barn-muted)]">Founder Balance (fe / Nf)</div>
+          <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+            <div className="text-[11px] text-[var(--workspace-muted)]">Founder Balance (fe / Nf)</div>
             <div className="font-mono text-xl font-semibold tabular-nums mt-0.5">
               {Math.round(subjectAnalysis.founderBalanceRatio * 100)}%
             </div>
-            <div className="text-[11px] text-[var(--barn-muted)] font-mono tabular-nums">
+            <div className="text-[11px] text-[var(--workspace-muted)] font-mono tabular-nums">
               Top share: {subjectAnalysis.dominantFounderSharePercent.toFixed(1)}%
             </div>
           </div>
 
-          <div className="p-3 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
-            <div className="text-[11px] text-[var(--barn-muted)]">Known vs Unknown Lineage</div>
+          <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+            <div className="text-[11px] text-[var(--workspace-muted)]">Known vs Unknown Lineage</div>
             <div className="font-mono text-xl font-semibold tabular-nums mt-0.5">
               {subjectAnalysis.knownLineagePercent.toFixed(1)}%
             </div>
-            <div className="text-[11px] text-[var(--barn-muted)] font-mono tabular-nums">
+            <div className="text-[11px] text-[var(--workspace-muted)] font-mono tabular-nums">
               {subjectAnalysis.unknownOriginPercent.toFixed(1)}% unrecorded branches
             </div>
           </div>
 
-          <div className="p-3 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
-            <div className="text-[11px] text-[var(--barn-muted)]">
+          <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+            <div className="text-[11px] text-[var(--workspace-muted)]">
               {speciesProfile.name} Founder Loss
             </div>
             <div className="font-mono text-xl font-semibold tabular-nums mt-0.5">
               {founderLossReport.founderLossPercent.toFixed(0)}%
             </div>
-            <div className="text-[11px] text-[var(--barn-muted)] font-mono tabular-nums">
+            <div className="text-[11px] text-[var(--workspace-muted)] font-mono tabular-nums">
               {founderLossReport.lostFoundersCount} lost · {founderLossReport.endangeredFoundersCount} endangered
             </div>
           </div>
@@ -401,13 +401,13 @@ export function FounderAndHeritabilityPanel({
 
         {/* Ranked Ancestor Contribution Table */}
         {rows.length === 0 ? (
-          <p className="text-xs text-[var(--barn-muted)]">
+          <p className="text-xs text-[var(--workspace-muted)]">
             {subject.name} has no recorded ancestors in the current {speciesProfile.name} herd map,
             so it registers as a base founder (100% own line). Link parents in the tree above to trace
             founder contributions.
           </p>
         ) : (
-          <div className="divide-y divide-[var(--barn-border)] border border-[var(--barn-border)] rounded-xl bg-[var(--barn-canvas)]/50">
+          <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)]/50">
             {rows.map((entry) => {
               const barWidth = Math.min(100, Math.max(2, entry.contributionPercent));
               return (
@@ -421,29 +421,29 @@ export function FounderAndHeritabilityPanel({
                         <button
                           type="button"
                           onClick={() => onSelectAnimal(entry.animal.id)}
-                          className="font-semibold text-[var(--barn-ink)] hover:text-[var(--barn-sage)] underline decoration-dotted underline-offset-2 truncate"
+                          className="font-semibold text-[var(--workspace-ink)] hover:text-[var(--workspace-sage)] underline decoration-dotted underline-offset-2 truncate"
                         >
                           {entry.animal.name}
                         </button>
                       ) : (
-                        <span className="font-semibold text-[var(--barn-ink)] truncate">
+                        <span className="font-semibold text-[var(--workspace-ink)] truncate">
                           {entry.animal.name}
                         </span>
                       )}
                       {entry.animal.tattoo && (
-                        <span className="font-mono text-[11px] text-[var(--barn-muted)]">
+                        <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
                           {entry.animal.tattoo}
                         </span>
                       )}
-                      <span className="text-[11px] text-[var(--barn-muted)]">
+                      <span className="text-[11px] text-[var(--workspace-muted)]">
                         {entry.isFounder ? 'Founder' : `Gen ${entry.minDepth}`} ·{' '}
                         {entry.appearances} path{entry.appearances === 1 ? '' : 's'}
                       </span>
                     </div>
-                    <div className="w-full h-1.5 rounded-full bg-[var(--barn-subtle)] overflow-hidden flex">
+                    <div className="w-full h-1.5 rounded-full bg-[var(--workspace-subtle)] overflow-hidden flex">
                       {entry.sireLinePercent > 0 && (
                         <div
-                          className="h-full bg-[var(--barn-sage)]"
+                          className="h-full bg-[var(--workspace-sage)]"
                           style={{
                             width: `${Math.min(100, (entry.sireLinePercent / Math.max(0.01, entry.contributionPercent)) * barWidth)}%`,
                           }}
@@ -452,7 +452,7 @@ export function FounderAndHeritabilityPanel({
                       )}
                       {entry.damLinePercent > 0 && (
                         <div
-                          className="h-full bg-[var(--barn-terracotta)]"
+                          className="h-full bg-[var(--workspace-terracotta)]"
                           style={{
                             width: `${Math.min(100, (entry.damLinePercent / Math.max(0.01, entry.contributionPercent)) * barWidth)}%`,
                           }}
@@ -463,10 +463,10 @@ export function FounderAndHeritabilityPanel({
                   </div>
 
                   <div className="text-right font-mono text-xs tabular-nums shrink-0 space-y-0.5">
-                    <div className="font-semibold text-[var(--barn-ink)]">
+                    <div className="font-semibold text-[var(--workspace-ink)]">
                       {entry.contributionPercent.toFixed(2)}%
                     </div>
-                    <div className="text-[10px] text-[var(--barn-muted)]">
+                    <div className="text-[10px] text-[var(--workspace-muted)]">
                       ♂ {entry.sireLinePercent.toFixed(1)}% · ♀ {entry.damLinePercent.toFixed(1)}%
                     </div>
                   </div>
@@ -482,29 +482,29 @@ export function FounderAndHeritabilityPanel({
   return (
     <section
       aria-label={`${speciesProfile.name} Heritability & Founder Loss Analytics`}
-      className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-5 sm:p-6 space-y-5"
+      className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 sm:p-6 space-y-5"
     >
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
         <div>
           <h2 className="font-display text-lg font-semibold flex items-center gap-2">
-            <TrendingUp className="w-4 h-4 text-[var(--barn-sage)]" aria-hidden="true" />
+            <TrendingUp className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
             Heritability (<span className="font-mono">h²</span>) Trends &amp; Founder-Loss Analytics
           </h2>
-          <p className="text-xs text-[var(--barn-muted)] mt-0.5">
+          <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
             Parent–offspring regression <span className="font-mono">h²</span> across recorded weights,
             ADG &amp; litter size, plus {speciesProfile.name.toLowerCase()} founder genome retention.
           </p>
         </div>
 
-        <div className="inline-flex p-0.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] shrink-0">
+        <div className="inline-flex p-0.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] shrink-0">
           <button
             type="button"
             aria-pressed={breedingTab === 'heritability'}
             onClick={() => setBreedingTab('heritability')}
             className={`min-h-[34px] px-3 py-1 rounded-md text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
               breedingTab === 'heritability'
-                ? 'bg-[var(--barn-accent-fill)] text-[var(--barn-accent-on-fill)]'
-                : 'text-[var(--barn-muted)]'
+                ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
+                : 'text-[var(--workspace-muted)]'
             }`}
           >
             <BarChart3 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -516,8 +516,8 @@ export function FounderAndHeritabilityPanel({
             onClick={() => setBreedingTab('founder_loss')}
             className={`min-h-[34px] px-3 py-1 rounded-md text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
               breedingTab === 'founder_loss'
-                ? 'bg-[var(--barn-accent-fill)] text-[var(--barn-accent-on-fill)]'
-                : 'text-[var(--barn-muted)]'
+                ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
+                : 'text-[var(--workspace-muted)]'
             }`}
           >
             <Dna className="w-3.5 h-3.5" aria-hidden="true" />
@@ -528,12 +528,12 @@ export function FounderAndHeritabilityPanel({
 
       {/* Projected Pairing Founder Shift Strip when Sire & Dam selected */}
       {pairingShift && (
-        <div className="p-4 rounded-xl bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)]/45 space-y-2">
+        <div className="p-4 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/45 space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="text-xs font-semibold text-[var(--barn-ink)]">
+            <div className="text-xs font-semibold text-[var(--workspace-ink)]">
               Projected Pairing Founder Diversity: {selectedSire?.name} × {selectedDam?.name}
             </div>
-            <div className="font-mono text-xs tabular-nums text-[var(--barn-ink)]">
+            <div className="font-mono text-xs tabular-nums text-[var(--workspace-ink)]">
               Offspring fe:{' '}
               <strong>
                 {pairingShift.projectedOffspring.effectiveFoundersFe.toFixed(2)}
@@ -541,8 +541,8 @@ export function FounderAndHeritabilityPanel({
               <span
                 className={
                   pairingShift.feGainVsMeanParent >= 0
-                    ? 'text-[var(--barn-sage)]'
-                    : 'text-[var(--barn-terracotta)]'
+                    ? 'text-[var(--workspace-sage)]'
+                    : 'text-[var(--workspace-terracotta)]'
                 }
               >
                 ({pairingShift.feGainVsMeanParent >= 0 ? '+' : ''}
@@ -550,19 +550,19 @@ export function FounderAndHeritabilityPanel({
               </span>
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[var(--barn-muted)] font-mono tabular-nums">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[var(--workspace-muted)] font-mono tabular-nums">
             <span>
-              Shared founders: <strong className="text-[var(--barn-ink)]">{pairingShift.sharedFounderIds.length}</strong>
+              Shared founders: <strong className="text-[var(--workspace-ink)]">{pairingShift.sharedFounderIds.length}</strong>
             </span>
             <span>
-              Unique Sire founders: <strong className="text-[var(--barn-ink)]">{pairingShift.uniqueSireFounderIds.length}</strong>
+              Unique Sire founders: <strong className="text-[var(--workspace-ink)]">{pairingShift.uniqueSireFounderIds.length}</strong>
             </span>
             <span>
-              Unique Dam founders: <strong className="text-[var(--barn-ink)]">{pairingShift.uniqueDamFounderIds.length}</strong>
+              Unique Dam founders: <strong className="text-[var(--workspace-ink)]">{pairingShift.uniqueDamFounderIds.length}</strong>
             </span>
             <span>
               Projected known lineage:{' '}
-              <strong className="text-[var(--barn-ink)]">
+              <strong className="text-[var(--workspace-ink)]">
                 {pairingShift.projectedOffspring.knownLineagePercent.toFixed(1)}%
               </strong>
             </span>
@@ -583,34 +583,34 @@ export function FounderAndHeritabilityPanel({
               return (
                 <div
                   key={trait.traitKey}
-                  className="p-4 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] space-y-2"
+                  className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <div className="text-xs font-semibold text-[var(--barn-ink)]">{trait.label}</div>
-                    <span className="font-mono text-[11px] text-[var(--barn-muted)] tabular-nums">
+                    <div className="text-xs font-semibold text-[var(--workspace-ink)]">{trait.label}</div>
+                    <span className="font-mono text-[11px] text-[var(--workspace-muted)] tabular-nums">
                       n={trait.pairCount}
                     </span>
                   </div>
 
                   <div className="flex items-baseline justify-between gap-2">
-                    <div className="font-mono text-2xl font-semibold tabular-nums text-[var(--barn-ink)]">
+                    <div className="font-mono text-2xl font-semibold tabular-nums text-[var(--workspace-ink)]">
                       {trait.heritabilityH2 !== null
                         ? `h² = ${trait.heritabilityH2.toFixed(2)}`
                         : 'Insufficient'}
                     </div>
                     {trait.rSquared !== null && (
-                      <span className="font-mono text-[11px] text-[var(--barn-muted)] tabular-nums">
+                      <span className="font-mono text-[11px] text-[var(--workspace-muted)] tabular-nums">
                         R²={trait.rSquared.toFixed(2)}
                       </span>
                     )}
                   </div>
 
-                  <p className="text-[11px] text-[var(--barn-muted)] leading-snug">
+                  <p className="text-[11px] text-[var(--workspace-muted)] leading-snug">
                     {trait.confidenceNote}
                   </p>
 
                   {trait.meanOffspringValue !== null && trait.meanParentValue !== null && (
-                    <div className="pt-2 border-t border-[var(--barn-border)]/70 flex justify-between gap-2 text-[11px] font-mono tabular-nums text-[var(--barn-muted)]">
+                    <div className="pt-2 border-t border-[var(--workspace-border)]/70 flex justify-between gap-2 text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
                       <span>Parent μ: {formatStat(trait.meanParentValue)}</span>
                       <span>Offspring μ: {formatStat(trait.meanOffspringValue)}</span>
                     </div>
@@ -625,42 +625,42 @@ export function FounderAndHeritabilityPanel({
       ) : (
         <div className="space-y-4">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div className="p-3 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
-              <div className="text-[11px] text-[var(--barn-muted)]">Founder Loss Rate</div>
-              <div className="font-mono text-xl font-semibold tabular-nums mt-0.5 text-[var(--barn-ink)]">
+            <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+              <div className="text-[11px] text-[var(--workspace-muted)]">Founder Loss Rate</div>
+              <div className="font-mono text-xl font-semibold tabular-nums mt-0.5 text-[var(--workspace-ink)]">
                 {founderLossReport.founderLossPercent.toFixed(1)}%
               </div>
-              <div className="text-[11px] text-[var(--barn-muted)] font-mono tabular-nums">
+              <div className="text-[11px] text-[var(--workspace-muted)] font-mono tabular-nums">
                 {founderLossReport.lostFoundersCount} of {founderLossReport.totalFoundersCount} lost
               </div>
             </div>
 
-            <div className="p-3 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
-              <div className="text-[11px] text-[var(--barn-muted)]">Pooled Active fe</div>
+            <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+              <div className="text-[11px] text-[var(--workspace-muted)]">Pooled Active fe</div>
               <div className="font-mono text-xl font-semibold tabular-nums mt-0.5">
                 {founderLossReport.pooledEffectiveFoundersFe.toFixed(2)}
               </div>
-              <div className="text-[11px] text-[var(--barn-muted)] font-mono tabular-nums">
+              <div className="text-[11px] text-[var(--workspace-muted)] font-mono tabular-nums">
                 {founderLossReport.activeAnimalsCount} active breeding stock
               </div>
             </div>
 
-            <div className="p-3 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
-              <div className="text-[11px] text-[var(--barn-muted)]">Endangered Lines</div>
-              <div className="font-mono text-xl font-semibold tabular-nums mt-0.5 text-[var(--barn-terracotta)]">
+            <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+              <div className="text-[11px] text-[var(--workspace-muted)]">Endangered Lines</div>
+              <div className="font-mono text-xl font-semibold tabular-nums mt-0.5 text-[var(--workspace-terracotta)]">
                 {founderLossReport.endangeredFoundersCount}
               </div>
-              <div className="text-[11px] text-[var(--barn-muted)]">
+              <div className="text-[11px] text-[var(--workspace-muted)]">
                 ≤1 active descendant or &lt;2% pool
               </div>
             </div>
 
-            <div className="p-3 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
-              <div className="text-[11px] text-[var(--barn-muted)]">Top Bottleneck Line</div>
+            <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+              <div className="text-[11px] text-[var(--workspace-muted)]">Top Bottleneck Line</div>
               <div className="text-sm font-semibold truncate mt-1">
                 {founderLossReport.topBottleneckFounder?.founder.name || 'None'}
               </div>
-              <div className="text-[11px] text-[var(--barn-muted)] font-mono tabular-nums">
+              <div className="text-[11px] text-[var(--workspace-muted)] font-mono tabular-nums">
                 {founderLossReport.topBottleneckFounder
                   ? `${founderLossReport.topBottleneckFounder.meanActiveContributionPercent.toFixed(1)}% active pool share`
                   : 'No active contributions'}
@@ -669,7 +669,7 @@ export function FounderAndHeritabilityPanel({
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="inline-flex p-0.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
+            <div className="inline-flex p-0.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
               {(
                 [
                   ['all', `All (${founderLossReport.totalFoundersCount})`],
@@ -691,8 +691,8 @@ export function FounderAndHeritabilityPanel({
                   onClick={() => setFounderFilter(tabKey)}
                   className={`min-h-[30px] px-2.5 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
                     founderFilter === tabKey
-                      ? 'bg-[var(--barn-accent-fill)] text-[var(--barn-accent-on-fill)]'
-                      : 'text-[var(--barn-muted)]'
+                      ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
+                      : 'text-[var(--workspace-muted)]'
                   }`}
                 >
                   {label}
@@ -701,7 +701,7 @@ export function FounderAndHeritabilityPanel({
             </div>
 
             {founderLossReport.endangeredFoundersCount > 0 && (
-              <span className="text-[11px] text-[var(--barn-terracotta)] inline-flex items-center gap-1">
+              <span className="text-[11px] text-[var(--workspace-terracotta)] inline-flex items-center gap-1">
                 <ShieldAlert className="w-3.5 h-3.5" aria-hidden="true" />
                 Outcross endangered lines to avoid permanent founder loss
               </span>
@@ -709,13 +709,13 @@ export function FounderAndHeritabilityPanel({
           </div>
 
           {filteredLedger.length === 0 ? (
-            <p className="text-xs text-[var(--barn-muted)] py-2">
+            <p className="text-xs text-[var(--workspace-muted)] py-2">
               No {speciesProfile.name.toLowerCase()} founders match the selected status filter.
             </p>
           ) : (
-            <div className="overflow-x-auto border border-[var(--barn-border)] rounded-xl">
+            <div className="overflow-x-auto border border-[var(--workspace-border)] rounded-xl">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[var(--barn-subtle)] text-[var(--barn-muted)]">
+                <thead className="bg-[var(--workspace-subtle)] text-[var(--workspace-muted)]">
                   <tr>
                     <th className="px-3 py-2 font-medium">Founder</th>
                     <th className="px-3 py-2 font-medium">Pool Status</th>
@@ -725,16 +725,16 @@ export function FounderAndHeritabilityPanel({
                     <th className="px-3 py-2 font-medium text-right">Historical</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[var(--barn-border)]">
+                <tbody className="divide-y divide-[var(--workspace-border)]">
                   {filteredLedger.map((row) => (
-                    <tr key={row.founder.id} className="hover:bg-[var(--barn-subtle)]/50">
+                    <tr key={row.founder.id} className="hover:bg-[var(--workspace-subtle)]/50">
                       <td className="px-3 py-2 font-medium">
                         <div className="flex items-center gap-1.5">
-                          <span className="truncate max-w-[180px] text-[var(--barn-ink)]">
+                          <span className="truncate max-w-[180px] text-[var(--workspace-ink)]">
                             {row.founder.name}
                           </span>
                           {row.founder.tattoo && (
-                            <span className="font-mono text-[11px] text-[var(--barn-muted)]">
+                            <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
                               {row.founder.tattoo}
                             </span>
                           )}
@@ -744,7 +744,7 @@ export function FounderAndHeritabilityPanel({
                               onClick={() => onSelectAnimal(row.founder.id)}
                               title={`Inspect ${row.founder.name}`}
                               aria-label={`Inspect ${row.founder.name}`}
-                              className="text-[var(--barn-sage)] hover:opacity-80 inline-flex items-center"
+                              className="text-[var(--workspace-sage)] hover:opacity-80 inline-flex items-center"
                             >
                               <ArrowRight className="w-3 h-3" aria-hidden="true" />
                             </button>
@@ -764,7 +764,7 @@ export function FounderAndHeritabilityPanel({
                       <td className="px-3 py-2 text-right font-mono tabular-nums">
                         {row.maxActiveContributionPercent.toFixed(1)}%
                       </td>
-                      <td className="px-3 py-2 text-right font-mono tabular-nums text-[var(--barn-muted)]">
+                      <td className="px-3 py-2 text-right font-mono tabular-nums text-[var(--workspace-muted)]">
                         {row.historicalDescendantsCount}
                       </td>
                     </tr>

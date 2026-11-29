@@ -1259,16 +1259,16 @@ export function ImportExportHubScreen({
   return (
     <div className="space-y-6">
       {/* Page Header & Quick Route Controls */}
-      <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-5 sm:p-6 space-y-4">
+      <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1.5 min-w-0 max-w-2xl">
-            <p className="text-xs text-[var(--barn-muted)] font-mono">
+            <p className="text-xs text-[var(--workspace-muted)] font-mono">
               Offline-First Local Ownership · Engine: {engineName}
             </p>
             <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-balance">
               Import / Export Hub
             </h1>
-            <p className="text-xs sm:text-sm text-[var(--barn-muted)] leading-relaxed">
+            <p className="text-xs sm:text-sm text-[var(--workspace-muted)] leading-relaxed">
               Collaborate across multiple devices with zero-cloud sync, safeguard your barn with
               redundant system backups, restore or import pedigree files, and export open formats.
             </p>
@@ -1279,19 +1279,19 @@ export function ImportExportHubScreen({
               <button
                 type="button"
                 onClick={onOpenReports}
-                className="min-h-[44px] sm:min-h-[38px] max-w-full px-3.5 py-1.5 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] text-xs font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1.5"
+                className="min-h-[44px] sm:min-h-[38px] max-w-full px-3.5 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5"
               >
-                <FileSpreadsheet className="w-3.5 h-3.5 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+                <FileSpreadsheet className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
                 <span>Printable Reports</span>
               </button>
             )}
             <button
               type="button"
               onClick={onOpenSettings}
-              className="min-h-[44px] sm:min-h-[38px] max-w-full px-3.5 py-1.5 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-surface)] text-xs font-semibold hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1.5"
+              className="min-h-[44px] sm:min-h-[38px] max-w-full px-3.5 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5"
             >
               <ArrowLeft className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <Settings className="w-3.5 h-3.5 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+              <Settings className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
               <span>Barn Settings</span>
             </button>
           </div>
@@ -1299,43 +1299,43 @@ export function ImportExportHubScreen({
 
         {/* Live Telemetry Summary Strip */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
-          <div className="p-3 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
-            <div className="text-[11px] text-[var(--barn-muted)]">Barn Records</div>
+          <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+            <div className="text-[11px] text-[var(--workspace-muted)]">Barn Records</div>
             <div className="font-mono font-semibold tabular-nums mt-0.5 truncate">
               {snapshot.animals.length} animals · {snapshot.breedings.length} breedings
             </div>
-            <div className="text-[10px] font-mono tabular-nums text-[var(--barn-muted)] mt-0.5 truncate">
+            <div className="text-[10px] font-mono tabular-nums text-[var(--workspace-muted)] mt-0.5 truncate">
               {snapshot.speciesProfiles.length} species · {snapshot.tasks.length} chores
             </div>
           </div>
-          <div className="p-3 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
-            <div className="text-[11px] text-[var(--barn-muted)]">Stored Photos</div>
+          <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+            <div className="text-[11px] text-[var(--workspace-muted)]">Stored Photos</div>
             <div className="font-mono font-semibold tabular-nums mt-0.5 truncate">
               {allPhotos.length} photo{allPhotos.length === 1 ? '' : 's'} ·{' '}
               {formatByteSizePure(totalStoredPhotoBytes)}
             </div>
-            <div className="text-[10px] font-mono text-[var(--barn-muted)] mt-0.5 truncate">
+            <div className="text-[10px] font-mono text-[var(--workspace-muted)] mt-0.5 truncate">
               Preserved in .ZIP &amp; full .JSON
             </div>
           </div>
-          <div className="p-3 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
-            <div className="text-[11px] text-[var(--barn-muted)]">Local Backup Vault</div>
+          <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+            <div className="text-[11px] text-[var(--workspace-muted)]">Local Backup Vault</div>
             <div className="font-mono font-semibold tabular-nums mt-0.5 truncate">
               {totalVaultEntries} snapshot{totalVaultEntries === 1 ? '' : 's'}
             </div>
-            <div className="text-[10px] font-mono text-[var(--barn-muted)] mt-0.5 truncate">
+            <div className="text-[10px] font-mono text-[var(--workspace-muted)] mt-0.5 truncate">
               {opfsSupported
                 ? `${opfsVaultBackups.length} OPFS · ${rollingBackups.length} IDB`
                 : 'IndexedDB rolling mode'}
             </div>
           </div>
-          <div className="p-3 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
-            <div className="text-[11px] text-[var(--barn-muted)]">Backup Status</div>
+          <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+            <div className="text-[11px] text-[var(--workspace-muted)]">Backup Status</div>
             <div
               className={`font-semibold mt-0.5 truncate ${
                 backupStatus?.level === 'up_to_date'
-                  ? 'text-[var(--barn-sage)]'
-                  : 'text-[var(--barn-terracotta)]'
+                  ? 'text-[var(--workspace-sage)]'
+                  : 'text-[var(--workspace-terracotta)]'
               }`}
             >
               {backupStatus
@@ -1344,7 +1344,7 @@ export function ImportExportHubScreen({
                   : 'Backup Recommended'
                 : 'Ready'}
             </div>
-            <div className="text-[10px] font-mono text-[var(--barn-muted)] mt-0.5 truncate">
+            <div className="text-[10px] font-mono text-[var(--workspace-muted)] mt-0.5 truncate">
               {backupStatus ? `Last: ${backupStatus.lastExportLabel}` : 'No external export yet'}
             </div>
           </div>
@@ -1375,14 +1375,14 @@ export function ImportExportHubScreen({
                 onClick={() => setSectionView(tab.id)}
                 className={`min-h-[44px] px-3.5 py-2 rounded-xl border text-left transition-colors ${
                   active
-                    ? 'bg-[var(--barn-accent-fill)] text-[var(--barn-accent-on-fill)] border-transparent'
-                    : 'bg-[var(--barn-canvas)] border-[var(--barn-border)] text-[var(--barn-ink)] hover:bg-[var(--barn-subtle)]'
+                    ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] border-transparent'
+                    : 'bg-[var(--workspace-canvas)] border-[var(--workspace-border)] text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)]'
                 }`}
               >
                 <div className="text-xs font-semibold truncate">{tab.label}</div>
                 <div
                   className={`text-[11px] truncate ${
-                    active ? 'opacity-90' : 'text-[var(--barn-muted)]'
+                    active ? 'opacity-90' : 'text-[var(--workspace-muted)]'
                   }`}
                 >
                   {tab.hint}
@@ -1400,48 +1400,48 @@ export function ImportExportHubScreen({
         <section
           id="hub-section-sync"
           aria-labelledby={`${baseId}-sync-heading`}
-          className="rounded-2xl border border-[var(--barn-sage)]/55 ring-1 ring-[var(--barn-sage)]/20 bg-linear-to-br from-[var(--barn-sage-tint)]/55 via-[var(--barn-surface)] to-[var(--barn-slate-tint)]/35 p-5 sm:p-6 space-y-5 shadow-sm"
+          className="rounded-2xl border border-[var(--workspace-sage)]/55 ring-1 ring-[var(--workspace-sage)]/20 bg-linear-to-br from-[var(--workspace-sage-tint)]/55 via-[var(--workspace-surface)] to-[var(--workspace-slate-tint)]/35 p-5 sm:p-6 space-y-5 shadow-sm"
         >
-          <div className="flex items-start justify-between gap-4 border-b border-[var(--barn-sage)]/25 pb-4">
+          <div className="flex items-start justify-between gap-4 border-b border-[var(--workspace-sage)]/25 pb-4">
             <div className="space-y-2 min-w-0 max-w-3xl">
-              <p className="text-xs font-medium text-[var(--barn-sage)]">
+              <p className="text-xs font-medium text-[var(--workspace-sage)]">
                 Multi-Device Collaboration · Zero-Cloud Peer Sync
               </p>
               <h2
                 id={`${baseId}-sync-heading`}
-                className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-[var(--barn-ink)] text-balance"
+                className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-[var(--workspace-ink)] text-balance"
               >
                 Sync / Multi-Device
               </h2>
-              <p className="text-sm leading-relaxed text-[var(--barn-ink)]/90">
+              <p className="text-sm leading-relaxed text-[var(--workspace-ink)]/90">
                 Keep your barn records up to date across multiple phones, tablets, and computers—built
                 for both additional farm workers and family members helping with daily care. Field
                 edits merge cleanly without overwriting another person&apos;s changes on a different
                 field of the same animal.
               </p>
-              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-0.5 text-xs font-mono tabular-nums text-[var(--barn-muted)]">
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-0.5 text-xs font-mono tabular-nums text-[var(--workspace-muted)]">
                 <span>Device ID: {deviceId}</span>
                 <span aria-hidden="true">·</span>
                 <span>Pending sync changes: {syncOperations.length}</span>
                 {unresolvedConflicts.length > 0 && (
                   <>
                     <span aria-hidden="true">·</span>
-                    <span className="font-semibold text-[var(--barn-terracotta)]">
+                    <span className="font-semibold text-[var(--workspace-terracotta)]">
                       {unresolvedConflicts.length} field review needed
                     </span>
                   </>
                 )}
               </div>
             </div>
-            <div className="p-2.5 rounded-xl bg-[var(--barn-surface)]/90 border border-[var(--barn-sage)]/30 shrink-0">
-              <FolderSync className="w-5 h-5 text-[var(--barn-sage)]" aria-hidden="true" />
+            <div className="p-2.5 rounded-xl bg-[var(--workspace-surface)]/90 border border-[var(--workspace-sage)]/30 shrink-0">
+              <FolderSync className="w-5 h-5 text-[var(--workspace-sage)]" aria-hidden="true" />
             </div>
           </div>
 
           {syncError && (
             <div
               role="alert"
-              className="p-3.5 rounded-xl bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] text-xs sm:text-sm text-[var(--barn-ink)] font-medium leading-relaxed"
+              className="p-3.5 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs sm:text-sm text-[var(--workspace-ink)] font-medium leading-relaxed"
             >
               {syncError}
             </div>
@@ -1451,30 +1451,30 @@ export function ImportExportHubScreen({
             <div
               role="status"
               aria-live="polite"
-              className="p-3.5 rounded-xl bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)] text-xs sm:text-sm text-[var(--barn-ink)] leading-relaxed"
+              className="p-3.5 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-xs sm:text-sm text-[var(--workspace-ink)] leading-relaxed"
             >
               {syncFeedback}
             </div>
           )}
 
           {cryptoSupported && (
-            <div className="p-3.5 sm:p-4 rounded-xl bg-[var(--barn-surface)]/90 border border-[var(--barn-border)] space-y-2.5">
+            <div className="p-3.5 sm:p-4 rounded-xl bg-[var(--workspace-surface)]/90 border border-[var(--workspace-border)] space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <label
                   htmlFor={`${baseId}-sync-encrypt-toggle`}
-                  className="flex items-center gap-2.5 text-xs sm:text-sm font-medium text-[var(--barn-ink)] cursor-pointer min-h-[28px]"
+                  className="flex items-center gap-2.5 text-xs sm:text-sm font-medium text-[var(--workspace-ink)] cursor-pointer min-h-[28px]"
                 >
                   <input
                     id={`${baseId}-sync-encrypt-toggle`}
                     type="checkbox"
                     checked={encryptOutgoingSync}
                     onChange={(e) => setEncryptOutgoingSync(e.target.checked)}
-                    className="w-4 h-4 rounded border-[var(--barn-border)] accent-[var(--barn-sage)] shrink-0"
+                    className="w-4 h-4 rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)] shrink-0"
                   />
-                  <KeyRound className="w-4 h-4 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+                  <KeyRound className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
                   <span>Protect shared sync files with a passphrase</span>
                 </label>
-                <span className="text-[11px] font-mono text-[var(--barn-muted)]">
+                <span className="text-[11px] font-mono text-[var(--workspace-muted)]">
                   AES-256-GCM · Memory-only key
                 </span>
               </div>
@@ -1491,7 +1491,7 @@ export function ImportExportHubScreen({
                       onChange={(e) => setSyncPassphrase(e.target.value)}
                       placeholder="Shared barn passphrase (min 4 chars — never saved)"
                       autoComplete="off"
-                      className="flex-1 min-w-0 min-h-[44px] sm:min-h-[40px] px-3 py-2 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs sm:text-sm"
+                      className="flex-1 min-w-0 min-h-[44px] sm:min-h-[40px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs sm:text-sm"
                     />
                     <button
                       type="button"
@@ -1499,7 +1499,7 @@ export function ImportExportHubScreen({
                       aria-label={
                         showSyncPassphrase ? 'Hide sync passphrase' : 'Show sync passphrase'
                       }
-                      className="min-h-[44px] min-w-[44px] sm:min-h-[40px] sm:min-w-[40px] px-2.5 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)] inline-flex items-center justify-center shrink-0"
+                      className="min-h-[44px] min-w-[44px] sm:min-h-[40px] sm:min-w-[40px] px-2.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center shrink-0"
                     >
                       {showSyncPassphrase ? (
                         <EyeOff className="w-4 h-4" aria-hidden="true" />
@@ -1508,7 +1508,7 @@ export function ImportExportHubScreen({
                       )}
                     </button>
                   </div>
-                  <p className="text-xs leading-relaxed text-[var(--barn-muted)]">
+                  <p className="text-xs leading-relaxed text-[var(--workspace-muted)]">
                     Enter the same passphrase on each farm worker&apos;s or family member&apos;s
                     device. Keys remain in memory only and are never saved.
                   </p>
@@ -1534,7 +1534,7 @@ export function ImportExportHubScreen({
               disabled={deltaUploadLock.isSubmitting}
               aria-busy={deltaUploadLock.isSubmitting}
               onClick={() => deltaImportRef.current?.click()}
-              className="min-h-[46px] px-4 py-2.5 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 hover:opacity-95 disabled:opacity-65 transition-opacity"
+              className="min-h-[46px] px-4 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 hover:opacity-95 disabled:opacity-65 transition-opacity"
             >
               {deltaUploadLock.isSubmitting ? (
                 <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />
@@ -1590,12 +1590,12 @@ export function ImportExportHubScreen({
                   );
                 })
               }
-              className="min-h-[46px] px-4 py-2.5 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-surface)] text-xs sm:text-sm font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center justify-center gap-2 disabled:opacity-65 transition-colors"
+              className="min-h-[46px] px-4 py-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs sm:text-sm font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center gap-2 disabled:opacity-65 transition-colors"
             >
               {deltaShareLock.isSubmitting ? (
                 <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />
               ) : (
-                <Share2 className="w-4 h-4 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+                <Share2 className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
               )}
               <span>
                 {deltaShareLock.isSubmitting
@@ -1610,19 +1610,19 @@ export function ImportExportHubScreen({
               aria-busy={folderSyncBusy || folderSyncLock.isSubmitting}
               aria-describedby={!dirPickerSupported ? `${baseId}-dirpicker-reason` : undefined}
               onClick={() => void handleDirectorySync()}
-              className={`min-h-[46px] px-4 py-2.5 rounded-xl border border-[var(--barn-border)] text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors ${
+              className={`min-h-[46px] px-4 py-2.5 rounded-xl border border-[var(--workspace-border)] text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors ${
                 dirPickerSupported
-                  ? 'bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] disabled:opacity-50'
-                  : 'bg-[var(--barn-surface)]/65 text-[var(--barn-muted)] opacity-65 cursor-not-allowed'
+                  ? 'bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] disabled:opacity-50'
+                  : 'bg-[var(--workspace-surface)]/65 text-[var(--workspace-muted)] opacity-65 cursor-not-allowed'
               }`}
             >
               {folderSyncBusy || folderSyncLock.isSubmitting ? (
                 <Loader2
-                  className="w-4 h-4 text-[var(--barn-sage)] animate-spin shrink-0"
+                  className="w-4 h-4 text-[var(--workspace-sage)] animate-spin shrink-0"
                   aria-hidden="true"
                 />
               ) : (
-                <FolderSync className="w-4 h-4 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+                <FolderSync className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
               )}
               <span>
                 {folderSyncBusy || folderSyncLock.isSubmitting
@@ -1633,23 +1633,23 @@ export function ImportExportHubScreen({
           </div>
 
           {(!dirPickerSupported || !webShareSupported) && (
-            <div className="space-y-1 text-xs leading-relaxed text-[var(--barn-muted)]">
+            <div className="space-y-1 text-xs leading-relaxed text-[var(--workspace-muted)]">
               {!dirPickerSupported && (
                 <p id={`${baseId}-dirpicker-reason`}>
                   Direct local folder picking isn&apos;t supported in this browser (e.g., Safari,
                   Firefox, or mobile browsers). Use{' '}
-                  <strong className="text-[var(--barn-ink)]">
+                  <strong className="text-[var(--workspace-ink)]">
                     Merge Peer Delta Files (.JSON)
                   </strong>{' '}
                   and{' '}
-                  <strong className="text-[var(--barn-ink)]">Share / Export Device Delta</strong>{' '}
+                  <strong className="text-[var(--workspace-ink)]">Share / Export Device Delta</strong>{' '}
                   instead.
                 </p>
               )}
               {!webShareSupported && (
                 <p>
                   Native Share Sheet is unavailable in this browser—
-                  <strong className="text-[var(--barn-ink)]">Share / Export Device Delta</strong>{' '}
+                  <strong className="text-[var(--workspace-ink)]">Share / Export Device Delta</strong>{' '}
                   downloads a ready-to-share <span className="font-mono">.JSON</span> file you can
                   send via SyncThing, messaging, or email.
                 </p>
@@ -1658,9 +1658,9 @@ export function ImportExportHubScreen({
           )}
 
           {syncConflictsProp.length > 0 && (
-            <div className="border-t border-[var(--barn-sage)]/25 pt-4 space-y-3">
+            <div className="border-t border-[var(--workspace-sage)]/25 pt-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="text-xs sm:text-sm font-semibold text-[var(--barn-ink)]">
+                <div className="text-xs sm:text-sm font-semibold text-[var(--workspace-ink)]">
                   Field Collision Review Log ({unresolvedConflicts.length} unresolved)
                 </div>
                 {unresolvedConflicts.length > 1 && (
@@ -1676,7 +1676,7 @@ export function ImportExportHubScreen({
                           )
                         )
                       }
-                      className="min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold disabled:opacity-60"
+                      className="min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60"
                     >
                       Keep all applied
                     </button>
@@ -1691,7 +1691,7 @@ export function ImportExportHubScreen({
                           )
                         )
                       }
-                      className="min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] text-xs font-medium hover:bg-[var(--barn-subtle)] disabled:opacity-60"
+                      className="min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-60"
                     >
                       Use all alternate
                     </button>
@@ -1702,21 +1702,21 @@ export function ImportExportHubScreen({
                 {syncConflictsProp.slice(0, 10).map((c) => (
                   <div
                     key={c.conflict_id}
-                    className="p-3.5 rounded-xl bg-[var(--barn-surface)] border border-[var(--barn-border)] space-y-2.5 text-xs"
+                    className="p-3.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-2.5 text-xs"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-semibold text-[var(--barn-ink)]">
+                      <span className="font-semibold text-[var(--workspace-ink)]">
                         {c.entity_label} · <code className="font-mono">{c.field_name}</code>
                       </span>
-                      <span className="text-[11px] font-mono text-[var(--barn-muted)]">
+                      <span className="text-[11px] font-mono text-[var(--workspace-muted)]">
                         {c.resolved ? 'Resolved' : 'Needs Review'}
                       </span>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] font-mono">
-                      <div className="p-2.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-sage)]/50 truncate">
+                      <div className="p-2.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-sage)]/50 truncate">
                         Applied ({c.winning_device_id}): {String(c.winning_value)}
                       </div>
-                      <div className="p-2.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] truncate">
+                      <div className="p-2.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] truncate">
                         Alternate ({c.losing_device_id}): {String(c.losing_value)}
                       </div>
                     </div>
@@ -1730,7 +1730,7 @@ export function ImportExportHubScreen({
                               resolveSyncConflict(c.conflict_id, 'winning')
                             )
                           }
-                          className="min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold disabled:opacity-60"
+                          className="min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60"
                         >
                           Keep Applied
                         </button>
@@ -1742,7 +1742,7 @@ export function ImportExportHubScreen({
                               resolveSyncConflict(c.conflict_id, 'losing')
                             )
                           }
-                          className="min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] text-xs font-medium hover:bg-[var(--barn-subtle)] disabled:opacity-60"
+                          className="min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-60"
                         >
                           Use Alternate
                         </button>
@@ -1754,7 +1754,7 @@ export function ImportExportHubScreen({
                               dismissSyncConflict(c.conflict_id)
                             )
                           }
-                          className="min-h-[40px] sm:min-h-[36px] px-2.5 py-1.5 text-xs text-[var(--barn-muted)] underline disabled:opacity-60"
+                          className="min-h-[40px] sm:min-h-[36px] px-2.5 py-1.5 text-xs text-[var(--workspace-muted)] underline disabled:opacity-60"
                         >
                           Dismiss
                         </button>
@@ -1795,42 +1795,42 @@ export function ImportExportHubScreen({
         <section
           id="hub-section-backup"
           aria-labelledby={`${baseId}-backup-heading`}
-          className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-5 sm:p-6 space-y-5"
+          className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 sm:p-6 space-y-5"
         >
-          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--barn-border)] pb-4">
+          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--workspace-border)] pb-4">
             <div className="space-y-1">
-              <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[var(--barn-sage)]">
+              <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[var(--workspace-sage)]">
                 Section 01 · Redundant Disaster Protection
               </div>
               <h2 id={`${baseId}-backup-heading`} className="font-display text-xl sm:text-2xl font-semibold">
                 System Backup
               </h2>
-              <p className="text-xs text-[var(--barn-muted)]">
+              <p className="text-xs text-[var(--workspace-muted)]">
                 Download self-contained system archives (.ZIP, .JSON, or raw .SQLITE) and manage
                 redundant local snapshots across OPFS, IndexedDB, and connected backup folders.
               </p>
             </div>
-            <ShieldCheck className="w-5 h-5 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+            <ShieldCheck className="w-5 h-5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
           </div>
 
           {backupStatus && (
             <div
               className={`p-3.5 rounded-xl border text-xs space-y-1 ${
                 backupStatus.level === 'up_to_date'
-                  ? 'bg-[var(--barn-sage-tint)] border-[var(--barn-sage)]'
-                  : 'bg-[var(--barn-terracotta-tint)] border-[var(--barn-terracotta)]'
+                  ? 'bg-[var(--workspace-sage-tint)] border-[var(--workspace-sage)]'
+                  : 'bg-[var(--workspace-terracotta-tint)] border-[var(--workspace-terracotta)]'
               }`}
             >
-              <div className="flex flex-wrap items-center justify-between gap-2 font-semibold text-[var(--barn-ink)]">
+              <div className="flex flex-wrap items-center justify-between gap-2 font-semibold text-[var(--workspace-ink)]">
                 <span>{backupStatus.headline}</span>
                 {backupStatus.lastExportRelative && (
-                  <span className="font-mono text-[11px] text-[var(--barn-muted)]">
+                  <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
                     {backupStatus.lastExportRelative}
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-[var(--barn-muted)]">{backupStatus.detail}</p>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-mono text-[var(--barn-muted)] pt-0.5">
+              <p className="text-[11px] text-[var(--workspace-muted)]">{backupStatus.detail}</p>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-mono text-[var(--workspace-muted)] pt-0.5">
                 <span>Last export: {backupStatus.lastExportLabel}</span>
                 <span>Latest change: {backupStatus.latestChangeLabel}</span>
               </div>
@@ -1840,7 +1840,7 @@ export function ImportExportHubScreen({
           {backupError && (
             <div
               role="alert"
-              className="p-3 rounded-xl bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] text-xs text-[var(--barn-ink)] font-medium"
+              className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs text-[var(--workspace-ink)] font-medium"
             >
               {backupError}
             </div>
@@ -1850,7 +1850,7 @@ export function ImportExportHubScreen({
             <div
               role="status"
               aria-live="polite"
-              className="p-3 rounded-xl bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)] text-xs"
+              className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-xs"
             >
               {backupFeedback}
             </div>
@@ -1858,23 +1858,23 @@ export function ImportExportHubScreen({
 
           {/* Optional Backup Encryption Toggle & Passphrase */}
           {cryptoSupported && (
-            <div className="p-3.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] space-y-2 text-xs">
+            <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <label
                   htmlFor={`${baseId}-backup-encrypt-toggle`}
-                  className="flex items-center gap-2 font-medium text-[var(--barn-ink)] cursor-pointer"
+                  className="flex items-center gap-2 font-medium text-[var(--workspace-ink)] cursor-pointer"
                 >
                   <input
                     id={`${baseId}-backup-encrypt-toggle`}
                     type="checkbox"
                     checked={encryptBackupExport}
                     onChange={(e) => setEncryptBackupExport(e.target.checked)}
-                    className="rounded border-[var(--barn-border)] accent-[var(--barn-sage)]"
+                    className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
                   />
-                  <Lock className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+                  <Lock className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                   <span>Passphrase-encrypt exported .ZIP &amp; .JSON system backups</span>
                 </label>
-                <span className="text-[10px] font-mono text-[var(--barn-muted)]">
+                <span className="text-[10px] font-mono text-[var(--workspace-muted)]">
                   PBKDF2 · AES-256-GCM
                 </span>
               </div>
@@ -1891,7 +1891,7 @@ export function ImportExportHubScreen({
                       onChange={(e) => setBackupExportPassphrase(e.target.value)}
                       placeholder="Enter export passphrase (min 4 chars — kept in memory only)"
                       autoComplete="new-password"
-                      className="flex-1 min-w-0 min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs"
+                      className="flex-1 min-w-0 min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
                     />
                     <button
                       type="button"
@@ -1901,7 +1901,7 @@ export function ImportExportHubScreen({
                           ? 'Hide backup passphrase'
                           : 'Show backup passphrase'
                       }
-                      className="min-h-[40px] min-w-[40px] px-2.5 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] inline-flex items-center justify-center"
+                      className="min-h-[40px] min-w-[40px] px-2.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center"
                     >
                       {showBackupExportPassphrase ? (
                         <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1910,7 +1910,7 @@ export function ImportExportHubScreen({
                       )}
                     </button>
                   </div>
-                  <p className="text-[11px] text-[var(--barn-muted)]">
+                  <p className="text-[11px] text-[var(--workspace-muted)]">
                     Write down this passphrase — it is never stored in browser memory or backups.
                     Leave unchecked for standard 1-click unencrypted exports.
                   </p>
@@ -1921,7 +1921,7 @@ export function ImportExportHubScreen({
 
           {/* Downloadable Redundant Full-System Archives */}
           <div className="space-y-3">
-            <div className="text-xs font-semibold text-[var(--barn-muted)]">
+            <div className="text-xs font-semibold text-[var(--workspace-muted)]">
               Downloadable System Archives (Off-Device Storage)
             </div>
 
@@ -1932,7 +1932,7 @@ export function ImportExportHubScreen({
                 aria-busy={zipExportBusy === 'complete'}
                 onClick={() => void handleDownloadCompleteZip()}
                 title="Includes database JSON, organized animal photos, and printable Binder .HTM per species"
-                className="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold disabled:opacity-60 inline-flex items-center justify-center gap-1.5"
+                className="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60 inline-flex items-center justify-center gap-1.5"
               >
                 <Archive className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>
@@ -1947,9 +1947,9 @@ export function ImportExportHubScreen({
                 disabled={zipExportBusy !== null || archiveExportLock.isSubmitting}
                 aria-busy={zipExportBusy === 'json'}
                 onClick={() => void handleDownloadTimestampedFullBackup()}
-                className="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] text-xs font-semibold hover:bg-[var(--barn-subtle)] disabled:opacity-60 inline-flex items-center justify-center gap-1.5"
+                className="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-60 inline-flex items-center justify-center gap-1.5"
               >
-                <Download className="w-4 h-4 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+                <Download className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
                 <span>
                   {zipExportBusy === 'json'
                     ? 'Preparing Backup (.JSON)...'
@@ -1963,9 +1963,9 @@ export function ImportExportHubScreen({
                 aria-busy={zipExportBusy === 'json-light'}
                 onClick={() => void handleDownloadDatabaseOnlyBackup()}
                 title="Saves all herd, pedigree, breeding, and care logs as compact .JSON without loading full-resolution photos into memory"
-                className="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] text-xs font-medium hover:bg-[var(--barn-subtle)] disabled:opacity-60 inline-flex items-center justify-center gap-1.5"
+                className="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-60 inline-flex items-center justify-center gap-1.5"
               >
-                <Database className="w-4 h-4 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+                <Database className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
                 <span>
                   {zipExportBusy === 'json-light'
                     ? 'Preparing Records (.JSON)...'
@@ -1987,9 +1987,9 @@ export function ImportExportHubScreen({
                     ? 'Add photos to any animal first to export a photo folder archive'
                     : 'Download all animal images organized into species & animal folders (.ZIP)'
                 }
-                className="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] text-xs font-medium hover:bg-[var(--barn-subtle)] disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5"
+                className="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5"
               >
-                <Images className="w-4 h-4 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+                <Images className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
                 <span>
                   {zipExportBusy === 'photos'
                     ? 'Packaging Photos (.ZIP)...'
@@ -2003,10 +2003,10 @@ export function ImportExportHubScreen({
                 aria-busy={sqliteExportLock.isSubmitting}
                 aria-describedby={isSqliteUnavailable ? `${baseId}-sqlite-reason` : undefined}
                 onClick={() => void handleDownloadSqlite()}
-                className={`min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--barn-border)] text-xs font-medium inline-flex items-center justify-center gap-1.5 ${
+                className={`min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] text-xs font-medium inline-flex items-center justify-center gap-1.5 ${
                   isSqliteUnavailable
-                    ? 'bg-[var(--barn-canvas)] text-[var(--barn-muted)] opacity-55 cursor-not-allowed'
-                    : 'bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)] disabled:opacity-60'
+                    ? 'bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] opacity-55 cursor-not-allowed'
+                    : 'bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] disabled:opacity-60'
                 }`}
               >
                 {sqliteExportLock.isSubmitting ? (
@@ -2041,9 +2041,9 @@ export function ImportExportHubScreen({
                       }
                     })
                   }
-                  className="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center justify-center gap-1.5 disabled:opacity-60"
+                  className="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center justify-center gap-1.5 disabled:opacity-60"
                 >
-                  <ShieldCheck className="w-4 h-4 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+                  <ShieldCheck className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
                   <span>
                     {preUpgradeBackupLock.isSubmitting
                       ? 'Verifying Backup...'
@@ -2056,7 +2056,7 @@ export function ImportExportHubScreen({
             {preUpgradeFeedback && (
               <p
                 role="status"
-                className="text-[11px] text-[var(--barn-sage)] bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)] rounded-xl px-3 py-2 font-medium"
+                className="text-[11px] text-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-xl px-3 py-2 font-medium"
               >
                 {preUpgradeFeedback}
               </p>
@@ -2065,13 +2065,13 @@ export function ImportExportHubScreen({
             {pendingHeavyZipExport && (
               <div
                 role="alert"
-                className="p-3.5 rounded-xl bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] text-xs space-y-2"
+                className="p-3.5 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs space-y-2"
               >
-                <div className="font-semibold text-[var(--barn-ink)]">{heavyZipGate.title}</div>
-                <p className="text-[11px] text-[var(--barn-ink)] leading-relaxed">
+                <div className="font-semibold text-[var(--workspace-ink)]">{heavyZipGate.title}</div>
+                <p className="text-[11px] text-[var(--workspace-ink)] leading-relaxed">
                   {heavyZipGate.body}
                 </p>
-                <p className="text-[11px] text-[var(--barn-muted)] leading-relaxed">
+                <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
                   {heavyZipGate.advice}
                 </p>
                 <div className="flex flex-wrap items-center gap-2 pt-0.5">
@@ -2087,7 +2087,7 @@ export function ImportExportHubScreen({
                         void handleDownloadPhotosOnlyZip(true);
                       }
                     }}
-                    className="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--barn-terracotta)] text-white text-[11px] font-semibold disabled:opacity-60"
+                    className="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta)] text-white text-[11px] font-semibold disabled:opacity-60"
                   >
                     Try .ZIP Export Anyway
                   </button>
@@ -2098,7 +2098,7 @@ export function ImportExportHubScreen({
                       setPendingHeavyZipExport(null);
                       void handleDownloadDatabaseOnlyBackup();
                     }}
-                    className="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-[11px] font-semibold disabled:opacity-60"
+                    className="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold disabled:opacity-60"
                   >
                     Database Only (.JSON, Skip Photos)
                   </button>
@@ -2109,14 +2109,14 @@ export function ImportExportHubScreen({
                       setPendingHeavyZipExport(null);
                       void handleDownloadTimestampedFullBackup();
                     }}
-                    className="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-[11px] font-semibold disabled:opacity-60"
+                    className="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold disabled:opacity-60"
                   >
                     Full .JSON Backup (With Photos)
                   </button>
                   <button
                     type="button"
                     onClick={() => setPendingHeavyZipExport(null)}
-                    className="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-[11px]"
+                    className="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px]"
                   >
                     Cancel
                   </button>
@@ -2125,7 +2125,7 @@ export function ImportExportHubScreen({
             )}
 
             {isSqliteUnavailable && (
-              <p id={`${baseId}-sqlite-reason`} className="text-[11px] text-[var(--barn-muted)]">
+              <p id={`${baseId}-sqlite-reason`} className="text-[11px] text-[var(--workspace-muted)]">
                 Raw <span className="font-mono">.SQLITE</span> export/load is disabled because
                 WebAssembly SQLite isn&apos;t available in this browser (your records are safely
                 stored in IndexedDB JSON mode). Use <strong>Timestamped Full Backup (.JSON)</strong>{' '}
@@ -2181,27 +2181,27 @@ export function ImportExportHubScreen({
           className="space-y-6"
         >
           {/* Section Header Banner */}
-          <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-5 sm:p-6 space-y-5">
-            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--barn-border)] pb-4">
+          <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 sm:p-6 space-y-5">
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--workspace-border)] pb-4">
               <div className="space-y-1">
-                <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[var(--barn-sage)]">
+                <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[var(--workspace-sage)]">
                   Section 02 · Native First, Then External Formats
                 </div>
                 <h2 id={`${baseId}-imports-heading`} className="font-display text-xl sm:text-2xl font-semibold">
                   Imports
                 </h2>
-                <p className="text-xs text-[var(--barn-muted)] leading-relaxed">
+                <p className="text-xs text-[var(--workspace-muted)] leading-relaxed">
                   Restore or merge native Pedigree backup files first, or import records
                   from external platforms like HerdBoss and Evans .HTM below.
                 </p>
               </div>
-              <Upload className="w-5 h-5 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+              <Upload className="w-5 h-5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
             </div>
 
             {importError && (
               <div
                 role="alert"
-                className="p-3 rounded-xl bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] text-xs text-[var(--barn-ink)] font-medium"
+                className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs text-[var(--workspace-ink)] font-medium"
               >
                 {importError}
               </div>
@@ -2211,7 +2211,7 @@ export function ImportExportHubScreen({
               <div
                 role="status"
                 aria-live="polite"
-                className="p-3 rounded-xl bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)] text-xs"
+                className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-xs"
               >
                 {importFeedback}
               </div>
@@ -2223,7 +2223,7 @@ export function ImportExportHubScreen({
                 <h3 className="font-display text-lg font-semibold">
                   2A · Native System Restore &amp; Archive Merge
                 </h3>
-                <p className="text-xs text-[var(--barn-muted)]">
+                <p className="text-xs text-[var(--workspace-muted)]">
                   Inspect and restore native <span className="font-mono">.JSON</span>,{' '}
                   <span className="font-mono">.ZIP</span> (Complete or Photos-Only), or raw{' '}
                   <span className="font-mono">.SQLITE</span> backups before modifying local storage.
@@ -2231,12 +2231,12 @@ export function ImportExportHubScreen({
               </div>
 
               {activeDeviceTier <= 2 && (
-                <div className="p-3 rounded-xl bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] text-[11px] text-[var(--barn-ink)] space-y-1">
+                <div className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[11px] text-[var(--workspace-ink)] space-y-1">
                   <div className="font-semibold">
                     Tier {activeDeviceTier} Low-Memory Restore Caution (Recommended ≤{' '}
                     {formatByteSizePure(activeTierPolicy.maxSafeImportBytesHint)})
                   </div>
-                  <p className="text-[var(--barn-muted)]">
+                  <p className="text-[var(--workspace-muted)]">
                     Large raw .ZIP, .JSON, or .SQLITE restores decode photos and database buffers
                     simultaneously in browser RAM. Close other tabs before restoring files above{' '}
                     {formatByteSizePure(activeTierPolicy.maxSafeImportBytesHint)}.
@@ -2247,12 +2247,12 @@ export function ImportExportHubScreen({
               {pendingLargeRestore && (
                 <div
                   role="alert"
-                  className="p-3.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-terracotta)] text-xs space-y-2"
+                  className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-terracotta)] text-xs space-y-2"
                 >
-                  <div className="font-semibold text-[var(--barn-ink)]">
+                  <div className="font-semibold text-[var(--workspace-ink)]">
                     Large Restore Warning ({formatByteSizePure(pendingLargeRestore.file.size)})
                   </div>
-                  <p className="text-[11px] text-[var(--barn-muted)]">
+                  <p className="text-[11px] text-[var(--workspace-muted)]">
                     &ldquo;{pendingLargeRestore.file.name}&rdquo; exceeds this Tier{' '}
                     {activeDeviceTier} device&rsquo;s{' '}
                     {formatByteSizePure(activeTierPolicy.maxSafeImportBytesHint)} comfort ceiling.
@@ -2274,14 +2274,14 @@ export function ImportExportHubScreen({
                           );
                         }
                       }}
-                      className="min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--barn-terracotta)] text-white text-[11px] font-semibold"
+                      className="min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta)] text-white text-[11px] font-semibold"
                     >
                       Proceed with Restore
                     </button>
                     <button
                       type="button"
                       onClick={() => setPendingLargeRestore(null)}
-                      className="min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-[11px]"
+                      className="min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px]"
                     >
                       Cancel
                     </button>
@@ -2304,7 +2304,7 @@ export function ImportExportHubScreen({
                   type="button"
                   disabled={restoreInspectBusy || restoreCommitLock.isSubmitting}
                   onClick={() => mergeFileRef.current?.click()}
-                  className="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold disabled:opacity-55 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5"
+                  className="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-55 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5"
                 >
                   <Upload className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>Merge (.JSON / .ZIP)</span>
@@ -2324,9 +2324,9 @@ export function ImportExportHubScreen({
                   type="button"
                   disabled={restoreInspectBusy || restoreCommitLock.isSubmitting}
                   onClick={() => replaceFileRef.current?.click()}
-                  className="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] text-xs font-semibold hover:bg-[var(--barn-subtle)] disabled:opacity-55 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5"
+                  className="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-55 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5"
                 >
-                  <Upload className="w-4 h-4 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+                  <Upload className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
                   <span>Restore / Replace (.JSON / .ZIP)</span>
                 </button>
 
@@ -2347,10 +2347,10 @@ export function ImportExportHubScreen({
                   }
                   aria-describedby={isSqliteUnavailable ? `${baseId}-import-sqlite-reason` : undefined}
                   onClick={() => sqliteFileRef.current?.click()}
-                  className={`min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--barn-border)] text-xs font-medium inline-flex items-center justify-center gap-1.5 ${
+                  className={`min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] text-xs font-medium inline-flex items-center justify-center gap-1.5 ${
                     isSqliteUnavailable || restoreInspectBusy || restoreCommitLock.isSubmitting
-                      ? 'bg-[var(--barn-canvas)] text-[var(--barn-muted)] opacity-55 cursor-not-allowed'
-                      : 'bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)]'
+                      ? 'bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] opacity-55 cursor-not-allowed'
+                      : 'bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)]'
                   }`}
                 >
                   <Database className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -2359,14 +2359,14 @@ export function ImportExportHubScreen({
               </div>
 
               {isSqliteUnavailable && (
-                <p id={`${baseId}-import-sqlite-reason`} className="text-[11px] text-[var(--barn-muted)]">
+                <p id={`${baseId}-import-sqlite-reason`} className="text-[11px] text-[var(--workspace-muted)]">
                   Loading raw <span className="font-mono">.SQLITE</span> binaries is disabled in
                   IndexedDB JSON compatibility mode. Use <strong>Merge (.JSON / .ZIP)</strong> or{' '}
                   <strong>Restore / Replace (.JSON / .ZIP)</strong> above.
                 </p>
               )}
 
-              <p className="text-[11px] text-[var(--barn-muted)]">
+              <p className="text-[11px] text-[var(--workspace-muted)]">
                 Photos-Only (<span className="font-mono">.ZIP</span>) archives hydrate cleanly onto
                 matching animals in Merge mode without overwriting existing herd records. Full
                 Replaces automatically create a local safety backup first.
@@ -2375,9 +2375,9 @@ export function ImportExportHubScreen({
               {restoreInspectBusy && (
                 <div
                   role="status"
-                  className="p-3 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs flex items-center gap-2"
+                  className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs flex items-center gap-2"
                 >
-                  <Loader2 className="w-4 h-4 animate-spin text-[var(--barn-sage)]" aria-hidden="true" />
+                  <Loader2 className="w-4 h-4 animate-spin text-[var(--workspace-sage)]" aria-hidden="true" />
                   <span>Inspecting backup contents before writing to database...</span>
                 </div>
               )}
@@ -2386,15 +2386,15 @@ export function ImportExportHubScreen({
               {pendingRestorePassphrasePrompt && (
                 <form
                   onSubmit={(e) => void handleDecryptAndInspectBackup(e)}
-                  className="p-3.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-sage)] text-xs space-y-2.5"
+                  className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-sage)] text-xs space-y-2.5"
                 >
-                  <div className="flex items-center gap-2 font-semibold text-[var(--barn-ink)]">
-                    <Lock className="w-4 h-4 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+                  <div className="flex items-center gap-2 font-semibold text-[var(--workspace-ink)]">
+                    <Lock className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
                     <span>
                       Unlock Encrypted Backup &ldquo;{pendingRestorePassphrasePrompt.fileName}&rdquo;
                     </span>
                   </div>
-                  <p className="text-[11px] text-[var(--barn-muted)]">
+                  <p className="text-[11px] text-[var(--workspace-muted)]">
                     This {pendingRestorePassphrasePrompt.sourceFormat.toUpperCase()} archive is
                     encrypted ({pendingRestorePassphrasePrompt.envelope.cipher}). Enter its
                     passphrase to inspect records before restoring.
@@ -2402,7 +2402,7 @@ export function ImportExportHubScreen({
                   {pendingRestorePassphrasePrompt.error && (
                     <div
                       role="alert"
-                      className="p-2 rounded-lg bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] text-[11px] font-medium"
+                      className="p-2 rounded-lg bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[11px] font-medium"
                     >
                       {pendingRestorePassphrasePrompt.error}
                     </div>
@@ -2422,19 +2422,19 @@ export function ImportExportHubScreen({
                         )
                       }
                       placeholder="Enter backup passphrase..."
-                      className="flex-1 min-w-[180px] min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs"
+                      className="flex-1 min-w-[180px] min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
                     />
                     <button
                       type="submit"
                       disabled={restoreInspectBusy || !pendingRestorePassphrasePrompt.passphrase}
-                      className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-[11px] font-semibold disabled:opacity-55"
+                      className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold disabled:opacity-55"
                     >
                       {restoreInspectBusy ? 'Unlocking...' : 'Decrypt & Inspect'}
                     </button>
                     <button
                       type="button"
                       onClick={() => setPendingRestorePassphrasePrompt(null)}
-                      className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-[11px]"
+                      className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px]"
                     >
                       Cancel
                     </button>
@@ -2447,30 +2447,30 @@ export function ImportExportHubScreen({
                 <div
                   role="region"
                   aria-label="Pre-Restore Archive Inspector"
-                  className="p-4 rounded-xl bg-[var(--barn-canvas)] border-2 border-[var(--barn-sage)] text-xs space-y-3"
+                  className="p-4 rounded-xl bg-[var(--workspace-canvas)] border-2 border-[var(--workspace-sage)] text-xs space-y-3"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
-                      <div className="font-semibold text-[var(--barn-ink)] flex flex-wrap items-center gap-1.5">
+                      <div className="font-semibold text-[var(--workspace-ink)] flex flex-wrap items-center gap-1.5">
                         <CheckCircle2
-                          className="w-4 h-4 text-[var(--barn-sage)] shrink-0"
+                          className="w-4 h-4 text-[var(--workspace-sage)] shrink-0"
                           aria-hidden="true"
                         />
                         <span>
                           Pre-Restore Inspector: {pendingRestoreInspection.inspection.fileName}
                         </span>
-                        <span className="px-1.5 py-0.5 rounded bg-[var(--barn-surface)] border border-[var(--barn-border)] font-mono text-[10px] uppercase">
+                        <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-[10px] uppercase">
                           {pendingRestoreInspection.inspection.sourceFormat}
                         </span>
                         {pendingRestoreInspection.inspection.encrypted && (
-                          <span className="px-1.5 py-0.5 rounded bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)] font-mono text-[10px]">
+                          <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] font-mono text-[10px]">
                             Encrypted
                           </span>
                         )}
                       </div>
-                      <p className="text-[11px] text-[var(--barn-muted)] mt-0.5">
+                      <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
                         {pendingRestoreInspection.inspection.barnName} · Mode:{' '}
-                        <strong className="text-[var(--barn-ink)]">
+                        <strong className="text-[var(--workspace-ink)]">
                           {pendingRestoreInspection.mode === 'replace'
                             ? 'Replace Current Barn'
                             : 'Merge Into Current Barn'}
@@ -2483,31 +2483,31 @@ export function ImportExportHubScreen({
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
-                    <div className="p-2.5 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)]">
-                      <div className="text-[var(--barn-muted)]">Animals</div>
-                      <div className="font-mono font-semibold tabular-nums text-[var(--barn-ink)]">
+                    <div className="p-2.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]">
+                      <div className="text-[var(--workspace-muted)]">Animals</div>
+                      <div className="font-mono font-semibold tabular-nums text-[var(--workspace-ink)]">
                         {pendingRestoreInspection.inspection.animalCount} (
                         {pendingRestoreInspection.inspection.activeAnimalCount} active /{' '}
                         {pendingRestoreInspection.inspection.archivedAnimalCount} arch)
                       </div>
                     </div>
-                    <div className="p-2.5 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)]">
-                      <div className="text-[var(--barn-muted)]">Photos</div>
-                      <div className="font-mono font-semibold tabular-nums text-[var(--barn-ink)]">
+                    <div className="p-2.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]">
+                      <div className="text-[var(--workspace-muted)]">Photos</div>
+                      <div className="font-mono font-semibold tabular-nums text-[var(--workspace-ink)]">
                         {pendingRestoreInspection.inspection.photoCount} ·{' '}
                         {formatByteSizePure(pendingRestoreInspection.inspection.photoBytes)}
                       </div>
                     </div>
-                    <div className="p-2.5 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)]">
-                      <div className="text-[var(--barn-muted)]">Breedings / Chores</div>
-                      <div className="font-mono font-semibold tabular-nums text-[var(--barn-ink)]">
+                    <div className="p-2.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]">
+                      <div className="text-[var(--workspace-muted)]">Breedings / Chores</div>
+                      <div className="font-mono font-semibold tabular-nums text-[var(--workspace-ink)]">
                         {pendingRestoreInspection.inspection.breedingCount} /{' '}
                         {pendingRestoreInspection.inspection.taskCount}
                       </div>
                     </div>
-                    <div className="p-2.5 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)]">
-                      <div className="text-[var(--barn-muted)]">Integrity Checks</div>
-                      <div className="font-mono font-semibold tabular-nums text-[var(--barn-ink)]">
+                    <div className="p-2.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]">
+                      <div className="text-[var(--workspace-muted)]">Integrity Checks</div>
+                      <div className="font-mono font-semibold tabular-nums text-[var(--workspace-ink)]">
                         {pendingRestoreInspection.inspection.duplicateTattooCount} dup ·{' '}
                         {pendingRestoreInspection.inspection.parentSexMismatchCount} sex ·{' '}
                         {pendingRestoreInspection.inspection.healthIssueCount} health
@@ -2520,7 +2520,7 @@ export function ImportExportHubScreen({
                     pendingRestoreInspection.inspection.ledgerEntryCount > 0 ||
                     pendingRestoreInspection.inspection.processingLogCount > 0 ||
                     pendingRestoreInspection.inspection.youthProjectBookCount > 0) && (
-                    <div className="rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] p-2.5 text-[11px] font-mono tabular-nums text-[var(--barn-muted)] flex flex-wrap gap-x-4 gap-y-1">
+                    <div className="rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] p-2.5 text-[11px] font-mono tabular-nums text-[var(--workspace-muted)] flex flex-wrap gap-x-4 gap-y-1">
                       <span>Feed Lots: {pendingRestoreInspection.inspection.feedBatchCount}</span>
                       <span>Feed Logs: {pendingRestoreInspection.inspection.feedAllocationCount}</span>
                       <span>Ledger: {pendingRestoreInspection.inspection.ledgerEntryCount}</span>
@@ -2530,8 +2530,8 @@ export function ImportExportHubScreen({
                   )}
 
                   {pendingRestoreInspection.inspection.speciesBreakdown.length > 0 && (
-                    <div className="rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] p-2.5 space-y-1 text-[11px]">
-                      <div className="font-semibold text-[var(--barn-muted)]">
+                    <div className="rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] p-2.5 space-y-1 text-[11px]">
+                      <div className="font-semibold text-[var(--workspace-muted)]">
                         Species Breakdown in Archive
                       </div>
                       <div className="flex flex-wrap gap-x-4 gap-y-1 font-mono tabular-nums">
@@ -2547,11 +2547,11 @@ export function ImportExportHubScreen({
 
                   {pendingRestoreInspection.mode === 'replace' &&
                     pendingRestoreInspection.inspection.replaceImpact && (
-                      <div className="p-2.5 rounded-lg bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] text-[11px] space-y-0.5">
-                        <div className="font-semibold text-[var(--barn-ink)]">
+                      <div className="p-2.5 rounded-lg bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[11px] space-y-0.5">
+                        <div className="font-semibold text-[var(--workspace-ink)]">
                           Replace Impact Summary
                         </div>
-                        <p className="text-[var(--barn-muted)]">
+                        <p className="text-[var(--workspace-muted)]">
                           Current barn (
                           {pendingRestoreInspection.inspection.replaceImpact.currentAnimalCount}{' '}
                           animals) &rarr; Incoming (
@@ -2562,7 +2562,7 @@ export function ImportExportHubScreen({
                           ).{' '}
                           {pendingRestoreInspection.inspection.replaceImpact
                             .currentAnimalsNotInIncoming > 0 && (
-                            <strong className="text-[var(--barn-ink)]">
+                            <strong className="text-[var(--workspace-ink)]">
                               {
                                 pendingRestoreInspection.inspection.replaceImpact
                                   .currentAnimalsNotInIncoming
@@ -2577,17 +2577,17 @@ export function ImportExportHubScreen({
 
                   {pendingRestoreInspection.mode === 'merge' &&
                     pendingRestoreInspection.inspection.mergeImpact && (
-                      <div className="p-2.5 rounded-lg bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)] text-[11px] space-y-0.5">
-                        <div className="font-semibold text-[var(--barn-ink)]">
+                      <div className="p-2.5 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-[11px] space-y-0.5">
+                        <div className="font-semibold text-[var(--workspace-ink)]">
                           Merge Impact Summary
                         </div>
-                        <p className="text-[var(--barn-muted)]">
+                        <p className="text-[var(--workspace-muted)]">
                           Will add{' '}
-                          <strong className="text-[var(--barn-ink)]">
+                          <strong className="text-[var(--workspace-ink)]">
                             {pendingRestoreInspection.inspection.mergeImpact.newAnimalsToAdd}
                           </strong>{' '}
                           new animal(s) &amp;{' '}
-                          <strong className="text-[var(--barn-ink)]">
+                          <strong className="text-[var(--workspace-ink)]">
                             {pendingRestoreInspection.inspection.mergeImpact.newPhotosToAdd}
                           </strong>{' '}
                           new photo(s), while matching{' '}
@@ -2607,8 +2607,8 @@ export function ImportExportHubScreen({
                       onClick={() => void handleConfirmPendingRestore()}
                       className={`min-h-[42px] sm:min-h-[38px] px-4 py-1.5 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-60 ${
                         pendingRestoreInspection.mode === 'replace'
-                          ? 'bg-[var(--barn-terracotta)] text-white'
-                          : 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)]'
+                          ? 'bg-[var(--workspace-terracotta)] text-white'
+                          : 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
                       }`}
                     >
                       {restoreCommitLock.isSubmitting && (
@@ -2624,7 +2624,7 @@ export function ImportExportHubScreen({
                       type="button"
                       disabled={restoreCommitLock.isSubmitting}
                       onClick={() => setPendingRestoreInspection(null)}
-                      className="min-h-[42px] sm:min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-[11px]"
+                      className="min-h-[42px] sm:min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px]"
                     >
                       Cancel
                     </button>
@@ -2637,7 +2637,7 @@ export function ImportExportHubScreen({
           {/* Part 2B: External Format Importers & Paper OCR Scanner */}
           <div className="space-y-4">
             <div className="px-1">
-              <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[var(--barn-terracotta)]">
+              <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[var(--workspace-terracotta)]">
                 2B · Paper / PDF Pedigree Scanner &amp; External Format Importers
               </div>
             </div>
@@ -2675,31 +2675,31 @@ export function ImportExportHubScreen({
         <section
           id="hub-section-exporters"
           aria-labelledby={`${baseId}-exporters-heading`}
-          className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-5 sm:p-6 space-y-5"
+          className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 sm:p-6 space-y-5"
         >
-          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--barn-border)] pb-4">
+          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--workspace-border)] pb-4">
             <div className="space-y-1">
-              <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[var(--barn-sage)]">
+              <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[var(--workspace-sage)]">
                 Section 03 · Open &amp; Extensible Output Registry
               </div>
               <h2 id={`${baseId}-exporters-heading`} className="font-display text-xl sm:text-2xl font-semibold">
                 Exporters (Non-Native Formats)
               </h2>
-              <p className="text-xs text-[var(--barn-muted)]">
+              <p className="text-xs text-[var(--workspace-muted)]">
                 Generate spreadsheets, Evans-compatible pedigree sheets, printable herd binders,
                 normalized report DTOs, and iCalendar task feeds. New external format schemas
                 plug directly into the exporter registry.
               </p>
             </div>
-            <FileSpreadsheet className="w-5 h-5 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+            <FileSpreadsheet className="w-5 h-5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
           </div>
 
           {/* Scope Bar */}
-          <div className="p-3.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+          <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
             <div>
               <label
                 htmlFor={`${baseId}-exporter-species-scope`}
-                className="block text-[11px] font-medium text-[var(--barn-muted)] mb-1"
+                className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
               >
                 Export Species Scope
               </label>
@@ -2707,7 +2707,7 @@ export function ImportExportHubScreen({
                 id={`${baseId}-exporter-species-scope`}
                 value={exporterSpeciesScope}
                 onChange={(e) => setExporterSpeciesScope(e.target.value)}
-                className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs font-semibold"
+                className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-semibold"
               >
                 <option value="">All Livestock Species ({snapshot.animals.length})</option>
                 {snapshot.speciesProfiles.map((sp) => {
@@ -2724,7 +2724,7 @@ export function ImportExportHubScreen({
             <div>
               <label
                 htmlFor={`${baseId}-exporter-pedigree-depth`}
-                className="block text-[11px] font-medium text-[var(--barn-muted)] mb-1"
+                className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
               >
                 Pedigree Depth (Evans .HTM &amp; Binder)
               </label>
@@ -2734,7 +2734,7 @@ export function ImportExportHubScreen({
                 onChange={(e) =>
                   setExporterGenerations(normalizePedigreeGenerationDepth(Number(e.target.value), 3))
                 }
-                className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs font-medium"
+                className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium"
               >
                 <option value={3}>3 Generations (Standard 1-Page)</option>
                 <option value={4}>4 Generations</option>
@@ -2746,12 +2746,12 @@ export function ImportExportHubScreen({
             </div>
 
             <div className="flex items-end">
-              <label className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] flex items-center gap-2 cursor-pointer text-xs">
+              <label className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] flex items-center gap-2 cursor-pointer text-xs">
                 <input
                   type="checkbox"
                   checked={binderIncludeArchived}
                   onChange={(e) => setBinderIncludeArchived(e.target.checked)}
-                  className="rounded border-[var(--barn-border)] accent-[var(--barn-sage)]"
+                  className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
                 />
                 <span>Include archived / sold in Binder</span>
               </label>
@@ -2761,7 +2761,7 @@ export function ImportExportHubScreen({
           {exporterError && (
             <div
               role="alert"
-              className="p-3 rounded-xl bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] text-xs text-[var(--barn-ink)] font-medium"
+              className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs text-[var(--workspace-ink)] font-medium"
             >
               {exporterError}
             </div>
@@ -2771,12 +2771,12 @@ export function ImportExportHubScreen({
             <div
               role="status"
               aria-live="polite"
-              className="p-3 rounded-xl bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)] text-xs space-y-1"
+              className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-xs space-y-1"
             >
               <div>{exporterFeedback.message}</div>
               {exporterFeedback.warnings.map((w, idx) => (
-                <div key={idx} className="text-[11px] text-[var(--barn-muted)] flex items-center gap-1.5">
-                  <AlertTriangle className="w-3.5 h-3.5 text-[var(--barn-terracotta)] shrink-0" aria-hidden="true" />
+                <div key={idx} className="text-[11px] text-[var(--workspace-muted)] flex items-center gap-1.5">
+                  <AlertTriangle className="w-3.5 h-3.5 text-[var(--workspace-terracotta)] shrink-0" aria-hidden="true" />
                   <span>{w}</span>
                 </div>
               ))}
@@ -2798,39 +2798,39 @@ export function ImportExportHubScreen({
               return (
                 <article
                   key={exp.id}
-                  className="p-4 rounded-2xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] flex flex-col justify-between gap-3.5"
+                  className="p-4 rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] flex flex-col justify-between gap-3.5"
                 >
                   <div className="space-y-2">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-start gap-2.5 min-w-0">
                         <Icon
-                          className="w-4 h-4 text-[var(--barn-sage)] shrink-0 mt-0.5"
+                          className="w-4 h-4 text-[var(--workspace-sage)] shrink-0 mt-0.5"
                           aria-hidden="true"
                         />
                         <div className="min-w-0">
-                          <h3 className="text-sm font-semibold text-[var(--barn-ink)]">
+                          <h3 className="text-sm font-semibold text-[var(--workspace-ink)]">
                             {exp.name}
                           </h3>
-                          <p className="text-[11px] text-[var(--barn-muted)]">
+                          <p className="text-[11px] text-[var(--workspace-muted)]">
                             {exp.targetPlatform}
                           </p>
                         </div>
                       </div>
-                      <span className="font-mono text-[11px] font-semibold text-[var(--barn-ink)] px-2 py-0.5 rounded bg-[var(--barn-surface)] border border-[var(--barn-border)] shrink-0">
+                      <span className="font-mono text-[11px] font-semibold text-[var(--workspace-ink)] px-2 py-0.5 rounded bg-[var(--workspace-surface)] border border-[var(--workspace-border)] shrink-0">
                         {exp.formatExtension}
                       </span>
                     </div>
 
-                    <p className="text-xs text-[var(--barn-muted)] leading-relaxed">
+                    <p className="text-xs text-[var(--workspace-muted)] leading-relaxed">
                       {exp.description}
                     </p>
 
-                    <p className="text-[11px] text-[var(--barn-muted)] leading-relaxed">
+                    <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
                       {exp.compatibilityNote}
                     </p>
 
                     {exp.schemaFields && exp.schemaFields.length > 0 && (
-                      <div className="text-[10px] font-mono text-[var(--barn-muted)] pt-0.5">
+                      <div className="text-[10px] font-mono text-[var(--workspace-muted)] pt-0.5">
                         Schema: {exp.schemaFields.join(' · ')}
                       </div>
                     )}
@@ -2839,7 +2839,7 @@ export function ImportExportHubScreen({
                       <div className="pt-1">
                         <label
                           htmlFor={`${baseId}-evans-animal-select`}
-                          className="block text-[11px] font-medium text-[var(--barn-muted)] mb-1"
+                          className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
                         >
                           Subject Animal
                         </label>
@@ -2848,7 +2848,7 @@ export function ImportExportHubScreen({
                           value={exporterAnimalId}
                           onChange={(e) => setExporterAnimalId(e.target.value)}
                           disabled={scopedExporterAnimals.length === 0}
-                          className="w-full min-h-[38px] px-2.5 py-1.5 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs font-medium"
+                          className="w-full min-h-[38px] px-2.5 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium"
                         >
                           {scopedExporterAnimals.length === 0 ? (
                             <option value="">No animals in scope</option>
@@ -2866,18 +2866,18 @@ export function ImportExportHubScreen({
                     )}
                   </div>
 
-                  <div className="space-y-1.5 pt-1 border-t border-[var(--barn-border)]/70">
+                  <div className="space-y-1.5 pt-1 border-t border-[var(--workspace-border)]/70">
                     <button
                       type="button"
                       disabled={isBusy || Boolean(disabledReason)}
                       aria-busy={isBusy}
                       onClick={() => void handleRunExporter(exp)}
-                      className="w-full min-h-[44px] sm:min-h-[40px] px-3.5 py-2 rounded-xl bg-[var(--barn-surface)] border border-[var(--barn-border)] hover:border-[var(--barn-sage)] hover:bg-[var(--barn-subtle)] text-xs font-semibold text-[var(--barn-ink)] inline-flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                      className="w-full min-h-[44px] sm:min-h-[40px] px-3.5 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                     >
                       {isBusy ? (
-                        <Loader2 className="w-3.5 h-3.5 animate-spin text-[var(--barn-sage)]" aria-hidden="true" />
+                        <Loader2 className="w-3.5 h-3.5 animate-spin text-[var(--workspace-sage)]" aria-hidden="true" />
                       ) : (
-                        <Download className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+                        <Download className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                       )}
                       <span>
                         {isBusy
@@ -2892,7 +2892,7 @@ export function ImportExportHubScreen({
                       </span>
                     </button>
                     {disabledReason && (
-                      <p className="text-[11px] text-[var(--barn-muted)]">{disabledReason}</p>
+                      <p className="text-[11px] text-[var(--workspace-muted)]">{disabledReason}</p>
                     )}
                   </div>
                 </article>
@@ -2901,19 +2901,19 @@ export function ImportExportHubScreen({
           </div>
 
           {/* Extensible External Schema Registry */}
-          <div className="border-t border-[var(--barn-border)] pt-4 space-y-3">
+          <div className="border-t border-[var(--workspace-border)] pt-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 className="text-xs font-semibold text-[var(--barn-ink)]">
+                <h3 className="text-xs font-semibold text-[var(--workspace-ink)]">
                   Extensible External Schema Registry
                 </h3>
-                <p className="text-[11px] text-[var(--barn-muted)]">
+                <p className="text-[11px] text-[var(--workspace-muted)]">
                   Pure TypeScript descriptors in{' '}
                   <code className="font-mono">src/domain/exporters/registry.ts</code> allow future
                   external platform templates to drop in with zero UI rewrites.
                 </p>
               </div>
-              <span className="font-mono text-[11px] text-[var(--barn-muted)]">
+              <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
                 {BUILTIN_NON_NATIVE_EXPORTERS.length} active
                 {PLANNED_EXTERNAL_SCHEMA_TARGETS.length > 0
                   ? ` · ${PLANNED_EXTERNAL_SCHEMA_TARGETS.length} reserved schemas`
@@ -2926,21 +2926,21 @@ export function ImportExportHubScreen({
                 {PLANNED_EXTERNAL_SCHEMA_TARGETS.map((target) => (
                   <div
                     key={target.id}
-                    className="p-3.5 rounded-xl bg-[var(--barn-canvas)] border border-dashed border-[var(--barn-border)] space-y-1.5"
+                    className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-dashed border-[var(--workspace-border)] space-y-1.5"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-[var(--barn-ink)]">{target.name}</span>
-                      <span className="font-mono text-[10px] text-[var(--barn-muted)]">
+                      <span className="font-semibold text-[var(--workspace-ink)]">{target.name}</span>
+                      <span className="font-mono text-[10px] text-[var(--workspace-muted)]">
                         {target.formatExtension} · Registered Slot
                       </span>
                     </div>
-                    <p className="text-[11px] text-[var(--barn-muted)]">{target.description}</p>
+                    <p className="text-[11px] text-[var(--workspace-muted)]">{target.description}</p>
                     {target.schemaFields && (
-                      <p className="text-[10px] font-mono text-[var(--barn-muted)]">
+                      <p className="text-[10px] font-mono text-[var(--workspace-muted)]">
                         Columns: {target.schemaFields.join(' · ')}
                       </p>
                     )}
-                    <p className="text-[11px] text-[var(--barn-sage)]">{target.compatibilityNote}</p>
+                    <p className="text-[11px] text-[var(--workspace-sage)]">{target.compatibilityNote}</p>
                   </div>
                 ))}
               </div>

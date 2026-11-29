@@ -243,12 +243,12 @@ export class CrashErrorBoundary extends React.Component<
     const memoryFault = error ? getDiagnosticsPort().isMemoryLikeError(error) : false;
 
     return (
-      <main className="min-h-screen bg-[var(--barn-canvas,#f2e9da)] text-[var(--barn-ink,#241e18)] flex items-center justify-center p-4 sm:p-6">
-        <div className="max-w-xl w-full bg-[var(--barn-surface,#faf5eb)] border border-[var(--barn-border,#cfc0a8)] rounded-2xl p-6 space-y-5 shadow-sm">
+      <main className="min-h-screen bg-[var(--workspace-canvas,#f2e9da)] text-[var(--workspace-ink,#241e18)] flex items-center justify-center p-4 sm:p-6">
+        <div className="max-w-xl w-full bg-[var(--workspace-surface,#faf5eb)] border border-[var(--workspace-border,#cfc0a8)] rounded-2xl p-6 space-y-5 shadow-sm">
           <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[var(--barn-terracotta-tint,#f5e1d5)] border border-[var(--barn-terracotta,#a84b28)] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-[var(--workspace-terracotta-tint,#f5e1d5)] border border-[var(--workspace-terracotta,#a84b28)] flex items-center justify-center shrink-0">
               <AlertTriangle
-                className="w-5 h-5 text-[var(--barn-terracotta,#a84b28)]"
+                className="w-5 h-5 text-[var(--workspace-terracotta,#a84b28)]"
                 aria-hidden="true"
               />
             </div>
@@ -256,19 +256,19 @@ export class CrashErrorBoundary extends React.Component<
               <h1 className="font-display text-xl font-semibold">
                 Something interrupted this screen
               </h1>
-              <p className="text-xs text-[var(--barn-muted,#63584a)]">
+              <p className="text-xs text-[var(--workspace-muted,#63584a)]">
                 The error was logged locally with device &amp; memory diagnostics. Your saved offline
                 herd database and photos remain safe in browser storage.
               </p>
             </div>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-[var(--barn-canvas,#f2e9da)] border border-[var(--barn-border,#cfc0a8)] space-y-2 text-xs">
-            <div className="font-mono font-semibold text-[var(--barn-danger,#b5382b)] break-words">
+          <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas,#f2e9da)] border border-[var(--workspace-border,#cfc0a8)] space-y-2 text-xs">
+            <div className="font-mono font-semibold text-[var(--workspace-danger,#b5382b)] break-words">
               {error ? `${error.name}: ${error.message}` : 'Unexpected application error'}
             </div>
             {memoryFault && (
-              <p className="text-[11px] text-[var(--barn-muted,#63584a)]">
+              <p className="text-[11px] text-[var(--workspace-muted,#63584a)]">
                 Memory pressure detected — photo inclusion defaults to unchecked below so the
                 diagnostic export stays lightweight.
               </p>
@@ -278,7 +278,7 @@ export class CrashErrorBoundary extends React.Component<
               aria-expanded={showDetails}
               aria-controls="crash-technical-details"
               onClick={() => this.setState((s) => ({ showDetails: !s.showDetails }))}
-              className="min-h-[44px] sm:min-h-[28px] py-1 underline text-[11px] text-[var(--barn-muted,#63584a)] inline-flex items-center"
+              className="min-h-[44px] sm:min-h-[28px] py-1 underline text-[11px] text-[var(--workspace-muted,#63584a)] inline-flex items-center"
             >
               {showDetails ? 'Hide technical details' : 'Show stack trace & component details'}
             </button>
@@ -303,7 +303,7 @@ export class CrashErrorBoundary extends React.Component<
                   feedback: null,
                 })
               }
-              className="min-h-[42px] px-4 py-2 rounded-xl bg-[var(--barn-sage,#2d5e3f)] text-[var(--barn-on-sage,#fff8f0)] text-xs font-semibold inline-flex items-center gap-1.5"
+              className="min-h-[42px] px-4 py-2 rounded-xl bg-[var(--workspace-sage,#2d5e3f)] text-[var(--workspace-on-sage,#fff8f0)] text-xs font-semibold inline-flex items-center gap-1.5"
             >
               <RotateCcw className="w-4 h-4" aria-hidden="true" />
               Try Recovering Screen
@@ -314,7 +314,7 @@ export class CrashErrorBoundary extends React.Component<
                 getDiagnosticsPort().markCleanSessionExit();
                 window.location.reload();
               }}
-              className="min-h-[42px] px-4 py-2 rounded-xl border border-[var(--barn-border,#cfc0a8)] text-xs font-semibold inline-flex items-center gap-1.5"
+              className="min-h-[42px] px-4 py-2 rounded-xl border border-[var(--workspace-border,#cfc0a8)] text-xs font-semibold inline-flex items-center gap-1.5"
             >
               <RefreshCw className="w-4 h-4" aria-hidden="true" />
               Reload App
@@ -331,19 +331,19 @@ export class CrashErrorBoundary extends React.Component<
                   window.location.href = `${window.location.pathname}?emergency_reset=true`;
                 }
               }}
-              className="min-h-[42px] px-3.5 py-2 rounded-xl border border-[var(--barn-border,#cfc0a8)] text-xs font-medium inline-flex items-center gap-1.5 disabled:opacity-50"
+              className="min-h-[42px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border,#cfc0a8)] text-xs font-medium inline-flex items-center gap-1.5 disabled:opacity-50"
             >
               Purge Caches &amp; Safe Reset
             </button>
           </div>
 
-          <div className="border-t border-[var(--barn-border,#cfc0a8)] pt-4 space-y-3">
+          <div className="border-t border-[var(--workspace-border,#cfc0a8)] pt-4 space-y-3">
             <div className="text-xs font-semibold">
               Export Crash Logs &amp; Send Bug Report
             </div>
 
             <div className="flex flex-col sm:flex-row sm:items-center gap-2 text-xs">
-              <label htmlFor="crash-recipient-email" className="text-[var(--barn-muted,#63584a)] shrink-0">
+              <label htmlFor="crash-recipient-email" className="text-[var(--workspace-muted,#63584a)] shrink-0">
                 Recipient Email:
               </label>
               <input
@@ -358,7 +358,7 @@ export class CrashErrorBoundary extends React.Component<
                   this.setState({ recipientEmail: e.target.value });
                 }}
                 placeholder="Type recipient email address"
-                className="flex-1 min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas,#f2e9da)] border border-[var(--barn-border,#cfc0a8)] font-mono text-xs"
+                className="flex-1 min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas,#f2e9da)] border border-[var(--workspace-border,#cfc0a8)] font-mono text-xs"
               />
             </div>
 
@@ -372,7 +372,7 @@ export class CrashErrorBoundary extends React.Component<
                 <span>Include a copy of my offline herd &amp; breeding data</span>
               </label>
               {includeData && (
-                <label className="flex items-center gap-2 cursor-pointer pl-5 text-[var(--barn-muted,#63584a)]">
+                <label className="flex items-center gap-2 cursor-pointer pl-5 text-[var(--workspace-muted,#63584a)]">
                   <input
                     type="checkbox"
                     checked={includePhotos}
@@ -388,7 +388,7 @@ export class CrashErrorBoundary extends React.Component<
                 type="button"
                 disabled={busy}
                 onClick={() => void this.handleExportOrSendBundle(true)}
-                className="min-h-[40px] px-3.5 py-2 rounded-xl bg-[var(--barn-sage,#2d5e3f)] text-[var(--barn-on-sage,#fff8f0)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
+                className="min-h-[40px] px-3.5 py-2 rounded-xl bg-[var(--workspace-sage,#2d5e3f)] text-[var(--workspace-on-sage,#fff8f0)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
               >
                 <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
                 {includeData ? 'Send Bug Report + Data (.ZIP)' : 'Send Bug Report (.ZIP)'}
@@ -398,7 +398,7 @@ export class CrashErrorBoundary extends React.Component<
                 type="button"
                 disabled={busy}
                 onClick={() => void this.handleExportOrSendBundle(false)}
-                className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--barn-border,#cfc0a8)] text-xs font-medium inline-flex items-center gap-1.5 disabled:opacity-50"
+                className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border,#cfc0a8)] text-xs font-medium inline-flex items-center gap-1.5 disabled:opacity-50"
               >
                 <Archive className="w-3.5 h-3.5" aria-hidden="true" />
                 Download .ZIP
@@ -408,7 +408,7 @@ export class CrashErrorBoundary extends React.Component<
                 type="button"
                 disabled={busy}
                 onClick={() => void this.handleDownloadLogsTxt()}
-                className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--barn-border,#cfc0a8)] text-xs font-medium inline-flex items-center gap-1.5 disabled:opacity-50"
+                className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border,#cfc0a8)] text-xs font-medium inline-flex items-center gap-1.5 disabled:opacity-50"
               >
                 <Download className="w-3.5 h-3.5" aria-hidden="true" />
                 Logs Only (.TXT)
@@ -419,13 +419,13 @@ export class CrashErrorBoundary extends React.Component<
               <div
                 role="status"
                 aria-live="polite"
-                className="p-2.5 rounded-xl bg-[var(--barn-sage-tint,#dcebd9)] border border-[var(--barn-sage,#2d5e3f)] text-xs space-y-2"
+                className="p-2.5 rounded-xl bg-[var(--workspace-sage-tint,#dcebd9)] border border-[var(--workspace-sage,#2d5e3f)] text-xs space-y-2"
               >
                 <div>{feedback}</div>
                 {mailtoHref && (
                   <a
                     href={mailtoHref}
-                    className="inline-flex items-center gap-1.5 font-semibold underline text-[var(--barn-sage,#2d5e3f)]"
+                    className="inline-flex items-center gap-1.5 font-semibold underline text-[var(--workspace-sage,#2d5e3f)]"
                   >
                     <Mail className="w-3.5 h-3.5" aria-hidden="true" />
                     {recipientEmail.trim()

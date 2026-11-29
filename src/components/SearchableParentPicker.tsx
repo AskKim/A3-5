@@ -161,7 +161,7 @@ export function SearchableParentPicker({
     >
       <div className="relative">
         <Search
-          className="w-4 h-4 text-[var(--barn-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+          className="w-4 h-4 text-[var(--workspace-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
           aria-hidden="true"
         />
         <input
@@ -210,7 +210,7 @@ export function SearchableParentPicker({
               }
             }
           }}
-          className="w-full min-h-[42px] pl-9 pr-8 py-2 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--barn-sage)]"
+          className="w-full min-h-[42px] pl-9 pr-8 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--workspace-sage)]"
         />
         {query && (
           <button
@@ -223,7 +223,7 @@ export function SearchableParentPicker({
               setIsOpen(true);
             }}
             aria-label="Clear search query"
-            className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-md text-[var(--barn-muted)] hover:text-[var(--barn-ink)]"
+            className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
           >
             <X className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
@@ -231,22 +231,22 @@ export function SearchableParentPicker({
       </div>
 
       {/* Currently Selected Summary Chip */}
-      <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[var(--barn-canvas)]/70 border border-[var(--barn-border)] text-xs min-w-0">
+      <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)]/70 border border-[var(--workspace-border)] text-xs min-w-0">
         {selectedAnimal ? (
           <>
             <span className="inline-flex items-center gap-1.5 min-w-0 truncate">
-              <Check className="w-3.5 h-3.5 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
-              <span className="font-medium text-[var(--barn-ink)] truncate">
+              <Check className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+              <span className="font-medium text-[var(--workspace-ink)] truncate">
                 {selectedAnimal.name}
                 {selectedAnimal.tattoo ? ` (${selectedAnimal.tattoo})` : ''}
               </span>
               {isAnimalArchived(selectedAnimal) && (
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[var(--barn-subtle)] text-[var(--barn-muted)] shrink-0">
+                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[var(--workspace-subtle)] text-[var(--workspace-muted)] shrink-0">
                   Archived
                 </span>
               )}
               {doesAnimalNeedAttention(selectedAnimal) && (
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[var(--barn-terracotta-tint)] text-[var(--barn-terracotta)] shrink-0">
+                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] shrink-0">
                   Needs Attention
                 </span>
               )}
@@ -255,18 +255,18 @@ export function SearchableParentPicker({
               <button
                 type="button"
                 onClick={() => handleSelect('')}
-                className="text-[11px] text-[var(--barn-muted)] hover:text-[var(--barn-ink)] underline shrink-0"
+                className="text-[11px] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] underline shrink-0"
               >
                 Clear
               </button>
             )}
           </>
         ) : value ? (
-          <span className="text-[var(--barn-muted)] truncate">
+          <span className="text-[var(--workspace-muted)] truncate">
             Unlisted ID: {value.slice(0, 8)} — search above to change
           </span>
         ) : (
-          <span className="text-[var(--barn-muted)] truncate">
+          <span className="text-[var(--workspace-muted)] truncate">
             {unknownLabel || `None selected (${candidates.length} available)`}
           </span>
         )}
@@ -282,7 +282,7 @@ export function SearchableParentPicker({
           id={listboxId}
           role="listbox"
           aria-label={`${label} search results`}
-          className="absolute left-0 right-0 z-30 mt-1 max-h-52 overflow-y-auto rounded-xl border border-[var(--barn-border)] bg-[var(--barn-surface)] shadow-lg"
+          className="absolute left-0 right-0 z-30 mt-1 max-h-52 overflow-y-auto rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] shadow-lg"
         >
           {virtualWindow.windowRange.paddingTop > 0 && (
             <div style={{ height: virtualWindow.windowRange.paddingTop }} aria-hidden="true" />
@@ -303,15 +303,15 @@ export function SearchableParentPicker({
                   onMouseDown={(e) => e.preventDefault()}
                   onMouseEnter={() => setActiveIndex(idx)}
                   onClick={() => handleSelect('')}
-                  className={`w-full text-left px-3 py-2 text-xs border-b border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] flex items-center justify-between gap-2 ${
-                    value === '' ? 'bg-[var(--barn-sage-tint)] font-semibold' : ''
+                  className={`w-full text-left px-3 py-2 text-xs border-b border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] flex items-center justify-between gap-2 ${
+                    value === '' ? 'bg-[var(--workspace-sage-tint)] font-semibold' : ''
                   } ${
-                    isHighlighted ? 'ring-2 ring-inset ring-[var(--barn-sage)] bg-[var(--barn-subtle)]' : ''
+                    isHighlighted ? 'ring-2 ring-inset ring-[var(--workspace-sage)] bg-[var(--workspace-subtle)]' : ''
                   }`}
                 >
                   <span>{item.label}</span>
                   {value === '' && (
-                    <Check className="w-3.5 h-3.5 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+                    <Check className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
                   )}
                 </button>
               );
@@ -331,38 +331,38 @@ export function SearchableParentPicker({
                 onMouseDown={(e) => e.preventDefault()}
                 onMouseEnter={() => setActiveIndex(idx)}
                 onClick={() => handleSelect(cand.id)}
-                className={`w-full text-left px-3 py-2 text-xs border-b border-[var(--barn-border)] last:border-b-0 hover:bg-[var(--barn-subtle)] flex items-center justify-between gap-2 ${
-                  isSelected ? 'bg-[var(--barn-sage-tint)] font-semibold' : ''
+                className={`w-full text-left px-3 py-2 text-xs border-b border-[var(--workspace-border)] last:border-b-0 hover:bg-[var(--workspace-subtle)] flex items-center justify-between gap-2 ${
+                  isSelected ? 'bg-[var(--workspace-sage-tint)] font-semibold' : ''
                 } ${
-                  isHighlighted ? 'ring-2 ring-inset ring-[var(--barn-sage)] bg-[var(--barn-subtle)]' : ''
+                  isHighlighted ? 'ring-2 ring-inset ring-[var(--workspace-sage)] bg-[var(--workspace-subtle)]' : ''
                 }`}
               >
                 <span className="min-w-0 truncate">
-                  <span className="text-[var(--barn-ink)]">{cand.name}</span>
+                  <span className="text-[var(--workspace-ink)]">{cand.name}</span>
                   {cand.tattoo && (
-                    <span className="font-mono text-[var(--barn-muted)] ml-1.5">
+                    <span className="font-mono text-[var(--workspace-muted)] ml-1.5">
                       ({cand.tattoo})
                     </span>
                   )}
                   {cand.breed && (
-                    <span className="text-[11px] text-[var(--barn-muted)] ml-1.5">
+                    <span className="text-[11px] text-[var(--workspace-muted)] ml-1.5">
                       · {cand.breed}
                     </span>
                   )}
                 </span>
                 <span className="inline-flex items-center gap-1 shrink-0">
                   {archived && (
-                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[var(--barn-subtle)] text-[var(--barn-muted)]">
+                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[var(--workspace-subtle)] text-[var(--workspace-muted)]">
                       Archived
                     </span>
                   )}
                   {needsAttn && (
-                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[var(--barn-terracotta-tint)] text-[var(--barn-terracotta)]">
+                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)]">
                       Needs Attention
                     </span>
                   )}
                   {isSelected && (
-                    <Check className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+                    <Check className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                   )}
                 </span>
               </button>
@@ -374,7 +374,7 @@ export function SearchableParentPicker({
           )}
 
           {filteredCandidates.length === 0 && (
-            <div className="px-3 py-3 text-xs text-[var(--barn-muted)]">
+            <div className="px-3 py-3 text-xs text-[var(--workspace-muted)]">
               No matching {label.toLowerCase()} found for &ldquo;{query.trim()}&rdquo;.
             </div>
           )}

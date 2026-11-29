@@ -261,17 +261,17 @@ export function HelpDocumentationModal({
       }}
       className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
     >
-      <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden focus:outline-none">
+      <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden focus:outline-none">
         {/* Header */}
-        <div className="px-5 py-4 border-b border-[var(--barn-border)] flex flex-wrap items-start justify-between gap-3 shrink-0">
+        <div className="px-5 py-4 border-b border-[var(--workspace-border)] flex flex-wrap items-start justify-between gap-3 shrink-0">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <BookOpen className="w-5 h-5 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+              <BookOpen className="w-5 h-5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
               <h2 id="help-docs-modal-title" className="font-display text-xl font-semibold">
                 Documentation &amp; Species Guides
               </h2>
             </div>
-            <p className="text-xs text-[var(--barn-muted)] mt-0.5">
+            <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
               Offline reference for everyday barn workflows, backups, printing, and per-species breeding schedules.
             </p>
           </div>
@@ -279,15 +279,15 @@ export function HelpDocumentationModal({
             type="button"
             onClick={onClose}
             aria-label="Close documentation and species guides"
-            className="min-h-[38px] min-w-[38px] rounded-lg hover:bg-[var(--barn-subtle)] flex items-center justify-center shrink-0"
+            className="min-h-[38px] min-w-[38px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Section Filter Bar */}
-        <div className="px-5 py-2.5 border-b border-[var(--barn-border)] bg-[var(--barn-canvas)] flex flex-wrap items-center justify-between gap-2 shrink-0">
-          <div className="inline-flex flex-wrap items-center gap-1 p-0.5 rounded-xl bg-[var(--barn-surface)] border border-[var(--barn-border)]">
+        <div className="px-5 py-2.5 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)] flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div className="inline-flex flex-wrap items-center gap-1 p-0.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)]">
             {(
               [
                 ['all', 'All Documentation'],
@@ -302,8 +302,8 @@ export function HelpDocumentationModal({
                 onClick={() => setSectionFilter(key)}
                 className={`min-h-[32px] px-3 py-1 rounded-lg text-xs font-medium transition-colors ${
                   sectionFilter === key
-                    ? 'bg-[var(--barn-accent-fill)] text-[var(--barn-accent-on-fill)]'
-                    : 'text-[var(--barn-muted)] hover:text-[var(--barn-ink)]'
+                    ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
+                    : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
                 }`}
               >
                 {label}
@@ -311,8 +311,8 @@ export function HelpDocumentationModal({
             ))}
           </div>
 
-          <div className="inline-flex items-center gap-1.5 text-[11px] text-[var(--barn-muted)]">
-            <ShieldCheck className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+          <div className="inline-flex items-center gap-1.5 text-[11px] text-[var(--workspace-muted)]">
+            <ShieldCheck className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
             <span>Works 100% offline on device</span>
           </div>
         </div>
@@ -324,11 +324,11 @@ export function HelpDocumentationModal({
               <div>
                 <h3
                   id="help-app-features-heading"
-                  className="font-display text-lg font-semibold text-[var(--barn-ink)]"
+                  className="font-display text-lg font-semibold text-[var(--workspace-ink)]"
                 >
                   App Features &amp; Workflows
                 </h3>
-                <p className="text-xs text-[var(--barn-muted)] mt-0.5">
+                <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
                   Essential tools built into The Free Pedigree Project across every species workspace.
                 </p>
               </div>
@@ -339,13 +339,13 @@ export function HelpDocumentationModal({
                   return (
                     <article
                       key={doc.id}
-                      className="rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] p-4 space-y-2"
+                      className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-4 space-y-2"
                     >
                       <div className="flex items-center gap-2">
-                        <Icon className="w-4 h-4 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
-                        <h4 className="text-sm font-semibold text-[var(--barn-ink)]">{doc.title}</h4>
+                        <Icon className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+                        <h4 className="text-sm font-semibold text-[var(--workspace-ink)]">{doc.title}</h4>
                       </div>
-                      <ul className="space-y-1.5 text-xs text-[var(--barn-muted)] list-disc pl-4 leading-relaxed">
+                      <ul className="space-y-1.5 text-xs text-[var(--workspace-muted)] list-disc pl-4 leading-relaxed">
                         {doc.points.map((pt, idx) => (
                           <li key={idx}>{pt}</li>
                         ))}
@@ -363,11 +363,11 @@ export function HelpDocumentationModal({
                 <div>
                   <h3
                     id="help-species-guides-heading"
-                    className="font-display text-lg font-semibold text-[var(--barn-ink)]"
+                    className="font-display text-lg font-semibold text-[var(--workspace-ink)]"
                   >
                     Per-Species Breeding &amp; Management Guides
                   </h3>
-                  <p className="text-xs text-[var(--barn-muted)] mt-0.5">
+                  <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
                     Expand any species to inspect gestation cadence, sex/birth terminology, ID conventions, and milestone alerts.
                   </p>
                 </div>
@@ -375,14 +375,14 @@ export function HelpDocumentationModal({
                   <button
                     type="button"
                     onClick={expandAllSpecies}
-                    className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)] text-[11px] font-medium"
+                    className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium"
                   >
                     Expand All
                   </button>
                   <button
                     type="button"
                     onClick={collapseAllSpecies}
-                    className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)] text-[11px] font-medium"
+                    className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium"
                   >
                     Collapse All
                   </button>
@@ -401,74 +401,74 @@ export function HelpDocumentationModal({
                   return (
                     <div
                       key={key}
-                      className="rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] overflow-hidden"
+                      className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] overflow-hidden"
                     >
                       <button
                         type="button"
                         aria-expanded={isOpen}
                         onClick={() => toggleSpeciesAccordion(key)}
-                        className="w-full px-4 py-3 text-left flex items-center justify-between gap-3 hover:bg-[var(--barn-subtle)]/70 transition-colors"
+                        className="w-full px-4 py-3 text-left flex items-center justify-between gap-3 hover:bg-[var(--workspace-subtle)]/70 transition-colors"
                       >
                         <div className="flex flex-wrap items-center gap-2 min-w-0">
                           {isOpen ? (
-                            <ChevronDown className="w-4 h-4 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+                            <ChevronDown className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
                           ) : (
-                            <ChevronRight className="w-4 h-4 text-[var(--barn-muted)] shrink-0" aria-hidden="true" />
+                            <ChevronRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
                           )}
-                          <span className="text-sm font-semibold text-[var(--barn-ink)]">
+                          <span className="text-sm font-semibold text-[var(--workspace-ink)]">
                             {profile.name}
                           </span>
-                          <span className="text-[11px] text-[var(--barn-muted)]">
+                          <span className="text-[11px] text-[var(--workspace-muted)]">
                             · {profile.gestationDays}d gestation · {profile.maleLabel}/{profile.femaleLabel}/{profile.offspringLabel}
                           </span>
                           {isCurrent && (
-                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)]/50 text-[var(--barn-sage)]">
+                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/50 text-[var(--workspace-sage)]">
                               Active Tab
                             </span>
                           )}
                           {!isCurrent && isConfiguredInBarn && (
-                            <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[var(--barn-surface)] border border-[var(--barn-border)] text-[var(--barn-muted)]">
+                            <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[var(--workspace-muted)]">
                               In Your Barn
                             </span>
                           )}
                         </div>
-                        <span className="text-[11px] text-[var(--barn-muted)] shrink-0">
+                        <span className="text-[11px] text-[var(--workspace-muted)] shrink-0">
                           {isOpen ? 'Hide' : 'Details'}
                         </span>
                       </button>
 
                       {isOpen && (
-                        <div className="px-4 pb-4 pt-2 border-t border-[var(--barn-border)]/70 bg-[var(--barn-surface)] space-y-3 text-xs">
+                        <div className="px-4 pb-4 pt-2 border-t border-[var(--workspace-border)]/70 bg-[var(--workspace-surface)] space-y-3 text-xs">
                           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                            <div className="p-2.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
-                              <div className="text-[10px] uppercase tracking-wide text-[var(--barn-muted)]">
+                            <div className="p-2.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+                              <div className="text-[10px] uppercase tracking-wide text-[var(--workspace-muted)]">
                                 Gestation
                               </div>
-                              <div className="font-mono font-semibold text-[var(--barn-ink)] mt-0.5">
+                              <div className="font-mono font-semibold text-[var(--workspace-ink)] mt-0.5">
                                 {profile.gestationDays} days
                               </div>
                             </div>
-                            <div className="p-2.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
-                              <div className="text-[10px] uppercase tracking-wide text-[var(--barn-muted)]">
+                            <div className="p-2.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+                              <div className="text-[10px] uppercase tracking-wide text-[var(--workspace-muted)]">
                                 Weaning Target
                               </div>
-                              <div className="font-mono font-semibold text-[var(--barn-ink)] mt-0.5">
+                              <div className="font-mono font-semibold text-[var(--workspace-ink)] mt-0.5">
                                 {profile.weanDaysAfterBirth} days post-{profile.birthEventLabel.toLowerCase()}
                               </div>
                             </div>
-                            <div className="p-2.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
-                              <div className="text-[10px] uppercase tracking-wide text-[var(--barn-muted)]">
+                            <div className="p-2.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+                              <div className="text-[10px] uppercase tracking-wide text-[var(--workspace-muted)]">
                                 Rebreed Window
                               </div>
-                              <div className="font-mono font-semibold text-[var(--barn-ink)] mt-0.5">
+                              <div className="font-mono font-semibold text-[var(--workspace-ink)] mt-0.5">
                                 {profile.rebreedDaysAfterBirth} days post-birth
                               </div>
                             </div>
-                            <div className="p-2.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
-                              <div className="text-[10px] uppercase tracking-wide text-[var(--barn-muted)]">
+                            <div className="p-2.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+                              <div className="text-[10px] uppercase tracking-wide text-[var(--workspace-muted)]">
                                 ID Convention
                               </div>
-                              <div className="font-medium text-[var(--barn-ink)] mt-0.5 truncate" title={idLabels.fieldLabel}>
+                              <div className="font-medium text-[var(--workspace-ink)] mt-0.5 truncate" title={idLabels.fieldLabel}>
                                 {idLabels.shortLabel}
                               </div>
                             </div>
@@ -476,14 +476,14 @@ export function HelpDocumentationModal({
 
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                             <div className="space-y-1.5">
-                              <div className="font-semibold text-[var(--barn-ink)]">
+                              <div className="font-semibold text-[var(--workspace-ink)]">
                                 Automatic Milestone Cascade ({profile.milestones.length})
                               </div>
                               {profile.milestones.length > 0 ? (
-                                <ul className="space-y-1 text-[var(--barn-muted)] list-disc pl-4">
+                                <ul className="space-y-1 text-[var(--workspace-muted)] list-disc pl-4">
                                   {profile.milestones.map((m, idx) => (
                                     <li key={idx}>
-                                      <strong className="text-[var(--barn-ink)]">{m.label}</strong> —{' '}
+                                      <strong className="text-[var(--workspace-ink)]">{m.label}</strong> —{' '}
                                       {m.daysOffset === 0
                                         ? `On expected ${profile.birthEventLabel.toLowerCase()} day`
                                         : m.relativeTo === 'AFTER_BRED'
@@ -495,39 +495,39 @@ export function HelpDocumentationModal({
                                   ))}
                                 </ul>
                               ) : (
-                                <p className="text-[var(--barn-muted)]">
+                                <p className="text-[var(--workspace-muted)]">
                                   Custom milestone schedule configurable in Settings → Livestock Species.
                                 </p>
                               )}
                             </div>
 
-                            <div className="space-y-1.5 text-[var(--barn-muted)]">
-                              <div className="font-semibold text-[var(--barn-ink)]">
+                            <div className="space-y-1.5 text-[var(--workspace-muted)]">
+                              <div className="font-semibold text-[var(--workspace-ink)]">
                                 Identification, Housing &amp; Records
                               </div>
                               <p>
-                                <strong className="text-[var(--barn-ink)]">Terminology:</strong>{' '}
+                                <strong className="text-[var(--workspace-ink)]">Terminology:</strong>{' '}
                                 {profile.maleLabel} (Male) · {profile.femaleLabel} (Female) ·{' '}
                                 {profile.offspringLabel} (Offspring) · {profile.birthEventLabel} (Birth)
                               </p>
                               <p>
-                                <strong className="text-[var(--barn-ink)]">Primary ID:</strong>{' '}
+                                <strong className="text-[var(--workspace-ink)]">Primary ID:</strong>{' '}
                                 {extra?.idConvention ?? `${idLabels.fieldLabel} (${idLabels.placeholder}).`}
                               </p>
                               <p>
-                                <strong className="text-[var(--barn-ink)]">Care &amp; Housing:</strong>{' '}
+                                <strong className="text-[var(--workspace-ink)]">Care &amp; Housing:</strong>{' '}
                                 {extra?.housingAndCare ??
                                   `Customize gestation, weaning, and milestone task templates anytime in Settings → Livestock Species.`}
                               </p>
                               {extra?.pedigreeAndShowNotes && (
                                 <p>
-                                  <strong className="text-[var(--barn-ink)]">Pedigree &amp; Shows:</strong>{' '}
+                                  <strong className="text-[var(--workspace-ink)]">Pedigree &amp; Shows:</strong>{' '}
                                   {extra.pedigreeAndShowNotes}
                                 </p>
                               )}
                               {profile.exampleBreeds.length > 0 && (
                                 <p>
-                                  <strong className="text-[var(--barn-ink)]">Common Breeds:</strong>{' '}
+                                  <strong className="text-[var(--workspace-ink)]">Common Breeds:</strong>{' '}
                                   {profile.exampleBreeds.join(', ')}
                                 </p>
                               )}
@@ -544,14 +544,14 @@ export function HelpDocumentationModal({
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3 border-t border-[var(--barn-border)] bg-[var(--barn-canvas)] flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
-          <span className="text-[var(--barn-muted)]">
+        <div className="px-5 py-3 border-t border-[var(--workspace-border)] bg-[var(--workspace-canvas)] flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
+          <span className="text-[var(--workspace-muted)]">
             Customize species gestation days, prefixes, and milestone offsets anytime in Settings.
           </span>
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[36px] px-4 py-1.5 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] font-semibold"
+            className="min-h-[36px] px-4 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold"
           >
             Close Guide
           </button>

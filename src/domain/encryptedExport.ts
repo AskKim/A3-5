@@ -21,8 +21,6 @@ import {
 } from '@engine/primitives/crypto';
 
 export const ENCRYPTED_ENVELOPE_FORMAT = 'pedigree-encrypted-v1' as const;
-/** Pre-rename header value. Readers accept it so encrypted backups made before the rename import. */
-export const LEGACY_ENCRYPTED_ENVELOPE_FORMAT = 'community-pedigree-encrypted-v1' as const;
 export const ENCRYPTED_ZIP_PAYLOAD_ENTRY = 'ENCRYPTED-PAYLOAD.json';
 export const DEFAULT_PBKDF2_ITERATIONS = 210_000;
 
@@ -48,18 +46,13 @@ export interface EncryptedPayloadEnvelope {
 export function isEncryptedPayloadEnvelope(
   value: unknown
 ): value is EncryptedPayloadEnvelope {
-  return (
-    isGenericEncryptedEnvelope(value, ENCRYPTED_ENVELOPE_FORMAT) ||
-    isGenericEncryptedEnvelope(value, LEGACY_ENCRYPTED_ENVELOPE_FORMAT)
-  );
+  return isGenericEncryptedEnvelope(value, ENCRYPTED_ENVELOPE_FORMAT);
 }
 
 export function tryParseEncryptedEnvelopeJson(
   text: string
 ): EncryptedPayloadEnvelope | null {
-  const parsed =
-    tryParseGenericEncryptedEnvelopeJson(text, ENCRYPTED_ENVELOPE_FORMAT) ??
-    tryParseGenericEncryptedEnvelopeJson(text, LEGACY_ENCRYPTED_ENVELOPE_FORMAT);
+  const parsed = tryParseGenericEncryptedEnvelopeJson(text, ENCRYPTED_ENVELOPE_FORMAT);
   return parsed && isEncryptedPayloadEnvelope(parsed) ? parsed : null;
 }
 
@@ -92,16 +85,10 @@ export function tryExtractEncryptedEnvelopeFromZip(
   bytes: Uint8Array,
   fileName = 'encrypted.zip'
 ): EncryptedPayloadEnvelope | null {
-  const extracted =
-    tryExtractGenericEncryptedEnvelopeFromZip(bytes, {
-      fileName,
-      expectedFormat: ENCRYPTED_ENVELOPE_FORMAT,
-      payloadEntryName: ENCRYPTED_ZIP_PAYLOAD_ENTRY,
-    }) ??
-    tryExtractGenericEncryptedEnvelopeFromZip(bytes, {
-      fileName,
-      expectedFormat: LEGACY_ENCRYPTED_ENVELOPE_FORMAT,
-      payloadEntryName: ENCRYPTED_ZIP_PAYLOAD_ENTRY,
-    });
+  const extracted = tryExtractGenericEncryptedEnvelopeFromZip(bytes, {
+    fileName,
+    expectedFormat: ENCRYPTED_ENVELOPE_FORMAT,
+    payloadEntryName: ENCRYPTED_ZIP_PAYLOAD_ENTRY,
+  });
   return extracted && isEncryptedPayloadEnvelope(extracted) ? extracted : null;
 }

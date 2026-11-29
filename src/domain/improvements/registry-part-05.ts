@@ -4113,7 +4113,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/domain/improvementRegistry.ts',
-        requiredSubstrings: ["'src/App.tsx': '8a13c4e8"],
+        requiredSubstrings: ["'src/App.tsx': '7efe8a5a"],
         rationale:
           'The boot-entry lock only protects the shell while its checksum matches the file; a shell edit that forgets to regenerate this line fails the boot-lock test.',
       },
@@ -6057,11 +6057,10 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/domain/encryptedExport.ts',
-        requiredSubstrings: [
-          "LEGACY_ENCRYPTED_ENVELOPE_FORMAT = 'community-pedigree-encrypted-v1'",
-        ],
+        requiredSubstrings: ["ENCRYPTED_ENVELOPE_FORMAT = 'pedigree-encrypted-v1'"],
+        forbiddenSubstrings: ["LEGACY_ENCRYPTED_ENVELOPE_FORMAT = 'community-pedigree-encrypted-v1'"],
         rationale:
-          'Passphrase-encrypted archives are the hardest files to recover by hand, so the old envelope header has to stay readable.',
+          'Passphrase-encrypted archives are the hardest files to recover by hand, so the envelope value stays declared in one place; the pre-rename spelling was deleted in IMP-210 because no encrypted file from this app has ever existed outside it.',
       },
       {
         filePath: 'src/storage/localSyncChannels.ts',
@@ -6460,16 +6459,17 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     invariants: [
       {
         filePath: 'src/app/pedigreeAppWiring.ts',
-        requiredSubstrings: ['ENCRYPTED_ENVELOPE_FORMAT', 'LEGACY_ENCRYPTED_ENVELOPE_FORMAT'],
-        forbiddenSubstrings: ['PEDIGREE_ENCRYPTED_ENVELOPE_FORMAT', 'PEDIGREE_LEGACY_ENCRYPTED_ENVELOPE_FORMAT'],
+        requiredSubstrings: ['ENCRYPTED_ENVELOPE_FORMAT'],
+        forbiddenSubstrings: ['PEDIGREE_ENCRYPTED_ENVELOPE_FORMAT', 'PEDIGREE_LEGACY_ENCRYPTED_ENVELOPE_FORMAT', 'LEGACY_ENCRYPTED_ENVELOPE_FORMAT'],
         rationale:
-          'The app must consume the domain format constants, not own a second literal: two declarations of the same tag is how the legacy spelling survived in two places after the rename.',
+          'The app must consume the domain format constant, not own a second literal; IMP-210 then deleted the pre-rename tag entirely, so the app reads exactly one value.',
       },
       {
         filePath: 'src/domain/encryptedExport.ts',
-        requiredSubstrings: ["ENCRYPTED_ENVELOPE_FORMAT = 'pedigree-encrypted-v1'", "LEGACY_ENCRYPTED_ENVELOPE_FORMAT = 'community-pedigree-encrypted-v1'"],
+        requiredSubstrings: ["ENCRYPTED_ENVELOPE_FORMAT = 'pedigree-encrypted-v1'"],
+        forbiddenSubstrings: ['community-pedigree-encrypted-v1'],
         rationale:
-          'This module is now the only place the envelope values are written down; the canonical value is what new backups carry and the legacy value is what an older backup still reads.',
+          'This module is the only place the envelope value is written down; IMP-210 removed the pre-rename tag once the owner confirmed no encrypted file from this app has ever existed outside it.',
       },
       {
         filePath: 'src/domain/syncAndExports.ts',
@@ -6488,7 +6488,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
     restorePlaybook: [
       'The envelope format is declared once, in `src/domain/encryptedExport.ts`. Never re-export a copy under an app prefix — the app shadowed the domain constant for exactly that reason and the legacy spelling then lived in two places.',
-      '`LEGACY_ENCRYPTED_ENVELOPE_FORMAT` is a reader, not a writer: it lets a pre-rename encrypted backup restore, and nothing emits it. Do not delete it because of the word legacy; check first whether a file carrying that tag could exist outside your own test devices.',
+      'The pre-rename `LEGACY_ENCRYPTED_ENVELOPE_FORMAT` reader was deleted in IMP-210: no encrypted file from this app has ever existed outside it, so the tag had nothing to read. Add a reader only for a tag some device actually wrote.',
       'If legacy browser or device support ever needs a name, it is not this one: that work lives in the device capability advice and the module fallback, and none of the LEGACY_* constants describe a browser.',
       'The Evans printable was assembled without a real exported fixture, so treat its markup assertions as self-consistent rather than verified against a genuine external file. A real sample is still the missing proof.',
     ],
@@ -6597,6 +6597,165 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     restorePlaybook: [
       'Any async refresh that ends in a state setter needs a liveness check after its last await, not just a dependency array. `useEffect` cleanup alone does not stop an already-queued promise.',
       'Treat an unhandled rejection with two passing test files as a real failure: coverage and instrumentation change timing, so a race that hides in `npm test` can surface in `verify:coverage` without any assertion changing.',
+    ],
+  },
+  {
+    id: 'IMP-208',
+    title: 'Move the Print CSS and Internal Element Ids Onto the Workspace Vocabulary',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'With the framework sweep finished, the owner picked `workspace` as the neutral word for the application-state layer and asked to start the store rename with the slices that do not touch `useBarnStore.ts`, which another chat still owns.',
+    summary:
+      'First store slice, code-only, on the chosen vocabulary. The eighteen `--barn-*` design tokens are now `--workspace-*`: `--barn-border` alone had 2,040 `var()` references, and the whole set came to 5,667 references across 56 files in `src/` plus the declarations in `src/index.css`. They were literal everywhere, so no dynamic token construction had to be rewritten. The print markup moved with them: `#barn-print-stage` and its `#barn-print-stage-style` companion are `#workspace-print-stage` / `#workspace-print-stage-style` in `PrintPreviewModal.tsx` and in the scoped rules in `src/index.css`, and the generated document classes `.barn-title`, `.barn-logo` and `.barn-name` are `.workspace-title`, `.workspace-logo` and `.workspace-name` across the binder, batch print, breeder showcase, shareable card, show documents and the pedigree document builders. Two `<meta>` markers inside the exported HTML moved with their reader: `barn-preserve-accent-ink` is `workspace-preserve-accent-ink`, producer and the `PrintPreviewModal` query renamed together, while `barn-page-orientation` became `workspace-page-orientation` — it has no reader in `src/` at all, because the print path derives orientation from the `@page` rules, not from that tag. The task rows in the species dashboard switched internal DOM ids from `barn-task-<id>` to `pedigree-task-<id>`, matching the UID prefix IMP-203 froze, with the render test\'s lookups moved in the same change. `src/App.tsx` carries three of those tokens in its loading skeleton, so `BOOT_ENTRY_LOCK_CHECKSUMS` was regenerated for it in the same change (`src/main.tsx` and `index.html` are untouched). `src/storage/README.md` claimed a `BarnStorageAdapter` contract that has never existed: the interface in `storageAdapter.ts` is `StorageAdapter`, so the row now says that. Also removed the last barn wording from framework-layer markup, which the text-based layer scan never saw because it reads TypeScript, not CSS variable names. Deliberately unchanged: user-facing product labels ("Barn Bench", "Barn Settings", "My Barn", "Barn Health"), the persisted `barn_tasks` table, `barn_name` column, `barn_settings` / `barn_palette` rows and the `barnName` / `barnNameOnboarded` JSON fields, the `barn-store` slice comments, the `data-preserve-accent-ink` attribute (it carries no barn word) and every fixture string that models user data.',
+    files: [
+      'src/index.css',
+      'src/components/PrintPreviewModal.tsx',
+      'src/components/SpeciesDashboardScreen.tsx',
+      'src/domain/syncAndExports.ts',
+      'src/domain/shareablePedigreeCard.ts',
+      'src/domain/binder.ts',
+      'src/domain/batchPrint.ts',
+      'src/domain/breederShowcase.ts',
+      'src/domain/alternativeCertificates.ts',
+      'src/domain/showDocuments.ts',
+      'src/storage/README.md',
+      'src/domain/improvements/registry-part-03.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/index.css',
+        requiredSubstrings: ['--workspace-canvas', '--workspace-border', '#workspace-print-stage'],
+        forbiddenSubstrings: ['--barn-canvas', '--barn-border', '#barn-print-stage'],
+        rationale:
+          'The token declarations and the print-stage rules are the anchor for 5,000-odd references; a single reverted token silently falls back to no colour, which no compiler catches.',
+      },
+      {
+        filePath: 'src/components/PrintPreviewModal.tsx',
+        requiredSubstrings: ['workspace-print-stage', 'meta[name="workspace-preserve-accent-ink"]'],
+        forbiddenSubstrings: ['barn-print-stage', 'barn-preserve-accent-ink'],
+        rationale:
+          'This module writes the stage element and reads the accent-ink marker, so producer and reader must be renamed together or colour-accurate printing silently turns off.',
+      },
+      {
+        filePath: 'src/domain/shareablePedigreeCard.ts',
+        requiredSubstrings: ['.workspace-name'],
+        forbiddenSubstrings: ['.barn-name'],
+        rationale:
+          'The generated card carries its own inline stylesheet and class names; a half-renamed pair renders an unstyled name line with no other symptom.',
+      },
+      {
+        filePath: 'src/components/SpeciesDashboardScreen.tsx',
+        requiredSubstrings: ['pedigree-task-'],
+        forbiddenSubstrings: ['barn-task-'],
+        rationale:
+          'These row ids are only looked up by `getElementById` and the scroll-into-view helper, so a divergence between the id and the lookup fails silently rather than throwing.',
+      },
+      {
+        filePath: 'src/storage/README.md',
+        requiredSubstrings: ['The `StorageAdapter` contract'],
+        forbiddenSubstrings: ['BarnStorageAdapter'],
+        rationale:
+          'The README named a contract that never existed; an extractor reading it would look for a type the tree does not export.',
+      },
+    ],
+    restorePlaybook: [
+      'The vocabulary is `workspace`. Layer code, tokens and CSS class names use it; product names ("Barn Bench", "Barn Settings", "My Barn") are labels, not identifiers, and keep their barn wording.',
+      'Tokens and class names have no compatibility story because nothing outside the running document sees them: `--arm-*`, `--barn-*` and the print classes are rebuilt from source on every load. Persisted names are the opposite and are handled separately.',
+      'A generated document\'s `<meta>` marker is only renamed when its reader moves too. `workspace-preserve-accent-ink` is queried by `PrintPreviewModal`; `workspace-page-orientation` has no reader, so deleting or renaming it is safe.',
+      '`data-preserve-accent-ink` is a DOM attribute set at print time, not a persisted marker, and carries no content word. Do not fold it into the meta rename by pattern.',
+      'Still barn-named on purpose and owned by `docs/plans/handoff-barn-store-rename.yaml`: `useBarnStore` and `src/hooks/barnStore/`, `BarnSettings` / `BarnDatabaseSnapshot` / `BarnTask` / `BarnStore*` / `BarnHealth*`, `barnName`, and the persisted `barn_tasks` / `barn_name` / `barn_settings` / `barn_palette` keys.',
+    ],
+  },
+  {
+    id: 'IMP-209',
+    title: 'Give the Evans Pedigree Export Its Own File-Name Builder',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'The owner asked for the Evans naming convention to be fixed, leaving the output verification for another day.',
+    summary:
+      'The Evans printable was the last document export that assembled its download name inline in `src/domain/exporters/registry.ts` — a template plus a registry-local `sanitizeFileSlug` — while the printable binder and the shareable card each export `buildBinderFileName` / `buildShareablePedigreeCardFileName` from the module that owns the document. `src/domain/syncAndExports.ts` now exports `buildEvansPedigreeFileName(subject, generations, dateSlug?)` beside its generator and on the same shape: the optional date slug makes it deterministic in tests the way `buildBinderFileName` already does, the depth is normalized before it reaches the name, and the produced name is unchanged for every existing case (`pedigree-dzy-42-3gen-2026-11-16.htm`). The slug source now matches the card builder — tattoo, then name, then animal id, then `animal` — so a subject with neither tattoo nor name keeps a stable file name instead of the literal fallback. Output correctness is still unproven: there is no real Evans sample, and the owner is testing the export separately.',
+    files: [
+      'src/domain/syncAndExports.ts',
+      'src/domain/exporters/registry.ts',
+      'src/domain/__tests__/syncAndExports.test.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/domain/exporters/registry.ts',
+        requiredSubstrings: ['buildEvansPedigreeFileName'],
+        forbiddenSubstrings: ['${depth}gen-${'],
+        rationale:
+          'An exporter that builds its own template is how the Evans name drifted from the family once already; the registry should call the document module, not re-derive the name.',
+      },
+      {
+        filePath: 'src/domain/syncAndExports.ts',
+        requiredSubstrings: ['export function buildEvansPedigreeFileName('],
+        rationale:
+          'The builder must live with the generator it names, so a change to the document and a change to its file name land in one file.',
+      },
+      {
+        filePath: 'src/domain/__tests__/syncAndExports.test.ts',
+        requiredSubstrings: ["buildEvansPedigreeFileName(subject, 3, '2026-11-16')"],
+        rationale:
+          'The date slug parameter exists so the name can be asserted without freezing the clock; an untested builder is how a template rename goes unnoticed.',
+      },
+    ],
+    restorePlaybook: [
+      'Every document generator owns its own `build<Document>FileName` helper and takes an optional date slug (`buildBinderFileName`, `buildShareablePedigreeCardFileName`, and now `buildEvansPedigreeFileName`). Add the next one the same way rather than templating it inside the exporter registry.',
+      'File-name slugs follow the card builder order: tattoo, then name, then id, then a literal fallback. Keep that order so the same animal produces the same name across documents.',
+      'The Evans output itself is still unverified against a real exported file; its markup assertions prove self-consistency only.',
+    ],
+  },
+  {
+    id: 'IMP-210',
+    title: 'Delete the Pre-Rename Encrypted Envelope Reader',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'IMP-205 kept the pre-rename envelope tag because an older encrypted backup might exist somewhere. The owner stated that nobody has ever been in possession of an encrypted file from this app, which removes that premise.',
+    summary:
+      'Removes `LEGACY_ENCRYPTED_ENVELOPE_FORMAT` (`community-pedigree-encrypted-v1`) and every branch that accepted it. `src/domain/encryptedExport.ts` now validates, parses and unwraps the canonical `pedigree-encrypted-v1` tag only — one call per helper instead of a `??` chain — and `src/app/pedigreeAppWiring.ts` extracts ZIP envelopes against the canonical tag alone. Every other LEGACY_* identifier stays untouched: those name IndexedDB databases, folder-handle storage keys and ledger grandfathering lists that this app really did write on this user\'s devices. This one was different — a reader for a tag that no device can have written, which is untested compatibility surface rather than data continuity. If an encrypted export ever does ship and is later renamed, the rule is the one `formatTags.ts` already follows: write the new tag, keep reading the old one, and add a fixture that proves an old file still loads.',
+    files: [
+      'src/domain/encryptedExport.ts',
+      'src/app/pedigreeAppWiring.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/domain/encryptedExport.ts',
+        requiredSubstrings: ["ENCRYPTED_ENVELOPE_FORMAT = 'pedigree-encrypted-v1'"],
+        forbiddenSubstrings: ['LEGACY_ENCRYPTED_ENVELOPE_FORMAT', 'community-pedigree-encrypted-v1'],
+        rationale:
+          'The envelope value is declared once and read once; keeping a second accepted tag here is how the deletion silently reacquires a compatibility path nobody needs.',
+      },
+      {
+        filePath: 'src/app/pedigreeAppWiring.ts',
+        requiredSubstrings: ['expectedFormat: ENCRYPTED_ENVELOPE_FORMAT'],
+        forbiddenSubstrings: ['LEGACY_ENCRYPTED_ENVELOPE_FORMAT'],
+        rationale:
+          'The app-level ZIP extractor is the path a user actually hits when restoring an encrypted backup, so it must not carry a second tag the domain layer no longer defines.',
+      },
+    ],
+    restorePlaybook: [
+      'A legacy tag earns a reader only when some device could hold a file carrying it. This one could not: the owner confirmed no encrypted file from this app exists outside it, and the tag was never the value that shipped.',
+      'Do not extend the deletion to the other LEGACY_* constants. `LEGACY_IDB_*`, `LEGACY_BACKUP_SINK_*` and the ledger lists describe storage this app wrote on real devices; deleting them would strand a user\'s data.',
+      'If encrypted exports later need a rename, follow `formatTags.ts`: writers emit the canonical tag, readers accept the pre-rename spelling, and a fixture proves an old file still restores.',
     ],
   },
 ];

@@ -55,6 +55,7 @@ import {
 } from '../shareablePedigreeCard';
 import {
   buildPdfReadyBarnSnapshot,
+  buildEvansPedigreeFileName,
   generateEvansPedigreeHtml,
 } from '../syncAndExports';
 import {
@@ -201,8 +202,7 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
         }
       );
 
-      const slug = sanitizeFileSlug(subject.tattoo || subject.name, 'animal');
-      const filename = `pedigree-${slug}-${depth}gen-${getLocalDateSlug()}.htm`;
+      const filename = buildEvansPedigreeFileName(subject, depth);
       return {
         exporterId: 'evans-htm',
         filename,

@@ -643,7 +643,7 @@ export function ExternalImporterPanel({
   return (
     <section
       id="external-platform-importer"
-      className="bg-[var(--barn-surface)] border border-[var(--barn-sage)]/50 rounded-2xl p-6 space-y-4"
+      className="bg-[var(--workspace-surface)] border border-[var(--workspace-sage)]/50 rounded-2xl p-6 space-y-4"
     >
       <div className="flex items-start justify-between gap-3">
         <div>
@@ -651,15 +651,15 @@ export function ExternalImporterPanel({
             <h2 className="font-display text-xl font-semibold">
               External Platform Importer
             </h2>
-            <span className="px-2 py-0.5 rounded-md bg-[var(--barn-accent-fill)] text-[var(--barn-accent-on-fill)] text-[11px] font-semibold">
+            <span className="px-2 py-0.5 rounded-md bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] text-[11px] font-semibold">
               {importer.badge}
             </span>
           </div>
-          <p className="text-xs text-[var(--barn-muted)] mt-1">
+          <p className="text-xs text-[var(--workspace-muted)] mt-1">
             {importer.summary}
           </p>
         </div>
-        <FolderUp className="w-5 h-5 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+        <FolderUp className="w-5 h-5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
       </div>
 
       {/* Platform Selector + Instant-Open Default Species Combobox */}
@@ -667,7 +667,7 @@ export function ExternalImporterPanel({
         <div>
           <label
             htmlFor={`${baseId}-platform`}
-            className="block text-xs font-medium text-[var(--barn-muted)] mb-1"
+            className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
           >
             Source Platform
           </label>
@@ -678,7 +678,7 @@ export function ExternalImporterPanel({
               setSelectedPlatformId(e.target.value);
               setCsvColumnMapping({});
             }}
-            className="w-full min-h-[40px] px-3 py-2 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs font-semibold"
+            className="w-full min-h-[40px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-semibold"
           >
             {PLATFORM_IMPORTERS.map((imp) => (
               <option key={imp.id} value={imp.id}>
@@ -702,7 +702,7 @@ export function ExternalImporterPanel({
         >
           <label
             htmlFor="importer-default-species-input"
-            className="block text-xs font-medium text-[var(--barn-muted)] mb-1"
+            className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
           >
             Default Species (Pick from list or type custom)
           </label>
@@ -775,7 +775,7 @@ export function ExternalImporterPanel({
                 }
               }}
               placeholder="Select or type any species (e.g. Goat, Yak, Duck)..."
-              className="w-full min-h-[40px] pl-3 pr-9 py-2 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs font-medium"
+              className="w-full min-h-[40px] pl-3 pr-9 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-medium"
             />
             <button
               type="button"
@@ -794,7 +794,7 @@ export function ExternalImporterPanel({
                   return next;
                 });
               }}
-              className="absolute right-1 top-1 bottom-1 w-7 rounded-md flex items-center justify-center text-[var(--barn-muted)] hover:text-[var(--barn-ink)] hover:bg-[var(--barn-subtle)] transition-colors"
+              className="absolute right-1 top-1 bottom-1 w-7 rounded-md flex items-center justify-center text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] transition-colors"
             >
               {speciesMenuOpen ? (
                 <ChevronUp className="w-4 h-4" aria-hidden="true" />
@@ -809,7 +809,7 @@ export function ExternalImporterPanel({
               id="importer-species-listbox"
               role="listbox"
               aria-label="Default species options"
-              className="absolute z-30 left-0 right-0 mt-1 max-h-64 overflow-y-auto rounded-xl bg-[var(--barn-surface)] border border-[var(--barn-border)] shadow-xl divide-y divide-[var(--barn-border)]"
+              className="absolute z-30 left-0 right-0 mt-1 max-h-64 overflow-y-auto rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] shadow-xl divide-y divide-[var(--workspace-border)]"
             >
               {speciesDisplayOptions.map((opt, idx) => {
                 const optionId = `importer-species-opt-${idx}`;
@@ -834,19 +834,19 @@ export function ExternalImporterPanel({
                         setIsFilteringSpecies(false);
                         setSpeciesActiveIndex(-1);
                       }}
-                      className={`w-full text-left px-3 py-2.5 bg-[var(--barn-sage-tint)] hover:bg-[var(--barn-subtle)] flex items-center justify-between gap-2 text-xs ${
-                        isHighlighted ? 'ring-2 ring-inset ring-[var(--barn-sage)]' : ''
+                      className={`w-full text-left px-3 py-2.5 bg-[var(--workspace-sage-tint)] hover:bg-[var(--workspace-subtle)] flex items-center justify-between gap-2 text-xs ${
+                        isHighlighted ? 'ring-2 ring-inset ring-[var(--workspace-sage)]' : ''
                       }`}
                     >
                       <div className="min-w-0">
-                        <div className="font-semibold text-[var(--barn-ink)] truncate">
+                        <div className="font-semibold text-[var(--workspace-ink)] truncate">
                           + Use Custom Species: &ldquo;{opt.name}&rdquo;
                         </div>
-                        <div className="text-[11px] text-[var(--barn-muted)]">
+                        <div className="text-[11px] text-[var(--workspace-muted)]">
                           Not in predefined list — schedule will be created automatically
                         </div>
                       </div>
-                      <Check className="w-4 h-4 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+                      <Check className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
                     </button>
                   );
                 }
@@ -872,33 +872,33 @@ export function ExternalImporterPanel({
                     }}
                     className={`w-full text-left px-3 py-2 flex items-center justify-between gap-2 text-xs transition-colors ${
                       isSelected
-                        ? 'bg-[var(--barn-subtle)] font-semibold'
-                        : 'hover:bg-[var(--barn-subtle)]/70'
+                        ? 'bg-[var(--workspace-subtle)] font-semibold'
+                        : 'hover:bg-[var(--workspace-subtle)]/70'
                     } ${
-                      isHighlighted ? 'ring-2 ring-inset ring-[var(--barn-sage)] bg-[var(--barn-subtle)]' : ''
+                      isHighlighted ? 'ring-2 ring-inset ring-[var(--workspace-sage)] bg-[var(--workspace-subtle)]' : ''
                     }`}
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
                         <span className="truncate">{opt.name}</span>
                         {opt.isCustomConfigured && (
-                          <span className="px-1.5 py-0.5 rounded bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-[10px] text-[var(--barn-muted)]">
+                          <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[10px] text-[var(--workspace-muted)]">
                             Custom
                           </span>
                         )}
                       </div>
-                      <div className="text-[10px] text-[var(--barn-muted)] truncate">
+                      <div className="text-[10px] text-[var(--workspace-muted)] truncate">
                         {opt.subtitle}
                       </div>
                     </div>
                     {isSelected && (
-                      <Check className="w-3.5 h-3.5 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+                      <Check className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
                     )}
                   </button>
                 );
               })}
 
-              <div className="px-3 py-2 bg-[var(--barn-canvas)] text-[11px] text-[var(--barn-muted)]">
+              <div className="px-3 py-2 bg-[var(--workspace-canvas)] text-[11px] text-[var(--workspace-muted)]">
                 Tip: Type any custom livestock name above (e.g. Kunekune, Yak, Duck, Donkey) if not
                 listed.
               </div>
@@ -907,10 +907,10 @@ export function ExternalImporterPanel({
         </div>
       </div>
 
-      <div className="text-xs text-[var(--barn-muted)] bg-[var(--barn-canvas)] border border-[var(--barn-border)] rounded-xl px-3.5 py-2.5 space-y-1">
+      <div className="text-xs text-[var(--workspace-muted)] bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] rounded-xl px-3.5 py-2.5 space-y-1">
         <p>{importer.instructions}</p>
         <p className="text-[11px]">
-          <strong className="text-[var(--barn-ink)]">Smart Merge &amp; Image Compression:</strong>{' '}
+          <strong className="text-[var(--workspace-ink)]">Smart Merge &amp; Image Compression:</strong>{' '}
           New custom species get a dedicated schedule, preexisting barn animals let you resolve any
           contradicting fields side-by-side, and incoming photos are automatically WebP-optimized.
         </p>
@@ -934,7 +934,7 @@ export function ExternalImporterPanel({
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="min-h-[42px] px-4 py-2 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold hover:opacity-95 inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[42px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
             {importer.id === 'universal-pedigree'
@@ -951,9 +951,9 @@ export function ExternalImporterPanel({
             onClick={() => {
               void handleDownloadStarterCsvTemplate();
             }}
-            className="min-h-[42px] px-3.5 py-2 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] text-xs font-semibold text-[var(--barn-ink)] hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[42px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-semibold text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
-            <Download className="w-4 h-4 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+            <Download className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
             <span>Download Starter CSV Template</span>
           </button>
 
@@ -967,7 +967,7 @@ export function ExternalImporterPanel({
                 setParseError(null);
                 onClearExternalOcrPreview?.();
               }}
-              className="min-h-[42px] px-3 py-2 rounded-xl border border-[var(--barn-border)] text-xs font-medium text-[var(--barn-muted)] hover:text-[var(--barn-ink)] hover:bg-[var(--barn-subtle)]"
+              className="min-h-[42px] px-3 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)]"
             >
               {stagedArchives.length > 0 ? 'Clear Staged Files' : 'Clear Staged OCR Scan'}
             </button>
@@ -975,12 +975,12 @@ export function ExternalImporterPanel({
         </div>
 
         {stagedArchives.length === 0 && externalOcrPreview && (
-          <div className="p-3 rounded-xl bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)] text-xs flex flex-wrap items-center justify-between gap-2">
+          <div className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-xs flex flex-wrap items-center justify-between gap-2">
             <div>
-              <strong className="text-[var(--barn-ink)]">Staged from Paper / PDF OCR Scanner:</strong>{' '}
+              <strong className="text-[var(--workspace-ink)]">Staged from Paper / PDF OCR Scanner:</strong>{' '}
               <span className="font-mono">{externalOcrPreview.preview.archiveNames.join(', ')}</span>
             </div>
-            <span className="font-mono text-[11px] text-[var(--barn-muted)]">
+            <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
               {externalOcrPreview.preview.animals.length} animal(s) ready in review queue below
             </span>
           </div>
@@ -990,9 +990,9 @@ export function ExternalImporterPanel({
           <div
             role="status"
             aria-live="polite"
-            className="p-3 rounded-xl bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)]/60 text-xs flex flex-wrap items-center justify-between gap-2"
+            className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/60 text-xs flex flex-wrap items-center justify-between gap-2"
           >
-            <span className="text-[var(--barn-ink)]">{templateNotice}</span>
+            <span className="text-[var(--workspace-ink)]">{templateNotice}</span>
             {selectedPlatformId !== 'universal-pedigree' && (
               <button
                 type="button"
@@ -1000,7 +1000,7 @@ export function ExternalImporterPanel({
                   setSelectedPlatformId('universal-pedigree');
                   setCsvColumnMapping({});
                 }}
-                className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-[11px] font-semibold hover:bg-[var(--barn-subtle)] shrink-0"
+                className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)] shrink-0"
               >
                 Switch to Spreadsheet Importer
               </button>
@@ -1011,10 +1011,10 @@ export function ExternalImporterPanel({
         {/* Staged ZIP Tray */}
         {stagedArchives.length > 0 && (
           <div className="space-y-1.5">
-            <div className="text-xs font-medium text-[var(--barn-muted)]">
+            <div className="text-xs font-medium text-[var(--workspace-muted)]">
               Staged Export Archives ({stagedArchives.length}):
             </div>
-            <div className="divide-y divide-[var(--barn-border)] border border-[var(--barn-border)] rounded-xl bg-[var(--barn-canvas)]">
+            <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)]">
               {stagedArchives.map((arch, idx) => (
                 <div
                   key={arch.fileName}
@@ -1022,14 +1022,14 @@ export function ExternalImporterPanel({
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <FileArchive
-                      className="w-4 h-4 text-[var(--barn-sage)] shrink-0"
+                      className="w-4 h-4 text-[var(--workspace-sage)] shrink-0"
                       aria-hidden="true"
                     />
-                    <span className="font-mono text-[var(--barn-muted)] shrink-0">
+                    <span className="font-mono text-[var(--workspace-muted)] shrink-0">
                       ZIP #{idx + 1}:
                     </span>
                     <span className="font-medium truncate">{arch.fileName}</span>
-                    <span className="font-mono text-[11px] text-[var(--barn-muted)] shrink-0">
+                    <span className="font-mono text-[11px] text-[var(--workspace-muted)] shrink-0">
                       ({formatByteSizePure(arch.bytes.byteLength)})
                     </span>
                   </div>
@@ -1041,7 +1041,7 @@ export function ExternalImporterPanel({
                       )
                     }
                     aria-label={`Remove ${arch.fileName}`}
-                    className="min-h-[30px] min-w-[30px] rounded-lg text-[var(--barn-muted)] hover:text-[var(--barn-danger)] hover:bg-[var(--barn-subtle)] flex items-center justify-center shrink-0"
+                    className="min-h-[30px] min-w-[30px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -1055,7 +1055,7 @@ export function ExternalImporterPanel({
       {isParsingArchive && (
         <div
           role="status"
-          className="p-3 rounded-xl bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)] text-xs font-medium"
+          className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-xs font-medium"
         >
           Unpacking and scanning archive in background worker...
         </div>
@@ -1064,7 +1064,7 @@ export function ExternalImporterPanel({
       {effectiveParseError && (
         <div
           role="alert"
-          className="p-3 rounded-xl bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] text-xs font-medium"
+          className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs font-medium"
         >
           {effectiveParseError}
         </div>
@@ -1072,14 +1072,14 @@ export function ExternalImporterPanel({
 
       {/* Live Multi-ZIP Import Preview */}
       {preview && (
-        <div className="border-t border-[var(--barn-border)] pt-4 space-y-3.5">
+        <div className="border-t border-[var(--workspace-border)] pt-4 space-y-3.5">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-            <div className="p-3 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
-              <div className="text-[var(--barn-muted)]">Animals &amp; Ancestors</div>
+            <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+              <div className="text-[var(--workspace-muted)]">Animals &amp; Ancestors</div>
               <div className="font-mono text-lg font-semibold tabular-nums mt-0.5">
                 {preview.animals.length}
               </div>
-              <div className="text-[11px] text-[var(--barn-muted)]">
+              <div className="text-[11px] text-[var(--workspace-muted)]">
                 {preview.parentLinksResolved} parent links
                 {preview.matchedExistingAnimalsCount > 0
                   ? ` · ${preview.matchedExistingAnimalsCount} existing`
@@ -1087,32 +1087,32 @@ export function ExternalImporterPanel({
               </div>
             </div>
 
-            <div className="p-3 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
-              <div className="text-[var(--barn-muted)]">Breedings / Litters</div>
+            <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+              <div className="text-[var(--workspace-muted)]">Breedings / Litters</div>
               <div className="font-mono text-lg font-semibold tabular-nums mt-0.5">
                 {preview.breedings.length}
               </div>
-              <div className="text-[11px] text-[var(--barn-muted)]">
+              <div className="text-[11px] text-[var(--workspace-muted)]">
                 {preview.cages.length} groups/locations
               </div>
             </div>
 
-            <div className="p-3 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
-              <div className="text-[var(--barn-muted)]">Weights &amp; Care Logs</div>
+            <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+              <div className="text-[var(--workspace-muted)]">Weights &amp; Care Logs</div>
               <div className="font-mono text-lg font-semibold tabular-nums mt-0.5">
                 {preview.careLogs.length}
               </div>
-              <div className="text-[11px] text-[var(--barn-muted)]">
+              <div className="text-[11px] text-[var(--workspace-muted)]">
                 {preview.tasks.length} scheduled chores
               </div>
             </div>
 
-            <div className="p-3 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
-              <div className="text-[var(--barn-muted)]">Matched Photos</div>
+            <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+              <div className="text-[var(--workspace-muted)]">Matched Photos</div>
               <div className="font-mono text-lg font-semibold tabular-nums mt-0.5">
                 {preview.stagedPhotos.length}
               </div>
-              <div className="text-[11px] text-[var(--barn-muted)]">
+              <div className="text-[11px] text-[var(--workspace-muted)]">
                 {preview.stagedPhotos.length > 0
                   ? `${formatByteSizePure(rawStagedPhotoBytes)} raw`
                   : preview.deferredMediaCount > 0
@@ -1123,9 +1123,9 @@ export function ExternalImporterPanel({
           </div>
 
           {preview.speciesDetected.length > 0 && (
-            <div className="text-xs text-[var(--barn-muted)]">
+            <div className="text-xs text-[var(--workspace-muted)]">
               <strong>Isolated Species Detected:</strong>{' '}
-              <span className="text-[var(--barn-ink)]">
+              <span className="text-[var(--workspace-ink)]">
                 {preview.speciesDetected.join(', ')}
               </span>
             </div>
@@ -1148,21 +1148,21 @@ export function ExternalImporterPanel({
               <div
                 role="region"
                 aria-label="Spreadsheet Column Mapping"
-                className="p-4 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-sage)]/60 space-y-3 text-xs"
+                className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-sage)]/60 space-y-3 text-xs"
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="flex items-start gap-2.5">
                     <FileSpreadsheet
-                      className="w-4 h-4 text-[var(--barn-sage)] shrink-0 mt-0.5"
+                      className="w-4 h-4 text-[var(--workspace-sage)] shrink-0 mt-0.5"
                       aria-hidden="true"
                     />
                     <div className="space-y-0.5">
-                      <div className="font-semibold text-[var(--barn-ink)]">
+                      <div className="font-semibold text-[var(--workspace-ink)]">
                         {unmappedCols > 0
                           ? `We matched ${matchedCols} of ${totalCols} columns — map the remaining ${unmappedCols}`
                           : `We matched all ${matchedCols} spreadsheet columns`}
                       </div>
-                      <p className="text-[11px] text-[var(--barn-muted)]">
+                      <p className="text-[11px] text-[var(--workspace-muted)]">
                         Adjust any column mapping below before merging. Sample cell values are shown
                         for each header.
                       </p>
@@ -1172,7 +1172,7 @@ export function ExternalImporterPanel({
                     <button
                       type="button"
                       onClick={() => setCsvColumnMapping({})}
-                      className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-[11px] font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1 shrink-0"
+                      className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 shrink-0"
                     >
                       <RotateCcw className="w-3 h-3" aria-hidden="true" />
                       Reset Auto-Mapping
@@ -1190,20 +1190,20 @@ export function ExternalImporterPanel({
                     return (
                       <div
                         key={table.entryPath}
-                        className="rounded-xl bg-[var(--barn-surface)] border border-[var(--barn-border)] overflow-hidden"
+                        className="rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] overflow-hidden"
                       >
-                        <div className="px-3 py-2 bg-[var(--barn-subtle)]/40 border-b border-[var(--barn-border)] flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                          <span className="font-mono font-semibold text-[var(--barn-ink)] truncate">
+                        <div className="px-3 py-2 bg-[var(--workspace-subtle)]/40 border-b border-[var(--workspace-border)] flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                          <span className="font-mono font-semibold text-[var(--workspace-ink)] truncate">
                             {table.entryPath}
                           </span>
-                          <span className="text-[var(--barn-muted)]">
+                          <span className="text-[var(--workspace-muted)]">
                             {table.rowCount} row{table.rowCount === 1 ? '' : 's'} ·{' '}
                             {table.columns.filter((c) => c.assignedField).length}/
                             {table.columns.length} mapped
                           </span>
                         </div>
 
-                        <div className="max-h-72 overflow-y-auto divide-y divide-[var(--barn-border)]">
+                        <div className="max-h-72 overflow-y-auto divide-y divide-[var(--workspace-border)]">
                           {sortedCols.map((col, colIdx) => {
                             const selectId = `${baseId}-colmap-${table.entryPath}-${colIdx}`;
                             const isMapped = Boolean(col.assignedField);
@@ -1211,22 +1211,22 @@ export function ExternalImporterPanel({
                               <div
                                 key={`${table.entryPath}::${col.header}`}
                                 className={`px-3 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
-                                  !isMapped ? 'bg-[var(--barn-terracotta-tint)]/40' : ''
+                                  !isMapped ? 'bg-[var(--workspace-terracotta-tint)]/40' : ''
                                 }`}
                               >
                                 <div className="min-w-0 flex-1 space-y-0.5">
                                   <div className="flex flex-wrap items-center gap-1.5">
                                     <label
                                       htmlFor={selectId}
-                                      className="font-mono font-semibold text-[var(--barn-ink)] truncate"
+                                      className="font-mono font-semibold text-[var(--workspace-ink)] truncate"
                                     >
                                       {col.header}
                                     </label>
                                     <span
                                       className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${
                                         isMapped
-                                          ? 'bg-[var(--barn-sage-tint)] text-[var(--barn-sage)] border border-[var(--barn-sage)]/40'
-                                          : 'bg-[var(--barn-terracotta-tint)] text-[var(--barn-terracotta)] border border-[var(--barn-terracotta)]/50'
+                                          ? 'bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] border border-[var(--workspace-sage)]/40'
+                                          : 'bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] border border-[var(--workspace-terracotta)]/50'
                                       }`}
                                     >
                                       {isMapped
@@ -1236,7 +1236,7 @@ export function ExternalImporterPanel({
                                         : 'Unmapped'}
                                     </span>
                                   </div>
-                                  <div className="text-[11px] text-[var(--barn-muted)] truncate">
+                                  <div className="text-[11px] text-[var(--workspace-muted)] truncate">
                                     {col.sampleValues.length > 0
                                       ? `Samples: ${col.sampleValues.join(' · ')}`
                                       : 'No sample values in rows'}
@@ -1254,7 +1254,7 @@ export function ExternalImporterPanel({
                                       e.target.value
                                     )
                                   }
-                                  className="sm:w-60 min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs font-medium"
+                                  className="sm:w-60 min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-medium"
                                 >
                                   <option value="">-- Ignore / Do not import --</option>
                                   <optgroup label="Animal Identity">
@@ -1296,18 +1296,18 @@ export function ExternalImporterPanel({
             <div
               role="region"
               aria-label="Unresolved Sire and Dam Links"
-              className="p-4 rounded-xl bg-[var(--barn-terracotta-tint)]/60 border border-[var(--barn-terracotta)] space-y-3 text-xs"
+              className="p-4 rounded-xl bg-[var(--workspace-terracotta-tint)]/60 border border-[var(--workspace-terracotta)] space-y-3 text-xs"
             >
               <div className="flex items-start gap-2.5">
                 <AlertTriangle
-                  className="w-4 h-4 text-[var(--barn-terracotta)] shrink-0 mt-0.5"
+                  className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
                   aria-hidden="true"
                 />
                 <div className="space-y-0.5 min-w-0">
-                  <div className="font-semibold text-[var(--barn-ink)]">
+                  <div className="font-semibold text-[var(--workspace-ink)]">
                     Unresolved Sire / Dam Links Highlighted ({preview.unresolvedParentLinks.length})
                   </div>
-                  <p className="text-[11px] text-[var(--barn-muted)]">
+                  <p className="text-[11px] text-[var(--workspace-muted)]">
                     These Sire or Dam values did not match any animal row in your CSV or your
                     existing barn herd. Check the column mapping above or choose how to handle them
                     before importing:
@@ -1315,12 +1315,12 @@ export function ExternalImporterPanel({
                 </div>
               </div>
 
-              <label className="flex items-start gap-2 cursor-pointer select-none text-[11px] font-medium text-[var(--barn-ink)] bg-[var(--barn-surface)]/80 px-3 py-2 rounded-lg border border-[var(--barn-border)]">
+              <label className="flex items-start gap-2 cursor-pointer select-none text-[11px] font-medium text-[var(--workspace-ink)] bg-[var(--workspace-surface)]/80 px-3 py-2 rounded-lg border border-[var(--workspace-border)]">
                 <input
                   type="checkbox"
                   checked={createPlaceholdersForUnlinked}
                   onChange={(e) => setCreatePlaceholdersForUnlinked(e.target.checked)}
-                  className="mt-0.5 rounded border-[var(--barn-border)] accent-[var(--barn-sage)]"
+                  className="mt-0.5 rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
                 />
                 <span>
                   Create placeholder ancestor records for unresolved Sire/Dam references (uncheck to
@@ -1328,33 +1328,33 @@ export function ExternalImporterPanel({
                 </span>
               </label>
 
-              <div className="max-h-52 overflow-y-auto divide-y divide-[var(--barn-border)] rounded-xl bg-[var(--barn-surface)] border border-[var(--barn-border)]">
+              <div className="max-h-52 overflow-y-auto divide-y divide-[var(--workspace-border)] rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)]">
                 {preview.unresolvedParentLinks.map((link, idx) => (
                   <div
                     key={`${link.entryPath}-${link.rowNumber}-${link.role}-${idx}`}
                     className="px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px]"
                   >
                     <div className="min-w-0">
-                      <span className="font-mono text-[var(--barn-muted)] mr-1.5">
+                      <span className="font-mono text-[var(--workspace-muted)] mr-1.5">
                         Row {link.rowNumber}:
                       </span>
-                      <span className="font-semibold text-[var(--barn-ink)]">
+                      <span className="font-semibold text-[var(--workspace-ink)]">
                         {link.childName}
                       </span>
                       {link.childTattoo && (
-                        <span className="font-mono text-[var(--barn-muted)] ml-1">
+                        <span className="font-mono text-[var(--workspace-muted)] ml-1">
                           ({link.childTattoo})
                         </span>
                       )}
-                      <span className="mx-1.5 text-[var(--barn-muted)]">&rarr;</span>
-                      <span className="font-semibold text-[var(--barn-terracotta)] uppercase">
+                      <span className="mx-1.5 text-[var(--workspace-muted)]">&rarr;</span>
+                      <span className="font-semibold text-[var(--workspace-terracotta)] uppercase">
                         {link.role}
                       </span>{' '}
-                      <span className="font-mono bg-[var(--barn-canvas)] px-1.5 py-0.5 rounded border border-[var(--barn-border)]">
+                      <span className="font-mono bg-[var(--workspace-canvas)] px-1.5 py-0.5 rounded border border-[var(--workspace-border)]">
                         {link.rawReference}
                       </span>
                     </div>
-                    <span className="px-1.5 py-0.5 rounded bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-[10px] font-medium text-[var(--barn-muted)] shrink-0">
+                    <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[10px] font-medium text-[var(--workspace-muted)] shrink-0">
                       {link.placeholderCreated ? 'Placeholder Ancestor' : 'Left Unlinked'}
                     </span>
                   </div>
@@ -1366,17 +1366,17 @@ export function ExternalImporterPanel({
           {previewDataIntegritySummary && (
             <div
               role="status"
-              className="p-3 rounded-xl bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] text-xs flex items-start gap-2.5"
+              className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs flex items-start gap-2.5"
             >
               <AlertTriangle
-                className="w-4 h-4 text-[var(--barn-terracotta)] shrink-0 mt-0.5"
+                className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
                 aria-hidden="true"
               />
               <div className="space-y-0.5">
-                <div className="font-semibold text-[var(--barn-ink)]">
+                <div className="font-semibold text-[var(--workspace-ink)]">
                   Conflict Review Notice (Import Allowed Without Data Loss)
                 </div>
-                <p className="text-[11px] text-[var(--barn-muted)]">
+                <p className="text-[11px] text-[var(--workspace-muted)]">
                   Detected{' '}
                   {[
                     previewDataIntegritySummary.dupCount > 0
@@ -1422,17 +1422,17 @@ export function ExternalImporterPanel({
               return (
                 <div
                   role="note"
-                  className="p-3.5 rounded-xl bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] text-xs flex items-start gap-2.5"
+                  className="p-3.5 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs flex items-start gap-2.5"
                 >
                   <AlertTriangle
-                    className="w-4 h-4 text-[var(--barn-terracotta)] shrink-0 mt-0.5"
+                    className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
                     aria-hidden="true"
                   />
                   <div className="space-y-1 min-w-0">
-                    <div className="font-semibold text-[var(--barn-ink)]">
+                    <div className="font-semibold text-[var(--workspace-ink)]">
                       {deviceCapabilityAssessment.definition.shortLabel}: Memory Caution
                     </div>
-                    <p className="text-[11px] text-[var(--barn-ink)]">
+                    <p className="text-[11px] text-[var(--workspace-ink)]">
                       {workload.guidance || deviceCapabilityAssessment.definition.cautionNotice}
                     </p>
                     {importAndOptimizePhotos &&
@@ -1441,7 +1441,7 @@ export function ExternalImporterPanel({
                         <button
                           type="button"
                           onClick={() => setImportPreset('compact')}
-                          className="min-h-[30px] px-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-[11px] font-semibold hover:bg-[var(--barn-subtle)]"
+                          className="min-h-[30px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)]"
                         >
                           Switch Import Photos to Compact (960px)
                         </button>
@@ -1458,18 +1458,18 @@ export function ExternalImporterPanel({
             );
             const effectiveActiveCount = preview.animals.length - effectiveArchived.length;
             return (
-              <div className="p-3.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] space-y-2.5 text-xs">
+              <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5 text-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <div className="font-semibold text-[var(--barn-ink)]">
+                    <div className="font-semibold text-[var(--workspace-ink)]">
                       Herd Lifecycle Classification:{' '}
                       <span className="font-mono">{effectiveActiveCount}</span> Active ·{' '}
-                      <span className="font-mono text-[var(--barn-terracotta)]">
+                      <span className="font-mono text-[var(--workspace-terracotta)]">
                         {effectiveArchived.length}
                       </span>{' '}
                       Non-Active / Archived
                     </div>
-                    <p className="text-[11px] text-[var(--barn-muted)] mt-0.5">
+                    <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
                       Deceased, sold, retired, or ancestor-only records are automatically tagged as
                       Archived (retained for pedigrees, excluded from active barn tasks).
                     </p>
@@ -1478,7 +1478,7 @@ export function ExternalImporterPanel({
                     type="button"
                     aria-expanded={showImportLifecycleList}
                     onClick={() => setShowImportLifecycleList((v) => !v)}
-                    className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-[11px] font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1 whitespace-nowrap"
+                    className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 whitespace-nowrap"
                   >
                     {showImportLifecycleList ? 'Hide' : 'Review'} Active / Archived (
                     {preview.animals.length})
@@ -1486,7 +1486,7 @@ export function ExternalImporterPanel({
                 </div>
 
                 {showImportLifecycleList && (
-                  <div className="max-h-56 overflow-y-auto divide-y divide-[var(--barn-border)] border border-[var(--barn-border)] rounded-xl bg-[var(--barn-surface)]">
+                  <div className="max-h-56 overflow-y-auto divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-surface)]">
                     {preview.animals.map((a) => {
                       const isArch =
                         a.id in archiveOverrides
@@ -1495,18 +1495,18 @@ export function ExternalImporterPanel({
                       return (
                         <label
                           key={a.id}
-                          className="flex items-center justify-between gap-3 px-3 py-2 cursor-pointer hover:bg-[var(--barn-subtle)]/40"
+                          className="flex items-center justify-between gap-3 px-3 py-2 cursor-pointer hover:bg-[var(--workspace-subtle)]/40"
                         >
                           <div className="min-w-0">
                             <div className="font-medium truncate">
                               {a.name}{' '}
                               {a.tattoo && (
-                                <span className="font-mono text-[11px] text-[var(--barn-muted)]">
+                                <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
                                   ({a.tattoo})
                                 </span>
                               )}
                             </div>
-                            <div className="text-[11px] text-[var(--barn-muted)]">
+                            <div className="text-[11px] text-[var(--workspace-muted)]">
                               {a.species} · Status: {a.status}
                             </div>
                           </div>
@@ -1520,11 +1520,11 @@ export function ExternalImporterPanel({
                                   [a.id]: e.target.checked,
                                 }))
                               }
-                              className="rounded border-[var(--barn-border)] accent-[var(--barn-sage)]"
+                              className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
                             />
                             <span
                               className={`text-[11px] font-medium ${
-                                isArch ? 'text-[var(--barn-terracotta)]' : 'text-[var(--barn-sage)]'
+                                isArch ? 'text-[var(--workspace-terracotta)]' : 'text-[var(--workspace-sage)]'
                               }`}
                             >
                               {isArch ? 'Archived' : 'Active'}
@@ -1541,17 +1541,17 @@ export function ExternalImporterPanel({
 
           {/* New Non-Predefined / Custom Species Schedule Customization Card */}
           {preview.newSpeciesProfiles.length > 0 && (
-            <div className="p-3.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-sage)]/60 space-y-3 text-xs">
+            <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-sage)]/60 space-y-3 text-xs">
               <div className="flex items-start gap-2.5">
                 <SlidersHorizontal
-                  className="w-4 h-4 text-[var(--barn-sage)] shrink-0 mt-0.5"
+                  className="w-4 h-4 text-[var(--workspace-sage)] shrink-0 mt-0.5"
                   aria-hidden="true"
                 />
                 <div className="space-y-0.5">
-                  <div className="font-semibold text-[var(--barn-ink)]">
+                  <div className="font-semibold text-[var(--workspace-ink)]">
                     New Custom Livestock Species Detected ({preview.newSpeciesProfiles.length})
                   </div>
-                  <p className="text-[var(--barn-muted)]">
+                  <p className="text-[var(--workspace-muted)]">
                     {preview.newSpeciesProfiles.length === 1
                       ? `"${preview.newSpeciesProfiles[0].name}" isn't in your configured species yet.`
                       : `These species aren't in your configured barn list yet.`}{' '}
@@ -1565,11 +1565,11 @@ export function ExternalImporterPanel({
                 {preview.newSpeciesProfiles.map((newSp, spIdx) => (
                   <div
                     key={newSp.id}
-                    className="p-3 rounded-xl bg-[var(--barn-surface)] border border-[var(--barn-border)] space-y-2.5"
+                    className="p-3 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-2.5"
                   >
                     <div className="font-semibold text-xs flex items-center justify-between">
                       <span>{newSp.name} Biological Schedule</span>
-                      <span className="text-[11px] font-mono text-[var(--barn-muted)]">
+                      <span className="text-[11px] font-mono text-[var(--workspace-muted)]">
                         Auto-cascades chores &amp; due dates
                       </span>
                     </div>
@@ -1578,7 +1578,7 @@ export function ExternalImporterPanel({
                       <div>
                         <label
                           htmlFor={`${baseId}-sp-${spIdx}-gestation`}
-                          className="block text-[10px] text-[var(--barn-muted)] mb-0.5"
+                          className="block text-[10px] text-[var(--workspace-muted)] mb-0.5"
                         >
                           Gestation (days)
                         </label>
@@ -1593,13 +1593,13 @@ export function ExternalImporterPanel({
                               gestationDays: Math.max(1, Number(e.target.value) || 1),
                             })
                           }
-                          className="w-full min-h-[34px] px-2 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs font-mono"
+                          className="w-full min-h-[34px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono"
                         />
                       </div>
                       <div>
                         <label
                           htmlFor={`${baseId}-sp-${spIdx}-wean`}
-                          className="block text-[10px] text-[var(--barn-muted)] mb-0.5"
+                          className="block text-[10px] text-[var(--workspace-muted)] mb-0.5"
                         >
                           Wean (+days)
                         </label>
@@ -1614,13 +1614,13 @@ export function ExternalImporterPanel({
                               weanDaysAfterBirth: Math.max(1, Number(e.target.value) || 1),
                             })
                           }
-                          className="w-full min-h-[34px] px-2 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs font-mono"
+                          className="w-full min-h-[34px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono"
                         />
                       </div>
                       <div>
                         <label
                           htmlFor={`${baseId}-sp-${spIdx}-rebreed`}
-                          className="block text-[10px] text-[var(--barn-muted)] mb-0.5"
+                          className="block text-[10px] text-[var(--workspace-muted)] mb-0.5"
                         >
                           Rebreed (+days)
                         </label>
@@ -1635,7 +1635,7 @@ export function ExternalImporterPanel({
                               rebreedDaysAfterBirth: Math.max(1, Number(e.target.value) || 1),
                             })
                           }
-                          className="w-full min-h-[34px] px-2 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs font-mono"
+                          className="w-full min-h-[34px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono"
                         />
                       </div>
                     </div>
@@ -1644,7 +1644,7 @@ export function ExternalImporterPanel({
                       <div>
                         <label
                           htmlFor={`${baseId}-sp-${spIdx}-male`}
-                          className="block text-[10px] text-[var(--barn-muted)] mb-0.5"
+                          className="block text-[10px] text-[var(--workspace-muted)] mb-0.5"
                         >
                           Male Term
                         </label>
@@ -1655,13 +1655,13 @@ export function ExternalImporterPanel({
                           onChange={(e) =>
                             updateCustomSpeciesField(newSp.name, { maleLabel: e.target.value })
                           }
-                          className="w-full min-h-[34px] px-2 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                          className="w-full min-h-[34px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                         />
                       </div>
                       <div>
                         <label
                           htmlFor={`${baseId}-sp-${spIdx}-female`}
-                          className="block text-[10px] text-[var(--barn-muted)] mb-0.5"
+                          className="block text-[10px] text-[var(--workspace-muted)] mb-0.5"
                         >
                           Female Term
                         </label>
@@ -1672,13 +1672,13 @@ export function ExternalImporterPanel({
                           onChange={(e) =>
                             updateCustomSpeciesField(newSp.name, { femaleLabel: e.target.value })
                           }
-                          className="w-full min-h-[34px] px-2 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                          className="w-full min-h-[34px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                         />
                       </div>
                       <div>
                         <label
                           htmlFor={`${baseId}-sp-${spIdx}-offspring`}
-                          className="block text-[10px] text-[var(--barn-muted)] mb-0.5"
+                          className="block text-[10px] text-[var(--workspace-muted)] mb-0.5"
                         >
                           Offspring Term
                         </label>
@@ -1689,13 +1689,13 @@ export function ExternalImporterPanel({
                           onChange={(e) =>
                             updateCustomSpeciesField(newSp.name, { offspringLabel: e.target.value })
                           }
-                          className="w-full min-h-[34px] px-2 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                          className="w-full min-h-[34px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                         />
                       </div>
                       <div>
                         <label
                           htmlFor={`${baseId}-sp-${spIdx}-birth`}
-                          className="block text-[10px] text-[var(--barn-muted)] mb-0.5"
+                          className="block text-[10px] text-[var(--workspace-muted)] mb-0.5"
                         >
                           Birth Event
                         </label>
@@ -1708,7 +1708,7 @@ export function ExternalImporterPanel({
                               birthEventLabel: e.target.value,
                             })
                           }
-                          className="w-full min-h-[34px] px-2 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                          className="w-full min-h-[34px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                         />
                       </div>
                     </div>
@@ -1720,8 +1720,8 @@ export function ExternalImporterPanel({
 
           {/* Preexisting Animal Clean Enrichment Notice (when matched with zero contradictions) */}
           {preview.matchedExistingAnimalsCount > 0 && preview.conflicts.length === 0 && (
-            <div className="p-3 rounded-xl bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)]/50 text-xs flex items-center gap-2">
-              <Check className="w-4 h-4 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+            <div className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/50 text-xs flex items-center gap-2">
+              <Check className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
               <span>
                 Matched <strong>{preview.matchedExistingAnimalsCount}</strong> preexisting barn
                 animal{preview.matchedExistingAnimalsCount === 1 ? '' : 's'} with zero data
@@ -1733,20 +1733,20 @@ export function ExternalImporterPanel({
 
           {/* Preexisting Animal Contradiction Resolver UI */}
           {preview.conflicts.length > 0 && (
-            <div className="p-4 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-terracotta)] space-y-3 text-xs">
+            <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-terracotta)] space-y-3 text-xs">
               <div className="flex flex-wrap items-start justify-between gap-2.5">
                 <div className="flex items-start gap-2.5 max-w-xl">
                   <AlertTriangle
-                    className="w-4 h-4 text-[var(--barn-terracotta)] shrink-0 mt-0.5"
+                    className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
                     aria-hidden="true"
                   />
                   <div className="space-y-0.5">
-                    <div className="font-semibold text-[var(--barn-ink)]">
+                    <div className="font-semibold text-[var(--workspace-ink)]">
                       Preexisting Animal Contradictions Detected ({preview.conflicts.length} animal
                       {preview.conflicts.length === 1 ? '' : 's'} · {totalContradictingFieldsCount}{' '}
                       field{totalContradictingFieldsCount === 1 ? '' : 's'})
                     </div>
-                    <p className="text-[var(--barn-muted)]">
+                    <p className="text-[var(--workspace-muted)]">
                       These animals already exist in your barn with different values. Click the
                       value you want to keep for each contradicting field below (or apply a bulk
                       rule).
@@ -1758,14 +1758,14 @@ export function ExternalImporterPanel({
                   <button
                     type="button"
                     onClick={() => setAllChoicesBulk('existing')}
-                    className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-[11px] font-medium whitespace-nowrap"
+                    className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium whitespace-nowrap"
                   >
                     Keep All Current
                   </button>
                   <button
                     type="button"
                     onClick={() => setAllChoicesBulk('incoming')}
-                    className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-[11px] font-medium whitespace-nowrap"
+                    className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium whitespace-nowrap"
                   >
                     Use All Incoming
                   </button>
@@ -1778,9 +1778,9 @@ export function ExternalImporterPanel({
                   return (
                     <div
                       key={conflict.animalId}
-                      className="rounded-xl bg-[var(--barn-surface)] border border-[var(--barn-border)] overflow-hidden"
+                      className="rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] overflow-hidden"
                     >
-                      <div className="px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 bg-[var(--barn-subtle)]/40">
+                      <div className="px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 bg-[var(--workspace-subtle)]/40">
                         <button
                           type="button"
                           aria-expanded={isExpanded}
@@ -1793,20 +1793,20 @@ export function ExternalImporterPanel({
                           className="flex items-center gap-2 text-left min-w-0 flex-1"
                         >
                           {isExpanded ? (
-                            <ChevronUp className="w-4 h-4 text-[var(--barn-muted)] shrink-0" />
+                            <ChevronUp className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" />
                           ) : (
-                            <ChevronDown className="w-4 h-4 text-[var(--barn-muted)] shrink-0" />
+                            <ChevronDown className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" />
                           )}
                           <div className="min-w-0">
-                            <span className="font-semibold text-[var(--barn-ink)]">
+                            <span className="font-semibold text-[var(--workspace-ink)]">
                               {conflict.displayName}
                             </span>
                             {conflict.displayTag && (
-                              <span className="ml-1.5 font-mono text-[11px] text-[var(--barn-muted)]">
+                              <span className="ml-1.5 font-mono text-[11px] text-[var(--workspace-muted)]">
                                 ({conflict.displayTag})
                               </span>
                             )}
-                            <span className="ml-2 text-[11px] text-[var(--barn-muted)]">
+                            <span className="ml-2 text-[11px] text-[var(--workspace-muted)]">
                               {conflict.species} · Matched by {conflict.matchedBy} ·{' '}
                               {conflict.contradictions.length} conflict
                               {conflict.contradictions.length === 1 ? '' : 's'}
@@ -1818,14 +1818,14 @@ export function ExternalImporterPanel({
                           <button
                             type="button"
                             onClick={() => setAllChoicesForAnimal(conflict.animalId, 'existing')}
-                            className="min-h-[28px] px-2 py-0.5 rounded-md border border-[var(--barn-border)] bg-[var(--barn-canvas)] text-[10px] font-medium hover:bg-[var(--barn-subtle)]"
+                            className="min-h-[28px] px-2 py-0.5 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[10px] font-medium hover:bg-[var(--workspace-subtle)]"
                           >
                             All Current
                           </button>
                           <button
                             type="button"
                             onClick={() => setAllChoicesForAnimal(conflict.animalId, 'incoming')}
-                            className="min-h-[28px] px-2 py-0.5 rounded-md border border-[var(--barn-border)] bg-[var(--barn-canvas)] text-[10px] font-medium hover:bg-[var(--barn-subtle)]"
+                            className="min-h-[28px] px-2 py-0.5 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[10px] font-medium hover:bg-[var(--workspace-subtle)]"
                           >
                             All Incoming
                           </button>
@@ -1833,7 +1833,7 @@ export function ExternalImporterPanel({
                       </div>
 
                       {isExpanded && (
-                        <div className="p-3 divide-y divide-[var(--barn-border)]">
+                        <div className="p-3 divide-y divide-[var(--workspace-border)]">
                           {conflict.contradictions.map((item) => {
                             const selected =
                               conflictSelections[
@@ -1845,7 +1845,7 @@ export function ExternalImporterPanel({
                                 key={item.field}
                                 className="py-2.5 first:pt-0 last:pb-0 space-y-1.5"
                               >
-                                <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold text-[var(--barn-muted)]">
+                                <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold text-[var(--workspace-muted)]">
                                   <span>{item.label}</span>
                                   {(item.field === 'genotypeRaw' || item.field === 'rufusLevel') && (
                                     <ColorGeneticsNotice compact />
@@ -1865,8 +1865,8 @@ export function ExternalImporterPanel({
                                     }
                                     className={`text-left p-2.5 rounded-lg border transition-colors flex items-start justify-between gap-2 ${
                                       selected === 'existing'
-                                        ? 'bg-[var(--barn-accent-fill)] text-[var(--barn-accent-on-fill)] border-transparent'
-                                        : 'bg-[var(--barn-canvas)] border-[var(--barn-border)] hover:border-[var(--barn-sage)]'
+                                        ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] border-transparent'
+                                        : 'bg-[var(--workspace-canvas)] border-[var(--workspace-border)] hover:border-[var(--workspace-sage)]'
                                     }`}
                                   >
                                     <div className="min-w-0">
@@ -1874,7 +1874,7 @@ export function ExternalImporterPanel({
                                         className={`text-[10px] uppercase tracking-wider font-semibold ${
                                           selected === 'existing'
                                             ? 'opacity-90'
-                                            : 'text-[var(--barn-muted)]'
+                                            : 'text-[var(--workspace-muted)]'
                                         }`}
                                       >
                                         Current in Barn
@@ -1896,8 +1896,8 @@ export function ExternalImporterPanel({
                                     }
                                     className={`text-left p-2.5 rounded-lg border transition-colors flex items-start justify-between gap-2 ${
                                       selected === 'incoming'
-                                        ? 'bg-[var(--barn-accent-fill)] text-[var(--barn-accent-on-fill)] border-transparent'
-                                        : 'bg-[var(--barn-canvas)] border-[var(--barn-border)] hover:border-[var(--barn-sage)]'
+                                        ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] border-transparent'
+                                        : 'bg-[var(--workspace-canvas)] border-[var(--workspace-border)] hover:border-[var(--workspace-sage)]'
                                     }`}
                                   >
                                     <div className="min-w-0">
@@ -1905,7 +1905,7 @@ export function ExternalImporterPanel({
                                         className={`text-[10px] uppercase tracking-wider font-semibold ${
                                           selected === 'incoming'
                                             ? 'opacity-90'
-                                            : 'text-[var(--barn-muted)]'
+                                            : 'text-[var(--workspace-muted)]'
                                         }`}
                                       >
                                         Incoming Import
@@ -1928,8 +1928,8 @@ export function ExternalImporterPanel({
                                       }
                                       className={`text-left p-2.5 rounded-lg border transition-colors flex items-start justify-between gap-2 ${
                                         selected === 'combine'
-                                          ? 'bg-[var(--barn-accent-fill)] text-[var(--barn-accent-on-fill)] border-transparent'
-                                          : 'bg-[var(--barn-canvas)] border-[var(--barn-border)] hover:border-[var(--barn-sage)]'
+                                          ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] border-transparent'
+                                          : 'bg-[var(--workspace-canvas)] border-[var(--workspace-border)] hover:border-[var(--workspace-sage)]'
                                       }`}
                                     >
                                       <div className="min-w-0">
@@ -1937,7 +1937,7 @@ export function ExternalImporterPanel({
                                           className={`text-[10px] uppercase tracking-wider font-semibold ${
                                             selected === 'combine'
                                               ? 'opacity-90'
-                                              : 'text-[var(--barn-muted)]'
+                                              : 'text-[var(--workspace-muted)]'
                                           }`}
                                         >
                                           Combine Both
@@ -1966,19 +1966,19 @@ export function ExternalImporterPanel({
 
           {/* Auto-Optimize Incoming Animal Photos Panel */}
           {preview.stagedPhotos.length > 0 && (
-            <div className="p-3.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-sage)]/50 space-y-3 text-xs">
+            <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-sage)]/50 space-y-3 text-xs">
               <div className="flex items-start gap-2.5">
                 <Camera
-                  className="w-4 h-4 text-[var(--barn-sage)] shrink-0 mt-0.5"
+                  className="w-4 h-4 text-[var(--workspace-sage)] shrink-0 mt-0.5"
                   aria-hidden="true"
                 />
                 <div className="space-y-1 min-w-0 flex-1">
-                  <div className="font-semibold text-[var(--barn-ink)]">
+                  <div className="font-semibold text-[var(--workspace-ink)]">
                     Incoming Animal Photos Ready to Optimize ({preview.stagedPhotos.length})
                   </div>
-                  <p className="text-[var(--barn-muted)] leading-relaxed">
+                  <p className="text-[var(--workspace-muted)] leading-relaxed">
                     Matched{' '}
-                    <strong className="font-mono text-[var(--barn-ink)]">
+                    <strong className="font-mono text-[var(--workspace-ink)]">
                       {preview.stagedPhotos.length}
                     </strong>{' '}
                     photo{preview.stagedPhotos.length === 1 ? '' : 's'} (
@@ -1986,7 +1986,7 @@ export function ExternalImporterPanel({
                     {preview.animalsWithMultipleImagesCount > 0 && (
                       <>
                         , including{' '}
-                        <strong className="font-mono text-[var(--barn-ink)]">
+                        <strong className="font-mono text-[var(--workspace-ink)]">
                           {preview.animalsWithMultipleImagesCount}
                         </strong>{' '}
                         animal{preview.animalsWithMultipleImagesCount === 1 ? '' : 's'} with{' '}
@@ -2000,26 +2000,26 @@ export function ExternalImporterPanel({
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                <label className="flex items-center gap-2 cursor-pointer select-none text-xs font-medium text-[var(--barn-ink)]">
+                <label className="flex items-center gap-2 cursor-pointer select-none text-xs font-medium text-[var(--workspace-ink)]">
                   <input
                     type="checkbox"
                     checked={importAndOptimizePhotos}
                     onChange={(e) => setImportAndOptimizePhotos(e.target.checked)}
-                    className="rounded border-[var(--barn-border)] accent-[var(--barn-sage)]"
+                    className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
                   />
                   <span>Optimize &amp; import matched animal photos</span>
                 </label>
 
                 {importAndOptimizePhotos && (
                   <div className="flex items-center gap-2">
-                    <span className="text-[11px] text-[var(--barn-muted)]">Compression:</span>
+                    <span className="text-[11px] text-[var(--workspace-muted)]">Compression:</span>
                     <select
                       value={importPreset}
                       onChange={(e) =>
                         setImportPreset(e.target.value as ImageOptimizationPresetId)
                       }
                       aria-label="Importer photo compression preset"
-                      className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs font-medium"
+                      className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium"
                     >
                       {Object.values(IMAGE_OPTIMIZATION_PRESETS).map((preset) => (
                         <option key={preset.id} value={preset.id}>
@@ -2039,7 +2039,7 @@ export function ExternalImporterPanel({
                     <span>
                       Optimizing photo {photoProgress.completed} of {photoProgress.total}...
                     </span>
-                    <span className="text-[var(--barn-sage)]">
+                    <span className="text-[var(--workspace-sage)]">
                       Saved {formatByteSizePure(photoProgress.savedBytesSoFar)}
                     </span>
                   </div>
@@ -2051,10 +2051,10 @@ export function ExternalImporterPanel({
                     )}
                     aria-valuemin={0}
                     aria-valuemax={100}
-                    className="h-2 rounded-full bg-[var(--barn-subtle)] overflow-hidden"
+                    className="h-2 rounded-full bg-[var(--workspace-subtle)] overflow-hidden"
                   >
                     <div
-                      className="h-full bg-[var(--barn-sage)] transition-all duration-150"
+                      className="h-full bg-[var(--workspace-sage)] transition-all duration-150"
                       style={{
                         width: `${Math.round(
                           (photoProgress.completed / Math.max(1, photoProgress.total)) * 100
@@ -2069,14 +2069,14 @@ export function ExternalImporterPanel({
 
           {/* Unmatched or Non-Image Media Notice */}
           {preview.deferredMediaCount > 0 && (
-            <div className="p-3 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] space-y-2 text-xs">
+            <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2 text-xs">
               <div className="flex items-start gap-2">
                 <ImageOff
-                  className="w-4 h-4 text-[var(--barn-muted)] shrink-0 mt-0.5"
+                  className="w-4 h-4 text-[var(--workspace-muted)] shrink-0 mt-0.5"
                   aria-hidden="true"
                 />
-                <p className="text-[var(--barn-muted)]">
-                  <strong className="font-mono text-[var(--barn-ink)]">
+                <p className="text-[var(--workspace-muted)]">
+                  <strong className="font-mono text-[var(--workspace-ink)]">
                     {preview.deferredMediaCount}
                   </strong>{' '}
                   additional media file{preview.deferredMediaCount === 1 ? '' : 's'} (
@@ -2085,12 +2085,12 @@ export function ExternalImporterPanel({
                 </p>
               </div>
 
-              <label className="flex items-start gap-2 cursor-pointer select-none text-[11px] text-[var(--barn-muted)]">
+              <label className="flex items-start gap-2 cursor-pointer select-none text-[11px] text-[var(--workspace-muted)]">
                 <input
                   type="checkbox"
                   checked={notePhotoFilenames}
                   onChange={(e) => setNotePhotoFilenames(e.target.checked)}
-                  className="mt-0.5 rounded border-[var(--barn-border)] accent-[var(--barn-sage)]"
+                  className="mt-0.5 rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
                 />
                 <span>
                   Append original archive photo filenames to animal text notes as a reference
@@ -2103,45 +2103,45 @@ export function ExternalImporterPanel({
           {preview.warnings.map((w, i) => (
             <div
               key={i}
-              className="p-3 rounded-xl bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] text-xs"
+              className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs"
             >
               {w}
             </div>
           ))}
 
           {/* Privacy-Safe ZIP Manifest & Column Header QA Inspector */}
-          <div className="border border-[var(--barn-border)] rounded-xl bg-[var(--barn-canvas)] overflow-hidden">
+          <div className="border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)] overflow-hidden">
             <button
               type="button"
               aria-expanded={showDiagnostics}
               onClick={() => setShowDiagnostics((v) => !v)}
-              className="w-full px-3.5 py-2.5 text-xs font-medium flex items-center justify-between hover:bg-[var(--barn-subtle)] transition-colors"
+              className="w-full px-3.5 py-2.5 text-xs font-medium flex items-center justify-between hover:bg-[var(--workspace-subtle)] transition-colors"
             >
               <span>
                 Inspect ZIP Manifest &amp; Detected Columns ({preview.diagnostics.length} tables)
               </span>
               {showDiagnostics ? (
-                <ChevronUp className="w-4 h-4 text-[var(--barn-muted)]" />
+                <ChevronUp className="w-4 h-4 text-[var(--workspace-muted)]" />
               ) : (
-                <ChevronDown className="w-4 h-4 text-[var(--barn-muted)]" />
+                <ChevronDown className="w-4 h-4 text-[var(--workspace-muted)]" />
               )}
             </button>
 
             {showDiagnostics && (
-              <div className="p-3.5 border-t border-[var(--barn-border)] space-y-2.5 text-xs">
+              <div className="p-3.5 border-t border-[var(--workspace-border)] space-y-2.5 text-xs">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] text-[var(--barn-muted)]">
+                  <span className="text-[11px] text-[var(--workspace-muted)]">
                     Privacy-safe header summary (contains filenames &amp; column names only—no
                     animal PII)
                   </span>
                   <button
                     type="button"
                     onClick={handleCopyDiagnostic}
-                    className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-[11px] font-medium inline-flex items-center gap-1 hover:bg-[var(--barn-subtle)] shrink-0"
+                    className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium inline-flex items-center gap-1 hover:bg-[var(--workspace-subtle)] shrink-0"
                   >
                     {copiedReport ? (
                       <>
-                        <Check className="w-3 h-3 text-[var(--barn-sage)]" />
+                        <Check className="w-3 h-3 text-[var(--workspace-sage)]" />
                         Copied
                       </>
                     ) : (
@@ -2155,7 +2155,7 @@ export function ExternalImporterPanel({
 
                 {manualCopyDiagnostic ? (
                   <div className="space-y-1.5">
-                    <p role="status" className="text-[11px] text-[var(--barn-terracotta)] font-medium">
+                    <p role="status" className="text-[11px] text-[var(--workspace-terracotta)] font-medium">
                       Clipboard access is blocked in this browser — tap the box below to select and
                       copy manually.
                     </p>
@@ -2166,11 +2166,11 @@ export function ExternalImporterPanel({
                       onFocus={(e) => e.currentTarget.select()}
                       onClick={(e) => e.currentTarget.select()}
                       rows={8}
-                      className="w-full p-2.5 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] font-mono text-[11px]"
+                      className="w-full p-2.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-[11px]"
                     />
                   </div>
                 ) : (
-                  <pre className="max-h-48 overflow-auto p-2.5 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] font-mono text-[11px] whitespace-pre-wrap">
+                  <pre className="max-h-48 overflow-auto p-2.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-[11px] whitespace-pre-wrap">
                     {preview.schemaDiagnosticReport}
                   </pre>
                 )}
@@ -2184,7 +2184,7 @@ export function ExternalImporterPanel({
             onClick={() => {
               void handleCommit();
             }}
-            className="w-full min-h-[44px] px-5 py-2.5 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold hover:opacity-95 disabled:opacity-40 disabled:pointer-events-none transition-opacity"
+            className="w-full min-h-[44px] px-5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 disabled:opacity-40 disabled:pointer-events-none transition-opacity"
           >
             {isImporting
               ? photoProgress

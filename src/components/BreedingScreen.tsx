@@ -737,25 +737,25 @@ export function BreedingScreen({
         {/* Left 6 Columns: Cage-Side Pairing Logger & Master Task List Preview */}
         <section
           ref={loggerSectionRef}
-          className="lg:col-span-6 bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-6 space-y-5"
+          className="lg:col-span-6 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-6 space-y-5"
         >
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <h2 className="font-display text-xl font-semibold">
                 {speciesProfile.name} Pairing &amp; Cage-Side Logger
               </h2>
-              <p className="text-xs text-[var(--barn-muted)] mt-0.5">
+              <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
                 Select or quick-type a {speciesProfile.maleLabel} and {speciesProfile.femaleLabel} to
                 test Wright COI, coat color Punnett ratios, and auto-schedule barn tasks.
               </p>
             </div>
             {archivedCount > 0 && (
-              <label className="inline-flex items-center gap-1.5 text-xs text-[var(--barn-ink)] cursor-pointer select-none pt-1">
+              <label className="inline-flex items-center gap-1.5 text-xs text-[var(--workspace-ink)] cursor-pointer select-none pt-1">
                 <input
                   type="checkbox"
                   checked={includeArchivedParents}
                   onChange={(e) => setIncludeArchivedParents(e.target.checked)}
-                  className="rounded border-[var(--barn-border)] accent-[var(--barn-sage)]"
+                  className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
                 />
                 Include Archived ({archivedCount})
               </label>
@@ -768,7 +768,7 @@ export function BreedingScreen({
                 <div className="flex items-center justify-between gap-2">
                   <label
                     htmlFor={`${baseId}-sire`}
-                    className="block text-xs font-medium text-[var(--barn-muted)]"
+                    className="block text-xs font-medium text-[var(--workspace-muted)]"
                   >
                     Sire ({speciesProfile.maleLabel})
                   </label>
@@ -776,7 +776,7 @@ export function BreedingScreen({
                     <button
                       type="button"
                       onClick={() => setQuickAddSire((v) => !v)}
-                      className="text-[11px] font-medium text-[var(--barn-sage)] hover:underline inline-flex items-center gap-1"
+                      className="text-[11px] font-medium text-[var(--workspace-sage)] hover:underline inline-flex items-center gap-1"
                     >
                       <UserPlus className="w-3 h-3" aria-hidden="true" />
                       {usingQuickSire ? 'Pick from herd' : 'Or type new'}
@@ -793,9 +793,9 @@ export function BreedingScreen({
                       placeholder={`Type unlisted ${speciesProfile.maleLabel} name...`}
                       value={quickSireName}
                       onChange={(e) => setQuickSireName(e.target.value)}
-                      className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-terracotta)]/70 text-sm"
+                      className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-terracotta)]/70 text-sm"
                     />
-                    <p className="text-[11px] text-[var(--barn-terracotta)]">
+                    <p className="text-[11px] text-[var(--workspace-terracotta)]">
                       Auto-adds to {speciesProfile.name} Herd as {speciesProfile.maleLabel} (Needs
                       Attention)
                     </p>
@@ -814,7 +814,7 @@ export function BreedingScreen({
                     id={`${baseId}-sire`}
                     value={sireId}
                     onChange={(e) => setSireId(e.target.value)}
-                    className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-sm"
+                    className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
                   >
                     {males.map((m) => (
                       <option key={m.id} value={m.id}>
@@ -830,7 +830,7 @@ export function BreedingScreen({
                 <div className="flex items-center justify-between gap-2">
                   <label
                     htmlFor={`${baseId}-dam`}
-                    className="block text-xs font-medium text-[var(--barn-muted)]"
+                    className="block text-xs font-medium text-[var(--workspace-muted)]"
                   >
                     Dam ({speciesProfile.femaleLabel})
                   </label>
@@ -838,7 +838,7 @@ export function BreedingScreen({
                     <button
                       type="button"
                       onClick={() => setQuickAddDam((v) => !v)}
-                      className="text-[11px] font-medium text-[var(--barn-sage)] hover:underline inline-flex items-center gap-1"
+                      className="text-[11px] font-medium text-[var(--workspace-sage)] hover:underline inline-flex items-center gap-1"
                     >
                       <UserPlus className="w-3 h-3" aria-hidden="true" />
                       {usingQuickDam ? 'Pick from herd' : 'Or type new'}
@@ -855,9 +855,9 @@ export function BreedingScreen({
                       placeholder={`Type unlisted ${speciesProfile.femaleLabel} name...`}
                       value={quickDamName}
                       onChange={(e) => setQuickDamName(e.target.value)}
-                      className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-terracotta)]/70 text-sm"
+                      className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-terracotta)]/70 text-sm"
                     />
-                    <p className="text-[11px] text-[var(--barn-terracotta)]">
+                    <p className="text-[11px] text-[var(--workspace-terracotta)]">
                       Auto-adds to {speciesProfile.name} Herd as {speciesProfile.femaleLabel}{' '}
                       (Needs Attention)
                     </p>
@@ -876,7 +876,7 @@ export function BreedingScreen({
                     id={`${baseId}-dam`}
                     value={damId}
                     onChange={(e) => setDamId(e.target.value)}
-                    className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-sm"
+                    className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
                   >
                     {females.map((f) => (
                       <option key={f.id} value={f.id}>
@@ -893,7 +893,7 @@ export function BreedingScreen({
               <div>
                 <label
                   htmlFor={`${baseId}-bred-date`}
-                  className="block text-xs font-medium text-[var(--barn-muted)] mb-1"
+                  className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
                 >
                   Breeding Date
                 </label>
@@ -903,14 +903,14 @@ export function BreedingScreen({
                   required
                   value={bredDateIso}
                   onChange={(e) => setBredDateIso(e.target.value)}
-                  className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-sm font-mono"
+                  className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor={`${baseId}-status`}
-                  className="block text-xs font-medium text-[var(--barn-muted)] mb-1"
+                  className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
                 >
                   Initial Status
                 </label>
@@ -918,7 +918,7 @@ export function BreedingScreen({
                   id={`${baseId}-status`}
                   value={status}
                   onChange={(e) => setStatus(e.target.value as BreedingStatus)}
-                  className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-sm"
+                  className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
                 >
                   <option value="Bred">Bred Today / Confirmed Fall-Offs</option>
                   <option value="Planned">Planned Pairing</option>
@@ -931,7 +931,7 @@ export function BreedingScreen({
               <div>
                 <label
                   htmlFor={`${baseId}-fee-direction`}
-                  className="block text-xs font-medium text-[var(--barn-muted)] mb-1"
+                  className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
                 >
                   Stud / Service Fee (Optional)
                 </label>
@@ -940,7 +940,7 @@ export function BreedingScreen({
                   aria-label="Stud or service fee direction"
                   value={serviceFeeDirection}
                   onChange={(e) => setServiceFeeDirection(e.target.value as ServiceFeeDirection)}
-                  className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-sm"
+                  className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
                 >
                   <option value="none">No Stud / Service Fee</option>
                   <option value="earned">Stud Fee Earned (My {speciesProfile.maleLabel})</option>
@@ -952,7 +952,7 @@ export function BreedingScreen({
                 <div>
                   <label
                     htmlFor={`${baseId}-fee-amount`}
-                    className="block text-xs font-medium text-[var(--barn-muted)] mb-1"
+                    className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
                   >
                     Fee Amount ({resolvedCurrency})
                   </label>
@@ -964,7 +964,7 @@ export function BreedingScreen({
                     placeholder="0.00"
                     value={serviceFeeInput}
                     onChange={(e) => setServiceFeeInput(e.target.value)}
-                    className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-sm font-mono tabular-nums"
+                    className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
                   />
                 </div>
               )}
@@ -976,7 +976,7 @@ export function BreedingScreen({
               placeholder="Cage-side notes (e.g. 2 fall-offs at 7:15 AM)"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-sm"
+              className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
             />
 
             <label className="flex items-start gap-2.5 text-xs cursor-pointer pt-1">
@@ -991,7 +991,7 @@ export function BreedingScreen({
                 {speciesProfile.birthEventLabel}:{' '}
                 {formatReadableDate(addDaysIso(bredDateIso, resolvedSchedule.profile.gestationDays))})
                 {resolvedSchedule.matchedBreed && (
-                  <span className="block text-[11px] text-[var(--barn-sage)] font-medium mt-0.5">
+                  <span className="block text-[11px] text-[var(--workspace-sage)] font-medium mt-0.5">
                     Using {resolvedSchedule.matchedBreed} schedule override (
                     {resolvedSchedule.profile.gestationDays}d gestation, +
                     {resolvedSchedule.profile.weanDaysAfterBirth}d wean)
@@ -1001,13 +1001,13 @@ export function BreedingScreen({
             </label>
 
             {autoCascade && previewTasks.length > 0 && (
-              <div className="p-3 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] space-y-1 text-xs">
+              <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-1 text-xs">
                 {previewTasks.map((pt, i) => (
                   <div
                     key={i}
-                    className="flex justify-between gap-3 text-[var(--barn-muted)] font-mono tabular-nums"
+                    className="flex justify-between gap-3 text-[var(--workspace-muted)] font-mono tabular-nums"
                   >
-                    <span className="font-sans truncate text-[var(--barn-ink)]">
+                    <span className="font-sans truncate text-[var(--workspace-ink)]">
                       {pt.displayTitle}
                     </span>
                     <span className="shrink-0">{formatReadableDate(pt.dueDateIso)}</span>
@@ -1020,7 +1020,7 @@ export function BreedingScreen({
               type="submit"
               disabled={!canSubmitBreeding || breedingSubmitLock.isSubmitting}
               aria-busy={breedingSubmitLock.isSubmitting}
-              className="w-full min-h-[46px] px-5 py-2.5 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-sm font-semibold hover:opacity-95 disabled:opacity-45 disabled:pointer-events-none transition-opacity inline-flex items-center justify-center gap-2"
+              className="w-full min-h-[46px] px-5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-sm font-semibold hover:opacity-95 disabled:opacity-45 disabled:pointer-events-none transition-opacity inline-flex items-center justify-center gap-2"
             >
               {breedingSubmitLock.isSubmitting && (
                 <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -1033,7 +1033,7 @@ export function BreedingScreen({
         </section>
 
         {/* Right 6 Columns: Live Wright COI & Coat Color Punnett Breakdown */}
-        <section className="lg:col-span-6 bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-6 space-y-5">
+        <section className="lg:col-span-6 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-6 space-y-5">
           <div className="space-y-2">
             <h2 className="font-display text-xl font-semibold">
               Projected Kinship (Wright COI) &amp; Punnett Analysis
@@ -1042,7 +1042,7 @@ export function BreedingScreen({
           </div>
 
           {!coiAnalysis ? (
-            <p className="text-sm text-[var(--barn-muted)]">
+            <p className="text-sm text-[var(--workspace-muted)]">
               {usingQuickSire || usingQuickDam
                 ? 'Quick-added parent records start with unknown lineage and genotype. Task scheduling still runs immediately — update the flagged record in Herd later to unlock COI and Punnett analysis.'
                 : `Pick a ${speciesProfile.maleLabel} and ${speciesProfile.femaleLabel} on the left to view genetic projections.`}
@@ -1051,10 +1051,10 @@ export function BreedingScreen({
             const completeness = getPedigreeCompletenessSummary(coiAnalysis);
             return (
             <div className="space-y-5">
-              <div className="p-4 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] space-y-2">
+              <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div>
-                    <div className="text-xs text-[var(--barn-muted)]">
+                    <div className="text-xs text-[var(--workspace-muted)]">
                       Projected Offspring Inbreeding Coefficient
                     </div>
                     <div className="font-mono text-3xl font-semibold tabular-nums mt-0.5">
@@ -1064,14 +1064,14 @@ export function BreedingScreen({
                       role={coiAnalysis.hasPedigreeCycle ? 'alert' : undefined}
                       className={`text-xs mt-1 ${
                         coiAnalysis.hasPedigreeCycle
-                          ? 'text-[var(--barn-danger)] font-medium'
-                          : 'text-[var(--barn-muted)]'
+                          ? 'text-[var(--workspace-danger)] font-medium'
+                          : 'text-[var(--workspace-muted)]'
                       }`}
                     >
                       {coiAnalysis.risk.label} — {coiAnalysis.risk.guidance}
                     </div>
                   </div>
-                  <div className="text-right text-xs font-mono tabular-nums text-[var(--barn-muted)]">
+                  <div className="text-right text-xs font-mono tabular-nums text-[var(--workspace-muted)]">
                     <div>
                       3-Gen Known: {completeness.known3Gen} / {completeness.max3Gen} ({completeness.percent3Gen}%)
                     </div>
@@ -1081,7 +1081,7 @@ export function BreedingScreen({
                   </div>
                 </div>
                 {completeness.isIncompleteZeroOutcross && (
-                  <p className="text-[11px] text-[var(--barn-muted)] border-t border-[var(--barn-border)]/70 pt-2">
+                  <p className="text-[11px] text-[var(--workspace-muted)] border-t border-[var(--workspace-border)]/70 pt-2">
                     Incomplete pedigree ({completeness.known3Gen}/{completeness.max3Gen} 3-gen ancestors recorded) — 0.00% reflects missing lineage records, not necessarily a full outcross.
                   </p>
                 )}
@@ -1090,14 +1090,14 @@ export function BreedingScreen({
               {coiAnalysis.sharedAncestors.length > 0 && (
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h3 className="text-xs font-semibold text-[var(--barn-muted)]">
+                    <h3 className="text-xs font-semibold text-[var(--workspace-muted)]">
                       Shared Ancestor Path Contributions
                     </h3>
-                    <span className="text-[11px] text-[var(--barn-muted)]">
+                    <span className="text-[11px] text-[var(--workspace-muted)]">
                       Evaluated to depth of 8 generations
                     </span>
                   </div>
-                  <div className="divide-y divide-[var(--barn-border)] border border-[var(--barn-border)] rounded-xl text-xs">
+                  <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl text-xs">
                     {coiAnalysis.sharedAncestors.map((sa) => (
                       <div
                         key={sa.ancestor.id}
@@ -1105,10 +1105,10 @@ export function BreedingScreen({
                       >
                         <div>
                           <span className="font-medium">{sa.ancestor.name}</span>{' '}
-                          <span className="font-mono text-[var(--barn-muted)]">
+                          <span className="font-mono text-[var(--workspace-muted)]">
                             ({sa.ancestor.tattoo})
                           </span>
-                          <div className="text-[var(--barn-muted)]">
+                          <div className="text-[var(--workspace-muted)]">
                             {sa.sireAppearances}× on Sire line · {sa.damAppearances}× on Dam line
                           </div>
                         </div>
@@ -1122,8 +1122,8 @@ export function BreedingScreen({
               )}
 
               {pairingCarrierRisks.length > 0 && (
-                <div className="space-y-2 border-t border-[var(--barn-border)] pt-4">
-                  <h3 className="text-xs font-semibold text-[var(--barn-muted)]">
+                <div className="space-y-2 border-t border-[var(--workspace-border)] pt-4">
+                  <h3 className="text-xs font-semibold text-[var(--workspace-muted)]">
                     Shared Carrier &amp; Lineage Risk Check ({pairingCarrierRisks.length})
                   </h3>
                   <div className="space-y-2 text-xs">
@@ -1132,19 +1132,19 @@ export function BreedingScreen({
                         key={risk.trait}
                         className={`p-3 rounded-xl border ${
                           risk.severity === 'danger'
-                            ? 'bg-[var(--barn-danger)]/10 border-[var(--barn-danger)]/70'
+                            ? 'bg-[var(--workspace-danger)]/10 border-[var(--workspace-danger)]/70'
                             : risk.severity === 'warning'
-                            ? 'bg-[var(--barn-terracotta-tint)] border-[var(--barn-terracotta)]/80'
-                            : 'bg-[var(--barn-canvas)] border-[var(--barn-border)]'
+                            ? 'bg-[var(--workspace-terracotta-tint)] border-[var(--workspace-terracotta)]/80'
+                            : 'bg-[var(--workspace-canvas)] border-[var(--workspace-border)]'
                         }`}
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2 font-semibold">
                           <span>{risk.trait}</span>
-                          <span className="font-mono text-[11px] font-normal text-[var(--barn-muted)]">
+                          <span className="font-mono text-[11px] font-normal text-[var(--workspace-muted)]">
                             {risk.sireStatus} × {risk.damStatus}
                           </span>
                         </div>
-                        <p className="text-[11px] text-[var(--barn-muted)] mt-1">{risk.summary}</p>
+                        <p className="text-[11px] text-[var(--workspace-muted)] mt-1">{risk.summary}</p>
                       </div>
                     ))}
                   </div>
@@ -1152,21 +1152,21 @@ export function BreedingScreen({
               )}
 
               {geneticsPreview && geneticsPreview.isCustomSpeciesFallback && (
-                <div className="space-y-2 border-t border-[var(--barn-border)] pt-4 text-xs">
+                <div className="space-y-2 border-t border-[var(--workspace-border)] pt-4 text-xs">
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="text-sm font-semibold">Genotype &amp; DNA Notes</h3>
                     <ColorGeneticsNotice compact />
                   </div>
-                  <p className="text-[var(--barn-muted)]">
+                  <p className="text-[var(--workspace-muted)]">
                     {speciesProfile.name} uses custom species rules — Rabbit Punnett formulas are not applied.
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono">
-                    <div className="p-2.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
-                      <div className="font-sans text-[11px] text-[var(--barn-muted)]">Sire</div>
+                    <div className="p-2.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+                      <div className="font-sans text-[11px] text-[var(--workspace-muted)]">Sire</div>
                       <div className="mt-0.5">{geneticsPreview.sireRaw || 'Not recorded'}</div>
                     </div>
-                    <div className="p-2.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
-                      <div className="font-sans text-[11px] text-[var(--barn-muted)]">Dam</div>
+                    <div className="p-2.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+                      <div className="font-sans text-[11px] text-[var(--workspace-muted)]">Dam</div>
                       <div className="mt-0.5">{geneticsPreview.damRaw || 'Not recorded'}</div>
                     </div>
                   </div>
@@ -1178,7 +1178,7 @@ export function BreedingScreen({
                 geneticsPreview.locusBreakdowns.length === 0 &&
                 geneticsPreview.lethalOrHealthAlerts.length === 0 &&
                 geneticsPreview.uncertainLociNotes.length === 0 && (
-                <div className="border-t border-[var(--barn-border)] pt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--barn-muted)]">
+                <div className="border-t border-[var(--workspace-border)] pt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--workspace-muted)]">
                   <span>
                     Record coat color genotype loci on both parents in Herd to preview{' '}
                     {geneticsPreview.speciesName} Punnett predictions.
@@ -1192,7 +1192,7 @@ export function BreedingScreen({
                 (geneticsPreview.locusBreakdowns.length > 0 ||
                   geneticsPreview.lethalOrHealthAlerts.length > 0 ||
                   geneticsPreview.uncertainLociNotes.length > 0) && (
-                <div className="space-y-3 border-t border-[var(--barn-border)] pt-4">
+                <div className="space-y-3 border-t border-[var(--workspace-border)] pt-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className="text-sm font-semibold">
@@ -1201,7 +1201,7 @@ export function BreedingScreen({
                       <ColorGeneticsNotice compact />
                     </div>
                     {geneticsPreview.hasUnknownAlleles && (
-                      <span className="text-[11px] text-[var(--barn-terracotta)] font-medium">
+                      <span className="text-[11px] text-[var(--workspace-terracotta)] font-medium">
                         Contains unverified &lsquo;_&rsquo; allele slots
                       </span>
                     )}
@@ -1209,10 +1209,10 @@ export function BreedingScreen({
 
                   {((sireProvenance && !sireProvenance.isCustomSpeciesFallback && sireProvenance.loci.length > 0) ||
                     (damProvenance && !damProvenance.isCustomSpeciesFallback && damProvenance.loci.length > 0)) && (
-                    <div className="p-2.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] space-y-2 text-xs">
+                    <div className="p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2 text-xs">
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <div>
-                          <div className="text-[11px] font-medium text-[var(--barn-slate)]">
+                          <div className="text-[11px] font-medium text-[var(--workspace-slate)]">
                             Sire: {selectedSire?.name}
                           </div>
                           <div className="mt-0.5 break-words">
@@ -1224,7 +1224,7 @@ export function BreedingScreen({
                           </div>
                         </div>
                         <div>
-                          <div className="text-[11px] font-medium text-[var(--barn-terracotta)]">
+                          <div className="text-[11px] font-medium text-[var(--workspace-terracotta)]">
                             Dam: {selectedDam?.name}
                           </div>
                           <div className="mt-0.5 break-words">
@@ -1247,14 +1247,14 @@ export function BreedingScreen({
                           key={`${alert.title}-${idx}`}
                           className={`p-3 rounded-xl border ${
                             alert.severity === 'danger'
-                              ? 'bg-[var(--barn-danger)]/10 border-[var(--barn-danger)]'
+                              ? 'bg-[var(--workspace-danger)]/10 border-[var(--workspace-danger)]'
                               : alert.severity === 'warning'
-                              ? 'bg-[var(--barn-terracotta-tint)] border-[var(--barn-terracotta)]'
-                              : 'bg-[var(--barn-canvas)] border-[var(--barn-border)]'
+                              ? 'bg-[var(--workspace-terracotta-tint)] border-[var(--workspace-terracotta)]'
+                              : 'bg-[var(--workspace-canvas)] border-[var(--workspace-border)]'
                           }`}
                         >
-                          <div className="font-semibold text-[var(--barn-ink)]">{alert.title}</div>
-                          <p className="text-[11px] text-[var(--barn-muted)] mt-0.5">
+                          <div className="font-semibold text-[var(--workspace-ink)]">{alert.title}</div>
+                          <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
                             {alert.detail}
                           </p>
                         </div>
@@ -1263,11 +1263,11 @@ export function BreedingScreen({
                   )}
 
                   {geneticsPreview.uncertainLociNotes.length > 0 && (
-                    <div className="p-3 rounded-xl bg-[var(--barn-terracotta-tint)]/55 border border-[var(--barn-terracotta)]/60 space-y-1 text-xs">
-                      <div className="font-semibold text-[var(--barn-ink)]">
+                    <div className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)]/55 border border-[var(--workspace-terracotta)]/60 space-y-1 text-xs">
+                      <div className="font-semibold text-[var(--workspace-ink)]">
                         Provisional &lsquo;_&rsquo; Loci Uncertainty ({geneticsPreview.uncertainLociNotes.length})
                       </div>
-                      <ul className="space-y-0.5 text-[11px] text-[var(--barn-muted)] list-disc pl-4">
+                      <ul className="space-y-0.5 text-[11px] text-[var(--workspace-muted)] list-disc pl-4">
                         {geneticsPreview.uncertainLociNotes.map((note, idx) => (
                           <li key={idx}>{note}</li>
                         ))}
@@ -1280,20 +1280,20 @@ export function BreedingScreen({
                       {geneticsPreview.predictedPhenotypes.map((ph, idx) => (
                         <div
                           key={`${ph.sexGroup || 'all'}-${ph.label}-${idx}`}
-                          className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                          className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                         >
                           <div className="min-w-0">
                             {ph.sexGroup && (
-                              <span className="font-mono text-[11px] text-[var(--barn-slate)] mr-1.5">
+                              <span className="font-mono text-[11px] text-[var(--workspace-slate)] mr-1.5">
                                 [{ph.sexGroup}]
                               </span>
                             )}
                             <span className="font-medium">{ph.label}</span>
-                            <span className="font-mono text-[var(--barn-muted)] ml-2">
+                            <span className="font-mono text-[var(--workspace-muted)] ml-2">
                               {ph.genotypeSummary}
                             </span>
                             {ph.hasUnknownCarrier && (
-                              <span className="text-[11px] text-[var(--barn-terracotta)] ml-2">
+                              <span className="text-[11px] text-[var(--workspace-terracotta)] ml-2">
                                 (provisional &lsquo;_&rsquo;)
                               </span>
                             )}
@@ -1313,11 +1313,11 @@ export function BreedingScreen({
                       return (
                       <div
                         key={lb.locus}
-                        className="p-2.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] space-y-1.5"
+                        className="p-2.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-1.5"
                       >
                         <div className="font-semibold">
                           {lb.locusName}{' '}
-                          <span className="font-mono text-[var(--barn-muted)]">
+                          <span className="font-mono text-[var(--workspace-muted)]">
                             (
                             {sireLocus && sireProvenance ? (
                               <ColoredGenotypeDisplay
@@ -1342,9 +1342,9 @@ export function BreedingScreen({
                           </span>
                         </div>
                         {lb.sexSplitOutcomes ? (
-                          <div className="font-mono text-[11px] text-[var(--barn-muted)] space-y-1 tabular-nums">
+                          <div className="font-mono text-[11px] text-[var(--workspace-muted)] space-y-1 tabular-nums">
                             <div>
-                              <span className="font-sans font-medium text-[var(--barn-slate)]">
+                              <span className="font-sans font-medium text-[var(--workspace-slate)]">
                                 Male (XY):
                               </span>
                               {lb.sexSplitOutcomes.male.map((o) => (
@@ -1354,8 +1354,8 @@ export function BreedingScreen({
                                 </div>
                               ))}
                             </div>
-                            <div className="border-t border-[var(--barn-border)]/60 pt-1">
-                              <span className="font-sans font-medium text-[var(--barn-terracotta)]">
+                            <div className="border-t border-[var(--workspace-border)]/60 pt-1">
+                              <span className="font-sans font-medium text-[var(--workspace-terracotta)]">
                                 Female (XX):
                               </span>
                               {lb.sexSplitOutcomes.female.map((o) => (
@@ -1367,7 +1367,7 @@ export function BreedingScreen({
                             </div>
                           </div>
                         ) : (
-                          <div className="font-mono text-[11px] text-[var(--barn-muted)] space-y-0.5 tabular-nums">
+                          <div className="font-mono text-[11px] text-[var(--workspace-muted)] space-y-0.5 tabular-nums">
                             {lb.outcomes.map((o) => (
                               <div key={o.genotype} className="flex justify-between gap-2">
                                 <span className="truncate" title={o.displayLabel || o.genotype}>
@@ -1379,7 +1379,7 @@ export function BreedingScreen({
                           </div>
                         )}
                         {lb.uncertaintyNote && (
-                          <div className="text-[10px] text-[var(--barn-muted)] leading-snug">
+                          <div className="text-[10px] text-[var(--workspace-muted)] leading-snug">
                             {lb.uncertaintyNote}
                           </div>
                         )}
@@ -1457,7 +1457,7 @@ export function BreedingScreen({
       />
 
       {/* Species Breeding & Litter History Ledger */}
-      <section className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-6 space-y-4">
+      <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <h2 className="font-display text-lg font-semibold">
             {speciesProfile.name} Breeding &amp; {speciesProfile.birthEventLabel} Ledger (
@@ -1468,7 +1468,7 @@ export function BreedingScreen({
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative flex-1 sm:w-56">
                 <Search
-                  className="w-3.5 h-3.5 text-[var(--barn-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="w-3.5 h-3.5 text-[var(--workspace-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                   aria-hidden="true"
                 />
                 <input
@@ -1477,14 +1477,14 @@ export function BreedingScreen({
                   onChange={(e) => setLedgerQuery(e.target.value)}
                   placeholder="Search parent, date, notes..."
                   aria-label="Filter breeding ledger"
-                  className="w-full min-h-[38px] pl-8 pr-8 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                  className="w-full min-h-[38px] pl-8 pr-8 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                 />
                 {ledgerQuery && (
                   <button
                     type="button"
                     onClick={() => setLedgerQuery('')}
                     aria-label="Clear breeding search"
-                    className="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-[28px] min-w-[28px] rounded-lg text-[var(--barn-muted)] hover:text-[var(--barn-ink)] flex items-center justify-center"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-[28px] min-w-[28px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] flex items-center justify-center"
                   >
                     <X className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
@@ -1494,7 +1494,7 @@ export function BreedingScreen({
                 aria-label="Filter breeding status"
                 value={ledgerStatusFilter}
                 onChange={(e) => setLedgerStatusFilter(e.target.value as 'all' | BreedingStatus)}
-                className="min-h-[38px] px-2.5 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs font-medium"
+                className="min-h-[38px] px-2.5 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-medium"
               >
                 <option value="all">All Statuses</option>
                 {BREEDING_STATUSES.map((st) => (
@@ -1508,12 +1508,12 @@ export function BreedingScreen({
         </div>
 
         {breedings.length === 0 ? (
-          <p className="text-sm text-[var(--barn-muted)]">
+          <p className="text-sm text-[var(--workspace-muted)]">
             No {speciesProfile.name.toLowerCase()} pairings recorded yet.
           </p>
         ) : filteredBreedings.length === 0 ? (
           <div className="py-6 text-center space-y-2">
-            <p className="text-sm text-[var(--barn-muted)]">
+            <p className="text-sm text-[var(--workspace-muted)]">
               No {speciesProfile.name.toLowerCase()} pairings matched your filter.
             </p>
             <button
@@ -1522,7 +1522,7 @@ export function BreedingScreen({
                 setLedgerQuery('');
                 setLedgerStatusFilter('all');
               }}
-              className="min-h-[36px] px-3 py-1 rounded-lg border border-[var(--barn-border)] text-xs font-medium hover:bg-[var(--barn-subtle)]"
+              className="min-h-[36px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)]"
             >
               Reset Ledger Filter
             </button>
@@ -1539,7 +1539,7 @@ export function BreedingScreen({
                   style={{ height: `${breedingVirtual.windowRange.paddingTop}px` }}
                 />
               )}
-              <div className="divide-y divide-[var(--barn-border)]">
+              <div className="divide-y divide-[var(--workspace-border)]">
                 {windowedBreedings.map((b, localIdx) => {
                   const rowIndex = breedingVirtual.windowRange.startIndex + localIdx;
                   return (
@@ -1551,12 +1551,12 @@ export function BreedingScreen({
                       <div className="space-y-1">
                         <div className="text-sm font-semibold">
                           {b.damName} × {b.sireName}{' '}
-                          <span className="text-xs font-normal text-[var(--barn-muted)]">
+                          <span className="text-xs font-normal text-[var(--workspace-muted)]">
                             · {formatBreedingStatusForSpecies(b.status, speciesProfile)} · COI{' '}
                             {b.projectedCoiPercent.toFixed(2)}%
                           </span>
                         </div>
-                        <div className="text-xs text-[var(--barn-muted)] font-mono tabular-nums">
+                        <div className="text-xs text-[var(--workspace-muted)] font-mono tabular-nums">
                           Bred {formatReadableDate(b.bredDateIso)} · Due{' '}
                           {formatReadableDate(b.ultrasoundProjectedDueIso || b.expectedDueDateIso)}
                           {b.ultrasoundProjectedDueIso ? ' (US est.)' : ''}
@@ -1575,7 +1575,7 @@ export function BreedingScreen({
                             ? ` · Fee ${b.serviceFeeDirection}: ${formatCurrencyCents(b.serviceFeeCents, resolvedCurrency)}`
                             : ''}
                         </div>
-                        {b.notes && <div className="text-xs text-[var(--barn-muted)]">{b.notes}</div>}
+                        {b.notes && <div className="text-xs text-[var(--workspace-muted)]">{b.notes}</div>}
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2 max-w-full">
@@ -1589,12 +1589,12 @@ export function BreedingScreen({
                                   onRecalculatePostBirthTasks(b.id)
                                 )
                               }
-                              className="min-h-[44px] sm:min-h-[38px] max-w-full px-3 py-1.5 rounded-lg border border-[var(--barn-sage)] bg-[var(--barn-sage-tint)] text-xs font-semibold text-[var(--barn-ink)] hover:brightness-95 inline-flex items-center gap-1.5 disabled:opacity-55"
+                              className="min-h-[44px] sm:min-h-[38px] max-w-full px-3 py-1.5 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-xs font-semibold text-[var(--workspace-ink)] hover:brightness-95 inline-flex items-center gap-1.5 disabled:opacity-55"
                             >
                               {recalcTasksLock.isKeyLocked(b.id) ? (
                                 <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
                               ) : (
-                                <RefreshCw className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+                                <RefreshCw className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                               )}
                               Shift {stalePostBirthByBreedingId.get(b.id)} Post-Birth Chore
                               {stalePostBirthByBreedingId.get(b.id) === 1 ? '' : 's'}
@@ -1603,7 +1603,7 @@ export function BreedingScreen({
                         <button
                           type="button"
                           onClick={() => openOutcomeModal(b)}
-                          className="min-h-[44px] sm:min-h-[38px] px-3.5 py-1.5 rounded-lg border border-[var(--barn-border)] text-xs font-medium hover:bg-[var(--barn-subtle)] whitespace-nowrap"
+                          className="min-h-[44px] sm:min-h-[38px] px-3.5 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
                         >
                           Log {speciesProfile.birthEventLabel} / Counts
                         </button>
@@ -1613,16 +1613,16 @@ export function BreedingScreen({
                             setBreedingCertPreview({ breeding: b, customNotes: '' })
                           }
                           title="Generate printable Breeding Certificate"
-                          className="min-h-[44px] sm:min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--barn-border)] text-xs font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+                          className="min-h-[44px] sm:min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
                         >
-                          <FileText className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+                          <FileText className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                           Breeding Cert
                         </button>
                         <button
                           type="button"
                           onClick={() => onDeleteBreeding(b.id)}
                           aria-label="Delete breeding record"
-                          className="min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] rounded-lg text-[var(--barn-muted)] hover:text-[var(--barn-danger)] hover:bg-[var(--barn-subtle)] flex items-center justify-center"
+                          className="min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -1639,7 +1639,7 @@ export function BreedingScreen({
               )}
             </div>
             {filteredBreedings.length > 0 && (
-              <div className="pt-2 border-t border-[var(--barn-border)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--barn-muted)]">
+              <div className="pt-2 border-t border-[var(--workspace-border)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--workspace-muted)]">
                 <span className="font-mono tabular-nums">
                   Showing {breedingVirtual.windowRange.startIndex + 1}–
                   {breedingVirtual.windowRange.endIndex + 1} of {filteredBreedings.length} pairings
@@ -1648,7 +1648,7 @@ export function BreedingScreen({
                   <button
                     type="button"
                     onClick={breedingVirtual.scrollToTop}
-                    className="min-h-[36px] px-3 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] text-xs font-medium hover:bg-[var(--barn-subtle)]"
+                    className="min-h-[36px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium hover:bg-[var(--workspace-subtle)]"
                   >
                     Back to Top
                   </button>
@@ -1674,9 +1674,9 @@ export function BreedingScreen({
         >
           <form
             onSubmit={submitOutcome}
-            className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden"
+            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden"
           >
-            <div className="flex items-start justify-between gap-3 px-6 py-4 border-b border-[var(--barn-border)] shrink-0">
+            <div className="flex items-start justify-between gap-3 px-6 py-4 border-b border-[var(--workspace-border)] shrink-0">
               <h3 className="font-display text-lg font-semibold">
                 Update {speciesProfile.birthEventLabel}: {editingRecord.damName} ×{' '}
                 {editingRecord.sireName}
@@ -1686,7 +1686,7 @@ export function BreedingScreen({
                 disabled={outcomeSubmitLock.isSubmitting}
                 onClick={closeOutcomeModal}
                 aria-label="Close Update Litter Outcome dialog"
-                className="min-h-[40px] min-w-[40px] rounded-lg hover:bg-[var(--barn-subtle)] flex items-center justify-center shrink-0 disabled:opacity-55"
+                className="min-h-[40px] min-w-[40px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0 disabled:opacity-55"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
               </button>
@@ -1698,7 +1698,7 @@ export function BreedingScreen({
               <div>
                 <label
                   htmlFor={`${baseId}-out-status`}
-                  className="block text-[var(--barn-muted)] mb-1"
+                  className="block text-[var(--workspace-muted)] mb-1"
                 >
                   Status
                 </label>
@@ -1716,7 +1716,7 @@ export function BreedingScreen({
                       );
                     }
                   }}
-                  className="w-full min-h-[40px] px-2.5 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[40px] px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 >
                   {BREEDING_STATUSES.map((st) => (
                     <option key={st} value={st}>
@@ -1728,7 +1728,7 @@ export function BreedingScreen({
               <div>
                 <label
                   htmlFor={`${baseId}-out-birth`}
-                  className="block text-[var(--barn-muted)] mb-1"
+                  className="block text-[var(--workspace-muted)] mb-1"
                 >
                   Actual {speciesProfile.birthEventLabel} Date
                 </label>
@@ -1737,18 +1737,18 @@ export function BreedingScreen({
                   type="date"
                   value={outBirthIso}
                   onChange={(e) => setOutBirthIso(e.target.value)}
-                  className="w-full min-h-[40px] px-2.5 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono"
+                  className="w-full min-h-[40px] px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
                 />
               </div>
             </div>
 
             {outcomeStalePostBirth.staleEntries.length > 0 && (
-              <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)]/50 text-xs cursor-pointer">
+              <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/50 text-xs cursor-pointer">
                 <input
                   type="checkbox"
                   checked={outShiftPostBirthTasks}
                   onChange={(e) => setOutShiftPostBirthTasks(e.target.checked)}
-                  className="mt-0.5 accent-[var(--barn-sage)]"
+                  className="mt-0.5 accent-[var(--workspace-sage)]"
                 />
                 <span>
                   <strong>
@@ -1764,7 +1764,7 @@ export function BreedingScreen({
             )}
 
             {outStatus === 'Missed' && outcomeMissedCleanupCount > 0 && (
-              <div className="p-3 rounded-xl bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)]/70 text-xs text-[var(--barn-ink)]">
+              <div className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)]/70 text-xs text-[var(--workspace-ink)]">
                 Saving as <strong>Missed</strong> will automatically clear{' '}
                 <strong className="font-mono">{outcomeMissedCleanupCount}</strong> pending
                 nestbox, {speciesProfile.birthEventLabel.toLowerCase()}, weaning, and rebreed
@@ -1776,7 +1776,7 @@ export function BreedingScreen({
               <div>
                 <label
                   htmlFor={`${baseId}-out-live`}
-                  className="block text-[var(--barn-muted)] mb-1"
+                  className="block text-[var(--workspace-muted)] mb-1"
                 >
                   Live Born
                 </label>
@@ -1786,13 +1786,13 @@ export function BreedingScreen({
                   min={0}
                   value={outLive}
                   onChange={(e) => setOutLive(e.target.value)}
-                  className="w-full min-h-[40px] px-2 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono tabular-nums"
+                  className="w-full min-h-[40px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
                 />
               </div>
               <div>
                 <label
                   htmlFor={`${baseId}-out-stillborn`}
-                  className="block text-[var(--barn-muted)] mb-1"
+                  className="block text-[var(--workspace-muted)] mb-1"
                 >
                   Stillborn
                 </label>
@@ -1802,13 +1802,13 @@ export function BreedingScreen({
                   min={0}
                   value={outStillborn}
                   onChange={(e) => setOutStillborn(e.target.value)}
-                  className="w-full min-h-[40px] px-2 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono tabular-nums"
+                  className="w-full min-h-[40px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
                 />
               </div>
               <div>
                 <label
                   htmlFor={`${baseId}-out-fostered`}
-                  className="block text-[var(--barn-muted)] mb-1"
+                  className="block text-[var(--workspace-muted)] mb-1"
                 >
                   Fostered +/-
                 </label>
@@ -1817,13 +1817,13 @@ export function BreedingScreen({
                   type="number"
                   value={outFostered}
                   onChange={(e) => setOutFostered(e.target.value)}
-                  className="w-full min-h-[40px] px-2 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono tabular-nums"
+                  className="w-full min-h-[40px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
                 />
               </div>
               <div>
                 <label
                   htmlFor={`${baseId}-out-weaned`}
-                  className="block text-[var(--barn-muted)] mb-1"
+                  className="block text-[var(--workspace-muted)] mb-1"
                 >
                   Weaned
                 </label>
@@ -1833,20 +1833,20 @@ export function BreedingScreen({
                   min={0}
                   value={outWeaned}
                   onChange={(e) => setOutWeaned(e.target.value)}
-                  className="w-full min-h-[40px] px-2 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono tabular-nums"
+                  className="w-full min-h-[40px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
                 />
               </div>
             </div>
 
-            <div className="p-3 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] space-y-2.5 text-xs">
-              <div className="font-semibold text-[var(--barn-ink)]">
+            <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5 text-xs">
+              <div className="font-semibold text-[var(--workspace-ink)]">
                 Ultrasound Confirmation (Optional)
               </div>
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
                   <label
                     htmlFor={`${baseId}-out-us-date`}
-                    className="block text-[var(--barn-muted)] mb-1"
+                    className="block text-[var(--workspace-muted)] mb-1"
                   >
                     Scan Date
                   </label>
@@ -1855,13 +1855,13 @@ export function BreedingScreen({
                     type="date"
                     value={outUltrasoundDateIso}
                     onChange={(e) => setOutUltrasoundDateIso(e.target.value)}
-                    className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] font-mono"
+                    className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor={`${baseId}-out-us-result`}
-                    className="block text-[var(--barn-muted)] mb-1"
+                    className="block text-[var(--workspace-muted)] mb-1"
                   >
                     Scan Result
                   </label>
@@ -1869,7 +1869,7 @@ export function BreedingScreen({
                     id={`${baseId}-out-us-result`}
                     value={outUltrasoundResult}
                     onChange={(e) => setOutUltrasoundResult(e.target.value as UltrasoundResult)}
-                    className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)]"
+                    className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
                   >
                     {ULTRASOUND_RESULTS.map((opt) => (
                       <option key={opt.value || 'none'} value={opt.value}>
@@ -1881,7 +1881,7 @@ export function BreedingScreen({
                 <div>
                   <label
                     htmlFor={`${baseId}-out-us-fetal`}
-                    className="block text-[var(--barn-muted)] mb-1"
+                    className="block text-[var(--workspace-muted)] mb-1"
                   >
                     Est. Fetal Count
                   </label>
@@ -1893,13 +1893,13 @@ export function BreedingScreen({
                     placeholder="Optional"
                     value={outUltrasoundFetalCount}
                     onChange={(e) => setOutUltrasoundFetalCount(e.target.value)}
-                    className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] font-mono tabular-nums"
+                    className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono tabular-nums"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor={`${baseId}-out-us-due`}
-                    className="block text-[var(--barn-muted)] mb-1"
+                    className="block text-[var(--workspace-muted)] mb-1"
                   >
                     Ultrasound Due Date Override
                   </label>
@@ -1908,7 +1908,7 @@ export function BreedingScreen({
                     type="date"
                     value={outUltrasoundProjectedDueIso}
                     onChange={(e) => setOutUltrasoundProjectedDueIso(e.target.value)}
-                    className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] font-mono"
+                    className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono"
                   />
                 </div>
               </div>
@@ -1918,7 +1918,7 @@ export function BreedingScreen({
               <div>
                 <label
                   htmlFor={`${baseId}-out-fee-dir`}
-                  className="block text-[var(--barn-muted)] mb-1"
+                  className="block text-[var(--workspace-muted)] mb-1"
                 >
                   Stud / Service Fee
                 </label>
@@ -1926,7 +1926,7 @@ export function BreedingScreen({
                   id={`${baseId}-out-fee-dir`}
                   value={outFeeDirection}
                   onChange={(e) => setOutFeeDirection(e.target.value as ServiceFeeDirection)}
-                  className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 >
                   <option value="none">No Service Fee</option>
                   <option value="earned">Earned (Stud Income)</option>
@@ -1937,7 +1937,7 @@ export function BreedingScreen({
                 <div>
                   <label
                     htmlFor={`${baseId}-out-fee-amount`}
-                    className="block text-[var(--barn-muted)] mb-1"
+                    className="block text-[var(--workspace-muted)] mb-1"
                   >
                     Amount ({resolvedCurrency})
                   </label>
@@ -1949,16 +1949,16 @@ export function BreedingScreen({
                     placeholder="0.00"
                     value={outFeeInput}
                     onChange={(e) => setOutFeeInput(e.target.value)}
-                    className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono tabular-nums"
+                    className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
                   />
                 </div>
               )}
             </div>
 
             {/* Litter Weight-Gain Milestones (3-week, 6-week, 8-week / Weaning) */}
-            <div className="p-3 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] space-y-2.5 text-xs">
+            <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="font-semibold text-[var(--barn-ink)]">
+                <div className="font-semibold text-[var(--workspace-ink)]">
                   Litter Weight-Gain Milestones ({weightInputMeta.shortUnit})
                 </div>
                 <div className="flex flex-wrap gap-1">
@@ -1983,7 +1983,7 @@ export function BreedingScreen({
                           },
                         ])
                       }
-                      className="min-h-[28px] px-2 py-0.5 rounded-md border border-[var(--barn-border)] bg-[var(--barn-surface)] text-[11px] hover:bg-[var(--barn-subtle)]"
+                      className="min-h-[28px] px-2 py-0.5 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] hover:bg-[var(--workspace-subtle)]"
                     >
                       +{preset.age}d
                     </button>
@@ -2003,7 +2003,7 @@ export function BreedingScreen({
                         },
                       ])
                     }
-                    className="min-h-[28px] px-2 py-0.5 rounded-md border border-[var(--barn-sage)]/60 bg-[var(--barn-sage-tint)] text-[11px] font-medium inline-flex items-center gap-0.5"
+                    className="min-h-[28px] px-2 py-0.5 rounded-md border border-[var(--workspace-sage)]/60 bg-[var(--workspace-sage-tint)] text-[11px] font-medium inline-flex items-center gap-0.5"
                   >
                     <Plus className="w-3 h-3" aria-hidden="true" />
                     Custom
@@ -2012,7 +2012,7 @@ export function BreedingScreen({
               </div>
 
               {outMilestones.length === 0 ? (
-                <p className="text-[11px] text-[var(--barn-muted)]">
+                <p className="text-[11px] text-[var(--workspace-muted)]">
                   Track litter totals at 21d, 42d, or 56d weaning to chart maternal milking &amp;
                   sire growth curves across seasons.
                 </p>
@@ -2033,7 +2033,7 @@ export function BreedingScreen({
                     return (
                       <div
                         key={row.id}
-                        className="p-2 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] space-y-1.5"
+                        className="p-2 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-1.5"
                       >
                         <div className="grid grid-cols-12 gap-1.5 items-center">
                           <input
@@ -2051,7 +2051,7 @@ export function BreedingScreen({
                                 )
                               );
                             }}
-                            className="col-span-2 min-h-[34px] px-2 py-1 rounded-md bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono tabular-nums"
+                            className="col-span-2 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
                           />
                           <input
                             type="text"
@@ -2064,7 +2064,7 @@ export function BreedingScreen({
                                 prev.map((m) => (m.id === row.id ? { ...m, label: val } : m))
                               );
                             }}
-                            className="col-span-4 min-h-[34px] px-2 py-1 rounded-md bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                            className="col-span-4 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                           />
                           <input
                             type="number"
@@ -2081,7 +2081,7 @@ export function BreedingScreen({
                                 )
                               );
                             }}
-                            className="col-span-2 min-h-[34px] px-2 py-1 rounded-md bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono tabular-nums"
+                            className="col-span-2 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
                           />
                           <input
                             type="number"
@@ -2098,7 +2098,7 @@ export function BreedingScreen({
                                 )
                               );
                             }}
-                            className="col-span-3 min-h-[34px] px-2 py-1 rounded-md bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono tabular-nums"
+                            className="col-span-3 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
                           />
                           <button
                             type="button"
@@ -2106,12 +2106,12 @@ export function BreedingScreen({
                               setOutMilestones((prev) => prev.filter((m) => m.id !== row.id))
                             }
                             aria-label={`Remove milestone ${idx + 1}`}
-                            className="col-span-1 min-h-[34px] flex items-center justify-center rounded-md text-[var(--barn-muted)] hover:text-[var(--barn-danger)]"
+                            className="col-span-1 min-h-[34px] flex items-center justify-center rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)]"
                           >
                             <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                           </button>
                         </div>
-                        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--barn-muted)]">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--workspace-muted)]">
                           <div className="flex items-center gap-2">
                             <button
                               type="button"
@@ -2127,7 +2127,7 @@ export function BreedingScreen({
                                   )
                                 )
                               }
-                              className="underline hover:text-[var(--barn-ink)]"
+                              className="underline hover:text-[var(--workspace-ink)]"
                             >
                               Input: {row.entryMode === 'total' ? 'Total Litter' : 'Avg per Offspring'}
                             </button>
@@ -2150,7 +2150,7 @@ export function BreedingScreen({
               <div>
                 <label
                   htmlFor={`${baseId}-out-register-count`}
-                  className="block text-[var(--barn-muted)] mb-1"
+                  className="block text-[var(--workspace-muted)] mb-1"
                 >
                   Auto-Create Junior {speciesProfile.offspringLabel} Records in Herd (0 – 16)
                 </label>
@@ -2161,13 +2161,13 @@ export function BreedingScreen({
                   max={16}
                   value={outRegisterCount}
                   onChange={(e) => syncOffspringDraftCount(e.target.value)}
-                  className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono tabular-nums"
+                  className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
                 />
               </div>
 
               {outOffspringDrafts.length > 0 && (
-                <div className="p-3 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] space-y-2.5">
-                  <div className="font-semibold text-[var(--barn-ink)]">
+                <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5">
+                  <div className="font-semibold text-[var(--workspace-ink)]">
                     Review {speciesProfile.offspringLabel} Names, {idLabels.shortLabel}s &amp; Sex
                   </div>
                   <div className="space-y-2 max-h-56 overflow-y-auto pr-0.5">
@@ -2178,8 +2178,8 @@ export function BreedingScreen({
                           key={idx}
                           className={`grid grid-cols-1 sm:grid-cols-12 gap-1.5 items-center p-2 rounded-lg border ${
                             rowConflict
-                              ? 'bg-[var(--barn-terracotta-tint)]/70 border-[var(--barn-terracotta)]'
-                              : 'bg-[var(--barn-surface)] border-[var(--barn-border)]'
+                              ? 'bg-[var(--workspace-terracotta-tint)]/70 border-[var(--workspace-terracotta)]'
+                              : 'bg-[var(--workspace-surface)] border-[var(--workspace-border)]'
                           }`}
                         >
                           <input
@@ -2193,7 +2193,7 @@ export function BreedingScreen({
                                 prev.map((r, rIdx) => (rIdx === idx ? { ...r, name: val } : r))
                               );
                             }}
-                            className="sm:col-span-5 min-h-[34px] px-2 py-1 rounded-md bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                            className="sm:col-span-5 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                           />
                           <input
                             type="text"
@@ -2207,10 +2207,10 @@ export function BreedingScreen({
                                 prev.map((r, rIdx) => (rIdx === idx ? { ...r, tattoo: val } : r))
                               );
                             }}
-                            className={`sm:col-span-4 min-h-[34px] px-2 py-1 rounded-md bg-[var(--barn-canvas)] border font-mono text-xs ${
+                            className={`sm:col-span-4 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-canvas)] border font-mono text-xs ${
                               rowConflict
-                                ? 'border-[var(--barn-terracotta)]'
-                                : 'border-[var(--barn-border)]'
+                                ? 'border-[var(--workspace-terracotta)]'
+                                : 'border-[var(--workspace-border)]'
                             }`}
                           />
                           <select
@@ -2223,7 +2223,7 @@ export function BreedingScreen({
                                 prev.map((r, rIdx) => (rIdx === idx ? { ...r, sex: val } : r))
                               );
                             }}
-                            className="sm:col-span-3 min-h-[34px] px-2 py-1 rounded-md bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                            className="sm:col-span-3 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                           >
                             <option value="Female">
                               {formatSexForSpecies('Female', speciesProfile)}
@@ -2241,19 +2241,19 @@ export function BreedingScreen({
                   {hasLitterTattooConflict && (
                     <div
                       role="alert"
-                      className="p-3 rounded-xl bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] space-y-2"
+                      className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] space-y-2"
                     >
                       <div className="flex items-start gap-2">
                         <AlertTriangle
-                          className="w-4 h-4 text-[var(--barn-terracotta)] shrink-0 mt-0.5"
+                          className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
                           aria-hidden="true"
                         />
                         <div className="space-y-1 text-[11px]">
-                          <div className="font-semibold text-[var(--barn-ink)]">
+                          <div className="font-semibold text-[var(--workspace-ink)]">
                             Duplicate {idLabels.shortLabel} detected for same sex within{' '}
                             {speciesProfile.name}
                           </div>
-                          <ul className="list-disc pl-4 space-y-0.5 text-[var(--barn-muted)]">
+                          <ul className="list-disc pl-4 space-y-0.5 text-[var(--workspace-muted)]">
                             {litterTattooConflicts.map((c) => {
                               const existingNames = c.existingMatches
                                 .map((m) => `${m.name} (${m.tattoo})`)
@@ -2262,7 +2262,7 @@ export function BreedingScreen({
                               return (
                                 <li key={c.rowIndex}>
                                   Row #{c.rowIndex + 1} (
-                                  <span className="font-mono font-semibold text-[var(--barn-ink)]">
+                                  <span className="font-mono font-semibold text-[var(--workspace-ink)]">
                                     {c.tattoo}
                                   </span>
                                   , {formatSexForSpecies(c.sex, speciesProfile)}):
@@ -2279,7 +2279,7 @@ export function BreedingScreen({
                       <div className="space-y-1 pt-1">
                         <label
                           htmlFor={`${baseId}-litter-override`}
-                          className="block text-[11px] font-medium text-[var(--barn-ink)]"
+                          className="block text-[11px] font-medium text-[var(--workspace-ink)]"
                         >
                           Type <span className="font-mono font-bold">override</span> to allow
                           duplicate {idLabels.shortLabel}(s), or change the IDs above:
@@ -2293,7 +2293,7 @@ export function BreedingScreen({
                             setOutConflictError(null);
                           }}
                           placeholder="Type override to confirm"
-                          className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] font-mono text-xs"
+                          className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-xs"
                         />
                       </div>
                     </div>
@@ -2302,7 +2302,7 @@ export function BreedingScreen({
                   {outConflictError && (
                     <div
                       role="alert"
-                      className="text-[11px] font-semibold text-[var(--barn-danger)]"
+                      className="text-[11px] font-semibold text-[var(--workspace-danger)]"
                     >
                       {outConflictError}
                     </div>
@@ -2317,7 +2317,7 @@ export function BreedingScreen({
               placeholder="Litter notes (fostering details, nest quality, weights)"
               value={outNotes}
               onChange={(e) => setOutNotes(e.target.value)}
-              className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+              className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
             />
 
             <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
@@ -2327,9 +2327,9 @@ export function BreedingScreen({
                   onClick={() =>
                     setBreedingCertPreview({ breeding: editingRecord, customNotes: outNotes })
                   }
-                  className="min-h-[40px] px-3.5 py-2 rounded-lg border border-[var(--barn-border)] text-xs font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1.5"
+                  className="min-h-[40px] px-3.5 py-2 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5"
                 >
-                  <FileText className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+                  <FileText className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                   Breeding Cert
                 </button>
               ) : (
@@ -2340,7 +2340,7 @@ export function BreedingScreen({
                   type="button"
                   disabled={outcomeSubmitLock.isSubmitting}
                   onClick={closeOutcomeModal}
-                  className="min-h-[40px] px-4 py-2 rounded-lg border border-[var(--barn-border)] text-xs font-medium disabled:opacity-55"
+                  className="min-h-[40px] px-4 py-2 rounded-lg border border-[var(--workspace-border)] text-xs font-medium disabled:opacity-55"
                 >
                   Cancel
                 </button>
@@ -2348,7 +2348,7 @@ export function BreedingScreen({
                   type="submit"
                   disabled={outcomeSubmitLock.isSubmitting}
                   aria-busy={outcomeSubmitLock.isSubmitting}
-                  className="min-h-[40px] px-5 py-2 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold disabled:opacity-60 inline-flex items-center justify-center gap-1.5"
+                  className="min-h-[40px] px-5 py-2 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60 inline-flex items-center justify-center gap-1.5"
                 >
                   {outcomeSubmitLock.isSubmitting && (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
@@ -2386,7 +2386,7 @@ export function BreedingScreen({
           )}
           extraToolbarContent={
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[11px] font-medium text-[var(--barn-muted)]">
+              <span className="text-[11px] font-medium text-[var(--workspace-muted)]">
                 Certificate Note:
               </span>
               <input
@@ -2399,7 +2399,7 @@ export function BreedingScreen({
                 }
                 placeholder="Optional stud service / pedigree note for recipient..."
                 aria-label="Optional breeding certificate note"
-                className="flex-1 min-w-[240px] min-h-[30px] px-2.5 py-0.5 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs"
+                className="flex-1 min-w-[240px] min-h-[30px] px-2.5 py-0.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
               />
             </div>
           }

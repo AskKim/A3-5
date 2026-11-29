@@ -8,11 +8,11 @@
  * Reusable Color-Coded Allele Provenance Renderer & Legend.
  *
  * Visually distinguishes each allele's provenance using theme-aware tokens:
- * - Sire-inherited: Slate (`--barn-slate`)
- * - Dam-inherited: Terracotta (`--barn-terracotta`)
- * - Inferred from offspring: Sage (`--barn-sage`, dotted underline)
- * - Manually entered: Ink (`--barn-ink`)
- * - Unverified slot (`_`): Muted (`--barn-muted`)
+ * - Sire-inherited: Slate (`--workspace-slate`)
+ * - Dam-inherited: Terracotta (`--workspace-terracotta`)
+ * - Inferred from offspring: Sage (`--workspace-sage`, dotted underline)
+ * - Manually entered: Ink (`--workspace-ink`)
+ * - Unverified slot (`_`): Muted (`--workspace-muted`)
  */
 
 import React from 'react';
@@ -23,12 +23,12 @@ import {
 } from '../domain/geneticsEngine';
 
 const SOURCE_CLASS_MAP: Record<AlleleProvenanceSource, string> = {
-  sire: 'text-[var(--barn-slate)] font-semibold',
-  dam: 'text-[var(--barn-terracotta)] font-semibold',
+  sire: 'text-[var(--workspace-slate)] font-semibold',
+  dam: 'text-[var(--workspace-terracotta)] font-semibold',
   offspring:
-    'text-[var(--barn-sage)] font-semibold underline decoration-dotted underline-offset-2',
-  manual: 'text-[var(--barn-ink)]',
-  unknown: 'text-[var(--barn-muted)]',
+    'text-[var(--workspace-sage)] font-semibold underline decoration-dotted underline-offset-2',
+  manual: 'text-[var(--workspace-ink)]',
+  unknown: 'text-[var(--workspace-muted)]',
 };
 
 const SOURCE_SHORT_LABEL: Record<AlleleProvenanceSource, string> = {
@@ -53,38 +53,38 @@ export function AlleleProvenanceLegend({
       aria-label="Allele provenance color key"
       className={`flex flex-wrap items-center gap-x-2.5 gap-y-1 ${
         compact ? 'text-[10px]' : 'text-[11px]'
-      } text-[var(--barn-muted)] ${className}`.trim()}
+      } text-[var(--workspace-muted)] ${className}`.trim()}
     >
-      <span className="font-medium text-[var(--barn-muted)]">Alleles:</span>
+      <span className="font-medium text-[var(--workspace-muted)]">Alleles:</span>
       <span className="inline-flex items-center gap-1">
         <span
           aria-hidden="true"
-          className="w-2 h-2 rounded-full bg-[var(--barn-slate)] shrink-0"
+          className="w-2 h-2 rounded-full bg-[var(--workspace-slate)] shrink-0"
         />
-        <span className="text-[var(--barn-slate)] font-semibold">Sire</span>
+        <span className="text-[var(--workspace-slate)] font-semibold">Sire</span>
       </span>
       <span className="inline-flex items-center gap-1">
         <span
           aria-hidden="true"
-          className="w-2 h-2 rounded-full bg-[var(--barn-terracotta)] shrink-0"
+          className="w-2 h-2 rounded-full bg-[var(--workspace-terracotta)] shrink-0"
         />
-        <span className="text-[var(--barn-terracotta)] font-semibold">Dam</span>
+        <span className="text-[var(--workspace-terracotta)] font-semibold">Dam</span>
       </span>
       <span className="inline-flex items-center gap-1">
         <span
           aria-hidden="true"
-          className="w-2 h-2 rounded-full bg-[var(--barn-sage)] shrink-0"
+          className="w-2 h-2 rounded-full bg-[var(--workspace-sage)] shrink-0"
         />
-        <span className="text-[var(--barn-sage)] font-semibold underline decoration-dotted underline-offset-2">
+        <span className="text-[var(--workspace-sage)] font-semibold underline decoration-dotted underline-offset-2">
           Offspring
         </span>
       </span>
       <span className="inline-flex items-center gap-1">
         <span
           aria-hidden="true"
-          className="w-2 h-2 rounded-full bg-[var(--barn-ink)] shrink-0"
+          className="w-2 h-2 rounded-full bg-[var(--workspace-ink)] shrink-0"
         />
-        <span className="text-[var(--barn-ink)] font-medium">Manual</span>
+        <span className="text-[var(--workspace-ink)] font-medium">Manual</span>
       </span>
     </div>
   );

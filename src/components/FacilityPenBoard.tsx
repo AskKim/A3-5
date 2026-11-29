@@ -350,12 +350,12 @@ export function FacilityPenBoard({
       pendingCageAssignConfirm?.cageId === cage.id ? pendingCageAssignConfirm : null;
 
     const accentBorder = occupancy.isOverCapacity
-      ? 'border-l-[var(--barn-danger)]'
+      ? 'border-l-[var(--workspace-danger)]'
       : occupancy.isAtCapacity
-        ? 'border-l-[var(--barn-terracotta)]'
+        ? 'border-l-[var(--workspace-terracotta)]'
         : occupancy.occupantCount > 0
-          ? 'border-l-[var(--barn-sage)]'
-          : 'border-l-[var(--barn-border)]';
+          ? 'border-l-[var(--workspace-sage)]'
+          : 'border-l-[var(--workspace-border)]';
 
     return (
       <article
@@ -363,27 +363,27 @@ export function FacilityPenBoard({
         id={`facility-pen-${cage.id}`}
         className={`rounded-xl border border-l-4 ${accentBorder} ${
           isHighlighted
-            ? 'border-[var(--barn-sage)] ring-2 ring-[var(--barn-sage)]/40 bg-[var(--barn-sage-tint)]/35'
-            : 'border-[var(--barn-border)] bg-[var(--barn-canvas)]'
+            ? 'border-[var(--workspace-sage)] ring-2 ring-[var(--workspace-sage)]/40 bg-[var(--workspace-sage-tint)]/35'
+            : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)]'
         } p-3 space-y-2 text-xs transition-colors`}
       >
         {/* Top Row: Pen label, unit type, capacity, actions */}
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 flex-1 space-y-0.5">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="font-mono font-semibold text-sm text-[var(--barn-ink)]">
+              <span className="font-mono font-semibold text-sm text-[var(--workspace-ink)]">
                 {cage.label}
               </span>
-              <span className="px-1.5 py-0.5 rounded bg-[var(--barn-surface)] border border-[var(--barn-border)] text-[10px] font-medium text-[var(--barn-muted)]">
+              <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[10px] font-medium text-[var(--workspace-muted)]">
                 {formatHousingUnitTypeLabel(unitType)}
               </span>
               <span
                 className={`font-mono tabular-nums inline-flex items-center gap-1 ${
                   occupancy.isOverCapacity
-                    ? 'font-semibold text-[var(--barn-danger)]'
+                    ? 'font-semibold text-[var(--workspace-danger)]'
                     : occupancy.isAtCapacity
-                      ? 'font-semibold text-[var(--barn-terracotta)]'
-                      : 'text-[var(--barn-muted)]'
+                      ? 'font-semibold text-[var(--workspace-terracotta)]'
+                      : 'text-[var(--workspace-muted)]'
                 }`}
               >
                 {occupancy.isOverCapacity && (
@@ -394,7 +394,7 @@ export function FacilityPenBoard({
             </div>
 
             {isHighlighted && onClearHighlightedCage && (
-              <div className="flex items-center gap-2 text-[11px] text-[var(--barn-sage)] font-medium">
+              <div className="flex items-center gap-2 text-[11px] text-[var(--workspace-sage)] font-medium">
                 <span>Opened via scanned pen link</span>
                 <button
                   type="button"
@@ -419,7 +419,7 @@ export function FacilityPenBoard({
                 }
                 aria-label={`Print QR cage cards for ${cage.label}`}
                 title={`Print QR cage card${occupancy.occupants.length === 1 ? '' : 's'} for ${cage.label}`}
-                className="min-h-[32px] min-w-[32px] rounded-lg text-[var(--barn-muted)] hover:text-[var(--barn-sage)] hover:bg-[var(--barn-subtle)] flex items-center justify-center"
+                className="min-h-[32px] min-w-[32px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
               >
                 <QrCode className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
@@ -437,7 +437,7 @@ export function FacilityPenBoard({
               }}
               aria-label={`Edit ${cage.label} pen details`}
               title="Edit pen, feedlot & maintenance"
-              className="min-h-[32px] min-w-[32px] rounded-lg text-[var(--barn-muted)] hover:text-[var(--barn-ink)] hover:bg-[var(--barn-subtle)] flex items-center justify-center"
+              className="min-h-[32px] min-w-[32px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
             >
               <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
@@ -455,7 +455,7 @@ export function FacilityPenBoard({
               }}
               aria-label={`Remove location ${cage.label}`}
               title={`Remove ${cage.label}`}
-              className="min-h-[32px] min-w-[32px] rounded-lg text-[var(--barn-muted)] hover:text-[var(--barn-danger)] hover:bg-[var(--barn-subtle)] flex items-center justify-center"
+              className="min-h-[32px] min-w-[32px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
             >
               <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
@@ -470,16 +470,16 @@ export function FacilityPenBoard({
               return (
                 <span
                   key={occ.id}
-                  className="inline-flex items-center gap-1 rounded-md border border-[var(--barn-border)] bg-[var(--barn-surface)] px-2 py-0.5"
+                  className="inline-flex items-center gap-1 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-2 py-0.5"
                 >
                   <button
                     type="button"
                     onClick={() => onOpenAnimal(occ.id)}
-                    className="font-medium hover:text-[var(--barn-sage)] hover:underline text-left"
+                    className="font-medium hover:text-[var(--workspace-sage)] hover:underline text-left"
                   >
                     {occ.name}
                     {occ.tattoo ? (
-                      <span className="font-mono text-[10.5px] text-[var(--barn-muted)] ml-1">
+                      <span className="font-mono text-[10.5px] text-[var(--workspace-muted)] ml-1">
                         ({occ.tattoo})
                       </span>
                     ) : null}
@@ -491,7 +491,7 @@ export function FacilityPenBoard({
                       onClick={() => void handleUnassign(cage.id, occ.id)}
                       aria-label={`Remove ${occ.name} from ${cage.label}`}
                       title={`Remove ${occ.name} from ${cage.label}`}
-                      className="min-h-[20px] min-w-[20px] rounded text-[var(--barn-muted)] hover:text-[var(--barn-danger)] hover:bg-[var(--barn-subtle)] inline-flex items-center justify-center disabled:opacity-45"
+                      className="min-h-[20px] min-w-[20px] rounded text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center disabled:opacity-45"
                     >
                       <X className="w-3 h-3" aria-hidden="true" />
                     </button>
@@ -501,7 +501,7 @@ export function FacilityPenBoard({
             })}
           </div>
         ) : (
-          <div className="text-[11px] text-[var(--barn-muted)] italic">Open / Unassigned</div>
+          <div className="text-[11px] text-[var(--workspace-muted)] italic">Open / Unassigned</div>
         )}
 
         {/* Feedlot Inventory Link */}
@@ -509,21 +509,21 @@ export function FacilityPenBoard({
           <div
             className={`rounded-lg border px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] ${
               feed.isLowStock
-                ? 'border-[var(--barn-terracotta)] bg-[var(--barn-terracotta-tint)]/60'
-                : 'border-[var(--barn-border)] bg-[var(--barn-surface)]'
+                ? 'border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)]/60'
+                : 'border-[var(--workspace-border)] bg-[var(--workspace-surface)]'
             }`}
           >
             <div className="min-w-0 flex-1 space-y-0.5">
-              <div className="flex items-center gap-1.5 font-medium text-[var(--barn-ink)]">
-                <Package className="w-3.5 h-3.5 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+              <div className="flex items-center gap-1.5 font-medium text-[var(--workspace-ink)]">
+                <Package className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
                 <span className="truncate">{feed.feedLotName || 'Linked Feed'}</span>
                 {feed.isLowStock && (
-                  <span className="font-semibold text-[var(--barn-danger)] shrink-0">
+                  <span className="font-semibold text-[var(--workspace-danger)] shrink-0">
                     {feed.isDepleted ? 'Out of stock' : 'Low stock'}
                   </span>
                 )}
               </div>
-              <div className="text-[10.5px] text-[var(--barn-muted)] flex flex-wrap gap-x-2">
+              <div className="text-[10.5px] text-[var(--workspace-muted)] flex flex-wrap gap-x-2">
                 {(feed.stockRemaining > 0 || feed.lowThreshold > 0) && (
                   <span className="font-mono tabular-nums">{feed.stockSummaryLabel}</span>
                 )}
@@ -537,7 +537,7 @@ export function FacilityPenBoard({
                   disabled={actionLock.isKeyLocked(`feed:${cage.id}`) || feed.stockRemaining <= 0}
                   onClick={() => void handleAdjustFeedStock(cage, -1)}
                   aria-label={`Decrease feed stock for ${cage.label}`}
-                  className="min-h-[26px] min-w-[26px] rounded border border-[var(--barn-border)] bg-[var(--barn-canvas)] font-mono font-semibold hover:bg-[var(--barn-subtle)] disabled:opacity-40"
+                  className="min-h-[26px] min-w-[26px] rounded border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] font-mono font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-40"
                 >
                   −1
                 </button>
@@ -546,7 +546,7 @@ export function FacilityPenBoard({
                   disabled={actionLock.isKeyLocked(`feed:${cage.id}`)}
                   onClick={() => void handleAdjustFeedStock(cage, 1)}
                   aria-label={`Increase feed stock for ${cage.label}`}
-                  className="min-h-[26px] min-w-[26px] rounded border border-[var(--barn-border)] bg-[var(--barn-canvas)] font-mono font-semibold hover:bg-[var(--barn-subtle)] disabled:opacity-40"
+                  className="min-h-[26px] min-w-[26px] rounded border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] font-mono font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-40"
                 >
                   +1
                 </button>
@@ -560,24 +560,24 @@ export function FacilityPenBoard({
           <div
             className={`rounded-lg border px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] ${
               maintenance.state === 'overdue'
-                ? 'border-[var(--barn-danger)] bg-[var(--barn-terracotta-tint)]/75'
+                ? 'border-[var(--workspace-danger)] bg-[var(--workspace-terracotta-tint)]/75'
                 : maintenance.state === 'due_today' || maintenance.state === 'unlogged'
-                  ? 'border-[var(--barn-terracotta)] bg-[var(--barn-terracotta-tint)]/45'
-                  : 'border-[var(--barn-border)] bg-[var(--barn-surface)]'
+                  ? 'border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)]/45'
+                  : 'border-[var(--workspace-border)] bg-[var(--workspace-surface)]'
             }`}
           >
             <div className="min-w-0 flex-1 space-y-0.5">
-              <div className="flex items-center gap-1.5 font-medium text-[var(--barn-ink)]">
-                <Wrench className="w-3.5 h-3.5 text-[var(--barn-muted)] shrink-0" aria-hidden="true" />
+              <div className="flex items-center gap-1.5 font-medium text-[var(--workspace-ink)]">
+                <Wrench className="w-3.5 h-3.5 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
                 <span className="truncate">{maintenance.taskLabel}</span>
               </div>
               <div
                 className={`text-[10.5px] font-mono tabular-nums ${
                   maintenance.state === 'overdue'
-                    ? 'text-[var(--barn-danger)] font-semibold'
+                    ? 'text-[var(--workspace-danger)] font-semibold'
                     : maintenance.needsAttention
-                      ? 'text-[var(--barn-terracotta)] font-semibold'
-                      : 'text-[var(--barn-muted)]'
+                      ? 'text-[var(--workspace-terracotta)] font-semibold'
+                      : 'text-[var(--workspace-muted)]'
                 }`}
               >
                 {maintenance.statusText}
@@ -587,7 +587,7 @@ export function FacilityPenBoard({
               type="button"
               disabled={actionLock.isKeyLocked(`maint:${cage.id}`)}
               onClick={() => void handleLogMaintenanceDone(cage)}
-              className="min-h-[28px] px-2.5 py-1 rounded-md bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-[11px] font-semibold inline-flex items-center gap-1 hover:opacity-95 disabled:opacity-55 shrink-0"
+              className="min-h-[28px] px-2.5 py-1 rounded-md bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold inline-flex items-center gap-1 hover:opacity-95 disabled:opacity-55 shrink-0"
             >
               <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
               Log Done
@@ -597,8 +597,8 @@ export function FacilityPenBoard({
 
         {/* Open Linked Tasks Summary */}
         {openLinkedTasks.length > 0 && (
-          <div className="text-[11px] text-[var(--barn-muted)] flex items-center gap-1.5">
-            <span className="font-mono font-semibold text-[var(--barn-ink)]">
+          <div className="text-[11px] text-[var(--workspace-muted)] flex items-center gap-1.5">
+            <span className="font-mono font-semibold text-[var(--workspace-ink)]">
               {openLinkedTasks.length} open task{openLinkedTasks.length === 1 ? '' : 's'}:
             </span>
             <span className="truncate">{openLinkedTasks[0].title}</span>
@@ -607,30 +607,30 @@ export function FacilityPenBoard({
 
         {/* Inline Pen / Feedlot / Maintenance Editor */}
         {isEditing && editDraft && (
-          <div className="p-2.5 rounded-xl bg-[var(--barn-surface)] border border-[var(--barn-border)] space-y-2.5">
+          <div className="p-2.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-2.5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <label className="space-y-0.5">
-                <span className="text-[10.5px] text-[var(--barn-muted)]">Label *</span>
+                <span className="text-[10.5px] text-[var(--workspace-muted)]">Label *</span>
                 <input
                   type="text"
                   value={editDraft.label}
                   onChange={(e) => setEditDraft({ ...editDraft, label: e.target.value })}
                   placeholder="Hutch R-09"
-                  className="w-full min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs font-mono"
+                  className="w-full min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono"
                 />
               </label>
               <label className="space-y-0.5">
-                <span className="text-[10.5px] text-[var(--barn-muted)]">Barn Section / Row</span>
+                <span className="text-[10.5px] text-[var(--workspace-muted)]">Barn Section / Row</span>
                 <input
                   type="text"
                   value={editDraft.section}
                   onChange={(e) => setEditDraft({ ...editDraft, section: e.target.value })}
                   placeholder="Row A / North Pasture"
-                  className="w-full min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                  className="w-full min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                 />
               </label>
               <label className="space-y-0.5">
-                <span className="text-[10.5px] text-[var(--barn-muted)]">Housing Type</span>
+                <span className="text-[10.5px] text-[var(--workspace-muted)]">Housing Type</span>
                 <select
                   value={editDraft.unitType}
                   onChange={(e) =>
@@ -639,7 +639,7 @@ export function FacilityPenBoard({
                       unitType: e.target.value as HousingUnitType | '',
                     })
                   }
-                  className="w-full min-h-[34px] px-2 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                  className="w-full min-h-[34px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                 >
                   <option value="">Auto-detect</option>
                   {HOUSING_UNIT_TYPES.map((opt) => (
@@ -650,20 +650,20 @@ export function FacilityPenBoard({
                 </select>
               </label>
               <label className="space-y-0.5">
-                <span className="text-[10.5px] text-[var(--barn-muted)]">Capacity</span>
+                <span className="text-[10.5px] text-[var(--workspace-muted)]">Capacity</span>
                 <input
                   type="number"
                   min={1}
                   max={999}
                   value={editDraft.capacity}
                   onChange={(e) => setEditDraft({ ...editDraft, capacity: e.target.value })}
-                  className="w-full min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs font-mono tabular-nums"
+                  className="w-full min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono tabular-nums"
                 />
               </label>
             </div>
 
-            <div className="pt-1.5 border-t border-[var(--barn-border)] space-y-2">
-              <div className="text-[11px] font-semibold text-[var(--barn-ink)]">
+            <div className="pt-1.5 border-t border-[var(--workspace-border)] space-y-2">
+              <div className="text-[11px] font-semibold text-[var(--workspace-ink)]">
                 Feedlot Inventory Link (Optional)
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -677,7 +677,7 @@ export function FacilityPenBoard({
                     value={editDraft.feedLotName}
                     onChange={(e) => setEditDraft({ ...editDraft, feedLotName: e.target.value })}
                     placeholder="Feed lot (e.g. 18% Show Pellet - Bin A)"
-                    className="w-full min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                    className="w-full min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                   />
                   {feedBatches.length > 0 && (
                     <datalist id={`facility-feed-lot-list-${cage.id}`}>
@@ -698,7 +698,7 @@ export function FacilityPenBoard({
                     setEditDraft({ ...editDraft, dailyRationNote: e.target.value })
                   }
                   placeholder="Daily ration (e.g. 6 oz/day)"
-                  className="w-full min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                  className="w-full min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                 />
               </div>
               <div className="grid grid-cols-3 gap-2">
@@ -712,7 +712,7 @@ export function FacilityPenBoard({
                     setEditDraft({ ...editDraft, feedStockRemaining: e.target.value })
                   }
                   placeholder="Stock qty"
-                  className="min-h-[34px] px-2 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs font-mono tabular-nums"
+                  className="min-h-[34px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono tabular-nums"
                 />
                 <input
                   type="text"
@@ -720,7 +720,7 @@ export function FacilityPenBoard({
                   value={editDraft.feedStockUnit}
                   onChange={(e) => setEditDraft({ ...editDraft, feedStockUnit: e.target.value })}
                   placeholder="Unit (lbs/bags)"
-                  className="min-h-[34px] px-2 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                  className="min-h-[34px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                 />
                 <input
                   type="number"
@@ -732,13 +732,13 @@ export function FacilityPenBoard({
                     setEditDraft({ ...editDraft, feedLowThreshold: e.target.value })
                   }
                   placeholder="Low alert ≤"
-                  className="min-h-[34px] px-2 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs font-mono tabular-nums"
+                  className="min-h-[34px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono tabular-nums"
                 />
               </div>
             </div>
 
-            <div className="pt-1.5 border-t border-[var(--barn-border)] space-y-2">
-              <div className="text-[11px] font-semibold text-[var(--barn-ink)]">
+            <div className="pt-1.5 border-t border-[var(--workspace-border)] space-y-2">
+              <div className="text-[11px] font-semibold text-[var(--workspace-ink)]">
                 Recurring Maintenance Schedule (Optional)
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -750,7 +750,7 @@ export function FacilityPenBoard({
                     setEditDraft({ ...editDraft, maintenanceTaskLabel: e.target.value })
                   }
                   placeholder="Sanitize tray & waterer"
-                  className="sm:col-span-2 min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                  className="sm:col-span-2 min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                 />
                 <input
                   type="number"
@@ -762,10 +762,10 @@ export function FacilityPenBoard({
                     setEditDraft({ ...editDraft, maintenanceIntervalDays: e.target.value })
                   }
                   placeholder="Every N days"
-                  className="min-h-[34px] px-2 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs font-mono tabular-nums"
+                  className="min-h-[34px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono tabular-nums"
                 />
               </div>
-              <label className="flex items-center gap-2 text-[11px] text-[var(--barn-muted)]">
+              <label className="flex items-center gap-2 text-[11px] text-[var(--workspace-muted)]">
                 <span>Last done:</span>
                 <input
                   type="date"
@@ -773,7 +773,7 @@ export function FacilityPenBoard({
                   onChange={(e) =>
                     setEditDraft({ ...editDraft, lastMaintenanceDateIso: e.target.value })
                   }
-                  className="min-h-[32px] px-2 py-0.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs font-mono text-[var(--barn-ink)]"
+                  className="min-h-[32px] px-2 py-0.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono text-[var(--workspace-ink)]"
                 />
               </label>
             </div>
@@ -786,7 +786,7 @@ export function FacilityPenBoard({
                   setEditingCageId(null);
                   setEditDraft(null);
                 }}
-                className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] text-xs"
+                className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs"
               >
                 Cancel
               </button>
@@ -794,7 +794,7 @@ export function FacilityPenBoard({
                 type="button"
                 disabled={actionLock.isKeyLocked(`edit:${cage.id}`) || !editDraft.label.trim()}
                 onClick={() => void handleSaveEditedCage(cage)}
-                className="min-h-[32px] px-3 py-1 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-55"
+                className="min-h-[32px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-55"
               >
                 <Check className="w-3.5 h-3.5" aria-hidden="true" />
                 {actionLock.isKeyLocked(`edit:${cage.id}`) ? 'Saving...' : 'Save Pen'}
@@ -807,7 +807,7 @@ export function FacilityPenBoard({
         {onAssignAnimalToCage && candidateAnimals.length > 0 && (
           <div className="relative">
             <UserPlus
-              className="w-3.5 h-3.5 text-[var(--barn-muted)] pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2"
+              className="w-3.5 h-3.5 text-[var(--workspace-muted)] pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2"
               aria-hidden="true"
             />
             <select
@@ -820,7 +820,7 @@ export function FacilityPenBoard({
                   void handleQuickAssign(cage, picked);
                 }
               }}
-              className="w-full min-h-[32px] pl-8 pr-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-[11px] text-[var(--barn-ink)] disabled:opacity-55"
+              className="w-full min-h-[32px] pl-8 pr-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[11px] text-[var(--workspace-ink)] disabled:opacity-55"
             >
               <option value="">
                 {actionLock.isKeyLocked(`assign:${cage.id}`)
@@ -855,26 +855,26 @@ export function FacilityPenBoard({
         {pendingConfirm && (
           <div
             role="alert"
-            className="rounded-lg border border-[var(--barn-danger)] bg-[var(--barn-terracotta-tint)] px-2.5 py-2 space-y-1.5 text-[11px]"
+            className="rounded-lg border border-[var(--workspace-danger)] bg-[var(--workspace-terracotta-tint)] px-2.5 py-2 space-y-1.5 text-[11px]"
           >
-            <div className="font-semibold text-[var(--barn-danger)] flex items-center gap-1.5">
+            <div className="font-semibold text-[var(--workspace-danger)] flex items-center gap-1.5">
               <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>{pendingConfirm.warning.headline}</span>
             </div>
-            <p className="text-[var(--barn-ink)]">{pendingConfirm.warning.detail}</p>
+            <p className="text-[var(--workspace-ink)]">{pendingConfirm.warning.detail}</p>
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 disabled={actionLock.isKeyLocked(`assign:${cage.id}`)}
                 onClick={() => void handleConfirmOverCapacityAssign()}
-                className="min-h-[28px] px-2.5 py-1 rounded-md bg-[var(--barn-danger)] text-white font-semibold disabled:opacity-55"
+                className="min-h-[28px] px-2.5 py-1 rounded-md bg-[var(--workspace-danger)] text-white font-semibold disabled:opacity-55"
               >
                 Assign Anyway
               </button>
               <button
                 type="button"
                 onClick={() => setPendingCageAssignConfirm(null)}
-                className="min-h-[28px] px-2.5 py-1 rounded-md border border-[var(--barn-border)] bg-[var(--barn-surface)]"
+                className="min-h-[28px] px-2.5 py-1 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-surface)]"
               >
                 Cancel
               </button>
@@ -927,10 +927,10 @@ export function FacilityPenBoard({
                 onClick={() => setFilter(item.id)}
                 className={`min-h-[30px] px-2.5 py-1 rounded-lg border text-[11px] font-medium inline-flex items-center gap-1 transition-colors ${
                   active
-                    ? 'bg-[var(--barn-sage)] border-[var(--barn-sage)] text-[var(--barn-on-sage)] font-semibold'
+                    ? 'bg-[var(--workspace-sage)] border-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold'
                     : item.warn
-                      ? 'border-[var(--barn-terracotta)] bg-[var(--barn-terracotta-tint)]/55 text-[var(--barn-ink)]'
-                      : 'border-[var(--barn-border)] bg-[var(--barn-canvas)] text-[var(--barn-muted)] hover:text-[var(--barn-ink)]'
+                      ? 'border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)]/55 text-[var(--workspace-ink)]'
+                      : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
                 }`}
               >
                 <span>{item.label}</span>
@@ -946,7 +946,7 @@ export function FacilityPenBoard({
               aria-label="Filter by barn section"
               value={selectedSectionKey}
               onChange={(e) => setSelectedSectionKey(e.target.value)}
-              className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+              className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
             >
               <option value="all">All Sections ({boardModel.sections.length})</option>
               {boardModel.sections.map((sec) => (
@@ -966,9 +966,9 @@ export function FacilityPenBoard({
                   `${speciesProfile.name} Facility (${allOccupiedAnimals.length})`
                 )
               }
-              className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] text-[11px] font-semibold hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+              className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
             >
-              <QrCode className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+              <QrCode className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
               Print All QR Cards
             </button>
           )}
@@ -977,12 +977,12 @@ export function FacilityPenBoard({
 
       {/* Auto-schedule next reminder toggle when any pen has recurring maintenance */}
       {boardModel.allPens.some((p) => p.maintenance.hasSchedule) && (
-        <label className="inline-flex items-center gap-2 text-[11px] text-[var(--barn-muted)] cursor-pointer select-none">
+        <label className="inline-flex items-center gap-2 text-[11px] text-[var(--workspace-muted)] cursor-pointer select-none">
           <input
             type="checkbox"
             checked={scheduleNextTaskOnMaint}
             onChange={(e) => setScheduleNextTaskOnMaint(e.target.checked)}
-            className="rounded border-[var(--barn-border)] accent-[var(--barn-sage)]"
+            className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
           />
           <span>
             When logging maintenance done, automatically schedule the next reminder in Master Task List
@@ -992,17 +992,17 @@ export function FacilityPenBoard({
 
       {/* Feedlot Inventory Rollup Strip */}
       {boardModel.feedLots.length > 0 && (
-        <div className="rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] p-2.5 space-y-1.5">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-[var(--barn-ink)]">
+        <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-2.5 space-y-1.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-[var(--workspace-ink)]">
             <div className="flex items-center gap-1.5">
-              <Package className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+              <Package className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
               <span>Linked Feedlot Inventories ({boardModel.feedLots.length})</span>
             </div>
             {onOpenFeedLedger && (
               <button
                 type="button"
                 onClick={onOpenFeedLedger}
-                className="text-[11px] font-semibold text-[var(--barn-sage)] hover:underline"
+                className="text-[11px] font-semibold text-[var(--workspace-sage)] hover:underline"
               >
                 Open Feed Ledger
               </button>
@@ -1014,19 +1014,19 @@ export function FacilityPenBoard({
                 key={lot.lotKey}
                 className={`rounded-lg border px-2.5 py-1.5 text-[11px] space-y-0.5 ${
                   lot.hasLowStock
-                    ? 'border-[var(--barn-terracotta)] bg-[var(--barn-terracotta-tint)]/55'
-                    : 'border-[var(--barn-border)] bg-[var(--barn-surface)]'
+                    ? 'border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)]/55'
+                    : 'border-[var(--workspace-border)] bg-[var(--workspace-surface)]'
                 }`}
               >
-                <div className="font-semibold text-[var(--barn-ink)] flex items-center gap-1.5">
+                <div className="font-semibold text-[var(--workspace-ink)] flex items-center gap-1.5">
                   <span>{lot.feedLotName}</span>
                   {lot.hasLowStock && (
-                    <span className="text-[10px] font-mono text-[var(--barn-danger)]">
+                    <span className="text-[10px] font-mono text-[var(--workspace-danger)]">
                       LOW ({lot.lowStockPenCount})
                     </span>
                   )}
                 </div>
-                <div className="text-[10.5px] font-mono tabular-nums text-[var(--barn-muted)]">
+                <div className="text-[10.5px] font-mono tabular-nums text-[var(--workspace-muted)]">
                   {lot.penCount} pen{lot.penCount === 1 ? '' : 's'} · {lot.animalCount} head
                   {lot.totalStockRemaining > 0
                     ? ` · ${lot.totalStockRemaining} ${lot.stockUnit}`
@@ -1040,10 +1040,10 @@ export function FacilityPenBoard({
 
       {/* Unregistered Housing Labels & Unassigned Stock Bar */}
       {(boardModel.unregisteredCages.length > 0 || boardModel.totals.unassignedCount > 0) && (
-        <div className="rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] px-3 py-2 space-y-1.5 text-[11px]">
+        <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] px-3 py-2 space-y-1.5 text-[11px]">
           {boardModel.unregisteredCages.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="font-semibold text-[var(--barn-ink)]">
+              <span className="font-semibold text-[var(--workspace-ink)]">
                 Unregistered pen labels on animals:
               </span>
               {boardModel.unregisteredCages.map((u) => (
@@ -1052,23 +1052,23 @@ export function FacilityPenBoard({
                   type="button"
                   disabled={actionLock.isKeyLocked(`register:${u.labelKey}`)}
                   onClick={() => void handleRegisterUnregisteredCage(u.label, u.animals.length)}
-                  className="min-h-[26px] px-2 py-0.5 rounded-md border border-[var(--barn-sage)] bg-[var(--barn-sage-tint)] text-[var(--barn-ink)] font-medium inline-flex items-center gap-1 hover:opacity-90 disabled:opacity-50"
+                  className="min-h-[26px] px-2 py-0.5 rounded-md border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)] font-medium inline-flex items-center gap-1 hover:opacity-90 disabled:opacity-50"
                 >
                   <Plus className="w-3 h-3" aria-hidden="true" />
                   <span className="font-mono">{u.label}</span>
-                  <span className="text-[var(--barn-muted)]">({u.animals.length})</span>
+                  <span className="text-[var(--workspace-muted)]">({u.animals.length})</span>
                 </button>
               ))}
             </div>
           )}
           {boardModel.totals.unassignedCount > 0 && (
-            <div className="text-[var(--barn-muted)]">
-              <span className="font-mono font-semibold text-[var(--barn-ink)]">
+            <div className="text-[var(--workspace-muted)]">
+              <span className="font-mono font-semibold text-[var(--workspace-ink)]">
                 {boardModel.totals.unassignedCount}
               </span>{' '}
               active {speciesProfile.name.toLowerCase()} record
               {boardModel.totals.unassignedCount === 1 ? ' has' : 's have'} no cage/pen assigned yet
-              — use any pen&apos;s <strong className="text-[var(--barn-ink)]">+ Assign</strong> menu
+              — use any pen&apos;s <strong className="text-[var(--workspace-ink)]">+ Assign</strong> menu
               below.
             </div>
           )}
@@ -1077,12 +1077,12 @@ export function FacilityPenBoard({
 
       {/* Visual Section-Grouped Hutch / Pen Board */}
       {boardModel.totals.totalPens === 0 ? (
-        <p className="text-sm text-[var(--barn-muted)]">
+        <p className="text-sm text-[var(--workspace-muted)]">
           No cages, hutches, or pastures added yet. Use <strong>Add Location</strong> to start your
           visual facility board.
         </p>
       ) : visibleSections.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-[var(--barn-border)] p-4 text-center text-xs text-[var(--barn-muted)] space-y-1">
+        <div className="rounded-xl border border-dashed border-[var(--workspace-border)] p-4 text-center text-xs text-[var(--workspace-muted)] space-y-1">
           <div>No pens match the active board filter.</div>
           <button
             type="button"
@@ -1090,7 +1090,7 @@ export function FacilityPenBoard({
               setFilter('all');
               setSelectedSectionKey('all');
             }}
-            className="text-[var(--barn-sage)] font-semibold underline"
+            className="text-[var(--workspace-sage)] font-semibold underline"
           >
             Reset board filters
           </button>
@@ -1107,22 +1107,22 @@ export function FacilityPenBoard({
               aria-label={`Barn section ${sec.sectionName}`}
               className="space-y-2"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-1 border-b border-[var(--barn-border)]">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-1 border-b border-[var(--workspace-border)]">
                 <div className="flex flex-wrap items-center gap-2 min-w-0">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--barn-ink)]">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--workspace-ink)]">
                     {sec.sectionName}
                   </h3>
-                  <span className="font-mono text-[11px] tabular-nums text-[var(--barn-muted)]">
+                  <span className="font-mono text-[11px] tabular-nums text-[var(--workspace-muted)]">
                     {sec.occupiedPens}/{sec.totalPens} occupied · {sec.totalOccupants}/
                     {sec.totalCapacity} head
                   </span>
                   {sec.overCapacityCount > 0 && (
-                    <span className="text-[11px] font-semibold text-[var(--barn-danger)]">
+                    <span className="text-[11px] font-semibold text-[var(--workspace-danger)]">
                       · {sec.overCapacityCount} over cap
                     </span>
                   )}
                   {sec.maintenanceAttentionCount > 0 && (
-                    <span className="text-[11px] font-semibold text-[var(--barn-terracotta)]">
+                    <span className="text-[11px] font-semibold text-[var(--workspace-terracotta)]">
                       · {sec.maintenanceAttentionCount} maint due
                     </span>
                   )}
@@ -1136,9 +1136,9 @@ export function FacilityPenBoard({
                         `${sec.sectionName} (${sec.occupantAnimals.length})`
                       )
                     }
-                    className="min-h-[28px] px-2 py-0.5 rounded-md border border-[var(--barn-border)] bg-[var(--barn-canvas)] text-[11px] font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1 whitespace-nowrap"
+                    className="min-h-[28px] px-2 py-0.5 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 whitespace-nowrap"
                   >
-                    <QrCode className="w-3 h-3 text-[var(--barn-sage)]" aria-hidden="true" />
+                    <QrCode className="w-3 h-3 text-[var(--workspace-sage)]" aria-hidden="true" />
                     Print Row QR Cards ({sec.occupantAnimals.length})
                   </button>
                 )}
@@ -1201,11 +1201,11 @@ function FullScreenFacilityBoardShell({
       }}
       className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4"
     >
-      <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl w-full max-w-6xl h-[92dvh] max-h-full flex flex-col overflow-hidden shadow-2xl">
-        <div className="px-4 sm:px-6 py-3.5 border-b border-[var(--barn-border)] flex items-start justify-between gap-3">
+      <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-6xl h-[92dvh] max-h-full flex flex-col overflow-hidden shadow-2xl">
+        <div className="px-4 sm:px-6 py-3.5 border-b border-[var(--workspace-border)] flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h2 className="font-display text-lg sm:text-xl font-semibold truncate">{title}</h2>
-            <p className="text-xs text-[var(--barn-muted)] font-mono tabular-nums mt-0.5">
+            <p className="text-xs text-[var(--workspace-muted)] font-mono tabular-nums mt-0.5">
               {subtitle}
             </p>
           </div>
@@ -1213,7 +1213,7 @@ function FullScreenFacilityBoardShell({
             type="button"
             onClick={onClose}
             aria-label="Close full-screen facility board"
-            className="min-h-[38px] min-w-[38px] rounded-lg border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] flex items-center justify-center shrink-0"
+            className="min-h-[38px] min-w-[38px] rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0"
           >
             <X className="w-5 h-5" />
           </button>

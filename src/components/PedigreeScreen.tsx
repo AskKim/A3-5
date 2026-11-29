@@ -1203,8 +1203,8 @@ export function PedigreeScreen({
         extraToolbarContent={
           <div className="flex flex-wrap items-center gap-3 text-xs">
             <div className="flex items-center gap-1.5">
-              <span className="text-[var(--barn-muted)] font-medium">Generations:</span>
-              <div className="inline-flex items-center p-0.5 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)]">
+              <span className="text-[var(--workspace-muted)] font-medium">Generations:</span>
+              <div className="inline-flex items-center p-0.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]">
                 {([3, 4, 5, 6] as const).map((g) => (
                   <button
                     key={g}
@@ -1215,8 +1215,8 @@ export function PedigreeScreen({
                     }
                     className={`min-h-[28px] px-2 py-0.5 rounded-md text-xs font-medium ${
                       blankTemplateOptions.generations === g
-                        ? 'bg-[var(--barn-accent-fill)] text-[var(--barn-accent-on-fill)]'
-                        : 'text-[var(--barn-muted)] hover:text-[var(--barn-ink)]'
+                        ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
+                        : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
                     }`}
                   >
                     {g}G
@@ -1224,7 +1224,7 @@ export function PedigreeScreen({
                 ))}
               </div>
             </div>
-            <label className="inline-flex items-center gap-1.5 cursor-pointer text-[var(--barn-ink)] font-medium">
+            <label className="inline-flex items-center gap-1.5 cursor-pointer text-[var(--workspace-ink)] font-medium">
               <input
                 type="checkbox"
                 checked={blankTemplateOptions.includeFarmHeader}
@@ -1234,7 +1234,7 @@ export function PedigreeScreen({
                     includeFarmHeader: e.target.checked,
                   }))
                 }
-                className="accent-[var(--barn-sage)]"
+                className="accent-[var(--workspace-sage)]"
               />
               <span>Include farm / breeder header</span>
             </label>
@@ -1248,7 +1248,7 @@ export function PedigreeScreen({
   if (!subject) {
     return (
       <>
-        <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-8 text-center text-sm text-[var(--barn-muted)] space-y-4">
+        <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-8 text-center text-sm text-[var(--workspace-muted)] space-y-4">
           <p>
             Add a {speciesProfile.name.toLowerCase()} in the Herd tab to explore multi-generation
             pedigree charts.
@@ -1257,9 +1257,9 @@ export function PedigreeScreen({
             <button
               type="button"
               onClick={handleOpenBlankTemplateModal}
-              className="min-h-[40px] px-4 py-2 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)] text-xs font-semibold text-[var(--barn-ink)] inline-flex items-center gap-2"
+              className="min-h-[40px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-2"
             >
-              <Printer className="w-4 h-4 text-[var(--barn-sage)]" aria-hidden="true" />
+              <Printer className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
               Print / Export Blank Pedigree Template
             </button>
           </div>
@@ -1272,7 +1272,7 @@ export function PedigreeScreen({
   return (
     <div className="space-y-4">
       {/* Pedigree Controls Toolbar */}
-      <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 space-y-3">
+      <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-3">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
             <div>
@@ -1283,7 +1283,7 @@ export function PedigreeScreen({
                 id="pedigree-subject-select"
                 value={subject.id}
                 onChange={(e) => handleSelectRootFromDropdown(e.target.value)}
-                className="min-h-[42px] px-3.5 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-sm font-medium"
+                className="min-h-[42px] px-3.5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-medium"
               >
                 {animals.map((a) => (
                   <option key={a.id} value={a.id}>
@@ -1299,24 +1299,24 @@ export function PedigreeScreen({
                 const comp = coi ? getPedigreeCompletenessSummary(coi) : null;
                 return (
                   <>
-                    <div className="text-xs font-mono tabular-nums text-[var(--barn-muted)]">
+                    <div className="text-xs font-mono tabular-nums text-[var(--workspace-muted)]">
                       Wright COI:{' '}
-                      <strong className="text-[var(--barn-ink)]">
+                      <strong className="text-[var(--workspace-ink)]">
                         {(coi?.coiPercent ?? 0).toFixed(2)}%
                       </strong>{' '}
-                      <span className={coi?.hasPedigreeCycle ? 'text-[var(--barn-danger)] font-semibold' : ''}>
+                      <span className={coi?.hasPedigreeCycle ? 'text-[var(--workspace-danger)] font-semibold' : ''}>
                         ({coi?.risk.label || 'Outcross'})
                       </span>{' '}
                       · Known 3-Gen: {coi?.knownAncestorsIn3Gen ?? 0}/14
                       {comp ? ` (${comp.percent3Gen}%)` : ''}
                     </div>
                     {coi?.hasPedigreeCycle && (
-                      <div role="alert" className="text-[11px] font-medium text-[var(--barn-danger)]">
+                      <div role="alert" className="text-[11px] font-medium text-[var(--workspace-danger)]">
                         {coi.risk.guidance}
                       </div>
                     )}
                     {comp?.isIncompleteZeroOutcross && (
-                      <div className="text-[11px] text-[var(--barn-muted)]">
+                      <div className="text-[11px] text-[var(--workspace-muted)]">
                         Incomplete pedigree ({comp.known3Gen}/{comp.max3Gen} 3-gen ancestors recorded) — 0.00% reflects missing ancestry.
                       </div>
                     )}
@@ -1328,7 +1328,7 @@ export function PedigreeScreen({
                       });
                       if (!subjCarriers && !subject.rufusLevel) return null;
                       return (
-                        <div className="text-[11px] font-medium text-[var(--barn-terracotta)]">
+                        <div className="text-[11px] font-medium text-[var(--workspace-terracotta)]">
                           {subject.rufusLevel ? `Rufus: ${subject.rufusLevel}` : ''}
                           {subject.rufusLevel && subjCarriers ? ' · ' : ''}
                           {subjCarriers ? `Carrier Disclosures: ${subjCarriers}` : ''}
@@ -1341,7 +1341,7 @@ export function PedigreeScreen({
                         Boolean(subjectShowSummary.awardsSummaryText) ||
                         subjectShowSummary.totalPoints > 0 ||
                         subjectShowSummary.eLegAttachments.length > 0) && (
-                        <div className="text-[11px] font-mono text-[var(--barn-sage)] font-medium">
+                        <div className="text-[11px] font-mono text-[var(--workspace-sage)] font-medium">
                           Show Honors: {subjectShowSummary.gcProgress.shortLabel}
                           {subjectShowSummary.awardsSummaryText
                             ? ` · ${subjectShowSummary.awardsSummaryText}`
@@ -1363,7 +1363,7 @@ export function PedigreeScreen({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex flex-wrap items-center p-0.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
+            <div className="flex flex-wrap items-center p-0.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
               {([3, 4, 5, 6, 7, 8] as const).map((g) => (
                 <button
                   key={g}
@@ -1372,8 +1372,8 @@ export function PedigreeScreen({
                   onClick={() => onChangeGenerations(g)}
                   className={`min-h-[34px] px-2.5 sm:px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap ${
                     generations === g
-                      ? 'bg-[var(--barn-accent-fill)] text-[var(--barn-accent-on-fill)]'
-                      : 'text-[var(--barn-muted)] hover:text-[var(--barn-ink)]'
+                      ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
+                      : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
                   }`}
                 >
                   {g} Gen
@@ -1386,7 +1386,7 @@ export function PedigreeScreen({
                 type="button"
                 onClick={() => onChangeGenerations(3)}
                 title="Switch back to compact 3-generation view to reduce mobile memory load"
-                className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)] text-[11px] font-medium text-[var(--barn-muted)] whitespace-nowrap"
+                className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium text-[var(--workspace-muted)] whitespace-nowrap"
               >
                 Use 3-Gen (Lighter)
               </button>
@@ -1397,7 +1397,7 @@ export function PedigreeScreen({
               disabled={printHydrating}
               aria-busy={printHydrating}
               onClick={() => void handleOpenPrintModal('formal_certificate')}
-              className="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-65"
+              className="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-65"
             >
               <FileText className="w-3.5 h-3.5" aria-hidden="true" />
               {printHydrating ? 'Loading Ancestors...' : 'Export .HTM / Print PDF'}
@@ -1407,7 +1407,7 @@ export function PedigreeScreen({
               disabled={printHydrating}
               onClick={() => void handleOpenPrintModal('shareable_card')}
               title="Open lightweight mobile-ready standalone .HTML pedigree card for easy sharing"
-              className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-65"
+              className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-65"
             >
               <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
               Share Card
@@ -1416,7 +1416,7 @@ export function PedigreeScreen({
               type="button"
               onClick={handleOpenBlankTemplateModal}
               title="Generate a clean blank write-in pedigree template for printing or .HTM / PDF export"
-              className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap"
+              className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap"
             >
               <Printer className="w-3.5 h-3.5" aria-hidden="true" />
               Blank Template
@@ -1426,8 +1426,8 @@ export function PedigreeScreen({
         </div>
 
         {generations >= 7 && (
-          <div className="rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] px-3 py-2 text-[11px] text-[var(--barn-muted)]">
-            <strong className="text-[var(--barn-ink)]">On-Demand {generations}-Gen Mode:</strong>{' '}
+          <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] px-3 py-2 text-[11px] text-[var(--workspace-muted)]">
+            <strong className="text-[var(--workspace-ink)]">On-Demand {generations}-Gen Mode:</strong>{' '}
             Gen 4–{generations} branches expand lazily inside the tree to keep mobile memory light.
             Download .PDF builds a legible multi-page US Letter chart ({generations === 7 ? '2 sheets: Sire & Dam lines' : '4 sheets: one per Grandparent quadrant'}).
           </div>
@@ -1459,19 +1459,19 @@ export function PedigreeScreen({
               role={hasUrgent ? 'alert' : 'status'}
               className={`rounded-xl border px-3.5 py-2.5 text-xs flex flex-wrap items-start justify-between gap-2.5 ${
                 hasUrgent
-                  ? 'bg-[var(--barn-terracotta-tint)] border-[var(--barn-terracotta)] text-[var(--barn-ink)]'
-                  : 'bg-[var(--barn-canvas)] border-[var(--barn-terracotta)]/55 text-[var(--barn-ink)]'
+                  ? 'bg-[var(--workspace-terracotta-tint)] border-[var(--workspace-terracotta)] text-[var(--workspace-ink)]'
+                  : 'bg-[var(--workspace-canvas)] border-[var(--workspace-terracotta)]/55 text-[var(--workspace-ink)]'
               }`}
             >
               <div className="flex items-start gap-2 min-w-0 flex-1">
                 {hasUrgent ? (
                   <ShieldAlert
-                    className="w-4 h-4 text-[var(--barn-terracotta)] shrink-0 mt-0.5"
+                    className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
                     aria-hidden="true"
                   />
                 ) : (
                   <AlertTriangle
-                    className="w-4 h-4 text-[var(--barn-terracotta)]/85 shrink-0 mt-0.5"
+                    className="w-4 h-4 text-[var(--workspace-terracotta)]/85 shrink-0 mt-0.5"
                     aria-hidden="true"
                   />
                 )}
@@ -1484,14 +1484,14 @@ export function PedigreeScreen({
                       : `Pedigree Tree Notices (${treeUniqueConflicts.length} conflicted ancestor${treeUniqueConflicts.length === 1 ? '' : 's'})`}
                   </div>
                   {subjectConflict?.hasAnyConflict ? (
-                    <div className="text-[11px] text-[var(--barn-muted)]">
+                    <div className="text-[11px] text-[var(--workspace-muted)]">
                       {subjectConflict.headlineReasons.join(' · ')}
                       {subjectConflict.isIgnoredWithSoftWarning
                         ? ' (Alert ignored; soft warning stays visible until resolved.)'
                         : ''}
                     </div>
                   ) : (
-                    <div className="text-[11px] text-[var(--barn-muted)]">
+                    <div className="text-[11px] text-[var(--workspace-muted)]">
                       Highlighted cards in this chart have duplicate IDs/tattoos or parent sex mismatches.
                     </div>
                   )}
@@ -1502,7 +1502,7 @@ export function PedigreeScreen({
                 <button
                   type="button"
                   onClick={() => onOpenAnimalInHerd(subject.id)}
-                  className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-[11px] font-medium hover:bg-[var(--barn-subtle)]"
+                  className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)]"
                 >
                   Open Profile in Herd
                 </button>
@@ -1510,7 +1510,7 @@ export function PedigreeScreen({
                   <button
                     type="button"
                     onClick={() => onIgnoreConflicts(subject.id, subjectConflict.activeKinds)}
-                    className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-[11px] font-medium hover:bg-[var(--barn-subtle)]"
+                    className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)]"
                   >
                     Ignore Conflict
                   </button>
@@ -1519,7 +1519,7 @@ export function PedigreeScreen({
                   <button
                     type="button"
                     onClick={() => onRestoreConflictAlert(subject.id)}
-                    className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-[11px] font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1"
+                    className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1"
                   >
                     <RotateCcw className="w-3 h-3" aria-hidden="true" />
                     Re-enable Alert
@@ -1534,25 +1534,25 @@ export function PedigreeScreen({
         {isArbaFlagOverlayActive && treeAnalysis && treeAnalysis.blockingNodeCount > 0 && (
           <div
             role="status"
-            className="rounded-xl border border-[var(--barn-danger)]/75 bg-[var(--barn-danger)]/8 px-3.5 py-2.5 text-xs flex flex-wrap items-start justify-between gap-2.5"
+            className="rounded-xl border border-[var(--workspace-danger)]/75 bg-[var(--workspace-danger)]/8 px-3.5 py-2.5 text-xs flex flex-wrap items-start justify-between gap-2.5"
           >
             <div className="flex items-start gap-2 min-w-0 flex-1">
               <AlertTriangle
-                className="w-4 h-4 text-[var(--barn-danger)] shrink-0 mt-0.5"
+                className="w-4 h-4 text-[var(--workspace-danger)] shrink-0 mt-0.5"
                 aria-hidden="true"
               />
               <div className="space-y-0.5 min-w-0">
-                <div className="font-semibold text-[var(--barn-ink)]">
+                <div className="font-semibold text-[var(--workspace-ink)]">
                   ARBA Registration Blockers Detected ({treeAnalysis.blockingNodeCount} 3-gen{' '}
                   {treeAnalysis.blockingNodeCount === 1 ? 'node' : 'nodes'})
                 </div>
                 {treeAnalysis.subjectRegistration?.isBlocking && (
-                  <div className="text-[11px] text-[var(--barn-danger)] font-medium">
+                  <div className="text-[11px] text-[var(--workspace-danger)] font-medium">
                     Subject ({subject.name}):{' '}
                     {treeAnalysis.subjectRegistration.deficiencies.map((d) => d.label).join(' · ')}
                   </div>
                 )}
-                <div className="text-[11px] text-[var(--barn-muted)]">
+                <div className="text-[11px] text-[var(--workspace-muted)]">
                   {treeAnalysis.blockingAnimalNodeCount >
                   (treeAnalysis.subjectRegistration?.isBlocking ? 1 : 0)
                     ? `${
@@ -1582,14 +1582,14 @@ export function PedigreeScreen({
             <button
               type="button"
               onClick={() => onOpenAnimalInHerd(subject.id)}
-              className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--barn-danger)]/60 bg-[var(--barn-surface)] text-[11px] font-medium hover:bg-[var(--barn-subtle)] shrink-0"
+              className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--workspace-danger)]/60 bg-[var(--workspace-surface)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] shrink-0"
             >
               Edit Subject Fields
             </button>
           </div>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--barn-muted)] border-t border-[var(--barn-border)] pt-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--workspace-muted)] border-t border-[var(--workspace-border)] pt-2.5">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <span>
               Pinch with two fingers to zoom (20%–200%), drag to pan, and swipe edges to scroll page
@@ -1597,7 +1597,7 @@ export function PedigreeScreen({
             {hasVisibleGenotypes && <AlleleProvenanceLegend compact />}
           </div>
           {subjectPrimaryPhoto && (
-            <label className="inline-flex items-center gap-2 cursor-pointer text-[var(--barn-ink)] font-medium">
+            <label className="inline-flex items-center gap-2 cursor-pointer text-[var(--workspace-ink)] font-medium">
               <input
                 type="checkbox"
                 checked={Boolean(settings.includePhotoOnPedigree)}
@@ -1610,15 +1610,15 @@ export function PedigreeScreen({
       </div>
 
       {/* Scrollable Pinch-to-Zoom & Pan Bezier Pedigree Canvas */}
-      <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl overflow-hidden">
-        <div className="px-3 sm:px-4 py-2 border-b border-[var(--barn-border)] bg-[var(--barn-canvas)]/55 flex flex-wrap items-center justify-between gap-2">
+      <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl overflow-hidden">
+        <div className="px-3 sm:px-4 py-2 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/55 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2 min-w-0">
-            <span className="text-xs font-medium text-[var(--barn-muted)] truncate">
+            <span className="text-xs font-medium text-[var(--workspace-muted)] truncate">
               {subject.name} · {generations}-Gen
             </span>
             {generations >= 4 && (
               <>
-                <span className="text-[11px] font-mono tabular-nums text-[var(--barn-muted)]">
+                <span className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
                   ({branchViewport.visibleSlotsCount}/{branchViewport.totalSlotsCount} cards rendered
                   {branchViewport.hiddenKnownAncestorsCount > 0
                     ? ` · ${branchViewport.hiddenKnownAncestorsCount} hidden known`
@@ -1629,7 +1629,7 @@ export function PedigreeScreen({
                   <button
                     type="button"
                     onClick={() => handleExpandBranchesBatch(branchesWithKnownGen4)}
-                    className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--barn-sage)]/55 bg-[var(--barn-sage-tint)] text-[11px] font-semibold text-[var(--barn-ink)] hover:opacity-90 whitespace-nowrap"
+                    className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--workspace-sage)]/55 bg-[var(--workspace-sage-tint)] text-[11px] font-semibold text-[var(--workspace-ink)] hover:opacity-90 whitespace-nowrap"
                   >
                     Expand Known Gen 4+ ({branchesWithKnownGen4.length})
                   </button>
@@ -1643,7 +1643,7 @@ export function PedigreeScreen({
                       handleExpandBranchesBatch([0, 1, 2, 3, 4, 5, 6, 7]);
                     }
                   }}
-                  className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-[11px] font-medium whitespace-nowrap"
+                  className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium whitespace-nowrap"
                 >
                   {expandedGen3Branches.size === 8 ? 'Collapse Gen 4+' : 'Expand All Gen 4+'}
                 </button>
@@ -1663,8 +1663,8 @@ export function PedigreeScreen({
               }
               className={`min-h-[34px] px-2.5 rounded-lg border text-xs font-medium whitespace-nowrap transition-colors ${
                 isConvergenceDimmingActive
-                  ? 'bg-[var(--barn-sage-tint)] border-[var(--barn-sage)] text-[var(--barn-ink)] font-semibold'
-                  : 'border-[var(--barn-border)] bg-[var(--barn-surface)] text-[var(--barn-muted)] hover:bg-[var(--barn-subtle)]'
+                  ? 'bg-[var(--workspace-sage-tint)] border-[var(--workspace-sage)] text-[var(--workspace-ink)] font-semibold'
+                  : 'border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)] hover:bg-[var(--workspace-subtle)]'
               }`}
             >
               {treeAnalysis?.hasConvergentAncestors
@@ -1681,9 +1681,9 @@ export function PedigreeScreen({
                 className={`min-h-[34px] px-2.5 rounded-lg border text-xs font-medium whitespace-nowrap transition-colors ${
                   showRegistrationFlags
                     ? treeAnalysis.blockingNodeCount > 0
-                      ? 'bg-[var(--barn-danger)]/12 border-[var(--barn-danger)] text-[var(--barn-danger)] font-semibold'
-                      : 'bg-[var(--barn-sage-tint)] border-[var(--barn-sage)] text-[var(--barn-ink)] font-semibold'
-                    : 'border-[var(--barn-border)] bg-[var(--barn-surface)] text-[var(--barn-muted)] hover:bg-[var(--barn-subtle)]'
+                      ? 'bg-[var(--workspace-danger)]/12 border-[var(--workspace-danger)] text-[var(--workspace-danger)] font-semibold'
+                      : 'bg-[var(--workspace-sage-tint)] border-[var(--workspace-sage)] text-[var(--workspace-ink)] font-semibold'
+                    : 'border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)] hover:bg-[var(--workspace-subtle)]'
                 }`}
               >
                 ARBA Reg{showRegistrationFlags && treeAnalysis.blockingNodeCount > 0 ? ` (${treeAnalysis.blockingNodeCount})` : ''}
@@ -1693,7 +1693,7 @@ export function PedigreeScreen({
             <button
               type="button"
               onClick={handleFitTreeWidth}
-              className="min-h-[34px] px-2.5 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-xs font-medium"
+              className="min-h-[34px] px-2.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium"
             >
               Fit
             </button>
@@ -1701,7 +1701,7 @@ export function PedigreeScreen({
               type="button"
               onClick={() => applyZoomCentered(zoomRef.current - 0.15)}
               aria-label="Zoom out pedigree"
-              className="min-h-[34px] min-w-[34px] rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] flex items-center justify-center"
+              className="min-h-[34px] min-w-[34px] rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
             >
               <ZoomOut className="w-4 h-4" />
             </button>
@@ -1710,7 +1710,7 @@ export function PedigreeScreen({
               ref={zoomLabelRef}
               onClick={() => applyZoomCentered(1)}
               title="Reset zoom to 100%"
-              className="min-h-[34px] px-2 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-xs font-mono tabular-nums hover:bg-[var(--barn-subtle)]"
+              className="min-h-[34px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-mono tabular-nums hover:bg-[var(--workspace-subtle)]"
             >
               {Math.round(zoom * 100)}%
             </button>
@@ -1718,7 +1718,7 @@ export function PedigreeScreen({
               type="button"
               onClick={() => applyZoomCentered(zoomRef.current + 0.15)}
               aria-label="Zoom in pedigree"
-              className="min-h-[34px] min-w-[34px] rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] flex items-center justify-center"
+              className="min-h-[34px] min-w-[34px] rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
             >
               <ZoomIn className="w-4 h-4" />
             </button>
@@ -1771,15 +1771,15 @@ export function PedigreeScreen({
                     stroke={
                       cp.isKnown && !isDimmedPath
                         ? cp.isSire
-                          ? 'var(--barn-slate)'
-                          : 'var(--barn-terracotta)'
+                          ? 'var(--workspace-slate)'
+                          : 'var(--workspace-terracotta)'
                         : 'currentColor'
                     }
                     strokeOpacity={isDimmedPath ? 0.32 : 1}
                     className={
                       cp.isKnown && !isDimmedPath
                         ? undefined
-                        : 'text-[var(--barn-border)] dark:text-[var(--barn-muted)]/70'
+                        : 'text-[var(--workspace-border)] dark:text-[var(--workspace-muted)]/70'
                     }
                     strokeDasharray={cp.isKnown ? undefined : '4 4'}
                     strokeWidth={cp.isKnown ? (compact ? '1.5' : '2') : '1.4'}
@@ -1822,21 +1822,21 @@ export function PedigreeScreen({
                   } flex flex-col justify-between transition-all ${
                     a
                       ? hasRegBlocker
-                        ? `bg-[var(--barn-danger)]/10 border-[var(--barn-danger)] border-[1.5px]${
+                        ? `bg-[var(--workspace-danger)]/10 border-[var(--workspace-danger)] border-[1.5px]${
                             isDimmedUnique ? ' opacity-85' : ''
                           }`
                         : hasUrgentConflict
-                        ? 'bg-[var(--barn-terracotta-tint)]/75 border-[var(--barn-terracotta)] border-[1.5px]'
+                        ? 'bg-[var(--workspace-terracotta-tint)]/75 border-[var(--workspace-terracotta)] border-[1.5px]'
                         : hasSoftConflict
-                        ? 'bg-[var(--barn-canvas)] border-[var(--barn-terracotta)]/70 border-dashed border-[1.5px]'
+                        ? 'bg-[var(--workspace-canvas)] border-[var(--workspace-terracotta)]/70 border-dashed border-[1.5px]'
                         : isSubject || isLinebred
-                        ? 'bg-[var(--barn-sage-tint)]/75 border-[var(--barn-sage)] border-[1.5px]'
+                        ? 'bg-[var(--workspace-sage-tint)]/75 border-[var(--workspace-sage)] border-[1.5px]'
                         : isDimmedUnique
-                        ? 'bg-[var(--barn-subtle)]/55 border-[var(--barn-border)]/75 opacity-55 grayscale-[70%]'
-                        : 'bg-[var(--barn-canvas)] border-[var(--barn-border)]'
+                        ? 'bg-[var(--workspace-subtle)]/55 border-[var(--workspace-border)]/75 opacity-55 grayscale-[70%]'
+                        : 'bg-[var(--workspace-canvas)] border-[var(--workspace-border)]'
                       : hasRegBlocker
-                      ? 'bg-[var(--barn-danger)]/8 border-dashed border-[var(--barn-danger)] border-[1.5px]'
-                      : 'bg-[var(--barn-canvas)]/65 dark:bg-[var(--barn-subtle)]/75 border-dashed border-[var(--barn-border)] dark:border-[var(--barn-muted)]/60'
+                      ? 'bg-[var(--workspace-danger)]/8 border-dashed border-[var(--workspace-danger)] border-[1.5px]'
+                      : 'bg-[var(--workspace-canvas)]/65 dark:bg-[var(--workspace-subtle)]/75 border-dashed border-[var(--workspace-border)] dark:border-[var(--workspace-muted)]/60'
                   }`}
                 >
                   {a ? (() => {
@@ -1874,7 +1874,7 @@ export function PedigreeScreen({
                                 inline: 'nearest',
                               })
                             }
-                            className={`font-semibold text-left truncate hover:underline rounded focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--barn-sage)] ${
+                            className={`font-semibold text-left truncate hover:underline rounded focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--workspace-sage)] ${
                               compact ? 'text-[10.5px] leading-tight' : 'text-xs'
                             }`}
                             title={
@@ -1899,7 +1899,7 @@ export function PedigreeScreen({
                             {hasRegBlocker && regStatus && (
                               <span
                                 title={regStatus.summaryText}
-                                className="inline-flex items-center gap-0.5 text-[9px] font-semibold text-[var(--barn-danger)]"
+                                className="inline-flex items-center gap-0.5 text-[9px] font-semibold text-[var(--workspace-danger)]"
                               >
                                 <AlertTriangle className="w-2.5 h-2.5" aria-hidden="true" />
                                 {!compact ? 'ARBA' : 'Reg!'}
@@ -1908,14 +1908,14 @@ export function PedigreeScreen({
                             {nodeConflict?.hasAnyConflict && (
                               <span
                                 title={nodeConflict.headlineReasons.join('; ')}
-                                className="inline-flex items-center gap-0.5 text-[9px] font-semibold text-[var(--barn-terracotta)]"
+                                className="inline-flex items-center gap-0.5 text-[9px] font-semibold text-[var(--workspace-terracotta)]"
                               >
                                 <AlertTriangle className="w-2.5 h-2.5" aria-hidden="true" />
                                 {!compact && (hasUrgentConflict ? 'Conflict' : 'Soft Warn')}
                               </span>
                             )}
                             {isLinebred && (
-                              <span className="font-mono text-[9.5px] font-semibold text-[var(--barn-sage)]">
+                              <span className="font-mono text-[9.5px] font-semibold text-[var(--workspace-sage)]">
                                 {slot.occurrenceCount}×
                               </span>
                             )}
@@ -1924,7 +1924,7 @@ export function PedigreeScreen({
 
                         {!compact ? (
                           <>
-                            <div className="text-[11px] text-[var(--barn-muted)] font-mono truncate">
+                            <div className="text-[11px] text-[var(--workspace-muted)] font-mono truncate">
                               {a.tattoo || 'No ID'} · {a.variety || a.breed || 'No variety'}
                               {a.weightGrams > 0
                                 ? ` · ${formatWeight(a.weightGrams, resolveSpeciesWeightUnit(speciesProfile, settings))}`
@@ -1934,7 +1934,7 @@ export function PedigreeScreen({
                             {hasRegBlocker && regStatus && (
                               <div
                                 title={regStatus.summaryText}
-                                className="text-[9.5px] font-semibold text-[var(--barn-danger)] truncate leading-tight"
+                                className="text-[9.5px] font-semibold text-[var(--workspace-danger)] truncate leading-tight"
                               >
                                 Missing: {regShortList}
                               </div>
@@ -1943,18 +1943,18 @@ export function PedigreeScreen({
                             {cardCarrier && !hasRegBlocker && (
                               <div
                                 title={fullCarrier}
-                                className="text-[10px] font-medium text-[var(--barn-terracotta)] truncate leading-tight"
+                                className="text-[10px] font-medium text-[var(--workspace-terracotta)] truncate leading-tight"
                               >
                                 {cardCarrier}
                               </div>
                             )}
 
-                            <div className="flex items-center justify-between gap-2 text-[10px] text-[var(--barn-muted)] truncate">
+                            <div className="flex items-center justify-between gap-2 text-[10px] text-[var(--workspace-muted)] truncate">
                               <span
                                 className={
                                   a.sex === 'Male'
-                                    ? 'text-[var(--barn-slate)] font-medium shrink-0'
-                                    : 'text-[var(--barn-terracotta)] font-medium shrink-0'
+                                    ? 'text-[var(--workspace-slate)] font-medium shrink-0'
+                                    : 'text-[var(--workspace-terracotta)] font-medium shrink-0'
                                 }
                               >
                                 {formatSexForSpecies(a.sex, speciesProfile)}
@@ -1974,7 +1974,7 @@ export function PedigreeScreen({
                           </>
                         ) : (
                           <>
-                            <div className="text-[9.5px] text-[var(--barn-muted)] font-mono truncate leading-tight">
+                            <div className="text-[9.5px] text-[var(--workspace-muted)] font-mono truncate leading-tight">
                               {a.tattoo || formatSexForSpecies(a.sex, speciesProfile)}
                               {generations === 5 && (a.variety || a.breed)
                                 ? ` · ${a.variety || a.breed}`
@@ -1983,7 +1983,7 @@ export function PedigreeScreen({
                             {hasRegBlocker && regStatus ? (
                               <div
                                 title={regStatus.summaryText}
-                                className="text-[8.5px] font-semibold text-[var(--barn-danger)] truncate leading-none"
+                                className="text-[8.5px] font-semibold text-[var(--workspace-danger)] truncate leading-none"
                               >
                                 Missing: {regShortList}
                               </div>
@@ -1991,7 +1991,7 @@ export function PedigreeScreen({
                               cardCarrier && (
                                 <div
                                   title={fullCarrier}
-                                  className="text-[8.5px] font-medium text-[var(--barn-terracotta)] truncate leading-none"
+                                  className="text-[8.5px] font-medium text-[var(--workspace-terracotta)] truncate leading-none"
                                 >
                                   {cardCarrier}
                                 </div>
@@ -2006,8 +2006,8 @@ export function PedigreeScreen({
                       title={hasRegBlocker && regStatus ? regStatus.summaryText : undefined}
                       className={`h-full flex items-center justify-between gap-1.5 ${
                         hasRegBlocker
-                          ? 'text-[var(--barn-danger)]'
-                          : 'text-[var(--barn-muted)] dark:text-[var(--barn-ink)]/85'
+                          ? 'text-[var(--workspace-danger)]'
+                          : 'text-[var(--workspace-muted)] dark:text-[var(--workspace-ink)]/85'
                       } ${compact ? 'text-[10px]' : 'text-xs'}`}
                     >
                       <div className="min-w-0">
@@ -2017,7 +2017,7 @@ export function PedigreeScreen({
                             : `Unknown ${isMaleSlot ? speciesProfile.maleLabel : speciesProfile.femaleLabel}`}
                         </div>
                         {!compact && hasRegBlocker && (
-                          <div className="text-[9.5px] font-semibold text-[var(--barn-danger)] truncate">
+                          <div className="text-[9.5px] font-semibold text-[var(--workspace-danger)] truncate">
                             Blocks 3-gen ARBA reg
                           </div>
                         )}
@@ -2039,7 +2039,7 @@ export function PedigreeScreen({
                           aria-label={`Link missing ${
                             isMaleSlot ? speciesProfile.maleLabel : speciesProfile.femaleLabel
                           } for slot ${slot.generation}-${slot.slotIndex + 1}`}
-                          className={`rounded-md border border-[var(--barn-border)] dark:border-[var(--barn-muted)]/60 bg-[var(--barn-surface)] dark:bg-[var(--barn-canvas)] font-medium text-[var(--barn-ink)] hover:bg-[var(--barn-subtle)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--barn-sage)] inline-flex items-center gap-0.5 shrink-0 ${
+                          className={`rounded-md border border-[var(--workspace-border)] dark:border-[var(--workspace-muted)]/60 bg-[var(--workspace-surface)] dark:bg-[var(--workspace-canvas)] font-medium text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--workspace-sage)] inline-flex items-center gap-0.5 shrink-0 ${
                             compact ? 'px-1.5 py-0.5 text-[9.5px]' : 'min-h-[30px] px-2 py-1 text-[11px]'
                           }`}
                         >
@@ -2092,12 +2092,12 @@ export function PedigreeScreen({
                       left: `${btnLeft}px`,
                       top: `${btnTop}px`,
                     }}
-                    className={`absolute h-[28px] px-2 rounded-lg border text-[10px] font-semibold font-mono whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--barn-sage)] ${
+                    className={`absolute h-[28px] px-2 rounded-lg border text-[10px] font-semibold font-mono whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--workspace-sage)] ${
                       summary.isExpanded
-                        ? 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)] border-transparent'
+                        ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] border-transparent'
                         : summary.hasKnownAncestors
-                        ? 'bg-[var(--barn-sage-tint)] text-[var(--barn-ink)] border-[var(--barn-sage)] hover:opacity-90'
-                        : 'bg-[var(--barn-surface)] text-[var(--barn-muted)] border-[var(--barn-border)] hover:bg-[var(--barn-subtle)]'
+                        ? 'bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)] border-[var(--workspace-sage)] hover:opacity-90'
+                        : 'bg-[var(--workspace-surface)] text-[var(--workspace-muted)] border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]'
                     }`}
                   >
                     {isBranchLoading
@@ -2119,11 +2119,11 @@ export function PedigreeScreen({
 
       {/* Pedigree Navigation Breadcrumb Below Preview */}
       {historyAnimals.length > 1 && (
-        <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl px-4 py-3 flex flex-wrap items-center gap-2 text-xs">
+        <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl px-4 py-3 flex flex-wrap items-center gap-2 text-xs">
           <button
             type="button"
             onClick={() => handleJumpToHistoryIndex(historyAnimals.length - 2)}
-            className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+            className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
           >
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
             Back
@@ -2131,7 +2131,7 @@ export function PedigreeScreen({
 
           <nav
             aria-label="Pedigree trail"
-            className="flex flex-wrap items-center gap-1.5 text-xs text-[var(--barn-muted)] min-w-0"
+            className="flex flex-wrap items-center gap-1.5 text-xs text-[var(--workspace-muted)] min-w-0"
           >
             {historyAnimals.map((entry, idx) => {
               const isLast = idx === historyAnimals.length - 1;
@@ -2141,7 +2141,7 @@ export function PedigreeScreen({
                     <ChevronRight className="w-3.5 h-3.5 shrink-0 opacity-60" aria-hidden="true" />
                   )}
                   {isLast ? (
-                    <span className="font-semibold text-[var(--barn-ink)] truncate max-w-[180px]">
+                    <span className="font-semibold text-[var(--workspace-ink)] truncate max-w-[180px]">
                       {entry.name}
                     </span>
                   ) : (
@@ -2150,8 +2150,8 @@ export function PedigreeScreen({
                       onClick={() => handleJumpToHistoryIndex(idx)}
                       className={`min-h-[30px] px-2.5 py-1 rounded-lg border transition-colors truncate max-w-[180px] ${
                         idx === 0
-                          ? 'bg-[var(--barn-sage-tint)] border-[var(--barn-sage)]/50 text-[var(--barn-ink)] font-semibold hover:opacity-90'
-                          : 'bg-[var(--barn-canvas)] border-[var(--barn-border)] text-[var(--barn-ink)] font-medium hover:bg-[var(--barn-subtle)]'
+                          ? 'bg-[var(--workspace-sage-tint)] border-[var(--workspace-sage)]/50 text-[var(--workspace-ink)] font-semibold hover:opacity-90'
+                          : 'bg-[var(--workspace-canvas)] border-[var(--workspace-border)] text-[var(--workspace-ink)] font-medium hover:bg-[var(--workspace-subtle)]'
                       }`}
                     >
                       {entry.name}
@@ -2166,8 +2166,8 @@ export function PedigreeScreen({
 
       {/* Quick Offspring Jump Strip */}
       {offspring.length > 0 && (
-        <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl px-4 py-3 flex flex-wrap items-center gap-2 text-xs">
-          <span className="text-[var(--barn-muted)]">
+        <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl px-4 py-3 flex flex-wrap items-center gap-2 text-xs">
+          <span className="text-[var(--workspace-muted)]">
             {speciesProfile.offspringLabel} ({offspring.length}):
           </span>
           {offspring.map((kid) => (
@@ -2175,7 +2175,7 @@ export function PedigreeScreen({
               key={kid.id}
               type="button"
               onClick={() => handleDrillToAnimal(kid.id)}
-              className="min-h-[34px] px-3 py-1 rounded-full bg-[var(--barn-accent-fill)] text-[var(--barn-accent-on-fill)] font-medium whitespace-nowrap hover:opacity-95 transition-opacity"
+              className="min-h-[34px] px-3 py-1 rounded-full bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] font-medium whitespace-nowrap hover:opacity-95 transition-opacity"
             >
               {kid.sex === 'Female' ? '♀ ' : kid.sex === 'Male' ? '♂ ' : ''}
               {kid.name} ({kid.tattoo})
@@ -2216,17 +2216,17 @@ export function PedigreeScreen({
           aria-label="Assign Parent"
           className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4"
         >
-          <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl w-full max-w-md p-6 space-y-4">
+          <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-md p-6 space-y-4">
             <h3 className="font-display text-lg font-semibold">
               Assign{' '}
               {linkingSlot.expectedSex === 'Male'
                 ? `Sire (${speciesProfile.maleLabel})`
                 : `Dam (${speciesProfile.femaleLabel})`}
             </h3>
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--barn-muted)]">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--workspace-muted)]">
               <span>Showing {speciesProfile.name} candidates (active by default)</span>
               {archivedLinkCount > 0 && (
-                <label className="inline-flex items-center gap-1.5 cursor-pointer text-[var(--barn-ink)] font-medium">
+                <label className="inline-flex items-center gap-1.5 cursor-pointer text-[var(--workspace-ink)] font-medium">
                   <input
                     type="checkbox"
                     checked={includeArchivedInLink}
@@ -2243,7 +2243,7 @@ export function PedigreeScreen({
             {includeArchivedInLink && (
               <div className="relative">
                 <Search
-                  className="w-4 h-4 text-[var(--barn-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="w-4 h-4 text-[var(--workspace-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                   aria-hidden="true"
                 />
                 <input
@@ -2253,13 +2253,13 @@ export function PedigreeScreen({
                   placeholder={`Search ${speciesProfile.name} parents by name, ${getSpeciesIdentifierLabels(speciesProfile.name).shortLabel.toLowerCase()}, or breed...`}
                   value={linkSearchQuery}
                   onChange={(e) => setLinkSearchQuery(e.target.value)}
-                  className="w-full min-h-[40px] pl-9 pr-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--barn-sage)]"
+                  className="w-full min-h-[40px] pl-9 pr-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--workspace-sage)]"
                 />
               </div>
             )}
 
             {visibleLinkCandidates.length === 0 ? (
-              <p className="text-sm text-[var(--barn-muted)]">
+              <p className="text-sm text-[var(--workspace-muted)]">
                 {includeArchivedInLink && linkSearchQuery.trim()
                   ? `No matching ${speciesProfile.name.toLowerCase()} candidates for "${linkSearchQuery.trim()}".`
                   : `No ${includeArchivedInLink ? '' : 'active '}${speciesProfile.name.toLowerCase()} candidates available. ${
@@ -2269,7 +2269,7 @@ export function PedigreeScreen({
                     }`}
               </p>
             ) : (
-              <div className="max-h-56 overflow-y-auto divide-y divide-[var(--barn-border)] border border-[var(--barn-border)] rounded-xl">
+              <div className="max-h-56 overflow-y-auto divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl">
                 {visibleLinkCandidates.map((cand) => (
                   <button
                     key={cand.id}
@@ -2286,14 +2286,14 @@ export function PedigreeScreen({
                       }
                       setLinkingSlot(null);
                     }}
-                    className="w-full text-left px-3.5 py-2.5 text-xs hover:bg-[var(--barn-subtle)] flex justify-between gap-2"
+                    className="w-full text-left px-3.5 py-2.5 text-xs hover:bg-[var(--workspace-subtle)] flex justify-between gap-2"
                   >
                     <span className="font-medium truncate">
                       {cand.name}
                       {isAnimalArchived(cand) ? ' [Archived]' : ''}
                       {doesAnimalNeedAttention(cand) ? ' [Needs Attention]' : ''}
                     </span>
-                    <span className="font-mono text-[var(--barn-muted)] shrink-0">
+                    <span className="font-mono text-[var(--workspace-muted)] shrink-0">
                       {cand.tattoo}
                     </span>
                   </button>
@@ -2308,7 +2308,7 @@ export function PedigreeScreen({
                   setCreatingParentSlot(linkingSlot);
                   setLinkingSlot(null);
                 }}
-                className="min-h-[40px] px-3.5 py-2 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold"
+                className="min-h-[40px] px-3.5 py-2 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold"
               >
                 + Create &amp; Link New{' '}
                 {linkingSlot.expectedSex === 'Male'
@@ -2318,7 +2318,7 @@ export function PedigreeScreen({
               <button
                 type="button"
                 onClick={() => setLinkingSlot(null)}
-                className="min-h-[40px] px-4 py-2 rounded-lg border border-[var(--barn-border)] text-xs font-medium"
+                className="min-h-[40px] px-4 py-2 rounded-lg border border-[var(--workspace-border)] text-xs font-medium"
               >
                 Cancel
               </button>

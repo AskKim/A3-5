@@ -175,7 +175,7 @@ export function generateShowEntryFormHtml(
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="color-scheme" content="light only" />
-<meta name="barn-page-orientation" content="portrait" />
+<meta name="workspace-page-orientation" content="portrait" />
 <title>Show Entry Form - ${escapeSafeHtml(show.name)}</title>
 <style>
   @page { size: letter portrait; margin: 11mm; }
@@ -442,7 +442,7 @@ export function generateShowRemarkCardsHtml(
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="color-scheme" content="light only" />
-<meta name="barn-page-orientation" content="landscape" />
+<meta name="workspace-page-orientation" content="landscape" />
 <title>Show Remark Cards - ${escapeSafeHtml(show.name)}</title>
 <style>
   @page { size: ${layoutMode === '1up' ? '6in 4in' : 'letter landscape'}; margin: ${layoutMode === '1up' ? '4mm' : '8mm'}; }

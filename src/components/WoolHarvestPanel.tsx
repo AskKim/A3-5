@@ -151,14 +151,14 @@ export function WoolHarvestPanel({
   };
 
   return (
-    <div className="border-t border-[var(--barn-border)] pt-5 space-y-3">
+    <div className="border-t border-[var(--workspace-border)] pt-5 space-y-3">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <h3 className="text-sm font-semibold inline-flex items-center gap-1.5">
-            <Scissors className="w-4 h-4 text-[var(--barn-sage)]" aria-hidden="true" />
+            <Scissors className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
             <span>Wool / Fiber Harvests &amp; IAGARB Scoring</span>
           </h3>
-          <p className="text-xs text-[var(--barn-muted)]">
+          <p className="text-xs text-[var(--workspace-muted)]">
             Track prime &amp; grade fleece weights (g), 90-day shearing yield vs. 325g benchmark, and IAGARB 7-position scores.
           </p>
         </div>
@@ -167,7 +167,7 @@ export function WoolHarvestPanel({
             type="button"
             aria-expanded={showWoolForm}
             onClick={() => setShowWoolForm((v) => !v)}
-            className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--barn-border)] text-xs font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1 whitespace-nowrap self-start sm:self-auto"
+            className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 whitespace-nowrap self-start sm:self-auto"
           >
             <Plus className="w-3.5 h-3.5" aria-hidden="true" />
             Log Wool Harvest
@@ -176,40 +176,40 @@ export function WoolHarvestPanel({
       </div>
 
       {woolSummary.harvestCount > 0 && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs">
           <div>
-            <div className="text-[11px] text-[var(--barn-muted)]">Lifetime Total</div>
+            <div className="text-[11px] text-[var(--workspace-muted)]">Lifetime Total</div>
             <div className="font-mono font-semibold tabular-nums mt-0.5">
               {woolSummary.totalGrams} g ({woolSummary.harvestCount} clip{woolSummary.harvestCount === 1 ? '' : 's'})
             </div>
           </div>
           <div>
-            <div className="text-[11px] text-[var(--barn-muted)]">Prime vs Grade</div>
+            <div className="text-[11px] text-[var(--workspace-muted)]">Prime vs Grade</div>
             <div className="font-mono font-semibold tabular-nums mt-0.5">
               {woolSummary.primeGrams}g Prime / {woolSummary.gradeGrams}g Grade
             </div>
           </div>
           <div>
-            <div className="text-[11px] text-[var(--barn-muted)]">Latest 90-Day Rate</div>
+            <div className="text-[11px] text-[var(--workspace-muted)]">Latest 90-Day Rate</div>
             <div className="font-mono font-semibold tabular-nums mt-0.5">
               {woolSummary.latest90DayRateGrams !== null
                 ? `${woolSummary.latest90DayRateGrams} g/90d`
                 : '—'}
               {woolSummary.eligibility.meets90DayYieldThreshold && (
-                <span className="ml-1.5 text-[11px] font-medium text-[var(--barn-sage)]">
+                <span className="ml-1.5 text-[11px] font-medium text-[var(--workspace-sage)]">
                   · ≥325g Pass
                 </span>
               )}
             </div>
           </div>
           <div>
-            <div className="text-[11px] text-[var(--barn-muted)]">Best IAGARB Score</div>
+            <div className="text-[11px] text-[var(--workspace-muted)]">Best IAGARB Score</div>
             <div className="font-mono font-semibold tabular-nums mt-0.5">
               {woolSummary.highestIagarbScore !== null
                 ? `${woolSummary.highestIagarbScore.totalPts}/100`
                 : '—'}
               {woolSummary.eligibility.meetsPointsThreshold && (
-                <span className="ml-1.5 text-[11px] font-medium text-[var(--barn-sage)]">
+                <span className="ml-1.5 text-[11px] font-medium text-[var(--workspace-sage)]">
                   · Reg Eligible
                 </span>
               )}
@@ -221,11 +221,11 @@ export function WoolHarvestPanel({
       {showWoolForm && onSaveWoolHarvest && (
         <form
           onSubmit={submitWoolHarvest}
-          className="p-4 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] space-y-3 text-xs"
+          className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3 text-xs"
         >
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
             <label className="space-y-1">
-              <span className="text-[11px] text-[var(--barn-muted)]">Harvest Date</span>
+              <span className="text-[11px] text-[var(--workspace-muted)]">Harvest Date</span>
               <input
                 type="date"
                 required
@@ -239,11 +239,11 @@ export function WoolHarvestPanel({
                     if (diff !== null && diff > 0) setWoolIntervalDays(String(diff));
                   }
                 }}
-                className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] font-mono"
+                className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono"
               />
             </label>
             <label className="space-y-1">
-              <span className="text-[11px] text-[var(--barn-muted)]">Interval (Days)</span>
+              <span className="text-[11px] text-[var(--workspace-muted)]">Interval (Days)</span>
               <input
                 type="number"
                 min="0"
@@ -251,11 +251,11 @@ export function WoolHarvestPanel({
                 placeholder="90"
                 value={woolIntervalDays}
                 onChange={(e) => setWoolIntervalDays(e.target.value)}
-                className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] font-mono tabular-nums"
+                className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono tabular-nums"
               />
             </label>
             <label className="space-y-1">
-              <span className="text-[11px] text-[var(--barn-muted)]">Prime Weight (g)</span>
+              <span className="text-[11px] text-[var(--workspace-muted)]">Prime Weight (g)</span>
               <input
                 type="number"
                 min="0"
@@ -263,11 +263,11 @@ export function WoolHarvestPanel({
                 placeholder="e.g. 285"
                 value={woolPrimeGrams}
                 onChange={(e) => setWoolPrimeGrams(e.target.value)}
-                className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] font-mono tabular-nums"
+                className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono tabular-nums"
               />
             </label>
             <label className="space-y-1">
-              <span className="text-[11px] text-[var(--barn-muted)]">Grade / Seconds (g)</span>
+              <span className="text-[11px] text-[var(--workspace-muted)]">Grade / Seconds (g)</span>
               <input
                 type="number"
                 min="0"
@@ -275,18 +275,18 @@ export function WoolHarvestPanel({
                 placeholder="e.g. 60"
                 value={woolGradeGrams}
                 onChange={(e) => setWoolGradeGrams(e.target.value)}
-                className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] font-mono tabular-nums"
+                className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono tabular-nums"
               />
             </label>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <label className="space-y-1">
-              <span className="text-[11px] text-[var(--barn-muted)]">Method</span>
+              <span className="text-[11px] text-[var(--workspace-muted)]">Method</span>
               <select
                 value={woolMethod}
                 onChange={(e) => setWoolMethod(e.target.value as WoolHarvestMethod)}
-                className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)]"
+                className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
               >
                 {WOOL_HARVEST_METHODS.map((m) => (
                   <option key={m} value={m}>
@@ -296,7 +296,7 @@ export function WoolHarvestPanel({
               </select>
             </label>
             <label className="space-y-1">
-              <span className="text-[11px] text-[var(--barn-muted)]">Staple Length (mm)</span>
+              <span className="text-[11px] text-[var(--workspace-muted)]">Staple Length (mm)</span>
               <input
                 type="number"
                 min="0"
@@ -304,17 +304,17 @@ export function WoolHarvestPanel({
                 placeholder="e.g. 75"
                 value={woolStapleMm}
                 onChange={(e) => setWoolStapleMm(e.target.value)}
-                className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] font-mono tabular-nums"
+                className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono tabular-nums"
               />
             </label>
             <label className="space-y-1">
-              <span className="text-[11px] text-[var(--barn-muted)]">Witnessed By / Judge</span>
+              <span className="text-[11px] text-[var(--workspace-muted)]">Witnessed By / Judge</span>
               <input
                 type="text"
                 placeholder="Registrar / judge name (optional)"
                 value={woolWitnessedBy}
                 onChange={(e) => setWoolWitnessedBy(e.target.value)}
-                className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)]"
+                className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
               />
             </label>
           </div>
@@ -330,12 +330,12 @@ export function WoolHarvestPanel({
               eq90
             );
             return (
-              <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)]">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]">
                 <span className="font-mono text-[11px] tabular-nums">
                   Total Clip: <strong>{Math.round(p + g)} g</strong>
                   {eq90 !== null ? ` · 90-Day Est: ${eq90} g` : ''}
                 </span>
-                <span className="text-[11px] font-medium text-[var(--barn-sage)]">
+                <span className="text-[11px] font-medium text-[var(--workspace-sage)]">
                   {elig.statusLabel}
                 </span>
               </div>
@@ -346,7 +346,7 @@ export function WoolHarvestPanel({
             <button
               type="button"
               onClick={() => setShowIagarbScorecard((v) => !v)}
-              className="text-xs font-medium text-[var(--barn-sage)] hover:underline"
+              className="text-xs font-medium text-[var(--workspace-sage)] hover:underline"
             >
               {showIagarbScorecard
                 ? '− Hide IAGARB 7-Position Judging Scorecard'
@@ -355,7 +355,7 @@ export function WoolHarvestPanel({
           </div>
 
           {showIagarbScorecard && (
-            <div className="p-3 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] space-y-2">
+            <div className="p-3 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-semibold">IAGARB 7-Position Scorecard</span>
                 <span className="font-mono font-semibold tabular-nums">
@@ -366,7 +366,7 @@ export function WoolHarvestPanel({
                 {IAGARB_JUDGING_POSITIONS.map((pos) => (
                   <label key={pos.key} className="space-y-0.5">
                     <span
-                      className="text-[11px] text-[var(--barn-muted)] block truncate"
+                      className="text-[11px] text-[var(--workspace-muted)] block truncate"
                       title={pos.guidance}
                     >
                       {pos.label} (/{pos.maxPoints})
@@ -388,7 +388,7 @@ export function WoolHarvestPanel({
                           [pos.key]: val,
                         }));
                       }}
-                      className="w-full min-h-[34px] px-2 py-1 rounded-md bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono tabular-nums"
+                      className="w-full min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
                     />
                   </label>
                 ))}
@@ -402,14 +402,14 @@ export function WoolHarvestPanel({
             placeholder="Optional fleece quality notes (crimps, web density, matting)..."
             value={woolNotes}
             onChange={(e) => setWoolNotes(e.target.value)}
-            className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)]"
+            className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
           />
 
           <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setShowWoolForm(false)}
-              className="min-h-[36px] px-3 py-1 rounded-lg border border-[var(--barn-border)] font-medium"
+              className="min-h-[36px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] font-medium"
             >
               Cancel
             </button>
@@ -417,7 +417,7 @@ export function WoolHarvestPanel({
               type="submit"
               disabled={woolSubmitLock.isSubmitting}
               aria-busy={woolSubmitLock.isSubmitting}
-              className="min-h-[36px] px-4 py-1 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] font-semibold disabled:opacity-55 inline-flex items-center gap-1.5"
+              className="min-h-[36px] px-4 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold disabled:opacity-55 inline-flex items-center gap-1.5"
             >
               {woolSubmitLock.isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               Save Harvest
@@ -427,7 +427,7 @@ export function WoolHarvestPanel({
       )}
 
       {animalWoolHarvests.length > 0 && (
-        <div className="divide-y divide-[var(--barn-border)] border border-[var(--barn-border)] rounded-xl bg-[var(--barn-surface)]">
+        <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-surface)]">
           {animalWoolHarvests.map((wh) => {
             const total = wh.primeWeightGrams + wh.gradeWeightGrams;
             const eq90 = compute90DayEquivalentGrams(total, wh.shearingIntervalDays);
@@ -447,14 +447,14 @@ export function WoolHarvestPanel({
                       {total} g total ({wh.primeWeightGrams}g Prime / {wh.gradeWeightGrams}g Grade)
                     </span>
                     {eq90 !== null && (
-                      <span className="font-mono text-[11px] text-[var(--barn-muted)] tabular-nums">
+                      <span className="font-mono text-[11px] text-[var(--workspace-muted)] tabular-nums">
                         · {eq90} g/90d
                       </span>
                     )}
                     {pts !== null && (
                       <span
                         className={`font-mono text-[11px] font-semibold tabular-nums ${
-                          pts >= 80 ? 'text-[var(--barn-sage)]' : 'text-[var(--barn-muted)]'
+                          pts >= 80 ? 'text-[var(--workspace-sage)]' : 'text-[var(--workspace-muted)]'
                         }`}
                       >
                         · IAGARB {pts}/100
@@ -462,7 +462,7 @@ export function WoolHarvestPanel({
                     )}
                   </div>
                   {(wh.stapleLengthMm || wh.witnessedBy || wh.notes) && (
-                    <div className="text-[11px] text-[var(--barn-muted)]">
+                    <div className="text-[11px] text-[var(--workspace-muted)]">
                       {wh.stapleLengthMm ? `Staple ${wh.stapleLengthMm} mm` : ''}
                       {wh.stapleLengthMm && wh.witnessedBy ? ' · ' : ''}
                       {wh.witnessedBy ? `Witnessed by ${wh.witnessedBy}` : ''}
@@ -476,7 +476,7 @@ export function WoolHarvestPanel({
                     type="button"
                     onClick={() => onDeleteWoolHarvest(wh.id)}
                     aria-label="Delete wool harvest"
-                    className="min-h-[36px] min-w-[36px] rounded-lg text-[var(--barn-muted)] hover:text-[var(--barn-danger)] hover:bg-[var(--barn-subtle)] flex items-center justify-center shrink-0"
+                    className="min-h-[36px] min-w-[36px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>

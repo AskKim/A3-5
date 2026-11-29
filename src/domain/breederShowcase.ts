@@ -765,7 +765,7 @@ export function buildBreederShowcaseResult(
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="color-scheme" content="light only" />
-<meta name="barn-preserve-accent-ink" content="true" />
+<meta name="workspace-preserve-accent-ink" content="true" />
 <title>${escapeSafeHtml(pageTitle)}</title>
 <style>
   :root, html, body { color-scheme: light only; background: #ffffff; color: ${theme.inkHex}; margin: 0; padding: 0; }
@@ -774,7 +774,7 @@ export function buildBreederShowcaseResult(
   .shell { max-width: 1120px; margin: 0 auto; }
   .header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; border: 2px solid ${theme.borderHex}; border-radius: 14px; padding: 18px 20px; background: #ffffff; margin-bottom: 16px; }
   .brand-row { display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1; }
-  .barn-logo { max-height: 56px; max-width: 140px; object-fit: contain; border-radius: 8px; border: 1px solid ${theme.cellBorderHex}; padding: 3px; background: #ffffff; flex-shrink: 0; }
+  .workspace-logo { max-height: 56px; max-width: 140px; object-fit: contain; border-radius: 8px; border: 1px solid ${theme.cellBorderHex}; padding: 3px; background: #ffffff; flex-shrink: 0; }
   .title-block h1 { margin: 0; font-size: 24px; line-height: 1.15; color: ${theme.primaryHex}; }
   .tagline { margin: 4px 0 0 0; font-size: 13.5px; color: ${theme.mutedInkHex}; }
   .stats-line { margin-top: 6px; font-size: 12px; color: ${theme.mutedInkHex}; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
@@ -859,7 +859,7 @@ export function buildBreederShowcaseResult(
   <main class="shell">
     <header class="header">
       <div class="brand-row">
-        ${safeLogo ? `<img class="barn-logo" src="${safeLogo}" alt="${escapeSafeHtml(barnTitle)} logo" />` : ''}
+        ${safeLogo ? `<img class="workspace-logo" src="${safeLogo}" alt="${escapeSafeHtml(barnTitle)} logo" />` : ''}
         <div class="title-block">
           <h1>${escapeSafeHtml(pageTitle)}</h1>
           ${tagline ? `<p class="tagline">${escapeSafeHtml(tagline)}</p>` : ''}

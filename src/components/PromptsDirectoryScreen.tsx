@@ -169,40 +169,40 @@ export function PromptsDirectoryScreen({ onBackToDevelopment }: PromptsDirectory
         key={entry.relativePath}
         className={`p-4 sm:p-5 rounded-xl border space-y-2.5 ${
           isArchived
-            ? 'bg-[var(--barn-canvas)]/70 border-[var(--barn-border)] opacity-90'
-            : 'bg-[var(--barn-canvas)] border-[var(--barn-border)]'
+            ? 'bg-[var(--workspace-canvas)]/70 border-[var(--workspace-border)] opacity-90'
+            : 'bg-[var(--workspace-canvas)] border-[var(--workspace-border)]'
         }`}
       >
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1 min-w-0 flex-1">
-            <h3 className="font-display text-base sm:text-lg font-semibold text-[var(--barn-ink)] break-words">
+            <h3 className="font-display text-base sm:text-lg font-semibold text-[var(--workspace-ink)] break-words">
               {entry.title}
             </h3>
 
             {/* Unboxed Metadata Line (Zero-Pill Discipline) */}
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-mono text-[var(--barn-muted)] tabular-nums">
-              <span className="inline-flex items-center gap-1 text-[var(--barn-ink)] font-semibold">
-                <FileCode2 className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-mono text-[var(--workspace-muted)] tabular-nums">
+              <span className="inline-flex items-center gap-1 text-[var(--workspace-ink)] font-semibold">
+                <FileCode2 className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                 {entry.relativePath}
               </span>
               <span aria-hidden="true">·</span>
               <span
                 className={
                   isArchived
-                    ? 'text-[var(--barn-muted)] font-medium'
-                    : 'text-[var(--barn-sage)] font-semibold'
+                    ? 'text-[var(--workspace-muted)] font-medium'
+                    : 'text-[var(--workspace-sage)] font-semibold'
                 }
               >
                 {isArchived ? 'Archived (Reference Only)' : 'Active Prompt'}
               </span>
               <span aria-hidden="true">·</span>
               {entry.protectedDoNotRemove ? (
-                <span className="inline-flex items-center gap-1 text-[var(--barn-ink)]">
-                  <Lock className="w-3 h-3 text-[var(--barn-sage)]" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1 text-[var(--workspace-ink)]">
+                  <Lock className="w-3 h-3 text-[var(--workspace-sage)]" aria-hidden="true" />
                   <span>{entry.protectionFlag ?? 'DO_NOT_REMOVE_WITHOUT_CONFIRMATION'}</span>
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 text-[var(--barn-terracotta)] font-semibold">
+                <span className="inline-flex items-center gap-1 text-[var(--workspace-terracotta)] font-semibold">
                   <ShieldAlert className="w-3 h-3" aria-hidden="true" />
                   <span>Missing confirmation-lock flag</span>
                 </span>
@@ -225,7 +225,7 @@ export function PromptsDirectoryScreen({ onBackToDevelopment }: PromptsDirectory
               type="button"
               onClick={() => toggleSourcePreview(entry.relativePath)}
               aria-expanded={isExpanded}
-              className="min-h-[36px] max-w-full px-3 py-1.5 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-[11px] font-semibold inline-flex items-center gap-1.5"
+              className="min-h-[36px] max-w-full px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold inline-flex items-center gap-1.5"
             >
               {isExpanded ? (
                 <>
@@ -242,13 +242,13 @@ export function PromptsDirectoryScreen({ onBackToDevelopment }: PromptsDirectory
           )}
         </div>
 
-        <p className="text-xs text-[var(--barn-ink)] leading-relaxed">{entry.summary}</p>
-        <p className="text-[11px] text-[var(--barn-muted)] leading-relaxed">
-          <strong className="text-[var(--barn-ink)]">When to use:</strong> {entry.whenToUse}
+        <p className="text-xs text-[var(--workspace-ink)] leading-relaxed">{entry.summary}</p>
+        <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
+          <strong className="text-[var(--workspace-ink)]">When to use:</strong> {entry.whenToUse}
         </p>
 
         {isExpanded && typeof entry.rawContent === 'string' && (
-          <pre className="mt-2 p-3.5 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-[11px] font-mono text-[var(--barn-ink)] overflow-x-auto max-h-96 overflow-y-auto whitespace-pre-wrap break-words leading-relaxed">
+          <pre className="mt-2 p-3.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[11px] font-mono text-[var(--workspace-ink)] overflow-x-auto max-h-96 overflow-y-auto whitespace-pre-wrap break-words leading-relaxed">
             {entry.rawContent}
           </pre>
         )}
@@ -259,41 +259,41 @@ export function PromptsDirectoryScreen({ onBackToDevelopment }: PromptsDirectory
   return (
     <div className="space-y-6">
       {/* Top Header, Breadcrumb & Refresh Action */}
-      <header className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-5 sm:p-6 space-y-4">
+      <header className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1.5 min-w-0 flex-1">
             {/* Workspace & Repository File-Structure Breadcrumb Tidbit */}
             <nav
               aria-label="Prompt folder file structure breadcrumb"
-              className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono text-[var(--barn-muted)]"
+              className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono text-[var(--workspace-muted)]"
             >
-              <FolderTree className="w-3.5 h-3.5 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+              <FolderTree className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
               <span>Development</span>
               <span aria-hidden="true">/</span>
-              <span className="text-[var(--barn-ink)] font-semibold">Prompts Directory</span>
+              <span className="text-[var(--workspace-ink)] font-semibold">Prompts Directory</span>
               <span aria-hidden="true">·</span>
               <span>File Location:</span>
               {PROMPTS_FILE_STRUCTURE_BREADCRUMB.map((segment, idx) => (
                 <span key={segment} className="inline-flex items-center gap-1.5">
                   {idx > 0 && <span aria-hidden="true">/</span>}
-                  <code className="text-[var(--barn-ink)] font-semibold">{segment}</code>
+                  <code className="text-[var(--workspace-ink)] font-semibold">{segment}</code>
                 </span>
               ))}
               <span aria-hidden="true">/</span>
-              <code className="text-[var(--barn-sage)] font-semibold">**/*.md</code>
+              <code className="text-[var(--workspace-sage)] font-semibold">**/*.md</code>
             </nav>
 
-            <h1 className="font-display text-2xl font-semibold text-[var(--barn-ink)]">
+            <h1 className="font-display text-2xl font-semibold text-[var(--workspace-ink)]">
               Repository Prompts Directory
             </h1>
-            <p className="text-xs text-[var(--barn-muted)] max-w-3xl leading-relaxed">
+            <p className="text-xs text-[var(--workspace-muted)] max-w-3xl leading-relaxed">
               Central catalog of system and workflow prompts stored under{' '}
-              <code className="font-mono text-[var(--barn-ink)]">{PROMPTS_FOLDER_PATH}/</code>,
+              <code className="font-mono text-[var(--workspace-ink)]">{PROMPTS_FOLDER_PATH}/</code>,
               including every preflight step prompt in{' '}
-              <code className="font-mono text-[var(--barn-ink)]">{PROMPTS_FOLDER_PATH}/preflight/</code>.
+              <code className="font-mono text-[var(--workspace-ink)]">{PROMPTS_FOLDER_PATH}/preflight/</code>.
               Active prompts are separated from archived historical versions, and every protected
               file carries a{' '}
-              <code className="font-mono text-[var(--barn-ink)]">
+              <code className="font-mono text-[var(--workspace-ink)]">
                 DO_NOT_REMOVE_WITHOUT_CONFIRMATION
               </code>{' '}
               guard flag.
@@ -304,7 +304,7 @@ export function PromptsDirectoryScreen({ onBackToDevelopment }: PromptsDirectory
             <button
               type="button"
               onClick={onBackToDevelopment}
-              className="min-h-[40px] max-w-full px-3.5 py-2 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)] text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+              className="min-h-[40px] max-w-full px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center justify-center gap-1.5"
             >
               <ArrowLeft className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>Back to Development</span>
@@ -315,7 +315,7 @@ export function PromptsDirectoryScreen({ onBackToDevelopment }: PromptsDirectory
               disabled={refreshLock.isSubmitting}
               aria-busy={refreshLock.isSubmitting}
               onClick={() => void handleForceRefresh()}
-              className="min-h-[40px] max-w-full px-4 py-2 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-60"
+              className="min-h-[40px] max-w-full px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-60"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 shrink-0 ${refreshLock.isSubmitting ? 'animate-spin' : ''}`}
@@ -329,19 +329,19 @@ export function PromptsDirectoryScreen({ onBackToDevelopment }: PromptsDirectory
         </div>
 
         {/* Summary Telemetry Strip & Filter Input */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--barn-border)]/70">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--barn-muted)] tabular-nums">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--workspace-border)]/70">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--workspace-muted)] tabular-nums">
             <span>
-              <strong className="text-[var(--barn-ink)]">{manifest.entries.length}</strong> total
+              <strong className="text-[var(--workspace-ink)]">{manifest.entries.length}</strong> total
               files
             </span>
             <span aria-hidden="true">·</span>
             <span>
-              <strong className="text-[var(--barn-sage)]">{totalCounts.active.length}</strong> active
+              <strong className="text-[var(--workspace-sage)]">{totalCounts.active.length}</strong> active
             </span>
             <span aria-hidden="true">·</span>
             <span>
-              <strong className="text-[var(--barn-ink)]">{totalCounts.archived.length}</strong>{' '}
+              <strong className="text-[var(--workspace-ink)]">{totalCounts.archived.length}</strong>{' '}
               archived
             </span>
             <span aria-hidden="true">·</span>
@@ -356,7 +356,7 @@ export function PromptsDirectoryScreen({ onBackToDevelopment }: PromptsDirectory
               Filter prompts by filename or description
             </label>
             <Search
-              className="w-3.5 h-3.5 text-[var(--barn-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="w-3.5 h-3.5 text-[var(--workspace-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
             />
             <input
@@ -365,7 +365,7 @@ export function PromptsDirectoryScreen({ onBackToDevelopment }: PromptsDirectory
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Filter prompts or scripts..."
-              className="w-full min-h-[36px] pl-8 pr-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs text-[var(--barn-ink)]"
+              className="w-full min-h-[36px] pl-8 pr-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs text-[var(--workspace-ink)]"
             />
           </div>
         </div>
@@ -376,10 +376,10 @@ export function PromptsDirectoryScreen({ onBackToDevelopment }: PromptsDirectory
             aria-live="polite"
             className={`p-3 rounded-xl border text-xs ${
               refreshStatus.tone === 'ok'
-                ? 'bg-[var(--barn-sage-tint)] border-[var(--barn-sage)] text-[var(--barn-ink)]'
+                ? 'bg-[var(--workspace-sage-tint)] border-[var(--workspace-sage)] text-[var(--workspace-ink)]'
                 : refreshStatus.tone === 'warn'
-                  ? 'bg-[var(--barn-terracotta-tint)] border-[var(--barn-terracotta)] text-[var(--barn-ink)]'
-                  : 'bg-[var(--barn-canvas)] border-[var(--barn-border)] text-[var(--barn-ink)]'
+                  ? 'bg-[var(--workspace-terracotta-tint)] border-[var(--workspace-terracotta)] text-[var(--workspace-ink)]'
+                  : 'bg-[var(--workspace-canvas)] border-[var(--workspace-border)] text-[var(--workspace-ink)]'
             }`}
           >
             {refreshStatus.message}
@@ -390,25 +390,25 @@ export function PromptsDirectoryScreen({ onBackToDevelopment }: PromptsDirectory
       {/* Section 1: Active Prompts */}
       <section
         aria-label="Active Prompts"
-        className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-5 sm:p-6 space-y-4"
+        className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 sm:p-6 space-y-4"
       >
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
-            <h2 className="font-display text-xl font-semibold text-[var(--barn-ink)]">
+            <h2 className="font-display text-xl font-semibold text-[var(--workspace-ink)]">
               Active Prompts
             </h2>
-            <p className="text-xs text-[var(--barn-muted)] mt-0.5">
+            <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
               Current operational instructions and automated task workflows living in{' '}
-              <code className="font-mono text-[var(--barn-ink)]">{PROMPTS_FOLDER_PATH}/</code>.
+              <code className="font-mono text-[var(--workspace-ink)]">{PROMPTS_FOLDER_PATH}/</code>.
             </p>
           </div>
-          <span className="font-mono text-xs tabular-nums text-[var(--barn-sage)] font-semibold">
+          <span className="font-mono text-xs tabular-nums text-[var(--workspace-sage)] font-semibold">
             {activePrompts.length} shown
           </span>
         </div>
 
         {activePrompts.length === 0 ? (
-          <div className="p-4 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs text-[var(--barn-muted)]">
+          <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs text-[var(--workspace-muted)]">
             {searchQuery.trim()
               ? `No active prompts match "${searchQuery.trim()}".`
               : `No active prompt files were found in ${PROMPTS_FOLDER_PATH}/.`}
@@ -421,27 +421,27 @@ export function PromptsDirectoryScreen({ onBackToDevelopment }: PromptsDirectory
       {/* Section 2: Old / Archived Prompts */}
       <section
         aria-label="Archived and Old Prompts"
-        className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-5 sm:p-6 space-y-4"
+        className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 sm:p-6 space-y-4"
       >
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
-            <h2 className="font-display text-xl font-semibold text-[var(--barn-ink)] flex items-center gap-2">
-              <Archive className="w-4 h-4 text-[var(--barn-muted)] shrink-0" aria-hidden="true" />
+            <h2 className="font-display text-xl font-semibold text-[var(--workspace-ink)] flex items-center gap-2">
+              <Archive className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
               <span>Old &amp; Archived Prompts (Reference Only)</span>
             </h2>
-            <p className="text-xs text-[var(--barn-muted)] mt-0.5">
+            <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
               Superseded Master System Prompt versions retained in{' '}
-              <code className="font-mono text-[var(--barn-ink)]">{PROMPTS_FOLDER_PATH}/</code>{' '}
+              <code className="font-mono text-[var(--workspace-ink)]">{PROMPTS_FOLDER_PATH}/</code>{' '}
               strictly for historical audit and comparison. Do not use these as active rules.
             </p>
           </div>
-          <span className="font-mono text-xs tabular-nums text-[var(--barn-muted)]">
+          <span className="font-mono text-xs tabular-nums text-[var(--workspace-muted)]">
             {archivedPrompts.length} shown
           </span>
         </div>
 
         {archivedPrompts.length === 0 ? (
-          <div className="p-4 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs text-[var(--barn-muted)]">
+          <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs text-[var(--workspace-muted)]">
             {searchQuery.trim()
               ? `No archived prompts match "${searchQuery.trim()}".`
               : `No archived prompts detected in ${PROMPTS_FOLDER_PATH}/.`}
@@ -454,13 +454,13 @@ export function PromptsDirectoryScreen({ onBackToDevelopment }: PromptsDirectory
       {/* Maintenance & Relocation Documentation Note */}
       <section
         aria-label="Prompts Relocation Documentation Note"
-        className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-5 space-y-2 text-xs"
+        className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 space-y-2 text-xs"
       >
-        <div className="flex items-center gap-2 font-semibold text-[var(--barn-ink)]">
-          <Info className="w-4 h-4 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+        <div className="flex items-center gap-2 font-semibold text-[var(--workspace-ink)]">
+          <Info className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
           <span>Repository Path &amp; Update Documentation Note</span>
         </div>
-        <p className="text-[var(--barn-muted)] leading-relaxed">
+        <p className="text-[var(--workspace-muted)] leading-relaxed">
           {PROMPTS_MOVED_DOCUMENTATION_NOTE}
         </p>
       </section>

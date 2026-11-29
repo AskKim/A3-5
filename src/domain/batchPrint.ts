@@ -685,7 +685,7 @@ function buildStackedPedigreesDocument(params: {
       return `<section class="batch-page ped-page" data-page="${idx + 1}">
         <div class="header">
           <div>
-            <div class="barn-title">${escapeHtml(settings.barnName || 'The Free Pedigree Project')}</div>
+            <div class="workspace-title">${escapeHtml(settings.barnName || 'The Free Pedigree Project')}</div>
             <div class="sub-title">Official ${generations}-Generation ${escapeHtml(subject.species)} Pedigree Certificate${settings.breederName ? ` &middot; Breeder: ${escapeHtml(settings.breederName)}` : ''}</div>
           </div>
           <div class="sub-title">Page ${idx + 1} of ${subjects.length} &middot; Generated ${escapeHtml(generatedLabel)} &middot; Wright COI: ${coi.coiPercent.toFixed(2)}% (${escapeHtml(coi.risk.label)})</div>
@@ -748,7 +748,7 @@ function buildStackedPedigreesDocument(params: {
   .batch-page { background: #ffffff; margin: 0 auto 20px auto; max-width: 10.2in; box-sizing: border-box; }
   .batch-page:not(:last-child) { break-after: page; page-break-after: always; }
   .header { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; border-bottom: 2px solid #2d5a3d; padding-bottom: 6px; margin-bottom: 8px; }
-  .barn-title { font-size: 19px; font-weight: bold; color: #1e3f2a; }
+  .workspace-title { font-size: 19px; font-weight: bold; color: #1e3f2a; }
   .sub-title { font-size: 11px; color: #434d42; }
   .subject-wrap { border: 1px solid #999999; padding: 8px 12px; margin-bottom: 8px; background: #ffffff; display: flex; align-items: center; gap: 14px; }
   .subject-photo { width: 76px; height: 76px; object-fit: cover; border-radius: 6px; border: 1px solid #8c8678; flex-shrink: 0; }

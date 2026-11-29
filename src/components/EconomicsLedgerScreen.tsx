@@ -784,25 +784,25 @@ export function EconomicsLedgerScreen({
   return (
     <div className="space-y-6">
       {/* Header Bar */}
-      <section className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="space-y-1 min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={onBackToHub}
-              className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
+              className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
             >
               <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
               Back to Hub
             </button>
-            <span className="px-2.5 py-0.5 rounded-md bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)]/40 text-[11px] font-semibold text-[var(--barn-sage)]">
+            <span className="px-2.5 py-0.5 rounded-md bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/40 text-[11px] font-semibold text-[var(--workspace-sage)]">
               {speciesProfile.name} Only
             </span>
           </div>
-          <h1 className="font-display text-xl sm:text-2xl font-bold text-[var(--barn-ink)]">
+          <h1 className="font-display text-xl sm:text-2xl font-bold text-[var(--workspace-ink)]">
             {speciesProfile.name} Economics, Yields &amp; 4-H Books
           </h1>
-          <p className="text-xs text-[var(--barn-muted)]">
+          <p className="text-xs text-[var(--workspace-muted)]">
             Track barn expenses &amp; receipts, automated animal/litter P&amp;L margins, meat &amp; pelt
             harvest yields, and printable 4-H / FFA youth project record books.
           </p>
@@ -814,7 +814,7 @@ export function EconomicsLedgerScreen({
               <button
                 type="button"
                 onClick={() => void handleExportLedgerCsv()}
-                className="min-h-[40px] px-3 py-2 rounded-xl border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
+                className="min-h-[40px] px-3 py-2 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
               >
                 <Download className="w-4 h-4" aria-hidden="true" />
                 Export Ledger CSV
@@ -826,7 +826,7 @@ export function EconomicsLedgerScreen({
                   setLedgerError(null);
                   setLedgerModalOpen(true);
                 }}
-                className="min-h-[40px] px-4 py-2 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold hover:opacity-95 inline-flex items-center gap-1.5"
+                className="min-h-[40px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 inline-flex items-center gap-1.5"
               >
                 <Plus className="w-4 h-4" aria-hidden="true" />
                 Add Expense / Income
@@ -839,7 +839,7 @@ export function EconomicsLedgerScreen({
               <button
                 type="button"
                 onClick={() => void handleExportProcessingCsv()}
-                className="min-h-[40px] px-3 py-2 rounded-xl border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
+                className="min-h-[40px] px-3 py-2 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
               >
                 <Download className="w-4 h-4" aria-hidden="true" />
                 Export Yields CSV
@@ -851,7 +851,7 @@ export function EconomicsLedgerScreen({
                   setProcError(null);
                   setProcModalOpen(true);
                 }}
-                className="min-h-[40px] px-4 py-2 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold hover:opacity-95 inline-flex items-center gap-1.5"
+                className="min-h-[40px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 inline-flex items-center gap-1.5"
               >
                 <Plus className="w-4 h-4" aria-hidden="true" />
                 Log Butcher / Harvest
@@ -867,7 +867,7 @@ export function EconomicsLedgerScreen({
                 setProjectError(null);
                 setProjectModalOpen(true);
               }}
-              className="min-h-[40px] px-4 py-2 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold hover:opacity-95 inline-flex items-center gap-1.5"
+              className="min-h-[40px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 inline-flex items-center gap-1.5"
             >
               <Plus className="w-4 h-4" aria-hidden="true" />
               New 4-H / FFA Book
@@ -879,7 +879,7 @@ export function EconomicsLedgerScreen({
       {actionNotice && (
         <div
           role="status"
-          className="bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)] rounded-xl px-4 py-2.5 text-xs flex items-center justify-between gap-3"
+          className="bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-xl px-4 py-2.5 text-xs flex items-center justify-between gap-3"
         >
           <span>{actionNotice}</span>
           <button
@@ -896,7 +896,7 @@ export function EconomicsLedgerScreen({
       <div
         role="tablist"
         aria-label="Economics and Youth Project Sections"
-        className="flex flex-wrap gap-2 border-b border-[var(--barn-border)] pb-3"
+        className="flex flex-wrap gap-2 border-b border-[var(--workspace-border)] pb-3"
       >
         <button
           type="button"
@@ -905,8 +905,8 @@ export function EconomicsLedgerScreen({
           onClick={() => setActiveTab('ledger')}
           className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 transition-colors ${
             activeTab === 'ledger'
-              ? 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)]'
-              : 'bg-[var(--barn-surface)] border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)]'
+              ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
+              : 'bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]'
           }`}
         >
           <DollarSign className="w-4 h-4" aria-hidden="true" />
@@ -920,14 +920,14 @@ export function EconomicsLedgerScreen({
           onClick={() => setActiveTab('processing')}
           className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 transition-colors ${
             activeTab === 'processing'
-              ? 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)]'
-              : 'bg-[var(--barn-surface)] border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)]'
+              ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
+              : 'bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]'
           }`}
         >
           <Scale className="w-4 h-4" aria-hidden="true" />
           Meat &amp; Pelt Yields ({processingLogs.length})
           {procSummary.overdueScheduledLogs.length > 0 && (
-            <span className="px-1.5 py-0.5 rounded bg-[var(--barn-terracotta)] text-white text-[10px] font-bold">
+            <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-terracotta)] text-white text-[10px] font-bold">
               {procSummary.overdueScheduledLogs.length} due
             </span>
           )}
@@ -940,8 +940,8 @@ export function EconomicsLedgerScreen({
           onClick={() => setActiveTab('youth')}
           className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 transition-colors ${
             activeTab === 'youth'
-              ? 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)]'
-              : 'bg-[var(--barn-surface)] border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)]'
+              ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
+              : 'bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]'
           }`}
         >
           <GraduationCap className="w-4 h-4" aria-hidden="true" />
@@ -955,8 +955,8 @@ export function EconomicsLedgerScreen({
           onClick={() => setActiveTab('mileage')}
           className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 transition-colors ${
             activeTab === 'mileage'
-              ? 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)]'
-              : 'bg-[var(--barn-surface)] border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)]'
+              ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
+              : 'bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]'
           }`}
         >
           <Car className="w-4 h-4" aria-hidden="true" />
@@ -969,46 +969,46 @@ export function EconomicsLedgerScreen({
         <div className="space-y-6">
           {/* 4 KPI Summary Cards */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 space-y-1">
-              <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--barn-muted)] flex items-center gap-1.5">
-                <TrendingUp className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+            <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-1">
+              <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)] flex items-center gap-1.5">
+                <TrendingUp className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                 Gross Revenue
               </div>
-              <div className="text-lg sm:text-xl font-bold font-mono tabular-nums text-[var(--barn-ink)]">
+              <div className="text-lg sm:text-xl font-bold font-mono tabular-nums text-[var(--workspace-ink)]">
                 {formatCurrencyCents(econSummary.totalRevenueCents, currencyCode)}
               </div>
-              <div className="text-[11px] text-[var(--barn-muted)]">
+              <div className="text-[11px] text-[var(--workspace-muted)]">
                 Sales + stud fees + ledger + meat/pelts
               </div>
             </div>
 
-            <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 space-y-1">
-              <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--barn-muted)] flex items-center gap-1.5">
-                <TrendingDown className="w-3.5 h-3.5 text-[var(--barn-terracotta)]" aria-hidden="true" />
+            <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-1">
+              <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)] flex items-center gap-1.5">
+                <TrendingDown className="w-3.5 h-3.5 text-[var(--workspace-terracotta)]" aria-hidden="true" />
                 Total Expenses
               </div>
-              <div className="text-lg sm:text-xl font-bold font-mono tabular-nums text-[var(--barn-ink)]">
+              <div className="text-lg sm:text-xl font-bold font-mono tabular-nums text-[var(--workspace-ink)]">
                 {formatCurrencyCents(econSummary.totalExpenseCents, currencyCode)}
               </div>
-              <div className="text-[11px] text-[var(--barn-muted)]">
+              <div className="text-[11px] text-[var(--workspace-muted)]">
                 Feed, bedding, vet, gear &amp; stock buys
               </div>
             </div>
 
-            <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 space-y-1">
-              <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--barn-muted)]">
+            <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-1">
+              <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
                 Net Profit / Margin
               </div>
               <div
                 className={`text-lg sm:text-xl font-bold font-mono tabular-nums ${
                   econSummary.netProfitCents >= 0
-                    ? 'text-[var(--barn-sage)]'
-                    : 'text-[var(--barn-terracotta)]'
+                    ? 'text-[var(--workspace-sage)]'
+                    : 'text-[var(--workspace-terracotta)]'
                 }`}
               >
                 {formatCurrencyCents(econSummary.netProfitCents, currencyCode)}
               </div>
-              <div className="text-[11px] text-[var(--barn-muted)] font-mono">
+              <div className="text-[11px] text-[var(--workspace-muted)] font-mono">
                 Margin:{' '}
                 {econSummary.marginPercent !== null
                   ? `${econSummary.marginPercent.toFixed(1)}%`
@@ -1016,15 +1016,15 @@ export function EconomicsLedgerScreen({
               </div>
             </div>
 
-            <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 space-y-1">
-              <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--barn-muted)] flex items-center gap-1.5">
-                <Receipt className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+            <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-1">
+              <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)] flex items-center gap-1.5">
+                <Receipt className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                 Receipt Photos
               </div>
-              <div className="text-lg sm:text-xl font-bold font-mono tabular-nums text-[var(--barn-ink)]">
+              <div className="text-lg sm:text-xl font-bold font-mono tabular-nums text-[var(--workspace-ink)]">
                 {econSummary.receiptAttachedCount}
               </div>
-              <div className="text-[11px] text-[var(--barn-muted)]">
+              <div className="text-[11px] text-[var(--workspace-muted)]">
                 Compressed WebP/JPEG attachments
               </div>
             </div>
@@ -1032,8 +1032,8 @@ export function EconomicsLedgerScreen({
 
           {/* Expense Breakdown by Category */}
           {econSummary.expenseBreakdown.length > 0 && (
-            <section className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 sm:p-5 space-y-3">
-              <h2 className="text-sm font-bold text-[var(--barn-ink)]">
+            <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 space-y-3">
+              <h2 className="text-sm font-bold text-[var(--workspace-ink)]">
                 Expense Breakdown by Category
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -1046,9 +1046,9 @@ export function EconomicsLedgerScreen({
                         {item.sharePercent.toFixed(1)}%)
                       </span>
                     </div>
-                    <div className="h-2 rounded-full bg-[var(--barn-canvas)] overflow-hidden border border-[var(--barn-border)]">
+                    <div className="h-2 rounded-full bg-[var(--workspace-canvas)] overflow-hidden border border-[var(--workspace-border)]">
                       <div
-                        className="h-full bg-[var(--barn-sage)]"
+                        className="h-full bg-[var(--workspace-sage)]"
                         style={{ width: `${Math.min(100, Math.max(2, item.sharePercent))}%` }}
                       />
                     </div>
@@ -1059,15 +1059,15 @@ export function EconomicsLedgerScreen({
           )}
 
           {/* Filter Bar & General Barn Ledger Table */}
-          <section className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 sm:p-5 space-y-4">
+          <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 space-y-4">
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-              <h2 className="text-sm font-bold text-[var(--barn-ink)]">
+              <h2 className="text-sm font-bold text-[var(--workspace-ink)]">
                 General Barn Ledger ({filteredLedgerEntries.length})
               </h2>
               <div className="flex flex-wrap items-center gap-2">
                 <div className="relative">
                   <Search
-                    className="w-3.5 h-3.5 text-[var(--barn-muted)] absolute left-2.5 top-1/2 -translate-y-1/2"
+                    className="w-3.5 h-3.5 text-[var(--workspace-muted)] absolute left-2.5 top-1/2 -translate-y-1/2"
                     aria-hidden="true"
                   />
                   <input
@@ -1076,7 +1076,7 @@ export function EconomicsLedgerScreen({
                     onChange={(e) => setLedgerSearch(e.target.value)}
                     placeholder="Search title, vendor, animal..."
                     aria-label="Search ledger entries"
-                    className="min-h-[36px] pl-8 pr-3 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                    className="min-h-[36px] pl-8 pr-3 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                   />
                 </div>
 
@@ -1084,7 +1084,7 @@ export function EconomicsLedgerScreen({
                   aria-label="Filter ledger entry type"
                   value={ledgerTypeFilter}
                   onChange={(e) => setLedgerTypeFilter(e.target.value as LedgerTypeFilter)}
-                  className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                  className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                 >
                   <option value="all">All Types</option>
                   <option value="expense">Expenses Only</option>
@@ -1095,7 +1095,7 @@ export function EconomicsLedgerScreen({
                   aria-label="Filter ledger category"
                   value={ledgerCategoryFilter}
                   onChange={(e) => setLedgerCategoryFilter(e.target.value)}
-                  className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                  className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                 >
                   <option value="all">All Categories</option>
                   {LEDGER_CATEGORY_OPTIONS.map((opt) => (
@@ -1110,14 +1110,14 @@ export function EconomicsLedgerScreen({
                   aria-label="Filter from date"
                   value={dateFromIso}
                   onChange={(e) => setDateFromIso(e.target.value)}
-                  className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                  className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                 />
                 <input
                   type="date"
                   aria-label="Filter to date"
                   value={dateToIso}
                   onChange={(e) => setDateToIso(e.target.value)}
-                  className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                  className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                 />
                 {(dateFromIso || dateToIso || ledgerSearch || ledgerTypeFilter !== 'all' || ledgerCategoryFilter !== 'all') && (
                   <button
@@ -1129,7 +1129,7 @@ export function EconomicsLedgerScreen({
                       setDateFromIso('');
                       setDateToIso('');
                     }}
-                    className="min-h-[36px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] text-xs hover:bg-[var(--barn-subtle)]"
+                    className="min-h-[36px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-xs hover:bg-[var(--workspace-subtle)]"
                   >
                     Clear
                   </button>
@@ -1138,8 +1138,8 @@ export function EconomicsLedgerScreen({
             </div>
 
             {filteredLedgerEntries.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-[var(--barn-border)] p-6 text-center space-y-2">
-                <p className="text-xs text-[var(--barn-muted)]">
+              <div className="rounded-xl border border-dashed border-[var(--workspace-border)] p-6 text-center space-y-2">
+                <p className="text-xs text-[var(--workspace-muted)]">
                   No ledger entries match the current filter. Record bedding, vet bills, equipment,
                   show entries, or sales with compressed receipt photos.
                 </p>
@@ -1150,7 +1150,7 @@ export function EconomicsLedgerScreen({
                     setLedgerError(null);
                     setLedgerModalOpen(true);
                   }}
-                  className="min-h-[36px] px-4 py-1.5 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5"
+                  className="min-h-[36px] px-4 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5"
                 >
                   <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                   Add First Ledger Entry
@@ -1173,7 +1173,7 @@ export function EconomicsLedgerScreen({
                   return (
                     <div
                       key={entry.id}
-                      className="rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                      className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                     >
                       <div className="flex items-start gap-3 min-w-0">
                         {safeThumb ? (
@@ -1181,7 +1181,7 @@ export function EconomicsLedgerScreen({
                             type="button"
                             onClick={() => setLightboxEntry(entry)}
                             aria-label={`View receipt photo for ${entry.title}`}
-                            className="w-12 h-12 rounded-lg overflow-hidden border border-[var(--barn-border)] shrink-0 hover:opacity-90"
+                            className="w-12 h-12 rounded-lg overflow-hidden border border-[var(--workspace-border)] shrink-0 hover:opacity-90"
                           >
                             <img
                               src={safeThumb}
@@ -1190,21 +1190,21 @@ export function EconomicsLedgerScreen({
                             />
                           </button>
                         ) : (
-                          <div className="w-12 h-12 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] flex items-center justify-center shrink-0 text-[var(--barn-muted)]">
+                          <div className="w-12 h-12 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] flex items-center justify-center shrink-0 text-[var(--workspace-muted)]">
                             <Receipt className="w-5 h-5" aria-hidden="true" />
                           </div>
                         )}
 
                         <div className="min-w-0 space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-xs font-bold text-[var(--barn-ink)]">
+                            <span className="text-xs font-bold text-[var(--workspace-ink)]">
                               {entry.title}
                             </span>
                             <span
                               className={`px-2 py-0.5 rounded text-[10px] font-semibold ${
                                 entry.entryType === 'income'
-                                  ? 'bg-[var(--barn-sage-tint)] text-[var(--barn-sage)]'
-                                  : 'bg-[var(--barn-terracotta-tint)] text-[var(--barn-terracotta)]'
+                                  ? 'bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)]'
+                                  : 'bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)]'
                               }`}
                             >
                               {entry.entryType === 'income' ? 'Income' : 'Expense'} ·{' '}
@@ -1212,14 +1212,14 @@ export function EconomicsLedgerScreen({
                             </span>
                           </div>
 
-                          <div className="text-[11px] text-[var(--barn-muted)] flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                          <div className="text-[11px] text-[var(--workspace-muted)] flex flex-wrap items-center gap-x-3 gap-y-0.5">
                             <span>{formatReadableDate(entry.dateIso)}</span>
                             {entry.vendorOrParty && <span>Party: {entry.vendorOrParty}</span>}
                             {linkedAnimal && (
                               <button
                                 type="button"
                                 onClick={() => onOpenAnimal(linkedAnimal.id)}
-                                className="underline text-[var(--barn-sage)] inline-flex items-center gap-0.5"
+                                className="underline text-[var(--workspace-sage)] inline-flex items-center gap-0.5"
                               >
                                 {linkedAnimal.name}
                                 <ExternalLink className="w-3 h-3" aria-hidden="true" />
@@ -1229,7 +1229,7 @@ export function EconomicsLedgerScreen({
                           </div>
 
                           {entry.notes && (
-                            <p className="text-[11px] text-[var(--barn-muted)] break-words">
+                            <p className="text-[11px] text-[var(--workspace-muted)] break-words">
                               {entry.notes}
                             </p>
                           )}
@@ -1240,8 +1240,8 @@ export function EconomicsLedgerScreen({
                         <span
                           className={`text-sm font-bold font-mono tabular-nums ${
                             entry.entryType === 'income'
-                              ? 'text-[var(--barn-sage)]'
-                              : 'text-[var(--barn-ink)]'
+                              ? 'text-[var(--workspace-sage)]'
+                              : 'text-[var(--workspace-ink)]'
                           }`}
                         >
                           {entry.entryType === 'income' ? '+' : '-'}
@@ -1256,7 +1256,7 @@ export function EconomicsLedgerScreen({
                             setLedgerModalOpen(true);
                           }}
                           aria-label={`Edit ${entry.title}`}
-                          className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] text-xs inline-flex items-center gap-1"
+                          className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs inline-flex items-center gap-1"
                         >
                           <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
                           Edit
@@ -1273,14 +1273,14 @@ export function EconomicsLedgerScreen({
                                   setConfirmDeleteLedgerId(null);
                                 })
                               }
-                              className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--barn-terracotta)] text-white text-xs font-semibold disabled:opacity-60"
+                              className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-terracotta)] text-white text-xs font-semibold disabled:opacity-60"
                             >
                               {deleting ? 'Deleting...' : 'Confirm'}
                             </button>
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteLedgerId(null)}
-                              className="min-h-[34px] px-2 py-1 rounded-lg border border-[var(--barn-border)] text-xs"
+                              className="min-h-[34px] px-2 py-1 rounded-lg border border-[var(--workspace-border)] text-xs"
                             >
                               Cancel
                             </button>
@@ -1290,7 +1290,7 @@ export function EconomicsLedgerScreen({
                             type="button"
                             onClick={() => setConfirmDeleteLedgerId(entry.id)}
                             aria-label={`Delete ${entry.title}`}
-                            className="min-h-[34px] min-w-[34px] rounded-lg border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] text-[var(--barn-terracotta)] flex items-center justify-center"
+                            className="min-h-[34px] min-w-[34px] rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-[var(--workspace-terracotta)] flex items-center justify-center"
                           >
                             <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                           </button>
@@ -1304,25 +1304,25 @@ export function EconomicsLedgerScreen({
           </section>
 
           {/* Automated Per-Litter & Per-Animal Profit/Loss Margins */}
-          <section className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 sm:p-5 space-y-4">
+          <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-sm font-bold text-[var(--barn-ink)]">
+                <h2 className="text-sm font-bold text-[var(--workspace-ink)]">
                   Automated Net Profit &amp; Loss Margins
                 </h2>
-                <p className="text-[11px] text-[var(--barn-muted)]">
+                <p className="text-[11px] text-[var(--workspace-muted)]">
                   Combines animal sales, stock purchases, stud fees, allocated feed lot costs,
                   processing yields/costs, and linked ledger items automatically.
                 </p>
               </div>
-              <div className="inline-flex rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] p-0.5">
+              <div className="inline-flex rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0.5">
                 <button
                   type="button"
                   onClick={() => setMarginSubTab('litters')}
                   className={`min-h-[32px] px-3 py-1 rounded-lg text-xs font-semibold ${
                     marginSubTab === 'litters'
-                      ? 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)]'
-                      : 'text-[var(--barn-muted)]'
+                      ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
+                      : 'text-[var(--workspace-muted)]'
                   }`}
                 >
                   Per Litter ({litterMargins.length})
@@ -1332,8 +1332,8 @@ export function EconomicsLedgerScreen({
                   onClick={() => setMarginSubTab('animals')}
                   className={`min-h-[32px] px-3 py-1 rounded-lg text-xs font-semibold ${
                     marginSubTab === 'animals'
-                      ? 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)]'
-                      : 'text-[var(--barn-muted)]'
+                      ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
+                      : 'text-[var(--workspace-muted)]'
                   }`}
                 >
                   Per Animal ({animalMargins.length})
@@ -1343,14 +1343,14 @@ export function EconomicsLedgerScreen({
 
             {marginSubTab === 'litters' ? (
               litterMargins.length === 0 ? (
-                <p className="text-xs text-[var(--barn-muted)]">
+                <p className="text-xs text-[var(--workspace-muted)]">
                   No breeding / litter records found for this species and date window yet.
                 </p>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs border-collapse">
                     <thead>
-                      <tr className="border-b border-[var(--barn-border)] text-left text-[11px] uppercase text-[var(--barn-muted)]">
+                      <tr className="border-b border-[var(--workspace-border)] text-left text-[11px] uppercase text-[var(--workspace-muted)]">
                         <th className="py-2 pr-3">Litter / Pairing</th>
                         <th className="py-2 px-2 text-right">Revenue</th>
                         <th className="py-2 px-2 text-right">Allocated Feed</th>
@@ -1359,12 +1359,12 @@ export function EconomicsLedgerScreen({
                         <th className="py-2 pl-2 text-right">Net P&amp;L</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[var(--barn-border)]">
+                    <tbody className="divide-y divide-[var(--workspace-border)]">
                       {litterMargins.map((row) => (
                         <tr key={row.breeding.id}>
                           <td className="py-2.5 pr-3 font-medium">
                             <div>{row.label}</div>
-                            <div className="text-[11px] text-[var(--barn-muted)]">
+                            <div className="text-[11px] text-[var(--workspace-muted)]">
                               {row.offspringMatchedCount} matched {speciesProfile.offspringLabel.toLowerCase()}
                               (s)
                             </div>
@@ -1386,8 +1386,8 @@ export function EconomicsLedgerScreen({
                           <td
                             className={`py-2.5 pl-2 text-right font-mono font-bold tabular-nums ${
                               row.netProfitCents >= 0
-                                ? 'text-[var(--barn-sage)]'
-                                : 'text-[var(--barn-terracotta)]'
+                                ? 'text-[var(--workspace-sage)]'
+                                : 'text-[var(--workspace-terracotta)]'
                             }`}
                           >
                             {formatCurrencyCents(row.netProfitCents, currencyCode)}
@@ -1400,14 +1400,14 @@ export function EconomicsLedgerScreen({
                 </div>
               )
             ) : animalMargins.length === 0 ? (
-              <p className="text-xs text-[var(--barn-muted)]">
+              <p className="text-xs text-[var(--workspace-muted)]">
                 No individual animals have financial revenue or expenses in this window yet.
               </p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-xs border-collapse">
                   <thead>
-                    <tr className="border-b border-[var(--barn-border)] text-left text-[11px] uppercase text-[var(--barn-muted)]">
+                    <tr className="border-b border-[var(--workspace-border)] text-left text-[11px] uppercase text-[var(--workspace-muted)]">
                       <th className="py-2 pr-3">Animal</th>
                       <th className="py-2 px-2 text-right">Sales + Stud</th>
                       <th className="py-2 px-2 text-right">Harvest / Ledger</th>
@@ -1415,14 +1415,14 @@ export function EconomicsLedgerScreen({
                       <th className="py-2 pl-2 text-right">Net P&amp;L</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[var(--barn-border)]">
+                  <tbody className="divide-y divide-[var(--workspace-border)]">
                     {animalMargins.map((row) => (
                       <tr key={row.animal.id}>
                         <td className="py-2.5 pr-3">
                           <button
                             type="button"
                             onClick={() => onOpenAnimal(row.animal.id)}
-                            className="font-semibold text-[var(--barn-sage)] underline inline-flex items-center gap-1"
+                            className="font-semibold text-[var(--workspace-sage)] underline inline-flex items-center gap-1"
                           >
                             {row.animal.name}
                             {row.animal.tattoo ? ` (${row.animal.tattoo})` : ''}
@@ -1446,8 +1446,8 @@ export function EconomicsLedgerScreen({
                         <td
                           className={`py-2.5 pl-2 text-right font-mono font-bold tabular-nums ${
                             row.netProfitCents >= 0
-                              ? 'text-[var(--barn-sage)]'
-                              : 'text-[var(--barn-terracotta)]'
+                              ? 'text-[var(--workspace-sage)]'
+                              : 'text-[var(--workspace-terracotta)]'
                           }`}
                         >
                           {formatCurrencyCents(row.netProfitCents, currencyCode)}
@@ -1473,8 +1473,8 @@ export function EconomicsLedgerScreen({
               aria-label="Scheduled butcher dates"
               className={`rounded-2xl border p-4 space-y-2 ${
                 procSummary.overdueScheduledLogs.length > 0
-                  ? 'bg-[var(--barn-terracotta-tint)] border-[var(--barn-terracotta)]'
-                  : 'bg-[var(--barn-sage-tint)] border-[var(--barn-sage)]'
+                  ? 'bg-[var(--workspace-terracotta-tint)] border-[var(--workspace-terracotta)]'
+                  : 'bg-[var(--workspace-sage-tint)] border-[var(--workspace-sage)]'
               }`}
             >
               <div className="flex items-center gap-2 text-xs font-bold">
@@ -1495,7 +1495,7 @@ export function EconomicsLedgerScreen({
                         setProcError(null);
                         setProcModalOpen(true);
                       }}
-                      className="px-3 py-1.5 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs font-medium hover:border-[var(--barn-sage)]"
+                      className="px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium hover:border-[var(--workspace-sage)]"
                     >
                       {log.title} — {formatReadableDate(log.scheduledDateIso)} ({log.animalCount})
                     </button>
@@ -1507,60 +1507,60 @@ export function EconomicsLedgerScreen({
 
           {/* Yield KPIs */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 space-y-1">
-              <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--barn-muted)]">
+            <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-1">
+              <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
                 Processed Head
               </div>
               <div className="text-lg sm:text-xl font-bold font-mono tabular-nums">
                 {procSummary.totalAnimalsProcessed}
               </div>
-              <div className="text-[11px] text-[var(--barn-muted)]">
+              <div className="text-[11px] text-[var(--workspace-muted)]">
                 Across {procSummary.processedCount} harvested batch
                 {procSummary.processedCount === 1 ? '' : 'es'}
               </div>
             </div>
 
-            <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 space-y-1">
-              <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--barn-muted)]">
+            <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-1">
+              <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
                 Weighted Dress-Out %
               </div>
-              <div className="text-lg sm:text-xl font-bold font-mono tabular-nums text-[var(--barn-sage)]">
+              <div className="text-lg sm:text-xl font-bold font-mono tabular-nums text-[var(--workspace-sage)]">
                 {procSummary.averageDressOutPercent !== null
                   ? `${procSummary.averageDressOutPercent.toFixed(1)}%`
                   : 'N/A'}
               </div>
-              <div className="text-[11px] text-[var(--barn-muted)]">
+              <div className="text-[11px] text-[var(--workspace-muted)]">
                 {procSummary.totalDressedWeightGrams > 0
                   ? `${formatWeight(procSummary.totalDressedWeightGrams, weightUnit)} dressed`
                   : 'Log live & dressed weights'}
               </div>
             </div>
 
-            <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 space-y-1">
-              <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--barn-muted)]">
+            <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-1">
+              <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
                 Pelts Saved
               </div>
               <div className="text-lg sm:text-xl font-bold font-mono tabular-nums">
                 {procSummary.totalPelts}
               </div>
-              <div className="text-[11px] text-[var(--barn-muted)] truncate">
+              <div className="text-[11px] text-[var(--workspace-muted)] truncate">
                 {Object.entries(procSummary.peltGradeCounts)
                   .map(([grade, count]) => `${grade}: ${count}`)
                   .join(' · ') || 'No pelt grades yet'}
               </div>
             </div>
 
-            <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 space-y-1">
-              <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--barn-muted)]">
+            <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-1">
+              <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
                 Meat + Pelt Value
               </div>
-              <div className="text-lg sm:text-xl font-bold font-mono tabular-nums text-[var(--barn-sage)]">
+              <div className="text-lg sm:text-xl font-bold font-mono tabular-nums text-[var(--workspace-sage)]">
                 {formatCurrencyCents(
                   procSummary.totalMeatValueCents + procSummary.totalPeltValueCents,
                   currencyCode
                 )}
               </div>
-              <div className="text-[11px] text-[var(--barn-muted)]">
+              <div className="text-[11px] text-[var(--workspace-muted)]">
                 Processing costs:{' '}
                 {formatCurrencyCents(procSummary.totalProcessingCostCents, currencyCode)}
               </div>
@@ -1568,9 +1568,9 @@ export function EconomicsLedgerScreen({
           </div>
 
           {/* Processing Logs List */}
-          <section className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 sm:p-5 space-y-4">
+          <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-sm font-bold text-[var(--barn-ink)]">
+              <h2 className="text-sm font-bold text-[var(--workspace-ink)]">
                 Meat &amp; Pelt Processing Logs ({filteredProcessingLogs.length})
               </h2>
               <select
@@ -1579,7 +1579,7 @@ export function EconomicsLedgerScreen({
                 onChange={(e) =>
                   setProcStatusFilter(e.target.value as 'all' | ProcessingStatus)
                 }
-                className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
               >
                 <option value="all">All Statuses</option>
                 <option value="Scheduled">Scheduled</option>
@@ -1589,8 +1589,8 @@ export function EconomicsLedgerScreen({
             </div>
 
             {filteredProcessingLogs.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-[var(--barn-border)] p-6 text-center space-y-2">
-                <p className="text-xs text-[var(--barn-muted)]">
+              <div className="rounded-xl border border-dashed border-[var(--workspace-border)] p-6 text-center space-y-2">
+                <p className="text-xs text-[var(--workspace-muted)]">
                   No meat or pelt processing logs recorded for {speciesProfile.name} yet. Track
                   scheduled butcher dates, live vs. dressed carcass yields, and pelt grades.
                 </p>
@@ -1601,7 +1601,7 @@ export function EconomicsLedgerScreen({
                     setProcError(null);
                     setProcModalOpen(true);
                   }}
-                  className="min-h-[36px] px-4 py-1.5 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5"
+                  className="min-h-[36px] px-4 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5"
                 >
                   <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                   Schedule or Log Harvest
@@ -1621,37 +1621,37 @@ export function EconomicsLedgerScreen({
                   return (
                     <div
                       key={log.id}
-                      className="rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                      className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                     >
                       <div className="space-y-1 min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-xs font-bold text-[var(--barn-ink)]">
+                          <span className="text-xs font-bold text-[var(--workspace-ink)]">
                             {log.title}
                           </span>
                           <span
                             className={`px-2 py-0.5 rounded text-[10px] font-semibold ${
                               log.status === 'Processed'
-                                ? 'bg-[var(--barn-sage-tint)] text-[var(--barn-sage)]'
+                                ? 'bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)]'
                                 : log.status === 'Scheduled'
-                                ? 'bg-[var(--barn-terracotta-tint)] text-[var(--barn-terracotta)]'
-                                : 'bg-[var(--barn-subtle)] text-[var(--barn-muted)]'
+                                ? 'bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)]'
+                                : 'bg-[var(--workspace-subtle)] text-[var(--workspace-muted)]'
                             }`}
                           >
                             {log.status} · {log.animalCount} head
                           </span>
                           {pct !== undefined && (
-                            <span className="px-2 py-0.5 rounded bg-[var(--barn-surface)] border border-[var(--barn-border)] text-[10px] font-mono font-bold">
+                            <span className="px-2 py-0.5 rounded bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[10px] font-mono font-bold">
                               {pct.toFixed(1)}% Dress-Out
                             </span>
                           )}
                           {log.peltGrade && (
-                            <span className="px-2 py-0.5 rounded bg-[var(--barn-surface)] border border-[var(--barn-border)] text-[10px] font-medium">
+                            <span className="px-2 py-0.5 rounded bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[10px] font-medium">
                               Pelt: {log.peltGrade} ({log.peltCount})
                             </span>
                           )}
                         </div>
 
-                        <div className="text-[11px] text-[var(--barn-muted)] flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                        <div className="text-[11px] text-[var(--workspace-muted)] flex flex-wrap items-center gap-x-3 gap-y-0.5">
                           {log.scheduledDateIso && (
                             <span>Scheduled: {formatReadableDate(log.scheduledDateIso)}</span>
                           )}
@@ -1668,7 +1668,7 @@ export function EconomicsLedgerScreen({
                             <button
                               type="button"
                               onClick={() => onOpenAnimal(linkedAnimal.id)}
-                              className="underline text-[var(--barn-sage)]"
+                              className="underline text-[var(--workspace-sage)]"
                             >
                               {linkedAnimal.name}
                             </button>
@@ -1676,7 +1676,7 @@ export function EconomicsLedgerScreen({
                         </div>
 
                         {log.notes && (
-                          <p className="text-[11px] text-[var(--barn-muted)] break-words">
+                          <p className="text-[11px] text-[var(--workspace-muted)] break-words">
                             {log.notes}
                           </p>
                         )}
@@ -1685,7 +1685,7 @@ export function EconomicsLedgerScreen({
                       <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0">
                         <div className="text-right font-mono text-xs tabular-nums">
                           {((log.meatValueCents || 0) > 0 || (log.peltValueCents || 0) > 0) && (
-                            <div className="font-bold text-[var(--barn-sage)]">
+                            <div className="font-bold text-[var(--workspace-sage)]">
                               +
                               {formatCurrencyCents(
                                 (log.meatValueCents || 0) + (log.peltValueCents || 0),
@@ -1694,7 +1694,7 @@ export function EconomicsLedgerScreen({
                             </div>
                           )}
                           {(log.processingCostCents || 0) > 0 && (
-                            <div className="text-[11px] text-[var(--barn-muted)]">
+                            <div className="text-[11px] text-[var(--workspace-muted)]">
                               Cost: {formatCurrencyCents(log.processingCostCents, currencyCode)}
                             </div>
                           )}
@@ -1707,7 +1707,7 @@ export function EconomicsLedgerScreen({
                             setProcError(null);
                             setProcModalOpen(true);
                           }}
-                          className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] text-xs inline-flex items-center gap-1"
+                          className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs inline-flex items-center gap-1"
                         >
                           <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
                           Edit
@@ -1724,14 +1724,14 @@ export function EconomicsLedgerScreen({
                                   setConfirmDeleteProcId(null);
                                 })
                               }
-                              className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--barn-terracotta)] text-white text-xs font-semibold disabled:opacity-60"
+                              className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-terracotta)] text-white text-xs font-semibold disabled:opacity-60"
                             >
                               {deleting ? 'Deleting...' : 'Confirm'}
                             </button>
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteProcId(null)}
-                              className="min-h-[34px] px-2 py-1 rounded-lg border border-[var(--barn-border)] text-xs"
+                              className="min-h-[34px] px-2 py-1 rounded-lg border border-[var(--workspace-border)] text-xs"
                             >
                               Cancel
                             </button>
@@ -1741,7 +1741,7 @@ export function EconomicsLedgerScreen({
                             type="button"
                             onClick={() => setConfirmDeleteProcId(log.id)}
                             aria-label={`Delete ${log.title}`}
-                            className="min-h-[34px] min-w-[34px] rounded-lg border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] text-[var(--barn-terracotta)] flex items-center justify-center"
+                            className="min-h-[34px] min-w-[34px] rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-[var(--workspace-terracotta)] flex items-center justify-center"
                           >
                             <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                           </button>
@@ -1760,12 +1760,12 @@ export function EconomicsLedgerScreen({
       {activeTab === 'youth' && (
         <div className="space-y-4">
           {projectSummaries.length === 0 ? (
-            <section className="bg-[var(--barn-surface)] border border-dashed border-[var(--barn-border)] rounded-2xl p-8 text-center space-y-3">
-              <Award className="w-8 h-8 mx-auto text-[var(--barn-sage)]" aria-hidden="true" />
-              <h2 className="text-sm font-bold text-[var(--barn-ink)]">
+            <section className="bg-[var(--workspace-surface)] border border-dashed border-[var(--workspace-border)] rounded-2xl p-8 text-center space-y-3">
+              <Award className="w-8 h-8 mx-auto text-[var(--workspace-sage)]" aria-hidden="true" />
+              <h2 className="text-sm font-bold text-[var(--workspace-ink)]">
                 No 4-H or FFA Project Record Books Yet
               </h2>
-              <p className="text-xs text-[var(--barn-muted)] max-w-lg mx-auto">
+              <p className="text-xs text-[var(--workspace-muted)] max-w-lg mx-auto">
                 Create a youth livestock project book to track enrolled {speciesProfile.name} stock,
                 ration &amp; feed logs, project-linked income/expenses, inventory changes, and print
                 an official completion report for county fair or SAE advisor sign-off.
@@ -1777,7 +1777,7 @@ export function EconomicsLedgerScreen({
                   setProjectError(null);
                   setProjectModalOpen(true);
                 }}
-                className="min-h-[40px] px-4 py-2 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5"
+                className="min-h-[40px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5"
               >
                 <Plus className="w-4 h-4" aria-hidden="true" />
                 Create Youth Project Book
@@ -1792,22 +1792,22 @@ export function EconomicsLedgerScreen({
               return (
                 <section
                   key={project.id}
-                  className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 sm:p-5 space-y-4"
+                  className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 space-y-4"
                 >
                   <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3">
                     <div className="space-y-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="px-2 py-0.5 rounded bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-[10px] font-bold">
+                        <span className="px-2 py-0.5 rounded bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[10px] font-bold">
                           {project.organization} · {project.projectYear}
                         </span>
-                        <span className="px-2 py-0.5 rounded bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-[10px] font-semibold">
+                        <span className="px-2 py-0.5 rounded bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[10px] font-semibold">
                           {project.status}
                         </span>
-                        <h2 className="text-base font-bold text-[var(--barn-ink)]">
+                        <h2 className="text-base font-bold text-[var(--workspace-ink)]">
                           {project.projectTitle}
                         </h2>
                       </div>
-                      <div className="text-xs text-[var(--barn-muted)] flex flex-wrap gap-x-3 gap-y-0.5">
+                      <div className="text-xs text-[var(--workspace-muted)] flex flex-wrap gap-x-3 gap-y-0.5">
                         {project.memberName && <span>Member: {project.memberName}</span>}
                         {project.clubOrChapter && <span>Club/Chapter: {project.clubOrChapter}</span>}
                         {project.leaderOrAdvisor && <span>Advisor: {project.leaderOrAdvisor}</span>}
@@ -1833,7 +1833,7 @@ export function EconomicsLedgerScreen({
                             }),
                           });
                         }}
-                        className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5"
+                        className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5"
                       >
                         <Printer className="w-3.5 h-3.5" aria-hidden="true" />
                         Print / PDF Report
@@ -1844,7 +1844,7 @@ export function EconomicsLedgerScreen({
                         onClick={() =>
                           setExpandedFeedProjectId(feedDrawerOpen ? null : project.id)
                         }
-                        className="min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] text-xs font-medium"
+                        className="min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium"
                       >
                         Feed Log ({sum.feedLogCount})
                       </button>
@@ -1856,7 +1856,7 @@ export function EconomicsLedgerScreen({
                           setProjectError(null);
                           setProjectModalOpen(true);
                         }}
-                        className="min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] text-xs inline-flex items-center gap-1"
+                        className="min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs inline-flex items-center gap-1"
                       >
                         <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
                         Edit
@@ -1873,14 +1873,14 @@ export function EconomicsLedgerScreen({
                                 setConfirmDeleteProjectId(null);
                               })
                             }
-                            className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--barn-terracotta)] text-white text-xs font-semibold disabled:opacity-60"
+                            className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-terracotta)] text-white text-xs font-semibold disabled:opacity-60"
                           >
                             {deleting ? 'Deleting...' : 'Confirm'}
                           </button>
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteProjectId(null)}
-                            className="min-h-[36px] px-2 py-1 rounded-lg border border-[var(--barn-border)] text-xs"
+                            className="min-h-[36px] px-2 py-1 rounded-lg border border-[var(--workspace-border)] text-xs"
                           >
                             Cancel
                           </button>
@@ -1890,7 +1890,7 @@ export function EconomicsLedgerScreen({
                           type="button"
                           onClick={() => setConfirmDeleteProjectId(project.id)}
                           aria-label={`Delete ${project.projectTitle}`}
-                          className="min-h-[36px] min-w-[36px] rounded-lg border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] text-[var(--barn-terracotta)] flex items-center justify-center"
+                          className="min-h-[36px] min-w-[36px] rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-[var(--workspace-terracotta)] flex items-center justify-center"
                         >
                           <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
@@ -1900,39 +1900,39 @@ export function EconomicsLedgerScreen({
 
                   {/* Project Financial Strip */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-                    <div className="rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] p-3">
-                      <div className="text-[10px] uppercase text-[var(--barn-muted)] font-semibold">
+                    <div className="rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] p-3">
+                      <div className="text-[10px] uppercase text-[var(--workspace-muted)] font-semibold">
                         Project Income
                       </div>
-                      <div className="font-mono font-bold text-sm mt-0.5 text-[var(--barn-sage)]">
+                      <div className="font-mono font-bold text-sm mt-0.5 text-[var(--workspace-sage)]">
                         {formatCurrencyCents(sum.totalIncomeCents, currencyCode)}
                       </div>
                     </div>
-                    <div className="rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] p-3">
-                      <div className="text-[10px] uppercase text-[var(--barn-muted)] font-semibold">
+                    <div className="rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] p-3">
+                      <div className="text-[10px] uppercase text-[var(--workspace-muted)] font-semibold">
                         Feed &amp; Expenses
                       </div>
                       <div className="font-mono font-bold text-sm mt-0.5">
                         {formatCurrencyCents(sum.totalExpenseCents, currencyCode)}
                       </div>
                     </div>
-                    <div className="rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] p-3">
-                      <div className="text-[10px] uppercase text-[var(--barn-muted)] font-semibold">
+                    <div className="rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] p-3">
+                      <div className="text-[10px] uppercase text-[var(--workspace-muted)] font-semibold">
                         Inventory Change
                       </div>
                       <div className="font-mono font-bold text-sm mt-0.5">
                         {formatCurrencyCents(sum.inventoryDeltaCents, currencyCode)}
                       </div>
                     </div>
-                    <div className="rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] p-3">
-                      <div className="text-[10px] uppercase text-[var(--barn-muted)] font-semibold">
+                    <div className="rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] p-3">
+                      <div className="text-[10px] uppercase text-[var(--workspace-muted)] font-semibold">
                         Net Project Return
                       </div>
                       <div
                         className={`font-mono font-bold text-sm mt-0.5 ${
                           sum.netProjectProfitCents >= 0
-                            ? 'text-[var(--barn-sage)]'
-                            : 'text-[var(--barn-terracotta)]'
+                            ? 'text-[var(--workspace-sage)]'
+                            : 'text-[var(--workspace-terracotta)]'
                         }`}
                       >
                         {formatCurrencyCents(sum.netProjectProfitCents, currencyCode)}
@@ -1942,9 +1942,9 @@ export function EconomicsLedgerScreen({
 
                   {/* Inline Project Feed Log Drawer */}
                   {feedDrawerOpen && (
-                    <div className="rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] p-3.5 space-y-3">
+                    <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3.5 space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h3 className="text-xs font-bold text-[var(--barn-ink)]">
+                        <h3 className="text-xs font-bold text-[var(--workspace-ink)]">
                           Project Ration &amp; Feed Record Log ({sum.feedLogCount} · Total{' '}
                           {sum.totalFeedQuantity} units ·{' '}
                           {formatCurrencyCents(sum.totalFeedLogCostCents, currencyCode)})
@@ -1956,16 +1956,16 @@ export function EconomicsLedgerScreen({
                         className="grid grid-cols-1 sm:grid-cols-6 gap-2 items-end"
                       >
                         <label className="block space-y-1 text-[11px]">
-                          <span className="font-medium text-[var(--barn-muted)]">Date</span>
+                          <span className="font-medium text-[var(--workspace-muted)]">Date</span>
                           <input
                             type="date"
                             value={feedLogDateIso}
                             onChange={(e) => setFeedLogDateIso(e.target.value)}
-                            className="w-full min-h-[34px] px-2 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs"
+                            className="w-full min-h-[34px] px-2 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
                           />
                         </label>
                         <label className="block space-y-1 text-[11px] sm:col-span-2">
-                          <span className="font-medium text-[var(--barn-muted)]">
+                          <span className="font-medium text-[var(--workspace-muted)]">
                             Feed / Ration *
                           </span>
                           <input
@@ -1973,11 +1973,11 @@ export function EconomicsLedgerScreen({
                             value={feedLogType}
                             onChange={(e) => setFeedLogType(e.target.value)}
                             placeholder="e.g. 18% Show Pellet + Timothy"
-                            className="w-full min-h-[34px] px-2 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs"
+                            className="w-full min-h-[34px] px-2 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
                           />
                         </label>
                         <label className="block space-y-1 text-[11px]">
-                          <span className="font-medium text-[var(--barn-muted)]">Qty &amp; Unit</span>
+                          <span className="font-medium text-[var(--workspace-muted)]">Qty &amp; Unit</span>
                           <div className="flex gap-1">
                             <input
                               type="number"
@@ -1986,19 +1986,19 @@ export function EconomicsLedgerScreen({
                               value={feedLogQty}
                               onChange={(e) => setFeedLogQty(e.target.value)}
                               placeholder="50"
-                              className="w-full min-h-[34px] px-2 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs"
+                              className="w-full min-h-[34px] px-2 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
                             />
                             <input
                               type="text"
                               value={feedLogUnit}
                               onChange={(e) => setFeedLogUnit(e.target.value)}
                               aria-label="Feed unit"
-                              className="w-16 min-h-[34px] px-2 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs"
+                              className="w-16 min-h-[34px] px-2 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
                             />
                           </div>
                         </label>
                         <label className="block space-y-1 text-[11px]">
-                          <span className="font-medium text-[var(--barn-muted)]">
+                          <span className="font-medium text-[var(--workspace-muted)]">
                             Cost ({currencyCode})
                           </span>
                           <input
@@ -2008,20 +2008,20 @@ export function EconomicsLedgerScreen({
                             value={feedLogCost}
                             onChange={(e) => setFeedLogCost(e.target.value)}
                             placeholder="24.50"
-                            className="w-full min-h-[34px] px-2 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs"
+                            className="w-full min-h-[34px] px-2 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
                           />
                         </label>
                         <button
                           type="submit"
                           disabled={feedLogSubmitLock.isSubmitting}
-                          className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold disabled:opacity-60"
+                          className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60"
                         >
                           {feedLogSubmitLock.isSubmitting ? 'Adding...' : '+ Log Feed'}
                         </button>
                       </form>
 
                       {(project.feedLogs ?? []).length > 0 && (
-                        <div className="divide-y divide-[var(--barn-border)] border border-[var(--barn-border)] rounded-lg bg-[var(--barn-surface)]">
+                        <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-lg bg-[var(--workspace-surface)]">
                           {project.feedLogs.map((fl) => (
                             <div
                               key={fl.id}
@@ -2029,7 +2029,7 @@ export function EconomicsLedgerScreen({
                             >
                               <div className="min-w-0">
                                 <span className="font-semibold">{fl.feedType}</span> ·{' '}
-                                <span className="text-[var(--barn-muted)]">
+                                <span className="text-[var(--workspace-muted)]">
                                   {formatReadableDate(fl.dateIso)} · {fl.quantity} {fl.unit}
                                 </span>
                               </div>
@@ -2042,7 +2042,7 @@ export function EconomicsLedgerScreen({
                                   disabled={deleteLock.isKeyLocked(`yfl:${fl.id}`)}
                                   onClick={() => void handleRemoveProjectFeedLog(project, fl.id)}
                                   aria-label={`Remove ${fl.feedType} log`}
-                                  className="p-1 text-[var(--barn-terracotta)] hover:bg-[var(--barn-subtle)] rounded"
+                                  className="p-1 text-[var(--workspace-terracotta)] hover:bg-[var(--workspace-subtle)] rounded"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                                 </button>
@@ -2085,7 +2085,7 @@ export function EconomicsLedgerScreen({
         >
           <form
             onSubmit={(e) => void handleSubmitLedger(e)}
-            className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5 space-y-4 shadow-2xl"
+            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5 space-y-4 shadow-2xl"
           >
             <div className="flex items-center justify-between gap-2">
               <h2 id="ledger-modal-title" className="text-base font-bold">
@@ -2095,7 +2095,7 @@ export function EconomicsLedgerScreen({
                 type="button"
                 onClick={() => setLedgerModalOpen(false)}
                 aria-label="Close ledger modal"
-                className="min-h-[36px] min-w-[36px] rounded-lg hover:bg-[var(--barn-subtle)] flex items-center justify-center"
+                className="min-h-[36px] min-w-[36px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -2104,7 +2104,7 @@ export function EconomicsLedgerScreen({
             {ledgerError && (
               <div
                 role="alert"
-                className="rounded-xl border border-[var(--barn-terracotta)] bg-[var(--barn-terracotta-tint)] px-3 py-2 text-xs"
+                className="rounded-xl border border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] px-3 py-2 text-xs"
               >
                 {ledgerError}
               </div>
@@ -2121,7 +2121,7 @@ export function EconomicsLedgerScreen({
                       entryType: e.target.value as LedgerEntryType,
                     }))
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 >
                   <option value="expense">Expense</option>
                   <option value="income">Income</option>
@@ -2141,7 +2141,7 @@ export function EconomicsLedgerScreen({
                       entryType: opt ? opt.defaultType : prev.entryType,
                     }));
                   }}
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 >
                   {LEDGER_CATEGORY_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -2161,7 +2161,7 @@ export function EconomicsLedgerScreen({
                     setLedgerDraft((prev) => ({ ...prev, title: e.target.value }))
                   }
                   placeholder="e.g. Pine shavings & nest box hay, or Buck stud service fee"
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </label>
 
@@ -2177,7 +2177,7 @@ export function EconomicsLedgerScreen({
                     setLedgerDraft((prev) => ({ ...prev, amount: e.target.value }))
                   }
                   placeholder="0.00"
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
                 />
               </label>
 
@@ -2189,7 +2189,7 @@ export function EconomicsLedgerScreen({
                   onChange={(e) =>
                     setLedgerDraft((prev) => ({ ...prev, dateIso: e.target.value }))
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </label>
 
@@ -2202,7 +2202,7 @@ export function EconomicsLedgerScreen({
                     setLedgerDraft((prev) => ({ ...prev, vendorOrParty: e.target.value }))
                   }
                   placeholder="e.g. Tractor Supply, Vet Clinic, or Buyer Name"
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </label>
 
@@ -2213,7 +2213,7 @@ export function EconomicsLedgerScreen({
                   onChange={(e) =>
                     setLedgerDraft((prev) => ({ ...prev, linkedAnimalId: e.target.value }))
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 >
                   <option value="">None (General Barn)</option>
                   {animals.map((a) => (
@@ -2231,7 +2231,7 @@ export function EconomicsLedgerScreen({
                   onChange={(e) =>
                     setLedgerDraft((prev) => ({ ...prev, linkedBreedingId: e.target.value }))
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 >
                   <option value="">None</option>
                   {breedings.map((b) => (
@@ -2250,7 +2250,7 @@ export function EconomicsLedgerScreen({
                   onChange={(e) =>
                     setLedgerDraft((prev) => ({ ...prev, linkedFeedBatchId: e.target.value }))
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 >
                   <option value="">None</option>
                   {feedBatches.map((fb) => (
@@ -2268,7 +2268,7 @@ export function EconomicsLedgerScreen({
                   onChange={(e) =>
                     setLedgerDraft((prev) => ({ ...prev, linkedProjectId: e.target.value }))
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 >
                   <option value="">None</option>
                   {youthProjectBooks.map((p) => (
@@ -2281,11 +2281,11 @@ export function EconomicsLedgerScreen({
             </div>
 
             {/* Compressed Receipt Photo Attachment */}
-            <div className="rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] p-3 space-y-2 text-xs">
+            <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 space-y-2 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <div className="font-semibold">Receipt Photo Attachment (Optional)</div>
-                  <div className="text-[11px] text-[var(--barn-muted)]">
+                  <div className="text-[11px] text-[var(--workspace-muted)]">
                     Auto-compressed offline to compact WebP/JPEG (~960px) to protect storage.
                   </div>
                 </div>
@@ -2301,7 +2301,7 @@ export function EconomicsLedgerScreen({
                     type="button"
                     disabled={receiptBusy}
                     onClick={() => receiptInputRef.current?.click()}
-                    className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] font-medium inline-flex items-center gap-1.5"
+                    className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] font-medium inline-flex items-center gap-1.5"
                   >
                     <Camera className="w-3.5 h-3.5" aria-hidden="true" />
                     {receiptBusy
@@ -2322,7 +2322,7 @@ export function EconomicsLedgerScreen({
                           receiptPhotoBytes: undefined,
                         }))
                       }
-                      className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] text-[var(--barn-terracotta)] hover:bg-[var(--barn-subtle)]"
+                      className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-[var(--workspace-terracotta)] hover:bg-[var(--workspace-subtle)]"
                     >
                       Remove
                     </button>
@@ -2340,9 +2340,9 @@ export function EconomicsLedgerScreen({
                       )!
                     }
                     alt="Compressed receipt preview"
-                    className="w-16 h-16 rounded-lg object-cover border border-[var(--barn-border)]"
+                    className="w-16 h-16 rounded-lg object-cover border border-[var(--workspace-border)]"
                   />
-                  <div className="text-[11px] text-[var(--barn-muted)] font-mono">
+                  <div className="text-[11px] text-[var(--workspace-muted)] font-mono">
                     Stored size:{' '}
                     {ledgerDraft.receiptPhotoBytes
                       ? formatByteSizePure(ledgerDraft.receiptPhotoBytes)
@@ -2358,7 +2358,7 @@ export function EconomicsLedgerScreen({
                 rows={2}
                 value={ledgerDraft.notes}
                 onChange={(e) => setLedgerDraft((prev) => ({ ...prev, notes: e.target.value }))}
-                className="w-full px-3 py-2 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                className="w-full px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
               />
             </label>
 
@@ -2366,14 +2366,14 @@ export function EconomicsLedgerScreen({
               <button
                 type="button"
                 onClick={() => setLedgerModalOpen(false)}
-                className="min-h-[38px] px-4 py-1.5 rounded-xl border border-[var(--barn-border)] text-xs font-medium"
+                className="min-h-[38px] px-4 py-1.5 rounded-xl border border-[var(--workspace-border)] text-xs font-medium"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={ledgerSubmitLock.isSubmitting || receiptBusy}
-                className="min-h-[38px] px-5 py-1.5 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold disabled:opacity-60 inline-flex items-center gap-1.5"
+                className="min-h-[38px] px-5 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60 inline-flex items-center gap-1.5"
               >
                 <Check className="w-4 h-4" aria-hidden="true" />
                 {ledgerSubmitLock.isSubmitting ? 'Saving...' : 'Save Entry'}
@@ -2396,11 +2396,11 @@ export function EconomicsLedgerScreen({
           }}
           className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4"
         >
-          <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl max-w-3xl w-full p-4 space-y-3">
+          <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl max-w-3xl w-full p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <h3 className="text-sm font-bold truncate">{lightboxEntry.title}</h3>
-                <p className="text-[11px] text-[var(--barn-muted)]">
+                <p className="text-[11px] text-[var(--workspace-muted)]">
                   {formatReadableDate(lightboxEntry.dateIso)} ·{' '}
                   {formatCurrencyCents(lightboxEntry.amountCents, currencyCode)}
                 </p>
@@ -2409,7 +2409,7 @@ export function EconomicsLedgerScreen({
                 type="button"
                 onClick={() => setLightboxEntry(null)}
                 aria-label="Close receipt viewer"
-                className="min-h-[36px] min-w-[36px] rounded-lg hover:bg-[var(--barn-subtle)] flex items-center justify-center"
+                className="min-h-[36px] min-w-[36px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -2435,7 +2435,7 @@ export function EconomicsLedgerScreen({
                 className="max-h-[70vh] mx-auto rounded-xl object-contain"
               />
             ) : (
-              <div className="p-8 text-center text-xs text-[var(--barn-muted)]">
+              <div className="p-8 text-center text-xs text-[var(--workspace-muted)]">
                 <ImageIcon className="w-8 h-8 mx-auto mb-2" aria-hidden="true" />
                 Receipt image unavailable.
               </div>
@@ -2459,7 +2459,7 @@ export function EconomicsLedgerScreen({
         >
           <form
             onSubmit={(e) => void handleSubmitProcessing(e)}
-            className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5 space-y-4 shadow-2xl"
+            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5 space-y-4 shadow-2xl"
           >
             <div className="flex items-center justify-between gap-2">
               <h2 id="proc-modal-title" className="text-base font-bold">
@@ -2469,7 +2469,7 @@ export function EconomicsLedgerScreen({
                 type="button"
                 onClick={() => setProcModalOpen(false)}
                 aria-label="Close processing modal"
-                className="min-h-[36px] min-w-[36px] rounded-lg hover:bg-[var(--barn-subtle)] flex items-center justify-center"
+                className="min-h-[36px] min-w-[36px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -2478,7 +2478,7 @@ export function EconomicsLedgerScreen({
             {procError && (
               <div
                 role="alert"
-                className="rounded-xl border border-[var(--barn-terracotta)] bg-[var(--barn-terracotta-tint)] px-3 py-2 text-xs"
+                className="rounded-xl border border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] px-3 py-2 text-xs"
               >
                 {procError}
               </div>
@@ -2493,7 +2493,7 @@ export function EconomicsLedgerScreen({
                   value={procDraft.title}
                   onChange={(e) => setProcDraft((prev) => ({ ...prev, title: e.target.value }))}
                   placeholder="e.g. October Grow-Out Fryer Pen #4"
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </label>
 
@@ -2507,7 +2507,7 @@ export function EconomicsLedgerScreen({
                       status: e.target.value as ProcessingStatus,
                     }))
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 >
                   <option value="Scheduled">Scheduled (Future Butcher Date)</option>
                   <option value="Processed">Processed (Harvested)</option>
@@ -2524,7 +2524,7 @@ export function EconomicsLedgerScreen({
                   onChange={(e) =>
                     setProcDraft((prev) => ({ ...prev, animalCount: e.target.value }))
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
                 />
               </label>
 
@@ -2536,7 +2536,7 @@ export function EconomicsLedgerScreen({
                   onChange={(e) =>
                     setProcDraft((prev) => ({ ...prev, scheduledDateIso: e.target.value }))
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </label>
 
@@ -2548,7 +2548,7 @@ export function EconomicsLedgerScreen({
                   onChange={(e) =>
                     setProcDraft((prev) => ({ ...prev, harvestDateIso: e.target.value }))
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </label>
 
@@ -2563,7 +2563,7 @@ export function EconomicsLedgerScreen({
                     setProcDraft((prev) => ({ ...prev, liveWeightInput: e.target.value }))
                   }
                   placeholder={weightMeta.placeholder}
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
                 />
               </label>
 
@@ -2571,7 +2571,7 @@ export function EconomicsLedgerScreen({
                 <span className="font-semibold">
                   Dressed Carcass Weight ({weightMeta.shortUnit})
                   {draftDressOutPreview !== undefined && (
-                    <span className="ml-2 text-[var(--barn-sage)] font-mono">
+                    <span className="ml-2 text-[var(--workspace-sage)] font-mono">
                       ({draftDressOutPreview.toFixed(1)}% yield)
                     </span>
                   )}
@@ -2585,7 +2585,7 @@ export function EconomicsLedgerScreen({
                     setProcDraft((prev) => ({ ...prev, dressedWeightInput: e.target.value }))
                   }
                   placeholder={weightMeta.placeholder}
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
                 />
               </label>
 
@@ -2598,7 +2598,7 @@ export function EconomicsLedgerScreen({
                   onChange={(e) =>
                     setProcDraft((prev) => ({ ...prev, peltCount: e.target.value }))
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
                 />
               </label>
 
@@ -2609,7 +2609,7 @@ export function EconomicsLedgerScreen({
                   onChange={(e) =>
                     setProcDraft((prev) => ({ ...prev, peltGrade: e.target.value as PeltGrade }))
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 >
                   {PELT_GRADE_OPTIONS.map((opt) => (
                     <option key={opt.value || 'none'} value={opt.value}>
@@ -2628,7 +2628,7 @@ export function EconomicsLedgerScreen({
                     setProcDraft((prev) => ({ ...prev, peltColorNotes: e.target.value }))
                   }
                   placeholder="e.g. Castors prime density, clean prime winter coat"
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </label>
 
@@ -2639,7 +2639,7 @@ export function EconomicsLedgerScreen({
                   onChange={(e) =>
                     setProcDraft((prev) => ({ ...prev, linkedAnimalId: e.target.value }))
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 >
                   <option value="">None</option>
                   {animals.map((a) => (
@@ -2657,7 +2657,7 @@ export function EconomicsLedgerScreen({
                   onChange={(e) =>
                     setProcDraft((prev) => ({ ...prev, linkedBreedingId: e.target.value }))
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 >
                   <option value="">None</option>
                   {breedings.map((b) => (
@@ -2680,7 +2680,7 @@ export function EconomicsLedgerScreen({
                     setProcDraft((prev) => ({ ...prev, processingCost: e.target.value }))
                   }
                   placeholder="0.00"
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
                 />
               </label>
 
@@ -2696,7 +2696,7 @@ export function EconomicsLedgerScreen({
                       setProcDraft((prev) => ({ ...prev, meatValue: e.target.value }))
                     }
                     placeholder="0.00"
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono"
+                    className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
                   />
                 </label>
                 <label className="block space-y-1">
@@ -2710,7 +2710,7 @@ export function EconomicsLedgerScreen({
                       setProcDraft((prev) => ({ ...prev, peltValue: e.target.value }))
                     }
                     placeholder="0.00"
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono"
+                    className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
                   />
                 </label>
               </div>
@@ -2722,7 +2722,7 @@ export function EconomicsLedgerScreen({
                 rows={2}
                 value={procDraft.notes}
                 onChange={(e) => setProcDraft((prev) => ({ ...prev, notes: e.target.value }))}
-                className="w-full px-3 py-2 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                className="w-full px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
               />
             </label>
 
@@ -2730,14 +2730,14 @@ export function EconomicsLedgerScreen({
               <button
                 type="button"
                 onClick={() => setProcModalOpen(false)}
-                className="min-h-[38px] px-4 py-1.5 rounded-xl border border-[var(--barn-border)] text-xs font-medium"
+                className="min-h-[38px] px-4 py-1.5 rounded-xl border border-[var(--workspace-border)] text-xs font-medium"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={procSubmitLock.isSubmitting}
-                className="min-h-[38px] px-5 py-1.5 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold disabled:opacity-60 inline-flex items-center gap-1.5"
+                className="min-h-[38px] px-5 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60 inline-flex items-center gap-1.5"
               >
                 <Check className="w-4 h-4" aria-hidden="true" />
                 {procSubmitLock.isSubmitting ? 'Saving...' : 'Save Processing Log'}
@@ -2762,7 +2762,7 @@ export function EconomicsLedgerScreen({
         >
           <form
             onSubmit={(e) => void handleSubmitProject(e)}
-            className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5 space-y-4 shadow-2xl"
+            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5 space-y-4 shadow-2xl"
           >
             <div className="flex items-center justify-between gap-2">
               <h2 id="project-modal-title" className="text-base font-bold">
@@ -2772,7 +2772,7 @@ export function EconomicsLedgerScreen({
                 type="button"
                 onClick={() => setProjectModalOpen(false)}
                 aria-label="Close youth project modal"
-                className="min-h-[36px] min-w-[36px] rounded-lg hover:bg-[var(--barn-subtle)] flex items-center justify-center"
+                className="min-h-[36px] min-w-[36px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -2781,7 +2781,7 @@ export function EconomicsLedgerScreen({
             {projectError && (
               <div
                 role="alert"
-                className="rounded-xl border border-[var(--barn-terracotta)] bg-[var(--barn-terracotta-tint)] px-3 py-2 text-xs"
+                className="rounded-xl border border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] px-3 py-2 text-xs"
               >
                 {projectError}
               </div>
@@ -2798,7 +2798,7 @@ export function EconomicsLedgerScreen({
                       organization: e.target.value as YouthOrgType,
                     }))
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 >
                   {YOUTH_ORG_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -2817,7 +2817,7 @@ export function EconomicsLedgerScreen({
                     onChange={(e) =>
                       setProjectDraft((prev) => ({ ...prev, projectYear: e.target.value }))
                     }
-                    className="w-24 min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono"
+                    className="w-24 min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
                   />
                   <select
                     value={projectDraft.status}
@@ -2827,7 +2827,7 @@ export function EconomicsLedgerScreen({
                         status: e.target.value as 'Active' | 'Completed',
                       }))
                     }
-                    className="flex-1 min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                    className="flex-1 min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                   >
                     <option value="Active">Active</option>
                     <option value="Completed">Completed</option>
@@ -2845,7 +2845,7 @@ export function EconomicsLedgerScreen({
                     setProjectDraft((prev) => ({ ...prev, projectTitle: e.target.value }))
                   }
                   placeholder={`e.g. ${speciesProfile.name} Market & Breeding SAE Project`}
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </label>
 
@@ -2857,7 +2857,7 @@ export function EconomicsLedgerScreen({
                   onChange={(e) =>
                     setProjectDraft((prev) => ({ ...prev, memberName: e.target.value }))
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </label>
 
@@ -2869,7 +2869,7 @@ export function EconomicsLedgerScreen({
                   onChange={(e) =>
                     setProjectDraft((prev) => ({ ...prev, clubOrChapter: e.target.value }))
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </label>
 
@@ -2881,7 +2881,7 @@ export function EconomicsLedgerScreen({
                   onChange={(e) =>
                     setProjectDraft((prev) => ({ ...prev, leaderOrAdvisor: e.target.value }))
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </label>
 
@@ -2894,7 +2894,7 @@ export function EconomicsLedgerScreen({
                     onChange={(e) =>
                       setProjectDraft((prev) => ({ ...prev, startDateIso: e.target.value }))
                     }
-                    className="w-full min-h-[38px] px-2.5 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                    className="w-full min-h-[38px] px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                   />
                 </label>
                 <label className="block space-y-1">
@@ -2905,7 +2905,7 @@ export function EconomicsLedgerScreen({
                     onChange={(e) =>
                       setProjectDraft((prev) => ({ ...prev, endDateIso: e.target.value }))
                     }
-                    className="w-full min-h-[38px] px-2.5 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                    className="w-full min-h-[38px] px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                   />
                 </label>
               </div>
@@ -2924,7 +2924,7 @@ export function EconomicsLedgerScreen({
                     }))
                   }
                   placeholder="0.00"
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
                 />
               </label>
 
@@ -2942,7 +2942,7 @@ export function EconomicsLedgerScreen({
                     }))
                   }
                   placeholder="0.00"
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
                 />
               </label>
             </div>
@@ -2954,7 +2954,7 @@ export function EconomicsLedgerScreen({
                   Enrolled {speciesProfile.name} Livestock ({projectDraft.linkedAnimalIds.length}{' '}
                   selected)
                 </span>
-                <div className="max-h-32 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5 p-2.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
+                <div className="max-h-32 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5 p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
                   {animals.map((a) => {
                     const checked = projectDraft.linkedAnimalIds.includes(a.id);
                     return (
@@ -2973,7 +2973,7 @@ export function EconomicsLedgerScreen({
                                 : prev.linkedAnimalIds.filter((x) => x !== a.id),
                             }));
                           }}
-                          className="rounded border-[var(--barn-border)] accent-[var(--barn-sage)]"
+                          className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
                         />
                         <span className="truncate">
                           {a.name} {a.tattoo ? `(${a.tattoo})` : ''}
@@ -2994,7 +2994,7 @@ export function EconomicsLedgerScreen({
                   setProjectDraft((prev) => ({ ...prev, goalsAndReflection: e.target.value }))
                 }
                 placeholder="Learning objectives, husbandry skills mastered, and project takeaways..."
-                className="w-full px-3 py-2 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                className="w-full px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
               />
             </label>
 
@@ -3010,7 +3010,7 @@ export function EconomicsLedgerScreen({
                   }))
                 }
                 placeholder="County fair classes, demonstrations, showmanship placements..."
-                className="w-full px-3 py-2 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                className="w-full px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
               />
             </label>
 
@@ -3018,14 +3018,14 @@ export function EconomicsLedgerScreen({
               <button
                 type="button"
                 onClick={() => setProjectModalOpen(false)}
-                className="min-h-[38px] px-4 py-1.5 rounded-xl border border-[var(--barn-border)] text-xs font-medium"
+                className="min-h-[38px] px-4 py-1.5 rounded-xl border border-[var(--workspace-border)] text-xs font-medium"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={projectSubmitLock.isSubmitting}
-                className="min-h-[38px] px-5 py-1.5 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold disabled:opacity-60 inline-flex items-center gap-1.5"
+                className="min-h-[38px] px-5 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60 inline-flex items-center gap-1.5"
               >
                 <Check className="w-4 h-4" aria-hidden="true" />
                 {projectSubmitLock.isSubmitting ? 'Saving...' : 'Save Project Book'}

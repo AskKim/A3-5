@@ -59,7 +59,7 @@ function renderInlineTokens(tokens: MemoInlineToken[]) {
   return tokens.map((tok, i) => {
     if (tok.type === 'bold') {
       return (
-        <strong key={i} className="font-semibold text-[var(--barn-ink)]">
+        <strong key={i} className="font-semibold text-[var(--workspace-ink)]">
           {tok.text}
         </strong>
       );
@@ -209,7 +209,7 @@ export function SpeciesMemoScreen({
   return (
     <div className="space-y-4">
       {/* Page Header & Back Link */}
-      <section className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 sm:p-5 space-y-3">
+      <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 space-y-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1 min-w-0">
             <button
@@ -218,7 +218,7 @@ export function SpeciesMemoScreen({
                 flushSaveNow(true);
                 onBackToHub();
               }}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--barn-muted)] hover:text-[var(--barn-ink)] transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
               Back to {speciesProfile.name} Hub
@@ -226,7 +226,7 @@ export function SpeciesMemoScreen({
             <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight">
               {speciesProfile.name} Memo Pad
             </h1>
-            <p className="text-xs text-[var(--barn-muted)]">
+            <p className="text-xs text-[var(--workspace-muted)]">
               Permanent local scratch pad for {speciesProfile.name.toLowerCase()} notes, feed ratios,
               show reminders, and quick checklists. Saved automatically on this device.
             </p>
@@ -236,7 +236,7 @@ export function SpeciesMemoScreen({
             <div
               role="group"
               aria-label="Memo view mode"
-              className="flex items-center p-0.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+              className="flex items-center p-0.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
             >
               <button
                 type="button"
@@ -244,8 +244,8 @@ export function SpeciesMemoScreen({
                 onClick={() => setViewMode('edit')}
                 className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors ${
                   viewMode === 'edit'
-                    ? 'bg-[var(--barn-accent-fill)] text-[var(--barn-accent-on-fill)]'
-                    : 'text-[var(--barn-muted)] hover:text-[var(--barn-ink)]'
+                    ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
+                    : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
                 }`}
               >
                 <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
@@ -257,8 +257,8 @@ export function SpeciesMemoScreen({
                 onClick={() => setViewMode('preview')}
                 className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors ${
                   viewMode === 'preview'
-                    ? 'bg-[var(--barn-accent-fill)] text-[var(--barn-accent-on-fill)]'
-                    : 'text-[var(--barn-muted)] hover:text-[var(--barn-ink)]'
+                    ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
+                    : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
                 }`}
               >
                 <Eye className="w-3.5 h-3.5" aria-hidden="true" />
@@ -269,7 +269,7 @@ export function SpeciesMemoScreen({
             <button
               type="button"
               onClick={() => flushSaveNow(false)}
-              className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+              className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
             >
               {hasUnsavedChanges ? (
                 <>
@@ -290,9 +290,9 @@ export function SpeciesMemoScreen({
                   flushSaveNow(true);
                   onOpenJournal();
                 }}
-                className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+                className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
               >
-                <BookOpen className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+                <BookOpen className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                 Personal Journal
               </button>
             )}
@@ -301,12 +301,12 @@ export function SpeciesMemoScreen({
       </section>
 
       {/* Formatting Bar + Emoji Strip + Scratchpad Surface */}
-      <section className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl overflow-hidden">
+      <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl overflow-hidden">
         {/* Basic Formatting Toolbar */}
         <div
           role="toolbar"
           aria-label={`${speciesProfile.name} memo formatting toolbar`}
-          className="px-3 sm:px-4 py-2.5 border-b border-[var(--barn-border)] bg-[var(--barn-canvas)]/60 space-y-2"
+          className="px-3 sm:px-4 py-2.5 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/60 space-y-2"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1">
@@ -315,7 +315,7 @@ export function SpeciesMemoScreen({
                 onClick={() => handleFormat({ type: 'bold' })}
                 title="Bold (**text**)"
                 aria-label="Bold"
-                className="min-h-[34px] min-w-[34px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-xs font-semibold inline-flex items-center gap-1"
+                className="min-h-[34px] min-w-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1"
               >
                 <Bold className="w-3.5 h-3.5" aria-hidden="true" />
                 <span className="hidden sm:inline">Bold</span>
@@ -325,7 +325,7 @@ export function SpeciesMemoScreen({
                 onClick={() => handleFormat({ type: 'italic' })}
                 title="Italic (*text*)"
                 aria-label="Italic"
-                className="min-h-[34px] min-w-[34px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center gap-1"
+                className="min-h-[34px] min-w-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1"
               >
                 <Italic className="w-3.5 h-3.5" aria-hidden="true" />
                 <span className="hidden sm:inline">Italic</span>
@@ -335,7 +335,7 @@ export function SpeciesMemoScreen({
                 onClick={() => handleFormat({ type: 'heading' })}
                 title="Heading (## )"
                 aria-label="Heading"
-                className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center gap-1"
+                className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1"
               >
                 <Heading2 className="w-3.5 h-3.5" aria-hidden="true" />
                 <span className="hidden sm:inline">Heading</span>
@@ -345,7 +345,7 @@ export function SpeciesMemoScreen({
                 onClick={() => handleFormat({ type: 'bullet' })}
                 title="Bullet list (- )"
                 aria-label="Bullet List"
-                className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center gap-1"
+                className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1"
               >
                 <List className="w-3.5 h-3.5" aria-hidden="true" />
                 <span className="hidden sm:inline">List</span>
@@ -355,7 +355,7 @@ export function SpeciesMemoScreen({
                 onClick={() => handleFormat({ type: 'checklist' })}
                 title="Checklist item (- [ ] )"
                 aria-label="Checklist Item"
-                className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center gap-1"
+                className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1"
               >
                 <CheckSquare className="w-3.5 h-3.5" aria-hidden="true" />
                 <span className="hidden sm:inline">Checklist</span>
@@ -365,7 +365,7 @@ export function SpeciesMemoScreen({
                 onClick={() => handleFormat({ type: 'date', dateLabel: todayLabel })}
                 title="Insert today's date stamp"
                 aria-label="Insert Date"
-                className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center gap-1"
+                className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1"
               >
                 <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
                 <span className="hidden sm:inline">Date</span>
@@ -377,8 +377,8 @@ export function SpeciesMemoScreen({
                 aria-label="Toggle emoji buttons"
                 className={`min-h-[34px] px-2.5 py-1 rounded-lg border text-xs font-medium inline-flex items-center gap-1 transition-colors ${
                   showEmojiBar
-                    ? 'border-[var(--barn-sage)] bg-[var(--barn-sage-tint)] text-[var(--barn-ink)]'
-                    : 'border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)]'
+                    ? 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)]'
+                    : 'border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)]'
                 }`}
               >
                 <Smile className="w-3.5 h-3.5" aria-hidden="true" />
@@ -390,7 +390,7 @@ export function SpeciesMemoScreen({
               <button
                 type="button"
                 onClick={() => setConfirmClear(true)}
-                className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] text-xs text-[var(--barn-muted)] hover:text-[var(--barn-danger)] hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1"
+                className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-xs text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1"
               >
                 <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                 Clear Pad
@@ -401,7 +401,7 @@ export function SpeciesMemoScreen({
           {showEmojiBar && (
             <div
               aria-label="Quick emoji insert bar"
-              className="flex flex-wrap items-center gap-1 pt-1 border-t border-[var(--barn-border)]/70"
+              className="flex flex-wrap items-center gap-1 pt-1 border-t border-[var(--workspace-border)]/70"
             >
               {MEMO_EMOJI_PALETTE.map((item) => (
                 <button
@@ -410,34 +410,34 @@ export function SpeciesMemoScreen({
                   onClick={() => handleFormat({ type: 'emoji', emoji: item.emoji })}
                   title={`Insert ${item.label} emoji`}
                   aria-label={`Insert ${item.label} emoji`}
-                  className="min-h-[32px] min-w-[32px] px-1.5 rounded-lg hover:bg-[var(--barn-subtle)] text-base leading-none flex items-center justify-center transition-colors"
+                  className="min-h-[32px] min-w-[32px] px-1.5 rounded-lg hover:bg-[var(--workspace-subtle)] text-base leading-none flex items-center justify-center transition-colors"
                 >
                   {item.emoji}
                 </button>
               ))}
-              <span className="text-[11px] text-[var(--barn-muted)] ml-1">
+              <span className="text-[11px] text-[var(--workspace-muted)] ml-1">
                 Keyboard emojis also supported
               </span>
             </div>
           )}
 
           {confirmClear && (
-            <div className="p-2.5 rounded-xl bg-[var(--barn-surface)] border border-[var(--barn-danger)]/60 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="text-[var(--barn-ink)] font-medium">
+            <div className="p-2.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-danger)]/60 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="text-[var(--workspace-ink)] font-medium">
                 Clear all notes in the {speciesProfile.name} Memo Pad?
               </span>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={handleClearMemo}
-                  className="min-h-[30px] px-3 py-1 rounded-lg bg-[var(--barn-danger)] text-[var(--barn-on-danger)] font-semibold"
+                  className="min-h-[30px] px-3 py-1 rounded-lg bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] font-semibold"
                 >
                   Confirm Clear
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmClear(false)}
-                  className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)]"
+                  className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)]"
                 >
                   Cancel
                 </button>
@@ -462,17 +462,17 @@ export function SpeciesMemoScreen({
               rows={14}
               maxLength={MAX_SPECIES_MEMO_CHARS}
               placeholder={`Write permanent ${speciesProfile.name.toLowerCase()} scratch notes here...\n\nTips:\n## Section Heading\n**Bold** or *italic* text\n- Bullet item\n- [ ] Checklist item\nType any emoji from your keyboard or tap the bar above.`}
-              className="w-full min-h-[320px] p-3.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] focus:outline-none focus:ring-2 focus:ring-[var(--barn-sage)] text-sm leading-relaxed resize-y"
+              className="w-full min-h-[320px] p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] focus:outline-none focus:ring-2 focus:ring-[var(--workspace-sage)] text-sm leading-relaxed resize-y"
             />
           </div>
         ) : (
           <div className="p-4 sm:p-6 min-h-[340px]">
             {blocks.length === 0 ? (
-              <p className="text-sm text-[var(--barn-muted)] italic">
+              <p className="text-sm text-[var(--workspace-muted)] italic">
                 Nothing written in {speciesProfile.name} Memo Pad yet. Switch to Write to add notes.
               </p>
             ) : (
-              <div className="space-y-2 text-sm leading-relaxed text-[var(--barn-ink)] break-words">
+              <div className="space-y-2 text-sm leading-relaxed text-[var(--workspace-ink)] break-words">
                 {blocks.map((block) => {
                   if (block.type === 'blank') {
                     return <div key={block.lineIndex} className="h-2" aria-hidden="true" />;
@@ -481,7 +481,7 @@ export function SpeciesMemoScreen({
                     return (
                       <h2
                         key={block.lineIndex}
-                        className="font-display text-lg font-semibold pt-2 first:pt-0 text-[var(--barn-ink)]"
+                        className="font-display text-lg font-semibold pt-2 first:pt-0 text-[var(--workspace-ink)]"
                       >
                         {renderInlineTokens(block.tokens)}
                       </h2>
@@ -496,7 +496,7 @@ export function SpeciesMemoScreen({
                           aria-label={
                             block.checked ? 'Mark checklist item incomplete' : 'Mark checklist item done'
                           }
-                          className="mt-0.5 text-[var(--barn-sage)] hover:opacity-80 shrink-0"
+                          className="mt-0.5 text-[var(--workspace-sage)] hover:opacity-80 shrink-0"
                         >
                           {block.checked ? (
                             <CheckSquare className="w-4 h-4" />
@@ -506,7 +506,7 @@ export function SpeciesMemoScreen({
                         </button>
                         <span
                           className={
-                            block.checked ? 'line-through text-[var(--barn-muted)]' : undefined
+                            block.checked ? 'line-through text-[var(--workspace-muted)]' : undefined
                           }
                         >
                           {renderInlineTokens(block.tokens)}
@@ -517,7 +517,7 @@ export function SpeciesMemoScreen({
                   if (block.type === 'bullet') {
                     return (
                       <div key={block.lineIndex} className="flex items-start gap-2 pl-1">
-                        <span aria-hidden="true" className="text-[var(--barn-sage)] font-bold">
+                        <span aria-hidden="true" className="text-[var(--workspace-sage)] font-bold">
                           •
                         </span>
                         <span>{renderInlineTokens(block.tokens)}</span>
@@ -532,7 +532,7 @@ export function SpeciesMemoScreen({
         )}
 
         {/* Footer Metadata */}
-        <div className="px-4 py-2.5 border-t border-[var(--barn-border)] bg-[var(--barn-canvas)]/40 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--barn-muted)] font-mono tabular-nums">
+        <div className="px-4 py-2.5 border-t border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/40 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--workspace-muted)] font-mono tabular-nums">
           <span>
             {draft.length.toLocaleString()} / {MAX_SPECIES_MEMO_CHARS.toLocaleString()} chars · Plain
             text only (scripts disabled)
@@ -545,10 +545,10 @@ export function SpeciesMemoScreen({
         </div>
       </section>
 
-      <aside className="rounded-xl border border-[var(--barn-border)] bg-[var(--barn-surface)]/70 px-4 py-3 flex items-start gap-2.5 text-xs text-[var(--barn-muted)]">
-        <Info className="w-4 h-4 shrink-0 mt-0.5 text-[var(--barn-muted)]" aria-hidden="true" />
+      <aside className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)]/70 px-4 py-3 flex items-start gap-2.5 text-xs text-[var(--workspace-muted)]">
+        <Info className="w-4 h-4 shrink-0 mt-0.5 text-[var(--workspace-muted)]" aria-hidden="true" />
         <p className="leading-relaxed">
-          <span className="font-medium text-[var(--barn-ink)]">Backups &amp; Portability:</span>{' '}
+          <span className="font-medium text-[var(--workspace-ink)]">Backups &amp; Portability:</span>{' '}
           Your {speciesProfile.name} Memo Pad contents are automatically included whenever you
           create a backup here (.ZIP, .JSON, or .SQLITE). Because per-species scratch pads are a
           feature specific to this app, most other pedigree or livestock apps will not import or

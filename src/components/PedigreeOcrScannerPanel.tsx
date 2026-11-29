@@ -346,23 +346,23 @@ export function PedigreeOcrScannerPanel({
   return (
     <div
       id="pedigree-ocr-scanner"
-      className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-5 sm:p-6 space-y-4"
+      className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 sm:p-6 space-y-4"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
-          <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[var(--barn-sage)]">
+          <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[var(--workspace-sage)]">
             Offline Paper &amp; PDF Pedigree Scanner
           </div>
-          <h3 className="font-display text-lg sm:text-xl font-semibold text-[var(--barn-ink)]">
+          <h3 className="font-display text-lg sm:text-xl font-semibold text-[var(--workspace-ink)]">
             Snap Pedigree Photo or Scan PDF
           </h3>
-          <p className="text-xs text-[var(--barn-muted)] leading-relaxed">
+          <p className="text-xs text-[var(--workspace-muted)] leading-relaxed">
             Runs 100% locally in your browser (PDF vector extractor + native{' '}
             <code className="font-mono">TextDetector</code> / Tesseract.js worker) to extract
             up to 3 generations into an editable draft before merging into your barn.
           </p>
         </div>
-        <ScanText className="w-5 h-5 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+        <ScanText className="w-5 h-5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
       </div>
 
       {/* File & Camera Triggers */}
@@ -394,7 +394,7 @@ export function PedigreeOcrScannerPanel({
           disabled={scanLock.isSubmitting}
           aria-busy={scanLock.isSubmitting}
           onClick={() => cameraInputRef.current?.click()}
-          className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold hover:opacity-95 disabled:opacity-60 inline-flex items-center gap-2"
+          className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 disabled:opacity-60 inline-flex items-center gap-2"
         >
           <Camera className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>Take Pedigree Photo</span>
@@ -404,9 +404,9 @@ export function PedigreeOcrScannerPanel({
           type="button"
           disabled={scanLock.isSubmitting}
           onClick={() => fileInputRef.current?.click()}
-          className="min-h-[44px] px-4 py-2.5 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] text-xs font-semibold text-[var(--barn-ink)] hover:bg-[var(--barn-subtle)] disabled:opacity-60 inline-flex items-center gap-2"
+          className="min-h-[44px] px-4 py-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-semibold text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-60 inline-flex items-center gap-2"
         >
-          <FileUp className="w-4 h-4 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+          <FileUp className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
           <span>Upload Photo or PDF Scan</span>
         </button>
 
@@ -414,9 +414,9 @@ export function PedigreeOcrScannerPanel({
           type="button"
           disabled={scanLock.isSubmitting}
           onClick={handleOpenManualTemplate}
-          className="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] text-xs font-medium text-[var(--barn-ink)] hover:bg-[var(--barn-subtle)] disabled:opacity-60 inline-flex items-center gap-1.5"
+          className="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-60 inline-flex items-center gap-1.5"
         >
-          <Layers className="w-4 h-4 text-[var(--barn-muted)] shrink-0" aria-hidden="true" />
+          <Layers className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
           <span>Blank 3-Gen Entry</span>
         </button>
 
@@ -425,7 +425,7 @@ export function PedigreeOcrScannerPanel({
             type="button"
             disabled={scanLock.isSubmitting}
             onClick={handleReset}
-            className="min-h-[44px] px-3 py-2.5 rounded-xl border border-[var(--barn-border)] text-xs font-medium text-[var(--barn-muted)] hover:text-[var(--barn-ink)] hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1.5"
+            className="min-h-[44px] px-3 py-2.5 rounded-xl border border-[var(--workspace-border)] text-xs font-medium text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5"
           >
             <RotateCcw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>Clear Scan</span>
@@ -438,20 +438,20 @@ export function PedigreeOcrScannerPanel({
         <div
           role="status"
           aria-live="polite"
-          className="p-3.5 rounded-xl bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)] text-xs space-y-2"
+          className="p-3.5 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-xs space-y-2"
         >
-          <div className="flex items-center justify-between gap-2 font-semibold text-[var(--barn-ink)]">
+          <div className="flex items-center justify-between gap-2 font-semibold text-[var(--workspace-ink)]">
             <span className="inline-flex items-center gap-2">
-              <Loader2 className="w-4 h-4 animate-spin text-[var(--barn-sage)]" aria-hidden="true" />
+              <Loader2 className="w-4 h-4 animate-spin text-[var(--workspace-sage)]" aria-hidden="true" />
               <span>{scanProgress.label}</span>
             </span>
-            <span className="font-mono tabular-nums text-[var(--barn-muted)]">
+            <span className="font-mono tabular-nums text-[var(--workspace-muted)]">
               {scanProgress.pct}%
             </span>
           </div>
-          <div className="h-1.5 w-full rounded-full bg-[var(--barn-canvas)] overflow-hidden">
+          <div className="h-1.5 w-full rounded-full bg-[var(--workspace-canvas)] overflow-hidden">
             <div
-              className="h-full bg-[var(--barn-sage)] transition-all duration-150"
+              className="h-full bg-[var(--workspace-sage)] transition-all duration-150"
               style={{ width: `${Math.max(4, Math.min(100, scanProgress.pct))}%` }}
             />
           </div>
@@ -461,7 +461,7 @@ export function PedigreeOcrScannerPanel({
       {scanError && (
         <div
           role="alert"
-          className="p-3.5 rounded-xl bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] text-xs text-[var(--barn-ink)] font-medium"
+          className="p-3.5 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs text-[var(--workspace-ink)] font-medium"
         >
           {scanError}
         </div>
@@ -471,7 +471,7 @@ export function PedigreeOcrScannerPanel({
         <div
           role="status"
           aria-live="polite"
-          className="p-3.5 rounded-xl bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)] text-xs text-[var(--barn-ink)] font-medium"
+          className="p-3.5 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-xs text-[var(--workspace-ink)] font-medium"
         >
           {stagedSuccessMessage}
         </div>
@@ -479,11 +479,11 @@ export function PedigreeOcrScannerPanel({
 
       {/* Active Scanned Pedigree Draft Review Queue */}
       {session && activePage && (
-        <div className="border-t border-[var(--barn-border)] pt-4 space-y-4">
+        <div className="border-t border-[var(--workspace-border)] pt-4 space-y-4">
           {/* Page Switcher for Multi-Page PDFs */}
           {session.pages.length > 1 && (
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="font-semibold text-[var(--barn-muted)]">PDF Pages:</span>
+              <span className="font-semibold text-[var(--workspace-muted)]">PDF Pages:</span>
               {session.pages.map((p, idx) => (
                 <button
                   key={`${p.pageIndex}-${idx}`}
@@ -491,8 +491,8 @@ export function PedigreeOcrScannerPanel({
                   onClick={() => setActivePageArrayIdx(idx)}
                   className={`min-h-[38px] px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors ${
                     idx === activePageArrayIdx
-                      ? 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)] border-[var(--barn-sage)] font-semibold'
-                      : 'bg-[var(--barn-canvas)] border-[var(--barn-border)] hover:bg-[var(--barn-subtle)]'
+                      ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] border-[var(--workspace-sage)] font-semibold'
+                      : 'bg-[var(--workspace-canvas)] border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]'
                   }`}
                 >
                   Page {p.pageIndex + 1} ({p.parseResult.populatedSlotCount} slots)
@@ -505,7 +505,7 @@ export function PedigreeOcrScannerPanel({
           {session.warnings.map((w, i) => (
             <div
               key={i}
-              className="p-3 rounded-xl bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] text-xs text-[var(--barn-ink)]"
+              className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs text-[var(--workspace-ink)]"
             >
               {w}
             </div>
@@ -514,13 +514,13 @@ export function PedigreeOcrScannerPanel({
           {/* Scan Summary, Thumbnail Preview & Target Species */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             {previewObjectUrl && (
-              <div className="p-2.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] flex flex-col gap-2">
+              <div className="p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] flex flex-col gap-2">
                 <img
                   src={previewObjectUrl}
                   alt={`Preview of ${session.sourceFileName}`}
-                  className="w-full max-h-44 object-contain rounded-lg bg-white border border-[var(--barn-border)]"
+                  className="w-full max-h-44 object-contain rounded-lg bg-white border border-[var(--workspace-border)]"
                 />
-                <span className="text-[11px] font-mono text-[var(--barn-muted)] truncate">
+                <span className="text-[11px] font-mono text-[var(--workspace-muted)] truncate">
                   {session.sourceFileName}
                 </span>
               </div>
@@ -529,14 +529,14 @@ export function PedigreeOcrScannerPanel({
             <div
               className={`${
                 previewObjectUrl ? 'md:col-span-2' : 'md:col-span-3'
-              } p-3.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] space-y-3 text-xs`}
+              } p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3 text-xs`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="space-y-0.5">
-                  <div className="font-semibold text-[var(--barn-ink)]">
+                  <div className="font-semibold text-[var(--workspace-ink)]">
                     {activePage.sourceLabel}
                   </div>
-                  <div className="text-[11px] text-[var(--barn-muted)] font-mono">
+                  <div className="text-[11px] text-[var(--workspace-muted)] font-mono">
                     {engineLabel}
                     {activePage.confidence > 0 ? ` · ${activePage.confidence}% conf.` : ''} ·{' '}
                     {activePage.parseResult.layoutMode === 'bounding_box_tree'
@@ -553,9 +553,9 @@ export function PedigreeOcrScannerPanel({
                     type="button"
                     aria-expanded={showRawOcrText}
                     onClick={() => setShowRawOcrText((v) => !v)}
-                    className="min-h-[36px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-[11px] font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1"
+                    className="min-h-[36px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1"
                   >
-                    <FileText className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+                    <FileText className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                     <span>{showRawOcrText ? 'Hide Raw OCR Text' : 'Inspect Raw OCR Text'}</span>
                   </button>
                 )}
@@ -565,7 +565,7 @@ export function PedigreeOcrScannerPanel({
                 <div>
                   <label
                     htmlFor={`${baseId}-target-species`}
-                    className="block text-[11px] font-medium text-[var(--barn-muted)] mb-1"
+                    className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
                   >
                     Target Livestock Species
                   </label>
@@ -576,7 +576,7 @@ export function PedigreeOcrScannerPanel({
                     value={targetSpecies}
                     onChange={(e) => setTargetSpecies(e.target.value)}
                     placeholder="e.g. Rabbit, Goat, Sheep..."
-                    className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs font-semibold"
+                    className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-semibold"
                   />
                   <datalist id={`${baseId}-species-datalist`}>
                     {speciesSuggestions.map((sp) => (
@@ -587,12 +587,12 @@ export function PedigreeOcrScannerPanel({
 
                 {activePage.attachablePhoto && (
                   <div className="flex items-end">
-                    <label className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] flex items-center gap-2 cursor-pointer text-xs">
+                    <label className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] flex items-center gap-2 cursor-pointer text-xs">
                       <input
                         type="checkbox"
                         checked={attachScanPhotoToSubject}
                         onChange={(e) => setAttachScanPhotoToSubject(e.target.checked)}
-                        className="rounded border-[var(--barn-border)] accent-[var(--barn-sage)]"
+                        className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
                       />
                       <span>Attach scanned pedigree photo to Subject animal (WebP)</span>
                     </label>
@@ -601,7 +601,7 @@ export function PedigreeOcrScannerPanel({
               </div>
 
               {showRawOcrText && activePage.rawText && (
-                <pre className="max-h-44 overflow-auto p-2.5 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] font-mono text-[11px] whitespace-pre-wrap text-[var(--barn-ink)]">
+                <pre className="max-h-44 overflow-auto p-2.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-[11px] whitespace-pre-wrap text-[var(--workspace-ink)]">
                   {activePage.rawText}
                 </pre>
               )}
@@ -611,14 +611,14 @@ export function PedigreeOcrScannerPanel({
           {/* 3-Generation Editable Slot Review Queue */}
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div className="font-semibold text-[var(--barn-ink)]">
+              <div className="font-semibold text-[var(--workspace-ink)]">
                 Review &amp; Edit Parsed Pedigree Slots (3 Generations · 15 Slots)
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setOpenGenerations({ 0: true, 1: true, 2: true, 3: true })}
-                  className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] text-[11px] font-medium hover:bg-[var(--barn-subtle)]"
+                  className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)]"
                 >
                   Expand All Generations
                 </button>
@@ -633,7 +633,7 @@ export function PedigreeOcrScannerPanel({
               return (
                 <div
                   key={group.gen}
-                  className="rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] overflow-hidden"
+                  className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] overflow-hidden"
                 >
                   <button
                     type="button"
@@ -641,26 +641,26 @@ export function PedigreeOcrScannerPanel({
                     onClick={() =>
                       setOpenGenerations((prev) => ({ ...prev, [group.gen]: !prev[group.gen] }))
                     }
-                    className="w-full px-3.5 py-3 flex items-center justify-between gap-2 text-left hover:bg-[var(--barn-subtle)]/50 transition-colors"
+                    className="w-full px-3.5 py-3 flex items-center justify-between gap-2 text-left hover:bg-[var(--workspace-subtle)]/50 transition-colors"
                   >
                     <div className="min-w-0">
-                      <div className="text-xs font-semibold text-[var(--barn-ink)]">
+                      <div className="text-xs font-semibold text-[var(--workspace-ink)]">
                         {group.title}{' '}
-                        <span className="font-mono text-[11px] text-[var(--barn-muted)]">
+                        <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
                           ({groupActiveCount}/{groupSlots.length} ready)
                         </span>
                       </div>
-                      <div className="text-[11px] text-[var(--barn-muted)]">{group.subtitle}</div>
+                      <div className="text-[11px] text-[var(--workspace-muted)]">{group.subtitle}</div>
                     </div>
                     {isOpen ? (
-                      <ChevronUp className="w-4 h-4 text-[var(--barn-muted)] shrink-0" aria-hidden="true" />
+                      <ChevronUp className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
                     ) : (
-                      <ChevronDown className="w-4 h-4 text-[var(--barn-muted)] shrink-0" aria-hidden="true" />
+                      <ChevronDown className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
                     )}
                   </button>
 
                   {isOpen && (
-                    <div className="p-3 border-t border-[var(--barn-border)] space-y-2.5">
+                    <div className="p-3 border-t border-[var(--workspace-border)] space-y-2.5">
                       {groupSlots.map((slot) => {
                         const detailsOpen = Boolean(expandedSlotKeys[slot.slotKey]);
                         return (
@@ -668,21 +668,21 @@ export function PedigreeOcrScannerPanel({
                             key={slot.slotKey}
                             className={`p-3 rounded-xl border text-xs space-y-2.5 ${
                               slot.included
-                                ? 'bg-[var(--barn-surface)] border-[var(--barn-sage)]/50'
-                                : 'bg-[var(--barn-surface)]/50 border-[var(--barn-border)] opacity-85'
+                                ? 'bg-[var(--workspace-surface)] border-[var(--workspace-sage)]/50'
+                                : 'bg-[var(--workspace-surface)]/50 border-[var(--workspace-border)] opacity-85'
                             }`}
                           >
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                              <label className="flex items-center gap-2 font-semibold text-[var(--barn-ink)] cursor-pointer">
+                              <label className="flex items-center gap-2 font-semibold text-[var(--workspace-ink)] cursor-pointer">
                                 <input
                                   type="checkbox"
                                   checked={slot.included}
                                   onChange={(e) =>
                                     updateSlot(slot.slotKey, { included: e.target.checked })
                                   }
-                                  className="rounded border-[var(--barn-border)] accent-[var(--barn-sage)]"
+                                  className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
                                 />
-                                <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
+                                <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
                                   {slot.shortLabel}
                                 </span>
                                 <span>{slot.label}</span>
@@ -690,7 +690,7 @@ export function PedigreeOcrScannerPanel({
 
                               <div className="flex items-center gap-2">
                                 {slot.confidence > 0 && (
-                                  <span className="font-mono text-[11px] text-[var(--barn-muted)]">
+                                  <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
                                     {slot.confidence}% OCR
                                   </span>
                                 )}
@@ -703,7 +703,7 @@ export function PedigreeOcrScannerPanel({
                                       [slot.slotKey]: !prev[slot.slotKey],
                                     }))
                                   }
-                                  className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] text-[11px] font-medium hover:bg-[var(--barn-subtle)]"
+                                  className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)]"
                                 >
                                   {detailsOpen ? 'Compact' : 'More Fields'}
                                 </button>
@@ -714,7 +714,7 @@ export function PedigreeOcrScannerPanel({
                               <div>
                                 <label
                                   htmlFor={`${baseId}-${slot.slotKey}-name`}
-                                  className="block text-[11px] text-[var(--barn-muted)] mb-0.5"
+                                  className="block text-[11px] text-[var(--workspace-muted)] mb-0.5"
                                 >
                                   Name
                                 </label>
@@ -729,14 +729,14 @@ export function PedigreeOcrScannerPanel({
                                     })
                                   }
                                   placeholder="Animal name..."
-                                  className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs font-medium"
+                                  className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-medium"
                                 />
                               </div>
 
                               <div>
                                 <label
                                   htmlFor={`${baseId}-${slot.slotKey}-tattoo`}
-                                  className="block text-[11px] text-[var(--barn-muted)] mb-0.5"
+                                  className="block text-[11px] text-[var(--workspace-muted)] mb-0.5"
                                 >
                                   Ear / Tattoo / Tag
                                 </label>
@@ -751,14 +751,14 @@ export function PedigreeOcrScannerPanel({
                                     })
                                   }
                                   placeholder="e.g. OR-101"
-                                  className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono text-xs"
+                                  className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono text-xs"
                                 />
                               </div>
 
                               <div>
                                 <label
                                   htmlFor={`${baseId}-${slot.slotKey}-reg`}
-                                  className="block text-[11px] text-[var(--barn-muted)] mb-0.5"
+                                  className="block text-[11px] text-[var(--workspace-muted)] mb-0.5"
                                 >
                                   ARBA Reg #
                                 </label>
@@ -773,17 +773,17 @@ export function PedigreeOcrScannerPanel({
                                     })
                                   }
                                   placeholder="e.g. 4412A"
-                                  className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono text-xs"
+                                  className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono text-xs"
                                 />
                               </div>
                             </div>
 
                             {detailsOpen && (
-                              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 pt-1 border-t border-[var(--barn-border)]/70">
+                              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 pt-1 border-t border-[var(--workspace-border)]/70">
                                 <div>
                                   <label
                                     htmlFor={`${baseId}-${slot.slotKey}-var`}
-                                    className="block text-[11px] text-[var(--barn-muted)] mb-0.5"
+                                    className="block text-[11px] text-[var(--workspace-muted)] mb-0.5"
                                   >
                                     Variety / Color
                                   </label>
@@ -795,14 +795,14 @@ export function PedigreeOcrScannerPanel({
                                       updateSlot(slot.slotKey, { variety: e.target.value })
                                     }
                                     placeholder="e.g. Broken Tort"
-                                    className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                                    className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                                   />
                                 </div>
 
                                 <div>
                                   <label
                                     htmlFor={`${baseId}-${slot.slotKey}-breed`}
-                                    className="block text-[11px] text-[var(--barn-muted)] mb-0.5"
+                                    className="block text-[11px] text-[var(--workspace-muted)] mb-0.5"
                                   >
                                     Breed
                                   </label>
@@ -814,14 +814,14 @@ export function PedigreeOcrScannerPanel({
                                       updateSlot(slot.slotKey, { breed: e.target.value })
                                     }
                                     placeholder="e.g. Holland Lop"
-                                    className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                                    className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                                   />
                                 </div>
 
                                 <div>
                                   <label
                                     htmlFor={`${baseId}-${slot.slotKey}-wt`}
-                                    className="block text-[11px] text-[var(--barn-muted)] mb-0.5"
+                                    className="block text-[11px] text-[var(--workspace-muted)] mb-0.5"
                                   >
                                     Weight (e.g. 4# 8oz)
                                   </label>
@@ -836,14 +836,14 @@ export function PedigreeOcrScannerPanel({
                                       })
                                     }
                                     placeholder="4 lbs 8 oz"
-                                    className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono text-xs"
+                                    className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono text-xs"
                                   />
                                 </div>
 
                                 <div>
                                   <label
                                     htmlFor={`${baseId}-${slot.slotKey}-dob`}
-                                    className="block text-[11px] text-[var(--barn-muted)] mb-0.5"
+                                    className="block text-[11px] text-[var(--workspace-muted)] mb-0.5"
                                   >
                                     Birth Date
                                   </label>
@@ -855,14 +855,14 @@ export function PedigreeOcrScannerPanel({
                                       updateSlot(slot.slotKey, { birthDateIso: e.target.value })
                                     }
                                     placeholder="YYYY-MM-DD"
-                                    className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono text-xs"
+                                    className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono text-xs"
                                   />
                                 </div>
 
                                 <div>
                                   <label
                                     htmlFor={`${baseId}-${slot.slotKey}-sex`}
-                                    className="block text-[11px] text-[var(--barn-muted)] mb-0.5"
+                                    className="block text-[11px] text-[var(--workspace-muted)] mb-0.5"
                                   >
                                     Sex
                                   </label>
@@ -874,7 +874,7 @@ export function PedigreeOcrScannerPanel({
                                         sex: e.target.value as BiologicalSex,
                                       })
                                     }
-                                    className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                                    className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                                   >
                                     <option value="Male">Male / Sire</option>
                                     <option value="Female">Female / Dam</option>
@@ -885,7 +885,7 @@ export function PedigreeOcrScannerPanel({
                                 <div>
                                   <label
                                     htmlFor={`${baseId}-${slot.slotKey}-gc`}
-                                    className="block text-[11px] text-[var(--barn-muted)] mb-0.5"
+                                    className="block text-[11px] text-[var(--workspace-muted)] mb-0.5"
                                   >
                                     GC #
                                   </label>
@@ -899,14 +899,14 @@ export function PedigreeOcrScannerPanel({
                                       })
                                     }
                                     placeholder="e.g. GC-901"
-                                    className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono text-xs"
+                                    className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono text-xs"
                                   />
                                 </div>
 
                                 <div>
                                   <label
                                     htmlFor={`${baseId}-${slot.slotKey}-legs`}
-                                    className="block text-[11px] text-[var(--barn-muted)] mb-0.5"
+                                    className="block text-[11px] text-[var(--workspace-muted)] mb-0.5"
                                   >
                                     Legs
                                   </label>
@@ -921,14 +921,14 @@ export function PedigreeOcrScannerPanel({
                                         legsCount: Math.max(0, Number(e.target.value) || 0),
                                       })
                                     }
-                                    className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono text-xs tabular-nums"
+                                    className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono text-xs tabular-nums"
                                   />
                                 </div>
 
                                 <div>
                                   <label
                                     htmlFor={`${baseId}-${slot.slotKey}-geno`}
-                                    className="block text-[11px] text-[var(--barn-muted)] mb-0.5"
+                                    className="block text-[11px] text-[var(--workspace-muted)] mb-0.5"
                                   >
                                     Genotype
                                   </label>
@@ -940,7 +940,7 @@ export function PedigreeOcrScannerPanel({
                                       updateSlot(slot.slotKey, { genotypeRaw: e.target.value })
                                     }
                                     placeholder="e.g. aa B_ C_ dd E_"
-                                    className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono text-xs"
+                                    className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono text-xs"
                                   />
                                 </div>
                               </div>
@@ -959,7 +959,7 @@ export function PedigreeOcrScannerPanel({
             type="button"
             disabled={includedSlots.length === 0 || scanLock.isSubmitting}
             onClick={handleStageToImportQueue}
-            className="w-full min-h-[44px] px-5 py-2.5 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold hover:opacity-95 disabled:opacity-45 disabled:pointer-events-none inline-flex items-center justify-center gap-2 transition-opacity"
+            className="w-full min-h-[44px] px-5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 disabled:opacity-45 disabled:pointer-events-none inline-flex items-center justify-center gap-2 transition-opacity"
           >
             <Sparkles className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>

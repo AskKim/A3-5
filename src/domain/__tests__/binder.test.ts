@@ -52,13 +52,13 @@ describe('binder — printable human-readable species binders & automatic ZIP in
 
     const html = generateSpeciesBinderHtml(snap, 'Rabbit', { colorMode: 'color' });
     expect(html).toContain('<meta name="color-scheme" content="light only" />');
-    expect(html).toContain('<meta name="barn-preserve-accent-ink" content="true" />');
+    expect(html).toContain('<meta name="workspace-preserve-accent-ink" content="true" />');
     expect(html).toContain('background: #ffffff;');
     expect(html).not.toContain('#0F1611');
     expect(html).not.toContain('#172219');
 
     const inkHtml = generateSpeciesBinderHtml(snap, 'Rabbit', { colorMode: 'ink_saver' });
-    expect(inkHtml).not.toContain('barn-preserve-accent-ink');
+    expect(inkHtml).not.toContain('workspace-preserve-accent-ink');
     expect(inkHtml).toContain('Ink Saver Monochrome');
   });
 

@@ -313,7 +313,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
           'PedigreePrintOrientation',
           'arbaLbsOzDotNotation',
           'showBreederLogo',
-          'barn-logo',
+          'workspace-logo',
         ],
       },
       {

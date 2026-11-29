@@ -105,7 +105,7 @@ export function formatPrintPreviewFileError(
 }
 
 /** The domain-branded stage element the scoped CSS is rewritten to target. */
-const PRINT_STAGE_SELECTOR = '#barn-print-stage';
+const PRINT_STAGE_SELECTOR = '#workspace-print-stage';
 
 export async function runPrintPreviewFileAction(params: {
   action: PrintPreviewFileActionKind;
@@ -716,7 +716,7 @@ export function PrintPreviewModal({
     }
 
     const stageEl = document.createElement('div');
-    stageEl.id = 'barn-print-stage';
+    stageEl.id = 'workspace-print-stage';
     stageEl.setAttribute('aria-hidden', 'true');
     stageEl.innerHTML = sanitizePrintStageHtml(bodyHtml);
     stageEl
@@ -743,22 +743,22 @@ export function PrintPreviewModal({
     });
 
     const preserveAccentInk = Boolean(
-      sourceDoc.querySelector('meta[name="barn-preserve-accent-ink"][content="true"]') ??
-        parsedFallback.querySelector('meta[name="barn-preserve-accent-ink"][content="true"]')
+      sourceDoc.querySelector('meta[name="workspace-preserve-accent-ink"][content="true"]') ??
+        parsedFallback.querySelector('meta[name="workspace-preserve-accent-ink"][content="true"]')
     );
     if (preserveAccentInk) {
       stageEl.setAttribute('data-preserve-accent-ink', 'true');
     }
 
     const styleEl = document.createElement('style');
-    styleEl.id = 'barn-print-stage-style';
+    styleEl.id = 'workspace-print-stage-style';
     styleEl.textContent = `
       ${pageRules.join('\n')}
       @media screen {
-        #barn-print-stage { display: none !important; }
+        #workspace-print-stage { display: none !important; }
       }
       @media print {
-        :root, .dark, html, body, #root, #barn-print-stage {
+        :root, .dark, html, body, #root, #workspace-print-stage {
           color-scheme: light only !important;
           margin: 0 !important;
           padding: 0 !important;
@@ -768,10 +768,10 @@ export function PrintPreviewModal({
           -webkit-print-color-adjust: ${preserveAccentInk ? 'exact' : 'economy'} !important;
           print-color-adjust: ${preserveAccentInk ? 'exact' : 'economy'} !important;
         }
-        body > *:not(#barn-print-stage) {
+        body > *:not(#workspace-print-stage) {
           display: none !important;
         }
-        #barn-print-stage {
+        #workspace-print-stage {
           display: block !important;
           width: auto !important;
           box-sizing: border-box !important;
@@ -779,18 +779,18 @@ export function PrintPreviewModal({
         ${scopedRules.join('\n')}
         ${
           preserveAccentInk
-            ? `#barn-print-stage * { box-shadow: none !important; }`
-            : `#barn-print-stage,
-        #barn-print-stage div,
-        #barn-print-stage section,
-        #barn-print-stage article,
-        #barn-print-stage figure,
-        #barn-print-stage table,
-        #barn-print-stage thead,
-        #barn-print-stage tbody,
-        #barn-print-stage tr,
-        #barn-print-stage th,
-        #barn-print-stage td {
+            ? `#workspace-print-stage * { box-shadow: none !important; }`
+            : `#workspace-print-stage,
+        #workspace-print-stage div,
+        #workspace-print-stage section,
+        #workspace-print-stage article,
+        #workspace-print-stage figure,
+        #workspace-print-stage table,
+        #workspace-print-stage thead,
+        #workspace-print-stage tbody,
+        #workspace-print-stage tr,
+        #workspace-print-stage th,
+        #workspace-print-stage td {
           background: #ffffff !important;
           background-color: #ffffff !important;
           color: #000000 !important;
@@ -855,7 +855,7 @@ export function PrintPreviewModal({
             );
           }
         });
-      // Keep #barn-print-stage mounted while non-Android native PrintManager snapshots the WebView DOM.
+      // Keep #workspace-print-stage mounted while non-Android native PrintManager snapshots the WebView DOM.
       printSafetyTimerRef.current = window.setTimeout(cleanup, 120000);
       return;
     }
@@ -906,15 +906,15 @@ export function PrintPreviewModal({
       }}
       className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4"
     >
-      <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl w-full max-w-5xl h-[92dvh] sm:h-[88vh] max-h-full flex flex-col overflow-hidden shadow-2xl">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 px-3 sm:px-5 py-3 border-b border-[var(--barn-border)] min-w-0">
+      <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-5xl h-[92dvh] sm:h-[88vh] max-h-full flex flex-col overflow-hidden shadow-2xl">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 px-3 sm:px-5 py-3 border-b border-[var(--workspace-border)] min-w-0">
           <div className="flex items-center justify-between gap-2 min-w-0">
             <h2 className="text-sm sm:text-base font-semibold truncate min-w-0">{title}</h2>
             <button
               type="button"
               onClick={onClose}
               aria-label="Close preview"
-              className="lg:hidden shrink-0 min-h-[38px] min-w-[38px] rounded-lg border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] flex items-center justify-center transition-colors"
+              className="lg:hidden shrink-0 min-h-[38px] min-w-[38px] rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
@@ -924,25 +924,25 @@ export function PrintPreviewModal({
             {onToggleIncludePrimaryPhoto && (
               <label
                 title="Override whether the primary animal photo appears in this print/export without changing global Settings"
-                className="min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] text-xs font-medium inline-flex items-center gap-2 cursor-pointer select-none whitespace-nowrap"
+                className="min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium inline-flex items-center gap-2 cursor-pointer select-none whitespace-nowrap"
               >
                 <input
                   type="checkbox"
                   checked={Boolean(includePrimaryPhoto)}
                   onChange={(e) => onToggleIncludePrimaryPhoto(e.target.checked)}
-                  className="rounded border-[var(--barn-border)] accent-[var(--barn-sage)]"
+                  className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
                 />
                 <span>Include Primary Photo (This Export)</span>
               </label>
             )}
 
             {onToggleIncludeCageCardQr && (
-              <label className="min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] text-xs font-medium inline-flex items-center gap-2 cursor-pointer select-none whitespace-nowrap">
+              <label className="min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium inline-flex items-center gap-2 cursor-pointer select-none whitespace-nowrap">
                 <input
                   type="checkbox"
                   checked={Boolean(includeCageCardQr)}
                   onChange={(e) => onToggleIncludeCageCardQr(e.target.checked)}
-                  className="rounded border-[var(--barn-border)] accent-[var(--barn-sage)]"
+                  className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
                 />
                 <span>QR Profile Code</span>
               </label>
@@ -953,7 +953,7 @@ export function PrintPreviewModal({
                 type="button"
                 onClick={() => applyZoomCentered(zoom - 0.15)}
                 aria-label="Zoom out preview"
-                className="min-h-[38px] min-w-[38px] rounded-lg border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] flex items-center justify-center"
+                className="min-h-[38px] min-w-[38px] rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
               >
                 <ZoomOut className="w-4 h-4" />
               </button>
@@ -965,7 +965,7 @@ export function PrintPreviewModal({
                   applyZoomCentered(target);
                 }}
                 title={fitZoom < 0.99 ? 'Toggle fit width / 100%' : 'Reset preview zoom to 100%'}
-                className="min-h-[38px] px-2.5 rounded-lg border border-[var(--barn-border)] text-xs font-mono tabular-nums hover:bg-[var(--barn-subtle)]"
+                className="min-h-[38px] px-2.5 rounded-lg border border-[var(--workspace-border)] text-xs font-mono tabular-nums hover:bg-[var(--workspace-subtle)]"
               >
                 {Math.round(zoom * 100)}%
               </button>
@@ -973,7 +973,7 @@ export function PrintPreviewModal({
                 type="button"
                 onClick={() => applyZoomCentered(zoom + 0.15)}
                 aria-label="Zoom in preview"
-                className="min-h-[38px] min-w-[38px] rounded-lg border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] flex items-center justify-center"
+                className="min-h-[38px] min-w-[38px] rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
               >
                 <ZoomIn className="w-4 h-4" />
               </button>
@@ -990,10 +990,10 @@ export function PrintPreviewModal({
                   ? 'Share .HTM file using your device share sheet'
                   : 'Native file sharing is unavailable in this browser — use Download .HTM instead.'
               }
-              className={`min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--barn-border)] text-xs font-medium transition-colors inline-flex items-center gap-1.5 whitespace-nowrap ${
+              className={`min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium transition-colors inline-flex items-center gap-1.5 whitespace-nowrap ${
                 canShareHtml && fileActionBusy === null
-                  ? 'hover:bg-[var(--barn-subtle)]'
-                  : 'bg-[var(--barn-canvas)] text-[var(--barn-muted)] opacity-55 cursor-not-allowed'
+                  ? 'hover:bg-[var(--workspace-subtle)]'
+                  : 'bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] opacity-55 cursor-not-allowed'
               }`}
             >
               {fileActionBusy === 'share' ? (
@@ -1013,9 +1013,9 @@ export function PrintPreviewModal({
               onClick={handleDownloadHtm}
               disabled={fileActionBusy !== null}
               aria-busy={fileActionBusy === 'download'}
-              className={`min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--barn-border)] text-xs font-medium transition-colors inline-flex items-center gap-1.5 whitespace-nowrap ${
+              className={`min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium transition-colors inline-flex items-center gap-1.5 whitespace-nowrap ${
                 fileActionBusy === null
-                  ? 'hover:bg-[var(--barn-subtle)]'
+                  ? 'hover:bg-[var(--workspace-subtle)]'
                   : 'opacity-60 cursor-not-allowed'
               }`}
             >
@@ -1033,9 +1033,9 @@ export function PrintPreviewModal({
                 disabled={fileActionBusy !== null}
                 aria-busy={fileActionBusy === 'pdf'}
                 title="Generate and download a 100% offline .PDF file directly"
-                className={`min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--barn-border)] text-xs font-medium transition-colors inline-flex items-center gap-1.5 whitespace-nowrap ${
+                className={`min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium transition-colors inline-flex items-center gap-1.5 whitespace-nowrap ${
                   fileActionBusy === null
-                    ? 'hover:bg-[var(--barn-subtle)]'
+                    ? 'hover:bg-[var(--workspace-subtle)]'
                     : 'opacity-60 cursor-not-allowed'
                 }`}
               >
@@ -1096,10 +1096,10 @@ export function PrintPreviewModal({
                   }
                 }}
                 title="Copy plain-text summary for email or messaging"
-                className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] text-xs font-medium transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
+                className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
               >
                 {copiedSummary ? (
-                  <Check className="w-4 h-4 text-[var(--barn-sage)]" aria-hidden="true" />
+                  <Check className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
                 ) : (
                   <Copy className="w-4 h-4" aria-hidden="true" />
                 )}
@@ -1110,7 +1110,7 @@ export function PrintPreviewModal({
               <a
                 href={mailtoUrl}
                 title="Compose email with pre-filled show entry summary"
-                className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] text-xs font-medium transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
+                className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
               >
                 <Mail className="w-4 h-4" aria-hidden="true" />
                 Email Entry
@@ -1119,7 +1119,7 @@ export function PrintPreviewModal({
             <button
               type="button"
               onClick={handlePrint}
-              className="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold hover:opacity-95 transition-opacity inline-flex items-center gap-1.5 whitespace-nowrap"
+              className="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 transition-opacity inline-flex items-center gap-1.5 whitespace-nowrap"
             >
               <Printer className="w-4 h-4" aria-hidden="true" />
               Print / Save PDF
@@ -1128,7 +1128,7 @@ export function PrintPreviewModal({
               type="button"
               onClick={onClose}
               aria-label="Close preview"
-              className="hidden lg:flex shrink-0 min-h-[38px] min-w-[38px] rounded-lg hover:bg-[var(--barn-subtle)] items-center justify-center transition-colors"
+              className="hidden lg:flex shrink-0 min-h-[38px] min-w-[38px] rounded-lg hover:bg-[var(--workspace-subtle)] items-center justify-center transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
@@ -1136,12 +1136,12 @@ export function PrintPreviewModal({
         </div>
 
         {pedigreePrintOptions && onChangePedigreePrintOptions && (
-          <div className="px-3 sm:px-5 py-2 border-b border-[var(--barn-border)] bg-[var(--barn-canvas)]/75 flex flex-wrap items-center gap-2.5 sm:gap-3 text-xs">
+          <div className="px-3 sm:px-5 py-2 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/75 flex flex-wrap items-center gap-2.5 sm:gap-3 text-xs">
             {onChangePedigreeDocMode && (
               <div
                 role="group"
                 aria-label="Pedigree export format"
-                className="inline-flex items-center p-0.5 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)]"
+                className="inline-flex items-center p-0.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)]"
               >
                 <button
                   type="button"
@@ -1149,8 +1149,8 @@ export function PrintPreviewModal({
                   onClick={() => onChangePedigreeDocMode('formal_certificate')}
                   className={`min-h-[28px] px-2.5 py-0.5 rounded-md font-medium transition-colors whitespace-nowrap ${
                     pedigreeDocMode === 'formal_certificate'
-                      ? 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)] font-semibold'
-                      : 'text-[var(--barn-muted)] hover:text-[var(--barn-ink)]'
+                      ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold'
+                      : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
                   }`}
                 >
                   Formal Certificate
@@ -1161,8 +1161,8 @@ export function PrintPreviewModal({
                   onClick={() => onChangePedigreeDocMode('shareable_card')}
                   className={`min-h-[28px] px-2.5 py-0.5 rounded-md font-medium transition-colors whitespace-nowrap ${
                     pedigreeDocMode === 'shareable_card'
-                      ? 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)] font-semibold'
-                      : 'text-[var(--barn-muted)] hover:text-[var(--barn-ink)]'
+                      ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold'
+                      : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
                   }`}
                 >
                   Shareable Card (.HTML)
@@ -1174,7 +1174,7 @@ export function PrintPreviewModal({
               <div
                 role="group"
                 aria-label="Page orientation"
-                className="inline-flex items-center p-0.5 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)]"
+                className="inline-flex items-center p-0.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)]"
               >
                 <button
                   type="button"
@@ -1187,8 +1187,8 @@ export function PrintPreviewModal({
                   }
                   className={`min-h-[28px] px-2.5 py-0.5 rounded-md font-medium transition-colors whitespace-nowrap ${
                     (pedigreePrintOptions.orientation ?? 'landscape') === 'landscape'
-                      ? 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)] font-semibold'
-                      : 'text-[var(--barn-muted)] hover:text-[var(--barn-ink)]'
+                      ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold'
+                      : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
                   }`}
                 >
                   Landscape (11&times;8.5)
@@ -1204,8 +1204,8 @@ export function PrintPreviewModal({
                   }
                   className={`min-h-[28px] px-2.5 py-0.5 rounded-md font-medium transition-colors whitespace-nowrap ${
                     pedigreePrintOptions.orientation === 'portrait'
-                      ? 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)] font-semibold'
-                      : 'text-[var(--barn-muted)] hover:text-[var(--barn-ink)]'
+                      ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold'
+                      : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
                   }`}
                 >
                   Portrait (8.5&times;11)
@@ -1214,7 +1214,7 @@ export function PrintPreviewModal({
             )}
 
             <label className="inline-flex items-center gap-1.5 whitespace-nowrap">
-              <span className="text-[11px] font-medium text-[var(--barn-muted)]">Colors:</span>
+              <span className="text-[11px] font-medium text-[var(--workspace-muted)]">Colors:</span>
               <select
                 aria-label="Pedigree print color preset"
                 value={pedigreePrintOptions.colorPreset ?? 'classic_sage'}
@@ -1224,7 +1224,7 @@ export function PrintPreviewModal({
                     colorPreset: e.target.value as PedigreeColorPresetId,
                   })
                 }
-                className="min-h-[28px] px-2 py-0.5 rounded-md border border-[var(--barn-border)] bg-[var(--barn-surface)] text-[11px] font-medium"
+                className="min-h-[28px] px-2 py-0.5 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium"
               >
                 {PEDIGREE_COLOR_PRESETS.map((preset) => (
                   <option key={preset.id} value={preset.id}>
@@ -1235,7 +1235,7 @@ export function PrintPreviewModal({
             </label>
 
             <label className="inline-flex items-center gap-1.5 whitespace-nowrap">
-              <span className="text-[11px] font-medium text-[var(--barn-muted)]">Border:</span>
+              <span className="text-[11px] font-medium text-[var(--workspace-muted)]">Border:</span>
               <select
                 aria-label="Pedigree border style"
                 value={pedigreePrintOptions.borderStyle ?? 'classic_rule'}
@@ -1245,7 +1245,7 @@ export function PrintPreviewModal({
                     borderStyle: e.target.value as PedigreeBorderStyleId,
                   })
                 }
-                className="min-h-[28px] px-2 py-0.5 rounded-md border border-[var(--barn-border)] bg-[var(--barn-surface)] text-[11px] font-medium"
+                className="min-h-[28px] px-2 py-0.5 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium"
               >
                 {PEDIGREE_BORDER_STYLES.map((styleSpec) => (
                   <option key={styleSpec.id} value={styleSpec.id}>
@@ -1257,7 +1257,7 @@ export function PrintPreviewModal({
 
             {pedigreeDocMode !== 'shareable_card' && (
               <label className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                <span className="text-[11px] font-medium text-[var(--barn-muted)]">Layout:</span>
+                <span className="text-[11px] font-medium text-[var(--workspace-muted)]">Layout:</span>
                 <select
                   aria-label="Pedigree layout preset"
                   value={pedigreePrintOptions.layoutPreset ?? 'evans_standard'}
@@ -1267,7 +1267,7 @@ export function PrintPreviewModal({
                       layoutPreset: e.target.value as PedigreeLayoutPresetId,
                     })
                   }
-                  className="min-h-[28px] px-2 py-0.5 rounded-md border border-[var(--barn-border)] bg-[var(--barn-surface)] text-[11px] font-medium"
+                  className="min-h-[28px] px-2 py-0.5 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium"
                 >
                   {PEDIGREE_LAYOUT_PRESETS.map((layoutSpec) => (
                     <option key={layoutSpec.id} value={layoutSpec.id}>
@@ -1299,8 +1299,8 @@ export function PrintPreviewModal({
                     }
                     className={`min-h-[26px] px-2 py-0.5 rounded-md border text-[10.5px] font-medium whitespace-nowrap transition-colors ${
                       isActive
-                        ? 'bg-[var(--barn-sage-tint)] border-[var(--barn-sage)] text-[var(--barn-ink)] font-semibold'
-                        : 'border-[var(--barn-border)] bg-[var(--barn-surface)] text-[var(--barn-muted)] hover:text-[var(--barn-ink)]'
+                        ? 'bg-[var(--workspace-sage-tint)] border-[var(--workspace-sage)] text-[var(--workspace-ink)] font-semibold'
+                        : 'border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
                     }`}
                   >
                     {qp.label}
@@ -1319,7 +1319,7 @@ export function PrintPreviewModal({
                     showWeights: e.target.checked,
                   })
                 }
-                className="rounded border-[var(--barn-border)] accent-[var(--barn-sage)]"
+                className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
               />
               <span>Show Weights</span>
             </label>
@@ -1338,7 +1338,7 @@ export function PrintPreviewModal({
                       arbaLbsOzDotNotation: e.target.checked,
                     })
                   }
-                  className="rounded border-[var(--barn-border)] accent-[var(--barn-sage)]"
+                  className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
                 />
                 <span>ARBA lbs.oz (10.04)</span>
               </label>
@@ -1354,7 +1354,7 @@ export function PrintPreviewModal({
                     showGenotypes: e.target.checked,
                   })
                 }
-                className="rounded border-[var(--barn-border)] accent-[var(--barn-sage)]"
+                className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
               />
               <span>Include Coat Genotypes (Unverified · Under Dev)</span>
             </label>
@@ -1379,7 +1379,7 @@ export function PrintPreviewModal({
                         showBreederLogo: e.target.checked,
                       })
                     }
-                    className="rounded border-[var(--barn-border)] accent-[var(--barn-sage)]"
+                    className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
                   />
                   <span>Show Barn Logo</span>
                 </label>
@@ -1389,7 +1389,7 @@ export function PrintPreviewModal({
                       type="button"
                       disabled={logoUploading}
                       onClick={() => logoInputRef.current?.click()}
-                      className="min-h-[28px] px-2 py-0.5 rounded-md border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-[11px] font-medium whitespace-nowrap"
+                      className="min-h-[28px] px-2 py-0.5 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium whitespace-nowrap"
                     >
                       {logoUploading ? 'Loading...' : 'Change Logo'}
                     </button>
@@ -1404,7 +1404,7 @@ export function PrintPreviewModal({
                         });
                       }}
                       aria-label="Remove barn logo"
-                      className="min-h-[28px] px-2 py-0.5 rounded-md border border-[var(--barn-border)] hover:bg-[var(--barn-danger)]/10 text-[11px] font-medium text-[var(--barn-danger)] whitespace-nowrap"
+                      className="min-h-[28px] px-2 py-0.5 rounded-md border border-[var(--workspace-border)] hover:bg-[var(--workspace-danger)]/10 text-[11px] font-medium text-[var(--workspace-danger)] whitespace-nowrap"
                     >
                       Clear Logo
                     </button>
@@ -1417,7 +1417,7 @@ export function PrintPreviewModal({
                   type="button"
                   disabled={logoUploading}
                   onClick={() => logoInputRef.current?.click()}
-                  className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap"
+                  className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap"
                 >
                   <Upload className="w-3.5 h-3.5" aria-hidden="true" />
                   {logoUploading ? 'Loading Logo...' : 'Upload Barn Logo'}
@@ -1435,7 +1435,7 @@ export function PrintPreviewModal({
                     showBreederFooter: e.target.checked,
                   })
                 }
-                className="rounded border-[var(--barn-border)] accent-[var(--barn-sage)]"
+                className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
               />
               <span>Breeder Signature Footer</span>
             </label>
@@ -1452,20 +1452,20 @@ export function PrintPreviewModal({
                 }
                 placeholder="Optional breeder website or contact footer line..."
                 aria-label="Optional breeder website or contact footer line"
-                className="flex-1 min-w-[200px] min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs text-[var(--barn-ink)] placeholder:text-[var(--barn-muted)]"
+                className="flex-1 min-w-[200px] min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs text-[var(--workspace-ink)] placeholder:text-[var(--workspace-muted)]"
               />
             )}
           </div>
         )}
 
         {binderPrintOptions && onChangeBinderPrintOptions && (
-          <div className="px-3 sm:px-5 py-2.5 border-b border-[var(--barn-border)] bg-[var(--barn-canvas)]/80 space-y-2 text-xs">
+          <div className="px-3 sm:px-5 py-2.5 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/80 space-y-2 text-xs">
             <div className="flex flex-wrap items-center gap-2.5">
               {/* Color vs Ink Saver Mode (Paper is always locked #FFFFFF) */}
               <div
                 role="group"
                 aria-label="Binder color mode"
-                className="inline-flex items-center p-0.5 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)]"
+                className="inline-flex items-center p-0.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)]"
               >
                 <button
                   type="button"
@@ -1475,8 +1475,8 @@ export function PrintPreviewModal({
                   }
                   className={`min-h-[30px] px-2.5 py-1 rounded-md font-medium transition-colors whitespace-nowrap ${
                     binderPrintOptions.colorMode === 'color'
-                      ? 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)] font-semibold'
-                      : 'text-[var(--barn-muted)] hover:text-[var(--barn-ink)]'
+                      ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold'
+                      : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
                   }`}
                 >
                   Barn Colors (White Paper)
@@ -1489,8 +1489,8 @@ export function PrintPreviewModal({
                   }
                   className={`min-h-[30px] px-2.5 py-1 rounded-md font-medium transition-colors whitespace-nowrap ${
                     binderPrintOptions.colorMode === 'ink_saver'
-                      ? 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)] font-semibold'
-                      : 'text-[var(--barn-muted)] hover:text-[var(--barn-ink)]'
+                      ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold'
+                      : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
                   }`}
                 >
                   Ink Saver (B&amp;W)
@@ -1498,7 +1498,7 @@ export function PrintPreviewModal({
               </div>
 
               {/* Active Default vs Full Archive Toggle */}
-              <label className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] inline-flex items-center gap-1.5 cursor-pointer select-none whitespace-nowrap">
+              <label className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] inline-flex items-center gap-1.5 cursor-pointer select-none whitespace-nowrap">
                 <input
                   type="checkbox"
                   checked={binderPrintOptions.includeArchived}
@@ -1508,7 +1508,7 @@ export function PrintPreviewModal({
                       includeArchived: e.target.checked,
                     })
                   }
-                  className="rounded border-[var(--barn-border)] accent-[var(--barn-sage)]"
+                  className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
                 />
                 <span>
                   Include Archived / Sold / Deceased
@@ -1520,9 +1520,9 @@ export function PrintPreviewModal({
               <div
                 role="group"
                 aria-label="Binder pedigree depth"
-                className="inline-flex items-center gap-1 p-0.5 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)]"
+                className="inline-flex items-center gap-1 p-0.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)]"
               >
-                <span className="px-1.5 text-[11px] text-[var(--barn-muted)]">Pedigree:</span>
+                <span className="px-1.5 text-[11px] text-[var(--workspace-muted)]">Pedigree:</span>
                 {([3, 4, 5, 6] as const).map((g) => (
                   <button
                     key={g}
@@ -1533,8 +1533,8 @@ export function PrintPreviewModal({
                     }
                     className={`min-h-[28px] px-2 py-0.5 rounded-md font-mono text-[11px] font-semibold transition-colors ${
                       binderPrintOptions.generations === g
-                        ? 'bg-[var(--barn-accent-fill)] text-[var(--barn-accent-on-fill)]'
-                        : 'text-[var(--barn-muted)] hover:text-[var(--barn-ink)]'
+                        ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
+                        : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
                     }`}
                   >
                     {g}G
@@ -1554,7 +1554,7 @@ export function PrintPreviewModal({
                       includeCoverAndSignature: e.target.checked,
                     })
                   }
-                  className="rounded border-[var(--barn-border)] accent-[var(--barn-sage)]"
+                  className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
                 />
                 <span>Cover &amp; Signature Page</span>
               </label>
@@ -1569,7 +1569,7 @@ export function PrintPreviewModal({
                       includeSpeciesOverview: e.target.checked,
                     })
                   }
-                  className="rounded border-[var(--barn-border)] accent-[var(--barn-sage)]"
+                  className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
                 />
                 <span>Index, Schedule, Cages &amp; Memo</span>
               </label>
@@ -1584,7 +1584,7 @@ export function PrintPreviewModal({
                       includePhotos: e.target.checked,
                     })
                   }
-                  className="rounded border-[var(--barn-border)] accent-[var(--barn-sage)]"
+                  className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
                 />
                 <span>Photos &amp; Captions</span>
               </label>
@@ -1599,7 +1599,7 @@ export function PrintPreviewModal({
                       includeHealthAndLitters: e.target.checked,
                     })
                   }
-                  className="rounded border-[var(--barn-border)] accent-[var(--barn-sage)]"
+                  className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
                 />
                 <span>Medical &amp; Litters</span>
               </label>
@@ -1614,7 +1614,7 @@ export function PrintPreviewModal({
                       includeShowsAndKinship: e.target.checked,
                     })
                   }
-                  className="rounded border-[var(--barn-border)] accent-[var(--barn-sage)]"
+                  className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
                 />
                 <span>Shows, Reg # &amp; Relatives</span>
               </label>
@@ -1631,7 +1631,7 @@ export function PrintPreviewModal({
                   }
                   placeholder="Optional breeder contact / sale transfer note..."
                   aria-label="Optional breeder contact or sale transfer note"
-                  className="flex-1 min-w-[210px] min-h-[30px] px-2.5 py-0.5 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs text-[var(--barn-ink)] placeholder:text-[var(--barn-muted)]"
+                  className="flex-1 min-w-[210px] min-h-[30px] px-2.5 py-0.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs text-[var(--workspace-ink)] placeholder:text-[var(--workspace-muted)]"
                 />
               )}
             </div>
@@ -1648,12 +1648,12 @@ export function PrintPreviewModal({
             );
 
           return (
-            <div className="px-3 sm:px-5 py-2.5 border-b border-[var(--barn-border)] bg-[var(--barn-canvas)]/80 space-y-2 text-xs">
+            <div className="px-3 sm:px-5 py-2.5 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/80 space-y-2 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div
                   role="group"
                   aria-label="Batch print layout"
-                  className="inline-flex flex-wrap items-center p-0.5 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] gap-0.5"
+                  className="inline-flex flex-wrap items-center p-0.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] gap-0.5"
                 >
                   {BATCH_PRINT_LAYOUTS.map((spec) => (
                     <button
@@ -1669,8 +1669,8 @@ export function PrintPreviewModal({
                       }
                       className={`min-h-[30px] px-2.5 py-1 rounded-md font-medium transition-colors whitespace-nowrap ${
                         batchPrintOptions.layout === spec.id
-                          ? 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)] font-semibold'
-                          : 'text-[var(--barn-muted)] hover:text-[var(--barn-ink)]'
+                          ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold'
+                          : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
                       }`}
                     >
                       {spec.shortLabel}
@@ -1678,13 +1678,13 @@ export function PrintPreviewModal({
                   ))}
                 </div>
 
-                <div className="flex items-center gap-2 font-mono tabular-nums text-[11px] text-[var(--barn-muted)]">
+                <div className="flex items-center gap-2 font-mono tabular-nums text-[11px] text-[var(--workspace-muted)]">
                   <span>
                     {batchAnimalCount} animal{batchAnimalCount === 1 ? '' : 's'} &middot;{' '}
                     {batchPageCount} page{batchPageCount === 1 ? '' : 's'}
                   </span>
                   {batchPhotoHydrating && (
-                    <span className="inline-flex items-center gap-1 text-[var(--barn-sage)] font-sans">
+                    <span className="inline-flex items-center gap-1 text-[var(--workspace-sage)] font-sans">
                       <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" />
                       Loading photos...
                     </span>
@@ -1697,9 +1697,9 @@ export function PrintPreviewModal({
                   <div
                     role="group"
                     aria-label="Batch pedigree depth"
-                    className="inline-flex items-center gap-1 p-0.5 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)]"
+                    className="inline-flex items-center gap-1 p-0.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)]"
                   >
-                    <span className="px-1.5 text-[11px] text-[var(--barn-muted)]">Depth:</span>
+                    <span className="px-1.5 text-[11px] text-[var(--workspace-muted)]">Depth:</span>
                     {([3, 4, 5, 6] as const).map((g) => (
                       <button
                         key={g}
@@ -1713,8 +1713,8 @@ export function PrintPreviewModal({
                         }
                         className={`min-h-[26px] px-2 py-0.5 rounded-md font-mono text-[11px] font-semibold transition-colors ${
                           batchPrintOptions.generations === g
-                            ? 'bg-[var(--barn-accent-fill)] text-[var(--barn-accent-on-fill)]'
-                            : 'text-[var(--barn-muted)] hover:text-[var(--barn-ink)]'
+                            ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
+                            : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
                         }`}
                       >
                         {g}G
@@ -1727,7 +1727,7 @@ export function PrintPreviewModal({
                   <div
                     role="group"
                     aria-label="4x6 photo card paper layout"
-                    className="inline-flex items-center gap-0.5 p-0.5 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)]"
+                    className="inline-flex items-center gap-0.5 p-0.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)]"
                   >
                     <button
                       type="button"
@@ -1740,8 +1740,8 @@ export function PrintPreviewModal({
                       }
                       className={`min-h-[26px] px-2 py-0.5 rounded-md text-[11px] font-medium transition-colors whitespace-nowrap ${
                         batchPrintOptions.photoCardPaperMode === 'letter_2up'
-                          ? 'bg-[var(--barn-accent-fill)] text-[var(--barn-accent-on-fill)] font-semibold'
-                          : 'text-[var(--barn-muted)] hover:text-[var(--barn-ink)]'
+                          ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] font-semibold'
+                          : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
                       }`}
                     >
                       2-Up Letter Sheet
@@ -1757,8 +1757,8 @@ export function PrintPreviewModal({
                       }
                       className={`min-h-[26px] px-2 py-0.5 rounded-md text-[11px] font-medium transition-colors whitespace-nowrap ${
                         batchPrintOptions.photoCardPaperMode === 'photo_4x6'
-                          ? 'bg-[var(--barn-accent-fill)] text-[var(--barn-accent-on-fill)] font-semibold'
-                          : 'text-[var(--barn-muted)] hover:text-[var(--barn-ink)]'
+                          ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] font-semibold'
+                          : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
                       }`}
                     >
                       Direct 4×6 Paper
@@ -1776,7 +1776,7 @@ export function PrintPreviewModal({
                         includePhotos: e.target.checked,
                       })
                     }
-                    className="rounded border-[var(--barn-border)] accent-[var(--barn-sage)]"
+                    className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
                   />
                   <span>Include Photos</span>
                 </label>
@@ -1791,7 +1791,7 @@ export function PrintPreviewModal({
                         showWeights: e.target.checked,
                       })
                     }
-                    className="rounded border-[var(--barn-border)] accent-[var(--barn-sage)]"
+                    className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
                   />
                   <span>Show Weights</span>
                 </label>
@@ -1807,7 +1807,7 @@ export function PrintPreviewModal({
                           includeQrCodes: e.target.checked,
                         })
                       }
-                      className="rounded border-[var(--barn-border)] accent-[var(--barn-sage)]"
+                      className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
                     />
                     <span>QR Profile Codes</span>
                   </label>
@@ -1824,7 +1824,7 @@ export function PrintPreviewModal({
                           includeCutLines: e.target.checked,
                         })
                       }
-                      className="rounded border-[var(--barn-border)] accent-[var(--barn-sage)]"
+                      className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
                     />
                     <span>Cut Guides</span>
                   </label>
@@ -1840,7 +1840,7 @@ export function PrintPreviewModal({
                         showGenotypes: e.target.checked,
                       })
                     }
-                    className="rounded border-[var(--barn-border)] accent-[var(--barn-sage)]"
+                    className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
                   />
                   <span>Include Coat Genotypes (Unverified · Under Dev)</span>
                 </label>
@@ -1857,7 +1857,7 @@ export function PrintPreviewModal({
                             showBreederFooter: e.target.checked,
                           })
                         }
-                        className="rounded border-[var(--barn-border)] accent-[var(--barn-sage)]"
+                        className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
                       />
                       <span>Breeder Footer</span>
                     </label>
@@ -1874,7 +1874,7 @@ export function PrintPreviewModal({
                         }
                         placeholder="Optional breeder website or contact footer line..."
                         aria-label="Optional breeder website or contact footer line"
-                        className="flex-1 min-w-[200px] min-h-[30px] px-2.5 py-0.5 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs text-[var(--barn-ink)] placeholder:text-[var(--barn-muted)]"
+                        className="flex-1 min-w-[200px] min-h-[30px] px-2.5 py-0.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs text-[var(--workspace-ink)] placeholder:text-[var(--workspace-muted)]"
                       />
                     )}
                   </>
@@ -1885,7 +1885,7 @@ export function PrintPreviewModal({
         })()}
 
         {extraToolbarContent && (
-          <div className="px-3 sm:px-5 py-2.5 border-b border-[var(--barn-border)] bg-[var(--barn-canvas)]/75 text-xs">
+          <div className="px-3 sm:px-5 py-2.5 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/75 text-xs">
             {extraToolbarContent}
           </div>
         )}
@@ -1894,7 +1894,7 @@ export function PrintPreviewModal({
           pedigreePrintOptions?.showGenotypes ||
           binderPrintOptions ||
           batchPrintOptions?.showGenotypes) && (
-          <div className="px-3 sm:px-5 py-2 border-b border-[var(--barn-border)] bg-[var(--barn-canvas)]/60 flex flex-wrap items-center gap-2">
+          <div className="px-3 sm:px-5 py-2 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/60 flex flex-wrap items-center gap-2">
             {headerNotice}
             {(pedigreePrintOptions?.showGenotypes ||
               binderPrintOptions ||
@@ -1906,16 +1906,16 @@ export function PrintPreviewModal({
           <div
             role="alert"
             aria-live="assertive"
-            className="px-3 sm:px-5 py-2.5 bg-[var(--barn-danger)]/10 border-b border-[var(--barn-danger)]/40 flex items-start justify-between gap-2 text-xs text-[var(--barn-ink)]"
+            className="px-3 sm:px-5 py-2.5 bg-[var(--workspace-danger)]/10 border-b border-[var(--workspace-danger)]/40 flex items-start justify-between gap-2 text-xs text-[var(--workspace-ink)]"
           >
             <div className="flex items-start gap-2 min-w-0">
               <ShieldAlert
-                className="w-4 h-4 shrink-0 mt-0.5 text-[var(--barn-danger)]"
+                className="w-4 h-4 shrink-0 mt-0.5 text-[var(--workspace-danger)]"
                 aria-hidden="true"
               />
               <div className="min-w-0 space-y-0.5">
                 <div className="font-semibold">{fileActionError.title}</div>
-                <p className="leading-snug text-[var(--barn-muted)] break-words">
+                <p className="leading-snug text-[var(--workspace-muted)] break-words">
                   {fileActionError.detail}
                 </p>
               </div>
@@ -1934,12 +1934,12 @@ export function PrintPreviewModal({
         {printBlockedMessage && (
           <div
             role="status"
-            className="px-3 sm:px-5 py-2.5 bg-[var(--barn-terracotta-tint)] border-b border-[var(--barn-border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-[var(--barn-ink)]"
+            className="px-3 sm:px-5 py-2.5 bg-[var(--workspace-terracotta-tint)] border-b border-[var(--workspace-border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-[var(--workspace-ink)]"
           >
             <div className="flex items-start justify-between gap-2 min-w-0 flex-1">
               <div className="flex items-start gap-2 min-w-0">
                 <AlertCircle
-                  className="w-4 h-4 shrink-0 mt-0.5 text-[var(--barn-terracotta)]"
+                  className="w-4 h-4 shrink-0 mt-0.5 text-[var(--workspace-terracotta)]"
                   aria-hidden="true"
                 />
                 <span className="leading-snug">{printBlockedMessage}</span>
@@ -1966,8 +1966,8 @@ export function PrintPreviewModal({
                 }
                 className={`min-h-[34px] px-3 py-1 rounded-md text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap ${
                   canShareHtml && fileActionBusy === null
-                    ? 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)]'
-                    : 'border border-[var(--barn-border)] bg-[var(--barn-surface)] text-[var(--barn-muted)] opacity-55 cursor-not-allowed'
+                    ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
+                    : 'border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)] opacity-55 cursor-not-allowed'
                 }`}
               >
                 {fileActionBusy === 'share' ? (
@@ -1982,7 +1982,7 @@ export function PrintPreviewModal({
                 disabled={fileActionBusy !== null}
                 aria-busy={fileActionBusy === 'download'}
                 onClick={handleDownloadHtm}
-                className={`min-h-[34px] px-3 py-1 rounded-md border border-[var(--barn-border)] bg-[var(--barn-surface)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap ${
+                className={`min-h-[34px] px-3 py-1 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap ${
                   fileActionBusy !== null ? 'opacity-60 cursor-not-allowed' : ''
                 }`}
               >
@@ -1994,7 +1994,7 @@ export function PrintPreviewModal({
                 {fileActionBusy === 'download' ? 'Saving...' : 'Download .HTM'}
               </button>
               {!canShareHtml && (
-                <span className="text-[11px] text-[var(--barn-muted)]">
+                <span className="text-[11px] text-[var(--workspace-muted)]">
                   (Share unavailable here — use Download .HTM)
                 </span>
               )}

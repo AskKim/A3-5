@@ -825,19 +825,19 @@ export function ClientCrmScreen({
             <button
               type="button"
               onClick={onBackToHub}
-              className="min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
+              className="min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
             >
               <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
               Back to {speciesName}
             </button>
-            <span className="px-2.5 py-1 rounded-lg bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)]/40 text-[11px] font-semibold text-[var(--barn-sage)]">
+            <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/40 text-[11px] font-semibold text-[var(--workspace-sage)]">
               {speciesName} Buyer CRM
             </span>
           </div>
           <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight">
             Client CRM, Waitlist &amp; Deposits
           </h1>
-          <p className="text-xs text-[var(--barn-muted)]">
+          <p className="text-xs text-[var(--workspace-muted)]">
             Track buyer inquiries, ranked waitlist matches, animal/litter holds, deposit reminders, and printable sales agreements strictly inside {speciesName}.
           </p>
         </div>
@@ -846,31 +846,31 @@ export function ClientCrmScreen({
           <button
             type="button"
             onClick={onOpenReports}
-            className="min-h-[40px] px-3 py-2 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
+            className="min-h-[40px] px-3 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
           >
-            <FileBarChart2 className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+            <FileBarChart2 className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
             CRM Reports
           </button>
           <button
             type="button"
             onClick={openNewClientModal}
-            className="min-h-[40px] px-3 py-2 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
+            className="min-h-[40px] px-3 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
           >
-            <UserPlus className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+            <UserPlus className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
             New Client
           </button>
           <button
             type="button"
             onClick={() => openNewWaitlistModal()}
-            className="min-h-[40px] px-3 py-2 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
+            className="min-h-[40px] px-3 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
           >
-            <ListChecks className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+            <ListChecks className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
             Add Waitlist
           </button>
           <button
             type="button"
             onClick={() => openNewReservationModal()}
-            className="min-h-[40px] px-3.5 py-2 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] hover:brightness-105 text-xs font-semibold inline-flex items-center gap-1.5"
+            className="min-h-[40px] px-3.5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] hover:brightness-105 text-xs font-semibold inline-flex items-center gap-1.5"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
             New Reservation
@@ -880,40 +880,40 @@ export function ClientCrmScreen({
 
       {/* KPI Summary Cards */}
       <section aria-label="CRM KPI summary" className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-        <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 space-y-1">
-          <div className="text-[11px] font-medium text-[var(--barn-muted)]">Clients</div>
+        <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-1">
+          <div className="text-[11px] font-medium text-[var(--workspace-muted)]">Clients</div>
           <div className="text-xl font-bold font-mono tabular-nums">{crmSummary.totalClients}</div>
-          <div className="text-[11px] text-[var(--barn-muted)]">Saved buyer profiles</div>
+          <div className="text-[11px] text-[var(--workspace-muted)]">Saved buyer profiles</div>
         </div>
-        <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 space-y-1">
-          <div className="text-[11px] font-medium text-[var(--barn-muted)]">Active Waitlist</div>
+        <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-1">
+          <div className="text-[11px] font-medium text-[var(--workspace-muted)]">Active Waitlist</div>
           <div className="text-xl font-bold font-mono tabular-nums">{crmSummary.activeWaitlistCount}</div>
-          <div className="text-[11px] text-[var(--barn-muted)]">
+          <div className="text-[11px] text-[var(--workspace-muted)]">
             {crmSummary.matchedWaitlistCount} matched to stock
           </div>
         </div>
-        <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 space-y-1">
-          <div className="text-[11px] font-medium text-[var(--barn-muted)]">Reservations</div>
+        <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-1">
+          <div className="text-[11px] font-medium text-[var(--workspace-muted)]">Reservations</div>
           <div className="text-xl font-bold font-mono tabular-nums">{crmSummary.activeReservationsCount}</div>
-          <div className="text-[11px] text-[var(--barn-muted)]">
+          <div className="text-[11px] text-[var(--workspace-muted)]">
             {crmSummary.completedReservationsCount} completed
           </div>
         </div>
-        <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 space-y-1">
-          <div className="text-[11px] font-medium text-[var(--barn-muted)]">Collected Deposits</div>
-          <div className="text-xl font-bold font-mono tabular-nums text-[var(--barn-sage)]">
+        <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-1">
+          <div className="text-[11px] font-medium text-[var(--workspace-muted)]">Collected Deposits</div>
+          <div className="text-xl font-bold font-mono tabular-nums text-[var(--workspace-sage)]">
             {formatCurrencyCents(crmSummary.collectedDepositsCents, currencyCode)}
           </div>
-          <div className="text-[11px] text-[var(--barn-muted)]">
+          <div className="text-[11px] text-[var(--workspace-muted)]">
             of {formatCurrencyCents(crmSummary.reservedRevenueCents, currencyCode)} reserved
           </div>
         </div>
-        <div className="col-span-2 lg:col-span-1 bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 space-y-1">
-          <div className="text-[11px] font-medium text-[var(--barn-muted)]">Balances Due</div>
+        <div className="col-span-2 lg:col-span-1 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-1">
+          <div className="text-[11px] font-medium text-[var(--workspace-muted)]">Balances Due</div>
           <div className="text-xl font-bold font-mono tabular-nums">
             {formatCurrencyCents(crmSummary.outstandingBalancesCents, currencyCode)}
           </div>
-          <div className="text-[11px] text-[var(--barn-muted)]">
+          <div className="text-[11px] text-[var(--workspace-muted)]">
             {formatCurrencyCents(crmSummary.outstandingDepositsCents, currencyCode)} deposits pending
           </div>
         </div>
@@ -923,26 +923,26 @@ export function ClientCrmScreen({
       {crmSummary.reminders.length > 0 && (
         <section
           aria-label="CRM Follow-Up and Deposit Reminders"
-          className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 sm:p-5 space-y-3"
+          className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 space-y-3"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <BellRing className="w-4 h-4 text-[var(--barn-terracotta)]" aria-hidden="true" />
+              <BellRing className="w-4 h-4 text-[var(--workspace-terracotta)]" aria-hidden="true" />
               <h2 className="text-sm font-semibold">
                 Follow-Up &amp; Deposit Reminders ({crmSummary.reminders.length})
               </h2>
               {crmSummary.overdueReminderCount > 0 && (
-                <span className="px-2 py-0.5 rounded-md bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)]/50 text-[11px] font-semibold text-[var(--barn-terracotta)]">
+                <span className="px-2 py-0.5 rounded-md bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)]/50 text-[11px] font-semibold text-[var(--workspace-terracotta)]">
                   {crmSummary.overdueReminderCount} overdue
                 </span>
               )}
               {crmSummary.dueSoonReminderCount > 0 && (
-                <span className="px-2 py-0.5 rounded-md bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)]/40 text-[11px] font-semibold text-[var(--barn-sage)]">
+                <span className="px-2 py-0.5 rounded-md bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/40 text-[11px] font-semibold text-[var(--workspace-sage)]">
                   {crmSummary.dueSoonReminderCount} due now
                 </span>
               )}
             </div>
-            <span className="text-[11px] text-[var(--barn-muted)]">
+            <span className="text-[11px] text-[var(--workspace-muted)]">
               Auto-evaluated from deposit due dates, temporary holds, pickups, and waitlist check-ins
             </span>
           </div>
@@ -964,22 +964,22 @@ export function ClientCrmScreen({
                   key={rem.id}
                   className={`rounded-xl border p-3 flex flex-col justify-between gap-2.5 ${
                     rem.urgency === 'overdue'
-                      ? 'bg-[var(--barn-terracotta-tint)]/70 border-[var(--barn-terracotta)]/60'
+                      ? 'bg-[var(--workspace-terracotta-tint)]/70 border-[var(--workspace-terracotta)]/60'
                       : rem.urgency === 'due_soon'
-                        ? 'bg-[var(--barn-sage-tint)]/70 border-[var(--barn-sage)]/50'
-                        : 'bg-[var(--barn-canvas)] border-[var(--barn-border)]'
+                        ? 'bg-[var(--workspace-sage-tint)]/70 border-[var(--workspace-sage)]/50'
+                        : 'bg-[var(--workspace-canvas)] border-[var(--workspace-border)]'
                   }`}
                 >
                   <div className="space-y-1">
                     <div className="flex items-start justify-between gap-2">
-                      <div className="text-xs font-semibold text-[var(--barn-ink)]">
+                      <div className="text-xs font-semibold text-[var(--workspace-ink)]">
                         {rem.title}
                       </div>
-                      <span className="text-[11px] font-mono tabular-nums text-[var(--barn-muted)] shrink-0">
+                      <span className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)] shrink-0">
                         {formatReadableDate(rem.targetDateIso)}
                       </span>
                     </div>
-                    <p className="text-[11px] text-[var(--barn-muted)]">{rem.detail}</p>
+                    <p className="text-[11px] text-[var(--workspace-muted)]">{rem.detail}</p>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
@@ -991,9 +991,9 @@ export function ClientCrmScreen({
                           onCreateReminderTask(speciesName, rem)
                         )
                       }
-                      className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-[11px] font-semibold inline-flex items-center gap-1 disabled:opacity-60"
+                      className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold inline-flex items-center gap-1 disabled:opacity-60"
                     >
-                      <ClipboardList className="w-3 h-3 text-[var(--barn-sage)]" aria-hidden="true" />
+                      <ClipboardList className="w-3 h-3 text-[var(--workspace-sage)]" aria-hidden="true" />
                       {isBusyTask ? 'Adding...' : 'Add Barn Task'}
                     </button>
 
@@ -1005,7 +1005,7 @@ export function ClientCrmScreen({
                         <button
                           type="button"
                           onClick={() => openRecordPaymentModal(targetReservation)}
-                          className="min-h-[30px] px-2.5 py-1 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-[11px] font-semibold inline-flex items-center gap-1"
+                          className="min-h-[30px] px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold inline-flex items-center gap-1"
                         >
                           <DollarSign className="w-3 h-3" aria-hidden="true" />
                           Record Payment
@@ -1024,9 +1024,9 @@ export function ClientCrmScreen({
                             });
                           })
                         }
-                        className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-[11px] font-semibold inline-flex items-center gap-1"
+                        className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold inline-flex items-center gap-1"
                       >
-                        <Check className="w-3 h-3 text-[var(--barn-sage)]" aria-hidden="true" />
+                        <Check className="w-3 h-3 text-[var(--workspace-sage)]" aria-hidden="true" />
                         Contacted Today
                       </button>
                     )}
@@ -1039,8 +1039,8 @@ export function ClientCrmScreen({
       )}
 
       {/* Workspace Navigation Tabs & Filters */}
-      <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--barn-border)] pb-3">
+      <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--workspace-border)] pb-3">
           <div role="tablist" aria-label="CRM Workspace Tabs" className="flex flex-wrap gap-2">
             {(
               [
@@ -1071,8 +1071,8 @@ export function ClientCrmScreen({
                   }}
                   className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
                     selected
-                      ? 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)]'
-                      : 'border border-[var(--barn-border)] bg-[var(--barn-canvas)] text-[var(--barn-muted)] hover:text-[var(--barn-ink)]'
+                      ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
+                      : 'border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
                   }`}
                 >
                   {tab.label}
@@ -1084,9 +1084,9 @@ export function ClientCrmScreen({
           <button
             type="button"
             onClick={handleExportCsv}
-            className="min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
+            className="min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
           >
-            <Download className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+            <Download className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
             Export {activeTab === 'clients' ? 'Clients' : activeTab === 'waitlist' ? 'Waitlist' : 'Reservations'} (.CSV)
           </button>
         </div>
@@ -1095,7 +1095,7 @@ export function ClientCrmScreen({
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="relative flex-1 min-w-[200px]">
             <Search
-              className="w-4 h-4 text-[var(--barn-muted)] absolute left-3 top-1/2 -translate-y-1/2"
+              className="w-4 h-4 text-[var(--workspace-muted)] absolute left-3 top-1/2 -translate-y-1/2"
               aria-hidden="true"
             />
             <input
@@ -1104,7 +1104,7 @@ export function ClientCrmScreen({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={`Search ${activeTab} by buyer, animal, breed, or notes...`}
               aria-label="Search CRM records"
-              className="w-full min-h-[38px] pl-9 pr-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+              className="w-full min-h-[38px] pl-9 pr-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
             />
           </div>
 
@@ -1113,7 +1113,7 @@ export function ClientCrmScreen({
               aria-label="Filter reservations by status"
               value={reservationFilter}
               onChange={(e) => setReservationFilter(e.target.value as ReservationFilter)}
-              className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs font-medium"
+              className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-medium"
             >
               <option value="all">All Reservations</option>
               <option value="active">Active Holds &amp; Deposits</option>
@@ -1129,7 +1129,7 @@ export function ClientCrmScreen({
               aria-label="Filter waitlist by status"
               value={waitlistFilter}
               onChange={(e) => setWaitlistFilter(e.target.value as WaitlistFilter)}
-              className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs font-medium"
+              className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-medium"
             >
               <option value="all">All Waitlist Entries</option>
               <option value="active_matched">Active &amp; Matched</option>
@@ -1144,7 +1144,7 @@ export function ClientCrmScreen({
               aria-label="Filter clients by type"
               value={clientKindFilter}
               onChange={(e) => setClientKindFilter(e.target.value as 'all' | ClientKind)}
-              className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs font-medium"
+              className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-medium"
             >
               <option value="all">All Client Types</option>
               {CLIENT_KINDS.map((k) => (
@@ -1160,15 +1160,15 @@ export function ClientCrmScreen({
         {activeTab === 'reservations' && (
           <div className="space-y-3">
             {filteredReservations.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-[var(--barn-border)] p-8 text-center space-y-2">
+              <div className="rounded-xl border border-dashed border-[var(--workspace-border)] p-8 text-center space-y-2">
                 <p className="text-sm font-medium">No reservations match the current filter.</p>
-                <p className="text-xs text-[var(--barn-muted)]">
+                <p className="text-xs text-[var(--workspace-muted)]">
                   Create a reservation for an animal or upcoming litter pick to track deposits, pickup dates, and printable sales agreements.
                 </p>
                 <button
                   type="button"
                   onClick={() => openNewReservationModal()}
-                  className="min-h-[38px] px-4 py-2 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5"
+                  className="min-h-[38px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5"
                 >
                   <Plus className="w-4 h-4" aria-hidden="true" />
                   Create First Reservation
@@ -1186,33 +1186,33 @@ export function ClientCrmScreen({
                 return (
                   <article
                     key={res.id}
-                    className="rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] p-4 space-y-3"
+                    className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-4 space-y-3"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="space-y-1 min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="px-2 py-0.5 rounded-md bg-[var(--barn-surface)] border border-[var(--barn-border)] font-mono text-[11px] font-bold">
+                          <span className="px-2 py-0.5 rounded-md bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-[11px] font-bold">
                             {res.agreementNumber || 'RES'}
                           </span>
                           <span
                             className={`px-2 py-0.5 rounded-md text-[11px] font-semibold border ${
                               res.status === 'Picked Up / Completed' || res.status === 'Paid in Full'
-                                ? 'bg-[var(--barn-sage-tint)] border-[var(--barn-sage)]/50 text-[var(--barn-sage)]'
+                                ? 'bg-[var(--workspace-sage-tint)] border-[var(--workspace-sage)]/50 text-[var(--workspace-sage)]'
                                 : res.status === 'Cancelled'
-                                  ? 'bg-[var(--barn-subtle)] border-[var(--barn-border)] text-[var(--barn-muted)]'
-                                  : 'bg-[var(--barn-surface)] border-[var(--barn-border)] text-[var(--barn-ink)]'
+                                  ? 'bg-[var(--workspace-subtle)] border-[var(--workspace-border)] text-[var(--workspace-muted)]'
+                                  : 'bg-[var(--workspace-surface)] border-[var(--workspace-border)] text-[var(--workspace-ink)]'
                             }`}
                           >
                             {res.status}
                           </span>
-                          <h3 className="text-sm font-semibold text-[var(--barn-ink)]">
+                          <h3 className="text-sm font-semibold text-[var(--workspace-ink)]">
                             {res.itemLabel}
                           </h3>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--barn-muted)]">
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--workspace-muted)]">
                           <span>
-                            Buyer: <strong className="text-[var(--barn-ink)]">{client?.fullName || res.clientName}</strong>
+                            Buyer: <strong className="text-[var(--workspace-ink)]">{client?.fullName || res.clientName}</strong>
                           </span>
                           {client?.phone && <span>{client.phone}</span>}
                           <span>Reserved {formatReadableDate(res.reservedDateIso)}</span>
@@ -1226,7 +1226,7 @@ export function ClientCrmScreen({
                             <button
                               type="button"
                               onClick={() => onOpenAnimal(linkedAnimal.id)}
-                              className="inline-flex items-center gap-1 text-[var(--barn-sage)] hover:underline font-medium"
+                              className="inline-flex items-center gap-1 text-[var(--workspace-sage)] hover:underline font-medium"
                             >
                               {linkedAnimal.name}
                               <ExternalLink className="w-3 h-3" aria-hidden="true" />
@@ -1239,9 +1239,9 @@ export function ClientCrmScreen({
                         <div className="text-sm font-bold">
                           {formatCurrencyCents(fin.totalPriceCents, currencyCode)}
                         </div>
-                        <div className="text-[11px] text-[var(--barn-muted)]">
+                        <div className="text-[11px] text-[var(--workspace-muted)]">
                           Paid {formatCurrencyCents(fin.depositPaidCents, currencyCode)} · Bal{' '}
-                          <strong className="text-[var(--barn-ink)]">
+                          <strong className="text-[var(--workspace-ink)]">
                             {formatCurrencyCents(fin.balanceRemainingCents, currencyCode)}
                           </strong>
                         </div>
@@ -1250,7 +1250,7 @@ export function ClientCrmScreen({
 
                     {/* Deposit & Balance Progress Bar */}
                     <div className="space-y-1">
-                      <div className="flex items-center justify-between text-[11px] text-[var(--barn-muted)]">
+                      <div className="flex items-center justify-between text-[11px] text-[var(--workspace-muted)]">
                         <span>
                           Deposit {formatCurrencyCents(fin.depositPaidCents, currencyCode)} /{' '}
                           {formatCurrencyCents(fin.depositRequiredCents, currencyCode)} required (
@@ -1258,16 +1258,16 @@ export function ClientCrmScreen({
                         </span>
                         <span>{fin.totalPaidPercent}% of total price paid</span>
                       </div>
-                      <div className="h-2 rounded-full bg-[var(--barn-surface)] border border-[var(--barn-border)] overflow-hidden">
+                      <div className="h-2 rounded-full bg-[var(--workspace-surface)] border border-[var(--workspace-border)] overflow-hidden">
                         <div
-                          className="h-full bg-[var(--barn-sage)] transition-all"
+                          className="h-full bg-[var(--workspace-sage)] transition-all"
                           style={{ width: `${fin.totalPaidPercent}%` }}
                         />
                       </div>
                     </div>
 
                     {res.notes && (
-                      <p className="text-xs text-[var(--barn-muted)] bg-[var(--barn-surface)] rounded-lg px-3 py-2 border border-[var(--barn-border)]/70">
+                      <p className="text-xs text-[var(--workspace-muted)] bg-[var(--workspace-surface)] rounded-lg px-3 py-2 border border-[var(--workspace-border)]/70">
                         {res.notes}
                       </p>
                     )}
@@ -1278,7 +1278,7 @@ export function ClientCrmScreen({
                           <button
                             type="button"
                             onClick={() => openRecordPaymentModal(res)}
-                            className="min-h-[34px] px-3 py-1 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold inline-flex items-center gap-1"
+                            className="min-h-[34px] px-3 py-1 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1"
                           >
                             <DollarSign className="w-3.5 h-3.5" aria-hidden="true" />
                             Record Payment
@@ -1287,18 +1287,18 @@ export function ClientCrmScreen({
                         <button
                           type="button"
                           onClick={() => setPrintAgreementRes(res)}
-                          className="min-h-[34px] px-3 py-1 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
+                          className="min-h-[34px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
                         >
-                          <Printer className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+                          <Printer className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                           Sales Agreement
                         </button>
                         {!isTerminal && (
                           <button
                             type="button"
                             onClick={() => openCompleteSaleModal(res)}
-                            className="min-h-[34px] px-3 py-1 rounded-xl border border-[var(--barn-sage)]/60 bg-[var(--barn-sage-tint)] hover:brightness-105 text-xs font-semibold text-[var(--barn-ink)] inline-flex items-center gap-1.5"
+                            className="min-h-[34px] px-3 py-1 rounded-xl border border-[var(--workspace-sage)]/60 bg-[var(--workspace-sage-tint)] hover:brightness-105 text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5"
                           >
-                            <CheckCircle2 className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+                            <CheckCircle2 className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                             Complete Sale
                           </button>
                         )}
@@ -1308,7 +1308,7 @@ export function ClientCrmScreen({
                         <button
                           type="button"
                           onClick={() => openEditReservationModal(res)}
-                          className="min-h-[34px] px-2.5 py-1 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center gap-1"
+                          className="min-h-[34px] px-2.5 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1"
                         >
                           <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
                           Edit
@@ -1320,8 +1320,8 @@ export function ClientCrmScreen({
                           }
                           className={`min-h-[34px] px-2.5 py-1 rounded-xl border text-xs font-medium inline-flex items-center gap-1 ${
                             pendingDeleteKey === deleteKey
-                              ? 'border-[var(--barn-terracotta)] bg-[var(--barn-terracotta-tint)] text-[var(--barn-terracotta)] font-semibold'
-                              : 'border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-[var(--barn-muted)]'
+                              ? 'border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] font-semibold'
+                              : 'border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[var(--workspace-muted)]'
                           }`}
                         >
                           <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1340,15 +1340,15 @@ export function ClientCrmScreen({
         {activeTab === 'waitlist' && (
           <div className="space-y-3">
             {filteredWaitlist.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-[var(--barn-border)] p-8 text-center space-y-2">
+              <div className="rounded-xl border border-dashed border-[var(--workspace-border)] p-8 text-center space-y-2">
                 <p className="text-sm font-medium">No waitlist inquiries match the current filter.</p>
-                <p className="text-xs text-[var(--barn-muted)]">
+                <p className="text-xs text-[var(--workspace-muted)]">
                   Track ranked buyer requests by breed, variety, sex, and target pairing — then match available stock in one click.
                 </p>
                 <button
                   type="button"
                   onClick={() => openNewWaitlistModal()}
-                  className="min-h-[38px] px-4 py-2 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5"
+                  className="min-h-[38px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5"
                 >
                   <Plus className="w-4 h-4" aria-hidden="true" />
                   Add First Waitlist Inquiry
@@ -1366,29 +1366,29 @@ export function ClientCrmScreen({
                 return (
                   <article
                     key={entry.id}
-                    className="rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] p-4 space-y-3"
+                    className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-4 space-y-3"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="space-y-1 min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="px-2 py-0.5 rounded-md bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)]/40 font-mono text-[11px] font-bold text-[var(--barn-sage)]">
+                          <span className="px-2 py-0.5 rounded-md bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/40 font-mono text-[11px] font-bold text-[var(--workspace-sage)]">
                             Queue #{entry.priorityRank}
                           </span>
-                          <span className="px-2 py-0.5 rounded-md bg-[var(--barn-surface)] border border-[var(--barn-border)] text-[11px] font-semibold">
+                          <span className="px-2 py-0.5 rounded-md bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[11px] font-semibold">
                             {entry.status}
                           </span>
-                          <span className="px-2 py-0.5 rounded-md bg-[var(--barn-surface)] border border-[var(--barn-border)] text-[11px] text-[var(--barn-muted)]">
+                          <span className="px-2 py-0.5 rounded-md bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[11px] text-[var(--workspace-muted)]">
                             {entry.intent}
                           </span>
-                          <h3 className="text-sm font-semibold text-[var(--barn-ink)]">
+                          <h3 className="text-sm font-semibold text-[var(--workspace-ink)]">
                             {client?.fullName || entry.clientName}
                           </h3>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--barn-muted)]">
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--workspace-muted)]">
                           <span>
                             Seeking:{' '}
-                            <strong className="text-[var(--barn-ink)]">
+                            <strong className="text-[var(--workspace-ink)]">
                               {[
                                 entry.desiredBreed || 'Any breed',
                                 entry.desiredVariety,
@@ -1416,22 +1416,22 @@ export function ClientCrmScreen({
                           onClick={() =>
                             setExpandedMatchWaitlistId(isMatchExpanded ? null : entry.id)
                           }
-                          className="min-h-[34px] px-3 py-1 rounded-xl bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)]/50 hover:brightness-105 text-xs font-semibold text-[var(--barn-ink)] inline-flex items-center gap-1.5"
+                          className="min-h-[34px] px-3 py-1 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/50 hover:brightness-105 text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5"
                         >
-                          <Sparkles className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+                          <Sparkles className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                           {isMatchExpanded ? 'Hide Matches' : 'Match Stock'}
                         </button>
                         <button
                           type="button"
                           onClick={() => openNewReservationModal({ client, waitlistEntry: entry })}
-                          className="min-h-[34px] px-3 py-1 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold inline-flex items-center gap-1"
+                          className="min-h-[34px] px-3 py-1 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1"
                         >
                           Reserve
                         </button>
                         <button
                           type="button"
                           onClick={() => openEditWaitlistModal(entry)}
-                          className="min-h-[34px] px-2.5 py-1 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center gap-1"
+                          className="min-h-[34px] px-2.5 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1"
                         >
                           <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
                           Edit
@@ -1443,8 +1443,8 @@ export function ClientCrmScreen({
                           }
                           className={`min-h-[34px] px-2.5 py-1 rounded-xl border text-xs font-medium inline-flex items-center gap-1 ${
                             pendingDeleteKey === deleteKey
-                              ? 'border-[var(--barn-terracotta)] bg-[var(--barn-terracotta-tint)] text-[var(--barn-terracotta)] font-semibold'
-                              : 'border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-[var(--barn-muted)]'
+                              ? 'border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] font-semibold'
+                              : 'border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[var(--workspace-muted)]'
                           }`}
                         >
                           <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1454,18 +1454,18 @@ export function ClientCrmScreen({
                     </div>
 
                     {entry.notes && (
-                      <p className="text-xs text-[var(--barn-muted)] bg-[var(--barn-surface)] rounded-lg px-3 py-2 border border-[var(--barn-border)]/70">
+                      <p className="text-xs text-[var(--workspace-muted)] bg-[var(--workspace-surface)] rounded-lg px-3 py-2 border border-[var(--workspace-border)]/70">
                         {entry.notes}
                       </p>
                     )}
 
                     {isMatchExpanded && (
-                      <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-xl p-3 space-y-2">
+                      <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-xl p-3 space-y-2">
                         <div className="text-xs font-semibold">
                           Unreserved Herd &amp; Pairing Matches ({matches.length})
                         </div>
                         {matches.length === 0 ? (
-                          <p className="text-xs text-[var(--barn-muted)]">
+                          <p className="text-xs text-[var(--workspace-muted)]">
                             No unreserved animals or active breedings matched these criteria yet.
                           </p>
                         ) : (
@@ -1473,14 +1473,14 @@ export function ClientCrmScreen({
                             {matches.map((m) => (
                               <div
                                 key={`${m.kind}-${m.id}`}
-                                className="rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] p-2.5 flex items-center justify-between gap-2"
+                                className="rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-2.5 flex items-center justify-between gap-2"
                               >
                                 <div className="min-w-0">
                                   <div className="text-xs font-semibold truncate">
                                     {m.kind === 'animal' ? 'Animal: ' : 'Litter: '}
                                     {m.label}
                                   </div>
-                                  <div className="text-[11px] text-[var(--barn-muted)] truncate">
+                                  <div className="text-[11px] text-[var(--workspace-muted)] truncate">
                                     {m.sublabel} · {m.reasons.join(' · ')}
                                   </div>
                                 </div>
@@ -1493,7 +1493,7 @@ export function ClientCrmScreen({
                                       matchCandidate: m,
                                     })
                                   }
-                                  className="min-h-[30px] px-2.5 py-1 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-[11px] font-semibold shrink-0"
+                                  className="min-h-[30px] px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold shrink-0"
                                 >
                                   Promote to Hold
                                 </button>
@@ -1514,15 +1514,15 @@ export function ClientCrmScreen({
         {activeTab === 'clients' && (
           <div className="space-y-3">
             {filteredClients.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-[var(--barn-border)] p-8 text-center space-y-2">
+              <div className="rounded-xl border border-dashed border-[var(--workspace-border)] p-8 text-center space-y-2">
                 <p className="text-sm font-medium">No buyer contacts match the current filter.</p>
-                <p className="text-xs text-[var(--barn-muted)]">
+                <p className="text-xs text-[var(--workspace-muted)]">
                   Save repeat show homes, 4-H/FFA families, homestead buyers, and preferred contact details here.
                 </p>
                 <button
                   type="button"
                   onClick={openNewClientModal}
-                  className="min-h-[38px] px-4 py-2 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5"
+                  className="min-h-[38px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5"
                 >
                   <UserPlus className="w-4 h-4" aria-hidden="true" />
                   Add First Client
@@ -1538,24 +1538,24 @@ export function ClientCrmScreen({
                   return (
                     <article
                       key={client.id}
-                      className="rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] p-4 flex flex-col justify-between gap-3"
+                      className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-4 flex flex-col justify-between gap-3"
                     >
                       <div className="space-y-2">
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
                             <h3 className="text-sm font-semibold truncate">{client.fullName}</h3>
                             {client.ranchOrHerdName && (
-                              <div className="text-xs text-[var(--barn-muted)] truncate">
+                              <div className="text-xs text-[var(--workspace-muted)] truncate">
                                 {client.ranchOrHerdName}
                               </div>
                             )}
                           </div>
-                          <span className="px-2 py-0.5 rounded-md bg-[var(--barn-surface)] border border-[var(--barn-border)] text-[11px] font-medium shrink-0">
+                          <span className="px-2 py-0.5 rounded-md bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[11px] font-medium shrink-0">
                             {formatClientKindLabel(client.clientKind)}
                           </span>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--barn-muted)]">
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--workspace-muted)]">
                           <span className="inline-flex items-center gap-1">
                             <Users className="w-3.5 h-3.5" aria-hidden="true" />
                             Prefers {formatPreferredContactLabel(client.preferredContact)}
@@ -1585,7 +1585,7 @@ export function ClientCrmScreen({
                             {client.tags.map((tag) => (
                               <span
                                 key={tag}
-                                className="px-2 py-0.5 rounded-md bg-[var(--barn-sage-tint)] text-[11px] font-medium text-[var(--barn-sage)]"
+                                className="px-2 py-0.5 rounded-md bg-[var(--workspace-sage-tint)] text-[11px] font-medium text-[var(--workspace-sage)]"
                               >
                                 {tag}
                               </span>
@@ -1594,26 +1594,26 @@ export function ClientCrmScreen({
                         )}
 
                         {client.notes && (
-                          <p className="text-xs text-[var(--barn-muted)]">{client.notes}</p>
+                          <p className="text-xs text-[var(--workspace-muted)]">{client.notes}</p>
                         )}
                       </div>
 
-                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--barn-border)]/70">
-                        <span className="text-[11px] text-[var(--barn-muted)] font-mono tabular-nums">
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--workspace-border)]/70">
+                        <span className="text-[11px] text-[var(--workspace-muted)] font-mono tabular-nums">
                           {resCount} reservation{resCount === 1 ? '' : 's'} · {waitCount} waitlist
                         </span>
                         <div className="flex flex-wrap items-center gap-1.5">
                           <button
                             type="button"
                             onClick={() => openNewWaitlistModal(client)}
-                            className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-[11px] font-semibold"
+                            className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold"
                           >
                             + Waitlist
                           </button>
                           <button
                             type="button"
                             onClick={() => openNewReservationModal({ client })}
-                            className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-[11px] font-semibold"
+                            className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold"
                           >
                             + Reserve
                           </button>
@@ -1621,7 +1621,7 @@ export function ClientCrmScreen({
                             type="button"
                             onClick={() => openEditClientModal(client)}
                             aria-label={`Edit ${client.fullName}`}
-                            className="min-h-[30px] px-2 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-[11px]"
+                            className="min-h-[30px] px-2 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px]"
                           >
                             <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
                           </button>
@@ -1632,8 +1632,8 @@ export function ClientCrmScreen({
                             }
                             className={`min-h-[30px] px-2 py-1 rounded-lg border text-[11px] ${
                               pendingDeleteKey === deleteKey
-                                ? 'border-[var(--barn-terracotta)] bg-[var(--barn-terracotta-tint)] text-[var(--barn-terracotta)] font-semibold'
-                                : 'border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-[var(--barn-muted)]'
+                                ? 'border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] font-semibold'
+                                : 'border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[var(--workspace-muted)]'
                             }`}
                           >
                             {pendingDeleteKey === deleteKey ? 'Confirm' : <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />}
@@ -1664,7 +1664,7 @@ export function ClientCrmScreen({
         >
           <form
             onSubmit={(e) => void handleSaveClientForm(e)}
-            className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 space-y-4 focus:outline-none"
+            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 space-y-4 focus:outline-none"
           >
             <div className="flex items-start justify-between gap-3">
               <h2 id="crm-client-modal-title" className="font-display text-lg font-semibold">
@@ -1674,7 +1674,7 @@ export function ClientCrmScreen({
                 type="button"
                 onClick={() => setClientDraft(null)}
                 aria-label="Close client modal"
-                className="min-h-[34px] min-w-[34px] rounded-lg hover:bg-[var(--barn-subtle)] flex items-center justify-center"
+                className="min-h-[34px] min-w-[34px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1690,7 +1690,7 @@ export function ClientCrmScreen({
                   onChange={(e) =>
                     setClientDraft((prev) => (prev ? { ...prev, fullName: e.target.value } : prev))
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </label>
 
@@ -1704,7 +1704,7 @@ export function ClientCrmScreen({
                       prev ? { ...prev, ranchOrHerdName: e.target.value } : prev
                     )
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </label>
 
@@ -1717,7 +1717,7 @@ export function ClientCrmScreen({
                       prev ? { ...prev, clientKind: e.target.value as ClientKind } : prev
                     )
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 >
                   {CLIENT_KINDS.map((k) => (
                     <option key={k.value} value={k.value}>
@@ -1735,7 +1735,7 @@ export function ClientCrmScreen({
                   onChange={(e) =>
                     setClientDraft((prev) => (prev ? { ...prev, phone: e.target.value } : prev))
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </label>
 
@@ -1747,7 +1747,7 @@ export function ClientCrmScreen({
                   onChange={(e) =>
                     setClientDraft((prev) => (prev ? { ...prev, email: e.target.value } : prev))
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </label>
 
@@ -1762,7 +1762,7 @@ export function ClientCrmScreen({
                         : prev
                     )
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 >
                   {PREFERRED_CONTACT_METHODS.map((m) => (
                     <option key={m.value} value={m.value}>
@@ -1780,7 +1780,7 @@ export function ClientCrmScreen({
                   onChange={(e) =>
                     setClientDraft((prev) => (prev ? { ...prev, cityState: e.target.value } : prev))
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </label>
 
@@ -1794,7 +1794,7 @@ export function ClientCrmScreen({
                       prev ? { ...prev, shippingAddress: e.target.value } : prev
                     )
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </label>
 
@@ -1807,7 +1807,7 @@ export function ClientCrmScreen({
                   onChange={(e) =>
                     setClientDraft((prev) => (prev ? { ...prev, tagsText: e.target.value } : prev))
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </label>
 
@@ -1819,7 +1819,7 @@ export function ClientCrmScreen({
                   onChange={(e) =>
                     setClientDraft((prev) => (prev ? { ...prev, notes: e.target.value } : prev))
                   }
-                  className="w-full px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </label>
             </div>
@@ -1828,14 +1828,14 @@ export function ClientCrmScreen({
               <button
                 type="button"
                 onClick={() => setClientDraft(null)}
-                className="min-h-[38px] px-4 py-2 rounded-xl border border-[var(--barn-border)] text-xs font-medium"
+                className="min-h-[38px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={clientSubmitLock.isSubmitting}
-                className="min-h-[38px] px-4 py-2 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold disabled:opacity-60"
+                className="min-h-[38px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60"
               >
                 {clientSubmitLock.isSubmitting ? 'Saving...' : 'Save Client'}
               </button>
@@ -1861,7 +1861,7 @@ export function ClientCrmScreen({
         >
           <form
             onSubmit={(e) => void handleSaveWaitlistForm(e)}
-            className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 space-y-4 focus:outline-none"
+            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 space-y-4 focus:outline-none"
           >
             <div className="flex items-start justify-between gap-3">
               <h2 id="crm-waitlist-modal-title" className="font-display text-lg font-semibold">
@@ -1871,7 +1871,7 @@ export function ClientCrmScreen({
                 type="button"
                 onClick={() => setWaitlistDraft(null)}
                 aria-label="Close waitlist modal"
-                className="min-h-[34px] min-w-[34px] rounded-lg hover:bg-[var(--barn-subtle)] flex items-center justify-center"
+                className="min-h-[34px] min-w-[34px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1894,7 +1894,7 @@ export function ClientCrmScreen({
                         : prev
                     );
                   }}
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 >
                   <option value="">-- Enter name directly --</option>
                   {clientContacts.map((c) => (
@@ -1916,7 +1916,7 @@ export function ClientCrmScreen({
                       prev ? { ...prev, clientName: e.target.value } : prev
                     )
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </label>
 
@@ -1931,7 +1931,7 @@ export function ClientCrmScreen({
                       prev ? { ...prev, priorityRank: e.target.value } : prev
                     )
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </label>
 
@@ -1944,7 +1944,7 @@ export function ClientCrmScreen({
                       prev ? { ...prev, status: e.target.value as WaitlistStatus } : prev
                     )
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 >
                   {WAITLIST_STATUSES.map((s) => (
                     <option key={s} value={s}>
@@ -1963,7 +1963,7 @@ export function ClientCrmScreen({
                       prev ? { ...prev, intent: e.target.value as WaitlistIntent } : prev
                     )
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 >
                   {WAITLIST_INTENTS.map((i) => (
                     <option key={i} value={i}>
@@ -1984,7 +1984,7 @@ export function ClientCrmScreen({
                         : prev
                     )
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 >
                   <option value="Any">Any Sex</option>
                   <option value="Male">{speciesProfile.maleLabel} (Male)</option>
@@ -2002,7 +2002,7 @@ export function ClientCrmScreen({
                       prev ? { ...prev, desiredBreed: e.target.value } : prev
                     )
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </label>
 
@@ -2016,7 +2016,7 @@ export function ClientCrmScreen({
                       prev ? { ...prev, desiredVariety: e.target.value } : prev
                     )
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </label>
 
@@ -2029,7 +2029,7 @@ export function ClientCrmScreen({
                       prev ? { ...prev, preferredBreedingId: e.target.value } : prev
                     )
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 >
                   <option value="">-- Any pairing --</option>
                   {activeBreedings.map((b) => (
@@ -2050,7 +2050,7 @@ export function ClientCrmScreen({
                       prev ? { ...prev, inquiryDateIso: e.target.value } : prev
                     )
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </label>
 
@@ -2064,7 +2064,7 @@ export function ClientCrmScreen({
                       prev ? { ...prev, followUpDateIso: e.target.value } : prev
                     )
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </label>
 
@@ -2078,7 +2078,7 @@ export function ClientCrmScreen({
                       prev ? { ...prev, requestedByDateIso: e.target.value } : prev
                     )
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </label>
 
@@ -2094,7 +2094,7 @@ export function ClientCrmScreen({
                       prev ? { ...prev, maxBudget: e.target.value } : prev
                     )
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </label>
 
@@ -2106,7 +2106,7 @@ export function ClientCrmScreen({
                   onChange={(e) =>
                     setWaitlistDraft((prev) => (prev ? { ...prev, notes: e.target.value } : prev))
                   }
-                  className="w-full px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </label>
             </div>
@@ -2115,14 +2115,14 @@ export function ClientCrmScreen({
               <button
                 type="button"
                 onClick={() => setWaitlistDraft(null)}
-                className="min-h-[38px] px-4 py-2 rounded-xl border border-[var(--barn-border)] text-xs font-medium"
+                className="min-h-[38px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={waitlistSubmitLock.isSubmitting}
-                className="min-h-[38px] px-4 py-2 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold disabled:opacity-60"
+                className="min-h-[38px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60"
               >
                 {waitlistSubmitLock.isSubmitting ? 'Saving...' : 'Save Waitlist'}
               </button>
@@ -2148,7 +2148,7 @@ export function ClientCrmScreen({
         >
           <form
             onSubmit={(e) => void handleSaveReservationForm(e)}
-            className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5 space-y-4 focus:outline-none"
+            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5 space-y-4 focus:outline-none"
           >
             <div className="flex items-start justify-between gap-3">
               <h2 id="crm-reservation-modal-title" className="font-display text-lg font-semibold">
@@ -2158,7 +2158,7 @@ export function ClientCrmScreen({
                 type="button"
                 onClick={() => setReservationDraft(null)}
                 aria-label="Close reservation modal"
-                className="min-h-[34px] min-w-[34px] rounded-lg hover:bg-[var(--barn-subtle)] flex items-center justify-center"
+                className="min-h-[34px] min-w-[34px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -2175,7 +2175,7 @@ export function ClientCrmScreen({
                       prev ? { ...prev, agreementNumber: e.target.value } : prev
                     )
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
                 />
               </label>
 
@@ -2188,7 +2188,7 @@ export function ClientCrmScreen({
                       prev ? { ...prev, status: e.target.value as ReservationStatus } : prev
                     )
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 >
                   {RESERVATION_STATUSES.map((s) => (
                     <option key={s} value={s}>
@@ -2214,7 +2214,7 @@ export function ClientCrmScreen({
                         : prev
                     );
                   }}
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 >
                   <option value="">-- Enter buyer name directly --</option>
                   {clientContacts.map((c) => (
@@ -2236,7 +2236,7 @@ export function ClientCrmScreen({
                       prev ? { ...prev, clientName: e.target.value } : prev
                     )
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </label>
 
@@ -2259,7 +2259,7 @@ export function ClientCrmScreen({
                         : prev
                     );
                   }}
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 >
                   <option value="">-- Optional specific animal --</option>
                   {availableAnimals.map((a) => (
@@ -2279,7 +2279,7 @@ export function ClientCrmScreen({
                       prev ? { ...prev, breedingId: e.target.value } : prev
                     )
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 >
                   <option value="">-- Optional litter pick pairing --</option>
                   {breedings.map((b) => (
@@ -2302,7 +2302,7 @@ export function ClientCrmScreen({
                       prev ? { ...prev, itemLabel: e.target.value } : prev
                     )
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </label>
 
@@ -2318,7 +2318,7 @@ export function ClientCrmScreen({
                       prev ? { ...prev, totalPrice: e.target.value } : prev
                     )
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </label>
 
@@ -2334,7 +2334,7 @@ export function ClientCrmScreen({
                       prev ? { ...prev, depositRequired: e.target.value } : prev
                     )
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </label>
 
@@ -2350,7 +2350,7 @@ export function ClientCrmScreen({
                       prev ? { ...prev, depositPaid: e.target.value } : prev
                     )
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </label>
 
@@ -2365,7 +2365,7 @@ export function ClientCrmScreen({
                       prev ? { ...prev, paymentMethod: e.target.value } : prev
                     )
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </label>
 
@@ -2379,7 +2379,7 @@ export function ClientCrmScreen({
                       prev ? { ...prev, depositDueDateIso: e.target.value } : prev
                     )
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </label>
 
@@ -2393,7 +2393,7 @@ export function ClientCrmScreen({
                       prev ? { ...prev, holdExpiresDateIso: e.target.value } : prev
                     )
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </label>
 
@@ -2407,7 +2407,7 @@ export function ClientCrmScreen({
                       prev ? { ...prev, balanceReminderDateIso: e.target.value } : prev
                     )
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </label>
 
@@ -2421,7 +2421,7 @@ export function ClientCrmScreen({
                       prev ? { ...prev, pickupScheduledDateIso: e.target.value } : prev
                     )
                   }
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </label>
 
@@ -2436,7 +2436,7 @@ export function ClientCrmScreen({
                       prev ? { ...prev, termsSummary: e.target.value } : prev
                     )
                   }
-                  className="w-full px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </label>
 
@@ -2448,7 +2448,7 @@ export function ClientCrmScreen({
                   onChange={(e) =>
                     setReservationDraft((prev) => (prev ? { ...prev, notes: e.target.value } : prev))
                   }
-                  className="w-full px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </label>
             </div>
@@ -2457,14 +2457,14 @@ export function ClientCrmScreen({
               <button
                 type="button"
                 onClick={() => setReservationDraft(null)}
-                className="min-h-[38px] px-4 py-2 rounded-xl border border-[var(--barn-border)] text-xs font-medium"
+                className="min-h-[38px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={reservationSubmitLock.isSubmitting}
-                className="min-h-[38px] px-4 py-2 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold disabled:opacity-60"
+                className="min-h-[38px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60"
               >
                 {reservationSubmitLock.isSubmitting ? 'Saving...' : 'Save Reservation'}
               </button>
@@ -2490,14 +2490,14 @@ export function ClientCrmScreen({
         >
           <form
             onSubmit={(e) => void handleRecordPaymentSubmit(e)}
-            className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl w-full max-w-md p-5 space-y-4 focus:outline-none"
+            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-md p-5 space-y-4 focus:outline-none"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 id="crm-payment-modal-title" className="font-display text-lg font-semibold">
                   Record Payment — {paymentModalRes.agreementNumber}
                 </h2>
-                <p className="text-xs text-[var(--barn-muted)]">
+                <p className="text-xs text-[var(--workspace-muted)]">
                   {paymentModalRes.clientName} · {paymentModalRes.itemLabel}
                 </p>
               </div>
@@ -2505,7 +2505,7 @@ export function ClientCrmScreen({
                 type="button"
                 onClick={() => setPaymentModalRes(null)}
                 aria-label="Close payment modal"
-                className="min-h-[34px] min-w-[34px] rounded-lg hover:bg-[var(--barn-subtle)] flex items-center justify-center"
+                className="min-h-[34px] min-w-[34px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -2521,7 +2521,7 @@ export function ClientCrmScreen({
                   required
                   value={paymentAmountInput}
                   onChange={(e) => setPaymentAmountInput(e.target.value)}
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
                 />
               </label>
 
@@ -2531,7 +2531,7 @@ export function ClientCrmScreen({
                   type="date"
                   value={paymentDateInput}
                   onChange={(e) => setPaymentDateInput(e.target.value)}
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </label>
 
@@ -2542,7 +2542,7 @@ export function ClientCrmScreen({
                   placeholder="Venmo, Zelle, Cash, Check..."
                   value={paymentMethodInput}
                   onChange={(e) => setPaymentMethodInput(e.target.value)}
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </label>
             </div>
@@ -2551,14 +2551,14 @@ export function ClientCrmScreen({
               <button
                 type="button"
                 onClick={() => setPaymentModalRes(null)}
-                className="min-h-[38px] px-4 py-2 rounded-xl border border-[var(--barn-border)] text-xs font-medium"
+                className="min-h-[38px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={paymentSubmitLock.isSubmitting}
-                className="min-h-[38px] px-4 py-2 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold disabled:opacity-60"
+                className="min-h-[38px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60"
               >
                 {paymentSubmitLock.isSubmitting ? 'Saving...' : 'Apply Payment'}
               </button>
@@ -2584,14 +2584,14 @@ export function ClientCrmScreen({
         >
           <form
             onSubmit={(e) => void handleCompleteSaleSubmit(e)}
-            className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl w-full max-w-md p-5 space-y-4 focus:outline-none"
+            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-md p-5 space-y-4 focus:outline-none"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 id="crm-complete-sale-title" className="font-display text-lg font-semibold">
                   Complete Handoff &amp; Sale
                 </h2>
-                <p className="text-xs text-[var(--barn-muted)]">
+                <p className="text-xs text-[var(--workspace-muted)]">
                   {completeSaleRes.agreementNumber} · {completeSaleRes.clientName}
                 </p>
               </div>
@@ -2599,21 +2599,21 @@ export function ClientCrmScreen({
                 type="button"
                 onClick={() => setCompleteSaleRes(null)}
                 aria-label="Close complete sale modal"
-                className="min-h-[34px] min-w-[34px] rounded-lg hover:bg-[var(--barn-subtle)] flex items-center justify-center"
+                className="min-h-[34px] min-w-[34px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {completeSaleWithdrawal && (
-              <div className="rounded-xl border border-[var(--barn-terracotta)] bg-[var(--barn-terracotta-tint)] p-3 text-xs flex items-start gap-2">
+              <div className="rounded-xl border border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] p-3 text-xs flex items-start gap-2">
                 <AlertTriangle
-                  className="w-4 h-4 text-[var(--barn-terracotta)] shrink-0 mt-0.5"
+                  className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
                   aria-hidden="true"
                 />
                 <div>
                   <div className="font-semibold">Active Medication Withdrawal</div>
-                  <div className="text-[11px] text-[var(--barn-muted)]">
+                  <div className="text-[11px] text-[var(--workspace-muted)]">
                     {completeSaleWithdrawal.medicationSummary} clears{' '}
                     {formatReadableDate(completeSaleWithdrawal.clearDateIso)}. Ensure buyer receives disclosure on the printable Sales Agreement.
                   </div>
@@ -2628,7 +2628,7 @@ export function ClientCrmScreen({
                   type="date"
                   value={completeSaleDate}
                   onChange={(e) => setCompleteSaleDate(e.target.value)}
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </label>
 
@@ -2638,7 +2638,7 @@ export function ClientCrmScreen({
                     type="checkbox"
                     checked={completeMarkAnimalSold}
                     onChange={(e) => setCompleteMarkAnimalSold(e.target.checked)}
-                    className="rounded border-[var(--barn-border)]"
+                    className="rounded border-[var(--workspace-border)]"
                   />
                   <span>Mark linked animal status as Sold &amp; record buyer</span>
                 </label>
@@ -2649,7 +2649,7 @@ export function ClientCrmScreen({
                   type="checkbox"
                   checked={completeRecordLedger}
                   onChange={(e) => setCompleteRecordLedger(e.target.checked)}
-                  className="rounded border-[var(--barn-border)]"
+                  className="rounded border-[var(--workspace-border)]"
                 />
                 <span>
                   Record {formatCurrencyCents(Math.max(completeSaleRes.totalPriceCents, completeSaleRes.depositPaidCents), currencyCode)} income entry in Economics Ledger
@@ -2661,14 +2661,14 @@ export function ClientCrmScreen({
               <button
                 type="button"
                 onClick={() => setCompleteSaleRes(null)}
-                className="min-h-[38px] px-4 py-2 rounded-xl border border-[var(--barn-border)] text-xs font-medium"
+                className="min-h-[38px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={completeSaleSubmitLock.isSubmitting}
-                className="min-h-[38px] px-4 py-2 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold disabled:opacity-60"
+                className="min-h-[38px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60"
               >
                 {completeSaleSubmitLock.isSubmitting ? 'Completing...' : 'Complete Sale'}
               </button>

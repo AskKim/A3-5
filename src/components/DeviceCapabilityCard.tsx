@@ -75,15 +75,15 @@ export function DeviceCapabilityCard({
     return (
       <section
         aria-label="Device Capability Profile"
-        className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs"
+        className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs"
       >
         <div className="flex items-center gap-2.5 min-w-0">
-          <Cpu className="w-4 h-4 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+          <Cpu className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
           <div className="min-w-0">
-            <span className="font-semibold text-[var(--barn-ink)]">
+            <span className="font-semibold text-[var(--workspace-ink)]">
               Device Capability: {definition.shortLabel}
             </span>
-            <span className="text-[var(--barn-muted)] ml-2 hidden sm:inline">
+            <span className="text-[var(--workspace-muted)] ml-2 hidden sm:inline">
               {definition.title} ({signalSummary})
             </span>
           </div>
@@ -91,7 +91,7 @@ export function DeviceCapabilityCard({
         <button
           type="button"
           onClick={controller.reopenInSettings}
-          className="min-h-[44px] sm:min-h-[34px] px-3 py-1 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)] text-xs font-semibold text-[var(--barn-ink)] whitespace-nowrap"
+          className="min-h-[44px] sm:min-h-[34px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] whitespace-nowrap"
         >
           Reopen Device Capability Details
         </button>
@@ -105,12 +105,12 @@ export function DeviceCapabilityCard({
 
   const cardSurfaceClass =
     definition.severity === 'danger'
-      ? 'bg-[var(--barn-terracotta-tint)] border-[var(--barn-danger)]'
+      ? 'bg-[var(--workspace-terracotta-tint)] border-[var(--workspace-danger)]'
       : definition.severity === 'warn'
-        ? 'bg-[var(--barn-terracotta-tint)] border-[var(--barn-terracotta)]'
+        ? 'bg-[var(--workspace-terracotta-tint)] border-[var(--workspace-terracotta)]'
         : definition.severity === 'good'
-          ? 'bg-[var(--barn-sage-tint)] border-[var(--barn-sage)]'
-          : 'bg-[var(--barn-surface)] border-[var(--barn-border)]';
+          ? 'bg-[var(--workspace-sage-tint)] border-[var(--workspace-sage)]'
+          : 'bg-[var(--workspace-surface)] border-[var(--workspace-border)]';
 
   const DeviceIcon =
     formFactor === 'desktop' ? Monitor : formFactor === 'tablet' ? Tablet : Smartphone;
@@ -126,10 +126,10 @@ export function DeviceCapabilityCard({
 
   const iconColorClass =
     definition.severity === 'danger'
-      ? 'text-[var(--barn-danger)]'
+      ? 'text-[var(--workspace-danger)]'
       : definition.severity === 'warn'
-        ? 'text-[var(--barn-terracotta)]'
-        : 'text-[var(--barn-sage)]';
+        ? 'text-[var(--workspace-terracotta)]'
+        : 'text-[var(--workspace-sage)]';
 
   return (
     <section
@@ -142,22 +142,22 @@ export function DeviceCapabilityCard({
           <StatusIcon className={`w-5 h-5 mt-0.5 shrink-0 ${iconColorClass}`} aria-hidden="true" />
           <div className="space-y-1 min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[var(--barn-surface)] border border-[var(--barn-border)] text-[var(--barn-ink)]">
+              <span className="font-mono text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[var(--workspace-ink)]">
                 {definition.badgeLabel}
               </span>
               {isOnboardingActive && location === 'home' && (
-                <span className="text-[11px] font-medium text-[var(--barn-muted)]">
+                <span className="text-[11px] font-medium text-[var(--workspace-muted)]">
                   Device Setup Check
                 </span>
               )}
-              <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[var(--barn-muted)]">
+              <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[var(--workspace-muted)]">
                 <DeviceIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 {signalSummary}
                 {confidence === 'estimated' ? ' (estimated)' : ''}
               </span>
             </div>
 
-            <h2 className="font-display text-base sm:text-lg font-semibold text-[var(--barn-ink)]">
+            <h2 className="font-display text-base sm:text-lg font-semibold text-[var(--workspace-ink)]">
               {definition.title}
             </h2>
           </div>
@@ -174,13 +174,13 @@ export function DeviceCapabilityCard({
                   ? 'Close notice on Home (reopen anytime in Settings)'
                   : 'Close notice (reopen anytime in Settings)'
               }
-              className="min-h-[44px] sm:min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-[11px] font-medium text-[var(--barn-ink)] inline-flex items-center gap-1"
+              className="min-h-[44px] sm:min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium text-[var(--workspace-ink)] inline-flex items-center gap-1"
             >
               <X className="w-3.5 h-3.5" aria-hidden="true" />
               Close
             </button>
           ) : (
-            <span className="text-[10px] font-mono font-medium px-2 py-1 rounded-lg bg-[var(--barn-surface)]/80 border border-[var(--barn-border)] text-[var(--barn-muted)] whitespace-nowrap">
+            <span className="text-[10px] font-mono font-medium px-2 py-1 rounded-lg bg-[var(--workspace-surface)]/80 border border-[var(--workspace-border)] text-[var(--workspace-muted)] whitespace-nowrap">
               {tier === 1 ? 'Required Notice' : 'Persistent in Settings'}
             </span>
           )}
@@ -188,35 +188,35 @@ export function DeviceCapabilityCard({
       </div>
 
       {/* Main Cleaned Caution / Capability Message */}
-      <p className="text-xs leading-relaxed text-[var(--barn-ink)]">{definition.cautionNotice}</p>
+      <p className="text-xs leading-relaxed text-[var(--workspace-ink)]">{definition.cautionNotice}</p>
 
       {/* Practical Browser & Pedigree Capacity Summary */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-        <div className="p-3 rounded-xl bg-[var(--barn-surface)]/85 border border-[var(--barn-border)] space-y-1">
-          <div className="text-[11px] font-semibold text-[var(--barn-ink)]">
+        <div className="p-3 rounded-xl bg-[var(--workspace-surface)]/85 border border-[var(--workspace-border)] space-y-1">
+          <div className="text-[11px] font-semibold text-[var(--workspace-ink)]">
             Pedigree &amp; Archive Headroom
           </div>
-          <p className="text-[11px] text-[var(--barn-muted)] leading-relaxed">
+          <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
             {definition.workloadProfile}
           </p>
-          <p className="text-[10px] font-mono text-[var(--barn-muted)]">
+          <p className="text-[10px] font-mono text-[var(--workspace-muted)]">
             Vault caps: {tierPolicy.monthlyCap} monthly · {tierPolicy.manualCap} manual ·{' '}
             {tierPolicy.rollingIdbCap} rolling IDB
             {tierPolicy.dehydrateMirrorPhotos ? ' · thumbnail-light mirror' : ''}
           </p>
         </div>
 
-        <div className="p-3 rounded-xl bg-[var(--barn-surface)]/85 border border-[var(--barn-border)] space-y-1">
+        <div className="p-3 rounded-xl bg-[var(--workspace-surface)]/85 border border-[var(--workspace-border)] space-y-1">
           <div className="flex items-center justify-between gap-2 text-[11px]">
-            <span className="font-semibold text-[var(--barn-ink)]">Your Current Local Barn</span>
-            <span className="font-mono tabular-nums text-[var(--barn-muted)]">
+            <span className="font-semibold text-[var(--workspace-ink)]">Your Current Local Barn</span>
+            <span className="font-mono tabular-nums text-[var(--workspace-muted)]">
               {workload.totalRecords.toLocaleString()}
               {workload.maxRecommendedRecords
                 ? ` / ~${workload.maxRecommendedRecords.toLocaleString()} rec. max`
                 : ' records'}
             </span>
           </div>
-          <p className="text-[11px] text-[var(--barn-muted)] leading-relaxed">
+          <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
             {workload.guidance || definition.browserReality}
           </p>
         </div>
@@ -226,30 +226,30 @@ export function DeviceCapabilityCard({
       {(browserCompatibility.isOutdatedBrowser ||
         browserCompatibility.wasmFallbackActive ||
         (location === 'settings' && browserCompatibility.unavailableFeatures.length > 0)) && (
-        <div className="p-3 rounded-xl bg-[var(--barn-surface)]/90 border border-[var(--barn-border)] space-y-1.5 text-[11px]">
-          <div className="font-semibold text-[var(--barn-ink)] flex flex-wrap items-center gap-2">
+        <div className="p-3 rounded-xl bg-[var(--workspace-surface)]/90 border border-[var(--workspace-border)] space-y-1.5 text-[11px]">
+          <div className="font-semibold text-[var(--workspace-ink)] flex flex-wrap items-center gap-2">
             <span>
               {browserCompatibility.isOutdatedBrowser
                 ? 'Older Browser Compatibility Mode Active'
                 : 'Browser Feature Fallbacks Active'}
             </span>
             {browserCompatibility.wasmFallbackActive && (
-              <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] text-[var(--barn-ink)]">
+              <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[var(--workspace-ink)]">
                 IndexedDB JSON Mode (No WASM)
               </span>
             )}
           </div>
           {browserCompatibility.outdatedReasons.length > 0 && (
-            <p className="text-[var(--barn-muted)] leading-snug">
+            <p className="text-[var(--workspace-muted)] leading-snug">
               {browserCompatibility.outdatedReasons.join(' · ')}. Heavy .ZIP exports show a memory
               caution prompt and recommend Timestamped Backup (.JSON) if they fail.
             </p>
           )}
           {location === 'settings' && browserCompatibility.unavailableFeatures.length > 0 && (
-            <ul className="space-y-1 pt-0.5 text-[var(--barn-muted)]">
+            <ul className="space-y-1 pt-0.5 text-[var(--workspace-muted)]">
               {browserCompatibility.unavailableFeatures.slice(0, 5).map((feat) => (
                 <li key={feat.key} className="leading-snug">
-                  <strong className="text-[var(--barn-ink)]">{feat.label}:</strong> {feat.reason}{' '}
+                  <strong className="text-[var(--workspace-ink)]">{feat.label}:</strong> {feat.reason}{' '}
                   <span>{feat.fallback}</span>
                 </li>
               ))}
@@ -265,7 +265,7 @@ export function DeviceCapabilityCard({
             <button
               type="button"
               onClick={() => onApplyLowMemorySettings(lowMemPatch)}
-              className="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+              className="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
               Apply Recommended Low-Memory Settings
@@ -273,8 +273,8 @@ export function DeviceCapabilityCard({
           )}
 
           {assessment.shouldApplyLowMemoryHandling && !lowMemPatch && (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)]/60 text-[11px] font-semibold text-[var(--barn-ink)]">
-              <CheckCircle2 className="w-3.5 h-3.5 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/60 text-[11px] font-semibold text-[var(--workspace-ink)]">
+              <CheckCircle2 className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
               Low-memory protection active (Compact photos · 3-Gen default)
             </span>
           )}
@@ -283,7 +283,7 @@ export function DeviceCapabilityCard({
             <button
               type="button"
               onClick={onOpenSettings}
-              className="min-h-[44px] sm:min-h-[34px] px-3 py-1 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-[11px] font-medium whitespace-nowrap"
+              className="min-h-[44px] sm:min-h-[34px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium whitespace-nowrap"
             >
               Image &amp; Backup Settings
             </button>
@@ -293,7 +293,7 @@ export function DeviceCapabilityCard({
             <button
               type="button"
               onClick={controller.reopenOnHome}
-              className="min-h-[44px] sm:min-h-[34px] px-3 py-1 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-[11px] font-medium whitespace-nowrap"
+              className="min-h-[44px] sm:min-h-[34px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium whitespace-nowrap"
             >
               Show Notice on Home Screen Again
             </button>
@@ -305,7 +305,7 @@ export function DeviceCapabilityCard({
           aria-expanded={showTierMatrix}
           aria-controls={tierMatrixId}
           onClick={() => setShowTierMatrix((prev) => !prev)}
-          className="min-h-[44px] sm:min-h-[34px] px-3 py-1 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap"
+          className="min-h-[44px] sm:min-h-[34px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap"
         >
           {showTierMatrix ? 'Hide All 5 Tiers' : 'See All 5 Tiers'}
           {showTierMatrix ? (
@@ -318,8 +318,8 @@ export function DeviceCapabilityCard({
 
       {/* Expandable 5-Tier Reference Matrix */}
       {showTierMatrix && (
-        <div id={tierMatrixId} className="pt-2 border-t border-[var(--barn-border)] space-y-2">
-          <div className="text-[11px] font-semibold text-[var(--barn-ink)]">
+        <div id={tierMatrixId} className="pt-2 border-t border-[var(--workspace-border)] space-y-2">
+          <div className="text-[11px] font-semibold text-[var(--workspace-ink)]">
             Device Capability Tiers (Phones, Tablets &amp; Desktops)
           </div>
           <div className="grid grid-cols-1 gap-2">
@@ -330,36 +330,36 @@ export function DeviceCapabilityCard({
                   key={item.tier}
                   className={`p-2.5 rounded-xl border text-[11px] space-y-1 ${
                     isCurrent
-                      ? 'bg-[var(--barn-surface)] border-[var(--barn-sage)] ring-1 ring-[var(--barn-sage)]'
-                      : 'bg-[var(--barn-surface)]/75 border-[var(--barn-border)]'
+                      ? 'bg-[var(--workspace-surface)] border-[var(--workspace-sage)] ring-1 ring-[var(--workspace-sage)]'
+                      : 'bg-[var(--workspace-surface)]/75 border-[var(--workspace-border)]'
                   }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-semibold text-[var(--barn-ink)]">
+                    <span className="font-semibold text-[var(--workspace-ink)]">
                       Tier {item.tier}: {item.title}
                     </span>
                     <div className="flex items-center gap-1.5">
                       {isCurrent && (
-                        <span className="font-mono text-[10px] font-semibold px-2 py-0.5 rounded bg-[var(--barn-sage)] text-[var(--barn-on-sage)]">
+                        <span className="font-mono text-[10px] font-semibold px-2 py-0.5 rounded bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]">
                           This Device
                         </span>
                       )}
-                      <span className="font-mono text-[10px] text-[var(--barn-muted)]">
+                      <span className="font-mono text-[10px] text-[var(--workspace-muted)]">
                         {item.maxRecommendedRecords
                           ? `≤~${item.maxRecommendedRecords.toLocaleString()} rec.`
                           : 'Commercial scale'}
                       </span>
                     </div>
                   </div>
-                  <p className="text-[var(--barn-muted)] leading-snug">
-                    <strong className="text-[var(--barn-ink)]">Specs:</strong>{' '}
+                  <p className="text-[var(--workspace-muted)] leading-snug">
+                    <strong className="text-[var(--workspace-ink)]">Specs:</strong>{' '}
                     {item.targetHardware}
                   </p>
-                  <p className="text-[var(--barn-muted)] leading-snug">
-                    <strong className="text-[var(--barn-ink)]">Capacity:</strong>{' '}
+                  <p className="text-[var(--workspace-muted)] leading-snug">
+                    <strong className="text-[var(--workspace-ink)]">Capacity:</strong>{' '}
                     {item.workloadProfile}
                   </p>
-                  <p className="text-[10px] font-mono text-[var(--barn-muted)] leading-snug">
+                  <p className="text-[10px] font-mono text-[var(--workspace-muted)] leading-snug">
                     {(() => {
                       const p = getTierStoragePolicy(item.tier);
                       return `Vault caps: ${p.monthlyCap} monthly · ${p.manualCap} manual · ${p.rollingIdbCap} rolling IDB${p.dehydrateMirrorPhotos ? ' · thumbnail-light mirror' : ''}`;

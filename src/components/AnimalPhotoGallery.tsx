@@ -376,8 +376,8 @@ export function AnimalPhotoGallery({
           void processFiles(e.dataTransfer.files);
         }
       }}
-      className={`space-y-3 border-b border-[var(--barn-border)] pb-5 transition-colors ${
-        isDragOver ? 'bg-[var(--barn-sage-tint)]/30 rounded-xl p-3 -mx-3' : ''
+      className={`space-y-3 border-b border-[var(--workspace-border)] pb-5 transition-colors ${
+        isDragOver ? 'bg-[var(--workspace-sage-tint)]/30 rounded-xl p-3 -mx-3' : ''
       }`}
     >
       <input
@@ -401,12 +401,12 @@ export function AnimalPhotoGallery({
             <h3 className="text-sm font-semibold">
               Animal Photos ({photos.length})
             </h3>
-            <span className="px-2 py-0.5 rounded-md bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono text-[10px] text-[var(--barn-muted)]">
+            <span className="px-2 py-0.5 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono text-[10px] text-[var(--workspace-muted)]">
               Auto-Optimize: {preset.maxDimension}px WebP
             </span>
           </div>
           {photos.length > 0 && (
-            <p className="text-[11px] text-[var(--barn-muted)] font-mono mt-0.5">
+            <p className="text-[11px] text-[var(--workspace-muted)] font-mono mt-0.5">
               Stored footprint: {formatByteSizePure(totalStoredBytes)}
               {totalSavingsPct > 0
                 ? ` · Saved ${totalSavingsPct}% (from ${formatByteSizePure(totalOrigBytes)})`
@@ -419,7 +419,7 @@ export function AnimalPhotoGallery({
           type="button"
           disabled={isOptimizing}
           onClick={() => fileInputRef.current?.click()}
-          className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold hover:opacity-95 disabled:opacity-50 inline-flex items-center gap-1.5 whitespace-nowrap"
+          className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 disabled:opacity-50 inline-flex items-center gap-1.5 whitespace-nowrap"
         >
           <Camera className="w-3.5 h-3.5" aria-hidden="true" />
           {isOptimizing ? optimizeStatus || 'Optimizing...' : '+ Add Photos'}
@@ -429,7 +429,7 @@ export function AnimalPhotoGallery({
       {uploadError && (
         <div
           role="alert"
-          className="p-2.5 rounded-xl bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] text-xs"
+          className="p-2.5 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs"
         >
           {uploadError}
         </div>
@@ -440,35 +440,35 @@ export function AnimalPhotoGallery({
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
-          className="w-full p-4 rounded-xl bg-[var(--barn-canvas)] border border-dashed border-[var(--barn-border)] hover:border-[var(--barn-sage)] transition-colors text-left flex items-center justify-between gap-3"
+          className="w-full p-4 rounded-xl bg-[var(--workspace-canvas)] border border-dashed border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] transition-colors text-left flex items-center justify-between gap-3"
         >
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-[var(--barn-surface)] border border-[var(--barn-border)] flex items-center justify-center shrink-0">
-              <Camera className="w-4 h-4 text-[var(--barn-muted)]" aria-hidden="true" />
+            <div className="w-10 h-10 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] flex items-center justify-center shrink-0">
+              <Camera className="w-4 h-4 text-[var(--workspace-muted)]" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <div className="text-xs font-medium text-[var(--barn-ink)]">
+              <div className="text-xs font-medium text-[var(--workspace-ink)]">
                 Add 1 or multiple photos for {animal.name}
               </div>
-              <div className="text-[11px] text-[var(--barn-muted)] truncate">
+              <div className="text-[11px] text-[var(--workspace-muted)] truncate">
                 Drop images or tap to browse · Resized &amp; compressed ({preset.typicalSizeHint})
               </div>
             </div>
           </div>
-          <Sparkles className="w-4 h-4 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+          <Sparkles className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
         </button>
       ) : (
         activePhoto && (
           <div className="space-y-2.5">
             {/* Active Photo Showcase Card */}
-            <div className="rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] overflow-hidden">
+            <div className="rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] overflow-hidden">
               <div className="relative bg-black/20 flex items-center justify-center max-h-72 overflow-hidden group">
                 {activePhotoSrc ? (
                   <button
                     type="button"
                     onClick={() => setLightboxOpen(true)}
                     aria-label={`Inspect ${activePhoto.caption || `${animal.name} photo`} full size`}
-                    className="max-h-72 flex items-center justify-center cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--barn-sage)]"
+                    className="max-h-72 flex items-center justify-center cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
                   >
                     <img
                       src={activePhotoSrc}
@@ -555,7 +555,7 @@ export function AnimalPhotoGallery({
               </div>
 
               {/* Caption Editor + Compression Metadata Bar */}
-              <div className="p-2.5 border-t border-[var(--barn-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+              <div className="p-2.5 border-t border-[var(--workspace-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                 <div className="flex items-center gap-1.5 flex-1 min-w-0">
                   <input
                     type="text"
@@ -570,10 +570,10 @@ export function AnimalPhotoGallery({
                         (e.target as HTMLInputElement).blur();
                       }
                     }}
-                    className="w-full min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs"
+                    className="w-full min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
                   />
                   {captionSavedPulse && (
-                    <span className="text-[11px] text-[var(--barn-sage)] inline-flex items-center gap-0.5 shrink-0">
+                    <span className="text-[11px] text-[var(--workspace-sage)] inline-flex items-center gap-0.5 shrink-0">
                       <Check className="w-3 h-3" />
                       Saved
                     </span>
@@ -581,7 +581,7 @@ export function AnimalPhotoGallery({
                 </div>
 
                 <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0">
-                  <span className="font-mono text-[11px] text-[var(--barn-muted)]">
+                  <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
                     {activePhoto.width > 0 ? `${activePhoto.width}×${activePhoto.height} · ` : ''}
                     {formatByteSizePure(activePhoto.storedBytes)}
                     {calculateSavingsPercent(activePhoto.originalBytes, activePhoto.storedBytes) > 0
@@ -597,14 +597,14 @@ export function AnimalPhotoGallery({
                       <button
                         type="button"
                         onClick={() => void handleDeletePhoto(activePhoto.id)}
-                        className="min-h-[28px] px-2 py-0.5 rounded-md bg-[var(--barn-danger)] text-[var(--barn-on-danger)] text-[11px] font-semibold"
+                        className="min-h-[28px] px-2 py-0.5 rounded-md bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-[11px] font-semibold"
                       >
                         Remove
                       </button>
                       <button
                         type="button"
                         onClick={() => setConfirmDeleteId(null)}
-                        className="min-h-[28px] px-2 py-0.5 rounded-md border border-[var(--barn-border)] text-[11px]"
+                        className="min-h-[28px] px-2 py-0.5 rounded-md border border-[var(--workspace-border)] text-[11px]"
                       >
                         Cancel
                       </button>
@@ -614,7 +614,7 @@ export function AnimalPhotoGallery({
                       type="button"
                       onClick={() => setConfirmDeleteId(activePhoto.id)}
                       aria-label="Delete photo"
-                      className="min-h-[30px] min-w-[30px] rounded-lg text-[var(--barn-muted)] hover:text-[var(--barn-danger)] hover:bg-[var(--barn-subtle)] flex items-center justify-center"
+                      className="min-h-[30px] min-w-[30px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -628,18 +628,18 @@ export function AnimalPhotoGallery({
               <div
                 className={`p-3 rounded-xl border text-xs space-y-2 ${
                   showPrimaryPrompt
-                    ? 'bg-[var(--barn-sage-tint)] border-[var(--barn-sage)]'
-                    : 'bg-[var(--barn-canvas)] border-[var(--barn-border)]'
+                    ? 'bg-[var(--workspace-sage-tint)] border-[var(--workspace-sage)]'
+                    : 'bg-[var(--workspace-canvas)] border-[var(--workspace-border)]'
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <div className="font-semibold text-[var(--barn-ink)]">
+                    <div className="font-semibold text-[var(--workspace-ink)]">
                       {showPrimaryPrompt
                         ? 'Choose Your Primary Photo (Multiple Photos Uploaded)'
                         : 'Primary Photo for Profile & Printed Pedigree'}
                     </div>
-                    <p className="text-[11px] text-[var(--barn-muted)]">
+                    <p className="text-[11px] text-[var(--workspace-muted)]">
                       Tap any thumbnail below or mark your favorite as Primary so you can print it on
                       official pedigrees.
                     </p>
@@ -648,7 +648,7 @@ export function AnimalPhotoGallery({
                     <button
                       type="button"
                       onClick={() => setShowPrimaryPrompt(false)}
-                      className="min-h-[28px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-[11px] font-medium"
+                      className="min-h-[28px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium"
                     >
                       Done
                     </button>
@@ -665,8 +665,8 @@ export function AnimalPhotoGallery({
                           onClick={() => setSelectedPhotoId(p.id)}
                           className={`relative w-14 h-14 rounded-xl overflow-hidden border-2 transition-all ${
                             isCurrent
-                              ? 'border-[var(--barn-sage)] scale-[1.02]'
-                              : 'border-[var(--barn-border)] opacity-75 hover:opacity-100'
+                              ? 'border-[var(--workspace-sage)] scale-[1.02]'
+                              : 'border-[var(--workspace-border)] opacity-75 hover:opacity-100'
                           }`}
                         >
                           {p.thumbnailDataUrl || p.dataUrl ? (
@@ -680,7 +680,7 @@ export function AnimalPhotoGallery({
                           ) : (
                             <span
                               title="Photo metadata synced — restore ZIP backup for image"
-                              className="w-full h-full flex items-center justify-center bg-[var(--barn-canvas)] text-[var(--barn-muted)]"
+                              className="w-full h-full flex items-center justify-center bg-[var(--workspace-canvas)] text-[var(--workspace-muted)]"
                             >
                               <Camera className="w-4 h-4" aria-hidden="true" />
                             </span>
@@ -704,8 +704,8 @@ export function AnimalPhotoGallery({
                           }}
                           className={`px-2 py-0.5 rounded text-[10px] font-medium whitespace-nowrap ${
                             p.isPrimary
-                              ? 'text-[var(--barn-sage)] font-semibold'
-                              : 'border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)]'
+                              ? 'text-[var(--workspace-sage)] font-semibold'
+                              : 'border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]'
                           }`}
                         >
                           {p.isPrimary ? 'Primary ★' : 'Set Primary'}
