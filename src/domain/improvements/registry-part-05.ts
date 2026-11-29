@@ -8344,7 +8344,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     invariants: [
       {
         filePath: 'vitest.config.ts',
-        requiredSubstrings: ['statements: 59', 'branches: 50', 'functions: 50', 'lines: 61'],
+        requiredSubstrings: ['thresholds:', "'src/components/**'"],
         rationale:
           'This entry carries the current component floors; without them the developer console suite could be deleted while the gate still passed at the old, lower numbers.',
       },
@@ -8362,6 +8362,49 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'Port mocks must be re-primed in beforeEach: clearAllMocks keeps implementations, but any mockResolvedValueOnce chain is consumed by the previous test.',
       'Async handlers are wrapped in useAsyncSubmitLock and awaited, so assert with waitFor or findBy; a synchronous check sees nothing.',
       'The destructive lab renders no phrase inputs until armed, and a failed reset deliberately keeps the typed phrase so the owner can retry.',
+    ],
+  },
+  {
+    id: 'IMP-246',
+    title: 'Cover the Growth, Rate of Gain and Litter Survival Lab',
+    category: 'diagnostics-sync',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'The growth lab is the only screen that charts rate of gain across animals and reports dam and sire litter survival, and it writes the species goal curve. Nothing executed it, so a selection preset that stopped preselecting, a goal-curve save that silently dropped every point, a seasonal filter that ignored its season, or a drilldown that opened the wrong litter would all have shipped unnoticed.',
+    summary:
+      'Adds growthAndSurvivalLab.deep.render.test.tsx (13 renders) with a real snapshot slice. Covered: the default most-weighed selection, both chart modes with the comparative table, point inspection by focus and its clear control, candidate search and sex filtering with the archived toggle, the multi-weighed and clear presets, the missing-birth-date and no-weigh-in warnings, a preselected comparison that drops ids outside the species, goal-curve editing with add/remove/save (parsed days, trimmed label, grams) and a refused save that stays open, the overlay toggles and an editor prefilled from an existing curve, the survival KPIs and seasonal point readout, season filtering with its reset, the dam ranking drilldown with milestone badges, the no-milestones fallback and the litter outcome callback, and the empty dam and sire states. GrowthAndSurvivalLab goes 49.5% to 84.9% statements (branches 78.7%, functions 79.1%, lines 85.2%); components rise to 61.96/53.76/52.80/63.69, so component floors move to 60/52/51/62. Totals 71.58/61.50/62.37/73.36 sit above the global floors. Not walked: the eight-animal selection cap rotation, the negative-ADG zero reference line, the single-point cohort and target circle variants, and the survival table’s conception-rate fallbacks.',
+    files: [
+      'vitest.config.ts',
+      'scripts/chunk-budget.json',
+      'src/components/__tests__/growthAndSurvivalLab.deep.render.test.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ['statements: 60', 'branches: 52', 'functions: 51', 'lines: 62'],
+        rationale:
+          'This entry carries the current component floors; without them the growth lab suite could be deleted while the gate still passed at the old, lower numbers.',
+      },
+      {
+        filePath: 'src/components/__tests__/growthAndSurvivalLab.deep.render.test.tsx',
+        requiredSubstrings: ['Save Goal Curve', 'Largest Litter Cohort', 'Log / Edit Litter Weights'],
+        rationale:
+          'The goal-curve write, the cohort preset and the litter-outcome handoff are the three actions here that change stored data or navigate away; a renamed control should fail the suite rather than stop being exercised.',
+      },
+    ],
+    restorePlaybook: [
+      'The lab takes an ActiveSpeciesData slice, not a snapshot. Reuse the breeding screen test’s builder shape, including the herd and photo maps and the three record counts.',
+      'Default selection is data-driven: only animals with a birth date and a weigh-in or profile weight are preselected, so a fixture without care logs renders an empty chart instead of failing.',
+      'In ADG mode the first point of each series has a null segment and is not drawn; inspect a later point when asserting the readout.',
+      'The "No … records match this filter" line splits its interpolated species name across text nodes, so match document.body.textContent rather than a single text node.',
+      'Animal names repeat in the picker, the chart and the table; use getAllByText or the labelled point buttons instead of getByText.',
+      'The goal-curve save is awaited behind useAsyncSubmitLock, so assert the callback with waitFor and a typed two-argument mock.',
     ],
   },
 ];
