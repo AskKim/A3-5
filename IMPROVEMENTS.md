@@ -23,7 +23,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (174 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (175 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -40,7 +40,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (238)
+## Logged Improvements (239)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -4339,7 +4339,7 @@ Changed:    `vitest.config.ts`, `scripts/chunk-budget.json`, `src/components/__t
 Status:     active
 
 **Automated Invariants Checked:**
-- `vitest.config.ts` must contain `statements: 57`, `branches: 49`, `functions: 47`, `lines: 59` — *This entry carries the current component floors; without them the health reference suite could be deleted while the gate still passed at the old, lower numbers.*
+- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'` — *This entry carries the current component floors; without them the health reference suite could be deleted while the gate still passed at the old, lower numbers.*
 - `src/components/__tests__/healthReferencePanel.deep.render.test.tsx` must contain `readVetPdfFromHandle`, `capped at 250 files`, `Open PDF File(s)` — *The PDF read path, the scan cap and the direct-file picker are the three surfaces that touch a user device outside the app database; losing their tests would leave copy and delete paths unguarded.*
 
 **Restoration Playbook if Overwritten:**
@@ -4394,3 +4394,20 @@ Status:     active
 2. Conflicts come from `buildAnimalContradictions` in `conflictResolver.ts`, keyed by the importer as `{ animalId, matchedBy, existingAnimal, incomingAnimal, contradictions }`; `matchedBy` carries the column family that matched (`Tag / Tattoo` here).
 3. The photo note shows five filenames and appends `(+N more)` for the rest, in staged order; it is opt-in through `appendDeferredImageFilenamesToNotes`.
 4. The three warnings are exclusive: binary-only archives get the spreadsheet message, media without tables get the companion-ZIP message, and anything else that matched nothing gets the inspect-manifest message.
+
+## 2026-11-29 — Cover the Species Schedule Editor, Milestone Rules and Breed Overrides
+Why:        This modal is the only place a breeder can change a species gestation and weaning offsets, rename the birth/sex/offspring vocabulary, edit the master task milestone rules and add per-breed overrides. Only a mount-level smoke existed, so a blank custom species that saved the wrong clamps, a preset that overwrote an existing species name, a duplicate schedule that slipped past the check, or a breed override that silently lost its milestone offsets would all have shipped unnoticed.
+Changed:    `vitest.config.ts`, `scripts/chunk-budget.json`, `src/components/__tests__/speciesEditorModal.deep.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `vitest.config.ts` must contain `statements: 58`, `branches: 50`, `functions: 48`, `lines: 60` — *This entry carries the current component floors; without them the species editor suite could be deleted while the gate still passed at the old, lower numbers.*
+- `src/components/__tests__/speciesEditorModal.deep.render.test.tsx` must contain `Save Breed Override`, `Remove Empty Species`, `Confirm Remove Horse` — *The breed-override save, the empty-species removal gate and the confirmed delete are the three writes that change schedules or remove a species; a renamed button should fail the suite rather than let those paths go unexercised.*
+
+**Restoration Playbook if Overwritten:**
+1. The modal’s onSave is awaited behind useAsyncSubmitLock, so assert with vi.waitFor after submit; a synchronous expectation sees zero calls even though the component is working.
+2. Drive the form with fireEvent.submit on the dialog form to bypass jsdom constraint validation when testing the blank-name rejection; the real submit button stays disabled only while saving.
+3. Maturity inputs appear twice (species default and breed override), so match the full label text rather than a /Maturity Cutoff/ prefix.
+4. A milestone label appears in the rule list, in the override offset grid and in the saved summary; use getAllByText when asserting it rendered.
+5. The confirm-removal panel and the footer both carry a Cancel button, so choose the first match when dismissing the backup warning.
+6. Even a refused save (false) leaves the dialog open; assert the dialog rather than the submit label, which reads Saving… during the post-settle cooldown.
