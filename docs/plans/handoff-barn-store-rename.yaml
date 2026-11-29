@@ -5,7 +5,7 @@ baseline:
   branch: "freebuff/99582ec652205caa256e8640"
   commit: "IMP-226 (fca7c25) — clean tree when this handoff was picked up; IMP-227 then landed the print CSS, the tokens and the internal element ids"
   measured: "BarnDatabaseSnapshot 451 refs · BarnTask 201 · BarnSettings 161 · BarnStore 26 · barnName 238 · barnStore 219 · --barn-* CSS tokens roughly 8,000 (barn-border alone 2,040)"
-  ownership: "docs/plans/handoff-coverage-ratchet.yaml already marks src/hooks/useBarnStore.ts as owned by the /engine and use-barn chats, so this file does not claim it yet"
+  ownership: "RELEASED 2026-11-29: the /engine and use-barn chats that used to own src/hooks/useBarnStore.ts are closed, and handoff-coverage-ratchet.yaml reassigned that row to itself for coverage only. No chat holds the hook, so this file owns it from the model cluster onward"
   done_already: "IMP-220 clipped the printable Binder export; IMP-221 clipped the bench, journal, scheduler and alerts engines and screens; IMP-222 clipped the calendar metadata and renamed the store-contract artifacts"
 
 status:
@@ -32,7 +32,7 @@ constraints:
   - "Do not rename the calendar UID prefix or the event-id salt as part of this work; IMP-222 clipped them once to `pedigree-task-` / `@pedigree.local` and they are frozen again because they key events"
   - "`src/App.tsx` is SHA-256 pinned in `BOOT_ENTRY_LOCK_CHECKSUMS`: regenerate the hash in the same change as any edit to it"
   - "No `as any` / `@ts-ignore`, no whole-file rewrites, ledgers only through the registry plus `npm run regen:ledgers`"
-  - "Confirm with the /engine and use-barn chats before editing `src/hooks/useBarnStore.ts`, which the coverage handoff assigns to them"
+  - "`src/hooks/useBarnStore.ts` is free to edit: the chats that once owned it are closed. The only other claim on it is the coverage row, so raise its coverage instead of lowering it, and keep the 200-key `storeContract.keys.json` snapshot byte-identical through the rename"
   - "Comments follow the code: a comment that names a renamed file, type or artifact changes in the same edit as that rename (`barnStoreContract` → `storeContract`, `barnAlerts.ts` → `alerts.ts`, and so on). Prose that describes a barn in the ordinary sense may stay in content modules"
   - "Framework layers (`src/engine/`, `src/features/`, `src/utils/`) carry no barn wording at all. Their only remaining mention was the boundary statement in `src/engine/README.md`, rephrased to \"animal-care term\"; keep it that way"
 
@@ -50,4 +50,4 @@ environment:
   - "The shell timeout is five minutes, which is why the gate run is split"
 
 verified: "Not started. Baseline when written: tsc pass, 169 test files / 1,373 tests pass, all invariant gates pass, build pass, chunks pass (IMP-221)"
-next_action: "Vocabulary is fixed at `workspace` and the hook-free slices are done (IMP-227). The model cluster and `BarnHealth*` both need `src/hooks/useBarnStore.ts`, so the next slice starts once the /engine and use-barn chats release that row: rename `BarnSettings` / `BarnDatabaseSnapshot` / `BarnTask` / `BarnTasks` / `barnName` / `barnNameOnboarded`, then the hook and the 25 facade files, then the persisted keys with read-both compat and old-fixture tests"
+next_action: "Vocabulary is `workspace`, the hook-free slices are done (IMP-227) and the hook is released. Start the model cluster in `src/domain/models.ts`: `BarnSettings` / `BarnDatabaseSnapshot` / `BarnTask` / `BarnTasks` / `barnName` / `barnNameOnboarded` → `Workspace*` / `workspaceName`, carrying the field names through `src/hooks/barnStore/`, then rename the hook and its 25 facade files, then the persisted `barn_tasks` / `barn_name` / `barn_settings` / `barn_palette` keys with read-both compat and old-fixture tests"
