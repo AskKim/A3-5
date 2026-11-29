@@ -1,0 +1,288 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The three care-log actions — log an entry, save a Barn Bench batch, delete an entry.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Care-log actions, extracted from `useWorkspaceStore` as a sub-hook.
+ *
+ * These are the only writes that touch `careLogs` and an animal's weight/leg counters together, so
+ * the animal cascade stays beside the log write it belongs to. The store keeps ownership of state,
+ * persistence wiring, revisions and the outbox; this slice takes the shared ports plus the adapter
+ * ref and the render snapshot. Bodies are plain functions so they can be exercised without a React
+ * renderer; the sub-hook only supplies `useCallback` identity.
+ *
+ * `commitBenchEntry` keeps its dynamic `../domain/bench` import: that module is lazy on purpose, and
+ * a static import here would pull it into the boot closure.
+ */
+import { useCallback, useMemo, type MutableRefObject } from 'react';
+import type { BenchBatchEntryDraft } from '../../domain/bench';
+import { type Animal, type CareLog, generateUuid, type WorkspaceSnapshot } from '../../domain/models';
+import {
+  createOutboxOperation,
+  diffEntityFieldsToOperations,
+  type SyncOperation,
+} from '../../domain/syncOutbox';
+import { getAdjustedNowIsoUtc } from '../../storage/storageProtection';
+
+/**
+ * The four persistence calls these actions need. Narrow on purpose: the store passes its full
+ * `StorageAdapter` ref (structurally compatible) while a test passes four plain functions.
+ */
+export interface CareLogAdapterPort {
+  saveCareLog(log: CareLog): Promise<void>;
+  saveCareLogsBatch?(logs: CareLog[]): Promise<void>;
+  saveAnimal(animal: Animal): Promise<void>;
+  deleteCareLog(id: string): Promise<void>;
+}
+
+/** The outcome a Barn Bench save reports back to its screen. */
+export interface BenchCommitResult {
+  ok: boolean;
+  animalId: string;
+  summary: string[];
+}
+
+export interface CareLogActionDeps {
+  /** Serialises writes through the store's single write queue. */
+  enqueueStoreMutation: <T>(task: () => Promise<T>) => Promise<T>;
+  snapshotRef: MutableRefObject<WorkspaceSnapshot | null>;
+  /** The render-time snapshot, used when the ref has not been populated yet. */
+  snapshot: WorkspaceSnapshot | null;
+  adapterRef: MutableRefObject<CareLogAdapterPort | null>;
+  deviceId: string;
+  nextEntityRev: (entityUuid: string, currentRev?: number) => number;
+  allocateNextLogicalCounter: () => number;
+  recordOutboxOps: (operations: SyncOperation[]) => Promise<void>;
+  reloadFromAdapter: () => Promise<void>;
+  notify: (message: string) => void;
+  reportPersistenceFailure: (action: string, error: unknown) => void;
+}
+
+export async function addCareLogAction(
+  deps: CareLogActionDeps,
+  draft: Omit<CareLog, 'id' | 'createdAt' | 'updatedAt'>
+): Promise<boolean> {
+  return deps.enqueueStoreMutation(async () => {
+    const currentSnapshot = deps.snapshotRef.current ?? deps.snapshot;
+    const adapter = deps.adapterRef.current;
+    if (!currentSnapshot || !adapter) return false;
+    const ts = getAdjustedNowIsoUtc();
+    const log: CareLog = {
+      ...draft,
+      id: generateUuid(),
+      _rev: 1,
+      createdAt: ts,
+      updatedAt: ts,
+    };
+    try {
+      await adapter.saveCareLog(log);
+      const ops: SyncOperation[] = diffEntityFieldsToOperations({
+        entityType: 'careLog',
+        previous: undefined,
+        next: log,
+        deviceId: deps.deviceId,
+        nextCounter: deps.allocateNextLogicalCounter,
+        timestamp: ts,
+        recordRev: 1,
+      });
+
+      const animal = currentSnapshot.animals.find((a) => a.id === draft.animalId);
+      if (animal && (draft.weightGrams > 0 || draft.showLegEarned)) {
+        const animalRev = deps.nextEntityRev(animal.id, animal._rev);
+        const nextAnimal: Animal = {
+          ...animal,
+          weightGrams: draft.weightGrams > 0 ? draft.weightGrams : animal.weightGrams,
+          legsCount: draft.showLegEarned ? animal.legsCount + 1 : animal.legsCount,
+          _rev: animalRev,
+          updatedAt: ts,
+        };
+        await adapter.saveAnimal(nextAnimal);
+        ops.push(
+          ...diffEntityFieldsToOperations({
+            entityType: 'animal',
+            previous: animal,
+            next: nextAnimal,
+            deviceId: deps.deviceId,
+            nextCounter: deps.allocateNextLogicalCounter,
+            timestamp: ts,
+            recordRev: animalRev,
+          })
+        );
+      }
+
+      await deps.recordOutboxOps(ops);
+      await deps.reloadFromAdapter();
+      deps.notify(`${draft.type} logged.`);
+      return true;
+    } catch (err) {
+      deps.reportPersistenceFailure(`save ${draft.type} entry`, err);
+      return false;
+    }
+  });
+}
+
+export async function commitBenchEntryAction(
+  deps: CareLogActionDeps,
+  draft: BenchBatchEntryDraft
+): Promise<BenchCommitResult> {
+  return deps.enqueueStoreMutation(async () => {
+    const currentSnapshot = deps.snapshotRef.current ?? deps.snapshot;
+    const adapter = deps.adapterRef.current;
+    if (!currentSnapshot || !adapter) {
+      return { ok: false, animalId: draft.animalId, summary: [] };
+    }
+    const animal = currentSnapshot.animals.find((a) => a.id === draft.animalId);
+    if (!animal || animal.offloadedArchiveKey) {
+      return { ok: false, animalId: draft.animalId, summary: [] };
+    }
+
+    const ts = getAdjustedNowIsoUtc();
+    const { buildBenchCommitPlan } = await import('../../domain/bench');
+    const plan = buildBenchCommitPlan(animal, draft, ts);
+    if (!plan.hasChanges) {
+      return { ok: false, animalId: animal.id, summary: [] };
+    }
+
+    try {
+      const ops: SyncOperation[] = [];
+
+      if (plan.careLogs.length > 0) {
+        if (adapter.saveCareLogsBatch) {
+          await adapter.saveCareLogsBatch(plan.careLogs);
+        } else {
+          for (const log of plan.careLogs) {
+            await adapter.saveCareLog(log);
+          }
+        }
+        for (const log of plan.careLogs) {
+          ops.push(
+            ...diffEntityFieldsToOperations({
+              entityType: 'careLog',
+              previous: undefined,
+              next: log,
+              deviceId: deps.deviceId,
+              nextCounter: deps.allocateNextLogicalCounter,
+              timestamp: ts,
+              recordRev: log._rev ?? 1,
+            })
+          );
+        }
+      }
+
+      if (plan.updatedAnimal) {
+        const animalRev = deps.nextEntityRev(animal.id, animal._rev);
+        const nextAnimal: Animal = {
+          ...plan.updatedAnimal,
+          _rev: animalRev,
+        };
+        await adapter.saveAnimal(nextAnimal);
+        ops.push(
+          ...diffEntityFieldsToOperations({
+            entityType: 'animal',
+            previous: animal,
+            next: nextAnimal,
+            deviceId: deps.deviceId,
+            nextCounter: deps.allocateNextLogicalCounter,
+            timestamp: ts,
+            recordRev: animalRev,
+          })
+        );
+      }
+
+      await deps.recordOutboxOps(ops);
+      await deps.reloadFromAdapter();
+      deps.notify(`${animal.name}: ${plan.summaryParts.join(' · ')} saved.`);
+      return { ok: true, animalId: animal.id, summary: plan.summaryParts };
+    } catch (err) {
+      deps.reportPersistenceFailure(`save Barn Bench entry for ${animal.name}`, err);
+      return { ok: false, animalId: animal.id, summary: [] };
+    }
+  });
+}
+
+export async function deleteCareLogAction(deps: CareLogActionDeps, id: string): Promise<void> {
+  return deps.enqueueStoreMutation(async () => {
+    const currentSnapshot = deps.snapshotRef.current;
+    const target = currentSnapshot?.careLogs.find((l) => l.id === id);
+    const ts = getAdjustedNowIsoUtc();
+    try {
+      const adapter = deps.adapterRef.current;
+      if (!adapter) throw new Error('Storage adapter is not ready');
+      await adapter.deleteCareLog(id);
+      await deps.recordOutboxOps([
+        createOutboxOperation({
+          entityType: 'careLog',
+          entityUuid: id,
+          deviceId: deps.deviceId,
+          logicalCounter: deps.allocateNextLogicalCounter(),
+          fieldName: '__delete__',
+          newValue: true,
+          timestamp: ts,
+          recordRev: deps.nextEntityRev(id, target?._rev),
+        }),
+      ]);
+      await deps.reloadFromAdapter();
+    } catch (err) {
+      deps.reportPersistenceFailure('delete care log entry', err);
+    }
+  });
+}
+
+export interface CareLogActions {
+  addCareLog: (draft: Omit<CareLog, 'id' | 'createdAt' | 'updatedAt'>) => Promise<boolean>;
+  commitBenchEntry: (draft: BenchBatchEntryDraft) => Promise<BenchCommitResult>;
+  deleteCareLog: (id: string) => Promise<void>;
+}
+
+export function useCareLogActions(deps: CareLogActionDeps): CareLogActions {
+  const { enqueueStoreMutation, snapshotRef, snapshot, adapterRef, deviceId } = deps;
+  const { nextEntityRev, allocateNextLogicalCounter, recordOutboxOps } = deps;
+  const { reloadFromAdapter, notify, reportPersistenceFailure } = deps;
+
+  // One bundle identity for all three actions, so each callback depends on `ports` rather than
+  // repeating the whole port list three times.
+  const ports = useMemo<CareLogActionDeps>(
+    () => ({
+      enqueueStoreMutation,
+      snapshotRef,
+      snapshot,
+      adapterRef,
+      deviceId,
+      nextEntityRev,
+      allocateNextLogicalCounter,
+      recordOutboxOps,
+      reloadFromAdapter,
+      notify,
+      reportPersistenceFailure,
+    }),
+    [
+      enqueueStoreMutation,
+      snapshotRef,
+      snapshot,
+      adapterRef,
+      deviceId,
+      nextEntityRev,
+      allocateNextLogicalCounter,
+      recordOutboxOps,
+      reloadFromAdapter,
+      notify,
+      reportPersistenceFailure,
+    ]
+  );
+
+  const addCareLog = useCallback(
+    (draft: Omit<CareLog, 'id' | 'createdAt' | 'updatedAt'>) => addCareLogAction(ports, draft),
+    [ports]
+  );
+
+  const commitBenchEntry = useCallback(
+    (draft: BenchBatchEntryDraft) => commitBenchEntryAction(ports, draft),
+    [ports]
+  );
+
+  const deleteCareLog = useCallback((id: string) => deleteCareLogAction(ports, id), [ports]);
+
+  return { addCareLog, commitBenchEntry, deleteCareLog };
+}
