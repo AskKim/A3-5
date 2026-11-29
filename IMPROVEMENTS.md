@@ -23,7 +23,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (188 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (189 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -40,7 +40,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (252)
+## Logged Improvements (253)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -4595,6 +4595,22 @@ Status:     active
 **Restoration Playbook if Overwritten:**
 1. Photo payloads are measured from the data URL when it is present, so a fixture that sets only `storedBytes` can disagree with the report; set both when the exact byte total matters.
 2. The cleanup actions run a pre-check on the in-memory snapshot before hydrating, which is why the nothing-to-do cases touch neither the adapter nor the safety backup. Assert equality on `loadSnapshot()` rather than on a writes list, which this adapter does not implement.
+
+## 2026-11-29 — Register the native file ingress the shell already implements
+Why:        Opening a backup, an import bundle or a database with Pedigree from Files, or sharing one from another app, did nothing at all: the installed APK answered only the launcher intent. IncomingFileBridge in the shell already reads ACTION_VIEW and ACTION_SEND and emits OPEN_EXTERNAL_FILE to the page, so the whole native ingress existed and was unreachable because the manifest never declared a filter for it.
+Changed:    `android-wrapper/app/src/main/AndroidManifest.xml`, `scripts/verify-android.ts`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-platform-device-verification.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `android-wrapper/app/src/main/AndroidManifest.xml` must contain `android.intent.action.VIEW`, `android.intent.action.SEND`, `application/vnd.sqlite3` — *Without these filters the exported activity only answers the launcher, so IncomingFileBridge never runs no matter what the user taps in Files or the share sheet.*
+- `scripts/verify-android.ts` must contain `Shell advertises the file ingress it implements` — *The static check is the thing that would have caught the missing filters; dropping it re-opens the same silent gap.*
+
+**Restoration Playbook if Overwritten:**
+1. The manifest filters restrict by mimeType only; Android may report a .sqlite as application/octet-stream, which is why that type is listed explicitly.
+2. ACTION_VIEW filters are scoped to the content scheme: IncomingFileBridge rejects file:// URIs on purpose and records INCOMING_FILE_SCHEME_REJECTED.
+3. Payloads over 4 MiB still arrive, but as metadata only (MAX_PAYLOAD_BYTES); the page decides whether to ask for the file again.
+4. The activity stays singleTop, so a second share lands in onNewIntent rather than recreating the WebView.
+5. To prove the remaining cases end to end you need an installed build and a real .zip/.sqlite: that is a device step, not a code step.
 
 ## 2026-11-29 — Cover Chore Completion, Rescheduling and Care-Log Writes
 Why:        The daily loop is ticking chores off, moving them to another day and writing care history. A care entry that carries a weight or a leg updates the animal in the same write, so a half-finished save would leave the chore list, the log and the animal disagreeing.

@@ -8706,6 +8706,51 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
   },
   {
     id: 'IMP-253',
+    title: 'Register the native file ingress the shell already implements',
+    category: 'stability-pwa',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'Opening a backup, an import bundle or a database with Pedigree from Files, or sharing one from another app, did nothing at all: the installed APK answered only the launcher intent. IncomingFileBridge in the shell already reads ACTION_VIEW and ACTION_SEND and emits OPEN_EXTERNAL_FILE to the page, so the whole native ingress existed and was unreachable because the manifest never declared a filter for it.',
+    summary:
+      'Registers the two intent filters the Kotlin already handles on the exported MainActivity: an "Open with" VIEW filter for content URIs and a share-sheet SEND filter, both limited to the payload types the import path accepts (application/json, zip and its x-zip-compressed alias, the sqlite MIME types, and octet-stream for files Android has no better name for). Nothing in the bridge or the JS port changed — handleIntent was already wired in onCreate and onNewIntent. verify:android gains a static check that both filters exist for application/json so the ingress cannot silently become unreachable again. The .json half of the device proof now exists: on the installed release build, opening pedigree-full-backup-2026-11-28-225056.json from Files lands on 2A’s Pre-Restore Inspector with the usual impact summary rather than a second import view. The .zip and .sqlite cases plus the share-sheet POST stay in handoff-platform-device-verification.',
+    files: [
+      'android-wrapper/app/src/main/AndroidManifest.xml',
+      'scripts/verify-android.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-platform-device-verification.yaml',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'android-wrapper/app/src/main/AndroidManifest.xml',
+        requiredSubstrings: [
+          'android.intent.action.VIEW',
+          'android.intent.action.SEND',
+          'application/vnd.sqlite3',
+        ],
+        rationale:
+          'Without these filters the exported activity only answers the launcher, so IncomingFileBridge never runs no matter what the user taps in Files or the share sheet.',
+      },
+      {
+        filePath: 'scripts/verify-android.ts',
+        requiredSubstrings: ['Shell advertises the file ingress it implements'],
+        rationale:
+          'The static check is the thing that would have caught the missing filters; dropping it re-opens the same silent gap.',
+      },
+    ],
+    restorePlaybook: [
+      'The manifest filters restrict by mimeType only; Android may report a .sqlite as application/octet-stream, which is why that type is listed explicitly.',
+      'ACTION_VIEW filters are scoped to the content scheme: IncomingFileBridge rejects file:// URIs on purpose and records INCOMING_FILE_SCHEME_REJECTED.',
+      'Payloads over 4 MiB still arrive, but as metadata only (MAX_PAYLOAD_BYTES); the page decides whether to ask for the file again.',
+      'The activity stays singleTop, so a second share lands in onNewIntent rather than recreating the WebView.',
+      'To prove the remaining cases end to end you need an installed build and a real .zip/.sqlite: that is a device step, not a code step.',
+    ],
+  },
+  {
+    id: 'IMP-254',
     title: 'Cover Chore Completion, Rescheduling and Care-Log Writes',
     category: 'workflow-polish',
     release: 'alpha-3',
