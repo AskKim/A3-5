@@ -23,7 +23,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (181 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (182 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -40,7 +40,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (245)
+## Logged Improvements (246)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -4493,7 +4493,7 @@ Changed:    `vitest.config.ts`, `scripts/chunk-budget.json`, `src/components/__t
 Status:     active
 
 **Automated Invariants Checked:**
-- `vitest.config.ts` must contain `statements: 60`, `branches: 52`, `functions: 51`, `lines: 62` — *This entry carries the current component floors; without them the growth lab suite could be deleted while the gate still passed at the old, lower numbers.*
+- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'` — *This entry carries the current component floors; without them the growth lab suite could be deleted while the gate still passed at the old, lower numbers.*
 - `src/components/__tests__/growthAndSurvivalLab.deep.render.test.tsx` must contain `Save Goal Curve`, `Largest Litter Cohort`, `Log / Edit Litter Weights` — *The goal-curve write, the cohort preset and the litter-outcome handoff are the three actions here that change stored data or navigate away; a renamed control should fail the suite rather than stop being exercised.*
 
 **Restoration Playbook if Overwritten:**
@@ -4503,3 +4503,20 @@ Status:     active
 4. The "No … records match this filter" line splits its interpolated species name across text nodes, so match document.body.textContent rather than a single text node.
 5. Animal names repeat in the picker, the chart and the table; use getAllByText or the labelled point buttons instead of getByText.
 6. The goal-curve save is awaited behind useAsyncSubmitLock, so assert the callback with waitFor and a typed two-argument mock.
+
+## 2026-11-29 — Cover the personal barn journal timeline, editor and exports
+Why:        The journal is where a breeder records kindlings, show prep and health notes, and it is the only screen that can rewrite an entry in place from the timeline. Nothing drove it, so a tag chip that searched the wrong text, a star click that patched the wrong record, a refused save that closed the editor and lost the note, or an export that wrote an empty file would all have shipped unnoticed.
+Changed:    `vitest.config.ts`, `scripts/chunk-budget.json`, `src/components/__tests__/journalScreen.deep.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `vitest.config.ts` must contain `statements: 61`, `branches: 53`, `functions: 53`, `lines: 63` — *This entry carries the current component floors; without them the journal suite could be deleted while the gate still passed at the old, lower numbers.*
+- `src/components/__tests__/journalScreen.deep.render.test.tsx` must contain `Create Journal Entry`, `Reset All Filters`, `Confirm` — *Creating an entry, resetting a dead-end filter and confirming a delete are the three paths here that write or destroy stored data; a renamed control should fail the suite rather than stop being exercised.*
+
+**Restoration Playbook if Overwritten:**
+1. The screen takes an ActiveSpeciesData slice; set journalEntries on it and keep herdById populated or linked-animal chips disappear.
+2. The vi.mock factories must not capture module-scope consts (hoisting), so route the download spy through a function declaration or a mockClear in beforeEach as this suite does.
+3. jsdom blocks a required-field submit, so drive the empty-entry guard with fireEvent.submit on the dialog form rather than clicking the submit button.
+4. normalizeJournalTags keeps the first spelling it sees, so a "Coat, spring, Coat" input saves as Coat and spring.
+5. Entry titles repeat as headings and in aria-labels; scope queries with within(article) via the level-3 heading.
+6. Star, pin and checklist clicks all funnel through the keyed action lock, so await waitFor on the callback count instead of asserting synchronously.
