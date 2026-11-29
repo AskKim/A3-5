@@ -6195,7 +6195,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'src/storage/webSqliteAdapter.ts',
         requiredSubstrings: [
-          'export const SQLITE_SCHEMA_VERSION = 9',
+          'export const SQLITE_SCHEMA_VERSION = 10',
           'export const SQLITE_SCHEMA_ALTER_COLUMNS',
         ],
         rationale:
@@ -7678,7 +7678,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/storage/sqliteRowMappers.ts',
-        requiredSubstrings: ['String(sRow.barn_name)', 'extraSettings.barnNameOnboarded'],
+        requiredSubstrings: ['String(sRow.workspace_name)', 'extraSettings.barnNameOnboarded'],
         rationale:
           'The physical column and the extra-settings key are data contracts; the mapper is the only place allowed to know the old spelling.',
       },
@@ -7775,7 +7775,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/storage/sqliteRowMappers.ts',
-        requiredSubstrings: ['String(sRow.barn_name)', 'extraSettings.barnNameOnboarded'],
+        requiredSubstrings: ['String(sRow.workspace_name)', 'extraSettings.barnNameOnboarded'],
         rationale:
           'The physical column and the extra-settings key are data contracts; the mapper is the only place allowed to know the old spelling.',
       },
@@ -8012,6 +8012,57 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     restorePlaybook: [
       'Describe the interface that exists: `StorageAdapter` in `src/storage/storageAdapter.ts`. Never reintroduce `BarnStorageAdapter`; it was never a symbol in this tree.',
       'Keep the live docs on the current vocabulary (`WorkspaceSettings`, `WorkspaceSnapshot`, `WorkspaceTask`); `docs/archive/aistudio-exports/` is a historical record and stays as written.',
+    ],
+  },
+  {
+    id: 'IMP-238',
+    title: 'Rename the SQLite Tables, Column and Print Preset to the Workspace Vocabulary',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'Owner decision, on the record: nothing but temporary data has ever been entered and the first real herd goes in only after alpha 3 is tagged, so the persisted names can move now, in the one window where no live record exists, instead of carrying the barn spelling forever.',
+    summary:
+      'Schema v10 renames the storage itself: table `barn_settings` to `workspace_settings` (with its `barn_name` column to `workspace_name`) and table `barn_tasks` to `workspace_tasks`, so the writer, reader, snapshot reader, deletes, purges and the post-import hardening fixture all speak the new names. `applySchemaMigrations` renames before the DDL runs - `CREATE TABLE IF NOT EXISTS workspace_*` would otherwise leave the legacy rows in a table nothing reads, which looks exactly like a wiped herd - guarded on the legacy table existing and the new one not, and it then moves the settings row id, so a database written by an earlier build keeps every row and a second boot issues no statement at all. The column cache is cleared after the DDL because the rename pass inspects tables that may not exist yet; a stale empty set would have re-added an existing column. On the print side `barn_palette` becomes `workspace_palette` through the union, the preset, the normalizer and the colour branch, with the "My Barn Theme" label untouched because it is a product name. Compatibility deliberately stops at files, not tables: a backup JSON written before today still restores because the parser reads `barnName` / `barnNameOnboarded`, and the mapper still accepts the old `extra_settings_json` key, but nothing reads the old table names, because after this tag the first real herd is written by the new code. The forward-only matrix now builds every pre-v10 fixture with the old table and column names and proves the rename lands with the seeded row, its id and every value intact.',
+    files: [
+      'src/storage/sqliteSchema.ts',
+      'src/storage/webSqliteAdapter.ts',
+      'src/storage/sqliteRowMappers.ts',
+      'src/storage/sqliteRowWriters.ts',
+      'src/storage/sqliteSnapshotReaders.ts',
+      'src/storage/__tests__/schemaMigrations.test.ts',
+      'src/storage/__tests__/postImportHardening.test.ts',
+      'src/domain/pedigreePrintStyles.ts',
+      'src/domain/models.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/storage/sqliteSchema.ts',
+        requiredSubstrings: ['CREATE TABLE IF NOT EXISTS workspace_settings (', 'CREATE TABLE IF NOT EXISTS workspace_tasks (', 'workspace_name TEXT NOT NULL'],
+        forbiddenSubstrings: ['CREATE TABLE IF NOT EXISTS barn_settings', 'CREATE TABLE IF NOT EXISTS barn_tasks'],
+        rationale:
+          'This DDL is shared with the native SQLite adapters; a legacy table name reappearing here would create an empty table beside the renamed one and silently empty a herd.',
+      },
+      {
+        filePath: 'src/storage/webSqliteAdapter.ts',
+        requiredSubstrings: ['SQLITE_SCHEMA_VERSION = 10', "renameLegacyTable('barn_settings', 'workspace_settings')", 'tableColumnsCache.clear()', "UPDATE workspace_settings SET id = 'workspace_settings'"],
+        rationale:
+          'The rename must run before the DDL, must be existence-guarded so a second boot is a no-op, and must invalidate the column cache or the ALTER pass re-adds a column that already exists.',
+      },
+      {
+        filePath: 'src/storage/__tests__/schemaMigrations.test.ts',
+        requiredSubstrings: ['ALTER TABLE workspace_settings RENAME TO barn_settings', 'toBe(10)'],
+        rationale:
+          'The matrix is the only proof that a pre-rename database survives; if the fixtures stop being built with the old names the rename path is never exercised again.',
+      },
+    ],
+    restorePlaybook: [
+      'A persisted name is a data contract even in the window before real data: rename through `applySchemaMigrations` before the DDL, guard on the old table existing and the new one not, and keep the forward-only matrix building its fixtures with the old names.',
+      'Never recreate the legacy table or drop the rename step while any database written by an earlier build may still open; `CREATE TABLE IF NOT EXISTS` beside an unrenamed table is silent data loss.',
+      'The file formats keep their old-key readers (`barnName`, `barnNameOnboarded`); only the tables and the settings row moved.',
     ],
   },
 ];

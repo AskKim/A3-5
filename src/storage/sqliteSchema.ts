@@ -11,9 +11,9 @@
  */
 
 export const PEDIGREE_SQLITE_SCHEMA = `
-  CREATE TABLE IF NOT EXISTS barn_settings (
+  CREATE TABLE IF NOT EXISTS workspace_settings (
     id TEXT PRIMARY KEY NOT NULL,
-    barn_name TEXT NOT NULL,
+    workspace_name TEXT NOT NULL,
     breeder_name TEXT NOT NULL,
     preferred_unit TEXT NOT NULL,
     currency_code TEXT NOT NULL DEFAULT 'USD',
@@ -169,7 +169,7 @@ export const PEDIGREE_SQLITE_SCHEMA = `
     updated_at TEXT NOT NULL
   );
 
-  CREATE TABLE IF NOT EXISTS barn_tasks (
+  CREATE TABLE IF NOT EXISTS workspace_tasks (
     id TEXT PRIMARY KEY NOT NULL,
     species TEXT NOT NULL,
     title TEXT NOT NULL,

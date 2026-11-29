@@ -144,7 +144,7 @@ const purgePrimaryQuotaCaches = async (): Promise<void> => {
   await purgeOpfsTmp().catch(() => null);
 };
 
-export const SQLITE_SCHEMA_VERSION = 9;
+export const SQLITE_SCHEMA_VERSION = 10;
 
 type InitSqlJs = (typeof import('sql.js'))['default'];
 
@@ -205,10 +205,10 @@ const ALTER_TABLE_ADD_COLUMN_RE =
  * these same statements put it back.
  */
 const ALTER_STATEMENTS: readonly string[] = [
-    "ALTER TABLE barn_settings ADD COLUMN custom_colors_json TEXT NOT NULL DEFAULT '{}';",
-    "ALTER TABLE barn_settings ADD COLUMN image_optimization_preset TEXT NOT NULL DEFAULT 'balanced';",
-    "ALTER TABLE barn_settings ADD COLUMN extra_settings_json TEXT NOT NULL DEFAULT '{}';",
-    "ALTER TABLE barn_settings ADD COLUMN currency_code TEXT NOT NULL DEFAULT 'USD';",
+    "ALTER TABLE workspace_settings ADD COLUMN custom_colors_json TEXT NOT NULL DEFAULT '{}';",
+    "ALTER TABLE workspace_settings ADD COLUMN image_optimization_preset TEXT NOT NULL DEFAULT 'balanced';",
+    "ALTER TABLE workspace_settings ADD COLUMN extra_settings_json TEXT NOT NULL DEFAULT '{}';",
+    "ALTER TABLE workspace_settings ADD COLUMN currency_code TEXT NOT NULL DEFAULT 'USD';",
     'ALTER TABLE species_profiles ADD COLUMN sort_order INTEGER NOT NULL DEFAULT 0;',
     "ALTER TABLE species_profiles ADD COLUMN default_animal_prefix TEXT NOT NULL DEFAULT '';",
     "ALTER TABLE species_profiles ADD COLUMN preferred_unit TEXT NOT NULL DEFAULT '';",
@@ -266,7 +266,7 @@ const ALTER_STATEMENTS: readonly string[] = [
     "ALTER TABLE cages ADD COLUMN maintenance_task_label TEXT NOT NULL DEFAULT '';",
     "ALTER TABLE cages ADD COLUMN last_maintenance_date_iso TEXT NOT NULL DEFAULT '';",
     "ALTER TABLE shows ADD COLUMN results_json TEXT NOT NULL DEFAULT '[]';",
-    "ALTER TABLE barn_tasks ADD COLUMN start_date_iso TEXT NOT NULL DEFAULT '';",
+    "ALTER TABLE workspace_tasks ADD COLUMN start_date_iso TEXT NOT NULL DEFAULT '';",
 ];
 
 export interface SqliteSchemaAlterColumn {
@@ -316,7 +316,28 @@ export function applySchemaMigrations(
   try {
     db.run('BEGIN TRANSACTION;');
     inTransaction = true;
+
+    // Schema v10 renamed the two tables that still carried the old content word. The rename runs
+    // before the DDL: `CREATE TABLE IF NOT EXISTS workspace_*` would otherwise leave the legacy
+    // rows in a table nothing reads, which looks exactly like a wiped herd.
+    const renameLegacyTable = (from: string, to: string): void => {
+      if (getTableColumns(from).size === 0 || getTableColumns(to).size > 0) return;
+      db.run(`ALTER TABLE ${from} RENAME TO ${to};`);
+      tableColumnsCache.delete(from);
+      tableColumnsCache.delete(to);
+    };
+    renameLegacyTable('barn_settings', 'workspace_settings');
+    renameLegacyTable('barn_tasks', 'workspace_tasks');
+    const settingsColumns = getTableColumns('workspace_settings');
+    if (settingsColumns.has('barn_name') && !settingsColumns.has('workspace_name')) {
+      db.run('ALTER TABLE workspace_settings RENAME COLUMN barn_name TO workspace_name;');
+      tableColumnsCache.delete('workspace_settings');
+    }
+
     db.run(PEDIGREE_SQLITE_SCHEMA);
+    // The rename pass above inspected tables that may not have existed yet, so the column cache is
+    // stale now that the DDL has created them; a stale empty set would re-add an existing column.
+    tableColumnsCache.clear();
 
     for (const stmt of ALTER_STATEMENTS) {
       const match = ALTER_TABLE_ADD_COLUMN_RE.exec(stmt.trim());
@@ -331,6 +352,10 @@ export function applySchemaMigrations(
         db.run(stmt);
       }
     }
+
+    // A settings row written before v10 still carries the old primary key; the mapper reads either,
+    // but the row itself moves so a fresh insert cannot create a second settings row.
+    db.run("UPDATE workspace_settings SET id = 'workspace_settings' WHERE id = 'barn_settings';");
 
     db.run(`PRAGMA user_version = ${SQLITE_SCHEMA_VERSION};`);
     db.run('COMMIT;');
@@ -1500,13 +1525,13 @@ export class WebSqliteAdapter implements StorageAdapter {
 
     const db = this.db;
     runSqliteTransaction(db, (txDb) => {
-      txDb.run('DELETE FROM barn_settings;');
+      txDb.run('DELETE FROM workspace_settings;');
       txDb.run('DELETE FROM species_profiles;');
       txDb.run('DELETE FROM animals;');
       txDb.run('DELETE FROM animal_photos;');
       txDb.run('DELETE FROM cages;');
       txDb.run('DELETE FROM breedings;');
-      txDb.run('DELETE FROM barn_tasks;');
+      txDb.run('DELETE FROM workspace_tasks;');
       txDb.run('DELETE FROM care_logs;');
       txDb.run('DELETE FROM shows;');
       txDb.run('DELETE FROM feed_batches;');
@@ -1805,7 +1830,7 @@ export class WebSqliteAdapter implements StorageAdapter {
       'deleteBreeding',
       (db) => {
         db.run('DELETE FROM breedings WHERE id = ?', [id]);
-        db.run('DELETE FROM barn_tasks WHERE linked_breeding_id = ?', [id]);
+        db.run('DELETE FROM workspace_tasks WHERE linked_breeding_id = ?', [id]);
       },
       (snap) => {
         snap.breedings = snap.breedings.filter((b) => b.id !== id);
@@ -1829,7 +1854,7 @@ export class WebSqliteAdapter implements StorageAdapter {
   async deleteTask(id: string): Promise<void> {
     await this.deleteEntity(
       'deleteTask',
-      (db) => db.run('DELETE FROM barn_tasks WHERE id = ?', [id]),
+      (db) => db.run('DELETE FROM workspace_tasks WHERE id = ?', [id]),
       (snap) => {
         snap.tasks = snap.tasks.filter((t) => t.id !== id);
       }
@@ -1841,7 +1866,7 @@ export class WebSqliteAdapter implements StorageAdapter {
     const idSet = new Set(ids);
     await this.withLockedWrite('deleteTasksBatch', () => {
       if (this.db) {
-        deleteRowsForIds(this.db, ids, () => ['DELETE FROM barn_tasks WHERE id = ?']);
+        deleteRowsForIds(this.db, ids, () => ['DELETE FROM workspace_tasks WHERE id = ?']);
       } else if (this.fallbackSnapshot) {
         this.fallbackSnapshot.tasks = this.fallbackSnapshot.tasks.filter((t) => !idSet.has(t.id));
       }

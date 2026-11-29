@@ -643,7 +643,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
       {
         filePath: 'src/storage/webSqliteAdapter.ts',
         requiredSubstrings: [
-          'SQLITE_SCHEMA_VERSION = 9',
+          'SQLITE_SCHEMA_VERSION = 10',
           'judge_clubs',
           'judge_assignments',
           'judge_expenses',

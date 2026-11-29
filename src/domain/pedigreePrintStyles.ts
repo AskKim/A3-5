@@ -24,7 +24,7 @@ export type PedigreeColorPresetId =
   | 'classic_sage'
   | 'royal_navy'
   | 'heritage_burgundy'
-  | 'barn_palette'
+  | 'workspace_palette'
   | 'monochrome_ink';
 
 export type PedigreeBorderStyleId =
@@ -124,7 +124,7 @@ export const PEDIGREE_COLOR_PRESETS: readonly PedigreeColorPresetSpec[] = [
     cellBorderHex: '#C4B6B2',
   },
   {
-    id: 'barn_palette',
+    id: 'workspace_palette',
     label: 'My Barn Theme',
     description: 'Adapts your custom Barn Color Picker palette safely for white-paper print.',
     primaryHex: DEFAULT_WARM_THEME_COLORS.lightPrimary,
@@ -279,7 +279,7 @@ export function normalizeColorPresetId(raw: unknown): PedigreeColorPresetId {
     raw === 'classic_sage' ||
     raw === 'royal_navy' ||
     raw === 'heritage_burgundy' ||
-    raw === 'barn_palette' ||
+    raw === 'workspace_palette' ||
     raw === 'monochrome_ink'
   ) {
     return raw;
@@ -342,7 +342,7 @@ export function resolvePedigreePrintTheme(
     };
   }
 
-  if (colorPreset === 'barn_palette') {
+  if (colorPreset === 'workspace_palette') {
     const primary = ensurePrintInkHex(
       customColors?.lightPrimary,
       DEFAULT_WARM_THEME_COLORS.lightPrimary
