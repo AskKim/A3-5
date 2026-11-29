@@ -6656,7 +6656,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     invariants: [
       {
         filePath: 'vitest.config.ts',
-        requiredSubstrings: ['statements: 54', 'branches: 46', 'functions: 44', 'lines: 55'],
+        requiredSubstrings: ['thresholds:', "'src/components/**'"],
         rationale:
           'This entry carries the current component floors; without them the diagnostics suite could be deleted while the gate still passed at the old, lower numbers.',
       },
@@ -7588,6 +7588,53 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
   },
   {
     id: 'IMP-230',
+    title: 'Cover the Breeding Logger, Litter Ledger and Outcome Workflow',
+    category: 'diagnostics-sync',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'Breeding is the screen that decides which animals are paired, when a litter is due, what gets recorded in the herd and which chores are scheduled after a birth. Its only coverage was a smoke render, so a quick-add that logged the wrong parent, a fee that rounded to the wrong cents, an outcome save that dropped the ultrasound override, a duplicate tattoo that slipped through, or a Missed status that left weeks of chores pending would all have shipped unnoticed.',
+    summary:
+      'Adds breedingScreen.deep.render.test.tsx (15 renders) on typed fixtures plus a deliberately stale weaning chore. Covered: logging a selected pair with a Planned status, a paid service fee, notes and the cascade flag, then the post-save form reset; a refused save keeping the draft; quick-typing an unlisted sire with the disabled-until-named gate, the unknown-lineage notice and the hand-back to the herd picker; the no-male fallback to quick-add; the Include Archived toggle switching both parent selects to the searchable picker and selecting an archived dam; the COI completeness card and the cascade preview toggle; ledger search, status filter, the empty-filter state and Reset Ledger Filter; delete plus stale-chore recalculation; the breeding certificate preview with an editable note; the outcome modal saving birth date, live/stillborn/fostered/weaned counts, ultrasound scan result, fetal count, due-date override, fee, a 21-day milestone with the average/total mode switch, notes and two generated junior drafts; duplicate litter IDs blocked until the exact override phrase is typed, then saved; a refused outcome save that keeps the dialog open; the stale post-birth chore checkbox unchecking to false in the patch (and the Missed cleanup warning); and all three close paths (Cancel, the X and the backdrop). BreedingScreen goes 40.1% to 82.3% statements (branches 66.8%, functions 73.5%, lines 84.9%); components rise to 56.61/49.69/47.00/58.18, so component floors move to 55/48/45/57. Totals 69.39/59.73/59.64/71.10 sit above the global floors. Not walked: the pairing-matrix load-into-logger callback, the custom/42-day/56-day milestone presets and milestone removal, the ledger clear-search button and Back to Top control, the species-switch reset effect, and the earned-fee direction.',
+    files: [
+      'vitest.config.ts',
+      'scripts/chunk-budget.json',
+      'src/components/__tests__/breedingScreen.deep.render.test.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ['statements: 55', 'branches: 48', 'functions: 45', 'lines: 57'],
+        rationale:
+          'This entry carries the current component floors; without them the breeding suite could be deleted while the gate still passed at the old, lower numbers.',
+      },
+      {
+        filePath: 'src/components/__tests__/breedingScreen.deep.render.test.tsx',
+        requiredSubstrings: [
+          'allow duplicate',
+          'Shift 1 uncompleted post-birth chore',
+          'Input: Total Litter',
+        ],
+        rationale:
+          'The duplicate-tattoo override, the stale-chore shift flag and the average-vs-total milestone mode are the three decisions whose silent loss would write wrong herd records or leave scheduled chores on the wrong dates.',
+      },
+    ],
+    restorePlaybook: [
+      'Select parents through the labelled selects; once Include Archived is on, both become role="combobox" inputs with aria-label `Search Dam (Doe)`, so a label query works before the toggle and a combobox query after it.',
+      'Quick-add toggles are two buttons with the same name, so take getAllByRole("button", { name: /Or type new/ })[0] for the sire; a successful quick-add resets the logger back to the herd select, which is what the post-save assertion checks.',
+      'The stale-chore shift checkbox only appears when the candidate birth date moves a linked AFTER_BIRTH chore; fixture a Weaning task whose title starts with "Wean " and whose dueDateIso is deliberately off the profile wean interval.',
+      'A tattoo conflict is produced by typing an existing female tattoo into draft row #1; saving is blocked until the override input reads exactly "override".',
+      'The save-refused message renders only inside the offspring-drafts panel, so without drafts assert the dialog stays open rather than looking for the storage text.',
+      'Weight milestones are entered in the species weight unit; assert totalWeightGrams as avgWeightGrams times the live count when the row is in average mode.',
+    ],
+  },
+  {
+    id: 'IMP-231',
     title: 'Rename the Application-State Model Cluster to the Workspace Vocabulary',
     category: 'workflow-polish',
     release: 'alpha-3',
