@@ -23,7 +23,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (173 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (174 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -40,7 +40,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (237)
+## Logged Improvements (238)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -4380,3 +4380,17 @@ Status:     active
 2. The resolution order is exact path, then suffix path, then basename with hint tokens. A shared basename is only safe because `claimedByOtherAnimal` excludes entries another animal took; do not remove that filter to make a match succeed, or the wrong photo returns.
 3. A `Photo` column splits on `;`, `|`, newlines and commas that precede a filename-looking token; the first token of a primary column is the one that gets `isPrimary`.
 4. The importer never parses workbooks: binary spreadsheets are refused and pointed at the universal importer, so an `.xlsx` case belongs in that importer suite, not here.
+
+## 2026-11-29 — Cover HerdBoss Re-Import Merges and the Breeder Vocabulary
+Why:        Every other HerdBoss suite imports into an empty barn. The path that actually runs for a breeder who re-exports and re-imports is the merge preview: the importer must recognise the animal already in the barn, keep its id instead of duplicating it, and show every field the two disagree about before the commit. That path, the castration and status words a breeder types, the species it infers from a file name, and the three warnings that say what an archive was missing had no tests.
+Changed:    `src/domain/__tests__/herdBossMergePreview.test.ts`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/__tests__/herdBossMergePreview.test.ts` must contain `'Tag / Tattoo'`, `weightGrams`, `Original HerdBoss photo files (7)`, `Recorded sex/status in HerdBoss: wether` — *These four strings are the merge match, the contradiction naming, the photo note and the castration note; without them a re-import can duplicate or overwrite a breeder record silently.*
+
+**Restoration Playbook if Overwritten:**
+1. An existing animal stores canonical values: `sex` is `BiologicalSex`, and a fixture that stores the raw archive word (`Doe`) makes the importer report a conflict that the real barn would never have.
+2. Conflicts come from `buildAnimalContradictions` in `conflictResolver.ts`, keyed by the importer as `{ animalId, matchedBy, existingAnimal, incomingAnimal, contradictions }`; `matchedBy` carries the column family that matched (`Tag / Tattoo` here).
+3. The photo note shows five filenames and appends `(+N more)` for the rest, in staged order; it is opt-in through `appendDeferredImageFilenamesToNotes`.
+4. The three warnings are exclusive: binary-only archives get the spreadsheet message, media without tables get the companion-ZIP message, and anything else that matched nothing gets the inspect-manifest message.
