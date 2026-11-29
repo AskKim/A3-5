@@ -4610,7 +4610,7 @@ Status:     active
 2. ACTION_VIEW filters are scoped to the content scheme: IncomingFileBridge rejects file:// URIs on purpose and records INCOMING_FILE_SCHEME_REJECTED.
 3. Payloads over 4 MiB still arrive, but as metadata only (MAX_PAYLOAD_BYTES); the page decides whether to ask for the file again.
 4. The activity stays singleTop, so a second share lands in onNewIntent rather than recreating the WebView.
-5. To prove the remaining cases end to end you need an installed build and a real .zip/.sqlite: that is a device step, not a code step.
+5. All three file types are proven on hardware; the share-sheet POST path is the one ingress still unexercised.
 
 ## 2026-11-29 — Cover Chore Completion, Rescheduling and Care-Log Writes
 Why:        The daily loop is ticking chores off, moving them to another day and writing care history. A care entry that carries a weight or a leg updates the animal in the same write, so a half-finished save would leave the chore list, the log and the animal disagreeing.
