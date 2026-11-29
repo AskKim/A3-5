@@ -115,6 +115,17 @@ registerRoute(
   })
 );
 
+// The diagnostics ledger is deliberately left out of the precache (see `vite.config.ts`), so this
+// route is what keeps it usable offline: the first online open stores it, and every later open -
+// online or not - is served from this cache. It is not precached, so a device that has never opened
+// the developer panel cannot open it for the first time without a network.
+registerRoute(
+  ({ url }) =>
+    url.origin === self.location.origin &&
+    /\/(?:improvement-registry|rationales)-[\w-]+\.js$/.test(url.pathname),
+  new CacheFirst({ cacheName: 'diagnostics-chunks' })
+);
+
 registerRoute(
   /^https:\/\/fonts\.(?:googleapis|gstatic)\.com\/.*/i,
   new CacheFirst({

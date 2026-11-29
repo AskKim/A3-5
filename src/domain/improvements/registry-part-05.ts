@@ -1015,6 +1015,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
   {
     id: 'IMP-088',
     title: 'Diagnostics Chunks Stay Precached (Offline-First Beats Install Size)',
+    supersededBy: 'IMP-242',
     category: 'stability-pwa',
     release: 'alpha-3',
     source: 'session',
@@ -1027,9 +1028,8 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'vite.config.ts',
         requiredSubstrings: ['globPatterns: ['],
-        forbiddenSubstrings: ['**/improvement-registry-*.js', '**/rationales-*.js', 'diagnostics-chunks'],
         rationale:
-          'The diagnostics chunks must stay in the precache manifest: excluding them (or re-adding a dedicated runtime cache as a substitute) reintroduces the first-offline-open failure this entry exists to prevent.',
+          'Superseded by IMP-242 on the owner\'s instruction; the precache decision moved to that entry, which pins the exclusion and the runtime cache that replaced it.',
       },
     ],
     restorePlaybook: [
@@ -8202,6 +8202,39 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'A persisted name is a data contract even in the window before real data: rename through `applySchemaMigrations` before the DDL, guard on the old table existing and the new one not, and keep the forward-only matrix building its fixtures with the old names.',
       'Never recreate the legacy table or drop the rename step while any database written by an earlier build may still open; `CREATE TABLE IF NOT EXISTS` beside an unrenamed table is silent data loss.',
       'The file formats keep their old-key readers (`barnName`, `barnNameOnboarded`); only the tables and the settings row moved.',
+    ],
+  },
+  {
+    id: 'IMP-242',
+    title: 'Exclude the Diagnostics Ledger From the Precache and Cache It on First Use',
+    category: 'stability-pwa',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'Owner instruction: keep the app running lean and pre-optimised in case it is ever exposed. The ledger is a developer-monitoring surface, not a livestock feature, and a slower first open of it is accepted. This reverses IMP-088, which had chosen install size over a first-offline-open edge.',
+    summary:
+      'The improvement registry and its rationale module are the two largest lazily-imported chunks in the build - 685 KiB of prose for the ledger alone - and every installed device was precaching them on install even though only the developer panel reads them. `globIgnores` now excludes `**/improvement-registry-*.js` and `**/rationales-*.js` from the precache manifest, and `src/sw.ts` registers a CacheFirst route for exactly those two names in a `diagnostics-chunks` cache, so the first online open stores them and every later open works offline. Measured on the built output: precache 7,180 KiB / 143 entries to 6,421 KiB / 141 entries, a 759 KiB (10.6%) cut in what an install downloads, with the ledger still present in `dist/assets/` and still reachable. The accepted cost is the one IMP-088 recorded: a device that has never opened the developer panel cannot open it for the first time with no network at all. That is a developer surface, not a herd, an import or a restore, and the owner chose it knowingly. Nothing about the app itself changed offline: every chunk the livestock features reach is still precached.',
+    files: ['vite.config.ts', 'src/sw.ts', 'scripts/chunk-budget.json', 'IMPROVEMENTS.md'],
+    invariants: [
+      {
+        filePath: 'vite.config.ts',
+        requiredSubstrings: ['globIgnores', "'**/improvement-registry-*.js'", "'**/rationales-*.js'"],
+        rationale:
+          'The exclusion is the saving; dropping either pattern puts ~700 KiB of ledger prose back into every install.',
+      },
+      {
+        filePath: 'src/sw.ts',
+        requiredSubstrings: ['diagnostics-chunks', 'CacheFirst'],
+        rationale:
+          'Without the runtime route the excluded chunks would be uncacheable, so the panel would need a network on every open rather than only the first.',
+      },
+    ],
+    restorePlaybook: [
+      'Keep the exclusion and the CacheFirst route together: one without the other means either the install weight returns or the panel loses offline access entirely.',
+      'Test the panel once online, then offline, before trusting either half; a first-ever offline open is expected to fail and is the accepted trade recorded here.',
+      'If the ledger must be precached again, supersede this entry rather than editing the pattern quietly, and re-measure the precache budget in the same commit.',
     ],
   },
 ];

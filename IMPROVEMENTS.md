@@ -23,7 +23,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (176 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (177 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -40,7 +40,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (240)
+## Logged Improvements (241)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -1963,8 +1963,7 @@ npm run lint && npm run build
 - **Tracked Files:** `vite.config.ts`
 
 **Automated Invariants Checked:**
-- `vite.config.ts` must contain `globPatterns: [` — *The diagnostics chunks must stay in the precache manifest: excluding them (or re-adding a dedicated runtime cache as a substitute) reintroduces the first-offline-open failure this entry exists to prevent.*
-  - Forbidden regression: `**/improvement-registry-*.js`, `**/rationales-*.js`, `diagnostics-chunks`
+- `vite.config.ts` must contain `globPatterns: [` — *Superseded by IMP-242 on the owner's instruction; the precache decision moved to that entry, which pins the exclusion and the runtime cache that replaced it.*
 
 **Restoration Playbook if Overwritten:**
 1. Do not exclude `improvement-registry-*.js` or `rationales-*.js` from `globPatterns`; a lazy import is still reachable, and reachable means precached.
@@ -4427,3 +4426,17 @@ Status:     active
 1. A persisted name is a data contract even in the window before real data: rename through `applySchemaMigrations` before the DDL, guard on the old table existing and the new one not, and keep the forward-only matrix building its fixtures with the old names.
 2. Never recreate the legacy table or drop the rename step while any database written by an earlier build may still open; `CREATE TABLE IF NOT EXISTS` beside an unrenamed table is silent data loss.
 3. The file formats keep their old-key readers (`barnName`, `barnNameOnboarded`); only the tables and the settings row moved.
+
+## 2026-11-29 — Exclude the Diagnostics Ledger From the Precache and Cache It on First Use
+Why:        Owner instruction: keep the app running lean and pre-optimised in case it is ever exposed. The ledger is a developer-monitoring surface, not a livestock feature, and a slower first open of it is accepted. This reverses IMP-088, which had chosen install size over a first-offline-open edge.
+Changed:    `vite.config.ts`, `src/sw.ts`, `scripts/chunk-budget.json`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `vite.config.ts` must contain `globIgnores`, `'**/improvement-registry-*.js'`, `'**/rationales-*.js'` — *The exclusion is the saving; dropping either pattern puts ~700 KiB of ledger prose back into every install.*
+- `src/sw.ts` must contain `diagnostics-chunks`, `CacheFirst` — *Without the runtime route the excluded chunks would be uncacheable, so the panel would need a network on every open rather than only the first.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the exclusion and the CacheFirst route together: one without the other means either the install weight returns or the panel loses offline access entirely.
+2. Test the panel once online, then offline, before trusting either half; a first-ever offline open is expected to fail and is the accepted trade recorded here.
+3. If the ledger must be precached again, supersede this entry rather than editing the pattern quietly, and re-measure the precache budget in the same commit.

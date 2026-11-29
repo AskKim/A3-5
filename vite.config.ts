@@ -438,9 +438,10 @@ export default defineConfig(() => {
           rollupFormat: 'iife',
           globPatterns: ['**/*.{js,css,html,ico,png,svg,wasm,woff,woff2}'],
           // Install-UI screenshots are shipped but never fetched by the app, so they are not precached.
-          globIgnores: ['screenshots/**'],
-          // Offline-first: every chunk the app can reach must be precached, including the diagnostics
-          // panel's lazily-imported registry/rationales. Trimming them broke first-offline-open; see IMP-088.
+          // The diagnostics ledger is excluded on purpose: it is ~700 KiB of prose that only the
+          // developer panel reads, and it is fetched and cached on first online open instead
+          // (`src/sw.ts` routes it CacheFirst). Owner decision 2026-11-29, reversing IMP-088.
+          globIgnores: ['screenshots/**', '**/improvement-registry-*.js', '**/rationales-*.js'],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         },
         includeAssets: [
