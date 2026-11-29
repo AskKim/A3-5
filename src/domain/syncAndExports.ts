@@ -775,7 +775,7 @@ export function parseBarnBackupJson(
   const rawSettingsCand = raw.settings ?? raw.profile;
   const rawSettings = isObj(rawSettingsCand) ? rawSettingsCand : {};
   const settings: WorkspaceSettings = {
-    id: 'barn_settings',
+    id: 'workspace_settings',
     workspaceName:
       sanitizeSingleLineText(
         rawSettings.workspaceName || rawSettings.barnName || rawSettings.warrenName,

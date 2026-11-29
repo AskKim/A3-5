@@ -6195,7 +6195,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'src/storage/webSqliteAdapter.ts',
         requiredSubstrings: [
-          'export const SQLITE_SCHEMA_VERSION = 9',
+          'export const SQLITE_SCHEMA_VERSION = 10',
           'export const SQLITE_SCHEMA_ALTER_COLUMNS',
         ],
         rationale:
@@ -7678,7 +7678,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/storage/sqliteRowMappers.ts',
-        requiredSubstrings: ['String(sRow.barn_name)', 'extraSettings.barnNameOnboarded'],
+        requiredSubstrings: ['String(sRow.workspace_name)', 'extraSettings.barnNameOnboarded'],
         rationale:
           'The physical column and the extra-settings key are data contracts; the mapper is the only place allowed to know the old spelling.',
       },
@@ -7775,7 +7775,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/storage/sqliteRowMappers.ts',
-        requiredSubstrings: ['String(sRow.barn_name)', 'extraSettings.barnNameOnboarded'],
+        requiredSubstrings: ['String(sRow.workspace_name)', 'extraSettings.barnNameOnboarded'],
         rationale:
           'The physical column and the extra-settings key are data contracts; the mapper is the only place allowed to know the old spelling.',
       },
@@ -7960,7 +7960,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     invariants: [
       {
         filePath: 'vitest.config.ts',
-        requiredSubstrings: ['statements: 57', 'branches: 49', 'functions: 47', 'lines: 59'],
+        requiredSubstrings: ['thresholds:', "'src/components/**'"],
         rationale:
           'This entry carries the current component floors; without them the health reference suite could be deleted while the gate still passed at the old, lower numbers.',
       },
@@ -8112,6 +8112,100 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
   },
   {
     id: 'IMP-240',
+    title: 'Cover the Species Schedule Editor, Milestone Rules and Breed Overrides',
+    category: 'diagnostics-sync',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'This modal is the only place a breeder can change a species gestation and weaning offsets, rename the birth/sex/offspring vocabulary, edit the master task milestone rules and add per-breed overrides. Only a mount-level smoke existed, so a blank custom species that saved the wrong clamps, a preset that overwrote an existing species name, a duplicate schedule that slipped past the check, or a breed override that silently lost its milestone offsets would all have shipped unnoticed.',
+    summary:
+      'Adds speciesEditorModal.deep.render.test.tsx (14 renders) exercising the real form. Covered: the blank-name rejection and a full custom create whose payload was asserted (slug id, trimmed name, fallback sex/offspring vocabulary, gestation/wean/rebreed clamps, empty maturity, comma-split breeds, prefix, weight unit, default three milestones); the duplicate-name refusal; preset prefill with the colliding-name suffix and its saved payload; the blank-mode reset; adding a milestone rule with timing, category and priority and removing it, plus the empty-label no-op; an edit round-trip that keeps the id, memo and createdAt while changing the name and rebreed offset; the Rabbit name lock; a refused save that keeps the modal open; breed-override validation (blank breed, no day offsets), add with gestation/wean/maturity, edit-and-resave that drops cleared fields, removal, and milestone day offsets with the draft-clear path; the empty-species removal gate with the backup warning, its cancel and the confirmed delete; the two blocked-removal explanations; and all three close paths (X, Cancel, Escape). SpeciesEditorModal goes 23.9% to 98.2% statements (branches 87.8%, functions 98.5%, lines 99.5%); components rise to 59.70/51.59/49.81/61.36, so component floors move to 58/50/48/60. Totals 70.74/60.73/61.02/72.48 sit above the global floors. Not walked: the fifteen-rule milestone cap, the unmatched-label fallback while loading a breed override, and the close guard that waits for an in-flight save.',
+    files: [
+      'vitest.config.ts',
+      'scripts/chunk-budget.json',
+      'src/components/__tests__/speciesEditorModal.deep.render.test.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ['statements: 58', 'branches: 50', 'functions: 48', 'lines: 60'],
+        rationale:
+          'This entry carries the current component floors; without them the species editor suite could be deleted while the gate still passed at the old, lower numbers.',
+      },
+      {
+        filePath: 'src/components/__tests__/speciesEditorModal.deep.render.test.tsx',
+        requiredSubstrings: ['Save Breed Override', 'Remove Empty Species', 'Confirm Remove Horse'],
+        rationale:
+          'The breed-override save, the empty-species removal gate and the confirmed delete are the three writes that change schedules or remove a species; a renamed button should fail the suite rather than let those paths go unexercised.',
+      },
+    ],
+    restorePlaybook: [
+      'The modal’s onSave is awaited behind useAsyncSubmitLock, so assert with vi.waitFor after submit; a synchronous expectation sees zero calls even though the component is working.',
+      'Drive the form with fireEvent.submit on the dialog form to bypass jsdom constraint validation when testing the blank-name rejection; the real submit button stays disabled only while saving.',
+      'Maturity inputs appear twice (species default and breed override), so match the full label text rather than a /Maturity Cutoff/ prefix.',
+      'A milestone label appears in the rule list, in the override offset grid and in the saved summary; use getAllByText when asserting it rendered.',
+      'The confirm-removal panel and the footer both carry a Cancel button, so choose the first match when dismissing the backup warning.',
+      'Even a refused save (false) leaves the dialog open; assert the dialog rather than the submit label, which reads Saving… during the post-settle cooldown.',
+    ],
+  },
+  {
+    id: 'IMP-241',
+    title: 'Rename the SQLite Tables, Column and Print Preset to the Workspace Vocabulary',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'Owner decision, on the record: nothing but temporary data has ever been entered and the first real herd goes in only after alpha 3 is tagged, so the persisted names can move now, in the one window where no live record exists, instead of carrying the barn spelling forever.',
+    summary:
+      'Schema v10 renames the storage itself: table `barn_settings` to `workspace_settings` (with its `barn_name` column to `workspace_name`) and table `barn_tasks` to `workspace_tasks`, so the writer, reader, snapshot reader, deletes, purges and the post-import hardening fixture all speak the new names. `applySchemaMigrations` renames before the DDL runs - `CREATE TABLE IF NOT EXISTS workspace_*` would otherwise leave the legacy rows in a table nothing reads, which looks exactly like a wiped herd - guarded on the legacy table existing and the new one not, and it then moves the settings row id, so a database written by an earlier build keeps every row and a second boot issues no statement at all. The column cache is cleared after the DDL because the rename pass inspects tables that may not exist yet; a stale empty set would have re-added an existing column. On the print side `barn_palette` becomes `workspace_palette` through the union, the preset, the normalizer and the colour branch, with the "My Barn Theme" label untouched because it is a product name. Compatibility deliberately stops at files, not tables: a backup JSON written before today still restores because the parser reads `barnName` / `barnNameOnboarded`, and the mapper still accepts the old `extra_settings_json` key, but nothing reads the old table names, because after this tag the first real herd is written by the new code. The forward-only matrix now builds every pre-v10 fixture with the old table and column names and proves the rename lands with the seeded row, its id and every value intact.',
+    files: [
+      'src/storage/sqliteSchema.ts',
+      'src/storage/webSqliteAdapter.ts',
+      'src/storage/sqliteRowMappers.ts',
+      'src/storage/sqliteRowWriters.ts',
+      'src/storage/sqliteSnapshotReaders.ts',
+      'src/storage/__tests__/schemaMigrations.test.ts',
+      'src/storage/__tests__/postImportHardening.test.ts',
+      'src/domain/pedigreePrintStyles.ts',
+      'src/domain/models.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/storage/sqliteSchema.ts',
+        requiredSubstrings: ['CREATE TABLE IF NOT EXISTS workspace_settings (', 'CREATE TABLE IF NOT EXISTS workspace_tasks (', 'workspace_name TEXT NOT NULL'],
+        forbiddenSubstrings: ['CREATE TABLE IF NOT EXISTS barn_settings', 'CREATE TABLE IF NOT EXISTS barn_tasks'],
+        rationale:
+          'This DDL is shared with the native SQLite adapters; a legacy table name reappearing here would create an empty table beside the renamed one and silently empty a herd.',
+      },
+      {
+        filePath: 'src/storage/webSqliteAdapter.ts',
+        requiredSubstrings: ['SQLITE_SCHEMA_VERSION = 10', "renameLegacyTable('barn_settings', 'workspace_settings')", 'tableColumnsCache.clear()', "UPDATE workspace_settings SET id = 'workspace_settings'"],
+        rationale:
+          'The rename must run before the DDL, must be existence-guarded so a second boot is a no-op, and must invalidate the column cache or the ALTER pass re-adds a column that already exists.',
+      },
+      {
+        filePath: 'src/storage/__tests__/schemaMigrations.test.ts',
+        requiredSubstrings: ['ALTER TABLE workspace_settings RENAME TO barn_settings', 'toBe(10)'],
+        rationale:
+          'The matrix is the only proof that a pre-rename database survives; if the fixtures stop being built with the old names the rename path is never exercised again.',
+      },
+    ],
+    restorePlaybook: [
+      'A persisted name is a data contract even in the window before real data: rename through `applySchemaMigrations` before the DDL, guard on the old table existing and the new one not, and keep the forward-only matrix building its fixtures with the old names.',
+      'Never recreate the legacy table or drop the rename step while any database written by an earlier build may still open; `CREATE TABLE IF NOT EXISTS` beside an unrenamed table is silent data loss.',
+      'The file formats keep their old-key readers (`barnName`, `barnNameOnboarded`); only the tables and the settings row moved.',
+    ],
+  },
+  {
+    id: 'IMP-242',
     title: 'Cover the Workspace Store Pedigree Neighborhood Load',
     category: 'backup-safety',
     release: 'alpha-3',

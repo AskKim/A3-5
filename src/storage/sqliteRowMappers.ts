@@ -195,7 +195,7 @@ export function mapSettingsRow(
 ): WorkspaceSettings {
   if (!sRow) {
     return {
-      id: 'barn_settings',
+      id: 'workspace_settings',
       workspaceName: 'Copper Creek Barn',
       breederName: '',
       preferredUnit: 'lbs_oz',
@@ -224,7 +224,7 @@ export function mapSettingsRow(
     ? ctx.safeParseJson<Record<string, unknown>>(
         sRow.extra_settings_json,
         {},
-        'barn_settings.extra_settings_json'
+        'workspace_settings.extra_settings_json'
       )
     : {};
   const rawGen = Number(sRow.default_generations);
@@ -233,7 +233,7 @@ export function mapSettingsRow(
 
   return {
     id: String(sRow.id),
-    workspaceName: String(sRow.barn_name),
+    workspaceName: String(sRow.workspace_name),
     breederName: String(sRow.breeder_name),
     preferredUnit: normalizeWeightUnit(sRow.preferred_unit, 'lbs_oz'),
     currencyCode: normalizeCurrencyCode(sRow.currency_code, 'USD'),
@@ -245,7 +245,7 @@ export function mapSettingsRow(
       ? ctx.safeParseJson(
           sRow.custom_colors_json,
           undefined,
-          'barn_settings.custom_colors_json'
+          'workspace_settings.custom_colors_json'
         )
       : undefined,
     imageOptimizationPreset:

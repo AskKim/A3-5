@@ -1640,7 +1640,7 @@ export function buildFullPredefinedSampleSnapshot(
 ): WorkspaceSnapshot {
   const ts = nowIsoUtc();
   const settings: WorkspaceSettings = {
-    id: 'barn_settings',
+    id: 'workspace_settings',
     workspaceName: existingSettings?.workspaceName || 'Copper Creek Barn',
     breederName: existingSettings?.breederName || '',
     preferredUnit: existingSettings?.preferredUnit || 'lbs_oz',

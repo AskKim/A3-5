@@ -1,12 +1,12 @@
 {
   "chunkCount": 106,
   "staticEdges": 621,
-  "largestChunkKiB": 680,
+  "largestChunkKiB": 689,
   "precacheEntries": 143,
-  "precacheKiB": 7175,
+  "precacheKiB": 7184,
   "boot": {
     "maxChunks": 31,
-    "maxKiB": 1189,
+    "maxKiB": 1190,
     "chunks": [
       "animalConflicts",
       "capturedIdeasStore",

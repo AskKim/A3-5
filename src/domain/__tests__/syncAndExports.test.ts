@@ -521,7 +521,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     expect(html8).toContain('background: #ffffff !important;');
 
     const barnTheme = resolvePedigreePrintTheme(
-      { colorPreset: 'barn_palette', borderStyle: 'modern_rounded', layoutPreset: 'compact_ledger' },
+      { colorPreset: 'workspace_palette', borderStyle: 'modern_rounded', layoutPreset: 'compact_ledger' },
       {
         lightPrimary: '#E5E7EB', // very bright color should darken automatically for white-paper contrast
         lightAccent: '#7C2D12',

@@ -92,7 +92,7 @@ describe('IMP-052 — Atomic version-gated SQLite migrations', () => {
     const legacyDb = new SQL.Database();
     try {
       legacyDb.run(`
-        CREATE TABLE barn_tasks (
+        CREATE TABLE workspace_tasks (
           id TEXT PRIMARY KEY,
           species TEXT NOT NULL DEFAULT 'Rabbit',
           title TEXT NOT NULL,
@@ -113,7 +113,7 @@ describe('IMP-052 — Atomic version-gated SQLite migrations', () => {
         .map(([sql]) => String(sql))
         .filter((sql) => sql.trim().startsWith('ALTER TABLE'));
       expect(alterCallsLegacy).toEqual([
-        "ALTER TABLE barn_tasks ADD COLUMN start_date_iso TEXT NOT NULL DEFAULT '';",
+        "ALTER TABLE workspace_tasks ADD COLUMN start_date_iso TEXT NOT NULL DEFAULT '';",
       ]);
       const beginCalls = legacyRunSpy.mock.calls.filter(([sql]) =>
         String(sql).includes('BEGIN TRANSACTION')

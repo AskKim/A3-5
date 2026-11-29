@@ -5,7 +5,7 @@
  * Forward-only migration matrix for the SQLite schema.
  *
  * Every `user_version` this app has ever stamped gets a fixture database whose `animals` and
- * `barn_settings` tables are missing the columns added after that era, seeded with a real row. The
+ * `workspace_settings` tables are missing the columns added after that era, seeded with a real row. The
  * shipped `applySchemaMigrations` must put every column back with its declared default, keep the
  * row's own values untouched, stamp the current version, and then go quiet on a second boot.
  *
@@ -32,7 +32,7 @@ import {
   type SqliteSchemaAlterColumn,
 } from '../webSqliteAdapter';
 
-const MIGRATED_TABLES = ['animals', 'barn_settings'] as const;
+const MIGRATED_TABLES = ['animals', 'workspace_settings'] as const;
 
 const DRIFT_COLUMNS: readonly SqliteSchemaAlterColumn[] = SQLITE_SCHEMA_ALTER_COLUMNS.filter(
   (column) => (MIGRATED_TABLES as readonly string[]).includes(column.table)
@@ -52,6 +52,7 @@ const LEGACY_FIXTURES: Record<number, number> = {
   6: 6,
   7: 3,
   8: 1,
+  9: 0,
 };
 
 let SQL: SqlJsStatic;
@@ -124,9 +125,14 @@ function buildLegacyFixture(version: number): Database {
   for (const column of droppedColumns(version)) {
     db.run(`ALTER TABLE ${column.table} DROP COLUMN ${column.column};`);
   }
+  if (version < 10) {
+    db.run('ALTER TABLE workspace_settings RENAME TO barn_settings;');
+    db.run('ALTER TABLE barn_settings RENAME COLUMN workspace_name TO barn_name;');
+    db.run('ALTER TABLE workspace_tasks RENAME TO barn_tasks;');
+  }
   db.run(`PRAGMA user_version = ${version};`);
   seedRow(db, 'animals', 'legacy-animal');
-  seedRow(db, 'barn_settings', 'legacy-settings');
+  seedRow(db, version < 10 ? 'barn_settings' : 'workspace_settings', 'legacy-settings');
   return db;
 }
 
@@ -138,7 +144,7 @@ function declaredDefault(ddl: string): string | number | null {
 
 describe('forward-only SQLite migration matrix', () => {
   it('has a legacy fixture for every version the app has ever stamped', () => {
-    expect(SQLITE_SCHEMA_VERSION).toBe(9);
+    expect(SQLITE_SCHEMA_VERSION).toBe(10);
     for (let version = 0; version < SQLITE_SCHEMA_VERSION; version += 1) {
       expect(
         LEGACY_FIXTURES[version],
@@ -179,14 +185,15 @@ describe('forward-only SQLite migration matrix', () => {
         }
 
         const reAdded = droppedColumns(version);
-        expect(reAdded.length).toBeGreaterThan(0);
+        // v9 is the newest legacy fixture and predates no added column; the rename is what it proves.
+        if (version < 9) expect(reAdded.length).toBeGreaterThan(0);
         for (const column of reAdded) {
           const expected = declaredDefault(column.ddl);
           expect(expected, `no parseable DEFAULT in ${column.ddl}`).not.toBeNull();
           const row =
             column.table === 'animals'
               ? animalsAfter
-              : readRow(db, 'barn_settings', 'legacy-settings');
+              : readRow(db, 'workspace_settings', 'legacy-settings');
           expect(row[column.column], `${column.table}.${column.column} default`).toEqual(expected);
         }
 

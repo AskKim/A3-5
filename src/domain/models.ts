@@ -3242,7 +3242,7 @@ export const APP_SCHEMA_BUILD_TAG = 'pedigree-v6';
 export function buildEmptyFallbackSettings(): WorkspaceSettings {
   const ts = nowIsoUtc();
   return {
-    id: 'barn_settings',
+    id: 'workspace_settings',
     workspaceName: 'My Barn',
     breederName: '',
     preferredUnit: 'lbs_oz',

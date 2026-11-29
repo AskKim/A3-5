@@ -87,7 +87,7 @@ function makeReservation(overrides: Partial<AnimalReservation> = {}): AnimalRese
 }
 
 const baseSettings: WorkspaceSettings = {
-  id: 'barn_settings',
+  id: 'workspace_settings',
   workspaceName: 'Copper Creek Barn',
   breederName: 'Breeder H.',
   preferredUnit: 'lbs_oz',
