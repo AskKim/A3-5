@@ -23,7 +23,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (190 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (191 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -40,7 +40,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (254)
+## Logged Improvements (255)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -4633,9 +4633,23 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `src/hooks/__tests__/deltaMergeAndWipeRecovery.test.tsx` must contain `Merged 1 field operation(s) cleanly with zero collisions.`, `Delta sync checked — no new remote operations needed applying.`, `No OPFS vault backup found to restore.` — *The merge receipts and the empty-sync answer are what tells a breeder whether their other device reached this barn; losing them leaves delta sync untested in both directions.*
-- `vitest.config.ts` must contain `'src/hooks/**': { statements: 58, branches: 44, functions: 52, lines: 59 }` — *The hooks floor this slice raised; a silent lowering puts the hook layer back under the measurement it earned here.*
+- `vitest.config.ts` must contain `'src/hooks/**': { statements:`, `'src/engine/**': { statements:` — *Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet. Deleting the block is what this catches.*
 
 **Restoration Playbook if Overwritten:**
 1. Outbox retention drops operations older than its window before they are persisted, so an idempotency test must stamp its operation with the current time; a fixed 2026-01 timestamp makes the second import look new.
 2. The wiped-recovery rebuild only clears the barn when the adapter implements `rebuildCleanDatabase`; the memory adapter does not, so its `initialize` fallback returns the same data and the test stubs the rebuild explicitly.
 3. Restore-with-no-backup is answered from the OPFS listing, which is the only part of that action mocked here; the restore itself lives in `useOpfsVaultActions` and is not exercised by this suite.
+
+## 2026-11-29 — Cover Species Removal and Animal Migration
+Why:        Removing a species profile or moving animals between species rewrites which profile every animal belongs to. The dangerous cases — a species that still holds records, the last species left — have to be refused before anything is written, and the breeder has to be moved off a screen whose species just disappeared.
+Changed:    `src/hooks/__tests__/speciesAdminWrites.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `vitest.config.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/__tests__/speciesAdminWrites.test.tsx` must contain `Only empty species can be fully removed (Goat still has 1 record).`, `At least one species must remain in your workspace.`, `Moved 2 animals to Sheep.` — *The two refusals are what protects a barn from losing a species with records and from losing its last species; the migration receipt is the only confirmation that the right animals moved.*
+- `vitest.config.ts` must contain `'src/hooks/**': { statements: 59, branches: 45, functions: 53, lines: 61 }` — *The hooks floor this slice raised; a silent lowering puts the hook layer back under the measurement it earned here.*
+
+**Restoration Playbook if Overwritten:**
+1. The record-count refusal runs before the last-profile rule, so a single-species barn with animals is told about the records, not the count of profiles; assert the order if either message is ever reworded.
+2. Removal only moves the active species and route when the removed profile was the one open; a test that removes a different species should assert those stay untouched.
+3. Migration returns null rather than throwing on a refused write, so the caller keeps its dialog; assert both the null and the untouched animals.

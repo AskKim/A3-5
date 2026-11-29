@@ -37,12 +37,12 @@ export default defineConfig({
         // thinnest shell (58.33% st) and domain the most mature (86.16% st), so a global average
         // alone would let new untested screens ride on tested domain code. Measured on the same
         // 193-file run: domain 87.69/73.13/86.82/90.17, components 63.01/54.53/54.56/64.72,
-        // storage 61.97/48.30/55.91/63.76, hooks 59.43/45.60/53.21/60.77, engine
+        // storage 61.97/48.30/55.91/63.76, hooks 60.81/46.73/54.19/62.17, engine
         // 74.55/64.76/80.51/77.29.
         'src/domain/**': { statements: 86, branches: 71, functions: 85, lines: 88 },
         'src/components/**': { statements: 61, branches: 53, functions: 53, lines: 63 },
         'src/storage/**': { statements: 60, branches: 47, functions: 54, lines: 62 },
-        'src/hooks/**': { statements: 58, branches: 44, functions: 52, lines: 59 },
+        'src/hooks/**': { statements: 59, branches: 45, functions: 53, lines: 61 },
         'src/engine/**': { statements: 73, branches: 63, functions: 79, lines: 76 },
       },
     },

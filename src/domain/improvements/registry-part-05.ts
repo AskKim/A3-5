@@ -8824,15 +8824,58 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'vitest.config.ts',
-        requiredSubstrings: ["'src/hooks/**': { statements: 58, branches: 44, functions: 52, lines: 59 }"],
+        requiredSubstrings: ["'src/hooks/**': { statements:", "'src/engine/**': { statements:"],
         rationale:
-          'The hooks floor this slice raised; a silent lowering puts the hook layer back under the measurement it earned here.',
+          'Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet. Deleting the block is what this catches.',
       },
     ],
     restorePlaybook: [
       'Outbox retention drops operations older than its window before they are persisted, so an idempotency test must stamp its operation with the current time; a fixed 2026-01 timestamp makes the second import look new.',
       'The wiped-recovery rebuild only clears the barn when the adapter implements `rebuildCleanDatabase`; the memory adapter does not, so its `initialize` fallback returns the same data and the test stubs the rebuild explicitly.',
       'Restore-with-no-backup is answered from the OPFS listing, which is the only part of that action mocked here; the restore itself lives in `useOpfsVaultActions` and is not exercised by this suite.',
+    ],
+  },
+  {
+    id: 'IMP-256',
+    title: 'Cover Species Removal and Animal Migration',
+    category: 'species-ux',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'Removing a species profile or moving animals between species rewrites which profile every animal belongs to. The dangerous cases — a species that still holds records, the last species left — have to be refused before anything is written, and the breeder has to be moved off a screen whose species just disappeared.',
+    summary:
+      'Adds `speciesAdminWrites.test.tsx` (7 cases) against the mounted store on the memory adapter. Removal refuses a species that still owns records and names the count (`Only empty species can be fully removed (Goat still has 1 record).`), refuses to take the last profile, removes an empty species while switching the active species and route back home with `Rabbit removed from configured species.`, and reports a refused delete without dropping the profile. Migration moves only the chosen animals — the third animal stays — reports `Moved 2 animals to Sheep.`, returns null and writes nothing when asked to move no animals outside a whole-species migration, and on a refused snapshot write returns null, reports `Could not migrate stock to Sheep: …` and leaves every animal where it was. `useWorkspaceStore.ts` goes 46.69% to 48.83% statements (1,255 covered, 1,315 dark), 35.76% branches, 41.16% functions, 50.42% lines, and hooks rise to 60.81/46.73/54.19/62.17, so the hooks floors move to 59/45/53/61. Totals are 72.62/62.12/63.69/74.43 over 1,754 tests in 200 files. The store half of this slice is the guard order and the follow-up: the record count is checked before the last-profile rule, a permitted removal takes a safety snapshot and clears a pinned landing species, and migration takes the same snapshot before delegating the rewrite to `domain/speciesMigration`.',
+    files: [
+      'src/hooks/__tests__/speciesAdminWrites.test.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'vitest.config.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/hooks/__tests__/speciesAdminWrites.test.tsx',
+        requiredSubstrings: [
+          'Only empty species can be fully removed (Goat still has 1 record).',
+          'At least one species must remain in your workspace.',
+          'Moved 2 animals to Sheep.',
+        ],
+        rationale:
+          'The two refusals are what protects a barn from losing a species with records and from losing its last species; the migration receipt is the only confirmation that the right animals moved.',
+      },
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ["'src/hooks/**': { statements: 59, branches: 45, functions: 53, lines: 61 }"],
+        rationale:
+          'The hooks floor this slice raised; a silent lowering puts the hook layer back under the measurement it earned here.',
+      },
+    ],
+    restorePlaybook: [
+      'The record-count refusal runs before the last-profile rule, so a single-species barn with animals is told about the records, not the count of profiles; assert the order if either message is ever reworded.',
+      'Removal only moves the active species and route when the removed profile was the one open; a test that removes a different species should assert those stay untouched.',
+      'Migration returns null rather than throwing on a refused write, so the caller keeps its dialog; assert both the null and the untouched animals.',
     ],
   },
 ];
