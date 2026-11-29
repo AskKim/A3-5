@@ -67,7 +67,7 @@ Twenty-three reusable workflows and two callers exist. Nine of the reusable file
 | `reusable-android-apk.yml` | Stages `dist/` into `app/src/main/assets/www/` before Gradle; runs only when `android-wrapper/**` changes |
 | `reusable-actionlint.yml` | Pinned to actionlint 1.7.12 |
 | `reusable-roundtrip-test.yml` | Scoped to the five backup/import/export suites |
-| `reusable-schema-guard.yml` | `advisory: true` until the storage glob is narrowed |
+| `reusable-schema-guard.yml` | Blocking; globs name the schema surface (DDL, both adapters, migrations) rather than all of `src/storage` |
 | `reusable-license-check.yml` | AGPL-3.0 substring check; SPDX headers off (no file carries one) |
 | `reusable-smoke-test.yml` | `workflow_dispatch` only; waits for `navigator.serviceWorker.ready` before cutting the network |
 | `reusable-repo-health.yml` | Six checks; files or updates one digest issue, and only when it has findings |
