@@ -16,7 +16,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SpeciesDashboardScreen } from '../SpeciesDashboardScreen';
-import type { ActiveSpeciesData } from '../../hooks/useBarnStore';
+import type { ActiveSpeciesData } from '../../hooks/useWorkspaceStore';
 import type {
   WorkspaceSnapshot,
   WorkspaceTask,

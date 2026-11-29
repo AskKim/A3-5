@@ -19,7 +19,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Backup freshness evaluator and human-readable timestamp formatters must stay intact.',
   'IMP-001#src/domain/syncAndExports.ts#1':
     'Clean filenames (`pedigree-backup-YYYY-MM-DD.json`) and top-level `barnSummary` prevent messy exports.',
-  'IMP-001#src/hooks/useBarnStore.ts#1':
+  'IMP-001#src/hooks/useWorkspaceStore.ts#1':
     'Store must track `lastBackupMeta` and expose `recordBackupExport`/`snoozeBackupReminder`.',
   'IMP-001#src/App.tsx#1':
     'Global dismissible/snoozable reminder banner alerts breeders when real edits are unbacked.',
@@ -31,7 +31,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Pre-removal species JSON exports require distinct timestamped filenames and reason metadata.',
   'IMP-002#src/domain/sampleData.ts#1':
     'Non-testing purge must isolate user records cleanly without deleting starter sample rows.',
-  'IMP-002#src/hooks/useBarnStore.ts#1':
+  'IMP-002#src/hooks/useWorkspaceStore.ts#1':
     'Store must persist non-testing purges via batch operations and clear stale caches.',
   'IMP-002#src/components/SpeciesDashboardScreen.tsx#1':
     'Species hub safety controls must offer 1-click timestamped safety backups before destructive wipes.',
@@ -39,13 +39,13 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     '`alerts.ts` uses `pluralizeSpeciesLabel` to format arriving-offspring labels cleanly.',
   'IMP-003#src/domain/alerts.ts#1':
     'Pure alert evaluation rules ensure group-clear signatures reappear only when new due tasks arrive.',
-  'IMP-003#src/hooks/useBarnStore.ts#1':
+  'IMP-003#src/hooks/useWorkspaceStore.ts#1':
     'Store must persist ignored task IDs and cleared group signatures per species.',
   'IMP-003#src/components/HomeSpeciesScreen.tsx#1':
     'Home cards must consume `alerts.ts` directly rather than drifting inline logic.',
   'IMP-004#src/domain/models.ts#1':
     'Delimiter-aware prefix helper handles hyphens/colons (`OR-Ruby`) and case-insensitive duplicate checks.',
-  'IMP-004#src/hooks/useBarnStore.ts#1':
+  'IMP-004#src/hooks/useWorkspaceStore.ts#1':
     'Litter offspring auto-creation in `updateBreedingOutcome` must respect the species default prefix.',
   'IMP-005#src/domain/speciesMigration.ts#1':
     'Cross-species migration preserves ancestor/descendant links and moves photos/logs/breedings/tasks cleanly.',
@@ -53,7 +53,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Herd screen uses `SpeciesMigrationModal` and paginates large rosters at 50 rows per page.',
   'IMP-005#src/components/SpeciesDashboardScreen.tsx#1':
     'Species Hub exposes hub-level backup, migration, and safety-backed deletion controls.',
-  'IMP-005#src/hooks/useBarnStore.ts#1':
+  'IMP-005#src/hooks/useWorkspaceStore.ts#1':
     'Store delegates species migration to the tested `migrateAnimalsToSpecies` engine.',
   'IMP-006#src/domain/models.ts#1':
     'Canonical Archived status and importer helpers must stay exported from `models.ts`.',
@@ -95,7 +95,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'CLI script verifies actual workspace source files against registry invariants.',
   'IMP-011#src/components/DiagnosticsAndSupportPanel.tsx#1':
     'Users can view, download (.md / .json), or copy the improvement recovery log directly in the app.',
-  'IMP-012#src/hooks/useBarnStore.ts#1':
+  'IMP-012#src/hooks/useWorkspaceStore.ts#1':
     'Startup must import normalizeRufusLevel, isolate secondary boot promises, and log corrective recovery actions.',
   'IMP-012#src/storage/webSqliteAdapter.ts#1':
     'Malformed SQLite row JSON must auto-recover cleanly and record a diagnostic log entry.',
@@ -123,7 +123,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Bulk litter creation must enforce the same duplicate tattoo override guardrail.',
   'IMP-014#src/components/HerdScreen.tsx#1':
     'Herd screen must allow sorting/filtering conflicted animals and ignoring/restoring soft warnings.',
-  'IMP-014#src/hooks/useBarnStore.ts#1':
+  'IMP-014#src/hooks/useWorkspaceStore.ts#1':
     'Store must emit post-import conflict alerts and persist per-animal ignored conflict flags.',
   'IMP-014#src/App.tsx#1':
     'Root shell renders non-blocking import conflict banners with direct Locate Conflicted Animals action.',
@@ -153,7 +153,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Dedicated module worker runs heavy ZIP builds/extractions and importer parsing off the UI thread.',
   'IMP-017#src/storage/offThreadWorkerClient.ts#1':
     'Worker client strips base64 images before cloning snapshots and falls back gracefully when `Worker` is unavailable.',
-  'IMP-017#src/hooks/useBarnStore.ts#1':
+  'IMP-017#src/hooks/useWorkspaceStore.ts#1':
     'Store loads lightweight snapshots, caches hydrated photos, hydrates rolling/export snapshots, and streams off-thread ZIP archives via OPFS /tmp.',
   'IMP-017#src/components/AnimalPhotoGallery.tsx#1':
     'Photo gallery and lightbox fetch full-resolution images lazily while displaying thumbnails immediately.',
@@ -165,7 +165,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'OPFS `/tmp`, `/backups`, `/archives` persistence, boot sweeps, QuotaExceededError retries, wiped detection, and IDB rescue dumps must stay wired.',
   'IMP-018#src/storage/webSqliteAdapter.ts#1':
     'SQLite adapter must pause sample seeding on wiped returning storage, create pre-upgrade snapshots, and update prior-use sentinels.',
-  'IMP-018#src/hooks/useBarnStore.ts#1':
+  'IMP-018#src/hooks/useWorkspaceStore.ts#1':
     'Barn store must orchestrate unified OPFS/IDB vault actions, archive offload/restore, idle canary checks, and wiped-storage recovery.',
   'IMP-018#src/components/UnifiedBackupVaultPanel.tsx#1':
     'Settings UI must unify OPFS vault backups and IndexedDB rolling snapshots in one clean recovery panel.',
@@ -197,7 +197,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Folder Sync must close IDB handles deterministically on abort, checkpoint progress on hide, and support foreground resume.',
   'IMP-020#src/utils/useAsyncSubmitLock.ts#1':
     'Synchronous ref-based double-submit locks must gate same-frame double taps and always unlock in finally.',
-  'IMP-020#src/hooks/useBarnStore.ts#1':
+  'IMP-020#src/hooks/useWorkspaceStore.ts#1':
     'Store mutations must run sequentially without interleaving outbox/SQLite writes and surface storage errors without dropping typed form inputs.',
   'IMP-020#src/components/AsyncErrorToastHost.tsx#1':
     'Global non-blocking toast stack must render auto-dismissing minor notices, sticky error alerts, and severity-only Tap to Resume controls.',
@@ -281,7 +281,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Photos-Only ZIP merge must hydrate blobs onto metadata-only photo placeholders without overwriting newer metadata.',
   'IMP-025#src/domain/syncAndExports.ts#1':
     'Barn snapshot merges must rehydrate blobs onto metadata-only photos without losing existing local blobs.',
-  'IMP-025#src/hooks/useBarnStore.ts#1':
+  'IMP-025#src/hooks/useWorkspaceStore.ts#1':
     'Store must clear sync/backup-reminder state on resets/replaces and enqueue metadata-only photo & migration outbox ops.',
   'IMP-025#src/components/AnimalPhotoGallery.tsx#1':
     'Photo gallery must avoid rendering broken <img src=""> tags for metadata-only synced photo placeholders.',
@@ -295,7 +295,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Zero-dependency ES2018 scroll virtualizer must remain intact with guarded ResizeObserver cleanup.',
   'IMP-027#src/storage/webSqliteAdapter.ts#1':
     'SQLite adapter must provide cycle-safe bounded BFS pedigree queries and lightweight branch-existence probes.',
-  'IMP-027#src/hooks/useBarnStore.ts#1':
+  'IMP-027#src/hooks/useWorkspaceStore.ts#1':
     'Barn store must cache lazily fetched SQLite/OPFS pedigree ancestors in a bounded LRU map.',
   'IMP-027#src/domain/pedigreeCalculator.ts#1':
     'Branch summaries must surface externally detected Gen 4+ ancestors before full depth is loaded in RAM.',
@@ -309,7 +309,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Reports table must virtualize displayed rows while exporting full filtered sets to CSV and Print.',
   'IMP-028#src/domain/alerts.ts#1':
     'Pure occupancy counting and capacity warning evaluation must remain in pure TS core with species isolation.',
-  'IMP-028#src/hooks/useBarnStore.ts#1':
+  'IMP-028#src/hooks/useWorkspaceStore.ts#1':
     'Store must expose queued FIFO assignAnimalToCage mutation updating _rev and syncOutbox.',
   'IMP-028#src/components/SpeciesDashboardScreen.tsx#1':
     'Cages & Pens cards must show occupancy ratios, quick occupant assignment/unassignment, inline edit, and over-capacity alerts.',
@@ -325,7 +325,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Breed override resolution, AFTER_BIRTH task date recalculation, and Missed breeding task cleanup helpers must remain pure and reusable.',
   'IMP-029#src/storage/webSqliteAdapter.ts#1':
     'SQLite schema and migrations must persist species breedOverrides across reloads.',
-  'IMP-029#src/hooks/useBarnStore.ts#1':
+  'IMP-029#src/hooks/useWorkspaceStore.ts#1':
     'Store must expose queued FIFO mutations for post-birth task recalculation and one-click breeding task outcome checkoffs with cleanup.',
   'IMP-029#src/components/SpeciesEditorModal.tsx#1':
     'Species Editor must allow configuring optional per-breed gestation, weaning, rebreed, maturity, and milestone day overrides.',
@@ -339,7 +339,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Non-native exporter catalog must keep built-in formats and extensible registry hooks intact.',
   'IMP-030#src/components/ImportExportHubScreen.tsx#1':
     'Hub screen must organize System Backup, Native & External Imports, and Exporters cleanly.',
-  'IMP-030#src/hooks/useBarnStore.ts#1':
+  'IMP-030#src/hooks/useWorkspaceStore.ts#1':
     'WorkspaceRoute union must include importExport.',
   'IMP-030#src/App.tsx#1':
     'Root shell must route, lazy-load, and link banners/shortcuts cleanly to ImportExportHubScreen.',
@@ -379,7 +379,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Pure TS Barn Bench queue builder, commit planner, and auto-advance selector must remain DOM-free and species-isolated.',
   'IMP-034#src/storage/webSqliteAdapter.ts#1':
     'Transactional batch CareLog persistence prevents multi-flush overhead when logging combined bench entries.',
-  'IMP-034#src/hooks/useBarnStore.ts#1':
+  'IMP-034#src/hooks/useWorkspaceStore.ts#1':
     'Store must expose the bench route and queued atomic commitBenchEntry action with outbox sync ops.',
   'IMP-034#src/components/BenchScreen.tsx#1':
     'Barn Bench screen must guard async commits against double-taps, check cage capacity on moves, and auto-advance cleanly.',
@@ -387,7 +387,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Root shell must lazy-load BenchScreen under route === bench with keyboard shortcut K.',
   'IMP-035#src/domain/batchPrint.ts#1':
     'Pure TS batch print engine must remain DOM-free and support cage cards, 4-up mini sheets, 4x6 photo cards, and stacked pedigrees.',
-  'IMP-035#src/hooks/useBarnStore.ts#1':
+  'IMP-035#src/hooks/useWorkspaceStore.ts#1':
     'Store must expose bounded on-demand batch photo hydration without retaining full-res images in reactive snapshot RAM.',
   'IMP-035#src/components/PrintPreviewModal.tsx#1':
     'Print preview modal must render live layout switcher and batch print options toolbar.',
@@ -403,7 +403,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Single thermal cage cards must embed optional QR profile deep links and backup JSON must preserve extended CageLocation metadata.',
   'IMP-036#src/storage/webSqliteAdapter.ts#1':
     'SQLite cages table and idempotent migrations must persist housing type, feedlot inventory, and maintenance schedule columns.',
-  'IMP-036#src/hooks/useBarnStore.ts#1':
+  'IMP-036#src/hooks/useWorkspaceStore.ts#1':
     'Store startup deep-link handler must resolve scanned QR animalId and cageId routes cleanly.',
   'IMP-036#src/components/FacilityPenBoard.tsx#1':
     'Visual Hutch-Row & Pasture Board must display grouped pens, feedlot controls, maintenance checkoffs, and QR cage card printing.',
@@ -453,7 +453,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Pure TS show results normalization, XSS-safe E-Leg attachment sanitization, leg delta reconciliation, and GC progress calculation must remain zero-DOM.',
   'IMP-041#src/storage/webSqliteAdapter.ts#1':
     'SQLite shows table and idempotent schema migration must persist and normalize results_json.',
-  'IMP-041#src/hooks/useBarnStore.ts#1':
+  'IMP-041#src/hooks/useWorkspaceStore.ts#1':
     'Store show save/delete mutations must normalize results and reconcile Animal.legsCount deltas atomically.',
   'IMP-041#src/domain/reportGenerators.ts#1':
     'Male/Female reports must aggregate show wins, points, combined legs, and Grand Champion progress automatically.',
@@ -483,7 +483,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Pure TS growth, seasonal litter survival, cohort benchmark, and comparative ADG engine must stay zero-DOM.',
   'IMP-043#src/storage/webSqliteAdapter.ts#1':
     'SQLite schema and idempotent migrations must persist species target curves and breeding litter milestones.',
-  'IMP-043#src/hooks/useBarnStore.ts#1':
+  'IMP-043#src/hooks/useWorkspaceStore.ts#1':
     'Store must persist species target weight curves, litter milestones, and launch preselected multi-animal growth comparisons.',
   'IMP-043#src/components/GrowthAndSurvivalLab.tsx#1':
     'GrowthAndSurvivalLab UI must expose Comparative Rate of Gain charts with goal/cohort overlays and Litter Survival & Parent Curves.',
@@ -501,7 +501,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Feed tag OCR must decode and analyze full-resolution images BEFORE compact image compression.',
   'IMP-044#src/storage/webSqliteAdapter.ts#1':
     'SQLite persistence schema and adapter methods must store and hydrate feed batches and intake allocations.',
-  'IMP-044#src/hooks/useBarnStore.ts#1':
+  'IMP-044#src/hooks/useWorkspaceStore.ts#1':
     'Store must expose species-isolated feed ledger mutations, cage stock sync, and idle biosecurity auto-purge.',
   'IMP-044#src/components/FeedLedgerScreen.tsx#1':
     'FeedLedgerScreen must provide purchase/OCR scanning, intake allocations, lot traceability, and offline manufacturer contacts.',
@@ -525,7 +525,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Pure TS economics margins, yield analytics, CSV exporters, and printable youth completion report builder must remain zero-DOM.',
   'IMP-046#src/storage/webSqliteAdapter.ts#1':
     'SQLite persistence schema v4 and adapter CRUD methods must store and hydrate ledger entries, processing logs, and youth project books.',
-  'IMP-046#src/hooks/useBarnStore.ts#1':
+  'IMP-046#src/hooks/useWorkspaceStore.ts#1':
     'Store must expose species-isolated economics, processing, and 4-H/FFA project mutations with delta outbox sync.',
   'IMP-046#src/components/EconomicsLedgerScreen.tsx#1':
     'EconomicsLedgerScreen must provide general ledger + receipt photos, meat/pelt yields, and 4-H/FFA project record books.',
@@ -567,7 +567,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Pure TS CRM financial evaluation, automated follow-up reminders, waitlist matching, CSV export, and printable Sales Agreement generator must stay zero-DOM.',
   'IMP-049#src/storage/webSqliteAdapter.ts#1':
     'SQLite schema v5 and adapter CRUD methods must store and hydrate CRM contacts, waitlist entries, and reservations.',
-  'IMP-049#src/hooks/useBarnStore.ts#1':
+  'IMP-049#src/hooks/useWorkspaceStore.ts#1':
     'Store must expose species-isolated CRM mutations, atomic sale completion, and reminder task creation with delta outbox sync.',
   'IMP-049#src/components/ClientCrmScreen.tsx#1':
     'ClientCrmScreen must render reminders, reservation/deposit tracking, ranked waitlist matching, client directory, and printable sales agreements.',
@@ -585,7 +585,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Family Portrait and IAGARB German Angora pedigree presets must stay registered.',
   'IMP-050#src/storage/webSqliteAdapter.ts#1':
     'SQLite schema v6 must store and hydrate wool_harvests cleanly.',
-  'IMP-050#src/hooks/useBarnStore.ts#1':
+  'IMP-050#src/hooks/useWorkspaceStore.ts#1':
     'Store must expose species-isolated wool harvest mutations with delta outbox sync.',
   'IMP-050#src/components/WoolHarvestPanel.tsx#1':
     'WoolHarvestPanel must provide lazy-loaded Wool / Fiber logging and IAGARB 100-pt judging scorecards.',
@@ -605,7 +605,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Zero-server WebRTC DataChannel (iceServers: []) and Sync Folder reconciliation bridge must remain wired.',
   'IMP-051#src/storage/webSqliteAdapter.ts#1':
     'SQLite barn_tasks table must persist and hydrate startDateIso across reloads.',
-  'IMP-051#src/hooks/useBarnStore.ts#1':
+  'IMP-051#src/hooks/useWorkspaceStore.ts#1':
     'Store must expose serialized mutations for Gantt rescheduling, smart priority escalation, and P2P outbox reconciliation.',
   'IMP-051#src/components/FounderAndHeritabilityPanel.tsx#1':
     'FounderAndHeritabilityPanel must render subject founder balance, herd bottleneck ledger, and cohort h² SVG trends.',
@@ -637,7 +637,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Dialog count subscription replaces document.body MutationObserver in App.tsx.',
   'IMP-052#src/App.tsx#1':
     'Root shell must mark boot stable after store hydration, track dialogs via subscription, and guard CalendarSyncConfirmModal.',
-  'IMP-052#src/hooks/useBarnStore.ts#1':
+  'IMP-052#src/hooks/useWorkspaceStore.ts#1':
     'Store must defer non-critical startup probes, scope syncOperations state to sync routes, and dynamic-import cold modules.',
   'IMP-052#src/components/AnimalPhotoGallery.tsx#1':
     'Photo gallery lazy hydration must guard duplicate requests via refs instead of self-retriggering effect deps.',
@@ -645,7 +645,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Targeted strict TypeScript checks must remain enabled to catch implicit-any and untyped catch regressions before release.',
   'IMP-053#src/engine/codecs/archiveAndCsvUtils.ts#1':
     'Excel serial date decoding must use explicit Date.UTC calendar offset math instead of raw millisecond addition.',
-  'IMP-053#src/hooks/useBarnStore.ts#1':
+  'IMP-053#src/hooks/useWorkspaceStore.ts#1':
     'Cold domain modules must remain dynamically imported inside async store handlers to keep the initial entry bundle lean.',
   'IMP-053#src/storage/offThreadWorkerClient.ts#1':
     'Idle archive/import Web Workers must terminate promptly on background hide/pagehide to release mobile RAM.',
@@ -679,7 +679,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Shared IDB sync_handles accessors allow vetDocsFolder persistence without bumping the IDB schema version.',
   'IMP-055#src/storage/vetDocsFolder.ts#1':
     'Vet PDF folder adapter must persist read-only directory handles, scan PDFs safely, track backup acknowledgments, and support full factory reset cleanup.',
-  'IMP-055#src/hooks/useBarnStore.ts#1':
+  'IMP-055#src/hooks/useWorkspaceStore.ts#1':
     'Factory reset and sync-state wipe flows must clear stored vet PDF handles and metadata.',
   'IMP-055#src/components/HealthReferencePanel.tsx#1':
     'Lazy health reference modal must route external links through IPlatformBridge and deterministically revoke PDF blob URLs.',
@@ -719,7 +719,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Personal Barn Journal search, grouping, tag normalization, and exports must remain DOM-free and AST-sanitized.',
   'IMP-058#src/storage/webSqliteAdapter.ts#1':
     'SQLite schema must create and migrate mileage_logs and journal_entries tables atomically.',
-  'IMP-058#src/hooks/useBarnStore.ts#1':
+  'IMP-058#src/hooks/useWorkspaceStore.ts#1':
     'Store must expose persisted CRUD mutators for mileage logs and journal entries.',
   'IMP-058#src/App.tsx#1':
     'App router must lazy-load and mount JournalScreen at route journal.',
@@ -731,7 +731,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'SQLite schema v9 must create and migrate judge_clubs, judge_assignments, and judge_expenses.',
   'IMP-059#src/storage/sqliteSnapshotReaders.ts#1':
     'Snapshot reads must hydrate enableJudgeNotebook from barn_settings, since the settings row is now mapped in the snapshot readers.',
-  'IMP-059#src/hooks/useBarnStore.ts#1':
+  'IMP-059#src/hooks/useWorkspaceStore.ts#1':
     'Store must expose outbox-tracked CRUD mutators for Judge clubs, assignments, and expenses.',
   'IMP-059#src/components/JudgeNotebookScreen.tsx#1':
     "JudgeNotebookScreen must provide the opt-in gate, conflict alerts, financial tabs, and printable contract preview.",
@@ -741,7 +741,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Pure TypeScript incremental delta chunk planner, HTTP 403/507 classifier, circuit breaker state machine, and rolling backup pruner must remain DOM-free.',
   'IMP-060#src/storage/cloudAppFolderSync.ts#1':
     'Cloud app-folder transport must keep OAuth tokens strictly in JS memory, isolate appDataFolder/approot, and never block or roll back local IndexedDB writes.',
-  'IMP-060#src/hooks/useBarnStore.ts#1':
+  'IMP-060#src/hooks/useWorkspaceStore.ts#1':
     'Store must schedule non-blocking background cloud delta sync after outbox commits and expose manual sync, reset-and-retry, and warning dismissal controls.',
   'IMP-060#src/components/CloudAppFolderSyncPanel.tsx#1':
     'Cloud App-Folder Sync panel must provide opt-in provider/token controls, tight-storage chunk indicators, and circuit breaker reset actions.',
@@ -977,7 +977,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'EXTRACTION_INVENTORY.md must classify every non-test storage file, including the SQLite row mapper and writer split modules, so inventory coverage stays at 100%.',
   'IMP-082#MODULES.md#1':
     'MODULES.md must stay regenerated from src/ so the module catalog lists the split SQLite row modules and the state hook.',
-  'IMP-082#src/hooks/useBarnStore.ts#1':
+  'IMP-082#src/hooks/useWorkspaceStore.ts#1':
     'useBarnStore must read the non-standard Chromium performance.memory API through a typed interface instead of `as any`, per the repo-wide no-type-escapes rule.',
   'IMP-082#AGENTS.md#1':
     'AGENTS.md must keep the three-phase full-sweep contract so future sweeps stay comprehensive.',

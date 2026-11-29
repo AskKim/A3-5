@@ -149,7 +149,7 @@ import {
   ActiveSpeciesData,
   BreedingTaskCheckoffAction,
   WorkspaceRoute,
-} from '../hooks/useBarnStore';
+} from '../hooks/useWorkspaceStore';
 import { P2pReconciliationSummary } from '../domain/p2pSyncProtocol';
 import { SyncConflictEntry, SyncOperation } from '../domain/syncOutbox';
 import { BackupSyncStatus } from '../app/ports/localSyncChannels';

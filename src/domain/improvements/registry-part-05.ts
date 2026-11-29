@@ -39,7 +39,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'src/native/pedigreeBridge.ts',
       'src/storage/storageProtection.ts',
       'src/storage/webSqliteAdapter.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'src/App.tsx',
       'src/components/CrashErrorBoundary.tsx',
       'src/components/HealthReferencePanel.tsx',
@@ -564,7 +564,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'src/engine/primitives/sanitization.ts',
       'src/engine/primitives/crypto.ts',
       'src/domain/calendarExport.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'src/utils/webPdfActions.ts',
       'src/utils/lazyRoute.tsx',
       'src/utils/webFileActions.ts',
@@ -649,7 +649,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'src/storage/opfsStorage.ts',
       'src/storage/webSqliteAdapter.ts',
       'src/app/pedigreeAppWiring.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
     ],
     invariants: [
       {
@@ -761,7 +761,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'AGENTS.md',
       'MODULES.md',
       'EXTRACTION_INVENTORY.md',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'package-lock.json',
       'IMPROVEMENTS.md',
     ],
@@ -775,10 +775,10 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'MODULES.md',
-        requiredSubstrings: ['sqliteRowMappers.ts', 'sqliteRowWriters.ts', 'useBarnStore.ts'],
+        requiredSubstrings: ['sqliteRowMappers.ts', 'sqliteRowWriters.ts', 'useWorkspaceStore.ts'],
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
+        filePath: 'src/hooks/useWorkspaceStore.ts',
         requiredSubstrings: ['interface PerformanceMemory', 'memory?: PerformanceMemory'],
         forbiddenSubstrings: ['as any'],
       },
@@ -1047,9 +1047,9 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'Make it impossible to lose or rename a store action while `useBarnStore` is split up, without a DOM test harness the project does not have.',
     summary:
-      'The store returns 200 keys through a single context value consumed by every screen, and the repo has no jsdom/testing-library renderer, so no runtime test could catch a dropped action. `storeContract.test.ts` parses the hook\'s returned object literal straight from source and compares its keys against `storeContract.keys.json`. Adding a key is a normal snapshot update; removing or renaming one fails by name until the snapshot and consumers move in the same commit. The parser rejects spread and computed keys so the contract cannot be silently bypassed, and a `MIN_EXPECTED_KEYS` floor stops a parser regression from passing by finding nothing. Proven against a real edit: deleting `deviceId` from the literal fails the test naming `deviceId`. `export type BarnStore = ReturnType<typeof useBarnStore>` gives the same guarantee at the type level.',
+      'The store returns 200 keys through a single context value consumed by every screen, and the repo has no jsdom/testing-library renderer, so no runtime test could catch a dropped action. `storeContract.test.ts` parses the hook\'s returned object literal straight from source and compares its keys against `storeContract.keys.json`. Adding a key is a normal snapshot update; removing or renaming one fails by name until the snapshot and consumers move in the same commit. The parser rejects spread and computed keys so the contract cannot be silently bypassed, and a `MIN_EXPECTED_KEYS` floor stops a parser regression from passing by finding nothing. Proven against a real edit: deleting `deviceId` from the literal fails the test naming `deviceId`. `export type WorkspaceStore = ReturnType<typeof useWorkspaceStore>` gives the same guarantee at the type level.',
     files: [
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'src/hooks/__tests__/storeContract.test.ts',
       'src/hooks/__tests__/storeContract.keys.json',
     ],
@@ -1067,8 +1067,8 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'The snapshot is the record of the public surface; deleting it or trimming it to a stub would let a decomposition drop actions unnoticed.',
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
-        requiredSubstrings: ['export type BarnStore = ReturnType<typeof useBarnStore>'],
+        filePath: 'src/hooks/useWorkspaceStore.ts',
+        requiredSubstrings: ['export type WorkspaceStore = ReturnType<typeof useWorkspaceStore>'],
         rationale:
           'Consumers and slices must be able to type against the exported store shape rather than re-deriving it.',
       },
@@ -1090,20 +1090,20 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     summary:
       'First slice of the `useBarnStore` decomposition: `getPhotoCacheBudgetForTier` moved to `src/hooks/barnStore/photoCacheBudget.ts` with a `PhotoCacheBudget` type and its first direct unit tests (tier floors, caps, monotonicity, non-finite probes). The hook keeps all state and wiring and simply imports the policy. Extraction was made behaviour-neutral on purpose: a non-finite tier still falls through to the largest budget because that is what the inline version did, and the test now pins that as intentional rather than letting a refactor quietly change cache sizing. The `src/hooks/barnStore/*` folder is the destination for later slices; `MODULES.md` was regenerated for the new module.',
     files: [
-      'src/hooks/barnStore/photoCacheBudget.ts',
+      'src/hooks/workspaceStore/photoCacheBudget.ts',
       'src/hooks/__tests__/photoCacheBudget.test.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'MODULES.md',
     ],
     invariants: [
       {
-        filePath: 'src/hooks/barnStore/photoCacheBudget.ts',
+        filePath: 'src/hooks/workspaceStore/photoCacheBudget.ts',
         requiredSubstrings: ['export function getPhotoCacheBudgetForTier', 'export interface PhotoCacheBudget'],
         rationale:
           'The extracted slice must keep its public surface so the hook and any future slice share one policy.',
       },
       {
-        filePath: 'src/hooks/barnStore/usePhotoCache.ts',
+        filePath: 'src/hooks/workspaceStore/usePhotoCache.ts',
         requiredSubstrings: ["from './photoCacheBudget'"],
         rationale:
           'The photo-cache slice must consume the extracted budget policy rather than re-deriving cache sizes, which would let the two drift.',
@@ -1132,14 +1132,14 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     summary:
       'Second barn-store slice: the reminder persistence and snooze policy moved to `src/hooks/barnStore/backupReminder.ts`. Four inline `localStorage` blocks in the hook (state initialisers, reset, export recording, snooze) became named helpers with an injected `ReminderStorage` seam, so they are now unit-tested with fakes and a throwing storage. Behaviour is unchanged: unparsable values still read as "not snoozed", snapshot settings still win over the local mirror via `??` (an explicit stored `0` is respected, not treated as absent), snooze deadlines still use the skew-adjusted clock, and blocked storage still degrades to a no-op. The 200-key contract snapshot did not change.',
     files: [
-      'src/hooks/barnStore/backupReminder.ts',
+      'src/hooks/workspaceStore/backupReminder.ts',
       'src/hooks/__tests__/backupReminder.test.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'MODULES.md',
     ],
     invariants: [
       {
-        filePath: 'src/hooks/barnStore/backupReminder.ts',
+        filePath: 'src/hooks/workspaceStore/backupReminder.ts',
         requiredSubstrings: [
           'pedigree.backupReminderSnoozedUntil.v1',
           'pedigree.lastBackupMeta.v1',
@@ -1150,8 +1150,8 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'The storage keys and both policy functions live only here now; losing either key would silently reset reminders for existing installs.',
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
-        requiredSubstrings: ["from './barnStore/backupReminder'"],
+        filePath: 'src/hooks/useWorkspaceStore.ts',
+        requiredSubstrings: ["from './workspaceStore/backupReminder'"],
         forbiddenSubstrings: ['pedigree.lastBackupMeta.v1', 'pedigree.backupReminderSnoozedUntil.v1'],
         rationale:
           'The hook must consume the slice rather than re-inline storage keys, which is how the four duplicated blocks appeared in the first place.',
@@ -1180,14 +1180,14 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     summary:
       'Third barn-store slice: `recordBackupExport` and `snoozeBackupReminder` now live in `src/hooks/barnStore/useBackupReminderActions.ts`, which takes exactly the wiring it needs — `enqueueStoreMutation`, `updateSettingsInternal`, `snapshotRef`, and the two local setters. Their bodies are plain exported functions (`recordBackupExportAction`, `snoozeBackupReminderAction`) so the real logic is unit-tested without a renderer; `useBackupReminderActions` only adds `useCallback` identity with the same dependency list the inline versions had. Behaviour is unchanged: export metadata still uses the adjusted UTC clock, the snooze is cleared on export, a 24-hour default is kept, settings writes stay wrapped in the write queue and marked silent, and nothing is written to settings before a snapshot exists. `useBarnStore.ts` dropped from 9,530 to 9,498 lines and the 200-key contract snapshot is untouched.',
     files: [
-      'src/hooks/barnStore/useBackupReminderActions.ts',
+      'src/hooks/workspaceStore/useBackupReminderActions.ts',
       'src/hooks/__tests__/backupReminderActions.test.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'MODULES.md',
     ],
     invariants: [
       {
-        filePath: 'src/hooks/barnStore/useBackupReminderActions.ts',
+        filePath: 'src/hooks/workspaceStore/useBackupReminderActions.ts',
         requiredSubstrings: [
           'export function useBackupReminderActions',
           'recordBackupExportAction',
@@ -1198,8 +1198,8 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'The actions and their dependency contract must stay in this slice; the plain bodies are what make the behaviour testable.',
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
-        requiredSubstrings: ["from './barnStore/useBackupReminderActions'"],
+        filePath: 'src/hooks/useWorkspaceStore.ts',
+        requiredSubstrings: ["from './workspaceStore/useBackupReminderActions'"],
         forbiddenSubstrings: ['const recordBackupExport = useCallback(', 'const snoozeBackupReminder = useCallback('],
         rationale:
           'Re-inlining either callback would undo the extraction and split the ownership of reminder behaviour again.',
@@ -1228,14 +1228,14 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     summary:
       'Fourth barn-store slice: `src/hooks/barnStore/usePhotoCache.ts` now creates the bounded LRU (sized from the device capability tier) and owns the four loaders for animal photos, animal photo batches, feed-batch tags and ledger receipts. The sub-hook takes only `adapterRef`, `snapshotRef` and the live `snapshot`, and returns the cache ref plus the loaders, so the thirty-odd imperative `photoCacheRef` touch points elsewhere in the store keep working unchanged. Lookup order is unchanged and now testable: cache, snapshot data URL, storage adapter, snapshot thumbnail, with the batch loader deduping, capping at 60 ids and falling back to thumbnails when the adapter throws. Every remaining set/delete/clear in the store now goes through `rememberPhoto`, `forgetPhoto` and `clearPhotoCache` — 25 call sites, with only the read passed to `hydrateSnapshotWithPhotoDataUrls` still touching the ref directly. `useBarnStore.ts` dropped from 9,498 to 9,386 lines; the memory-pressure effect moved two statements down but still clears the same cache every five seconds above 80% heap. The 200-key contract snapshot is untouched.',
     files: [
-      'src/hooks/barnStore/usePhotoCache.ts',
+      'src/hooks/workspaceStore/usePhotoCache.ts',
       'src/hooks/__tests__/photoCache.test.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'MODULES.md',
     ],
     invariants: [
       {
-        filePath: 'src/hooks/barnStore/usePhotoCache.ts',
+        filePath: 'src/hooks/workspaceStore/usePhotoCache.ts',
         requiredSubstrings: [
           'export function usePhotoCache',
           'createBudgetedPhotoCache',
@@ -1250,8 +1250,8 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'The loaders and the budgeted cache construction must stay in this slice; the plain `*With` bodies are the only testable record of the lookup order.',
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
-        requiredSubstrings: ["from './barnStore/usePhotoCache'"],
+        filePath: 'src/hooks/useWorkspaceStore.ts',
+        requiredSubstrings: ["from './workspaceStore/usePhotoCache'"],
         forbiddenSubstrings: ['const loadAnimalPhotoDataUrl = useCallback('],
         rationale:
           'Re-inlining a loader would fork the cache lookup order and reopen the drift this extraction closed.',
@@ -1280,15 +1280,15 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     summary:
       'Fifth barn-store slice: `src/hooks/barnStore/useAlertDismissals.ts` now owns the three settings-only dismissal actions (permanent task-alert ignore, clearing one species overdue-alert group, dismissing a species memo alert). The sub-hook takes `enqueueStoreMutation`, `updateSettingsInternal`, `snapshotRef` and `notify`; the store keeps revisions, the outbox and the settings writer. The map merges are plain exported functions (`mergeIgnoredTaskIds`, `buildDismissedTaskGroupKeys`, `buildDismissedMemoAlertSignatures`) with a shared `normalizeAlertSpeciesKey`, so the persistence decisions are pinned by tests instead of hidden in callbacks: blank or empty-array signatures record nothing, other species are preserved, task ids dedupe against existing entries, and only the task-ignore and group-clear paths toast. Toast strings, silent writes, empty-input early returns and the no-snapshot guard are unchanged. `useBarnStore.ts` dropped from 9,391 to 9,347 lines and the 200-key contract snapshot is untouched.',
     files: [
-      'src/hooks/barnStore/useAlertDismissals.ts',
+      'src/hooks/workspaceStore/useAlertDismissals.ts',
       'src/hooks/__tests__/alertDismissals.test.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'docs/plans/handoff-modularity-reusability.yaml',
       'MODULES.md',
     ],
     invariants: [
       {
-        filePath: 'src/hooks/barnStore/useAlertDismissals.ts',
+        filePath: 'src/hooks/workspaceStore/useAlertDismissals.ts',
         requiredSubstrings: [
           'export function useAlertDismissals',
           'mergeIgnoredTaskIds',
@@ -1300,8 +1300,8 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'The three merges and the species-key normaliser are the only record of which dismissal survives and under which key; inlining them again would hide the rule inside a callback.',
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
-        requiredSubstrings: ["from './barnStore/useAlertDismissals'"],
+        filePath: 'src/hooks/useWorkspaceStore.ts',
+        requiredSubstrings: ["from './workspaceStore/useAlertDismissals'"],
         forbiddenSubstrings: ['const clearTaskAlertGroup = useCallback('],
         rationale:
           'Re-inlining a dismissal callback forks the map merge and silently changes when the alert returns.',
@@ -1330,15 +1330,15 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     summary:
       'Sixth barn-store slice: `src/hooks/barnStore/useCloudSyncActions.ts` owns the four cloud-sync controls — persist a settings patch, adopt a hand-entered access token, disconnect, and start the OAuth PKCE redirect. Each mirrors the client-state module result into React state, so the slice takes `setCloudSyncState` and `notify`; the client-state module is reached through `CLOUD_SYNC_CLIENT_PORT`, which tests replace with fakes and production leaves unset. Behaviour is unchanged: a rejected token keeps the previously persisted `enabled` flag, persists `provider` anyway and stays silent; an accepted one forces `enabled: true` and toasts the provider label; disconnect always toasts and clears either one provider or all of them; PKCE persists `provider`, `customOAuthClientId` and `enabled` before the redirect and lets a redirect failure reject to the caller. The store keeps the sync run, background schedule and busy flag. `useBarnStore.ts` dropped from 9,347 to 9,302 lines; the 200-key contract snapshot is untouched.',
     files: [
-      'src/hooks/barnStore/useCloudSyncActions.ts',
+      'src/hooks/workspaceStore/useCloudSyncActions.ts',
       'src/hooks/__tests__/cloudSyncActions.test.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'docs/plans/handoff-modularity-reusability.yaml',
       'MODULES.md',
     ],
     invariants: [
       {
-        filePath: 'src/hooks/barnStore/useCloudSyncActions.ts',
+        filePath: 'src/hooks/workspaceStore/useCloudSyncActions.ts',
         requiredSubstrings: [
           'export function useCloudSyncActions',
           'CLOUD_SYNC_CLIENT_PORT',
@@ -1349,8 +1349,8 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'The provider label and the injectable client port are what keep the four actions testable; recreating the label inline is how OneDrive and Drive toasts drift apart.',
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
-        requiredSubstrings: ["from './barnStore/useCloudSyncActions'"],
+        filePath: 'src/hooks/useWorkspaceStore.ts',
+        requiredSubstrings: ["from './workspaceStore/useCloudSyncActions'"],
         forbiddenSubstrings: ['const startCloudSyncPkce = useCallback('],
         rationale:
           'Re-inlining an auth control would split the settings write from the state mirror and can strand a token without an enabled provider.',
@@ -1382,15 +1382,15 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     summary:
       'Seventh barn-store slice: `src/hooks/barnStore/useOpfsVaultActions.ts` owns the four vault operations — save a manual snapshot, describe a backup by key or file name, download it, delete it, and restore it by key. The restore keeps the exact order that makes it safe to interrupt (safety snapshot → photo-cache clear → snapshot replace → sync-state clear → species reset → reload) and still runs inside `enqueueStoreMutation`; the wiped-recovery path calls the unqueued variant so it never waits on a lock it already holds. Save still mirrors to the native vault and still falls back to the rolling IndexedDB vault when OPFS is missing, with the same toasts. Storage primitives are an injectable `OPFS_VAULT_STORAGE_PORT`, so tests drive every branch without OPFS or IndexedDB. `useBarnStore.ts` dropped from 9,302 to 9,199 lines; the 200-key contract snapshot is untouched.',
     files: [
-      'src/hooks/barnStore/useOpfsVaultActions.ts',
+      'src/hooks/workspaceStore/useOpfsVaultActions.ts',
       'src/hooks/__tests__/opfsVaultActions.test.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'docs/plans/handoff-modularity-reusability.yaml',
       'MODULES.md',
     ],
     invariants: [
       {
-        filePath: 'src/hooks/barnStore/useOpfsVaultActions.ts',
+        filePath: 'src/hooks/workspaceStore/useOpfsVaultActions.ts',
         requiredSubstrings: [
           'export function useOpfsVaultActions',
           'OPFS_VAULT_STORAGE_PORT',
@@ -1401,8 +1401,8 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'The injected storage port is what lets the restore path be tested without a real OPFS; the unqueued restore is what keeps the wiped-recovery path from deadlocking on the mutation lock.',
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
-        requiredSubstrings: ["from './barnStore/useOpfsVaultActions'"],
+        filePath: 'src/hooks/useWorkspaceStore.ts',
+        requiredSubstrings: ["from './workspaceStore/useOpfsVaultActions'"],
         forbiddenSubstrings: ['const restoreOpfsVaultBackupInternal = useCallback('],
         rationale:
           'Re-inlining restore would separate the safety snapshot from the replace, which is the one ordering that prevents a failed restore from destroying the only copy of a barn.',
@@ -1434,15 +1434,15 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     summary:
       'Eighth barn-store slice: `src/hooks/barnStore/useSyncConflictDismissal.ts` owns dismissing a sync conflict — find it, mark a resolved copy, persist it, replace it in the React list — and exports the two pure helpers (`buildResolvedSyncConflict`, `markSyncConflictResolved`) that `resolveSyncConflict` now also uses instead of rebuilding the same `{ ...conflict, resolved: true }` mapping inline. Behaviour is unchanged: an unknown conflict id stays a silent no-op with no IndexedDB write, dismissal applies no delta operation and toasts nothing (the toast belongs to resolve), and a failed write propagates without touching the list. The store keeps `syncConflicts` state, `resolveSyncConflict` and the sync runs. `useBarnStore.ts` dropped from 9,199 to 9,195 lines; the 200-key contract snapshot is untouched.',
     files: [
-      'src/hooks/barnStore/useSyncConflictDismissal.ts',
+      'src/hooks/workspaceStore/useSyncConflictDismissal.ts',
       'src/hooks/__tests__/syncConflictDismissal.test.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'docs/plans/handoff-modularity-reusability.yaml',
       'MODULES.md',
     ],
     invariants: [
       {
-        filePath: 'src/hooks/barnStore/useSyncConflictDismissal.ts',
+        filePath: 'src/hooks/workspaceStore/useSyncConflictDismissal.ts',
         requiredSubstrings: [
           'export function useSyncConflictDismissal',
           'buildResolvedSyncConflict',
@@ -1452,8 +1452,8 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'Both cleared-conflict paths must build the same resolved record; a local `resolved: true` guess in either caller is how the list and IndexedDB drift apart.',
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
-        requiredSubstrings: ["from './barnStore/useSyncConflictDismissal'"],
+        filePath: 'src/hooks/useWorkspaceStore.ts',
+        requiredSubstrings: ["from './workspaceStore/useSyncConflictDismissal'"],
         forbiddenSubstrings: ['const dismissSyncConflict = useCallback('],
         rationale:
           'Dismissal is the quiet path: it must not grow a delta operation or a toast of its own, which is exactly what re-inlining it next to resolve invites.',
@@ -1485,13 +1485,13 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     summary:
       'Ninth barn-store slice: `src/hooks/barnStore/useSyncConflictResolution.ts` owns resolving a sync conflict — build the outbox operation for the chosen side, merge it into the snapshot and op log, reindex revisions, mark the conflict resolved, reload and toast. It runs inside `enqueueStoreMutation`, loads the op log only when it is not hydrated yet (and then deliberately leaves React state alone), and shares the resolved-marking helpers with dismissal. The pure sync engine is a port (`SYNC_RESOLUTION_ENGINE`), so tests assert the exact operation parameters without running a real merge. Behaviour is unchanged, including swallowing failures into `reportPersistenceFailure` and skipping unknown ids or an unloaded snapshot. The 200-key contract snapshot is untouched.',
     files: [
-      'src/hooks/barnStore/useSyncConflictResolution.ts',
+      'src/hooks/workspaceStore/useSyncConflictResolution.ts',
       'src/hooks/__tests__/syncConflictResolution.test.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
     ],
     invariants: [
       {
-        filePath: 'src/hooks/barnStore/useSyncConflictResolution.ts',
+        filePath: 'src/hooks/workspaceStore/useSyncConflictResolution.ts',
         requiredSubstrings: [
           'export function useSyncConflictResolution',
           'SYNC_RESOLUTION_ENGINE',
@@ -1501,8 +1501,8 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'The hydrated check is what stops resolution from replacing the in-memory op log with a stale reloaded one; removing it silently drops operations from the sync index.',
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
-        requiredSubstrings: ["from './barnStore/useSyncConflictResolution'"],
+        filePath: 'src/hooks/useWorkspaceStore.ts',
+        requiredSubstrings: ["from './workspaceStore/useSyncConflictResolution'"],
         forbiddenSubstrings: ['const resolveSyncConflict = useCallback('],
         rationale:
           'Resolution rewrites snapshot and op log together; re-inlining it invites a caller that does only one of the two.',
@@ -1534,13 +1534,13 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     summary:
       'Tenth barn-store slice: `src/hooks/barnStore/useRollingBackupActions.ts` owns restoring and deleting rolling IndexedDB snapshots. Restore keeps the safety order (safety snapshot → photo-cache clear → replace with bookkeeping stripped → sync/reminder clear → reload → toast) inside `enqueueStoreMutation`, and intentionally differs from the OPFS restore in one way: it does not switch the active species, because the rolling snapshot came from this same app instance and the current selection is still valid. Both restore paths now share `stripRestoredBackupBookkeeping`. Storage primitives are an injectable `ROLLING_BACKUP_STORAGE_PORT`. The 200-key contract snapshot is untouched.',
     files: [
-      'src/hooks/barnStore/useRollingBackupActions.ts',
+      'src/hooks/workspaceStore/useRollingBackupActions.ts',
       'src/hooks/__tests__/rollingBackupActions.test.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
     ],
     invariants: [
       {
-        filePath: 'src/hooks/barnStore/useRollingBackupActions.ts',
+        filePath: 'src/hooks/workspaceStore/useRollingBackupActions.ts',
         requiredSubstrings: [
           'export function useRollingBackupActions',
           'ROLLING_BACKUP_STORAGE_PORT',
@@ -1550,8 +1550,8 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'Both restore paths must strip `lastBackupMeta` and the reminder snooze; a local copy of that cleaning step is how a restored backup immediately triggers “backup overdue” again.',
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
-        requiredSubstrings: ["from './barnStore/useRollingBackupActions'"],
+        filePath: 'src/hooks/useWorkspaceStore.ts',
+        requiredSubstrings: ["from './workspaceStore/useRollingBackupActions'"],
         forbiddenSubstrings: ['const restoreRollingBackupByKey = useCallback('],
         rationale:
           'Re-inlining the rolling restore would let it drift from the OPFS ordering, which is the pair users rely on when one storage backend fails.',
@@ -1583,13 +1583,13 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     summary:
       'Eleventh and final planned barn-store slice: `src/hooks/barnStore/useOpfsArchiveOffload.ts` owns moving animals out of the active database into a zipped OPFS archive bundle: read the adapter snapshot (never React state, so a post-save offload cannot archive a stale barn), hydrate photos, build the bundle, save it, replace the snapshot with the stubs-only one, clear photo cache, drop selections pointing at animals that left, reload and toast. Empty selections, unsupported OPFS, nothing-eligible and build failures all keep their original silent-or-toast behaviour. `backupVault` stays a dynamic import so its chunk is unchanged; tests inject the builder instead of running the ZIP pipeline. The unqueued variant is exposed for callers that already hold `enqueueStoreMutation`. `useBarnStore.ts` dropped from 9,130 to 9,075 lines; the 200-key contract snapshot is untouched.',
     files: [
-      'src/hooks/barnStore/useOpfsArchiveOffload.ts',
+      'src/hooks/workspaceStore/useOpfsArchiveOffload.ts',
       'src/hooks/__tests__/opfsArchiveOffload.test.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
     ],
     invariants: [
       {
-        filePath: 'src/hooks/barnStore/useOpfsArchiveOffload.ts',
+        filePath: 'src/hooks/workspaceStore/useOpfsArchiveOffload.ts',
         requiredSubstrings: [
           'export function useOpfsArchiveOffload',
           'OPFS_ARCHIVE_STORAGE_PORT',
@@ -1599,8 +1599,8 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'The lazy bundle builder keeps `backupVault` and its ZIP code out of the main chunk; a static import here would silently undo that split.',
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
-        requiredSubstrings: ["from './barnStore/useOpfsArchiveOffload'"],
+        filePath: 'src/hooks/useWorkspaceStore.ts',
+        requiredSubstrings: ["from './workspaceStore/useOpfsArchiveOffload'"],
         forbiddenSubstrings: ['const offloadAnimalsToOpfsArchiveInternal = useCallback('],
         rationale:
           'Offload deletes live animals; re-inlining it next to snapshot state invites reading React state instead of the adapter and archiving the wrong barn.',
@@ -1630,19 +1630,19 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'Let a screen import only the part of the store it needs, without changing the flat return object that the 200-key contract pins.',
     summary:
-      'Adds `src/hooks/barnStore/storeFacades.ts`: nine `Pick<BarnStore, ...>` facades (shell, animal, photo, backup, sync, species, calendar, husbandry, data) plus identity selectors, so consumers can name the slice they use and a domain-crossing call becomes visible in review. Nothing is added to the store object: the runtime surface, key order and `storeContract.keys.json` are unchanged. `BarnStoreFacadeCoverage` is a compile-time `AssertNever<Exclude<keyof BarnStore, BarnStoreFacadeKeys>>`, so a new store key that no facade claims fails the typecheck instead of drifting. Typecheck and the 3-test contract gate pass unchanged.',
+      'Adds `src/hooks/barnStore/storeFacades.ts`: nine `Pick<BarnStore, ...>` facades (shell, animal, photo, backup, sync, species, calendar, husbandry, data) plus identity selectors, so consumers can name the slice they use and a domain-crossing call becomes visible in review. Nothing is added to the store object: the runtime surface, key order and `storeContract.keys.json` are unchanged. `WorkspaceStoreFacadeCoverage` is a compile-time `AssertNever<Exclude<keyof BarnStore, WorkspaceStoreFacadeKeys>>`, so a new store key that no facade claims fails the typecheck instead of drifting. Typecheck and the 3-test contract gate pass unchanged.',
     files: [
-      'src/hooks/barnStore/storeFacades.ts',
+      'src/hooks/workspaceStore/storeFacades.ts',
       'src/hooks/__tests__/storeContract.keys.json',
     ],
     invariants: [
       {
-        filePath: 'src/hooks/barnStore/storeFacades.ts',
+        filePath: 'src/hooks/workspaceStore/storeFacades.ts',
         requiredSubstrings: [
-          'export type BarnStoreFacadeCoverage',
-          'BarnStoreUnfacetedKeys',
+          'export type WorkspaceStoreFacadeCoverage',
+          'WorkspaceStoreUnfacetedKeys',
           'selectAnimalFacade',
-          'export type BarnStoreBackupFacade',
+          'export type WorkspaceStoreBackupFacade',
         ],
         rationale:
           'The coverage assertion is the whole point: without it the facades silently fall behind the store and stop describing the surface.',
@@ -1670,13 +1670,13 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     summary:
       'Extracts `saveAnimal`, `archiveAnimals`, `deleteAnimalsBatch` and `deleteAnimal` into `src/hooks/barnStore/useAnimalsCrud.ts` (~348 lines out of the store). Behaviour is unchanged: saves still reconcile carriers, parse genotypes lazily, merge concurrent edits and refuse with `ConcurrentEditConflictError`; archives still auto-offload retired stock when OPFS is available; deletes still write a safety snapshot first, unlink offspring sire/dam references before removing rows, forget cached photos, clear stale selections and emit a `__delete__` outbox operation per animal. The store passes a stable adapter facade memoised once, so the returned callbacks keep their identity across renders. `useBarnStore.ts` 9,075 → 8,727 lines; 12 new unit tests; the 200-key contract snapshot is untouched.',
     files: [
-      'src/hooks/barnStore/useAnimalsCrud.ts',
+      'src/hooks/workspaceStore/useAnimalsCrud.ts',
       'src/hooks/__tests__/animalsCrud.test.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
     ],
     invariants: [
       {
-        filePath: 'src/hooks/barnStore/useAnimalsCrud.ts',
+        filePath: 'src/hooks/workspaceStore/useAnimalsCrud.ts',
         requiredSubstrings: [
           'export function useAnimalsCrud',
           'saveAnimalAction',
@@ -1687,8 +1687,8 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'A concurrent edit must keep rejecting the save rather than silently overwrite a remote change; that check lives in the save action and nowhere else.',
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
-        requiredSubstrings: ["from './barnStore/useAnimalsCrud'"],
+        filePath: 'src/hooks/useWorkspaceStore.ts',
+        requiredSubstrings: ["from './workspaceStore/useAnimalsCrud'"],
         forbiddenSubstrings: ['const saveAnimal = useCallback('],
         rationale:
           'Re-inlining save would separate the `_rev` bump from the outbox diff, which is how rows and sync operations drift apart.',
@@ -1720,15 +1720,15 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     summary:
       'Adds `src/hooks/barnStore/restoreOrchestrator.ts` and points both the OPFS vault and rolling IndexedDB restores at it. The orchestrator owns the order once — load and refuse, safety snapshot (skipped after a wiped recovery or with an empty barn), photo-cache clear, replace with backup bookkeeping stripped, sync-state clear, recovery-context clear, source hook, verification, reload, toast. It also adds the step every path lacked: after the replace it re-reads the committed snapshot and compares animal and photo counts with the file; on a mismatch it puts the safety snapshot back, toasts what was expected versus found, and fails the restore instead of leaving a half-loaded barn. `stripRestoredBackupBookkeeping` now lives with the orchestrator, so the two slices no longer import each other. Recorded as ADR `docs/decisions/0001-destructive-restore.md`; 9 orchestrator tests cover ordering, both safety-snapshot skips, verification match, rollback and write failure.',
     files: [
-      'src/hooks/barnStore/restoreOrchestrator.ts',
+      'src/hooks/workspaceStore/restoreOrchestrator.ts',
       'src/hooks/__tests__/restoreOrchestrator.test.ts',
-      'src/hooks/barnStore/useOpfsVaultActions.ts',
-      'src/hooks/barnStore/useRollingBackupActions.ts',
+      'src/hooks/workspaceStore/useOpfsVaultActions.ts',
+      'src/hooks/workspaceStore/useRollingBackupActions.ts',
       'docs/decisions/0001-destructive-restore.md',
     ],
     invariants: [
       {
-        filePath: 'src/hooks/barnStore/restoreOrchestrator.ts',
+        filePath: 'src/hooks/workspaceStore/restoreOrchestrator.ts',
         requiredSubstrings: [
           'export async function runDestructiveRestore',
           'verifyRowCounts',
@@ -1738,7 +1738,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'Verification without a rollback is worse than none: it detects a bad restore and still leaves the user with it.',
       },
       {
-        filePath: 'src/hooks/barnStore/useOpfsVaultActions.ts',
+        filePath: 'src/hooks/workspaceStore/useOpfsVaultActions.ts',
         requiredSubstrings: ['runDestructiveRestore'],
         forbiddenSubstrings: ['const cleanedVaultSnap'],
         rationale:
@@ -1853,13 +1853,13 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     summary:
       'Milestone 1 continuation: `src/hooks/barnStore/usePhotoMutations.ts` now owns adding optimized photos, changing the primary cover, retitling and deleting. Behaviour is unchanged — appends after existing `sortOrder`, only the first photo becomes primary when none exists, every sibling gets a `_rev` bump when the cover changes, sync operations are metadata-only (`stripPhotoBlobsForSync`, `ignoreFields` on `dataUrl`/`thumbnailDataUrl`), and deleting the primary promotes the next sibling by sort order. Captions stay silent on success; deleting toasts `Photo removed.`. The store passes a memoised adapter facade, so the callbacks keep their identity across renders. `useBarnStore.ts` 8,731 → 8,531 lines; 11 new unit tests; the 200-key contract snapshot is untouched.',
     files: [
-      'src/hooks/barnStore/usePhotoMutations.ts',
+      'src/hooks/workspaceStore/usePhotoMutations.ts',
       'src/hooks/__tests__/photoMutations.test.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
     ],
     invariants: [
       {
-        filePath: 'src/hooks/barnStore/usePhotoMutations.ts',
+        filePath: 'src/hooks/workspaceStore/usePhotoMutations.ts',
         requiredSubstrings: [
           'export function usePhotoMutations',
           'stripPhotoBlobsForSync',
@@ -1869,8 +1869,8 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'Photo binaries must never enter the sync log, and the primary rule must stay one-per-animal — both are silent corruption when they drift.',
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
-        requiredSubstrings: ["from './barnStore/usePhotoMutations'"],
+        filePath: 'src/hooks/useWorkspaceStore.ts',
+        requiredSubstrings: ["from './workspaceStore/usePhotoMutations'"],
         forbiddenSubstrings: ['const deleteAnimalPhoto = useCallback('],
         rationale:
           'Re-inlining delete would separate the primary-promotion step from the delete, leaving an animal with no cover photo.',
@@ -1901,13 +1901,13 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     summary:
       'Milestone 1 continued: `src/hooks/barnStore/useBreeding.ts` owns log, outcome, recalculation, chore check-off and delete. `BreedingTaskCheckoffAction` moved with them and is re-exported from the store, so callers are unchanged. The date coupling now lives in one module: logging cascades chores from the gestation profile, marking Missed clears pending cleanup chores, recording a birth shifts post-birth chores to the actual date (excluding the chore just completed), and deleting removes the linked chores in the same operation batch. The store passes a memoised adapter facade plus the calendar/online probes. `useBarnStore.ts` 8,531 → 7,718 lines; 13 new unit tests; 200-key contract snapshot untouched.',
     files: [
-      'src/hooks/barnStore/useBreeding.ts',
+      'src/hooks/workspaceStore/useBreeding.ts',
       'src/hooks/__tests__/breeding.test.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
     ],
     invariants: [
       {
-        filePath: 'src/hooks/barnStore/useBreeding.ts',
+        filePath: 'src/hooks/workspaceStore/useBreeding.ts',
         requiredSubstrings: [
           'export function useBreeding',
           'getPendingBreedingCleanupTasks',
@@ -1917,8 +1917,8 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'A breeding write that forgets to clear or shift its chores leaves the barn showing work for a litter that will never arrive.',
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
-        requiredSubstrings: ["from './barnStore/useBreeding'"],
+        filePath: 'src/hooks/useWorkspaceStore.ts',
+        requiredSubstrings: ["from './workspaceStore/useBreeding'"],
         forbiddenSubstrings: ['const logBreedingWithCascade = useCallback('],
         rationale:
           'Re-inlining any one breeding callback would split the date coupling that this module exists to hold together.',
@@ -1949,12 +1949,12 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     summary:
       'Milestone 1 complete: `src/hooks/barnStore/storePorts.ts` builds the shared deps bundle for the extracted slices — serial write queue that survives a rejected mutation, per-entity revision allocation that never goes backwards even when handed a stale rev, the persisted logical sync counter, a caller-owned snapshot ref and no-op defaults for the UI-only callbacks. Together with the exported action functions this makes the store logic reusable outside React.',
     files: [
-      'src/hooks/barnStore/storePorts.ts',
+      'src/hooks/workspaceStore/storePorts.ts',
       'src/hooks/__tests__/storePorts.test.ts',
     ],
     invariants: [
       {
-        filePath: 'src/hooks/barnStore/storePorts.ts',
+        filePath: 'src/hooks/workspaceStore/storePorts.ts',
         requiredSubstrings: [
           'export function createStorePorts',
           'bumpRecordRevision',
@@ -2026,7 +2026,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'Milestone 3, first half: `src/domain/syncRetention.ts` decides what a bounded outbox keeps, and the store applies it in `replaceSyncOperationsWithRetention` on every full rewrite — the path all merges and conflict resolutions already go through. Retention stays out of the storage layer deliberately: importing the policy there pulled the domain module into the storage chunk and created a new chunk cycle. The policy is age-first and conservative: an operation is only expired once it is older than the retention window (120 days) because peers have had many chances to pull it, the hard ceiling (20,000) is a pathological-growth backstop that drops only the oldest, ordering is timestamp-then-logical-counter so a clock tie cannot invert age, and an unparseable timestamp is treated as recent rather than ancient. The common case — a log inside both limits — returns the operations untouched, so ordering cannot be perturbed. Pruning is reported as a storage diagnostic event rather than happening silently.',
     files: [
       'src/domain/syncRetention.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'EXTRACTION_INVENTORY.md',
       'src/hooks/__tests__/syncRetention.test.ts',
     ],
@@ -2041,7 +2041,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'Retention is a policy decision, not a storage detail; it has to stay a pure, testable function.',
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
+        filePath: 'src/hooks/useWorkspaceStore.ts',
         requiredSubstrings: ['planSyncOperationRetention', 'replaceSyncOperationsWithRetention'],
         rationale:
           'Without the prune on the rewrite path the outbox silently returns to unbounded growth, which is exactly the regression this entry exists to prevent — and the policy must stay in the store, not the storage chunk.',
@@ -2063,12 +2063,12 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     summary:
       'Milestone 3, second half: `resolveAllSyncConflictsAction` builds one operation per open conflict, merges them together, writes the snapshot and op log once, then marks each conflict resolved. Returns how many were resolved; `resolveSyncConflict` keeps its per-item path. The slice still returns only `resolveSyncConflict` to the store, so the 200-key contract is untouched, and the batched action sits on the same deps seam (`engine`, hydrated-ref fast path) as the single resolver. Four tests cover the single merge, the chosen side, the nothing-open case and a failed merge.',
     files: [
-      'src/hooks/barnStore/useSyncConflictResolution.ts',
+      'src/hooks/workspaceStore/useSyncConflictResolution.ts',
       'src/hooks/__tests__/syncConflictBulkResolve.test.ts',
     ],
     invariants: [
       {
-        filePath: 'src/hooks/barnStore/useSyncConflictResolution.ts',
+        filePath: 'src/hooks/workspaceStore/useSyncConflictResolution.ts',
         requiredSubstrings: [
           'export async function resolveAllSyncConflictsAction',
           'resolve all sync conflicts',
@@ -2128,7 +2128,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'The Field Collision Review Log header now carries **Keep all applied** and **Use all alternate** whenever more than one conflict is open. They share the row lock under a dedicated key (never a real conflict id), so a bulk run and a row click cannot overlap. The first attempt added a 201st store key and wired it through `src/App.tsx`, and the boot-entry checksum gate rejected the edit — `App.tsx` is checksum-locked, correctly. Instead the existing `resolveSyncConflict` now accepts either one id or a list: a list routes to the batched merge, so the key set stays at 200, no facade claim was needed, and no locked file was touched. The changelog records the widened signature anyway.',
     files: [
       'src/components/ImportExportHubScreen.tsx',
-      'src/hooks/barnStore/useSyncConflictResolution.ts',
+      'src/hooks/workspaceStore/useSyncConflictResolution.ts',
       'docs/contracts/barn-store-contract.md',
     ],
     invariants: [
@@ -2139,7 +2139,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'The bulk resolver is worthless if no control reaches it, and an unlocked bulk run can interleave with a row click.',
       },
       {
-        filePath: 'src/hooks/barnStore/useSyncConflictResolution.ts',
+        filePath: 'src/hooks/workspaceStore/useSyncConflictResolution.ts',
         requiredSubstrings: ['typeof conflictId !== \'string\'', 'resolveAllSyncConflictsAction'],
         rationale:
           'The list form is the only route to the single-merge path; without it the bulk buttons silently fall back to one merge per conflict.',
@@ -2226,12 +2226,12 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'Milestone 5, third item: `src/utils/perfTiming.ts` provides a bounded recorder that times an async operation, records whether it resolves or rejects, rounds to hundredths and never throws into the caller. `runDestructiveRestore` is wrapped in `restore:destructive`, so every OPFS, rolling and archive restore lands a comparable duration in the process-wide `appPerfTimings` ring without touching the restore logic itself.',
     files: [
       'src/utils/perfTiming.ts',
-      'src/hooks/barnStore/restoreOrchestrator.ts',
+      'src/hooks/workspaceStore/restoreOrchestrator.ts',
       'src/utils/__tests__/perfTiming.test.ts',
     ],
     invariants: [
       {
-        filePath: 'src/hooks/barnStore/restoreOrchestrator.ts',
+        filePath: 'src/hooks/workspaceStore/restoreOrchestrator.ts',
         requiredSubstrings: ["appPerfTimings.time('restore:destructive'"],
         rationale:
           'Instrumentation that is not on the shared restore path measures nothing, because every restore goes through this function.',
@@ -2261,7 +2261,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     files: [
       'src/domain/syncConflictExpiry.ts',
       'src/storage/localSyncChannels.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'src/domain/__tests__/syncConflictExpiry.test.ts',
       'EXTRACTION_INVENTORY.md',
     ],
@@ -2276,7 +2276,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'The resolved check is the safety property: expiring an open conflict destroys an undecided choice.',
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
+        filePath: 'src/hooks/useWorkspaceStore.ts',
         requiredSubstrings: ['planSyncConflictRetention', 'deleteSyncConflictsFromIdb'],
         rationale:
           'A planner nobody calls leaves the log growing forever — the state this entry replaces.',
@@ -2448,7 +2448,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     summary:
       'First slice of the milestone 5 context split: `hooks/barnStore/syncConflictSlice.tsx` now carries `syncConflicts`, its two actions and a memoised `openConflicts` list on their own context, and `SyncConflictSliceProvider` wraps the hub in `App.tsx`. The hub no longer declares `syncConflicts`, `onResolveSyncConflict` or `onDismissSyncConflict`; it reads the slice, which also means the open list keeps one identity per conflict-array change instead of one per render. `useBarnStore` still returns the same keys, so the contract snapshot is untouched. `selectOpenConflicts` is pure and unit-tested.',
     files: [
-      'src/hooks/barnStore/syncConflictSlice.tsx',
+      'src/hooks/workspaceStore/syncConflictSlice.tsx',
       'src/hooks/__tests__/syncConflictSlice.test.ts',
       'src/components/ImportExportHubScreen.tsx',
       'src/App.tsx',
@@ -2456,7 +2456,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
     invariants: [
       {
-        filePath: 'src/hooks/barnStore/syncConflictSlice.tsx',
+        filePath: 'src/hooks/workspaceStore/syncConflictSlice.tsx',
         requiredSubstrings: [
           'selectOpenConflicts',
           'SyncConflictSliceProvider',
@@ -2559,14 +2559,14 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     summary:
       'Second slice of the milestone 5 split: `hooks/barnStore/vaultSlice.tsx` carries the vault collections, the five vault actions and memoised counts, and `VaultSliceProvider` wraps the hub inside the conflict provider. The hub no longer declares `opfsSupported`, `opfsVaultBackups`, `rollingBackups`, `archivedHerdBundles`, `onSaveManualOpfsVaultBackup`, `onCreateVerifiedPreUpgradeBackup`, `onRestoreOpfsVaultBackup`, `onDeleteOpfsVaultBackup` or `onRestoreRollingBackup`; it reads them from `useVaultSlice()`, which throws outside the provider. `useBarnStore` still returns all 200 keys, so the contract snapshot is untouched.',
     files: [
-      'src/hooks/barnStore/vaultSlice.tsx',
+      'src/hooks/workspaceStore/vaultSlice.tsx',
       'src/components/ImportExportHubScreen.tsx',
       'src/App.tsx',
       'src/domain/improvementRegistry.ts',
     ],
     invariants: [
       {
-        filePath: 'src/hooks/barnStore/vaultSlice.tsx',
+        filePath: 'src/hooks/workspaceStore/vaultSlice.tsx',
         requiredSubstrings: ['VaultSliceProvider', 'useVaultSlice', 'vaultBackupCount'],
         rationale:
           'The slice is the only place the vault counts are derived; losing it hands the panels back their per-render filtering.',
@@ -2598,7 +2598,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     summary:
       'Third slice of the milestone 5 split: `hooks/barnStore/syncStateSlice.tsx` carries `backupStatus`, `syncOperations`, `backupSyncStatus`, `pruneSyncWarning`, `storageStatus`, `cloudSyncState`, `cloudSyncBusy`, their twelve backup-sync/cloud-sync actions and a memoised `pendingOperationCount`, and `SyncStateSliceProvider` wraps the hub inside the vault provider. The hub no longer declares any of those nineteen props; it reads them from `useSyncStateSlice()`, which throws outside the provider. `useBarnStore` still returns all 200 keys, so the contract snapshot is untouched. `selectPendingOperationCount` is pure and unit-tested.',
     files: [
-      'src/hooks/barnStore/syncStateSlice.tsx',
+      'src/hooks/workspaceStore/syncStateSlice.tsx',
       'src/hooks/__tests__/syncStateSlice.test.ts',
       'src/components/ImportExportHubScreen.tsx',
       'src/App.tsx',
@@ -2606,7 +2606,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
     invariants: [
       {
-        filePath: 'src/hooks/barnStore/syncStateSlice.tsx',
+        filePath: 'src/hooks/workspaceStore/syncStateSlice.tsx',
         requiredSubstrings: ['SyncStateSliceProvider', 'useSyncStateSlice', 'pendingOperationCount'],
         rationale:
           'The slice is the only place the outbox count is derived; losing it hands the sync panel back its per-render length.',
@@ -2638,13 +2638,13 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     summary:
       'Final milestone 5 item: `hooks/barnStore/speciesSelectors.ts` owns the twenty per-collection species selectors that used to be inline in `baseSpeciesData`, plus the photo index. Each is memoised by `memoizeByCollectionRev` on `collectionRevKey`, an FNV-1a signature over every row\'s `id`/`_rev`, so a write to one collection no longer re-filters or re-sorts the other nineteen, and an unchanged collection keeps the array identity the downstream memos compare. The cache is bounded at 64 entries; `resetSpeciesSelectorCache` clears it for tests. Sorting, filtering, task archived-animal exclusion and photo ordering are unchanged, and `useBarnStore` still returns all 200 keys.',
     files: [
-      'src/hooks/barnStore/speciesSelectors.ts',
+      'src/hooks/workspaceStore/speciesSelectors.ts',
       'src/hooks/__tests__/speciesSelectors.test.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
     ],
     invariants: [
       {
-        filePath: 'src/hooks/barnStore/speciesSelectors.ts',
+        filePath: 'src/hooks/workspaceStore/speciesSelectors.ts',
         requiredSubstrings: [
           'collectionRevKey',
           'memoizeByCollectionRev',
@@ -2655,7 +2655,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'The rev signature is what makes reuse safe; losing it either drops the memo or serves stale rows.',
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
+        filePath: 'src/hooks/useWorkspaceStore.ts',
         requiredSubstrings: ['selectSpeciesAnimals', 'selectSpeciesPhotoIndex'],
         forbiddenSubstrings: ['const animals = snapshot.animals'],
         rationale:
@@ -2681,27 +2681,27 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     summary:
       'Every selector cache key is now scoped to a dataset generation. `invalidateSpeciesSelectorCache()` bumps the generation and clears the cache, and it is called by `runDestructiveRestore` after the replace (and after a rollback replace) plus at every wholesale dataset entry point in the store: JSON backup import, archive import, delta import, archived-herd restore, platform import and SQLite import. Ordinary writes keep reusing the cache, because they do not replace the dataset. Three selector tests document the collision and prove the flush, and `restoreOrchestrator.test.ts` proves the restore path itself flushes before the replacement is observable.',
     files: [
-      'src/hooks/barnStore/speciesSelectors.ts',
-      'src/hooks/barnStore/restoreOrchestrator.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/workspaceStore/speciesSelectors.ts',
+      'src/hooks/workspaceStore/restoreOrchestrator.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'src/hooks/__tests__/speciesSelectors.test.ts',
       'src/hooks/__tests__/restoreOrchestrator.test.ts',
     ],
     invariants: [
       {
-        filePath: 'src/hooks/barnStore/speciesSelectors.ts',
+        filePath: 'src/hooks/workspaceStore/speciesSelectors.ts',
         requiredSubstrings: ['invalidateSpeciesSelectorCache', 'datasetEpoch'],
         rationale:
           'The generation is the only guard between a restore and a stale list; losing it silently reintroduces the hazard.',
       },
       {
-        filePath: 'src/hooks/barnStore/restoreOrchestrator.ts',
+        filePath: 'src/hooks/workspaceStore/restoreOrchestrator.ts',
         requiredSubstrings: ['invalidateSpeciesSelectorCache'],
         rationale:
           'All restores share this path, so the flush belongs here rather than in each caller.',
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
+        filePath: 'src/hooks/useWorkspaceStore.ts',
         requiredSubstrings: ['invalidateSpeciesSelectorCache'],
         rationale:
           'Imports bypass the restore orchestrator and need their own flush.',
@@ -2726,14 +2726,14 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     summary:
       'Milestone 7 starts with `hooks/__tests__/barnStoreIntegration.test.tsx`, a jsdom render-level harness driving `useBarnStore` through `renderHook`, and `hooks/__tests__/support/memoryStorageAdapter.ts`, a typed in-memory `StorageAdapter` that upserts and deletes by method name, cascades animal deletes to photos and care logs, and returns a deep copy per `loadSnapshot` so the hook sees the browser\'s new-object-per-reload shape. All four loops are covered: a save through the store appearing in the derived species list, a JSON replace import serving the restored rows for the same ids and revisions (the IMP-126 guard, proven through the store rather than the selector alone), an OPFS archive offload that writes the bundle and reloads the stub-only barn, and a peer field collision that is logged then resolved through the store. The shared in-memory OPFS tree moved to `storage/__tests__/support/inMemoryOpfs.ts` so the storage tests and the harness use one mock. `jsdom`, `@testing-library/react`, its `@testing-library/dom` peer and `fake-indexeddb` are dev dependencies.',
     files: [
-      'src/hooks/__tests__/barnStoreIntegration.test.tsx',
+      'src/hooks/__tests__/workspaceStoreIntegration.test.tsx',
       'src/hooks/__tests__/support/memoryStorageAdapter.ts',
       'src/storage/__tests__/support/inMemoryOpfs.ts',
       'package.json',
     ],
     invariants: [
       {
-        filePath: 'src/hooks/__tests__/barnStoreIntegration.test.tsx',
+        filePath: 'src/hooks/__tests__/workspaceStoreIntegration.test.tsx',
         requiredSubstrings: ['@vitest-environment jsdom', 'renderHook', 'importJsonBackup'],
         rationale:
           'Without the jsdom environment or a real render the file silently degrades to the same unit-level coverage it replaces.',
@@ -2766,9 +2766,9 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     files: [
       'src/domain/snapshotChecksum.ts',
       'src/domain/__tests__/snapshotChecksum.test.ts',
-      'src/hooks/barnStore/restoreOrchestrator.ts',
-      'src/hooks/barnStore/useOpfsVaultActions.ts',
-      'src/hooks/barnStore/useRollingBackupActions.ts',
+      'src/hooks/workspaceStore/restoreOrchestrator.ts',
+      'src/hooks/workspaceStore/useOpfsVaultActions.ts',
+      'src/hooks/workspaceStore/useRollingBackupActions.ts',
       'src/hooks/__tests__/restoreOrchestrator.test.ts',
     ],
     invariants: [
@@ -2779,13 +2779,13 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'Volatile payload exclusion is what keeps checksum verification from failing every real restore.',
       },
       {
-        filePath: 'src/hooks/barnStore/restoreOrchestrator.ts',
+        filePath: 'src/hooks/workspaceStore/restoreOrchestrator.ts',
         requiredSubstrings: ['verifyChecksum', 'computeSnapshotChecksum', 'Restore checksum verification failed'],
         rationale:
           'A restore path without the checksum gate only proves the row count survived.',
       },
       {
-        filePath: 'src/hooks/barnStore/useOpfsVaultActions.ts',
+        filePath: 'src/hooks/workspaceStore/useOpfsVaultActions.ts',
         requiredSubstrings: ['verifyChecksum: true'],
         rationale:
           'Every restore plan must opt into the checksum check, or the default leaves it off.',
@@ -2908,16 +2908,16 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'src/engine/README.md',
       'src/features/README.md',
       'src/storage/README.md',
-      'src/hooks/barnStore/README.md',
+      'src/hooks/workspaceStore/README.md',
       'src/domain/improvements/README.md',
       'src/domain/improvements/registry-part-01.ts',
       'src/domain/improvements/registry-part-02.ts',
       'src/domain/improvements/registry-part-03.ts',
       'src/domain/improvements/registry-part-04.ts',
       'src/domain/improvements/registry-part-05.ts',
-      'src/hooks/barnStore/restoreOrchestrator.ts',
-      'src/hooks/barnStore/speciesSelectors.ts',
-      'src/hooks/barnStore/storePorts.ts',
+      'src/hooks/workspaceStore/restoreOrchestrator.ts',
+      'src/hooks/workspaceStore/speciesSelectors.ts',
+      'src/hooks/workspaceStore/storePorts.ts',
       'src/domain/models.ts',
       'src/domain/inputSanitization.ts',
       'src/domain/syncAndExports.ts',
@@ -2952,7 +2952,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'docs/README.md',
-        requiredSubstrings: ['store-contract.md', 'src/hooks/barnStore/README.md', 'regen:ledgers'],
+        requiredSubstrings: ['store-contract.md', 'src/hooks/workspaceStore/README.md', 'regen:ledgers'],
         rationale:
           'The index is only useful if it reaches the contract, the module maps and the generated-file rule.',
       },
@@ -2963,7 +2963,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'The build-dependent gates and the one writing command are exactly the ones people forget.',
       },
       {
-        filePath: 'src/hooks/barnStore/README.md',
+        filePath: 'src/hooks/workspaceStore/README.md',
         requiredSubstrings: ['runDestructiveRestore', 'invalidateSpeciesSelectorCache', 'verify:contract'],
         rationale:
           'The two rules that cause data loss when forgotten, plus the gate that guards the key surface.',
@@ -3281,11 +3281,11 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     summary:
       'Adds `src/hooks/barnStore/entityCrudController.ts` (`saveEntityRecord` / `deleteEntityRecord` over one `EntityCrudPorts` bundle: serial queue, revision allocation, field-level outbox diff with `ignoreFields` and create-only `outboxRow`, reload, toast, failure report) and `src/hooks/barnStore/backupImportController.ts` (`installImportedSnapshot` owning the shared replace/merge order: safety snapshot, photo-cache purge, conflict attention flags and alert, stripped backup bookkeeping, sync-state and recovery-context reset, reload). Cages, ledger entries, processing logs, youth project books, client contacts, waitlist entries, feed batches, wool harvests, mileage logs, journal entries and judge clubs/assignments/expenses now delegate to the CRUD controller; both imports delegate to the installer. `useBarnStore.ts` drops 7,676 → 6,986 lines with the 200-key contract snapshot unchanged, plus 16 new tests (`entityCrudController.test.ts`, `backupImportController.test.ts`). Collections with cross-entity effects (show legs, feed-batch allocations, reservation occupancy) and the ~40 hand-wired sub-hook ports stay in the store for the next slice.',
     files: [
-      'src/hooks/barnStore/entityCrudController.ts',
-      'src/hooks/barnStore/backupImportController.ts',
+      'src/hooks/workspaceStore/entityCrudController.ts',
+      'src/hooks/workspaceStore/backupImportController.ts',
       'src/hooks/__tests__/entityCrudController.test.ts',
       'src/hooks/__tests__/backupImportController.test.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'IMPROVEMENTS.md',
       'MODULES.md',
       'docs/plans/handoff-modularity-reusability.yaml',
@@ -3293,19 +3293,19 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
     invariants: [
       {
-        filePath: 'src/hooks/barnStore/entityCrudController.ts',
+        filePath: 'src/hooks/workspaceStore/entityCrudController.ts',
         requiredSubstrings: ['saveEntityRecord', 'deleteEntityRecord', '__delete__'],
         rationale:
           'Every flat collection must write through this one path; a collection that hand-rolls its own queue/revision/outbox order is how the copies drifted apart.',
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
+        filePath: 'src/hooks/useWorkspaceStore.ts',
         requiredSubstrings: ['saveEntityRecord', 'deleteEntityRecord', 'installImportedSnapshot'],
         rationale:
           'The store must keep delegating to the controllers rather than re-growing inline CRUD bodies or a second import install order.',
       },
       {
-        filePath: 'src/hooks/barnStore/backupImportController.ts',
+        filePath: 'src/hooks/workspaceStore/backupImportController.ts',
         requiredSubstrings: ['installImportedSnapshot', 'stripRestoredBackupBookkeeping', 'clearLocalSyncAndBackupReminderState'],
         rationale:
           'A destructive replace must always take the safety snapshot, strip backup bookkeeping and reset sync state; that order only stays correct while there is one implementation of it.',
@@ -3330,11 +3330,11 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     summary:
       'Extends `entityCrudController` with a `cascade` hook (related rows written before the outbox flush, sharing the primary row timestamp and operations batch), an `afterSave` hook whose text is appended to the toast, and an `onAborted` hook for builders that reject a draft; delete specs gain `cascade` and an optional `message`. Shows now delegate their leg-counter cascade, feed batches their linked-allocation cascade, feed allocations their batch/cage stock cascade, reservations their waitlist status cascade and tasks their calendar-export side effect, all through the one controller. Adds `src/hooks/barnStore/slicePorts.ts` (`SliceCorePorts`, `SLICE_CORE_PORT_KEYS`, `createSliceCorePorts`) and spreads one memoised `sliceCorePorts` bundle into all nine slices, so a shared capability is wired once; `slicePorts.test.ts` proves at compile time that every slice\'s declared core capabilities are satisfied by the bundle. `useBarnStore.ts` drops 6,986 → 6,743 lines (7,676 at the start of this phase) with the 200-key contract snapshot unchanged.',
     files: [
-      'src/hooks/barnStore/entityCrudController.ts',
-      'src/hooks/barnStore/slicePorts.ts',
+      'src/hooks/workspaceStore/entityCrudController.ts',
+      'src/hooks/workspaceStore/slicePorts.ts',
       'src/hooks/__tests__/slicePorts.test.ts',
       'src/hooks/__tests__/entityCrudController.test.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'IMPROVEMENTS.md',
       'MODULES.md',
       'docs/plans/handoff-modularity-reusability.yaml',
@@ -3342,19 +3342,19 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
     invariants: [
       {
-        filePath: 'src/hooks/barnStore/slicePorts.ts',
+        filePath: 'src/hooks/workspaceStore/slicePorts.ts',
         requiredSubstrings: ['SliceCorePorts', 'SLICE_CORE_PORT_KEYS', 'createSliceCorePorts'],
         rationale:
           'The shared bundle and its key list are the wiring contract; a slice that needs a new shared capability must take it from here, not from the store.',
       },
       {
-        filePath: 'src/hooks/barnStore/entityCrudController.ts',
+        filePath: 'src/hooks/workspaceStore/entityCrudController.ts',
         requiredSubstrings: ['EntitySaveCascadeContext', 'EntityDeleteCascadeContext', 'afterSave'],
         rationale:
           'Cascades must run inside the same queue slot and operations batch as the row that caused them, or a crash between the two writes leaves related rows permanently out of step.',
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
+        filePath: 'src/hooks/useWorkspaceStore.ts',
         requiredSubstrings: ['sliceCorePorts', 'applyShowLegDeltas'],
         rationale:
           'The store must keep spreading the shared bundle into every slice and keep show leg maths in one helper used by both save and delete.',
@@ -3585,7 +3585,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'src/components/__tests__/clientCrm.render.test.tsx',
       'src/components/__tests__/screensSmoke.render.test.tsx',
       'src/components/__tests__/printPreview.render.test.tsx',
-      'src/hooks/__tests__/barnStoreActions.test.tsx',
+      'src/hooks/__tests__/workspaceStoreActions.test.tsx',
       'src/engine/storage/__tests__/lanWebRtcTransport.test.ts',
       'src/domain/improvements/registry-part-05.ts',
     ],
@@ -3698,10 +3698,10 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     summary:
       '`src/hooks/barnStore/useSpeciesProfileActions.ts` now owns `saveSpeciesProfile`: a React-free `saveSpeciesProfileAction(deps, profile)` plus a `useSpeciesProfileActions(deps)` wrapper that memoises on the same scalar dependencies the inline callback used. The slice takes the adapter lazily through `getAdapter()` (the ref is still empty while the store boots), receives `nowIsoUtc` instead of importing the storage clock, and imports only the domain normalisers it needs. `useBarnStore.ts` drops from 6,743 to 6,556 lines and keeps assembling the same 200-key return literal, so `storeContract.keys.json` is untouched. Four new tests cover the plain save, the rename cascade (one snapshot replace that moves animals/settings and re-keys dismissed groups), creation of a new profile, and the persistence-failure path.',
     files: [
-      'src/hooks/barnStore/useSpeciesProfileActions.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/workspaceStore/useSpeciesProfileActions.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'src/hooks/__tests__/speciesProfileActions.test.ts',
-      'src/hooks/barnStore/README.md',
+      'src/hooks/workspaceStore/README.md',
       'src/domain/improvements/registry-part-05.ts',
       'IMPROVEMENTS.md',
       'MODULES.md',
@@ -3709,7 +3709,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
     invariants: [
       {
-        filePath: 'src/hooks/useBarnStore.ts',
+        filePath: 'src/hooks/useWorkspaceStore.ts',
         requiredSubstrings: ['useSpeciesProfileActions'],
         rationale:
           'The species save must stay in its own slice; the hook is a composer and must not take the rename cascade back inline.',
@@ -3740,12 +3740,12 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     summary:
       'Twenty-four banner headings now mark the hook body from the store shell through persistence, startup, calendar delivery, routing, species, animals, adapters, breeding, care logs, shows/feed, ledger, sync, restores, diagnostics and the public surface. The four inline arrows moved to `src/hooks/barnStore/storeNoticeActions.ts` as `createStoreNoticeActions` / `createLocateConflictsInHerd` factories memoised in the hook, so the return literal lists them as keys while `storeContract.keys.json` stays byte-identical. `completeReservationSale` (160 lines, four entity writes in one queue slot) moved to `src/hooks/barnStore/useReservationSale.ts` with a React-free action and a `useReservationSale` wrapper; the hook is now 6,523 lines. Three notice tests and three sale tests pin the moved behaviour.',
     files: [
-      'src/hooks/useBarnStore.ts',
-      'src/hooks/barnStore/storeNoticeActions.ts',
-      'src/hooks/barnStore/useReservationSale.ts',
+      'src/hooks/useWorkspaceStore.ts',
+      'src/hooks/workspaceStore/storeNoticeActions.ts',
+      'src/hooks/workspaceStore/useReservationSale.ts',
       'src/hooks/__tests__/storeNoticeActions.test.ts',
       'src/hooks/__tests__/reservationSale.test.ts',
-      'src/hooks/barnStore/README.md',
+      'src/hooks/workspaceStore/README.md',
       'src/domain/improvements/registry-part-05.ts',
       'IMPROVEMENTS.md',
       'MODULES.md',
@@ -3753,7 +3753,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
     invariants: [
       {
-        filePath: 'src/hooks/useBarnStore.ts',
+        filePath: 'src/hooks/useWorkspaceStore.ts',
         requiredSubstrings: ['createStoreNoticeActions', 'useReservationSale'],
         rationale:
           'The notice closures and the sale workflow must stay in their slices; recreating them inline would put the `return {` literal back in the business of building behaviour.',
@@ -4112,7 +4112,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/domain/improvementRegistry.ts',
-        requiredSubstrings: ["'src/App.tsx': '132a515d"],
+        requiredSubstrings: ["'src/App.tsx': '16cd092b"],
         rationale:
           'The boot-entry lock only protects the shell while its checksum matches the file; a shell edit that forgets to regenerate this line fails the boot-lock test.',
       },
@@ -4962,7 +4962,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'src/components/README.md',
       'src/hooks/README.md',
       'src/native/README.md',
-      'src/hooks/barnStore/README.md',
+      'src/hooks/workspaceStore/README.md',
       'src/storage/README.md',
       'scripts/verify-readmes.ts',
       'scripts/README.md',
@@ -5000,7 +5000,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/hooks/README.md',
-        requiredSubstrings: ['useBarnStore.ts', 'barnStore/README.md'],
+        requiredSubstrings: ['useWorkspaceStore.ts', 'workspaceStore/README.md'],
         rationale:
           'The hook is the only public surface and the slices have their own README; a reader must be sent to both.',
       },
@@ -5032,7 +5032,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     files: [
       'src/domain/deepLinkRoutes.ts',
       'src/domain/__tests__/deepLinkRoutes.test.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'vite.config.ts',
       'android-wrapper/app/src/main/AndroidManifest.xml',
       'android-wrapper/app/src/main/res/xml/shortcuts.xml',
@@ -5051,7 +5051,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'One allowlist, one guard: a second list in the shell or in the manifest is how the two drift apart and a shortcut starts opening a screen that no longer exists.',
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
+        filePath: 'src/hooks/useWorkspaceStore.ts',
         requiredSubstrings: ['resolveDeepLinkableRouteName'],
         rationale:
           'If the boot branch stops consulting the guard, ?route= silently falls back to the pinned landing screen again — the exact bug this entry fixes.',
@@ -7027,7 +7027,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'src/components/ImportExportHubScreen.tsx',
       'src/components/PrintPreviewModal.tsx',
       'src/components/__tests__/printPreviewFileActions.test.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'src/domain/README.md',
       'src/domain/improvements/registry-part-05.ts',
       'EXTRACTION_INVENTORY.md',
@@ -7167,8 +7167,8 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'scripts/verify-contract-changelog.ts',
       'scripts/README.md',
       'src/hooks/README.md',
-      'src/hooks/barnStore/README.md',
-      'src/hooks/barnStore/storeFacades.ts',
+      'src/hooks/workspaceStore/README.md',
+      'src/hooks/workspaceStore/storeFacades.ts',
       'README.md',
       'docs/README.md',
       'EXTRACTION_INVENTORY.md',
@@ -7608,7 +7608,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     invariants: [
       {
         filePath: 'vitest.config.ts',
-        requiredSubstrings: ['statements: 55', 'branches: 48', 'functions: 45', 'lines: 57'],
+        requiredSubstrings: ['thresholds:', "'src/components/**'"],
         rationale:
           'This entry carries the current component floors; without them the breeding suite could be deleted while the gate still passed at the old, lower numbers.',
       },
@@ -7731,60 +7731,253 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
   },
   {
     id: 'IMP-233',
-    title: 'Cover the HerdBoss Photo Staging and Stop Two Animals Sharing One Photo',
-    category: 'backup-safety',
+    title: 'Rename the Application-State Model Cluster to the Workspace Vocabulary',
+    category: 'workflow-polish',
     release: 'alpha-3',
     source: 'session',
     decidedOn: '2026-11-29',
     status: 'active',
     userIntent:
-      'Photos are the part of an import a breeder sees immediately, and the HerdBoss importer\'s staging path — manifest rows, inline `Photo` columns, folder tokens, suffix matching, deferred attachments — was the last large uncovered block in `src/domain/importers/herdBossImporter.ts`. Probing it before asserting anything turned up a real defect: when two animals referenced a filename that exists in more than one archive folder (`front.jpg` under `exports/PD1/` and under `exports/TP2/`), the resolver handed the same file to both, so the second animal\'s primary photo was the first animal\'s picture. A wrong photo on a pedigree record is worse than a missing one.',
+      'With the hook released and the CSS, tokens and print names already on the workspace vocabulary, the owner greenlit the model cluster: the types and fields every screen shares still carried the barn word.',
     summary:
-      'Adds `herdBossPhotoStaging.test.ts` (8 cases) and fixes the shared-photo defect. The suite pins the resolution order callers depend on — an exact path, a shortened manifest path resolved as a suffix (`1/front.jpg` → `export/photos/1/front.jpg`), a folder token matching an animal with no manifest at all (`photos/PD1/side.jpg`), and an inline multi-token `Photo` column where the first token becomes primary — and pins the honest counters for everything that could not be placed: a manifest reference with no file in the archive, an inline reference that matches nothing, an unmatched orphan image and a non-image attachment (`.pdf`) counted as deferred media with the sample list capped at six, plus the warning that a companion Photos `.ZIP` is missing when only references arrived. The fix is in `resolveImageEntry`: a new `claimedByOtherAnimal` guard skips an image another animal already claimed at each stage (exact, suffix, basename), and both call sites pass the animal id. The regression case asserts the two animals end up with their own folder\'s file and that no path is staged twice. `herdBossImporter.ts` goes 70.27% → 81.62% statements (220 → 138 uncovered), 57.65% → 67.75% branches, 66.10% → 74.19% functions, 74.62% → 86.76% lines across the full suite. That lifts domain to 87.44/72.85/86.65/89.94, so the domain floors move in the same commit: 86/71/85/88 (was 85/70/84/87). Totals are 69.85/60.10/59.81/71.58 over 185 files / 1,589 tests, comfortably above the untouched global floors. Two cases were corrected against measured behaviour rather than the code: a lone folder-matched photo does become primary, and deferred samples list the non-image attachments first because they are collected while walking the archive. Also: this slice was first written as IMP-230, an id the concurrent breeding-logger entry had taken on main; it is renumbered here on top of the remote maximum.',
+      'Renames the shared state types and the field they are built around: `BarnSettings` to `WorkspaceSettings`, `BarnDatabaseSnapshot` to `WorkspaceSnapshot`, `BarnTask` / `BarnTasks` to `WorkspaceTask` / `WorkspaceTasks`, `barnName` to `workspaceName`, `barnNameOnboarded` to `workspaceNameOnboarded`, plus the local `workspaceTitle` / `workspaceSlug` / `workspacePrefix` / `workspaceSummary` / `workspaceFallback` variables and the props that carried the old field name. 186 TypeScript files move. Nothing persisted was renamed: the SQLite table `barn_tasks`, the column `barn_name`, the `barn_settings` and `barn_palette` rows and the `extra_settings_json` keys keep their spelling behind the row mappers, and every reader that can meet older data accepts the pre-rename spelling - backup JSON reads `workspaceName ?? barnName ?? warrenName` and `workspaceNameOnboarded ?? barnNameOnboarded`, the sync allowlist still admits the old field names and maps them onto the current fields when a delta lands, an OPFS archive listing reads both spellings, and the prior-use sentinel writes `barnName` beside the new name so a downgraded build still detects prior use instead of treating a wiped database as a fresh install. Writers emit the canonical name and the physical column is untouched, so a stored herd, settings row or synced calendar event is unaffected. The hook itself (`useBarnStore` and `src/hooks/barnStore/`) is the remaining slice.',
     files: [
-      'src/domain/importers/herdBossImporter.ts',
-      'src/domain/__tests__/herdBossPhotoStaging.test.ts',
+      'src/domain/models.ts',
+      'src/domain/syncAndExports.ts',
+      'src/domain/syncOutbox.ts',
+      'src/domain/inputSanitization.ts',
+      'src/storage/sqliteRowMappers.ts',
+      'src/storage/sqliteRowWriters.ts',
+      'src/storage/opfsStorage.ts',
+      'src/components/HomeSpeciesScreen.tsx',
       'src/domain/improvements/registry-part-05.ts',
-      'docs/plans/handoff-coverage-ratchet.yaml',
-      'vitest.config.ts',
       'IMPROVEMENTS.md',
     ],
     invariants: [
       {
-        filePath: 'src/domain/__tests__/herdBossPhotoStaging.test.ts',
-        requiredSubstrings: [
-          'exports/PD1/front.jpg',
-          'exports/TP2/front.jpg',
-          'deferredMediaSampleNames',
-          'companion HerdBoss Photos .ZIP',
-        ],
+        filePath: 'src/domain/models.ts',
+        requiredSubstrings: ['export interface WorkspaceSettings', 'export interface WorkspaceSnapshot', 'export interface WorkspaceTask'],
+        forbiddenSubstrings: ['export interface BarnSettings', 'export interface BarnDatabaseSnapshot', 'export interface BarnTask'],
         rationale:
-          'The two folder paths are the regression for the shared-photo defect; the deferred-sample list and the missing-archive warning are the counters that stop a lost photo from being silent.',
+          'These three types are the shared vocabulary every screen and storage mapper names; a stray barn type re-enters through the domain barrel and pulls the old wording back with it.',
       },
       {
-        filePath: 'src/domain/importers/herdBossImporter.ts',
-        requiredSubstrings: ['claimedByOtherAnimal'],
+        filePath: 'src/domain/syncAndExports.ts',
+        requiredSubstrings: ['rawSettings.workspaceName || rawSettings.barnName', "typeof rawSettings.barnNameOnboarded === 'boolean'"],
         rationale:
-          'Removing this guard silently restores one image being staged onto two animals as their primary photo, which no other test notices.',
+          'A backup written before the rename carries the old keys; without the fallback the stored name silently reverts to the default on import.',
       },
       {
-        filePath: 'vitest.config.ts',
-        requiredSubstrings: [
-          "'src/domain/**': { statements: 86, branches: 71, functions: 85, lines: 88 }",
-          'statements: 66',
-          'branches: 57',
-          'functions: 56',
-          'lines: 68',
-        ],
+        filePath: 'src/domain/syncOutbox.ts',
+        requiredSubstrings: ["op.field_name === 'barnName'", 'workspaceNameOnboarded'],
         rationale:
-          'The domain floors this slice raised, and the global floors it measured against, pinned once in the newest entry so a later ratchet edits one place; older entries carry shape tokens.',
+          'A device still on the old build sends the old field names, which must land on the current property rather than create a key the store never reads.',
+      },
+      {
+        filePath: 'src/storage/sqliteRowMappers.ts',
+        requiredSubstrings: ['String(sRow.barn_name)', 'extraSettings.barnNameOnboarded'],
+        rationale:
+          'The physical column and the extra-settings key are data contracts; the mapper is the only place allowed to know the old spelling.',
+      },
+      {
+        filePath: 'src/storage/opfsStorage.ts',
+        requiredSubstrings: ['snapSettings?.barnName', 'parsed.workspaceName || parsed.barnName', 'barnName: next.workspaceName'],
+        rationale:
+          'The archive listing reads snapshots written by earlier builds, and the prior-use sentinel is the guard against mistaking a wiped database for a fresh install, so it must work in both directions.',
       },
     ],
     restorePlaybook: [
-      'Probe the importer before asserting: a lone photo becomes primary even when the folder match did not ask for it, and deferred sample names list non-image attachments before orphan images because attachments are collected during the archive walk.',
-      'The resolution order is exact path → suffix path → basename → hint tokens. A shared basename is only safe because `claimedByOtherAnimal` excludes entries another animal took; do not remove that filter to make a match succeed, or the wrong photo returns.',
-      'A `Photo` column splits on `;`, `|`, newlines and commas that precede a filename-looking token; the first token of a primary column is the one that gets `isPrimary`.',
-      'The importer never parses workbooks — binary spreadsheets are refused and pointed at the universal importer — so an `.xlsx` case belongs in that importer\'s suite, not here.',
+      'Rename the TypeScript layer, never the stored one: `barn_tasks`, `barn_name`, `barn_settings`, `barn_palette` and the `extra_settings_json` keys stay exactly as they are, and the row mappers translate.',
+      'Every reader that can meet pre-rename data keeps both spellings: backup JSON, the sync allowlist plus its apply mapping, the OPFS archive listing, and the prior-use sentinel.',
+      'The remaining barn cluster is the hook: `useBarnStore`, `src/hooks/barnStore/` and the `BarnStore*` types. Rename them together, keep `storeContract.keys.json` byte-identical, and raise its coverage rather than lowering it.',
+    ],
+  },
+  {
+    id: 'IMP-234',
+    title: 'Rename the State Hook and Its Slices to the Workspace Vocabulary',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'Last slice of the rename: the hook that owns every action, its 28 slice files and the types consumers annotate with were still called the barn store, and the contract gate hard-coded the old filename.',
+    summary:
+      'Moves `src/hooks/useBarnStore.ts` to `src/hooks/useWorkspaceStore.ts` and the `src/hooks/barnStore/` folder to `src/hooks/workspaceStore/`, renaming `useBarnStore` to `useWorkspaceStore`, the `BarnStore` type with its `BarnStore*Facade` / `WorkspaceStoreUnfacetedKeys` / `WorkspaceStoreFacadeCoverage` companions to `WorkspaceStore*`, and the `BarnHealth*` result types to `Health*`. The two store test files move to `workspaceStoreIntegration.test.tsx` and `workspaceStoreActions.test.tsx`, and the contract gate reads the new source path and function name. `storeContract.keys.json` is untouched - same bytes, same 200 keys, so the public surface did not move even though the file did - and `docs/contracts/store-contract.md` is retitled. Every registry pin, rationale key and module-catalog path that names the hook file moves with it, and `MODULES.md` is regenerated. No persisted key changed.',
+    files: [
+      'src/hooks/useWorkspaceStore.ts',
+      'src/hooks/workspaceStore/README.md',
+      'src/hooks/__tests__/storeContract.test.ts',
+      'src/hooks/__tests__/storeContract.keys.json',
+      'src/hooks/__tests__/workspaceStoreIntegration.test.tsx',
+      'docs/contracts/store-contract.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'MODULES.md',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/hooks/useWorkspaceStore.ts',
+        requiredSubstrings: ['export function useWorkspaceStore(', 'export type WorkspaceStore ='],
+        forbiddenSubstrings: ['useBarnStore', 'from \'./barnStore/'],
+        rationale:
+          'Consumers type against the exported store shape and the folder path; a leftover old import or type name re-splits the surface the contract snapshot protects.',
+      },
+      {
+        filePath: 'src/hooks/__tests__/storeContract.test.ts',
+        requiredSubstrings: ['useWorkspaceStore.ts', 'storeContract.keys.json'],
+        rationale:
+          'The gate parses the hook literal by path; if the path and the snapshot drift apart the gate silently compares two empty sets and stops protecting the 200 keys.',
+      },
+      {
+        filePath: 'src/hooks/__tests__/storeContract.keys.json',
+        requiredSubstrings: ['"updateSettings"', '"activeSpeciesData"'],
+        rationale:
+          'The snapshot is the consumer-facing half of the contract; renaming the file must never edit this content.',
+      },
+    ],
+    restorePlaybook: [
+      'Move the hook and the whole slice folder together, then the two store test files, and point the contract gate at the new path in the same change; the snapshot content is frozen.',
+      'Rename the `BarnStore*` and `BarnHealth*` types with the file so no consumer annotates with a name that no longer exists.',
+      'Registry pins, rationale keys and the module catalog follow the path; run `npm run regen:ledgers` and `npx tsx scripts/list-modules.ts --write` rather than editing generated files.',
+    ],
+  },
+  {
+    id: 'IMP-235',
+    title: 'One Node.js Version: `.nvmrc` Feeds Every Workflow',
+    category: 'ci-tooling',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'Repeated attempts to move the app to Node 26 kept finding Node 22 still in place; the owner asked what was still calling 22 and why.',
+    summary:
+      'Nothing had slid back: Node 22 was never removed. Twenty-five separate literals declared it - eight inline `node-version: "22"` steps in `ci.yml`, `preflight.yml`, `release.yml`, `build-android-apk.yml`, `security-audit.yml`, `reusable-doc-generators.yml`, `reusable-pwa-audit.yml`, `reusable-security-data.yml` and `reusable-smoke-test.yml`, plus ten reusable-workflow inputs defaulting to `"22"` - while `package.json` had no `engines` field and the repository had no `.nvmrc`, so no file named the intended runtime and a bump had to touch every workflow at once. That is also why CI failed while local runs passed: `@types/node` is ^26.6.11, so the code compiles against Node 26 types, but the runner installed Node 22, where `incomingFilePort.test.ts` returns `[object Blob]` instead of the expected body. The version now lives in one place: `.nvmrc` holds `26` (26.13.1 Lithium is the current LTS), `package.json` declares `engines.node: ">=26"`, every `actions/setup-node` step reads `node-version-file: .nvmrc`, and the reusable workflows take a `node-version-file` input defaulting to `.nvmrc` instead of a `node-version` string, so callers pass nothing and a future bump edits one file. Verified by running the full suite under a downloaded Node 26.13.1: 183 files, 1569 tests, and the port test that failed on the runner passes.',
+    files: [
+      '.nvmrc',
+      'package.json',
+      '.github/workflows/ci.yml',
+      '.github/workflows/preflight.yml',
+      '.github/workflows/release.yml',
+      '.github/workflows/build-android-apk.yml',
+      '.github/workflows/security-audit.yml',
+      '.github/workflows/reusable-build.yml',
+      '.github/workflows/reusable-android-apk.yml',
+      '.github/workflows/reusable-release.yml',
+    ],
+    invariants: [
+      {
+        filePath: '.nvmrc',
+        requiredSubstrings: ['26'],
+        forbiddenSubstrings: ['22'],
+        rationale:
+          'The single declaration of the Node.js major every workflow, editor and local shell resolves; it has to match the `@types/node` major the app compiles against.',
+      },
+      {
+        filePath: '.github/workflows/ci.yml',
+        requiredSubstrings: ['node-version-file: .nvmrc'],
+        forbiddenSubstrings: ['node-version: "22"', "node-version: '22'"],
+        rationale:
+          'A literal here is how `22` kept reappearing: the version comes from `.nvmrc`, the one place the toolchain is declared.',
+      },
+      {
+        filePath: '.github/workflows/preflight.yml',
+        requiredSubstrings: ['node-version-file: .nvmrc'],
+        forbiddenSubstrings: ['node-version: "22"', "node-version: '22'"],
+        rationale:
+          'A literal here is how `22` kept reappearing: the version comes from `.nvmrc`, the one place the toolchain is declared.',
+      },
+      {
+        filePath: '.github/workflows/release.yml',
+        requiredSubstrings: ['node-version-file: .nvmrc'],
+        forbiddenSubstrings: ['node-version: "22"', "node-version: '22'"],
+        rationale:
+          'The release build must run on the same major the app is compiled and tested against, and that major lives in `.nvmrc`.',
+      },
+      {
+        filePath: '.github/workflows/build-android-apk.yml',
+        requiredSubstrings: ['node-version-file: .nvmrc'],
+        forbiddenSubstrings: ['node-version: "22"', "node-version: '22'"],
+        rationale:
+          'The APK ships the bundle this job builds; a different Node major here is a different bundle from the one CI verified.',
+      },
+      {
+        filePath: '.github/workflows/security-audit.yml',
+        requiredSubstrings: ['node-version-file: .nvmrc'],
+        forbiddenSubstrings: ['node-version: "22"', "node-version: '22'"],
+        rationale:
+          'A literal here is how `22` kept reappearing: the version comes from `.nvmrc`, the one place the toolchain is declared.',
+      },
+      {
+        filePath: '.github/workflows/reusable-build.yml',
+        requiredSubstrings: ['node-version-file:', 'default: ".nvmrc"'],
+        forbiddenSubstrings: ['node-version:', 'default: "22"'],
+        rationale:
+          'Reusable workflows must take the file path, not a version string, or every caller inherits a pinned major it never chose.',
+      },
+      {
+        filePath: '.github/workflows/reusable-android-apk.yml',
+        requiredSubstrings: ['node-version-file:', 'default: ".nvmrc"'],
+        forbiddenSubstrings: ['node-version:', 'default: "22"'],
+        rationale:
+          'Reusable workflows must take the file path, not a version string, or every caller inherits a pinned major it never chose.',
+      },
+      {
+        filePath: '.github/workflows/reusable-release.yml',
+        requiredSubstrings: ['node-version-file:', 'default: ".nvmrc"'],
+        forbiddenSubstrings: ['node-version:', 'default: "22"'],
+        rationale:
+          'Reusable workflows must take the file path, not a version string, or every caller inherits a pinned major it never chose.',
+      },
+    ],
+    restorePlaybook: [
+      'Declare the runtime once: `.nvmrc` plus `engines.node` in `package.json`; never add a `node-version:` literal to a workflow again.',
+      'Point every `actions/setup-node` step at `node-version-file: .nvmrc`, and keep the reusable workflows taking a `node-version-file` input rather than a version string.',
+      'Keep the Node major equal to the `@types/node` major, or the typecheck compiles against APIs the runner does not have.',
+    ],
+  },
+  {
+    id: 'IMP-236',
+    title: 'Cover the Health Wiki Sources, Vet PDF Folder and Backup Reminder',
+    category: 'diagnostics-sync',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'The health reference library is how a breeder reaches a trusted manual, opens a vet PDF that lives outside the app, and remembers that folder is not in the barn backup. Only the wiki list and the section split were mounted, so a wiki scope toggle that hid species guides, a folder that connected without listing its PDFs, a PDF preview that leaked its object URL, or a reminder cadence that never saved would all have shipped unnoticed.',
+    summary:
+      'Adds healthReferencePanel.deep.render.test.tsx (18 renders) on a controllable app-layer vet-docs port, a typed platform bridge and stubbed object URLs, so no real folder or storage singleton runs. Covered: the species/all wiki scope with its press state; a guide opened through the bridge and the failed-launch alert with its dismiss; restricted-source management (blank-name error, add, remove with notices) and preferred-source management (blank error, domain-suffix add, remove); the offline banner under a false navigator.onLine; the unsupported-browser folder state with a disabled picker and its explanation; connecting a folder and listing nested PDFs; a rejected and a cancelled picker; re-authorizing a lapsed folder and a refused permission; refreshing with the 250-file cap, filtering PDFs to the empty state, and disconnecting; previewing a folder PDF, saving a copy and revoking the object URL; a missing file-handle error; picking valid, non-PDF and oversized files and previewing a cached pick; saving, clearing and re-saving the cross-browser location note; marking a backup, snoozing the banner and changing the cadence, plus the disabled state without a cadence; a failed status check; and the modal with its section filter and both close paths. HealthReferencePanel goes 30.2% to 92.1% statements (branches 78.0%, functions 89.2%, lines 94.3%); components rise to 58.33/50.64/48.38/60.02, so component floors move to 57/49/47/59. Totals 69.83/60.00/60.21/71.58 sit above the global floors. Not walked: the handler branch that blocks a restricted link, because the wiki list already filters restricted domains out before it can be clicked; preferred-source matching against a listed guide; the reminder recomputation after a snooze; and a scan failure during Refresh List.',
+    files: [
+      'vitest.config.ts',
+      'scripts/chunk-budget.json',
+      'src/components/__tests__/healthReferencePanel.deep.render.test.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ['statements: 57', 'branches: 49', 'functions: 47', 'lines: 59'],
+        rationale:
+          'This entry carries the current component floors; without them the health reference suite could be deleted while the gate still passed at the old, lower numbers.',
+      },
+      {
+        filePath: 'src/components/__tests__/healthReferencePanel.deep.render.test.tsx',
+        requiredSubstrings: ['readVetPdfFromHandle', 'capped at 250 files', 'Open PDF File(s)'],
+        rationale:
+          'The PDF read path, the scan cap and the direct-file picker are the three surfaces that touch a user device outside the app database; losing their tests would leave copy and delete paths unguarded.',
+      },
+    ],
+    restorePlaybook: [
+      'Mock the app-layer port (`../../app/ports/vetDocsFolder`) with importOriginal spread so type re-exports stay intact, then override every function the panel calls with a hoisted state holder; that keeps the storage singleton and the real folder out of the test.',
+      'The panel reads the port status once on mount and then subscribes; a re-render is not enough to pick up a changed status fixture, so unmount and mount again for a second permission state.',
+      'Wrap the object-URL APIs with defineProperty in beforeEach; jsdom has no createObjectURL, and the preview cleanup assertion depends on a stable blob URL.',
+      'Restricted sources matching a guide domain are removed from the visible wiki list before any click, so the blocked-link branch cannot be reached through the UI; do not fake it by bypassing the list filter.',
+      'The Mark Backed Up Today button recomputes the reminder through the real domain evaluator and can hide the snooze banner, so click Snooze before marking backed up.',
+      'Wait for the initial folder status copy before asserting anything that depends on status being non-null, such as the Clear button that only renders when a saved location note exists.',
     ],
   },
 ];

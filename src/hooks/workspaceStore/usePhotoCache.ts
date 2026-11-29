@@ -5,7 +5,7 @@
  * PART 1 — FOR HUMANS: A bounded cache of photo data, sized to the device, with the loaders that fill it.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Bounded photo cache and its loaders, extracted from `useBarnStore`.
+ * Bounded photo cache and its loaders, extracted from `useWorkspaceStore`.
  *
  * The cache is a transient LRU of photo data URLs, sized from the device capability tier. The four
  * loaders share one lookup order: cache, then the live snapshot, then the storage adapter, then the

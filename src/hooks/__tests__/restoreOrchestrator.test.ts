@@ -3,11 +3,11 @@ import type { Animal, WorkspaceSnapshot } from '../../domain/models';
 import {
   resetSpeciesSelectorCache,
   selectSpeciesAnimals,
-} from '../barnStore/speciesSelectors';
+} from '../workspaceStore/speciesSelectors';
 import {
   runDestructiveRestore,
   type DestructiveRestoreDeps,
-} from '../barnStore/restoreOrchestrator';
+} from '../workspaceStore/restoreOrchestrator';
 
 const snapshotOf = (animalCount: number, photoCount = 1, settings: Record<string, unknown> = {}) =>
   ({

@@ -10,7 +10,7 @@ import type { WorkspaceSnapshot } from '../../domain/models';
 import {
   completeReservationSaleAction,
   type ReservationSaleDeps,
-} from '../barnStore/useReservationSale';
+} from '../workspaceStore/useReservationSale';
 
 const snapshotOf = (over: Record<string, unknown> = {}) =>
   ({

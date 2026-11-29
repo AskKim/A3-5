@@ -5,7 +5,7 @@
  * PART 1 — FOR HUMANS: The cloud sync controls: saving settings, connecting an account, and disconnecting.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Cloud app-folder settings and PKCE actions, extracted from `useBarnStore` as a sub-hook.
+ * Cloud app-folder settings and PKCE actions, extracted from `useWorkspaceStore` as a sub-hook.
  *
  * Four user-facing controls: persisting a settings patch, adopting an access token entered by
  * hand, disconnecting, and starting the OAuth PKCE redirect. They share one trait — each writes

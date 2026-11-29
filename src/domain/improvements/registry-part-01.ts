@@ -27,7 +27,7 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
     files: [
       'src/domain/backupStatus.ts',
       'src/domain/syncAndExports.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'src/App.tsx',
       'src/components/ImportExportHubScreen.tsx',
       'src/components/SettingsAndSyncScreen.tsx',
@@ -42,7 +42,7 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
         requiredSubstrings: ['buildCleanBackupFileName', 'exportedAtLocal', 'workspaceSummary'],
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
+        filePath: 'src/hooks/useWorkspaceStore.ts',
         requiredSubstrings: ['recordBackupExport', 'snoozeBackupReminder', 'backupStatus'],
       },
       {
@@ -76,7 +76,7 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
     files: [
       'src/domain/sampleData.ts',
       'src/domain/syncAndExports.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'src/components/SpeciesDashboardScreen.tsx',
     ],
     invariants: [
@@ -89,7 +89,7 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
         requiredSubstrings: ['countSpeciesNonTestingRecords', 'purgeSpeciesNonTestingDataPure'],
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
+        filePath: 'src/hooks/useWorkspaceStore.ts',
         requiredSubstrings: ['deleteSpeciesNonTestingData', 'purgeSpeciesNonTestingDataPure'],
       },
       {
@@ -115,7 +115,7 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
     files: [
       'src/domain/models.ts',
       'src/domain/alerts.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'src/components/HomeSpeciesScreen.tsx',
     ],
     invariants: [
@@ -132,7 +132,7 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
+        filePath: 'src/hooks/useWorkspaceStore.ts',
         requiredSubstrings: ['ignoreTaskAlertsPermanently', 'clearTaskAlertGroup'],
       },
       {
@@ -157,7 +157,7 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
       'Save repetitive typing for rabbitry/herd prefixes without double-prefixing or blocking custom names.',
     files: [
       'src/domain/models.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'src/components/HerdScreen.tsx',
       'src/components/SpeciesDashboardScreen.tsx',
     ],
@@ -167,7 +167,7 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
         requiredSubstrings: ['applyAnimalNamePrefix', 'defaultAnimalPrefix'],
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
+        filePath: 'src/hooks/useWorkspaceStore.ts',
         requiredSubstrings: ['applyAnimalNamePrefix'],
       },
     ],
@@ -190,7 +190,7 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
       'src/components/SpeciesMigrationModal.tsx',
       'src/components/HerdScreen.tsx',
       'src/components/SpeciesDashboardScreen.tsx',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
     ],
     invariants: [
       {
@@ -206,7 +206,7 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
         requiredSubstrings: ['SpeciesMigrationModal', 'onDownloadTimestampedSpeciesBackup'],
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
+        filePath: 'src/hooks/useWorkspaceStore.ts',
         requiredSubstrings: ['migrateAnimalsToSpecies', 'SpeciesMigrationOptions'],
       },
     ],
@@ -260,7 +260,7 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
       'src/main.tsx',
       'src/domain/pedigreeCalculator.ts',
       'src/storage/webSqliteAdapter.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
     ],
     invariants: [
       {
@@ -446,14 +446,14 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
     userIntent:
       'Auto-fix any initial loading or crash errors on startup and log every corrective action for debugging.',
     files: [
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'src/storage/webSqliteAdapter.ts',
       'src/utils/googleCalendarClient.ts',
       'src/App.tsx',
     ],
     invariants: [
       {
-        filePath: 'src/hooks/useBarnStore.ts',
+        filePath: 'src/hooks/useWorkspaceStore.ts',
         requiredSubstrings: ['normalizeRufusLevel', 'Promise.allSettled', 'Corrective action:'],
       },
       {
@@ -537,7 +537,7 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
       'src/components/AnimalEditorModal.tsx',
       'src/components/BreedingScreen.tsx',
       'src/components/HerdScreen.tsx',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'src/App.tsx',
       'src/domain/__tests__/animalConflictsAndHealth.test.ts',
     ],
@@ -567,7 +567,7 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
         requiredSubstrings: ['conflicts_first', 'duplicateTattooPeers'],
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
+        filePath: 'src/hooks/useWorkspaceStore.ts',
         requiredSubstrings: [
           'ignoreAnimalConflicts',
           'restoreAnimalConflictAlert',
@@ -691,7 +691,7 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
       'src/storage/webSqliteAdapter.ts',
       'src/storage/archiveAndImport.worker.ts',
       'src/storage/offThreadWorkerClient.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'src/components/AnimalPhotoGallery.tsx',
       'src/components/ExternalImporterPanel.tsx',
       'src/components/SettingsAndSyncScreen.tsx',
@@ -731,7 +731,7 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
+        filePath: 'src/hooks/useWorkspaceStore.ts',
         requiredSubstrings: [
           'loadAnimalPhotoDataUrl',
           'hydrateSnapshotForExport',
@@ -747,7 +747,7 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
         requiredSubstrings: ['parseExternalImportOffThread', 'isParsingArchive'],
       },
       {
-        filePath: 'src/hooks/barnStore/usePhotoCache.ts',
+        filePath: 'src/hooks/workspaceStore/usePhotoCache.ts',
         requiredSubstrings: ['BoundedPhotoDataCache', 'loadAnimalPhotoDataUrlWith'],
         rationale:
           'The bounded photo cache and its loaders now live in the barn-store photo slice; losing them there would silently disable on-demand full-resolution hydration.',

@@ -5,7 +5,7 @@
  * PART 1 — FOR HUMANS: The photo writes: add, choose the profile picture, reorder, and remove.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Animal photo mutations, extracted from `useBarnStore` as a sub-hook.
+ * Animal photo mutations, extracted from `useWorkspaceStore` as a sub-hook.
  *
  * Four writes over `animalPhotos`: add optimized payloads, change which photo is primary, retitle
  * one, delete one. They share the photo-specific rules that are easy to get wrong in isolation:

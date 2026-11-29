@@ -292,34 +292,34 @@ npx tsx scripts/list-modules.ts --check
 
 | Module Path | Purpose / Notes |
 | --- | --- |
-| `src/hooks/barnStore/backupImportController.ts` | Content-specific application state hook. |
-| `src/hooks/barnStore/backupReminder.ts` | Content-specific application state hook. |
-| `src/hooks/barnStore/entityCrudController.ts` | Content-specific application state hook. |
-| `src/hooks/barnStore/photoCacheBudget.ts` | Content-specific application state hook. |
-| `src/hooks/barnStore/restoreOrchestrator.ts` | Content-specific application state hook. |
-| `src/hooks/barnStore/slicePorts.ts` | Content-specific application state hook. |
-| `src/hooks/barnStore/speciesSelectors.ts` | Content-specific application state hook. |
-| `src/hooks/barnStore/storeFacades.ts` | Content-specific application state hook. |
-| `src/hooks/barnStore/storeNoticeActions.ts` | Content-specific application state hook. |
-| `src/hooks/barnStore/storePorts.ts` | Content-specific application state hook. |
-| `src/hooks/barnStore/syncConflictSlice.tsx` | Content-specific application state hook. |
-| `src/hooks/barnStore/syncStateSlice.tsx` | Content-specific application state hook. |
-| `src/hooks/barnStore/useAlertDismissals.ts` | Content-specific application state hook. |
-| `src/hooks/barnStore/useAnimalsCrud.ts` | Content-specific application state hook. |
-| `src/hooks/barnStore/useBackupReminderActions.ts` | Content-specific application state hook. |
-| `src/hooks/barnStore/useBreeding.ts` | Content-specific application state hook. |
-| `src/hooks/barnStore/useCloudSyncActions.ts` | Content-specific application state hook. |
-| `src/hooks/barnStore/useOpfsArchiveOffload.ts` | Content-specific application state hook. |
-| `src/hooks/barnStore/useOpfsVaultActions.ts` | Content-specific application state hook. |
-| `src/hooks/barnStore/usePhotoCache.ts` | Content-specific application state hook. |
-| `src/hooks/barnStore/usePhotoMutations.ts` | Content-specific application state hook. |
-| `src/hooks/barnStore/useReservationSale.ts` | Content-specific application state hook. |
-| `src/hooks/barnStore/useRollingBackupActions.ts` | Content-specific application state hook. |
-| `src/hooks/barnStore/useSpeciesProfileActions.ts` | Content-specific application state hook. |
-| `src/hooks/barnStore/useSyncConflictDismissal.ts` | Content-specific application state hook. |
-| `src/hooks/barnStore/useSyncConflictResolution.ts` | Content-specific application state hook. |
-| `src/hooks/barnStore/vaultSlice.tsx` | Content-specific application state hook. |
-| `src/hooks/useBarnStore.ts` | Content-specific Zustand/React barn state store orchestrating species isolation, breeding chore cascades, and persistence. |
+| `src/hooks/useWorkspaceStore.ts` | Content-specific Zustand/React barn state store orchestrating species isolation, breeding chore cascades, and persistence. |
+| `src/hooks/workspaceStore/backupImportController.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/backupReminder.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/entityCrudController.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/photoCacheBudget.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/restoreOrchestrator.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/slicePorts.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/speciesSelectors.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/storeFacades.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/storeNoticeActions.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/storePorts.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/syncConflictSlice.tsx` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/syncStateSlice.tsx` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/useAlertDismissals.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/useAnimalsCrud.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/useBackupReminderActions.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/useBreeding.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/useCloudSyncActions.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/useOpfsArchiveOffload.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/useOpfsVaultActions.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/usePhotoCache.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/usePhotoMutations.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/useReservationSale.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/useRollingBackupActions.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/useSpeciesProfileActions.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/useSyncConflictDismissal.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/useSyncConflictResolution.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 
 ### Content-Specific UI Screens & Modals (`src/components/`) (53)
 

@@ -1,7 +1,7 @@
 # `src/components/` — Screens, Panels and Modals
 
 The React presentation layer. Every screen is a function component that reads state from
-`useBarnStore()` (or an `@app/ports` port) and renders; it never opens storage, talks to `indexedDB`,
+`useWorkspaceStore()` (or an `@app/ports` port) and renders; it never opens storage, talks to `indexedDB`,
 or imports `sql.js`. These are also the modules that must stay in React: the PWA is never migrated off
 this stack.
 
@@ -95,7 +95,7 @@ this stack.
 
 ## Rules
 
-- **No storage imports.** Screens read through `useBarnStore()` or an `@app/ports` port;
+- **No storage imports.** Screens read through `useWorkspaceStore()` or an `@app/ports` port;
   `scripts/ui-storage-coupling-budget.json` must stay empty and `verify:layers` enforces it.
 - **Dialogs** use `useAccessibleDialog` for focus trapping/restore, and `useAsyncSubmitLock` for any
   action that writes, so a double tap cannot submit twice.

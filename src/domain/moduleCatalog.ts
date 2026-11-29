@@ -75,7 +75,7 @@ const CONTENT_FILENAME_TOKEN_REGEX =
   /\b(barn|pedigree|animal|rabbit|herd|breed|breeding|livestock|litter|cage|wool|feed|judge|vet|show|flock|stud|hutch|kindling|tattooing?|eartag)\b/i;
 
 const MODULE_SUMMARY_NOTES: Record<string, string> = {
-  'src/hooks/useBarnStore.ts':
+  'src/hooks/useWorkspaceStore.ts':
     'Content-specific Zustand/React barn state store orchestrating species isolation, breeding chore cascades, and persistence.',
   'src/native/pedigreeBridge.ts':
     'Content-specific native Android/iOS WebView container bridge (`pedigreeNative`), consumed via `@engine/bridge` contracts.',

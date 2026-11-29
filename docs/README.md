@@ -19,7 +19,7 @@ for everything behind it.
 
 ### Contracts
 
-- [`contracts/store-contract.md`](./contracts/store-contract.md) — the `useBarnStore`
+- [`contracts/store-contract.md`](./contracts/store-contract.md) — the `useWorkspaceStore`
   public surface, its 200-key snapshot and the required changelog. `npm run verify:contract` fails
   when the snapshot and this file disagree.
 
@@ -65,7 +65,7 @@ The layer and folder READMEs describe the code inside them:
 - [`../src/engine/README.md`](../src/engine/README.md) — content-agnostic engine rules and map.
 - [`../src/features/README.md`](../src/features/README.md) — reusable feature modules.
 - [`../src/storage/README.md`](../src/storage/README.md) — browser storage, SQLite split, workers.
-- [`../src/hooks/barnStore/README.md`](../src/hooks/barnStore/README.md) — the barn-store slices.
+- [`../src/hooks/workspaceStore/README.md`](../src/hooks/workspaceStore/README.md) — the barn-store slices.
 - [`../scripts/README.md`](../scripts/README.md) — what each verification gate does.
 
 ## Archive

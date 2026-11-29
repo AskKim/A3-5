@@ -71,7 +71,7 @@ import {
   sanitizeSpeciesMemo,
   toggleMemoChecklistLine,
 } from '../domain/speciesMemo';
-import { ActiveSpeciesData } from '../hooks/useBarnStore';
+import { ActiveSpeciesData } from '../hooks/useWorkspaceStore';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { downloadTextFile } from '../utils/webFileActions';

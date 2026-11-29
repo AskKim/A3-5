@@ -4,7 +4,7 @@
  *
  * PART 1 — FOR HUMANS: Saves a species profile, moving every record that carries the species name along with it.
  * PART 2 — FOR AI / DEVELOPERS:
- * Species profile save, extracted from `useBarnStore` as a sub-hook.
+ * Species profile save, extracted from `useWorkspaceStore` as a sub-hook.
  *
  * One write carries more than one row: renaming a species has to move its animals, photos, cages,
  * breedings, tasks, care logs, shows, feed, ledger, processing, youth, client, waitlist,

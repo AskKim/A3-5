@@ -154,9 +154,9 @@ import {
   downloadTextChunks,
   downloadTextFile,
 } from '../utils/webFileActions';
-import { useSyncConflictSlice } from '../hooks/barnStore/syncConflictSlice';
-import { useSyncStateSlice } from '../hooks/barnStore/syncStateSlice';
-import { useVaultSlice } from '../hooks/barnStore/vaultSlice';
+import { useSyncConflictSlice } from '../hooks/workspaceStore/syncConflictSlice';
+import { useSyncStateSlice } from '../hooks/workspaceStore/syncStateSlice';
+import { useVaultSlice } from '../hooks/workspaceStore/vaultSlice';
 import { ArchivedHerdsModal } from './ArchivedHerdsModal';
 import { CloudAppFolderSyncPanel } from './CloudAppFolderSyncPanel';
 import { ExternalImporterPanel } from './ExternalImporterPanel';

@@ -27,7 +27,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
     files: [
       'src/domain/batchPrint.ts',
       'src/domain/__tests__/batchPrint.test.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'src/App.tsx',
       'src/components/PrintPreviewModal.tsx',
       'src/components/HerdScreen.tsx',
@@ -44,7 +44,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
+        filePath: 'src/hooks/useWorkspaceStore.ts',
         requiredSubstrings: ['loadAnimalPhotoDataUrlsBatch'],
       },
       {
@@ -90,7 +90,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
       'src/domain/__tests__/facilityBoard.test.ts',
       'src/domain/__tests__/batchPrint.test.ts',
       'src/storage/webSqliteAdapter.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'src/components/FacilityPenBoard.tsx',
       'src/components/PrintPreviewModal.tsx',
       'src/components/HerdScreen.tsx',
@@ -135,7 +135,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
+        filePath: 'src/hooks/useWorkspaceStore.ts',
         requiredSubstrings: ['parseAppDeepLinkParams', 'highlightedCageId', 'setHighlightedCageId'],
       },
       {
@@ -350,7 +350,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
       'src/domain/exporters/exporterTypes.ts',
       'src/domain/exporters/registry.ts',
       'src/storage/webSqliteAdapter.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'src/components/PrintPreviewModal.tsx',
       'src/components/PedigreeScreen.tsx',
       'src/components/HerdScreen.tsx',
@@ -422,7 +422,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
       'src/domain/showResults.ts',
       'src/domain/__tests__/showResults.test.ts',
       'src/storage/webSqliteAdapter.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'src/domain/reportGenerators.ts',
       'src/domain/binder.ts',
       'src/domain/syncAndExports.ts',
@@ -459,7 +459,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         requiredSubstrings: ['results_json', 'normalizeShowResults'],
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
+        filePath: 'src/hooks/useWorkspaceStore.ts',
         requiredSubstrings: ['normalizeShowResults', 'computeShowLegDeltas'],
       },
       {
@@ -562,7 +562,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
       'src/domain/reportCatalog.ts',
       'src/domain/reportGenerators.ts',
       'src/storage/webSqliteAdapter.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'src/components/GrowthAndSurvivalLab.tsx',
       'src/components/BreedingScreen.tsx',
       'src/components/HerdScreen.tsx',
@@ -593,7 +593,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         requiredSubstrings: ['target_weight_curve_json', 'litter_weight_milestones_json'],
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
+        filePath: 'src/hooks/useWorkspaceStore.ts',
         requiredSubstrings: ['updateSpeciesTargetWeightCurve', 'openGrowthCompareForAnimals'],
       },
       {
@@ -635,7 +635,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
       'src/domain/__tests__/feedInventory.test.ts',
       'src/storage/feedTagOcr.ts',
       'src/storage/webSqliteAdapter.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'src/components/FeedLedgerScreen.tsx',
       'src/components/FacilityPenBoard.tsx',
       'src/components/SpeciesDashboardScreen.tsx',
@@ -677,7 +677,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         requiredSubstrings: ['feed_batches', 'feed_allocations', 'saveFeedBatchesBatch'],
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
+        filePath: 'src/hooks/useWorkspaceStore.ts',
         requiredSubstrings: [
           'saveFeedBatch',
           'logFeedAllocation',
@@ -783,7 +783,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
       'src/domain/reportGenerators.ts',
       'src/domain/syncOutbox.ts',
       'src/storage/webSqliteAdapter.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'src/components/EconomicsLedgerScreen.tsx',
       'src/components/SpeciesDashboardScreen.tsx',
       'src/App.tsx',
@@ -823,7 +823,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
+        filePath: 'src/hooks/useWorkspaceStore.ts',
         requiredSubstrings: [
           'saveLedgerEntry',
           'saveProcessingLog',
@@ -1014,7 +1014,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
       'src/domain/reportGenerators.ts',
       'src/domain/syncOutbox.ts',
       'src/storage/webSqliteAdapter.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'src/components/ClientCrmScreen.tsx',
       'src/components/SpeciesDashboardScreen.tsx',
       'src/App.tsx',
@@ -1052,7 +1052,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
+        filePath: 'src/hooks/useWorkspaceStore.ts',
         requiredSubstrings: [
           'saveClientContact',
           'saveWaitlistEntry',
@@ -1099,7 +1099,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
       'src/domain/syncAndExports.ts',
       'src/domain/pdfExporter.ts',
       'src/storage/webSqliteAdapter.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'src/components/PrintPreviewModal.tsx',
       'src/components/WoolHarvestPanel.tsx',
       'src/components/HerdScreen.tsx',
@@ -1158,7 +1158,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         requiredSubstrings: ['wool_harvests', 'saveWoolHarvest', 'deleteWoolHarvest'],
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
+        filePath: 'src/hooks/useWorkspaceStore.ts',
         requiredSubstrings: ['saveWoolHarvest', 'deleteWoolHarvest'],
       },
       {
@@ -1212,7 +1212,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
       'src/domain/p2pSyncProtocol.ts',
       'src/storage/p2pLanChannel.ts',
       'src/storage/webSqliteAdapter.ts',
-      'src/hooks/useBarnStore.ts',
+      'src/hooks/useWorkspaceStore.ts',
       'src/components/FounderAndHeritabilityPanel.tsx',
       'src/components/SchedulerGantt.tsx',
       'src/components/PedigreeScreen.tsx',
@@ -1266,7 +1266,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         requiredSubstrings: ['start_date_iso'],
       },
       {
-        filePath: 'src/hooks/useBarnStore.ts',
+        filePath: 'src/hooks/useWorkspaceStore.ts',
         requiredSubstrings: [
           'rescheduleTask',
           'applySmartTaskEscalations',

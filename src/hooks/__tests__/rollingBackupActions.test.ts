@@ -5,7 +5,7 @@ import {
   restoreRollingBackupAction,
   type RollingBackupDeps,
   type RollingBackupStoragePort,
-} from '../barnStore/useRollingBackupActions';
+} from '../workspaceStore/useRollingBackupActions';
 
 const snapshotOf = (animalCount: number, settings: Record<string, unknown> = {}) =>
   ({

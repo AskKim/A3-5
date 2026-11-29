@@ -1,6 +1,6 @@
-# `src/hooks/barnStore/` — Barn Store Slices
+# `src/hooks/workspaceStore/` — Barn Store Slices
 
-`useBarnStore.ts` is one flat store with a 200-key public surface that every screen consumes. It was
+`useWorkspaceStore.ts` is one flat store with a 200-key public surface that every screen consumes. It was
 split by concern, not by feature: each file below owns one policy or one group of mutations, and the
 store keeps ownership of state, persistence and wiring.
 
@@ -95,7 +95,7 @@ npm run verify                     # full set, including layers and chunks
 
 1. Copy the shape of the smallest existing slice: a `@license` header that names the rule it protects,
    a `deps` parameter for shared ports, plain action functions, and no direct state ownership.
-2. Wire it in `useBarnStore.ts` and expose the same action names — the contract test will tell you if
+2. Wire it in `useWorkspaceStore.ts` and expose the same action names — the contract test will tell you if
    a key disappeared.
 3. Add a facade key to the owning `Pick` if it is a genuinely new key.
 4. Default the new behaviour on: add a test beside `src/hooks/__tests__/` covering the happy path and

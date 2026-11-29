@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Contract gate for `useBarnStore`'s public surface.
+ * Contract gate for `useWorkspaceStore`'s public surface.
  *
  * The store is being decomposed into slices; every screen reaches it through one context value, so a
  * dropped or renamed key is a silent runtime break with no DOM test to catch it. This freezes the set
@@ -13,7 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const HOOK_SOURCE = path.resolve(import.meta.dirname, '..', 'useBarnStore.ts');
+const HOOK_SOURCE = path.resolve(import.meta.dirname, '..', 'useWorkspaceStore.ts');
 const SNAPSHOT = path.resolve(import.meta.dirname, 'storeContract.keys.json');
 
 /** Guards against a parser regression silently "passing" by finding almost nothing. */
@@ -26,11 +26,11 @@ interface Extraction {
 
 function extractReturnedKeys(source: string): Extraction {
   const problems: string[] = [];
-  const hookStart = source.indexOf('export function useBarnStore(');
+  const hookStart = source.indexOf('export function useWorkspaceStore(');
   const returnStart = hookStart < 0 ? -1 : source.indexOf('\n  return {', hookStart);
   const returnEnd = returnStart < 0 ? -1 : source.indexOf('\n  };\n', returnStart);
 
-  if (hookStart < 0) problems.push('could not locate `export function useBarnStore(`');
+  if (hookStart < 0) problems.push('could not locate `export function useWorkspaceStore(`');
   if (returnStart < 0) problems.push('could not locate the hook\'s `return {` literal');
   if (returnEnd < 0) problems.push('could not locate the closing `};` of the returned literal');
   if (problems.length > 0) return { keys: [], problems };
@@ -49,7 +49,7 @@ const source = fs.readFileSync(HOOK_SOURCE, 'utf8');
 const snapshot = JSON.parse(fs.readFileSync(SNAPSHOT, 'utf8')) as string[];
 const { keys, problems } = extractReturnedKeys(source);
 
-describe('useBarnStore public surface', () => {
+describe('useWorkspaceStore public surface', () => {
   it('parses the returned object literal', () => {
     expect(problems).toEqual([]);
     expect(keys.length).toBeGreaterThanOrEqual(MIN_EXPECTED_KEYS);

@@ -18,7 +18,7 @@ import { BreedingScreen } from '../BreedingScreen';
 import { PedigreeScreen } from '../PedigreeScreen';
 import { FeedLedgerScreen } from '../FeedLedgerScreen';
 import { JudgeNotebookScreen } from '../JudgeNotebookScreen';
-import type { ActiveSpeciesData } from '../../hooks/useBarnStore';
+import type { ActiveSpeciesData } from '../../hooks/useWorkspaceStore';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 

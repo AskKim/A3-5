@@ -9,7 +9,7 @@
  *
  * Lets breeders experiment with hypothetical loci combinations, variety presets, and What-If
  * Sire × Dam Punnett crosses inside Breeding Lab without creating temporary animal records.
- * Strictly ephemeral React state — never writes to IndexedDB/SQLite or `useBarnStore`.
+ * Strictly ephemeral React state — never writes to IndexedDB/SQLite or `useWorkspaceStore`.
  */
 
 import {

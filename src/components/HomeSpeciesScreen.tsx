@@ -51,7 +51,7 @@ import {
   isAnimalArchived,
   todayDateIso,
 } from '../domain/models';
-import { WorkspaceRoute } from '../hooks/useBarnStore';
+import { WorkspaceRoute } from '../hooks/useWorkspaceStore';
 import type { DeviceCapabilityController } from '../app/ports/deviceCapabilityDetector';
 import { DeviceCapabilityCard } from './DeviceCapabilityCard';
 import type { ImportExportHubSection } from './ImportExportHubScreen';

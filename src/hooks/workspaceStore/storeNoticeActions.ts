@@ -4,7 +4,7 @@
  *
  * PART 1 — FOR HUMANS: The store actions that clear a status message, dismiss an import warning, or jump to the herd.
  * PART 2 — FOR AI / DEVELOPERS:
- * Store notice and herd-locate actions, extracted from `useBarnStore`'s return literal.
+ * Store notice and herd-locate actions, extracted from `useWorkspaceStore`'s return literal.
  *
  * These four actions are the store's only "navigation-shaped" surface: clearing the transient
  * status/error banner, dismissing the import-conflict alert, and jumping from a conflict report into

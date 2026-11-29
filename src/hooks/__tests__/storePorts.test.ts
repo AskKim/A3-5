@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createStorePorts } from '../barnStore/storePorts';
+import { createStorePorts } from '../workspaceStore/storePorts';
 
 describe('createStorePorts', () => {
   it('serialises mutations and keeps going after a rejection', async () => {

@@ -5,7 +5,7 @@
  * PART 1 — FOR HUMANS: The backup vault actions: take a snapshot, describe one, restore it, or delete it.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * OPFS Backup Vault actions, extracted from `useBarnStore` as a sub-hook.
+ * OPFS Backup Vault actions, extracted from `useWorkspaceStore` as a sub-hook.
  *
  * Four user-facing operations over the vault: save a manual snapshot, describe a stored backup by
  * key, delete one, and restore one by key. They are the only code that treats the vault as a

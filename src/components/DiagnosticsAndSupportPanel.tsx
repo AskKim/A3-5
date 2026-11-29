@@ -37,8 +37,8 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
-  BarnHealthRepairResult,
-  BarnHealthReport,
+  HealthRepairResult,
+  HealthReport,
 } from '../domain/dataHealthCheck';
 import {
   formatByteSizePure,
@@ -92,8 +92,8 @@ interface DiagnosticsAndSupportPanelProps {
   deviceCapability?: DeviceCapabilityController;
   storageStatus?: StorageProtectionStatus | null;
   onRefreshStorageStatus?: () => Promise<unknown> | void;
-  onScanDatabaseHealth: () => BarnHealthReport | null;
-  onRepairDatabaseHealth: () => Promise<BarnHealthRepairResult | null>;
+  onScanDatabaseHealth: () => HealthReport | null;
+  onRepairDatabaseHealth: () => Promise<HealthRepairResult | null>;
   onResetDatabaseConnection: () => Promise<void>;
   onPurgeCorruptedCaches: (options: {
     downloadBackupFirst: boolean;
@@ -227,7 +227,7 @@ export function DiagnosticsAndSupportPanel({
     boolean | null
   >(null);
   const [recoveryFeedback, setRecoveryFeedback] = useState<string | null>(null);
-  const [healthReport, setHealthReport] = useState<BarnHealthReport | null>(null);
+  const [healthReport, setHealthReport] = useState<HealthReport | null>(null);
   const [healthRepairsList, setHealthRepairsList] = useState<string[] | null>(null);
   const [photoFootprint, setPhotoFootprint] = useState<PhotoStorageFootprintReport | null>(null);
   const platformBridge = usePlatformBridge();

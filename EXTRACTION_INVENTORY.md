@@ -280,7 +280,7 @@ All legacy browser/worker storage modules are classified `pedigree-domain` in Ph
 
 ## 6. UI, State Store & Native Shell Boundaries (Reference Summary)
 - **UI Components (`src/components/*`):** Domain screens, editors, and modals remaining in the application layer.
-- **State Store (`src/hooks/useBarnStore.ts`):** Pedigree Zustand store orchestrating domain state and Alpha 3 app wiring.
+- **State Store (`src/hooks/useWorkspaceStore.ts`):** Pedigree Zustand store orchestrating domain state and Alpha 3 app wiring.
 - **Native Packaging Shells:** `src/native/pedigreeBridge.ts`, `android-wrapper/*` (AndroidX WebView wrapper, `minSdk = 26`, Gradle-parameterized), `ios-wrapper/*` (`WKWebView` native SQLite storage bridge contract preventing 7-day WebKit eviction).
 
 ---
@@ -290,7 +290,7 @@ All legacy browser/worker storage modules are classified `pedigree-domain` in Ph
 Guide for routing persistence through `@engine/bridge/*` and `@engine/storage/nativeBridgeStorageAdapter.ts` to native SQLite in Apple `WKWebView` (preventing 7-day WebKit eviction) and desktop containers:
 
 ### 7.1 `localStorage` Touchpoints (Key-Value Browser State)
-- `src/hooks/useBarnStore.ts`: `pedigree.lastBackupMeta.v1` (backup timestamp and format metadata) & `pedigree.backupReminderSnoozedUntil.v1` (snoozed reminder expiry).
+- `src/hooks/useWorkspaceStore.ts`: `pedigree.lastBackupMeta.v1` (backup timestamp and format metadata) & `pedigree.backupReminderSnoozedUntil.v1` (snoozed reminder expiry).
 - `src/storage/weatherForecast.ts`: `pedigree.weatherForecast.v1` (cached 7-day weather forecast payload).
 - `src/storage/vetDocsFolder.ts`: `pedigree.vetDocsMeta.v1` (vet document attachments manifest & user custom restricted health sources).
 - `src/storage/deviceCapabilityDetector.ts`: `pedigree.deviceTierDismissed.v1` (per-device capability tier notice dismissal).
@@ -356,16 +356,16 @@ here so the inventory keeps matching the tree without rewriting the sections abo
 `p2pLanChannel.ts`, `passphraseCrypto.ts` and `storageProbes.ts` are thin domain-wired facades over
 `@engine/*`; they stay `pedigree-domain` because they configure app-specific keys and policies.
 
-### 8.3 `src/hooks/barnStore/` (new folder, `pedigree-domain`)
+### 8.3 `src/hooks/workspaceStore/` (new folder, `pedigree-domain`)
 
-Twenty-four modules split out of `useBarnStore.ts`: two pure policy modules (`photoCacheBudget`,
+Twenty-four modules split out of `useWorkspaceStore.ts`: two pure policy modules (`photoCacheBudget`,
 `backupReminder`), the restore orchestrator, rev-keyed species selectors, the typed facades and
 React-free ports, three context slices (`syncConflictSlice`, `vaultSlice`, `syncStateSlice`) and
 fifteen mutation sub-hooks (`useAnimalsCrud`, `usePhotoMutations`, `useBreeding`, `useSpeciesProfileActions`,
 `useReservationSale`, `useAlertDismissals`, `useCloudSyncActions`, `useOpfsVaultActions`, `useRollingBackupActions`,
 `useOpfsArchiveOffload`, `useSyncConflictResolution`, `useSyncConflictDismissal`, `usePhotoCache`,
 `useBackupReminderActions`), plus the `storeNoticeActions` factories behind the frozen return literal.
-See `src/hooks/barnStore/README.md` for the map and the contract rules.
+See `src/hooks/workspaceStore/README.md` for the map and the contract rules.
 
 ### 8.4 `src/domain/` additions (`pedigree-domain`)
 
@@ -385,7 +385,7 @@ See `src/hooks/barnStore/README.md` for the map and the contract rules.
 ### 8.6 Documentation added
 
 `docs/README.md` (index), `docs/contracts/store-contract.md`, `docs/decisions/0001-destructive-restore.md`,
-and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/hooks/barnStore/`,
+and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/hooks/workspaceStore/`,
 `src/domain/improvements/` and `scripts/`.
 
 ### 8.7 Extraction-readiness closure (IMP-156, IMP-159)

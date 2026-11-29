@@ -10,7 +10,7 @@ import {
   loadAnimalPhotoDataUrlsBatchWith,
   loadFeedBatchTagPhotoDataUrlWith,
   loadLedgerEntryReceiptPhotoDataUrlWith,
-} from '../barnStore/usePhotoCache';
+} from '../workspaceStore/usePhotoCache';
 
 function mapCache(): BoundedPhotoDataCache {
   return new BoundedPhotoDataCache(16, 1 << 20);

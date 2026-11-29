@@ -6,7 +6,7 @@ import {
   setPrimaryAnimalPhotoAction,
   updateAnimalPhotoCaptionAction,
   type PhotoMutationDeps,
-} from '../barnStore/usePhotoMutations';
+} from '../workspaceStore/usePhotoMutations';
 
 const animal = { id: 'a1', name: 'Doe', species: 'Rabbit' } as Animal;
 

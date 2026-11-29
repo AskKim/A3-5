@@ -28,7 +28,7 @@ Unlike modern apps that require you to create an account, log in with an email, 
   - `src/features/` — Self-contained tools for importing/exporting spreadsheets, printing documents, backups, OCR, and building calendar files.
   - `src/app/` — Settings and wiring that configure animal terminology (e.g. buck/doe vs sire/dam, litter vs kids) and connect the engine/features to the app.
   - `src/storage/` — Browser database adapters (SQLite WASM, IndexedDB, OPFS vaults, background workers, image optimization).
-  - `src/hooks/` & `src/utils/` — State management (`useBarnStore.ts`, split into the slices under `src/hooks/barnStore/` — see that folder's README) and reusable UI helpers (accessibility, PDF helpers, ES2018 shims).
+  - `src/hooks/` & `src/utils/` — State management (`useWorkspaceStore.ts`, split into the slices under `src/hooks/workspaceStore/` — see that folder's README) and reusable UI helpers (accessibility, PDF helpers, ES2018 shims).
   - `src/native/` — Bridge connecting the web app to native Android/iOS wrapper features.
 - `android-wrapper/` — A small native Android project that wraps the web app so it can be installed on Android phones and tablets via an `.apk`.
 - `apple-wrapper/` & `ios-wrapper/` — The architecture and bridge definitions for running as an installable app on iPhones, iPads, and Macs.

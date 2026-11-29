@@ -38,10 +38,10 @@ on:
         description: Push the regenerated block; false prints the diff instead
         type: boolean
         default: false
-      node-version:
-        description: Node.js version
+      node-version-file:
+        description: File holding the Node.js version (repo root `.nvmrc`)
         type: string
-        default: "22"
+        default: ".nvmrc"
 
 # Write access is requested because the commit path needs it; nothing is pushed unless the caller
 # passes `commit-changes: true`, and the job is unwired until a caller decides that.
@@ -58,7 +58,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: ${{ inputs.node-version }}
+          node-version-file: ${{ inputs.node-version-file }}
 
       - name: Check Documentation Relative Links
         shell: bash

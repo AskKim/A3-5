@@ -49,10 +49,10 @@ on:
         description: Print every planned deletion without performing it
         type: boolean
         default: true
-      node-version:
-        description: Node.js version
+      node-version-file:
+        description: File holding the Node.js version (repo root `.nvmrc`)
         type: string
-        default: "22"
+        default: ".nvmrc"
 
 permissions:
   contents: read
@@ -68,7 +68,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: ${{ inputs.node-version }}
+          node-version-file: ${{ inputs.node-version-file }}
           cache: "npm"
 
       - name: Warm the Dependency Cache

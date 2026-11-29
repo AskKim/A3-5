@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SyncOperation } from '../../domain/syncOutbox';
-import { selectPendingOperationCount } from '../barnStore/syncStateSlice';
+import { selectPendingOperationCount } from '../workspaceStore/syncStateSlice';
 
 const op = (id: string): SyncOperation =>
   ({

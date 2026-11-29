@@ -11,7 +11,7 @@ import type { WorkspaceSnapshot, SpeciesProfile } from '../../domain/models';
 import {
   saveSpeciesProfileAction,
   type SpeciesProfileDeps,
-} from '../barnStore/useSpeciesProfileActions';
+} from '../workspaceStore/useSpeciesProfileActions';
 
 const profile = (over: Partial<SpeciesProfile> = {}): SpeciesProfile =>
   ({

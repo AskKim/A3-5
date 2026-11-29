@@ -7,7 +7,7 @@ import {
   startCloudSyncPkceAction,
   updateCloudSyncSettingsAction,
   type CloudSyncClientPort,
-} from '../barnStore/useCloudSyncActions';
+} from '../workspaceStore/useCloudSyncActions';
 
 const stateWith = (settings: Record<string, unknown>): CloudSyncClientState =>
   ({ settings: { enabled: false, provider: 'onedrive', ...settings } } as unknown as CloudSyncClientState);

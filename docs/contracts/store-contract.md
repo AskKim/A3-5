@@ -1,4 +1,4 @@
-# `useBarnStore` Public Contract
+# `useWorkspaceStore` Public Contract
 
 Every screen reaches the store through one context value, so a dropped or renamed key is a silent
 runtime break. `src/hooks/__tests__/storeContract.test.ts` freezes the key set;

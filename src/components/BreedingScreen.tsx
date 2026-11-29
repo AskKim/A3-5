@@ -59,7 +59,7 @@ import {
   getPendingBreedingCleanupTasks,
   resolveEffectiveSpeciesProfileForBreeding,
 } from '../domain/taskMaster';
-import { ActiveSpeciesData } from '../hooks/useBarnStore';
+import { ActiveSpeciesData } from '../hooks/useWorkspaceStore';
 import { lazyNamedRoute, RouteErrorBoundary, RouteLoadingFallback } from '../utils/lazyRoute';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';

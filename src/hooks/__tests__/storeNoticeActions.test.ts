@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   createLocateConflictsInHerd,
   createStoreNoticeActions,
-} from '../barnStore/storeNoticeActions';
+} from '../workspaceStore/storeNoticeActions';
 
 describe('createStoreNoticeActions', () => {
   it('clears each banner through the store setter it was given', () => {

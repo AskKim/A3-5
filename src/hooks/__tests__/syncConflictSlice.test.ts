@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SyncConflictEntry } from '../../domain/syncOutbox';
-import { selectOpenConflicts } from '../barnStore/syncConflictSlice';
+import { selectOpenConflicts } from '../workspaceStore/syncConflictSlice';
 
 const conflict = (id: string, resolved: boolean): SyncConflictEntry =>
   ({ conflict_id: id, resolved }) as SyncConflictEntry;

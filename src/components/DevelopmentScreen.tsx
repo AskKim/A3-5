@@ -56,8 +56,8 @@ import {
 } from '../domain/backupVault';
 import type { CloudSyncClientState } from '../storage/cloudAppFolderSync';
 import {
-  BarnHealthRepairResult,
-  BarnHealthReport,
+  HealthRepairResult,
+  HealthReport,
 } from '../domain/dataHealthCheck';
 import {
   DEVICE_CAPABILITY_TIER_LIST,
@@ -185,8 +185,8 @@ export interface DevelopmentScreenProps {
     presetId?: ImageOptimizationPresetId
   ) => Promise<{ updatedCount: number; oversizedFound: number; reclaimedBytes: number }>;
   onPruneFullResPhotoPayloads?: () => Promise<{ prunedCount: number; reclaimedBytes: number }>;
-  onScanDatabaseHealth: () => BarnHealthReport | null;
-  onRepairDatabaseHealth: () => Promise<BarnHealthRepairResult | null>;
+  onScanDatabaseHealth: () => HealthReport | null;
+  onRepairDatabaseHealth: () => Promise<HealthRepairResult | null>;
   onResetDatabaseConnection: () => Promise<void>;
   onPurgeCorruptedCaches: (options: {
     downloadBackupFirst: boolean;
