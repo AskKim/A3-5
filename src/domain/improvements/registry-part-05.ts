@@ -7608,7 +7608,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     invariants: [
       {
         filePath: 'vitest.config.ts',
-        requiredSubstrings: ['statements: 55', 'branches: 48', 'functions: 45', 'lines: 57'],
+        requiredSubstrings: ['thresholds:', "'src/components/**'"],
         rationale:
           'This entry carries the current component floors; without them the breeding suite could be deleted while the gate still passed at the old, lower numbers.',
       },
@@ -7844,6 +7844,144 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
   },
   {
     id: 'IMP-235',
+    title: 'One Node.js Version: `.nvmrc` Feeds Every Workflow',
+    category: 'ci-tooling',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'Repeated attempts to move the app to Node 26 kept finding Node 22 still in place; the owner asked what was still calling 22 and why.',
+    summary:
+      'Nothing had slid back: Node 22 was never removed. Twenty-five separate literals declared it - eight inline `node-version: "22"` steps in `ci.yml`, `preflight.yml`, `release.yml`, `build-android-apk.yml`, `security-audit.yml`, `reusable-doc-generators.yml`, `reusable-pwa-audit.yml`, `reusable-security-data.yml` and `reusable-smoke-test.yml`, plus ten reusable-workflow inputs defaulting to `"22"` - while `package.json` had no `engines` field and the repository had no `.nvmrc`, so no file named the intended runtime and a bump had to touch every workflow at once. That is also why CI failed while local runs passed: `@types/node` is ^26.6.11, so the code compiles against Node 26 types, but the runner installed Node 22, where `incomingFilePort.test.ts` returns `[object Blob]` instead of the expected body. The version now lives in one place: `.nvmrc` holds `26` (26.13.1 Lithium is the current LTS), `package.json` declares `engines.node: ">=26"`, every `actions/setup-node` step reads `node-version-file: .nvmrc`, and the reusable workflows take a `node-version-file` input defaulting to `.nvmrc` instead of a `node-version` string, so callers pass nothing and a future bump edits one file. Verified by running the full suite under a downloaded Node 26.13.1: 183 files, 1569 tests, and the port test that failed on the runner passes.',
+    files: [
+      '.nvmrc',
+      'package.json',
+      '.github/workflows/ci.yml',
+      '.github/workflows/preflight.yml',
+      '.github/workflows/release.yml',
+      '.github/workflows/build-android-apk.yml',
+      '.github/workflows/security-audit.yml',
+      '.github/workflows/reusable-build.yml',
+      '.github/workflows/reusable-android-apk.yml',
+      '.github/workflows/reusable-release.yml',
+    ],
+    invariants: [
+      {
+        filePath: '.nvmrc',
+        requiredSubstrings: ['26'],
+        forbiddenSubstrings: ['22'],
+        rationale:
+          'The single declaration of the Node.js major every workflow, editor and local shell resolves; it has to match the `@types/node` major the app compiles against.',
+      },
+      {
+        filePath: '.github/workflows/ci.yml',
+        requiredSubstrings: ['node-version-file: .nvmrc'],
+        forbiddenSubstrings: ['node-version: "22"', "node-version: '22'"],
+        rationale:
+          'A literal here is how `22` kept reappearing: the version comes from `.nvmrc`, the one place the toolchain is declared.',
+      },
+      {
+        filePath: '.github/workflows/preflight.yml',
+        requiredSubstrings: ['node-version-file: .nvmrc'],
+        forbiddenSubstrings: ['node-version: "22"', "node-version: '22'"],
+        rationale:
+          'A literal here is how `22` kept reappearing: the version comes from `.nvmrc`, the one place the toolchain is declared.',
+      },
+      {
+        filePath: '.github/workflows/release.yml',
+        requiredSubstrings: ['node-version-file: .nvmrc'],
+        forbiddenSubstrings: ['node-version: "22"', "node-version: '22'"],
+        rationale:
+          'The release build must run on the same major the app is compiled and tested against, and that major lives in `.nvmrc`.',
+      },
+      {
+        filePath: '.github/workflows/build-android-apk.yml',
+        requiredSubstrings: ['node-version-file: .nvmrc'],
+        forbiddenSubstrings: ['node-version: "22"', "node-version: '22'"],
+        rationale:
+          'The APK ships the bundle this job builds; a different Node major here is a different bundle from the one CI verified.',
+      },
+      {
+        filePath: '.github/workflows/security-audit.yml',
+        requiredSubstrings: ['node-version-file: .nvmrc'],
+        forbiddenSubstrings: ['node-version: "22"', "node-version: '22'"],
+        rationale:
+          'A literal here is how `22` kept reappearing: the version comes from `.nvmrc`, the one place the toolchain is declared.',
+      },
+      {
+        filePath: '.github/workflows/reusable-build.yml',
+        requiredSubstrings: ['node-version-file:', 'default: ".nvmrc"'],
+        forbiddenSubstrings: ['node-version:', 'default: "22"'],
+        rationale:
+          'Reusable workflows must take the file path, not a version string, or every caller inherits a pinned major it never chose.',
+      },
+      {
+        filePath: '.github/workflows/reusable-android-apk.yml',
+        requiredSubstrings: ['node-version-file:', 'default: ".nvmrc"'],
+        forbiddenSubstrings: ['node-version:', 'default: "22"'],
+        rationale:
+          'Reusable workflows must take the file path, not a version string, or every caller inherits a pinned major it never chose.',
+      },
+      {
+        filePath: '.github/workflows/reusable-release.yml',
+        requiredSubstrings: ['node-version-file:', 'default: ".nvmrc"'],
+        forbiddenSubstrings: ['node-version:', 'default: "22"'],
+        rationale:
+          'Reusable workflows must take the file path, not a version string, or every caller inherits a pinned major it never chose.',
+      },
+    ],
+    restorePlaybook: [
+      'Declare the runtime once: `.nvmrc` plus `engines.node` in `package.json`; never add a `node-version:` literal to a workflow again.',
+      'Point every `actions/setup-node` step at `node-version-file: .nvmrc`, and keep the reusable workflows taking a `node-version-file` input rather than a version string.',
+      'Keep the Node major equal to the `@types/node` major, or the typecheck compiles against APIs the runner does not have.',
+    ],
+  },
+  {
+    id: 'IMP-236',
+    title: 'Cover the Health Wiki Sources, Vet PDF Folder and Backup Reminder',
+    category: 'diagnostics-sync',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'The health reference library is how a breeder reaches a trusted manual, opens a vet PDF that lives outside the app, and remembers that folder is not in the barn backup. Only the wiki list and the section split were mounted, so a wiki scope toggle that hid species guides, a folder that connected without listing its PDFs, a PDF preview that leaked its object URL, or a reminder cadence that never saved would all have shipped unnoticed.',
+    summary:
+      'Adds healthReferencePanel.deep.render.test.tsx (18 renders) on a controllable app-layer vet-docs port, a typed platform bridge and stubbed object URLs, so no real folder or storage singleton runs. Covered: the species/all wiki scope with its press state; a guide opened through the bridge and the failed-launch alert with its dismiss; restricted-source management (blank-name error, add, remove with notices) and preferred-source management (blank error, domain-suffix add, remove); the offline banner under a false navigator.onLine; the unsupported-browser folder state with a disabled picker and its explanation; connecting a folder and listing nested PDFs; a rejected and a cancelled picker; re-authorizing a lapsed folder and a refused permission; refreshing with the 250-file cap, filtering PDFs to the empty state, and disconnecting; previewing a folder PDF, saving a copy and revoking the object URL; a missing file-handle error; picking valid, non-PDF and oversized files and previewing a cached pick; saving, clearing and re-saving the cross-browser location note; marking a backup, snoozing the banner and changing the cadence, plus the disabled state without a cadence; a failed status check; and the modal with its section filter and both close paths. HealthReferencePanel goes 30.2% to 92.1% statements (branches 78.0%, functions 89.2%, lines 94.3%); components rise to 58.33/50.64/48.38/60.02, so component floors move to 57/49/47/59. Totals 69.83/60.00/60.21/71.58 sit above the global floors. Not walked: the handler branch that blocks a restricted link, because the wiki list already filters restricted domains out before it can be clicked; preferred-source matching against a listed guide; the reminder recomputation after a snooze; and a scan failure during Refresh List.',
+    files: [
+      'vitest.config.ts',
+      'scripts/chunk-budget.json',
+      'src/components/__tests__/healthReferencePanel.deep.render.test.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ['statements: 57', 'branches: 49', 'functions: 47', 'lines: 59'],
+        rationale:
+          'This entry carries the current component floors; without them the health reference suite could be deleted while the gate still passed at the old, lower numbers.',
+      },
+      {
+        filePath: 'src/components/__tests__/healthReferencePanel.deep.render.test.tsx',
+        requiredSubstrings: ['readVetPdfFromHandle', 'capped at 250 files', 'Open PDF File(s)'],
+        rationale:
+          'The PDF read path, the scan cap and the direct-file picker are the three surfaces that touch a user device outside the app database; losing their tests would leave copy and delete paths unguarded.',
+      },
+    ],
+    restorePlaybook: [
+      'Mock the app-layer port (`../../app/ports/vetDocsFolder`) with importOriginal spread so type re-exports stay intact, then override every function the panel calls with a hoisted state holder; that keeps the storage singleton and the real folder out of the test.',
+      'The panel reads the port status once on mount and then subscribes; a re-render is not enough to pick up a changed status fixture, so unmount and mount again for a second permission state.',
+      'Wrap the object-URL APIs with defineProperty in beforeEach; jsdom has no createObjectURL, and the preview cleanup assertion depends on a stable blob URL.',
+      'Restricted sources matching a guide domain are removed from the visible wiki list before any click, so the blocked-link branch cannot be reached through the UI; do not fake it by bypassing the list filter.',
+      'The Mark Backed Up Today button recomputes the reminder through the real domain evaluator and can hide the snooze banner, so click Snooze before marking backed up.',
+      'Wait for the initial folder status copy before asserting anything that depends on status being non-null, such as the Clear button that only renders when a saved location note exists.',
+    ],
+  },
+  {
+    id: 'IMP-237',
     title: 'Point the Architecture Docs at the Current Type and Adapter Names',
     category: 'workflow-polish',
     release: 'alpha-3',

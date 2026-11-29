@@ -45,10 +45,10 @@ on:
         description: Rolling unreleased changelog file to prepend and clear
         type: string
         default: "UNRELEASED.md"
-      node-version:
-        description: Node.js LTS version
+      node-version-file:
+        description: File holding the Node.js LTS version (repo root `.nvmrc`)
         type: string
-        default: "22"
+        default: ".nvmrc"
       java-version:
         description: JDK version for Android builds
         type: string
@@ -73,7 +73,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: ${{ inputs.node-version }}
+          node-version-file: ${{ inputs.node-version-file }}
           cache: "npm"
 
       - run: npm ci
@@ -110,7 +110,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: ${{ inputs.node-version }}
+          node-version-file: ${{ inputs.node-version-file }}
           cache: "npm"
 
       - run: npm ci

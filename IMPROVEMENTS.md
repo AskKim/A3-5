@@ -23,7 +23,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (170 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (172 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -40,7 +40,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (234)
+## Logged Improvements (236)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -4226,7 +4226,7 @@ Changed:    `vitest.config.ts`, `scripts/chunk-budget.json`, `src/components/__t
 Status:     active
 
 **Automated Invariants Checked:**
-- `vitest.config.ts` must contain `statements: 55`, `branches: 48`, `functions: 45`, `lines: 57` — *This entry carries the current component floors; without them the breeding suite could be deleted while the gate still passed at the old, lower numbers.*
+- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'` — *This entry carries the current component floors; without them the breeding suite could be deleted while the gate still passed at the old, lower numbers.*
 - `src/components/__tests__/breedingScreen.deep.render.test.tsx` must contain `allow duplicate`, `Shift 1 uncompleted post-birth chore`, `Input: Total Litter` — *The duplicate-tattoo override, the stale-chore shift flag and the average-vs-total milestone mode are the three decisions whose silent loss would write wrong herd records or leave scheduled chores on the wrong dates.*
 
 **Restoration Playbook if Overwritten:**
@@ -4302,6 +4302,53 @@ Status:     active
 1. Move the hook and the whole slice folder together, then the two store test files, and point the contract gate at the new path in the same change; the snapshot content is frozen.
 2. Rename the `BarnStore*` and `BarnHealth*` types with the file so no consumer annotates with a name that no longer exists.
 3. Registry pins, rationale keys and the module catalog follow the path; run `npm run regen:ledgers` and `npx tsx scripts/list-modules.ts --write` rather than editing generated files.
+
+## 2026-11-29 — One Node.js Version: `.nvmrc` Feeds Every Workflow
+Why:        Repeated attempts to move the app to Node 26 kept finding Node 22 still in place; the owner asked what was still calling 22 and why.
+Changed:    `.nvmrc`, `package.json`, `.github/workflows/ci.yml`, `.github/workflows/preflight.yml`, `.github/workflows/release.yml`, `.github/workflows/build-android-apk.yml`, `.github/workflows/security-audit.yml`, `.github/workflows/reusable-build.yml`, `.github/workflows/reusable-android-apk.yml`, `.github/workflows/reusable-release.yml`
+Status:     active
+
+**Automated Invariants Checked:**
+- `.nvmrc` must contain `26` — *The single declaration of the Node.js major every workflow, editor and local shell resolves; it has to match the `@types/node` major the app compiles against.*
+  - Forbidden regression: `22`
+- `.github/workflows/ci.yml` must contain `node-version-file: .nvmrc` — *A literal here is how `22` kept reappearing: the version comes from `.nvmrc`, the one place the toolchain is declared.*
+  - Forbidden regression: `node-version: "22"`, `node-version: '22'`
+- `.github/workflows/preflight.yml` must contain `node-version-file: .nvmrc` — *A literal here is how `22` kept reappearing: the version comes from `.nvmrc`, the one place the toolchain is declared.*
+  - Forbidden regression: `node-version: "22"`, `node-version: '22'`
+- `.github/workflows/release.yml` must contain `node-version-file: .nvmrc` — *The release build must run on the same major the app is compiled and tested against, and that major lives in `.nvmrc`.*
+  - Forbidden regression: `node-version: "22"`, `node-version: '22'`
+- `.github/workflows/build-android-apk.yml` must contain `node-version-file: .nvmrc` — *The APK ships the bundle this job builds; a different Node major here is a different bundle from the one CI verified.*
+  - Forbidden regression: `node-version: "22"`, `node-version: '22'`
+- `.github/workflows/security-audit.yml` must contain `node-version-file: .nvmrc` — *A literal here is how `22` kept reappearing: the version comes from `.nvmrc`, the one place the toolchain is declared.*
+  - Forbidden regression: `node-version: "22"`, `node-version: '22'`
+- `.github/workflows/reusable-build.yml` must contain `node-version-file:`, `default: ".nvmrc"` — *Reusable workflows must take the file path, not a version string, or every caller inherits a pinned major it never chose.*
+  - Forbidden regression: `node-version:`, `default: "22"`
+- `.github/workflows/reusable-android-apk.yml` must contain `node-version-file:`, `default: ".nvmrc"` — *Reusable workflows must take the file path, not a version string, or every caller inherits a pinned major it never chose.*
+  - Forbidden regression: `node-version:`, `default: "22"`
+- `.github/workflows/reusable-release.yml` must contain `node-version-file:`, `default: ".nvmrc"` — *Reusable workflows must take the file path, not a version string, or every caller inherits a pinned major it never chose.*
+  - Forbidden regression: `node-version:`, `default: "22"`
+
+**Restoration Playbook if Overwritten:**
+1. Declare the runtime once: `.nvmrc` plus `engines.node` in `package.json`; never add a `node-version:` literal to a workflow again.
+2. Point every `actions/setup-node` step at `node-version-file: .nvmrc`, and keep the reusable workflows taking a `node-version-file` input rather than a version string.
+3. Keep the Node major equal to the `@types/node` major, or the typecheck compiles against APIs the runner does not have.
+
+## 2026-11-29 — Cover the Health Wiki Sources, Vet PDF Folder and Backup Reminder
+Why:        The health reference library is how a breeder reaches a trusted manual, opens a vet PDF that lives outside the app, and remembers that folder is not in the barn backup. Only the wiki list and the section split were mounted, so a wiki scope toggle that hid species guides, a folder that connected without listing its PDFs, a PDF preview that leaked its object URL, or a reminder cadence that never saved would all have shipped unnoticed.
+Changed:    `vitest.config.ts`, `scripts/chunk-budget.json`, `src/components/__tests__/healthReferencePanel.deep.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `vitest.config.ts` must contain `statements: 57`, `branches: 49`, `functions: 47`, `lines: 59` — *This entry carries the current component floors; without them the health reference suite could be deleted while the gate still passed at the old, lower numbers.*
+- `src/components/__tests__/healthReferencePanel.deep.render.test.tsx` must contain `readVetPdfFromHandle`, `capped at 250 files`, `Open PDF File(s)` — *The PDF read path, the scan cap and the direct-file picker are the three surfaces that touch a user device outside the app database; losing their tests would leave copy and delete paths unguarded.*
+
+**Restoration Playbook if Overwritten:**
+1. Mock the app-layer port (`../../app/ports/vetDocsFolder`) with importOriginal spread so type re-exports stay intact, then override every function the panel calls with a hoisted state holder; that keeps the storage singleton and the real folder out of the test.
+2. The panel reads the port status once on mount and then subscribes; a re-render is not enough to pick up a changed status fixture, so unmount and mount again for a second permission state.
+3. Wrap the object-URL APIs with defineProperty in beforeEach; jsdom has no createObjectURL, and the preview cleanup assertion depends on a stable blob URL.
+4. Restricted sources matching a guide domain are removed from the visible wiki list before any click, so the blocked-link branch cannot be reached through the UI; do not fake it by bypassing the list filter.
+5. The Mark Backed Up Today button recomputes the reminder through the real domain evaluator and can hide the snooze banner, so click Snooze before marking backed up.
+6. Wait for the initial folder status copy before asserting anything that depends on status being non-null, such as the Clear button that only renders when a saved location note exists.
 
 ## 2026-11-29 — Point the Architecture Docs at the Current Type and Adapter Names
 Why:        The rename is only finished if the documents a new contributor reads first describe the code that exists now; two of them still named types that no longer exist and one named an interface that never did.
