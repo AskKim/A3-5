@@ -8310,15 +8310,60 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'vitest.config.ts',
-        requiredSubstrings: ["'src/hooks/**': { statements: 51, branches: 39, functions: 46, lines: 52 }"],
+        requiredSubstrings: ["'src/hooks/**': { statements:", "'src/storage/**': { statements:"],
         rationale:
-          'The hooks floor this slice raised; a silent lowering puts the hook layer back under the measurement it earned.',
+          'Shape tokens, not numbers: this slice established that the hooks area carries its own floor, and the newest entry that raises it owns the value. Deleting the block is what this catches.',
       },
     ],
     restorePlaybook: [
       'The folder actions live in `src/storage/localSyncChannels.ts`; only `flushOpfsBackupsToSyncFolder` comes from `opfsStorage`. Mocking the wrong module leaves the real channel running and the test passes on a no-OPFS environment for the wrong reason.',
       'The store exposes `reauthorizeBackupSyncFolder` and `disconnectBackupSyncFolder`, not the internal `...Action` names; calling a non-existent key throws a TypeError that looks like a store bug.',
       'Sync-now forks on `skippedReason`: `permission_required`, `not_configured`, otherwise "already empty or up to date"; a thrown flush is caught and returned as `{ pushed: 0, failed: 0 }`.',
+    ],
+  },
+  {
+    id: 'IMP-245',
+    title: 'Cover Calendar Export Delivery Modes and Google Calendar Sync Fallbacks',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'A chore sent to a calendar has three possible destinations — a downloaded .ics file, the system calendar app, or the breeder\'s Google Calendar — and the consequences of getting it wrong only surface later, at the appointment the breeder thought was booked. Every branch ends in a different sentence, and every one of them was untested.',
+    summary:
+      'Adds `calendarExportAndGoogleSync.test.tsx` (23 cases) against the mounted store, with the Google client mocked at module level because the store imports it dynamically, and the download/share actions mocked because jsdom can neither save a file nor open a share sheet. `exportTasksToCalendar` is pinned across its delivery modes: chores with no due date report instead of exporting, plain ICS downloads a file whose content carries only the dated chores and names the alarm only when alarms are on, Google mode queues the dated chores plus the filename hint instead of writing a file, Google mode while offline writes a `Device is offline —` file and leaves nothing queued, and external-app mode forks on the share outcome into opened / cancelled / saved-file wording. The connection actions cover a successful sign-in that lists writable calendars and clears the busy flag, a refused sign-in that reports the reason and stays disconnected, the display-name fallback when Google returns no email, disconnect clearing the account and calendars, a refresh with no session token that stops claiming a connection without listing anything, a refresh that lists into a failure and drops the connection, and the startup auth listener restoring a session only when Google mode is selected. `confirmGoogleCalendarSync` is pinned across a clean push (asserting the token, calendar id, workspace name, queued chores, normalized config and app base URL it sends), a partial push that appends the `Added 1 to Google Calendar; saved offline .ICS fallback for remaining` prefix, an empty push and a thrown push that both fall back to the offline file, an expired token that stops trusting the connection while still reporting the saved events, and a vanished session that writes the file without calling Google at all; plus the external-app fallback and the plain cancel. `useWorkspaceStore.ts` goes 35.56% to 39.49% statements (1,015 covered, 1,555 dark), 26.33% to 30.10% branches, 30.26% to 32.89% functions, 36.47% to 40.67% lines, and hooks rise to 54.78/43.20/49.40/55.82, so the hooks floors move to 53/42/48/54. Totals are 71.21/61.01/61.25/72.98 over 1,667 tests in 191 files.',
+    files: [
+      'src/hooks/__tests__/calendarExportAndGoogleSync.test.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'vitest.config.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/hooks/__tests__/calendarExportAndGoogleSync.test.tsx',
+        requiredSubstrings: [
+          'Device is offline —',
+          'Google session unavailable —',
+          'Could not reach Google Calendar —',
+          'Added 1 to Google Calendar; saved offline .ICS fallback for remaining',
+        ],
+        rationale:
+          'These four are the sentences a breeder acts on when Google is unreachable, offline, or only partly saved; losing one leaves the fallback untested and the calendar silently empty.',
+      },
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ["'src/hooks/**': { statements: 53, branches: 42, functions: 48, lines: 54 }"],
+        rationale:
+          'The hooks floor this slice raised; a silent lowering puts the hook layer back under the measurement it earned here.',
+      },
+    ],
+    restorePlaybook: [
+      'Offline is produced with `setManualOfflineMode(true)` from `storageProtection` and cleared with `resetConnectivityStateForTests()`. Do not partially mock that module: the store imports a dozen boot probes from it and a partial mock turns the initial load into a hang rather than a failure.',
+      'The Google client is imported dynamically inside each action, so the mock is a whole-module `vi.mock`; it must still export `initGoogleCalendarAuth`, because the startup effect calls it whenever the snapshot selects Google delivery and a missing export rejects that promise silently.',
+      'The per-task fallback sentence is the shipped wording, prefix and standard sentence run together: `Added 1 to Google Calendar; saved offline .ICS fallback for remaining Downloaded 2 calendar events (.ICS) with alarm.` Assert it as it reads rather than tidying it here.',
+      '`confirmGoogleCalendarSync` needs a snapshot and a queued sync; queue it by calling `exportTasksToCalendar` first, then set or clear `getGoogleCalendarAccessToken` to choose the session branches. It always clears `pendingCalendarSync` before falling back.',
     ],
   },
 ];
