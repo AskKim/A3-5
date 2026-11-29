@@ -130,7 +130,7 @@ describe('HomeSpeciesScreen', () => {
   it('names the workspace on first run', () => {
     const { onSaveWorkspaceName } = renderHome();
 
-    expect(screen.getByText('Welcome — Name Your Workspace, Rabbitry, or Farm')).toBeTruthy();
+    expect(screen.getByText('Welcome — Name Your Workspace')).toBeTruthy();
     fireEvent.change(screen.getByPlaceholderText(/Copper Creek/i), {
       target: { value: 'Willow Bend Warren' },
     });

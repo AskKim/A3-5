@@ -421,7 +421,7 @@ describe('reportGenerators (Phase 3)', () => {
 
     expect(rep.speciesAdded).toBe(false);
     expect(rep.rows).toHaveLength(0);
-    expect(rep.summaryMetrics[0]?.value).toBe('Not Added to Workspace');
+    expect(rep.summaryMetrics[0]?.value).toBe('Not in This Workspace');
   });
 
   it('strictly isolates records per species and uses species weight unit overrides', () => {

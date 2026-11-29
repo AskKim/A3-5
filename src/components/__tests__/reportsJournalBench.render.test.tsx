@@ -178,7 +178,7 @@ describe('BenchScreen', () => {
       />
     );
 
-    expect(screen.getByText('Fast Sequential Entry')).toBeTruthy();
+    expect(screen.getByText('Quick Updates')).toBeTruthy();
     expect(document.body.textContent).toMatch(/0 \/ 5 logged this session/);
 
     fireEvent.change(screen.getByLabelText(/Weight Check/), { target: { value: '4.8' } });

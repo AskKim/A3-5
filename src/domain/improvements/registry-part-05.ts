@@ -4112,7 +4112,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/domain/improvementRegistry.ts',
-        requiredSubstrings: ["'src/App.tsx': '78a30ed6"],
+        requiredSubstrings: ["'src/App.tsx': '873b1542"],
         rationale:
           'The boot-entry lock only protects the shell while its checksum matches the file; a shell edit that forgets to regenerate this line fails the boot-lock test.',
       },
@@ -8499,7 +8499,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/domain/pedigreePrintStyles.ts',
-        requiredSubstrings: ['Classic Sage', 'My Workspace Theme'],
+        requiredSubstrings: ['Classic Sage', 'My Theme'],
         rationale:
           'The print presets are shown in the style picker and stamped into generated documents; a rename that misses them leaves the old word on every printed pedigree.',
       },
@@ -8559,6 +8559,56 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
   },
   {
     id: 'IMP-250',
+    title: 'Reword the copy the vocabulary sweep left stiff',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'A browser walk of the renamed screens showed places where Workspace had landed on a physical thing or stacked three synonyms: the Bench called a pen row a "Workspace Row / Section", the feed form offered "General Facility", onboarding asked for a "Workspace, Rabbitry, or Farm Name", Settings labelled the active species "Active Workspace", and the Bench eyebrow read "Fast Sequential Entry", which is show-order language rather than speed.',
+    summary:
+      'One copy pass over the wording the rename left stiff: Bench eyebrow becomes Quick Updates and its title Bench · <species>; the Bench row filter is Row / Section, matching the dashboard field; feed targets read Whole Facility and the location example says Main Feed Bins; CRM and Economics buttons lose the Workspace qualifier; the chore toast and the journal card shorten to Chore saved and Top milestones; onboarding asks only for a Workspace Name; Settings keeps Workspace Identity for the section, calls the card Farm & Breeder Details, labels the species card Active Species (it was showing a species under a workspace label) and renames the Page Background colour; the app-wide species switcher reads Species; print preset "My Workspace Theme" becomes My Theme with its description trimmed; Daily Ops becomes Daily Operations; the feed-issue watch drops the ARBA prefix; import summary says Existing Animals Matched; the report value reads Not in This Workspace; the binder heading drops the picker reference. src/App.tsx changed, so BOOT_ENTRY_LOCK_CHECKSUMS was regenerated in the same commit.',
+    files: [
+      'src/App.tsx',
+      'src/components/BenchScreen.tsx',
+      'src/components/SpeciesDashboardScreen.tsx',
+      'src/components/FeedLedgerScreen.tsx',
+      'src/components/SettingsAndSyncScreen.tsx',
+      'src/components/HomeSpeciesScreen.tsx',
+      'src/components/JournalScreen.tsx',
+      'src/components/ClientCrmScreen.tsx',
+      'src/components/EconomicsLedgerScreen.tsx',
+      'src/hooks/useWorkspaceStore.ts',
+      'src/domain/pedigreePrintStyles.ts',
+      'src/domain/models.ts',
+      'src/domain/reportGenerators.ts',
+      'src/domain/improvementRegistry.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/components/BenchScreen.tsx',
+        requiredSubstrings: ['Quick Updates', 'Row / Section'],
+        rationale:
+          'The eyebrow and the filter label are the two pieces of Bench copy that named a show order and a building; a revert would quietly restore both.',
+      },
+      {
+        filePath: 'src/components/SettingsAndSyncScreen.tsx',
+        requiredSubstrings: ['Active Species', 'Farm & Breeder Details'],
+        rationale:
+          'The status ribbon previously labelled the active species as the active workspace, which is a wrong fact rather than a style choice.',
+      },
+    ],
+    restorePlaybook: [
+      'When a label describes a pen, row, bin or building, it is Facility or plain Row / Section, never Workspace. Workspace is the records, not the place.',
+      'Do not stack synonyms: one onboarding prompt, one Workspace Name field, no "Rabbitry, or Farm" tail.',
+      'The Settings status ribbon shows the active species, so its label is Active Species even though the surrounding section is Workspace Identity.',
+    ],
+  },
+  {
+    id: 'IMP-251',
     title: 'Cover the Platform Import Write and the Archived Herd Bundle Restore Paths',
     category: 'backup-safety',
     release: 'alpha-3',

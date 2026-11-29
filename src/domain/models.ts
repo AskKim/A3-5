@@ -1903,7 +1903,7 @@ export interface JournalCategoryMeta {
 
 /** Journal categories with labels and accent colours. */
 export const JOURNAL_COLOR_CATEGORIES: ReadonlyArray<JournalCategoryMeta> = [
-  { id: 'sage', label: 'Daily Ops', hexAccent: '#4F6D54' },
+  { id: 'sage', label: 'Daily Operations', hexAccent: '#4F6D54' },
   { id: 'terracotta', label: 'Breeding & Litters', hexAccent: '#B85D43' },
   { id: 'amber', label: 'Shows & Milestones', hexAccent: '#C28127' },
   { id: 'sky', label: 'Weather & Observations', hexAccent: '#3B7EA1' },

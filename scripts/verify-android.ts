@@ -177,6 +177,28 @@ check('Assembling without staged assets fails fast', () => {
   return wiresGuard ? null : 'preBuild must depend on verifyWebAssets';
 });
 
+check('Shell advertises the file ingress it implements', () => {
+  const manifest = read(MANIFEST);
+  if (manifest === null) return `missing ${MANIFEST}`;
+  const filters = manifest
+    .split('<intent-filter>')
+    .slice(1)
+    .map((block) => block.split('</intent-filter>')[0]);
+  const declares = (action: string, mimeType: string) =>
+    filters.some(
+      (block) => block.includes(`android:name="${action}"`) && block.includes(`android:mimeType="${mimeType}"`)
+    );
+  for (const [action, label] of [
+    ['android.intent.action.VIEW', 'an "Open with" filter'],
+    ['android.intent.action.SEND', 'a share-sheet filter'],
+  ] as const) {
+    if (!declares(action, 'application/json')) {
+      return `MainActivity must declare ${label} for application/json, or IncomingFileBridge can never receive a file`;
+    }
+  }
+  return null;
+});
+
 check('Release APK can never ship unsigned', () => {
   const gradle = read(APP_GRADLE);
   if (gradle === null) return `missing ${APP_GRADLE}`;

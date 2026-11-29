@@ -245,7 +245,7 @@ function buildMissingSpeciesReport(
     columns: [{ key: 'notice', label: 'Notice' }],
     rows: [],
     summaryMetrics: [
-      { label: 'Species Status', value: 'Not Added to Workspace', tone: 'warning' },
+      { label: 'Species Status', value: 'Not in This Workspace', tone: 'warning' },
     ],
     emptyMessage: `${speciesName || 'This species'} has not been added to your workspace. Only configured species reports can be generated.`,
   };
