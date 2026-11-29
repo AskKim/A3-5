@@ -23,7 +23,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (172 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (173 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -40,7 +40,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (236)
+## Logged Improvements (237)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -4349,6 +4349,21 @@ Status:     active
 4. Restricted sources matching a guide domain are removed from the visible wiki list before any click, so the blocked-link branch cannot be reached through the UI; do not fake it by bypassing the list filter.
 5. The Mark Backed Up Today button recomputes the reminder through the real domain evaluator and can hide the snooze banner, so click Snooze before marking backed up.
 6. Wait for the initial folder status copy before asserting anything that depends on status being non-null, such as the Clear button that only renders when a saved location note exists.
+
+## 2026-11-29 — Point the Architecture Docs at the Current Type and Adapter Names
+Why:        The rename is only finished if the documents a new contributor reads first describe the code that exists now; two of them still named types that no longer exist and one named an interface that never did.
+Changed:    `ARCHITECTURE.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `ARCHITECTURE.md` must contain ``models.ts`: Canonical entities (`WorkspaceSettings``, `Defines the `StorageAdapter` contract` — *These two lines are the first description of the domain models and the storage contract a contributor reads; a stale or invented type name sends them looking for a symbol that is not in the tree.*
+  - Forbidden regression: `BarnStorageAdapter`, `BarnSettings`
+- `EXTRACTION_INVENTORY.md` must contain `Alpha 2 `StorageAdapter` contract`, ``WorkspaceSnapshot`` — *The inventory is the extraction map; a contract name that does not exist makes the extraction read as if the storage boundary were already branded.*
+  - Forbidden regression: `BarnStorageAdapter`, `BarnDatabaseSnapshot`
+
+**Restoration Playbook if Overwritten:**
+1. Describe the interface that exists: `StorageAdapter` in `src/storage/storageAdapter.ts`. Never reintroduce `BarnStorageAdapter`; it was never a symbol in this tree.
+2. Keep the live docs on the current vocabulary (`WorkspaceSettings`, `WorkspaceSnapshot`, `WorkspaceTask`); `docs/archive/aistudio-exports/` is a historical record and stays as written.
 
 ## 2026-11-29 — Cover the HerdBoss Photo Staging and Stop Two Animals Sharing One Photo
 Why:        Photos are the part of an import a breeder sees immediately, and the HerdBoss staging path — manifest rows, inline `Photo` columns, folder tokens, suffix matching, deferred attachments — was the last large uncovered block in `src/domain/importers/herdBossImporter.ts`. Probing it before asserting anything turned up a real defect: when two animals referenced a filename that exists in more than one archive folder (`front.jpg` under `exports/PD1/` and under `exports/TP2/`), the resolver handed the same file to both, so the second animal had the first animal picture as its primary photo. A wrong photo on a pedigree record is worse than a missing one.
