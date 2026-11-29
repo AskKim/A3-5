@@ -2089,7 +2089,7 @@ export function EconomicsLedgerScreen({
           >
             <div className="flex items-center justify-between gap-2">
               <h2 id="ledger-modal-title" className="text-base font-bold">
-                {ledgerDraft.id ? 'Edit Ledger Entry' : 'Add Workspace Expense or Income'}
+                {ledgerDraft.id ? 'Edit Ledger Entry' : 'Add Expense or Income'}
               </h2>
               <button
                 type="button"

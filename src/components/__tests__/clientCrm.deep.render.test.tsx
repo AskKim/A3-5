@@ -237,10 +237,10 @@ describe('ClientCrmScreen reminders', () => {
     );
     const reminders = screen.getByLabelText('CRM Follow-Up and Deposit Reminders');
 
-    fireEvent.click(within(reminders).getAllByRole('button', { name: 'Add Workspace Task' })[0]);
+    fireEvent.click(within(reminders).getAllByRole('button', { name: 'Add Task' })[0]);
     expect(await within(reminders).findByText('Adding...')).toBeTruthy();
     resolveTask(true);
-    expect(await within(reminders).findByText('Add Workspace Task')).toBeTruthy();
+    expect(await within(reminders).findByText('Add Task')).toBeTruthy();
     expect(handlers.onCreateReminderTask).toHaveBeenCalledWith(
       'Rabbit',
       expect.objectContaining({ entityType: expect.any(String), title: expect.any(String) })

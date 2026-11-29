@@ -769,7 +769,7 @@ export function generateSpeciesBinderHtml(
               <div><dt>Pedigree Chart Depth</dt><dd class="mono">${options.generations} Generations${options.generations === settings.defaultGenerations ? ' (inherited default)' : ''}</dd></div>
               <div><dt>Terminology</dt><dd>${escapeHtml(sp.maleLabel)} / ${escapeHtml(sp.femaleLabel)} / ${escapeHtml(sp.offspringLabel)} (${escapeHtml(sp.birthEventLabel)})</dd></div>
               <div><dt>Cycle Defaults</dt><dd class="mono">${sp.gestationDays}d gestation &middot; ${sp.weanDaysAfterBirth}d wean &middot; ${sp.rebreedDaysAfterBirth}d rebreed</dd></div>
-              <div><dt>Print Style</dt><dd>${palette.mode === 'color' ? 'Workspace Color Picker Accents (White Paper Lock)' : 'Ink Saver Monochrome'}</dd></div>
+              <div><dt>Print Style</dt><dd>${palette.mode === 'color' ? 'Color Accents (White Paper Lock)' : 'Ink Saver Monochrome'}</dd></div>
             </dl>
           </div>
         </div>

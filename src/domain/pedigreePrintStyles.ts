@@ -125,8 +125,8 @@ export const PEDIGREE_COLOR_PRESETS: readonly PedigreeColorPresetSpec[] = [
   },
   {
     id: 'workspace_palette',
-    label: 'My Workspace Theme',
-    description: 'Adapts your custom Workspace Color Picker palette safely for white-paper print.',
+    label: 'My Theme',
+    description: 'Adapts your custom color picker palette safely for white-paper print.',
     primaryHex: DEFAULT_WARM_THEME_COLORS.lightPrimary,
     accentHex: DEFAULT_WARM_THEME_COLORS.lightAccent,
     sireHex: DEFAULT_WARM_THEME_COLORS.lightMale,

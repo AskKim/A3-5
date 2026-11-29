@@ -507,7 +507,7 @@ export function JournalScreen({
           <div className="text-xl font-bold font-mono tabular-nums text-[var(--workspace-sage)]">
             {stats.fiveStarCount}
           </div>
-          <div className="text-[11px] text-[var(--workspace-muted)]">Top workspace milestones</div>
+          <div className="text-[11px] text-[var(--workspace-muted)]">Top milestones</div>
         </div>
       </div>
 

@@ -3052,8 +3052,8 @@ export function SpeciesDashboardScreen({
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <input
                           type="text"
-                          aria-label="Row or facility section"
-                          placeholder="Row / Facility Section (e.g., Row A, North Pasture)"
+                          aria-label="Row or section"
+                          placeholder="Row / Section (e.g., Row A, North Pasture)"
                           value={cageSection}
                           onChange={(e) => setCageSection(e.target.value)}
                           className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"

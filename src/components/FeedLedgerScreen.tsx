@@ -253,7 +253,7 @@ export function FeedLedgerScreen({
   const [allocBatchId, setAllocBatchId] = useState('');
   const [allocTargetType, setAllocTargetType] = useState<FeedAllocationTargetType>('cage');
   const [allocTargetId, setAllocTargetId] = useState('');
-  const [allocCustomLabel, setAllocCustomLabel] = useState('General Facility');
+  const [allocCustomLabel, setAllocCustomLabel] = useState('Whole Facility');
   const [allocQty, setAllocQty] = useState('');
   const [allocUnit, setAllocUnit] = useState('lbs');
   const [allocDateIso, setAllocDateIso] = useState(todayDateIso());
@@ -639,7 +639,7 @@ export function FeedLedgerScreen({
     if (allocTargetType === 'cage') {
       const cage = cages.find((c) => c.id === allocTargetId);
       if (!cage) {
-        setAllocFeedback('Choose a cage / pen or switch target type to General Facility.');
+        setAllocFeedback('Choose a cage / pen or switch target type to Whole Facility.');
         return;
       }
       resolvedTargetId = cage.id;
@@ -1331,7 +1331,7 @@ export function FeedLedgerScreen({
                       <option value="cage">Cage / Pen ({cages.length})</option>
                       <option value="litter">Litter / Pairing ({breedings.length})</option>
                       <option value="animal">Individual {speciesProfile.name} ({activeAnimals.length})</option>
-                      <option value="general">General Facility Group</option>
+                      <option value="general">Whole Facility</option>
                     </select>
                   </label>
 
@@ -1447,7 +1447,7 @@ export function FeedLedgerScreen({
                       type="text"
                       value={allocCustomLabel}
                       onChange={(e) => setAllocCustomLabel(e.target.value)}
-                      placeholder="e.g. Growout Row B or Main Workspace Bins"
+                      placeholder="e.g. Growout Row B or Main Feed Bins"
                       className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs sm:text-sm"
                     />
                   </label>

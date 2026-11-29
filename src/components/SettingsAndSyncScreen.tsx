@@ -11,8 +11,8 @@
  * - Top Unit (Open by default): Title, "Open All / Collapse All" control, unified Quick Launchers
  *   (Backup Hub, Health Library, Help Guides, Developer, About, Prompts), Jump-to-Section nav,
  *   and Live Status strip.
- * 1. Farm & Breeder Identity (Workspace name, Breeder name, Logo, Contact & Address with 100% Local Privacy)
- * 2. Species, Workspace & Pedigree Standards (Merged Species/Workspace Setup + Units, Currency & Pedigree)
+ * 1. Farm & Breeder Details (Workspace name, Breeder name, Logo, Contact & Address with 100% Local Privacy)
+ * 2. Species & Pedigree Standards (Merged Species Setup + Units, Currency & Pedigree)
  * 3. Appearance & Custom Color Studio (Theme mode, Warm presets, Custom color pickers)
  * 4. Calendar Integration & Task Alarms (Destination modes, Google calendar, Automated dispatch, Alarms)
  * 5. Device Storage, Photos & Memory (Storage meter, Compression presets, OPFS auto-offload, Device tier)
@@ -594,7 +594,7 @@ export function SettingsAndSyncScreen({
         },
         {
           key: 'darkCanvas',
-          label: 'Workspace Background',
+          label: 'Page Background',
           hint: 'Deep outer page background',
         },
         {
@@ -912,7 +912,7 @@ export function SettingsAndSyncScreen({
               </div>
 
               <div className="p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-                <span className="text-[11px] text-[var(--workspace-muted)] block">Active Workspace</span>
+                <span className="text-[11px] text-[var(--workspace-muted)] block">Active Species</span>
                 <span className="font-semibold text-[var(--workspace-ink)] truncate block mt-0.5">
                   {activeSpeciesName || defaultSpecies || 'All Species'}
                 </span>
@@ -1037,13 +1037,13 @@ export function SettingsAndSyncScreen({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* =========================================================================
               LEFT COLUMN (6 Columns):
-              1. Farm & Breeder Identity
-              2. Species, Workspace & Pedigree Standards
+              1. Farm & Breeder Details
+              2. Species & Pedigree Standards
               5. Device Storage, Photos & Memory
              ========================================================================= */}
           <div className="lg:col-span-6 space-y-5">
             {/* -----------------------------------------------------------------------
-                SUBUNIT 1: Farm & Breeder Identity (Default: Collapsed)
+                SUBUNIT 1: Farm & Breeder Details (Default: Collapsed)
                ----------------------------------------------------------------------- */}
             <section
               id={`${baseId}-section-identity`}
@@ -1356,7 +1356,7 @@ export function SettingsAndSyncScreen({
             </section>
 
             {/* -----------------------------------------------------------------------
-                SUBUNIT 2: Species, Workspace & Pedigree Standards (Default: Collapsed)
+                SUBUNIT 2: Species & Pedigree Standards (Default: Collapsed)
                 Merged: Species & Workspace Setup + Units, Currency & Pedigree Standards
                ----------------------------------------------------------------------- */}
             <section

@@ -1385,7 +1385,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 htmlFor="active-species-switcher"
                 className="text-xs text-[var(--workspace-muted)]"
               >
-                Active Livestock Workspace:
+                Species:
               </label>
               <select
                 id="active-species-switcher"

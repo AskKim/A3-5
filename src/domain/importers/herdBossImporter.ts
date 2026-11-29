@@ -2503,7 +2503,7 @@ export const HerdBossImporter: PlatformImporter = {
     const reportLines: string[] = [
       `Importer: ${this.name}`,
       `Archives (${archiveNames.length}): ${archiveNames.join(', ')}`,
-      `Preexisting Workspace Animals Matched: ${matchedExistingByAnimalId.size} (${conflicts.length} with data contradictions)`,
+      `Existing Animals Matched: ${matchedExistingByAnimalId.size} (${conflicts.length} with data contradictions)`,
       `Matched Animal Photos Staged for Optimization: ${stagedPhotos.length} (${stagedPhotosRawBytes} raw bytes)`,
       `Animals With Detected Photos: ${perAnimalImages.size} (${animalsWithMultipleImagesCount} with 2+ photos)`,
       `Missing Companion Photo ZIP References: ${missingPhotoZipRefsCount}`,

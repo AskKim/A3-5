@@ -197,7 +197,7 @@ export const FEED_MANUFACTURER_DIRECTORY: ReadonlyArray<FeedManufacturerContact>
   },
   {
     id: 'arba-community-feed-watch',
-    name: 'ARBA & Facility Biosecurity Feed-Issue Watch',
+    name: 'Biosecurity & Feed-Issue Watch',
     parentCompany: 'Community & Specialty Breeder Biosecurity Resources',
     category: 'community_watch',
     hotlinePhone: '1-309-664-7500',

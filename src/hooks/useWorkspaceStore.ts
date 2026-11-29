@@ -2811,7 +2811,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
           readRows: (snap) => snap?.tasks,
           build: (task, base) => ({ ...task, ...base, title: task.title.trim() }),
           persist: (task) => adapterRef.current!.saveTask(task),
-          describe: () => 'Workspace chore saved.',
+          describe: () => 'Chore saved.',
           failureLabel: () => 'save chore',
           afterSave: async ({ row: task, prev, snapshot: currentSnapshot }) => {
             if (prev || !task.dueDateIso) return undefined;

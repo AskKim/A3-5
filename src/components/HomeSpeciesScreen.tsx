@@ -281,12 +281,12 @@ export function HomeSpeciesScreen({
       {/* First-Time Workspace / Farm Name Onboarding Prompt */}
       {showOnboarding && (
         <section
-          aria-label="Set Your Workspace or Farm Name"
+          aria-label="Set Your Workspace Name"
           className="bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-2xl p-4 sm:p-5 space-y-3"
         >
           <div className="space-y-1">
             <h2 className="font-display text-lg font-semibold">
-              Welcome — Name Your Workspace, Rabbitry, or Farm
+              Welcome — Name Your Workspace
             </h2>
             <p className="text-xs text-[var(--workspace-muted)]">
               This name appears on your workspace dashboard and printed pedigrees. You can change it
@@ -301,7 +301,7 @@ export function HomeSpeciesScreen({
             className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5"
           >
             <label htmlFor={onboardingInputId} className="sr-only">
-              Workspace, Rabbitry, or Farm Name
+              Workspace Name
             </label>
             <input
               id={onboardingInputId}
@@ -420,7 +420,7 @@ export function HomeSpeciesScreen({
       {/* Multi-Species Week-Ahead Workspace Agenda (All Added Species) */}
       {snapshot.speciesProfiles.length > 0 && (
         <section
-          aria-label="Multi-Species Workspace Calendar Agenda"
+          aria-label="Workspace Agenda — Next 7 Days"
           className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl overflow-hidden"
         >
           <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-2">

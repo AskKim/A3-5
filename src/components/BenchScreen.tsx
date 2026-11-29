@@ -388,12 +388,12 @@ export function BenchScreen({
                 <span>{speciesProfile.name} Hub</span>
               </button>
               <span className="text-[11px] font-mono uppercase tracking-wide px-2 py-0.5 rounded-md bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] font-semibold">
-                Fast Sequential Entry
+                Quick Updates
               </span>
             </div>
             <h1 className="font-display text-xl sm:text-2xl font-semibold flex items-center gap-2">
               <ClipboardCheck className="w-5 h-5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-              <span>{speciesProfile.name} Bench</span>
+              <span>Bench · {speciesProfile.name}</span>
             </h1>
             <p className="text-xs text-[var(--workspace-muted)]">
               Walk down each cage row and log weights, body condition scores, nail trims, or cage moves with auto-advance.
@@ -438,7 +438,7 @@ export function BenchScreen({
               htmlFor={`${baseId}-section-filter`}
               className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
             >
-              Workspace Row / Section
+              Row / Section
             </label>
             <select
               id={`${baseId}-section-filter`}
