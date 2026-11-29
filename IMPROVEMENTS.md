@@ -23,7 +23,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (180 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (182 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -40,7 +40,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (244)
+## Logged Improvements (246)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -4400,7 +4400,7 @@ Changed:    `vitest.config.ts`, `scripts/chunk-budget.json`, `src/components/__t
 Status:     active
 
 **Automated Invariants Checked:**
-- `vitest.config.ts` must contain `statements: 58`, `branches: 50`, `functions: 48`, `lines: 60` — *This entry carries the current component floors; without them the species editor suite could be deleted while the gate still passed at the old, lower numbers.*
+- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'` — *This entry carries the current component floors; without them the species editor suite could be deleted while the gate still passed at the old, lower numbers.*
 - `src/components/__tests__/speciesEditorModal.deep.render.test.tsx` must contain `Save Breed Override`, `Remove Empty Species`, `Confirm Remove Horse` — *The breed-override save, the empty-species removal gate and the confirmed delete are the three writes that change schedules or remove a species; a renamed button should fail the suite rather than let those paths go unexercised.*
 
 **Restoration Playbook if Overwritten:**
@@ -4463,12 +4463,46 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `src/hooks/__tests__/backupSyncFolderActions.test.tsx` must contain `pedigree-vault-archive`, `Folder permission was not granted.`, `skippedReason: 'permission_required'`, `Could not sync vault backups` — *These are the four outcomes a breeder acts on — where backups land, a refused permission, a folder needing re-authorization and a failing flush; removing any leaves a false belief that backups were copied.*
-- `vitest.config.ts` must contain `'src/hooks/**': { statements:`, `'src/storage/**': { statements:` — *Shape tokens, not numbers: this slice established that the hooks area carries its own floor, and the newest entry that raises it owns the value. Deleting the block is what this catches.*
+- `vitest.config.ts` must contain `'src/hooks/**': { statements:`, `'src/components/**': { statements:` — *Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet. Deleting the block is what this catches.*
 
 **Restoration Playbook if Overwritten:**
 1. The folder actions live in `src/storage/localSyncChannels.ts`; only `flushOpfsBackupsToSyncFolder` comes from `opfsStorage`. Mocking the wrong module leaves the real channel running and the test passes on a no-OPFS environment for the wrong reason.
 2. The store exposes `reauthorizeBackupSyncFolder` and `disconnectBackupSyncFolder`, not the internal `...Action` names; calling a non-existent key throws a TypeError that looks like a store bug.
 3. Sync-now forks on `skippedReason`: `permission_required`, `not_configured`, otherwise "already empty or up to date"; a thrown flush is caught and returned as `{ pushed: 0, failed: 0 }`.
+
+## 2026-11-29 — Cover the Developer Console Telemetry, OPFS Tools and Phrase-Gated Resets
+Why:        The developer console is the last line of defence when storage, sync or an update misbehaves, and every button on it talks to a port a real browser can refuse or throw from. Only a mount-and-tabs smoke existed, so a canary that claimed success when it skipped, a pre-upgrade verification that marked itself verified on a null result, a reset that ignored the confirmation phrase, or a thrown reset error swallowed into silence would all have shipped unnoticed.
+Changed:    `vitest.config.ts`, `scripts/chunk-budget.json`, `src/components/__tests__/developmentScreen.deep.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'` — *This entry carries the current component floors; without them the developer console suite could be deleted while the gate still passed at the old, lower numbers.*
+- `src/components/__tests__/developmentScreen.deep.render.test.tsx` must contain `Run Export Canary Probe`, `Arm Destructive Controls`, `Record Validated Event` — *The canary, the destructive arming gate and the validated diagnostic trigger are the three controls that can misreport storage health or erase data; a renamed control should fail the suite rather than silently stop being exercised.*
+
+**Restoration Playbook if Overwritten:**
+1. The console renders every panel collapsed, so click Open All Sections once at the start of a test instead of opening a dozen headers; it also switches to the combined workspace where all four tabpanels exist.
+2. Mock the app-layer ports with importOriginal spread. Replacing getDiagnosticsPort wholesale breaks DiagnosticsAndSupportPanel, which needs getDiagnosticConfig from the real port.
+3. The OPFS namespace buttons sit beside a description paragraph that mentions the same paths, so find the button by role and text prefix rather than by text.
+4. Port mocks must be re-primed in beforeEach: clearAllMocks keeps implementations, but any mockResolvedValueOnce chain is consumed by the previous test.
+5. Async handlers are wrapped in useAsyncSubmitLock and awaited, so assert with waitFor or findBy; a synchronous check sees nothing.
+6. The destructive lab renders no phrase inputs until armed, and a failed reset deliberately keeps the typed phrase so the owner can retry.
+
+## 2026-11-29 — Cover the Growth, Rate of Gain and Litter Survival Lab
+Why:        The growth lab is the only screen that charts rate of gain across animals and reports dam and sire litter survival, and it writes the species goal curve. Nothing executed it, so a selection preset that stopped preselecting, a goal-curve save that silently dropped every point, a seasonal filter that ignored its season, or a drilldown that opened the wrong litter would all have shipped unnoticed.
+Changed:    `vitest.config.ts`, `scripts/chunk-budget.json`, `src/components/__tests__/growthAndSurvivalLab.deep.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `vitest.config.ts` must contain `statements: 60`, `branches: 52`, `functions: 51`, `lines: 62` — *This entry carries the current component floors; without them the growth lab suite could be deleted while the gate still passed at the old, lower numbers.*
+- `src/components/__tests__/growthAndSurvivalLab.deep.render.test.tsx` must contain `Save Goal Curve`, `Largest Litter Cohort`, `Log / Edit Litter Weights` — *The goal-curve write, the cohort preset and the litter-outcome handoff are the three actions here that change stored data or navigate away; a renamed control should fail the suite rather than stop being exercised.*
+
+**Restoration Playbook if Overwritten:**
+1. The lab takes an ActiveSpeciesData slice, not a snapshot. Reuse the breeding screen test’s builder shape, including the herd and photo maps and the three record counts.
+2. Default selection is data-driven: only animals with a birth date and a weigh-in or profile weight are preselected, so a fixture without care logs renders an empty chart instead of failing.
+3. In ADG mode the first point of each series has a null segment and is not drawn; inspect a later point when asserting the readout.
+4. The "No … records match this filter" line splits its interpolated species name across text nodes, so match document.body.textContent rather than a single text node.
+5. Animal names repeat in the picker, the chart and the table; use getAllByText or the labelled point buttons instead of getByText.
+6. The goal-curve save is awaited behind useAsyncSubmitLock, so assert the callback with waitFor and a typed two-argument mock.
 
 ## 2026-11-29 — Cover Calendar Export Delivery Modes and Google Calendar Sync Fallbacks
 Why:        A chore sent to a calendar has three possible destinations — a downloaded .ics file, the system calendar app, or the breeder's Google Calendar — and the consequences of getting it wrong only surface later, at the appointment the breeder thought was booked. Every branch ends in a different sentence, and every one of them was untested.

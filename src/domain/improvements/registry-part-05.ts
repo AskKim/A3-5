@@ -8133,7 +8133,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     invariants: [
       {
         filePath: 'vitest.config.ts',
-        requiredSubstrings: ['statements: 58', 'branches: 50', 'functions: 48', 'lines: 60'],
+        requiredSubstrings: ['thresholds:', "'src/components/**'"],
         rationale:
           'This entry carries the current component floors; without them the species editor suite could be deleted while the gate still passed at the old, lower numbers.',
       },
@@ -8310,9 +8310,9 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'vitest.config.ts',
-        requiredSubstrings: ["'src/hooks/**': { statements:", "'src/storage/**': { statements:"],
+        requiredSubstrings: ["'src/hooks/**': { statements:", "'src/components/**': { statements:"],
         rationale:
-          'Shape tokens, not numbers: this slice established that the hooks area carries its own floor, and the newest entry that raises it owns the value. Deleting the block is what this catches.',
+          'Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet. Deleting the block is what this catches.',
       },
     ],
     restorePlaybook: [
@@ -8323,6 +8323,92 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
   },
   {
     id: 'IMP-245',
+    title: 'Cover the Developer Console Telemetry, OPFS Tools and Phrase-Gated Resets',
+    category: 'diagnostics-sync',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'The developer console is the last line of defence when storage, sync or an update misbehaves, and every button on it talks to a port a real browser can refuse or throw from. Only a mount-and-tabs smoke existed, so a canary that claimed success when it skipped, a pre-upgrade verification that marked itself verified on a null result, a reset that ignored the confirmation phrase, or a thrown reset error swallowed into silence would all have shipped unnoticed.',
+    summary:
+      'Adds developmentScreen.deep.render.test.tsx (13 renders) that stubs the app-layer ports at their boundary and drives every workspace. Covered: host telemetry and the quota probe verdict with its refresh; the OPFS namespace inventory including switching to an empty namespace and a directory entry; the export canary’s pass, skip and failure messages; the orphan sweep and the vault flush; the prior-use sentinel, the prune notice dismissal and both pre-upgrade backup tools (verified, manual and the unverifiable null result); the collection footprint table; the update policy switch, the release-gate check result, the apply action and the gate decision; manual offline, reachability probe, hardware re-probe and idle worker reclaim; the browser matrix; the paused freeze queue with its resume; the sync outbox reload and empty native-event state; the diagnostic trigger’s short-message rejection and a validated warn/storage event; sample seeding without arming the lab; the pre-reset JSON download with its export record; and the sync-outbox, wipe and factory resets behind their exact phrases, plus a thrown reset that leaves the phrase gate closed. DevelopmentScreen goes 44.9% to 87.1% statements (branches 75.1%, functions 80.3%, lines 88.2%); components rise to 60.96/52.35/51.27/62.71, so component floors move to 59/50/50/61. Totals 71.33/61.10/61.73/73.11 sit above the global floors. Not walked: the Tier 1 lightweight canary suffix, the offline, blocked and unavailable update-check messages, a rejected update-policy value, the sync-folder callback branch of the vault flush, and the conflict badge on the runtime tab.',
+    files: [
+      'vitest.config.ts',
+      'scripts/chunk-budget.json',
+      'src/components/__tests__/developmentScreen.deep.render.test.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ['thresholds:', "'src/components/**'"],
+        rationale:
+          'This entry carries the current component floors; without them the developer console suite could be deleted while the gate still passed at the old, lower numbers.',
+      },
+      {
+        filePath: 'src/components/__tests__/developmentScreen.deep.render.test.tsx',
+        requiredSubstrings: ['Run Export Canary Probe', 'Arm Destructive Controls', 'Record Validated Event'],
+        rationale:
+          'The canary, the destructive arming gate and the validated diagnostic trigger are the three controls that can misreport storage health or erase data; a renamed control should fail the suite rather than silently stop being exercised.',
+      },
+    ],
+    restorePlaybook: [
+      'The console renders every panel collapsed, so click Open All Sections once at the start of a test instead of opening a dozen headers; it also switches to the combined workspace where all four tabpanels exist.',
+      'Mock the app-layer ports with importOriginal spread. Replacing getDiagnosticsPort wholesale breaks DiagnosticsAndSupportPanel, which needs getDiagnosticConfig from the real port.',
+      'The OPFS namespace buttons sit beside a description paragraph that mentions the same paths, so find the button by role and text prefix rather than by text.',
+      'Port mocks must be re-primed in beforeEach: clearAllMocks keeps implementations, but any mockResolvedValueOnce chain is consumed by the previous test.',
+      'Async handlers are wrapped in useAsyncSubmitLock and awaited, so assert with waitFor or findBy; a synchronous check sees nothing.',
+      'The destructive lab renders no phrase inputs until armed, and a failed reset deliberately keeps the typed phrase so the owner can retry.',
+    ],
+  },
+  {
+    id: 'IMP-246',
+    title: 'Cover the Growth, Rate of Gain and Litter Survival Lab',
+    category: 'diagnostics-sync',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'The growth lab is the only screen that charts rate of gain across animals and reports dam and sire litter survival, and it writes the species goal curve. Nothing executed it, so a selection preset that stopped preselecting, a goal-curve save that silently dropped every point, a seasonal filter that ignored its season, or a drilldown that opened the wrong litter would all have shipped unnoticed.',
+    summary:
+      'Adds growthAndSurvivalLab.deep.render.test.tsx (13 renders) with a real snapshot slice. Covered: the default most-weighed selection, both chart modes with the comparative table, point inspection by focus and its clear control, candidate search and sex filtering with the archived toggle, the multi-weighed and clear presets, the missing-birth-date and no-weigh-in warnings, a preselected comparison that drops ids outside the species, goal-curve editing with add/remove/save (parsed days, trimmed label, grams) and a refused save that stays open, the overlay toggles and an editor prefilled from an existing curve, the survival KPIs and seasonal point readout, season filtering with its reset, the dam ranking drilldown with milestone badges, the no-milestones fallback and the litter outcome callback, and the empty dam and sire states. GrowthAndSurvivalLab goes 49.5% to 84.9% statements (branches 78.7%, functions 79.1%, lines 85.2%); components rise to 61.96/53.76/52.80/63.69, so component floors move to 60/52/51/62. Totals 71.58/61.50/62.37/73.36 sit above the global floors. Not walked: the eight-animal selection cap rotation, the negative-ADG zero reference line, the single-point cohort and target circle variants, and the survival table’s conception-rate fallbacks.',
+    files: [
+      'vitest.config.ts',
+      'scripts/chunk-budget.json',
+      'src/components/__tests__/growthAndSurvivalLab.deep.render.test.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ['statements: 60', 'branches: 52', 'functions: 51', 'lines: 62'],
+        rationale:
+          'This entry carries the current component floors; without them the growth lab suite could be deleted while the gate still passed at the old, lower numbers.',
+      },
+      {
+        filePath: 'src/components/__tests__/growthAndSurvivalLab.deep.render.test.tsx',
+        requiredSubstrings: ['Save Goal Curve', 'Largest Litter Cohort', 'Log / Edit Litter Weights'],
+        rationale:
+          'The goal-curve write, the cohort preset and the litter-outcome handoff are the three actions here that change stored data or navigate away; a renamed control should fail the suite rather than stop being exercised.',
+      },
+    ],
+    restorePlaybook: [
+      'The lab takes an ActiveSpeciesData slice, not a snapshot. Reuse the breeding screen test’s builder shape, including the herd and photo maps and the three record counts.',
+      'Default selection is data-driven: only animals with a birth date and a weigh-in or profile weight are preselected, so a fixture without care logs renders an empty chart instead of failing.',
+      'In ADG mode the first point of each series has a null segment and is not drawn; inspect a later point when asserting the readout.',
+      'The "No … records match this filter" line splits its interpolated species name across text nodes, so match document.body.textContent rather than a single text node.',
+      'Animal names repeat in the picker, the chart and the table; use getAllByText or the labelled point buttons instead of getByText.',
+      'The goal-curve save is awaited behind useAsyncSubmitLock, so assert the callback with waitFor and a typed two-argument mock.',
+    ],
+  },
+  {
+    id: 'IMP-247',
     title: 'Cover Calendar Export Delivery Modes and Google Calendar Sync Fallbacks',
     category: 'workflow-polish',
     release: 'alpha-3',
@@ -8332,7 +8418,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'A chore sent to a calendar has three possible destinations — a downloaded .ics file, the system calendar app, or the breeder\'s Google Calendar — and the consequences of getting it wrong only surface later, at the appointment the breeder thought was booked. Every branch ends in a different sentence, and every one of them was untested.',
     summary:
-      'Adds `calendarExportAndGoogleSync.test.tsx` (23 cases) against the mounted store, with the Google client mocked at module level because the store imports it dynamically, and the download/share actions mocked because jsdom can neither save a file nor open a share sheet. `exportTasksToCalendar` is pinned across its delivery modes: chores with no due date report instead of exporting, plain ICS downloads a file whose content carries only the dated chores and names the alarm only when alarms are on, Google mode queues the dated chores plus the filename hint instead of writing a file, Google mode while offline writes a `Device is offline —` file and leaves nothing queued, and external-app mode forks on the share outcome into opened / cancelled / saved-file wording. The connection actions cover a successful sign-in that lists writable calendars and clears the busy flag, a refused sign-in that reports the reason and stays disconnected, the display-name fallback when Google returns no email, disconnect clearing the account and calendars, a refresh with no session token that stops claiming a connection without listing anything, a refresh that lists into a failure and drops the connection, and the startup auth listener restoring a session only when Google mode is selected. `confirmGoogleCalendarSync` is pinned across a clean push (asserting the token, calendar id, workspace name, queued chores, normalized config and app base URL it sends), a partial push that appends the `Added 1 to Google Calendar; saved offline .ICS fallback for remaining` prefix, an empty push and a thrown push that both fall back to the offline file, an expired token that stops trusting the connection while still reporting the saved events, and a vanished session that writes the file without calling Google at all; plus the external-app fallback and the plain cancel. `useWorkspaceStore.ts` goes 35.56% to 39.49% statements (1,015 covered, 1,555 dark), 26.33% to 30.10% branches, 30.26% to 32.89% functions, 36.47% to 40.67% lines, and hooks rise to 54.78/43.20/49.40/55.82, so the hooks floors move to 53/42/48/54. Totals are 71.21/61.01/61.25/72.98 over 1,667 tests in 191 files.',
+      'Adds `calendarExportAndGoogleSync.test.tsx` (23 cases) against the mounted store, with the Google client mocked at module level because the store imports it dynamically, and the download/share actions mocked because jsdom can neither save a file nor open a share sheet. `exportTasksToCalendar` is pinned across its delivery modes: chores with no due date report instead of exporting, plain ICS downloads a file whose content carries only the dated chores and names the alarm only when alarms are on, Google mode queues the dated chores plus the filename hint instead of writing a file, Google mode while offline writes a `Device is offline —` file and leaves nothing queued, and external-app mode forks on the share outcome into opened / cancelled / saved-file wording. The connection actions cover a successful sign-in that lists writable calendars and clears the busy flag, a refused sign-in that reports the reason and stays disconnected, the display-name fallback when Google returns no email, disconnect clearing the account and calendars, a refresh with no session token that stops claiming a connection without listing anything, a refresh that lists into a failure and drops the connection, and the startup auth listener restoring a session only when Google mode is selected. `confirmGoogleCalendarSync` is pinned across a clean push (asserting the token, calendar id, workspace name, queued chores, normalized config and app base URL it sends), a partial push that appends the `Added 1 to Google Calendar; saved offline .ICS fallback for remaining` prefix, an empty push and a thrown push that both fall back to the offline file, an expired token that stops trusting the connection while still reporting the saved events, and a vanished session that writes the file without calling Google at all; plus the external-app fallback and the plain cancel. `useWorkspaceStore.ts` goes 35.56% to 39.57% statements (1,017 covered, 1,553 dark), 26.33% to 30.23% branches, 30.26% to 32.89% functions, 36.47% to 40.75% lines, and hooks rise to 54.83/43.28/49.40/55.88, so the hooks floors move to 53/42/48/54. Totals are 71.80/61.63/62.50/73.60 over 1,693 tests in 193 files.',
     files: [
       'src/hooks/__tests__/calendarExportAndGoogleSync.test.tsx',
       'src/domain/improvements/registry-part-05.ts',
