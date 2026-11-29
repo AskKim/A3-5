@@ -173,7 +173,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         ],
       },
       {
-        // `bench` moved into the care-log slice with IMP-269; it must stay a dynamic import there.
+        // `bench` moved into the care-log slice with IMP-274; it must stay a dynamic import there.
         filePath: 'src/hooks/workspaceStore/useCareLogActions.ts',
         requiredSubstrings: ["import('../../domain/bench')"],
         rationale:

@@ -1155,7 +1155,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
         requiredSubstrings: ["| 'bench'", 'commitBenchEntry'],
       },
       {
-        // The commit plan itself lives with the care-log actions since IMP-269; the hook still
+        // The commit plan itself lives with the care-log actions since IMP-274; the hook still
         // exposes `commitBenchEntry` and the `bench` route.
         filePath: 'src/hooks/workspaceStore/useCareLogActions.ts',
         requiredSubstrings: ['buildBenchCommitPlan'],
