@@ -12,9 +12,9 @@ describe('PrintPreviewModal pure CSS scoping, orientation & native share helpers
     expect(canShareHtmlDocument('pedigree.htm', true)).toBe(true);
   });
 
-  it('scopes html and body selectors cleanly to #barn-print-stage', () => {
-    expect(scopePrintSelectorList('html, body, .card, body .header', '#barn-print-stage')).toBe(
-      '#barn-print-stage, #barn-print-stage, #barn-print-stage .card, #barn-print-stage .header'
+  it('scopes html and body selectors cleanly to #workspace-print-stage', () => {
+    expect(scopePrintSelectorList('html, body, .card, body .header', '#workspace-print-stage')).toBe(
+      '#workspace-print-stage, #workspace-print-stage, #workspace-print-stage .card, #workspace-print-stage .header'
     );
   });
 
@@ -30,11 +30,11 @@ describe('PrintPreviewModal pure CSS scoping, orientation & native share helpers
         .toolbar-only { display: block; }
       }
     `;
-    const extracted = extractScopedPrintCssFromRawCss(css, '#barn-print-stage');
+    const extracted = extractScopedPrintCssFromRawCss(css, '#workspace-print-stage');
     expect(extracted.pageRules).toEqual(['@page { size: letter landscape; margin: 0.35in; }']);
     const joined = extracted.scopedRules.join('\n');
     expect(joined).toContain('.page-break { break-after: page; page-break-after: always; }');
-    expect(joined).toContain('#barn-print-stage { font-family: Georgia, serif; }');
+    expect(joined).toContain('#workspace-print-stage { font-family: Georgia, serif; }');
     expect(joined).not.toContain('.toolbar-only');
   });
 
@@ -53,7 +53,7 @@ describe('PrintPreviewModal pure CSS scoping, orientation & native share helpers
     ).toBe('portrait');
   });
 
-  it('sanitizes executable tags, inline event handlers, and dangerous URLs from #barn-print-stage HTML while keeping raster photos', () => {
+  it('sanitizes executable tags, inline event handlers, and dangerous URLs from #workspace-print-stage HTML while keeping raster photos', () => {
     const dirty = `
       <div class="pedigree-card" onclick="alert(1)">
         <h1>Buck #42</h1>

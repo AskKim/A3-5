@@ -11,7 +11,7 @@ import {
 import { buildBlankPedigreePdfBytes, buildPedigreePdfBytes } from '../pdfExporter';
 import {
   exportBarnBackupJson,
-  generateEvansHtmPedigree,
+  generateEvansPedigreeHtml,
   parseBarnBackupJson,
 } from '../syncAndExports';
 import { makeAnimal, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from './testFixtures';
@@ -40,7 +40,7 @@ describe('ARBA lbs.oz dot notation, pedigree orientation/logo, and offline PDF e
     expect(formatPedigreeWeight(Math.round(164 * 28.349523125), 'kg', true)).toBe('10.04');
   });
 
-  it('supports Landscape/Portrait orientation, breeder logo, and lbs.oz notation in generateEvansHtmPedigree', () => {
+  it('supports Landscape/Portrait orientation, breeder logo, and lbs.oz notation in generateEvansPedigreeHtml', () => {
     const profiles = [makeSpeciesProfile('Rabbit')];
     const sire = makeAnimal('s1', {
       name: 'Copper King',
@@ -65,7 +65,7 @@ describe('ARBA lbs.oz dot notation, pedigree orientation/logo, and offline PDF e
     const logoUrl = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
     const settings = makeSettings({ breederLogoDataUrl: logoUrl });
 
-    const portraitHtml = generateEvansHtmPedigree(
+    const portraitHtml = generateEvansPedigreeHtml(
       kit,
       [kit, sire, dam],
       profiles,
@@ -82,13 +82,13 @@ describe('ARBA lbs.oz dot notation, pedigree orientation/logo, and offline PDF e
 
     expect(portraitHtml).toContain('@page { size: letter portrait;');
     expect(portraitHtml).toContain('max-width: 8.5in;');
-    expect(portraitHtml).toContain(`class="barn-logo" src="${logoUrl}"`);
+    expect(portraitHtml).toContain(`class="workspace-logo" src="${logoUrl}"`);
     expect(portraitHtml).toContain('4.12');
     expect(portraitHtml).toContain('10.04');
     expect(portraitHtml).toContain('10.12');
 
     // Can disable logo & use SVG-rejected safety
-    const hiddenLogoHtml = generateEvansHtmPedigree(
+    const hiddenLogoHtml = generateEvansPedigreeHtml(
       kit,
       [kit, sire, dam],
       profiles,
@@ -102,7 +102,7 @@ describe('ARBA lbs.oz dot notation, pedigree orientation/logo, and offline PDF e
       }
     );
     expect(hiddenLogoHtml).toContain('@page { size: letter landscape;');
-    expect(hiddenLogoHtml).not.toContain('class="barn-logo"');
+    expect(hiddenLogoHtml).not.toContain('class="workspace-logo"');
   });
 
   it('builds a valid offline PDF 1.4 binary with exact xref offsets, Portrait/Landscape MediaBox, and JPEG XObjects', () => {

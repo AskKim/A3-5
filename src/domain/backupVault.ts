@@ -14,6 +14,7 @@
  */
 
 import { strFromU8, strToU8, zipSync, Zippable } from 'fflate';
+import { formatTagMatches } from './formatTags';
 import type { BackupPhotoManifestEntry } from './backupArchive';
 import { binaryToDataUrl, dataUrlToBinary } from '@engine/binaryEncoding';
 import {
@@ -90,7 +91,7 @@ export interface VaultBackupMetadata {
 
 /** Versioned wrapper around a backup payload and its metadata. */
 export interface VaultBackupEnvelope {
-  format: 'community-pedigree-vault-backup';
+  format: 'pedigree-vault-backup';
   package: 'Pedigree';
   version: 5;
   _schemaVersion: number;
@@ -115,7 +116,7 @@ export interface MigratedBackupResult {
 
 /** Marker written into an export to prove a real round trip. */
 export interface ExportCanaryProbe {
-  format: 'community-pedigree-canary-v1';
+  format: 'pedigree-canary-v1';
   _schemaVersion: number;
   createdAtIso: string;
   barnName: string;
@@ -320,7 +321,7 @@ function buildVaultEnvelopeParts(
   const checksumSha256 = sha256HexPure(snapshotJson);
   const sanitizedNote = options.note ? sanitizeSingleLineText(options.note, 220) : undefined;
   const headerFields: Omit<VaultBackupEnvelope, 'snapshot'> = {
-    format: 'community-pedigree-vault-backup',
+    format: 'pedigree-vault-backup',
     package: 'Pedigree',
     version: 5,
     _schemaVersion: CURRENT_BACKUP_SCHEMA_VERSION,
@@ -552,7 +553,7 @@ export function migrateAndValidateBackupEnvelope(
 
   const record = rawObj as Record<string, unknown>;
   const isVaultEnvelope =
-    record.format === 'community-pedigree-vault-backup' &&
+    formatTagMatches(record.format, 'pedigree-vault-backup') &&
     record.snapshot &&
     typeof record.snapshot === 'object' &&
     !Array.isArray(record.snapshot);
@@ -612,7 +613,7 @@ export function migrateAndValidateBackupEnvelope(
     };
   }
 
-  // Legacy or direct `community-pedigree-backup` / raw `BarnDatabaseSnapshot` JSON
+  // Legacy or direct `pedigree-backup` / raw `BarnDatabaseSnapshot` JSON
   const snapshotJson = typeof rawInput === 'string' ? rawInput : JSON.stringify(record);
   const migratedSnapshot = parseBarnBackupJson(snapshotJson, fallbackSettings);
 
@@ -659,7 +660,7 @@ export function buildExportCanaryProbe(snapshot: BarnDatabaseSnapshot): ExportCa
     sampleAnimalNames,
   });
   return {
-    format: 'community-pedigree-canary-v1',
+    format: 'pedigree-canary-v1',
     _schemaVersion: CURRENT_BACKUP_SCHEMA_VERSION,
     createdAtIso: nowIsoUtc(),
     barnName,
@@ -681,7 +682,7 @@ export function verifyExportCanaryRoundTrip(
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
       return { ok: false, reason: 'Canary file did not parse into an object.' };
     }
-    if (parsed.format !== 'community-pedigree-canary-v1') {
+    if (!formatTagMatches(parsed.format, 'pedigree-canary-v1')) {
       return { ok: false, reason: 'Canary format header mismatch after OPFS read-back.' };
     }
     if (parsed._schemaVersion !== expected._schemaVersion) {
@@ -850,7 +851,7 @@ export function buildArchivedAnimalsBundle(
   }
 
   const corePayload = {
-    format: 'community-pedigree-archived-cohort-v1',
+    format: 'pedigree-archived-cohort-v1',
     package: 'Pedigree',
     _schemaVersion: CURRENT_BACKUP_SCHEMA_VERSION,
     archiveKey,
@@ -874,7 +875,7 @@ export function buildArchivedAnimalsBundle(
   zipFiles['README.txt'] = [
     strToU8(
       [
-        'Community Pedigree — OPFS Archived Animal / Cohort Bundle',
+        'The Free Pedigree Project — OPFS Archived Animal / Cohort Bundle',
         `Archive Key: ${archiveKey}`,
         `Archived At: ${createdAtIso}`,
         `Animals: ${storedAnimals.map((a) => `${a.name} (${a.tattoo || a.status})`).join(', ')}`,
@@ -1023,7 +1024,7 @@ export function extractArchiveIndexMetadataOnly(
     !parsed ||
     typeof parsed !== 'object' ||
     Array.isArray(parsed) ||
-    parsed.format !== 'community-pedigree-archived-cohort-v1' ||
+    !formatTagMatches(parsed.format, 'pedigree-archived-cohort-v1') ||
     !Array.isArray(parsed.animals)
   ) {
     throw new Error('Archive bundle metadata has an invalid root structure.');
@@ -1054,7 +1055,7 @@ export function extractArchiveIndexMetadataOnly(
   const fallback = buildEmptyFallbackSettings();
   const normalizedSnap = parseBarnBackupJson(
     JSON.stringify({
-      format: 'community-pedigree-backup',
+      format: 'pedigree-backup',
       version: 5,
       settings: fallback,
       speciesProfiles: [],
@@ -1143,7 +1144,7 @@ export function unpackArchivedAnimalBundle(
     !parsed ||
     typeof parsed !== 'object' ||
     Array.isArray(parsed) ||
-    parsed.format !== 'community-pedigree-archived-cohort-v1' ||
+    !formatTagMatches(parsed.format, 'pedigree-archived-cohort-v1') ||
     !Array.isArray(parsed.animals)
   ) {
     throw new Error('Archive bundle metadata has an invalid root structure.');
@@ -1173,7 +1174,7 @@ export function unpackArchivedAnimalBundle(
   // Re-normalize animals & care logs through existing pure parser
   const normalizedSnap = parseBarnBackupJson(
     JSON.stringify({
-      format: 'community-pedigree-backup',
+      format: 'pedigree-backup',
       version: 5,
       settings: fallbackSettings,
       speciesProfiles: [],

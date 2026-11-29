@@ -139,10 +139,10 @@ export function CarrierTraitCombobox({
 
   const tagClass =
     tone === 'confirmed'
-      ? 'border-[var(--barn-sage)] bg-[var(--barn-sage-tint)] text-[var(--barn-ink)]'
+      ? 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)]'
       : tone === 'cleared'
-      ? 'border-[var(--barn-slate)] bg-[var(--barn-canvas)] text-[var(--barn-ink)]'
-      : 'border-[var(--barn-terracotta)]/70 bg-[var(--barn-terracotta-tint)]/75 text-[var(--barn-ink)]';
+      ? 'border-[var(--workspace-slate)] bg-[var(--workspace-canvas)] text-[var(--workspace-ink)]'
+      : 'border-[var(--workspace-terracotta)]/70 bg-[var(--workspace-terracotta-tint)]/75 text-[var(--workspace-ink)]';
 
   const activeOptionId =
     isOpen && activeIndex >= 0 && displayOptions[activeIndex]
@@ -161,11 +161,11 @@ export function CarrierTraitCombobox({
       className="relative space-y-1.5"
     >
       <div className="flex items-baseline justify-between gap-2">
-        <label htmlFor={inputId} className="block text-xs font-medium text-[var(--barn-muted)]">
+        <label htmlFor={inputId} className="block text-xs font-medium text-[var(--workspace-muted)]">
           {label}
         </label>
         {selected.length > 0 && (
-          <span className="text-[11px] font-mono tabular-nums text-[var(--barn-muted)]">
+          <span className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
             {selected.length} selected
           </span>
         )}
@@ -184,7 +184,7 @@ export function CarrierTraitCombobox({
                 type="button"
                 onClick={() => removeTrait(trait)}
                 aria-label={`Remove ${trait} from ${label}`}
-                className="p-0.5 rounded hover:bg-black/10 dark:hover:bg-white/10 text-[var(--barn-muted)] hover:text-[var(--barn-ink)]"
+                className="p-0.5 rounded hover:bg-black/10 dark:hover:bg-white/10 text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
               >
                 <X className="w-3 h-3" />
               </button>
@@ -252,7 +252,7 @@ export function CarrierTraitCombobox({
               }
             }
           }}
-          className="w-full min-h-[42px] pl-3 pr-10 py-2 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--barn-sage)]"
+          className="w-full min-h-[42px] pl-3 pr-10 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--workspace-sage)]"
         />
         <button
           type="button"
@@ -268,7 +268,7 @@ export function CarrierTraitCombobox({
               inputRef.current?.focus();
             }
           }}
-          className="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-[32px] min-w-[32px] rounded-md flex items-center justify-center text-[var(--barn-muted)] hover:text-[var(--barn-ink)] hover:bg-[var(--barn-subtle)]"
+          className="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-[32px] min-w-[32px] rounded-md flex items-center justify-center text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)]"
         >
           <ChevronDown
             className={`w-4 h-4 transition-transform ${isOpen ? 'rotate-180' : ''}`}
@@ -277,7 +277,7 @@ export function CarrierTraitCombobox({
         </button>
       </div>
 
-      {helperText && <p className="text-[11px] text-[var(--barn-muted)]">{helperText}</p>}
+      {helperText && <p className="text-[11px] text-[var(--workspace-muted)]">{helperText}</p>}
 
       {/* Dropdown List */}
       {isOpen && (
@@ -286,10 +286,10 @@ export function CarrierTraitCombobox({
           role="listbox"
           aria-multiselectable="true"
           aria-label={`${label} options`}
-          className="absolute left-0 right-0 z-30 mt-1 max-h-56 overflow-y-auto rounded-xl border border-[var(--barn-border)] bg-[var(--barn-surface)] shadow-lg divide-y divide-[var(--barn-border)]"
+          className="absolute left-0 right-0 z-30 mt-1 max-h-56 overflow-y-auto rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] shadow-lg divide-y divide-[var(--workspace-border)]"
         >
           {displayOptions.length === 0 ? (
-            <div className="px-3 py-3 text-xs text-[var(--barn-muted)]">
+            <div className="px-3 py-3 text-xs text-[var(--workspace-muted)]">
               No matching presets. Keep typing to add a custom entry.
             </div>
           ) : (
@@ -311,8 +311,8 @@ export function CarrierTraitCombobox({
                     onMouseDown={(e) => e.preventDefault()}
                     onMouseEnter={() => setActiveIndex(idx)}
                     onClick={addCustomOrExact}
-                    className={`w-full text-left px-3 py-2.5 text-xs font-medium text-[var(--barn-sage)] bg-[var(--barn-sage-tint)]/60 hover:bg-[var(--barn-sage-tint)] flex items-center gap-1.5 ${
-                      isHighlighted ? 'ring-2 ring-inset ring-[var(--barn-sage)] bg-[var(--barn-sage-tint)]' : ''
+                    className={`w-full text-left px-3 py-2.5 text-xs font-medium text-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)]/60 hover:bg-[var(--workspace-sage-tint)] flex items-center gap-1.5 ${
+                      isHighlighted ? 'ring-2 ring-inset ring-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)]' : ''
                     }`}
                   >
                     <Plus className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -343,25 +343,25 @@ export function CarrierTraitCombobox({
                   onClick={() => toggleTrait(item.value)}
                   className={`w-full text-left px-3 py-2 text-xs flex items-center justify-between gap-2 transition-colors ${
                     isDisabled
-                      ? 'opacity-55 cursor-not-allowed bg-[var(--barn-canvas)]/50'
+                      ? 'opacity-55 cursor-not-allowed bg-[var(--workspace-canvas)]/50'
                       : isSelected
-                      ? 'bg-[var(--barn-sage-tint)]/75 font-semibold hover:bg-[var(--barn-sage-tint)]'
-                      : 'hover:bg-[var(--barn-subtle)]'
+                      ? 'bg-[var(--workspace-sage-tint)]/75 font-semibold hover:bg-[var(--workspace-sage-tint)]'
+                      : 'hover:bg-[var(--workspace-subtle)]'
                   } ${
                     isHighlighted && !isDisabled
-                      ? 'ring-2 ring-inset ring-[var(--barn-sage)] bg-[var(--barn-subtle)]'
+                      ? 'ring-2 ring-inset ring-[var(--workspace-sage)] bg-[var(--workspace-subtle)]'
                       : ''
                   }`}
                 >
-                  <span className="min-w-0 truncate text-[var(--barn-ink)]">{item.value}</span>
+                  <span className="min-w-0 truncate text-[var(--workspace-ink)]">{item.value}</span>
                   <span className="inline-flex items-center gap-1.5 shrink-0">
                     {isDisabled && disabledReason && (
-                      <span className="text-[10px] font-mono text-[var(--barn-muted)]">
+                      <span className="text-[10px] font-mono text-[var(--workspace-muted)]">
                         {disabledReason}
                       </span>
                     )}
                     {isSelected && (
-                      <Check className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+                      <Check className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                     )}
                   </span>
                 </button>

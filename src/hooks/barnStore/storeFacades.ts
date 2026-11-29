@@ -8,7 +8,7 @@
  * Typed facades over the barn-store return object.
  *
  * The store still returns one flat object with its full public surface — that shape is a contract
- * pinned by `barnStoreContract.keys.json` and must not change. What was missing was a way to talk
+ * pinned by `storeContract.keys.json` and must not change. What was missing was a way to talk
  * about *parts* of it: components destructured whatever they happened to need, and nothing stopped a
  * screen from reaching across domains (a photo dialog calling a sync action).
  *
@@ -214,7 +214,7 @@ export type BarnStoreHusbandryFacade = Pick<
   | 'completeBreedingTaskWithOutcome'
   | 'deleteBreeding'
   | 'addCareLog'
-  | 'commitBarnBenchEntry'
+  | 'commitBenchEntry'
   | 'deleteCareLog'
   | 'saveShow'
   | 'deleteShow'

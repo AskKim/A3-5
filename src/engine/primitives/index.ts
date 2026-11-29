@@ -14,6 +14,6 @@ export * from './themeColor';
 export * from './qrCodec';
 export * from './genericSync';
 export * from './genericRegistries';
-export * from './deviceCapabilityCore';
+export * from './deviceCapabilityProfile';
 export * from './pdfDocumentExtractor';
 export * from './boundedCache';

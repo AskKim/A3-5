@@ -127,9 +127,9 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
     category: 'stability-pwa',
     source: 'session',
     userIntent:
-      'Prepare Community Pedigree cleanly for its v0.1.0-alpha.2 GitHub release tag with zero new features—optimizing cold-start payload, compiler strictness, mobile worker memory cleanup, unified PWA+Android APK release packaging, plan deletion on wrap-up, and mandatory improvement logging for significant changes.',
+      'Prepare The Free Pedigree Project cleanly for its v0.1.0-alpha.2 GitHub release tag with zero new features—optimizing cold-start payload, compiler strictness, mobile worker memory cleanup, unified PWA+Android APK release packaging, plan deletion on wrap-up, and mandatory improvement logging for significant changes.',
     summary:
-      'Enables 7 targeted strict TypeScript compiler checks in `tsconfig.json` (`alwaysStrict`, `noImplicitAny`, `noImplicitThis`, `strictBindCallApply`, `strictFunctionTypes`, `useUnknownInCatchVariables`, `noFallthroughCasesInSwitch`), converts Excel serial date parsing in `src/engine/codecs/archiveAndCsvUtils.ts` to calendar-safe `Date.UTC(1899, 11, 30 + serial)`, splits 7 cold domain modules (`barnBench`, `barnScheduler`, `p2pSyncProtocol`, `clientCrm`, `economicsLedger`, `feedInventory`, `importers/conflictResolver`) out of the initial entry bundle in `src/hooks/useBarnStore.ts`, hooks `src/storage/offThreadWorkerClient.ts` into `registerFreezeLifecycleListener` to terminate idle Web Workers immediately on mobile background hide/`pagehide`, upgrades `.github/workflows/release.yml` to verify cross-file version alignment (`0.1.0-alpha.2`), verify root + subpath builds, and attach both PWA `.zip` + `.sha256` and Android WebView `.apk` + `.sha256` artifacts to GitHub Releases, syncs `public/version.json`, Fastlane changelog, and release guides, updates `prompts/master_system_prompt.md` (and backlog/crash prompts) to delete wrapped-up plans and log every significant boot/load/memory change in `IMPROVEMENTS.md`, and removes completed crash-era plan files from `docs/archive/`.',
+      'Enables 7 targeted strict TypeScript compiler checks in `tsconfig.json` (`alwaysStrict`, `noImplicitAny`, `noImplicitThis`, `strictBindCallApply`, `strictFunctionTypes`, `useUnknownInCatchVariables`, `noFallthroughCasesInSwitch`), converts Excel serial date parsing in `src/engine/codecs/archiveAndCsvUtils.ts` to calendar-safe `Date.UTC(1899, 11, 30 + serial)`, splits 7 cold domain modules (`bench`, `scheduler`, `p2pSyncProtocol`, `clientCrm`, `economicsLedger`, `feedInventory`, `importers/conflictResolver`) out of the initial entry bundle in `src/hooks/useBarnStore.ts`, hooks `src/storage/offThreadWorkerClient.ts` into `registerFreezeLifecycleListener` to terminate idle Web Workers immediately on mobile background hide/`pagehide`, upgrades `.github/workflows/release.yml` to verify cross-file version alignment (`0.1.0-alpha.2`), verify root + subpath builds, and attach both PWA `.zip` + `.sha256` and Android WebView `.apk` + `.sha256` artifacts to GitHub Releases, syncs `public/version.json`, Fastlane changelog, and release guides, updates `prompts/master_system_prompt.md` (and backlog/crash prompts) to delete wrapped-up plans and log every significant boot/load/memory change in `IMPROVEMENTS.md`, and removes completed crash-era plan files from `docs/archive/`.',
     files: [
       'tsconfig.json',
       'src/engine/codecs/archiveAndCsvUtils.ts',
@@ -166,8 +166,8 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         requiredSubstrings: [
           "import('../domain/economicsLedger')",
           "import('../domain/clientCrm')",
-          "import('../domain/barnBench')",
-          "import('../domain/barnScheduler')",
+          "import('../domain/bench')",
+          "import('../domain/scheduler')",
           "import('../domain/p2pSyncProtocol')",
           "import('../domain/feedInventory')",
           "import('../domain/importers/conflictResolver')",
@@ -509,25 +509,25 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
     userIntent:
       'Add offline moon-phase and holiday markers plus an optional online 7-day weather forecast strip to the Breeding Calendar, track IRS-deductible farm/show mileage with annual tax reports, and add a date-organized Personal Barn Journal with rich text notes, color categories, star ratings, and full-text search.',
     summary:
-      'Introduces pure TypeScript `src/domain/breedingCalendar.ts` (synodic moon-phase engine, Gregorian Easter & US/seasonal holiday calculator, monthly calendar grid builder, WMO code mapping) paired with strictly opt-in Open-Meteo client `src/storage/weatherForecast.ts` and `src/components/BreedingCalendarPanel.tsx` inside `BreedingScreen.tsx`; creates `src/domain/mileageTaxLog.ts` (IRS standard mileage presets, integer-cent deduction calculations, formula-safe CSV and XSS-safe annual tax HTML) with `src/components/MileageTaxPanel.tsx` inside `EconomicsLedgerScreen.tsx`; builds `src/domain/barnJournal.ts` (rich-text AST notes via `parseMemoBlocks`, color categories, 0–5 star ratings, pinning, `#tag` hygiene, multi-token full-text search, Markdown/CSV/Print exports) and `src/components/BarnJournalScreen.tsx` at route `journal`; and persists `mileage_logs`, `journal_entries`, and `weatherForecast` settings across SQLite schema v8 (`webSqliteAdapter.ts`), JSON v5/ZIP exports, sample-data purging, cross-species migration, and delta sync outbox (`IMP-025`).',
+      'Introduces pure TypeScript `src/domain/breedingCalendar.ts` (synodic moon-phase engine, Gregorian Easter & US/seasonal holiday calculator, monthly calendar grid builder, WMO code mapping) paired with strictly opt-in Open-Meteo client `src/storage/weatherForecast.ts` and `src/components/BreedingCalendarPanel.tsx` inside `BreedingScreen.tsx`; creates `src/domain/mileageTaxLog.ts` (IRS standard mileage presets, integer-cent deduction calculations, formula-safe CSV and XSS-safe annual tax HTML) with `src/components/MileageTaxPanel.tsx` inside `EconomicsLedgerScreen.tsx`; builds `src/domain/journal.ts` (rich-text AST notes via `parseMemoBlocks`, color categories, 0–5 star ratings, pinning, `#tag` hygiene, multi-token full-text search, Markdown/CSV/Print exports) and `src/components/JournalScreen.tsx` at route `journal`; and persists `mileage_logs`, `journal_entries`, and `weatherForecast` settings across SQLite schema v8 (`webSqliteAdapter.ts`), JSON v5/ZIP exports, sample-data purging, cross-species migration, and delta sync outbox (`IMP-025`).',
     files: [
       'src/domain/models.ts',
       'src/domain/breedingCalendar.ts',
       'src/domain/mileageTaxLog.ts',
-      'src/domain/barnJournal.ts',
+      'src/domain/journal.ts',
       'src/storage/weatherForecast.ts',
       'src/storage/webSqliteAdapter.ts',
       'src/hooks/useBarnStore.ts',
       'src/components/BreedingCalendarPanel.tsx',
       'src/components/MileageTaxPanel.tsx',
-      'src/components/BarnJournalScreen.tsx',
+      'src/components/JournalScreen.tsx',
       'src/components/BreedingScreen.tsx',
       'src/components/EconomicsLedgerScreen.tsx',
       'src/components/SpeciesDashboardScreen.tsx',
       'src/App.tsx',
       'src/domain/__tests__/breedingCalendar.test.ts',
       'src/domain/__tests__/mileageTaxLog.test.ts',
-      'src/domain/__tests__/barnJournal.test.ts',
+      'src/domain/__tests__/journal.test.ts',
     ],
     invariants: [
       {
@@ -557,13 +557,13 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/domain/barnJournal.ts',
+        filePath: 'src/domain/journal.ts',
         requiredSubstrings: [
-          'normalizeBarnJournalEntry',
+          'normalizeJournalEntry',
           'filterAndSearchJournalEntries',
           'groupJournalEntriesByMonthAndDate',
-          'exportBarnJournalMarkdown',
-          'generateBarnJournalHtml',
+          'exportJournalMarkdown',
+          'generateJournalHtml',
         ],
       },
       {
@@ -580,13 +580,13 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
       },
       {
         filePath: 'src/App.tsx',
-        requiredSubstrings: ['BarnJournalScreen', "route === 'journal'"],
+        requiredSubstrings: ['JournalScreen', "route === 'journal'"],
       },
     ],
     restorePlaybook: [
-      'Restore types (`MileageLog`, `BarnJournalEntry`, `WeatherForecastSettings`) in `src/domain/models.ts` plus pure engines `breedingCalendar.ts`, `mileageTaxLog.ts`, and `barnJournal.ts`.',
+      'Restore types (`MileageLog`, `JournalEntry`, `WeatherForecastSettings`) in `src/domain/models.ts` plus pure engines `breedingCalendar.ts`, `mileageTaxLog.ts`, and `journal.ts`.',
       'Restore `src/storage/weatherForecast.ts`, SQLite schema v8 (`mileage_logs`, `journal_entries`) in `webSqliteAdapter.ts`, and CRUD actions in `useBarnStore.ts`.',
-      'Restore `BreedingCalendarPanel.tsx` in `BreedingScreen.tsx`, `MileageTaxPanel.tsx` in `EconomicsLedgerScreen.tsx`, and `BarnJournalScreen.tsx` at route `journal` in `App.tsx`.',
+      'Restore `BreedingCalendarPanel.tsx` in `BreedingScreen.tsx`, `MileageTaxPanel.tsx` in `EconomicsLedgerScreen.tsx`, and `JournalScreen.tsx` at route `journal` in `App.tsx`.',
     ],
   },
   {
@@ -835,7 +835,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
     category: 'stability-pwa',
     source: 'session',
     userIntent:
-      'Prepare Community Pedigree from Alpha to release with zero new features by fixing highest-risk CI, storage, security, and cold-start bundle bottlenecks while guaranteeing bootability.',
+      'Prepare The Free Pedigree Project from Alpha to release with zero new features by fixing highest-risk CI, storage, security, and cold-start bundle bottlenecks while guaranteeing bootability.',
     summary:
       'Restores clean `.env.example` (IMP-008/IMP-052); scopes `NODE_ENV: production` strictly to the Vite build step in `.github/workflows/build-android-apk.yml` so `npm install` never skips `devDependencies` (`vitest`, `tsx`, `typescript`, `vite-plugin-pwa`); adds `status.json` to Android `PedigreeAssetPathHandler.kt` `Cache-Control: no-cache`; implements `executeIdbWriteWithQuotaRecovery` in `src/storage/webSqliteAdapter.ts` to purge OPFS `/tmp` and non-essential fallback caches and retry once on `QuotaExceededError`; hardens `#barn-print-stage` in `src/components/PrintPreviewModal.tsx` with `sanitizePrintStageHtml` + DOM node/attribute scrubbing; decouples `src/domain/backupVault.ts` from `backupArchive.ts` via direct `./binaryEncoding` imports (eliminating Vite `[INEFFECTIVE_DYNAMIC_IMPORT]` warnings); converts cold imports (`geneticsEngine`, `syncAndExports`, `weatherForecast`) in `src/hooks/useBarnStore.ts` and `improvementRegistry` (~206 kB) in `src/components/DiagnosticsAndSupportPanel.tsx` to on-demand dynamic imports; and refines Rolldown `codeSplitting` groups with `includeDependenciesRecursively: false` in `vite.config.ts`, cutting `index-*.js` from 645 kB to 350 kB (-45.8%) and `DevelopmentScreen` from 339 kB to 136 kB (-59.9%) with zero Vite >500 kB chunk warnings.',
     files: [
@@ -885,7 +885,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         filePath: 'vite.config.ts',
         requiredSubstrings: [
           'storage-sqlite',
-          'core-backups',
+          'domain-backups',
           'improvement-registry',
           'includeDependenciesRecursively: false',
         ],
@@ -975,7 +975,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
       },
       {
         filePath: 'public/404.html',
-        requiredSubstrings: ['Community Pedigree Project - GitHub Pages SPA Fallback'],
+        requiredSubstrings: ['The Free Pedigree Project - GitHub Pages SPA Fallback'],
       },
       {
         filePath: '.github/workflows/deploy-pages.yml',
@@ -1131,7 +1131,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
           'exportAnimalCsvFromStorage',
           'exportPedigreePortableVault',
           'printPedigreeDocument',
-          'buildBarnTasksIcsFeed',
+          'buildPedigreeTasksIcsFeed',
           'extractPedigreeOcrSummary',
         ],
       },
@@ -1166,7 +1166,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
     userIntent:
       'Lock boot/entry stability, classify 100% of shared vs domain modules, and extract pure content-agnostic primitives from remaining shared src/domain and src/utils modules without breaking Alpha 2 exports.',
     summary:
-      'Establishes immutable boot-entry SHA-256 lock checksums (`BOOT_ENTRY_LOCK_CHECKSUMS`) for `src/main.tsx`, `src/App.tsx`, and `index.html`; classifies 100% of non-test modules across `src/domain/`, `src/features/`, `src/app/`, `src/storage/`, and `src/utils/` in `EXTRACTION_INVENTORY.md` (recording `FLASH_HYGIENE_PLAN.md` absorption and ES2018/`import/` config parity); extracts pure content-agnostic primitives (`themeColor.ts`, `qrCodec.ts`, `genericSync.ts`, `genericRegistries.ts`, `deviceCapabilityCore.ts`, `pdfDocumentExtractor.ts`, plus expanded `crypto.ts` and `sanitization.ts`) behind thin Alpha 2 compatibility facades; decouples `archiveAndCsvUtils.ts` and reusable `src/utils/*` (`es2018Shims.ts`, `useVirtualWindow.ts`, `lazyRoute.tsx`); wires domain factories in `@app/pedigreeAppWiring.ts`; and enforces automated zero-domain-term, import-direction, and boot-lock tests while deferring standalone `core` extraction until Phase 7.',
+      'Establishes immutable boot-entry SHA-256 lock checksums (`BOOT_ENTRY_LOCK_CHECKSUMS`) for `src/main.tsx`, `src/App.tsx`, and `index.html`; classifies 100% of non-test modules across `src/domain/`, `src/features/`, `src/app/`, `src/storage/`, and `src/utils/` in `EXTRACTION_INVENTORY.md` (recording `FLASH_HYGIENE_PLAN.md` absorption and ES2018/`import/` config parity); extracts pure content-agnostic primitives (`themeColor.ts`, `qrCodec.ts`, `genericSync.ts`, `genericRegistries.ts`, `deviceCapabilityProfile.ts`, `pdfDocumentExtractor.ts`, plus expanded `crypto.ts` and `sanitization.ts`) behind thin Alpha 2 compatibility facades; decouples `archiveAndCsvUtils.ts` and reusable `src/utils/*` (`es2018Shims.ts`, `useVirtualWindow.ts`, `lazyRoute.tsx`); wires domain factories in `@app/pedigreeAppWiring.ts`; and enforces automated zero-domain-term, import-direction, and boot-lock tests while deferring standalone `core` extraction until Phase 7.',
     files: [
       'EXTRACTION_INVENTORY.md',
       'ROADMAP.md',
@@ -1178,7 +1178,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
       'src/engine/primitives/qrCodec.ts',
       'src/engine/primitives/genericSync.ts',
       'src/engine/primitives/genericRegistries.ts',
-      'src/engine/primitives/deviceCapabilityCore.ts',
+      'src/engine/primitives/deviceCapabilityProfile.ts',
       'src/engine/primitives/pdfDocumentExtractor.ts',
       'src/engine/codecs/archiveAndCsvUtils.ts',
       'src/domain/importers/pdfScanExtractor.ts',
@@ -1193,7 +1193,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         filePath: 'EXTRACTION_INVENTORY.md',
         requiredSubstrings: [
           'FLASH_HYGIENE_PLAN.md',
-          'extractable-core',
+          'extractable-engine',
           'extractable-feature',
           'extractable-ui-util',
           'pedigree-domain',
@@ -1210,7 +1210,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
           './qrCodec',
           './genericSync',
           './genericRegistries',
-          './deviceCapabilityCore',
+          './deviceCapabilityProfile',
           './pdfDocumentExtractor',
         ],
       },
@@ -1254,7 +1254,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
     userIntent:
       'Speed up AI Studio startup when importing from GitHub, keep prompts/master_system_prompt.md mandatory, and reduce initial screen output.',
     summary:
-      'Adds Section 0 (AI Studio GitHub Import Fast-Boot & Compact Output) to `AGENTS.md` so GitHub imports always read `prompts/master_system_prompt.md`, declare pre-configured AI Studio runtime facts (Node/npm, `0.0.0.0:3000`, `hmr: false`, browser `sql.js`, zero env vars), skip non-boot docs and full `npm test`/`tsc --noEmit`/`verify:improvements` runs on import-only boot, and limit clean startup output to `ALIGNED` + `Ready: Community Pedigree (port 3000).`; sets `audit=false` and `fund=false` in `.npmrc`; removes lazy `tesseract.js` from eager Vite `optimizeDeps.include` and sets `reportCompressedSize: false` in `vite.config.ts`; and keeps `releaseReadiness.test.ts` tolerant of gitignored `Screenshot_*` attachments in `public/assets/aistudio/`.',
+      'Adds Section 0 (AI Studio GitHub Import Fast-Boot & Compact Output) to `AGENTS.md` so GitHub imports always read `prompts/master_system_prompt.md`, declare pre-configured AI Studio runtime facts (Node/npm, `0.0.0.0:3000`, `hmr: false`, browser `sql.js`, zero env vars), skip non-boot docs and full `npm test`/`tsc --noEmit`/`verify:improvements` runs on import-only boot, and limit clean startup output to `ALIGNED` + `Ready: The Free Pedigree Project (port 3000).`; sets `audit=false` and `fund=false` in `.npmrc`; removes lazy `tesseract.js` from eager Vite `optimizeDeps.include` and sets `reportCompressedSize: false` in `vite.config.ts`; and keeps `releaseReadiness.test.ts` tolerant of gitignored `Screenshot_*` attachments in `public/assets/aistudio/`.',
     files: [
       'AGENTS.md',
       '.npmrc',
@@ -1268,7 +1268,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
           'prompts/master_system_prompt.md',
           'AI Studio GitHub Import Fast-Boot & Compact Output',
           'Minimal Initial Screen Output',
-          'Ready: Community Pedigree (port 3000).',
+          'Ready: The Free Pedigree Project (port 3000).',
         ],
       },
       {

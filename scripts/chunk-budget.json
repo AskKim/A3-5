@@ -1,19 +1,19 @@
 {
   "chunkCount": 106,
   "staticEdges": 621,
-  "largestChunkKiB": 578,
+  "largestChunkKiB": 641,
   "precacheEntries": 143,
-  "precacheKiB": 7017,
+  "precacheKiB": 7134,
   "boot": {
     "maxChunks": 31,
-    "maxKiB": 1183,
+    "maxKiB": 1189,
     "chunks": [
       "animalConflicts",
       "capturedIdeasStore",
-      "core-domain",
       "crypto",
       "deviceCapability",
       "deviceCapabilityDetector",
+      "domain-foundations",
       "encryptedExport",
       "es2018Shims",
       "index",

@@ -191,7 +191,7 @@ export function inspectSnapshotBeforeRestorePure(
     isPhotosOnly: false,
     encrypted: Boolean(options?.encrypted),
     schemaVersion: options?.schemaVersion ?? CURRENT_BACKUP_SCHEMA_VERSION,
-    barnName: incoming.settings.barnName || options?.defaultWorkspaceName || 'Community Pedigree',
+    barnName: incoming.settings.barnName || options?.defaultWorkspaceName || 'The Free Pedigree Project',
     updatedAtIso: incoming.settings.updatedAt || '',
     animalCount: incoming.animals.length,
     activeAnimalCount: Math.max(0, incoming.animals.length - archivedAnimalCount),

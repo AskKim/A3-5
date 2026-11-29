@@ -71,19 +71,19 @@ const WEEKDAY_HEADERS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as con
 
 function getEventToneClasses(tone: BreedingCalendarEvent['tone'], completed?: boolean): string {
   if (completed) {
-    return 'bg-[var(--barn-subtle)] text-[var(--barn-muted)] border-[var(--barn-border)] line-through opacity-75';
+    return 'bg-[var(--workspace-subtle)] text-[var(--workspace-muted)] border-[var(--workspace-border)] line-through opacity-75';
   }
   switch (tone) {
     case 'terracotta':
-      return 'bg-[var(--barn-terracotta-tint)] text-[var(--barn-terracotta)] border-[var(--barn-terracotta)]/50';
+      return 'bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] border-[var(--workspace-terracotta)]/50';
     case 'sage':
-      return 'bg-[var(--barn-sage-tint)] text-[var(--barn-sage)] border-[var(--barn-sage)]/50';
+      return 'bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] border-[var(--workspace-sage)]/50';
     case 'amber':
       return 'bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-500/40';
     case 'sky':
       return 'bg-sky-500/10 text-sky-800 dark:text-sky-300 border-sky-500/40';
     default:
-      return 'bg-[var(--barn-canvas)] text-[var(--barn-muted)] border-[var(--barn-border)]';
+      return 'bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] border-[var(--workspace-border)]';
   }
 }
 
@@ -349,18 +349,18 @@ export function BreedingCalendarPanel({
   return (
     <section
       aria-label={`${speciesProfile.name} Breeding Calendar`}
-      className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 sm:p-6 space-y-5"
+      className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-6 space-y-5"
     >
       {/* Header Controls */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <CalendarDays className="w-5 h-5 text-[var(--barn-sage)]" aria-hidden="true" />
-            <h2 className="font-display text-lg sm:text-xl font-semibold text-[var(--barn-ink)]">
+            <CalendarDays className="w-5 h-5 text-[var(--workspace-sage)]" aria-hidden="true" />
+            <h2 className="font-display text-lg sm:text-xl font-semibold text-[var(--workspace-ink)]">
               {speciesProfile.name} Breeding &amp; Moon Calendar
             </h2>
           </div>
-          <p className="text-xs text-[var(--barn-muted)]">
+          <p className="text-xs text-[var(--workspace-muted)]">
             Track bred dates, due dates, {speciesProfile.birthEventLabel.toLowerCase()}s, weaning
             targets, barn chores, shows, offline moon phases &amp; seasonal holidays.
           </p>
@@ -371,13 +371,13 @@ export function BreedingCalendarPanel({
           <div
             role="group"
             aria-label="Calendar month navigation"
-            className="inline-flex items-center rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] p-0.5"
+            className="inline-flex items-center rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0.5"
           >
             <button
               type="button"
               onClick={() => setMonthKey((prev) => shiftMonthKey(prev, -1))}
               aria-label="Previous month"
-              className="min-h-[34px] min-w-[34px] rounded-lg hover:bg-[var(--barn-subtle)] flex items-center justify-center"
+              className="min-h-[34px] min-w-[34px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
             >
               <ChevronLeft className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -388,7 +388,7 @@ export function BreedingCalendarPanel({
               type="button"
               onClick={() => setMonthKey((prev) => shiftMonthKey(prev, 1))}
               aria-label="Next month"
-              className="min-h-[34px] min-w-[34px] rounded-lg hover:bg-[var(--barn-subtle)] flex items-center justify-center"
+              className="min-h-[34px] min-w-[34px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
             >
               <ChevronRight className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -400,7 +400,7 @@ export function BreedingCalendarPanel({
               setMonthKey(todayIso.slice(0, 7));
               setSelectedDateIso(todayIso);
             }}
-            className="min-h-[36px] px-3 py-1 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)] text-xs font-medium"
+            className="min-h-[36px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium"
           >
             Today
           </button>
@@ -411,8 +411,8 @@ export function BreedingCalendarPanel({
             onClick={() => setShowMoonPhases((v) => !v)}
             className={`min-h-[36px] px-3 py-1 rounded-xl border text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
               showMoonPhases
-                ? 'bg-[var(--barn-sage-tint)] border-[var(--barn-sage)] text-[var(--barn-ink)]'
-                : 'border-[var(--barn-border)] bg-[var(--barn-canvas)] text-[var(--barn-muted)]'
+                ? 'bg-[var(--workspace-sage-tint)] border-[var(--workspace-sage)] text-[var(--workspace-ink)]'
+                : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-muted)]'
             }`}
           >
             <Moon className="w-3.5 h-3.5" aria-hidden="true" />
@@ -425,8 +425,8 @@ export function BreedingCalendarPanel({
             onClick={() => setShowHolidays((v) => !v)}
             className={`min-h-[36px] px-3 py-1 rounded-xl border text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
               showHolidays
-                ? 'bg-[var(--barn-sage-tint)] border-[var(--barn-sage)] text-[var(--barn-ink)]'
-                : 'border-[var(--barn-border)] bg-[var(--barn-canvas)] text-[var(--barn-muted)]'
+                ? 'bg-[var(--workspace-sage-tint)] border-[var(--workspace-sage)] text-[var(--workspace-ink)]'
+                : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-muted)]'
             }`}
           >
             <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
@@ -439,8 +439,8 @@ export function BreedingCalendarPanel({
             onClick={() => setWeatherDrawerOpen((v) => !v)}
             className={`min-h-[36px] px-3 py-1 rounded-xl border text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
               weatherConfig.enabled
-                ? 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)] border-transparent'
-                : 'border-[var(--barn-border)] bg-[var(--barn-canvas)] text-[var(--barn-ink)] hover:bg-[var(--barn-subtle)]'
+                ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] border-transparent'
+                : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)]'
             }`}
           >
             <CloudSun className="w-3.5 h-3.5" aria-hidden="true" />
@@ -451,39 +451,39 @@ export function BreedingCalendarPanel({
 
       {/* Month KPI Strip */}
       <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono tabular-nums">
-        <span className="px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
+        <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
           Month Events: <strong>{calendarModel.eventCount}</strong>
         </span>
-        <span className="px-2.5 py-1 rounded-lg bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)]/40 text-[var(--barn-terracotta)]">
+        <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)]/40 text-[var(--workspace-terracotta)]">
           Due: <strong>{calendarModel.dueCount}</strong>
         </span>
-        <span className="px-2.5 py-1 rounded-lg bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)]/40 text-[var(--barn-sage)]">
+        <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/40 text-[var(--workspace-sage)]">
           {speciesProfile.birthEventLabel}s: <strong>{calendarModel.birthCount}</strong>
         </span>
-        <span className="px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
+        <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
           Chores: <strong>{calendarModel.taskCount}</strong>
         </span>
-        <span className="px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
+        <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
           Shows: <strong>{calendarModel.showCount}</strong>
         </span>
       </div>
 
       {/* Optional Online 7-Day Weather Forecast Drawer */}
       {weatherDrawerOpen && (
-        <div className="rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] p-3.5 sm:p-4 space-y-3">
+        <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3.5 sm:p-4 space-y-3">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="space-y-0.5 min-w-0">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[var(--barn-ink)]">
-                <CloudSun className="w-4 h-4 text-[var(--barn-sage)]" aria-hidden="true" />
+              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[var(--workspace-ink)]">
+                <CloudSun className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
                 <span>Optional Online 7-Day Weather Strip (Open-Meteo)</span>
                 {!isOnline && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)]/40 text-[10px] text-[var(--barn-sage)]">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/40 text-[10px] text-[var(--workspace-sage)]">
                     <WifiOff className="w-3 h-3" aria-hidden="true" />
                     Offline
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-[var(--barn-muted)]">
+              <p className="text-[11px] text-[var(--workspace-muted)]">
                 Strictly opt-in. Moon phases and holidays always work offline; enabling weather
                 fetches your 7-day forecast from Open-Meteo only when online and caches locally.
               </p>
@@ -493,7 +493,7 @@ export function BreedingCalendarPanel({
               <div
                 role="group"
                 aria-label="Weather temperature unit"
-                className="inline-flex rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] p-0.5"
+                className="inline-flex rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-0.5"
               >
                 {(['F', 'C'] as const).map((unit) => (
                   <button
@@ -503,8 +503,8 @@ export function BreedingCalendarPanel({
                     onClick={() => void handleTemperatureUnitChange(unit)}
                     className={`px-2.5 py-1 rounded-md text-[11px] font-semibold ${
                       weatherConfig.temperatureUnit === unit
-                        ? 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)]'
-                        : 'text-[var(--barn-muted)]'
+                        ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
+                        : 'text-[var(--workspace-muted)]'
                     }`}
                   >
                     °{unit}
@@ -517,8 +517,8 @@ export function BreedingCalendarPanel({
                 onClick={() => void handleToggleWeatherEnabled()}
                 className={`min-h-[32px] px-3 py-1 rounded-lg text-xs font-semibold ${
                   weatherConfig.enabled
-                    ? 'border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)]'
-                    : 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)]'
+                    ? 'border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)]'
+                    : 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
                 }`}
               >
                 {weatherConfig.enabled ? 'Disable Weather' : 'Enable Weather'}
@@ -529,7 +529,7 @@ export function BreedingCalendarPanel({
                   type="button"
                   disabled={!isOnline || forecastFetchLock.isSubmitting}
                   onClick={() => void handleRefreshForecast()}
-                  className="min-h-[32px] px-3 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center gap-1 disabled:opacity-50"
+                  className="min-h-[32px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1 disabled:opacity-50"
                 >
                   <RefreshCw
                     className={`w-3.5 h-3.5 ${
@@ -548,14 +548,14 @@ export function BreedingCalendarPanel({
             <form onSubmit={(e) => void handleLocationSearch(e)} className="space-y-2">
               <label
                 htmlFor={`${baseId}-weather-search`}
-                className="block text-[11px] font-medium text-[var(--barn-muted)]"
+                className="block text-[11px] font-medium text-[var(--workspace-muted)]"
               >
                 Look Up Barn City / Town (Online)
               </label>
               <div className="flex gap-2">
                 <div className="relative flex-1">
                   <Search
-                    className="w-3.5 h-3.5 text-[var(--barn-muted)] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                    className="w-3.5 h-3.5 text-[var(--workspace-muted)] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
                     aria-hidden="true"
                   />
                   <input
@@ -564,28 +564,28 @@ export function BreedingCalendarPanel({
                     value={locationQuery}
                     onChange={(e) => setLocationQuery(e.target.value)}
                     placeholder="e.g. Madison, WI or Columbus, OH"
-                    className="w-full min-h-[36px] pl-8 pr-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs"
+                    className="w-full min-h-[36px] pl-8 pr-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
                   />
                 </div>
                 <button
                   type="submit"
                   disabled={!isOnline || locationSearchLock.isSubmitting}
-                  className="min-h-[36px] px-3 py-1 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold disabled:opacity-50"
+                  className="min-h-[36px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-50"
                 >
                   {locationSearchLock.isSubmitting ? 'Searching...' : 'Search'}
                 </button>
               </div>
               {locationResults.length > 0 && (
-                <div className="divide-y divide-[var(--barn-border)] rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] max-h-40 overflow-y-auto">
+                <div className="divide-y divide-[var(--workspace-border)] rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] max-h-40 overflow-y-auto">
                   {locationResults.map((item, idx) => (
                     <button
                       key={`${item.latitude}-${item.longitude}-${idx}`}
                       type="button"
                       onClick={() => void handleSelectLocation(item)}
-                      className="w-full px-3 py-2 text-left text-xs hover:bg-[var(--barn-subtle)] flex items-center justify-between gap-2"
+                      className="w-full px-3 py-2 text-left text-xs hover:bg-[var(--workspace-subtle)] flex items-center justify-between gap-2"
                     >
                       <span className="font-medium truncate">{item.label}</span>
-                      <span className="font-mono text-[10px] text-[var(--barn-muted)] shrink-0">
+                      <span className="font-mono text-[10px] text-[var(--workspace-muted)] shrink-0">
                         {item.latitude.toFixed(2)}, {item.longitude.toFixed(2)}
                       </span>
                     </button>
@@ -596,7 +596,7 @@ export function BreedingCalendarPanel({
 
             {/* Manual Coordinates Fallback */}
             <form onSubmit={(e) => void handleSaveManualCoordinates(e)} className="space-y-2">
-              <div className="text-[11px] font-medium text-[var(--barn-muted)]">
+              <div className="text-[11px] font-medium text-[var(--workspace-muted)]">
                 Or Set Coordinates Directly (Works Anytime)
               </div>
               <div className="grid grid-cols-12 gap-1.5">
@@ -606,7 +606,7 @@ export function BreedingCalendarPanel({
                   placeholder="Label"
                   value={manualLabel}
                   onChange={(e) => setManualLabel(e.target.value)}
-                  className="col-span-5 min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs"
+                  className="col-span-5 min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
                 />
                 <input
                   type="number"
@@ -615,7 +615,7 @@ export function BreedingCalendarPanel({
                   placeholder="Lat"
                   value={manualLat}
                   onChange={(e) => setManualLat(e.target.value)}
-                  className="col-span-3 min-h-[36px] px-2 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] font-mono text-xs"
+                  className="col-span-3 min-h-[36px] px-2 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-xs"
                 />
                 <input
                   type="number"
@@ -624,11 +624,11 @@ export function BreedingCalendarPanel({
                   placeholder="Lon"
                   value={manualLon}
                   onChange={(e) => setManualLon(e.target.value)}
-                  className="col-span-2 min-h-[36px] px-2 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] font-mono text-xs"
+                  className="col-span-2 min-h-[36px] px-2 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-xs"
                 />
                 <button
                   type="submit"
-                  className="col-span-2 min-h-[36px] px-2 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-xs font-semibold"
+                  className="col-span-2 min-h-[36px] px-2 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold"
                 >
                   Save
                 </button>
@@ -637,20 +637,20 @@ export function BreedingCalendarPanel({
           </div>
 
           {locationError && (
-            <p role="alert" className="text-[11px] text-[var(--barn-danger)] font-medium">
+            <p role="alert" className="text-[11px] text-[var(--workspace-danger)] font-medium">
               {locationError}
             </p>
           )}
           {weatherMessage && (
-            <p className="text-[11px] text-[var(--barn-muted)]">{weatherMessage}</p>
+            <p className="text-[11px] text-[var(--workspace-muted)]">{weatherMessage}</p>
           )}
 
           {/* 7-Day Weather Strip */}
           {weatherConfig.enabled && weatherBundle && weatherBundle.days.length > 0 && (
-            <div className="space-y-1.5 pt-1 border-t border-[var(--barn-border)]/70">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--barn-muted)]">
-                <span className="inline-flex items-center gap-1 font-medium text-[var(--barn-ink)]">
-                  <MapPin className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+            <div className="space-y-1.5 pt-1 border-t border-[var(--workspace-border)]/70">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--workspace-muted)]">
+                <span className="inline-flex items-center gap-1 font-medium text-[var(--workspace-ink)]">
+                  <MapPin className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                   {weatherBundle.locationLabel}
                 </span>
                 {weatherBundle.fetchedAtIso && (
@@ -672,8 +672,8 @@ export function BreedingCalendarPanel({
                       }}
                       className={`p-2 rounded-lg border text-left transition-colors ${
                         selected
-                          ? 'border-[var(--barn-sage)] bg-[var(--barn-sage-tint)]'
-                          : 'border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)]'
+                          ? 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)]'
+                          : 'border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)]'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-1 text-[11px] font-mono">
@@ -682,11 +682,11 @@ export function BreedingCalendarPanel({
                       </div>
                       <div className="text-xs font-bold font-mono tabular-nums mt-0.5">
                         {formatTemperatureForUnit(day.tempMaxC, weatherConfig.temperatureUnit)} /{' '}
-                        <span className="font-normal text-[var(--barn-muted)]">
+                        <span className="font-normal text-[var(--workspace-muted)]">
                           {formatTemperatureForUnit(day.tempMinC, weatherConfig.temperatureUnit)}
                         </span>
                       </div>
-                      <div className="text-[10px] text-[var(--barn-muted)] truncate">
+                      <div className="text-[10px] text-[var(--workspace-muted)] truncate">
                         {day.label}
                         {day.precipitationProbabilityMax !== null
                           ? ` · ${day.precipitationProbabilityMax}%`
@@ -704,8 +704,8 @@ export function BreedingCalendarPanel({
       {/* Calendar Month Grid + Selected Day Details */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
         <div className="xl:col-span-8 overflow-x-auto">
-          <div className="min-w-[560px] border border-[var(--barn-border)] rounded-xl overflow-hidden bg-[var(--barn-canvas)]">
-            <div className="grid grid-cols-7 border-b border-[var(--barn-border)] bg-[var(--barn-surface)] text-[11px] font-semibold uppercase tracking-wide text-[var(--barn-muted)]">
+          <div className="min-w-[560px] border border-[var(--workspace-border)] rounded-xl overflow-hidden bg-[var(--workspace-canvas)]">
+            <div className="grid grid-cols-7 border-b border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
               {WEEKDAY_HEADERS.map((d) => (
                 <div key={d} className="px-2 py-2 text-center">
                   {d}
@@ -713,9 +713,9 @@ export function BreedingCalendarPanel({
               ))}
             </div>
 
-            <div className="divide-y divide-[var(--barn-border)]">
+            <div className="divide-y divide-[var(--workspace-border)]">
               {calendarModel.weeks.map((week, wIdx) => (
-                <div key={wIdx} className="grid grid-cols-7 divide-x divide-[var(--barn-border)]">
+                <div key={wIdx} className="grid grid-cols-7 divide-x divide-[var(--workspace-border)]">
                   {week.map((cell) => {
                     const isSelected = cell.dateIso === selectedDateIso;
                     return (
@@ -723,20 +723,20 @@ export function BreedingCalendarPanel({
                         key={cell.dateIso}
                         type="button"
                         onClick={() => setSelectedDateIso(cell.dateIso)}
-                        className={`min-h-[92px] p-1.5 text-left flex flex-col justify-between gap-1 transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[var(--barn-sage)] ${
+                        className={`min-h-[92px] p-1.5 text-left flex flex-col justify-between gap-1 transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[var(--workspace-sage)] ${
                           isSelected
-                            ? 'bg-[var(--barn-sage-tint)]/75 ring-1 ring-inset ring-[var(--barn-sage)]'
+                            ? 'bg-[var(--workspace-sage-tint)]/75 ring-1 ring-inset ring-[var(--workspace-sage)]'
                             : cell.inCurrentMonth
-                            ? 'bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)]/50'
-                            : 'bg-[var(--barn-canvas)]/70 opacity-60 hover:opacity-85'
+                            ? 'bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)]/50'
+                            : 'bg-[var(--workspace-canvas)]/70 opacity-60 hover:opacity-85'
                         }`}
                       >
                         <div className="flex items-start justify-between gap-1">
                           <span
                             className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-mono tabular-nums ${
                               cell.isToday
-                                ? 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)] font-bold'
-                                : 'font-semibold text-[var(--barn-ink)]'
+                                ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-bold'
+                                : 'font-semibold text-[var(--workspace-ink)]'
                             }`}
                           >
                             {cell.dayOfMonth}
@@ -748,7 +748,7 @@ export function BreedingCalendarPanel({
                                   cell.weather.tempMaxC,
                                   weatherConfig.temperatureUnit
                                 )}`}
-                                className="font-mono text-[10px] text-[var(--barn-muted)]"
+                                className="font-mono text-[10px] text-[var(--workspace-muted)]"
                               >
                                 {cell.weather.iconEmoji}
                               </span>
@@ -758,7 +758,7 @@ export function BreedingCalendarPanel({
                                 title={`${cell.moonPhase.label} (${cell.moonPhase.illuminationPercent}%)`}
                                 className={
                                   cell.moonPhase.isPrimaryQuarterDay
-                                    ? 'px-1 rounded bg-[var(--barn-canvas)] border border-[var(--barn-border)]'
+                                    ? 'px-1 rounded bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]'
                                     : ''
                                 }
                               >
@@ -773,7 +773,7 @@ export function BreedingCalendarPanel({
                             <div
                               key={h.id}
                               title={h.name}
-                              className="px-1 py-0.5 rounded text-[9px] font-medium truncate bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-[var(--barn-muted)]"
+                              className="px-1 py-0.5 rounded text-[9px] font-medium truncate bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-muted)]"
                             >
                               {h.shortLabel}
                             </div>
@@ -791,7 +791,7 @@ export function BreedingCalendarPanel({
                             </div>
                           ))}
                           {cell.events.length > 2 && (
-                            <div className="text-[9px] font-mono text-[var(--barn-muted)] pl-0.5">
+                            <div className="text-[9px] font-mono text-[var(--workspace-muted)] pl-0.5">
                               +{cell.events.length - 2} more
                             </div>
                           )}
@@ -808,38 +808,38 @@ export function BreedingCalendarPanel({
         {/* Selected Day Details Inspector */}
         <aside
           aria-label="Selected day details"
-          className="xl:col-span-4 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] p-4 space-y-3"
+          className="xl:col-span-4 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-4 space-y-3"
         >
           {selectedCell ? (
             <>
-              <div className="flex items-start justify-between gap-2 border-b border-[var(--barn-border)] pb-2.5">
+              <div className="flex items-start justify-between gap-2 border-b border-[var(--workspace-border)] pb-2.5">
                 <div>
-                  <div className="text-[11px] uppercase tracking-wide text-[var(--barn-muted)] font-semibold">
+                  <div className="text-[11px] uppercase tracking-wide text-[var(--workspace-muted)] font-semibold">
                     Selected Date
                   </div>
-                  <h3 className="font-display text-base font-semibold text-[var(--barn-ink)]">
+                  <h3 className="font-display text-base font-semibold text-[var(--workspace-ink)]">
                     {formatReadableDate(selectedCell.dateIso)}
                   </h3>
                 </div>
                 {selectedCell.isToday && (
-                  <span className="px-2 py-0.5 rounded-md bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-[10px] font-semibold">
+                  <span className="px-2 py-0.5 rounded-md bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[10px] font-semibold">
                     Today
                   </span>
                 )}
               </div>
 
               {showMoonPhases && (
-                <div className="p-2.5 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] flex items-center justify-between gap-2 text-xs">
+                <div className="p-2.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] flex items-center justify-between gap-2 text-xs">
                   <div className="flex items-center gap-2 min-w-0">
                     <span className="text-lg leading-none" aria-hidden="true">
                       {selectedCell.moonPhase.emoji}
                     </span>
                     <div className="min-w-0">
-                      <div className="font-semibold text-[var(--barn-ink)]">
+                      <div className="font-semibold text-[var(--workspace-ink)]">
                         {selectedCell.moonPhase.label}
                         {selectedCell.moonPhase.isPrimaryQuarterDay && ' ★'}
                       </div>
-                      <div className="text-[11px] text-[var(--barn-muted)] font-mono tabular-nums">
+                      <div className="text-[11px] text-[var(--workspace-muted)] font-mono tabular-nums">
                         {selectedCell.moonPhase.illuminationPercent}% lit · Day{' '}
                         {selectedCell.moonPhase.ageDays}
                       </div>
@@ -849,16 +849,16 @@ export function BreedingCalendarPanel({
               )}
 
               {selectedCell.weather && (
-                <div className="p-2.5 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] flex items-center justify-between gap-2 text-xs">
+                <div className="p-2.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] flex items-center justify-between gap-2 text-xs">
                   <div className="flex items-center gap-2">
                     <span className="text-lg leading-none" aria-hidden="true">
                       {selectedCell.weather.iconEmoji}
                     </span>
                     <div>
-                      <div className="font-semibold text-[var(--barn-ink)]">
+                      <div className="font-semibold text-[var(--workspace-ink)]">
                         {selectedCell.weather.label}
                       </div>
-                      <div className="text-[11px] text-[var(--barn-muted)] font-mono tabular-nums">
+                      <div className="text-[11px] text-[var(--workspace-muted)] font-mono tabular-nums">
                         High {formatTemperatureForUnit(selectedCell.weather.tempMaxC, weatherConfig.temperatureUnit)} · Low{' '}
                         {formatTemperatureForUnit(selectedCell.weather.tempMinC, weatherConfig.temperatureUnit)}
                         {selectedCell.weather.precipitationProbabilityMax !== null
@@ -872,14 +872,14 @@ export function BreedingCalendarPanel({
 
               {selectedCell.holidays.length > 0 && (
                 <div className="space-y-1">
-                  <div className="text-[11px] font-semibold text-[var(--barn-muted)] uppercase">
+                  <div className="text-[11px] font-semibold text-[var(--workspace-muted)] uppercase">
                     Calendar Markers
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {selectedCell.holidays.map((h) => (
                       <span
                         key={h.id}
-                        className="px-2 py-1 rounded-md bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs font-medium text-[var(--barn-ink)]"
+                        className="px-2 py-1 rounded-md bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium text-[var(--workspace-ink)]"
                       >
                         {h.name}
                       </span>
@@ -889,11 +889,11 @@ export function BreedingCalendarPanel({
               )}
 
               <div className="space-y-2">
-                <div className="text-[11px] font-semibold text-[var(--barn-muted)] uppercase">
+                <div className="text-[11px] font-semibold text-[var(--workspace-muted)] uppercase">
                   Barn Schedule ({selectedCell.events.length})
                 </div>
                 {selectedCell.events.length === 0 ? (
-                  <p className="text-xs text-[var(--barn-muted)] italic">
+                  <p className="text-xs text-[var(--workspace-muted)] italic">
                     No {speciesProfile.name.toLowerCase()} breeding events, tasks, or shows scheduled
                     on this date.
                   </p>
@@ -916,7 +916,7 @@ export function BreedingCalendarPanel({
               </div>
             </>
           ) : (
-            <p className="text-xs text-[var(--barn-muted)]">Select a calendar day to inspect.</p>
+            <p className="text-xs text-[var(--workspace-muted)]">Select a calendar day to inspect.</p>
           )}
         </aside>
       </div>

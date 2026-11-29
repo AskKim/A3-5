@@ -17,13 +17,14 @@ import {
   formatCompactCarrierDisclosure,
   reconcileCarrierTraitLists,
 } from './carrierGenetics';
+import { formatTagMatches } from './formatTags';
 import { formatGenotypeArray, parseGenotypeString } from './geneticsEngine';
 import {
   Animal,
   AnimalPhoto,
   AnimalReservation,
   BarnDatabaseSnapshot,
-  BarnJournalEntry,
+  JournalEntry,
   BarnSettings,
   BarnTask,
   BreedingRecord,
@@ -92,7 +93,7 @@ import {
   WaitlistEntry,
   WoolHarvest,
 } from './models';
-import { normalizeBarnJournalEntry } from './barnJournal';
+import { normalizeJournalEntry } from './journal';
 import {
   normalizeJudgeAssignment,
   normalizeJudgeClubContact,
@@ -475,7 +476,7 @@ export function buildSpeciesSafetyBackupFileName(
 }
 
 /**
- * Builds a collision-free timestamped Species `.ZIP` backup filename (JSON + Photos + Printable Barn Binder `.HTM`).
+ * Builds a collision-free timestamped Species `.ZIP` backup filename (JSON + Photos + Printable Binder `.HTM`).
  */
 export function buildSpeciesZipBackupFileName(
   barnName: string | undefined,
@@ -547,7 +548,7 @@ function buildBarnBackupEnvelopeContext(
 
   const exportedAtIsoUtc = nowIsoUtc();
   const headerPayload = {
-    format: 'community-pedigree-backup',
+    format: 'pedigree-backup',
     package: 'Pedigree',
     version: 5,
     _schemaVersion: 6,
@@ -746,8 +747,8 @@ export function parseBarnBackupJson(
     Array.isArray(raw.speciesConfigs) ||
     (raw.settings && typeof raw.settings === 'object') ||
     (raw.profile && typeof raw.profile === 'object') ||
-    raw.format === 'community-pedigree-backup' ||
-    raw.format === 'community-pedigree-vault-backup';
+    formatTagMatches(raw.format, 'pedigree-backup') ||
+    formatTagMatches(raw.format, 'pedigree-vault-backup');
   if (!hasKnownRootCollection) {
     throw new Error(
       'Backup JSON root structure is invalid (missing animals, speciesProfiles, or settings collections).'
@@ -1665,11 +1666,11 @@ export function parseBarnBackupJson(
     .map((ml: unknown) => normalizeMileageLog(ml))
     .filter((ml: MileageLog | null): ml is MileageLog => Boolean(ml));
 
-  const journalEntries: BarnJournalEntry[] = (
+  const journalEntries: JournalEntry[] = (
     Array.isArray(raw.journalEntries) ? raw.journalEntries : []
   )
-    .map((je: unknown) => normalizeBarnJournalEntry(je))
-    .filter((je: BarnJournalEntry | null): je is BarnJournalEntry => Boolean(je));
+    .map((je: unknown) => normalizeJournalEntry(je))
+    .filter((je: JournalEntry | null): je is JournalEntry => Boolean(je));
 
   const judgeClubs: JudgeClubContact[] = (
     Array.isArray(raw.judgeClubs) ? raw.judgeClubs : []
@@ -1725,19 +1726,19 @@ export {
 } from './csvExport';
 
 export {
-  buildBarnBinderFileName,
-  buildDefaultBarnBinderOptions,
+  buildBinderFileName,
+  buildDefaultBinderOptions,
   computeAnimalKinshipSummary,
-  generateSpeciesBarnBinderHtml,
+  generateSpeciesBinderHtml,
   resolveBinderPalette,
-} from './barnBinder';
+} from './binder';
 export type {
   AnimalKinshipSummary,
-  BarnBinderColorMode,
-  BarnBinderOptions,
+  BinderColorMode,
+  BinderOptions,
   BinderRelatedAnimalEntry,
   ResolvedBinderPalette,
-} from './barnBinder';
+} from './binder';
 
 function escapeHtml(raw: string): string {
   return escapeSafeHtml(raw);
@@ -1780,13 +1781,29 @@ export interface PedigreePrintOptions {
 }
 
 /**
+ * Builds the download file name for an Evans-style pedigree, the same way the other document
+ * generators expose their own `build…FileName` helper. Uses the subject tattoo, then name, then
+ * id, so an unnamed animal still gets a stable file name.
+ */
+export function buildEvansPedigreeFileName(
+  subject: Animal,
+  generations: PedigreeGenerationDepth,
+  dateSlug?: string
+): string {
+  const slug = slugifySegment(subject.tattoo || subject.name || subject.id, 'animal');
+  const depth = normalizePedigreeGenerationDepth(generations, 3);
+  const stamp = dateSlug || todayDateIso();
+  return `pedigree-${slug}-${depth}gen-${stamp}.htm`;
+}
+
+/**
  * Generates a standardized, self-contained `.HTM` multi-generation pedigree file compatible
  * with Evans Rabbit Register / ARBA breeder sharing conventions and direct PDF printing.
  * Supports 3 through 8 generations, Landscape/Portrait 8.5"x11" sizing, customizable print
  * border/color/layout presets, optional breeder logo, ARBA `lbs.oz` dot weight notation,
  * multi-photo Family Portrait mode, IAGARB German Angora template, and fiber harvest totals.
  */
-export function generateEvansHtmPedigree(
+export function generateEvansPedigreeHtml(
   subject: Animal,
   allAnimals: Animal[],
   speciesProfiles: SpeciesProfile[],
@@ -2074,8 +2091,8 @@ export function generateEvansHtmPedigree(
 <head>
 <meta charset="UTF-8" />
 <meta name="color-scheme" content="light only" />
-<meta name="barn-page-orientation" content="${orientation}" />
-<meta name="barn-preserve-accent-ink" content="${preserveColorInk ? 'true' : 'false'}" />
+<meta name="workspace-page-orientation" content="${orientation}" />
+<meta name="workspace-preserve-accent-ink" content="${preserveColorInk ? 'true' : 'false'}" />
 <title>Pedigree - ${escapeHtml(subject.name)} (${escapeHtml(subject.tattoo || subject.id)})</title>
 <style>
   @page { size: letter ${orientation}; margin: ${ultraCompactMode ? '6mm' : compactMode ? '8mm' : isPortrait ? '10mm' : '12mm'}; }
@@ -2084,8 +2101,8 @@ export function generateEvansHtmPedigree(
   .pedigree-frame { ${frameCss} }
   .header { display: flex; ${isShowCert ? 'flex-direction: column; align-items: center; text-align: center;' : 'justify-content: space-between; align-items: flex-end;'} gap: ${isShowCert ? '4px' : '12px'}; border-bottom: ${theme.borderStyle === 'minimal_lines' ? '1px' : '2px'} solid ${theme.borderHex}; padding-bottom: ${theme.layoutPreset === 'compact_ledger' ? '5px' : '8px'}; margin-bottom: ${theme.layoutPreset === 'compact_ledger' ? '6px' : '10px'}; }
   .header-brand { display: flex; align-items: center; gap: 10px; min-width: 0; ${isShowCert ? 'justify-content: center;' : ''} }
-  .barn-logo { max-height: ${compactMode ? '36px' : '52px'}; max-width: ${compactMode ? '96px' : '140px'}; width: auto; height: auto; object-fit: contain; border-radius: 4px; flex-shrink: 0; }
-  .barn-title { font-size: ${isShowCert ? (isPortrait ? '20px' : '22px') : theme.layoutPreset === 'compact_ledger' ? '16px' : isPortrait ? '18px' : '20px'}; font-weight: bold; color: ${theme.primaryHex}; letter-spacing: ${isShowCert ? '0.02em' : 'normal'}; }
+  .workspace-logo { max-height: ${compactMode ? '36px' : '52px'}; max-width: ${compactMode ? '96px' : '140px'}; width: auto; height: auto; object-fit: contain; border-radius: 4px; flex-shrink: 0; }
+  .workspace-title { font-size: ${isShowCert ? (isPortrait ? '20px' : '22px') : theme.layoutPreset === 'compact_ledger' ? '16px' : isPortrait ? '18px' : '20px'}; font-weight: bold; color: ${theme.primaryHex}; letter-spacing: ${isShowCert ? '0.02em' : 'normal'}; }
   .sub-title { font-size: ${ultraCompactMode || theme.layoutPreset === 'compact_ledger' ? '10px' : isPortrait ? '10.5px' : '11.5px'}; color: ${theme.mutedInkHex}; }
   .subject-wrap { ${subjectBorderCss} padding: ${theme.layoutPreset === 'compact_ledger' ? '5px 9px' : isPortrait ? '8px 11px' : '10px 14px'}; margin-bottom: ${theme.layoutPreset === 'compact_ledger' ? '6px' : '10px'}; background: #ffffff; display: flex; align-items: center; gap: ${isPortrait ? '12px' : '16px'}; }
   .subject-photo { width: ${theme.layoutPreset === 'compact_ledger' ? '58px' : isPortrait ? '72px' : '84px'}; height: ${theme.layoutPreset === 'compact_ledger' ? '58px' : isPortrait ? '72px' : '84px'}; object-fit: cover; border-radius: 6px; border: 1px solid ${theme.cellBorderHex}; flex-shrink: 0; }
@@ -2147,9 +2164,9 @@ export function generateEvansHtmPedigree(
   <div class="pedigree-frame">
     <div class="header">
       <div class="header-brand">
-        ${safeLogo ? `<img class="barn-logo" src="${safeLogo}" alt="${escapeHtml(settings.barnName || 'Barn Logo')}" />` : ''}
+        ${safeLogo ? `<img class="workspace-logo" src="${safeLogo}" alt="${escapeHtml(settings.barnName || 'Barn Logo')}" />` : ''}
         <div>
-          <div class="barn-title">${escapeHtml(settings.barnName || 'Pedigree')}</div>
+          <div class="workspace-title">${escapeHtml(settings.barnName || 'Pedigree')}</div>
           <div class="sub-title">${certSubtitle}${settings.breederName ? ` &middot; Breeder: ${escapeHtml(settings.breederName)}` : ''}</div>
         </div>
       </div>
@@ -2383,8 +2400,8 @@ export function generateBlankPedigreeHtml(
 <head>
 <meta charset="UTF-8" />
 <meta name="color-scheme" content="light only" />
-<meta name="barn-page-orientation" content="${orientation}" />
-<meta name="barn-preserve-accent-ink" content="${preserveColorInk ? 'true' : 'false'}" />
+<meta name="workspace-page-orientation" content="${orientation}" />
+<meta name="workspace-preserve-accent-ink" content="${preserveColorInk ? 'true' : 'false'}" />
 <title>Blank ${depth}-Gen Pedigree Template${speciesLabel ? ` - ${escapeHtml(speciesLabel)}` : ''}</title>
 <style>
   @page { size: letter ${orientation}; margin: ${compactMode ? '8mm' : isPortrait ? '10mm' : '12mm'}; }
@@ -2393,8 +2410,8 @@ export function generateBlankPedigreeHtml(
   .pedigree-frame { ${frameCss} }
   .header { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; border-bottom: ${theme.borderStyle === 'minimal_lines' ? '1px' : '2px'} solid ${theme.borderHex}; padding-bottom: 8px; margin-bottom: 10px; }
   .header-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-  .barn-logo { max-height: ${compactMode ? '36px' : '48px'}; max-width: 130px; width: auto; height: auto; object-fit: contain; border-radius: 4px; flex-shrink: 0; }
-  .barn-title { font-size: ${isPortrait ? '18px' : '20px'}; font-weight: bold; color: ${theme.primaryHex}; }
+  .workspace-logo { max-height: ${compactMode ? '36px' : '48px'}; max-width: 130px; width: auto; height: auto; object-fit: contain; border-radius: 4px; flex-shrink: 0; }
+  .workspace-title { font-size: ${isPortrait ? '18px' : '20px'}; font-weight: bold; color: ${theme.primaryHex}; }
   .sub-title { font-size: ${isPortrait ? '10.5px' : '11.5px'}; color: ${theme.mutedInkHex}; margin-top: 2px; }
   .contact-banner { font-family: Arial, Helvetica, sans-serif; font-size: 10px; color: ${theme.primaryHex}; margin-top: 2px; }
   .subject-wrap { ${subjectBorderCss} padding: ${compactMode ? '7px 10px' : '10px 14px'}; margin-bottom: 10px; background: #ffffff; }
@@ -2431,9 +2448,9 @@ export function generateBlankPedigreeHtml(
   <div class="pedigree-frame">
     <div class="header">
       <div class="header-brand">
-        ${safeLogo ? `<img class="barn-logo" src="${safeLogo}" alt="${escapeHtml(settings.barnName || 'Barn Logo')}" />` : ''}
+        ${safeLogo ? `<img class="workspace-logo" src="${safeLogo}" alt="${escapeHtml(settings.barnName || 'Barn Logo')}" />` : ''}
         <div>
-          <div class="barn-title">${headerTitle}</div>
+          <div class="workspace-title">${headerTitle}</div>
           <div class="sub-title">${headerSubtitle}</div>
           ${contactLine ? `<div class="contact-banner">${escapeHtml(contactLine)}</div>` : ''}
         </div>

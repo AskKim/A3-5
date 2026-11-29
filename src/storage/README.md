@@ -14,7 +14,7 @@ domain; UI and hooks talk only to this layer, never to IndexedDB, OPFS or `sql.j
 | `sqliteRowWriters.ts` | Domain → row upsert writers. |
 | `sqliteMutationHelpers.ts` | Transaction envelope plus the generic batch-write and multi-row-delete shapes every write path shares. |
 | `sqliteSnapshotReaders.ts` | Reads every barn table back out of the in-memory database and rebuilds the domain snapshot. |
-| `storageAdapter.ts` | The `BarnStorageAdapter` contract the UI consumes. |
+| `storageAdapter.ts` | The `StorageAdapter` contract the UI consumes. |
 
 `applySchemaMigrations` and `readSqliteUserVersion` are exported from `webSqliteAdapter.ts` for
 diagnostics and upgrade gating. Persistence may be delegated to an injected `IStorageAdapter`
@@ -35,6 +35,7 @@ evictable IndexedDB.
 
 | File | Owns |
 | --- | --- |
+| `indexedDbMigration.ts` | One-shot database rename: copies every store from a pre-rename IndexedDB database into its current name and keeps the old one as a rescue copy. |
 | `localSyncChannels.ts` | `device_id`, monotonic `logical_counter`, `sync_outbox`, `sync_conflicts`, file-based and P2P delta transport. |
 | `p2pLanChannel.ts` | LAN WebRTC data channel facade (`@engine/storage/lanWebRtcTransport`) with the `CP-LAN1:` signalling prefix. |
 | `cloudAppFolderSync.ts` | Optional cloud app-folder transport with a memory-only OAuth token store. |

@@ -5,7 +5,7 @@
  * PART 1 — FOR HUMANS: A private, date-organised journal for each species, kept on your device.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Species-Isolated Personal Barn Journal Screen (`src/components/BarnJournalScreen.tsx`).
+ * Species-Isolated Personal Barn Journal Screen (`src/components/JournalScreen.tsx`).
  *
  * Date-organized private journal featuring:
  * - Rich-text notes reusing safe plain-text AST rendering (`parseMemoBlocks`) & formatting toolbar
@@ -41,19 +41,19 @@ import {
 } from 'lucide-react';
 import React, { FormEvent, useCallback, useId, useMemo, useRef, useState } from 'react';
 import {
-  createBarnJournalEntryDraft,
-  exportBarnJournalCsv,
-  exportBarnJournalMarkdown,
+  createJournalEntryDraft,
+  exportJournalCsv,
+  exportJournalMarkdown,
   filterAndSearchJournalEntries,
   formatJournalMonthLabel,
-  generateBarnJournalHtml,
+  generateJournalHtml,
   getJournalCategoryMeta,
   groupJournalEntriesByMonthAndDate,
   normalizeJournalTags,
   summarizeJournalStats,
-} from '../domain/barnJournal';
+} from '../domain/journal';
 import {
-  BarnJournalEntry,
+  JournalEntry,
   BarnSettings,
   formatReadableDate,
   JOURNAL_COLOR_CATEGORIES,
@@ -77,14 +77,14 @@ import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLo
 import { downloadTextFile } from '../utils/webFileActions';
 import { PrintPreviewModal } from './PrintPreviewModal';
 
-export interface BarnJournalScreenProps {
+export interface JournalScreenProps {
   activeData: ActiveSpeciesData;
   settings: BarnSettings;
   onBackToHub: () => void;
   onOpenMemo?: () => void;
   onOpenAnimal: (animalId: string) => void;
   onSaveJournalEntry: (
-    draft: Omit<BarnJournalEntry, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
+    draft: Omit<JournalEntry, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
   ) => Promise<string | null> | Promise<boolean> | void;
   onDeleteJournalEntry: (id: string) => Promise<void> | void;
 }
@@ -102,7 +102,7 @@ interface JournalEditorState {
 }
 
 function makeEmptyEditorState(): JournalEditorState {
-  const draft = createBarnJournalEntryDraft('Rabbit');
+  const draft = createJournalEntryDraft('Rabbit');
   return {
     entryDateIso: draft.entryDateIso,
     title: '',
@@ -115,7 +115,7 @@ function makeEmptyEditorState(): JournalEditorState {
   };
 }
 
-function entryToEditorState(entry: BarnJournalEntry): JournalEditorState {
+function entryToEditorState(entry: JournalEntry): JournalEditorState {
   return {
     id: entry.id,
     entryDateIso: entry.entryDateIso,
@@ -133,7 +133,7 @@ function renderInlineTokens(tokens: MemoInlineToken[]) {
   return tokens.map((tok, i) => {
     if (tok.type === 'bold') {
       return (
-        <strong key={i} className="font-semibold text-[var(--barn-ink)]">
+        <strong key={i} className="font-semibold text-[var(--workspace-ink)]">
           {tok.text}
         </strong>
       );
@@ -158,10 +158,10 @@ function JournalRichTextBody({
 }) {
   const blocks = useMemo(() => parseMemoBlocks(body), [body]);
   if (blocks.length === 0) {
-    return <p className="text-xs text-[var(--barn-muted)] italic">No body text recorded.</p>;
+    return <p className="text-xs text-[var(--workspace-muted)] italic">No body text recorded.</p>;
   }
   return (
-    <div className="space-y-1.5 text-xs sm:text-sm leading-relaxed text-[var(--barn-ink)] break-words">
+    <div className="space-y-1.5 text-xs sm:text-sm leading-relaxed text-[var(--workspace-ink)] break-words">
       {blocks.map((block) => {
         if (block.type === 'blank') {
           return <div key={block.lineIndex} className="h-1.5" aria-hidden="true" />;
@@ -186,7 +186,7 @@ function JournalRichTextBody({
                 aria-label={
                   block.checked ? 'Mark checklist item incomplete' : 'Mark checklist item done'
                 }
-                className="mt-0.5 text-[var(--barn-sage)] hover:opacity-80 shrink-0 disabled:opacity-60"
+                className="mt-0.5 text-[var(--workspace-sage)] hover:opacity-80 shrink-0 disabled:opacity-60"
               >
                 {block.checked ? (
                   <CheckSquare className="w-4 h-4" />
@@ -194,7 +194,7 @@ function JournalRichTextBody({
                   <Square className="w-4 h-4" />
                 )}
               </button>
-              <span className={block.checked ? 'line-through text-[var(--barn-muted)]' : undefined}>
+              <span className={block.checked ? 'line-through text-[var(--workspace-muted)]' : undefined}>
                 {renderInlineTokens(block.tokens)}
               </span>
             </div>
@@ -203,7 +203,7 @@ function JournalRichTextBody({
         if (block.type === 'bullet') {
           return (
             <div key={block.lineIndex} className="flex items-start gap-2 pl-1">
-              <span aria-hidden="true" className="text-[var(--barn-sage)] font-bold">
+              <span aria-hidden="true" className="text-[var(--workspace-sage)] font-bold">
                 •
               </span>
               <span>{renderInlineTokens(block.tokens)}</span>
@@ -216,7 +216,7 @@ function JournalRichTextBody({
   );
 }
 
-export function BarnJournalScreen({
+export function JournalScreen({
   activeData,
   settings,
   onBackToHub,
@@ -224,7 +224,7 @@ export function BarnJournalScreen({
   onOpenAnimal,
   onSaveJournalEntry,
   onDeleteJournalEntry,
-}: BarnJournalScreenProps) {
+}: JournalScreenProps) {
   const { speciesProfile, journalEntries, animals, herdById } = activeData;
   const baseId = useId();
 
@@ -282,7 +282,7 @@ export function BarnJournalScreen({
 
   const printableHtml = useMemo(() => {
     if (!printOpen) return '';
-    return generateBarnJournalHtml({
+    return generateJournalHtml({
       entries: filteredEntries,
       barnName: settings.barnName || 'Pedigree Barn',
       breederName: settings.breederName || '',
@@ -328,7 +328,7 @@ export function BarnJournalScreen({
     setEditorOpen(true);
   };
 
-  const handleOpenEdit = (entry: BarnJournalEntry) => {
+  const handleOpenEdit = (entry: JournalEntry) => {
     setEditor(entryToEditorState(entry));
     setEditorViewMode('write');
     setFormError(null);
@@ -368,8 +368,8 @@ export function BarnJournalScreen({
   };
 
   const handleQuickUpdateEntry = async (
-    entry: BarnJournalEntry,
-    patch: Partial<BarnJournalEntry>,
+    entry: JournalEntry,
+    patch: Partial<JournalEntry>,
     lockKey: string
   ) => {
     await entryActionLock.runKeyLocked(lockKey, async () => {
@@ -383,7 +383,7 @@ export function BarnJournalScreen({
   };
 
   const handleExportMarkdown = async () => {
-    const md = exportBarnJournalMarkdown(
+    const md = exportJournalMarkdown(
       filteredEntries,
       settings.barnName || 'Barn',
       speciesProfile.name,
@@ -394,7 +394,7 @@ export function BarnJournalScreen({
   };
 
   const handleExportCsv = async () => {
-    const csv = exportBarnJournalCsv(filteredEntries, animals);
+    const csv = exportJournalCsv(filteredEntries, animals);
     const slug = speciesProfile.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     await downloadTextFile(`${slug}-journal-${todayDateIso()}.csv`, csv, 'text/csv;charset=utf-8');
   };
@@ -404,13 +404,13 @@ export function BarnJournalScreen({
   return (
     <div className="space-y-5">
       {/* Header Bar */}
-      <section className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1 min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={onBackToHub}
-              className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
+              className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
             >
               <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
               Back to {speciesProfile.name} Hub
@@ -419,9 +419,9 @@ export function BarnJournalScreen({
               <button
                 type="button"
                 onClick={onOpenMemo}
-                className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
+                className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
               >
-                <StickyNote className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+                <StickyNote className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                 Open Scratch Memo Pad
               </button>
             )}
@@ -429,7 +429,7 @@ export function BarnJournalScreen({
           <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight">
             {speciesProfile.name} Personal Barn Journal
           </h1>
-          <p className="text-xs text-[var(--barn-muted)]">
+          <p className="text-xs text-[var(--workspace-muted)]">
             Date-organized breeding diary, show prep notes, color categories, star ratings, tags,
             and full-text search.
           </p>
@@ -439,7 +439,7 @@ export function BarnJournalScreen({
           <button
             type="button"
             onClick={() => void handleExportMarkdown()}
-            className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
+            className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
             Markdown
@@ -447,7 +447,7 @@ export function BarnJournalScreen({
           <button
             type="button"
             onClick={() => void handleExportCsv()}
-            className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
+            className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
             CSV
@@ -455,7 +455,7 @@ export function BarnJournalScreen({
           <button
             type="button"
             onClick={() => setPrintOpen(true)}
-            className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
+            className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
           >
             <Printer className="w-3.5 h-3.5" aria-hidden="true" />
             Print Journal
@@ -463,7 +463,7 @@ export function BarnJournalScreen({
           <button
             type="button"
             onClick={handleOpenCreate}
-            className="min-h-[40px] px-4 py-2 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold hover:opacity-95 inline-flex items-center gap-1.5"
+            className="min-h-[40px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 inline-flex items-center gap-1.5"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
             New Journal Entry
@@ -473,50 +473,50 @@ export function BarnJournalScreen({
 
       {/* Summary Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 space-y-1">
-          <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--barn-muted)]">
+        <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-1">
+          <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
             Journal Entries
           </div>
           <div className="text-xl font-bold font-mono tabular-nums">{stats.totalEntries}</div>
-          <div className="text-[11px] text-[var(--barn-muted)]">
+          <div className="text-[11px] text-[var(--workspace-muted)]">
             {stats.monthKeys.length} active month{stats.monthKeys.length === 1 ? '' : 's'}
           </div>
         </div>
-        <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 space-y-1">
-          <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--barn-muted)]">
+        <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-1">
+          <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
             Pinned Entries
           </div>
           <div className="text-xl font-bold font-mono tabular-nums">{stats.pinnedCount}</div>
-          <div className="text-[11px] text-[var(--barn-muted)]">Quick top-of-journal access</div>
+          <div className="text-[11px] text-[var(--workspace-muted)]">Quick top-of-journal access</div>
         </div>
-        <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 space-y-1">
-          <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--barn-muted)]">
+        <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-1">
+          <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
             Average Rating
           </div>
           <div className="text-xl font-bold font-mono tabular-nums text-amber-600 dark:text-amber-400">
             {stats.ratedCount > 0 ? `${stats.averageRating} ★` : '—'}
           </div>
-          <div className="text-[11px] text-[var(--barn-muted)]">
+          <div className="text-[11px] text-[var(--workspace-muted)]">
             {stats.ratedCount} rated entries
           </div>
         </div>
-        <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 space-y-1">
-          <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--barn-muted)]">
+        <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-1">
+          <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
             5-Star Highlights
           </div>
-          <div className="text-xl font-bold font-mono tabular-nums text-[var(--barn-sage)]">
+          <div className="text-xl font-bold font-mono tabular-nums text-[var(--workspace-sage)]">
             {stats.fiveStarCount}
           </div>
-          <div className="text-[11px] text-[var(--barn-muted)]">Top barn milestones</div>
+          <div className="text-[11px] text-[var(--workspace-muted)]">Top barn milestones</div>
         </div>
       </div>
 
       {/* Search & Filter Toolbar */}
-      <section className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 space-y-3">
+      <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-3">
         <div className="flex flex-col md:flex-row gap-3">
           <div className="relative flex-1">
             <Search
-              className="w-4 h-4 text-[var(--barn-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="w-4 h-4 text-[var(--workspace-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
             />
             <input
@@ -525,14 +525,14 @@ export function BarnJournalScreen({
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Full-text search across titles, notes, #tags, category, dates & linked animals..."
               aria-label="Full-text search journal entries"
-              className="w-full min-h-[40px] pl-9 pr-9 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs sm:text-sm"
+              className="w-full min-h-[40px] pl-9 pr-9 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs sm:text-sm"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery('')}
                 aria-label="Clear journal search"
-                className="absolute right-2 top-1/2 -translate-y-1/2 min-h-[28px] min-w-[28px] flex items-center justify-center text-[var(--barn-muted)]"
+                className="absolute right-2 top-1/2 -translate-y-1/2 min-h-[28px] min-w-[28px] flex items-center justify-center text-[var(--workspace-muted)]"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -544,7 +544,7 @@ export function BarnJournalScreen({
               aria-label="Minimum star rating filter"
               value={minStarsFilter}
               onChange={(e) => setMinStarsFilter(Number(e.target.value) as JournalStarRating)}
-              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs font-medium"
+              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-medium"
             >
               <option value={0}>All Ratings</option>
               <option value={1}>1★ &amp; Up</option>
@@ -560,8 +560,8 @@ export function BarnJournalScreen({
               onClick={() => setPinnedOnly((v) => !v)}
               className={`min-h-[40px] px-3 py-1.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 ${
                 pinnedOnly
-                  ? 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)] border-transparent'
-                  : 'bg-[var(--barn-canvas)] border-[var(--barn-border)] hover:bg-[var(--barn-subtle)]'
+                  ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] border-transparent'
+                  : 'bg-[var(--workspace-canvas)] border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]'
               }`}
             >
               <Pin className="w-3.5 h-3.5" aria-hidden="true" />
@@ -579,8 +579,8 @@ export function BarnJournalScreen({
               onClick={() => setCategoryFilter('all')}
               className={`min-h-[30px] px-2.5 py-1 rounded-lg border text-[11px] font-semibold ${
                 categoryFilter === 'all'
-                  ? 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)] border-transparent'
-                  : 'border-[var(--barn-border)] bg-[var(--barn-canvas)] text-[var(--barn-muted)]'
+                  ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] border-transparent'
+                  : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-muted)]'
               }`}
             >
               All Categories ({journalEntries.length})
@@ -596,8 +596,8 @@ export function BarnJournalScreen({
                   onClick={() => setCategoryFilter(active ? 'all' : cat.id)}
                   className={`min-h-[30px] px-2.5 py-1 rounded-lg border text-[11px] font-medium inline-flex items-center gap-1.5 ${
                     active
-                      ? 'border-[var(--barn-ink)] bg-[var(--barn-subtle)] font-semibold'
-                      : 'border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)]'
+                      ? 'border-[var(--workspace-ink)] bg-[var(--workspace-subtle)] font-semibold'
+                      : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)]'
                   }`}
                 >
                   <span
@@ -606,7 +606,7 @@ export function BarnJournalScreen({
                     aria-hidden="true"
                   />
                   <span>{cat.label}</span>
-                  <span className="font-mono text-[10px] text-[var(--barn-muted)]">({count})</span>
+                  <span className="font-mono text-[10px] text-[var(--workspace-muted)]">({count})</span>
                 </button>
               );
             })}
@@ -617,7 +617,7 @@ export function BarnJournalScreen({
               aria-label="Filter by month"
               value={activeMonthFilter}
               onChange={(e) => setActiveMonthFilter(e.target.value)}
-              className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-[11px] font-medium"
+              className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[11px] font-medium"
             >
               <option value="all">All Months</option>
               {stats.monthKeys.map((mk) => (
@@ -632,9 +632,9 @@ export function BarnJournalScreen({
 
       {/* Date-Organized Timeline */}
       {monthGroups.length === 0 ? (
-        <section className="bg-[var(--barn-surface)] border border-dashed border-[var(--barn-border)] rounded-2xl p-8 text-center space-y-3">
-          <BookOpen className="w-7 h-7 text-[var(--barn-muted)] mx-auto" aria-hidden="true" />
-          <p className="text-sm text-[var(--barn-muted)]">
+        <section className="bg-[var(--workspace-surface)] border border-dashed border-[var(--workspace-border)] rounded-2xl p-8 text-center space-y-3">
+          <BookOpen className="w-7 h-7 text-[var(--workspace-muted)] mx-auto" aria-hidden="true" />
+          <p className="text-sm text-[var(--workspace-muted)]">
             {journalEntries.length === 0
               ? `No ${speciesProfile.name.toLowerCase()} personal journal entries yet. Start a date-organized log of herd observations, show reflections, or breeding notes.`
               : 'No journal entries matched your search or filter criteria.'}
@@ -643,7 +643,7 @@ export function BarnJournalScreen({
             <button
               type="button"
               onClick={handleOpenCreate}
-              className="min-h-[38px] px-4 py-1.5 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5"
+              className="min-h-[38px] px-4 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5"
             >
               <Plus className="w-4 h-4" aria-hidden="true" />
               Write First Journal Entry
@@ -658,7 +658,7 @@ export function BarnJournalScreen({
                 setPinnedOnly(false);
                 setActiveMonthFilter('all');
               }}
-              className="min-h-[36px] px-3 py-1 rounded-xl border border-[var(--barn-border)] text-xs font-medium hover:bg-[var(--barn-subtle)]"
+              className="min-h-[36px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)]"
             >
               Reset All Filters
             </button>
@@ -668,11 +668,11 @@ export function BarnJournalScreen({
         <div className="space-y-6">
           {monthGroups.map((month) => (
             <section key={month.monthKey} className="space-y-3">
-              <div className="flex items-center justify-between border-b border-[var(--barn-border)] pb-1.5">
-                <h2 className="font-display text-lg font-semibold text-[var(--barn-ink)]">
+              <div className="flex items-center justify-between border-b border-[var(--workspace-border)] pb-1.5">
+                <h2 className="font-display text-lg font-semibold text-[var(--workspace-ink)]">
                   {month.monthLabel}
                 </h2>
-                <span className="text-xs font-mono text-[var(--barn-muted)]">
+                <span className="text-xs font-mono text-[var(--workspace-muted)]">
                   {month.entryCount} entr{month.entryCount === 1 ? 'y' : 'ies'}
                 </span>
               </div>
@@ -680,7 +680,7 @@ export function BarnJournalScreen({
               <div className="space-y-4">
                 {month.dates.map((dateGroup) => (
                   <div key={dateGroup.dateIso} className="space-y-2.5">
-                    <div className="text-xs font-semibold uppercase tracking-wide text-[var(--barn-muted)] flex items-center gap-1.5">
+                    <div className="text-xs font-semibold uppercase tracking-wide text-[var(--workspace-muted)] flex items-center gap-1.5">
                       <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>{dateGroup.dateLabel}</span>
                     </div>
@@ -699,13 +699,13 @@ export function BarnJournalScreen({
                           <article
                             key={entry.id}
                             style={{ borderLeftWidth: '5px', borderLeftColor: catMeta.hexAccent }}
-                            className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 sm:p-5 space-y-3"
+                            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 space-y-3"
                           >
                             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
                               <div className="space-y-1 min-w-0">
                                 <div className="flex flex-wrap items-center gap-2">
                                   <span
-                                    className="px-2 py-0.5 rounded-md text-[10px] font-semibold border border-[var(--barn-border)] bg-[var(--barn-canvas)] inline-flex items-center gap-1"
+                                    className="px-2 py-0.5 rounded-md text-[10px] font-semibold border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] inline-flex items-center gap-1"
                                   >
                                     <span
                                       className="w-2 h-2 rounded-full"
@@ -715,7 +715,7 @@ export function BarnJournalScreen({
                                     {catMeta.label}
                                   </span>
                                   {entry.pinned && (
-                                    <span className="px-2 py-0.5 rounded-md bg-[var(--barn-sage-tint)] text-[var(--barn-sage)] text-[10px] font-semibold inline-flex items-center gap-1">
+                                    <span className="px-2 py-0.5 rounded-md bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] text-[10px] font-semibold inline-flex items-center gap-1">
                                       <Pin className="w-3 h-3" aria-hidden="true" />
                                       Pinned
                                     </span>
@@ -743,13 +743,13 @@ export function BarnJournalScreen({
                                             )
                                           }
                                           aria-label={`Set ${star} star rating`}
-                                          className="p-0.5 rounded hover:bg-[var(--barn-subtle)]"
+                                          className="p-0.5 rounded hover:bg-[var(--workspace-subtle)]"
                                         >
                                           <Star
                                             className={`w-3.5 h-3.5 ${
                                               filled
                                                 ? 'fill-amber-500 text-amber-500'
-                                                : 'text-[var(--barn-muted)]/50'
+                                                : 'text-[var(--workspace-muted)]/50'
                                             }`}
                                             aria-hidden="true"
                                           />
@@ -759,7 +759,7 @@ export function BarnJournalScreen({
                                   </div>
                                 </div>
 
-                                <h3 className="font-display text-base sm:text-lg font-semibold text-[var(--barn-ink)]">
+                                <h3 className="font-display text-base sm:text-lg font-semibold text-[var(--workspace-ink)]">
                                   {entry.title}
                                 </h3>
                               </div>
@@ -778,8 +778,8 @@ export function BarnJournalScreen({
                                   aria-label={entry.pinned ? 'Unpin entry' : 'Pin entry'}
                                   className={`min-h-[32px] px-2.5 py-1 rounded-lg border text-xs inline-flex items-center gap-1 ${
                                     entry.pinned
-                                      ? 'border-[var(--barn-sage)] bg-[var(--barn-sage-tint)] text-[var(--barn-sage)]'
-                                      : 'border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] text-[var(--barn-muted)]'
+                                      ? 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)]'
+                                      : 'border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-[var(--workspace-muted)]'
                                   }`}
                                 >
                                   <Pin className="w-3.5 h-3.5" aria-hidden="true" />
@@ -789,7 +789,7 @@ export function BarnJournalScreen({
                                 <button
                                   type="button"
                                   onClick={() => handleOpenEdit(entry)}
-                                  className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] text-xs inline-flex items-center gap-1"
+                                  className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs inline-flex items-center gap-1"
                                 >
                                   <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
                                   Edit
@@ -809,14 +809,14 @@ export function BarnJournalScreen({
                                           }
                                         )
                                       }
-                                      className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--barn-terracotta)] text-white text-xs font-semibold"
+                                      className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-terracotta)] text-white text-xs font-semibold"
                                     >
                                       Confirm
                                     </button>
                                     <button
                                       type="button"
                                       onClick={() => setConfirmDeleteId(null)}
-                                      className="min-h-[32px] px-2 py-1 rounded-lg border border-[var(--barn-border)] text-xs"
+                                      className="min-h-[32px] px-2 py-1 rounded-lg border border-[var(--workspace-border)] text-xs"
                                     >
                                       Cancel
                                     </button>
@@ -826,7 +826,7 @@ export function BarnJournalScreen({
                                     type="button"
                                     onClick={() => setConfirmDeleteId(entry.id)}
                                     aria-label={`Delete ${entry.title}`}
-                                    className="min-h-[32px] min-w-[32px] rounded-lg border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] text-[var(--barn-terracotta)] flex items-center justify-center"
+                                    className="min-h-[32px] min-w-[32px] rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-[var(--workspace-terracotta)] flex items-center justify-center"
                                   >
                                     <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                                   </button>
@@ -847,13 +847,13 @@ export function BarnJournalScreen({
                             />
 
                             {(entry.tags.length > 0 || linkedAnimals.length > 0) && (
-                              <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-[var(--barn-border)]/70">
+                              <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-[var(--workspace-border)]/70">
                                 {entry.tags.map((tag) => (
                                   <button
                                     key={tag}
                                     type="button"
                                     onClick={() => setQuery(tag)}
-                                    className="px-2 py-0.5 rounded-md bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-[11px] font-mono text-[var(--barn-muted)] hover:text-[var(--barn-ink)]"
+                                    className="px-2 py-0.5 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[11px] font-mono text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
                                   >
                                     #{tag}
                                   </button>
@@ -863,7 +863,7 @@ export function BarnJournalScreen({
                                     key={a.id}
                                     type="button"
                                     onClick={() => onOpenAnimal(a.id)}
-                                    className="px-2 py-0.5 rounded-md bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)]/40 text-[11px] font-medium text-[var(--barn-sage)] hover:underline"
+                                    className="px-2 py-0.5 rounded-md bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/40 text-[11px] font-medium text-[var(--workspace-sage)] hover:underline"
                                   >
                                     {a.name}
                                     {a.tattoo ? ` (${a.tattoo})` : ''}
@@ -898,14 +898,14 @@ export function BarnJournalScreen({
         >
           <form
             onSubmit={(e) => void handleSaveEditor(e)}
-            className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl w-full max-w-3xl max-h-[92vh] overflow-y-auto p-5 space-y-4 shadow-2xl"
+            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-3xl max-h-[92vh] overflow-y-auto p-5 space-y-4 shadow-2xl"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 id={`${baseId}-modal-title`} className="font-display text-lg font-bold">
                   {editor.id ? 'Edit Journal Entry' : `New ${speciesProfile.name} Journal Entry`}
                 </h2>
-                <p className="text-xs text-[var(--barn-muted)]">
+                <p className="text-xs text-[var(--workspace-muted)]">
                   Rich formatting is stored safely as plain text (no scripts or raw HTML).
                 </p>
               </div>
@@ -913,7 +913,7 @@ export function BarnJournalScreen({
                 type="button"
                 onClick={closeEditor}
                 aria-label="Close journal editor"
-                className="min-h-[36px] min-w-[36px] rounded-lg hover:bg-[var(--barn-subtle)] flex items-center justify-center"
+                className="min-h-[36px] min-w-[36px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -922,7 +922,7 @@ export function BarnJournalScreen({
             {formError && (
               <div
                 role="alert"
-                className="p-2.5 rounded-xl bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] text-xs font-semibold text-[var(--barn-danger)]"
+                className="p-2.5 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs font-semibold text-[var(--workspace-danger)]"
               >
                 {formError}
               </div>
@@ -932,7 +932,7 @@ export function BarnJournalScreen({
               <div className="sm:col-span-2">
                 <label
                   htmlFor={`${baseId}-title`}
-                  className="block font-medium text-[var(--barn-muted)] mb-1"
+                  className="block font-medium text-[var(--workspace-muted)] mb-1"
                 >
                   Entry Title *
                 </label>
@@ -943,13 +943,13 @@ export function BarnJournalScreen({
                   placeholder="e.g. Spring Show Coat Evaluations"
                   value={editor.title}
                   onChange={(e) => setEditor((p) => ({ ...p, title: e.target.value }))}
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-medium"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-medium"
                 />
               </div>
               <div>
                 <label
                   htmlFor={`${baseId}-date`}
-                  className="block font-medium text-[var(--barn-muted)] mb-1"
+                  className="block font-medium text-[var(--workspace-muted)] mb-1"
                 >
                   Entry Date *
                 </label>
@@ -959,7 +959,7 @@ export function BarnJournalScreen({
                   required
                   value={editor.entryDateIso}
                   onChange={(e) => setEditor((p) => ({ ...p, entryDateIso: e.target.value }))}
-                  className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono"
+                  className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
                 />
               </div>
             </div>
@@ -967,7 +967,7 @@ export function BarnJournalScreen({
             {/* Color Category, Star Rating, Pin */}
             <div className="grid grid-cols-1 md:grid-cols-12 gap-3 text-xs items-start">
               <div className="md:col-span-6 space-y-1">
-                <div className="font-medium text-[var(--barn-muted)]">Color Category</div>
+                <div className="font-medium text-[var(--workspace-muted)]">Color Category</div>
                 <div className="flex flex-wrap gap-1.5">
                   {JOURNAL_COLOR_CATEGORIES.map((cat) => (
                     <button
@@ -977,8 +977,8 @@ export function BarnJournalScreen({
                       onClick={() => setEditor((p) => ({ ...p, colorCategory: cat.id }))}
                       className={`min-h-[30px] px-2.5 py-1 rounded-lg border text-[11px] inline-flex items-center gap-1.5 ${
                         editor.colorCategory === cat.id
-                          ? 'border-[var(--barn-ink)] bg-[var(--barn-subtle)] font-semibold'
-                          : 'border-[var(--barn-border)] bg-[var(--barn-canvas)]'
+                          ? 'border-[var(--workspace-ink)] bg-[var(--workspace-subtle)] font-semibold'
+                          : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)]'
                       }`}
                     >
                       <span
@@ -993,7 +993,7 @@ export function BarnJournalScreen({
               </div>
 
               <div className="md:col-span-4 space-y-1">
-                <div className="font-medium text-[var(--barn-muted)]">Star Rating</div>
+                <div className="font-medium text-[var(--workspace-muted)]">Star Rating</div>
                 <div className="flex items-center gap-1">
                   {([1, 2, 3, 4, 5] as const).map((star) => (
                     <button
@@ -1006,13 +1006,13 @@ export function BarnJournalScreen({
                         }))
                       }
                       aria-label={`Rate ${star} stars`}
-                      className="min-h-[32px] min-w-[32px] rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] flex items-center justify-center hover:bg-[var(--barn-subtle)]"
+                      className="min-h-[32px] min-w-[32px] rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] flex items-center justify-center hover:bg-[var(--workspace-subtle)]"
                     >
                       <Star
                         className={`w-4 h-4 ${
                           editor.starRating >= star
                             ? 'fill-amber-500 text-amber-500'
-                            : 'text-[var(--barn-muted)]/50'
+                            : 'text-[var(--workspace-muted)]/50'
                         }`}
                         aria-hidden="true"
                       />
@@ -1022,15 +1022,15 @@ export function BarnJournalScreen({
               </div>
 
               <div className="md:col-span-2 space-y-1">
-                <div className="font-medium text-[var(--barn-muted)]">Pin</div>
+                <div className="font-medium text-[var(--workspace-muted)]">Pin</div>
                 <button
                   type="button"
                   aria-pressed={editor.pinned}
                   onClick={() => setEditor((p) => ({ ...p, pinned: !p.pinned }))}
                   className={`w-full min-h-[32px] px-2.5 py-1 rounded-lg border text-xs font-medium inline-flex items-center justify-center gap-1 ${
                     editor.pinned
-                      ? 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)] border-transparent'
-                      : 'border-[var(--barn-border)] bg-[var(--barn-canvas)]'
+                      ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] border-transparent'
+                      : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)]'
                   }`}
                 >
                   <Pin className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1040,15 +1040,15 @@ export function BarnJournalScreen({
             </div>
 
             {/* Rich-Text Toolbar & Editor */}
-            <div className="rounded-xl border border-[var(--barn-border)] overflow-hidden">
-              <div className="px-3 py-2 border-b border-[var(--barn-border)] bg-[var(--barn-canvas)] space-y-2">
+            <div className="rounded-xl border border-[var(--workspace-border)] overflow-hidden">
+              <div className="px-3 py-2 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)] space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-1">
                     <button
                       type="button"
                       onClick={() => applyFormat({ type: 'bold' })}
                       aria-label="Bold"
-                      className="min-h-[30px] px-2 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-xs inline-flex items-center gap-1"
+                      className="min-h-[30px] px-2 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs inline-flex items-center gap-1"
                     >
                       <Bold className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
@@ -1056,7 +1056,7 @@ export function BarnJournalScreen({
                       type="button"
                       onClick={() => applyFormat({ type: 'italic' })}
                       aria-label="Italic"
-                      className="min-h-[30px] px-2 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-xs inline-flex items-center gap-1"
+                      className="min-h-[30px] px-2 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs inline-flex items-center gap-1"
                     >
                       <Italic className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
@@ -1064,7 +1064,7 @@ export function BarnJournalScreen({
                       type="button"
                       onClick={() => applyFormat({ type: 'heading' })}
                       aria-label="Heading"
-                      className="min-h-[30px] px-2 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-xs inline-flex items-center gap-1"
+                      className="min-h-[30px] px-2 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs inline-flex items-center gap-1"
                     >
                       <Heading2 className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
@@ -1072,7 +1072,7 @@ export function BarnJournalScreen({
                       type="button"
                       onClick={() => applyFormat({ type: 'bullet' })}
                       aria-label="Bullet List"
-                      className="min-h-[30px] px-2 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-xs inline-flex items-center gap-1"
+                      className="min-h-[30px] px-2 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs inline-flex items-center gap-1"
                     >
                       <List className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
@@ -1080,7 +1080,7 @@ export function BarnJournalScreen({
                       type="button"
                       onClick={() => applyFormat({ type: 'checklist' })}
                       aria-label="Checklist Item"
-                      className="min-h-[30px] px-2 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-xs inline-flex items-center gap-1"
+                      className="min-h-[30px] px-2 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs inline-flex items-center gap-1"
                     >
                       <CheckSquare className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
@@ -1093,7 +1093,7 @@ export function BarnJournalScreen({
                         })
                       }
                       aria-label="Insert Date Stamp"
-                      className="min-h-[30px] px-2 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-xs inline-flex items-center gap-1"
+                      className="min-h-[30px] px-2 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs inline-flex items-center gap-1"
                     >
                       <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
@@ -1101,20 +1101,20 @@ export function BarnJournalScreen({
                       type="button"
                       onClick={() => setShowEmojiBar((v) => !v)}
                       aria-label="Toggle emoji bar"
-                      className="min-h-[30px] px-2 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-xs inline-flex items-center gap-1"
+                      className="min-h-[30px] px-2 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs inline-flex items-center gap-1"
                     >
                       <Smile className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
                   </div>
 
-                  <div className="inline-flex rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] p-0.5">
+                  <div className="inline-flex rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-0.5">
                     <button
                       type="button"
                       onClick={() => setEditorViewMode('write')}
                       className={`px-2.5 py-0.5 rounded-md text-[11px] font-semibold inline-flex items-center gap-1 ${
                         editorViewMode === 'write'
-                          ? 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)]'
-                          : 'text-[var(--barn-muted)]'
+                          ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
+                          : 'text-[var(--workspace-muted)]'
                       }`}
                     >
                       <Pencil className="w-3 h-3" aria-hidden="true" />
@@ -1125,8 +1125,8 @@ export function BarnJournalScreen({
                       onClick={() => setEditorViewMode('preview')}
                       className={`px-2.5 py-0.5 rounded-md text-[11px] font-semibold inline-flex items-center gap-1 ${
                         editorViewMode === 'preview'
-                          ? 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)]'
-                          : 'text-[var(--barn-muted)]'
+                          ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
+                          : 'text-[var(--workspace-muted)]'
                       }`}
                     >
                       <Eye className="w-3 h-3" aria-hidden="true" />
@@ -1136,14 +1136,14 @@ export function BarnJournalScreen({
                 </div>
 
                 {showEmojiBar && (
-                  <div className="flex flex-wrap items-center gap-1 pt-1 border-t border-[var(--barn-border)]/70">
+                  <div className="flex flex-wrap items-center gap-1 pt-1 border-t border-[var(--workspace-border)]/70">
                     {MEMO_EMOJI_PALETTE.map((item) => (
                       <button
                         key={item.label}
                         type="button"
                         onClick={() => applyFormat({ type: 'emoji', emoji: item.emoji })}
                         aria-label={`Insert ${item.label}`}
-                        className="min-h-[28px] min-w-[28px] rounded hover:bg-[var(--barn-subtle)] text-sm flex items-center justify-center"
+                        className="min-h-[28px] min-w-[28px] rounded hover:bg-[var(--workspace-subtle)] text-sm flex items-center justify-center"
                       >
                         {item.emoji}
                       </button>
@@ -1153,7 +1153,7 @@ export function BarnJournalScreen({
               </div>
 
               {editorViewMode === 'write' ? (
-                <div className="p-3 bg-[var(--barn-surface)]">
+                <div className="p-3 bg-[var(--workspace-surface)]">
                   <textarea
                     ref={bodyTextareaRef}
                     rows={8}
@@ -1161,11 +1161,11 @@ export function BarnJournalScreen({
                     placeholder="Write formatted barn notes using **bold**, *italic*, ## headings, - bullets, or - [ ] checklists..."
                     value={editor.body}
                     onChange={(e) => setEditor((p) => ({ ...p, body: e.target.value }))}
-                    className="w-full p-3 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs sm:text-sm leading-relaxed resize-y"
+                    className="w-full p-3 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs sm:text-sm leading-relaxed resize-y"
                   />
                 </div>
               ) : (
-                <div className="p-4 min-h-[180px] bg-[var(--barn-surface)]">
+                <div className="p-4 min-h-[180px] bg-[var(--workspace-surface)]">
                   <JournalRichTextBody
                     body={sanitizeSpeciesMemo(editor.body)}
                     onToggleChecklist={(lineIdx) =>
@@ -1184,7 +1184,7 @@ export function BarnJournalScreen({
               <div className="space-y-1.5">
                 <label
                   htmlFor={`${baseId}-tags`}
-                  className="block font-medium text-[var(--barn-muted)]"
+                  className="block font-medium text-[var(--workspace-muted)]"
                 >
                   Tags (comma-separated)
                 </label>
@@ -1194,14 +1194,14 @@ export function BarnJournalScreen({
                   placeholder="molt, Nationals, kindling"
                   value={editor.tagsInput}
                   onChange={(e) => setEditor((p) => ({ ...p, tagsInput: e.target.value }))}
-                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
                 {previewTags.length > 0 && (
                   <div className="flex flex-wrap gap-1">
                     {previewTags.map((t) => (
                       <span
                         key={t}
-                        className="px-2 py-0.5 rounded bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono text-[10px]"
+                        className="px-2 py-0.5 rounded bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono text-[10px]"
                       >
                         #{t}
                       </span>
@@ -1211,21 +1211,21 @@ export function BarnJournalScreen({
               </div>
 
               <div className="space-y-1.5">
-                <div className="font-medium text-[var(--barn-muted)]">
+                <div className="font-medium text-[var(--workspace-muted)]">
                   Linked {speciesProfile.name} Animals ({editor.linkedAnimalIds.length})
                 </div>
                 {animals.length === 0 ? (
-                  <p className="text-[11px] text-[var(--barn-muted)] italic">
+                  <p className="text-[11px] text-[var(--workspace-muted)] italic">
                     No {speciesProfile.name.toLowerCase()} animals recorded yet.
                   </p>
                 ) : (
-                  <div className="max-h-28 overflow-y-auto rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] p-2 space-y-1">
+                  <div className="max-h-28 overflow-y-auto rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-2 space-y-1">
                     {animals.map((a) => {
                       const checked = editor.linkedAnimalIds.includes(a.id);
                       return (
                         <label
                           key={a.id}
-                          className="flex items-center gap-2 text-[11px] cursor-pointer hover:bg-[var(--barn-subtle)]/60 px-1.5 py-0.5 rounded"
+                          className="flex items-center gap-2 text-[11px] cursor-pointer hover:bg-[var(--workspace-subtle)]/60 px-1.5 py-0.5 rounded"
                         >
                           <input
                             type="checkbox"
@@ -1255,14 +1255,14 @@ export function BarnJournalScreen({
               <button
                 type="button"
                 onClick={closeEditor}
-                className="min-h-[38px] px-4 py-1.5 rounded-xl border border-[var(--barn-border)] text-xs font-medium"
+                className="min-h-[38px] px-4 py-1.5 rounded-xl border border-[var(--workspace-border)] text-xs font-medium"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitLock.isSubmitting}
-                className="min-h-[38px] px-5 py-1.5 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold disabled:opacity-60"
+                className="min-h-[38px] px-5 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60"
               >
                 {submitLock.isSubmitting
                   ? 'Saving...'

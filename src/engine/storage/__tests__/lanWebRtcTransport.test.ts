@@ -366,7 +366,7 @@ describe('createGenericLanWebRtcSession — messaging', () => {
     expect(frames.map((frame) => frame.index)).toEqual([0, 1, 2]);
     expect(frames.every((frame) => frame.total === 3)).toBe(true);
     expect(frames.map((frame) => frame.data).join('')).toBe(serialized);
-    expect(frames[0].kind).toBe('core-lan-chunk-v1');
+    expect(frames[0].kind).toBe('engine-lan-chunk-v1');
   });
 
   it('passes plain text through and reassembles chunk frames', async () => {
@@ -375,7 +375,7 @@ describe('createGenericLanWebRtcSession — messaging', () => {
     expect(session.received).toEqual(['hello peer']);
 
     const frame = (index: number, data: string, total = 2) =>
-      JSON.stringify({ kind: 'core-lan-chunk-v1', transferId: 't1', index, total, data });
+      JSON.stringify({ kind: 'engine-lan-chunk-v1', transferId: 't1', index, total, data });
     session.channel?.emitMessage(frame(1, 'world'));
     expect(session.received).toEqual(['hello peer']);
     session.channel?.emitMessage(frame(0, 'hello '));
@@ -387,11 +387,11 @@ describe('createGenericLanWebRtcSession — messaging', () => {
 
   it('falls back to plain text for malformed or oversized chunk frames', async () => {
     const session = await connectedSession('ignored');
-    const invalid = JSON.stringify({ kind: 'core-lan-chunk-v1', transferId: 't2', index: 0, total: 0, data: 'x' });
+    const invalid = JSON.stringify({ kind: 'engine-lan-chunk-v1', transferId: 't2', index: 0, total: 0, data: 'x' });
     session.channel?.emitMessage(invalid);
     expect(session.received).toEqual([invalid]);
 
-    const oversized = JSON.stringify({ kind: 'core-lan-chunk-v1', transferId: 't3', index: 0, total: 5000, data: 'x' });
+    const oversized = JSON.stringify({ kind: 'engine-lan-chunk-v1', transferId: 't3', index: 0, total: 5000, data: 'x' });
     session.channel?.emitMessage(oversized);
     expect(session.received.at(-1)).toBe(oversized);
 
@@ -420,7 +420,7 @@ describe('createGenericLanWebRtcSession — messaging', () => {
 
   it('accepts an incoming data channel from the answering peer', async () => {
     const session = await connectedSession('ignored');
-    const incoming = new FakeDataChannel('core-lan-sync');
+    const incoming = new FakeDataChannel('engine-lan-sync');
     session.pc?.emitIncomingChannel(incoming);
     incoming.emitOpen();
     incoming.emitMessage('from peer');

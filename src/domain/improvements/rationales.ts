@@ -36,13 +36,13 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-002#src/components/SpeciesDashboardScreen.tsx#1':
     'Species hub safety controls must offer 1-click timestamped safety backups before destructive wipes.',
   'IMP-003#src/domain/models.ts#1':
-    '`barnAlerts.ts` uses `pluralizeSpeciesLabel` to format arriving-offspring labels cleanly.',
-  'IMP-003#src/domain/barnAlerts.ts#1':
+    '`alerts.ts` uses `pluralizeSpeciesLabel` to format arriving-offspring labels cleanly.',
+  'IMP-003#src/domain/alerts.ts#1':
     'Pure alert evaluation rules ensure group-clear signatures reappear only when new due tasks arrive.',
   'IMP-003#src/hooks/useBarnStore.ts#1':
     'Store must persist ignored task IDs and cleared group signatures per species.',
   'IMP-003#src/components/HomeSpeciesScreen.tsx#1':
-    'Home cards must consume `barnAlerts.ts` directly rather than drifting inline logic.',
+    'Home cards must consume `alerts.ts` directly rather than drifting inline logic.',
   'IMP-004#src/domain/models.ts#1':
     'Delimiter-aware prefix helper handles hyphens/colons (`OR-Ruby`) and case-insensitive duplicate checks.',
   'IMP-004#src/hooks/useBarnStore.ts#1':
@@ -261,7 +261,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Diagnostics exposes Photo Storage & Orphan Attachment Pruner actions safely.',
   'IMP-023#src/App.tsx#1':
     'Root shell renders non-blocking Clock Drift Nudge Banner when drift reaches threshold.',
-  'IMP-024#src/domain/barnAlerts.ts#1':
+  'IMP-024#src/domain/alerts.ts#1':
     'Pure withdrawal countdown evaluator and safety conflict helpers must remain intact and DOM-free.',
   'IMP-024#src/components/HomeSpeciesScreen.tsx#1':
     'Home species cards must surface closable session-scoped withdrawal safety alerts.',
@@ -307,7 +307,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Herd roster list must virtualize rows via useVirtualWindow with HERD_PAGE_SIZE pre-layout fallback.',
   'IMP-027#src/components/ReportsScreen.tsx#1':
     'Reports table must virtualize displayed rows while exporting full filtered sets to CSV and Print.',
-  'IMP-028#src/domain/barnAlerts.ts#1':
+  'IMP-028#src/domain/alerts.ts#1':
     'Pure occupancy counting and capacity warning evaluation must remain in pure TS core with species isolation.',
   'IMP-028#src/hooks/useBarnStore.ts#1':
     'Store must expose queued FIFO assignAnimalToCage mutation updating _rev and syncOutbox.',
@@ -317,8 +317,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Animal editor must display live cage occupancy feedback and soft confirmation before saving an over-capacity assignment.',
   'IMP-028#src/components/HomeSpeciesScreen.tsx#1':
     'Home species cards must surface an actionable alert when any species cage exceeds capacity.',
-  'IMP-028#src/domain/barnBinder.ts#1':
-    'Printable Barn Binder cage table must show occupancy/capacity ratios and over-capacity markers.',
+  'IMP-028#src/domain/binder.ts#1':
+    'Printable Binder cage table must show occupancy/capacity ratios and over-capacity markers.',
   'IMP-029#src/domain/models.ts#1':
     'SpeciesProfile must carry optional BreedScheduleOverride entries normalized deterministically in pure TypeScript.',
   'IMP-029#src/domain/taskMaster.ts#1':
@@ -375,16 +375,16 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Settings must link cleanly to The Development while keeping routine barn preferences and original DeviceCapabilityCard intact.',
   'IMP-033#src/App.tsx#1':
     'Root shell must lazy-load DevelopmentScreen inside Suspense + DevelopmentErrorBoundary.',
-  'IMP-034#src/domain/barnBench.ts#1':
+  'IMP-034#src/domain/bench.ts#1':
     'Pure TS Barn Bench queue builder, commit planner, and auto-advance selector must remain DOM-free and species-isolated.',
   'IMP-034#src/storage/webSqliteAdapter.ts#1':
     'Transactional batch CareLog persistence prevents multi-flush overhead when logging combined bench entries.',
   'IMP-034#src/hooks/useBarnStore.ts#1':
-    'Store must expose the bench route and queued atomic commitBarnBenchEntry action with outbox sync ops.',
-  'IMP-034#src/components/BarnBenchScreen.tsx#1':
+    'Store must expose the bench route and queued atomic commitBenchEntry action with outbox sync ops.',
+  'IMP-034#src/components/BenchScreen.tsx#1':
     'Barn Bench screen must guard async commits against double-taps, check cage capacity on moves, and auto-advance cleanly.',
   'IMP-034#src/App.tsx#1':
-    'Root shell must lazy-load BarnBenchScreen under route === bench with keyboard shortcut K.',
+    'Root shell must lazy-load BenchScreen under route === bench with keyboard shortcut K.',
   'IMP-035#src/domain/batchPrint.ts#1':
     'Pure TS batch print engine must remain DOM-free and support cage cards, 4-up mini sheets, 4x6 photo cards, and stacked pedigrees.',
   'IMP-035#src/hooks/useBarnStore.ts#1':
@@ -430,7 +430,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-039#src/domain/models.ts#1':
     'BarnSettings must persist optional breederLogoDataUrl and models.ts must expose pure ARBA lbs.oz dot notation formatters.',
   'IMP-039#src/domain/syncAndExports.ts#1':
-    'generateEvansHtmPedigree must support Landscape/Portrait @page sizing, ARBA lbs.oz dot weights, and header logo rendering.',
+    'generateEvansPedigreeHtml must support Landscape/Portrait @page sizing, ARBA lbs.oz dot weights, and header logo rendering.',
   'IMP-039#src/domain/pdfExporter.ts#1':
     'Pure TS offline PDF 1.4 generator must emit valid PDF binaries with JPEG XObjects and zero DOM dependencies.',
   'IMP-039#src/components/PrintPreviewModal.tsx#1':
@@ -457,8 +457,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Store show save/delete mutations must normalize results and reconcile Animal.legsCount deltas atomically.',
   'IMP-041#src/domain/reportGenerators.ts#1':
     'Male/Female reports must aggregate show wins, points, combined legs, and Grand Champion progress automatically.',
-  'IMP-041#src/domain/barnBinder.ts#1':
-    'Barn Binder must include structured show placements, judge notes, E-Leg cert numbers, and E-Leg photo thumbnails.',
+  'IMP-041#src/domain/binder.ts#1':
+    'Binder must include structured show placements, judge notes, E-Leg cert numbers, and E-Leg photo thumbnails.',
   'IMP-041#src/domain/syncAndExports.ts#1':
     'Evans .HTM pedigrees and JSON backups must carry structured ShowEvent.results and display show honors.',
   'IMP-041#src/domain/pdfExporter.ts#1':
@@ -597,7 +597,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'SpeciesDashboardScreen must expose Show Entry Form and Remark Cards print/email previews directly from ShowEvents.',
   'IMP-051#src/domain/pedigreeAnalytics.ts#1':
     'Pure TS founder contribution, effective founders fe, founder-loss ledger, and heritability h² calculators must remain zero-DOM.',
-  'IMP-051#src/domain/barnScheduler.ts#1':
+  'IMP-051#src/domain/scheduler.ts#1':
     'Pure TS Gantt timeline builder, UTC span shift/resize helpers, and critical-task escalation engine must remain zero-DOM.',
   'IMP-051#src/domain/p2pSyncProtocol.ts#1':
     'Pure TS LAN P2P CP-LAN1 signaling codec, wire delta framing, and reconciliation summary helpers must remain intact.',
@@ -609,14 +609,14 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Store must expose serialized mutations for Gantt rescheduling, smart priority escalation, and P2P outbox reconciliation.',
   'IMP-051#src/components/FounderAndHeritabilityPanel.tsx#1':
     'FounderAndHeritabilityPanel must render subject founder balance, herd bottleneck ledger, and cohort h² SVG trends.',
-  'IMP-051#src/components/BarnSchedulerGantt.tsx#1':
-    'BarnSchedulerGantt must render interactive drag/resize Gantt lanes, smart escalations, and LAN P2P sync controls.',
+  'IMP-051#src/components/SchedulerGantt.tsx#1':
+    'SchedulerGantt must render interactive drag/resize Gantt lanes, smart escalations, and LAN P2P sync controls.',
   'IMP-051#src/components/PedigreeScreen.tsx#1':
     'PedigreeScreen must lazy-mount FounderAndHeritabilityPanel in pedigree mode.',
   'IMP-051#src/components/BreedingScreen.tsx#1':
     'BreedingScreen must lazy-mount FounderAndHeritabilityPanel in breeding mode.',
   'IMP-051#src/components/SpeciesDashboardScreen.tsx#1':
-    'SpeciesDashboardScreen must expose List/Gantt chore view switching and mount lazy-loaded BarnSchedulerGantt.',
+    'SpeciesDashboardScreen must expose List/Gantt chore view switching and mount lazy-loaded SchedulerGantt.',
   'IMP-052#.env.example#1':
     'Keep .env.example present with zero secret placeholders to satisfy IMP-008.',
   'IMP-052#.github/workflows/build-android-apk.yml#1':
@@ -715,14 +715,14 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Optional Open-Meteo 7-day forecast client must respect connectivity checks, cache TTL, and reset clearing.',
   'IMP-058#src/domain/mileageTaxLog.ts#1':
     'IRS mileage tax deduction calculations and formula/HTML-escaped annual exports must remain pure TypeScript.',
-  'IMP-058#src/domain/barnJournal.ts#1':
+  'IMP-058#src/domain/journal.ts#1':
     'Personal Barn Journal search, grouping, tag normalization, and exports must remain DOM-free and AST-sanitized.',
   'IMP-058#src/storage/webSqliteAdapter.ts#1':
     'SQLite schema must create and migrate mileage_logs and journal_entries tables atomically.',
   'IMP-058#src/hooks/useBarnStore.ts#1':
     'Store must expose persisted CRUD mutators for mileage logs and journal entries.',
   'IMP-058#src/App.tsx#1':
-    'App router must lazy-load and mount BarnJournalScreen at route journal.',
+    'App router must lazy-load and mount JournalScreen at route journal.',
   'IMP-059#src/domain/models.ts#1':
     'BarnSettings must preserve the optional enableJudgeNotebook flag alongside Judge domain interfaces.',
   'IMP-059#src/domain/judgeNotebook.ts#1':
@@ -961,8 +961,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'webSqliteAdapter must parallelize sql.js WASM init with IndexedDB reads and lazy-load sampleData only when seeding empty storage.',
   'IMP-080#src/storage/opfsStorage.ts#1':
     'opfsStorage must dynamically import backupVault only when OPFS vault/archive files are actively read or written.',
-  'IMP-080#src/domain/barnJournal.ts#1':
-    'barnJournal must import CSV primitives from @engine/codecs/textFormats rather than domain csvExport.',
+  'IMP-080#src/domain/journal.ts#1':
+    'journal must import CSV primitives from @engine/codecs/textFormats rather than domain csvExport.',
   'IMP-080#src/domain/calendarExport.ts#1':
     'calendarExport must import sha256HexPure from @engine/primitives/crypto rather than backupVault.',
   'IMP-081#prompts/preflight/uni/run/core-hygiene.md#1':

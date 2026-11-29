@@ -138,7 +138,7 @@ describe('ledgerContract — append-only header and entry shape', () => {
   it('prepends the header when either ledger is regenerated from its registry', () => {
     const improvements = formatImprovementsMarkdown();
     expect(headerOf(improvements, 'improvements')).toBe(formatLedgerHeader('improvements').join('\n'));
-    expect(improvements).toContain('# Community Pedigree — App Improvements');
+    expect(improvements).toContain('# The Free Pedigree Project — App Improvements');
 
     const prompts = formatPromptChangelogMarkdown();
     expect(headerOf(prompts, 'prompt-changes')).toBe(formatLedgerHeader('prompt-changes').join('\n'));

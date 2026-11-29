@@ -108,15 +108,15 @@ export class DevelopmentErrorBoundary extends React.Component<
       <section
         role="alert"
         aria-live="assertive"
-        className="bg-[var(--barn-surface)] border border-[var(--barn-danger)] rounded-2xl p-6 space-y-4 max-w-3xl mx-auto"
+        className="bg-[var(--workspace-surface)] border border-[var(--workspace-danger)] rounded-2xl p-6 space-y-4 max-w-3xl mx-auto"
       >
         <div className="flex items-start gap-3">
-          <ShieldAlert className="w-6 h-6 text-[var(--barn-danger)] shrink-0 mt-0.5" aria-hidden="true" />
+          <ShieldAlert className="w-6 h-6 text-[var(--workspace-danger)] shrink-0 mt-0.5" aria-hidden="true" />
           <div className="space-y-1 min-w-0">
-            <h1 className="font-display text-xl font-semibold text-[var(--barn-ink)]">
+            <h1 className="font-display text-xl font-semibold text-[var(--workspace-ink)]">
               &ldquo;Development&rdquo; Diagnostic Panel Hit an Isolated Error
             </h1>
-            <p className="text-xs text-[var(--barn-muted)] leading-relaxed">
+            <p className="text-xs text-[var(--workspace-muted)] leading-relaxed">
               This fault was trapped inside the Developer &amp; Troubleshooting boundary so your
               active herd records, breeding lab, and pedigrees remain completely safe and
               unaffected.
@@ -124,7 +124,7 @@ export class DevelopmentErrorBoundary extends React.Component<
           </div>
         </div>
 
-        <div className="p-3 rounded-xl bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] text-xs font-mono text-[var(--barn-ink)] break-words">
+        <div className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs font-mono text-[var(--workspace-ink)] break-words">
           {message}
         </div>
 
@@ -132,7 +132,7 @@ export class DevelopmentErrorBoundary extends React.Component<
           <button
             type="button"
             onClick={this.handleResetBoundary}
-            className="min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5"
+            className="min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5"
           >
             <RefreshCw className="w-4 h-4" aria-hidden="true" />
             Retry Developer Panel
@@ -141,7 +141,7 @@ export class DevelopmentErrorBoundary extends React.Component<
           <button
             type="button"
             onClick={this.props.onExitToSettings}
-            className="min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
+            className="min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
           >
             <Settings className="w-4 h-4" aria-hidden="true" />
             Back to Settings
@@ -150,7 +150,7 @@ export class DevelopmentErrorBoundary extends React.Component<
           <button
             type="button"
             onClick={this.props.onExitToHome}
-            className="min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
+            className="min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
           >
             <Home className="w-4 h-4" aria-hidden="true" />
             All Species Home
@@ -160,7 +160,7 @@ export class DevelopmentErrorBoundary extends React.Component<
             type="button"
             disabled={this.state.exportBusy}
             onClick={() => void this.handleDownloadCrashLogTxt()}
-            className="min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center gap-1.5 disabled:opacity-50"
+            className="min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 disabled:opacity-50"
           >
             <Download className="w-4 h-4" aria-hidden="true" />
             {this.state.exportBusy ? 'Exporting Logs...' : 'Download Crash Logs (.TXT)'}
@@ -171,7 +171,7 @@ export class DevelopmentErrorBoundary extends React.Component<
           <div
             role="status"
             aria-live="polite"
-            className="p-2.5 rounded-xl bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)] text-xs"
+            className="p-2.5 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-xs"
           >
             {this.state.exportFeedback}
           </div>
@@ -182,14 +182,14 @@ export class DevelopmentErrorBoundary extends React.Component<
             type="button"
             onClick={() => this.setState((prev) => ({ showDetails: !prev.showDetails }))}
             aria-expanded={this.state.showDetails}
-            className="text-xs underline text-[var(--barn-muted)] hover:text-[var(--barn-ink)] inline-flex items-center gap-1"
+            className="text-xs underline text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] inline-flex items-center gap-1"
           >
             <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
             {this.state.showDetails ? 'Hide Technical Stack Trace' : 'Show Technical Stack Trace'}
           </button>
 
           {this.state.showDetails && (
-            <pre className="mt-2 p-3 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono text-[11px] overflow-x-auto max-h-60 whitespace-pre-wrap break-words text-[var(--barn-muted)]">
+            <pre className="mt-2 p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono text-[11px] overflow-x-auto max-h-60 whitespace-pre-wrap break-words text-[var(--workspace-muted)]">
               {this.state.error?.stack || message}
               {this.state.componentStack ? `\n\nComponent Stack:\n${this.state.componentStack}` : ''}
             </pre>

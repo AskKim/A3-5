@@ -12,7 +12,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { ComponentProps, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { IPlatformBridge, PlatformCapabilities, PlatformShellType } from '@engine/bridge';
-import type { BarnBinderOptions } from '../../domain/barnBinder';
+import type { BinderOptions } from '../../domain/binder';
 import type { BatchPrintOptions } from '../../domain/batchPrint';
 import {
   PEDIGREE_BORDER_STYLES,
@@ -155,7 +155,7 @@ const optimizerPort: ImageOptimizerPort = {
   optimizeImageFile,
 };
 
-const DEFAULT_BINDER: BarnBinderOptions = {
+const DEFAULT_BINDER: BinderOptions = {
   colorMode: 'color',
   includeArchived: false,
   generations: 3,
@@ -184,7 +184,7 @@ type ModalProps = ComponentProps<typeof PrintPreviewModal>;
 
 interface HarnessProps {
   initialPedigree?: PedigreePrintOptions;
-  initialBinder?: BarnBinderOptions;
+  initialBinder?: BinderOptions;
   initialBatch?: BatchPrintOptions;
   batchCounts?: { animals: number; pages: number; hydrating?: boolean };
   binderArchivedCount?: number;
@@ -202,7 +202,7 @@ function ModalHarness({
   const [pedigree, setPedigree] = useState<PedigreePrintOptions>(initialPedigree);
   const [docMode, setDocMode] =
     useState<NonNullable<ModalProps['pedigreeDocMode']>>('formal_certificate');
-  const [binder, setBinder] = useState<BarnBinderOptions>(initialBinder);
+  const [binder, setBinder] = useState<BinderOptions>(initialBinder);
   const [batch, setBatch] = useState<BatchPrintOptions>(initialBatch);
 
   return (

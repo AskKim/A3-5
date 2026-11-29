@@ -5,7 +5,7 @@
  * PART 1 — FOR HUMANS: The front door for the file-format readers and writers.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Modular Core — Pure Codecs Barrel (`@engine/codecs`).
+ * Modular Engine — Pure Codecs Barrel (`@engine/codecs`).
  *
  * Strictly depends only on `@engine/binaryEncoding`, `@engine/primitives/*`, and `fflate`.
  * Zero DOM globals, zero domain terms, zero feature/app imports.

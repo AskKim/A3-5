@@ -4,7 +4,7 @@
  *
  * Contract-change gate.
  *
- * `barnStoreContract.test.ts` freezes the store's key set, but it only knows the snapshot, not why it
+ * `storeContract.test.ts` freezes the store's key set, but it only knows the snapshot, not why it
  * changed. This gate makes the reason compulsory: the documented key count and snapshot hash must
  * match the actual file, and the changelog must record at least one entry. Any silent edit to the
  * snapshot — even one that keeps the tests green — fails here until the reason is written down.
@@ -14,8 +14,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
-const SNAPSHOT = path.join(ROOT, 'src/hooks/__tests__/barnStoreContract.keys.json');
-const DOC = path.join(ROOT, 'docs/contracts/barn-store-contract.md');
+const SNAPSHOT = path.join(ROOT, 'src/hooks/__tests__/storeContract.keys.json');
+const DOC = path.join(ROOT, 'docs/contracts/store-contract.md');
 
 const problems: string[] = [];
 

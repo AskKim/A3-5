@@ -49,7 +49,7 @@ import {
   WifiOff,
   Zap,
 } from 'lucide-react';
-import React, { useCallback, useEffect, useId, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   CURRENT_BACKUP_SCHEMA_VERSION,
   VaultBackupMetadata,
@@ -61,7 +61,7 @@ import {
 } from '../domain/dataHealthCheck';
 import {
   DEVICE_CAPABILITY_TIER_LIST,
-  evaluateBarnWorkloadForTier,
+  evaluateWorkloadForTier,
   getTierStoragePolicy,
 } from '../domain/deviceCapability';
 import {
@@ -352,15 +352,24 @@ export function DevelopmentScreen({
     snapshot.careLogs.length +
     snapshot.shows.length;
 
-  const workload = evaluateBarnWorkloadForTier(totalBarnRecords, assessment);
+  const workload = evaluateWorkloadForTier(totalBarnRecords, assessment);
   const activeTierPolicy = getTierStoragePolicy(assessment.tier);
   const collectionFootprint = useMemo(
     () => computeSnapshotCollectionFootprint(snapshot),
     [snapshot]
   );
 
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
   const refreshOpfsInspector = useCallback(async () => {
     const report = await inspectOpfsNamespaces();
+    if (!mountedRef.current) return;
     setOpfsReport(report);
     setPriorSentinel(readPriorUseSentinel());
     setPruneWarning(readOpfsPruneSyncWarning());
@@ -372,6 +381,7 @@ export function DevelopmentScreen({
       loadAllSyncOperationsFromIdb(),
       loadAllSyncConflictsFromIdb(),
     ]);
+    if (!mountedRef.current) return;
     setLiveSyncOps(ops);
     setLiveSyncConflicts(conflicts);
     setNativeEvents(platformBridge.getDiagnosticEvents?.() ?? []);
@@ -795,10 +805,10 @@ export function DevelopmentScreen({
   return (
     <div className="space-y-5 min-w-0 max-w-full">
       {/* Top Console Header (no redundant link cards duplicated below) */}
-      <header className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+      <header className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1 min-w-0 flex-1 basis-full lg:basis-72">
-          <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-[var(--barn-muted)]">
-            <Terminal className="w-3.5 h-3.5 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+          <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-[var(--workspace-muted)]">
+            <Terminal className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
             <span>Developer &amp; Troubleshooting Console</span>
             <span aria-hidden="true">·</span>
             <span className="tabular-nums">
@@ -807,7 +817,7 @@ export function DevelopmentScreen({
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="font-display text-2xl font-bold text-[var(--barn-ink)]">
+            <h1 className="font-display text-2xl font-bold text-[var(--workspace-ink)]">
               Development
             </h1>
             <button
@@ -816,8 +826,8 @@ export function DevelopmentScreen({
               onClick={handleToggleAllPanels}
               className={`min-h-[34px] px-3 py-1 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
                 isEverythingOpen
-                  ? 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)] border-[var(--barn-sage)]'
-                  : 'bg-[var(--barn-canvas)] text-[var(--barn-ink)] border-[var(--barn-border)] hover:bg-[var(--barn-subtle)]'
+                  ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] border-[var(--workspace-sage)]'
+                  : 'bg-[var(--workspace-canvas)] text-[var(--workspace-ink)] border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]'
               }`}
             >
               {isEverythingOpen ? (
@@ -833,7 +843,7 @@ export function DevelopmentScreen({
               )}
             </button>
           </div>
-          <p className="text-xs text-[var(--barn-muted)] leading-relaxed max-w-3xl">
+          <p className="text-xs text-[var(--workspace-muted)] leading-relaxed max-w-3xl">
             Isolated operational diagnostics, OPFS namespace &amp; quota telemetry, connectivity/clock
             governors, browser capability matrix, sync outbox inspection, and phrase-gated resets.
           </p>
@@ -843,7 +853,7 @@ export function DevelopmentScreen({
           <button
             type="button"
             onClick={onBackToSettings}
-            className="min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>Back to Settings</span>
@@ -853,9 +863,9 @@ export function DevelopmentScreen({
             <button
               type="button"
               onClick={onOpenPromptsDirectory}
-              className="min-h-[44px] sm:min-h-[38px] px-3 py-2 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+              className="min-h-[44px] sm:min-h-[38px] px-3 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
             >
-              <BookOpen className="w-4 h-4 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+              <BookOpen className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
               <span>Prompts</span>
             </button>
           )}
@@ -864,9 +874,9 @@ export function DevelopmentScreen({
             <button
               type="button"
               onClick={onOpenSuggestionsBacklog}
-              className="min-h-[44px] sm:min-h-[38px] px-3 py-2 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+              className="min-h-[44px] sm:min-h-[38px] px-3 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
             >
-              <Lightbulb className="w-4 h-4 text-[var(--barn-terracotta)] shrink-0" aria-hidden="true" />
+              <Lightbulb className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0" aria-hidden="true" />
               <span>Backlog</span>
             </button>
           )}
@@ -875,7 +885,7 @@ export function DevelopmentScreen({
             <button
               type="button"
               onClick={() => onOpenImportExportHub('backup')}
-              className="min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 hover:opacity-95 whitespace-nowrap"
+              className="min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 hover:opacity-95 whitespace-nowrap"
             >
               <ArrowLeftRight className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Import / Export Hub</span>
@@ -887,7 +897,7 @@ export function DevelopmentScreen({
       {/* 4-Column Host Telemetry Strip (Collapsible) */}
       <section
         aria-label="Host telemetry summary"
-        className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 sm:p-5 space-y-4"
+        className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 space-y-4"
       >
         <button
           type="button"
@@ -897,11 +907,11 @@ export function DevelopmentScreen({
           className="w-full text-left flex items-center justify-between gap-3 group"
         >
           <div className="min-w-0 flex-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span className="inline-flex items-center gap-1.5 font-display text-sm font-bold text-[var(--barn-ink)]">
-              <Activity className="w-4 h-4 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 font-display text-sm font-bold text-[var(--workspace-ink)]">
+              <Activity className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
               Host Telemetry Summary
             </span>
-            <span className="font-mono text-[11px] tabular-nums text-[var(--barn-muted)]">
+            <span className="font-mono text-[11px] tabular-nums text-[var(--workspace-muted)]">
               Tier {assessment.tier} ·{' '}
               {storageStatus?.supported && storageStatus.quotaBytes > 0
                 ? `${storageStatus.percentUsed}% quota`
@@ -918,12 +928,12 @@ export function DevelopmentScreen({
           </div>
           {subunitOpen.telemetry ? (
             <ChevronUp
-              className="w-4 h-4 text-[var(--barn-muted)] group-hover:text-[var(--barn-ink)] shrink-0"
+              className="w-4 h-4 text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] shrink-0"
               aria-hidden="true"
             />
           ) : (
             <ChevronDown
-              className="w-4 h-4 text-[var(--barn-muted)] group-hover:text-[var(--barn-ink)] shrink-0"
+              className="w-4 h-4 text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] shrink-0"
               aria-hidden="true"
             />
           )}
@@ -934,32 +944,32 @@ export function DevelopmentScreen({
             id={`${baseId}-telemetry-panel`}
             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1"
           >
-            <div className="bg-[var(--barn-canvas)] border border-[var(--barn-border)] rounded-xl p-3.5">
-              <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-[var(--barn-muted)]">
+            <div className="bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] rounded-xl p-3.5">
+              <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-[var(--workspace-muted)]">
                 <span>Detected Hardware Class</span>
-                <Cpu className="w-3.5 h-3.5 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+                <Cpu className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
               </div>
-              <div className="font-display text-lg font-bold tabular-nums text-[var(--barn-ink)] mt-1">
+              <div className="font-display text-lg font-bold tabular-nums text-[var(--workspace-ink)] mt-1">
                 Tier {assessment.tier} · <span className="capitalize">{assessment.formFactor}</span>
               </div>
-              <div className="text-[11px] font-mono text-[var(--barn-muted)] truncate mt-0.5">
+              <div className="text-[11px] font-mono text-[var(--workspace-muted)] truncate mt-0.5">
                 {assessment.signalSummary} · {assessment.confidence}
               </div>
             </div>
 
-            <div className="bg-[var(--barn-canvas)] border border-[var(--barn-border)] rounded-xl p-3.5">
-              <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-[var(--barn-muted)]">
+            <div className="bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] rounded-xl p-3.5">
+              <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-[var(--workspace-muted)]">
                 <span>Storage &amp; Quota Headroom</span>
-                <HardDrive className="w-3.5 h-3.5 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+                <HardDrive className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
               </div>
-              <div className="font-mono text-lg font-bold tabular-nums text-[var(--barn-ink)] mt-1">
+              <div className="font-mono text-lg font-bold tabular-nums text-[var(--workspace-ink)] mt-1">
                 {storageStatus?.supported && storageStatus.quotaBytes > 0
                   ? `${storageStatus.percentUsed}% used`
                   : opfsSupported
                   ? 'OPFS Active'
                   : 'IDB Active'}
               </div>
-              <div className="text-[11px] font-mono text-[var(--barn-muted)] truncate mt-0.5">
+              <div className="text-[11px] font-mono text-[var(--workspace-muted)] truncate mt-0.5">
                 {storageStatus?.supported && storageStatus.quotaBytes > 0
                   ? `${formatByteSizePure(storageStatus.usageBytes)} / ${formatByteSizePure(storageStatus.quotaBytes)}`
                   : opfsSupported
@@ -970,15 +980,15 @@ export function DevelopmentScreen({
               </div>
             </div>
 
-            <div className="bg-[var(--barn-canvas)] border border-[var(--barn-border)] rounded-xl p-3.5">
-              <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-[var(--barn-muted)]">
+            <div className="bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] rounded-xl p-3.5">
+              <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-[var(--workspace-muted)]">
                 <span>Barn Database Footprint</span>
-                <Database className="w-3.5 h-3.5 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+                <Database className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
               </div>
-              <div className="font-mono text-lg font-bold tabular-nums text-[var(--barn-ink)] mt-1">
+              <div className="font-mono text-lg font-bold tabular-nums text-[var(--workspace-ink)] mt-1">
                 {collectionFootprint.totalRecords.toLocaleString()} records
               </div>
-              <div className="text-[11px] font-mono text-[var(--barn-muted)] truncate mt-0.5">
+              <div className="text-[11px] font-mono text-[var(--workspace-muted)] truncate mt-0.5">
                 ~{formatByteSizePure(collectionFootprint.totalEstimatedBytes)} ·{' '}
                 {assessment.definition.maxRecommendedRecords
                   ? `${workload.utilizationPercent ?? 0}% of Tier ${assessment.tier} cap`
@@ -986,23 +996,23 @@ export function DevelopmentScreen({
               </div>
             </div>
 
-            <div className="bg-[var(--barn-canvas)] border border-[var(--barn-border)] rounded-xl p-3.5">
-              <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-[var(--barn-muted)]">
+            <div className="bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] rounded-xl p-3.5">
+              <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-[var(--workspace-muted)]">
                 <span>Network, Update &amp; Sync</span>
                 {connectivity.isEffectivelyOnline ? (
-                  <Wifi className="w-3.5 h-3.5 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+                  <Wifi className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
                 ) : (
-                  <WifiOff className="w-3.5 h-3.5 text-[var(--barn-terracotta)] shrink-0" aria-hidden="true" />
+                  <WifiOff className="w-3.5 h-3.5 text-[var(--workspace-terracotta)] shrink-0" aria-hidden="true" />
                 )}
               </div>
-              <div className="font-display text-lg font-bold text-[var(--barn-ink)] mt-1">
+              <div className="font-display text-lg font-bold text-[var(--workspace-ink)] mt-1">
                 {connectivity.manualOffline
                   ? 'Manual Offline'
                   : connectivity.isEffectivelyOnline
                   ? 'Online'
                   : 'Offline'}
               </div>
-              <div className="text-[11px] font-mono text-[var(--barn-muted)] truncate mt-0.5">
+              <div className="text-[11px] font-mono text-[var(--workspace-muted)] truncate mt-0.5">
                 SW: {pwaUpdate.state.policy}
                 {pendingOutboxCount !== null ? ` · Outbox: ${pendingOutboxCount}` : ''}
                 {unresolvedConflictCount !== null && unresolvedConflictCount > 0
@@ -1018,7 +1028,7 @@ export function DevelopmentScreen({
       <section
         data-permanent-tier-hierarchy="true"
         aria-labelledby={`${baseId}-tier-hierarchy-title`}
-        className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 sm:p-5 space-y-4"
+        className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 space-y-4"
       >
         <button
           type="button"
@@ -1028,18 +1038,18 @@ export function DevelopmentScreen({
           className="w-full text-left flex items-start justify-between gap-3 group"
         >
           <div className="space-y-0.5 min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-[var(--barn-sage)]">
+            <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-[var(--workspace-sage)]">
               <Cpu className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>PERMANENT REFERENCE · NON-CLOSEABLE MATRIX</span>
             </div>
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
               <h2
                 id={`${baseId}-tier-hierarchy-title`}
-                className="font-display text-lg font-bold text-[var(--barn-ink)]"
+                className="font-display text-lg font-bold text-[var(--workspace-ink)]"
               >
                 Device Tier &amp; Memory Hierarchy Guidelines (Tiers 1–5)
               </h2>
-              <span className="font-mono text-[11px] text-[var(--barn-muted)]">
+              <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
                 Tier {assessment.tier} ({assessment.definition.title}) ·{' '}
                 {assessment.definition.recommendedImagePreset} ·{' '}
                 {assessment.definition.recommendedDefaultGenerations}G
@@ -1048,12 +1058,12 @@ export function DevelopmentScreen({
           </div>
           {subunitOpen.tier_hierarchy ? (
             <ChevronUp
-              className="w-4 h-4 text-[var(--barn-muted)] group-hover:text-[var(--barn-ink)] shrink-0 mt-1"
+              className="w-4 h-4 text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] shrink-0 mt-1"
               aria-hidden="true"
             />
           ) : (
             <ChevronDown
-              className="w-4 h-4 text-[var(--barn-muted)] group-hover:text-[var(--barn-ink)] shrink-0 mt-1"
+              className="w-4 h-4 text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] shrink-0 mt-1"
               aria-hidden="true"
             />
           )}
@@ -1062,21 +1072,21 @@ export function DevelopmentScreen({
         {subunitOpen.tier_hierarchy && (
           <div id={`${baseId}-tier-hierarchy-panel`} className="space-y-4 pt-1">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-xs text-[var(--barn-muted)] leading-relaxed flex-1 min-w-[220px]">
+              <p className="text-xs text-[var(--workspace-muted)] leading-relaxed flex-1 min-w-[220px]">
                 Host hardware is currently classified as{' '}
-                <strong className="text-[var(--barn-ink)]">
+                <strong className="text-[var(--workspace-ink)]">
                   Tier {assessment.tier} ({assessment.definition.title})
                 </strong>
                 {' · '}recommended photo preset{' '}
-                <span className="font-mono text-[var(--barn-ink)]">
+                <span className="font-mono text-[var(--workspace-ink)]">
                   {assessment.definition.recommendedImagePreset}
                 </span>
                 {' · '}startup tree default{' '}
-                <span className="font-mono text-[var(--barn-ink)]">
+                <span className="font-mono text-[var(--workspace-ink)]">
                   {assessment.definition.recommendedDefaultGenerations}G
                 </span>
                 {' · '}safe import ceiling{' '}
-                <span className="font-mono text-[var(--barn-ink)]">
+                <span className="font-mono text-[var(--workspace-ink)]">
                   {formatByteSizePure(activeTierPolicy.maxSafeImportBytesHint)}
                 </span>
                 .
@@ -1085,7 +1095,7 @@ export function DevelopmentScreen({
               <button
                 type="button"
                 onClick={() => deviceCapability.refreshDetection()}
-                className="min-h-[38px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)] text-xs font-semibold inline-flex items-center gap-1.5 shrink-0"
+                className="min-h-[38px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5 shrink-0"
               >
                 <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                 Re-probe Hardware
@@ -1093,10 +1103,10 @@ export function DevelopmentScreen({
             </div>
 
             {/* High-Density Comparison Table */}
-            <div className="overflow-x-auto border border-[var(--barn-border)] rounded-xl">
+            <div className="overflow-x-auto border border-[var(--workspace-border)] rounded-xl">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-[var(--barn-canvas)] border-b border-[var(--barn-border)] text-[11px] font-mono uppercase tracking-wide text-[var(--barn-muted)]">
+                  <tr className="bg-[var(--workspace-canvas)] border-b border-[var(--workspace-border)] text-[11px] font-mono uppercase tracking-wide text-[var(--workspace-muted)]">
                     <th className="py-2.5 px-3">Tier &amp; Class</th>
                     <th className="py-2.5 px-3">Hardware &amp; JS Heap Reality</th>
                     <th className="py-2.5 px-3">Workload Cap &amp; Defaults</th>
@@ -1104,7 +1114,7 @@ export function DevelopmentScreen({
                     <th className="py-2.5 px-3">Warning Banner Rules</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[var(--barn-border)]">
+                <tbody className="divide-y divide-[var(--workspace-border)]">
                   {DEVICE_CAPABILITY_TIER_LIST.map((def) => {
                     const isCurrent = def.tier === assessment.tier;
                     const tierPolicy = getTierStoragePolicy(def.tier);
@@ -1113,26 +1123,26 @@ export function DevelopmentScreen({
                         key={def.tier}
                         className={
                           isCurrent
-                            ? 'bg-[var(--barn-sage-tint)]/45 font-medium text-[var(--barn-ink)]'
-                            : 'bg-[var(--barn-surface)] text-[var(--barn-ink)]'
+                            ? 'bg-[var(--workspace-sage-tint)]/45 font-medium text-[var(--workspace-ink)]'
+                            : 'bg-[var(--workspace-surface)] text-[var(--workspace-ink)]'
                         }
                       >
                         <td className="py-2.5 px-3 align-top whitespace-nowrap">
                           <div className="flex items-center gap-1.5 font-semibold">
                             <span className="font-mono">Tier {def.tier}</span>
                             {isCurrent && (
-                              <span className="text-[10px] font-mono uppercase text-[var(--barn-sage)] font-bold">
+                              <span className="text-[10px] font-mono uppercase text-[var(--workspace-sage)] font-bold">
                                 · Current
                               </span>
                             )}
                           </div>
-                          <div className="text-[11px] text-[var(--barn-muted)] whitespace-normal mt-0.5 max-w-[170px]">
+                          <div className="text-[11px] text-[var(--workspace-muted)] whitespace-normal mt-0.5 max-w-[170px]">
                             {def.title}
                           </div>
                         </td>
                         <td className="py-2.5 px-3 align-top text-[11px] space-y-0.5 min-w-[210px]">
                           <div>{def.targetHardware}</div>
-                          <div className="text-[var(--barn-muted)]">{def.browserReality}</div>
+                          <div className="text-[var(--workspace-muted)]">{def.browserReality}</div>
                         </td>
                         <td className="py-2.5 px-3 align-top text-[11px] font-mono tabular-nums whitespace-nowrap">
                           <div>
@@ -1141,10 +1151,10 @@ export function DevelopmentScreen({
                               ? `≤ ${def.maxRecommendedRecords.toLocaleString()}`
                               : '25,000+'}
                           </div>
-                          <div className="text-[var(--barn-muted)]">
+                          <div className="text-[var(--workspace-muted)]">
                             {def.recommendedImagePreset} · {def.recommendedDefaultGenerations}G
                           </div>
-                          <div className="text-[var(--barn-muted)]">
+                          <div className="text-[var(--workspace-muted)]">
                             Import ≤ {formatByteSizePure(tierPolicy.maxSafeImportBytesHint)}
                           </div>
                         </td>
@@ -1153,12 +1163,12 @@ export function DevelopmentScreen({
                             OPFS: {tierPolicy.monthlyCap}m / {tierPolicy.preUpgradeCap}u /{' '}
                             {tierPolicy.manualCap}man
                           </div>
-                          <div className="text-[var(--barn-muted)]">
+                          <div className="text-[var(--workspace-muted)]">
                             Rolling IDB: {tierPolicy.rollingIdbCap} ·{' '}
                             {tierPolicy.dehydrateMirrorPhotos ? 'Dehydrate' : 'Full-res mirror'}
                           </div>
                         </td>
-                        <td className="py-2.5 px-3 align-top text-[11px] text-[var(--barn-muted)] min-w-[160px]">
+                        <td className="py-2.5 px-3 align-top text-[11px] text-[var(--workspace-muted)] min-w-[160px]">
                           Home: {def.homeClosable ? 'Closable' : 'Locked visible'}
                           {' · '}
                           Settings: {def.settingsClosable ? 'Closable' : 'Permanent'}
@@ -1172,9 +1182,9 @@ export function DevelopmentScreen({
             </div>
 
             {/* Compact 3-Layer Hybrid Storage & Browser Reality Footer */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[11px] text-[var(--barn-muted)] pt-2 border-t border-[var(--barn-border)]">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[11px] text-[var(--workspace-muted)] pt-2 border-t border-[var(--workspace-border)]">
               <div>
-                <span className="font-semibold text-[var(--barn-ink)]">3-Layer Hybrid Storage: </span>
+                <span className="font-semibold text-[var(--workspace-ink)]">3-Layer Hybrid Storage: </span>
                 Primary SQLite WASM / IndexedDB snapshot · OPFS{' '}
                 <span className="font-mono">/backups</span> &amp;{' '}
                 <span className="font-mono">/archives</span> + streamed{' '}
@@ -1182,7 +1192,7 @@ export function DevelopmentScreen({
                 offload.
               </div>
               <div>
-                <span className="font-semibold text-[var(--barn-ink)]">Active Memory Guardrails: </span>
+                <span className="font-semibold text-[var(--workspace-ink)]">Active Memory Guardrails: </span>
                 Tiers 1–3 dehydrate full-res photos from 15s IDB fallback mirrors &amp; rolling
                 backups (3–4× heap reduction) while preserving primary SQLite full-res &amp;
                 thumbnails.
@@ -1195,7 +1205,7 @@ export function DevelopmentScreen({
       {/* Segmented Developer Workspace Switcher (4 Domain Tabs; Open All moved into Header) */}
       <nav
         aria-label="Developer tool sections"
-        className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-2"
+        className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-2"
       >
         <div role="tablist" className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
           {DEVELOPER_CONSOLE_TABS.map((tab) => {
@@ -1218,8 +1228,8 @@ export function DevelopmentScreen({
                 }}
                 className={`min-h-[44px] sm:min-h-[40px] px-3 py-2 rounded-xl text-left transition-colors ${
                   isActive
-                    ? 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)]'
-                    : 'bg-transparent text-[var(--barn-ink)] hover:bg-[var(--barn-subtle)]'
+                    ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
+                    : 'bg-transparent text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-1 text-xs font-semibold">
@@ -1232,7 +1242,7 @@ export function DevelopmentScreen({
                 </div>
                 <div
                   className={`text-[10px] truncate mt-0.5 ${
-                    isActive ? 'text-[var(--barn-on-sage)]/85' : 'text-[var(--barn-muted)]'
+                    isActive ? 'text-[var(--workspace-on-sage)]/85' : 'text-[var(--workspace-muted)]'
                   }`}
                 >
                   {tab.shortDescription}
@@ -1250,7 +1260,7 @@ export function DevelopmentScreen({
             {/* Storage Protection & OPFS / IDB Quota Pre-Flight */}
             <section
               aria-labelledby={`${baseId}-storage-protection-heading`}
-              className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 sm:p-5 space-y-4"
+              className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 space-y-4"
             >
               <button
                 type="button"
@@ -1263,22 +1273,22 @@ export function DevelopmentScreen({
                   <div className="flex flex-wrap items-center gap-2">
                     <h2
                       id={`${baseId}-storage-protection-heading`}
-                      className="font-display text-lg font-semibold text-[var(--barn-ink)]"
+                      className="font-display text-lg font-semibold text-[var(--workspace-ink)]"
                     >
                       Storage Protection &amp; Quota Pre-Flight
                     </h2>
-                    <span className="font-mono text-[11px] text-[var(--barn-muted)]">
+                    <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
                       {storageStatus?.persisted ? 'Persistent' : 'Best-effort'} ·{' '}
                       {opfsSupported ? `${opfsVaultBackups.length} vault(s)` : 'IDB fallback'}
                     </span>
                   </div>
-                  <p className="text-xs text-[var(--barn-muted)] mt-0.5">
+                  <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
                     Real OPFS namespace availability, persistent storage locks, and pre-flight
                     headroom validation before heavy exports.
                   </p>
                 </div>
-                <span className="inline-flex items-center gap-1.5 shrink-0 text-[var(--barn-muted)] group-hover:text-[var(--barn-ink)] pt-0.5">
-                  <HardDrive className="w-4 h-4 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1.5 shrink-0 text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] pt-0.5">
+                  <HardDrive className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
                   {subunitOpen.storage_protection ? (
                     <ChevronUp className="w-4 h-4 shrink-0" aria-hidden="true" />
                   ) : (
@@ -1291,12 +1301,12 @@ export function DevelopmentScreen({
                 <div id={`${baseId}-storage-protection-panel`} className="space-y-4 pt-1">
 
               <div className="grid grid-cols-2 gap-2.5 text-xs">
-                <div className="p-3 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
-                  <div className="text-[11px] text-[var(--barn-muted)]">Persistence Lock</div>
-                  <div className="font-semibold text-[var(--barn-ink)] mt-0.5 flex items-center gap-1.5">
+                <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+                  <div className="text-[11px] text-[var(--workspace-muted)]">Persistence Lock</div>
+                  <div className="font-semibold text-[var(--workspace-ink)] mt-0.5 flex items-center gap-1.5">
                     {storageStatus?.persisted ? (
                       <>
-                        <ShieldCheck className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+                        <ShieldCheck className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                         <span>Granted</span>
                       </>
                     ) : (
@@ -1307,9 +1317,9 @@ export function DevelopmentScreen({
                   </div>
                 </div>
 
-                <div className="p-3 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
-                  <div className="text-[11px] text-[var(--barn-muted)]">OPFS Vault Copies</div>
-                  <div className="font-mono font-semibold tabular-nums text-[var(--barn-ink)] mt-0.5">
+                <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+                  <div className="text-[11px] text-[var(--workspace-muted)]">OPFS Vault Copies</div>
+                  <div className="font-mono font-semibold tabular-nums text-[var(--workspace-ink)] mt-0.5">
                     {opfsSupported
                       ? `${opfsVaultBackups.length} local snapshot(s)`
                       : 'IDB vault fallback'}
@@ -1319,21 +1329,21 @@ export function DevelopmentScreen({
 
               {storageStatus?.supported && storageStatus.quotaBytes > 0 && (
                 <div className="space-y-1.5">
-                  <div className="flex justify-between text-[11px] font-mono tabular-nums text-[var(--barn-muted)]">
+                  <div className="flex justify-between text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
                     <span>
                       Used: {formatByteSizePure(storageStatus.usageBytes)} /{' '}
                       {formatByteSizePure(storageStatus.quotaBytes)}
                     </span>
                     <span>{storageStatus.percentUsed}%</span>
                   </div>
-                  <div className="w-full h-2 rounded-full bg-[var(--barn-subtle)] overflow-hidden">
+                  <div className="w-full h-2 rounded-full bg-[var(--workspace-subtle)] overflow-hidden">
                     <div
                       className={`h-full transition-all ${
                         storageStatus.percentUsed >= 90
-                          ? 'bg-[var(--barn-danger)]'
+                          ? 'bg-[var(--workspace-danger)]'
                           : storageStatus.percentUsed >= 75
-                          ? 'bg-[var(--barn-terracotta)]'
-                          : 'bg-[var(--barn-sage)]'
+                          ? 'bg-[var(--workspace-terracotta)]'
+                          : 'bg-[var(--workspace-sage)]'
                       }`}
                       style={{ width: `${Math.max(2, storageStatus.percentUsed)}%` }}
                     />
@@ -1345,7 +1355,7 @@ export function DevelopmentScreen({
                 <button
                   type="button"
                   onClick={() => void onRefreshStorageStatus()}
-                  className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
+                  className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
                 >
                   <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                   Refresh Quota Status
@@ -1355,7 +1365,7 @@ export function DevelopmentScreen({
                   type="button"
                   disabled={!persistStorageSupported}
                   onClick={() => void onRequestPersistentStorage()}
-                  className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)] text-xs font-semibold disabled:opacity-50"
+                  className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold disabled:opacity-50"
                 >
                   Request Persistent Lock
                 </button>
@@ -1363,7 +1373,7 @@ export function DevelopmentScreen({
                 <button
                   type="button"
                   onClick={() => void handleRunQuotaProbe()}
-                  className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold hover:opacity-95"
+                  className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95"
                 >
                   Run Quota Pre-Flight Probe
                 </button>
@@ -1375,16 +1385,16 @@ export function DevelopmentScreen({
                   aria-live="polite"
                   className={`p-3 rounded-xl border text-xs space-y-1 ${
                     quotaProbeReport.level === 'blocked'
-                      ? 'bg-[var(--barn-terracotta-tint)] border-[var(--barn-danger)]'
+                      ? 'bg-[var(--workspace-terracotta-tint)] border-[var(--workspace-danger)]'
                       : quotaProbeReport.level === 'warn'
-                      ? 'bg-[var(--barn-terracotta-tint)] border-[var(--barn-terracotta)]'
-                      : 'bg-[var(--barn-sage-tint)] border-[var(--barn-sage)]'
+                      ? 'bg-[var(--workspace-terracotta-tint)] border-[var(--workspace-terracotta)]'
+                      : 'bg-[var(--workspace-sage-tint)] border-[var(--workspace-sage)]'
                   }`}
                 >
-                  <div className="font-semibold text-[var(--barn-ink)]">
+                  <div className="font-semibold text-[var(--workspace-ink)]">
                     {quotaProbeReport.headline}
                   </div>
-                  <div className="text-[11px] text-[var(--barn-muted)]">
+                  <div className="text-[11px] text-[var(--workspace-muted)]">
                     {quotaProbeReport.detail}
                   </div>
                 </div>
@@ -1392,8 +1402,8 @@ export function DevelopmentScreen({
 
               {/* Pre-Upgrade Vault Snapshot Checksum & Manual Backup */}
               {(onCreateVerifiedPreUpgradeBackup || onSaveManualOpfsVaultBackup) && (
-                <div className="pt-3 border-t border-[var(--barn-border)] space-y-2.5">
-                  <div className="text-xs font-semibold text-[var(--barn-ink)]">
+                <div className="pt-3 border-t border-[var(--workspace-border)] space-y-2.5">
+                  <div className="text-xs font-semibold text-[var(--workspace-ink)]">
                     Vault Snapshot &amp; Checksum Tools
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -1425,7 +1435,7 @@ export function DevelopmentScreen({
                             }
                           })
                         }
-                        className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)] text-xs font-semibold disabled:opacity-50"
+                        className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold disabled:opacity-50"
                       >
                         {preUpgradeBackupLock.isSubmitting
                           ? 'Verifying...'
@@ -1445,7 +1455,7 @@ export function DevelopmentScreen({
                             setPreUpgradeFeedback('Saved manual OPFS Vault snapshot.');
                           })
                         }
-                        className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)] text-xs font-semibold disabled:opacity-50"
+                        className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold disabled:opacity-50"
                       >
                         Save Manual OPFS Snapshot
                       </button>
@@ -1455,7 +1465,7 @@ export function DevelopmentScreen({
                     <div
                       role="status"
                       aria-live="polite"
-                      className="p-2.5 rounded-xl bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)] text-xs"
+                      className="p-2.5 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-xs"
                     >
                       {preUpgradeFeedback}
                     </div>
@@ -1469,7 +1479,7 @@ export function DevelopmentScreen({
             {/* OPFS Namespace Inspector & Export Canary Probe */}
             <section
               aria-labelledby={`${baseId}-opfs-inspector-heading`}
-              className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 sm:p-5 space-y-4"
+              className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 space-y-4"
             >
               <button
                 type="button"
@@ -1482,25 +1492,25 @@ export function DevelopmentScreen({
                   <div className="flex flex-wrap items-center gap-2">
                     <h2
                       id={`${baseId}-opfs-inspector-heading`}
-                      className="font-display text-lg font-semibold text-[var(--barn-ink)]"
+                      className="font-display text-lg font-semibold text-[var(--workspace-ink)]"
                     >
                       OPFS Namespace &amp; Canary Inspector
                     </h2>
-                    <span className="font-mono text-[11px] text-[var(--barn-muted)]">
+                    <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
                       {opfsSupported
                         ? `${opfsReport?.namespaces.reduce((acc, n) => acc + n.fileCount, 0) ?? 0} file(s)`
                         : 'OPFS unsupported'}
                     </span>
                   </div>
-                  <p className="text-xs text-[var(--barn-muted)] mt-0.5">
+                  <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
                     Live read-only inventory of <span className="font-mono">/tmp</span>,{' '}
                     <span className="font-mono">/backups</span>, and{' '}
                     <span className="font-mono">/archives</span> directories, plus export canary
                     &amp; eviction sentinels.
                   </p>
                 </div>
-                <span className="inline-flex items-center gap-1.5 shrink-0 text-[var(--barn-muted)] group-hover:text-[var(--barn-ink)] pt-0.5">
-                  <FolderSearch className="w-4 h-4 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1.5 shrink-0 text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] pt-0.5">
+                  <FolderSearch className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
                   {subunitOpen.opfs_inspector ? (
                     <ChevronUp className="w-4 h-4 shrink-0" aria-hidden="true" />
                   ) : (
@@ -1522,14 +1532,14 @@ export function DevelopmentScreen({
                       onClick={() => setExpandedOpfsNs(isOpen ? null : ns.namespace)}
                       className={`p-2.5 rounded-xl border text-left transition-colors ${
                         isOpen
-                          ? 'bg-[var(--barn-sage-tint)]/55 border-[var(--barn-sage)]'
-                          : 'bg-[var(--barn-canvas)] border-[var(--barn-border)] hover:bg-[var(--barn-subtle)]'
+                          ? 'bg-[var(--workspace-sage-tint)]/55 border-[var(--workspace-sage)]'
+                          : 'bg-[var(--workspace-canvas)] border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]'
                       }`}
                     >
-                      <div className="font-mono font-semibold text-[var(--barn-ink)]">
+                      <div className="font-mono font-semibold text-[var(--workspace-ink)]">
                         /{ns.namespace}
                       </div>
-                      <div className="font-mono tabular-nums text-[11px] text-[var(--barn-muted)] mt-0.5">
+                      <div className="font-mono tabular-nums text-[11px] text-[var(--workspace-muted)] mt-0.5">
                         {ns.fileCount} file{ns.fileCount === 1 ? '' : 's'} ·{' '}
                         {formatByteSizePure(ns.totalBytes)}
                       </div>
@@ -1539,27 +1549,27 @@ export function DevelopmentScreen({
               </div>
 
               {expandedOpfsNs && opfsReport && (
-                <div className="border border-[var(--barn-border)] rounded-xl bg-[var(--barn-canvas)] overflow-hidden">
+                <div className="border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)] overflow-hidden">
                   {(() => {
                     const target = opfsReport.namespaces.find(
                       (n) => n.namespace === expandedOpfsNs
                     );
                     if (!target || target.entries.length === 0) {
                       return (
-                        <div className="p-3 text-xs text-[var(--barn-muted)]">
+                        <div className="p-3 text-xs text-[var(--workspace-muted)]">
                           OPFS <span className="font-mono">/{expandedOpfsNs}</span> is currently empty.
                         </div>
                       );
                     }
                     return (
-                      <div className="divide-y divide-[var(--barn-border)] max-h-44 overflow-y-auto">
+                      <div className="divide-y divide-[var(--workspace-border)] max-h-44 overflow-y-auto">
                         {target.entries.map((entry) => (
                           <div
                             key={entry.name}
                             className="px-3 py-2 flex items-center justify-between gap-2 text-[11px] font-mono"
                           >
-                            <span className="truncate text-[var(--barn-ink)]">{entry.name}</span>
-                            <span className="text-[var(--barn-muted)] shrink-0 tabular-nums">
+                            <span className="truncate text-[var(--workspace-ink)]">{entry.name}</span>
+                            <span className="text-[var(--workspace-muted)] shrink-0 tabular-nums">
                               {entry.kind === 'directory' ? 'DIR' : formatByteSizePure(entry.byteSize)}
                             </span>
                           </div>
@@ -1571,12 +1581,12 @@ export function DevelopmentScreen({
               )}
 
               {/* Prior-Use Eviction Sentinel & Prune Sync Warning */}
-              <div className="space-y-2 text-xs pt-2 border-t border-[var(--barn-border)]">
+              <div className="space-y-2 text-xs pt-2 border-t border-[var(--workspace-border)]">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-semibold text-[var(--barn-ink)]">
+                  <span className="font-semibold text-[var(--workspace-ink)]">
                     Prior-Use Eviction Sentinel:
                   </span>
-                  <span className="font-mono text-[11px] text-[var(--barn-muted)]">
+                  <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
                     {priorSentinel
                       ? `${priorSentinel.barnName} · ${priorSentinel.animalCount} animals (${priorSentinel.nonTestingCount} user)`
                       : 'Not initialized yet'}
@@ -1584,18 +1594,18 @@ export function DevelopmentScreen({
                 </div>
 
                 {pruneWarning && (
-                  <div className="p-2.5 rounded-xl bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] text-[11px] space-y-1.5">
-                    <div className="font-semibold text-[var(--barn-ink)]">
+                  <div className="p-2.5 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[11px] space-y-1.5">
+                    <div className="font-semibold text-[var(--workspace-ink)]">
                       OPFS Prune Offload Notice ({pruneWarning.reason})
                     </div>
-                    <p className="text-[var(--barn-muted)]">{pruneWarning.message}</p>
+                    <p className="text-[var(--workspace-muted)]">{pruneWarning.message}</p>
                     <button
                       type="button"
                       onClick={() => {
                         clearOpfsPruneSyncWarning();
                         setPruneWarning(null);
                       }}
-                      className="text-[11px] font-semibold underline text-[var(--barn-ink)]"
+                      className="text-[11px] font-semibold underline text-[var(--workspace-ink)]"
                     >
                       Dismiss Warning
                     </button>
@@ -1608,7 +1618,7 @@ export function DevelopmentScreen({
                   type="button"
                   disabled={opfsActionLock.isSubmitting}
                   onClick={() => void refreshOpfsInspector()}
-                  className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
+                  className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
                 >
                   <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                   Rescan OPFS
@@ -1618,7 +1628,7 @@ export function DevelopmentScreen({
                   type="button"
                   disabled={!opfsSupported || opfsActionLock.isSubmitting}
                   onClick={() => void handleRunExportCanary()}
-                  className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold disabled:opacity-50 inline-flex items-center gap-1.5"
+                  className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-50 inline-flex items-center gap-1.5"
                 >
                   <Zap className="w-3.5 h-3.5" aria-hidden="true" />
                   Run Export Canary Probe
@@ -1628,7 +1638,7 @@ export function DevelopmentScreen({
                   type="button"
                   disabled={!opfsSupported || opfsActionLock.isSubmitting}
                   onClick={() => void handleSweepOrphanTmp()}
-                  className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)] text-xs font-semibold disabled:opacity-50"
+                  className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold disabled:opacity-50"
                 >
                   Sweep Orphan /tmp
                 </button>
@@ -1637,7 +1647,7 @@ export function DevelopmentScreen({
                   type="button"
                   disabled={!opfsSupported || opfsActionLock.isSubmitting}
                   onClick={() => void handleFlushVaultToSyncFolder()}
-                  className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)] text-xs font-semibold disabled:opacity-50"
+                  className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold disabled:opacity-50"
                 >
                   Flush Vault to Sync Folder
                 </button>
@@ -1647,7 +1657,7 @@ export function DevelopmentScreen({
                 <div
                   role="status"
                   aria-live="polite"
-                  className="p-2.5 rounded-xl bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)] text-xs"
+                  className="p-2.5 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-xs"
                 >
                   {opfsToolFeedback}
                 </div>
@@ -1660,7 +1670,7 @@ export function DevelopmentScreen({
           {/* Snapshot Collection Footprint & Rolling IDB Backups */}
           <section
             aria-labelledby={`${baseId}-collection-footprint-heading`}
-            className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 sm:p-5 space-y-4"
+            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 space-y-4"
           >
             <button
               type="button"
@@ -1673,24 +1683,24 @@ export function DevelopmentScreen({
                 <div className="flex flex-wrap items-center gap-2">
                   <h2
                     id={`${baseId}-collection-footprint-heading`}
-                    className="font-display text-lg font-semibold text-[var(--barn-ink)]"
+                    className="font-display text-lg font-semibold text-[var(--workspace-ink)]"
                   >
                     Database Collection Footprint &amp; Rolling Mirrors
                   </h2>
-                  <span className="font-mono text-[11px] tabular-nums text-[var(--barn-muted)]">
+                  <span className="font-mono text-[11px] tabular-nums text-[var(--workspace-muted)]">
                     ~{formatByteSizePure(collectionFootprint.totalEstimatedBytes)} ·{' '}
                     {rollingBackups.length} rolling mirror(s) (
                     {formatByteSizePure(rollingTotalBytes)})
                   </span>
                 </div>
-                <p className="text-xs text-[var(--barn-muted)] mt-0.5">
+                <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
                   Per-table record distribution across all {collectionFootprint.collections.length}{' '}
                   snapshot stores, photo full-res vs thumbnail breakdown, and IndexedDB rolling
                   mirror snapshots.
                 </p>
               </div>
-              <span className="inline-flex items-center gap-1.5 shrink-0 text-[var(--barn-muted)] group-hover:text-[var(--barn-ink)] pt-0.5">
-                <Database className="w-4 h-4 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 shrink-0 text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] pt-0.5">
+                <Database className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
                 {subunitOpen.collection_footprint ? (
                   <ChevronUp className="w-4 h-4 shrink-0" aria-hidden="true" />
                 ) : (
@@ -1703,64 +1713,64 @@ export function DevelopmentScreen({
               <div id={`${baseId}-collection-footprint-panel`} className="space-y-4 pt-1">
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-              <div className="p-3 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
-                <div className="text-[11px] text-[var(--barn-muted)]">Full-Res Photos</div>
+              <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+                <div className="text-[11px] text-[var(--workspace-muted)]">Full-Res Photos</div>
                 <div className="font-mono font-semibold tabular-nums mt-0.5">
                   {collectionFootprint.photoSummary.photosWithFullResCount} /{' '}
                   {collectionFootprint.photoSummary.totalPhotos} photos ·{' '}
                   {formatByteSizePure(collectionFootprint.photoSummary.fullResStoredBytes)}
                 </div>
               </div>
-              <div className="p-3 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
-                <div className="text-[11px] text-[var(--barn-muted)]">Cached Thumbnails</div>
+              <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+                <div className="text-[11px] text-[var(--workspace-muted)]">Cached Thumbnails</div>
                 <div className="font-mono font-semibold tabular-nums mt-0.5">
                   {formatByteSizePure(collectionFootprint.photoSummary.thumbnailEstimatedBytes)}
                 </div>
               </div>
-              <div className="p-3 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
-                <div className="text-[11px] text-[var(--barn-muted)]">Species Workspaces</div>
+              <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+                <div className="text-[11px] text-[var(--workspace-muted)]">Species Workspaces</div>
                 <div className="font-mono font-semibold tabular-nums mt-0.5">
                   {collectionFootprint.speciesCount} configured species
                 </div>
               </div>
             </div>
 
-            <div className="overflow-x-auto border border-[var(--barn-border)] rounded-xl">
+            <div className="overflow-x-auto border border-[var(--workspace-border)] rounded-xl">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-[var(--barn-canvas)] border-b border-[var(--barn-border)] text-[11px] font-mono uppercase tracking-wide text-[var(--barn-muted)]">
+                  <tr className="bg-[var(--workspace-canvas)] border-b border-[var(--workspace-border)] text-[11px] font-mono uppercase tracking-wide text-[var(--workspace-muted)]">
                     <th className="py-2 px-3">Collection Store</th>
                     <th className="py-2 px-3 text-right">Records</th>
                     <th className="py-2 px-3 text-right">Est. Size</th>
                     <th className="py-2 px-3 w-40">Share</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[var(--barn-border)]">
+                <tbody className="divide-y divide-[var(--workspace-border)]">
                   {collectionFootprint.collections
                     .filter((row) => row.recordCount > 0 || row.key === 'animals' || row.key === 'animalPhotos')
                     .map((row) => (
-                      <tr key={row.key} className="bg-[var(--barn-surface)]">
-                        <td className="py-2 px-3 font-medium text-[var(--barn-ink)]">
+                      <tr key={row.key} className="bg-[var(--workspace-surface)]">
+                        <td className="py-2 px-3 font-medium text-[var(--workspace-ink)]">
                           {row.label}
-                          <span className="ml-1.5 font-mono text-[10px] text-[var(--barn-muted)]">
+                          <span className="ml-1.5 font-mono text-[10px] text-[var(--workspace-muted)]">
                             {row.key}
                           </span>
                         </td>
                         <td className="py-2 px-3 text-right font-mono tabular-nums">
                           {row.recordCount.toLocaleString()}
                         </td>
-                        <td className="py-2 px-3 text-right font-mono tabular-nums text-[var(--barn-muted)]">
+                        <td className="py-2 px-3 text-right font-mono tabular-nums text-[var(--workspace-muted)]">
                           {formatByteSizePure(row.estimatedBytes)}
                         </td>
                         <td className="py-2 px-3">
                           <div className="flex items-center gap-2 font-mono text-[11px] tabular-nums">
-                            <div className="flex-1 h-1.5 rounded-full bg-[var(--barn-subtle)] overflow-hidden">
+                            <div className="flex-1 h-1.5 rounded-full bg-[var(--workspace-subtle)] overflow-hidden">
                               <div
-                                className="h-full bg-[var(--barn-sage)]"
+                                className="h-full bg-[var(--workspace-sage)]"
                                 style={{ width: `${Math.min(100, Math.max(2, row.sharePercent))}%` }}
                               />
                             </div>
-                            <span className="w-11 text-right text-[var(--barn-muted)]">
+                            <span className="w-11 text-right text-[var(--workspace-muted)]">
                               {row.sharePercent}%
                             </span>
                           </div>
@@ -1783,7 +1793,7 @@ export function DevelopmentScreen({
             {/* Connectivity Governor & Clock Skew Causality Inspector */}
             <section
               aria-labelledby={`${baseId}-connectivity-heading`}
-              className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 sm:p-5 space-y-4"
+              className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 space-y-4"
             >
               <button
                 type="button"
@@ -1796,11 +1806,11 @@ export function DevelopmentScreen({
                   <div className="flex flex-wrap items-center gap-2">
                     <h2
                       id={`${baseId}-connectivity-heading`}
-                      className="font-display text-lg font-semibold text-[var(--barn-ink)]"
+                      className="font-display text-lg font-semibold text-[var(--workspace-ink)]"
                     >
                       Connectivity Governor &amp; Clock Causality
                     </h2>
-                    <span className="font-mono text-[11px] text-[var(--barn-muted)]">
+                    <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
                       {connectivity.manualOffline
                         ? 'Manual Offline'
                         : connectivity.isEffectivelyOnline
@@ -1812,18 +1822,18 @@ export function DevelopmentScreen({
                         : '0 ms skew'}
                     </span>
                   </div>
-                  <p className="text-xs text-[var(--barn-muted)] mt-0.5">
+                  <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
                     Force manual offline mode, test live server reachability, and inspect server{' '}
                     <span className="font-mono">Date</span> header skew adjustments for CRDT/outbox
                     ordering.
                   </p>
                 </div>
-                <span className="inline-flex items-center gap-1.5 shrink-0 text-[var(--barn-muted)] group-hover:text-[var(--barn-ink)] pt-0.5">
+                <span className="inline-flex items-center gap-1.5 shrink-0 text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] pt-0.5">
                   {connectivity.isEffectivelyOnline ? (
-                    <Wifi className="w-4 h-4 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+                    <Wifi className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
                   ) : (
                     <WifiOff
-                      className="w-4 h-4 text-[var(--barn-terracotta)] shrink-0"
+                      className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0"
                       aria-hidden="true"
                     />
                   )}
@@ -1838,9 +1848,9 @@ export function DevelopmentScreen({
               {subunitOpen.connectivity_clock && (
                 <div id={`${baseId}-connectivity-panel`} className="space-y-4 pt-1">
 
-              <div className="p-3 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] space-y-2 text-xs">
+              <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2 text-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-semibold text-[var(--barn-ink)]">
+                  <span className="font-semibold text-[var(--workspace-ink)]">
                     Status:{' '}
                     {connectivity.manualOffline
                       ? 'Manual App Offline Mode'
@@ -1850,7 +1860,7 @@ export function DevelopmentScreen({
                       ? 'Unreachable / Captive Portal'
                       : 'Browser Offline'}
                   </span>
-                  <span className="font-mono text-[11px] text-[var(--barn-muted)]">
+                  <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
                     {connectivity.probeStatus === 'probing'
                       ? 'Probing...'
                       : connectivity.lastProbeAtIso
@@ -1859,7 +1869,7 @@ export function DevelopmentScreen({
                   </span>
                 </div>
                 {connectivity.probeDetail && (
-                  <p className="text-[11px] text-[var(--barn-muted)]">
+                  <p className="text-[11px] text-[var(--workspace-muted)]">
                     {connectivity.probeDetail}
                   </p>
                 )}
@@ -1872,8 +1882,8 @@ export function DevelopmentScreen({
                   onClick={() => connectivity.setManualOffline(!connectivity.manualOffline)}
                   className={`min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${
                     connectivity.manualOffline
-                      ? 'bg-[var(--barn-terracotta-tint)] border-[var(--barn-terracotta)] text-[var(--barn-ink)]'
-                      : 'bg-[var(--barn-canvas)] border-[var(--barn-border)] hover:bg-[var(--barn-subtle)]'
+                      ? 'bg-[var(--workspace-terracotta-tint)] border-[var(--workspace-terracotta)] text-[var(--workspace-ink)]'
+                      : 'bg-[var(--workspace-canvas)] border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]'
                   }`}
                 >
                   {connectivity.manualOffline
@@ -1885,7 +1895,7 @@ export function DevelopmentScreen({
                   type="button"
                   disabled={connectivity.probeStatus === 'probing' || connectivity.manualOffline}
                   onClick={() => void connectivity.probeNow({ timeoutMs: 3500 })}
-                  className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold hover:opacity-95 disabled:opacity-50"
+                  className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 disabled:opacity-50"
                 >
                   {connectivity.probeStatus === 'probing'
                     ? 'Testing...'
@@ -1894,17 +1904,17 @@ export function DevelopmentScreen({
               </div>
 
               {/* NEW: Clock Skew & Logical Clock Inspector */}
-              <div className="pt-3 border-t border-[var(--barn-border)] space-y-2 text-xs">
-                <div className="flex items-center gap-1.5 font-semibold text-[var(--barn-ink)]">
-                  <Clock className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+              <div className="pt-3 border-t border-[var(--workspace-border)] space-y-2 text-xs">
+                <div className="flex items-center gap-1.5 font-semibold text-[var(--workspace-ink)]">
+                  <Clock className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                   <span>Logical Clock Skew Telemetry</span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono text-[11px]">
-                  <div className="p-2.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
-                    <div className="text-[var(--barn-muted)]">Detected Skew vs Server</div>
+                  <div className="p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+                    <div className="text-[var(--workspace-muted)]">Detected Skew vs Server</div>
                     <div
                       className={`font-semibold mt-0.5 ${
-                        connectivity.clockDriftWarning ? 'text-[var(--barn-terracotta)]' : ''
+                        connectivity.clockDriftWarning ? 'text-[var(--workspace-terracotta)]' : ''
                       }`}
                     >
                       {connectivity.clockSkewMs !== null
@@ -1912,12 +1922,12 @@ export function DevelopmentScreen({
                         : '0 ms (no server sample)'}
                     </div>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
-                    <div className="text-[var(--barn-muted)]">Skew-Adjusted UTC Clock</div>
+                  <div className="p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+                    <div className="text-[var(--workspace-muted)]">Skew-Adjusted UTC Clock</div>
                     <div className="font-semibold mt-0.5 truncate">{getAdjustedNowIsoUtc()}</div>
                   </div>
                 </div>
-                <p className="text-[11px] text-[var(--barn-muted)]">
+                <p className="text-[11px] text-[var(--workspace-muted)]">
                   Drift warning threshold: ±
                   {Math.round(CLOCK_DRIFT_WARNING_THRESHOLD_MS / 60_000)} minutes.
                 </p>
@@ -1929,7 +1939,7 @@ export function DevelopmentScreen({
             {/* App Update Policy & Release Gate Manifest Inspector */}
             <section
               aria-labelledby={`${baseId}-update-policy-heading`}
-              className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 sm:p-5 space-y-4"
+              className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 space-y-4"
             >
               <button
                 type="button"
@@ -1942,22 +1952,22 @@ export function DevelopmentScreen({
                   <div className="flex flex-wrap items-center gap-2">
                     <h2
                       id={`${baseId}-update-policy-heading`}
-                      className="font-display text-lg font-semibold text-[var(--barn-ink)]"
+                      className="font-display text-lg font-semibold text-[var(--workspace-ink)]"
                     >
                       App Update Policy &amp; Release Gate Inspector
                     </h2>
-                    <span className="font-mono text-[11px] text-[var(--barn-muted)]">
+                    <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
                       v{CURRENT_APP_VERSION} · {pwaUpdate.state.policy}
                     </span>
                   </div>
-                  <p className="text-xs text-[var(--barn-muted)] mt-0.5">
+                  <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
                     Control SW reload behavior and inspect live{' '}
                     <span className="font-mono">./version.json</span> &amp;{' '}
                     <span className="font-mono">./status.json</span> manifests.
                   </p>
                 </div>
-                <span className="inline-flex items-center gap-1.5 shrink-0 text-[var(--barn-muted)] group-hover:text-[var(--barn-ink)] pt-0.5">
-                  <RefreshCw className="w-4 h-4 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1.5 shrink-0 text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] pt-0.5">
+                  <RefreshCw className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
                   {subunitOpen.update_release_gate ? (
                     <ChevronUp className="w-4 h-4 shrink-0" aria-hidden="true" />
                   ) : (
@@ -1986,14 +1996,14 @@ export function DevelopmentScreen({
                       onClick={() => handleUpdatePolicySelect(policyKey)}
                       className={`p-2.5 rounded-xl border text-left transition-colors ${
                         selected
-                          ? 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)] border-[var(--barn-sage)]'
-                          : 'bg-[var(--barn-canvas)] text-[var(--barn-ink)] border-[var(--barn-border)] hover:bg-[var(--barn-subtle)]'
+                          ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] border-[var(--workspace-sage)]'
+                          : 'bg-[var(--workspace-canvas)] text-[var(--workspace-ink)] border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]'
                       }`}
                     >
                       <div className="text-xs font-semibold">{title}</div>
                       <div
                         className={`text-[10px] mt-0.5 ${
-                          selected ? 'text-[var(--barn-on-sage)]/85' : 'text-[var(--barn-muted)]'
+                          selected ? 'text-[var(--workspace-on-sage)]/85' : 'text-[var(--workspace-muted)]'
                         }`}
                       >
                         {desc}
@@ -2004,11 +2014,11 @@ export function DevelopmentScreen({
               </div>
 
               {/* NEW: Release Gate Manifest Comparison Table */}
-              <div className="border border-[var(--barn-border)] rounded-xl overflow-hidden text-[11px]">
+              <div className="border border-[var(--workspace-border)] rounded-xl overflow-hidden text-[11px]">
                 <table className="w-full text-left border-collapse">
-                  <tbody className="divide-y divide-[var(--barn-border)] font-mono">
-                    <tr className="bg-[var(--barn-canvas)]">
-                      <th className="py-1.5 px-3 font-sans font-medium text-[var(--barn-muted)]">
+                  <tbody className="divide-y divide-[var(--workspace-border)] font-mono">
+                    <tr className="bg-[var(--workspace-canvas)]">
+                      <th className="py-1.5 px-3 font-sans font-medium text-[var(--workspace-muted)]">
                         Running / Remote App Version
                       </th>
                       <td className="py-1.5 px-3 text-right">
@@ -2018,8 +2028,8 @@ export function DevelopmentScreen({
                           : 'unfetched'}
                       </td>
                     </tr>
-                    <tr className="bg-[var(--barn-surface)]">
-                      <th className="py-1.5 px-3 font-sans font-medium text-[var(--barn-muted)]">
+                    <tr className="bg-[var(--workspace-surface)]">
+                      <th className="py-1.5 px-3 font-sans font-medium text-[var(--workspace-muted)]">
                         Local / Remote Schema Version
                       </th>
                       <td className="py-1.5 px-3 text-right">
@@ -2029,8 +2039,8 @@ export function DevelopmentScreen({
                           : 'unfetched'}
                       </td>
                     </tr>
-                    <tr className="bg-[var(--barn-canvas)]">
-                      <th className="py-1.5 px-3 font-sans font-medium text-[var(--barn-muted)]">
+                    <tr className="bg-[var(--workspace-canvas)]">
+                      <th className="py-1.5 px-3 font-sans font-medium text-[var(--workspace-muted)]">
                         Service Worker State
                       </th>
                       <td className="py-1.5 px-3 text-right">
@@ -2041,8 +2051,8 @@ export function DevelopmentScreen({
                           : 'Active / standard'}
                       </td>
                     </tr>
-                    <tr className="bg-[var(--barn-surface)]">
-                      <th className="py-1.5 px-3 font-sans font-medium text-[var(--barn-muted)]">
+                    <tr className="bg-[var(--workspace-surface)]">
+                      <th className="py-1.5 px-3 font-sans font-medium text-[var(--workspace-muted)]">
                         Pre-Upgrade Backup Gate
                       </th>
                       <td className="py-1.5 px-3 text-right">
@@ -2051,8 +2061,8 @@ export function DevelopmentScreen({
                           : 'Not verified yet'}
                       </td>
                     </tr>
-                    <tr className="bg-[var(--barn-canvas)]">
-                      <th className="py-1.5 px-3 font-sans font-medium text-[var(--barn-muted)]">
+                    <tr className="bg-[var(--workspace-canvas)]">
+                      <th className="py-1.5 px-3 font-sans font-medium text-[var(--workspace-muted)]">
                         Last Manifest Check
                       </th>
                       <td className="py-1.5 px-3 text-right">
@@ -2088,7 +2098,7 @@ export function DevelopmentScreen({
                       }
                     })
                   }
-                  className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
+                  className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
                 >
                   <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                   {pwaUpdate.state.checking ? 'Checking...' : 'Check Release Manifest Now'}
@@ -2099,7 +2109,7 @@ export function DevelopmentScreen({
                     type="button"
                     disabled={pwaUpdate.state.applying}
                     onClick={() => void pwaUpdate.applyUpdate()}
-                    className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold hover:opacity-95"
+                    className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95"
                   >
                     {pwaUpdate.state.applying ? 'Applying...' : 'Apply Available Update'}
                   </button>
@@ -2107,11 +2117,11 @@ export function DevelopmentScreen({
               </div>
 
               {pwaUpdate.state.gateDecision && (
-                <div className="p-2.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs space-y-0.5">
-                  <div className="font-semibold text-[var(--barn-ink)]">
+                <div className="p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs space-y-0.5">
+                  <div className="font-semibold text-[var(--workspace-ink)]">
                     Gate Decision: {pwaUpdate.state.gateDecision.headline}
                   </div>
-                  <div className="text-[11px] text-[var(--barn-muted)]">
+                  <div className="text-[11px] text-[var(--workspace-muted)]">
                     {pwaUpdate.state.gateDecision.detail}
                   </div>
                 </div>
@@ -2121,7 +2131,7 @@ export function DevelopmentScreen({
                 <div
                   role="status"
                   aria-live="polite"
-                  className="p-2.5 rounded-xl bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)] text-xs"
+                  className="p-2.5 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-xs"
                 >
                   {updateCheckFeedback}
                 </div>
@@ -2134,7 +2144,7 @@ export function DevelopmentScreen({
           {/* Browser Feature & Runtime Compatibility Matrix + Worker Heap Reclaim */}
           <section
             aria-labelledby={`${baseId}-browser-compat-heading`}
-            className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 sm:p-5 space-y-4"
+            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 space-y-4"
           >
             <button
               type="button"
@@ -2147,22 +2157,22 @@ export function DevelopmentScreen({
                 <div className="flex flex-wrap items-center gap-2">
                   <h2
                     id={`${baseId}-browser-compat-heading`}
-                    className="font-display text-lg font-semibold text-[var(--barn-ink)]"
+                    className="font-display text-lg font-semibold text-[var(--workspace-ink)]"
                   >
                     Browser Capability Matrix &amp; Worker Pool Control
                   </h2>
-                  <span className="font-mono text-[11px] tabular-nums text-[var(--barn-muted)]">
+                  <span className="font-mono text-[11px] tabular-nums text-[var(--workspace-muted)]">
                     {browserMatrixEntries.filter((e) => e.supported).length}/
                     {browserMatrixEntries.length} APIs supported
                   </span>
                 </div>
-                <p className="text-xs text-[var(--barn-muted)] mt-0.5">
-                  Live probe of 14 browser storage, worker, share, and imaging APIs used by Community
-                  Pedigree, plus manual worker heap reclaim.
+                <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
+                  Live probe of 14 browser storage, worker, share, and imaging APIs used by The Free
+                  Pedigree Project, plus manual worker heap reclaim.
                 </p>
               </div>
-              <span className="inline-flex items-center gap-1.5 shrink-0 text-[var(--barn-muted)] group-hover:text-[var(--barn-ink)] pt-0.5">
-                <Cpu className="w-4 h-4 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 shrink-0 text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] pt-0.5">
+                <Cpu className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
                 {subunitOpen.browser_matrix ? (
                   <ChevronUp className="w-4 h-4 shrink-0" aria-hidden="true" />
                 ) : (
@@ -2177,16 +2187,16 @@ export function DevelopmentScreen({
                   <button
                     type="button"
                     onClick={handleTerminateIdleWorker}
-                    className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)] text-xs font-semibold"
+                    className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold"
                   >
                     Terminate Idle Archive Worker
                   </button>
                 </div>
 
             {activeBrowserCompat.outdatedReasons.length > 0 && (
-              <div className="p-3 rounded-xl bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] text-xs space-y-1">
+              <div className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs space-y-1">
                 {activeBrowserCompat.outdatedReasons.map((reason, idx) => (
-                  <div key={idx} className="font-medium text-[var(--barn-ink)]">
+                  <div key={idx} className="font-medium text-[var(--workspace-ink)]">
                     · {reason}
                   </div>
                 ))}
@@ -2197,17 +2207,17 @@ export function DevelopmentScreen({
               {browserMatrixEntries.map((item) => (
                 <div
                   key={item.id}
-                  className="p-2.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] flex items-start justify-between gap-2"
+                  className="p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] flex items-start justify-between gap-2"
                 >
                   <div className="min-w-0">
-                    <div className="font-semibold text-[var(--barn-ink)] truncate">{item.label}</div>
-                    <div className="text-[11px] font-mono text-[var(--barn-muted)] truncate mt-0.5">
+                    <div className="font-semibold text-[var(--workspace-ink)] truncate">{item.label}</div>
+                    <div className="text-[11px] font-mono text-[var(--workspace-muted)] truncate mt-0.5">
                       {item.detail}
                     </div>
                   </div>
                   <span
                     className={`font-mono text-[10px] font-bold uppercase shrink-0 mt-0.5 ${
-                      item.supported ? 'text-[var(--barn-sage)]' : 'text-[var(--barn-terracotta)]'
+                      item.supported ? 'text-[var(--workspace-sage)]' : 'text-[var(--workspace-terracotta)]'
                     }`}
                   >
                     {item.supported ? 'YES' : 'NO'}
@@ -2220,7 +2230,7 @@ export function DevelopmentScreen({
               <div
                 role="status"
                 aria-live="polite"
-                className="p-2.5 rounded-xl bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)] text-xs"
+                className="p-2.5 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-xs"
               >
                 {workerActionFeedback}
               </div>
@@ -2233,7 +2243,7 @@ export function DevelopmentScreen({
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
             <section
               aria-labelledby={`${baseId}-handles-freeze-heading`}
-              className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 sm:p-5 space-y-4"
+              className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 space-y-4"
             >
               <button
                 type="button"
@@ -2246,22 +2256,22 @@ export function DevelopmentScreen({
                   <div className="flex flex-wrap items-center gap-2">
                     <h2
                       id={`${baseId}-handles-freeze-heading`}
-                      className="font-display text-lg font-semibold text-[var(--barn-ink)]"
+                      className="font-display text-lg font-semibold text-[var(--workspace-ink)]"
                     >
                       Live Resource Handles &amp; Freeze Queue
                     </h2>
-                    <span className="font-mono text-[11px] tabular-nums text-[var(--barn-muted)]">
+                    <span className="font-mono text-[11px] tabular-nums text-[var(--workspace-muted)]">
                       {liveResourceSnapshot.counts.idbConnections} IDB ·{' '}
                       {liveResourceSnapshot.activeOpfsHandles} OPFS · {pausedJobs.length} paused
                     </span>
                   </div>
-                  <p className="text-xs text-[var(--barn-muted)] mt-0.5">
+                  <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
                     Real-time open IndexedDB connections/transactions, BroadcastChannels, OPFS file
                     handles, and paused mobile background tasks.
                   </p>
                 </div>
-                <span className="inline-flex items-center gap-1.5 shrink-0 text-[var(--barn-muted)] group-hover:text-[var(--barn-ink)] pt-0.5">
-                  <Activity className="w-4 h-4 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1.5 shrink-0 text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] pt-0.5">
+                  <Activity className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
                   {subunitOpen.handles_freeze ? (
                     <ChevronUp className="w-4 h-4 shrink-0" aria-hidden="true" />
                   ) : (
@@ -2274,39 +2284,39 @@ export function DevelopmentScreen({
                 <div id={`${baseId}-handles-freeze-panel`} className="space-y-4 pt-1">
 
               <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 text-xs">
-                <div className="p-2.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
-                  <div className="text-[10px] text-[var(--barn-muted)]">IDB Conns</div>
+                <div className="p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+                  <div className="text-[10px] text-[var(--workspace-muted)]">IDB Conns</div>
                   <div className="font-mono font-bold tabular-nums mt-0.5">
                     {liveResourceSnapshot.counts.idbConnections}
                   </div>
                 </div>
-                <div className="p-2.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
-                  <div className="text-[10px] text-[var(--barn-muted)]">IDB Tx</div>
+                <div className="p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+                  <div className="text-[10px] text-[var(--workspace-muted)]">IDB Tx</div>
                   <div className="font-mono font-bold tabular-nums mt-0.5">
                     {liveResourceSnapshot.counts.idbTransactions}
                   </div>
                 </div>
-                <div className="p-2.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
-                  <div className="text-[10px] text-[var(--barn-muted)]">Channels</div>
+                <div className="p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+                  <div className="text-[10px] text-[var(--workspace-muted)]">Channels</div>
                   <div className="font-mono font-bold tabular-nums mt-0.5">
                     {liveResourceSnapshot.counts.broadcastChannels}
                   </div>
                 </div>
-                <div className="p-2.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
-                  <div className="text-[10px] text-[var(--barn-muted)]">OPFS Handles</div>
+                <div className="p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+                  <div className="text-[10px] text-[var(--workspace-muted)]">OPFS Handles</div>
                   <div className="font-mono font-bold tabular-nums mt-0.5">
                     {liveResourceSnapshot.activeOpfsHandles}
                   </div>
                 </div>
-                <div className="p-2.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
-                  <div className="text-[10px] text-[var(--barn-muted)]">Write Leases</div>
+                <div className="p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+                  <div className="text-[10px] text-[var(--workspace-muted)]">Write Leases</div>
                   <div className="font-mono font-bold tabular-nums mt-0.5">
                     {liveResourceSnapshot.counts.activeForegroundTransferLeases}
                   </div>
                 </div>
               </div>
 
-              <div className="text-[11px] text-[var(--barn-muted)] font-mono flex flex-wrap items-center justify-between gap-2">
+              <div className="text-[11px] text-[var(--workspace-muted)] font-mono flex flex-wrap items-center justify-between gap-2">
                 <span>
                   Active /tmp locks:{' '}
                   {liveResourceSnapshot.activeTmpFiles.length > 0
@@ -2316,36 +2326,36 @@ export function DevelopmentScreen({
                 <button
                   type="button"
                   onClick={() => setResourceTick((n) => n + 1)}
-                  className="underline font-sans font-semibold text-[var(--barn-ink)]"
+                  className="underline font-sans font-semibold text-[var(--workspace-ink)]"
                 >
                   Refresh Counters
                 </button>
               </div>
 
-              <div className="pt-3 border-t border-[var(--barn-border)] space-y-2">
-                <div className="text-xs font-semibold text-[var(--barn-ink)]">
+              <div className="pt-3 border-t border-[var(--workspace-border)] space-y-2">
+                <div className="text-xs font-semibold text-[var(--workspace-ink)]">
                   Background Freeze Queue ({pausedJobs.length})
                 </div>
                 {pausedJobs.length === 0 ? (
-                  <p className="text-xs text-[var(--barn-muted)]">
+                  <p className="text-xs text-[var(--workspace-muted)]">
                     No background jobs are currently paused due to lifecycle freeze or interruption.
                   </p>
                 ) : (
-                  <div className="divide-y divide-[var(--barn-border)] border border-[var(--barn-border)] rounded-xl overflow-hidden">
+                  <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl overflow-hidden">
                     {pausedJobs.map((job) => (
                       <div
                         key={job.taskId}
-                        className="p-2.5 bg-[var(--barn-canvas)] flex flex-wrap items-center justify-between gap-2 text-xs"
+                        className="p-2.5 bg-[var(--workspace-canvas)] flex flex-wrap items-center justify-between gap-2 text-xs"
                       >
                         <div className="min-w-0">
-                          <div className="font-semibold text-[var(--barn-ink)]">
+                          <div className="font-semibold text-[var(--workspace-ink)]">
                             {job.label}{' '}
-                            <span className="font-mono text-[10px] uppercase text-[var(--barn-terracotta)]">
+                            <span className="font-mono text-[10px] uppercase text-[var(--workspace-terracotta)]">
                               · {job.severity}
                             </span>
                           </div>
                           {job.severityReason && (
-                            <div className="text-[11px] text-[var(--barn-muted)]">
+                            <div className="text-[11px] text-[var(--workspace-muted)]">
                               {job.severityReason}
                             </div>
                           )}
@@ -2353,7 +2363,7 @@ export function DevelopmentScreen({
                         <button
                           type="button"
                           onClick={() => void resumePausedBackgroundJob(job.taskId)}
-                          className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-[11px] font-semibold"
+                          className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold"
                         >
                           Resume
                         </button>
@@ -2369,7 +2379,7 @@ export function DevelopmentScreen({
             {/* Sync Outbox, Conflicts, Backup Folder & Native Bridge Inspector */}
             <section
               aria-labelledby={`${baseId}-sync-outbox-heading`}
-              className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 sm:p-5 space-y-4"
+              className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 space-y-4"
             >
               <button
                 type="button"
@@ -2382,22 +2392,22 @@ export function DevelopmentScreen({
                   <div className="flex flex-wrap items-center gap-2">
                     <h2
                       id={`${baseId}-sync-outbox-heading`}
-                      className="font-display text-lg font-semibold text-[var(--barn-ink)]"
+                      className="font-display text-lg font-semibold text-[var(--workspace-ink)]"
                     >
                       Sync Outbox, Cloud Gate &amp; Native Events
                     </h2>
-                    <span className="font-mono text-[11px] tabular-nums text-[var(--barn-muted)]">
+                    <span className="font-mono text-[11px] tabular-nums text-[var(--workspace-muted)]">
                       {pendingOutboxCount ?? 0} ops · {unresolvedConflictCount ?? 0} conflicts ·{' '}
                       {nativeEvents.length} events
                     </span>
                   </div>
-                  <p className="text-xs text-[var(--barn-muted)] mt-0.5">
+                  <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
                     Local device sync queue, unresolved merge conflicts, Backup Sync folder handle,
                     cloud circuit breaker, and Android/iOS bridge events.
                   </p>
                 </div>
-                <span className="inline-flex items-center gap-1.5 shrink-0 text-[var(--barn-muted)] group-hover:text-[var(--barn-ink)] pt-0.5">
-                  <Radio className="w-4 h-4 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1.5 shrink-0 text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] pt-0.5">
+                  <Radio className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
                   {subunitOpen.sync_outbox ? (
                     <ChevronUp className="w-4 h-4 shrink-0" aria-hidden="true" />
                   ) : (
@@ -2409,19 +2419,19 @@ export function DevelopmentScreen({
               {subunitOpen.sync_outbox && (
                 <div id={`${baseId}-sync-outbox-panel`} className="space-y-4 pt-1">
 
-              <div className="border border-[var(--barn-border)] rounded-xl overflow-hidden text-[11px]">
+              <div className="border border-[var(--workspace-border)] rounded-xl overflow-hidden text-[11px]">
                 <table className="w-full text-left border-collapse">
-                  <tbody className="divide-y divide-[var(--barn-border)] font-mono">
-                    <tr className="bg-[var(--barn-canvas)]">
-                      <th className="py-2 px-3 font-sans font-medium text-[var(--barn-muted)]">
+                  <tbody className="divide-y divide-[var(--workspace-border)] font-mono">
+                    <tr className="bg-[var(--workspace-canvas)]">
+                      <th className="py-2 px-3 font-sans font-medium text-[var(--workspace-muted)]">
                         Device ID
                       </th>
                       <td className="py-2 px-3 text-right truncate max-w-[190px]">
                         {deviceId || 'local-session'}
                       </td>
                     </tr>
-                    <tr className="bg-[var(--barn-surface)]">
-                      <th className="py-2 px-3 font-sans font-medium text-[var(--barn-muted)]">
+                    <tr className="bg-[var(--workspace-surface)]">
+                      <th className="py-2 px-3 font-sans font-medium text-[var(--workspace-muted)]">
                         Delta Sync Outbox / Conflicts
                       </th>
                       <td className="py-2 px-3 text-right tabular-nums">
@@ -2429,7 +2439,7 @@ export function DevelopmentScreen({
                         <span
                           className={
                             (unresolvedConflictCount ?? 0) > 0
-                              ? 'text-[var(--barn-danger)] font-bold'
+                              ? 'text-[var(--workspace-danger)] font-bold'
                               : ''
                           }
                         >
@@ -2437,8 +2447,8 @@ export function DevelopmentScreen({
                         </span>
                       </td>
                     </tr>
-                    <tr className="bg-[var(--barn-canvas)]">
-                      <th className="py-2 px-3 font-sans font-medium text-[var(--barn-muted)]">
+                    <tr className="bg-[var(--workspace-canvas)]">
+                      <th className="py-2 px-3 font-sans font-medium text-[var(--workspace-muted)]">
                         Backup Sync Folder
                       </th>
                       <td className="py-2 px-3 text-right">
@@ -2447,8 +2457,8 @@ export function DevelopmentScreen({
                           : 'Not connected'}
                       </td>
                     </tr>
-                    <tr className="bg-[var(--barn-surface)]">
-                      <th className="py-2 px-3 font-sans font-medium text-[var(--barn-muted)]">
+                    <tr className="bg-[var(--workspace-surface)]">
+                      <th className="py-2 px-3 font-sans font-medium text-[var(--workspace-muted)]">
                         Cloud App-Folder Sync
                       </th>
                       <td className="py-2 px-3 text-right">
@@ -2467,7 +2477,7 @@ export function DevelopmentScreen({
                 <button
                   type="button"
                   onClick={() => void refreshSyncCounters()}
-                  className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
+                  className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
                 >
                   <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                   Reload Sync Outbox State
@@ -2476,24 +2486,24 @@ export function DevelopmentScreen({
                   <button
                     type="button"
                     onClick={() => onOpenImportExportHub('sync')}
-                    className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)] text-xs font-semibold"
+                    className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold"
                   >
                     Open Sync &amp; Delta Channel UI
                   </button>
                 )}
               </div>
 
-              <div className="pt-3 border-t border-[var(--barn-border)] space-y-2">
-                <div className="text-xs font-semibold text-[var(--barn-ink)]">
+              <div className="pt-3 border-t border-[var(--workspace-border)] space-y-2">
+                <div className="text-xs font-semibold text-[var(--workspace-ink)]">
                   Native Wrapper Bridge Events ({nativeEvents.length})
                 </div>
                 {nativeEvents.length === 0 ? (
-                  <p className="text-xs text-[var(--barn-muted)]">
+                  <p className="text-xs text-[var(--workspace-muted)]">
                     No native WebView bridge events recorded in this session (platform:{' '}
                     <span className="font-mono">{platformBridge.shellType}</span>).
                   </p>
                 ) : (
-                  <div className="divide-y divide-[var(--barn-border)] max-h-40 overflow-y-auto border border-[var(--barn-border)] rounded-xl">
+                  <div className="divide-y divide-[var(--workspace-border)] max-h-40 overflow-y-auto border border-[var(--workspace-border)] rounded-xl">
                     {nativeEvents.slice(0, 20).map((ev, i) => (
                       <div key={`${ev.timestamp}-${i}`} className="p-2 text-[11px] font-mono">
                         <span className="font-bold uppercase">{ev.level}</span> [{ev.code}]{' '}
@@ -2541,7 +2551,7 @@ export function DevelopmentScreen({
               {/* Validated Manual Diagnostic Event Trigger */}
               <section
                 aria-labelledby={`${baseId}-diag-trigger-heading`}
-                className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 sm:p-5 space-y-4"
+                className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 space-y-4"
               >
                 <button
                   type="button"
@@ -2553,16 +2563,16 @@ export function DevelopmentScreen({
                   <div className="min-w-0 flex-1">
                     <h2
                       id={`${baseId}-diag-trigger-heading`}
-                      className="font-display text-lg font-semibold text-[var(--barn-ink)]"
+                      className="font-display text-lg font-semibold text-[var(--workspace-ink)]"
                     >
                       Manual Diagnostic Event
                     </h2>
-                    <p className="text-xs text-[var(--barn-muted)] mt-0.5">
+                    <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
                       Record a sanitized lifecycle, storage, or memory breadcrumb into the log ring.
                     </p>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 shrink-0 text-[var(--barn-muted)] group-hover:text-[var(--barn-ink)] pt-0.5">
-                    <Terminal className="w-4 h-4 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+                  <span className="inline-flex items-center gap-1.5 shrink-0 text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] pt-0.5">
+                    <Terminal className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
                     {subunitOpen.manual_trigger ? (
                       <ChevronUp className="w-4 h-4 shrink-0" aria-hidden="true" />
                     ) : (
@@ -2577,13 +2587,13 @@ export function DevelopmentScreen({
                 <form onSubmit={handleInjectDiagnosticTrigger} className="space-y-3 text-xs">
                   <div className="grid grid-cols-2 gap-2">
                     <label className="space-y-1 block">
-                      <span className="text-[11px] font-medium text-[var(--barn-muted)]">Level</span>
+                      <span className="text-[11px] font-medium text-[var(--workspace-muted)]">Level</span>
                       <select
                         value={triggerLevel}
                         onChange={(e) =>
                           setTriggerLevel(e.target.value as DiagnosticEventLevelOverride)
                         }
-                        className="w-full min-h-[38px] px-2.5 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                        className="w-full min-h-[38px] px-2.5 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                       >
                         <option value="info">info</option>
                         <option value="warn">warn</option>
@@ -2592,7 +2602,7 @@ export function DevelopmentScreen({
                     </label>
 
                     <label className="space-y-1 block">
-                      <span className="text-[11px] font-medium text-[var(--barn-muted)]">
+                      <span className="text-[11px] font-medium text-[var(--workspace-muted)]">
                         Category
                       </span>
                       <select
@@ -2600,7 +2610,7 @@ export function DevelopmentScreen({
                         onChange={(e) =>
                           setTriggerCategory(e.target.value as DiagnosticEventCategoryOverride)
                         }
-                        className="w-full min-h-[38px] px-2.5 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                        className="w-full min-h-[38px] px-2.5 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                       >
                         <option value="lifecycle">lifecycle</option>
                         <option value="storage">storage</option>
@@ -2610,7 +2620,7 @@ export function DevelopmentScreen({
                   </div>
 
                   <label className="space-y-1 block">
-                    <span className="text-[11px] font-medium text-[var(--barn-muted)]">
+                    <span className="text-[11px] font-medium text-[var(--workspace-muted)]">
                       Message (3–200 printable chars)
                     </span>
                     <input
@@ -2619,12 +2629,12 @@ export function DevelopmentScreen({
                       maxLength={200}
                       onChange={(e) => setTriggerMessage(e.target.value)}
                       placeholder="Manual heap / storage verification breadcrumb"
-                      className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                      className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                     />
                   </label>
 
                   <label className="space-y-1 block">
-                    <span className="text-[11px] font-medium text-[var(--barn-muted)]">
+                    <span className="text-[11px] font-medium text-[var(--workspace-muted)]">
                       Optional Field Note
                     </span>
                     <textarea
@@ -2633,14 +2643,14 @@ export function DevelopmentScreen({
                       rows={2}
                       onChange={(e) => setTriggerNote(e.target.value)}
                       placeholder="Observed behavior or reproduction context..."
-                      className="w-full px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                      className="w-full px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                     />
                   </label>
 
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="submit"
-                      className="min-h-[40px] sm:min-h-[34px] px-3.5 py-1.5 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold hover:opacity-95"
+                      className="min-h-[40px] sm:min-h-[34px] px-3.5 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95"
                     >
                       Record Validated Event
                     </button>
@@ -2649,7 +2659,7 @@ export function DevelopmentScreen({
                   {triggerError && (
                     <div
                       role="alert"
-                      className="p-2.5 rounded-xl bg-[var(--barn-terracotta-tint)] border border-[var(--barn-danger)] text-xs text-[var(--barn-ink)]"
+                      className="p-2.5 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-danger)] text-xs text-[var(--workspace-ink)]"
                     >
                       {triggerError}
                     </div>
@@ -2659,9 +2669,9 @@ export function DevelopmentScreen({
                     <div
                       role="status"
                       aria-live="polite"
-                      className="p-2.5 rounded-xl bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)] text-xs text-[var(--barn-ink)] inline-flex items-center gap-1.5"
+                      className="p-2.5 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-xs text-[var(--workspace-ink)] inline-flex items-center gap-1.5"
                     >
-                      <CheckCircle2 className="w-4 h-4 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+                      <CheckCircle2 className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
                       <span>{triggerFeedback}</span>
                     </div>
                   )}
@@ -2671,7 +2681,7 @@ export function DevelopmentScreen({
               </section>
 
               {/* Sample Data Seeding Tool */}
-              <section className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 sm:p-5 space-y-3">
+              <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 space-y-3">
                 <button
                   type="button"
                   aria-expanded={subunitOpen.testing_fixtures}
@@ -2680,15 +2690,15 @@ export function DevelopmentScreen({
                   className="w-full text-left flex items-center justify-between gap-3 group"
                 >
                   <div className="min-w-0 flex-1">
-                    <div className="text-sm font-display font-semibold text-[var(--barn-ink)]">
+                    <div className="text-sm font-display font-semibold text-[var(--workspace-ink)]">
                       Testing Fixture Generator
                     </div>
-                    <p className="text-[11px] text-[var(--barn-muted)] mt-0.5 truncate">
+                    <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5 truncate">
                       Seed tagged testing herds across predefined species
                     </p>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 shrink-0 text-[var(--barn-muted)] group-hover:text-[var(--barn-ink)]">
-                    <Database className="w-4 h-4 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+                  <span className="inline-flex items-center gap-1.5 shrink-0 text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)]">
+                    <Database className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
                     {subunitOpen.testing_fixtures ? (
                       <ChevronUp className="w-4 h-4 shrink-0" aria-hidden="true" />
                     ) : (
@@ -2699,7 +2709,7 @@ export function DevelopmentScreen({
 
                 {subunitOpen.testing_fixtures && (
                   <div id={`${baseId}-testing-fixtures-panel`} className="space-y-3 pt-1">
-                    <p className="text-[11px] text-[var(--barn-muted)] leading-relaxed">
+                    <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
                       Seed predefined testing herds across species for reproduction or layout stress
                       tests. Sample records stay tagged and separately purgeable.
                     </p>
@@ -2714,9 +2724,9 @@ export function DevelopmentScreen({
                           );
                         })
                       }
-                      className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
+                      className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
                     >
-                      <Database className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+                      <Database className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                       Seed Sample Testing Data
                     </button>
                   </div>
@@ -2754,7 +2764,7 @@ export function DevelopmentScreen({
           {/* Safeguarded Multi-Step Destructive Reset Lab */}
           <section
             aria-labelledby={`${baseId}-destructive-lab-heading`}
-            className="bg-[var(--barn-surface)] border border-[var(--barn-danger)] rounded-2xl p-4 sm:p-5 space-y-4"
+            className="bg-[var(--workspace-surface)] border border-[var(--workspace-danger)] rounded-2xl p-4 sm:p-5 space-y-4"
           >
             <button
               type="button"
@@ -2764,29 +2774,29 @@ export function DevelopmentScreen({
               className="w-full text-left flex items-start justify-between gap-3 group"
             >
               <div className="space-y-0.5 min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[var(--barn-danger)]">
+                <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[var(--workspace-danger)]">
                   <ShieldAlert className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>DESTRUCTIVE DEVELOPER &amp; RESET LAB</span>
-                  <span className="font-mono text-[11px] font-medium text-[var(--barn-muted)]">
+                  <span className="font-mono text-[11px] font-medium text-[var(--workspace-muted)]">
                     · {destructiveArmed ? 'Safety Armed' : 'Locked'}
                   </span>
                 </div>
                 <h2
                   id={`${baseId}-destructive-lab-heading`}
-                  className="font-display text-lg font-bold text-[var(--barn-ink)]"
+                  className="font-display text-lg font-bold text-[var(--workspace-ink)]"
                 >
                   Safeguarded Cache, Sync &amp; Data Reset Controls
                 </h2>
-                <p className="text-xs text-[var(--barn-muted)] leading-relaxed">
+                <p className="text-xs text-[var(--workspace-muted)] leading-relaxed">
                   All destructive resets stay locked until you toggle <strong>Safety Arm</strong>{' '}
                   and type each exact confirmation phrase.
                 </p>
               </div>
-              <span className="inline-flex items-center gap-1.5 shrink-0 text-[var(--barn-muted)] group-hover:text-[var(--barn-ink)] pt-0.5">
+              <span className="inline-flex items-center gap-1.5 shrink-0 text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] pt-0.5">
                 {destructiveArmed ? (
-                  <Unlock className="w-4 h-4 text-[var(--barn-danger)] shrink-0" aria-hidden="true" />
+                  <Unlock className="w-4 h-4 text-[var(--workspace-danger)] shrink-0" aria-hidden="true" />
                 ) : (
-                  <Lock className="w-4 h-4 text-[var(--barn-danger)] shrink-0" aria-hidden="true" />
+                  <Lock className="w-4 h-4 text-[var(--workspace-danger)] shrink-0" aria-hidden="true" />
                 )}
                 {subunitOpen.destructive_lab ? (
                   <ChevronUp className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -2803,7 +2813,7 @@ export function DevelopmentScreen({
                     type="button"
                     disabled={archiveExportLock.isSubmitting}
                     onClick={() => void handleDownloadPreResetJson()}
-                    className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 hover:opacity-95 disabled:opacity-50"
+                    className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 hover:opacity-95 disabled:opacity-50"
                   >
                     <Download className="w-3.5 h-3.5" aria-hidden="true" />
                     {archiveExportLock.isSubmitting ? 'Preparing JSON...' : 'Download Pre-Reset JSON'}
@@ -2822,8 +2832,8 @@ export function DevelopmentScreen({
                     }}
                     className={`min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 ${
                       destructiveArmed
-                        ? 'bg-[var(--barn-danger)] text-[var(--barn-on-danger)] border-[var(--barn-danger)]'
-                        : 'bg-[var(--barn-canvas)] text-[var(--barn-ink)] border-[var(--barn-border)] hover:bg-[var(--barn-subtle)]'
+                        ? 'bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] border-[var(--workspace-danger)]'
+                        : 'bg-[var(--workspace-canvas)] text-[var(--workspace-ink)] border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]'
                     }`}
                   >
                     {destructiveArmed ? (
@@ -2843,9 +2853,9 @@ export function DevelopmentScreen({
             {labError && (
               <div
                 role="alert"
-                className="p-2.5 rounded-xl bg-[var(--barn-terracotta-tint)] border border-[var(--barn-danger)] text-xs flex items-start gap-2"
+                className="p-2.5 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-danger)] text-xs flex items-start gap-2"
               >
-                <AlertTriangle className="w-4 h-4 text-[var(--barn-danger)] shrink-0 mt-0.5" aria-hidden="true" />
+                <AlertTriangle className="w-4 h-4 text-[var(--workspace-danger)] shrink-0 mt-0.5" aria-hidden="true" />
                 <span>{labError}</span>
               </div>
             )}
@@ -2854,30 +2864,30 @@ export function DevelopmentScreen({
               <div
                 role="status"
                 aria-live="polite"
-                className="p-2.5 rounded-xl bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)] text-xs flex items-start gap-2"
+                className="p-2.5 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-xs flex items-start gap-2"
               >
-                <CheckCircle2 className="w-4 h-4 text-[var(--barn-sage)] shrink-0 mt-0.5" aria-hidden="true" />
+                <CheckCircle2 className="w-4 h-4 text-[var(--workspace-sage)] shrink-0 mt-0.5" aria-hidden="true" />
                 <span>{labFeedback}</span>
               </div>
             )}
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
               {/* 1. Purge OPFS /tmp Scratchpad */}
-              <div className="p-4 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] space-y-2.5">
+              <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5">
                 <div>
-                  <div className="font-semibold text-[var(--barn-ink)]">
+                  <div className="font-semibold text-[var(--workspace-ink)]">
                     1. Purge OPFS /tmp Scratchpad
                   </div>
-                  <p className="text-[11px] text-[var(--barn-muted)] mt-0.5">
+                  <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
                     Reclaims abandoned ZIP/PDF temporary export files without touching vault backups
                     or herd records.
                   </p>
                 </div>
                 {destructiveArmed && (
-                  <div className="space-y-2 pt-2 border-t border-[var(--barn-border)]">
-                    <div className="text-[11px] text-[var(--barn-muted)]">
+                  <div className="space-y-2 pt-2 border-t border-[var(--workspace-border)]">
+                    <div className="text-[11px] text-[var(--workspace-muted)]">
                       Type{' '}
-                      <span className="font-mono font-bold text-[var(--barn-ink)]">
+                      <span className="font-mono font-bold text-[var(--workspace-ink)]">
                         {DESTRUCTIVE_CONFIRM_PHRASES.purge_opfs_tmp}
                       </span>{' '}
                       to execute:
@@ -2888,7 +2898,7 @@ export function DevelopmentScreen({
                         value={tmpPurgePhrase}
                         onChange={(e) => setTmpPurgePhrase(e.target.value)}
                         placeholder={DESTRUCTIVE_CONFIRM_PHRASES.purge_opfs_tmp}
-                        className="flex-1 min-w-[130px] min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] font-mono text-xs uppercase"
+                        className="flex-1 min-w-[130px] min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-xs uppercase"
                       />
                       <button
                         type="button"
@@ -2897,7 +2907,7 @@ export function DevelopmentScreen({
                           !isDestructiveActionConfirmationValid('purge_opfs_tmp', tmpPurgePhrase)
                         }
                         onClick={() => void handlePurgeTmpAction()}
-                        className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--barn-terracotta)] text-white font-semibold disabled:opacity-40 inline-flex items-center gap-1"
+                        className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-terracotta)] text-white font-semibold disabled:opacity-40 inline-flex items-center gap-1"
                       >
                         <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                         Purge /tmp
@@ -2908,21 +2918,21 @@ export function DevelopmentScreen({
               </div>
 
               {/* 2. Reset Delta Sync Outbox & Reminders */}
-              <div className="p-4 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] space-y-2.5">
+              <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5">
                 <div>
-                  <div className="font-semibold text-[var(--barn-ink)]">
+                  <div className="font-semibold text-[var(--workspace-ink)]">
                     2. Reset Delta Sync Outbox &amp; Conflict Queue
                   </div>
-                  <p className="text-[11px] text-[var(--barn-muted)] mt-0.5">
+                  <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
                     Clears pending peer delta operations and reminder snoozes while preserving
                     every animal record.
                   </p>
                 </div>
                 {destructiveArmed && (
-                  <div className="space-y-2 pt-2 border-t border-[var(--barn-border)]">
-                    <div className="text-[11px] text-[var(--barn-muted)]">
+                  <div className="space-y-2 pt-2 border-t border-[var(--workspace-border)]">
+                    <div className="text-[11px] text-[var(--workspace-muted)]">
                       Type{' '}
-                      <span className="font-mono font-bold text-[var(--barn-ink)]">
+                      <span className="font-mono font-bold text-[var(--workspace-ink)]">
                         {DESTRUCTIVE_CONFIRM_PHRASES.clear_sync_outbox}
                       </span>{' '}
                       to execute:
@@ -2933,7 +2943,7 @@ export function DevelopmentScreen({
                         value={syncResetPhrase}
                         onChange={(e) => setSyncResetPhrase(e.target.value)}
                         placeholder={DESTRUCTIVE_CONFIRM_PHRASES.clear_sync_outbox}
-                        className="flex-1 min-w-[130px] min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] font-mono text-xs uppercase"
+                        className="flex-1 min-w-[130px] min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-xs uppercase"
                       />
                       <button
                         type="button"
@@ -2942,7 +2952,7 @@ export function DevelopmentScreen({
                           !isDestructiveActionConfirmationValid('clear_sync_outbox', syncResetPhrase)
                         }
                         onClick={() => void handleClearSyncOutboxAction()}
-                        className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--barn-terracotta)] text-white font-semibold disabled:opacity-40 inline-flex items-center gap-1"
+                        className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-terracotta)] text-white font-semibold disabled:opacity-40 inline-flex items-center gap-1"
                       >
                         <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                         Reset Sync Outbox
@@ -2953,21 +2963,21 @@ export function DevelopmentScreen({
               </div>
 
               {/* 3. Wipe All Barn Records (Keep Species Settings) */}
-              <div className="p-4 rounded-xl bg-[var(--barn-terracotta-tint)] border border-[var(--barn-danger)] space-y-2.5">
+              <div className="p-4 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-danger)] space-y-2.5">
                 <div>
-                  <div className="font-semibold text-[var(--barn-danger)]">
+                  <div className="font-semibold text-[var(--workspace-danger)]">
                     3. Clear All Barn Records (Keep Species Setup)
                   </div>
-                  <p className="text-[11px] text-[var(--barn-muted)] mt-0.5">
+                  <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
                     Deletes all animals, photos, breedings, tasks, logs, and shows while preserving
                     species profiles.
                   </p>
                 </div>
                 {destructiveArmed && (
-                  <div className="space-y-2 pt-2 border-t border-[var(--barn-border)]">
-                    <div className="text-[11px] text-[var(--barn-muted)]">
+                  <div className="space-y-2 pt-2 border-t border-[var(--workspace-border)]">
+                    <div className="text-[11px] text-[var(--workspace-muted)]">
                       Type{' '}
-                      <span className="font-mono font-bold text-[var(--barn-ink)]">
+                      <span className="font-mono font-bold text-[var(--workspace-ink)]">
                         {DESTRUCTIVE_CONFIRM_PHRASES.wipe_all_animals}
                       </span>{' '}
                       to wipe:
@@ -2978,7 +2988,7 @@ export function DevelopmentScreen({
                         value={wipePhrase}
                         onChange={(e) => setWipePhrase(e.target.value)}
                         placeholder={DESTRUCTIVE_CONFIRM_PHRASES.wipe_all_animals}
-                        className="flex-1 min-w-[130px] min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-danger)] font-mono text-xs uppercase"
+                        className="flex-1 min-w-[130px] min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-danger)] font-mono text-xs uppercase"
                       />
                       <button
                         type="button"
@@ -2987,7 +2997,7 @@ export function DevelopmentScreen({
                           !isDestructiveActionConfirmationValid('wipe_all_animals', wipePhrase)
                         }
                         onClick={() => void handleWipeAllRecordsAction()}
-                        className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--barn-danger)] text-[var(--barn-on-danger)] font-semibold disabled:opacity-40 inline-flex items-center gap-1"
+                        className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] font-semibold disabled:opacity-40 inline-flex items-center gap-1"
                       >
                         <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                         Wipe All Records
@@ -2998,21 +3008,21 @@ export function DevelopmentScreen({
               </div>
 
               {/* 4. Factory Reset App & Restore Default Sample Data */}
-              <div className="p-4 rounded-xl bg-[var(--barn-terracotta-tint)] border border-[var(--barn-danger)] space-y-2.5">
+              <div className="p-4 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-danger)] space-y-2.5">
                 <div>
-                  <div className="font-semibold text-[var(--barn-danger)]">
+                  <div className="font-semibold text-[var(--workspace-danger)]">
                     4. Factory Reset &amp; Reload Default Starter Data
                   </div>
-                  <p className="text-[11px] text-[var(--barn-muted)] mt-0.5">
+                  <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
                     Resets barn settings, custom species, and all user data back to the clean
                     factory sample database.
                   </p>
                 </div>
                 {destructiveArmed && (
-                  <div className="space-y-2 pt-2 border-t border-[var(--barn-border)]">
-                    <div className="text-[11px] text-[var(--barn-muted)]">
+                  <div className="space-y-2 pt-2 border-t border-[var(--workspace-border)]">
+                    <div className="text-[11px] text-[var(--workspace-muted)]">
                       Type{' '}
-                      <span className="font-mono font-bold text-[var(--barn-ink)]">
+                      <span className="font-mono font-bold text-[var(--workspace-ink)]">
                         {DESTRUCTIVE_CONFIRM_PHRASES.factory_restore}
                       </span>{' '}
                       to factory reset:
@@ -3023,7 +3033,7 @@ export function DevelopmentScreen({
                         value={factoryResetPhrase}
                         onChange={(e) => setFactoryResetPhrase(e.target.value)}
                         placeholder={DESTRUCTIVE_CONFIRM_PHRASES.factory_restore}
-                        className="flex-1 min-w-[130px] min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-danger)] font-mono text-xs uppercase"
+                        className="flex-1 min-w-[130px] min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-danger)] font-mono text-xs uppercase"
                       />
                       <button
                         type="button"
@@ -3032,7 +3042,7 @@ export function DevelopmentScreen({
                           !isDestructiveActionConfirmationValid('factory_restore', factoryResetPhrase)
                         }
                         onClick={() => void handleFactoryRestoreAction()}
-                        className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--barn-danger)] text-[var(--barn-on-danger)] font-semibold disabled:opacity-40 inline-flex items-center gap-1"
+                        className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] font-semibold disabled:opacity-40 inline-flex items-center gap-1"
                       >
                         <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                         Factory Reset App

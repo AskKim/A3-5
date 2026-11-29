@@ -2,15 +2,15 @@ import { strFromU8, unzipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import { buildCompleteBackupZipArchive, parseBackupArchiveInput } from '../backupArchive';
 import {
-  buildBarnBinderFileName,
-  buildDefaultBarnBinderOptions,
+  buildBinderFileName,
+  buildDefaultBinderOptions,
   computeAnimalKinshipSummary,
-  generateSpeciesBarnBinderHtml,
+  generateSpeciesBinderHtml,
   resolveBinderPalette,
-} from '../barnBinder';
+} from '../binder';
 import { makeAnimal, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from './testFixtures';
 
-describe('barnBinder — printable human-readable species binders & automatic ZIP inclusion', () => {
+describe('binder — printable human-readable species binders & automatic ZIP inclusion', () => {
   it('enforces pure white #ffffff paper backgrounds even when Barn is in dark mode with custom Color Picker accents', () => {
     const paletteColor = resolveBinderPalette('color', {
       lightPrimary: '#9E3D22',
@@ -50,15 +50,15 @@ describe('barnBinder — printable human-readable species binders & automatic ZI
       animals: [makeAnimal('r1', { name: 'Copper King', species: 'Rabbit', sex: 'Male' })],
     });
 
-    const html = generateSpeciesBarnBinderHtml(snap, 'Rabbit', { colorMode: 'color' });
+    const html = generateSpeciesBinderHtml(snap, 'Rabbit', { colorMode: 'color' });
     expect(html).toContain('<meta name="color-scheme" content="light only" />');
-    expect(html).toContain('<meta name="barn-preserve-accent-ink" content="true" />');
+    expect(html).toContain('<meta name="workspace-preserve-accent-ink" content="true" />');
     expect(html).toContain('background: #ffffff;');
     expect(html).not.toContain('#0F1611');
     expect(html).not.toContain('#172219');
 
-    const inkHtml = generateSpeciesBarnBinderHtml(snap, 'Rabbit', { colorMode: 'ink_saver' });
-    expect(inkHtml).not.toContain('barn-preserve-accent-ink');
+    const inkHtml = generateSpeciesBinderHtml(snap, 'Rabbit', { colorMode: 'ink_saver' });
+    expect(inkHtml).not.toContain('workspace-preserve-accent-ink');
     expect(inkHtml).toContain('Ink Saver Monochrome');
   });
 
@@ -76,11 +76,11 @@ describe('barnBinder — printable human-readable species binders & automatic ZI
       animals: [makeAnimal('r1', { name: 'Maple Star', species: 'Rabbit', weightGrams: 4500 })],
     });
 
-    const defaults = buildDefaultBarnBinderOptions(snap.settings);
+    const defaults = buildDefaultBinderOptions(snap.settings);
     expect(defaults.generations).toBe(4);
     expect(defaults.includeArchived).toBe(false);
 
-    const html = generateSpeciesBarnBinderHtml(snap, 'Rabbit', defaults);
+    const html = generateSpeciesBinderHtml(snap, 'Rabbit', defaults);
     expect(html).toContain('Cedar Ridge Barn');
     expect(html).toContain('Breeder B.');
     expect(html).toContain('Kilograms (kg)');
@@ -89,7 +89,7 @@ describe('barnBinder — printable human-readable species binders & automatic ZI
     expect(html).toContain('4 Generations (inherited default)');
     expect(html).toContain('Breeder Truthfulness Acknowledgment &amp; Herd Transfer Certification');
 
-    expect(buildBarnBinderFileName('Cedar Ridge Barn', 'Rabbit', '2026-11-16')).toBe(
+    expect(buildBinderFileName('Cedar Ridge Barn', 'Rabbit', '2026-11-16')).toBe(
       'cedar-ridge-barn-rabbit-binder-2026-11-16.htm'
     );
   });
@@ -287,7 +287,7 @@ describe('barnBinder — printable human-readable species binders & automatic ZI
     expect(kinship.noteworthyRelatives.some((n) => n.animal.id === 'k2')).toBe(true);
 
     // Active-only default omits archived animals as top-level dossiers while keeping kinship references
-    const activeOnlyHtml = generateSpeciesBarnBinderHtml(snap, 'Rabbit', {
+    const activeOnlyHtml = generateSpeciesBinderHtml(snap, 'Rabbit', {
       includeArchived: false,
     });
     expect(activeOnlyHtml).toContain('Active &amp; Current Breeding Stock Only');
@@ -306,7 +306,7 @@ describe('barnBinder — printable human-readable species binders & automatic ZI
     expect(activeOnlyHtml).toContain('GC-7711');
 
     // Full archive toggle promotes deceased/sold animals to full standalone dossiers
-    const fullArchiveHtml = generateSpeciesBarnBinderHtml(snap, 'Rabbit', {
+    const fullArchiveHtml = generateSpeciesBinderHtml(snap, 'Rabbit', {
       includeArchived: true,
     });
     expect(fullArchiveHtml).toContain('Complete Species Archive (Active + Archived / Sold / Deceased)');
@@ -315,7 +315,7 @@ describe('barnBinder — printable human-readable species binders & automatic ZI
     expect(fullArchiveHtml).toContain('Crimson Flash');
   });
 
-  it('automatically embeds complete Barn Binder .HTM files inside both Mass and Species .ZIP backups with zero breaking effect on restore', () => {
+  it('automatically embeds complete Binder .HTM files inside both Mass and Species .ZIP backups with zero breaking effect on restore', () => {
     const snap = makeEmptySnapshot({
       speciesProfiles: [makeSpeciesProfile('Rabbit'), makeSpeciesProfile('Sheep')],
       animals: [
@@ -344,7 +344,7 @@ describe('barnBinder — printable human-readable species binders & automatic ZI
     // Mass ZIP restores cleanly without binder HTML causing issues
     const restoredMass = parseBackupArchiveInput(
       massZip.bytes,
-      'community-pedigree-archive.zip',
+      'free-pedigree-archive.zip',
       snap.settings
     );
     expect(restoredMass.kind).toBe('full_snapshot');
@@ -451,7 +451,7 @@ describe('barnBinder — printable human-readable species binders & automatic ZI
       ],
     });
 
-    const html = generateSpeciesBarnBinderHtml(snap, 'Rabbit', {
+    const html = generateSpeciesBinderHtml(snap, 'Rabbit', {
       includePhotos: true,
     });
     expect(html).not.toContain('data:image/svg+xml');

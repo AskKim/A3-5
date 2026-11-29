@@ -7,7 +7,7 @@
  * reorder), the chore list/gantt switch and its lazy Gantt boundary, the chore form and row actions,
  * and the breeding checkoff shortcuts (palpation result buttons and the inline birth tray).
  *
- * The BarnSchedulerGantt child is stubbed: it has its own suites, and the boundary this file is
+ * The SchedulerGantt child is stubbed: it has its own suites, and the boundary this file is
  * responsible for is that the lazy module resolves inside the errors/lazy wrappers with the hub's
  * task list handed to it. Everything else is the real component against the predefined sample barn
  * with only the tasks, breedings and settings this file needs swapped in.
@@ -26,8 +26,8 @@ import type {
 import { todayDateIso } from '../../domain/models';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 
-vi.mock('../BarnSchedulerGantt', () => ({
-  BarnSchedulerGantt: ({
+vi.mock('../SchedulerGantt', () => ({
+  SchedulerGantt: ({
     speciesProfile,
     tasks,
   }: {
@@ -343,12 +343,12 @@ describe('SpeciesDashboardScreen chore list', () => {
   it('toggles, filters, exports and deletes chores from the list rows', async () => {
     const handlers = renderHub();
 
-    const palpationRow = document.getElementById(`barn-task-${palpationTask.id}`);
+    const palpationRow = document.getElementById(`pedigree-task-${palpationTask.id}`);
     if (!palpationRow) throw new Error('palpation row missing');
     expect(palpationRow.textContent).toContain('High priority');
     expect(palpationRow.textContent).toContain('Due ');
 
-    const overdueRow = document.getElementById(`barn-task-${overdueTask.id}`);
+    const overdueRow = document.getElementById(`pedigree-task-${overdueTask.id}`);
     if (!overdueRow) throw new Error('overdue row missing');
     expect(overdueRow.textContent).toContain('Overdue:');
 
@@ -363,10 +363,10 @@ describe('SpeciesDashboardScreen chore list', () => {
     expect(handlers.onCopyTaskAppLink).toHaveBeenCalledWith(palpationTask);
 
     fireEvent.click(screen.getByRole('button', { name: /^Done \(/ }));
-    expect(document.getElementById(`barn-task-${doneTask.id}`)).toBeTruthy();
-    expect(document.getElementById(`barn-task-${overdueTask.id}`)).toBeNull();
+    expect(document.getElementById(`pedigree-task-${doneTask.id}`)).toBeTruthy();
+    expect(document.getElementById(`pedigree-task-${overdueTask.id}`)).toBeNull();
 
-    const doneRow = document.getElementById(`barn-task-${doneTask.id}`);
+    const doneRow = document.getElementById(`pedigree-task-${doneTask.id}`);
     if (!doneRow) throw new Error('done row missing');
     fireEvent.click(within(doneRow).getByRole('button', { name: /^Mark / }));
     await waitFor(() => expect(handlers.onToggleTask).toHaveBeenCalledWith(doneTask));
@@ -407,7 +407,7 @@ describe('SpeciesDashboardScreen chore list', () => {
     const handlers = renderHub({ highlightedTaskId: doneTask.id });
 
     const doneRow = await waitFor(() => {
-      const row = document.getElementById(`barn-task-${doneTask.id}`);
+      const row = document.getElementById(`pedigree-task-${doneTask.id}`);
       if (!row) throw new Error('highlighted row missing');
       return row;
     });
@@ -422,7 +422,7 @@ describe('SpeciesDashboardScreen breeding chore shortcuts', () => {
   it('records palpation outcomes straight from the chore row', async () => {
     const handlers = renderHub();
 
-    const palpationRow = document.getElementById(`barn-task-${palpationTask.id}`);
+    const palpationRow = document.getElementById(`pedigree-task-${palpationTask.id}`);
     if (!palpationRow) throw new Error('palpation row missing');
 
     fireEvent.click(within(palpationRow).getByRole('button', { name: 'Palpated +' }));
@@ -443,7 +443,7 @@ describe('SpeciesDashboardScreen breeding chore shortcuts', () => {
   it('opens the inline birth tray and submits the litter counts', async () => {
     const handlers = renderHub();
 
-    const birthRow = document.getElementById(`barn-task-${birthCheckTask.id}`);
+    const birthRow = document.getElementById(`pedigree-task-${birthCheckTask.id}`);
     if (!birthRow) throw new Error('birth-check row missing');
 
     const trayButton = within(birthRow).getByRole('button', {
@@ -479,7 +479,7 @@ describe('SpeciesDashboardScreen breeding chore shortcuts', () => {
   it('closes the birth tray without recording when cancelled', () => {
     const handlers = renderHub();
 
-    const birthRow = document.getElementById(`barn-task-${birthCheckTask.id}`);
+    const birthRow = document.getElementById(`pedigree-task-${birthCheckTask.id}`);
     if (!birthRow) throw new Error('birth-check row missing');
 
     fireEvent.click(within(birthRow).getByRole('button', { name: `Record ${species.birthEventLabel}` }));

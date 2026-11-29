@@ -14,7 +14,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const HOOK_SOURCE = path.resolve(import.meta.dirname, '..', 'useBarnStore.ts');
-const SNAPSHOT = path.resolve(import.meta.dirname, 'barnStoreContract.keys.json');
+const SNAPSHOT = path.resolve(import.meta.dirname, 'storeContract.keys.json');
 
 /** Guards against a parser regression silently "passing" by finding almost nothing. */
 const MIN_EXPECTED_KEYS = 150;
@@ -67,7 +67,7 @@ describe('useBarnStore public surface', () => {
     const removed = snapshot.filter((key) => !returned.has(key)).sort();
     expect(
       { added, removed },
-      'Update barnStoreContract.keys.json in the same commit as the store change: "removed" means a consumer will break.'
+      'Update storeContract.keys.json in the same commit as the store change: "removed" means a consumer will break.'
     ).toEqual({ added: [], removed: [] });
   });
 });

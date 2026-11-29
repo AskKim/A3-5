@@ -2,8 +2,8 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Project Name: Community Pedigree Project
- * App Name: Community Pedigree
+ * Project Name: The Free Pedigree Project
+ * App Name: The Free Pedigree Project
  * Package Name: Pedigree
  *
  * Root Cross-Platform PWA Shell.
@@ -84,9 +84,9 @@ const HerdScreen = lazyNamedRoute<
   ComponentProps<typeof import('./components/HerdScreen')['HerdScreen']>
 >(() => import('./components/HerdScreen'), 'HerdScreen', 'Herd Registry');
 
-const BarnBenchScreen = lazyNamedRoute<
-  ComponentProps<typeof import('./components/BarnBenchScreen')['BarnBenchScreen']>
->(() => import('./components/BarnBenchScreen'), 'BarnBenchScreen', 'Barn Bench');
+const BenchScreen = lazyNamedRoute<
+  ComponentProps<typeof import('./components/BenchScreen')['BenchScreen']>
+>(() => import('./components/BenchScreen'), 'BenchScreen', 'Barn Bench');
 
 const BreedingScreen = lazyNamedRoute<
   ComponentProps<typeof import('./components/BreedingScreen')['BreedingScreen']>
@@ -116,9 +116,9 @@ const SpeciesMemoScreen = lazyNamedRoute<
   ComponentProps<typeof import('./components/SpeciesMemoScreen')['SpeciesMemoScreen']>
 >(() => import('./components/SpeciesMemoScreen'), 'SpeciesMemoScreen', 'Species Memo');
 
-const BarnJournalScreen = lazyNamedRoute<
-  ComponentProps<typeof import('./components/BarnJournalScreen')['BarnJournalScreen']>
->(() => import('./components/BarnJournalScreen'), 'BarnJournalScreen', 'Personal Journal');
+const JournalScreen = lazyNamedRoute<
+  ComponentProps<typeof import('./components/JournalScreen')['JournalScreen']>
+>(() => import('./components/JournalScreen'), 'JournalScreen', 'Personal Journal');
 
 const JudgeNotebookScreen = lazyNamedRoute<
   ComponentProps<typeof import('./components/JudgeNotebookScreen')['JudgeNotebookScreen']>
@@ -554,11 +554,11 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
 
   if (store.isLoading) {
     return (
-      <main className="min-h-screen bg-[var(--barn-canvas)] text-[var(--barn-ink)] flex items-center justify-center p-6">
-        <div className="max-w-md w-full bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-6 space-y-3">
-          <div className="h-5 w-44 rounded bg-[var(--barn-subtle)]" />
-          <div className="h-4 w-64 rounded bg-[var(--barn-subtle)]" />
-          <p className="text-xs text-[var(--barn-muted)] pt-1">
+      <main className="min-h-screen bg-[var(--workspace-canvas)] text-[var(--workspace-ink)] flex items-center justify-center p-6">
+        <div className="max-w-md w-full bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-6 space-y-3">
+          <div className="h-5 w-44 rounded bg-[var(--workspace-subtle)]" />
+          <div className="h-4 w-64 rounded bg-[var(--workspace-subtle)]" />
+          <p className="text-xs text-[var(--workspace-muted)] pt-1">
             Opening local offline database...
           </p>
         </div>
@@ -568,12 +568,12 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
 
   if (!store.snapshot || !store.activeSpeciesData) {
     return (
-      <main className="min-h-screen bg-[var(--barn-canvas)] text-[var(--barn-ink)] flex items-center justify-center p-6">
-        <div className="max-w-md w-full bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-6 space-y-4">
+      <main className="min-h-screen bg-[var(--workspace-canvas)] text-[var(--workspace-ink)] flex items-center justify-center p-6">
+        <div className="max-w-md w-full bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-6 space-y-4">
           <h1 className="font-display text-lg font-semibold">
             Local Database Recovery Needed
           </h1>
-          <p className="text-xs text-[var(--barn-muted)]">
+          <p className="text-xs text-[var(--workspace-muted)]">
             {store.errorMessage ||
               'The local offline database did not finish loading. You can reconnect or purge stale browser caches safely.'}
           </p>
@@ -583,7 +583,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               disabled={reconnectDbLock.isSubmitting}
               aria-busy={reconnectDbLock.isSubmitting}
               onClick={() => void reconnectDbLock.runLocked(() => store.resetDatabaseConnection())}
-              className="min-h-[40px] px-4 py-2 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold disabled:opacity-60"
+              className="min-h-[40px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60"
             >
               {reconnectDbLock.isSubmitting ? 'Reconnecting...' : 'Reconnect Database'}
             </button>
@@ -593,7 +593,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 markCleanSessionExit();
                 window.location.reload();
               }}
-              className="min-h-[40px] px-4 py-2 rounded-xl border border-[var(--barn-border)] text-xs font-medium"
+              className="min-h-[40px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium"
             >
               Reload App
             </button>
@@ -641,16 +641,16 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
 
   return (
     <PlatformBridgeProvider bridge={activeBridge}>
-    <div className="min-h-screen overflow-x-clip bg-[var(--barn-canvas)] text-[var(--barn-ink)] flex flex-col pb-16 md:pb-8">
+    <div className="min-h-screen overflow-x-clip bg-[var(--workspace-canvas)] text-[var(--workspace-ink)] flex flex-col pb-16 md:pb-8">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:rounded-xl focus:bg-[var(--barn-sage)] focus:text-[var(--barn-on-sage)] focus:text-xs focus:font-semibold"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:rounded-xl focus:bg-[var(--workspace-sage)] focus:text-[var(--workspace-on-sage)] focus:text-xs focus:font-semibold"
       >
         Skip to main content
       </a>
 
       {/* 3-Zone Top Navigation Bar */}
-      <header className="sticky top-0 z-30 h-14 w-full bg-[var(--barn-surface)]/95 backdrop-blur-md border-b border-[var(--barn-border)] px-3 sm:px-6 flex items-center justify-between gap-2 md:gap-3 lg:gap-6 overflow-x-clip">
+      <header className="sticky top-0 z-30 h-14 w-full bg-[var(--workspace-surface)]/95 backdrop-blur-md border-b border-[var(--workspace-border)] px-3 sm:px-6 flex items-center justify-between gap-2 md:gap-3 lg:gap-6 overflow-x-clip">
         {/* Zone 1: Single-line Brand Wordmark */}
         <button
           type="button"
@@ -677,8 +677,8 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 title={item.shortcut ? `${item.label} (Shortcut: ${item.shortcut.toUpperCase()})` : item.label}
                 className={`py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 ${
                   active
-                    ? 'border-[var(--barn-sage)] text-[var(--barn-ink)] font-semibold'
-                    : 'border-transparent text-[var(--barn-muted)] hover:text-[var(--barn-ink)]'
+                    ? 'border-[var(--workspace-sage)] text-[var(--workspace-ink)] font-semibold'
+                    : 'border-transparent text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
                 }`}
               >
                 {item.label}
@@ -700,7 +700,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                   ? 'Network probe could not reach origin — click to probe in Development'
                   : 'Operating in offline barn mode — click to inspect connectivity'
               }
-              className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-[var(--barn-sage)] px-2.5 py-1 rounded-lg bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)] hover:opacity-90"
+              className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-[var(--workspace-sage)] px-2.5 py-1 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] hover:opacity-90"
             >
               <WifiOff className="w-3.5 h-3.5" aria-hidden="true" />
               {connectivity.reason === 'manual_offline'
@@ -719,7 +719,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             }}
             title="Reload app preview (stays in full screen)"
             aria-label="Reload app preview"
-            className="min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] rounded-xl border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] flex items-center justify-center transition-colors text-[var(--barn-muted)] hover:text-[var(--barn-ink)]"
+            className="min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center transition-colors text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
           >
             <RefreshCw className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -742,12 +742,12 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 ? 'Switch to Light mode'
                 : 'Switch to Dark mode'
             }
-            className="min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] rounded-xl border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] flex items-center justify-center transition-colors"
+            className="min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center transition-colors"
           >
             {snapshot.settings.themeMode === 'dark' ? (
-              <Sun className="w-4 h-4 text-[var(--barn-terracotta)]" aria-hidden="true" />
+              <Sun className="w-4 h-4 text-[var(--workspace-terracotta)]" aria-hidden="true" />
             ) : (
-              <Moon className="w-4 h-4 text-[var(--barn-ink)]" aria-hidden="true" />
+              <Moon className="w-4 h-4 text-[var(--workspace-ink)]" aria-hidden="true" />
             )}
           </button>
 
@@ -756,7 +756,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             onClick={() => setShowHelpDocs(true)}
             title="Documentation & Species Guides"
             aria-label="Open documentation and species guides"
-            className="min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] rounded-xl border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] flex items-center justify-center transition-colors text-[var(--barn-muted)] hover:text-[var(--barn-ink)]"
+            className="min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center transition-colors text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
           >
             <BookOpen className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -767,7 +767,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             title="Keyboard shortcuts help (?)"
             aria-label="Keyboard shortcuts help"
             aria-keyshortcuts="?"
-            className="hidden sm:inline-flex min-h-[36px] min-w-[36px] sm:min-h-[38px] sm:min-w-[38px] rounded-xl border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] items-center justify-center transition-colors text-[var(--barn-muted)] hover:text-[var(--barn-ink)]"
+            className="hidden sm:inline-flex min-h-[36px] min-w-[36px] sm:min-h-[38px] sm:min-w-[38px] rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] items-center justify-center transition-colors text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
           >
             <HelpCircle className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -788,8 +788,8 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             }
             className={`md:hidden min-h-[44px] min-w-[44px] px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 ${
               route === 'importExport'
-                ? 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)]'
-                : 'border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)]'
+                ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
+                : 'border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]'
             }`}
           >
             <ArrowLeftRight className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -811,8 +811,8 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             }
             className={`min-h-[44px] sm:min-h-[38px] px-2.5 sm:px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 ${
               route === 'settings'
-                ? 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)]'
-                : 'border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)]'
+                ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
+                : 'border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]'
             }`}
           >
             <Settings className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -832,9 +832,9 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
       >
         {/* Offline Barn Mode Banner on Mobile */}
         {!isOnline && (
-          <div className="sm:hidden bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)] rounded-xl px-3.5 py-2 text-xs font-medium flex items-center justify-between gap-2">
+          <div className="sm:hidden bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-xl px-3.5 py-2 text-xs font-medium flex items-center justify-between gap-2">
             <span className="flex items-center gap-2 min-w-0">
-              <WifiOff className="w-4 h-4 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+              <WifiOff className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
               <span className="truncate">
                 {connectivity.reason === 'manual_offline'
                   ? 'Manual App Offline Mode — network actions held locally.'
@@ -852,16 +852,16 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
           !pwaUpdate.gateDecision.canProceedWithDirectSwSwap && (
             <div
               role="alert"
-              className="bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] text-[var(--barn-ink)] rounded-xl px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2.5"
+              className="bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[var(--workspace-ink)] rounded-xl px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2.5"
             >
               <div className="flex items-start gap-2 min-w-0 flex-1">
                 <AlertTriangle
-                  className="w-4 h-4 text-[var(--barn-terracotta)] shrink-0 mt-0.5"
+                  className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
                   aria-hidden="true"
                 />
                 <div className="min-w-0 space-y-0.5">
                   <div className="font-semibold">{pwaUpdate.gateDecision.headline}</div>
-                  <div className="text-[11px] text-[var(--barn-muted)]">
+                  <div className="text-[11px] text-[var(--workspace-muted)]">
                     {pwaUpdate.gateDecision.detail}
                   </div>
                 </div>
@@ -871,7 +871,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                   <button
                     type="button"
                     onClick={() => void store.createAndVerifyPreUpgradeBackup()}
-                    className="min-h-[34px] max-w-full px-3 py-1 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-[11px] font-semibold"
+                    className="min-h-[34px] max-w-full px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold"
                   >
                     Verify &amp; Download Safety Backup
                   </button>
@@ -880,7 +880,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                   <button
                     type="button"
                     onClick={() => setRoute('settings')}
-                    className="min-h-[34px] max-w-full px-3 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-[11px] font-semibold"
+                    className="min-h-[34px] max-w-full px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold"
                   >
                     Manage Updates in Settings
                   </button>
@@ -897,12 +897,12 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             <div
               role="status"
               aria-live="polite"
-              className="bg-[var(--barn-surface)] border border-[var(--barn-border)] text-[var(--barn-ink)] rounded-xl px-4 py-2 text-xs flex flex-wrap items-center justify-between gap-2"
+              className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[var(--workspace-ink)] rounded-xl px-4 py-2 text-xs flex flex-wrap items-center justify-between gap-2"
             >
-              <span className="flex items-center gap-2 text-[var(--barn-muted)]">
-                <RefreshCw className="w-3.5 h-3.5 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+              <span className="flex items-center gap-2 text-[var(--workspace-muted)]">
+                <RefreshCw className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
                 <span>
-                  <strong className="text-[var(--barn-ink)]">App Update Available</strong> (passive notify mode).
+                  <strong className="text-[var(--workspace-ink)]">App Update Available</strong> (passive notify mode).
                 </span>
               </span>
               <div className="flex flex-wrap items-center gap-2 max-w-full">
@@ -910,7 +910,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                   <button
                     type="button"
                     onClick={() => setRoute('settings')}
-                    className="min-h-[30px] max-w-full px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] text-[11px] font-semibold hover:bg-[var(--barn-subtle)]"
+                    className="min-h-[30px] max-w-full px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)]"
                   >
                     Review in Settings
                   </button>
@@ -928,16 +928,16 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             <div
               role="status"
               aria-live="polite"
-              className="bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)] text-[var(--barn-ink)] rounded-xl px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2.5"
+              className="bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-[var(--workspace-ink)] rounded-xl px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2.5"
             >
               <div className="flex items-start gap-2 min-w-0 flex-1">
-                <RefreshCw className="w-4 h-4 text-[var(--barn-sage)] shrink-0 mt-0.5" aria-hidden="true" />
+                <RefreshCw className="w-4 h-4 text-[var(--workspace-sage)] shrink-0 mt-0.5" aria-hidden="true" />
                 <div className="min-w-0 space-y-0.5">
                   <div className="font-semibold">App Update Ready Offline</div>
-                  <div className="text-[11px] text-[var(--barn-muted)]">
+                  <div className="text-[11px] text-[var(--workspace-muted)]">
                     {hasOpenModal
                       ? 'Update deferred while a dialog or editor is open. Save and close your open window before applying so unsaved edits are protected.'
-                      : 'A newer cached version of Community Pedigree is ready. Apply now to reload cleanly across open tabs.'}
+                      : 'A newer cached version of The Free Pedigree Project is ready. Apply now to reload cleanly across open tabs.'}
                   </div>
                 </div>
               </div>
@@ -951,7 +951,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                       ? 'Close the active editor dialog first to protect unsaved changes'
                       : 'Activate waiting update and reload cleanly'
                   }
-                  className="min-h-[44px] sm:min-h-[32px] max-w-full px-3 py-1 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-[11px] font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="min-h-[44px] sm:min-h-[32px] max-w-full px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {pwaUpdate.applying
                     ? 'Applying Update...'
@@ -972,18 +972,18 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
 
         {/* Home Screen Install & Storage Eviction Defense Prompt */}
         {showInstallReminder && (
-          <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-xl px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[var(--barn-muted)]">
+          <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-xl px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[var(--workspace-muted)]">
               {isIos ? (
                 <>
-                  <strong className="text-[var(--barn-ink)]">Protect Local Herd Data:</strong> Tap{' '}
+                  <strong className="text-[var(--workspace-ink)]">Protect Local Herd Data:</strong> Tap{' '}
                   <strong>Share</strong> &rarr; <strong>Add to Home Screen</strong> on iOS Safari so
                   your offline barn database stays immune to 7-day tab cleanup.
                 </>
               ) : (
                 <>
-                  <strong className="text-[var(--barn-ink)]">Install Offline Barn PWA:</strong>{' '}
-                  Add Community Pedigree to your Home Screen / Desktop for airplane-mode access and
+                  <strong className="text-[var(--workspace-ink)]">Install Offline Barn PWA:</strong>{' '}
+                  Add The Free Pedigree Project to your Home Screen / Desktop for airplane-mode access and
                   elevated storage lock.
                 </>
               )}
@@ -993,7 +993,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 <button
                   type="button"
                   onClick={() => void promptInstall()}
-                  className="min-h-[44px] sm:min-h-[32px] max-w-full px-3 py-1 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-[11px] font-semibold"
+                  className="min-h-[44px] sm:min-h-[32px] max-w-full px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold"
                 >
                   Install App
                 </button>
@@ -1001,7 +1001,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               <button
                 type="button"
                 onClick={() => setDismissedInstallBanner(true)}
-                className="min-h-[44px] sm:min-h-[32px] px-2 text-[11px] text-[var(--barn-muted)] underline"
+                className="min-h-[44px] sm:min-h-[32px] px-2 text-[11px] text-[var(--workspace-muted)] underline"
               >
                 Dismiss
               </button>
@@ -1013,16 +1013,16 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         {store.exportCanaryWarning && (
           <div
             role="alert"
-            className="bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] text-[var(--barn-ink)] rounded-xl px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2.5"
+            className="bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[var(--workspace-ink)] rounded-xl px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2.5"
           >
             <div className="flex items-start gap-2 min-w-0 flex-1">
               <AlertTriangle
-                className="w-4 h-4 text-[var(--barn-terracotta)] shrink-0 mt-0.5"
+                className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
                 aria-hidden="true"
               />
               <div className="min-w-0 space-y-0.5">
                 <div className="font-semibold">Backup Canary Integrity Warning</div>
-                <div className="text-[11px] text-[var(--barn-muted)] break-words">
+                <div className="text-[11px] text-[var(--workspace-muted)] break-words">
                   {store.exportCanaryWarning}
                 </div>
               </div>
@@ -1032,7 +1032,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 <button
                   type="button"
                   onClick={() => openImportExportHub('backup')}
-                  className="min-h-[44px] sm:min-h-[32px] max-w-full px-3 py-1 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-[11px] font-semibold"
+                  className="min-h-[44px] sm:min-h-[32px] max-w-full px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold"
                 >
                   Open Backups
                 </button>
@@ -1053,11 +1053,11 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
           !store.cloudSyncState.circuitBreaker.warningDismissedAtIso && (
           <div
             role="alert"
-            className="bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] text-[var(--barn-ink)] rounded-xl px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-3"
+            className="bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[var(--workspace-ink)] rounded-xl px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-3"
           >
             <div className="flex items-start gap-2 min-w-0 flex-1">
               <ShieldAlert
-                className="w-4 h-4 text-[var(--barn-terracotta)] shrink-0 mt-0.5"
+                className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
                 aria-hidden="true"
               />
               <div className="min-w-0 space-y-0.5">
@@ -1065,7 +1065,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                   Optional Cloud Sync Paused (HTTP{' '}
                   {store.cloudSyncState.circuitBreaker.statusCode ?? '403/507'} Quota)
                 </div>
-                <div className="text-[11px] text-[var(--barn-muted)] break-words">
+                <div className="text-[11px] text-[var(--workspace-muted)] break-words">
                   {store.cloudSyncState.circuitBreaker.reason ||
                     'Cloud app-folder storage or rate quota ceiling was reached.'}{' '}
                   Local IndexedDB saves continue uninterrupted.
@@ -1080,7 +1080,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 <button
                   type="button"
                   onClick={() => openImportExportHub('sync')}
-                  className="min-h-[44px] sm:min-h-[32px] max-w-full px-3 py-1 rounded-lg bg-[var(--barn-terracotta)] text-white text-[11px] font-semibold"
+                  className="min-h-[44px] sm:min-h-[32px] max-w-full px-3 py-1 rounded-lg bg-[var(--workspace-terracotta)] text-white text-[11px] font-semibold"
                 >
                   Review Cloud Sync
                 </button>
@@ -1102,11 +1102,11 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
           route !== 'importExport' && (
           <div
             role="status"
-            className="w-full bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] text-[var(--barn-ink)] rounded-xl px-4 py-3 text-xs flex flex-col md:flex-row md:items-center md:justify-between gap-3"
+            className="w-full bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[var(--workspace-ink)] rounded-xl px-4 py-3 text-xs flex flex-col md:flex-row md:items-center md:justify-between gap-3"
           >
             <div className="w-full md:w-auto md:min-w-0 md:flex-1 space-y-1">
               <div className="font-semibold leading-snug">{store.backupStatus.headline}</div>
-              <div className="text-[11px] leading-relaxed text-[var(--barn-muted)]">
+              <div className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
                 {store.backupStatus.detail}
               </div>
             </div>
@@ -1121,7 +1121,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                       store.saveManualOpfsVaultBackup('Banner 1-click save')
                     )
                   }
-                  className="min-h-[44px] sm:min-h-[32px] px-3 py-1 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-[11px] font-semibold whitespace-nowrap disabled:opacity-60"
+                  className="min-h-[44px] sm:min-h-[32px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold whitespace-nowrap disabled:opacity-60"
                 >
                   {vaultBannerLock.isSubmitting ? 'Saving...' : 'Save to Vault'}
                 </button>
@@ -1131,8 +1131,8 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 onClick={() => openImportExportHub('backup')}
                 className={`min-h-[44px] sm:min-h-[32px] px-3 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap ${
                   store.opfsSupported
-                    ? 'border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)]'
-                    : 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)]'
+                    ? 'border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)]'
+                    : 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
                 }`}
               >
                 Open Backups
@@ -1140,7 +1140,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               <button
                 type="button"
                 onClick={() => void store.snoozeBackupReminder(24)}
-                className="min-h-[44px] sm:min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-[11px] font-medium hover:bg-[var(--barn-subtle)] whitespace-nowrap"
+                className="min-h-[44px] sm:min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
               >
                 Snooze 24h
               </button>
@@ -1152,11 +1152,11 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         {vetDocsReminder.showBanner && (
           <div
             role="status"
-            className="w-full bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] text-[var(--barn-ink)] rounded-xl px-4 py-3 text-xs flex flex-col md:flex-row md:items-center md:justify-between gap-3"
+            className="w-full bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[var(--workspace-ink)] rounded-xl px-4 py-3 text-xs flex flex-col md:flex-row md:items-center md:justify-between gap-3"
           >
             <div className="w-full md:w-auto md:min-w-0 md:flex-1 space-y-1">
               <div className="font-semibold leading-snug">{vetDocsReminder.headline}</div>
-              <div className="text-[11px] leading-relaxed text-[var(--barn-muted)]">
+              <div className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
                 {vetDocsReminder.detail}
               </div>
             </div>
@@ -1168,14 +1168,14 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                     mod.markVetDocsBackedUpNow();
                   });
                 }}
-                className="min-h-[44px] sm:min-h-[32px] px-3 py-1 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-[11px] font-semibold whitespace-nowrap"
+                className="min-h-[44px] sm:min-h-[32px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold whitespace-nowrap"
               >
                 Mark Backed Up Today
               </button>
               <button
                 type="button"
                 onClick={() => setHealthReferenceSection('pdfs')}
-                className="min-h-[44px] sm:min-h-[32px] px-3 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-[11px] font-semibold whitespace-nowrap"
+                className="min-h-[44px] sm:min-h-[32px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold whitespace-nowrap"
               >
                 Open Vet PDF Folder
               </button>
@@ -1186,7 +1186,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                     mod.snoozeVetDocsBackupReminder(7);
                   });
                 }}
-                className="min-h-[44px] sm:min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-[11px] font-medium hover:bg-[var(--barn-subtle)] whitespace-nowrap"
+                className="min-h-[44px] sm:min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
               >
                 Snooze 7d
               </button>
@@ -1198,18 +1198,18 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         {connectivity.clockDriftWarning && !dismissedClockDriftBanner && (
           <div
             role="status"
-            className="bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] text-[var(--barn-ink)] rounded-xl px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2.5"
+            className="bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[var(--workspace-ink)] rounded-xl px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2.5"
           >
             <div className="flex items-start gap-2 min-w-0 flex-1">
               <Clock
-                className="w-4 h-4 text-[var(--barn-terracotta)] shrink-0 mt-0.5"
+                className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
                 aria-hidden="true"
               />
               <div className="min-w-0 space-y-0.5">
                 <div className="font-semibold">
                   Device Clock Appears Off ({formatClockSkewHuman(connectivity.clockSkewMs)})
                 </div>
-                <div className="text-[11px] text-[var(--barn-muted)]">
+                <div className="text-[11px] text-[var(--workspace-muted)]">
                   Multi-worker sync timestamps are automatically compensated so your edits stay in
                   order, though checking your device&apos;s Date &amp; Time settings keeps due-date
                   alerts accurate.
@@ -1233,11 +1233,11 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             deviceCapability.browserCompatibility.isOutdatedBrowser) && (
             <div
               role="status"
-              className="bg-[var(--barn-surface)] border border-[var(--barn-border)] text-[var(--barn-ink)] rounded-xl px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-3"
+              className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[var(--workspace-ink)] rounded-xl px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-3"
             >
               <div className="flex items-start gap-2 min-w-0 flex-1">
                 <AlertTriangle
-                  className="w-4 h-4 text-[var(--barn-terracotta)] shrink-0 mt-0.5"
+                  className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
                   aria-hidden="true"
                 />
                 <div className="space-y-0.5 min-w-0">
@@ -1247,7 +1247,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                       ? 'Compatibility Storage Mode Active (IndexedDB JSON)'
                       : 'Older Browser Compatibility Mode Active'}
                   </div>
-                  <div className="text-[11px] text-[var(--barn-muted)]">
+                  <div className="text-[11px] text-[var(--workspace-muted)]">
                     {deviceCapability.browserCompatibility.wasmFallbackActive ||
                     /json fallback/i.test(store.engineName)
                       ? 'WebAssembly is unavailable or blocked in this browser, so your barn data saves safely in IndexedDB JSON mode instead of SQLite. Use Timestamped Backup (.JSON) for full exports.'
@@ -1260,7 +1260,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                   <button
                     type="button"
                     onClick={() => openImportExportHub('backup')}
-                    className="min-h-[44px] sm:min-h-[32px] max-w-full px-3 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] text-[11px] font-semibold hover:bg-[var(--barn-subtle)]"
+                    className="min-h-[44px] sm:min-h-[32px] max-w-full px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)]"
                   >
                     Open Backups &amp; Compatibility
                   </button>
@@ -1280,11 +1280,11 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         {store.errorMessage && (
           <div
             role="alert"
-            className="bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] text-[var(--barn-ink)] rounded-xl px-4 py-3 text-xs font-medium flex flex-wrap items-center justify-between gap-3"
+            className="bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[var(--workspace-ink)] rounded-xl px-4 py-3 text-xs font-medium flex flex-wrap items-center justify-between gap-3"
           >
             <div className="flex items-start gap-2 min-w-0 flex-1">
               <AlertTriangle
-                className="w-4 h-4 text-[var(--barn-terracotta)] shrink-0 mt-0.5"
+                className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
                 aria-hidden="true"
               />
               <span className="break-words">{store.errorMessage}</span>
@@ -1294,7 +1294,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 <button
                   type="button"
                   onClick={() => openImportExportHub('backup')}
-                  className="min-h-[44px] sm:min-h-[30px] max-w-full px-2.5 py-1 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-[11px] font-semibold"
+                  className="min-h-[44px] sm:min-h-[30px] max-w-full px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold"
                 >
                   Open Recovery &amp; Backups
                 </button>
@@ -1314,7 +1314,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         {store.statusMessage && (
           <div
             role="status"
-            className="bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)] text-[var(--barn-ink)] rounded-xl px-4 py-2.5 text-xs font-medium flex flex-wrap items-center justify-between gap-3"
+            className="bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-[var(--workspace-ink)] rounded-xl px-4 py-2.5 text-xs font-medium flex flex-wrap items-center justify-between gap-3"
           >
             <span className="min-w-0 flex-1 break-words">{store.statusMessage}</span>
             <button
@@ -1331,11 +1331,11 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         {store.importConflictAlert && (
           <div
             role="alert"
-            className="bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] text-[var(--barn-ink)] rounded-xl px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-3"
+            className="bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[var(--workspace-ink)] rounded-xl px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-3"
           >
             <div className="flex items-start gap-2 min-w-0 flex-1">
               <AlertTriangle
-                className="w-4 h-4 text-[var(--barn-terracotta)] shrink-0 mt-0.5"
+                className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
                 aria-hidden="true"
               />
               <div className="space-y-0.5 min-w-0">
@@ -1343,7 +1343,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                   Import Conflict Alert ({store.importConflictAlert.conflictedCount} flagged record
                   {store.importConflictAlert.conflictedCount === 1 ? '' : 's'})
                 </div>
-                <div className="text-[11px] text-[var(--barn-muted)] break-words">
+                <div className="text-[11px] text-[var(--workspace-muted)] break-words">
                   {store.importConflictAlert.message}
                 </div>
               </div>
@@ -1357,7 +1357,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                   store.locateConflictsInHerd(targetSpecies);
                   store.dismissImportConflictAlert();
                 }}
-                className="min-h-[32px] max-w-full px-3 py-1 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-[11px] font-semibold"
+                className="min-h-[32px] max-w-full px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold"
               >
                 Locate Conflicted Animals
               </button>
@@ -1379,11 +1379,11 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
           route !== 'development' &&
           route !== 'prompts' &&
           route !== 'suggestions' && (
-          <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+          <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-3">
               <label
                 htmlFor="active-species-switcher"
-                className="text-xs text-[var(--barn-muted)]"
+                className="text-xs text-[var(--workspace-muted)]"
               >
                 Active Livestock Workspace:
               </label>
@@ -1391,7 +1391,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 id="active-species-switcher"
                 value={activeSpeciesName}
                 onChange={(e) => store.selectSpeciesWorkspace(e.target.value, route)}
-                className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs font-semibold"
+                className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-semibold"
               >
                 {snapshot.speciesProfiles.map((sp) => (
                   <option key={sp.id} value={sp.name}>
@@ -1400,7 +1400,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 ))}
               </select>
 
-              <span className="text-xs text-[var(--barn-muted)] hidden md:inline">
+              <span className="text-xs text-[var(--workspace-muted)] hidden md:inline">
                 {activeSpeciesData.speciesProfile.maleLabel} /{' '}
                 {activeSpeciesData.speciesProfile.femaleLabel} /{' '}
                 {activeSpeciesData.speciesProfile.offspringLabel} ·{' '}
@@ -1411,7 +1411,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             <button
               type="button"
               onClick={() => setRoute('home')}
-              className="text-xs text-[var(--barn-muted)] hover:text-[var(--barn-ink)] underline whitespace-nowrap"
+              className="text-xs text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] underline whitespace-nowrap"
             >
               Switch Species Home
             </button>
@@ -1623,7 +1623,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             onRestoreArchivedHerdBundle={store.restoreArchivedHerdBundle}
             onDownloadArchivedHerdBundle={store.downloadArchivedHerdBundle}
             onDeleteArchivedHerdBundle={store.deleteArchivedHerdBundle}
-            onOpenBarnBench={() => setRoute('bench')}
+            onOpenBench={() => setRoute('bench')}
             onCompareGrowthForAnimals={store.openGrowthCompareForAnimals}
             onUpdateSettings={(patch, options) => {
               void store.updateSettings(patch, options);
@@ -1636,10 +1636,10 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         )}
 
         {route === 'bench' && (
-          <BarnBenchScreen
+          <BenchScreen
             activeData={activeSpeciesData}
             settings={snapshot.settings}
-            onCommitEntry={store.commitBarnBenchEntry}
+            onCommitEntry={store.commitBenchEntry}
             onOpenAnimal={(animalId) => {
               store.setSelectedAnimalId(animalId);
               setRoute('herd');
@@ -1792,7 +1792,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         )}
 
         {route === 'journal' && (
-          <BarnJournalScreen
+          <JournalScreen
             activeData={activeSpeciesData}
             settings={snapshot.settings}
             onBackToHub={() => setRoute('dashboard')}
@@ -2021,27 +2021,27 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
           route !== 'development' &&
           route !== 'prompts' &&
           route !== 'suggestions' && (
-          <footer className="hidden md:flex items-center justify-between gap-4 pt-3 pb-1 border-t border-[var(--barn-border)]/60 text-[11px] text-[var(--barn-muted)]">
+          <footer className="hidden md:flex items-center justify-between gap-4 pt-3 pb-1 border-t border-[var(--workspace-border)]/60 text-[11px] text-[var(--workspace-muted)]">
             <span>
-              Shortcuts: <kbd className="font-mono font-semibold text-[var(--barn-ink)]">H</kbd> Home ·{' '}
-              <kbd className="font-mono font-semibold text-[var(--barn-ink)]">D</kbd> Dashboard ·{' '}
-              <kbd className="font-mono font-semibold text-[var(--barn-ink)]">R</kbd> Herd ·{' '}
-              <kbd className="font-mono font-semibold text-[var(--barn-ink)]">K</kbd> Bench ·{' '}
-              <kbd className="font-mono font-semibold text-[var(--barn-ink)]">B</kbd> Breeding ·{' '}
-              <kbd className="font-mono font-semibold text-[var(--barn-ink)]">P</kbd> Pedigree ·{' '}
-              <kbd className="font-mono font-semibold text-[var(--barn-ink)]">F</kbd> Feed ·{' '}
-              <kbd className="font-mono font-semibold text-[var(--barn-ink)]">C</kbd> CRM ·{' '}
-              <kbd className="font-mono font-semibold text-[var(--barn-ink)]">J</kbd> Journal ·{' '}
-              <kbd className="font-mono font-semibold text-[var(--barn-ink)]">G</kbd> Judge ·{' '}
-              <kbd className="font-mono font-semibold text-[var(--barn-ink)]">O</kbd> Reports ·{' '}
-              <kbd className="font-mono font-semibold text-[var(--barn-ink)]">I</kbd> Import/Export ·{' '}
-              <kbd className="font-mono font-semibold text-[var(--barn-ink)]">S</kbd> Settings
+              Shortcuts: <kbd className="font-mono font-semibold text-[var(--workspace-ink)]">H</kbd> Home ·{' '}
+              <kbd className="font-mono font-semibold text-[var(--workspace-ink)]">D</kbd> Dashboard ·{' '}
+              <kbd className="font-mono font-semibold text-[var(--workspace-ink)]">R</kbd> Herd ·{' '}
+              <kbd className="font-mono font-semibold text-[var(--workspace-ink)]">K</kbd> Bench ·{' '}
+              <kbd className="font-mono font-semibold text-[var(--workspace-ink)]">B</kbd> Breeding ·{' '}
+              <kbd className="font-mono font-semibold text-[var(--workspace-ink)]">P</kbd> Pedigree ·{' '}
+              <kbd className="font-mono font-semibold text-[var(--workspace-ink)]">F</kbd> Feed ·{' '}
+              <kbd className="font-mono font-semibold text-[var(--workspace-ink)]">C</kbd> CRM ·{' '}
+              <kbd className="font-mono font-semibold text-[var(--workspace-ink)]">J</kbd> Journal ·{' '}
+              <kbd className="font-mono font-semibold text-[var(--workspace-ink)]">G</kbd> Judge ·{' '}
+              <kbd className="font-mono font-semibold text-[var(--workspace-ink)]">O</kbd> Reports ·{' '}
+              <kbd className="font-mono font-semibold text-[var(--workspace-ink)]">I</kbd> Import/Export ·{' '}
+              <kbd className="font-mono font-semibold text-[var(--workspace-ink)]">S</kbd> Settings
             </span>
             <div className="flex items-center gap-3 shrink-0">
               <button
                 type="button"
                 onClick={() => setShowHelpDocs(true)}
-                className="inline-flex items-center gap-1 hover:text-[var(--barn-ink)] underline underline-offset-2"
+                className="inline-flex items-center gap-1 hover:text-[var(--workspace-ink)] underline underline-offset-2"
               >
                 <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
                 Docs &amp; Species Guides
@@ -2049,7 +2049,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               <button
                 type="button"
                 onClick={() => setShowShortcutsHelp(true)}
-                className="inline-flex items-center gap-1 hover:text-[var(--barn-ink)] underline underline-offset-2"
+                className="inline-flex items-center gap-1 hover:text-[var(--workspace-ink)] underline underline-offset-2"
               >
                 <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
                 Shortcuts (?)
@@ -2200,13 +2200,13 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
           }}
           className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
         >
-          <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl w-full max-w-lg p-6 space-y-4 focus:outline-none">
+          <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-lg p-6 space-y-4 focus:outline-none">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 id="herd-species-picker-title" className="font-display text-xl font-semibold">
                   Select Livestock Herd
                 </h2>
-                <p className="text-xs text-[var(--barn-muted)] mt-0.5">
+                <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
                   Each species keeps its own separate herd, pedigree tree, and records.
                 </p>
               </div>
@@ -2214,7 +2214,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 type="button"
                 onClick={() => setShowHerdSpeciesPicker(false)}
                 aria-label="Close species picker"
-                className="min-h-[38px] min-w-[38px] rounded-lg hover:bg-[var(--barn-subtle)] flex items-center justify-center"
+                className="min-h-[38px] min-w-[38px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -2229,15 +2229,15 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                     setShowHerdSpeciesPicker(false);
                     store.selectSpeciesWorkspace(sp.name, 'herd');
                   }}
-                  className="min-h-[48px] px-4 py-3 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] hover:border-[var(--barn-sage)] hover:bg-[var(--barn-subtle)] text-left flex items-center justify-between gap-2 transition-colors"
+                  className="min-h-[48px] px-4 py-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] text-left flex items-center justify-between gap-2 transition-colors"
                 >
                   <div>
                     <div className="text-sm font-semibold">{sp.name}</div>
-                    <div className="text-[11px] text-[var(--barn-muted)]">
+                    <div className="text-[11px] text-[var(--workspace-muted)]">
                       {sp.maleLabel}s &amp; {sp.femaleLabel}s
                     </div>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-[var(--barn-sage)] shrink-0" />
+                  <ArrowRight className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" />
                 </button>
               ))}
             </div>
@@ -2258,13 +2258,13 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
           }}
           className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
         >
-          <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl w-full max-w-md p-6 space-y-4 focus:outline-none">
+          <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-md p-6 space-y-4 focus:outline-none">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 id="keyboard-shortcuts-title" className="font-display text-xl font-semibold">
                   Keyboard Shortcuts &amp; Navigation
                 </h2>
-                <p className="text-xs text-[var(--barn-muted)] mt-0.5">
+                <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
                   Single-key navigation works anywhere outside text inputs or open modals.
                 </p>
               </div>
@@ -2272,7 +2272,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 type="button"
                 onClick={() => setShowShortcutsHelp(false)}
                 aria-label="Close keyboard shortcuts help"
-                className="min-h-[38px] min-w-[38px] rounded-lg hover:bg-[var(--barn-subtle)] flex items-center justify-center"
+                className="min-h-[38px] min-w-[38px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -2284,16 +2284,16 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 setShowShortcutsHelp(false);
                 setShowHelpDocs(true);
               }}
-              className="w-full min-h-[38px] px-3 py-2 rounded-xl border border-[var(--barn-sage)]/55 bg-[var(--barn-sage-tint)] hover:opacity-90 text-xs font-semibold text-[var(--barn-ink)] inline-flex items-center justify-between gap-2"
+              className="w-full min-h-[38px] px-3 py-2 rounded-xl border border-[var(--workspace-sage)]/55 bg-[var(--workspace-sage-tint)] hover:opacity-90 text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center justify-between gap-2"
             >
               <span className="inline-flex items-center gap-2">
-                <BookOpen className="w-4 h-4 text-[var(--barn-sage)]" aria-hidden="true" />
+                <BookOpen className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
                 Open Full Documentation &amp; Species Guides
               </span>
-              <ArrowRight className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+              <ArrowRight className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
             </button>
 
-            <div className="divide-y divide-[var(--barn-border)] border border-[var(--barn-border)] rounded-xl text-xs bg-[var(--barn-canvas)]">
+            <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl text-xs bg-[var(--workspace-canvas)]">
               {[
                 { key: 'H', label: 'All Species Home', desc: 'View barn summary & species hub list' },
                 { key: 'D', label: 'Species Dashboard', desc: 'Open active species overview & tasks' },
@@ -2317,10 +2317,10 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                   className="px-3.5 py-2.5 flex items-center justify-between gap-3"
                 >
                   <div className="min-w-0">
-                    <div className="font-semibold text-[var(--barn-ink)]">{item.label}</div>
-                    <div className="text-[11px] text-[var(--barn-muted)]">{item.desc}</div>
+                    <div className="font-semibold text-[var(--workspace-ink)]">{item.label}</div>
+                    <div className="text-[11px] text-[var(--workspace-muted)]">{item.desc}</div>
                   </div>
-                  <kbd className="px-2 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] font-mono text-[11px] font-semibold text-[var(--barn-ink)] shrink-0">
+                  <kbd className="px-2 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-[11px] font-semibold text-[var(--workspace-ink)] shrink-0">
                     {item.key}
                   </kbd>
                 </div>
@@ -2335,9 +2335,9 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-16 md:bottom-5 right-4 z-40 pointer-events-none bg-[var(--barn-surface)] border border-[var(--barn-sage)] text-[var(--barn-ink)] shadow-lg rounded-xl px-3.5 py-2 text-xs font-medium flex items-center gap-2"
+          className="fixed bottom-16 md:bottom-5 right-4 z-40 pointer-events-none bg-[var(--workspace-surface)] border border-[var(--workspace-sage)] text-[var(--workspace-ink)] shadow-lg rounded-xl px-3.5 py-2 text-xs font-medium flex items-center gap-2"
         >
-          <kbd className="px-1.5 py-0.5 rounded bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)]/40 font-mono text-[11px] font-semibold text-[var(--barn-sage)]">
+          <kbd className="px-1.5 py-0.5 rounded bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/40 font-mono text-[11px] font-semibold text-[var(--workspace-sage)]">
             {shortcutToast.key}
           </kbd>
           <span>
@@ -2358,7 +2358,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
       {/* Mobile Pocket-First Bottom Navigation Bar (< 768px) */}
       <nav
         aria-label="Mobile Bottom Navigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-30 h-14 bg-[var(--barn-surface)]/95 backdrop-blur-md border-t border-[var(--barn-border)] grid grid-cols-6 items-center"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-30 h-14 bg-[var(--workspace-surface)]/95 backdrop-blur-md border-t border-[var(--workspace-border)] grid grid-cols-6 items-center"
       >
         {(
           [
@@ -2378,13 +2378,13 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               onClick={() => handlePrimaryNavClick(id)}
               aria-current={active ? 'page' : undefined}
               className={`h-full min-w-0 flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
-                active ? 'text-[var(--barn-ink)] font-semibold' : 'text-[var(--barn-muted)]'
+                active ? 'text-[var(--workspace-ink)] font-semibold' : 'text-[var(--workspace-muted)]'
               }`}
             >
               <span
                 className={`px-2 py-0.5 rounded-full transition-colors ${
                   active
-                    ? 'bg-[var(--barn-accent-fill)] text-[var(--barn-accent-on-fill)]'
+                    ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
                     : ''
                 }`}
               >

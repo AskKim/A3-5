@@ -123,8 +123,8 @@ export function buildStarterCsvTemplate(
 
   const filename =
     cleanSpecies.toLowerCase() === 'rabbit'
-      ? 'community-pedigree-starter-template.csv'
-      : `community-pedigree-${slugifySegment(cleanSpecies, 'livestock')}-template.csv`;
+      ? 'free-pedigree-starter-template.csv'
+      : `free-pedigree-${slugifySegment(cleanSpecies, 'livestock')}-template.csv`;
 
   return {
     filename,

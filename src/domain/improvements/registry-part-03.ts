@@ -313,7 +313,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
           'PedigreePrintOrientation',
           'arbaLbsOzDotNotation',
           'showBreederLogo',
-          'barn-logo',
+          'workspace-logo',
         ],
       },
       {
@@ -414,9 +414,9 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
     category: 'species-ux',
     source: 'session',
     summary:
-      'Expands ShowEvent entries with per-animal class placements, sanctionable awards (BOB, BOS, BIS, GCH, BOV, BOSV, RIS), judge names and notes, earned legs/points, E-Leg certificate numbers, and compressed raster E-Leg photo attachments (showResults.ts), synchronizing Animal.legsCount deltas and feeding Grand Championship progress and show honors into Male/Female reports, Barn Binder, Evans .HTM, Shareable Cards, Offline PDF pedigrees, and Herd/Pedigree/Species screens.',
+      'Expands ShowEvent entries with per-animal class placements, sanctionable awards (BOB, BOS, BIS, GCH, BOV, BOSV, RIS), judge names and notes, earned legs/points, E-Leg certificate numbers, and compressed raster E-Leg photo attachments (showResults.ts), synchronizing Animal.legsCount deltas and feeding Grand Championship progress and show honors into Male/Female reports, Binder, Evans .HTM, Shareable Cards, Offline PDF pedigrees, and Herd/Pedigree/Species screens.',
     userIntent:
-      'Capture structured show results, judge feedback, legs, and E-Leg certificate photos per entered animal so GC progress and show wins automatically enrich pedigrees, Barn Binder, and breeder reports.',
+      'Capture structured show results, judge feedback, legs, and E-Leg certificate photos per entered animal so GC progress and show wins automatically enrich pedigrees, Binder, and breeder reports.',
     files: [
       'src/domain/models.ts',
       'src/domain/showResults.ts',
@@ -424,7 +424,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
       'src/storage/webSqliteAdapter.ts',
       'src/hooks/useBarnStore.ts',
       'src/domain/reportGenerators.ts',
-      'src/domain/barnBinder.ts',
+      'src/domain/binder.ts',
       'src/domain/syncAndExports.ts',
       'src/domain/pdfExporter.ts',
       'src/domain/shareablePedigreeCard.ts',
@@ -467,7 +467,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         requiredSubstrings: ['computeAnimalShowSummary', 'gcProgress', 'showWins', 'showPoints'],
       },
       {
-        filePath: 'src/domain/barnBinder.ts',
+        filePath: 'src/domain/binder.ts',
         requiredSubstrings: ['computeAnimalShowSummary', 'Show Legs / GC Progress'],
       },
       {
@@ -498,7 +498,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
     restorePlaybook: [
       'Keep ShowAwardCode, SHOW_AWARD_OPTIONS, ShowELegAttachment, ShowAnimalResult, and ShowEvent.results in `src/domain/models.ts` plus `src/domain/showResults.ts` and `src/domain/__tests__/showResults.test.ts`.',
       'Preserve `results_json` persistence/migration in `src/storage/webSqliteAdapter.ts`, leg delta reconciliation in `src/hooks/useBarnStore.ts`, and species migration/outbox handling in `speciesMigration.ts` / `syncOutbox.ts`.',
-      'Keep `computeAnimalShowSummary` integrations across `reportGenerators.ts`, `barnBinder.ts`, `syncAndExports.ts`, `pdfExporter.ts`, `shareablePedigreeCard.ts`, `exporters/registry.ts`, `SpeciesDashboardScreen.tsx`, `PedigreeScreen.tsx`, and `HerdScreen.tsx`.',
+      'Keep `computeAnimalShowSummary` integrations across `reportGenerators.ts`, `binder.ts`, `syncAndExports.ts`, `pdfExporter.ts`, `shareablePedigreeCard.ts`, `exporters/registry.ts`, `SpeciesDashboardScreen.tsx`, `PedigreeScreen.tsx`, and `HerdScreen.tsx`.',
     ],
   },
   {
@@ -1202,25 +1202,25 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
     category: 'species-ux',
     source: 'session',
     summary:
-      'Wires pure TypeScript path-summed founder & ancestor genetic contributions (`0.5^depth`), Lacy effective founders (`fe`), Lost/Endangered/Active founder bottleneck ledger, and mid-parent OLS heritability (`h²`) cohort trends (`pedigreeAnalytics.ts`) via lazy-loaded `FounderAndHeritabilityPanel` into both `PedigreeScreen.tsx` and `BreedingScreen.tsx`; wires pure UTC multi-day Gantt timeline, smart critical priority escalation (`barnScheduler.ts`), SQLite `barn_tasks.start_date_iso` persistence, `useBarnStore` task rescheduling/escalation/reconciliation mutations, and zero-server WebRTC DataChannel & folder delta reconciliation (`p2pSyncProtocol.ts`, `p2pLanChannel.ts`) via lazy-loaded `BarnSchedulerGantt` inside `SpeciesDashboardScreen.tsx`.',
+      'Wires pure TypeScript path-summed founder & ancestor genetic contributions (`0.5^depth`), Lacy effective founders (`fe`), Lost/Endangered/Active founder bottleneck ledger, and mid-parent OLS heritability (`h²`) cohort trends (`pedigreeAnalytics.ts`) via lazy-loaded `FounderAndHeritabilityPanel` into both `PedigreeScreen.tsx` and `BreedingScreen.tsx`; wires pure UTC multi-day Gantt timeline, smart critical priority escalation (`scheduler.ts`), SQLite `barn_tasks.start_date_iso` persistence, `useBarnStore` task rescheduling/escalation/reconciliation mutations, and zero-server WebRTC DataChannel & folder delta reconciliation (`p2pSyncProtocol.ts`, `p2pLanChannel.ts`) via lazy-loaded `SchedulerGantt` inside `SpeciesDashboardScreen.tsx`.',
     userIntent:
       'Provide heritability trends, founder-loss analytics, drag-and-drop chore scheduling with smart escalation, and serverless LAN P2P outbox sync.',
     files: [
       'src/domain/models.ts',
       'src/domain/pedigreeAnalytics.ts',
-      'src/domain/barnScheduler.ts',
+      'src/domain/scheduler.ts',
       'src/domain/p2pSyncProtocol.ts',
       'src/storage/p2pLanChannel.ts',
       'src/storage/webSqliteAdapter.ts',
       'src/hooks/useBarnStore.ts',
       'src/components/FounderAndHeritabilityPanel.tsx',
-      'src/components/BarnSchedulerGantt.tsx',
+      'src/components/SchedulerGantt.tsx',
       'src/components/PedigreeScreen.tsx',
       'src/components/BreedingScreen.tsx',
       'src/components/SpeciesDashboardScreen.tsx',
       'src/App.tsx',
       'src/domain/__tests__/pedigreeAnalytics.test.ts',
-      'src/domain/__tests__/barnScheduler.test.ts',
+      'src/domain/__tests__/scheduler.test.ts',
       'src/domain/__tests__/p2pSyncProtocol.test.ts',
     ],
     invariants: [
@@ -1234,11 +1234,11 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/domain/barnScheduler.ts',
+        filePath: 'src/domain/scheduler.ts',
         requiredSubstrings: [
           'evaluateTaskPriorityEscalation',
           'buildPriorityEscalationUpdates',
-          'buildBarnGanttTimeline',
+          'buildGanttTimeline',
           'shiftTaskDatesByDays',
           'resizeTaskStartDateByDays',
         ],
@@ -1282,10 +1282,10 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/components/BarnSchedulerGantt.tsx',
+        filePath: 'src/components/SchedulerGantt.tsx',
         requiredSubstrings: [
-          'BarnSchedulerGantt',
-          'buildBarnGanttTimeline',
+          'SchedulerGantt',
+          'buildGanttTimeline',
           'createLanP2pSession',
         ],
       },
@@ -1299,13 +1299,13 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
       },
       {
         filePath: 'src/components/SpeciesDashboardScreen.tsx',
-        requiredSubstrings: ['BarnSchedulerGantt', 'taskViewMode', 'onReconcileOutboxOps'],
+        requiredSubstrings: ['SchedulerGantt', 'taskViewMode', 'onReconcileOutboxOps'],
       },
     ],
     restorePlaybook: [
-      'Keep pure domain engines `src/domain/pedigreeAnalytics.ts`, `src/domain/barnScheduler.ts`, `src/domain/p2pSyncProtocol.ts`, `src/storage/p2pLanChannel.ts`, and their Vitest suites intact.',
+      'Keep pure domain engines `src/domain/pedigreeAnalytics.ts`, `src/domain/scheduler.ts`, `src/domain/p2pSyncProtocol.ts`, `src/storage/p2pLanChannel.ts`, and their Vitest suites intact.',
       'Keep `barn_tasks.start_date_iso` in `src/storage/webSqliteAdapter.ts` and `rescheduleTask`, `applySmartTaskEscalations`, and `reconcileP2pOutboxOps` in `src/hooks/useBarnStore.ts`.',
-      'Keep lazy-loaded `FounderAndHeritabilityPanel` mounted in `PedigreeScreen.tsx` & `BreedingScreen.tsx` and lazy-loaded `BarnSchedulerGantt` toggled inside `SpeciesDashboardScreen.tsx` & wired from `App.tsx`.',
+      'Keep lazy-loaded `FounderAndHeritabilityPanel` mounted in `PedigreeScreen.tsx` & `BreedingScreen.tsx` and lazy-loaded `SchedulerGantt` toggled inside `SpeciesDashboardScreen.tsx` & wired from `App.tsx`.',
     ],
   },
 ];

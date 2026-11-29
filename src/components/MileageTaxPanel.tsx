@@ -345,16 +345,16 @@ export function MileageTaxPanel({
   return (
     <div className="space-y-6">
       {/* Toolbar & Actions */}
-      <section className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <label htmlFor={`${baseId}-year`} className="text-xs font-medium text-[var(--barn-muted)]">
+          <label htmlFor={`${baseId}-year`} className="text-xs font-medium text-[var(--workspace-muted)]">
             Tax Year:
           </label>
           <select
             id={`${baseId}-year`}
             value={yearFilter}
             onChange={(e) => setYearFilter(e.target.value)}
-            className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs font-semibold font-mono"
+            className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-semibold font-mono"
           >
             <option value="all">All Years</option>
             {yearOptions.map((y) => (
@@ -368,7 +368,7 @@ export function MileageTaxPanel({
             aria-label="Filter by trip purpose"
             value={purposeFilter}
             onChange={(e) => setPurposeFilter(e.target.value as 'all' | MileageTripPurpose)}
-            className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+            className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
           >
             <option value="all">All Purposes</option>
             {MILEAGE_TRIP_PURPOSES.map((p) => (
@@ -383,7 +383,7 @@ export function MileageTaxPanel({
           <button
             type="button"
             onClick={() => void handleExportCsv()}
-            className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
+            className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
             Export Tax CSV
@@ -391,7 +391,7 @@ export function MileageTaxPanel({
           <button
             type="button"
             onClick={() => setPrintOpen(true)}
-            className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
+            className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
           >
             <Printer className="w-3.5 h-3.5" aria-hidden="true" />
             Annual Tax Report
@@ -403,7 +403,7 @@ export function MileageTaxPanel({
               setFormError(null);
               setModalOpen(true);
             }}
-            className="min-h-[38px] px-4 py-1.5 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold hover:opacity-95 inline-flex items-center gap-1.5"
+            className="min-h-[38px] px-4 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 inline-flex items-center gap-1.5"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
             Log Business Trip
@@ -413,48 +413,48 @@ export function MileageTaxPanel({
 
       {/* 4 Annual IRS Tax KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 space-y-1">
-          <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--barn-muted)]">
+        <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-1">
+          <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
             Deductible Trips
           </div>
           <div className="text-lg sm:text-xl font-bold font-mono tabular-nums">
             {summary.deductibleTrips} / {summary.totalTrips}
           </div>
-          <div className="text-[11px] text-[var(--barn-muted)]">{summary.yearLabel}</div>
+          <div className="text-[11px] text-[var(--workspace-muted)]">{summary.yearLabel}</div>
         </div>
 
-        <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 space-y-1">
-          <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--barn-muted)]">
+        <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-1">
+          <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
             Deductible Miles
           </div>
           <div className="text-lg sm:text-xl font-bold font-mono tabular-nums">
             {summary.deductibleMiles.toFixed(1)} mi
           </div>
-          <div className="text-[11px] text-[var(--barn-muted)] font-mono">
+          <div className="text-[11px] text-[var(--workspace-muted)] font-mono">
             {summary.nonDeductibleMiles > 0
               ? `+${summary.nonDeductibleMiles.toFixed(1)} non-deductible`
               : '100% IRS logged'}
           </div>
         </div>
 
-        <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 space-y-1">
-          <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--barn-muted)]">
+        <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-1">
+          <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
             Parking &amp; Tolls
           </div>
           <div className="text-lg sm:text-xl font-bold font-mono tabular-nums">
             {formatCurrencyCents(summary.parkingAndTollsCents, currencyCode)}
           </div>
-          <div className="text-[11px] text-[var(--barn-muted)]">Added to mileage deduction</div>
+          <div className="text-[11px] text-[var(--workspace-muted)]">Added to mileage deduction</div>
         </div>
 
-        <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 space-y-1">
-          <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--barn-muted)]">
+        <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-1">
+          <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
             Total Tax Deduction
           </div>
-          <div className="text-lg sm:text-xl font-bold font-mono tabular-nums text-[var(--barn-sage)]">
+          <div className="text-lg sm:text-xl font-bold font-mono tabular-nums text-[var(--workspace-sage)]">
             {formatCurrencyCents(summary.totalDeductibleCents, currencyCode)}
           </div>
-          <div className="text-[11px] text-[var(--barn-muted)]">
+          <div className="text-[11px] text-[var(--workspace-muted)]">
             Mileage: {formatCurrencyCents(summary.mileageDeductionCents, currencyCode)}
           </div>
         </div>
@@ -462,21 +462,21 @@ export function MileageTaxPanel({
 
       {/* Purpose Breakdown */}
       {summary.byPurpose.length > 0 && (
-        <section className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 sm:p-5 space-y-3">
-          <h2 className="text-sm font-bold text-[var(--barn-ink)]">
+        <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 space-y-3">
+          <h2 className="text-sm font-bold text-[var(--workspace-ink)]">
             Deduction Breakdown by Business Purpose ({summary.yearLabel})
           </h2>
           <div className="overflow-x-auto">
             <table className="w-full text-xs border-collapse">
               <thead>
-                <tr className="border-b border-[var(--barn-border)] text-left text-[11px] uppercase text-[var(--barn-muted)]">
+                <tr className="border-b border-[var(--workspace-border)] text-left text-[11px] uppercase text-[var(--workspace-muted)]">
                   <th className="py-2 pr-3">Purpose</th>
                   <th className="py-2 px-2 text-right">Trips</th>
                   <th className="py-2 px-2 text-right">Deductible Miles</th>
                   <th className="py-2 pl-2 text-right">Estimated Deduction</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[var(--barn-border)]">
+              <tbody className="divide-y divide-[var(--workspace-border)]">
                 {summary.byPurpose.map((row) => (
                   <tr key={row.purpose}>
                     <td className="py-2 pr-3 font-medium">{row.purpose}</td>
@@ -486,7 +486,7 @@ export function MileageTaxPanel({
                     <td className="py-2 px-2 text-right font-mono tabular-nums">
                       {row.deductibleMiles.toFixed(1)} mi
                     </td>
-                    <td className="py-2 pl-2 text-right font-mono font-bold tabular-nums text-[var(--barn-sage)]">
+                    <td className="py-2 pl-2 text-right font-mono font-bold tabular-nums text-[var(--workspace-sage)]">
                       {formatCurrencyCents(row.deductibleCents, currencyCode)}
                     </td>
                   </tr>
@@ -498,14 +498,14 @@ export function MileageTaxPanel({
       )}
 
       {/* Trip Ledger */}
-      <section className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 sm:p-5 space-y-4">
+      <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-sm font-bold text-[var(--barn-ink)]">
+          <h2 className="text-sm font-bold text-[var(--workspace-ink)]">
             Contemporaneous Trip Ledger ({filteredLogs.length})
           </h2>
           <div className="relative w-full sm:w-64">
             <Search
-              className="w-3.5 h-3.5 text-[var(--barn-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="w-3.5 h-3.5 text-[var(--workspace-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
             />
             <input
@@ -514,14 +514,14 @@ export function MileageTaxPanel({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search destination, show, vehicle..."
               aria-label="Search mileage trips"
-              className="w-full min-h-[36px] pl-8 pr-8 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+              className="w-full min-h-[36px] pl-8 pr-8 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
                 aria-label="Clear search"
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-[26px] min-w-[26px] flex items-center justify-center text-[var(--barn-muted)]"
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-[26px] min-w-[26px] flex items-center justify-center text-[var(--workspace-muted)]"
               >
                 <X className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
@@ -530,9 +530,9 @@ export function MileageTaxPanel({
         </div>
 
         {filteredLogs.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-[var(--barn-border)] p-6 text-center space-y-2">
-            <Car className="w-6 h-6 text-[var(--barn-muted)] mx-auto" aria-hidden="true" />
-            <p className="text-xs text-[var(--barn-muted)]">
+          <div className="rounded-xl border border-dashed border-[var(--workspace-border)] p-6 text-center space-y-2">
+            <Car className="w-6 h-6 text-[var(--workspace-muted)] mx-auto" aria-hidden="true" />
+            <p className="text-xs text-[var(--workspace-muted)]">
               No mileage logs match the current filter. Track show travel, vet runs, feed pickups,
               and deliveries for IRS Schedule F / C tax deduction documentation.
             </p>
@@ -543,7 +543,7 @@ export function MileageTaxPanel({
                 setFormError(null);
                 setModalOpen(true);
               }}
-              className="min-h-[36px] px-4 py-1.5 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5"
+              className="min-h-[36px] px-4 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5"
             >
               <Plus className="w-3.5 h-3.5" aria-hidden="true" />
               Log First Business Trip
@@ -562,29 +562,29 @@ export function MileageTaxPanel({
               return (
                 <div
                   key={log.id}
-                  className="rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                 >
                   <div className="space-y-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-bold text-[var(--barn-ink)]">
+                      <span className="text-xs font-bold text-[var(--workspace-ink)]">
                         {log.origin ? `${log.origin} → ${log.destination}` : log.destination}
                       </span>
-                      <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-[var(--barn-sage-tint)] text-[var(--barn-sage)]">
+                      <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)]">
                         {log.purpose}
                       </span>
                       {log.roundTrip && (
-                        <span className="px-1.5 py-0.5 rounded text-[10px] border border-[var(--barn-border)] bg-[var(--barn-surface)] text-[var(--barn-muted)]">
+                        <span className="px-1.5 py-0.5 rounded text-[10px] border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)]">
                           Round Trip
                         </span>
                       )}
                       {!log.taxDeductible && (
-                        <span className="px-1.5 py-0.5 rounded text-[10px] bg-[var(--barn-terracotta-tint)] text-[var(--barn-terracotta)] font-medium">
+                        <span className="px-1.5 py-0.5 rounded text-[10px] bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] font-medium">
                           Non-Deductible
                         </span>
                       )}
                     </div>
 
-                    <div className="text-[11px] text-[var(--barn-muted)] flex flex-wrap items-center gap-x-3 gap-y-0.5 font-mono tabular-nums">
+                    <div className="text-[11px] text-[var(--workspace-muted)] flex flex-wrap items-center gap-x-3 gap-y-0.5 font-mono tabular-nums">
                       <span>{formatReadableDate(log.dateIso)}</span>
                       <span>
                         {bd.miles.toFixed(1)} mi ×{' '}
@@ -603,7 +603,7 @@ export function MileageTaxPanel({
                     </div>
 
                     {(log.vehicleLabel || linkedShow || linkedClient || log.notes) && (
-                      <div className="text-[11px] text-[var(--barn-muted)] flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                      <div className="text-[11px] text-[var(--workspace-muted)] flex flex-wrap items-center gap-x-3 gap-y-0.5">
                         {log.vehicleLabel && <span>Vehicle: {log.vehicleLabel}</span>}
                         {linkedShow && <span>Show: {linkedShow.name}</span>}
                         {linkedClient && <span>Client: {linkedClient.fullName}</span>}
@@ -613,7 +613,7 @@ export function MileageTaxPanel({
                   </div>
 
                   <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0">
-                    <span className="text-sm font-bold font-mono tabular-nums text-[var(--barn-sage)]">
+                    <span className="text-sm font-bold font-mono tabular-nums text-[var(--workspace-sage)]">
                       {formatCurrencyCents(bd.deductibleCents, currencyCode)}
                     </span>
 
@@ -625,7 +625,7 @@ export function MileageTaxPanel({
                         setModalOpen(true);
                       }}
                       aria-label={`Edit trip to ${log.destination}`}
-                      className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] text-xs inline-flex items-center gap-1"
+                      className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs inline-flex items-center gap-1"
                     >
                       <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
                       Edit
@@ -642,14 +642,14 @@ export function MileageTaxPanel({
                               setConfirmDeleteId(null);
                             })
                           }
-                          className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--barn-terracotta)] text-white text-xs font-semibold disabled:opacity-60"
+                          className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-terracotta)] text-white text-xs font-semibold disabled:opacity-60"
                         >
                           {deleting ? 'Deleting...' : 'Confirm'}
                         </button>
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteId(null)}
-                          className="min-h-[34px] px-2 py-1 rounded-lg border border-[var(--barn-border)] text-xs"
+                          className="min-h-[34px] px-2 py-1 rounded-lg border border-[var(--workspace-border)] text-xs"
                         >
                           Cancel
                         </button>
@@ -659,7 +659,7 @@ export function MileageTaxPanel({
                         type="button"
                         onClick={() => setConfirmDeleteId(log.id)}
                         aria-label={`Delete trip to ${log.destination}`}
-                        className="min-h-[34px] min-w-[34px] rounded-lg border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] text-[var(--barn-terracotta)] flex items-center justify-center"
+                        className="min-h-[34px] min-w-[34px] rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-[var(--workspace-terracotta)] flex items-center justify-center"
                       >
                         <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
@@ -687,14 +687,14 @@ export function MileageTaxPanel({
         >
           <form
             onSubmit={(e) => void handleSubmit(e)}
-            className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5 space-y-4 shadow-2xl"
+            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5 space-y-4 shadow-2xl"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 id={`${baseId}-modal-title`} className="font-display text-lg font-bold">
                   {form.id ? 'Edit Business Mileage Trip' : 'Log Business Mileage Trip'}
                 </h2>
-                <p className="text-xs text-[var(--barn-muted)]">
+                <p className="text-xs text-[var(--workspace-muted)]">
                   Record dates, route, odometer readings, and applicable IRS mileage rate.
                 </p>
               </div>
@@ -702,7 +702,7 @@ export function MileageTaxPanel({
                 type="button"
                 onClick={closeModal}
                 aria-label="Close mileage modal"
-                className="min-h-[36px] min-w-[36px] rounded-lg hover:bg-[var(--barn-subtle)] flex items-center justify-center"
+                className="min-h-[36px] min-w-[36px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -711,7 +711,7 @@ export function MileageTaxPanel({
             {formError && (
               <div
                 role="alert"
-                className="p-2.5 rounded-xl bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] text-xs font-semibold text-[var(--barn-danger)]"
+                className="p-2.5 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs font-semibold text-[var(--workspace-danger)]"
               >
                 {formError}
               </div>
@@ -721,7 +721,7 @@ export function MileageTaxPanel({
               <div>
                 <label
                   htmlFor={`${baseId}-date`}
-                  className="block font-medium text-[var(--barn-muted)] mb-1"
+                  className="block font-medium text-[var(--workspace-muted)] mb-1"
                 >
                   Trip Date *
                 </label>
@@ -731,14 +731,14 @@ export function MileageTaxPanel({
                   required
                   value={form.dateIso}
                   onChange={(e) => setForm((p) => ({ ...p, dateIso: e.target.value }))}
-                  className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono"
+                  className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor={`${baseId}-purpose`}
-                  className="block font-medium text-[var(--barn-muted)] mb-1"
+                  className="block font-medium text-[var(--workspace-muted)] mb-1"
                 >
                   Business Purpose
                 </label>
@@ -748,7 +748,7 @@ export function MileageTaxPanel({
                   onChange={(e) =>
                     setForm((p) => ({ ...p, purpose: e.target.value as MileageTripPurpose }))
                   }
-                  className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 >
                   {MILEAGE_TRIP_PURPOSES.map((purpose) => (
                     <option key={purpose} value={purpose}>
@@ -761,7 +761,7 @@ export function MileageTaxPanel({
               <div>
                 <label
                   htmlFor={`${baseId}-vehicle`}
-                  className="block font-medium text-[var(--barn-muted)] mb-1"
+                  className="block font-medium text-[var(--workspace-muted)] mb-1"
                 >
                   Vehicle (Optional)
                 </label>
@@ -771,7 +771,7 @@ export function MileageTaxPanel({
                   placeholder="e.g. Farm Truck"
                   value={form.vehicleLabel}
                   onChange={(e) => setForm((p) => ({ ...p, vehicleLabel: e.target.value }))}
-                  className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </div>
             </div>
@@ -780,7 +780,7 @@ export function MileageTaxPanel({
               <div>
                 <label
                   htmlFor={`${baseId}-origin`}
-                  className="block font-medium text-[var(--barn-muted)] mb-1"
+                  className="block font-medium text-[var(--workspace-muted)] mb-1"
                 >
                   Origin
                 </label>
@@ -790,13 +790,13 @@ export function MileageTaxPanel({
                   placeholder="Home Barn"
                   value={form.origin}
                   onChange={(e) => setForm((p) => ({ ...p, origin: e.target.value }))}
-                  className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </div>
               <div>
                 <label
                   htmlFor={`${baseId}-destination`}
-                  className="block font-medium text-[var(--barn-muted)] mb-1"
+                  className="block font-medium text-[var(--workspace-muted)] mb-1"
                 >
                   Destination *
                 </label>
@@ -807,21 +807,21 @@ export function MileageTaxPanel({
                   placeholder="County Fairgrounds / Feed Mill"
                   value={form.destination}
                   onChange={(e) => setForm((p) => ({ ...p, destination: e.target.value }))}
-                  className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </div>
             </div>
 
             {/* Optional Odometer Readings */}
-            <div className="p-3 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] space-y-2 text-xs">
+            <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-semibold text-[var(--barn-ink)]">
+                <span className="font-semibold text-[var(--workspace-ink)]">
                   Odometer &amp; Distance
                 </span>
                 <button
                   type="button"
                   onClick={handleApplyOdometerDelta}
-                  className="min-h-[28px] px-2.5 py-0.5 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-[11px] font-medium inline-flex items-center gap-1"
+                  className="min-h-[28px] px-2.5 py-0.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium inline-flex items-center gap-1"
                 >
                   <Calculator className="w-3 h-3" aria-hidden="true" />
                   Use Odometer Delta
@@ -831,7 +831,7 @@ export function MileageTaxPanel({
                 <div>
                   <label
                     htmlFor={`${baseId}-odo-start`}
-                    className="block text-[11px] text-[var(--barn-muted)] mb-1"
+                    className="block text-[11px] text-[var(--workspace-muted)] mb-1"
                   >
                     Odometer Start
                   </label>
@@ -843,13 +843,13 @@ export function MileageTaxPanel({
                     placeholder="Optional"
                     value={form.odometerStart}
                     onChange={(e) => setForm((p) => ({ ...p, odometerStart: e.target.value }))}
-                    className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] font-mono"
+                    className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor={`${baseId}-odo-end`}
-                    className="block text-[11px] text-[var(--barn-muted)] mb-1"
+                    className="block text-[11px] text-[var(--workspace-muted)] mb-1"
                   >
                     Odometer End
                   </label>
@@ -861,13 +861,13 @@ export function MileageTaxPanel({
                     placeholder="Optional"
                     value={form.odometerEnd}
                     onChange={(e) => setForm((p) => ({ ...p, odometerEnd: e.target.value }))}
-                    className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] font-mono"
+                    className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor={`${baseId}-miles`}
-                    className="block text-[11px] text-[var(--barn-muted)] mb-1"
+                    className="block text-[11px] text-[var(--workspace-muted)] mb-1"
                   >
                     Total Miles Driven *
                   </label>
@@ -880,7 +880,7 @@ export function MileageTaxPanel({
                     placeholder="0.0"
                     value={form.miles}
                     onChange={(e) => setForm((p) => ({ ...p, miles: e.target.value }))}
-                    className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] font-mono font-semibold"
+                    className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono font-semibold"
                   />
                 </div>
               </div>
@@ -919,8 +919,8 @@ export function MileageTaxPanel({
                     }
                     className={`min-h-[28px] px-2.5 py-1 rounded-lg border text-[11px] font-medium ${
                       Number.parseInt(form.rateCentsPerMile, 10) === preset.rateCentsPerMile
-                        ? 'bg-[var(--barn-sage-tint)] border-[var(--barn-sage)] text-[var(--barn-ink)] font-semibold'
-                        : 'border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)]'
+                        ? 'bg-[var(--workspace-sage-tint)] border-[var(--workspace-sage)] text-[var(--workspace-ink)] font-semibold'
+                        : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)]'
                     }`}
                   >
                     {preset.label}
@@ -931,7 +931,7 @@ export function MileageTaxPanel({
                 <div>
                   <label
                     htmlFor={`${baseId}-rate`}
-                    className="block font-medium text-[var(--barn-muted)] mb-1"
+                    className="block font-medium text-[var(--workspace-muted)] mb-1"
                   >
                     Rate (cents per mile)
                   </label>
@@ -942,13 +942,13 @@ export function MileageTaxPanel({
                     step="1"
                     value={form.rateCentsPerMile}
                     onChange={(e) => setForm((p) => ({ ...p, rateCentsPerMile: e.target.value }))}
-                    className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono"
+                    className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor={`${baseId}-tolls`}
-                    className="block font-medium text-[var(--barn-muted)] mb-1"
+                    className="block font-medium text-[var(--workspace-muted)] mb-1"
                   >
                     Parking &amp; Tolls ({currencyCode})
                   </label>
@@ -960,7 +960,7 @@ export function MileageTaxPanel({
                     placeholder="0.00"
                     value={form.parkingAndTolls}
                     onChange={(e) => setForm((p) => ({ ...p, parkingAndTolls: e.target.value }))}
-                    className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono"
+                    className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
                   />
                 </div>
               </div>
@@ -971,7 +971,7 @@ export function MileageTaxPanel({
               <div>
                 <label
                   htmlFor={`${baseId}-show`}
-                  className="block font-medium text-[var(--barn-muted)] mb-1"
+                  className="block font-medium text-[var(--workspace-muted)] mb-1"
                 >
                   Linked Show (Optional)
                 </label>
@@ -979,7 +979,7 @@ export function MileageTaxPanel({
                   id={`${baseId}-show`}
                   value={form.linkedShowId}
                   onChange={(e) => setForm((p) => ({ ...p, linkedShowId: e.target.value }))}
-                  className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 >
                   <option value="">None</option>
                   {shows.map((s) => (
@@ -992,7 +992,7 @@ export function MileageTaxPanel({
               <div>
                 <label
                   htmlFor={`${baseId}-client`}
-                  className="block font-medium text-[var(--barn-muted)] mb-1"
+                  className="block font-medium text-[var(--workspace-muted)] mb-1"
                 >
                   Linked Client (Optional)
                 </label>
@@ -1000,7 +1000,7 @@ export function MileageTaxPanel({
                   id={`${baseId}-client`}
                   value={form.linkedClientId}
                   onChange={(e) => setForm((p) => ({ ...p, linkedClientId: e.target.value }))}
-                  className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                  className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 >
                   <option value="">None</option>
                   {clientContacts.map((c) => (
@@ -1015,7 +1015,7 @@ export function MileageTaxPanel({
             <div>
               <label
                 htmlFor={`${baseId}-notes`}
-                className="block text-xs font-medium text-[var(--barn-muted)] mb-1"
+                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
               >
                 Notes
               </label>
@@ -1025,17 +1025,17 @@ export function MileageTaxPanel({
                 placeholder="Reason for travel, toll receipt note, or trailer load summary..."
                 value={form.notes}
                 onChange={(e) => setForm((p) => ({ ...p, notes: e.target.value }))}
-                className="w-full p-2.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs resize-y"
+                className="w-full p-2.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs resize-y"
               />
             </div>
 
             {/* Live Deduction Summary */}
-            <div className="p-3 rounded-xl bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)]/50 flex items-center justify-between gap-2 text-xs">
-              <span className="font-medium text-[var(--barn-ink)]">
+            <div className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/50 flex items-center justify-between gap-2 text-xs">
+              <span className="font-medium text-[var(--workspace-ink)]">
                 Calculated Deduction ({draftPreviewBreakdown.miles.toFixed(1)} mi ×{' '}
                 {formatCurrencyCents(draftPreviewBreakdown.rateCentsPerMile, currencyCode)} + tolls)
               </span>
-              <span className="font-mono font-bold text-sm text-[var(--barn-sage)]">
+              <span className="font-mono font-bold text-sm text-[var(--workspace-sage)]">
                 {formatCurrencyCents(draftPreviewBreakdown.deductibleCents, currencyCode)}
               </span>
             </div>
@@ -1044,14 +1044,14 @@ export function MileageTaxPanel({
               <button
                 type="button"
                 onClick={closeModal}
-                className="min-h-[38px] px-4 py-1.5 rounded-xl border border-[var(--barn-border)] text-xs font-medium"
+                className="min-h-[38px] px-4 py-1.5 rounded-xl border border-[var(--workspace-border)] text-xs font-medium"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitLock.isSubmitting}
-                className="min-h-[38px] px-5 py-1.5 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold disabled:opacity-60"
+                className="min-h-[38px] px-5 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60"
               >
                 {submitLock.isSubmitting
                   ? 'Saving...'

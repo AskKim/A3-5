@@ -21,7 +21,7 @@
  */
 
 import { analyzeBarnAnimalConflicts } from './animalConflicts';
-import { normalizeBarnJournalEntry } from './barnJournal';
+import { normalizeJournalEntry } from './journal';
 import {
   normalizeJudgeAssignment,
   normalizeJudgeClubContact,
@@ -33,7 +33,7 @@ import {
   AnimalPhoto,
   AnimalReservation,
   BarnDatabaseSnapshot,
-  BarnJournalEntry,
+  JournalEntry,
   BarnSettings,
   ClientContact,
   FeedAllocation,
@@ -833,11 +833,11 @@ export function repairBarnDataHealth(snapshot: BarnDatabaseSnapshot): BarnHealth
     .map((ml) => normalizeMileageLog(ml))
     .filter((ml): ml is MileageLog => Boolean(ml));
 
-  const workingJournalEntries: BarnJournalEntry[] = (
+  const workingJournalEntries: JournalEntry[] = (
     Array.isArray(snapshot.journalEntries) ? snapshot.journalEntries : []
   )
-    .map((je) => normalizeBarnJournalEntry(je))
-    .filter((je): je is BarnJournalEntry => Boolean(je));
+    .map((je) => normalizeJournalEntry(je))
+    .filter((je): je is JournalEntry => Boolean(je));
 
   const workingJudgeClubs: JudgeClubContact[] = (
     Array.isArray(snapshot.judgeClubs) ? snapshot.judgeClubs : []

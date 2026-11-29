@@ -22,7 +22,7 @@ import {
 } from '@engine/storage';
 import type { IFeatureModule } from '../featureModule.interface';
 
-export const PORTABLE_VAULT_FORMAT = 'core-portable-vault-v1' as const;
+export const PORTABLE_VAULT_FORMAT = 'engine-portable-vault-v1' as const;
 
 export interface PortableVaultEnvelope {
   readonly format: typeof PORTABLE_VAULT_FORMAT;
@@ -64,7 +64,7 @@ export async function exportPortableVault(
 
   const envelope: PortableVaultEnvelope = {
     format: PORTABLE_VAULT_FORMAT,
-    appFormatTag: options.appFormatTag || 'core-app-vault',
+    appFormatTag: options.appFormatTag || 'engine-app-vault',
     schemaVersion: options.schemaVersion ?? 1,
     createdAtIso: new Date().toISOString(),
     checksumSha256,
@@ -97,7 +97,7 @@ export async function exportPortableVault(
  */
 export function parseAndVerifyPortableVault(
   input: string | Uint8Array | PortableVaultEnvelope,
-  expectedAppFormatTag?: string
+  expectedAppFormatTag?: string | readonly string[]
 ): PortableVaultEnvelope {
   let parsed: unknown;
   if (input instanceof Uint8Array) {
@@ -125,8 +125,12 @@ export function parseAndVerifyPortableVault(
   if (candidate.format !== PORTABLE_VAULT_FORMAT || !candidate.bundle) {
     throw new Error('Unsupported portable vault format');
   }
-  if (expectedAppFormatTag && candidate.appFormatTag !== expectedAppFormatTag) {
-    throw new Error(`Vault app format mismatch (expected ${expectedAppFormatTag})`);
+  const expectedTags =
+    typeof expectedAppFormatTag === 'string'
+      ? [expectedAppFormatTag]
+      : expectedAppFormatTag ?? [];
+  if (expectedTags.length > 0 && !expectedTags.includes(candidate.appFormatTag ?? '')) {
+    throw new Error(`Vault app format mismatch (expected ${expectedTags.join(' or ')})`);
   }
 
   const computedSha256 = sha256HexPure(JSON.stringify(candidate.bundle));
@@ -148,7 +152,7 @@ export function parseAndVerifyPortableVault(
 export async function restorePortableVault(
   adapter: IStorageAdapter,
   input: string | Uint8Array | PortableVaultEnvelope,
-  options: { expectedAppFormatTag?: string; clearExisting?: boolean } = {}
+  options: { expectedAppFormatTag?: string | readonly string[]; clearExisting?: boolean } = {}
 ): Promise<{ restoredCount: number; envelope: PortableVaultEnvelope }> {
   const envelope = parseAndVerifyPortableVault(input, options.expectedAppFormatTag);
   const res = await restorePortableStorageBundle(adapter, envelope.bundle, {

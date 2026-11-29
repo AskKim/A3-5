@@ -1,4 +1,4 @@
-# Community Pedigree Project Roadmap
+# The Free Pedigree Project Roadmap
 
 **Current Active Phase:** Alpha 3 (`0.1.0-alpha.3`)  
 **Previous Milestone:** Alpha 2 (`0.1.0-alpha.2` — Released & Validated)  
@@ -8,11 +8,11 @@
 
 ## 1. Executive Status & Milestones
 
-Community Pedigree is an offline-first, multi-species pedigree, breeding, and barn chore management Progressive Web App (PWA) with a thin native Android WebView packaging shell.
+The Free Pedigree Project is an offline-first, multi-species pedigree, breeding, and barn chore management Progressive Web App (PWA) with a thin native Android WebView packaging shell.
 
 - **Alpha 1 (Completed):** Initial core functionality, pedigree tree calculation, offline storage prototypes, basic breeding tracking.
 - **Alpha 2 (Released):** Hardened multi-species registry (rabbits, goats, sheep, cavies, poultry, cattle, equines, swine, dogs, cats), full offline SQLite WASM / OPFS / IndexedDB storage engine, offline P2P sync and cloud folder sync, automated backup vault with encrypted backups, breeding calendar and barn scheduler, carrier genetics engine, OCR pedigree card scanner, PDF generation and alternative pedigree certificates, 4-H/FFA youth project books and economics ledger, Android WebView hybrid packaging with offscreen native printing, and robust crash recovery.
-- **Alpha 3 (Active Phase):** Architectural modularization, shared animal profile contracts, universal CSV importer enhancements, and content-agnostic core scaffold preparation.
+- **Alpha 3 (Active Phase):** Architectural modularization, shared animal profile contracts, universal CSV importer enhancements, and content-agnostic engine scaffold preparation.
 
 ---
 
@@ -22,9 +22,9 @@ The primary objective of Alpha 3 is to prepare the architecture for long-term sc
 
 ### 2.1 Modularity & Layered Separation
 - Implement a strict three-layer architectural boundary across the codebase:
-  1. **Content-Agnostic Core (`@engine/*`):** Pure TypeScript engine with zero domain/livestock-specific nomenclature. Encapsulates storage interfaces, platform bridges, cryptography, binary encoding, and sync protocols.
+  1. **Content-Agnostic Engine (`@engine/*`):** Pure TypeScript engine with zero domain/livestock-specific nomenclature. Encapsulates storage interfaces, platform bridges, cryptography, binary encoding, and sync protocols.
   2. **Reusable Feature Modules (`@features/*`):** Isolated feature packages that do not import from sibling features, ensuring modular testability and clean domain composition.
-  3. **Application & Domain Configuration (`@app/*`):** Domain-specific schemas, terminology dictionaries, route orchestration, and UI assembly for Community Pedigree.
+  3. **Application & Domain Configuration (`@app/*`):** Domain-specific schemas, terminology dictionaries, route orchestration, and UI assembly for The Free Pedigree Project.
 - Maintain decoupled path aliases (`@engine/*`, `@features/*`, `@app/*`) in `tsconfig.json` and build bundlers.
 
 ### 2.2 Shared Animal Profile Contract
@@ -50,7 +50,7 @@ The primary objective of Alpha 3 is to prepare the architecture for long-term sc
   - Feature modularity (`src/features/`) and app composition (`src/app/`).
 - Ensure all scaffolds are completely additive, with zero regressions against existing live modules.
 - **Modularization Status (Alpha 3 Checkpoints 1–12 Verified):** Pure `@engine/primitives/*`, `@engine/storage/*`, `@engine/bridge/*` (Browser, Android WebView, iOS `WKWebView` SQLite reply contract, Electron/Tauri desktop delegates), six decoupled `@features/*` modules (`csv-importer`, `csv-exporter`, `backup-vault`, `document-export`, `ics-calendar`, `ocr-parser`), parameterized `android-wrapper/`, and `@app/*` composition wiring are verified cleanly while keeping standalone `engine` (`/engine`) package extraction deferred until full transfer readiness.
-- **NEON Phases 1–2 Completed (Baseline Lock & Shared Module Decoupling):** Absorbed remaining hygiene tasks (`FLASH_HYGIENE_PLAN.md` not present) into `NEON_MODULAR_PLAN.md`; locked boot/entry checksums (`src/main.tsx`, `src/App.tsx`, `index.html`) in `improvementRegistry.ts`; documented 100% non-test module inventory in `EXTRACTION_INVENTORY.md`; extracted pure primitives (`qrCodec`, `themeColor`, `genericSync`, `genericRegistries`, `deviceCapabilityCore`, `pdfDocumentExtractor`, expanded `crypto` and `sanitization`) with zero-regression Alpha 2 compatibility facades; cleaned reusable `src/utils/*` helpers; and enforced automated zero-domain-term and import-direction boundary tests.
+- **NEON Phases 1–2 Completed (Baseline Lock & Shared Module Decoupling):** Absorbed remaining hygiene tasks (`FLASH_HYGIENE_PLAN.md` not present) into `NEON_MODULAR_PLAN.md`; locked boot/entry checksums (`src/main.tsx`, `src/App.tsx`, `index.html`) in `improvementRegistry.ts`; documented 100% non-test module inventory in `EXTRACTION_INVENTORY.md`; extracted pure primitives (`qrCodec`, `themeColor`, `genericSync`, `genericRegistries`, `deviceCapabilityProfile`, `pdfDocumentExtractor`, expanded `crypto` and `sanitization`) with zero-regression Alpha 2 compatibility facades; cleaned reusable `src/utils/*` helpers; and enforced automated zero-domain-term and import-direction boundary tests.
 
 ---
 

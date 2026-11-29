@@ -8,7 +8,7 @@
  * Application Configuration & Domain Composition Layer (`@app`).
  *
  * Layer 3 Boundary:
- * Binds content-agnostic core engines (@engine/*) to feature modules (@features/*)
+ * Binds content-agnostic engine modules (@engine/*) to feature modules (@features/*)
  * with domain-specific pedigree rules, UI layouts, and species configuration.
  */
 

@@ -311,7 +311,7 @@ export function ReportsScreen({
             <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-balance">
               Reports
             </h1>
-            <p className="text-xs sm:text-sm text-[var(--barn-muted)]">
+            <p className="text-xs sm:text-sm text-[var(--workspace-muted)]">
               {selectedSpeciesProfile ? (
                 <>
                   <span>{selectedSpeciesProfile.name} Only</span>
@@ -342,8 +342,8 @@ export function ReportsScreen({
                     aria-pressed={isSelected}
                     className={`min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors whitespace-nowrap shrink-0 ${
                       isSelected
-                        ? 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)] border-[var(--barn-sage)]'
-                        : 'bg-[var(--barn-surface)] text-[var(--barn-ink)] border-[var(--barn-border)] hover:bg-[var(--barn-subtle)]'
+                        ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] border-[var(--workspace-sage)]'
+                        : 'bg-[var(--workspace-surface)] text-[var(--workspace-ink)] border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]'
                     }`}
                   >
                     {sp.name}
@@ -356,11 +356,11 @@ export function ReportsScreen({
 
         {/* Global Audience, Category & Date Range Filter Strip */}
         {selectedSpeciesProfile && (
-          <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-3 flex flex-wrap items-end gap-2.5">
+          <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-3 flex flex-wrap items-end gap-2.5">
             <div className="flex-1 min-w-[180px]">
               <label
                 htmlFor="report-audience-filter"
-                className="block text-[11px] font-medium text-[var(--barn-muted)] mb-1"
+                className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
               >
                 Sex &amp; Age Filter
               </label>
@@ -368,7 +368,7 @@ export function ReportsScreen({
                 id="report-audience-filter"
                 value={audienceFilter}
                 onChange={(e) => setAudienceFilter(e.target.value as ReportAudienceFilter)}
-                className="w-full min-h-[40px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs font-medium"
+                className="w-full min-h-[40px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-medium"
               >
                 {REPORT_AUDIENCE_FILTERS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -381,7 +381,7 @@ export function ReportsScreen({
             <div className="min-w-[150px]">
               <label
                 htmlFor="report-category-filter"
-                className="block text-[11px] font-medium text-[var(--barn-muted)] mb-1"
+                className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
               >
                 Category
               </label>
@@ -389,7 +389,7 @@ export function ReportsScreen({
                 id="report-category-filter"
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
-                className="w-full min-h-[40px] px-3 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs font-medium"
+                className="w-full min-h-[40px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-medium"
               >
                 {categories.map((cat) => (
                   <option key={cat} value={cat}>
@@ -402,7 +402,7 @@ export function ReportsScreen({
             <div className="min-w-[140px]">
               <label
                 htmlFor="report-date-from"
-                className="block text-[11px] font-medium text-[var(--barn-muted)] mb-1"
+                className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
               >
                 From Date
               </label>
@@ -411,14 +411,14 @@ export function ReportsScreen({
                 type="date"
                 value={dateFromIso}
                 onChange={(e) => setDateFromIso(e.target.value)}
-                className="w-full min-h-[40px] px-2.5 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs font-mono"
+                className="w-full min-h-[40px] px-2.5 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono"
               />
             </div>
 
             <div className="min-w-[140px]">
               <label
                 htmlFor="report-date-to"
-                className="block text-[11px] font-medium text-[var(--barn-muted)] mb-1"
+                className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
               >
                 To Date
               </label>
@@ -427,7 +427,7 @@ export function ReportsScreen({
                 type="date"
                 value={dateToIso}
                 onChange={(e) => setDateToIso(e.target.value)}
-                className="w-full min-h-[40px] px-2.5 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs font-mono"
+                className="w-full min-h-[40px] px-2.5 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono"
               />
             </div>
 
@@ -435,7 +435,7 @@ export function ReportsScreen({
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
               >
                 <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                 Reset
@@ -447,7 +447,7 @@ export function ReportsScreen({
         {isInvertedDateRange && (
           <div
             role="status"
-            className="p-3 rounded-xl bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] text-xs flex flex-wrap items-center justify-between gap-2"
+            className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs flex flex-wrap items-center justify-between gap-2"
           >
             <span>
               <strong>From Date</strong> (<span className="font-mono">{dateFromIso}</span>) is after{' '}
@@ -458,7 +458,7 @@ export function ReportsScreen({
               <button
                 type="button"
                 onClick={handleSwapDates}
-                className="min-h-[32px] px-3 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] font-semibold hover:bg-[var(--barn-subtle)]"
+                className="min-h-[32px] px-3 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-semibold hover:bg-[var(--workspace-subtle)]"
               >
                 Swap Dates
               </button>
@@ -468,7 +468,7 @@ export function ReportsScreen({
                   setDateFromIso('');
                   setDateToIso('');
                 }}
-                className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)]"
+                className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]"
               >
                 Clear
               </button>
@@ -485,12 +485,12 @@ export function ReportsScreen({
             aria-label={`${selectedSpeciesProfile.name} Reports Directory`}
             className={`${
               mobileView === 'preview' ? 'hidden lg:block' : 'block'
-            } bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl overflow-hidden`}
+            } bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl overflow-hidden`}
           >
-            <div className="p-3 border-b border-[var(--barn-border)] bg-[var(--barn-canvas)]/50">
+            <div className="p-3 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/50">
               <div className="relative">
                 <Search
-                  className="w-3.5 h-3.5 text-[var(--barn-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="w-3.5 h-3.5 text-[var(--workspace-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                   aria-hidden="true"
                 />
                 <input
@@ -499,13 +499,13 @@ export function ReportsScreen({
                   onChange={(e) => setCatalogSearch(e.target.value)}
                   placeholder={`Filter ${selectedSpeciesProfile.name} reports...`}
                   aria-label="Filter report templates"
-                  className="w-full min-h-[38px] pl-8 pr-3 py-1.5 rounded-xl bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs placeholder:text-[var(--barn-muted)]"
+                  className="w-full min-h-[38px] pl-8 pr-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs placeholder:text-[var(--workspace-muted)]"
                 />
               </div>
             </div>
 
             {filteredCatalogEntries.length > 0 ? (
-              <ul className="divide-y divide-[var(--barn-border)]/70 lg:max-h-[68vh] lg:overflow-y-auto">
+              <ul className="divide-y divide-[var(--workspace-border)]/70 lg:max-h-[68vh] lg:overflow-y-auto">
                 {filteredCatalogEntries.map((entry) => {
                   const Icon = REPORT_ICON_MAP[entry.iconKey] || ClipboardList;
                   const isActive = entry.id === selectedReportId;
@@ -517,33 +517,33 @@ export function ReportsScreen({
                         aria-current={isActive ? 'true' : undefined}
                         className={`w-full text-left px-3.5 py-3 flex items-center justify-between gap-3 transition-colors ${
                           isActive
-                            ? 'bg-[var(--barn-sage-tint)] text-[var(--barn-ink)]'
-                            : 'hover:bg-[var(--barn-canvas)]/70'
+                            ? 'bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)]'
+                            : 'hover:bg-[var(--workspace-canvas)]/70'
                         }`}
                       >
                         <div className="flex items-start gap-2.5 min-w-0 flex-1">
                           <span
                             className={`w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 mt-0.5 ${
                               isActive
-                                ? 'border-[var(--barn-sage)] bg-[var(--barn-sage)] text-[var(--barn-on-sage)]'
-                                : 'border-[var(--barn-border)]/80 bg-[var(--barn-canvas)] text-[var(--barn-slate)]'
+                                ? 'border-[var(--workspace-sage)] bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
+                                : 'border-[var(--workspace-border)]/80 bg-[var(--workspace-canvas)] text-[var(--workspace-slate)]'
                             }`}
                             aria-hidden="true"
                           >
                             <Icon className="w-4 h-4" />
                           </span>
                           <div className="min-w-0 flex-1">
-                            <div className="text-xs sm:text-sm font-semibold text-[var(--barn-ink)] truncate">
+                            <div className="text-xs sm:text-sm font-semibold text-[var(--workspace-ink)] truncate">
                               {entry.title}
                             </div>
-                            <div className="text-[11px] text-[var(--barn-muted)] truncate">
+                            <div className="text-[11px] text-[var(--workspace-muted)] truncate">
                               {entry.category} &middot; {entry.description}
                             </div>
                           </div>
                         </div>
                         <ChevronRight
                           className={`w-4 h-4 shrink-0 ${
-                            isActive ? 'text-[var(--barn-sage)]' : 'text-[var(--barn-muted)]'
+                            isActive ? 'text-[var(--workspace-sage)]' : 'text-[var(--workspace-muted)]'
                           }`}
                           aria-hidden="true"
                         />
@@ -553,7 +553,7 @@ export function ReportsScreen({
                 })}
               </ul>
             ) : (
-              <div className="p-6 text-center text-xs text-[var(--barn-muted)] space-y-2">
+              <div className="p-6 text-center text-xs text-[var(--workspace-muted)] space-y-2">
                 <p>No report templates matched &ldquo;{catalogSearch}&rdquo;.</p>
                 <button
                   type="button"
@@ -561,7 +561,7 @@ export function ReportsScreen({
                     setCatalogSearch('');
                     setSelectedCategory('All');
                   }}
-                  className="text-xs font-medium underline text-[var(--barn-ink)]"
+                  className="text-xs font-medium underline text-[var(--workspace-ink)]"
                 >
                   Show all {catalogEntries.length} reports
                 </button>
@@ -574,27 +574,27 @@ export function ReportsScreen({
             aria-label={`${activeReport.title} Preview`}
             className={`${
               mobileView === 'catalog' ? 'hidden lg:block' : 'block'
-            } bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl overflow-hidden min-w-0`}
+            } bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl overflow-hidden min-w-0`}
           >
             {/* Mobile Back-to-Catalog Bar */}
-            <div className="lg:hidden px-3.5 py-2.5 border-b border-[var(--barn-border)] bg-[var(--barn-canvas)]/70 flex items-center justify-between gap-2">
+            <div className="lg:hidden px-3.5 py-2.5 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/70 flex items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={() => setMobileView('catalog')}
-                className="min-h-[36px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap"
+                className="min-h-[36px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap"
               >
                 <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
                 All {selectedSpeciesProfile.name} Reports
               </button>
-              <span className="text-[11px] font-mono tabular-nums text-[var(--barn-muted)]">
+              <span className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
                 {displayedRows.length} rows
               </span>
             </div>
 
             {/* Active Report Header + Export Controls */}
-            <div className="p-4 border-b border-[var(--barn-border)] flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+            <div className="p-4 border-b border-[var(--workspace-border)] flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
               <div className="min-w-0 space-y-1">
-                <div className="text-[11px] text-[var(--barn-muted)]">
+                <div className="text-[11px] text-[var(--workspace-muted)]">
                   <span>{activeReport.speciesName} Only</span>
                   <span aria-hidden="true"> &middot; </span>
                   <span>{activeReport.category}</span>
@@ -605,17 +605,17 @@ export function ReportsScreen({
                     {displayedRows.length} row{displayedRows.length === 1 ? '' : 's'}
                   </span>
                 </div>
-                <h2 className="font-display text-lg sm:text-xl font-semibold text-[var(--barn-ink)] text-balance">
+                <h2 className="font-display text-lg sm:text-xl font-semibold text-[var(--workspace-ink)] text-balance">
                   {activeReport.title}
                 </h2>
-                <p className="text-xs text-[var(--barn-muted)]">{activeReport.description}</p>
+                <p className="text-xs text-[var(--workspace-muted)]">{activeReport.description}</p>
               </div>
 
               <div className="flex flex-wrap items-center gap-2 max-w-full">
                 <button
                   type="button"
                   onClick={handleDownloadCsv}
-                  className="min-h-[40px] max-w-full px-3.5 py-2 rounded-xl border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
+                  className="min-h-[40px] max-w-full px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
                 >
                   <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>Download CSV</span>
@@ -623,7 +623,7 @@ export function ReportsScreen({
                 <button
                   type="button"
                   onClick={handleOpenPrintPreview}
-                  className="min-h-[40px] max-w-full px-4 py-2 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] hover:opacity-95 text-xs font-semibold inline-flex items-center gap-1.5 transition-opacity"
+                  className="min-h-[40px] max-w-full px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] hover:opacity-95 text-xs font-semibold inline-flex items-center gap-1.5 transition-opacity"
                 >
                   <Printer className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>Print / Save PDF</span>
@@ -633,10 +633,10 @@ export function ReportsScreen({
 
             {/* Inline Summary Metrics Strip (Flat Hairline Dividers, Zero Nested Cards) */}
             {activeReport.summaryMetrics.length > 0 && (
-              <div className="px-4 py-3 border-b border-[var(--barn-border)] bg-[var(--barn-canvas)]/45 grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-x-6 gap-y-2">
+              <div className="px-4 py-3 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/45 grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-x-6 gap-y-2">
                 {activeReport.summaryMetrics.map((metric) => (
                   <div key={metric.label} className="min-w-0">
-                    <div className="text-[11px] text-[var(--barn-muted)] truncate">
+                    <div className="text-[11px] text-[var(--workspace-muted)] truncate">
                       {metric.label}
                     </div>
                     <div
@@ -644,10 +644,10 @@ export function ReportsScreen({
                         metric.tone === 'danger'
                           ? 'text-red-700 dark:text-red-400'
                           : metric.tone === 'warning'
-                          ? 'text-[var(--barn-terracotta)]'
+                          ? 'text-[var(--workspace-terracotta)]'
                           : metric.tone === 'positive'
-                          ? 'text-[var(--barn-sage)]'
-                          : 'text-[var(--barn-ink)]'
+                          ? 'text-[var(--workspace-sage)]'
+                          : 'text-[var(--workspace-ink)]'
                       }`}
                     >
                       {metric.value}
@@ -659,12 +659,12 @@ export function ReportsScreen({
 
             {/* Report-Specific Controls (Breed With Subject Focus + In-Table Search) */}
             {(activeReport.reportId === 'breed-with-report' || activeReport.rows.length > 0) && (
-              <div className="px-4 py-2.5 border-b border-[var(--barn-border)] flex flex-wrap items-center justify-between gap-2.5">
+              <div className="px-4 py-2.5 border-b border-[var(--workspace-border)] flex flex-wrap items-center justify-between gap-2.5">
                 {activeReport.reportId === 'breed-with-report' ? (
                   <div className="flex items-center gap-2 min-w-[220px] flex-1 max-w-sm">
                     <label
                       htmlFor="breed-with-subject"
-                      className="text-xs text-[var(--barn-muted)] whitespace-nowrap"
+                      className="text-xs text-[var(--workspace-muted)] whitespace-nowrap"
                     >
                       Focus Animal:
                     </label>
@@ -672,7 +672,7 @@ export function ReportsScreen({
                       id="breed-with-subject"
                       value={subjectAnimalId}
                       onChange={(e) => setSubjectAnimalId(e.target.value)}
-                      className="flex-1 min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                      className="flex-1 min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                     >
                       <option value="">All Active Males &times; Females</option>
                       {eligibleBreedWithSubjects.map((a) => (
@@ -684,9 +684,9 @@ export function ReportsScreen({
                     </select>
                   </div>
                 ) : (
-                  <span className="text-[11px] text-[var(--barn-muted)]">
+                  <span className="text-[11px] text-[var(--workspace-muted)]">
                     Showing{' '}
-                    <span className="font-mono tabular-nums font-medium text-[var(--barn-ink)]">
+                    <span className="font-mono tabular-nums font-medium text-[var(--workspace-ink)]">
                       {displayedRows.length}
                     </span>{' '}
                     of{' '}
@@ -698,7 +698,7 @@ export function ReportsScreen({
                 {activeReport.rows.length > 0 && (
                   <div className="relative w-full sm:w-64">
                     <Search
-                      className="w-3.5 h-3.5 text-[var(--barn-muted)] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                      className="w-3.5 h-3.5 text-[var(--workspace-muted)] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
                       aria-hidden="true"
                     />
                     <input
@@ -707,7 +707,7 @@ export function ReportsScreen({
                       onChange={(e) => setTableSearch(e.target.value)}
                       placeholder="Search rows in this report..."
                       aria-label="Search report rows"
-                      className="w-full min-h-[36px] pl-8 pr-3 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs placeholder:text-[var(--barn-muted)]"
+                      className="w-full min-h-[36px] pl-8 pr-3 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs placeholder:text-[var(--workspace-muted)]"
                     />
                   </div>
                 )}
@@ -722,13 +722,13 @@ export function ReportsScreen({
                   className="max-h-[65vh] overflow-auto"
                 >
                   <table className="w-full border-collapse text-xs">
-                    <thead className="sticky top-0 z-10 bg-[var(--barn-surface)] shadow-[0_1px_0_var(--barn-border)]">
-                      <tr className="border-b border-[var(--barn-border)] bg-[var(--barn-canvas)]/90">
+                    <thead className="sticky top-0 z-10 bg-[var(--workspace-surface)] shadow-[0_1px_0_var(--workspace-border)]">
+                      <tr className="border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/90">
                         {activeReport.columns.map((col) => (
                           <th
                             key={col.key}
                             scope="col"
-                            className={`px-3 py-2.5 font-semibold text-[var(--barn-muted)] whitespace-nowrap ${
+                            className={`px-3 py-2.5 font-semibold text-[var(--workspace-muted)] whitespace-nowrap ${
                               col.align === 'right' ? 'text-right' : 'text-left'
                             }`}
                           >
@@ -738,14 +738,14 @@ export function ReportsScreen({
                         {onOpenAnimal && (
                           <th
                             scope="col"
-                            className="px-3 py-2.5 font-semibold text-[var(--barn-muted)] text-right whitespace-nowrap"
+                            className="px-3 py-2.5 font-semibold text-[var(--workspace-muted)] text-right whitespace-nowrap"
                           >
                             Record
                           </th>
                         )}
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[var(--barn-border)]/70">
+                    <tbody className="divide-y divide-[var(--workspace-border)]/70">
                       {reportVirtual.windowRange.paddingTop > 0 && (
                         <tr aria-hidden="true">
                           <td
@@ -764,10 +764,10 @@ export function ReportsScreen({
                           row.highlightTone === 'danger'
                             ? 'bg-red-500/5 hover:bg-red-500/10'
                             : row.highlightTone === 'warning'
-                            ? 'bg-[var(--barn-terracotta-tint)]/35 hover:bg-[var(--barn-terracotta-tint)]/55'
+                            ? 'bg-[var(--workspace-terracotta-tint)]/35 hover:bg-[var(--workspace-terracotta-tint)]/55'
                             : row.highlightTone === 'success'
-                            ? 'bg-[var(--barn-sage-tint)]/25 hover:bg-[var(--barn-sage-tint)]/45'
-                            : 'hover:bg-[var(--barn-canvas)]/60';
+                            ? 'bg-[var(--workspace-sage-tint)]/25 hover:bg-[var(--workspace-sage-tint)]/45'
+                            : 'hover:bg-[var(--workspace-canvas)]/60';
                         return (
                           <tr
                             key={row.id}
@@ -795,13 +795,13 @@ export function ReportsScreen({
                                   <button
                                     type="button"
                                     onClick={() => onOpenAnimal(row.animalId!)}
-                                    className="inline-flex items-center gap-0.5 text-[11px] font-medium text-[var(--barn-sage)] hover:underline"
+                                    className="inline-flex items-center gap-0.5 text-[11px] font-medium text-[var(--workspace-sage)] hover:underline"
                                   >
                                     Open
                                     <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
                                   </button>
                                 ) : (
-                                  <span className="text-[var(--barn-muted)]">&mdash;</span>
+                                  <span className="text-[var(--workspace-muted)]">&mdash;</span>
                                 )}
                               </td>
                             )}
@@ -823,8 +823,8 @@ export function ReportsScreen({
                     </tbody>
                   </table>
                 </div>
-                <div className="px-4 py-2.5 border-t border-[var(--barn-border)] bg-[var(--barn-canvas)]/45 flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="text-[var(--barn-muted)]">
+                <div className="px-4 py-2.5 border-t border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/45 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="text-[var(--workspace-muted)]">
                     Viewing{' '}
                     <span className="font-mono tabular-nums font-medium">
                       {reportVirtual.windowRange.startIndex + 1}–
@@ -840,7 +840,7 @@ export function ReportsScreen({
                     <button
                       type="button"
                       onClick={reportVirtual.scrollToTop}
-                      className="min-h-[36px] px-3 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] font-medium"
+                      className="min-h-[36px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] font-medium"
                     >
                       Back to Top
                     </button>
@@ -849,7 +849,7 @@ export function ReportsScreen({
               </div>
             ) : (
               <div className="p-8 text-center space-y-3">
-                <p className="text-sm text-[var(--barn-muted)]">
+                <p className="text-sm text-[var(--workspace-muted)]">
                   {tableSearch.trim()
                     ? `No rows in ${activeReport.title} matched "${tableSearch}".`
                     : activeReport.emptyMessage}
@@ -858,7 +858,7 @@ export function ReportsScreen({
                   <button
                     type="button"
                     onClick={handleResetFilters}
-                    className="min-h-[38px] px-4 py-1.5 rounded-xl border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
+                    className="min-h-[38px] px-4 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
                   >
                     <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                     Reset Filters
@@ -869,7 +869,7 @@ export function ReportsScreen({
           </section>
         </div>
       ) : (
-        <section className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-6 text-center text-sm text-[var(--barn-muted)]">
+        <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-6 text-center text-sm text-[var(--workspace-muted)]">
           No species have been added yet. Add a species in Settings to view and export its
           per-species reports.
         </section>

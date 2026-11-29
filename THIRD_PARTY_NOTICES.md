@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-Community Pedigree is licensed under the **GNU Affero General Public License v3.0 or later**
+The Free Pedigree Project is licensed under the **GNU Affero General Public License v3.0 or later**
 (`AGPL-3.0-or-later`); see `LICENSE` for the full text. Because the app is served over a network, the
 AGPL requires that its complete corresponding source be offered to every user of that network
 service: <https://github.com/AskKim/Pedigree>.

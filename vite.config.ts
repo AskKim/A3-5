@@ -628,13 +628,13 @@ export default defineConfig(() => {
                 priority: 13,
               },
               {
-                name: 'core-backups',
+                name: 'domain-backups',
                 test: /[\\/]src[\\/]domain[\\/](syncAndExports|backupVault)\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 12,
               },
               {
-                name: 'core-domain',
+                name: 'domain-foundations',
                 test: /[\\/]src[\\/]domain[\\/](models|sampleData|geneticsEngine|pedigreeCalculator|dataHealthCheck)\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 11,

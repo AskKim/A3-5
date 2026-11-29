@@ -8,7 +8,7 @@
  * Pure TypeScript Improvement Registry & GitHub-Overwrite Drift Verifier (`src/domain/improvementRegistry.ts`).
  *
  * Purpose:
- *   Tracks every intentional behavioral, safety, UX, and stability improvement in Community Pedigree
+ *   Tracks every intentional behavioral, safety, UX, and stability improvement in The Free Pedigree Project
  *   alongside concrete code invariants and step-by-step restoration playbooks. If an external sync
  *   or merge accidentally overwrites modified files, running `npm run verify:improvements` (or CI)
  *   pinpoints exactly what regressed and how to put it back.
@@ -276,8 +276,8 @@ export function findImprovementIdViolations(
  */
 export const BOOT_ENTRY_LOCK_CHECKSUMS: Readonly<Record<string, string>> = {
   'src/main.tsx': 'b77239b90e2ab0ca96469ccd8692531d17fddc73267cc9aab3a3638a49a663dc',
-  'src/App.tsx': '0906bc564a330495f3ce8ba5552db8ad449a5a6a99d636cf13cfbc7d517513aa',
-  'index.html': 'eb33934974173a0d046a33d41f4584420d9d2886e9bbac5707b80611dc12066d',
+  'src/App.tsx': '7efe8a5ab3c5af4c5e21d47843130ec124ad5bbd5a6a190a4f29d6a8097d2615',
+  'index.html': 'dbc1553667bb3cde445c58afcbfb05ca8ae849bfc8b18a3b35c6b43f4428f523',
 };
 
 /**
@@ -473,7 +473,7 @@ export function formatImprovementsMarkdown(
   const lines: string[] = [
     ...formatLedgerHeader('improvements'),
     '',
-    '# Community Pedigree — App Improvements & GitHub-Overwrite Recovery Log',
+    '# The Free Pedigree Project — App Improvements & GitHub-Overwrite Recovery Log',
     '',
     'This document is synchronized with `src/domain/improvementRegistry.ts` and verified automatically',
     'by `npm run verify:improvements` (and GitHub Actions CI). If an upstream GitHub pull or AI Studio',
@@ -576,7 +576,7 @@ export function buildImprovementsRecoveryJson(
   });
   return JSON.stringify(
     {
-      format: 'community-pedigree-improvements-log',
+      format: 'pedigree-improvements-log',
       package: 'Pedigree',
       version: 1,
       exportedAtIsoUtc: nowIsoUtc(),

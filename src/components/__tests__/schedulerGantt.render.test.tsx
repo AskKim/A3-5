@@ -11,7 +11,7 @@
 
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { BarnSchedulerGantt } from '../BarnSchedulerGantt';
+import { SchedulerGantt } from '../SchedulerGantt';
 import { addDaysIso, todayDateIso } from '../../domain/models';
 import type {
   BarnDatabaseSnapshot,
@@ -107,7 +107,7 @@ function renderGantt(
     onOpenAnimal: overrides.onOpenAnimal ?? vi.fn(),
   };
   const view = render(
-    <BarnSchedulerGantt
+    <SchedulerGantt
       speciesProfile={speciesProfile}
       animals={animals}
       tasks={overrides.tasks ?? sampleTasks}
@@ -147,7 +147,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('BarnSchedulerGantt', () => {
+describe('SchedulerGantt', () => {
   it('shows the empty-state copy when no chore matches the filter', () => {
     renderGantt({ tasks: [] });
     expect(
@@ -304,7 +304,7 @@ async function beginDrag(target: HTMLElement, clientX = 100, bar: HTMLElement = 
   return clientX;
 }
 
-describe('BarnSchedulerGantt pointer and keyboard scheduling', () => {
+describe('SchedulerGantt pointer and keyboard scheduling', () => {
   it('reschedules a chore two days later when its bar is dragged and released', async () => {
     const task = spannedTask();
     const handlers = renderGantt({ tasks: [task] });

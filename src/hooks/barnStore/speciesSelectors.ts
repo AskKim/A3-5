@@ -22,7 +22,7 @@ import type {
   Animal,
   AnimalPhoto,
   AnimalReservation,
-  BarnJournalEntry,
+  JournalEntry,
   BarnTask,
   BreedingRecord,
   CageLocation,
@@ -358,9 +358,9 @@ export function selectSpeciesMileageLogs(
 
 /** Active-species journal entries, newest date first with pinned entries above unpinned. */
 export function selectSpeciesJournalEntries(
-  rows: readonly BarnJournalEntry[] | undefined,
+  rows: readonly JournalEntry[] | undefined,
   speciesName: string
-): BarnJournalEntry[] {
+): JournalEntry[] {
   return memoizeByCollectionRev('journalEntries', speciesName, rows, (list) =>
     list
       .filter((j) => isSameSpecies(j.species, speciesName))

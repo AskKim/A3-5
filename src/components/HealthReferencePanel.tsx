@@ -588,21 +588,21 @@ export function HealthReferencePanel({
     wikiGroups.otherSpeciesReferences.length;
 
   return (
-    <div aria-labelledby={headingId} className="space-y-6 text-[var(--barn-ink)]">
+    <div aria-labelledby={headingId} className="space-y-6 text-[var(--workspace-ink)]">
       {/* Header Summary */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1 min-w-0">
           <h2 id={headingId} className="font-display text-lg font-semibold flex items-center gap-2">
-            <HeartPulse className="w-5 h-5 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+            <HeartPulse className="w-5 h-5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
             <span>Health Reference Wikis &amp; Offline Veterinary PDFs</span>
           </h2>
-          <p className="text-xs text-[var(--barn-muted)]">
+          <p className="text-xs text-[var(--workspace-muted)]">
             Curated online veterinary manuals for {speciesName} alongside a read-only local device
             folder pointer for your personal offline veterinary PDFs.
           </p>
         </div>
 
-        <div className="text-xs text-[var(--barn-muted)] font-mono tabular-nums whitespace-nowrap">
+        <div className="text-xs text-[var(--workspace-muted)] font-mono tabular-nums whitespace-nowrap">
           {isOnline ? 'Online links ready' : 'Offline mode · local PDFs ready'}
         </div>
       </div>
@@ -610,11 +610,11 @@ export function HealthReferencePanel({
       {panelError && (
         <div
           role="alert"
-          className="px-3.5 py-2.5 rounded-xl bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] text-xs flex items-start justify-between gap-2"
+          className="px-3.5 py-2.5 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs flex items-start justify-between gap-2"
         >
           <div className="flex items-start gap-2 min-w-0">
             <AlertTriangle
-              className="w-4 h-4 text-[var(--barn-terracotta)] shrink-0 mt-0.5"
+              className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
               aria-hidden="true"
             />
             <span className="break-words">{panelError}</span>
@@ -632,14 +632,14 @@ export function HealthReferencePanel({
 
       {/* Section 1: Curated External Health Wiki Links */}
       {initialSection !== 'pdfs' && (
-        <section className="space-y-3 border-t border-[var(--barn-border)] pt-4">
+        <section className="space-y-3 border-t border-[var(--workspace-border)] pt-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="space-y-0.5">
               <h3 className="text-sm font-semibold flex items-center gap-1.5">
-                <BookOpen className="w-4 h-4 text-[var(--barn-sage)]" aria-hidden="true" />
+                <BookOpen className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
                 <span>Curated Health Reference Wikis</span>
               </h3>
-              <p className="text-[11px] text-[var(--barn-muted)]">
+              <p className="text-[11px] text-[var(--workspace-muted)]">
                 Authoritative veterinary references · Required language:{' '}
                 <span className="font-mono">{allowedLanguages.join(', ')}</span> (App:{' '}
                 <span className="font-mono">{APP_LOCALE}</span>) · Opens in external browser
@@ -649,7 +649,7 @@ export function HealthReferencePanel({
             <div
               role="group"
               aria-label="Filter health reference wikis by species"
-              className="inline-flex items-center p-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+              className="inline-flex items-center p-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
             >
               <button
                 type="button"
@@ -657,8 +657,8 @@ export function HealthReferencePanel({
                 onClick={() => setWikiScope('species')}
                 className={`min-h-[32px] px-3 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap tabular-nums ${
                   wikiScope === 'species'
-                    ? 'bg-[var(--barn-surface)] text-[var(--barn-ink)] shadow-sm font-semibold'
-                    : 'text-[var(--barn-muted)] hover:text-[var(--barn-ink)]'
+                    ? 'bg-[var(--workspace-surface)] text-[var(--workspace-ink)] shadow-sm font-semibold'
+                    : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
                 }`}
               >
                 {speciesName} &amp; General (
@@ -670,8 +670,8 @@ export function HealthReferencePanel({
                 onClick={() => setWikiScope('all')}
                 className={`min-h-[32px] px-3 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap tabular-nums ${
                   wikiScope === 'all'
-                    ? 'bg-[var(--barn-surface)] text-[var(--barn-ink)] shadow-sm font-semibold'
-                    : 'text-[var(--barn-muted)] hover:text-[var(--barn-ink)]'
+                    ? 'bg-[var(--workspace-surface)] text-[var(--workspace-ink)] shadow-sm font-semibold'
+                    : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
                 }`}
               >
                 All Species ({totalWikiCount})
@@ -680,8 +680,8 @@ export function HealthReferencePanel({
           </div>
 
           {!isOnline && (
-            <div className="px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs text-[var(--barn-muted)] flex items-center gap-2">
-              <WifiOff className="w-4 h-4 text-[var(--barn-terracotta)] shrink-0" aria-hidden="true" />
+            <div className="px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs text-[var(--workspace-muted)] flex items-center gap-2">
+              <WifiOff className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0" aria-hidden="true" />
               <span>
                 You appear offline. External wiki links require an internet connection; use your
                 local Veterinary PDF folder below for offline manuals.
@@ -689,7 +689,7 @@ export function HealthReferencePanel({
             </div>
           )}
 
-          <div className="divide-y divide-[var(--barn-border)] border border-[var(--barn-border)] rounded-xl bg-[var(--barn-canvas)]">
+          <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)]">
             {visibleWikis.map((ref) => {
               const preferredMatch = findMatchingPreferredWikiSource(
                 ref,
@@ -702,15 +702,15 @@ export function HealthReferencePanel({
                   className="px-3.5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
                 >
                   <div className="min-w-0 space-y-0.5">
-                    <div className="text-xs font-semibold text-[var(--barn-ink)]">
+                    <div className="text-xs font-semibold text-[var(--workspace-ink)]">
                       {ref.title}
                     </div>
-                    <div className="text-[11px] text-[var(--barn-muted)] flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                    <div className="text-[11px] text-[var(--workspace-muted)] flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
                       <span>{ref.source}</span>
                       {preferredMatch && (
                         <>
                           <span aria-hidden="true">·</span>
-                          <span className="font-semibold text-[var(--barn-sage)]">
+                          <span className="font-semibold text-[var(--workspace-sage)]">
                             Preferred ({preferredMatch.categoryLabel})
                           </span>
                         </>
@@ -722,16 +722,16 @@ export function HealthReferencePanel({
                       <span aria-hidden="true">·</span>
                       <span className="font-mono">{ref.language}</span>
                     </div>
-                    <p className="text-[11px] text-[var(--barn-muted)]">{ref.summary}</p>
+                    <p className="text-[11px] text-[var(--workspace-muted)]">{ref.summary}</p>
                   </div>
 
                   <button
                     type="button"
                     onClick={() => handleOpenWiki(ref)}
-                    className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:border-[var(--barn-sage)] hover:bg-[var(--barn-subtle)] text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
+                    className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
                   >
                     <span>Open Guide</span>
-                    <ExternalLink className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+                    <ExternalLink className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                   </button>
                 </div>
               );
@@ -739,23 +739,23 @@ export function HealthReferencePanel({
           </div>
 
           {/* Preferred Wiki Article Sources */}
-          <div className="rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] overflow-hidden">
+          <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] overflow-hidden">
             <button
               type="button"
               aria-expanded={showPreferredSources}
               onClick={() => setShowPreferredSources((prev) => !prev)}
-              className="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-[var(--barn-subtle)] transition-colors"
+              className="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-[var(--workspace-subtle)] transition-colors"
             >
               <span className="text-xs font-semibold flex items-center gap-1.5 min-w-0">
                 <ShieldCheck
-                  className="w-3.5 h-3.5 text-[var(--barn-sage)] shrink-0"
+                  className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0"
                   aria-hidden="true"
                 />
                 <span className="truncate">
                   Preferred Wiki Sources ({preferredSources.length})
                 </span>
               </span>
-              <span className="text-[11px] text-[var(--barn-muted)] inline-flex items-center gap-1 shrink-0">
+              <span className="text-[11px] text-[var(--workspace-muted)] inline-flex items-center gap-1 shrink-0">
                 <span>{showPreferredSources ? 'Hide' : 'Manage'}</span>
                 {showPreferredSources ? (
                   <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
@@ -766,37 +766,37 @@ export function HealthReferencePanel({
             </button>
 
             {showPreferredSources && (
-              <div className="border-t border-[var(--barn-border)] px-3.5 py-3 space-y-3 bg-[var(--barn-surface)]">
-                <p className="text-[11px] text-[var(--barn-muted)]">
+              <div className="border-t border-[var(--workspace-border)] px-3.5 py-3 space-y-3 bg-[var(--workspace-surface)]">
+                <p className="text-[11px] text-[var(--workspace-muted)]">
                   Preferred sources are prioritized first for each species. Only sources matching
                   required wiki languages (<span className="font-mono">{allowedLanguages.join(', ')}</span>)
                   and not on the restricted list are shown.
                 </p>
 
-                <div className="divide-y divide-[var(--barn-border)] border border-[var(--barn-border)] rounded-lg bg-[var(--barn-canvas)]">
+                <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-lg bg-[var(--workspace-canvas)]">
                   {preferredSources.map((src) => (
                     <div
                       key={src.id}
                       className="px-3 py-2 flex items-start justify-between gap-2.5 text-xs"
                     >
                       <div className="min-w-0 space-y-0.5">
-                        <div className="font-semibold text-[var(--barn-ink)] flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                        <div className="font-semibold text-[var(--workspace-ink)] flex flex-wrap items-center gap-x-2 gap-y-0.5">
                           <span>{src.name}</span>
                           {src.builtIn && (
-                            <span className="text-[10px] font-mono uppercase tracking-wide text-[var(--barn-sage)]">
+                            <span className="text-[10px] font-mono uppercase tracking-wide text-[var(--workspace-sage)]">
                               Built-in
                             </span>
                           )}
                         </div>
                         {(src.domains.length > 0 || src.domainSuffixes.length > 0) && (
-                          <div className="text-[11px] font-mono text-[var(--barn-muted)] truncate">
+                          <div className="text-[11px] font-mono text-[var(--workspace-muted)] truncate">
                             {[...src.domains.slice(0, 4), ...src.domainSuffixes.slice(0, 4)].join(
                               ', '
                             )}
                             {src.domains.length + src.domainSuffixes.length > 8 ? ' ...' : ''}
                           </div>
                         )}
-                        <p className="text-[11px] text-[var(--barn-muted)]">{src.description}</p>
+                        <p className="text-[11px] text-[var(--workspace-muted)]">{src.description}</p>
                       </div>
 
                       {!src.builtIn && (
@@ -804,7 +804,7 @@ export function HealthReferencePanel({
                           type="button"
                           onClick={() => handleRemovePreferredSource(src)}
                           aria-label={`Remove ${src.name} from preferred wiki sources`}
-                          className="min-h-[32px] px-2.5 py-1 rounded-md border border-[var(--barn-border)] text-[11px] text-[var(--barn-muted)] hover:text-[var(--barn-danger)] hover:bg-[var(--barn-subtle)] whitespace-nowrap shrink-0"
+                          className="min-h-[32px] px-2.5 py-1 rounded-md border border-[var(--workspace-border)] text-[11px] text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] whitespace-nowrap shrink-0"
                         >
                           Remove
                         </button>
@@ -820,7 +820,7 @@ export function HealthReferencePanel({
                   <div className="space-y-1">
                     <label
                       htmlFor={preferredNameInputId}
-                      className="text-[11px] font-semibold text-[var(--barn-muted)] block"
+                      className="text-[11px] font-semibold text-[var(--workspace-muted)] block"
                     >
                       Preferred Source Name
                     </label>
@@ -831,13 +831,13 @@ export function HealthReferencePanel({
                       placeholder="e.g. University of Guelph"
                       value={preferredNameDraft}
                       onChange={(e) => setPreferredNameDraft(e.target.value)}
-                      className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                      className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                     />
                   </div>
                   <div className="space-y-1">
                     <label
                       htmlFor={preferredDomainInputId}
-                      className="text-[11px] font-semibold text-[var(--barn-muted)] block"
+                      className="text-[11px] font-semibold text-[var(--workspace-muted)] block"
                     >
                       Domain or Suffix (optional)
                     </label>
@@ -848,14 +848,14 @@ export function HealthReferencePanel({
                       placeholder="e.g. uoguelph.ca or .edu"
                       value={preferredDomainDraft}
                       onChange={(e) => setPreferredDomainDraft(e.target.value)}
-                      className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                      className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                     />
                   </div>
                   <div className="flex items-end gap-2">
                     <div className="flex-1 min-w-0 space-y-1">
                       <label
                         htmlFor={preferredDescInputId}
-                        className="text-[11px] font-semibold text-[var(--barn-muted)] block"
+                        className="text-[11px] font-semibold text-[var(--workspace-muted)] block"
                       >
                         Note (optional)
                       </label>
@@ -866,14 +866,14 @@ export function HealthReferencePanel({
                         placeholder="Why preferred"
                         value={preferredDescDraft}
                         onChange={(e) => setPreferredDescDraft(e.target.value)}
-                        className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                        className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                       />
                     </div>
                     <button
                       type="submit"
-                      className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:border-[var(--barn-sage)] hover:bg-[var(--barn-subtle)] text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                      className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0"
                     >
-                      <Plus className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+                      <Plus className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                       <span>Prefer</span>
                     </button>
                   </div>
@@ -883,23 +883,23 @@ export function HealthReferencePanel({
           </div>
 
           {/* Restricted Wiki Article Sources */}
-          <div className="rounded-xl border border-[var(--barn-border)] bg-[var(--barn-canvas)] overflow-hidden">
+          <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] overflow-hidden">
             <button
               type="button"
               aria-expanded={showRestrictedSources}
               onClick={() => setShowRestrictedSources((prev) => !prev)}
-              className="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-[var(--barn-subtle)] transition-colors"
+              className="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-[var(--workspace-subtle)] transition-colors"
             >
               <span className="text-xs font-semibold flex items-center gap-1.5 min-w-0">
                 <ShieldBan
-                  className="w-3.5 h-3.5 text-[var(--barn-terracotta)] shrink-0"
+                  className="w-3.5 h-3.5 text-[var(--workspace-terracotta)] shrink-0"
                   aria-hidden="true"
                 />
                 <span className="truncate">
                   Restricted Wiki Sources ({restrictedSources.length})
                 </span>
               </span>
-              <span className="text-[11px] text-[var(--barn-muted)] inline-flex items-center gap-1 shrink-0">
+              <span className="text-[11px] text-[var(--workspace-muted)] inline-flex items-center gap-1 shrink-0">
                 <span>{showRestrictedSources ? 'Hide' : 'Manage'}</span>
                 {showRestrictedSources ? (
                   <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
@@ -910,33 +910,33 @@ export function HealthReferencePanel({
             </button>
 
             {showRestrictedSources && (
-              <div className="border-t border-[var(--barn-border)] px-3.5 py-3 space-y-3 bg-[var(--barn-surface)]">
-                <p className="text-[11px] text-[var(--barn-muted)]">
+              <div className="border-t border-[var(--workspace-border)] px-3.5 py-3 space-y-3 bg-[var(--workspace-surface)]">
+                <p className="text-[11px] text-[var(--workspace-muted)]">
                   Sources listed below are excluded from curated health wiki article connections
                   and blocked from external link launch.
                 </p>
 
-                <div className="divide-y divide-[var(--barn-border)] border border-[var(--barn-border)] rounded-lg bg-[var(--barn-canvas)]">
+                <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-lg bg-[var(--workspace-canvas)]">
                   {restrictedSources.map((src) => (
                     <div
                       key={src.id}
                       className="px-3 py-2 flex items-start justify-between gap-2.5 text-xs"
                     >
                       <div className="min-w-0 space-y-0.5">
-                        <div className="font-semibold text-[var(--barn-ink)] flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                        <div className="font-semibold text-[var(--workspace-ink)] flex flex-wrap items-center gap-x-2 gap-y-0.5">
                           <span>{src.name}</span>
                           {src.domains.length > 0 && (
-                            <span className="text-[11px] font-mono text-[var(--barn-muted)] font-normal">
+                            <span className="text-[11px] font-mono text-[var(--workspace-muted)] font-normal">
                               {src.domains.join(', ')}
                             </span>
                           )}
                           {src.builtIn && (
-                            <span className="text-[10px] font-mono uppercase tracking-wide text-[var(--barn-muted)]">
+                            <span className="text-[10px] font-mono uppercase tracking-wide text-[var(--workspace-muted)]">
                               Built-in
                             </span>
                           )}
                         </div>
-                        <p className="text-[11px] text-[var(--barn-muted)]">{src.reason}</p>
+                        <p className="text-[11px] text-[var(--workspace-muted)]">{src.reason}</p>
                       </div>
 
                       {!src.builtIn && (
@@ -944,7 +944,7 @@ export function HealthReferencePanel({
                           type="button"
                           onClick={() => handleRemoveRestrictedSource(src)}
                           aria-label={`Remove ${src.name} from restricted wiki sources`}
-                          className="min-h-[32px] px-2.5 py-1 rounded-md border border-[var(--barn-border)] text-[11px] text-[var(--barn-muted)] hover:text-[var(--barn-danger)] hover:bg-[var(--barn-subtle)] whitespace-nowrap shrink-0"
+                          className="min-h-[32px] px-2.5 py-1 rounded-md border border-[var(--workspace-border)] text-[11px] text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] whitespace-nowrap shrink-0"
                         >
                           Remove
                         </button>
@@ -960,7 +960,7 @@ export function HealthReferencePanel({
                   <div className="space-y-1">
                     <label
                       htmlFor={restrictedNameInputId}
-                      className="text-[11px] font-semibold text-[var(--barn-muted)] block"
+                      className="text-[11px] font-semibold text-[var(--workspace-muted)] block"
                     >
                       Source Name
                     </label>
@@ -971,13 +971,13 @@ export function HealthReferencePanel({
                       placeholder="e.g. Example Pet Blog"
                       value={restrictedNameDraft}
                       onChange={(e) => setRestrictedNameDraft(e.target.value)}
-                      className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                      className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                     />
                   </div>
                   <div className="space-y-1">
                     <label
                       htmlFor={restrictedDomainInputId}
-                      className="text-[11px] font-semibold text-[var(--barn-muted)] block"
+                      className="text-[11px] font-semibold text-[var(--workspace-muted)] block"
                     >
                       Domain (optional)
                     </label>
@@ -988,14 +988,14 @@ export function HealthReferencePanel({
                       placeholder="e.g. example.org"
                       value={restrictedDomainDraft}
                       onChange={(e) => setRestrictedDomainDraft(e.target.value)}
-                      className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                      className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                     />
                   </div>
                   <div className="flex items-end gap-2">
                     <div className="flex-1 min-w-0 space-y-1">
                       <label
                         htmlFor={restrictedReasonInputId}
-                        className="text-[11px] font-semibold text-[var(--barn-muted)] block"
+                        className="text-[11px] font-semibold text-[var(--workspace-muted)] block"
                       >
                         Reason (optional)
                       </label>
@@ -1006,14 +1006,14 @@ export function HealthReferencePanel({
                         placeholder="Why restricted"
                         value={restrictedReasonDraft}
                         onChange={(e) => setRestrictedReasonDraft(e.target.value)}
-                        className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                        className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                       />
                     </div>
                     <button
                       type="submit"
-                      className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:border-[var(--barn-sage)] hover:bg-[var(--barn-subtle)] text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                      className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0"
                     >
-                      <Plus className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+                      <Plus className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                       <span>Restrict</span>
                     </button>
                   </div>
@@ -1026,14 +1026,14 @@ export function HealthReferencePanel({
 
       {/* Section 2: Local Veterinary PDF Folder Pointer */}
       {initialSection !== 'wikis' && (
-        <section className="space-y-4 border-t border-[var(--barn-border)] pt-4">
+        <section className="space-y-4 border-t border-[var(--workspace-border)] pt-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="space-y-0.5 min-w-0 flex-1">
               <h3 className="text-sm font-semibold flex items-center gap-1.5">
-                <FolderOpen className="w-4 h-4 text-[var(--barn-sage)]" aria-hidden="true" />
+                <FolderOpen className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
                 <span>Local Veterinary PDF Folder Pointer (Offline)</span>
               </h3>
-              <p id={folderDisabledReasonId} className="text-[11px] text-[var(--barn-muted)]">
+              <p id={folderDisabledReasonId} className="text-[11px] text-[var(--workspace-muted)]">
                 {!status
                   ? 'Checking folder pointer availability...'
                   : !status.supported
@@ -1043,9 +1043,9 @@ export function HealthReferencePanel({
                       : 'Point Pedigree to a local device folder holding Merck/extension PDFs, vet instructions, or lab reports for quick offline access.'}
               </p>
               {status?.supported && status.hasDirectoryHandle && (
-                <div className="text-[11px] font-mono tabular-nums text-[var(--barn-muted)] pt-0.5">
+                <div className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)] pt-0.5">
                   Permission:{' '}
-                  <span className="text-[var(--barn-ink)] font-semibold">
+                  <span className="text-[var(--workspace-ink)] font-semibold">
                     {status.permissionState === 'granted'
                       ? 'Ready (read-only)'
                       : status.permissionState === 'prompt'
@@ -1068,7 +1068,7 @@ export function HealthReferencePanel({
                       type="button"
                       disabled={folderLock.isSubmitting}
                       onClick={() => void handleReauthorizeFolder()}
-                      className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold whitespace-nowrap disabled:opacity-50"
+                      className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold whitespace-nowrap disabled:opacity-50"
                     >
                       Re-authorize Read Access
                     </button>
@@ -1077,7 +1077,7 @@ export function HealthReferencePanel({
                     type="button"
                     disabled={folderLock.isSubmitting}
                     onClick={() => void handleRefreshScan()}
-                    className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-50"
+                    className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-50"
                   >
                     <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Refresh List</span>
@@ -1086,7 +1086,7 @@ export function HealthReferencePanel({
                     type="button"
                     disabled={folderLock.isSubmitting}
                     onClick={() => void handleDisconnectFolder()}
-                    className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-lg border border-[var(--barn-border)] text-xs text-[var(--barn-muted)] hover:text-[var(--barn-danger)] hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-50"
+                    className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-50"
                   >
                     <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Disconnect</span>
@@ -1098,7 +1098,7 @@ export function HealthReferencePanel({
                   disabled={!status?.supported || folderLock.isSubmitting}
                   aria-describedby={folderDisabledReasonId}
                   onClick={() => void handleConnectFolder()}
-                  className="min-h-[40px] sm:min-h-[36px] px-3.5 py-1.5 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-45 disabled:cursor-not-allowed"
+                  className="min-h-[40px] sm:min-h-[36px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-45 disabled:cursor-not-allowed"
                 >
                   <FolderOpen className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>
@@ -1119,9 +1119,9 @@ export function HealthReferencePanel({
               <button
                 type="button"
                 onClick={() => pdfFileInputRef.current?.click()}
-                className="min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap"
+                className="min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap"
               >
-                <Upload className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+                <Upload className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                 <span>Open PDF File(s)</span>
               </button>
             </div>
@@ -1135,7 +1135,7 @@ export function HealthReferencePanel({
             <div className="flex-1 min-w-0 space-y-1">
               <label
                 htmlFor={noteInputId}
-                className="text-[11px] font-semibold text-[var(--barn-muted)] block"
+                className="text-[11px] font-semibold text-[var(--workspace-muted)] block"
               >
                 Device Folder Path / Location Note (cross-browser reference)
               </label>
@@ -1149,13 +1149,13 @@ export function HealthReferencePanel({
                   setLocationNoteDraft(e.target.value);
                   setNoteDirty(true);
                 }}
-                className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
               />
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="submit"
-                className="min-h-[38px] px-3.5 py-1.5 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-xs font-semibold whitespace-nowrap"
+                className="min-h-[38px] px-3.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold whitespace-nowrap"
               >
                 Save Path Note
               </button>
@@ -1180,7 +1180,7 @@ export function HealthReferencePanel({
                         : prev
                     );
                   }}
-                  className="min-h-[38px] px-2.5 py-1.5 rounded-lg border border-[var(--barn-border)] text-xs text-[var(--barn-muted)] hover:text-[var(--barn-ink)] whitespace-nowrap"
+                  className="min-h-[38px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] whitespace-nowrap"
                 >
                   Clear
                 </button>
@@ -1194,7 +1194,7 @@ export function HealthReferencePanel({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="relative flex-1 min-w-[200px] max-w-sm">
                   <Search
-                    className="w-3.5 h-3.5 text-[var(--barn-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                    className="w-3.5 h-3.5 text-[var(--workspace-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                     aria-hidden="true"
                   />
                   <input
@@ -1203,21 +1203,21 @@ export function HealthReferencePanel({
                     placeholder="Search PDF filenames or subfolders..."
                     value={pdfQuery}
                     onChange={(e) => setPdfQuery(e.target.value)}
-                    className="w-full min-h-[36px] pl-8 pr-3 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                    className="w-full min-h-[36px] pl-8 pr-3 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                   />
                 </div>
-                <span className="text-[11px] font-mono tabular-nums text-[var(--barn-muted)]">
+                <span className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
                   Showing {combinedPdfEntries.length} PDF{combinedPdfEntries.length === 1 ? '' : 's'}
                   {scanTruncated ? ' (capped at 250 files)' : ''}
                 </span>
               </div>
 
               {combinedPdfEntries.length === 0 ? (
-                <p className="text-xs text-[var(--barn-muted)] py-2">
+                <p className="text-xs text-[var(--workspace-muted)] py-2">
                   No PDF filenames matched &ldquo;{pdfQuery}&rdquo;.
                 </p>
               ) : (
-                <div className="max-h-64 overflow-y-auto divide-y divide-[var(--barn-border)] border border-[var(--barn-border)] rounded-xl bg-[var(--barn-canvas)]">
+                <div className="max-h-64 overflow-y-auto divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)]">
                   {combinedPdfEntries.map((entry) => (
                     <div
                       key={entry.id}
@@ -1225,14 +1225,14 @@ export function HealthReferencePanel({
                     >
                       <div className="min-w-0 flex items-start gap-2">
                         <FileText
-                          className="w-4 h-4 text-[var(--barn-sage)] shrink-0 mt-0.5"
+                          className="w-4 h-4 text-[var(--workspace-sage)] shrink-0 mt-0.5"
                           aria-hidden="true"
                         />
                         <div className="min-w-0">
-                          <div className="font-medium truncate text-[var(--barn-ink)]">
+                          <div className="font-medium truncate text-[var(--workspace-ink)]">
                             {entry.name}
                           </div>
-                          <div className="text-[11px] text-[var(--barn-muted)] font-mono tabular-nums truncate">
+                          <div className="text-[11px] text-[var(--workspace-muted)] font-mono tabular-nums truncate">
                             {entry.relativePath !== entry.name ? `${entry.relativePath} · ` : ''}
                             {formatByteSizePure(entry.sizeBytes)}
                             {entry.lastModifiedMs > 0
@@ -1246,7 +1246,7 @@ export function HealthReferencePanel({
                         type="button"
                         disabled={pdfOpenLock.isSubmitting}
                         onClick={() => void handlePreviewEntry(entry)}
-                        className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:border-[var(--barn-sage)] hover:bg-[var(--barn-subtle)] text-xs font-semibold whitespace-nowrap shrink-0 disabled:opacity-50"
+                        className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold whitespace-nowrap shrink-0 disabled:opacity-50"
                       >
                         {preview?.id === entry.id ? 'Viewing' : 'Open PDF'}
                       </button>
@@ -1259,11 +1259,11 @@ export function HealthReferencePanel({
 
           {/* Inline PDF Preview Box (revokes Object URL on close/unmount) */}
           {preview && (
-            <div className="border border-[var(--barn-sage)] rounded-xl bg-[var(--barn-canvas)] overflow-hidden">
-              <div className="px-3.5 py-2.5 border-b border-[var(--barn-border)] bg-[var(--barn-surface)] flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="border border-[var(--workspace-sage)] rounded-xl bg-[var(--workspace-canvas)] overflow-hidden">
+              <div className="px-3.5 py-2.5 border-b border-[var(--workspace-border)] bg-[var(--workspace-surface)] flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div className="min-w-0">
                   <div className="font-semibold truncate">{preview.fileName}</div>
-                  <div className="text-[11px] font-mono tabular-nums text-[var(--barn-muted)]">
+                  <div className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
                     {formatByteSizePure(preview.sizeBytes)} · Local read-only preview
                   </div>
                 </div>
@@ -1271,7 +1271,7 @@ export function HealthReferencePanel({
                   <button
                     type="button"
                     onClick={() => void handleDownloadPreviewedPdf()}
-                    className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+                    className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
                   >
                     <Download className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Save / Share Copy</span>
@@ -1280,7 +1280,7 @@ export function HealthReferencePanel({
                     type="button"
                     onClick={revokePreview}
                     aria-label="Close PDF preview"
-                    className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] text-xs inline-flex items-center gap-1"
+                    className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs inline-flex items-center gap-1"
                   >
                     <X className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Close</span>
@@ -1296,18 +1296,18 @@ export function HealthReferencePanel({
           )}
 
           {/* Section 3: Periodic External Document Folder Backup Reminder */}
-          <div className="border-t border-[var(--barn-border)] pt-4 space-y-3">
+          <div className="border-t border-[var(--workspace-border)] pt-4 space-y-3">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="space-y-0.5 min-w-0 flex-1">
                 <div className="text-xs font-semibold flex items-center gap-1.5">
                   {status?.reminder.needsReminder ? (
                     <AlertTriangle
-                      className="w-4 h-4 text-[var(--barn-terracotta)] shrink-0"
+                      className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0"
                       aria-hidden="true"
                     />
                   ) : (
                     <CheckCircle2
-                      className="w-4 h-4 text-[var(--barn-sage)] shrink-0"
+                      className="w-4 h-4 text-[var(--workspace-sage)] shrink-0"
                       aria-hidden="true"
                     />
                   )}
@@ -1315,7 +1315,7 @@ export function HealthReferencePanel({
                     {status?.reminder.headline || 'External Document Folder Backup Reminder'}
                   </span>
                 </div>
-                <p className="text-[11px] text-[var(--barn-muted)]">
+                <p className="text-[11px] text-[var(--workspace-muted)]">
                   {status?.reminder.detail ||
                     'External PDF folders remain outside Pedigree .ZIP backups; set a reminder interval to back them up separately.'}
                 </p>
@@ -1326,7 +1326,7 @@ export function HealthReferencePanel({
                   type="button"
                   disabled={!status?.reminder.isConfigured}
                   onClick={handleMarkBackedUpToday}
-                  className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold whitespace-nowrap disabled:opacity-45 disabled:cursor-not-allowed"
+                  className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold whitespace-nowrap disabled:opacity-45 disabled:cursor-not-allowed"
                 >
                   Mark Backed Up Today
                 </button>
@@ -1334,7 +1334,7 @@ export function HealthReferencePanel({
                   <button
                     type="button"
                     onClick={handleSnooze7Days}
-                    className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:bg-[var(--barn-subtle)] text-xs font-medium whitespace-nowrap"
+                    className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium whitespace-nowrap"
                   >
                     Snooze 7d
                   </button>
@@ -1343,13 +1343,13 @@ export function HealthReferencePanel({
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="text-[11px] text-[var(--barn-muted)]">
+              <span className="text-[11px] text-[var(--workspace-muted)]">
                 Reminder cadence for external vet folder backups:
               </span>
               <div
                 role="group"
                 aria-label="Veterinary folder backup reminder interval"
-                className="inline-flex items-center p-0.5 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                className="inline-flex items-center p-0.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
               >
                 {ALLOWED_VET_DOCS_REMINDER_INTERVALS.map((days) => {
                   const active = (status?.meta.reminderIntervalDays ?? 30) === days;
@@ -1361,8 +1361,8 @@ export function HealthReferencePanel({
                       onClick={() => handleIntervalChange(days)}
                       className={`min-h-[30px] px-2.5 py-1 rounded-md text-[11px] font-mono tabular-nums transition-colors whitespace-nowrap ${
                         active
-                          ? 'bg-[var(--barn-surface)] text-[var(--barn-ink)] font-semibold shadow-sm'
-                          : 'text-[var(--barn-muted)] hover:text-[var(--barn-ink)]'
+                          ? 'bg-[var(--workspace-surface)] text-[var(--workspace-ink)] font-semibold shadow-sm'
+                          : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
                       }`}
                     >
                       {days}d
@@ -1411,17 +1411,17 @@ export function HealthReferenceModal({
         aria-modal="true"
         aria-label={`Health Reference Wikis & Veterinary PDFs for ${speciesName}`}
         tabIndex={-1}
-        className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[var(--barn-surface)] border border-[var(--barn-border)] shadow-xl p-5 sm:p-6 space-y-4 focus:outline-none"
+        className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] shadow-xl p-5 sm:p-6 space-y-4 focus:outline-none"
       >
         <div className="flex items-center justify-between gap-2 pb-1">
-          <span className="text-xs font-mono text-[var(--barn-muted)]">
+          <span className="text-xs font-mono text-[var(--workspace-muted)]">
             {speciesName} Health Library
           </span>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close health reference modal"
-            className="min-h-[40px] min-w-[40px] rounded-xl border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] flex items-center justify-center"
+            className="min-h-[40px] min-w-[40px] rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>

@@ -466,7 +466,7 @@ export function GrowthAndSurvivalLab({
 
   const renderSurvivalLitterMilestoneBadges = (litter: LitterSurvivalMetrics) => {
     if (litter.milestones.length === 0) {
-      return <span className="text-[var(--barn-muted)]">No weigh milestones</span>;
+      return <span className="text-[var(--workspace-muted)]">No weigh milestones</span>;
     }
     return litter.milestones.map((m, idx) => (
       <span key={m.id} className="font-mono tabular-nums">
@@ -481,15 +481,15 @@ export function GrowthAndSurvivalLab({
     <section
       ref={sectionRef}
       aria-labelledby={`${baseId}-heading`}
-      className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-6 space-y-5"
+      className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-6 space-y-5"
     >
       {/* Header + Segmented View Switch */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[var(--barn-border)] pb-4">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[var(--workspace-border)] pb-4">
         <div className="space-y-1">
           <h2 id={`${baseId}-heading`} className="font-display text-xl font-semibold">
             {speciesProfile.name} Rate of Gain &amp; Litter Survival Analytics
           </h2>
-          <p className="text-xs text-[var(--barn-muted)]">
+          <p className="text-xs text-[var(--workspace-muted)]">
             Compare individual growth curves against your barn cohort or custom goal curve, and
             track seasonal {speciesProfile.femaleLabel.toLowerCase()} /{' '}
             {speciesProfile.maleLabel.toLowerCase()} litter survival &amp; weaning weights.
@@ -499,7 +499,7 @@ export function GrowthAndSurvivalLab({
         <div
           role="tablist"
           aria-label="Growth and survival analytics tabs"
-          className="inline-flex items-center gap-1 p-1 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] self-start shrink-0"
+          className="inline-flex items-center gap-1 p-1 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] self-start shrink-0"
         >
           <button
             type="button"
@@ -508,8 +508,8 @@ export function GrowthAndSurvivalLab({
             onClick={() => setActiveTab('growth')}
             className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1.5 whitespace-nowrap ${
               activeTab === 'growth'
-                ? 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)]'
-                : 'text-[var(--barn-muted)] hover:text-[var(--barn-ink)]'
+                ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
+                : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
             }`}
           >
             <TrendingUp className="w-3.5 h-3.5" aria-hidden="true" />
@@ -522,8 +522,8 @@ export function GrowthAndSurvivalLab({
             onClick={() => setActiveTab('survival')}
             className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1.5 whitespace-nowrap ${
               activeTab === 'survival'
-                ? 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)]'
-                : 'text-[var(--barn-muted)] hover:text-[var(--barn-ink)]'
+                ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
+                : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
             }`}
           >
             <Activity className="w-3.5 h-3.5" aria-hidden="true" />
@@ -539,14 +539,14 @@ export function GrowthAndSurvivalLab({
           <div className="lg:col-span-4 space-y-4">
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-xs font-semibold text-[var(--barn-muted)]">
+                <h3 className="text-xs font-semibold text-[var(--workspace-muted)]">
                   Select {speciesProfile.name}s to Compare ({selectedAnimalIds.length}/8)
                 </h3>
                 {selectedAnimalIds.length > 0 && (
                   <button
                     type="button"
                     onClick={() => applyPresetSelection('clear')}
-                    className="text-[11px] font-medium text-[var(--barn-muted)] hover:text-[var(--barn-ink)] underline"
+                    className="text-[11px] font-medium text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] underline"
                   >
                     Clear Selection
                   </button>
@@ -558,21 +558,21 @@ export function GrowthAndSurvivalLab({
                 <button
                   type="button"
                   onClick={() => applyPresetSelection('multi')}
-                  className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] text-[11px] font-medium hover:bg-[var(--barn-subtle)] whitespace-nowrap"
+                  className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
                 >
                   Multi-Weighed
                 </button>
                 <button
                   type="button"
                   onClick={() => applyPresetSelection('juniors')}
-                  className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] text-[11px] font-medium hover:bg-[var(--barn-subtle)] whitespace-nowrap"
+                  className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
                 >
                   Active Juniors
                 </button>
                 <button
                   type="button"
                   onClick={() => applyPresetSelection('littermates')}
-                  className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] text-[11px] font-medium hover:bg-[var(--barn-subtle)] whitespace-nowrap"
+                  className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
                 >
                   Largest Litter Cohort
                 </button>
@@ -581,7 +581,7 @@ export function GrowthAndSurvivalLab({
               <div className="flex gap-2">
                 <div className="relative flex-1 min-w-0">
                   <Search
-                    className="w-3.5 h-3.5 text-[var(--barn-muted)] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                    className="w-3.5 h-3.5 text-[var(--workspace-muted)] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
                     aria-hidden="true"
                   />
                   <input
@@ -590,7 +590,7 @@ export function GrowthAndSurvivalLab({
                     placeholder="Filter name, ID, breed..."
                     value={animalSearch}
                     onChange={(e) => setAnimalSearch(e.target.value)}
-                    className="w-full min-h-[36px] pl-8 pr-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                    className="w-full min-h-[36px] pl-8 pr-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                   />
                 </div>
                 <select
@@ -599,7 +599,7 @@ export function GrowthAndSurvivalLab({
                   onChange={(e) =>
                     setAnimalSexFilter(e.target.value as 'all' | 'Male' | 'Female')
                   }
-                  className="min-h-[36px] px-2 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                  className="min-h-[36px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                 >
                   <option value="all">All Sexes</option>
                   <option value="Male">{speciesProfile.maleLabel}</option>
@@ -607,19 +607,19 @@ export function GrowthAndSurvivalLab({
                 </select>
               </div>
 
-              <label className="inline-flex items-center gap-1.5 text-[11px] text-[var(--barn-muted)] cursor-pointer">
+              <label className="inline-flex items-center gap-1.5 text-[11px] text-[var(--workspace-muted)] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={includeArchivedAnimals}
                   onChange={(e) => setIncludeArchivedAnimals(e.target.checked)}
-                  className="accent-[var(--barn-sage)]"
+                  className="accent-[var(--workspace-sage)]"
                 />
                 Include Archived / Sold / Past Stock
               </label>
 
-              <div className="max-h-64 overflow-y-auto divide-y divide-[var(--barn-border)] border border-[var(--barn-border)] rounded-xl bg-[var(--barn-canvas)]">
+              <div className="max-h-64 overflow-y-auto divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)]">
                 {candidateAnimals.length === 0 ? (
-                  <div className="p-4 text-xs text-[var(--barn-muted)] text-center">
+                  <div className="p-4 text-xs text-[var(--workspace-muted)] text-center">
                     No {speciesProfile.name.toLowerCase()} records match this filter.
                   </div>
                 ) : (
@@ -637,8 +637,8 @@ export function GrowthAndSurvivalLab({
                         key={a.id}
                         className={`flex items-center justify-between gap-2 px-3 py-2 text-xs cursor-pointer transition-colors ${
                           isSelected
-                            ? 'bg-[var(--barn-sage-tint)]/65'
-                            : 'hover:bg-[var(--barn-subtle)]/40'
+                            ? 'bg-[var(--workspace-sage-tint)]/65'
+                            : 'hover:bg-[var(--workspace-subtle)]/40'
                         }`}
                       >
                         <div className="flex items-center gap-2 min-w-0">
@@ -646,7 +646,7 @@ export function GrowthAndSurvivalLab({
                             type="checkbox"
                             checked={isSelected}
                             onChange={() => toggleAnimalSelection(a.id)}
-                            className="accent-[var(--barn-sage)] shrink-0"
+                            className="accent-[var(--workspace-sage)] shrink-0"
                           />
                           {swatch && (
                             <span
@@ -659,19 +659,19 @@ export function GrowthAndSurvivalLab({
                             <div className="font-medium truncate">
                               {a.name}{' '}
                               {a.tattoo && (
-                                <span className="font-mono text-[11px] text-[var(--barn-muted)]">
+                                <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
                                   ({a.tattoo})
                                 </span>
                               )}
                             </div>
-                            <div className="text-[10.5px] text-[var(--barn-muted)] truncate">
+                            <div className="text-[10.5px] text-[var(--workspace-muted)] truncate">
                               {formatSexForSpecies(a.sex, speciesProfile)}
                               {' · '}
                               {a.birthDateIso ? `DOB ${formatReadableDate(a.birthDateIso)}` : 'No DOB'}
                             </div>
                           </div>
                         </div>
-                        <span className="font-mono tabular-nums text-[10.5px] text-[var(--barn-muted)] shrink-0">
+                        <span className="font-mono tabular-nums text-[10.5px] text-[var(--workspace-muted)] shrink-0">
                           {logsCount > 0
                             ? `${logsCount} log${logsCount === 1 ? '' : 's'}`
                             : hasData
@@ -686,7 +686,7 @@ export function GrowthAndSurvivalLab({
             </div>
 
             {/* Overlay Controls & User-Defined Goal Curve Editor */}
-            <div className="p-3.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] space-y-2.5 text-xs">
+            <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5 text-xs">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-semibold">Reference Curve Overlays</span>
                 {onSaveTargetWeightCurve && (
@@ -695,7 +695,7 @@ export function GrowthAndSurvivalLab({
                     onClick={() =>
                       editingTargetCurve ? setEditingTargetCurve(false) : openTargetEditor()
                     }
-                    className="text-[11px] font-medium text-[var(--barn-sage)] hover:underline inline-flex items-center gap-1"
+                    className="text-[11px] font-medium text-[var(--workspace-sage)] hover:underline inline-flex items-center gap-1"
                   >
                     <Edit3 className="w-3 h-3" aria-hidden="true" />
                     {editingTargetCurve ? 'Close Editor' : 'Edit Goal Curve'}
@@ -709,7 +709,7 @@ export function GrowthAndSurvivalLab({
                   type="checkbox"
                   checked={showCohortBenchmark}
                   onChange={(e) => setShowCohortBenchmark(e.target.checked)}
-                  className="accent-[var(--barn-sage)]"
+                  className="accent-[var(--workspace-sage)]"
                 />
               </label>
 
@@ -721,13 +721,13 @@ export function GrowthAndSurvivalLab({
                   type="checkbox"
                   checked={showTargetCurve}
                   onChange={(e) => setShowTargetCurve(e.target.checked)}
-                  className="accent-[var(--barn-sage)]"
+                  className="accent-[var(--workspace-sage)]"
                 />
               </label>
 
               {editingTargetCurve && (
-                <div className="pt-2 border-t border-[var(--barn-border)] space-y-2">
-                  <p className="text-[11px] text-[var(--barn-muted)]">
+                <div className="pt-2 border-t border-[var(--workspace-border)] space-y-2">
+                  <p className="text-[11px] text-[var(--workspace-muted)]">
                     Define your own goal weight checkpoints ({weightMeta.shortUnit}) by age in days
                     for {speciesProfile.name}.
                   </p>
@@ -747,7 +747,7 @@ export function GrowthAndSurvivalLab({
                               prev.map((r) => (r.id === row.id ? { ...r, ageDaysInput: val } : r))
                             );
                           }}
-                          className="col-span-3 min-h-[34px] px-2 py-1 rounded-md bg-[var(--barn-surface)] border border-[var(--barn-border)] font-mono text-xs tabular-nums"
+                          className="col-span-3 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-xs tabular-nums"
                         />
                         <input
                           type="number"
@@ -762,7 +762,7 @@ export function GrowthAndSurvivalLab({
                               prev.map((r) => (r.id === row.id ? { ...r, weightInput: val } : r))
                             );
                           }}
-                          className="col-span-4 min-h-[34px] px-2 py-1 rounded-md bg-[var(--barn-surface)] border border-[var(--barn-border)] font-mono text-xs tabular-nums"
+                          className="col-span-4 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-xs tabular-nums"
                         />
                         <input
                           type="text"
@@ -775,7 +775,7 @@ export function GrowthAndSurvivalLab({
                               prev.map((r) => (r.id === row.id ? { ...r, label: val } : r))
                             );
                           }}
-                          className="col-span-4 min-h-[34px] px-2 py-1 rounded-md bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs"
+                          className="col-span-4 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
                         />
                         <button
                           type="button"
@@ -783,7 +783,7 @@ export function GrowthAndSurvivalLab({
                             setDraftTargetPoints((prev) => prev.filter((r) => r.id !== row.id))
                           }
                           aria-label={`Remove checkpoint ${idx + 1}`}
-                          className="col-span-1 min-h-[34px] flex items-center justify-center rounded-md text-[var(--barn-muted)] hover:text-[var(--barn-danger)]"
+                          className="col-span-1 min-h-[34px] flex items-center justify-center rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)]"
                         >
                           <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
@@ -804,7 +804,7 @@ export function GrowthAndSurvivalLab({
                           },
                         ])
                       }
-                      className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-[11px] font-medium inline-flex items-center gap-1"
+                      className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium inline-flex items-center gap-1"
                     >
                       <Plus className="w-3 h-3" aria-hidden="true" />
                       Add Age Point
@@ -813,7 +813,7 @@ export function GrowthAndSurvivalLab({
                       type="button"
                       disabled={targetSaveLock.isSubmitting}
                       onClick={() => void handleSaveTargetCurve()}
-                      className="min-h-[32px] px-3 py-1 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-[11px] font-semibold inline-flex items-center gap-1 disabled:opacity-55"
+                      className="min-h-[32px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold inline-flex items-center gap-1 disabled:opacity-55"
                     >
                       <Check className="w-3 h-3" aria-hidden="true" />
                       {targetSaveLock.isSubmitting ? 'Saving...' : 'Save Goal Curve'}
@@ -827,14 +827,14 @@ export function GrowthAndSurvivalLab({
           {/* Right 8 cols: Interactive Age-in-Days Chart + Comparative Table */}
           <div className="lg:col-span-8 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
+              <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
                 <button
                   type="button"
                   onClick={() => setChartMode('weight')}
                   className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap ${
                     chartMode === 'weight'
-                      ? 'bg-[var(--barn-surface)] text-[var(--barn-ink)] border border-[var(--barn-border)]'
-                      : 'text-[var(--barn-muted)] hover:text-[var(--barn-ink)]'
+                      ? 'bg-[var(--workspace-surface)] text-[var(--workspace-ink)] border border-[var(--workspace-border)]'
+                      : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
                   }`}
                 >
                   Weight at Age ({weightMeta.shortUnit})
@@ -844,24 +844,24 @@ export function GrowthAndSurvivalLab({
                   onClick={() => setChartMode('adg')}
                   className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap ${
                     chartMode === 'adg'
-                      ? 'bg-[var(--barn-surface)] text-[var(--barn-ink)] border border-[var(--barn-border)]'
-                      : 'text-[var(--barn-muted)] hover:text-[var(--barn-ink)]'
+                      ? 'bg-[var(--workspace-surface)] text-[var(--workspace-ink)] border border-[var(--workspace-border)]'
+                      : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
                   }`}
                 >
                   Rate of Gain (ADG)
                 </button>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 text-[11px] text-[var(--barn-muted)]">
+              <div className="flex flex-wrap items-center gap-3 text-[11px] text-[var(--workspace-muted)]">
                 {showCohortBenchmark && chartModel.cohortCurve.length > 0 && (
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="w-4 border-t-2 border-dotted border-[var(--barn-muted)]" />
+                    <span className="w-4 border-t-2 border-dotted border-[var(--workspace-muted)]" />
                     Barn Cohort Avg
                   </span>
                 )}
                 {showTargetCurve && chartModel.targetCurve.length > 0 && chartMode === 'weight' && (
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="w-4 border-t-2 border-dashed border-[var(--barn-terracotta)]" />
+                    <span className="w-4 border-t-2 border-dashed border-[var(--workspace-terracotta)]" />
                     Target Curve
                   </span>
                 )}
@@ -869,19 +869,19 @@ export function GrowthAndSurvivalLab({
             </div>
 
             {/* Interactive SVG Plot */}
-            <div className="p-3 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] space-y-2">
+            <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2">
               {plottedSeries.every((s) => s.points.length === 0) &&
               !(showTargetCurve && chartModel.targetCurve.length > 0 && chartMode === 'weight') &&
               !(showCohortBenchmark && chartModel.cohortCurve.length > 0 && chartMode === 'weight') ? (
                 <div className="py-14 px-4 text-center space-y-2">
                   <Scale
-                    className="w-7 h-7 mx-auto text-[var(--barn-muted)]/70"
+                    className="w-7 h-7 mx-auto text-[var(--workspace-muted)]/70"
                     aria-hidden="true"
                   />
-                  <div className="text-sm font-medium text-[var(--barn-ink)]">
+                  <div className="text-sm font-medium text-[var(--workspace-ink)]">
                     No weight-at-age data plotted yet
                   </div>
-                  <p className="text-xs text-[var(--barn-muted)] max-w-md mx-auto">
+                  <p className="text-xs text-[var(--workspace-muted)] max-w-md mx-auto">
                     Select {speciesProfile.name.toLowerCase()}s with a Birth Date and logged Weight
                     Checks in Herd (or define a Target Goal Curve on the left) to chart growth rate
                     trajectories.
@@ -910,7 +910,7 @@ export function GrowthAndSurvivalLab({
                           y1={y}
                           x2={chartGeom.width - chartGeom.padR}
                           y2={y}
-                          stroke="var(--barn-border)"
+                          stroke="var(--workspace-border)"
                           strokeWidth="1"
                           opacity="0.7"
                         />
@@ -920,7 +920,7 @@ export function GrowthAndSurvivalLab({
                           textAnchor="end"
                           fontSize="10"
                           fontFamily="monospace"
-                          fill="var(--barn-muted)"
+                          fill="var(--workspace-muted)"
                         >
                           {tickText}
                         </text>
@@ -935,7 +935,7 @@ export function GrowthAndSurvivalLab({
                       y1={chartGeom.yOfVal(0)}
                       x2={chartGeom.width - chartGeom.padR}
                       y2={chartGeom.yOfVal(0)}
-                      stroke="var(--barn-muted)"
+                      stroke="var(--workspace-muted)"
                       strokeWidth="1"
                       strokeDasharray="3 3"
                     />
@@ -951,7 +951,7 @@ export function GrowthAndSurvivalLab({
                           y1={chartGeom.padT}
                           x2={x}
                           y2={chartGeom.height - chartGeom.padB}
-                          stroke="var(--barn-border)"
+                          stroke="var(--workspace-border)"
                           strokeWidth="1"
                           opacity="0.45"
                         />
@@ -961,7 +961,7 @@ export function GrowthAndSurvivalLab({
                           textAnchor="middle"
                           fontSize="10"
                           fontFamily="monospace"
-                          fill="var(--barn-muted)"
+                          fill="var(--workspace-muted)"
                         >
                           {age}d
                         </text>
@@ -975,7 +975,7 @@ export function GrowthAndSurvivalLab({
                     y={chartGeom.height - 6}
                     textAnchor="middle"
                     fontSize="10.5"
-                    fill="var(--barn-muted)"
+                    fill="var(--workspace-muted)"
                   >
                     Age (Days from Birth)
                   </text>
@@ -988,7 +988,7 @@ export function GrowthAndSurvivalLab({
                         {chartModel.cohortCurve.length >= 2 && (
                           <polyline
                             fill="none"
-                            stroke="var(--barn-muted)"
+                            stroke="var(--workspace-muted)"
                             strokeWidth="2"
                             strokeDasharray="2 4"
                             opacity="0.85"
@@ -1007,7 +1007,7 @@ export function GrowthAndSurvivalLab({
                             cx={chartGeom.xOfAge(chartModel.cohortCurve[0].ageDays)}
                             cy={chartGeom.yOfVal(chartModel.cohortCurve[0].meanWeightGrams)}
                             r="3.5"
-                            fill="var(--barn-muted)"
+                            fill="var(--workspace-muted)"
                           />
                         )}
                       </g>
@@ -1107,7 +1107,7 @@ export function GrowthAndSurvivalLab({
                               cy={cy}
                               r={isActive ? 6 : 4.2}
                               fill={s.color}
-                              stroke="var(--barn-surface)"
+                              stroke="var(--workspace-surface)"
                               strokeWidth="1.5"
                               tabIndex={0}
                               role="button"
@@ -1136,7 +1136,7 @@ export function GrowthAndSurvivalLab({
 
               {/* Point Inspection Readout */}
               {inspectedPoint ? (
-                <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <span className="font-semibold inline-flex items-center gap-1.5">
                       <span
@@ -1146,30 +1146,30 @@ export function GrowthAndSurvivalLab({
                       />
                       {inspectedPoint.animalName}
                     </span>
-                    <span className="font-mono tabular-nums text-[var(--barn-muted)]">
+                    <span className="font-mono tabular-nums text-[var(--workspace-muted)]">
                       Day {inspectedPoint.ageDays} · {formatReadableDate(inspectedPoint.dateIso)}
                     </span>
                     <span className="font-mono tabular-nums font-semibold">
                       {formatWeight(inspectedPoint.weightGrams, unit)}
                     </span>
                     {inspectedPoint.segmentAdgGramsPerDay !== null && (
-                      <span className="font-mono tabular-nums text-[var(--barn-sage)]">
+                      <span className="font-mono tabular-nums text-[var(--workspace-sage)]">
                         Segment ADG: {formatRateOfGain(inspectedPoint.segmentAdgGramsPerDay, unit)}
                       </span>
                     )}
-                    <span className="text-[var(--barn-muted)]">{inspectedPoint.label}</span>
+                    <span className="text-[var(--workspace-muted)]">{inspectedPoint.label}</span>
                   </div>
                   <button
                     type="button"
                     onClick={() => setInspectedPoint(null)}
                     aria-label="Clear chart point inspection"
-                    className="text-[var(--barn-muted)] hover:text-[var(--barn-ink)]"
+                    className="text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
                   >
                     <X className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
                 </div>
               ) : (
-                <div className="text-[11px] text-[var(--barn-muted)] px-1">
+                <div className="text-[11px] text-[var(--workspace-muted)] px-1">
                   Hover, tap, or focus any plotted point to inspect exact age, date, weight, and
                   segment Rate of Gain.
                 </div>
@@ -1177,7 +1177,7 @@ export function GrowthAndSurvivalLab({
             </div>
 
             {(seriesWithoutBirthDate.length > 0 || seriesWithNoWeights.length > 0) && (
-              <div className="p-3 rounded-xl bg-[var(--barn-terracotta-tint)]/50 border border-[var(--barn-terracotta)]/50 text-xs space-y-1">
+              <div className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)]/50 border border-[var(--workspace-terracotta)]/50 text-xs space-y-1">
                 {seriesWithoutBirthDate.length > 0 && (
                   <div>
                     <strong>Missing Birth Date:</strong>{' '}
@@ -1197,9 +1197,9 @@ export function GrowthAndSurvivalLab({
 
             {/* Comparative ADG Summary Table */}
             {plottedSeries.length > 0 && (
-              <div className="overflow-x-auto border border-[var(--barn-border)] rounded-xl">
+              <div className="overflow-x-auto border border-[var(--workspace-border)] rounded-xl">
                 <table className="w-full text-xs">
-                  <thead className="bg-[var(--barn-canvas)] border-b border-[var(--barn-border)] text-[var(--barn-muted)]">
+                  <thead className="bg-[var(--workspace-canvas)] border-b border-[var(--workspace-border)] text-[var(--workspace-muted)]">
                     <tr>
                       <th className="text-left font-semibold px-3 py-2">Animal</th>
                       <th className="text-right font-semibold px-3 py-2">Start</th>
@@ -1209,9 +1209,9 @@ export function GrowthAndSurvivalLab({
                       <th className="text-right font-semibold px-3 py-2">vs. Goal</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[var(--barn-border)]">
+                  <tbody className="divide-y divide-[var(--workspace-border)]">
                     {plottedSeries.map((s) => (
-                      <tr key={s.animal.id} className="hover:bg-[var(--barn-subtle)]/35">
+                      <tr key={s.animal.id} className="hover:bg-[var(--workspace-subtle)]/35">
                         <td className="px-3 py-2">
                           <div className="flex items-center gap-2">
                             <span
@@ -1221,7 +1221,7 @@ export function GrowthAndSurvivalLab({
                             />
                             <span className="font-medium">{s.animal.name}</span>
                             {s.animal.tattoo && (
-                              <span className="font-mono text-[11px] text-[var(--barn-muted)]">
+                              <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
                                 {s.animal.tattoo}
                               </span>
                             )}
@@ -1237,7 +1237,7 @@ export function GrowthAndSurvivalLab({
                             ? `${s.latestAgeDays}d · ${formatWeight(s.latestWeightGrams, unit)}`
                             : '—'}
                         </td>
-                        <td className="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap font-semibold text-[var(--barn-sage)]">
+                        <td className="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap font-semibold text-[var(--workspace-sage)]">
                           {formatRateOfGain(s.overallAdgGramsPerDay, unit)}
                         </td>
                         <td className="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap">
@@ -1248,8 +1248,8 @@ export function GrowthAndSurvivalLab({
                             <span
                               className={
                                 s.targetDeltaGrams >= 0
-                                  ? 'text-[var(--barn-sage)]'
-                                  : 'text-[var(--barn-terracotta)]'
+                                  ? 'text-[var(--workspace-sage)]'
+                                  : 'text-[var(--workspace-terracotta)]'
                               }
                             >
                               {s.targetDeltaGrams >= 0 ? '+' : '-'}
@@ -1260,7 +1260,7 @@ export function GrowthAndSurvivalLab({
                               )
                             </span>
                           ) : (
-                            <span className="text-[var(--barn-muted)]">—</span>
+                            <span className="text-[var(--workspace-muted)]">—</span>
                           )}
                         </td>
                       </tr>
@@ -1278,7 +1278,7 @@ export function GrowthAndSurvivalLab({
         <div className="space-y-5">
           {/* Controls + KPI Strip */}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
+            <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
               <button
                 type="button"
                 onClick={() => {
@@ -1287,8 +1287,8 @@ export function GrowthAndSurvivalLab({
                 }}
                 className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap ${
                   survivalRole === 'dam'
-                    ? 'bg-[var(--barn-surface)] text-[var(--barn-ink)] border border-[var(--barn-border)]'
-                    : 'text-[var(--barn-muted)] hover:text-[var(--barn-ink)]'
+                    ? 'bg-[var(--workspace-surface)] text-[var(--workspace-ink)] border border-[var(--workspace-border)]'
+                    : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
                 }`}
               >
                 Maternal ({speciesProfile.femaleLabel}) Performance
@@ -1301,8 +1301,8 @@ export function GrowthAndSurvivalLab({
                 }}
                 className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap ${
                   survivalRole === 'sire'
-                    ? 'bg-[var(--barn-surface)] text-[var(--barn-ink)] border border-[var(--barn-border)]'
-                    : 'text-[var(--barn-muted)] hover:text-[var(--barn-ink)]'
+                    ? 'bg-[var(--workspace-surface)] text-[var(--workspace-ink)] border border-[var(--workspace-border)]'
+                    : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
                 }`}
               >
                 Sire ({speciesProfile.maleLabel}) Performance
@@ -1312,7 +1312,7 @@ export function GrowthAndSurvivalLab({
             <div className="flex items-center gap-2">
               <label
                 htmlFor={`${baseId}-season-filter`}
-                className="text-xs font-medium text-[var(--barn-muted)]"
+                className="text-xs font-medium text-[var(--workspace-muted)]"
               >
                 Season:
               </label>
@@ -1320,7 +1320,7 @@ export function GrowthAndSurvivalLab({
                 id={`${baseId}-season-filter`}
                 value={seasonFilter}
                 onChange={(e) => setSeasonFilter(e.target.value)}
-                className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
               >
                 <option value="all">
                   All Seasons ({fullSurvivalEval.seasonalSummaries.length})
@@ -1337,7 +1337,7 @@ export function GrowthAndSurvivalLab({
                   type="button"
                   onClick={() => setSeasonFilter('all')}
                   aria-label="Reset season filter"
-                  className="min-h-[34px] px-2 py-1 rounded-lg border border-[var(--barn-border)] text-xs hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1"
+                  className="min-h-[34px] px-2 py-1 rounded-lg border border-[var(--workspace-border)] text-xs hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1"
                 >
                   <RotateCcw className="w-3 h-3" aria-hidden="true" />
                   All
@@ -1348,48 +1348,48 @@ export function GrowthAndSurvivalLab({
 
           {/* 4-Card KPI Strip */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div className="p-3.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
-              <div className="text-[11px] text-[var(--barn-muted)]">
+            <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+              <div className="text-[11px] text-[var(--workspace-muted)]">
                 Litters / Missed Pairings
               </div>
               <div className="font-mono tabular-nums text-xl font-semibold mt-0.5">
                 {survivalEval.overallSummary.littersBornCount}{' '}
-                <span className="text-xs font-normal text-[var(--barn-muted)]">
+                <span className="text-xs font-normal text-[var(--workspace-muted)]">
                   / {survivalEval.overallSummary.missedCount} missed
                 </span>
               </div>
             </div>
-            <div className="p-3.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
-              <div className="text-[11px] text-[var(--barn-muted)]">Live Birth Survival</div>
-              <div className="font-mono tabular-nums text-xl font-semibold mt-0.5 text-[var(--barn-sage)]">
+            <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+              <div className="text-[11px] text-[var(--workspace-muted)]">Live Birth Survival</div>
+              <div className="font-mono tabular-nums text-xl font-semibold mt-0.5 text-[var(--workspace-sage)]">
                 {survivalEval.overallSummary.liveBirthRatePct !== null
                   ? `${survivalEval.overallSummary.liveBirthRatePct.toFixed(1)}%`
                   : '—'}
               </div>
             </div>
-            <div className="p-3.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
-              <div className="text-[11px] text-[var(--barn-muted)]">Weaning Survival</div>
-              <div className="font-mono tabular-nums text-xl font-semibold mt-0.5 text-[var(--barn-sage)]">
+            <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+              <div className="text-[11px] text-[var(--workspace-muted)]">Weaning Survival</div>
+              <div className="font-mono tabular-nums text-xl font-semibold mt-0.5 text-[var(--workspace-sage)]">
                 {survivalEval.overallSummary.weaningSurvivalRatePct !== null
                   ? `${survivalEval.overallSummary.weaningSurvivalRatePct.toFixed(1)}%`
                   : '—'}
               </div>
             </div>
-            <div className="p-3.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
-              <div className="text-[11px] text-[var(--barn-muted)]">Mean 3w · 6w · 8w Avg</div>
+            <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+              <div className="text-[11px] text-[var(--workspace-muted)]">Mean 3w · 6w · 8w Avg</div>
               <div className="font-mono tabular-nums text-xs font-semibold mt-1.5 space-x-1.5">
                 <span>
                   {survivalEval.overallSummary.avg3WeekGrams !== null
                     ? formatWeight(survivalEval.overallSummary.avg3WeekGrams, unit)
                     : '—'}
                 </span>
-                <span className="text-[var(--barn-muted)]">·</span>
+                <span className="text-[var(--workspace-muted)]">·</span>
                 <span>
                   {survivalEval.overallSummary.avg6WeekGrams !== null
                     ? formatWeight(survivalEval.overallSummary.avg6WeekGrams, unit)
                     : '—'}
                 </span>
-                <span className="text-[var(--barn-muted)]">·</span>
+                <span className="text-[var(--workspace-muted)]">·</span>
                 <span>
                   {survivalEval.overallSummary.avg8WeekGrams !== null
                     ? formatWeight(survivalEval.overallSummary.avg8WeekGrams, unit)
@@ -1400,12 +1400,12 @@ export function GrowthAndSurvivalLab({
           </div>
 
           {/* Seasonal Survival Curve SVG */}
-          <div className="p-3.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] space-y-2">
+          <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-xs font-semibold">
                 Seasonal Survival Rate Curve (Live Birth % vs. Weaning Survival %)
               </h3>
-              <div className="flex items-center gap-4 text-[11px] text-[var(--barn-muted)]">
+              <div className="flex items-center gap-4 text-[11px] text-[var(--workspace-muted)]">
                 <span className="inline-flex items-center gap-1.5">
                   <span className="w-3.5 h-0.5 bg-[#2d5a3d]" />
                   Live Birth %
@@ -1418,7 +1418,7 @@ export function GrowthAndSurvivalLab({
             </div>
 
             {seasonChartGeom.seasons.length === 0 ? (
-              <div className="py-10 text-center text-xs text-[var(--barn-muted)]">
+              <div className="py-10 text-center text-xs text-[var(--workspace-muted)]">
                 Log litter birth/weaning outcomes in the Breeding Ledger below to chart seasonal
                 survival trends.
               </div>
@@ -1438,7 +1438,7 @@ export function GrowthAndSurvivalLab({
                         y1={y}
                         x2={seasonChartGeom.width - seasonChartGeom.padR}
                         y2={y}
-                        stroke="var(--barn-border)"
+                        stroke="var(--workspace-border)"
                         strokeWidth="1"
                         opacity="0.7"
                       />
@@ -1448,7 +1448,7 @@ export function GrowthAndSurvivalLab({
                         textAnchor="end"
                         fontSize="10"
                         fontFamily="monospace"
-                        fill="var(--barn-muted)"
+                        fill="var(--workspace-muted)"
                       >
                         {pct}%
                       </text>
@@ -1515,7 +1515,7 @@ export function GrowthAndSurvivalLab({
                         textAnchor="middle"
                         fontSize="10"
                         fontFamily="monospace"
-                        fill="var(--barn-muted)"
+                        fill="var(--workspace-muted)"
                       >
                         {s.seasonKey}
                       </text>
@@ -1525,7 +1525,7 @@ export function GrowthAndSurvivalLab({
                           cy={seasonChartGeom.yPct(s.liveBirthRatePct)}
                           r="4.5"
                           fill="#2d5a3d"
-                          stroke="var(--barn-surface)"
+                          stroke="var(--workspace-surface)"
                           strokeWidth="1.5"
                           tabIndex={0}
                           role="button"
@@ -1548,7 +1548,7 @@ export function GrowthAndSurvivalLab({
                           cy={seasonChartGeom.yPct(s.weaningSurvivalRatePct)}
                           r="4.5"
                           fill="#b85d3b"
-                          stroke="var(--barn-surface)"
+                          stroke="var(--workspace-surface)"
                           strokeWidth="1.5"
                           tabIndex={0}
                           role="button"
@@ -1572,20 +1572,20 @@ export function GrowthAndSurvivalLab({
             )}
 
             {inspectedSeason && (
-              <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs font-mono tabular-nums">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-mono tabular-nums">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <span className="font-sans font-semibold">{inspectedSeason.seasonKey}</span>
                   <span>
                     {inspectedSeason.littersBornCount} litter
                     {inspectedSeason.littersBornCount === 1 ? '' : 's'}
                   </span>
-                  <span className="text-[var(--barn-sage)]">
+                  <span className="text-[var(--workspace-sage)]">
                     Live:{' '}
                     {inspectedSeason.liveBirthRatePct !== null
                       ? `${inspectedSeason.liveBirthRatePct}%`
                       : '—'}
                   </span>
-                  <span className="text-[var(--barn-terracotta)]">
+                  <span className="text-[var(--workspace-terracotta)]">
                     Wean:{' '}
                     {inspectedSeason.weaningSurvivalRatePct !== null
                       ? `${inspectedSeason.weaningSurvivalRatePct}%`
@@ -1599,7 +1599,7 @@ export function GrowthAndSurvivalLab({
                   type="button"
                   onClick={() => setInspectedSeason(null)}
                   aria-label="Clear season readout"
-                  className="text-[var(--barn-muted)] hover:text-[var(--barn-ink)]"
+                  className="text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
                 >
                   <X className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
@@ -1609,15 +1609,15 @@ export function GrowthAndSurvivalLab({
 
           {/* Per-Dam / Per-Sire Performance Ranking Table + Drilldown */}
           {parentSummaries.length === 0 ? (
-            <div className="p-6 text-center rounded-xl border border-[var(--barn-border)] text-xs text-[var(--barn-muted)]">
+            <div className="p-6 text-center rounded-xl border border-[var(--workspace-border)] text-xs text-[var(--workspace-muted)]">
               No settled {speciesProfile.name.toLowerCase()} litters recorded yet for{' '}
               {roleLabel.toLowerCase()}s.
             </div>
           ) : (
             <div className="space-y-3">
-              <div className="overflow-x-auto border border-[var(--barn-border)] rounded-xl">
+              <div className="overflow-x-auto border border-[var(--workspace-border)] rounded-xl">
                 <table className="w-full text-xs">
-                  <thead className="bg-[var(--barn-canvas)] border-b border-[var(--barn-border)] text-[var(--barn-muted)]">
+                  <thead className="bg-[var(--workspace-canvas)] border-b border-[var(--workspace-border)] text-[var(--workspace-muted)]">
                     <tr>
                       <th className="text-left font-semibold px-3 py-2">{roleLabel}</th>
                       <th className="text-right font-semibold px-3 py-2">Litters</th>
@@ -1630,7 +1630,7 @@ export function GrowthAndSurvivalLab({
                       <th className="text-right font-semibold px-3 py-2">Litter ADG</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[var(--barn-border)]">
+                  <tbody className="divide-y divide-[var(--workspace-border)]">
                     {parentSummaries.map((p) => {
                       const key = `${p.role}-${p.parentId || p.parentName}`;
                       const isActive =
@@ -1644,8 +1644,8 @@ export function GrowthAndSurvivalLab({
                           onClick={() => setExpandedParentKey(key)}
                           className={`cursor-pointer transition-colors ${
                             isActive
-                              ? 'bg-[var(--barn-sage-tint)]/60'
-                              : 'hover:bg-[var(--barn-subtle)]/35'
+                              ? 'bg-[var(--workspace-sage-tint)]/60'
+                              : 'hover:bg-[var(--workspace-subtle)]/35'
                           }`}
                         >
                           <td className="px-3 py-2 font-medium">
@@ -1656,12 +1656,12 @@ export function GrowthAndSurvivalLab({
                                 e.stopPropagation();
                                 setExpandedParentKey(key);
                               }}
-                              className="text-left font-medium hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--barn-sage)] rounded"
+                              className="text-left font-medium hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--workspace-sage)] rounded"
                             >
                               {p.parentName}
                             </button>
                             {p.parentTattoo && (
-                              <span className="font-mono text-[11px] text-[var(--barn-muted)] ml-1.5">
+                              <span className="font-mono text-[11px] text-[var(--workspace-muted)] ml-1.5">
                                 ({p.parentTattoo})
                               </span>
                             )}
@@ -1676,7 +1676,7 @@ export function GrowthAndSurvivalLab({
                           <td className="px-3 py-2 text-right font-mono tabular-nums">
                             {p.liveBirthRatePct !== null ? `${p.liveBirthRatePct.toFixed(1)}%` : '—'}
                           </td>
-                          <td className="px-3 py-2 text-right font-mono tabular-nums font-semibold text-[var(--barn-sage)]">
+                          <td className="px-3 py-2 text-right font-mono tabular-nums font-semibold text-[var(--workspace-sage)]">
                             {p.weaningSurvivalRatePct !== null
                               ? `${p.weaningSurvivalRatePct.toFixed(1)}%`
                               : '—'}
@@ -1702,15 +1702,15 @@ export function GrowthAndSurvivalLab({
 
               {/* Individual Litters Drilldown for Selected Dam/Sire */}
               {activeParentSummary && activeParentSummary.litters.length > 0 && (
-                <div className="p-4 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] space-y-2.5 text-xs">
+                <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5 text-xs">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="font-semibold flex items-center gap-1.5">
-                      <Award className="w-4 h-4 text-[var(--barn-sage)]" aria-hidden="true" />
+                      <Award className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
                       <span>
                         {activeParentSummary.parentName} — Litter Milestones &amp; Survival Breakdown
                       </span>
                     </div>
-                    <span className="font-mono tabular-nums text-[var(--barn-muted)]">
+                    <span className="font-mono tabular-nums text-[var(--workspace-muted)]">
                       Conception:{' '}
                       {activeParentSummary.conceptionRatePct !== null
                         ? `${activeParentSummary.conceptionRatePct}%`
@@ -1722,7 +1722,7 @@ export function GrowthAndSurvivalLab({
                     </span>
                   </div>
 
-                  <div className="divide-y divide-[var(--barn-border)]">
+                  <div className="divide-y divide-[var(--workspace-border)]">
                     {activeParentSummary.litters.map((litter) => (
                       <div
                         key={litter.breeding.id}
@@ -1731,12 +1731,12 @@ export function GrowthAndSurvivalLab({
                         <div className="space-y-0.5">
                           <div className="font-medium">
                             {litter.breeding.damName} × {litter.breeding.sireName}{' '}
-                            <span className="text-[var(--barn-muted)] font-normal">
+                            <span className="text-[var(--workspace-muted)] font-normal">
                               · {formatReadableDate(litter.birthDateIso)}
                               {litter.season ? ` (${litter.season.seasonKey})` : ''}
                             </span>
                           </div>
-                          <div className="text-[11px] text-[var(--barn-muted)] font-mono tabular-nums">
+                          <div className="text-[11px] text-[var(--workspace-muted)] font-mono tabular-nums">
                             {litter.liveCount} live / {litter.stillbornCount} stillborn /{' '}
                             {litter.weanedCount} weaned
                             {litter.weaningSurvivalRatePct !== null
@@ -1750,7 +1750,7 @@ export function GrowthAndSurvivalLab({
                           <button
                             type="button"
                             onClick={() => onOpenBreedingOutcome(litter.breeding)}
-                            className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-[11px] font-medium hover:bg-[var(--barn-subtle)] whitespace-nowrap self-start sm:self-center"
+                            className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap self-start sm:self-center"
                           >
                             Log / Edit Litter Weights
                           </button>

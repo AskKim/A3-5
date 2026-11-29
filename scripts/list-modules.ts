@@ -5,13 +5,13 @@
  * Live Workspace Module Listing & Split CLI (`npm run list:modules`).
  *
  * Walks `src/` (excluding `__tests__/` and `*.test.ts*`), classifies every file into
- * Core / Foundation / Non-Content-Specific vs. Content-Specific via `src/domain/moduleCatalog.ts`,
+ * Framework / Non-Content-Specific vs. Content-Specific via `src/domain/moduleCatalog.ts`,
  * and optionally writes or verifies `MODULES.md`.
  *
  * Flags:
  *   --json   Print structured JSON report
  *   --write  Regenerate MODULES.md on disk
- *   --check  Verify zero core content-name leaks and MODULES.md freshness
+ *   --check  Verify zero content-name leaks in framework modules and MODULES.md freshness
  */
 
 import fs from 'node:fs';
@@ -21,7 +21,7 @@ import {
   formatModuleCatalogMarkdown,
   MODULE_SUBCATEGORY_LABELS,
   type ModuleSubCategory,
-  verifyNoContentNamesInCoreModules,
+  verifyNoContentNamesInReusableModules,
 } from '../src/domain/moduleCatalog';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -44,11 +44,11 @@ function walkSourceModules(dir: string, out: string[] = []): string[] {
 
 const modulePaths = walkSourceModules(SRC_DIR);
 const catalog = buildModuleCatalog(modulePaths);
-const coreNameViolations = verifyNoContentNamesInCoreModules(catalog);
+const reusableNameViolations = verifyNoContentNamesInReusableModules(catalog);
 
 if (process.argv.includes('--json')) {
-  console.log(JSON.stringify({ catalog, coreNameViolations }, null, 2));
-  process.exit(coreNameViolations.length > 0 ? 1 : 0);
+  console.log(JSON.stringify({ catalog, reusableNameViolations }, null, 2));
+  process.exit(reusableNameViolations.length > 0 ? 1 : 0);
 }
 
 const markdown = formatModuleCatalogMarkdown(catalog);
@@ -56,19 +56,19 @@ const markdown = formatModuleCatalogMarkdown(catalog);
 if (process.argv.includes('--write')) {
   fs.writeFileSync(MODULES_MD_PATH, markdown, 'utf8');
   console.log(
-    `[list:modules] Wrote MODULES.md (${catalog.coreNonContentCount} core/non-content, ${catalog.contentSpecificCount} content-specific, ${catalog.totalModules} total).`
+    `[list:modules] Wrote MODULES.md (${catalog.nonContentCount} framework/non-content, ${catalog.contentSpecificCount} content-specific, ${catalog.totalModules} total).`
   );
-  if (coreNameViolations.length > 0) {
-    console.error('[list:modules] Core filename violations:', coreNameViolations);
+  if (reusableNameViolations.length > 0) {
+    console.error('[list:modules] Framework filename violations:', reusableNameViolations);
     process.exit(1);
   }
   process.exit(0);
 }
 
 if (process.argv.includes('--check')) {
-  if (coreNameViolations.length > 0) {
-    console.error('[list:modules] FAIL — content-specific names found in core modules:');
-    for (const v of coreNameViolations) console.error(`  - ${v}`);
+  if (reusableNameViolations.length > 0) {
+    console.error('[list:modules] FAIL — content-specific names found in framework modules:');
+    for (const v of reusableNameViolations) console.error(`  - ${v}`);
     process.exit(1);
   }
   if (!fs.existsSync(MODULES_MD_PATH)) {
@@ -81,7 +81,7 @@ if (process.argv.includes('--check')) {
     process.exit(1);
   }
   console.log(
-    `[list:modules] PASS — ${catalog.coreNonContentCount} core/non-content + ${catalog.contentSpecificCount} content-specific modules verified and synced.`
+    `[list:modules] PASS — ${catalog.nonContentCount} framework/non-content + ${catalog.contentSpecificCount} content-specific modules verified and synced.`
   );
   process.exit(0);
 }
@@ -89,11 +89,11 @@ if (process.argv.includes('--check')) {
 // Default human-readable terminal view
 console.log('=== CURRENT MODULES SPLIT ===');
 console.log(
-  `Total: ${catalog.totalModules} | Core / Foundation / Non-Content-Specific: ${catalog.coreNonContentCount} | Content-Specific: ${catalog.contentSpecificCount}`
+  `Total: ${catalog.totalModules} | Reusable Framework: ${catalog.nonContentCount} | Content-Specific: ${catalog.contentSpecificCount}`
 );
-console.log('\n[1] CORE / FOUNDATION / NON-CONTENT-SPECIFIC');
-for (const sub of ['core-foundation', 'non-content-feature', 'reusable-utility'] as ModuleSubCategory[]) {
-  const list = catalog.coreNonContentModules.filter((m) => m.subCategory === sub);
+console.log('\n[1] REUSABLE FRAMEWORK / NON-CONTENT-SPECIFIC');
+for (const sub of ['engine-foundation', 'non-content-feature', 'reusable-utility'] as ModuleSubCategory[]) {
+  const list = catalog.nonContentModules.filter((m) => m.subCategory === sub);
   console.log(`\n  ${MODULE_SUBCATEGORY_LABELS[sub]} (${list.length}):`);
   for (const m of list) console.log(`    - ${m.path}`);
 }

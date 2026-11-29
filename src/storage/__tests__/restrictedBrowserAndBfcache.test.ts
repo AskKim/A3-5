@@ -275,7 +275,7 @@ describe('Restricted-Browser Probes, Web Lock Timeouts, bfcache Release & Epheme
     notifyBackgroundTransition('visible');
     expect(openChannels.size).toBe(1);
 
-    const peerSender = new MockBc('community_pedigree_tab_sync_v1');
+    const peerSender = new MockBc('pedigree_tab_sync_v1');
     peerSender.postMessage({
       epoch: 42,
       writerTabId: 'tab-other',

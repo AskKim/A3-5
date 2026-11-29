@@ -12,7 +12,7 @@
 
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { BarnSchedulerGantt } from '../BarnSchedulerGantt';
+import { SchedulerGantt } from '../SchedulerGantt';
 import { addDaysIso, todayDateIso } from '../../domain/models';
 import type { BarnDatabaseSnapshot, BarnTask, SpeciesProfile } from '../../domain/models';
 import type { P2pReconciliationSummary } from '../../domain/p2pSyncProtocol';
@@ -78,7 +78,7 @@ const summary: P2pReconciliationSummary = {
 function renderDrawer() {
   const onReconcileOutboxOps = vi.fn(async () => summary);
   const view = render(
-    <BarnSchedulerGantt
+    <SchedulerGantt
       speciesProfile={speciesProfile}
       animals={snapshot.animals.filter((a) => a.species === speciesProfile.name)}
       tasks={[task]}
@@ -114,7 +114,7 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-describe('BarnSchedulerGantt LAN handshake', () => {
+describe('SchedulerGantt LAN handshake', () => {
   it('generates and shows a host offer code', async () => {
     renderDrawer();
 

@@ -31,7 +31,7 @@ describe('exporters/registry — extensible non-native format exporters', () => 
     expect(getExternalExporterById('registry-worksheet-csv')?.status).toBe('ready');
   });
 
-  it('executes CSV, Evans .HTM, Breeder Showcase .HTML, Barn Binder .HTM, Report DTO .JSON, .ICS, HerdBoss .ZIP, and Registry Worksheet .CSV in pure TS', () => {
+  it('executes CSV, Evans .HTM, Breeder Showcase .HTML, Binder .HTM, Report DTO .JSON, .ICS, HerdBoss .ZIP, and Registry Worksheet .CSV in pure TS', () => {
     const snapshot = buildFullPredefinedSampleSnapshot();
     const rabbit = snapshot.animals.find((a) => a.species === 'Rabbit')!;
 
@@ -97,7 +97,7 @@ describe('exporters/registry — extensible non-native format exporters', () => 
     expect(populatedShowcase.content).toContain(rabbit.name);
     expect(populatedShowcase.content).toContain('$125.00');
 
-    const binder = runExternalExporter('barn-binder-htm', {
+    const binder = runExternalExporter('binder-htm', {
       snapshot,
       speciesName: 'Rabbit',
       includeArchived: false,

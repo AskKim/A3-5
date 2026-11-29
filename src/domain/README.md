@@ -26,13 +26,14 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `pedigreeAnalysis.ts` | Linebreeding checks and breed registration rules. |
 | `pedigreeAnalytics.ts` | Founder contribution and trait heritability. |
 | `carrierGenetics.ts` | Which carrier traits an animal has and how they pass down. |
+| `formatTags.ts` | Persisted format tags: writers emit `pedigree-*`, readers also accept the pre-rename `community-pedigree-*` spelling. |
 | `geneticsEngine.ts` | Coat-colour gene maths (still marked under development). |
 | `pairingMatrix.ts` | One candidate compared against several partners. |
 | `breedingCalendar.ts` | Breeding dates, moon phases, holidays and seasonal markers. |
 | `calendarExport.ts` | RFC 5545 calendar export of tasks and breeding dates. |
-| `barnScheduler.ts` | The barn timeline and priority ordering of upcoming jobs. |
+| `scheduler.ts` | The barn timeline and priority ordering of upcoming jobs. |
 | `taskMaster.ts` | The master task list and chore chaining when a chore completes. |
-| `barnBench.ts` | The fast-entry queue behind the bench screen. |
+| `bench.ts` | The fast-entry queue behind the bench screen. |
 | `animalConflicts.ts` | Import clashes — duplicate tattoos, contradictory records — flagged instead of overwritten. |
 | `speciesMigration.ts` | Moving animals and linked records between species. |
 | `speciesMemo.ts` | Per-species scratch-pad tidying and formatting. |
@@ -42,11 +43,11 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | File | Owns |
 | --- | --- |
 | `facilityBoard.ts` | Cages, hutches and pastures grouped by barn row, with occupancy. |
-| `barnJournal.ts` | Private, date-organised journal entries. |
-| `barnAlerts.ts` | Which alerts a species shows: overdue breedings, low feed, chores due. |
+| `journal.ts` | Private, date-organised journal entries. |
+| `alerts.ts` | Which alerts a species shows: overdue breedings, low feed, chores due. |
 | `reportCatalog.ts` | The report list per species, with titles and descriptions. |
 | `reportGenerators.ts` | Building each species report from stored records. |
-| `barnBinder.ts` | A printable herd binder for one species. |
+| `binder.ts` | A printable herd binder for one species. |
 | `growthAnalytics.ts` | Weight gain, comparative weights and litter survival. |
 | `feedInventory.ts` | Feed stock, lot numbers read from a tag photo, expiry clearing. |
 | `feedManufacturerDirectory.ts` | An on-device feed-manufacturer contact directory for recalls. |

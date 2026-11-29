@@ -116,7 +116,7 @@ describe('storage/cloudAppFolderSync — memory-only tokens, chunk checkpoints &
     });
 
     const peerBundle: CloudDeltaChunkBundle = {
-      format: 'community-pedigree-cloud-delta-chunk-v1',
+      format: 'pedigree-cloud-delta-chunk-v1',
       deviceId: 'dev-peer',
       chunkIndex: 1,
       totalChunks: 1,

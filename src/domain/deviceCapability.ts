@@ -41,7 +41,7 @@ import {
   type OptionalBrowserFeatureKey,
   type TierStoragePolicy,
   type UnavailableBrowserFeature,
-} from '@engine/primitives/deviceCapabilityCore';
+} from '@engine/primitives/deviceCapabilityProfile';
 
 /** Capability types re-exported from the engine layer. */
 export type {
@@ -87,7 +87,7 @@ export type DeviceCapabilityAssessment =
   GenericDeviceCapabilityAssessment<DeviceTierDefinition>;
 
 /** Workload fit evaluation, re-exported for app callers. */
-export type BarnWorkloadEvaluation = GenericWorkloadEvaluation;
+export type WorkloadEvaluation = GenericWorkloadEvaluation;
 
 /** Storage policy per hardware tier. */
 export const TIER_STORAGE_POLICIES: Record<DeviceCapabilityTierNumber, TierStoragePolicy> =
@@ -222,7 +222,7 @@ export const DEVICE_CAPABILITY_TIER_LIST: DeviceTierDefinition[] = [
 ];
 
 /**
- * Classifies browser + hardware signals into one of the 5 Community Pedigree device tiers.
+ * Classifies browser + hardware signals into one of the 5 The Free Pedigree Project device tiers.
  * Never throws, and degrades gracefully to conservative mobile defaults if telemetry is missing.
  */
 export function classifyDeviceCapability(
@@ -235,10 +235,10 @@ export function classifyDeviceCapability(
  * Evaluates current barn record counts (or projected post-import counts) against the
  * detected tier's safe working threshold.
  */
-export function evaluateBarnWorkloadForTier(
+export function evaluateWorkloadForTier(
   totalRecords: number,
   assessment: DeviceCapabilityAssessment
-): BarnWorkloadEvaluation {
+): WorkloadEvaluation {
   const safeTotal = Math.max(0, Math.round(Number(totalRecords) || 0));
   const limit = assessment.definition.maxRecommendedRecords;
   return evaluateGenericWorkloadForTier(safeTotal, assessment, {

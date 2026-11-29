@@ -259,18 +259,18 @@ export function PairingComparisonMatrix({
 
   const renderCoiBadgeClass = (row: PairingMatrixRow): string => {
     if (row.coiRisk.code === 'HIGH' || row.coiRisk.code === 'CYCLE') {
-      return 'bg-[var(--barn-danger)]/15 text-[var(--barn-danger)] border-[var(--barn-danger)]/60';
+      return 'bg-[var(--workspace-danger)]/15 text-[var(--workspace-danger)] border-[var(--workspace-danger)]/60';
     }
     if (row.coiRisk.code === 'LINEBRED' || row.coiRisk.code === 'MODERATE') {
-      return 'bg-[var(--barn-terracotta-tint)] text-[var(--barn-terracotta)] border-[var(--barn-terracotta)]/60';
+      return 'bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] border-[var(--workspace-terracotta)]/60';
     }
-    return 'bg-[var(--barn-sage-tint)] text-[var(--barn-sage)] border-[var(--barn-sage)]/50';
+    return 'bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] border-[var(--workspace-sage)]/50';
   };
 
   return (
     <section
       aria-label="Multi-Candidate Pairing Comparison Matrix"
-      className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-6 space-y-5"
+      className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-6 space-y-5"
     >
       {/* Header & Role Mode Toggle */}
       <div className="flex flex-col md:flex-row md:items-start justify-between gap-3">
@@ -281,7 +281,7 @@ export function PairingComparisonMatrix({
             </h2>
             <ColorGeneticsNotice compact />
           </div>
-          <p className="text-xs text-[var(--barn-muted)]">
+          <p className="text-xs text-[var(--workspace-muted)]">
             Compare one {anchorRole === 'dam' ? speciesProfile.femaleLabel : speciesProfile.maleLabel}{' '}
             against multiple candidate {candidatePluralLabel.toLowerCase()} side by side for COI %,
             shared bottleneck ancestors, carrier/health risk flags, and predicted coat varieties.
@@ -291,7 +291,7 @@ export function PairingComparisonMatrix({
         <div
           role="group"
           aria-label="Comparison anchor direction"
-          className="inline-flex rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] p-1 shrink-0 self-start"
+          className="inline-flex rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] p-1 shrink-0 self-start"
         >
           <button
             type="button"
@@ -299,8 +299,8 @@ export function PairingComparisonMatrix({
             aria-pressed={anchorRole === 'dam'}
             className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1.5 ${
               anchorRole === 'dam'
-                ? 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)]'
-                : 'text-[var(--barn-muted)] hover:text-[var(--barn-ink)]'
+                ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
+                : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
             }`}
           >
             1 {speciesProfile.femaleLabel} vs. {speciesProfile.maleLabel}s
@@ -311,8 +311,8 @@ export function PairingComparisonMatrix({
             aria-pressed={anchorRole === 'sire'}
             className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1.5 ${
               anchorRole === 'sire'
-                ? 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)]'
-                : 'text-[var(--barn-muted)] hover:text-[var(--barn-ink)]'
+                ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
+                : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
             }`}
           >
             <ArrowLeftRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -322,7 +322,7 @@ export function PairingComparisonMatrix({
       </div>
 
       {males.length === 0 || females.length === 0 ? (
-        <div className="p-4 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs text-[var(--barn-muted)]">
+        <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs text-[var(--workspace-muted)]">
           Add at least one {speciesProfile.maleLabel} and one {speciesProfile.femaleLabel} in your{' '}
           {speciesProfile.name} Herd (or enable &ldquo;Include Archived&rdquo; above) to compare
           pairings side by side.
@@ -335,7 +335,7 @@ export function PairingComparisonMatrix({
               <div className="flex items-center justify-between gap-2">
                 <label
                   htmlFor={`${baseId}-anchor`}
-                  className="block text-xs font-medium text-[var(--barn-muted)]"
+                  className="block text-xs font-medium text-[var(--workspace-muted)]"
                 >
                   Anchor {anchorLabel}
                 </label>
@@ -343,7 +343,7 @@ export function PairingComparisonMatrix({
                   <button
                     type="button"
                     onClick={syncFromActiveLogger}
-                    className="text-[11px] font-medium text-[var(--barn-sage)] hover:underline"
+                    className="text-[11px] font-medium text-[var(--workspace-sage)] hover:underline"
                   >
                     Use active logger {anchorRole === 'dam' ? 'dam' : 'sire'}
                   </button>
@@ -353,7 +353,7 @@ export function PairingComparisonMatrix({
                 id={`${baseId}-anchor`}
                 value={anchorId}
                 onChange={(e) => handleAnchorChange(e.target.value)}
-                className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs font-medium"
+                className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-medium"
               >
                 {anchorPool.map((a) => (
                   <option key={a.id} value={a.id}>
@@ -368,7 +368,7 @@ export function PairingComparisonMatrix({
             <div className="md:col-span-3 space-y-1">
               <label
                 htmlFor={`${baseId}-sort`}
-                className="block text-xs font-medium text-[var(--barn-muted)]"
+                className="block text-xs font-medium text-[var(--workspace-muted)]"
               >
                 Sort Candidates
               </label>
@@ -376,7 +376,7 @@ export function PairingComparisonMatrix({
                 id={`${baseId}-sort`}
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as PairingMatrixSortBy)}
-                className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs font-medium"
+                className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-medium"
               >
                 <option value="best_match">Best Match (Lowest Risk + COI)</option>
                 <option value="coi_asc">Lowest COI % First</option>
@@ -389,7 +389,7 @@ export function PairingComparisonMatrix({
             <div className="md:col-span-2 space-y-1">
               <label
                 htmlFor={`${baseId}-max-coi`}
-                className="block text-xs font-medium text-[var(--barn-muted)]"
+                className="block text-xs font-medium text-[var(--workspace-muted)]"
               >
                 Max COI %
               </label>
@@ -397,7 +397,7 @@ export function PairingComparisonMatrix({
                 id={`${baseId}-max-coi`}
                 value={maxCoiFilter}
                 onChange={(e) => setMaxCoiFilter(e.target.value)}
-                className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs font-medium"
+                className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-medium"
               >
                 <option value="all">Any COI</option>
                 <option value="0">0% (Outcross)</option>
@@ -408,12 +408,12 @@ export function PairingComparisonMatrix({
             </div>
 
             <div className="md:col-span-3 flex flex-wrap items-center justify-between md:justify-end gap-2 min-h-[40px]">
-              <label className="inline-flex items-center gap-1.5 text-xs text-[var(--barn-ink)] cursor-pointer select-none">
+              <label className="inline-flex items-center gap-1.5 text-xs text-[var(--workspace-ink)] cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={hideDangerRisks}
                   onChange={(e) => setHideDangerRisks(e.target.checked)}
-                  className="rounded border-[var(--barn-border)] accent-[var(--barn-sage)]"
+                  className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
                 />
                 Hide High-Risk Alerts
               </label>
@@ -421,13 +421,13 @@ export function PairingComparisonMatrix({
           </div>
 
           {/* Candidate Multi-Selector Panel */}
-          <div className="rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] p-3.5 space-y-3">
+          <div className="rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] p-3.5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={() => setIsPickerOpen((v) => !v)}
                 aria-expanded={isPickerOpen}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--barn-ink)] hover:text-[var(--barn-sage)]"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--workspace-ink)] hover:text-[var(--workspace-sage)]"
               >
                 {isPickerOpen ? (
                   <ChevronUp className="w-4 h-4" aria-hidden="true" />
@@ -443,7 +443,7 @@ export function PairingComparisonMatrix({
                   <button
                     type="button"
                     onClick={selectSameBreedCandidates}
-                    className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-[11px] font-medium hover:bg-[var(--barn-subtle)]"
+                    className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)]"
                   >
                     Same Breed ({anchorAnimal.breed})
                   </button>
@@ -451,7 +451,7 @@ export function PairingComparisonMatrix({
                 <button
                   type="button"
                   onClick={selectAllVisibleCandidates}
-                  className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-[11px] font-medium hover:bg-[var(--barn-subtle)]"
+                  className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)]"
                 >
                   Select{' '}
                   {filteredCandidatePickerList.length > UI_MAX_SELECTABLE_CANDIDATES
@@ -462,7 +462,7 @@ export function PairingComparisonMatrix({
                   <button
                     type="button"
                     onClick={() => setSelectedCandidateIds([])}
-                    className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-[11px] font-medium text-[var(--barn-muted)] hover:text-[var(--barn-ink)]"
+                    className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
                   >
                     Clear
                   </button>
@@ -475,7 +475,7 @@ export function PairingComparisonMatrix({
                 {candidatePool.length > 6 && (
                   <div className="relative max-w-sm">
                     <Search
-                      className="w-3.5 h-3.5 text-[var(--barn-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                      className="w-3.5 h-3.5 text-[var(--workspace-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                       aria-hidden="true"
                     />
                     <input
@@ -484,14 +484,14 @@ export function PairingComparisonMatrix({
                       onChange={(e) => setCandidateSearch(e.target.value)}
                       placeholder={`Filter candidate ${candidatePluralLabel.toLowerCase()} by name, ID, breed...`}
                       aria-label={`Filter candidate ${candidatePluralLabel.toLowerCase()}`}
-                      className="w-full min-h-[36px] pl-8 pr-8 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs"
+                      className="w-full min-h-[36px] pl-8 pr-8 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
                     />
                     {candidateSearch && (
                       <button
                         type="button"
                         onClick={() => setCandidateSearch('')}
                         aria-label="Clear candidate search"
-                        className="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-[26px] min-w-[26px] rounded text-[var(--barn-muted)] hover:text-[var(--barn-ink)] flex items-center justify-center"
+                        className="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-[26px] min-w-[26px] rounded text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] flex items-center justify-center"
                       >
                         <X className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
@@ -500,7 +500,7 @@ export function PairingComparisonMatrix({
                 )}
 
                 {filteredCandidatePickerList.length === 0 ? (
-                  <p className="text-xs text-[var(--barn-muted)]">
+                  <p className="text-xs text-[var(--workspace-muted)]">
                     No candidate {candidatePluralLabel.toLowerCase()} matched your filter.
                   </p>
                 ) : (
@@ -518,15 +518,15 @@ export function PairingComparisonMatrix({
                           onClick={() => toggleCandidate(cand.id)}
                           className={`min-h-[34px] px-2.5 py-1 rounded-lg border text-xs transition-colors inline-flex items-center gap-1.5 disabled:opacity-45 ${
                             isSelected
-                              ? 'bg-[var(--barn-sage-tint)] border-[var(--barn-sage)] text-[var(--barn-ink)] font-semibold'
-                              : 'bg-[var(--barn-surface)] border-[var(--barn-border)] text-[var(--barn-muted)] hover:text-[var(--barn-ink)] hover:bg-[var(--barn-subtle)]'
+                              ? 'bg-[var(--workspace-sage-tint)] border-[var(--workspace-sage)] text-[var(--workspace-ink)] font-semibold'
+                              : 'bg-[var(--workspace-surface)] border-[var(--workspace-border)] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)]'
                           }`}
                         >
                           <span
                             className={`w-3.5 h-3.5 rounded flex items-center justify-center border ${
                               isSelected
-                                ? 'bg-[var(--barn-sage)] border-[var(--barn-sage)] text-[var(--barn-on-sage)]'
-                                : 'border-[var(--barn-border)] bg-[var(--barn-canvas)]'
+                                ? 'bg-[var(--workspace-sage)] border-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
+                                : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)]'
                             }`}
                             aria-hidden="true"
                           >
@@ -537,7 +537,7 @@ export function PairingComparisonMatrix({
                             <span className="font-mono text-[10px] opacity-80">({cand.tattoo})</span>
                           )}
                           {isAnimalArchived(cand) && (
-                            <span className="text-[10px] text-[var(--barn-terracotta)]">[Arch]</span>
+                            <span className="text-[10px] text-[var(--workspace-terracotta)]">[Arch]</span>
                           )}
                         </button>
                       );
@@ -550,11 +550,11 @@ export function PairingComparisonMatrix({
 
           {/* Summary Strip */}
           {matrixResult && (
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--barn-muted)]">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--workspace-muted)]">
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                 <span>
                   Showing{' '}
-                  <strong className="text-[var(--barn-ink)] font-mono tabular-nums">
+                  <strong className="text-[var(--workspace-ink)] font-mono tabular-nums">
                     {matrixResult.summary.totalMatchingFilters}
                   </strong>{' '}
                   of{' '}
@@ -562,7 +562,7 @@ export function PairingComparisonMatrix({
                     {matrixResult.summary.totalEvaluated}
                   </span>{' '}
                   compared pairings for{' '}
-                  <strong className="text-[var(--barn-ink)]">{matrixResult.anchor.name}</strong>
+                  <strong className="text-[var(--workspace-ink)]">{matrixResult.anchor.name}</strong>
                 </span>
                 {matrixResult.summary.lowestCoiPercent !== null &&
                   matrixResult.summary.highestCoiPercent !== null && (
@@ -571,17 +571,17 @@ export function PairingComparisonMatrix({
                       {matrixResult.summary.highestCoiPercent.toFixed(2)}%
                     </span>
                   )}
-                <span className="text-[var(--barn-sage)] font-medium">
+                <span className="text-[var(--workspace-sage)] font-medium">
                   {matrixResult.summary.lowCoiCount} low-COI / no-danger
                 </span>
                 {matrixResult.summary.dangerRiskCount > 0 && (
-                  <span className="text-[var(--barn-danger)] font-medium">
+                  <span className="text-[var(--workspace-danger)] font-medium">
                     {matrixResult.summary.dangerRiskCount} high-risk flagged
                   </span>
                 )}
               </div>
               {matrixResult.summary.truncatedCount > 0 && (
-                <span className="text-[11px] text-[var(--barn-terracotta)]">
+                <span className="text-[11px] text-[var(--workspace-terracotta)]">
                   Capped at {MAX_MATRIX_CANDIDATES} candidates for fast mobile calculation.
                 </span>
               )}
@@ -590,13 +590,13 @@ export function PairingComparisonMatrix({
 
           {/* Comparison Table */}
           {selectedCandidateIds.length === 0 ? (
-            <div className="p-5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-center text-xs text-[var(--barn-muted)]">
+            <div className="p-5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-center text-xs text-[var(--workspace-muted)]">
               Select two or more candidate {candidatePluralLabel.toLowerCase()} above to compare
               COI %, bottleneck ancestors, carrier risk flags, and predicted varieties side by side.
             </div>
           ) : matrixResult && matrixResult.rows.length === 0 ? (
-            <div className="p-5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-center space-y-2">
-              <p className="text-xs text-[var(--barn-muted)]">
+            <div className="p-5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-center space-y-2">
+              <p className="text-xs text-[var(--workspace-muted)]">
                 All {matrixResult.summary.totalEvaluated} selected candidates were filtered out by
                 your current COI or High-Risk filter.
               </p>
@@ -606,16 +606,16 @@ export function PairingComparisonMatrix({
                   setHideDangerRisks(false);
                   setMaxCoiFilter('all');
                 }}
-                className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-xs font-medium hover:bg-[var(--barn-subtle)]"
+                className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)]"
               >
                 Reset Matrix Filters
               </button>
             </div>
           ) : matrixResult ? (
-            <div className="overflow-x-auto rounded-xl border border-[var(--barn-border)]">
+            <div className="overflow-x-auto rounded-xl border border-[var(--workspace-border)]">
               <table className="w-full text-left border-collapse text-xs min-w-[780px]">
                 <thead>
-                  <tr className="bg-[var(--barn-canvas)] border-b border-[var(--barn-border)] text-[11px] font-semibold text-[var(--barn-muted)]">
+                  <tr className="bg-[var(--workspace-canvas)] border-b border-[var(--workspace-border)] text-[11px] font-semibold text-[var(--workspace-muted)]">
                     <th scope="col" className="py-2.5 px-3">
                       Candidate {anchorRole === 'dam' ? speciesProfile.maleLabel : speciesProfile.femaleLabel}
                     </th>
@@ -636,7 +636,7 @@ export function PairingComparisonMatrix({
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[var(--barn-border)] bg-[var(--barn-surface)]">
+                <tbody className="divide-y divide-[var(--workspace-border)] bg-[var(--workspace-surface)]">
                   {matrixResult.rows.map((row) => {
                     const isExpanded = expandedRowKey === row.pairKey;
                     const isCurrentlyLoaded =
@@ -651,40 +651,40 @@ export function PairingComparisonMatrix({
                         <tr
                           className={`align-top transition-colors ${
                             row.riskSummary.totalDangerCount > 0
-                              ? 'bg-[var(--barn-danger)]/[0.04]'
+                              ? 'bg-[var(--workspace-danger)]/[0.04]'
                               : row.isRecommendedLowestRisk
-                              ? 'bg-[var(--barn-sage-tint)]/35'
-                              : 'hover:bg-[var(--barn-canvas)]/60'
+                              ? 'bg-[var(--workspace-sage-tint)]/35'
+                              : 'hover:bg-[var(--workspace-canvas)]/60'
                           }`}
                         >
                           {/* Candidate */}
                           <td className="py-3 px-3 space-y-1 max-w-[190px]">
-                            <div className="font-semibold text-[var(--barn-ink)] flex flex-wrap items-center gap-1.5">
+                            <div className="font-semibold text-[var(--workspace-ink)] flex flex-wrap items-center gap-1.5">
                               <span>{row.candidate.name}</span>
                               {row.isRecommendedLowestRisk && (
-                                <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[var(--barn-sage)] text-[var(--barn-on-sage)]">
+                                <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]">
                                   Lowest Risk
                                 </span>
                               )}
                               {isCurrentlyLoaded && (
-                                <span className="text-[10px] font-medium px-1.5 py-0.5 rounded border border-[var(--barn-slate)] text-[var(--barn-slate)]">
+                                <span className="text-[10px] font-medium px-1.5 py-0.5 rounded border border-[var(--workspace-slate)] text-[var(--workspace-slate)]">
                                   In Logger
                                 </span>
                               )}
                             </div>
-                            <div className="font-mono text-[11px] text-[var(--barn-muted)]">
+                            <div className="font-mono text-[11px] text-[var(--workspace-muted)]">
                               {row.candidate.tattoo || 'No ID'}
                               {row.candidate.breed ? ` · ${row.candidate.breed}` : ''}
                             </div>
-                            <div className="flex flex-wrap items-center gap-1 text-[10px] text-[var(--barn-muted)]">
+                            <div className="flex flex-wrap items-center gap-1 text-[10px] text-[var(--workspace-muted)]">
                               {row.candidate.variety && <span>{row.candidate.variety}</span>}
                               {row.sameBreed && (
-                                <span className="px-1.5 py-0.5 rounded bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-[var(--barn-ink)]">
+                                <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-ink)]">
                                   Same breed
                                 </span>
                               )}
                               {isAnimalArchived(row.candidate) && (
-                                <span className="px-1.5 py-0.5 rounded bg-[var(--barn-terracotta-tint)] text-[var(--barn-terracotta)]">
+                                <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)]">
                                   Archived
                                 </span>
                               )}
@@ -694,7 +694,7 @@ export function PairingComparisonMatrix({
                           {/* Projected COI % */}
                           <td className="py-3 px-3 space-y-1 whitespace-nowrap">
                             <div className="flex items-center gap-1.5">
-                              <span className="font-mono text-base font-semibold tabular-nums text-[var(--barn-ink)]">
+                              <span className="font-mono text-base font-semibold tabular-nums text-[var(--workspace-ink)]">
                                 {row.coiPercent.toFixed(2)}%
                               </span>
                               <span
@@ -705,12 +705,12 @@ export function PairingComparisonMatrix({
                                 {row.coiRisk.label}
                               </span>
                             </div>
-                            <div className="font-mono text-[10px] text-[var(--barn-muted)] tabular-nums">
+                            <div className="font-mono text-[10px] text-[var(--workspace-muted)] tabular-nums">
                               3-Gen: {row.completeness.known3Gen}/{row.completeness.max3Gen} (
                               {row.completeness.percent3Gen}%)
                             </div>
                             {row.completeness.isIncompleteZeroOutcross && (
-                              <div className="text-[10px] text-[var(--barn-terracotta)] whitespace-normal max-w-[160px] leading-snug">
+                              <div className="text-[10px] text-[var(--workspace-terracotta)] whitespace-normal max-w-[160px] leading-snug">
                                 Incomplete lineage — 0% reflects unrecorded ancestors
                               </div>
                             )}
@@ -719,7 +719,7 @@ export function PairingComparisonMatrix({
                           {/* Shared Bottleneck Ancestors */}
                           <td className="py-3 px-3 space-y-1 max-w-[230px]">
                             {row.topBottlenecks.length === 0 ? (
-                              <span className="text-[var(--barn-muted)]">
+                              <span className="text-[var(--workspace-muted)]">
                                 None (0 shared in 8 gen)
                               </span>
                             ) : (
@@ -729,24 +729,24 @@ export function PairingComparisonMatrix({
                                     key={bn.ancestorId}
                                     className="flex items-baseline justify-between gap-2 text-[11px]"
                                   >
-                                    <span className="truncate text-[var(--barn-ink)]" title={`${bn.name} (${bn.tattoo})`}>
+                                    <span className="truncate text-[var(--workspace-ink)]" title={`${bn.name} (${bn.tattoo})`}>
                                       <span className="font-medium">{bn.name}</span>
                                       {bn.tattoo ? (
-                                        <span className="font-mono text-[10px] text-[var(--barn-muted)] ml-1">
+                                        <span className="font-mono text-[10px] text-[var(--workspace-muted)] ml-1">
                                           ({bn.tattoo})
                                         </span>
                                       ) : null}
-                                      <span className="text-[10px] text-[var(--barn-muted)] ml-1">
+                                      <span className="text-[10px] text-[var(--workspace-muted)] ml-1">
                                         {bn.sireAppearances}S/{bn.damAppearances}D
                                       </span>
                                     </span>
-                                    <span className="font-mono font-semibold tabular-nums shrink-0 text-[var(--barn-terracotta)]">
+                                    <span className="font-mono font-semibold tabular-nums shrink-0 text-[var(--workspace-terracotta)]">
                                       +{bn.coiContributionPercent.toFixed(2)}%
                                     </span>
                                   </div>
                                 ))}
                                 {row.totalSharedAncestorCount > row.topBottlenecks.length && (
-                                  <div className="text-[10px] text-[var(--barn-muted)]">
+                                  <div className="text-[10px] text-[var(--workspace-muted)]">
                                     +{row.totalSharedAncestorCount - row.topBottlenecks.length} more
                                     shared ancestor
                                     {row.totalSharedAncestorCount - row.topBottlenecks.length === 1
@@ -762,7 +762,7 @@ export function PairingComparisonMatrix({
                           <td className="py-3 px-3 space-y-1.5 max-w-[240px]">
                             {row.riskSummary.carrierRisks.length === 0 &&
                             row.riskSummary.geneticAlerts.length === 0 ? (
-                              <span className="text-[var(--barn-sage)] font-medium">
+                              <span className="text-[var(--workspace-sage)] font-medium">
                                 No risks flagged
                               </span>
                             ) : (
@@ -772,10 +772,10 @@ export function PairingComparisonMatrix({
                                     key={`gen-${idx}-${alert.title}`}
                                     className={`px-2 py-1 rounded-md border text-[11px] leading-snug ${
                                       alert.severity === 'danger'
-                                        ? 'bg-[var(--barn-danger)]/10 border-[var(--barn-danger)]/70 text-[var(--barn-danger)] font-semibold'
+                                        ? 'bg-[var(--workspace-danger)]/10 border-[var(--workspace-danger)]/70 text-[var(--workspace-danger)] font-semibold'
                                         : alert.severity === 'warning'
-                                        ? 'bg-[var(--barn-terracotta-tint)] border-[var(--barn-terracotta)]/70 text-[var(--barn-ink)]'
-                                        : 'bg-[var(--barn-canvas)] border-[var(--barn-border)] text-[var(--barn-muted)]'
+                                        ? 'bg-[var(--workspace-terracotta-tint)] border-[var(--workspace-terracotta)]/70 text-[var(--workspace-ink)]'
+                                        : 'bg-[var(--workspace-canvas)] border-[var(--workspace-border)] text-[var(--workspace-muted)]'
                                     }`}
                                   >
                                     <span className="inline-flex items-center gap-1">
@@ -783,7 +783,7 @@ export function PairingComparisonMatrix({
                                         <ShieldAlert className="w-3 h-3 shrink-0" aria-hidden="true" />
                                       )}
                                       {alert.severity === 'warning' && (
-                                        <AlertTriangle className="w-3 h-3 shrink-0 text-[var(--barn-terracotta)]" aria-hidden="true" />
+                                        <AlertTriangle className="w-3 h-3 shrink-0 text-[var(--workspace-terracotta)]" aria-hidden="true" />
                                       )}
                                       <span>{alert.title}</span>
                                     </span>
@@ -794,10 +794,10 @@ export function PairingComparisonMatrix({
                                     key={`car-${risk.trait}`}
                                     className={`px-2 py-1 rounded-md border text-[11px] leading-snug ${
                                       risk.severity === 'danger'
-                                        ? 'bg-[var(--barn-danger)]/10 border-[var(--barn-danger)]/70 text-[var(--barn-danger)] font-semibold'
+                                        ? 'bg-[var(--workspace-danger)]/10 border-[var(--workspace-danger)]/70 text-[var(--workspace-danger)] font-semibold'
                                         : risk.severity === 'warning'
-                                        ? 'bg-[var(--barn-terracotta-tint)] border-[var(--barn-terracotta)]/70 text-[var(--barn-ink)]'
-                                        : 'bg-[var(--barn-canvas)] border-[var(--barn-border)] text-[var(--barn-muted)]'
+                                        ? 'bg-[var(--workspace-terracotta-tint)] border-[var(--workspace-terracotta)]/70 text-[var(--workspace-ink)]'
+                                        : 'bg-[var(--workspace-canvas)] border-[var(--workspace-border)] text-[var(--workspace-muted)]'
                                     }`}
                                   >
                                     <span>{risk.trait}</span>{' '}
@@ -807,7 +807,7 @@ export function PairingComparisonMatrix({
                                   </div>
                                 ))}
                                 {row.riskSummary.carrierRisks.length > 3 && (
-                                  <div className="text-[10px] text-[var(--barn-muted)]">
+                                  <div className="text-[10px] text-[var(--workspace-muted)]">
                                     +{row.riskSummary.carrierRisks.length - 3} more carrier flag
                                     {row.riskSummary.carrierRisks.length - 3 === 1 ? '' : 's'}
                                   </div>
@@ -819,14 +819,14 @@ export function PairingComparisonMatrix({
                           {/* Predicted Coat Varieties */}
                           <td className="py-3 px-3 space-y-1 max-w-[230px]">
                             {row.genetics.isCustomSpeciesFallback ? (
-                              <div className="text-[11px] text-[var(--barn-muted)] space-y-0.5">
+                              <div className="text-[11px] text-[var(--workspace-muted)] space-y-0.5">
                                 <div>Custom species DNA notes:</div>
-                                <div className="font-mono text-[10px] text-[var(--barn-ink)] truncate">
+                                <div className="font-mono text-[10px] text-[var(--workspace-ink)] truncate">
                                   {row.candidate.genotypeRaw || 'Not recorded'}
                                 </div>
                               </div>
                             ) : row.topVarieties.length === 0 ? (
-                              <span className="text-[11px] text-[var(--barn-muted)]">
+                              <span className="text-[11px] text-[var(--workspace-muted)]">
                                 Record genotype on both parents
                               </span>
                             ) : (
@@ -836,24 +836,24 @@ export function PairingComparisonMatrix({
                                     key={`${v.sexGroup || 'all'}-${v.label}-${idx}`}
                                     className="flex items-baseline justify-between gap-2 text-[11px]"
                                   >
-                                    <span className="truncate text-[var(--barn-ink)]" title={`${v.label} (${v.genotypeSummary})`}>
+                                    <span className="truncate text-[var(--workspace-ink)]" title={`${v.label} (${v.genotypeSummary})`}>
                                       {v.sexGroup ? `[${v.sexGroup[0]}] ` : ''}
                                       {v.label}
                                       {v.hasUnknownCarrier ? ' *' : ''}
                                     </span>
-                                    <span className="font-mono font-semibold tabular-nums shrink-0 text-[var(--barn-muted)]">
+                                    <span className="font-mono font-semibold tabular-nums shrink-0 text-[var(--workspace-muted)]">
                                       {v.probabilityPercent.toFixed(1)}%
                                     </span>
                                   </div>
                                 ))}
                                 {row.genetics.predictedPhenotypes.length > row.topVarieties.length && (
-                                  <div className="text-[10px] text-[var(--barn-muted)]">
+                                  <div className="text-[10px] text-[var(--workspace-muted)]">
                                     +{row.genetics.predictedPhenotypes.length - row.topVarieties.length}{' '}
                                     more varieties
                                   </div>
                                 )}
                                 {row.genetics.hasUnknownAlleles && (
-                                  <div className="text-[10px] text-[var(--barn-terracotta)]">
+                                  <div className="text-[10px] text-[var(--workspace-terracotta)]">
                                     * Provisional (&lsquo;_&rsquo; loci)
                                   </div>
                                 )}
@@ -867,7 +867,7 @@ export function PairingComparisonMatrix({
                               <button
                                 type="button"
                                 onClick={() => onLoadPairingInLogger(row.sire.id, row.dam.id)}
-                                className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-[11px] font-semibold hover:opacity-95 inline-flex items-center gap-1"
+                                className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold hover:opacity-95 inline-flex items-center gap-1"
                               >
                                 Load in Logger
                                 <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -879,7 +879,7 @@ export function PairingComparisonMatrix({
                                     setExpandedRowKey(isExpanded ? null : row.pairKey)
                                   }
                                   aria-expanded={isExpanded}
-                                  className="text-[11px] font-medium text-[var(--barn-slate)] hover:underline inline-flex items-center gap-0.5"
+                                  className="text-[11px] font-medium text-[var(--workspace-slate)] hover:underline inline-flex items-center gap-0.5"
                                 >
                                   {isExpanded ? 'Hide details' : 'Details'}
                                   {isExpanded ? (
@@ -894,15 +894,15 @@ export function PairingComparisonMatrix({
                         </tr>
 
                         {isExpanded && (
-                          <tr className="bg-[var(--barn-canvas)]/70">
+                          <tr className="bg-[var(--workspace-canvas)]/70">
                             <td colSpan={6} className="px-4 py-3">
                               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-[11px]">
                                 <div className="space-y-1.5">
-                                  <div className="font-semibold text-[var(--barn-ink)]">
+                                  <div className="font-semibold text-[var(--workspace-ink)]">
                                     All Shared Bottleneck Ancestors ({row.sharedAncestors.length})
                                   </div>
                                   {row.sharedAncestors.length === 0 ? (
-                                    <p className="text-[var(--barn-muted)]">
+                                    <p className="text-[var(--workspace-muted)]">
                                       No shared ancestors detected across 8 evaluated generations.
                                     </p>
                                   ) : (
@@ -910,16 +910,16 @@ export function PairingComparisonMatrix({
                                       {row.sharedAncestors.map((sa) => (
                                         <li
                                           key={sa.ancestor.id}
-                                          className="flex items-center justify-between gap-2 text-[var(--barn-muted)]"
+                                          className="flex items-center justify-between gap-2 text-[var(--workspace-muted)]"
                                         >
                                           <span>
-                                            <strong className="text-[var(--barn-ink)]">
+                                            <strong className="text-[var(--workspace-ink)]">
                                               {sa.ancestor.name}
                                             </strong>{' '}
                                             ({sa.ancestor.tattoo || 'No ID'}) — {sa.sireAppearances}×
                                             Sire · {sa.damAppearances}× Dam
                                           </span>
-                                          <span className="font-mono font-semibold text-[var(--barn-ink)] tabular-nums">
+                                          <span className="font-mono font-semibold text-[var(--workspace-ink)] tabular-nums">
                                             +{sa.coiContributionPercent.toFixed(2)}%
                                           </span>
                                         </li>
@@ -929,7 +929,7 @@ export function PairingComparisonMatrix({
                                 </div>
 
                                 <div className="space-y-1.5">
-                                  <div className="font-semibold text-[var(--barn-ink)]">
+                                  <div className="font-semibold text-[var(--workspace-ink)]">
                                     Full Risk Breakdown (
                                     {row.riskSummary.carrierRisks.length +
                                       row.riskSummary.geneticAlerts.length}
@@ -938,12 +938,12 @@ export function PairingComparisonMatrix({
                                   {row.riskSummary.geneticAlerts.map((alert, idx) => (
                                     <div
                                       key={`exp-gen-${idx}`}
-                                      className="p-2 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)]"
+                                      className="p-2 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
                                     >
-                                      <div className="font-semibold text-[var(--barn-ink)]">
+                                      <div className="font-semibold text-[var(--workspace-ink)]">
                                         {alert.title}
                                       </div>
-                                      <div className="text-[var(--barn-muted)] mt-0.5">
+                                      <div className="text-[var(--workspace-muted)] mt-0.5">
                                         {alert.detail}
                                       </div>
                                     </div>
@@ -951,15 +951,15 @@ export function PairingComparisonMatrix({
                                   {row.riskSummary.carrierRisks.map((risk) => (
                                     <div
                                       key={`exp-car-${risk.trait}`}
-                                      className="p-2 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)]"
+                                      className="p-2 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
                                     >
-                                      <div className="flex flex-wrap items-center justify-between gap-2 font-semibold text-[var(--barn-ink)]">
+                                      <div className="flex flex-wrap items-center justify-between gap-2 font-semibold text-[var(--workspace-ink)]">
                                         <span>{risk.trait}</span>
-                                        <span className="font-mono text-[10px] font-normal text-[var(--barn-muted)]">
+                                        <span className="font-mono text-[10px] font-normal text-[var(--workspace-muted)]">
                                           {risk.sireStatus} × {risk.damStatus}
                                         </span>
                                       </div>
-                                      <div className="text-[var(--barn-muted)] mt-0.5">
+                                      <div className="text-[var(--workspace-muted)] mt-0.5">
                                         {risk.summary}
                                       </div>
                                     </div>

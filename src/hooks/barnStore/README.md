@@ -4,8 +4,8 @@
 split by concern, not by feature: each file below owns one policy or one group of mutations, and the
 store keeps ownership of state, persistence and wiring.
 
-The return shape is a contract. `src/hooks/__tests__/barnStoreContract.keys.json` freezes the key set,
-`docs/contracts/barn-store-contract.md` records why it changes, and `npm run verify:contract` fails
+The return shape is a contract. `src/hooks/__tests__/storeContract.keys.json` freezes the key set,
+`docs/contracts/store-contract.md` records why it changes, and `npm run verify:contract` fails
 when the two disagree.
 
 ## Map

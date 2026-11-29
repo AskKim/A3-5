@@ -48,7 +48,7 @@ import { useVirtualWindow } from '../utils/useVirtualWindow';
 import {
   AnimalWithdrawalEvaluation,
   buildWithdrawalByAnimalMap,
-} from '../domain/barnAlerts';
+} from '../domain/alerts';
 import { AnimalSaveDraft, getConflictSortPriority } from '../domain/animalConflicts';
 import {
   analyzeAnimalCarrierLineage,
@@ -123,7 +123,7 @@ import {
 import { computeAnimalShowSummary } from '../domain/showResults';
 import {
   buildDefaultBreederContactLine,
-  generateEvansHtmPedigree,
+  generateEvansPedigreeHtml,
   generateThermalCageCardHtml,
   PedigreePrintOptions,
 } from '../domain/syncAndExports';
@@ -202,7 +202,7 @@ interface HerdScreenProps {
   ) => Promise<void>;
   onDownloadArchivedHerdBundle?: (archiveKey: string) => Promise<void>;
   onDeleteArchivedHerdBundle?: (archiveKey: string) => Promise<void>;
-  onOpenBarnBench?: () => void;
+  onOpenBench?: () => void;
   onCompareGrowthForAnimals?: (animalIds: string[]) => void;
   onUpdateSettings?: (patch: Partial<BarnSettings>, options?: { silent?: boolean }) => void;
   onSaveWoolHarvest?: (
@@ -267,7 +267,7 @@ export function HerdScreen({
   onRestoreArchivedHerdBundle,
   onDownloadArchivedHerdBundle,
   onDeleteArchivedHerdBundle,
-  onOpenBarnBench,
+  onOpenBench,
   onCompareGrowthForAnimals,
   onUpdateSettings,
   onSaveWoolHarvest,
@@ -1062,7 +1062,7 @@ export function HerdScreen({
       filename: `pedigree-${subject.tattoo || subject.id}.htm`,
       isPedigree: true,
       pedigreeSubject: subject,
-      html: generateEvansHtmPedigree(
+      html: generateEvansPedigreeHtml(
         subject,
         allAnimals,
         speciesProfiles,
@@ -1185,7 +1185,7 @@ export function HerdScreen({
             <button
               type="button"
               onClick={() => onSelectAnimal(null)}
-              className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-surface)] text-xs font-semibold hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+              className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
               Back to {speciesProfile.name} Herd
@@ -1202,8 +1202,8 @@ export function HerdScreen({
                 }
                 className={`min-h-[40px] px-3.5 py-2 rounded-xl border text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-55 ${
                   isAnimalArchived(activeAnimal)
-                    ? 'border-[var(--barn-sage)] text-[var(--barn-sage)] bg-[var(--barn-sage-tint)]'
-                    : 'border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)]'
+                    ? 'border-[var(--workspace-sage)] text-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)]'
+                    : 'border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)]'
                 }`}
               >
                 {isAnimalArchived(activeAnimal) ? (
@@ -1224,7 +1224,7 @@ export function HerdScreen({
                 onClick={() =>
                   setMigrationModalState({ mode: 'single', animalIds: [activeAnimal.id] })
                 }
-                className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-surface)] text-xs font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+                className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
               >
                 <ArrowRightLeft className="w-3.5 h-3.5" aria-hidden="true" />
                 Move Species
@@ -1235,20 +1235,20 @@ export function HerdScreen({
           {activeAnimalWithdrawal?.isActive && (
             <div
               role="status"
-              className="bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              className="bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
             >
               <div className="flex items-start gap-2.5 min-w-0">
                 <ShieldAlert
-                  className="w-5 h-5 text-[var(--barn-terracotta)] mt-0.5 shrink-0"
+                  className="w-5 h-5 text-[var(--workspace-terracotta)] mt-0.5 shrink-0"
                   aria-hidden="true"
                 />
                 <div className="text-xs space-y-1 min-w-0">
-                  <div className="font-semibold text-[var(--barn-ink)] font-mono tabular-nums">
+                  <div className="font-semibold text-[var(--workspace-ink)] font-mono tabular-nums">
                     Active Medication Withdrawal · {activeAnimalWithdrawal.countdownLabel} · Clears{' '}
                     {formatReadableDate(activeAnimalWithdrawal.clearDateIso)}
                   </div>
-                  <p className="text-[var(--barn-muted)]">
-                    Medications: <strong className="text-[var(--barn-ink)]">{activeAnimalWithdrawal.medicationSummary}</strong>.
+                  <p className="text-[var(--workspace-muted)]">
+                    Medications: <strong className="text-[var(--workspace-ink)]">{activeAnimalWithdrawal.medicationSummary}</strong>.
                     Hold off on processing, sale without disclosure, or exhibition overlapping the withdrawal window.
                   </p>
                 </div>
@@ -1257,17 +1257,17 @@ export function HerdScreen({
           )}
 
           {doesAnimalNeedAttention(activeAnimal) && (
-            <div className="bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-start gap-2.5 min-w-0">
                 <AlertCircle
-                  className="w-5 h-5 text-[var(--barn-terracotta)] mt-0.5 shrink-0"
+                  className="w-5 h-5 text-[var(--workspace-terracotta)] mt-0.5 shrink-0"
                   aria-hidden="true"
                 />
                 <div className="text-xs space-y-0.5">
-                  <div className="font-semibold text-[var(--barn-ink)]">
+                  <div className="font-semibold text-[var(--workspace-ink)]">
                     This {speciesProfile.name.toLowerCase()} record is marked Needs Attention
                   </div>
-                  <p className="text-[var(--barn-muted)]">
+                  <p className="text-[var(--workspace-muted)]">
                     Complete any missing details ({idLabels.shortLabel.toLowerCase()}, breed, pedigree, or owner), then resolve
                     to clear the Home &amp; Hub reminders.
                   </p>
@@ -1280,7 +1280,7 @@ export function HerdScreen({
                     setEditingAnimal(activeAnimal);
                     setShowAnimalModal(true);
                   }}
-                  className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+                  className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
                 >
                   <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
                   Edit Details
@@ -1293,7 +1293,7 @@ export function HerdScreen({
                       onSaveAnimal({ ...activeAnimal, needsAttention: false })
                     )
                   }
-                  className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-60"
+                  className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-60"
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                   Mark Attention Resolved
@@ -1312,33 +1312,33 @@ export function HerdScreen({
                 role={urgent ? 'alert' : 'status'}
                 className={`rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3 ${
                   urgent
-                    ? 'bg-[var(--barn-terracotta-tint)] border-[var(--barn-terracotta)]'
-                    : 'bg-[var(--barn-surface)] border-[var(--barn-terracotta)]/65 border-dashed'
+                    ? 'bg-[var(--workspace-terracotta-tint)] border-[var(--workspace-terracotta)]'
+                    : 'bg-[var(--workspace-surface)] border-[var(--workspace-terracotta)]/65 border-dashed'
                 }`}
               >
                 <div className="flex items-start gap-2.5 min-w-0">
                   {urgent ? (
                     <ShieldAlert
-                      className="w-5 h-5 text-[var(--barn-terracotta)] mt-0.5 shrink-0"
+                      className="w-5 h-5 text-[var(--workspace-terracotta)] mt-0.5 shrink-0"
                       aria-hidden="true"
                     />
                   ) : (
                     <AlertTriangle
-                      className="w-5 h-5 text-[var(--barn-terracotta)]/85 mt-0.5 shrink-0"
+                      className="w-5 h-5 text-[var(--workspace-terracotta)]/85 mt-0.5 shrink-0"
                       aria-hidden="true"
                     />
                   )}
                   <div className="text-xs space-y-1.5 min-w-0">
-                    <div className="font-semibold text-[var(--barn-ink)]">
+                    <div className="font-semibold text-[var(--workspace-ink)]">
                       {urgent
                         ? 'Profile Data Conflict Detected'
                         : 'Soft Warning — Conflict Alert Ignored'}
                     </div>
-                    <ul className="space-y-1 text-[var(--barn-muted)]">
+                    <ul className="space-y-1 text-[var(--workspace-muted)]">
                       {conflictSummary.duplicateTattooPeers.length > 0 && (
                         <li>
                           Same {speciesProfile.name} {idLabels.shortLabel.toLowerCase()} &ldquo;
-                          <span className="font-mono font-semibold text-[var(--barn-ink)]">
+                          <span className="font-mono font-semibold text-[var(--workspace-ink)]">
                             {activeAnimal.tattoo}
                           </span>
                           &rdquo; matches:{' '}
@@ -1348,7 +1348,7 @@ export function HerdScreen({
                               <button
                                 type="button"
                                 onClick={() => onSelectAnimal(dp.peer.id)}
-                                className="underline font-medium text-[var(--barn-ink)] hover:text-[var(--barn-sage)]"
+                                className="underline font-medium text-[var(--workspace-ink)] hover:text-[var(--workspace-sage)]"
                               >
                                 {dp.peer.name} ({formatSexForSpecies(dp.peer.sex, speciesProfile)})
                               </button>
@@ -1362,7 +1362,7 @@ export function HerdScreen({
                           <button
                             type="button"
                             onClick={() => onSelectAnimal(conflictSummary.sireSexMismatch!.parent.id)}
-                            className="underline font-medium text-[var(--barn-ink)] hover:text-[var(--barn-sage)]"
+                            className="underline font-medium text-[var(--workspace-ink)] hover:text-[var(--workspace-sage)]"
                           >
                             {conflictSummary.sireSexMismatch.parent.name}
                           </button>{' '}
@@ -1379,7 +1379,7 @@ export function HerdScreen({
                           <button
                             type="button"
                             onClick={() => onSelectAnimal(conflictSummary.damSexMismatch!.parent.id)}
-                            className="underline font-medium text-[var(--barn-ink)] hover:text-[var(--barn-sage)]"
+                            className="underline font-medium text-[var(--workspace-ink)] hover:text-[var(--workspace-sage)]"
                           >
                             {conflictSummary.damSexMismatch.parent.name}
                           </button>{' '}
@@ -1392,7 +1392,7 @@ export function HerdScreen({
                       )}
                     </ul>
                     {conflictSummary.isIgnoredWithSoftWarning && (
-                      <p className="text-[11px] text-[var(--barn-muted)]">
+                      <p className="text-[11px] text-[var(--workspace-muted)]">
                         Active alert is ignored, but this soft warning stays visible until the
                         underlying duplicate {idLabels.shortLabel.toLowerCase()} or parent sex mismatch is fixed.
                       </p>
@@ -1407,7 +1407,7 @@ export function HerdScreen({
                       setEditingAnimal(activeAnimal);
                       setShowAnimalModal(true);
                     }}
-                    className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+                    className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
                   >
                     <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
                     Edit Details
@@ -1416,7 +1416,7 @@ export function HerdScreen({
                     <button
                       type="button"
                       onClick={() => onIgnoreConflicts(activeAnimal.id, conflictSummary.activeKinds)}
-                      className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-xs font-semibold hover:bg-[var(--barn-subtle)] whitespace-nowrap"
+                      className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
                     >
                       Ignore Conflict (Keep Soft Warning)
                     </button>
@@ -1425,7 +1425,7 @@ export function HerdScreen({
                     <button
                       type="button"
                       onClick={() => onRestoreConflictAlert(activeAnimal.id)}
-                      className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-xs font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+                      className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
                     >
                       <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                       Re-enable Alert
@@ -1437,13 +1437,13 @@ export function HerdScreen({
           })()}
 
           {activeAnimal.offloadedArchiveKey && (
-            <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+            <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
               <div className="space-y-0.5 min-w-0">
-                <div className="font-semibold text-[var(--barn-ink)] flex items-center gap-1.5">
-                  <Archive className="w-4 h-4 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+                <div className="font-semibold text-[var(--workspace-ink)] flex items-center gap-1.5">
+                  <Archive className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
                   <span>Pedigree Reference Stub (Photos &amp; Care Logs in OPFS /archives)</span>
                 </div>
-                <p className="text-[var(--barn-muted)]">
+                <p className="text-[var(--workspace-muted)]">
                   Full-resolution photos and historical care logs were offloaded
                   {activeAnimal.offloadedAtIso
                     ? ` on ${new Date(activeAnimal.offloadedAtIso).toLocaleDateString()}`
@@ -1461,7 +1461,7 @@ export function HerdScreen({
                         deleteArchiveAfterRestore: true,
                       })
                     }
-                    className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+                    className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
                   >
                     <ArchiveRestore className="w-3.5 h-3.5" aria-hidden="true" />
                     Restore Full Photos &amp; Logs
@@ -1470,7 +1470,7 @@ export function HerdScreen({
                 <button
                   type="button"
                   onClick={() => setShowArchivedHerdsModal(true)}
-                  className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-canvas)] text-xs font-medium hover:bg-[var(--barn-subtle)] whitespace-nowrap"
+                  className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
                 >
                   Open /archives
                 </button>
@@ -1478,11 +1478,11 @@ export function HerdScreen({
             </div>
           )}
 
-          <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-6 space-y-6">
+          <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-6 space-y-6">
             {/* Header & Cage-Side Print/Tree Actions */}
-            <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 border-b border-[var(--barn-border)] pb-5">
+            <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 border-b border-[var(--workspace-border)] pb-5">
               <div className="space-y-1">
-                <div className="text-xs text-[var(--barn-muted)] font-mono">
+                <div className="text-xs text-[var(--workspace-muted)] font-mono">
                   {activeAnimal.tattoo || 'UNMARKED'} · {activeAnimal.species} ·{' '}
                   {activeAnimal.status}
                   {normalizeOwnershipType(activeAnimal.ownershipType) !== 'Owned'
@@ -1495,12 +1495,12 @@ export function HerdScreen({
                 <h2 className="font-display text-2xl sm:text-3xl font-semibold">
                   {activeAnimal.name}
                 </h2>
-                <p className="text-sm text-[var(--barn-muted)]">
+                <p className="text-sm text-[var(--workspace-muted)]">
                   {formatSexForSpecies(activeAnimal.sex, speciesProfile)} · {activeAnimal.breed}{' '}
                   {activeAnimal.variety} · DOB {formatReadableDate(activeAnimal.birthDateIso)}
                 </p>
                 {isAnimalAvailableForSale(activeAnimal) && (
-                  <p className="text-xs font-medium text-[var(--barn-sage)] font-mono tabular-nums pt-0.5 flex flex-wrap items-center gap-1.5">
+                  <p className="text-xs font-medium text-[var(--workspace-sage)] font-mono tabular-nums pt-0.5 flex flex-wrap items-center gap-1.5">
                     <Tag className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     <span>
                       Listed For Sale
@@ -1509,7 +1509,7 @@ export function HerdScreen({
                         : ' · Inquire for Price'}
                     </span>
                     {activeAnimal.saleNotes && (
-                      <span className="font-sans text-[var(--barn-muted)] font-normal">
+                      <span className="font-sans text-[var(--workspace-muted)] font-normal">
                         — {activeAnimal.saleNotes}
                       </span>
                     )}
@@ -1518,7 +1518,7 @@ export function HerdScreen({
                 {(activeAnimal.culled ||
                   activeAnimal.status === 'Sold' ||
                   activeAnimal.status === 'Deceased') && (
-                  <p className="text-xs text-[var(--barn-muted)] font-mono tabular-nums pt-0.5">
+                  <p className="text-xs text-[var(--workspace-muted)] font-mono tabular-nums pt-0.5">
                     {[
                       activeAnimal.culled
                         ? `Cull Flag${activeAnimal.cullDateIso ? ` (${formatReadableDate(activeAnimal.cullDateIso)})` : ''}${activeAnimal.cullReason ? `: ${activeAnimal.cullReason}` : ''}`
@@ -1545,7 +1545,7 @@ export function HerdScreen({
                   <button
                     type="button"
                     onClick={() => onOpenPedigreeForAnimal(activeAnimal.id)}
-                    className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--barn-border)] text-xs font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+                    className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
                   >
                     <GitFork className="w-3.5 h-3.5" aria-hidden="true" />
                     Pedigree Tree
@@ -1572,7 +1572,7 @@ export function HerdScreen({
                         ),
                       })
                     }
-                    className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--barn-border)] text-xs font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+                    className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
                   >
                     <Printer className="w-3.5 h-3.5" aria-hidden="true" />
                     Cage Card
@@ -1580,7 +1580,7 @@ export function HerdScreen({
                   <button
                     type="button"
                     onClick={() => openFormalPedigreePreview(activeAnimal)}
-                    className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--barn-border)] text-xs font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+                    className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
                   >
                     <FileText className="w-3.5 h-3.5" aria-hidden="true" />
                     .HTM / PDF
@@ -1589,9 +1589,9 @@ export function HerdScreen({
                     type="button"
                     onClick={() => openBirthCertificatePreview(activeAnimal)}
                     title="Print keepsake Birth Certificate (omits breeder contact & sale pricing)"
-                    className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--barn-border)] text-xs font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+                    className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
                   >
-                    <Award className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+                    <Award className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                     Birth Cert
                   </button>
                   {isAnimalAvailableForSale(activeAnimal) && (
@@ -1608,9 +1608,9 @@ export function HerdScreen({
                           isShowcase: true,
                         })
                       }
-                      className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--barn-sage)] bg-[var(--barn-sage-tint)]/60 text-xs font-semibold hover:brightness-105 inline-flex items-center gap-1.5 whitespace-nowrap"
+                      className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)]/60 text-xs font-semibold hover:brightness-105 inline-flex items-center gap-1.5 whitespace-nowrap"
                     >
-                      <Tag className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+                      <Tag className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                       Showcase
                     </button>
                   )}
@@ -1620,7 +1620,7 @@ export function HerdScreen({
                       setEditingAnimal(activeAnimal);
                       setShowAnimalModal(true);
                     }}
-                    className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+                    className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
                   >
                     <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
                     Edit
@@ -1629,7 +1629,7 @@ export function HerdScreen({
 
                 <div className="flex flex-wrap items-center justify-end gap-2">
                   {primaryPhotoByAnimalId.has(activeAnimal.id) && (
-                    <label className="flex items-center gap-2 text-xs text-[var(--barn-muted)] cursor-pointer">
+                    <label className="flex items-center gap-2 text-xs text-[var(--workspace-muted)] cursor-pointer">
                       <input
                         type="checkbox"
                         checked={Boolean(settings.includePhotoOnPedigree)}
@@ -1643,15 +1643,15 @@ export function HerdScreen({
             </div>
 
             {/* Key Metrics Row */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs border-b border-[var(--barn-border)] pb-5">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs border-b border-[var(--workspace-border)] pb-5">
               <div>
-                <div className="text-[var(--barn-muted)]">Weight</div>
+                <div className="text-[var(--workspace-muted)]">Weight</div>
                 <div className="font-mono text-sm font-semibold tabular-nums mt-0.5">
                   {formatWeight(activeAnimal.weightGrams, effectiveWeightUnit)}
                 </div>
               </div>
               <div>
-                <div className="text-[var(--barn-muted)]">Wright COI</div>
+                <div className="text-[var(--workspace-muted)]">Wright COI</div>
                 {(() => {
                   const activeCoi = visibleCoiByAnimalId.get(activeAnimal.id);
                   const comp = activeCoi ? getPedigreeCompletenessSummary(activeCoi) : null;
@@ -1662,7 +1662,7 @@ export function HerdScreen({
                         {activeCoi?.risk.label || 'Outcross'})
                       </div>
                       {comp && (
-                        <div className="text-[11px] font-mono tabular-nums text-[var(--barn-muted)]">
+                        <div className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
                           {comp.known3Gen}/{comp.max3Gen} 3-gen ({comp.percent3Gen}%)
                           {comp.isIncompleteZeroOutcross ? ' · incomplete pedigree' : ''}
                         </div>
@@ -1672,7 +1672,7 @@ export function HerdScreen({
                 })()}
               </div>
               <div>
-                <div className="text-[var(--barn-muted)]">Registration / GC</div>
+                <div className="text-[var(--workspace-muted)]">Registration / GC</div>
                 <div className="font-mono text-sm font-semibold mt-0.5 truncate">
                   {activeAnimal.registrationNumber || 'Unregistered'}
                   {activeAnimal.grandChampionNumber
@@ -1681,12 +1681,12 @@ export function HerdScreen({
                 </div>
               </div>
               <div>
-                <div className="text-[var(--barn-muted)]">Show Legs / GC</div>
+                <div className="text-[var(--workspace-muted)]">Show Legs / GC</div>
                 <div className="font-mono text-sm font-semibold tabular-nums mt-0.5">
                   {activeAnimalShowSummary?.effectiveLegs ?? activeAnimal.legsCount}
                 </div>
                 {activeAnimalShowSummary && (
-                  <div className="text-[11px] font-mono text-[var(--barn-sage)] truncate">
+                  <div className="text-[11px] font-mono text-[var(--workspace-sage)] truncate">
                     {activeAnimalShowSummary.gcProgress.shortLabel}
                   </div>
                 )}
@@ -1710,7 +1710,7 @@ export function HerdScreen({
             />
 
             {/* Direct Lineage Links (Sire, Dam, Offspring) */}
-            <div className="space-y-3 border-b border-[var(--barn-border)] pb-5">
+            <div className="space-y-3 border-b border-[var(--workspace-border)] pb-5">
               <h3 className="text-sm font-semibold">Direct Lineage</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 {(['sireId', 'damId'] as const).map((field) => {
@@ -1725,12 +1725,12 @@ export function HerdScreen({
                       key={field}
                       className={`p-3 rounded-xl border flex items-center justify-between gap-2 ${
                         sexMismatch
-                          ? 'bg-[var(--barn-terracotta-tint)]/55 border-[var(--barn-terracotta)]'
-                          : 'bg-[var(--barn-canvas)] border-[var(--barn-border)]'
+                          ? 'bg-[var(--workspace-terracotta-tint)]/55 border-[var(--workspace-terracotta)]'
+                          : 'bg-[var(--workspace-canvas)] border-[var(--workspace-border)]'
                       }`}
                     >
                       <div className="min-w-0">
-                        <div className="text-[var(--barn-muted)]">
+                        <div className="text-[var(--workspace-muted)]">
                           {isSire
                             ? `Sire (${speciesProfile.maleLabel})`
                             : `Dam (${speciesProfile.femaleLabel})`}
@@ -1740,13 +1740,13 @@ export function HerdScreen({
                             <button
                               type="button"
                               onClick={() => onSelectAnimal(parent.id)}
-                              className="font-medium text-sm underline hover:text-[var(--barn-sage)] truncate block mt-0.5"
+                              className="font-medium text-sm underline hover:text-[var(--workspace-sage)] truncate block mt-0.5"
                             >
                               {parent.name} ({parent.tattoo || 'No ID'})
                               {isAnimalArchived(parent) ? ' [Archived]' : ''}
                             </button>
                             {sexMismatch && (
-                              <div className="text-[11px] font-medium text-[var(--barn-terracotta)] mt-0.5 flex items-center gap-1">
+                              <div className="text-[11px] font-medium text-[var(--workspace-terracotta)] mt-0.5 flex items-center gap-1">
                                 <AlertTriangle className="w-3 h-3 shrink-0" aria-hidden="true" />
                                 Sex mismatch: recorded as{' '}
                                 {formatSexForSpecies(sexMismatch.actualSex, speciesProfile)}
@@ -1754,7 +1754,7 @@ export function HerdScreen({
                             )}
                           </>
                         ) : (
-                          <div className="text-sm text-[var(--barn-muted)] italic mt-0.5">
+                          <div className="text-sm text-[var(--workspace-muted)] italic mt-0.5">
                             Unknown / Foundation
                           </div>
                         )}
@@ -1765,7 +1765,7 @@ export function HerdScreen({
               </div>
 
               {offspring.length > 0 && (
-                <div className="text-xs text-[var(--barn-muted)] pt-1">
+                <div className="text-xs text-[var(--workspace-muted)] pt-1">
                   Recorded {speciesProfile.offspringLabel}s ({offspring.length}):{' '}
                   {offspring.map((kid, idx) => (
                     <React.Fragment key={kid.id}>
@@ -1773,7 +1773,7 @@ export function HerdScreen({
                       <button
                         type="button"
                         onClick={() => onSelectAnimal(kid.id)}
-                        className="underline text-[var(--barn-ink)] hover:text-[var(--barn-sage)]"
+                        className="underline text-[var(--workspace-ink)] hover:text-[var(--workspace-sage)]"
                       >
                         {kid.name} ({kid.tattoo})
                       </button>
@@ -1789,25 +1789,25 @@ export function HerdScreen({
                 activeAnimalShowSummary.effectiveLegs > 0 ||
                 Boolean(activeAnimal.grandChampionNumber) ||
                 activeAnimalShowSummary.eLegAttachments.length > 0) && (
-                <div className="space-y-3 border-b border-[var(--barn-border)] pb-5">
+                <div className="space-y-3 border-b border-[var(--workspace-border)] pb-5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="text-sm font-semibold flex items-center gap-1.5">
-                      <Award className="w-4 h-4 text-[var(--barn-sage)]" aria-hidden="true" />
+                      <Award className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
                       <span>Show Honors, GC Progress &amp; E-Leg Vault</span>
                     </h3>
                     <span
                       className={`px-2 py-0.5 rounded-lg text-xs font-mono font-semibold ${
                         activeAnimalShowSummary.gcProgress.isGrandChampion ||
                         activeAnimalShowSummary.gcProgress.isEligible
-                          ? 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)]'
-                          : 'bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-[var(--barn-ink)]'
+                          ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
+                          : 'bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-ink)]'
                       }`}
                     >
                       {activeAnimalShowSummary.gcProgress.statusLabel}
                     </span>
                   </div>
 
-                  <div className="p-3 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] space-y-2 text-xs">
+                  <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2 text-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2 font-mono">
                       <span>
                         Shows: <strong>{activeAnimalShowSummary.showsEntered}</strong>
@@ -1818,14 +1818,14 @@ export function HerdScreen({
                           ? ` · Points: ${activeAnimalShowSummary.totalPoints}`
                           : ''}
                       </span>
-                      <span className="text-[var(--barn-muted)]">
+                      <span className="text-[var(--workspace-muted)]">
                         {activeAnimalShowSummary.gcProgress.progressPercent}% toward{' '}
                         {activeAnimalShowSummary.gcProgress.legsTarget}-leg GC
                       </span>
                     </div>
-                    <div className="h-2 rounded-full bg-[var(--barn-surface)] border border-[var(--barn-border)] overflow-hidden">
+                    <div className="h-2 rounded-full bg-[var(--workspace-surface)] border border-[var(--workspace-border)] overflow-hidden">
                       <div
-                        className="h-full bg-[var(--barn-sage)] transition-all"
+                        className="h-full bg-[var(--workspace-sage)] transition-all"
                         style={{
                           width: `${activeAnimalShowSummary.gcProgress.progressPercent}%`,
                         }}
@@ -1838,38 +1838,38 @@ export function HerdScreen({
                       {activeAnimalShowSummary.entries.map((entry) => (
                         <div
                           key={entry.showId}
-                          className="p-3 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] space-y-1"
+                          className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-1"
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <div className="font-semibold text-[var(--barn-ink)]">
+                            <div className="font-semibold text-[var(--workspace-ink)]">
                               {entry.showName}{' '}
-                              <span className="font-normal text-[var(--barn-muted)]">
+                              <span className="font-normal text-[var(--workspace-muted)]">
                                 · {entry.sanctioningBody} · {formatReadableDate(entry.eventDateIso)}
                                 {entry.location ? ` · ${entry.location}` : ''}
                               </span>
                             </div>
                             <div className="flex flex-wrap items-center gap-1.5">
                               {entry.result?.classPlacement && (
-                                <span className="px-1.5 py-0.5 rounded bg-[var(--barn-surface)] border border-[var(--barn-border)] font-medium text-[10.5px]">
+                                <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-medium text-[10.5px]">
                                   {entry.result.classPlacement}
                                 </span>
                               )}
                               {entry.result?.awards.map((code) => (
                                 <span
                                   key={code}
-                                  className="px-1.5 py-0.5 rounded bg-[var(--barn-sage-tint)] text-[var(--barn-sage)] font-mono font-semibold text-[10px]"
+                                  className="px-1.5 py-0.5 rounded bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] font-mono font-semibold text-[10px]"
                                 >
                                   {code}
                                 </span>
                               ))}
                               {(entry.result?.legsEarned ?? 0) > 0 && (
-                                <span className="px-1.5 py-0.5 rounded bg-[var(--barn-terracotta-tint)] text-[var(--barn-terracotta)] font-mono font-semibold text-[10px]">
+                                <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] font-mono font-semibold text-[10px]">
                                   +{entry.result!.legsEarned} Leg
                                   {entry.result!.legsEarned === 1 ? '' : 's'}
                                 </span>
                               )}
                               {(entry.result?.pointsEarned ?? 0) > 0 && (
-                                <span className="font-mono text-[10.5px] text-[var(--barn-muted)]">
+                                <span className="font-mono text-[10.5px] text-[var(--workspace-muted)]">
                                   {entry.result!.pointsEarned} pts
                                 </span>
                               )}
@@ -1878,7 +1878,7 @@ export function HerdScreen({
                           {(entry.result?.judgeName ||
                             entry.result?.legCertificateNumber ||
                             entry.result?.judgeNotes) && (
-                            <div className="text-[11px] text-[var(--barn-muted)]">
+                            <div className="text-[11px] text-[var(--workspace-muted)]">
                               {entry.result.judgeName ? `Judge: ${entry.result.judgeName}` : ''}
                               {entry.result.judgeName && entry.result.legCertificateNumber
                                 ? ' · '
@@ -1900,7 +1900,7 @@ export function HerdScreen({
 
                   {activeAnimalShowSummary.eLegAttachments.length > 0 && (
                     <div className="space-y-1.5">
-                      <div className="text-xs font-medium text-[var(--barn-muted)]">
+                      <div className="text-xs font-medium text-[var(--workspace-muted)]">
                         E-Leg Certificate Vault ({activeAnimalShowSummary.eLegAttachments.length})
                       </div>
                       <div className="flex flex-wrap gap-2">
@@ -1923,14 +1923,14 @@ export function HerdScreen({
                                   .join(' · '),
                               })
                             }
-                            className="group w-20 rounded-xl overflow-hidden border border-[var(--barn-border)] bg-[var(--barn-canvas)] hover:border-[var(--barn-sage)] text-left"
+                            className="group w-20 rounded-xl overflow-hidden border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:border-[var(--workspace-sage)] text-left"
                           >
                             <img
                               src={att.thumbnailDataUrl || att.dataUrl}
                               alt={att.caption || att.fileName}
                               className="w-full h-16 object-cover"
                             />
-                            <div className="px-1.5 py-1 text-[10px] truncate text-[var(--barn-muted)]">
+                            <div className="px-1.5 py-1 text-[10px] truncate text-[var(--workspace-muted)]">
                               {att.caption || att.showName}
                             </div>
                           </button>
@@ -1950,7 +1950,7 @@ export function HerdScreen({
               Boolean(activeLineageAnalysis?.hasAnyLineagePotential) ||
               (activeLineageAnalysis?.genotypeCleared.length ?? 0) > 0 ||
               (activeLineageAnalysis?.blockedBranches.length ?? 0) > 0) && (
-              <div className="space-y-3 border-b border-[var(--barn-border)] pb-5">
+              <div className="space-y-3 border-b border-[var(--workspace-border)] pb-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="text-sm font-semibold">
@@ -1971,7 +1971,7 @@ export function HerdScreen({
                           })
                         )
                       }
-                      className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold whitespace-nowrap disabled:opacity-60"
+                      className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold whitespace-nowrap disabled:opacity-60"
                     >
                       Save Inferred Alleles ({alleleInference.notes.length})
                     </button>
@@ -1982,7 +1982,7 @@ export function HerdScreen({
                   activeAnimal.genotype.length > 0 ||
                   speciesGeneticsSpec ||
                   activeAnimal.rufusLevel) && (
-                  <div className="flex flex-wrap items-start justify-between gap-3 px-3 py-2.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-sm">
+                  <div className="flex flex-wrap items-start justify-between gap-3 px-3 py-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm">
                     <ColoredGenotypeDisplay
                       provenance={activeAlleleProvenance}
                       fallbackText={
@@ -1993,7 +1993,7 @@ export function HerdScreen({
                       showLegend
                     />
                     {activeAnimal.rufusLevel && (
-                      <span className="text-xs font-medium text-[var(--barn-terracotta)] shrink-0">
+                      <span className="text-xs font-medium text-[var(--workspace-terracotta)] shrink-0">
                         Rufus Intensity: {activeAnimal.rufusLevel}
                       </span>
                     )}
@@ -2002,27 +2002,27 @@ export function HerdScreen({
 
                 {(activeCarriers.hasAny || (activeLineageAnalysis?.genotypeCleared.length ?? 0) > 0) && (
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                    <div className="px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
-                      <div className="text-[var(--barn-muted)] font-medium">Confirmed Carrier Of</div>
-                      <div className="mt-1 font-medium text-[var(--barn-ink)]">
+                    <div className="px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+                      <div className="text-[var(--workspace-muted)] font-medium">Confirmed Carrier Of</div>
+                      <div className="mt-1 font-medium text-[var(--workspace-ink)]">
                         {activeCarriers.confirmed.length > 0
                           ? activeCarriers.confirmed.join(', ')
                           : 'None recorded'}
                       </div>
                     </div>
-                    <div className="px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
-                      <div className="text-[var(--barn-muted)] font-medium">Suspected Carrier Of</div>
-                      <div className="mt-1 font-medium text-[var(--barn-terracotta)]">
+                    <div className="px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+                      <div className="text-[var(--workspace-muted)] font-medium">Suspected Carrier Of</div>
+                      <div className="mt-1 font-medium text-[var(--workspace-terracotta)]">
                         {activeCarriers.suspected.length > 0
                           ? activeCarriers.suspected.join(', ')
                           : 'None recorded'}
                       </div>
                     </div>
-                    <div className="px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
-                      <div className="text-[var(--barn-muted)] font-medium">
+                    <div className="px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+                      <div className="text-[var(--workspace-muted)] font-medium">
                         Cleared / Verified Non-Carrier
                       </div>
-                      <div className="mt-1 font-medium text-[var(--barn-sage)]">
+                      <div className="mt-1 font-medium text-[var(--workspace-sage)]">
                         {activeCarriers.cleared.length > 0 ||
                         (activeLineageAnalysis?.genotypeCleared.length ?? 0) > 0
                           ? [
@@ -2040,14 +2040,14 @@ export function HerdScreen({
                 )}
 
                 {activeLineageAnalysis && activeLineageAnalysis.lineagePotential.length > 0 && (
-                  <div className="px-3 py-2.5 rounded-xl bg-[var(--barn-terracotta-tint)]/60 border border-[var(--barn-terracotta)]/70 text-xs space-y-1">
-                    <div className="font-semibold text-[var(--barn-ink)]">
+                  <div className="px-3 py-2.5 rounded-xl bg-[var(--workspace-terracotta-tint)]/60 border border-[var(--workspace-terracotta)]/70 text-xs space-y-1">
+                    <div className="font-semibold text-[var(--workspace-ink)]">
                       Lineage Potential Carriers (Inherited from Uncleared Pedigree Branches)
                     </div>
                     {activeLineageAnalysis.lineagePotential.map((lp) => (
-                      <div key={lp.trait} className="text-[var(--barn-ink)]">
+                      <div key={lp.trait} className="text-[var(--workspace-ink)]">
                         <span className="font-medium">{lp.trait}</span>{' '}
-                        <span className="text-[var(--barn-muted)]">
+                        <span className="text-[var(--workspace-muted)]">
                           via {lp.viaBranches.join(' & ')} line (
                           {lp.sourceAncestors
                             .slice(0, 2)
@@ -2061,17 +2061,17 @@ export function HerdScreen({
                 )}
 
                 {activeLineageAnalysis && activeLineageAnalysis.blockedBranches.length > 0 && (
-                  <div className="px-3 py-2 rounded-xl bg-[var(--barn-sage-tint)]/60 border border-[var(--barn-sage)]/70 text-xs space-y-0.5">
-                    <div className="font-medium text-[var(--barn-ink)]">
+                  <div className="px-3 py-2 rounded-xl bg-[var(--workspace-sage-tint)]/60 border border-[var(--workspace-sage)]/70 text-xs space-y-0.5">
+                    <div className="font-medium text-[var(--workspace-ink)]">
                       Cleared Pedigree Branch Firewalls Active
                     </div>
                     {activeLineageAnalysis.blockedBranches.map((blk, i) => (
                       <div
                         key={`${blk.branch}-${blk.trait}-${i}`}
-                        className="text-[11px] text-[var(--barn-muted)]"
+                        className="text-[11px] text-[var(--workspace-muted)]"
                       >
                         {blk.trait} on {blk.branch} line stopped by{' '}
-                        <strong className="text-[var(--barn-ink)]">{blk.clearedByName}</strong> (
+                        <strong className="text-[var(--workspace-ink)]">{blk.clearedByName}</strong> (
                         {blk.proofLabel})
                       </div>
                     ))}
@@ -2079,7 +2079,7 @@ export function HerdScreen({
                 )}
 
                 {alleleInference && alleleInference.notes.length > 0 && (
-                  <div className="space-y-1 text-xs text-[var(--barn-sage)]">
+                  <div className="space-y-1 text-xs text-[var(--workspace-sage)]">
                     {alleleInference.notes.map((n, i) => {
                       const locusDef = speciesGeneticsSpec?.loci.find((l) => l.locus === n.locus);
                       return (
@@ -2094,7 +2094,7 @@ export function HerdScreen({
                 )}
 
                 {alleleInference && alleleInference.conflicts.length > 0 && (
-                  <div className="space-y-1 text-xs text-[var(--barn-danger)] font-medium">
+                  <div className="space-y-1 text-xs text-[var(--workspace-danger)] font-medium">
                     {alleleInference.conflicts.map((c, i) => (
                       <div key={i}>Genetic Conflict: {c}</div>
                     ))}
@@ -2110,7 +2110,7 @@ export function HerdScreen({
                   <h3 className="text-sm font-semibold">
                     Weights, Show Legs &amp; Care Journal ({activeAnimalLogs.length})
                   </h3>
-                  <p className="text-xs text-[var(--barn-muted)]">
+                  <p className="text-xs text-[var(--workspace-muted)]">
                     Logging a weight or show leg updates {activeAnimal.name}&apos;s record
                     automatically
                   </p>
@@ -2121,9 +2121,9 @@ export function HerdScreen({
                     <button
                       type="button"
                       onClick={() => onOpenHealthReference('all')}
-                      className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--barn-border)] text-xs font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1 whitespace-nowrap"
+                      className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 whitespace-nowrap"
                     >
-                      <HeartPulse className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+                      <HeartPulse className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                       Health Wikis &amp; Vet PDFs
                     </button>
                   )}
@@ -2131,9 +2131,9 @@ export function HerdScreen({
                     <button
                       type="button"
                       onClick={() => onCompareGrowthForAnimals([activeAnimal.id])}
-                      className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--barn-border)] text-xs font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1 whitespace-nowrap"
+                      className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 whitespace-nowrap"
                     >
-                      <TrendingUp className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+                      <TrendingUp className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                       Growth Chart
                     </button>
                   )}
@@ -2141,7 +2141,7 @@ export function HerdScreen({
                     type="button"
                     aria-expanded={showLogForm}
                     onClick={() => setShowLogForm((v) => !v)}
-                    className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--barn-border)] text-xs font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1 whitespace-nowrap"
+                    className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 whitespace-nowrap"
                   >
                     <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                     Log Weight / Care
@@ -2156,14 +2156,14 @@ export function HerdScreen({
               {showLogForm && (
                 <form
                   onSubmit={submitCareLog}
-                  className="p-4 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] space-y-3 text-xs"
+                  className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3 text-xs"
                 >
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     <select
                       aria-label="Care or weight log entry type"
                       value={logType}
                       onChange={(e) => setLogType(e.target.value as CareLogType)}
-                      className="min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)]"
+                      className="min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
                     >
                       {CARE_LOG_TYPES.map((t) => (
                         <option key={t} value={t}>
@@ -2176,7 +2176,7 @@ export function HerdScreen({
                       aria-label="Entry date"
                       value={logDateIso}
                       onChange={(e) => setLogDateIso(e.target.value)}
-                      className="min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] font-mono"
+                      className="min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono"
                     />
                     <input
                       type="number"
@@ -2186,7 +2186,7 @@ export function HerdScreen({
                       placeholder={`Weight (${weightMeta.shortUnit})`}
                       value={logWeightInput}
                       onChange={(e) => setLogWeightInput(e.target.value)}
-                      className="min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] font-mono tabular-nums"
+                      className="min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono tabular-nums"
                     />
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -2196,7 +2196,7 @@ export function HerdScreen({
                       placeholder="Short summary (e.g. 12-week cage weight)"
                       value={logTitle}
                       onChange={(e) => setLogTitle(e.target.value)}
-                      className="min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)]"
+                      className="min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
                     />
                     <label className="flex items-center gap-2 px-2">
                       <input
@@ -2213,12 +2213,12 @@ export function HerdScreen({
                     placeholder="Optional notes"
                     value={logNotes}
                     onChange={(e) => setLogNotes(e.target.value)}
-                    className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)]"
+                    className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
                   />
 
                   {logType === 'Health / Vet' && (
-                    <div className="p-3 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] space-y-2">
-                      <div className="font-semibold text-[var(--barn-ink)]">
+                    <div className="p-3 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-2">
+                      <div className="font-semibold text-[var(--workspace-ink)]">
                         Medication &amp; Withdrawal Details
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
@@ -2228,7 +2228,7 @@ export function HerdScreen({
                           placeholder="Medication / vaccine name"
                           value={logMedicationName}
                           onChange={(e) => setLogMedicationName(e.target.value)}
-                          className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                          className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                         />
                         <input
                           type="text"
@@ -2236,7 +2236,7 @@ export function HerdScreen({
                           placeholder="Dosage (e.g. 0.5 mL)"
                           value={logDosage}
                           onChange={(e) => setLogDosage(e.target.value)}
-                          className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                          className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                         />
                         <div>
                           <input
@@ -2246,7 +2246,7 @@ export function HerdScreen({
                             placeholder="Route (e.g. Oral, SubQ)"
                             value={logAdministrationRoute}
                             onChange={(e) => setLogAdministrationRoute(e.target.value)}
-                            className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                            className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                           />
                           <datalist id="care-admin-route-suggestions">
                             <option value="Oral" />
@@ -2264,11 +2264,11 @@ export function HerdScreen({
                           placeholder="Withdrawal days"
                           value={logWithdrawalDays}
                           onChange={(e) => setLogWithdrawalDays(e.target.value)}
-                          className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono tabular-nums"
+                          className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
                         />
                       </div>
                       {(Number(logWithdrawalDays) || 0) > 0 && (logDateIso || todayDateIso()) && (
-                        <div className="text-[11px] font-mono text-[var(--barn-terracotta)]">
+                        <div className="text-[11px] font-mono text-[var(--workspace-terracotta)]">
                           Withdrawal clears:{' '}
                           {formatReadableDate(
                             addDaysIso(
@@ -2282,8 +2282,8 @@ export function HerdScreen({
                   )}
 
                   {logType === 'Health Score / BCS' && (
-                    <div className="p-3 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] space-y-2">
-                      <div className="font-semibold text-[var(--barn-ink)]">
+                    <div className="p-3 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-2">
+                      <div className="font-semibold text-[var(--workspace-ink)]">
                         Body Condition &amp; Parasite Scores
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -2296,7 +2296,7 @@ export function HerdScreen({
                           placeholder="BCS (e.g. 1–5 or 1–9)"
                           value={logBodyConditionScore}
                           onChange={(e) => setLogBodyConditionScore(e.target.value)}
-                          className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono tabular-nums"
+                          className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
                         />
                         <input
                           type="number"
@@ -2307,7 +2307,7 @@ export function HerdScreen({
                           placeholder="FAMACHA eye score (1–5)"
                           value={logFamachaScore}
                           onChange={(e) => setLogFamachaScore(e.target.value)}
-                          className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono tabular-nums"
+                          className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
                         />
                         <input
                           type="number"
@@ -2317,15 +2317,15 @@ export function HerdScreen({
                           placeholder="Fecal Egg Count (EPG)"
                           value={logFecalEggCount}
                           onChange={(e) => setLogFecalEggCount(e.target.value)}
-                          className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono tabular-nums"
+                          className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
                         />
                       </div>
                     </div>
                   )}
 
                   {(logType === 'Ultrasound' || logType === 'Palpation') && (
-                    <div className="p-3 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] space-y-2">
-                      <div className="font-semibold text-[var(--barn-ink)]">
+                    <div className="p-3 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-2">
+                      <div className="font-semibold text-[var(--workspace-ink)]">
                         {logType === 'Ultrasound' ? 'Ultrasound Scan Result' : 'Palpation Finding'}
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -2335,7 +2335,7 @@ export function HerdScreen({
                           onChange={(e) =>
                             setLogUltrasoundResult(e.target.value as UltrasoundResult)
                           }
-                          className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)]"
+                          className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                         >
                           {ULTRASOUND_RESULTS.map((opt) => (
                             <option key={opt.value || 'none'} value={opt.value}>
@@ -2351,7 +2351,7 @@ export function HerdScreen({
                           placeholder="Estimated offspring count (optional)"
                           value={logUltrasoundFetalCount}
                           onChange={(e) => setLogUltrasoundFetalCount(e.target.value)}
-                          className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] font-mono tabular-nums"
+                          className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
                         />
                       </div>
                     </div>
@@ -2365,7 +2365,7 @@ export function HerdScreen({
                         resetLogFields();
                         setShowLogForm(false);
                       }}
-                      className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--barn-border)] disabled:opacity-50"
+                      className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] disabled:opacity-50"
                     >
                       Cancel
                     </button>
@@ -2373,7 +2373,7 @@ export function HerdScreen({
                       type="submit"
                       disabled={careLogSubmitLock.isSubmitting}
                       aria-busy={careLogSubmitLock.isSubmitting}
-                      className="min-h-[34px] px-4 py-1 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] font-semibold inline-flex items-center gap-1.5 disabled:opacity-65"
+                      className="min-h-[34px] px-4 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold inline-flex items-center gap-1.5 disabled:opacity-65"
                     >
                       {careLogSubmitLock.isSubmitting && (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
@@ -2385,9 +2385,9 @@ export function HerdScreen({
               )}
 
               {activeAnimalLogs.length === 0 ? (
-                <p className="text-xs text-[var(--barn-muted)]">No care or weight entries yet.</p>
+                <p className="text-xs text-[var(--workspace-muted)]">No care or weight entries yet.</p>
               ) : (
-                <div className="divide-y divide-[var(--barn-border)]">
+                <div className="divide-y divide-[var(--workspace-border)]">
                   {activeAnimalLogs.slice(0, visibleCareLogCount).map((log) => {
                     const extraDetails = [
                       log.medicationName
@@ -2416,17 +2416,17 @@ export function HerdScreen({
                           <div className="font-medium">
                             {log.title || log.type}
                             {log.weightGrams > 0 && (
-                              <span className="font-mono tabular-nums text-[var(--barn-sage)] ml-2">
+                              <span className="font-mono tabular-nums text-[var(--workspace-sage)] ml-2">
                                 {formatWeight(log.weightGrams, effectiveWeightUnit)}
                               </span>
                             )}
                             {log.showLegEarned && (
-                              <span className="text-[var(--barn-terracotta)] ml-2 font-semibold">
+                              <span className="text-[var(--workspace-terracotta)] ml-2 font-semibold">
                                 +1 Leg
                               </span>
                             )}
                           </div>
-                          <div className="text-[var(--barn-muted)]">
+                          <div className="text-[var(--workspace-muted)]">
                             {formatReadableDate(log.dateIso)} · {log.type}
                             {extraDetails ? ` · ${extraDetails}` : ''}
                           </div>
@@ -2435,7 +2435,7 @@ export function HerdScreen({
                           type="button"
                           onClick={() => onDeleteCareLog(log.id)}
                           aria-label="Delete care log"
-                          className="min-h-[34px] min-w-[34px] rounded-lg text-[var(--barn-muted)] hover:text-[var(--barn-danger)] hover:bg-[var(--barn-subtle)] flex items-center justify-center shrink-0"
+                          className="min-h-[34px] min-w-[34px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -2444,21 +2444,21 @@ export function HerdScreen({
                   })}
                   {activeAnimalLogs.length > visibleCareLogCount && (
                     <div className="pt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-                      <span className="text-[var(--barn-muted)]">
+                      <span className="text-[var(--workspace-muted)]">
                         Showing {visibleCareLogCount} of {activeAnimalLogs.length} care logs
                       </span>
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
                           onClick={() => setVisibleCareLogCount((n) => n + 30)}
-                          className="min-h-[44px] sm:min-h-[32px] px-3 py-1 rounded-lg border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] font-medium"
+                          className="min-h-[44px] sm:min-h-[32px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] font-medium"
                         >
                           Show Next 30
                         </button>
                         <button
                           type="button"
                           onClick={() => setVisibleCareLogCount(activeAnimalLogs.length)}
-                          className="min-h-[44px] sm:min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] text-[var(--barn-muted)]"
+                          className="min-h-[44px] sm:min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-[var(--workspace-muted)]"
                         >
                           Show All
                         </button>
@@ -2481,8 +2481,8 @@ export function HerdScreen({
             </Suspense>
 
             {activeAnimal.notes && (
-              <div className="border-t border-[var(--barn-border)] pt-4 text-xs text-[var(--barn-muted)]">
-                <strong className="text-[var(--barn-ink)]">Notes:</strong> {activeAnimal.notes}
+              <div className="border-t border-[var(--workspace-border)] pt-4 text-xs text-[var(--workspace-muted)]">
+                <strong className="text-[var(--workspace-ink)]">Notes:</strong> {activeAnimal.notes}
               </div>
             )}
           </div>
@@ -2494,7 +2494,7 @@ export function HerdScreen({
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1 min-w-0">
               <div className="relative flex-1 max-w-md">
                 <Search
-                  className="w-4 h-4 text-[var(--barn-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="w-4 h-4 text-[var(--workspace-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                   aria-hidden="true"
                 />
                 <input
@@ -2503,21 +2503,21 @@ export function HerdScreen({
                   placeholder={`Search by name, ID, ${idLabels.shortLabel.toLowerCase()}, breed, variety, or cage...`}
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  className="w-full min-h-[42px] pl-10 pr-9 py-2 rounded-xl bg-[var(--barn-surface)] border border-[var(--barn-border)] text-sm"
+                  className="w-full min-h-[42px] pl-10 pr-9 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm"
                 />
                 {query && (
                   <button
                     type="button"
                     onClick={() => setQuery('')}
                     aria-label="Clear herd search"
-                    className="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-[30px] min-w-[30px] rounded-lg text-[var(--barn-muted)] hover:text-[var(--barn-ink)] hover:bg-[var(--barn-subtle)] flex items-center justify-center"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-[30px] min-w-[30px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
                   >
                     <X className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
                 )}
               </div>
 
-              <div className="flex items-center gap-1 p-1 rounded-xl bg-[var(--barn-surface)] border border-[var(--barn-border)] overflow-x-auto">
+              <div className="flex items-center gap-1 p-1 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] overflow-x-auto">
                 {(
                   [
                     ['all', `All (${animals.length})`],
@@ -2547,12 +2547,12 @@ export function HerdScreen({
                     onClick={() => setFilterKey(key)}
                     className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 tabular-nums ${
                       filterKey === key
-                        ? 'bg-[var(--barn-accent-fill)] text-[var(--barn-accent-on-fill)]'
+                        ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
                         : key === 'Withdrawal' || key === 'NeedsAttention' || key === 'Conflicts'
-                        ? 'text-[var(--barn-terracotta)] hover:bg-[var(--barn-terracotta-tint)]'
+                        ? 'text-[var(--workspace-terracotta)] hover:bg-[var(--workspace-terracotta-tint)]'
                         : key === 'ForSale'
-                        ? 'text-[var(--barn-sage)] hover:bg-[var(--barn-sage-tint)]'
-                        : 'text-[var(--barn-muted)] hover:text-[var(--barn-ink)]'
+                        ? 'text-[var(--workspace-sage)] hover:bg-[var(--workspace-sage-tint)]'
+                        : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
                     }`}
                   >
                     {label}
@@ -2570,7 +2570,7 @@ export function HerdScreen({
                 aria-label="Sort herd list"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as HerdSortOption)}
-                className="min-h-[42px] max-w-full px-3 py-2 rounded-xl bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs font-medium"
+                className="min-h-[42px] max-w-full px-3 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium"
               >
                 <option value="default">Sort: Default Order</option>
                 <option value="conflicts_first">Sort: Conflicts First</option>
@@ -2595,21 +2595,21 @@ export function HerdScreen({
                     })
                   }
                   title="Preview, print stock sheet, or export a zero-server HTML For-Sale Catalog"
-                  className="min-h-[42px] max-w-full px-3.5 py-2 rounded-xl border border-[var(--barn-sage)] bg-[var(--barn-sage-tint)]/55 text-[var(--barn-ink)] hover:brightness-105 text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                  className="min-h-[42px] max-w-full px-3.5 py-2 rounded-xl border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)]/55 text-[var(--workspace-ink)] hover:brightness-105 text-xs font-semibold inline-flex items-center justify-center gap-1.5"
                 >
-                  <Tag className="w-4 h-4 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+                  <Tag className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
                   <span>For-Sale Catalog ({forSaleCount})</span>
                 </button>
               )}
 
-              {onOpenBarnBench && (
+              {onOpenBench && (
                 <button
                   type="button"
-                  onClick={onOpenBarnBench}
+                  onClick={onOpenBench}
                   title="Open fast sequential Barn Bench entry mode (Shortcut: K)"
-                  className="min-h-[42px] max-w-full px-3.5 py-2 rounded-xl border border-[var(--barn-sage)] bg-[var(--barn-sage-tint)] text-[var(--barn-ink)] hover:brightness-105 text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                  className="min-h-[42px] max-w-full px-3.5 py-2 rounded-xl border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)] hover:brightness-105 text-xs font-semibold inline-flex items-center justify-center gap-1.5"
                 >
-                  <ClipboardCheck className="w-4 h-4 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+                  <ClipboardCheck className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
                   <span>Barn Bench</span>
                 </button>
               )}
@@ -2620,7 +2620,7 @@ export function HerdScreen({
                   setEditingAnimal(null);
                   setShowAnimalModal(true);
                 }}
-                className="min-h-[42px] max-w-full px-4 py-2 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                className="min-h-[42px] max-w-full px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center justify-center gap-1.5"
               >
                 <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>Add {speciesProfile.name}</span>
@@ -2629,15 +2629,15 @@ export function HerdScreen({
           </div>
 
           {/* Carrier Trait Screening & Finder Strip */}
-          <div className="flex flex-wrap items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs">
-            <span className="font-medium text-[var(--barn-muted)] shrink-0">
+          <div className="flex flex-wrap items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs">
+            <span className="font-medium text-[var(--workspace-muted)] shrink-0">
               Carrier Finder:
             </span>
             <select
               aria-label="Carrier disclosure filter mode"
               value={carrierFilterMode}
               onChange={(e) => setCarrierFilterMode(e.target.value as HerdCarrierFilterMode)}
-              className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+              className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
             >
               <option value="all">All Carrier States</option>
               <option value="any_risk">Any Risk (Confirmed, Suspected, or Lineage)</option>
@@ -2653,7 +2653,7 @@ export function HerdScreen({
               placeholder="Filter specific trait (e.g. Dilute, ww, cc)..."
               value={carrierTraitQuery}
               onChange={(e) => setCarrierTraitQuery(e.target.value)}
-              className="flex-1 min-w-[200px] max-w-xs min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+              className="flex-1 min-w-[200px] max-w-xs min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
             />
             <datalist id="herd-carrier-trait-list">
               {carrierSuggestions.map((t) => (
@@ -2662,7 +2662,7 @@ export function HerdScreen({
             </datalist>
             {(carrierFilterMode !== 'all' || carrierTraitQuery.trim()) && (
               <div className="flex items-center gap-2 ml-auto">
-                <span className="font-mono tabular-nums text-[var(--barn-muted)]">
+                <span className="font-mono tabular-nums text-[var(--workspace-muted)]">
                   {filteredAnimals.length} matching
                 </span>
                 <button
@@ -2671,7 +2671,7 @@ export function HerdScreen({
                     setCarrierFilterMode('all');
                     setCarrierTraitQuery('');
                   }}
-                  className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] text-xs"
+                  className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs"
                 >
                   Clear Filter
                 </button>
@@ -2681,7 +2681,7 @@ export function HerdScreen({
 
           {/* Multi-Select Bulk Action Bar */}
           {checkedIds.length > 0 && (
-            <div className="bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)] rounded-2xl px-4 py-3 space-y-2.5">
+            <div className="bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-2xl px-4 py-3 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="text-xs font-semibold font-mono tabular-nums">
                   {checkedIds.length} {speciesProfile.name}
@@ -2693,7 +2693,7 @@ export function HerdScreen({
                     type="button"
                     onClick={openBatchPrintPreview}
                     title="Print cage cards, 4-up mini pedigree sheets, 4×6 photo cards, or stacked pedigrees in one pass"
-                    className="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold hover:opacity-95 inline-flex items-center gap-1.5 whitespace-nowrap"
+                    className="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 inline-flex items-center gap-1.5 whitespace-nowrap"
                   >
                     <Printer className="w-3.5 h-3.5" aria-hidden="true" />
                     Batch Print ({checkedIds.length})
@@ -2703,9 +2703,9 @@ export function HerdScreen({
                     <button
                       type="button"
                       onClick={() => onCompareGrowthForAnimals(checkedIds)}
-                      className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+                      className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
                     >
-                      <TrendingUp className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+                      <TrendingUp className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                       Compare Rate of Gain ({checkedIds.length})
                     </button>
                   )}
@@ -2716,7 +2716,7 @@ export function HerdScreen({
                       onArchiveAnimals(checkedIds, true);
                       setCheckedIds([]);
                     }}
-                    className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+                    className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
                   >
                     <Archive className="w-3.5 h-3.5" aria-hidden="true" />
                     Move to Archived
@@ -2729,9 +2729,9 @@ export function HerdScreen({
                         await onOffloadAnimalsToOpfsArchive(checkedIds);
                         setCheckedIds([]);
                       }}
-                      className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+                      className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
                     >
-                      <Archive className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+                      <Archive className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                       Offload to OPFS /archives
                     </button>
                   )}
@@ -2742,7 +2742,7 @@ export function HerdScreen({
                       onArchiveAnimals(checkedIds, false);
                       setCheckedIds([]);
                     }}
-                    className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+                    className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
                   >
                     <ArchiveRestore className="w-3.5 h-3.5" aria-hidden="true" />
                     Restore to Active
@@ -2753,7 +2753,7 @@ export function HerdScreen({
                     onClick={() =>
                       setMigrationModalState({ mode: 'multi-select', animalIds: checkedIds })
                     }
-                    className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+                    className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
                   >
                     <ArrowRightLeft className="w-3.5 h-3.5" aria-hidden="true" />
                     Move to Species
@@ -2768,14 +2768,14 @@ export function HerdScreen({
                           setCheckedIds([]);
                           setConfirmBatchDelete(false);
                         }}
-                        className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--barn-danger)] text-[var(--barn-on-danger)] text-xs font-semibold whitespace-nowrap"
+                        className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-xs font-semibold whitespace-nowrap"
                       >
                         Confirm Delete ({checkedIds.length})
                       </button>
                       <button
                         type="button"
                         onClick={() => setConfirmBatchDelete(false)}
-                        className="min-h-[36px] px-2.5 py-1.5 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-surface)] text-xs"
+                        className="min-h-[36px] px-2.5 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs"
                       >
                         Cancel
                       </button>
@@ -2784,7 +2784,7 @@ export function HerdScreen({
                     <button
                       type="button"
                       onClick={() => setConfirmBatchDelete(true)}
-                      className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs font-medium text-[var(--barn-danger)] hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+                      className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
                     >
                       <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                       Delete Selected
@@ -2797,7 +2797,7 @@ export function HerdScreen({
                       setCheckedIds([]);
                       setConfirmBatchDelete(false);
                     }}
-                    className="min-h-[36px] px-2.5 py-1.5 text-xs underline text-[var(--barn-muted)]"
+                    className="min-h-[36px] px-2.5 py-1.5 text-xs underline text-[var(--workspace-muted)]"
                   >
                     Clear
                   </button>
@@ -2807,17 +2807,17 @@ export function HerdScreen({
           )}
 
           {/* Herd List Card */}
-          <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl overflow-hidden">
+          <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl overflow-hidden">
             {filteredAnimals.length === 0 ? (
               <div className="p-8 text-center space-y-3">
-                <p className="text-sm text-[var(--barn-muted)]">
+                <p className="text-sm text-[var(--workspace-muted)]">
                   No {speciesProfile.name.toLowerCase()} records match this filter.
                 </p>
                 {animals.length > 0 && query.trim() && (
                   <button
                     type="button"
                     onClick={() => setQuery('')}
-                    className="min-h-[38px] px-4 py-1.5 rounded-lg border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] text-xs font-medium"
+                    className="min-h-[38px] px-4 py-1.5 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium"
                   >
                     Clear Search &ldquo;{query.trim()}&rdquo;
                   </button>
@@ -2829,7 +2829,7 @@ export function HerdScreen({
                       setEditingAnimal(null);
                       setShowAnimalModal(true);
                     }}
-                    className="min-h-[40px] px-4 py-2 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold"
+                    className="min-h-[40px] px-4 py-2 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold"
                   >
                     Register First {speciesProfile.name}
                   </button>
@@ -2837,13 +2837,13 @@ export function HerdScreen({
               </div>
             ) : (
               <>
-                <div className="px-4 py-2.5 border-b border-[var(--barn-border)] bg-[var(--barn-canvas)]/50 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--barn-muted)]">
-                  <label className="inline-flex items-center gap-2.5 cursor-pointer font-medium text-[var(--barn-ink)]">
+                <div className="px-4 py-2.5 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/50 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--workspace-muted)]">
+                  <label className="inline-flex items-center gap-2.5 cursor-pointer font-medium text-[var(--workspace-ink)]">
                     <input
                       type="checkbox"
                       checked={allShownChecked}
                       onChange={toggleSelectAllShown}
-                      className="w-4 h-4 accent-[var(--barn-sage)]"
+                      className="w-4 h-4 accent-[var(--workspace-sage)]"
                     />
                     <span>Select All Shown ({filteredAnimals.length})</span>
                   </label>
@@ -2852,7 +2852,7 @@ export function HerdScreen({
                       <button
                         type="button"
                         onClick={() => setShowArchivedHerdsModal(true)}
-                        className="text-xs font-medium text-[var(--barn-sage)] hover:underline inline-flex items-center gap-1"
+                        className="text-xs font-medium text-[var(--workspace-sage)] hover:underline inline-flex items-center gap-1"
                       >
                         <Archive className="w-3.5 h-3.5" aria-hidden="true" />
                         Archived Herds /archives ({archivedHerdBundles.length})
@@ -2872,7 +2872,7 @@ export function HerdScreen({
                       style={{ height: `${herdVirtual.windowRange.paddingTop}px` }}
                     />
                   )}
-                  <div className="divide-y divide-[var(--barn-border)]">
+                  <div className="divide-y divide-[var(--workspace-border)]">
                     {visibleAnimals.map((a, localIdx) => {
                       const rowIndex = herdVirtual.windowRange.startIndex + localIdx;
                       const isChecked = checkedIdSet.has(a.id);
@@ -2882,10 +2882,10 @@ export function HerdScreen({
                       const photoCount = photosByAnimalId.get(a.id)?.length || 0;
                       const sexColor =
                         a.sex === 'Male'
-                          ? 'text-[var(--barn-slate)]'
+                          ? 'text-[var(--workspace-slate)]'
                           : a.sex === 'Female'
-                          ? 'text-[var(--barn-terracotta)]'
-                          : 'text-[var(--barn-muted)]';
+                          ? 'text-[var(--workspace-terracotta)]'
+                          : 'text-[var(--workspace-muted)]';
 
                       return (
                         <div
@@ -2893,8 +2893,8 @@ export function HerdScreen({
                           ref={herdVirtual.measureRowRef(rowIndex)}
                           className={`flex items-center gap-2 px-4 py-3 transition-colors ${
                             isChecked
-                              ? 'bg-[var(--barn-sage-tint)]/60'
-                              : 'hover:bg-[var(--barn-subtle)]/40'
+                              ? 'bg-[var(--workspace-sage-tint)]/60'
+                              : 'hover:bg-[var(--workspace-subtle)]/40'
                           }`}
                         >
                           <label
@@ -2906,7 +2906,7 @@ export function HerdScreen({
                               checked={isChecked}
                               onChange={() => toggleChecked(a.id)}
                               aria-label={`Select ${a.name}`}
-                              className="w-4 h-4 accent-[var(--barn-sage)]"
+                              className="w-4 h-4 accent-[var(--workspace-sage)]"
                             />
                           </label>
 
@@ -2916,7 +2916,7 @@ export function HerdScreen({
                             className="flex-1 text-left flex items-center justify-between gap-3 min-w-0 min-h-[44px]"
                           >
                             <div className="flex items-center gap-3 min-w-0">
-                              <div className="relative w-10 h-10 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] overflow-hidden flex items-center justify-center shrink-0">
+                              <div className="relative w-10 h-10 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] overflow-hidden flex items-center justify-center shrink-0">
                                 {coverPhoto && (coverPhoto.thumbnailDataUrl || coverPhoto.dataUrl) ? (
                                   <img
                                     src={coverPhoto.thumbnailDataUrl || coverPhoto.dataUrl}
@@ -2941,17 +2941,17 @@ export function HerdScreen({
                                 <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                                   <span className="font-medium text-sm truncate">{a.name}</span>
                                   {a.tattoo && (
-                                    <span className="font-mono text-xs text-[var(--barn-muted)] shrink-0">
+                                    <span className="font-mono text-xs text-[var(--workspace-muted)] shrink-0">
                                       {a.tattoo}
                                     </span>
                                   )}
                                   {isArch && (
-                                    <span className="text-[11px] font-medium text-[var(--barn-muted)] shrink-0">
+                                    <span className="text-[11px] font-medium text-[var(--workspace-muted)] shrink-0">
                                       · Archived
                                     </span>
                                   )}
                                   {isAnimalAvailableForSale(a) && (
-                                    <span className="text-[11px] font-semibold text-[var(--barn-sage)] inline-flex items-center gap-1 shrink-0 font-mono tabular-nums">
+                                    <span className="text-[11px] font-semibold text-[var(--workspace-sage)] inline-flex items-center gap-1 shrink-0 font-mono tabular-nums">
                                       · <Tag className="w-3 h-3" aria-hidden="true" />
                                       For Sale
                                       {(a.askingPriceCents ?? 0) > 0
@@ -2960,7 +2960,7 @@ export function HerdScreen({
                                     </span>
                                   )}
                                   {doesAnimalNeedAttention(a) && (
-                                    <span className="text-[11px] font-semibold text-[var(--barn-terracotta)] shrink-0">
+                                    <span className="text-[11px] font-semibold text-[var(--workspace-terracotta)] shrink-0">
                                       · Needs Attention
                                     </span>
                                   )}
@@ -2970,7 +2970,7 @@ export function HerdScreen({
                                     return (
                                       <span
                                         title={`Medication: ${rowWithdrawal.medicationSummary}`}
-                                        className="text-[11px] font-semibold text-[var(--barn-terracotta)] inline-flex items-center gap-1 shrink-0 font-mono tabular-nums"
+                                        className="text-[11px] font-semibold text-[var(--workspace-terracotta)] inline-flex items-center gap-1 shrink-0 font-mono tabular-nums"
                                       >
                                         · <ShieldAlert className="w-3 h-3" aria-hidden="true" />
                                         Withdrawal: {rowWithdrawal.shortCountdownLabel} (clears{' '}
@@ -2985,7 +2985,7 @@ export function HerdScreen({
                                       return (
                                         <span
                                           title={rowConflict.headlineReasons.join('; ')}
-                                          className="text-[11px] font-semibold text-[var(--barn-terracotta)] inline-flex items-center gap-1 shrink-0"
+                                          className="text-[11px] font-semibold text-[var(--workspace-terracotta)] inline-flex items-center gap-1 shrink-0"
                                         >
                                           · <AlertTriangle className="w-3 h-3" aria-hidden="true" />
                                           Conflict Alert
@@ -2995,7 +2995,7 @@ export function HerdScreen({
                                     return (
                                       <span
                                         title={rowConflict.headlineReasons.join('; ')}
-                                        className="text-[11px] font-medium text-[var(--barn-terracotta)]/80 inline-flex items-center gap-1 shrink-0"
+                                        className="text-[11px] font-medium text-[var(--workspace-terracotta)]/80 inline-flex items-center gap-1 shrink-0"
                                       >
                                         · <AlertTriangle className="w-3 h-3" aria-hidden="true" />
                                         Soft Warning (Ignored)
@@ -3003,7 +3003,7 @@ export function HerdScreen({
                                     );
                                   })()}
                                 </div>
-                                <div className="text-xs text-[var(--barn-muted)] mt-0.5 truncate">
+                                <div className="text-xs text-[var(--workspace-muted)] mt-0.5 truncate">
                                   <span className={`font-medium ${sexColor}`}>
                                     {formatSexForSpecies(a.sex, speciesProfile)}
                                   </span>{' '}
@@ -3039,7 +3039,7 @@ export function HerdScreen({
                                   }
                                   if (parts.length === 0) return null;
                                   return (
-                                    <div className="text-[11px] text-[var(--barn-terracotta)] mt-0.5 truncate">
+                                    <div className="text-[11px] text-[var(--workspace-terracotta)] mt-0.5 truncate">
                                       {parts.join(' · ')}
                                     </div>
                                   );
@@ -3051,7 +3051,7 @@ export function HerdScreen({
                               <div className="text-xs font-medium">
                                 {formatWeight(a.weightGrams, effectiveWeightUnit)}
                               </div>
-                              <div className="text-[11px] text-[var(--barn-muted)]">
+                              <div className="text-[11px] text-[var(--workspace-muted)]">
                                 COI {(coi?.coiPercent ?? 0).toFixed(1)}% ·{' '}
                                 {coi?.knownAncestorsIn3Gen ?? 0}/14
                               </div>
@@ -3069,8 +3069,8 @@ export function HerdScreen({
                   )}
                 </div>
 
-                <div className="px-4 py-2.5 border-t border-[var(--barn-border)] bg-[var(--barn-canvas)]/50 flex items-center justify-between gap-3 text-xs">
-                  <span className="text-[var(--barn-muted)] font-mono tabular-nums">
+                <div className="px-4 py-2.5 border-t border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/50 flex items-center justify-between gap-3 text-xs">
+                  <span className="text-[var(--workspace-muted)] font-mono tabular-nums">
                     Viewing {herdVirtual.windowRange.startIndex + 1}–
                     {herdVirtual.windowRange.endIndex + 1} of {filteredAnimals.length}
                   </span>
@@ -3078,7 +3078,7 @@ export function HerdScreen({
                     <button
                       type="button"
                       onClick={herdVirtual.scrollToTop}
-                      className="min-h-[36px] px-3 py-1 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-surface)] text-xs font-semibold hover:bg-[var(--barn-subtle)] whitespace-nowrap"
+                      className="min-h-[36px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
                     >
                       Back to Top
                     </button>
@@ -3271,7 +3271,7 @@ export function HerdScreen({
                           includeQrCode: Boolean(appBaseUrl),
                         }
                       )
-                    : generateEvansHtmPedigree(
+                    : generateEvansPedigreeHtml(
                         resolvedPedigreeSubject,
                         allAnimals,
                         speciesProfiles,
@@ -3386,7 +3386,7 @@ export function HerdScreen({
                       }
                       placeholder="Companion / adopter family name (optional)"
                       aria-label="Companion or adopter family name"
-                      className="min-h-[30px] min-w-[200px] px-2.5 py-0.5 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs"
+                      className="min-h-[30px] min-w-[200px] px-2.5 py-0.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
                     />
                     <input
                       type="text"
@@ -3399,9 +3399,9 @@ export function HerdScreen({
                       }
                       placeholder="Optional keepsake welcome note..."
                       aria-label="Optional keepsake welcome note"
-                      className="flex-1 min-w-[220px] min-h-[30px] px-2.5 py-0.5 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs"
+                      className="flex-1 min-w-[220px] min-h-[30px] px-2.5 py-0.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
                     />
-                    <span className="text-[11px] text-[var(--barn-muted)]">
+                    <span className="text-[11px] text-[var(--workspace-muted)]">
                       Privacy mode: Breeder contact info &amp; pricing omitted.
                     </span>
                   </div>
@@ -3417,7 +3417,7 @@ export function HerdScreen({
                             scopeAllSpecies: e.target.checked,
                           }))
                         }
-                        className="accent-[var(--barn-sage)]"
+                        className="accent-[var(--workspace-sage)]"
                       />
                       <span>Include all species</span>
                     </label>
@@ -3431,7 +3431,7 @@ export function HerdScreen({
                             includeGenotypes: e.target.checked,
                           }))
                         }
-                        className="accent-[var(--barn-sage)]"
+                        className="accent-[var(--workspace-sage)]"
                       />
                       <span>Show genotypes</span>
                     </label>
@@ -3444,7 +3444,7 @@ export function HerdScreen({
                           layoutMode: e.target.value as BreederShowcaseLayoutMode,
                         }))
                       }
-                      className="min-h-[30px] px-2.5 py-0.5 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs"
+                      className="min-h-[30px] px-2.5 py-0.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
                     >
                       <option value="showcase_and_sheet">Showcase Cards + Stock Sheet</option>
                       <option value="stock_sheet_only">Compact Stock Sheet Only</option>
@@ -3513,12 +3513,12 @@ export function HerdScreen({
           }}
           className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-xs flex items-center justify-center p-4"
         >
-          <div className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl">
-            <div className="px-4 py-3 border-b border-[var(--barn-border)] flex items-center justify-between gap-2">
+          <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl">
+            <div className="px-4 py-3 border-b border-[var(--workspace-border)] flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <div className="text-sm font-semibold truncate">{eLegLightbox.title}</div>
                 {eLegLightbox.subtitle && (
-                  <div className="text-xs text-[var(--barn-muted)] truncate">
+                  <div className="text-xs text-[var(--workspace-muted)] truncate">
                     {eLegLightbox.subtitle}
                   </div>
                 )}
@@ -3527,7 +3527,7 @@ export function HerdScreen({
                 type="button"
                 onClick={closeELegLightbox}
                 aria-label="Close certificate preview"
-                className="min-h-[36px] min-w-[36px] rounded-lg hover:bg-[var(--barn-subtle)] flex items-center justify-center shrink-0"
+                className="min-h-[36px] min-w-[36px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -3600,8 +3600,8 @@ function WeightTrendSvg({
   const polyline = coords.map((c) => `${c.x},${c.y}`).join(' ');
 
   return (
-    <div className="p-3 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
-      <div className="flex justify-between text-[11px] text-[var(--barn-muted)] font-mono tabular-nums mb-1">
+    <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+      <div className="flex justify-between text-[11px] text-[var(--workspace-muted)] font-mono tabular-nums mb-1">
         <span>
           Start: {formatWeight(points[0].weightGrams, unit)} ({points[0].dateIso})
         </span>
@@ -3622,12 +3622,12 @@ function WeightTrendSvg({
       >
         <polyline
           fill="none"
-          stroke="var(--barn-sage)"
+          stroke="var(--workspace-sage)"
           strokeWidth="2.2"
           points={polyline}
         />
         {coords.map((c) => (
-          <circle key={c.log.id} cx={c.x} cy={c.y} r="3.5" fill="var(--barn-sage)" />
+          <circle key={c.log.id} cx={c.x} cy={c.y} r="3.5" fill="var(--workspace-sage)" />
         ))}
       </svg>
     </div>

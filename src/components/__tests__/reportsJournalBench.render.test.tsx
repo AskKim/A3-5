@@ -12,8 +12,8 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ReportsScreen } from '../ReportsScreen';
-import { BarnJournalScreen } from '../BarnJournalScreen';
-import { BarnBenchScreen } from '../BarnBenchScreen';
+import { JournalScreen } from '../JournalScreen';
+import { BenchScreen } from '../BenchScreen';
 import type { ActiveSpeciesData } from '../../hooks/useBarnStore';
 import type { BarnDatabaseSnapshot } from '../../domain/models';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
@@ -127,10 +127,10 @@ describe('ReportsScreen', () => {
   });
 });
 
-describe('BarnJournalScreen', () => {
+describe('JournalScreen', () => {
   it('shows the empty journal state and opens the entry editor', () => {
     render(
-      <BarnJournalScreen
+      <JournalScreen
         activeData={activeData}
         settings={snapshot.settings}
         onBackToHub={vi.fn()}
@@ -149,7 +149,7 @@ describe('BarnJournalScreen', () => {
 
   it('filters the empty journal by rating and category', () => {
     render(
-      <BarnJournalScreen
+      <JournalScreen
         activeData={activeData}
         settings={snapshot.settings}
         onBackToHub={vi.fn()}
@@ -165,11 +165,11 @@ describe('BarnJournalScreen', () => {
   });
 });
 
-describe('BarnBenchScreen', () => {
+describe('BenchScreen', () => {
   it('renders the cage walk queue and advances it through a commit', async () => {
     const onCommitEntry = vi.fn(async () => ({ ok: true, animalId: activeData.animals[0].id, summary: ['Weight 4.8 lb'] }));
     render(
-      <BarnBenchScreen
+      <BenchScreen
         activeData={activeData}
         settings={snapshot.settings}
         onCommitEntry={onCommitEntry}
@@ -188,7 +188,7 @@ describe('BarnBenchScreen', () => {
 
   it('switches the bench focus mode', () => {
     render(
-      <BarnBenchScreen
+      <BenchScreen
         activeData={activeData}
         settings={snapshot.settings}
         onCommitEntry={vi.fn()}

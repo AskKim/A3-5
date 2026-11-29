@@ -18,7 +18,7 @@ import {
   AnimalPhoto,
   AnimalReservation,
   BarnDatabaseSnapshot,
-  BarnJournalEntry,
+  JournalEntry,
   BarnSettings,
   BarnTask,
   BreedingRecord,
@@ -181,9 +181,9 @@ export interface StorageAdapter {
   saveMileageLogsBatch(logs: MileageLog[]): Promise<void>;
   deleteMileageLog(id: string): Promise<void>;
 
-  /** Upserts or deletes BarnJournalEntry personal diary records (single or batch). */
-  saveJournalEntry(entry: BarnJournalEntry): Promise<void>;
-  saveJournalEntriesBatch(entries: BarnJournalEntry[]): Promise<void>;
+  /** Upserts or deletes JournalEntry personal diary records (single or batch). */
+  saveJournalEntry(entry: JournalEntry): Promise<void>;
+  saveJournalEntriesBatch(entries: JournalEntry[]): Promise<void>;
   deleteJournalEntry(id: string): Promise<void>;
 
   /** Upserts or deletes JudgeClubContact records (single or batch). */

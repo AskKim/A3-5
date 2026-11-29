@@ -9,7 +9,7 @@
  * (`src/domain/milestones.ts`).
  *
  * Single canonical code location declaring release milestones and future
- * roadmap deliverables for the Community Pedigree Project.
+ * roadmap deliverables for the The Free Pedigree Project.
  *
  * CROSS-PLATFORM MIGRATION GUARDRAIL:
  * 100% pure TypeScript with zero browser DOM (`window`, `document`) or Node imports.

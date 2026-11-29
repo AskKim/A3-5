@@ -172,7 +172,7 @@ describe('Stage B storage & network resilience (IMP-023)', () => {
       );
 
       const deltaPayload = JSON.stringify({
-        format: 'community-pedigree-delta-v1',
+        format: 'pedigree-delta-v1',
         device_id: 'dev-a',
         exported_at: '2026-06-01T12:00:00.000Z',
         operations: [

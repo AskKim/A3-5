@@ -27,7 +27,7 @@ import {
   mergeConcurrentAnimalEdit,
 } from '../domain/animalConflicts';
 import type { PreRestoreArchiveInspection } from '../domain/archiveInspector';
-import type { BarnBenchBatchEntryDraft } from '../domain/barnBench';
+import type { BenchBatchEntryDraft } from '../domain/bench';
 import type { P2pReconciliationSummary } from '../domain/p2pSyncProtocol';
 import type { PhotoStorageFootprintReport } from '../domain/photoMaintenance';
 import {
@@ -44,7 +44,7 @@ import {
   AnimalReservation,
   applyAnimalNamePrefix,
   BarnDatabaseSnapshot,
-  BarnJournalEntry,
+  JournalEntry,
   BarnSettings,
   BarnTask,
   BreedingRecord,
@@ -130,7 +130,7 @@ import {
   selectSpeciesYouthProjectBooks,
 } from './barnStore/speciesSelectors';
 
-import { normalizeBarnJournalEntry } from '../domain/barnJournal';
+import { normalizeJournalEntry } from '../domain/journal';
 import { PEDIGREE_APP_CONFIG } from '../app/pedigreeAppConfig';
 import {
   normalizeJudgeAssignment,
@@ -399,7 +399,7 @@ export interface ActiveSpeciesData {
   animalReservations: AnimalReservation[];
   woolHarvests: WoolHarvest[];
   mileageLogs: MileageLog[];
-  journalEntries: BarnJournalEntry[];
+  journalEntries: JournalEntry[];
   judgeClubs: JudgeClubContact[];
   judgeAssignments: JudgeAssignment[];
   judgeExpenses: JudgeExpense[];
@@ -2434,7 +2434,7 @@ export function useBarnStore(options?: UseBarnStoreOptions) {
       await downloadTempOpfsExport(filename, archive, 'application/zip');
       void recordBackupExport('zip', filename);
       notify(
-        `Saved ${speciesName} backup archive: ${filename} (${archive.animalCount} animals, ${archive.photoCount} photos, Printable Barn Binder included)`
+        `Saved ${speciesName} backup archive: ${filename} (${archive.animalCount} animals, ${archive.photoCount} photos, Printable Binder included)`
       );
     },
     [snapshot, hydrateSnapshotForExport, recordBackupExport, notify]
@@ -3214,7 +3214,7 @@ export function useBarnStore(options?: UseBarnStoreOptions) {
         if (!currentSnapshot) return 0;
         const sourceTasks = tasksToEscalate ?? currentSnapshot.tasks;
         const ts = getAdjustedNowIsoUtc();
-        const { buildPriorityEscalationUpdates } = await import('../domain/barnScheduler');
+        const { buildPriorityEscalationUpdates } = await import('../domain/scheduler');
         const rawUpdates = buildPriorityEscalationUpdates(sourceTasks, todayDateIso(), ts);
         if (rawUpdates.length === 0) return 0;
 
@@ -3355,9 +3355,9 @@ export function useBarnStore(options?: UseBarnStoreOptions) {
     ]
   );
 
-  const commitBarnBenchEntry = useCallback(
+  const commitBenchEntry = useCallback(
     async (
-      draft: BarnBenchBatchEntryDraft
+      draft: BenchBatchEntryDraft
     ): Promise<{ ok: boolean; animalId: string; summary: string[] }> => {
       return enqueueStoreMutation(async () => {
         const currentSnapshot = snapshotRef.current ?? snapshot;
@@ -3370,8 +3370,8 @@ export function useBarnStore(options?: UseBarnStoreOptions) {
         }
 
         const ts = getAdjustedNowIsoUtc();
-        const { buildBarnBenchCommitPlan } = await import('../domain/barnBench');
-        const plan = buildBarnBenchCommitPlan(animal, draft, ts);
+        const { buildBenchCommitPlan } = await import('../domain/bench');
+        const plan = buildBenchCommitPlan(animal, draft, ts);
         if (!plan.hasChanges) {
           return { ok: false, animalId: animal.id, summary: [] };
         }
@@ -4465,7 +4465,7 @@ export function useBarnStore(options?: UseBarnStoreOptions) {
 
   const saveJournalEntry = useCallback(
     async (
-      draft: Omit<BarnJournalEntry, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
+      draft: Omit<JournalEntry, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
     ): Promise<string | null> => {
       const saved = await saveEntityRecord(
         entityCrudPorts,
@@ -4473,7 +4473,7 @@ export function useBarnStore(options?: UseBarnStoreOptions) {
           entityType: 'journalEntry',
           readRows: (snap) => snap?.journalEntries,
           build: (entry, base) =>
-            normalizeBarnJournalEntry({
+            normalizeJournalEntry({
               ...entry,
               ...base,
               species: entry.species || activeSpeciesNameRef.current || 'Rabbit',
@@ -6468,7 +6468,7 @@ export function useBarnStore(options?: UseBarnStoreOptions) {
     applySmartTaskEscalations,
     deleteTask,
     addCareLog,
-    commitBarnBenchEntry,
+    commitBenchEntry,
     deleteCareLog,
     saveShow,
     deleteShow,

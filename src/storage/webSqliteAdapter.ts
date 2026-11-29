@@ -23,7 +23,7 @@ import {
   AnimalPhoto,
   AnimalReservation,
   BarnDatabaseSnapshot,
-  BarnJournalEntry,
+  JournalEntry,
   BarnSettings,
   BarnTask,
   BreedingRecord,
@@ -2179,13 +2179,13 @@ export class WebSqliteAdapter implements StorageAdapter {
     );
   }
 
-  async saveJournalEntry(entry: BarnJournalEntry): Promise<void> {
+  async saveJournalEntry(entry: JournalEntry): Promise<void> {
     await this.saveEntity('saveJournalEntry', entry, upsertJournalEntryRow, (snap, je) => {
       snap.journalEntries = this.upsertFallbackList(snap.journalEntries, [je]);
     });
   }
 
-  async saveJournalEntriesBatch(entries: BarnJournalEntry[]): Promise<void> {
+  async saveJournalEntriesBatch(entries: JournalEntry[]): Promise<void> {
     await this.saveEntityBatch(
       'saveJournalEntriesBatch',
       entries,

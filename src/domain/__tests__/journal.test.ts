@@ -1,21 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import {
-  exportBarnJournalCsv,
-  exportBarnJournalMarkdown,
+  exportJournalCsv,
+  exportJournalMarkdown,
   filterAndSearchJournalEntries,
-  generateBarnJournalHtml,
+  generateJournalHtml,
   groupJournalEntriesByMonthAndDate,
-  normalizeBarnJournalEntry,
+  normalizeJournalEntry,
   normalizeJournalTags,
   summarizeJournalStats,
-} from '../barnJournal';
-import { BarnJournalEntry } from '../models';
+} from '../journal';
+import { JournalEntry } from '../models';
 import { makeAnimal } from './testFixtures';
 
-describe('barnJournal — tag hygiene, rich notes, full-text search, grouping & exports', () => {
+describe('journal — tag hygiene, rich notes, full-text search, grouping & exports', () => {
   const doe = makeAnimal('a-doe', { name: 'Clover', tattoo: 'CLV-9', breed: 'Holland Lop' });
 
-  const entries: BarnJournalEntry[] = [
+  const entries: JournalEntry[] = [
     {
       id: 'j-1',
       species: 'Rabbit',
@@ -65,8 +65,8 @@ describe('barnJournal — tag hygiene, rich notes, full-text search, grouping & 
       'Nutrition',
     ]);
 
-    expect(normalizeBarnJournalEntry({ id: '' })).toBeNull();
-    const cleaned = normalizeBarnJournalEntry({
+    expect(normalizeJournalEntry({ id: '' })).toBeNull();
+    const cleaned = normalizeJournalEntry({
       id: 'j-norm',
       species: 'Goat',
       entryDateIso: '2026-11-15',
@@ -121,17 +121,17 @@ describe('barnJournal — tag hygiene, rich notes, full-text search, grouping & 
   });
 
   it('exports Markdown, UTF-8 CSV, and HTML-escaped printable journal books', () => {
-    const md = exportBarnJournalMarkdown(entries, 'Meadowbrook Barn', 'Rabbit', [doe]);
+    const md = exportJournalMarkdown(entries, 'Meadowbrook Barn', 'Rabbit', [doe]);
     expect(md).toContain('# Meadowbrook Barn — Rabbit Personal Journal');
     expect(md).toContain('#winter #kindling');
     expect(md).toContain('Clover (CLV-9)');
 
-    const csv = exportBarnJournalCsv(entries, [doe]);
+    const csv = exportJournalCsv(entries, [doe]);
     expect(csv.startsWith('\uFEFF')).toBe(true);
     expect(csv).toContain('Winter Coat & Nestbox Prep');
     expect(csv).toContain('Clover (CLV-9)');
 
-    const html = generateBarnJournalHtml({
+    const html = generateJournalHtml({
       entries,
       barnName: 'Meadowbrook <Barn>',
       breederName: 'Breeder',

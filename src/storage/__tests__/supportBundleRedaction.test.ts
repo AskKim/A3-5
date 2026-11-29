@@ -147,7 +147,7 @@ describe('support bundle redaction', () => {
       entries: DiagnosticLogEntry[];
       summary: DiagnosticSummary;
     };
-    expect(parsed.format).toBe('community-pedigree-diagnostics-v1');
+    expect(parsed.format).toBe('pedigree-diagnostics-v1');
     expect(parsed.entries).toHaveLength(1);
     expect(parsed.entries[0].timestampIso).toBe('2026-11-18T12:00:00.000Z');
     expect(parsed.entries[0].route).toBe('/settings/backup');

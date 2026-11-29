@@ -605,7 +605,7 @@ export async function connectVetDocsFolder(
         'Persistent folder pointers (showDirectoryPicker) are not supported in this browser.'
       );
     }
-    handle = await picker({ id: 'community-pedigree-vet-pdfs', mode: 'read' });
+    handle = await picker({ id: 'pedigree-vet-pdfs', mode: 'read' });
   }
 
   if (typeof handle.requestPermission === 'function') {

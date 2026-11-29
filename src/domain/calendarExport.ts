@@ -308,7 +308,7 @@ export interface GeneratedCalendarIcs {
 export function buildIcsCalendarForTasks(
   tasks: BarnTask[],
   rawConfig?: Partial<CalendarSyncSettings>,
-  barnName: string = 'Community Pedigree',
+  barnName: string = 'pedigree',
   filenameHint?: string,
   context?: CalendarExportContext
 ): GeneratedCalendarIcs | null {
@@ -331,10 +331,10 @@ export function buildIcsCalendarForTasks(
   const lines: string[] = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Community Pedigree Project//Pedigree//EN',
+    'PRODID:-//pedigree//calendar//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
-    `X-WR-CALNAME:${escapeIcsText(`${barnName || 'Community Pedigree'} Barn Chores`)}`,
+    `X-WR-CALNAME:${escapeIcsText(`${barnName || 'pedigree'} Tasks`)}`,
   ];
 
   const animalById = new Map<string, Animal>();
@@ -391,7 +391,7 @@ export function buildIcsCalendarForTasks(
 
     lines.push(
       'BEGIN:VEVENT',
-      `UID:barn-task-${task.id}@community-pedigree.local`,
+      `UID:pedigree-task-${task.id}@pedigree.local`,
       `DTSTAMP:${dtStamp}`,
       dtStartLine,
       dtEndLine,
@@ -426,12 +426,12 @@ export function buildIcsCalendarForTasks(
     datedTasks.length === 1
       ? `${slugifySegment(
           filenameHint || formatSystemTaskTitle(datedTasks[0], config, context),
-          'barn-task',
+          'pedigree-task',
           40
         )}-${datedTasks[0].dueDateIso}.ics`
       : `${slugifySegment(
-          filenameHint || `${datedTasks[0].species}-barn-tasks`,
-          'barn-task',
+          filenameHint || `${datedTasks[0].species}-pedigree-tasks`,
+          'pedigree-task',
           40
         )}-${stamp}.ics`;
 
@@ -461,7 +461,7 @@ export interface GoogleCalendarEventPayload {
  * lowercase base32hex characters (`[a-v0-9]`, 36 chars long) derived from `task.id`.
  */
 export function buildDeterministicGoogleCalendarEventId(taskId: string): string {
-  const hashHex = sha256HexPure(`community-pedigree-task:${String(taskId || '').trim()}`);
+  const hashHex = sha256HexPure(`pedigree-task:${String(taskId || '').trim()}`);
   return `cped${hashHex.slice(0, 32).toLowerCase()}`;
 }
 
@@ -543,7 +543,7 @@ function buildTaskCalendarMetadata(
 export function buildGoogleCalendarEventPayload(
   task: BarnTask,
   rawConfig?: Partial<CalendarSyncSettings>,
-  barnName: string = 'Community Pedigree',
+  barnName: string = 'pedigree',
   timeZone: string = 'UTC',
   context?: CalendarExportContext
 ): GoogleCalendarEventPayload | null {
@@ -585,7 +585,7 @@ export function buildGoogleCalendarEventPayload(
     ...(meta.taskDeepLink
       ? {
           source: {
-            title: 'Open Task in Community Pedigree',
+            title: 'Open Task in The Free Pedigree Project',
             url: meta.taskDeepLink,
           },
         }
@@ -600,7 +600,7 @@ export function buildGoogleCalendarEventPayload(
 export function buildExternalCalendarWebUrls(
   task: BarnTask,
   rawConfig?: Partial<CalendarSyncSettings>,
-  barnName: string = 'Community Pedigree',
+  barnName: string = 'pedigree',
   context?: CalendarExportContext
 ): { googleWebUrl: string; outlookWebUrl: string } | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(task.dueDateIso || '')) return null;

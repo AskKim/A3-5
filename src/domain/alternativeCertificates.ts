@@ -93,7 +93,7 @@ export function generatePetBirthCertificateHtml(
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="color-scheme" content="light only" />
-<meta name="barn-page-orientation" content="landscape" />
+<meta name="workspace-page-orientation" content="landscape" />
 <title>Birth Certificate - ${escapeSafeHtml(animal.name)}</title>
 <style>
   @page { size: letter landscape; margin: 12mm; }
@@ -279,7 +279,7 @@ export function generateBreedingCertificateHtml(
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="color-scheme" content="light only" />
-<meta name="barn-page-orientation" content="portrait" />
+<meta name="workspace-page-orientation" content="portrait" />
 <title>Breeding Certificate - ${escapeSafeHtml(breeding.sireName)} x ${escapeSafeHtml(breeding.damName)}</title>
 <style>
   @page { size: letter portrait; margin: 12mm; }
@@ -319,7 +319,7 @@ export function generateBreedingCertificateHtml(
         ${safeLogo ? `<img class="logo" src="${safeLogo}" alt="${escapeSafeHtml(settings.barnName || 'Barn Logo')}" />` : ''}
         <div>
           <h1 class="title">Official Breeding Certificate</h1>
-          <div class="subtitle">${escapeSafeHtml(settings.barnName || 'Community Pedigree')} &middot; ${escapeSafeHtml(speciesProfile.name)} Service Record</div>
+          <div class="subtitle">${escapeSafeHtml(settings.barnName || 'The Free Pedigree Project')} &middot; ${escapeSafeHtml(speciesProfile.name)} Service Record</div>
         </div>
       </div>
       <div class="subtitle">Record ID: ${escapeSafeHtml(breeding.id.slice(0, 12))}</div>
@@ -407,7 +407,7 @@ export function generateBreedingCertificateHtml(
     </div>
 
     <div class="footer-meta">
-      <div>${contactLine ? escapeSafeHtml(contactLine) : escapeSafeHtml(settings.barnName || 'Community Pedigree')}</div>
+      <div>${contactLine ? escapeSafeHtml(contactLine) : escapeSafeHtml(settings.barnName || 'The Free Pedigree Project')}</div>
       <div>Issued ${escapeSafeHtml(formatReadableDate(nowIsoUtc().slice(0, 10)))}</div>
     </div>
   </div>

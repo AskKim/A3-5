@@ -730,7 +730,7 @@ export function getGen3BranchIndex(generation: number, slotIndex: number): numbe
 /**
  * Keeps Generation 0–3 (`15` slots max) active in the pedigree chart DOM by default and filters
  * Generation 4–6 ancestor slots strictly to explicitly expanded Generation-3 branches.
- * Note: `buildPedigreeSlots` continues returning full depth for `.HTM` & Barn Binder printouts.
+ * Note: `buildPedigreeSlots` continues returning full depth for `.HTM` & Binder printouts.
  */
 export function buildPedigreeBranchViewport(
   slots: PedigreeSlot[],

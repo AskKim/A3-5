@@ -5,7 +5,7 @@
  * PART 1 — FOR HUMANS: The fast entry screen for working down a row of cages: step through animals in order and log chores without leaving the screen.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * "Barn Bench" Fast Sequential Batch Entry Screen (`src/components/BarnBenchScreen.tsx`).
+ * "Barn Bench" Fast Sequential Batch Entry Screen (`src/components/BenchScreen.tsx`).
  *
  * Tap-friendly, cage-row-walkable chore sheet strictly isolated to the active species.
  * Lets breeders walk down a physical barn row logging weights, body condition scores (BCS),
@@ -37,18 +37,18 @@ import {
   buildWithdrawalByAnimalMap,
   evaluateCageAssignmentCapacityWarning,
   evaluateSpeciesCagesOccupancy,
-} from '../domain/barnAlerts';
+} from '../domain/alerts';
 import {
-  BARN_BENCH_BCS_PRESETS,
-  BARN_BENCH_SECTION_ALL,
-  BARN_BENCH_SECTION_UNASSIGNED,
-  BarnBenchBatchEntryDraft,
-  BarnBenchFocusMode,
-  BarnBenchStatusFilter,
-  buildBarnBenchQueue,
+  BENCH_BCS_PRESETS,
+  BENCH_SECTION_ALL,
+  BENCH_SECTION_UNASSIGNED,
+  BenchBatchEntryDraft,
+  BenchFocusMode,
+  BenchStatusFilter,
+  buildBenchQueue,
   extractSpeciesCageSections,
-  findNextBarnBenchIndex,
-} from '../domain/barnBench';
+  findNextBenchIndex,
+} from '../domain/bench';
 import {
   BarnSettings,
   formatReadableDate,
@@ -64,17 +64,17 @@ import {
 import { ActiveSpeciesData } from '../hooks/useBarnStore';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 
-interface BarnBenchScreenProps {
+interface BenchScreenProps {
   activeData: ActiveSpeciesData;
   settings: BarnSettings;
   onCommitEntry: (
-    draft: BarnBenchBatchEntryDraft
+    draft: BenchBatchEntryDraft
   ) => Promise<{ ok: boolean; animalId: string; summary: string[] }>;
   onOpenAnimal: (animalId: string) => void;
   onBackToHub: () => void;
 }
 
-const FOCUS_MODES: ReadonlyArray<{ id: BarnBenchFocusMode; label: string }> = [
+const FOCUS_MODES: ReadonlyArray<{ id: BenchFocusMode; label: string }> = [
   { id: 'all', label: 'All Fields' },
   { id: 'weight', label: 'Weights' },
   { id: 'bcs', label: 'BCS' },
@@ -82,13 +82,13 @@ const FOCUS_MODES: ReadonlyArray<{ id: BarnBenchFocusMode; label: string }> = [
   { id: 'cage_move', label: 'Cage Move' },
 ];
 
-export function BarnBenchScreen({
+export function BenchScreen({
   activeData,
   settings,
   onCommitEntry,
   onOpenAnimal,
   onBackToHub,
-}: BarnBenchScreenProps) {
+}: BenchScreenProps) {
   const { speciesProfile, animals, cages, careLogs, primaryPhotoByAnimalId } = activeData;
   const baseId = useId();
   const weightInputRef = useRef<HTMLInputElement | null>(null);
@@ -105,10 +105,10 @@ export function BarnBenchScreen({
   );
 
   // Queue filter & session preferences
-  const [sectionFilter, setSectionFilter] = useState<string>(BARN_BENCH_SECTION_ALL);
-  const [statusFilter, setStatusFilter] = useState<BarnBenchStatusFilter>('housing');
+  const [sectionFilter, setSectionFilter] = useState<string>(BENCH_SECTION_ALL);
+  const [statusFilter, setStatusFilter] = useState<BenchStatusFilter>('housing');
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [focusMode, setFocusMode] = useState<BarnBenchFocusMode>('all');
+  const [focusMode, setFocusMode] = useState<BenchFocusMode>('all');
   const [autoAdvance, setAutoAdvance] = useState<boolean>(true);
   const [entryDateIso, setEntryDateIso] = useState<string>(() => todayDateIso());
 
@@ -132,7 +132,7 @@ export function BarnBenchScreen({
 
   // Reset species-specific session filters when switching active species
   useEffect(() => {
-    setSectionFilter(BARN_BENCH_SECTION_ALL);
+    setSectionFilter(BENCH_SECTION_ALL);
     setStatusFilter('housing');
     setSearchQuery('');
     setActiveAnimalId(null);
@@ -170,7 +170,7 @@ export function BarnBenchScreen({
 
   const queue = useMemo(
     () =>
-      buildBarnBenchQueue({
+      buildBenchQueue({
         animals,
         cages,
         careLogs,
@@ -318,7 +318,7 @@ export function BarnBenchScreen({
     // still advances smoothly to the next expected animal in the barn row.
     const projectedLoggedIds = new Set<string>(Object.keys(loggedSessionMap));
     projectedLoggedIds.add(currentAnimalId);
-    const nextIndex = findNextBarnBenchIndex({
+    const nextIndex = findNextBenchIndex({
       queue,
       currentIndex,
       loggedAnimalIds: projectedLoggedIds,
@@ -327,7 +327,7 @@ export function BarnBenchScreen({
     const nextTargetAnimalId =
       queue.length > 1 && nextIndex !== currentIndex ? queue[nextIndex]?.animal.id ?? null : null;
 
-    const draft: BarnBenchBatchEntryDraft = {
+    const draft: BenchBatchEntryDraft = {
       animalId: currentAnimalId,
       dateIso: entryDateIso || todayDateIso(),
       weightGrams: parsedWeightGrams > 0 ? parsedWeightGrams : undefined,
@@ -375,27 +375,27 @@ export function BarnBenchScreen({
   return (
     <div className="space-y-5">
       {/* Header & Session Progress */}
-      <section className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 sm:p-5 space-y-4">
+      <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1 min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={onBackToHub}
-                className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center gap-1"
+                className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1"
               >
                 <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{speciesProfile.name} Hub</span>
               </button>
-              <span className="text-[11px] font-mono uppercase tracking-wide px-2 py-0.5 rounded-md bg-[var(--barn-sage-tint)] text-[var(--barn-sage)] font-semibold">
+              <span className="text-[11px] font-mono uppercase tracking-wide px-2 py-0.5 rounded-md bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] font-semibold">
                 Fast Sequential Entry
               </span>
             </div>
             <h1 className="font-display text-xl sm:text-2xl font-semibold flex items-center gap-2">
-              <ClipboardCheck className="w-5 h-5 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+              <ClipboardCheck className="w-5 h-5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
               <span>{speciesProfile.name} Barn Bench</span>
             </h1>
-            <p className="text-xs text-[var(--barn-muted)]">
+            <p className="text-xs text-[var(--workspace-muted)]">
               Walk down each cage row and log weights, body condition scores, nail trims, or cage moves with auto-advance.
             </p>
           </div>
@@ -403,7 +403,7 @@ export function BarnBenchScreen({
           <div className="flex flex-wrap items-center gap-2">
             <label
               htmlFor={`${baseId}-entry-date`}
-              className="text-[11px] text-[var(--barn-muted)] font-medium"
+              className="text-[11px] text-[var(--workspace-muted)] font-medium"
             >
               Chore Date
             </label>
@@ -412,7 +412,7 @@ export function BarnBenchScreen({
               type="date"
               value={entryDateIso}
               onChange={(e) => setEntryDateIso(e.target.value || todayDateIso())}
-              className="min-h-[38px] px-2.5 py-1.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs font-mono"
+              className="min-h-[38px] px-2.5 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono"
             />
             {Object.keys(loggedSessionMap).length > 0 && (
               <button
@@ -422,7 +422,7 @@ export function BarnBenchScreen({
                   setLastSavedBanner(null);
                 }}
                 title="Clear green session checkmarks (saved records remain untouched)"
-                className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
+                className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
               >
                 <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Reset Sheet</span>
@@ -436,7 +436,7 @@ export function BarnBenchScreen({
           <div className="md:col-span-4">
             <label
               htmlFor={`${baseId}-section-filter`}
-              className="block text-[11px] font-medium text-[var(--barn-muted)] mb-1"
+              className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
             >
               Barn Row / Section
             </label>
@@ -444,30 +444,30 @@ export function BarnBenchScreen({
               id={`${baseId}-section-filter`}
               value={sectionFilter}
               onChange={(e) => setSectionFilter(e.target.value)}
-              className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs font-medium"
+              className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-medium"
             >
-              <option value={BARN_BENCH_SECTION_ALL}>All Rows &amp; Cages</option>
+              <option value={BENCH_SECTION_ALL}>All Rows &amp; Cages</option>
               {sections.map((sec) => (
                 <option key={sec} value={sec}>
                   Row / Section: {sec}
                 </option>
               ))}
-              <option value={BARN_BENCH_SECTION_UNASSIGNED}>Unassigned Animals Only</option>
+              <option value={BENCH_SECTION_UNASSIGNED}>Unassigned Animals Only</option>
             </select>
           </div>
 
           <div className="md:col-span-3">
             <label
               htmlFor={`${baseId}-status-filter`}
-              className="block text-[11px] font-medium text-[var(--barn-muted)] mb-1"
+              className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
             >
               Herd Group
             </label>
             <select
               id={`${baseId}-status-filter`}
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value as BarnBenchStatusFilter)}
-              className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs font-medium"
+              onChange={(e) => setStatusFilter(e.target.value as BenchStatusFilter)}
+              className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-medium"
             >
               <option value="housing">All Housed Stock (Active, Junior, Retired)</option>
               <option value="active_only">Active Breeding Stock Only</option>
@@ -478,13 +478,13 @@ export function BarnBenchScreen({
           <div className="md:col-span-5">
             <label
               htmlFor={`${baseId}-search`}
-              className="block text-[11px] font-medium text-[var(--barn-muted)] mb-1"
+              className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
             >
               Quick Jump / Filter
             </label>
             <div className="relative">
               <Search
-                className="w-4 h-4 text-[var(--barn-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                className="w-4 h-4 text-[var(--workspace-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                 aria-hidden="true"
               />
               <input
@@ -493,7 +493,7 @@ export function BarnBenchScreen({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={`Filter by cage, name, or ${idLabels.shortLabel.toLowerCase()}...`}
-                className="w-full min-h-[42px] pl-9 pr-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                className="w-full min-h-[42px] pl-9 pr-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
               />
             </div>
           </div>
@@ -512,8 +512,8 @@ export function BarnBenchScreen({
                   onClick={() => setFocusMode(mode.id)}
                   className={`min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
                     active
-                      ? 'bg-[var(--barn-accent-fill)] text-[var(--barn-accent-on-fill)]'
-                      : 'bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-[var(--barn-muted)] hover:text-[var(--barn-ink)]'
+                      ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
+                      : 'bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
                   }`}
                 >
                   {mode.label}
@@ -527,7 +527,7 @@ export function BarnBenchScreen({
               type="checkbox"
               checked={autoAdvance}
               onChange={(e) => setAutoAdvance(e.target.checked)}
-              className="w-4 h-4 accent-[var(--barn-sage)] rounded"
+              className="w-4 h-4 accent-[var(--workspace-sage)] rounded"
             />
             <span>Auto-advance to next unlogged cage</span>
           </label>
@@ -535,13 +535,13 @@ export function BarnBenchScreen({
 
         {/* Session Progress Indicator */}
         <div className="space-y-1.5">
-          <div className="flex items-center justify-between text-[11px] text-[var(--barn-muted)]">
+          <div className="flex items-center justify-between text-[11px] text-[var(--workspace-muted)]">
             <span>
-              Bench Queue: <strong className="text-[var(--barn-ink)] tabular-nums">{queue.length}</strong>{' '}
+              Bench Queue: <strong className="text-[var(--workspace-ink)] tabular-nums">{queue.length}</strong>{' '}
               animal{queue.length === 1 ? '' : 's'}
             </span>
             <span className="tabular-nums font-medium">
-              <strong className="text-[var(--barn-sage)]">{loggedInQueueCount}</strong> / {queue.length} logged this session ({progressPercent}%)
+              <strong className="text-[var(--workspace-sage)]">{loggedInQueueCount}</strong> / {queue.length} logged this session ({progressPercent}%)
             </span>
           </div>
           <div
@@ -550,10 +550,10 @@ export function BarnBenchScreen({
             aria-valuemin={0}
             aria-valuemax={100}
             aria-label="Barn Bench session completion"
-            className="h-2 w-full rounded-full bg-[var(--barn-canvas)] border border-[var(--barn-border)] overflow-hidden"
+            className="h-2 w-full rounded-full bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] overflow-hidden"
           >
             <div
-              className="h-full bg-[var(--barn-sage)] transition-all duration-200"
+              className="h-full bg-[var(--workspace-sage)] transition-all duration-200"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
@@ -565,10 +565,10 @@ export function BarnBenchScreen({
         <div
           role="status"
           aria-live="polite"
-          className="bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)] rounded-xl px-4 py-2 text-xs flex flex-wrap items-center justify-between gap-2"
+          className="bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-xl px-4 py-2 text-xs flex flex-wrap items-center justify-between gap-2"
         >
           <span className="inline-flex items-center gap-2 font-medium">
-            <CheckCircle2 className="w-4 h-4 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+            <CheckCircle2 className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
             <span>
               Logged <strong>{lastSavedBanner.animalName}</strong>: {lastSavedBanner.summary.join(' · ')}
             </span>
@@ -576,7 +576,7 @@ export function BarnBenchScreen({
           <button
             type="button"
             onClick={() => setLastSavedBanner(null)}
-            className="text-[11px] underline text-[var(--barn-muted)] hover:text-[var(--barn-ink)]"
+            className="text-[11px] underline text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
           >
             Dismiss
           </button>
@@ -585,27 +585,27 @@ export function BarnBenchScreen({
 
       {/* Empty Queue State */}
       {!activeRow || !activeAnimal ? (
-        <section className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-8 text-center space-y-3">
+        <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-8 text-center space-y-3">
           <h2 className="font-display text-lg font-semibold">
             No {speciesProfile.name} Animals Match This Bench Filter
           </h2>
-          <p className="text-xs text-[var(--barn-muted)] max-w-md mx-auto">
-            {sectionFilter !== BARN_BENCH_SECTION_ALL || statusFilter !== 'housing' || searchQuery.trim()
+          <p className="text-xs text-[var(--workspace-muted)] max-w-md mx-auto">
+            {sectionFilter !== BENCH_SECTION_ALL || statusFilter !== 'housing' || searchQuery.trim()
               ? 'Try switching back to All Rows & Cages or clearing your search filter.'
               : `Add active or junior ${speciesProfile.name.toLowerCase()} records in the Herd Registry to start sequential cage-side entry.`}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-            {(sectionFilter !== BARN_BENCH_SECTION_ALL ||
+            {(sectionFilter !== BENCH_SECTION_ALL ||
               statusFilter !== 'housing' ||
               searchQuery.trim()) && (
               <button
                 type="button"
                 onClick={() => {
-                  setSectionFilter(BARN_BENCH_SECTION_ALL);
+                  setSectionFilter(BENCH_SECTION_ALL);
                   setStatusFilter('housing');
                   setSearchQuery('');
                 }}
-                className="min-h-[40px] px-4 py-2 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold"
+                className="min-h-[40px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold"
               >
                 Reset Bench Filters
               </button>
@@ -613,7 +613,7 @@ export function BarnBenchScreen({
             <button
               type="button"
               onClick={onBackToHub}
-              className="min-h-[40px] px-4 py-2 rounded-xl border border-[var(--barn-border)] text-xs font-medium hover:bg-[var(--barn-subtle)]"
+              className="min-h-[40px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)]"
             >
               Back to {speciesProfile.name} Hub
             </button>
@@ -621,35 +621,35 @@ export function BarnBenchScreen({
         </section>
       ) : (
         /* Active Cage-Side Bench Card */
-        <section className="bg-[var(--barn-surface)] border-2 border-[var(--barn-sage)]/70 rounded-2xl p-4 sm:p-6 space-y-5 shadow-sm">
+        <section className="bg-[var(--workspace-surface)] border-2 border-[var(--workspace-sage)]/70 rounded-2xl p-4 sm:p-6 space-y-5 shadow-sm">
           {/* Active Animal Identity Banner */}
-          <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[var(--barn-border)]">
+          <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[var(--workspace-border)]">
             <div className="flex items-start gap-3 min-w-0">
               {activeThumb ? (
                 <img
                   src={activeThumb}
                   alt={activeAnimal.name}
-                  className="w-14 h-14 rounded-xl object-cover border border-[var(--barn-border)] shrink-0"
+                  className="w-14 h-14 rounded-xl object-cover border border-[var(--workspace-border)] shrink-0"
                 />
               ) : (
-                <div className="w-14 h-14 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] flex items-center justify-center text-xs font-mono font-bold text-[var(--barn-muted)] shrink-0">
+                <div className="w-14 h-14 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] flex items-center justify-center text-xs font-mono font-bold text-[var(--workspace-muted)] shrink-0">
                   {activeRow.cageLabel ? activeRow.cageLabel.slice(0, 6) : '—'}
                 </div>
               )}
 
               <div className="min-w-0 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-lg bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)]/40 text-xs font-mono font-bold text-[var(--barn-sage)]">
+                  <span className="px-2.5 py-0.5 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/40 text-xs font-mono font-bold text-[var(--workspace-sage)]">
                     {activeRow.hasAssignedCage ? activeRow.cageLabel : 'Unassigned Cage'}
                   </span>
-                  <span className="text-[11px] text-[var(--barn-muted)] font-medium">
+                  <span className="text-[11px] text-[var(--workspace-muted)] font-medium">
                     {activeRow.sectionLabel}
                   </span>
-                  <span className="text-[11px] font-mono text-[var(--barn-muted)] tabular-nums">
+                  <span className="text-[11px] font-mono text-[var(--workspace-muted)] tabular-nums">
                     #{currentIndex + 1} of {queue.length}
                   </span>
                   {loggedSessionMap[activeAnimal.id]?.length ? (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-[11px] font-semibold">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold">
                       <Check className="w-3 h-3" aria-hidden="true" />
                       Logged
                     </span>
@@ -660,8 +660,8 @@ export function BarnBenchScreen({
                   {activeAnimal.name}
                 </h2>
 
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--barn-muted)]">
-                  <span className="font-mono font-semibold text-[var(--barn-ink)]">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--workspace-muted)]">
+                  <span className="font-mono font-semibold text-[var(--workspace-ink)]">
                     {activeAnimal.tattoo || 'No ID'}
                   </span>
                   <span>{formatSexForSpecies(activeAnimal.sex, speciesProfile)}</span>
@@ -677,7 +677,7 @@ export function BarnBenchScreen({
 
             <div className="flex flex-wrap items-center gap-2">
               {activeWithdrawal?.isActive && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] text-[11px] font-semibold text-[var(--barn-terracotta)]">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[11px] font-semibold text-[var(--workspace-terracotta)]">
                   <ShieldAlert className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span>
                     Withdrawal Hold: {activeWithdrawal.shortCountdownLabel} (clear{' '}
@@ -688,7 +688,7 @@ export function BarnBenchScreen({
               <button
                 type="button"
                 onClick={() => onOpenAnimal(activeAnimal.id)}
-                className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
+                className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
               >
                 <span>Open Profile</span>
                 <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -711,16 +711,16 @@ export function BarnBenchScreen({
             >
               {/* 1. Weight Check */}
               {showWeightBlock && (
-                <div className="bg-[var(--barn-canvas)] border border-[var(--barn-border)] rounded-xl p-4 space-y-2.5">
+                <div className="bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] rounded-xl p-4 space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <label
                       htmlFor={`${baseId}-weight`}
                       className="text-xs font-semibold flex items-center gap-1.5"
                     >
-                      <Scale className="w-4 h-4 text-[var(--barn-sage)]" aria-hidden="true" />
+                      <Scale className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
                       <span>Weight Check ({weightMeta.shortUnit})</span>
                     </label>
-                    <span className="text-[11px] text-[var(--barn-muted)] font-mono">
+                    <span className="text-[11px] text-[var(--workspace-muted)] font-mono">
                       Current: {formatWeight(activeAnimal.weightGrams, weightUnit)}
                     </span>
                   </div>
@@ -734,7 +734,7 @@ export function BarnBenchScreen({
                       value={weightInput}
                       onChange={(e) => setWeightInput(e.target.value)}
                       placeholder={weightMeta.placeholder}
-                      className="flex-1 min-h-[46px] px-3.5 py-2 rounded-xl bg-[var(--barn-surface)] border border-[var(--barn-border)] text-base font-mono font-semibold"
+                      className="flex-1 min-h-[46px] px-3.5 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-base font-mono font-semibold"
                     />
                     {activeAnimal.weightGrams > 0 && (
                       <button
@@ -742,14 +742,14 @@ export function BarnBenchScreen({
                         onClick={() =>
                           setWeightInput(formatWeightInputValue(activeAnimal.weightGrams, weightUnit))
                         }
-                        className="min-h-[46px] px-3 py-2 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-surface)] hover:bg-[var(--barn-subtle)] text-xs font-medium whitespace-nowrap"
+                        className="min-h-[46px] px-3 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium whitespace-nowrap"
                       >
                         Same Wt
                       </button>
                     )}
                   </div>
                   {parsedWeightGrams > 0 && (
-                    <div className="text-[11px] text-[var(--barn-sage)] font-medium">
+                    <div className="text-[11px] text-[var(--workspace-sage)] font-medium">
                       Will save: {formatWeight(parsedWeightGrams, weightUnit)} ({parsedWeightGrams.toLocaleString()} g)
                     </div>
                   )}
@@ -758,13 +758,13 @@ export function BarnBenchScreen({
 
               {/* 2. Body Condition Score (BCS) */}
               {showBcsBlock && (
-                <div className="bg-[var(--barn-canvas)] border border-[var(--barn-border)] rounded-xl p-4 space-y-2.5">
+                <div className="bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] rounded-xl p-4 space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-semibold flex items-center gap-1.5">
-                      <Sparkles className="w-4 h-4 text-[var(--barn-sage)]" aria-hidden="true" />
+                      <Sparkles className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
                       <span>Body Condition Score (BCS)</span>
                     </span>
-                    <span className="text-[11px] text-[var(--barn-muted)] font-mono">
+                    <span className="text-[11px] text-[var(--workspace-muted)] font-mono">
                       Latest:{' '}
                       {activeRow.latestBcs > 0
                         ? `${activeRow.latestBcs} (${formatReadableDate(activeRow.latestBcsDateIso)})`
@@ -773,7 +773,7 @@ export function BarnBenchScreen({
                   </div>
 
                   <div className="grid grid-cols-5 sm:grid-cols-9 gap-1.5" role="group" aria-label="BCS quick presets">
-                    {BARN_BENCH_BCS_PRESETS.map((score) => {
+                    {BENCH_BCS_PRESETS.map((score) => {
                       const active = !customBcsInput.trim() && selectedBcs === score;
                       return (
                         <button
@@ -786,8 +786,8 @@ export function BarnBenchScreen({
                           }}
                           className={`min-h-[42px] rounded-xl text-xs font-mono font-bold transition-colors ${
                             active
-                              ? 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)]'
-                              : 'bg-[var(--barn-surface)] border border-[var(--barn-border)] hover:border-[var(--barn-sage)]'
+                              ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
+                              : 'bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)]'
                           }`}
                         >
                           {score}
@@ -799,7 +799,7 @@ export function BarnBenchScreen({
                   <div className="flex items-center gap-2 pt-0.5">
                     <label
                       htmlFor={`${baseId}-custom-bcs`}
-                      className="text-[11px] text-[var(--barn-muted)] whitespace-nowrap"
+                      className="text-[11px] text-[var(--workspace-muted)] whitespace-nowrap"
                     >
                       Custom (e.g. 1–9):
                     </label>
@@ -813,7 +813,7 @@ export function BarnBenchScreen({
                         if (e.target.value.trim()) setSelectedBcs(null);
                       }}
                       placeholder="Optional"
-                      className="w-28 min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs font-mono"
+                      className="w-28 min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-mono"
                     />
                   </div>
                 </div>
@@ -821,13 +821,13 @@ export function BarnBenchScreen({
 
               {/* 3. Nail Trim / Grooming & Hoof */}
               {showTrimBlock && (
-                <div className="bg-[var(--barn-canvas)] border border-[var(--barn-border)] rounded-xl p-4 space-y-2.5">
+                <div className="bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] rounded-xl p-4 space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-semibold flex items-center gap-1.5">
-                      <Scissors className="w-4 h-4 text-[var(--barn-sage)]" aria-hidden="true" />
+                      <Scissors className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
                       <span>Nail Trim / Hoof Grooming</span>
                     </span>
-                    <span className="text-[11px] text-[var(--barn-muted)] font-mono">
+                    <span className="text-[11px] text-[var(--workspace-muted)] font-mono">
                       Last:{' '}
                       {activeRow.latestNailTrimDateIso
                         ? formatReadableDate(activeRow.latestNailTrimDateIso)
@@ -841,8 +841,8 @@ export function BarnBenchScreen({
                     onClick={() => setNailTrimDone((prev) => !prev)}
                     className={`w-full min-h-[50px] px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors flex items-center justify-center gap-2 ${
                       nailTrimDone
-                        ? 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)]'
-                        : 'bg-[var(--barn-surface)] border border-[var(--barn-border)] hover:border-[var(--barn-sage)]'
+                        ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
+                        : 'bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)]'
                     }`}
                   >
                     {nailTrimDone ? (
@@ -862,19 +862,19 @@ export function BarnBenchScreen({
 
               {/* 4. Cage / Pen Move */}
               {showCageBlock && (
-                <div className="bg-[var(--barn-canvas)] border border-[var(--barn-border)] rounded-xl p-4 space-y-2.5">
+                <div className="bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] rounded-xl p-4 space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <label
                       htmlFor={`${baseId}-cage-move`}
                       className="text-xs font-semibold flex items-center gap-1.5"
                     >
-                      <MapPin className="w-4 h-4 text-[var(--barn-sage)]" aria-hidden="true" />
+                      <MapPin className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
                       <span>Cage / Pen Move</span>
                     </label>
                     <button
                       type="button"
                       onClick={() => setCustomCageMode((prev) => !prev)}
-                      className="text-[11px] underline text-[var(--barn-muted)] hover:text-[var(--barn-ink)]"
+                      className="text-[11px] underline text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
                     >
                       {customCageMode ? 'Pick Registered Cage' : 'Type Custom Label'}
                     </button>
@@ -887,14 +887,14 @@ export function BarnBenchScreen({
                       value={targetCageLocation}
                       onChange={(e) => setTargetCageLocation(e.target.value)}
                       placeholder="Enter cage/pen label or leave blank to unassign"
-                      className="w-full min-h-[46px] px-3 py-2 rounded-xl bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs font-medium"
+                      className="w-full min-h-[46px] px-3 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium"
                     />
                   ) : (
                     <select
                       id={`${baseId}-cage-move`}
                       value={targetCageLocation}
                       onChange={(e) => setTargetCageLocation(e.target.value)}
-                      className="w-full min-h-[46px] px-3 py-2 rounded-xl bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs font-medium"
+                      className="w-full min-h-[46px] px-3 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium"
                     >
                       <option value="">Unassigned (No Cage)</option>
                       {sortedCages.map((c) => {
@@ -915,16 +915,16 @@ export function BarnBenchScreen({
                   {cageCapacityWarning && (
                     <div
                       role="alert"
-                      className="bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] rounded-xl p-3 space-y-2 text-xs"
+                      className="bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] rounded-xl p-3 space-y-2 text-xs"
                     >
                       <div className="flex items-start gap-2">
                         <AlertTriangle
-                          className="w-4 h-4 text-[var(--barn-terracotta)] shrink-0 mt-0.5"
+                          className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
                           aria-hidden="true"
                         />
                         <div className="space-y-0.5">
                           <div className="font-semibold">{cageCapacityWarning.headline}</div>
-                          <div className="text-[11px] text-[var(--barn-muted)]">
+                          <div className="text-[11px] text-[var(--workspace-muted)]">
                             {cageCapacityWarning.detail}
                           </div>
                         </div>
@@ -935,7 +935,7 @@ export function BarnBenchScreen({
                             type="checkbox"
                             checked={confirmOverCapacity}
                             onChange={(e) => setConfirmOverCapacity(e.target.checked)}
-                            className="w-4 h-4 accent-[var(--barn-terracotta)] rounded"
+                            className="w-4 h-4 accent-[var(--workspace-terracotta)] rounded"
                           />
                           <span>Confirm moving over configured cage capacity</span>
                         </label>
@@ -951,7 +951,7 @@ export function BarnBenchScreen({
                 <button
                   type="button"
                   onClick={() => setFocusMode('all')}
-                  className="text-[11px] underline text-[var(--barn-muted)] hover:text-[var(--barn-ink)]"
+                  className="text-[11px] underline text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
                 >
                   Show all 4 entry fields for this animal
                 </button>
@@ -962,7 +962,7 @@ export function BarnBenchScreen({
             <div>
               <label
                 htmlFor={`${baseId}-notes`}
-                className="block text-[11px] font-medium text-[var(--barn-muted)] mb-1"
+                className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
               >
                 Quick Bench Note (optional — attaches to logged entries or saves as a Journal Note)
               </label>
@@ -972,18 +972,18 @@ export function BarnBenchScreen({
                 value={notesInput}
                 onChange={(e) => setNotesInput(e.target.value)}
                 placeholder="e.g. Slight molt on rump, trimmed dewclaws, clean hocks..."
-                className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs"
+                className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
               />
             </div>
 
             {/* Tap-Friendly Sequential Action Footer */}
-            <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-[var(--barn-border)]">
+            <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-[var(--workspace-border)]">
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   disabled={queue.length <= 1 || submitLock.isSubmitting}
                   onClick={handleStepPrev}
-                  className="min-h-[46px] px-3.5 py-2 rounded-xl border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-40"
+                  className="min-h-[46px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-40"
                 >
                   <ChevronLeft className="w-4 h-4" aria-hidden="true" />
                   <span>Prev</span>
@@ -992,7 +992,7 @@ export function BarnBenchScreen({
                   type="button"
                   disabled={queue.length <= 1 || submitLock.isSubmitting}
                   onClick={handleSkipNext}
-                  className="min-h-[46px] px-3.5 py-2 rounded-xl border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-40"
+                  className="min-h-[46px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-40"
                 >
                   <span>Skip</span>
                   <SkipForward className="w-4 h-4" aria-hidden="true" />
@@ -1005,7 +1005,7 @@ export function BarnBenchScreen({
                     type="button"
                     disabled={!hasDraftChanges || needsCapacityConfirm || submitLock.isSubmitting}
                     onClick={() => void handleCommit(false)}
-                    className="min-h-[46px] px-4 py-2 rounded-xl border border-[var(--barn-border)] hover:bg-[var(--barn-subtle)] text-xs font-semibold disabled:opacity-40"
+                    className="min-h-[46px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold disabled:opacity-40"
                   >
                     Save &amp; Stay
                   </button>
@@ -1015,7 +1015,7 @@ export function BarnBenchScreen({
                   type="submit"
                   disabled={!hasDraftChanges || needsCapacityConfirm || submitLock.isSubmitting}
                   aria-busy={submitLock.isSubmitting}
-                  className="min-h-[48px] px-5 py-2.5 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-sm font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-45"
+                  className="min-h-[48px] px-5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-sm font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-45"
                 >
                   {submitLock.isSubmitting ? (
                     <>
@@ -1042,17 +1042,17 @@ export function BarnBenchScreen({
 
       {/* Clickable Walkthrough Queue */}
       {queue.length > 0 && (
-        <section className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-4 sm:p-5 space-y-3">
+        <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-display text-base font-semibold">
               Cage Walkthrough Queue ({queue.length})
             </h2>
-            <span className="text-[11px] text-[var(--barn-muted)]">
+            <span className="text-[11px] text-[var(--workspace-muted)]">
               Tap any row to jump directly to that cage
             </span>
           </div>
 
-          <div className="divide-y divide-[var(--barn-border)] border border-[var(--barn-border)] rounded-xl overflow-hidden bg-[var(--barn-canvas)]">
+          <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl overflow-hidden bg-[var(--workspace-canvas)]">
             {queue.map((row, idx) => {
               const isSelected = activeAnimal?.id === row.animal.id;
               const sessionSummaries = loggedSessionMap[row.animal.id];
@@ -1065,16 +1065,16 @@ export function BarnBenchScreen({
                   aria-current={isSelected ? 'true' : undefined}
                   className={`w-full text-left px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 transition-colors ${
                     isSelected
-                      ? 'bg-[var(--barn-sage-tint)] border-l-4 border-l-[var(--barn-sage)]'
-                      : 'hover:bg-[var(--barn-subtle)]'
+                      ? 'bg-[var(--workspace-sage-tint)] border-l-4 border-l-[var(--workspace-sage)]'
+                      : 'hover:bg-[var(--workspace-subtle)]'
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span
                       className={`w-6 h-6 rounded-lg text-[11px] font-mono font-bold inline-flex items-center justify-center shrink-0 ${
                         isLogged
-                          ? 'bg-[var(--barn-sage)] text-[var(--barn-on-sage)]'
-                          : 'bg-[var(--barn-surface)] border border-[var(--barn-border)] text-[var(--barn-muted)]'
+                          ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
+                          : 'bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[var(--workspace-muted)]'
                       }`}
                     >
                       {isLogged ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : idx + 1}
@@ -1082,17 +1082,17 @@ export function BarnBenchScreen({
 
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="font-mono text-xs font-bold text-[var(--barn-sage)]">
+                        <span className="font-mono text-xs font-bold text-[var(--workspace-sage)]">
                           {row.hasAssignedCage ? row.cageLabel : 'Unassigned'}
                         </span>
                         <span className="text-xs font-semibold truncate">{row.animal.name}</span>
                         {row.animal.tattoo && (
-                          <span className="text-[11px] font-mono text-[var(--barn-muted)]">
+                          <span className="text-[11px] font-mono text-[var(--workspace-muted)]">
                             ({row.animal.tattoo})
                           </span>
                         )}
                       </div>
-                      <div className="text-[11px] text-[var(--barn-muted)]">
+                      <div className="text-[11px] text-[var(--workspace-muted)]">
                         {row.sectionLabel} · {formatSexForSpecies(row.animal.sex, speciesProfile)} ·{' '}
                         {formatWeight(row.animal.weightGrams, weightUnit)}
                         {row.latestBcs > 0 ? ` · BCS ${row.latestBcs}` : ''}
@@ -1102,11 +1102,11 @@ export function BarnBenchScreen({
 
                   <div className="flex items-center gap-2 text-[11px]">
                     {isLogged ? (
-                      <span className="px-2 py-0.5 rounded-md bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)]/40 text-[var(--barn-sage)] font-semibold">
+                      <span className="px-2 py-0.5 rounded-md bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/40 text-[var(--workspace-sage)] font-semibold">
                         {sessionSummaries.join(' · ')}
                       </span>
                     ) : (
-                      <span className="text-[var(--barn-muted)]">Pending</span>
+                      <span className="text-[var(--workspace-muted)]">Pending</span>
                     )}
                   </div>
                 </button>

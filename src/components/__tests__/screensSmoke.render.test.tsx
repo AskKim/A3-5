@@ -110,7 +110,7 @@ describe('HerdScreen', () => {
         onRestoreArchivedHerdBundle={vi.fn(async () => undefined)}
         onDownloadArchivedHerdBundle={vi.fn(async () => undefined)}
         onDeleteArchivedHerdBundle={vi.fn(async () => undefined)}
-        onOpenBarnBench={vi.fn()}
+        onOpenBench={vi.fn()}
         onCompareGrowthForAnimals={vi.fn()}
         onUpdateSettings={vi.fn()}
         onSaveWoolHarvest={vi.fn()}

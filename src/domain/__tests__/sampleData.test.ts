@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   evaluateSpeciesArrivingBabiesAlert,
   evaluateSpeciesDueTasksAlert,
-} from '../barnAlerts';
+} from '../alerts';
 import { inferHiddenAlleles } from '../geneticsEngine';
 import { isAnimalArchived, PREDEFINED_SPECIES_PRESETS, todayDateIso } from '../models';
 import { buildPedigreeSlots, buildSpeciesHerdMap, calculateAnimalCoi } from '../pedigreeCalculator';

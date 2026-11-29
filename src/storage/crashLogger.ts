@@ -36,6 +36,7 @@ import {
   notifyBackgroundTransition,
   notifyPageHide,
 } from './backgroundFreezeCoordinator';
+import { resolveMigratedIndexedDbName } from './indexedDbMigration';
 import {
   getSafeIndexedDb,
   getSafeLocalStorage,
@@ -60,7 +61,9 @@ export type {
 /** Support address shown in diagnostics; empty until configured. */
 export const DEFAULT_SUPPORT_EMAIL = '';
 
-const LOG_IDB_NAME = 'community_pedigree_diagnostics_v1';
+const LOG_IDB_NAME = 'pedigree_diagnostics_v1';
+/** Pre-rename database name; copied into `LOG_IDB_NAME` on first use and kept for one release. */
+const LEGACY_LOG_IDB_NAME = 'community_pedigree_diagnostics_v1';
 const LOG_STORE_NAME = 'diagnostic_logs';
 const CONFIG_STORAGE_KEY = 'pedigree_diagnostic_config_v1';
 const RING_STORAGE_KEY = 'pedigree_crash_ring_v1';
@@ -585,7 +588,28 @@ function writeRingBufferSync(entry: DiagnosticLogEntry): void {
   }
 }
 
+let logsIdbNamePromise: Promise<string> | null = null;
+
+function resolveLogsIdbName(): Promise<string> {
+  logsIdbNamePromise ??= resolveMigratedIndexedDbName({
+    legacyName: LEGACY_LOG_IDB_NAME,
+    canonicalName: LOG_IDB_NAME,
+    onLog: (event) =>
+      logDiagnosticEvent({
+        level: event.level,
+        category: 'storage',
+        message: event.message,
+        error: event.error,
+      }),
+  });
+  return logsIdbNamePromise;
+}
+
 function openLogsIdb(): Promise<IDBDatabase> {
+  return resolveLogsIdbName().then((dbName) => openLogsIdbNamed(dbName));
+}
+
+function openLogsIdbNamed(dbName: string): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const idb = getSafeIndexedDb();
     if (!idb) {
@@ -600,7 +624,7 @@ function openLogsIdb(): Promise<IDBDatabase> {
     }, 6000);
 
     try {
-      const req = idb.open(LOG_IDB_NAME, 1);
+      const req = idb.open(dbName, 1);
       req.onupgradeneeded = () => {
         try {
           const db = req.result;
@@ -610,7 +634,7 @@ function openLogsIdb(): Promise<IDBDatabase> {
           }
         } catch (upgradeErr) {
           triggerIndexedDbOpfsDump(
-            LOG_IDB_NAME,
+            dbName,
             'Diagnostics IndexedDB schema upgrade failed'
           );
           if (!settled) {
@@ -642,7 +666,7 @@ function openLogsIdb(): Promise<IDBDatabase> {
       req.onerror = () => {
         const err = req.error;
         if (err && (err.name === 'VersionError' || /version/i.test(String(err.message || '')))) {
-          triggerIndexedDbOpfsDump(LOG_IDB_NAME, 'Diagnostics IndexedDB VersionError');
+          triggerIndexedDbOpfsDump(dbName, 'Diagnostics IndexedDB VersionError');
         }
         if (settled) return;
         settled = true;

@@ -350,7 +350,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
     category: 'stability-pwa',
     source: 'session',
     summary:
-      'Bounds collapsed 4–6 generation pedigree chart DOM to Gen 0–3 (15 slots max) via lazy per-branch Gen 4+ expansion (`buildPedigreeBranchViewport`) while preserving full-depth `.HTM`/Barn Binder printouts; decouples PWA updates from raw `navigator.onLine` using `auto`/`notify`/`pinned` policy governance, a Manual App Offline toggle, and a timed `AbortController` captive-portal connectivity probe; and serves uncached `version.json`/`status.json` manifests with pre-upgrade SHA-256 backup verification and Safe-Harbor reset gates.',
+      'Bounds collapsed 4–6 generation pedigree chart DOM to Gen 0–3 (15 slots max) via lazy per-branch Gen 4+ expansion (`buildPedigreeBranchViewport`) while preserving full-depth `.HTM`/Binder printouts; decouples PWA updates from raw `navigator.onLine` using `auto`/`notify`/`pinned` policy governance, a Manual App Offline toggle, and a timed `AbortController` captive-portal connectivity probe; and serves uncached `version.json`/`status.json` manifests with pre-upgrade SHA-256 backup verification and Safe-Harbor reset gates.',
     userIntent:
       'Keep pedigree SVG/DOM light on mobile devices, prevent unwanted or revoked app-shell reloads during active barn sessions, separate app offline holding from device Airplane Mode, and require verified backups on multi-version schema jumps.',
     files: [
@@ -526,8 +526,8 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
     userIntent:
       'Surface active care-log withdrawal periods on Herd cards and Home alerts and trigger soft confirmation warnings before marking an animal under active withdrawal for sale, meat/cull processing, or show exhibition.',
     files: [
-      'src/domain/barnAlerts.ts',
-      'src/domain/__tests__/barnAlerts.test.ts',
+      'src/domain/alerts.ts',
+      'src/domain/__tests__/alerts.test.ts',
       'src/components/HomeSpeciesScreen.tsx',
       'src/components/HerdScreen.tsx',
       'src/components/AnimalEditorModal.tsx',
@@ -536,7 +536,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
     ],
     invariants: [
       {
-        filePath: 'src/domain/barnAlerts.ts',
+        filePath: 'src/domain/alerts.ts',
         requiredSubstrings: [
           'buildWithdrawalByAnimalMap',
           'evaluateSpeciesActiveWithdrawalsAlert',
@@ -569,7 +569,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
       },
     ],
     restorePlaybook: [
-      'Keep pure withdrawal functions (`buildWithdrawalByAnimalMap`, `evaluateAnimalActiveWithdrawal`, `evaluateSpeciesActiveWithdrawalsAlert`, `evaluateWithdrawalDispositionWarning`, `evaluateShowWithdrawalConflicts`) in `src/domain/barnAlerts.ts`.',
+      'Keep pure withdrawal functions (`buildWithdrawalByAnimalMap`, `evaluateAnimalActiveWithdrawal`, `evaluateSpeciesActiveWithdrawalsAlert`, `evaluateWithdrawalDispositionWarning`, `evaluateShowWithdrawalConflicts`) in `src/domain/alerts.ts`.',
       'Keep session-scoped `dismissedWithdrawalSpecies` in `src/App.tsx` wired to `HomeSpeciesScreen.tsx` and `HerdScreen.tsx`.',
       'Keep Herd withdrawal filter/sort/countdown badges in `HerdScreen.tsx` passing `animalCareLogs` into `AnimalEditorModal.tsx`, and keep show-date overlap checks in `SpeciesDashboardScreen.tsx`.',
     ],
@@ -737,13 +737,13 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
     category: 'species-ux',
     source: 'session',
     summary:
-      'Compares active, junior, and unarchived/non-offloaded retired occupants per species against `CageLocation.capacity` via pure single-pass evaluators (`evaluateCageOccupancy`, `evaluateSpeciesCagesOccupancy`, `evaluateCageAssignmentCapacityWarning`), surfaces over-capacity welfare alerts on `HomeSpeciesScreen` and `SpeciesDashboardScreen` and in printed Barn Binder housing tables (`barnBinder.ts`), adds inline cage capacity/section editing and 1-click quick occupant assignment/unassignment (`assignAnimalToCage`) on Cages & Pens cards, and displays soft confirmation warnings in both Quick Assign and `AnimalEditorModal` before exceeding capacity.',
+      'Compares active, junior, and unarchived/non-offloaded retired occupants per species against `CageLocation.capacity` via pure single-pass evaluators (`evaluateCageOccupancy`, `evaluateSpeciesCagesOccupancy`, `evaluateCageAssignmentCapacityWarning`), surfaces over-capacity welfare alerts on `HomeSpeciesScreen` and `SpeciesDashboardScreen` and in printed Binder housing tables (`binder.ts`), adds inline cage capacity/section editing and 1-click quick occupant assignment/unassignment (`assignAnimalToCage`) on Cages & Pens cards, and displays soft confirmation warnings in both Quick Assign and `AnimalEditorModal` before exceeding capacity.',
     userIntent:
       'Compare current animal occupants against CageLocation.capacity (e.g., 3/2 over capacity), allow one-click occupant assignment from housing cards, and warn before exceeding capacity.',
     files: [
-      'src/domain/barnAlerts.ts',
-      'src/domain/barnBinder.ts',
-      'src/domain/__tests__/barnAlerts.test.ts',
+      'src/domain/alerts.ts',
+      'src/domain/binder.ts',
+      'src/domain/__tests__/alerts.test.ts',
       'src/hooks/useBarnStore.ts',
       'src/App.tsx',
       'src/components/SpeciesDashboardScreen.tsx',
@@ -752,7 +752,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
     ],
     invariants: [
       {
-        filePath: 'src/domain/barnAlerts.ts',
+        filePath: 'src/domain/alerts.ts',
         requiredSubstrings: [
           'isCageOccupyingAnimal',
           'evaluateCageOccupancy',
@@ -786,14 +786,14 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
         requiredSubstrings: ['evaluateSpeciesCagesOccupancy', 'shouldShowOverCapacityAlert'],
       },
       {
-        filePath: 'src/domain/barnBinder.ts',
+        filePath: 'src/domain/binder.ts',
         requiredSubstrings: ['(over capacity)'],
       },
     ],
     restorePlaybook: [
-      'Keep pure cage occupancy & assignment warning evaluators in `src/domain/barnAlerts.ts` and tests in `src/domain/__tests__/barnAlerts.test.ts`.',
+      'Keep pure cage occupancy & assignment warning evaluators in `src/domain/alerts.ts` and tests in `src/domain/__tests__/alerts.test.ts`.',
       'Keep `assignAnimalToCage` in `src/hooks/useBarnStore.ts` passed to `<SpeciesDashboardScreen onAssignAnimalToCage={store.assignAnimalToCage} />` in `src/App.tsx`.',
-      'Keep live ratio displays, over-capacity alerts, quick assign/unassign, and soft capacity confirmations in `SpeciesDashboardScreen.tsx`, `AnimalEditorModal.tsx`, `HomeSpeciesScreen.tsx`, and `barnBinder.ts`.',
+      'Keep live ratio displays, over-capacity alerts, quick assign/unassign, and soft capacity confirmations in `SpeciesDashboardScreen.tsx`, `AnimalEditorModal.tsx`, `HomeSpeciesScreen.tsx`, and `binder.ts`.',
     ],
   },
   {
@@ -887,7 +887,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
     userIntent:
       'Consolidate all backup, native restore, multi-worker sync, external importer, and non-native exporter tools into a clean 3-section Import/Export Hub page integrated into navigation and Settings.',
     summary:
-      'Adds a pure TypeScript extensible non-native exporter registry (`exporterTypes.ts`, `registry.ts`) supporting `.CSV`, Evans `.HTM`, Printable Barn Binder `.HTM`, Normalized Report DTO `.JSON`, and `.ICS` calendar tasks plus future external schema slots; introduces `ImportExportHubScreen` structured cleanly into System Backup, Imports (Native System Imports first followed by External Format Importers), and Exporters; wires `' +
+      'Adds a pure TypeScript extensible non-native exporter registry (`exporterTypes.ts`, `registry.ts`) supporting `.CSV`, Evans `.HTM`, Printable Binder `.HTM`, Normalized Report DTO `.JSON`, and `.ICS` calendar tasks plus future external schema slots; introduces `ImportExportHubScreen` structured cleanly into System Backup, Imports (Native System Imports first followed by External Format Importers), and Exporters; wires `' +
       "'importExport'" +
       '` into `useBarnStore.ts`, `App.tsx` (desktop/mobile nav + `I` shortcut + backup banner routing), `SpeciesDashboardScreen.tsx`, `HomeSpeciesScreen.tsx`, and `SettingsAndSyncScreen.tsx`.',
     files: [
@@ -1125,25 +1125,25 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
     userIntent:
       'Let breeders walk down a cage row logging weights, body condition scores, nail trims, or cage moves rapidly with auto-advance and minimal modal switching.',
     files: [
-      'src/domain/barnBench.ts',
-      'src/domain/__tests__/barnBench.test.ts',
+      'src/domain/bench.ts',
+      'src/domain/__tests__/bench.test.ts',
       'src/storage/storageAdapter.ts',
       'src/storage/webSqliteAdapter.ts',
       'src/hooks/useBarnStore.ts',
-      'src/components/BarnBenchScreen.tsx',
+      'src/components/BenchScreen.tsx',
       'src/components/SpeciesDashboardScreen.tsx',
       'src/components/HerdScreen.tsx',
       'src/App.tsx',
     ],
     invariants: [
       {
-        filePath: 'src/domain/barnBench.ts',
+        filePath: 'src/domain/bench.ts',
         requiredSubstrings: [
           'extractSpeciesCageSections',
-          'buildBarnBenchQueue',
-          'buildBarnBenchCommitPlan',
-          'findNextBarnBenchIndex',
-          'BARN_BENCH_BCS_PRESETS',
+          'buildBenchQueue',
+          'buildBenchCommitPlan',
+          'findNextBenchIndex',
+          'BENCH_BCS_PRESETS',
         ],
       },
       {
@@ -1152,26 +1152,26 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
       },
       {
         filePath: 'src/hooks/useBarnStore.ts',
-        requiredSubstrings: ["| 'bench'", 'commitBarnBenchEntry', 'buildBarnBenchCommitPlan'],
+        requiredSubstrings: ["| 'bench'", 'commitBenchEntry', 'buildBenchCommitPlan'],
       },
       {
-        filePath: 'src/components/BarnBenchScreen.tsx',
+        filePath: 'src/components/BenchScreen.tsx',
         requiredSubstrings: [
-          'BarnBenchScreen',
+          'BenchScreen',
           'evaluateCageAssignmentCapacityWarning',
           'useAsyncSubmitLock',
-          'findNextBarnBenchIndex',
+          'findNextBenchIndex',
         ],
       },
       {
         filePath: 'src/App.tsx',
-        requiredSubstrings: ['BarnBenchScreen', "route === 'bench'", "k: { route: 'bench'"],
+        requiredSubstrings: ['BenchScreen', "route === 'bench'", "k: { route: 'bench'"],
       },
     ],
     restorePlaybook: [
-      'Restore `src/domain/barnBench.ts` and `src/domain/__tests__/barnBench.test.ts`.',
-      'Keep `saveCareLogsBatch` on `StorageAdapter` and `WebSqliteAdapter` and `commitBarnBenchEntry` + `bench` route in `src/hooks/useBarnStore.ts`.',
-      'Keep lazy `BarnBenchScreen` mounted in `src/App.tsx` with `K` shortcut and launchers in `SpeciesDashboardScreen.tsx` and `HerdScreen.tsx`.',
+      'Restore `src/domain/bench.ts` and `src/domain/__tests__/bench.test.ts`.',
+      'Keep `saveCareLogsBatch` on `StorageAdapter` and `WebSqliteAdapter` and `commitBenchEntry` + `bench` route in `src/hooks/useBarnStore.ts`.',
+      'Keep lazy `BenchScreen` mounted in `src/App.tsx` with `K` shortcut and launchers in `SpeciesDashboardScreen.tsx` and `HerdScreen.tsx`.',
     ],
   },
 ];

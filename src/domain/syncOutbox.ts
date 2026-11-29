@@ -23,7 +23,7 @@ import {
   AnimalPhoto,
   AnimalReservation,
   BarnDatabaseSnapshot,
-  BarnJournalEntry,
+  JournalEntry,
   BarnSettings,
   BarnTask,
   BreedingRecord,
@@ -88,7 +88,7 @@ export interface SyncConflictEntry {
 
 /** Delta file exchanged between devices. */
 export interface DeltaExportFile {
-  format: 'community-pedigree-delta-v1';
+  format: 'pedigree-delta-v1';
   device_id: string;
   exported_at: string;
   operations: SyncOperation[];
@@ -456,7 +456,7 @@ export function mergeDeltaOperations(
   const animalReservations = getCollectionMap<AnimalReservation>(localSnapshot.animalReservations ?? []);
   const woolHarvests = getCollectionMap<WoolHarvest>(localSnapshot.woolHarvests ?? []);
   const mileageLogs = getCollectionMap<MileageLog>(localSnapshot.mileageLogs ?? []);
-  const journalEntries = getCollectionMap<BarnJournalEntry>(localSnapshot.journalEntries ?? []);
+  const journalEntries = getCollectionMap<JournalEntry>(localSnapshot.journalEntries ?? []);
   const judgeClubs = getCollectionMap<JudgeClubContact>(localSnapshot.judgeClubs ?? []);
   const judgeAssignments = getCollectionMap<JudgeAssignment>(localSnapshot.judgeAssignments ?? []);
   const judgeExpenses = getCollectionMap<JudgeExpense>(localSnapshot.judgeExpenses ?? []);

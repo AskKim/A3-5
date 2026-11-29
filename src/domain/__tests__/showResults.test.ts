@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { generateSpeciesBarnBinderHtml } from '../barnBinder';
+import { generateSpeciesBinderHtml } from '../binder';
 import { ShowEvent } from '../models';
 import { buildPedigreePdfBytes } from '../pdfExporter';
 import { generateSpeciesReport } from '../reportGenerators';
@@ -16,7 +16,7 @@ import {
 import { migrateAnimalsToSpecies } from '../speciesMigration';
 import {
   exportBarnBackupJson,
-  generateEvansHtmPedigree,
+  generateEvansPedigreeHtml,
   parseBarnBackupJson,
 } from '../syncAndExports';
 import { makeAnimal, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from './testFixtures';
@@ -232,7 +232,7 @@ describe('showResults — structured placements, awards, GC progress & E-Leg vau
     expect(sireSummary.gcProgress.shortLabel).toBe('GC #GC-4421');
   });
 
-  it('feeds show results into Evans .HTM, Shareable Card, Offline PDF, Barn Binder, and Male/Female reports', () => {
+  it('feeds show results into Evans .HTM, Shareable Card, Offline PDF, Binder, and Male/Female reports', () => {
     const sire = makeAnimal('sire-1', {
       name: 'Apollo',
       tattoo: 'AP1',
@@ -325,7 +325,7 @@ describe('showResults — structured placements, awards, GC progress & E-Leg vau
     });
 
     // 1. Evans .HTM Pedigree
-    const evansHtml = generateEvansHtmPedigree(kit, [sire, doe, kit], profiles, settings, 3, undefined, {
+    const evansHtml = generateEvansPedigreeHtml(kit, [sire, doe, kit], profiles, settings, 3, undefined, {
       shows: [show],
       careLogs: [],
     });
@@ -355,8 +355,8 @@ describe('showResults — structured placements, awards, GC progress & E-Leg vau
     expect(pdfAscii.startsWith('%PDF-1.4')).toBe(true);
     expect(pdfAscii).toContain('RIS');
 
-    // 4. Barn Binder (with photos enabled so E-Leg vault thumbnail renders)
-    const binderHtml = generateSpeciesBarnBinderHtml(snap, 'Rabbit', { includePhotos: true });
+    // 4. Binder (with photos enabled so E-Leg vault thumbnail renders)
+    const binderHtml = generateSpeciesBinderHtml(snap, 'Rabbit', { includePhotos: true });
     expect(binderHtml).toContain('Heartland Nationals');
     expect(binderHtml).toContain('E-7712');
     expect(binderHtml).toContain('BOS E-Leg Certificate');

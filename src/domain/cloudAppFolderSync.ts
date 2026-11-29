@@ -73,7 +73,7 @@ export const CLOUD_SYNC_PROVIDER_DESCRIPTORS: Record<
     folderName: 'special/approot',
     scope: 'Files.ReadWrite.AppFolder',
     shortNote:
-      'Stores deltas and rolling snapshots only inside your isolated Apps/Community Pedigree folder on OneDrive.',
+      'Stores deltas and rolling snapshots only inside your isolated Apps/The Free Pedigree Project folder on OneDrive.',
   },
 };
 
@@ -134,7 +134,7 @@ export interface CloudRemoteFileEntry {
 }
 
 export interface CloudDeltaChunkBundle {
-  format: 'community-pedigree-cloud-delta-chunk-v1';
+  format: 'pedigree-cloud-delta-chunk-v1';
   deviceId: string;
   chunkIndex: number;
   totalChunks: number;
@@ -159,7 +159,7 @@ export interface CloudSyncChunkPlan {
 }
 
 export interface CloudRollingBackupEnvelope {
-  format: 'community-pedigree-cloud-rolling-backup-v1';
+  format: 'pedigree-cloud-rolling-backup-v1';
   createdAtIso: string;
   deviceId: string;
   barnName: string;
@@ -731,7 +731,7 @@ export function planIncrementalCloudDeltaChunks(params: {
       chunkIndex: chunkNumber,
     });
     const bundle: CloudDeltaChunkBundle = {
-      format: 'community-pedigree-cloud-delta-chunk-v1',
+      format: 'pedigree-cloud-delta-chunk-v1',
       deviceId: params.deviceId,
       chunkIndex: chunkNumber,
       totalChunks,
@@ -773,10 +773,10 @@ export function buildCloudRollingBackupEnvelope(params: {
     animalPhotos: sanitizedPhotos,
   };
   return {
-    format: 'community-pedigree-cloud-rolling-backup-v1',
+    format: 'pedigree-cloud-rolling-backup-v1',
     createdAtIso,
     deviceId: params.deviceId,
-    barnName: compactSnapshot.settings.barnName || 'Community Pedigree Barn',
+    barnName: compactSnapshot.settings.barnName || 'The Free Pedigree Project Barn',
     animalCount: compactSnapshot.animals.length,
     speciesCount: compactSnapshot.speciesProfiles.length,
     photoMetadataCount: sanitizedPhotos.length,

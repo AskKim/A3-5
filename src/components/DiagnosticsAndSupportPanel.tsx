@@ -552,7 +552,7 @@ export function DiagnosticsAndSupportPanel({
   return (
     <section
       id={showLogsSections ? 'crash-diagnostics' : 'maintenance-repair'}
-      className="bg-[var(--barn-surface)] border border-[var(--barn-border)] rounded-2xl p-5 sm:p-6 space-y-5"
+      className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 sm:p-6 space-y-5"
     >
       {collapsible ? (
         <button
@@ -563,25 +563,25 @@ export function DiagnosticsAndSupportPanel({
         >
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="font-display text-lg font-semibold text-[var(--barn-ink)]">
+              <h2 className="font-display text-lg font-semibold text-[var(--workspace-ink)]">
                 {showLogsSections
                   ? 'Diagnostic & Crash Logs · Support Bundle'
                   : 'Database Health, Photo Pruner & Cache Recovery'}
               </h2>
-              <span className="font-mono text-[11px] text-[var(--barn-muted)]">
+              <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
                 {showLogsSections
                   ? `${entries.length} logs · ${errorEntriesCountForHeader} errors`
                   : `${(snapshot.animalPhotos ?? []).length} photos · DB health · Cache recovery`}
               </span>
             </div>
-            <p className="text-xs text-[var(--barn-muted)] mt-0.5">
+            <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
               {showLogsSections
                 ? `Captures runtime crashes, unhandled promises, and memory pressure for ${config.retentionDays} days.`
                 : 'Audit photo byte usage, scan structural integrity, reset connections, or purge stale browser caches safely.'}
             </p>
           </div>
-          <span className="inline-flex items-center gap-1.5 shrink-0 text-xs font-semibold text-[var(--barn-muted)] group-hover:text-[var(--barn-ink)] pt-0.5">
-            <Bug className="w-4 h-4 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1.5 shrink-0 text-xs font-semibold text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] pt-0.5">
+            <Bug className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
             {isSectionExpanded ? (
               <ChevronUp className="w-4 h-4 shrink-0" aria-hidden="true" />
             ) : (
@@ -592,18 +592,18 @@ export function DiagnosticsAndSupportPanel({
       ) : (
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="font-display text-lg font-semibold text-[var(--barn-ink)]">
+            <h2 className="font-display text-lg font-semibold text-[var(--workspace-ink)]">
               {showLogsSections
                 ? 'Diagnostic & Crash Logs · Support Bundle'
                 : 'Database Health, Photo Pruner & Cache Recovery'}
             </h2>
-            <p className="text-xs text-[var(--barn-muted)] mt-0.5">
+            <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
               {showLogsSections
                 ? `Captures runtime crashes, unhandled promises, and memory pressure for ${config.retentionDays} days.`
                 : 'Audit photo byte usage, scan structural integrity, reset connections, or purge stale browser caches safely.'}
             </p>
           </div>
-          <Bug className="w-5 h-5 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+          <Bug className="w-5 h-5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
         </div>
       )}
 
@@ -613,32 +613,32 @@ export function DiagnosticsAndSupportPanel({
             <>
           {/* Live Metrics & Retention Controls */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-        <div className="p-2.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
-          <div className="text-[11px] text-[var(--barn-muted)]">Stored Logs</div>
+        <div className="p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+          <div className="text-[11px] text-[var(--workspace-muted)]">Stored Logs</div>
           <div className="font-mono font-semibold tabular-nums mt-0.5">{entries.length}</div>
         </div>
-        <div className="p-2.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
-          <div className="text-[11px] text-[var(--barn-muted)]">Errors / Crashes</div>
+        <div className="p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+          <div className="text-[11px] text-[var(--workspace-muted)]">Errors / Crashes</div>
           <div
             className={`font-mono font-semibold tabular-nums mt-0.5 ${
-              errorEntriesCount > 0 ? 'text-[var(--barn-danger)]' : ''
+              errorEntriesCount > 0 ? 'text-[var(--workspace-danger)]' : ''
             }`}
           >
             {errorEntriesCount}
           </div>
         </div>
-        <div className="p-2.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
-          <div className="text-[11px] text-[var(--barn-muted)]">Memory Alerts</div>
+        <div className="p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+          <div className="text-[11px] text-[var(--workspace-muted)]">Memory Alerts</div>
           <div
             className={`font-mono font-semibold tabular-nums mt-0.5 ${
-              (summary?.memoryWarningCount || 0) > 0 ? 'text-[var(--barn-terracotta)]' : ''
+              (summary?.memoryWarningCount || 0) > 0 ? 'text-[var(--workspace-terracotta)]' : ''
             }`}
           >
             {summary?.memoryWarningCount ?? 0}
           </div>
         </div>
-        <div className="p-2.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)]">
-          <div className="text-[11px] text-[var(--barn-muted)]">JS Heap RAM</div>
+        <div className="p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+          <div className="text-[11px] text-[var(--workspace-muted)]">JS Heap RAM</div>
           <div className="font-mono font-semibold tabular-nums mt-0.5 truncate">
             {currentHeapUsed !== null && currentHeapUsed !== undefined
               ? `${formatByteSizePure(currentHeapUsed)}${
@@ -649,7 +649,7 @@ export function DiagnosticsAndSupportPanel({
               : 'OS Managed'}
           </div>
           {currentHeapLimit !== null && currentHeapLimit !== undefined && (
-            <div className="text-[10px] font-mono text-[var(--barn-muted)] truncate">
+            <div className="text-[10px] font-mono text-[var(--workspace-muted)] truncate">
               Limit: {formatByteSizePure(currentHeapLimit)}
             </div>
           )}
@@ -658,18 +658,18 @@ export function DiagnosticsAndSupportPanel({
 
       {/* Honest Storage Persistence & Native Container Isolation Truth Card */}
       {resolvedStorageStatus && (
-        <div className="p-3.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] text-xs space-y-1.5">
+        <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs space-y-1.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-semibold text-[var(--barn-ink)]">
+            <span className="font-semibold text-[var(--workspace-ink)]">
               Storage Persistence &amp; Container Status
             </span>
-            <span className="font-mono text-[11px] text-[var(--barn-muted)]">
+            <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
               navigator.storage.persisted() = {String(resolvedStorageStatus.persisted)}
             </span>
           </div>
 
           {resolvedStorageStatus.isNativeWrapper ? (
-            <div className="space-y-1 text-[11px] text-[var(--barn-muted)]">
+            <div className="space-y-1 text-[11px] text-[var(--workspace-muted)]">
               <p>
                 Running inside native wrapper container ({platformBridge.shellType}). Browser{' '}
                 <span className="font-mono">navigator.storage.persisted()</span> honestly reports{' '}
@@ -677,7 +677,7 @@ export function DiagnosticsAndSupportPanel({
                 data stays isolated inside the app&apos;s private sandbox.
               </p>
               {resolvedStorageStatus.nativeContainerInfo ? (
-                <div className="space-y-0.5 font-mono text-[11px] text-[var(--barn-ink)]">
+                <div className="space-y-0.5 font-mono text-[11px] text-[var(--workspace-ink)]">
                   <div>
                     WebView:{' '}
                     {resolvedStorageStatus.nativeContainerInfo.webViewPackage || 'System WebView'}{' '}
@@ -687,7 +687,7 @@ export function DiagnosticsAndSupportPanel({
                     (typeof resolvedStorageStatus.nativeContainerInfo.webViewMajorVersion ===
                       'number' &&
                       resolvedStorageStatus.nativeContainerInfo.webViewMajorVersion < 109)) && (
-                    <div className="font-sans text-[11px] text-[var(--barn-terracotta)] font-medium">
+                    <div className="font-sans text-[11px] text-[var(--workspace-terracotta)] font-medium">
                       WebView &lt;109 detected: OPFS is unavailable in this WebView; using
                       IndexedDB/SQLite fallback safely.
                     </div>
@@ -714,7 +714,7 @@ export function DiagnosticsAndSupportPanel({
               )}
             </div>
           ) : (
-            <p className="text-[11px] text-[var(--barn-muted)]">
+            <p className="text-[11px] text-[var(--workspace-muted)]">
               Standard browser session · persistent lock:{' '}
               {resolvedStorageStatus.persisted ? 'granted' : 'best-effort'}.
             </p>
@@ -723,12 +723,12 @@ export function DiagnosticsAndSupportPanel({
       )}
 
       {platformBridge.getCapabilities().hasNativeBridge && (
-        <div className="p-3.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="space-y-0.5 min-w-0 flex-1">
-            <div className="font-semibold text-[var(--barn-ink)]">
+            <div className="font-semibold text-[var(--workspace-ink)]">
               Native Wrapper Diagnostics &amp; Vault Inspector
             </div>
-            <p id={nativeDiagDescId} className="text-[11px] text-[var(--barn-muted)]">
+            <p id={nativeDiagDescId} className="text-[11px] text-[var(--workspace-muted)]">
               Open the native Android wrapper diagnostics dialog to inspect WebView runtime info,
               storage truth metrics, native backup vault snapshots, and ring-buffer events.
             </p>
@@ -739,7 +739,7 @@ export function DiagnosticsAndSupportPanel({
             onClick={() => {
               platformBridge.openDevPanel?.();
             }}
-            className="min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold inline-flex items-center justify-center gap-1.5 shrink-0"
+            className="min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center justify-center gap-1.5 shrink-0"
           >
             <Wrench className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>Android Wrapper Diagnostics</span>
@@ -750,7 +750,7 @@ export function DiagnosticsAndSupportPanel({
       {emergencyTraceCount > 0 && (
         <div
           role="status"
-          className="p-3 rounded-xl bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] text-xs text-[var(--barn-ink)]"
+          className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs text-[var(--workspace-ink)]"
         >
           <strong>Emergency Session Trace Active ({emergencyTraceCount}):</strong> Primary browser storage
           could not accept one or more crash entries, so compact traces were preserved in{' '}
@@ -759,21 +759,21 @@ export function DiagnosticsAndSupportPanel({
       )}
 
       {/* Retention Window & Verbose Mode */}
-      <div className="p-3.5 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] space-y-3 text-xs">
+      <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3 text-xs">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <label className="flex items-center gap-2 cursor-pointer font-medium">
             <input
               type="checkbox"
               checked={config.verboseEnabled}
               onChange={(e) => handleToggleVerbose(e.target.checked)}
-              className="w-4 h-4 accent-[var(--barn-sage)]"
+              className="w-4 h-4 accent-[var(--workspace-sage)]"
             />
             <span>Verbose logging &amp; 30s memory watchdog (crashes always log)</span>
           </label>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[var(--barn-border)]">
-          <span className="text-[var(--barn-muted)]">Keep logs automatically for:</span>
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[var(--workspace-border)]">
+          <span className="text-[var(--workspace-muted)]">Keep logs automatically for:</span>
           <div className="flex items-center gap-1.5">
             {([3, 7, 14] as const).map((days) => (
               <button
@@ -783,8 +783,8 @@ export function DiagnosticsAndSupportPanel({
                 onClick={() => handleRetentionChange(days)}
                 className={`min-h-[32px] px-3 py-1 rounded-lg text-xs font-semibold border transition-colors ${
                   config.retentionDays === days
-                    ? 'bg-[var(--barn-accent-fill)] text-[var(--barn-accent-on-fill)] border-transparent'
-                    : 'bg-[var(--barn-surface)] border-[var(--barn-border)] text-[var(--barn-muted)] hover:text-[var(--barn-ink)]'
+                    ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] border-transparent'
+                    : 'bg-[var(--workspace-surface)] border-[var(--workspace-border)] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
                 }`}
               >
                 {days} Days
@@ -795,7 +795,7 @@ export function DiagnosticsAndSupportPanel({
       </div>
 
       {/* Support Export & Send Controls */}
-      <div className="p-4 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] space-y-3">
+      <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3">
         <div className="space-y-1.5 text-xs">
           <div className="font-semibold">Bug Report Bundle Options &amp; Recipient</div>
           <label className="flex items-center gap-2 cursor-pointer">
@@ -803,7 +803,7 @@ export function DiagnosticsAndSupportPanel({
               type="checkbox"
               checked={includeDataInBundle}
               onChange={(e) => setIncludeDataInBundle(e.target.checked)}
-              className="w-4 h-4 accent-[var(--barn-sage)]"
+              className="w-4 h-4 accent-[var(--workspace-sage)]"
             />
             <span>
               Include a copy of my barn data ({snapshot.animals.length} animals) so crashes can be
@@ -811,12 +811,12 @@ export function DiagnosticsAndSupportPanel({
             </span>
           </label>
           {includeDataInBundle && (
-            <label className="flex items-center gap-2 cursor-pointer pl-6 text-[var(--barn-muted)]">
+            <label className="flex items-center gap-2 cursor-pointer pl-6 text-[var(--workspace-muted)]">
               <input
                 type="checkbox"
                 checked={includePhotosInBundle}
                 onChange={(e) => setIncludePhotosInBundle(e.target.checked)}
-                className="w-4 h-4 accent-[var(--barn-sage)]"
+                className="w-4 h-4 accent-[var(--workspace-sage)]"
               />
               <span>
                 Include photos ({(snapshot.animalPhotos ?? []).length} photos ·{' '}
@@ -828,7 +828,7 @@ export function DiagnosticsAndSupportPanel({
 
         <div className="space-y-1 text-xs">
           <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-            <label htmlFor="support-recipient-email" className="text-[var(--barn-muted)] shrink-0">
+            <label htmlFor="support-recipient-email" className="text-[var(--workspace-muted)] shrink-0">
               Recipient Email:
             </label>
             <input
@@ -842,11 +842,11 @@ export function DiagnosticsAndSupportPanel({
               onChange={(e) => handleSupportEmailChange(e.target.value)}
               placeholder="Type recipient email address"
               aria-invalid={Boolean(recipientEmailError)}
-              className="flex-1 min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] font-mono text-xs"
+              className="flex-1 min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-xs"
             />
           </div>
           {recipientEmailError && (
-            <p role="alert" className="text-[11px] text-[var(--barn-danger)] font-medium">
+            <p role="alert" className="text-[11px] text-[var(--workspace-danger)] font-medium">
               {recipientEmailError}
             </p>
           )}
@@ -857,7 +857,7 @@ export function DiagnosticsAndSupportPanel({
             type="button"
             disabled={busyAction}
             onClick={() => void handleBuildBundle(true)}
-            className="min-h-[42px] px-3.5 py-2 rounded-xl bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-xs font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-50"
+            className="min-h-[42px] px-3.5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-50"
           >
             <Share2 className="w-4 h-4 shrink-0" aria-hidden="true" />
             {includeDataInBundle
@@ -869,9 +869,9 @@ export function DiagnosticsAndSupportPanel({
             type="button"
             disabled={busyAction}
             onClick={() => void handleBuildBundle(false)}
-            className="min-h-[42px] px-3.5 py-2 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-surface)] text-xs font-semibold hover:bg-[var(--barn-subtle)] inline-flex items-center justify-center gap-1.5 disabled:opacity-50"
+            className="min-h-[42px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center gap-1.5 disabled:opacity-50"
           >
-            <Archive className="w-4 h-4 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+            <Archive className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
             {includeDataInBundle
               ? 'Download Bug Report + Data (.ZIP)'
               : 'Download Bug Report (.ZIP)'}
@@ -881,7 +881,7 @@ export function DiagnosticsAndSupportPanel({
             type="button"
             disabled={busyAction}
             onClick={() => void handleDownloadLogsTxt()}
-            className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-surface)] text-xs font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center justify-center gap-1.5 disabled:opacity-50"
+            className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center gap-1.5 disabled:opacity-50"
           >
             <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             Download Error Logs (.TXT)
@@ -891,7 +891,7 @@ export function DiagnosticsAndSupportPanel({
             type="button"
             disabled={busyAction}
             onClick={() => void handleDownloadLogsJson()}
-            className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-surface)] text-xs font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center justify-center gap-1.5 disabled:opacity-50"
+            className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center gap-1.5 disabled:opacity-50"
           >
             <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             Download Error Logs (.JSON)
@@ -901,12 +901,12 @@ export function DiagnosticsAndSupportPanel({
         {quotaWarningGate && (
           <div
             role="alert"
-            className="p-3 rounded-xl bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] text-xs space-y-2"
+            className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs space-y-2"
           >
-            <div className="font-semibold text-[var(--barn-ink)]">
+            <div className="font-semibold text-[var(--workspace-ink)]">
               {quotaWarningGate.preflight.headline}
             </div>
-            <p className="text-[11px] text-[var(--barn-ink)] leading-relaxed">
+            <p className="text-[11px] text-[var(--workspace-ink)] leading-relaxed">
               {quotaWarningGate.preflight.detail}
             </p>
             <div className="flex flex-wrap items-center gap-2">
@@ -917,7 +917,7 @@ export function DiagnosticsAndSupportPanel({
                   setQuotaWarningGate(null);
                   void handleBuildBundle(share, true, true);
                 }}
-                className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--barn-terracotta)] text-white text-[11px] font-semibold"
+                className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-terracotta)] text-white text-[11px] font-semibold"
               >
                 Continue Despite Low Quota
               </button>
@@ -927,14 +927,14 @@ export function DiagnosticsAndSupportPanel({
                   setIncludePhotosInBundle(false);
                   setQuotaWarningGate(null);
                 }}
-                className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-[11px] font-semibold"
+                className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold"
               >
                 Uncheck Photos to Save Quota
               </button>
               <button
                 type="button"
                 onClick={() => setQuotaWarningGate(null)}
-                className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-[11px]"
+                className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px]"
               >
                 Cancel
               </button>
@@ -945,10 +945,10 @@ export function DiagnosticsAndSupportPanel({
         {pendingHeavyBundleAttemptShare !== null && (
           <div
             role="alert"
-            className="p-3 rounded-xl bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] text-xs space-y-2"
+            className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs space-y-2"
           >
-            <div className="font-semibold text-[var(--barn-ink)]">{heavyBundleGate.title}</div>
-            <p className="text-[11px] text-[var(--barn-ink)] leading-relaxed">
+            <div className="font-semibold text-[var(--workspace-ink)]">{heavyBundleGate.title}</div>
+            <p className="text-[11px] text-[var(--workspace-ink)] leading-relaxed">
               {heavyBundleGate.body} Unchecking photos or using Timestamped Backup (.JSON) +
               Download Error Logs (.TXT) avoids .ZIP memory spikes on older or Tier 1 devices.
             </p>
@@ -960,7 +960,7 @@ export function DiagnosticsAndSupportPanel({
                   setPendingHeavyBundleAttemptShare(null);
                   void handleBuildBundle(share, true);
                 }}
-                className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--barn-terracotta)] text-white text-[11px] font-semibold"
+                className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-terracotta)] text-white text-[11px] font-semibold"
               >
                 Try .ZIP Bundle Anyway
               </button>
@@ -970,14 +970,14 @@ export function DiagnosticsAndSupportPanel({
                   setIncludePhotosInBundle(false);
                   setPendingHeavyBundleAttemptShare(null);
                 }}
-                className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-[11px] font-semibold"
+                className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold"
               >
                 Uncheck Photos (Safer .ZIP)
               </button>
               <button
                 type="button"
                 onClick={() => setPendingHeavyBundleAttemptShare(null)}
-                className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-[11px]"
+                className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px]"
               >
                 Cancel
               </button>
@@ -989,7 +989,7 @@ export function DiagnosticsAndSupportPanel({
           <div
             role="status"
             aria-live="polite"
-            className="p-3 rounded-xl bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)] text-xs space-y-2"
+            className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-xs space-y-2"
           >
             <div>{feedback}</div>
             <div className="flex flex-wrap items-center gap-3">
@@ -1002,7 +1002,7 @@ export function DiagnosticsAndSupportPanel({
                       platformBridge.openExternalUrl?.(mailtoHref, 'support_email');
                     }
                   }}
-                  className="min-h-[34px] px-3 py-1.5 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] font-semibold inline-flex items-center gap-1.5"
+                  className="min-h-[34px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold inline-flex items-center gap-1.5"
                 >
                   <Mail className="w-3.5 h-3.5" aria-hidden="true" />
                   {recipientEmail.trim()
@@ -1013,11 +1013,11 @@ export function DiagnosticsAndSupportPanel({
               <button
                 type="button"
                 onClick={() => void handleCopySupportText()}
-                className="min-h-[34px] px-3 py-1.5 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] font-medium inline-flex items-center gap-1.5"
+                className="min-h-[34px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] font-medium inline-flex items-center gap-1.5"
               >
                 {copiedSummary ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+                    <Check className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                     Copied Report
                   </>
                 ) : (
@@ -1031,13 +1031,13 @@ export function DiagnosticsAndSupportPanel({
             {manualCopyBox?.target === 'support' && (
               <div className="pt-1 space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-medium text-[var(--barn-ink)]">
+                  <span className="text-[11px] font-medium text-[var(--workspace-ink)]">
                     {manualCopyBox.label} (tap to select all)
                   </span>
                   <button
                     type="button"
                     onClick={() => setManualCopyBox(null)}
-                    className="text-[11px] underline text-[var(--barn-muted)]"
+                    className="text-[11px] underline text-[var(--workspace-muted)]"
                   >
                     Hide box
                   </button>
@@ -1049,7 +1049,7 @@ export function DiagnosticsAndSupportPanel({
                   onFocus={(e) => e.currentTarget.select()}
                   onClick={(e) => e.currentTarget.select()}
                   rows={6}
-                  className="w-full p-2.5 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] font-mono text-[11px]"
+                  className="w-full p-2.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-[11px]"
                 />
               </div>
             )}
@@ -1065,9 +1065,9 @@ export function DiagnosticsAndSupportPanel({
             aria-expanded={showLogViewer}
             aria-controls={logViewerId}
             onClick={() => setShowLogViewer((v) => !v)}
-            className="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--barn-border)] text-xs font-semibold hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1.5"
+            className="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5"
           >
-            <Activity className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+            <Activity className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
             {showLogViewer ? 'Hide Live Diagnostic Logs' : `Inspect Captured Logs (${entries.length})`}
             {showLogViewer ? (
               <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1088,7 +1088,7 @@ export function DiagnosticsAndSupportPanel({
                 });
                 void refreshDiagnostics();
               }}
-              className="min-h-[44px] sm:min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] text-[11px] font-medium hover:bg-[var(--barn-subtle)]"
+              className="min-h-[44px] sm:min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)]"
             >
               Test Log
             </button>
@@ -1097,7 +1097,7 @@ export function DiagnosticsAndSupportPanel({
                 type="button"
                 disabled={entries.length === 0}
                 onClick={() => setConfirmClearLogs(true)}
-                className="min-h-[44px] sm:min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] text-[11px] text-[var(--barn-danger)] hover:bg-[var(--barn-subtle)] disabled:opacity-40 inline-flex items-center gap-1"
+                className="min-h-[44px] sm:min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-[11px] text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] disabled:opacity-40 inline-flex items-center gap-1"
               >
                 <Trash2 className="w-3 h-3" aria-hidden="true" />
                 Clear Logs
@@ -1112,14 +1112,14 @@ export function DiagnosticsAndSupportPanel({
                       return refreshDiagnostics();
                     })
                   }
-                  className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--barn-danger)] text-[var(--barn-on-danger)] text-[11px] font-semibold"
+                  className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-[11px] font-semibold"
                 >
                   Confirm Clear ({entries.length})
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmClearLogs(false)}
-                  className="min-h-[34px] px-2 py-1 rounded-lg border border-[var(--barn-border)] text-[11px]"
+                  className="min-h-[34px] px-2 py-1 rounded-lg border border-[var(--workspace-border)] text-[11px]"
                 >
                   Cancel
                 </button>
@@ -1131,7 +1131,7 @@ export function DiagnosticsAndSupportPanel({
         {showLogViewer && (
           <div
             id={logViewerId}
-            className="space-y-2.5 border border-[var(--barn-border)] rounded-xl p-3 bg-[var(--barn-canvas)]"
+            className="space-y-2.5 border border-[var(--workspace-border)] rounded-xl p-3 bg-[var(--workspace-canvas)]"
           >
             <div className="flex flex-wrap items-center gap-1.5 text-xs">
               {(
@@ -1148,8 +1148,8 @@ export function DiagnosticsAndSupportPanel({
                   onClick={() => setLogFilter(key)}
                   className={`min-h-[30px] px-2.5 py-1 rounded-lg text-[11px] font-semibold ${
                     logFilter === key
-                      ? 'bg-[var(--barn-accent-fill)] text-[var(--barn-accent-on-fill)]'
-                      : 'bg-[var(--barn-surface)] text-[var(--barn-muted)] border border-[var(--barn-border)]'
+                      ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
+                      : 'bg-[var(--workspace-surface)] text-[var(--workspace-muted)] border border-[var(--workspace-border)]'
                   }`}
                 >
                   {label}
@@ -1158,19 +1158,19 @@ export function DiagnosticsAndSupportPanel({
             </div>
 
             {filteredEntries.length === 0 ? (
-              <p className="text-xs text-[var(--barn-muted)] py-3 text-center">
+              <p className="text-xs text-[var(--workspace-muted)] py-3 text-center">
                 No diagnostic entries match this filter yet.
               </p>
             ) : (
-              <div className="divide-y divide-[var(--barn-border)] max-h-72 overflow-y-auto bg-[var(--barn-surface)] rounded-lg border border-[var(--barn-border)]">
+              <div className="divide-y divide-[var(--workspace-border)] max-h-72 overflow-y-auto bg-[var(--workspace-surface)] rounded-lg border border-[var(--workspace-border)]">
                 {filteredEntries.slice(0, 80).map((entry) => {
                   const isExpanded = expandedLogId === entry.id;
                   const levelColor =
                     entry.level === 'fatal' || entry.level === 'error'
-                      ? 'text-[var(--barn-danger)]'
+                      ? 'text-[var(--workspace-danger)]'
                       : entry.level === 'warn'
-                      ? 'text-[var(--barn-terracotta)]'
-                      : 'text-[var(--barn-sage)]';
+                      ? 'text-[var(--workspace-terracotta)]'
+                      : 'text-[var(--workspace-sage)]';
 
                   return (
                     <div key={entry.id} className="p-2.5 text-[11px] space-y-1">
@@ -1186,21 +1186,21 @@ export function DiagnosticsAndSupportPanel({
                             <span className={`font-bold uppercase ${levelColor}`}>
                               {entry.level}
                             </span>
-                            <span className="text-[var(--barn-muted)]">
+                            <span className="text-[var(--workspace-muted)]">
                               [{entry.category}] · {entry.route}
                             </span>
                             {entry.memory?.heapPercent !== null &&
                               entry.memory?.heapPercent !== undefined && (
-                                <span className="text-[var(--barn-muted)]">
+                                <span className="text-[var(--workspace-muted)]">
                                   · heap {entry.memory.heapPercent}%
                                 </span>
                               )}
                           </div>
-                          <div className="font-medium text-[var(--barn-ink)] break-words">
+                          <div className="font-medium text-[var(--workspace-ink)] break-words">
                             {entry.message}
                           </div>
                         </div>
-                        <span className="font-mono text-[10px] text-[var(--barn-muted)] shrink-0">
+                        <span className="font-mono text-[10px] text-[var(--workspace-muted)] shrink-0">
                           {new Date(entry.timestampMs).toLocaleTimeString()}
                         </span>
                       </button>
@@ -1208,21 +1208,21 @@ export function DiagnosticsAndSupportPanel({
                       {isExpanded && (
                         <div
                           id={`${basePanelId}-log-${entry.id}`}
-                          className="pt-1.5 border-t border-[var(--barn-border)]/60 space-y-1 font-mono text-[10px] text-[var(--barn-muted)]"
+                          className="pt-1.5 border-t border-[var(--workspace-border)]/60 space-y-1 font-mono text-[10px] text-[var(--workspace-muted)]"
                         >
                           <div>UTC: {entry.timestampIso}</div>
                           {entry.details && (
-                            <pre className="whitespace-pre-wrap break-words bg-[var(--barn-canvas)] p-2 rounded">
+                            <pre className="whitespace-pre-wrap break-words bg-[var(--workspace-canvas)] p-2 rounded">
                               {entry.details}
                             </pre>
                           )}
                           {entry.stack && (
-                            <pre className="whitespace-pre-wrap break-words bg-[var(--barn-canvas)] p-2 rounded text-[var(--barn-danger)]">
+                            <pre className="whitespace-pre-wrap break-words bg-[var(--workspace-canvas)] p-2 rounded text-[var(--workspace-danger)]">
                               {entry.stack}
                             </pre>
                           )}
                           {entry.componentStack && (
-                            <pre className="whitespace-pre-wrap break-words bg-[var(--barn-canvas)] p-2 rounded">
+                            <pre className="whitespace-pre-wrap break-words bg-[var(--workspace-canvas)] p-2 rounded">
                               {entry.componentStack}
                             </pre>
                           )}
@@ -1243,14 +1243,14 @@ export function DiagnosticsAndSupportPanel({
         <>
           {/* Photo Storage & Orphan Attachment Pruner (IMP-023) */}
           {onAnalyzePhotoFootprint && (
-        <div className="p-4 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] space-y-3">
+        <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
-              <div className="text-xs font-semibold text-[var(--barn-ink)] flex items-center gap-1.5">
-                <HardDrive className="w-3.5 h-3.5 text-[var(--barn-sage)]" aria-hidden="true" />
+              <div className="text-xs font-semibold text-[var(--workspace-ink)] flex items-center gap-1.5">
+                <HardDrive className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                 <span>Photo Storage &amp; Orphan Attachment Pruner</span>
               </div>
-              <p className="text-[11px] text-[var(--barn-muted)] mt-0.5">
+              <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
                 Audits per-species photo byte usage, cleans orphan images left by deleted animals,
                 re-compresses oversized photos under your active preset, or compacts full-res
                 copies down to crisp thumbnails.
@@ -1272,9 +1272,9 @@ export function DiagnosticsAndSupportPanel({
                   }
                 })
               }
-              className="min-h-[36px] max-w-full px-3 py-1.5 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-surface)] text-xs font-semibold hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1.5 disabled:opacity-55"
+              className="min-h-[36px] max-w-full px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 disabled:opacity-55"
             >
-              <ImageIcon className="w-3.5 h-3.5 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+              <ImageIcon className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
               <span>Analyze Photo Storage</span>
             </button>
           </div>
@@ -1282,26 +1282,26 @@ export function DiagnosticsAndSupportPanel({
           {photoFootprint && (
             <div className="space-y-3">
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px]">
-                <div className="p-2.5 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)]">
-                  <div className="text-[var(--barn-muted)]">Total Stored</div>
-                  <div className="font-mono font-semibold text-[var(--barn-ink)] mt-0.5">
+                <div className="p-2.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]">
+                  <div className="text-[var(--workspace-muted)]">Total Stored</div>
+                  <div className="font-mono font-semibold text-[var(--workspace-ink)] mt-0.5">
                     {photoFootprint.totalPhotoCount} photo
                     {photoFootprint.totalPhotoCount === 1 ? '' : 's'} ·{' '}
                     {formatByteSizePure(photoFootprint.totalStoredBytes)}
                   </div>
                 </div>
-                <div className="p-2.5 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)]">
-                  <div className="text-[var(--barn-muted)]">Orphan Attachments</div>
-                  <div className="font-mono font-semibold text-[var(--barn-ink)] mt-0.5">
+                <div className="p-2.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]">
+                  <div className="text-[var(--workspace-muted)]">Orphan Attachments</div>
+                  <div className="font-mono font-semibold text-[var(--workspace-ink)] mt-0.5">
                     {photoFootprint.orphanPhotoIds.length} ·{' '}
                     {formatByteSizePure(photoFootprint.orphanBytes)}
                   </div>
                 </div>
-                <div className="p-2.5 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)]">
-                  <div className="text-[var(--barn-muted)]">
+                <div className="p-2.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]">
+                  <div className="text-[var(--workspace-muted)]">
                     Oversized (&gt;{photoFootprint.activePresetMaxDimension}px)
                   </div>
-                  <div className="font-mono font-semibold text-[var(--barn-ink)] mt-0.5">
+                  <div className="font-mono font-semibold text-[var(--workspace-ink)] mt-0.5">
                     {photoFootprint.oversizedPhotoIds.length} ·{' '}
                     {formatByteSizePure(photoFootprint.oversizedBytes)}
                   </div>
@@ -1309,18 +1309,18 @@ export function DiagnosticsAndSupportPanel({
               </div>
 
               {photoFootprint.speciesBreakdown.length > 0 && (
-                <div className="rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] overflow-hidden">
-                  <div className="px-3 py-1.5 border-b border-[var(--barn-border)] text-[11px] font-semibold text-[var(--barn-muted)]">
+                <div className="rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] overflow-hidden">
+                  <div className="px-3 py-1.5 border-b border-[var(--workspace-border)] text-[11px] font-semibold text-[var(--workspace-muted)]">
                     Per-Species Photo Breakdown
                   </div>
-                  <div className="divide-y divide-[var(--barn-border)] max-h-40 overflow-y-auto text-[11px]">
+                  <div className="divide-y divide-[var(--workspace-border)] max-h-40 overflow-y-auto text-[11px]">
                     {photoFootprint.speciesBreakdown.map((sp) => (
                       <div
                         key={sp.species}
                         className="px-3 py-1.5 flex flex-wrap items-center justify-between gap-2"
                       >
-                        <span className="font-medium text-[var(--barn-ink)]">{sp.species}</span>
-                        <span className="font-mono text-[var(--barn-muted)] tabular-nums">
+                        <span className="font-medium text-[var(--workspace-ink)]">{sp.species}</span>
+                        <span className="font-mono text-[var(--workspace-muted)] tabular-nums">
                           {sp.photoCount} photo{sp.photoCount === 1 ? '' : 's'} ·{' '}
                           {formatByteSizePure(sp.storedBytes)}
                           {sp.orphanCount > 0 ? ` · ${sp.orphanCount} orphan` : ''}
@@ -1350,9 +1350,9 @@ export function DiagnosticsAndSupportPanel({
                         );
                       })
                     }
-                    className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-[11px] font-semibold hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1.5 disabled:opacity-50"
+                    className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 disabled:opacity-50"
                   >
-                    <Trash2 className="w-3.5 h-3.5 text-[var(--barn-terracotta)]" aria-hidden="true" />
+                    <Trash2 className="w-3.5 h-3.5 text-[var(--workspace-terracotta)]" aria-hidden="true" />
                     Remove Orphan Photos ({photoFootprint.orphanPhotoIds.length})
                   </button>
                 )}
@@ -1386,7 +1386,7 @@ export function DiagnosticsAndSupportPanel({
                         );
                       })
                     }
-                    className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-[11px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
+                    className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
                   >
                     <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                     Re-Optimize Oversized ({photoFootprint.oversizedPhotoIds.length})
@@ -1398,7 +1398,7 @@ export function DiagnosticsAndSupportPanel({
                     type="button"
                     disabled={busyAction || photoFootprint.fullResPrunableIds.length === 0}
                     onClick={() => setConfirmPruneFullRes(true)}
-                    className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-[11px] font-semibold text-[var(--barn-terracotta)] hover:bg-[var(--barn-subtle)] disabled:opacity-50"
+                    className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold text-[var(--workspace-terracotta)] hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
                   >
                     Compact Full-Res to Thumbnails ({photoFootprint.fullResPrunableIds.length} · ~
                     {formatByteSizePure(photoFootprint.estimatedReclaimableFullResBytes)})
@@ -1409,9 +1409,9 @@ export function DiagnosticsAndSupportPanel({
               {confirmPruneFullRes && onPruneFullResPhotoPayloads && (
                 <div
                   role="alert"
-                  className="p-3 rounded-lg bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] space-y-2 text-[11px]"
+                  className="p-3 rounded-lg bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] space-y-2 text-[11px]"
                 >
-                  <p className="font-medium text-[var(--barn-ink)]">
+                  <p className="font-medium text-[var(--workspace-ink)]">
                     A safety snapshot will be saved automatically first. Full-resolution image
                     payloads will be replaced with their crisp thumbnails while keeping every animal
                     photo entry and caption intact (~
@@ -1435,14 +1435,14 @@ export function DiagnosticsAndSupportPanel({
                           );
                         })
                       }
-                      className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--barn-terracotta)] text-white font-semibold disabled:opacity-60"
+                      className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-terracotta)] text-white font-semibold disabled:opacity-60"
                     >
                       Confirm Compact to Thumbnails
                     </button>
                     <button
                       type="button"
                       onClick={() => setConfirmPruneFullRes(false)}
-                      className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)]"
+                      className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)]"
                     >
                       Cancel
                     </button>
@@ -1456,7 +1456,7 @@ export function DiagnosticsAndSupportPanel({
             <div
               role="status"
               aria-live="polite"
-              className="p-2.5 rounded-lg bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)] text-[11px]"
+              className="p-2.5 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-[11px]"
             >
               {photoMaintenanceFeedback}
             </div>
@@ -1465,13 +1465,13 @@ export function DiagnosticsAndSupportPanel({
       )}
 
       {/* Self-Service Database Health Check & Non-Destructive Auto-Repair */}
-      <div className="p-4 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] space-y-3">
+      <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <div className="text-xs font-semibold text-[var(--barn-ink)]">
+            <div className="text-xs font-semibold text-[var(--workspace-ink)]">
               Self-Service Database Health Check &amp; Auto-Repair
             </div>
-            <p className="text-[11px] text-[var(--barn-muted)] mt-0.5">
+            <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
               Scans for hidden species records, broken/circular parent links, or missing cover
               photos and fixes them safely without deleting any records.
             </p>
@@ -1484,9 +1484,9 @@ export function DiagnosticsAndSupportPanel({
               const report = onScanDatabaseHealth();
               setHealthReport(report);
             }}
-            className="min-h-[36px] max-w-full px-3 py-1.5 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-surface)] text-xs font-semibold hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1.5"
+            className="min-h-[36px] max-w-full px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5"
           >
-            <Wrench className="w-3.5 h-3.5 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+            <Wrench className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
             <span>Scan Herd &amp; DB Health</span>
           </button>
         </div>
@@ -1495,15 +1495,15 @@ export function DiagnosticsAndSupportPanel({
           <div
             className={`p-3 rounded-xl border text-xs space-y-2 ${
               healthReport.healthy
-                ? 'bg-[var(--barn-sage-tint)] border-[var(--barn-sage)]'
-                : 'bg-[var(--barn-terracotta-tint)] border-[var(--barn-terracotta)]'
+                ? 'bg-[var(--workspace-sage-tint)] border-[var(--workspace-sage)]'
+                : 'bg-[var(--workspace-terracotta-tint)] border-[var(--workspace-terracotta)]'
             }`}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="font-semibold flex items-center gap-1.5">
                 {healthReport.healthy ? (
                   <>
-                    <Check className="w-4 h-4 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+                    <Check className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
                     All Clear — {snapshot.animals.length} animals,{' '}
                     {(snapshot.animalPhotos ?? []).length} photos, and{' '}
                     {snapshot.speciesProfiles.length} species hubs passed all integrity checks.
@@ -1511,7 +1511,7 @@ export function DiagnosticsAndSupportPanel({
                 ) : (
                   <>
                     <ShieldAlert
-                      className="w-4 h-4 text-[var(--barn-terracotta)] shrink-0"
+                      className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0"
                       aria-hidden="true"
                     />
                     Found {healthReport.totalIssueCount} structural issue(s) across{' '}
@@ -1533,7 +1533,7 @@ export function DiagnosticsAndSupportPanel({
                       }
                     })
                   }
-                  className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-[11px] font-semibold whitespace-nowrap disabled:opacity-60"
+                  className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold whitespace-nowrap disabled:opacity-60"
                 >
                   Save Snapshot &amp; Auto-Repair (Zero Data Loss)
                 </button>
@@ -1545,11 +1545,11 @@ export function DiagnosticsAndSupportPanel({
                 {healthReport.issues.map((issue) => (
                   <li
                     key={issue.code}
-                    className="p-2 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] flex flex-wrap items-start justify-between gap-2"
+                    className="p-2 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] flex flex-wrap items-start justify-between gap-2"
                   >
                     <div className="min-w-0 flex-1">
-                      <div className="font-semibold text-[var(--barn-ink)]">{issue.title}</div>
-                      <div className="text-[var(--barn-muted)]">{issue.detail}</div>
+                      <div className="font-semibold text-[var(--workspace-ink)]">{issue.title}</div>
+                      <div className="text-[var(--workspace-muted)]">{issue.detail}</div>
                     </div>
                     {onLocateConflicts &&
                       (issue.code === 'DUPLICATE_SPECIES_TATTOO' ||
@@ -1557,7 +1557,7 @@ export function DiagnosticsAndSupportPanel({
                         <button
                           type="button"
                           onClick={onLocateConflicts}
-                          className="min-h-[30px] max-w-full px-2.5 py-1 rounded-lg bg-[var(--barn-sage)] text-[var(--barn-on-sage)] text-[11px] font-semibold"
+                          className="min-h-[30px] max-w-full px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold"
                         >
                           Locate Conflicts in Herd
                         </button>
@@ -1570,7 +1570,7 @@ export function DiagnosticsAndSupportPanel({
         )}
 
         {healthRepairsList && healthRepairsList.length > 0 && (
-          <div className="p-3 rounded-xl bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)] text-xs space-y-1">
+          <div className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-xs space-y-1">
             <div className="font-semibold">
               Applied {healthRepairsList.length} safe repair(s) (safety snapshot saved first):
             </div>
@@ -1584,12 +1584,12 @@ export function DiagnosticsAndSupportPanel({
       </div>
 
       {/* Database Connection & Corrupted Cache Recovery (Backup-First) */}
-      <div className="p-4 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] space-y-3">
+      <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3">
         <div>
-          <div className="text-xs font-semibold text-[var(--barn-ink)]">
+          <div className="text-xs font-semibold text-[var(--workspace-ink)]">
             Database Connection &amp; Corrupted Cache Recovery
           </div>
-          <p className="text-[11px] text-[var(--barn-muted)] mt-0.5">
+          <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
             Fixes wedged SQLite/IndexedDB handles or stale PWA caches while keeping your saved
             records safe and retaining a timestamped backup file on your device.
           </p>
@@ -1615,9 +1615,9 @@ export function DiagnosticsAndSupportPanel({
                 }
               })
             }
-            className="min-h-[40px] px-3 py-2 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-surface)] text-xs font-semibold hover:bg-[var(--barn-subtle)] inline-flex items-center justify-center gap-1.5 disabled:opacity-50"
+            className="min-h-[40px] px-3 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center gap-1.5 disabled:opacity-50"
           >
-            <RefreshCw className="w-3.5 h-3.5 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+            <RefreshCw className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
             Reset DB Connection (Keep Data)
           </button>
 
@@ -1657,17 +1657,17 @@ export function DiagnosticsAndSupportPanel({
                 }
               })
             }
-            className="min-h-[40px] px-3 py-2 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-surface)] text-xs font-semibold hover:bg-[var(--barn-subtle)] inline-flex items-center justify-center gap-1.5 disabled:opacity-50"
+            className="min-h-[40px] px-3 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center gap-1.5 disabled:opacity-50"
           >
-            <RotateCcw className="w-3.5 h-3.5 text-[var(--barn-sage)] shrink-0" aria-hidden="true" />
+            <RotateCcw className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
             Purge Stale Caches + Retain Backup
           </button>
         </div>
 
-        <div className="pt-2 border-t border-[var(--barn-border)]/70">
+        <div className="pt-2 border-t border-[var(--workspace-border)]/70">
           {!confirmRebuildDb ? (
             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-              <span className="text-[var(--barn-muted)]">
+              <span className="text-[var(--workspace-muted)]">
                 Only if IndexedDB itself is corrupted:
               </span>
               <button
@@ -1677,14 +1677,14 @@ export function DiagnosticsAndSupportPanel({
                   setRebuildConfirmPhrase('');
                   setConfirmRebuildDb(true);
                 }}
-                className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-[11px] font-medium text-[var(--barn-danger)] hover:bg-[var(--barn-subtle)]"
+                className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)]"
               >
                 Purge &amp; Rebuild Local DB (Auto-Backup First)
               </button>
             </div>
           ) : (
-            <div className="p-2.5 rounded-lg bg-[var(--barn-terracotta-tint)] border border-[var(--barn-terracotta)] space-y-2 text-xs">
-              <p className="text-[11px] font-medium text-[var(--barn-ink)]">
+            <div className="p-2.5 rounded-lg bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] space-y-2 text-xs">
+              <p className="text-[11px] font-medium text-[var(--workspace-ink)]">
                 This will check OPFS/IDB quota, export &amp; download a complete timestamped `.ZIP`
                 backup file to your device first, then purge &amp; rebuild local IndexedDB cleanly.
                 Type <span className="font-mono font-bold">{DESTRUCTIVE_CONFIRM_PHRASES.rebuild_local_db}</span>{' '}
@@ -1696,7 +1696,7 @@ export function DiagnosticsAndSupportPanel({
                 value={rebuildConfirmPhrase}
                 onChange={(e) => setRebuildConfirmPhrase(e.target.value)}
                 placeholder={DESTRUCTIVE_CONFIRM_PHRASES.rebuild_local_db}
-                className="w-full sm:w-56 min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] font-mono text-xs"
+                className="w-full sm:w-56 min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-xs"
               />
               <div className="flex flex-wrap items-center gap-2">
                 <button
@@ -1729,7 +1729,7 @@ export function DiagnosticsAndSupportPanel({
                       await refreshDiagnostics();
                     })
                   }
-                  className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--barn-danger)] text-[var(--barn-on-danger)] text-[11px] font-semibold disabled:opacity-45"
+                  className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-[11px] font-semibold disabled:opacity-45"
                 >
                   Download Backup &amp; Rebuild DB
                 </button>
@@ -1739,7 +1739,7 @@ export function DiagnosticsAndSupportPanel({
                     setConfirmRebuildDb(false);
                     setRebuildConfirmPhrase('');
                   }}
-                  className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-[11px]"
+                  className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px]"
                 >
                   Cancel
                 </button>
@@ -1752,7 +1752,7 @@ export function DiagnosticsAndSupportPanel({
           <div
             role="status"
             aria-live="polite"
-            className="p-2.5 rounded-lg bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)] text-xs"
+            className="p-2.5 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-xs"
           >
             {recoveryFeedback}
           </div>
@@ -1764,14 +1764,14 @@ export function DiagnosticsAndSupportPanel({
       {showLogsSections && (
         <>
           {/* App Improvements & GitHub-Overwrite Recovery Log (IMP-011) */}
-          <div className="p-4 rounded-xl bg-[var(--barn-canvas)] border border-[var(--barn-border)] space-y-3">
+          <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <div className="text-xs font-semibold text-[var(--barn-ink)]">
+            <div className="text-xs font-semibold text-[var(--workspace-ink)]">
               App Improvements &amp; Recovery Log
               {loadedImprovements ? ` (${loadedImprovements.entries.length})` : ''}
             </div>
-            <p className="text-[11px] text-[var(--barn-muted)] mt-0.5">
+            <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
               Download or copy the tracked improvements manifest &amp; restoration playbooks.
             </p>
           </div>
@@ -1797,7 +1797,7 @@ export function DiagnosticsAndSupportPanel({
                   });
               }
             }}
-            className="min-h-[44px] sm:min-h-[34px] px-3 py-1 rounded-lg border border-[var(--barn-border)] bg-[var(--barn-surface)] text-[11px] font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1 whitespace-nowrap"
+            className="min-h-[44px] sm:min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 whitespace-nowrap"
           >
             {showImprovementsLog ? (
               <>
@@ -1832,7 +1832,7 @@ export function DiagnosticsAndSupportPanel({
                 );
               }
             }}
-            className="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-surface)] text-xs font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
             Download IMPROVEMENTS.md
@@ -1858,7 +1858,7 @@ export function DiagnosticsAndSupportPanel({
                 );
               }
             }}
-            className="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-surface)] text-xs font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
             Download Recovery .JSON
@@ -1891,7 +1891,7 @@ export function DiagnosticsAndSupportPanel({
                 );
               }
             }}
-            className="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--barn-border)] bg-[var(--barn-surface)] text-xs font-medium hover:bg-[var(--barn-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Copy className="w-3.5 h-3.5" aria-hidden="true" />
             Copy Markdown Log
@@ -1902,19 +1902,19 @@ export function DiagnosticsAndSupportPanel({
           <div
             role="status"
             aria-live="polite"
-            className="p-2 rounded-lg bg-[var(--barn-sage-tint)] border border-[var(--barn-sage)] text-[11px] space-y-2"
+            className="p-2 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-[11px] space-y-2"
           >
             <div>{improvementsFeedback}</div>
             {manualCopyBox?.target === 'improvements' && (
               <div className="space-y-1">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-medium text-[var(--barn-ink)]">
+                  <span className="font-medium text-[var(--workspace-ink)]">
                     {manualCopyBox.label} (tap to select all)
                   </span>
                   <button
                     type="button"
                     onClick={() => setManualCopyBox(null)}
-                    className="underline text-[var(--barn-muted)]"
+                    className="underline text-[var(--workspace-muted)]"
                   >
                     Hide box
                   </button>
@@ -1926,7 +1926,7 @@ export function DiagnosticsAndSupportPanel({
                   onFocus={(e) => e.currentTarget.select()}
                   onClick={(e) => e.currentTarget.select()}
                   rows={6}
-                  className="w-full p-2.5 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] font-mono text-[11px]"
+                  className="w-full p-2.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-[11px]"
                 />
               </div>
             )}
@@ -1936,13 +1936,13 @@ export function DiagnosticsAndSupportPanel({
         {showImprovementsLog && (
           <div id={improvementsLogId} className="space-y-3 max-h-80 overflow-y-auto pt-1">
             {loadingImprovementsLog && !loadedImprovements && (
-              <div className="p-3 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] text-xs text-[var(--barn-muted)]">
+              <div className="p-3 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs text-[var(--workspace-muted)]">
                 Loading tracked improvements manifest…
               </div>
             )}
             {loadedImprovements && (
-              <div className="flex flex-wrap items-center gap-1.5 text-[11px] pb-1 border-b border-[var(--barn-border)]">
-                <span className="text-[var(--barn-muted)] font-medium mr-1">Milestone:</span>
+              <div className="flex flex-wrap items-center gap-1.5 text-[11px] pb-1 border-b border-[var(--workspace-border)]">
+                <span className="text-[var(--workspace-muted)] font-medium mr-1">Milestone:</span>
                 {(['all', 'alpha-2', 'alpha-3'] as const).map((tab) => {
                   const count =
                     tab === 'all'
@@ -1962,8 +1962,8 @@ export function DiagnosticsAndSupportPanel({
                       onClick={() => setImprovementReleaseFilter(tab)}
                       className={`px-2 py-0.5 rounded-full border text-[11px] font-medium transition-colors ${
                         isActive
-                          ? 'bg-[var(--barn-sage)] text-white border-[var(--barn-sage)]'
-                          : 'bg-[var(--barn-surface)] text-[var(--barn-muted)] border-[var(--barn-border)] hover:bg-[var(--barn-subtle)]'
+                          ? 'bg-[var(--workspace-sage)] text-white border-[var(--workspace-sage)]'
+                          : 'bg-[var(--workspace-surface)] text-[var(--workspace-muted)] border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]'
                       }`}
                     >
                       {label} ({count})
@@ -1983,23 +1983,23 @@ export function DiagnosticsAndSupportPanel({
                 return (
                   <div
                     key={entry.id}
-                    className="p-3 rounded-lg bg-[var(--barn-surface)] border border-[var(--barn-border)] space-y-1 text-xs"
+                    className="p-3 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-1 text-xs"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-semibold text-[var(--barn-ink)]">
-                        <span className="font-mono text-[var(--barn-sage)]">{entry.id}</span> ·{' '}
+                      <span className="font-semibold text-[var(--workspace-ink)]">
+                        <span className="font-mono text-[var(--workspace-sage)]">{entry.id}</span> ·{' '}
                         {entry.title}
                       </span>
                       <div className="flex items-center gap-1.5">
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[var(--barn-sage-tint)] text-[var(--barn-sage)] border border-[var(--barn-sage)]/30">
+                        <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] border border-[var(--workspace-sage)]/30">
                           {relLabel}
                         </span>
-                        <span className="text-[11px] font-mono text-[var(--barn-muted)]">
+                        <span className="text-[11px] font-mono text-[var(--workspace-muted)]">
                           {loadedImprovements?.categoryLabels[entry.category] ?? entry.category}
                         </span>
                       </div>
                     </div>
-                    <p className="text-[11px] text-[var(--barn-muted)]">{entry.summary}</p>
+                    <p className="text-[11px] text-[var(--workspace-muted)]">{entry.summary}</p>
                   </div>
                 );
               })}
