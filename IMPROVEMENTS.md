@@ -23,7 +23,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (173 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (175 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -40,7 +40,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (237)
+## Logged Improvements (239)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -4364,6 +4364,36 @@ Status:     active
 **Restoration Playbook if Overwritten:**
 1. Describe the interface that exists: `StorageAdapter` in `src/storage/storageAdapter.ts`. Never reintroduce `BarnStorageAdapter`; it was never a symbol in this tree.
 2. Keep the live docs on the current vocabulary (`WorkspaceSettings`, `WorkspaceSnapshot`, `WorkspaceTask`); `docs/archive/aistudio-exports/` is a historical record and stays as written.
+
+## 2026-11-29 — Cover the HerdBoss Photo Staging and Stop Two Animals Sharing One Photo
+Why:        Photos are the part of an import a breeder sees immediately, and the HerdBoss staging path — manifest rows, inline `Photo` columns, folder tokens, suffix matching, deferred attachments — was the last large uncovered block in `src/domain/importers/herdBossImporter.ts`. Probing it before asserting anything turned up a real defect: when two animals referenced a filename that exists in more than one archive folder (`front.jpg` under `exports/PD1/` and under `exports/TP2/`), the resolver handed the same file to both, so the second animal had the first animal picture as its primary photo. A wrong photo on a pedigree record is worse than a missing one.
+Changed:    `src/domain/importers/herdBossImporter.ts`, `src/domain/__tests__/herdBossPhotoStaging.test.ts`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `vitest.config.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/__tests__/herdBossPhotoStaging.test.ts` must contain `exports/PD1/front.jpg`, `exports/TP2/front.jpg`, `deferredMediaSampleNames`, `companion HerdBoss Photos .ZIP` — *The two folder paths are the regression for the shared-photo defect; the deferred-sample list and the missing-archive warning are the counters that stop a lost photo from being silent.*
+- `src/domain/importers/herdBossImporter.ts` must contain `claimedByOtherAnimal` — *Removing this guard silently restores one image being staged onto two animals as their primary photo, which no other test notices.*
+- `vitest.config.ts` must contain `'src/domain/**': { statements: 86, branches: 71, functions: 85, lines: 88 }`, `statements: 66`, `branches: 57`, `functions: 56`, `lines: 68` — *The domain floors this slice raised, and the global floors it measured against, pinned once in the newest entry so a later ratchet edits one place; older entries carry shape tokens.*
+
+**Restoration Playbook if Overwritten:**
+1. Probe the importer before asserting: a lone photo becomes primary even when the folder match did not ask for it, and deferred sample names list non-image attachments before orphan images because attachments are collected during the archive walk.
+2. The resolution order is exact path, then suffix path, then basename with hint tokens. A shared basename is only safe because `claimedByOtherAnimal` excludes entries another animal took; do not remove that filter to make a match succeed, or the wrong photo returns.
+3. A `Photo` column splits on `;`, `|`, newlines and commas that precede a filename-looking token; the first token of a primary column is the one that gets `isPrimary`.
+4. The importer never parses workbooks: binary spreadsheets are refused and pointed at the universal importer, so an `.xlsx` case belongs in that importer suite, not here.
+
+## 2026-11-29 — Cover HerdBoss Re-Import Merges and the Breeder Vocabulary
+Why:        Every other HerdBoss suite imports into an empty barn. The path that actually runs for a breeder who re-exports and re-imports is the merge preview: the importer must recognise the animal already in the barn, keep its id instead of duplicating it, and show every field the two disagree about before the commit. That path, the castration and status words a breeder types, the species it infers from a file name, and the three warnings that say what an archive was missing had no tests.
+Changed:    `src/domain/__tests__/herdBossMergePreview.test.ts`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/__tests__/herdBossMergePreview.test.ts` must contain `'Tag / Tattoo'`, `weightGrams`, `Original HerdBoss photo files (7)`, `Recorded sex/status in HerdBoss: wether` — *These four strings are the merge match, the contradiction naming, the photo note and the castration note; without them a re-import can duplicate or overwrite a breeder record silently.*
+
+**Restoration Playbook if Overwritten:**
+1. An existing animal stores canonical values: `sex` is `BiologicalSex`, and a fixture that stores the raw archive word (`Doe`) makes the importer report a conflict that the real barn would never have.
+2. Conflicts come from `buildAnimalContradictions` in `conflictResolver.ts`, keyed by the importer as `{ animalId, matchedBy, existingAnimal, incomingAnimal, contradictions }`; `matchedBy` carries the column family that matched (`Tag / Tattoo` here).
+3. The photo note shows five filenames and appends `(+N more)` for the rest, in staged order; it is opt-in through `appendDeferredImageFilenamesToNotes`.
+4. The three warnings are exclusive: binary-only archives get the spreadsheet message, media without tables get the companion-ZIP message, and anything else that matched nothing gets the inspect-manifest message.
 
 ## 2026-11-29 — Rename the SQLite Tables, Column and Print Preset to the Workspace Vocabulary
 Why:        Owner decision, on the record: nothing but temporary data has ever been entered and the first real herd goes in only after alpha 3 is tagged, so the persisted names can move now, in the one window where no live record exists, instead of carrying the barn spelling forever.

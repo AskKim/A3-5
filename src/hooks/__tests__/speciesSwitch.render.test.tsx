@@ -15,14 +15,23 @@ import { setOpfsRootResolverForTest } from '../../storage/opfsStorage';
 import { useWorkspaceStore } from '../useWorkspaceStore';
 import { createMemoryStorageAdapter } from './support/memoryStorageAdapter';
 
-afterEach(() => {
+// Every store this file boots is unmounted before the jsdom environment goes away. Without it a
+// pending React scheduler task outlives the environment and the run fails with
+// `ReferenceError: window is not defined` — an unhandled error, not a failing assertion.
+const mountedViews: Array<{ unmount: () => void }> = [];
+
+afterEach(async () => {
   setOpfsRootResolverForTest(null);
+  await act(async () => {
+    for (const view of mountedViews.splice(0)) view.unmount();
+  });
 });
 
 async function bootStore() {
   const snapshot = buildFullPredefinedSampleSnapshot();
   const adapter = createMemoryStorageAdapter(snapshot);
   const view = renderHook(() => useWorkspaceStore({ storageAdapter: adapter }));
+  mountedViews.push(view);
   await waitFor(() => expect(view.result.current.isLoading).toBe(false), { timeout: 10_000 });
   await waitFor(() => expect(view.result.current.snapshot).not.toBeNull(), { timeout: 10_000 });
   return { view, snapshot };
