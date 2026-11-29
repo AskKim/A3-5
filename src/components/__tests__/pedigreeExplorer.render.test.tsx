@@ -8,7 +8,7 @@
  * breadcrumb and Back control, the lazy Gen 4+ branch loading, and the parent-assignment dialog
  * (candidate link, cancel, and the create-and-link hand-off).
  *
- * The herd is a small explicit five-animal chain instead of the sample barn so that every slot the
+ * The herd is a small explicit five-animal chain instead of the sample workspace so that every slot the
  * assertions touch is known: Kit ← Atlas/Clover, Cedar behind Atlas, Bramble behind Cedar, one
  * unrelated male candidate, and three empty Gen-2 slots that carry Link buttons.
  */
@@ -29,7 +29,7 @@ vi.mock('../FounderAndHeritabilityPanel', () => ({
 const snapshot = buildFullPredefinedSampleSnapshot();
 const speciesProfile = snapshot.speciesProfiles[0];
 const templates = snapshot.animals.filter((animal) => animal.species === speciesProfile.name);
-if (templates.length < 6) throw new Error('sample barn needs six animals for this suite');
+if (templates.length < 6) throw new Error('sample workspace needs six animals for this suite');
 
 function animalFrom(
   template: Animal,

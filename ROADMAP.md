@@ -8,10 +8,10 @@
 
 ## 1. Executive Status & Milestones
 
-The Free Pedigree Project is an offline-first, multi-species pedigree, breeding, and barn chore management Progressive Web App (PWA) with a thin native Android WebView packaging shell.
+The Free Pedigree Project is an offline-first, multi-species pedigree, breeding, and chore management Progressive Web App (PWA) with a thin native Android WebView packaging shell.
 
 - **Alpha 1 (Completed):** Initial core functionality, pedigree tree calculation, offline storage prototypes, basic breeding tracking.
-- **Alpha 2 (Released):** Hardened multi-species registry (rabbits, goats, sheep, cavies, poultry, cattle, equines, swine, dogs, cats), full offline SQLite WASM / OPFS / IndexedDB storage engine, offline P2P sync and cloud folder sync, automated backup vault with encrypted backups, breeding calendar and barn scheduler, carrier genetics engine, OCR pedigree card scanner, PDF generation and alternative pedigree certificates, 4-H/FFA youth project books and economics ledger, Android WebView hybrid packaging with offscreen native printing, and robust crash recovery.
+- **Alpha 2 (Released):** Hardened multi-species registry (rabbits, goats, sheep, cavies, poultry, cattle, equines, swine, dogs, cats), full offline SQLite WASM / OPFS / IndexedDB storage engine, offline P2P sync and cloud folder sync, automated backup vault with encrypted backups, breeding calendar and scheduler, carrier genetics engine, OCR pedigree card scanner, PDF generation and alternative pedigree certificates, 4-H/FFA youth project books and economics ledger, Android WebView hybrid packaging with offscreen native printing, and robust crash recovery.
 - **Alpha 3 (Active Phase):** Architectural modularization, shared animal profile contracts, universal CSV importer enhancements, and content-agnostic engine scaffold preparation.
 
 ---
@@ -100,7 +100,7 @@ repository or branch split (§3).
 To ensure project stability and maintain user trust, development during Alpha 3 and beyond is subject to the following non-negotiable guardrails:
 
 1. **No Unrequested Rewrites of Working Baseline Code:**
-   - Established Alpha 2 features—including offline storage, genetics calculations, barn chores, breeding calendar, PDF/certificate generation, OCR scanning, and native Android bridges—are battle-tested and operational.
+   - Established Alpha 2 features—including offline storage, genetics calculations, chores, breeding calendar, PDF/certificate generation, OCR scanning, and native Android bridges—are battle-tested and operational.
    - Refactoring working Alpha 2 code without explicit user instruction is prohibited. Architecture enhancements must be additive and phased.
 2. **Never Convert Core PWA Away From React:**
    - The core PWA (`/src/`, `/index.html`, `/vite.config.ts`, `/package.json`) must remain in React + Vite + TypeScript. Android wrapper (`android-wrapper/`) is strictly a hybrid WebView shell; core application logic must never be migrated to Kotlin, Jetpack Compose, or another UI framework.

@@ -154,7 +154,7 @@ export const DEVICE_CAPABILITY_TIERS: Record<DeviceCapabilityTierNumber, DeviceT
     targetHardware:
       '4 GB RAM · Mainstream phones & mid-range tablets (e.g., Galaxy A10–A20, iPhone 7/8/SE 2, Galaxy Tab A8/A9, iPad 9th Gen).',
     browserReality:
-      '~500 MB JS heap; steady performance for daily barn logs and pedigree trees.',
+      '~500 MB JS heap; steady performance for daily workspace logs and pedigree trees.',
     workloadProfile:
       'Up to ~10,000 records (15–20 base animals, 8-gen trees, compressed photos).',
     cautionNotice:
@@ -232,7 +232,7 @@ export function classifyDeviceCapability(
 }
 
 /**
- * Evaluates current barn record counts (or projected post-import counts) against the
+ * Evaluates current workspace record counts (or projected post-import counts) against the
  * detected tier's safe working threshold.
  */
 export function evaluateWorkloadForTier(

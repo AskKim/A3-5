@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { analyzeBarnDataHealth, repairBarnDataHealth } from '../dataHealthCheck';
+import { analyzeWorkspaceDataHealth, repairWorkspaceDataHealth } from '../dataHealthCheck';
 import {
   decodeTextBytes,
   normalizeFlexibleDateIso,
@@ -11,7 +11,7 @@ import { buildStarterCsvTemplate } from '../importers/csvStarterTemplate';
 import { UniversalPedigreeImporter } from '../importers/universalPedigreeImporter';
 import { WorkspaceSnapshot } from '../models';
 import { buildSpeciesHerdMap, calculateAnimalCoi } from '../pedigreeCalculator';
-import { buildPdfReadyBarnSnapshot, parseBarnBackupJson } from '../syncAndExports';
+import { buildPdfReadyWorkspaceSnapshot, parseWorkspaceBackupJson } from '../syncAndExports';
 import { makeAnimal, makeEmptySnapshot, makeSettings } from './testFixtures';
 
 function encodeUtf8(str: string): Uint8Array {
@@ -102,13 +102,13 @@ describe('Pedigree cycle termination & structural data health repair', () => {
       animalPhotos: [null as unknown as WorkspaceSnapshot['animalPhotos'][number]],
     } as WorkspaceSnapshot;
 
-    const before = analyzeBarnDataHealth(malformedSnapshot);
+    const before = analyzeWorkspaceDataHealth(malformedSnapshot);
     expect(before.healthy).toBe(false);
     expect(before.issues.some((i) => i.code === 'CYCLIC_PARENT_LINK')).toBe(true);
     expect(before.issues.some((i) => i.code === 'DANGLING_PARENT_LINK')).toBe(true);
     expect(before.issues.some((i) => i.code === 'NEGATIVE_NUMERIC_FIELD')).toBe(true);
 
-    const repair = repairBarnDataHealth(malformedSnapshot);
+    const repair = repairWorkspaceDataHealth(malformedSnapshot);
     expect(repair.reportAfter.healthy).toBe(true);
     expect(repair.repairsApplied.length).toBeGreaterThan(0);
 
@@ -157,7 +157,7 @@ describe('Backup JSON parser & PDF DTO snapshot resilience', () => {
       shows: [null],
     });
 
-    const parsed = parseBarnBackupJson(maliciousJson, fallbackSettings);
+    const parsed = parseWorkspaceBackupJson(maliciousJson, fallbackSettings);
     expect(parsed.settings.workspaceName).toBe(fallbackSettings.workspaceName);
     expect(parsed.animals).toHaveLength(2);
 
@@ -171,8 +171,8 @@ describe('Backup JSON parser & PDF DTO snapshot resilience', () => {
     expect(valid.weightGrams).toBe(3500);
     expect(valid.legsCount).toBe(3);
 
-    // Ensure buildPdfReadyBarnSnapshot runs cleanly with valid COI evaluation
-    const report = buildPdfReadyBarnSnapshot(parsed, 'Rabbit');
+    // Ensure buildPdfReadyWorkspaceSnapshot runs cleanly with valid COI evaluation
+    const report = buildPdfReadyWorkspaceSnapshot(parsed, 'Rabbit');
     expect(report.totalAnimals).toBe(2);
     expect(report.animals[0].coiPercent).toMatch(/%$/);
   });
@@ -401,14 +401,14 @@ describe('UniversalPedigreeImporter — heterogeneous system imports & graceful 
 
   it('supports interactive CSV column mapping overrides and __ignore__ exclusions with sample previews', () => {
     const csv = [
-      'Barn_Call_Name,Custom_Ear,Gender_Code,Papa_Ref,Mama_Ref,Internal_Row_Num',
+      'Workspace_Call_Name,Custom_Ear,Gender_Code,Papa_Ref,Mama_Ref,Internal_Row_Num',
       'Maple Star,MS-11,Doe,MS-01,MS-02,999',
       'Maple King,MS-01,Buck,,,1000',
     ].join('\n');
 
     const { headers, rows } = parseDelimitedTable(csv);
     const initial = resolveCsvColumnAssignments(headers, rows, undefined, 'custom.csv');
-    expect(initial.unmappedColumns).toContain('Barn_Call_Name');
+    expect(initial.unmappedColumns).toContain('Workspace_Call_Name');
     expect(initial.unmappedColumns).toContain('Custom_Ear');
     expect(initial.unmappedColumns).toContain('Papa_Ref');
 
@@ -418,7 +418,7 @@ describe('UniversalPedigreeImporter — heterogeneous system imports & graceful 
       {
         fallbackSpeciesName: 'Rabbit',
         csvColumnMapping: {
-          'custom.csv::Barn_Call_Name': 'name',
+          'custom.csv::Workspace_Call_Name': 'name',
           'custom.csv::Custom_Ear': 'tattoo',
           'custom.csv::Gender_Code': 'sex',
           'custom.csv::Papa_Ref': 'sire',
@@ -435,7 +435,7 @@ describe('UniversalPedigreeImporter — heterogeneous system imports & graceful 
     expect(star.sex).toBe('Female');
     expect(star.sireId).toBe(king.id); // Resolved out-of-order to row 2!
 
-    // Mama_Ref 'MS-02' was not in CSV or barn -> flagged in unresolvedParentLinks
+    // Mama_Ref 'MS-02' was not in CSV or workspace -> flagged in unresolvedParentLinks
     expect(preview.unresolvedParentLinks).toHaveLength(1);
     expect(preview.unresolvedParentLinks![0]).toMatchObject({
       rowNumber: 1,
@@ -446,9 +446,9 @@ describe('UniversalPedigreeImporter — heterogeneous system imports & graceful 
     });
   });
 
-  it('resolves existing barn parents cleanly and leaves unresolved Sire/Dam unlinked when placeholder creation is disabled', () => {
+  it('resolves existing workspace parents cleanly and leaves unresolved Sire/Dam unlinked when placeholder creation is disabled', () => {
     const existingBuck = makeAnimal('existing-buck-1', {
-      name: 'Barn Champion',
+      name: 'Workspace Champion',
       tattoo: 'BC-10',
       sex: 'Male',
       species: 'Rabbit',

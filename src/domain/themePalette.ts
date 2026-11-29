@@ -56,7 +56,7 @@ export const DEFAULT_WARM_THEME_COLORS: Required<CustomThemeColors> = {
   darkSurface: '#172219',
 };
 
-const BARN_CSS_TOKEN_NAMES: SemanticCssVariableTokenNames = {
+const WORKSPACE_CSS_TOKEN_NAMES: SemanticCssVariableTokenNames = {
   canvas: '--workspace-canvas',
   surface: '--workspace-surface',
   subtle: '--workspace-subtle',
@@ -85,7 +85,7 @@ export const WARM_THEME_PRESETS: ThemePresetOption[] = [
   },
   {
     id: 'nz-red-heritage',
-    name: 'New Zealand Red Barn',
+    name: 'Heritage Red',
     description: 'Rich rufus-mahogany accents paired with warm cedar dark surfaces and cream linen.',
     colors: {
       lightPrimary: '#9E3D22',
@@ -193,7 +193,7 @@ export function resolveThemeCssVariables(
         darkCanvas: DEFAULT_WARM_THEME_COLORS.darkCanvas,
         darkSurface: DEFAULT_WARM_THEME_COLORS.darkSurface,
       },
-      tokenNames: BARN_CSS_TOKEN_NAMES,
+      tokenNames: WORKSPACE_CSS_TOKEN_NAMES,
     }
   );
 }

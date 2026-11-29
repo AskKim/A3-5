@@ -844,7 +844,7 @@ export const HerdBossImporter: PlatformImporter = {
   summary:
     'Imports HerdBoss multi-ZIP exports (animals, multi-generation Sire/Dam pedigrees, tags/EID/tattoos, breedings, weights, treatments, herd locations, and multi-photo animal galleries with automatic storage optimization).',
   instructions:
-    'Stage both HerdBoss export .ZIP files together (either select both at once or click "+ Add Companion .ZIP" for Part 1 and Part 2), review the detected records & auto-optimized photo preview below, then click Merge Into Barn.',
+    'Stage both HerdBoss export .ZIP files together (either select both at once or click "+ Add Companion .ZIP" for Part 1 and Part 2), review the detected records & auto-optimized photo preview below, then click Merge Into Workspace.',
 
   parse(
     inputs: RawArchiveInput[],
@@ -1057,7 +1057,7 @@ export const HerdBossImporter: PlatformImporter = {
       }
     };
 
-    // Also index existing barn animals so cross-archive or incremental imports can link to existing stock!
+    // Also index existing workspace animals so cross-archive or incremental imports can link to existing stock!
     for (const existingAnimal of existingSnapshot.animals) {
       registerLookupToken(existingAnimal.species, existingAnimal.id, existingAnimal.id);
       registerLookupToken(existingAnimal.species, existingAnimal.tattoo, existingAnimal.id);
@@ -1362,7 +1362,7 @@ export const HerdBossImporter: PlatformImporter = {
         const stableSeed = extId || combinedTattoo || regNum || `${displayName}-${birthDateIso || rowIdx}`;
         const candidateDeterministicId = deterministicEntityId('animal', sp.name, stableSeed);
 
-        // Check if this animal already exists in the barn within the same species!
+        // Check if this animal already exists in the workspace within the same species!
         const preexistingMatch = findPreexistingAnimalMatch(existingSnapshot.animals, {
           species: sp.name,
           candidateDeterministicId,
@@ -1766,7 +1766,7 @@ export const HerdBossImporter: PlatformImporter = {
       }
     }
 
-    // Helper to resolve an animal across imported + existing barn animals
+    // Helper to resolve an animal across imported + existing workspace animals
     const findAnimalByAnyToken = (rawToken: string, preferredSpecies?: string): Animal | undefined => {
       const clean = rawToken.trim().toLowerCase();
       if (!clean) return undefined;
@@ -2503,7 +2503,7 @@ export const HerdBossImporter: PlatformImporter = {
     const reportLines: string[] = [
       `Importer: ${this.name}`,
       `Archives (${archiveNames.length}): ${archiveNames.join(', ')}`,
-      `Preexisting Barn Animals Matched: ${matchedExistingByAnimalId.size} (${conflicts.length} with data contradictions)`,
+      `Preexisting Workspace Animals Matched: ${matchedExistingByAnimalId.size} (${conflicts.length} with data contradictions)`,
       `Matched Animal Photos Staged for Optimization: ${stagedPhotos.length} (${stagedPhotosRawBytes} raw bytes)`,
       `Animals With Detected Photos: ${perAnimalImages.size} (${animalsWithMultipleImagesCount} with 2+ photos)`,
       `Missing Companion Photo ZIP References: ${missingPhotoZipRefsCount}`,

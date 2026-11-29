@@ -309,7 +309,7 @@ export async function buildCompleteBackupZipToOpfsTmpOffThread(
   snapshot: WorkspaceSnapshot,
   filterSpecies?: string,
   extraMeta?: {
-    backupScope?: 'barn' | 'species';
+    backupScope?: 'workspace' | 'species';
     backupReason?: SpeciesBackupReason;
     targetSpecies?: string;
   }
@@ -363,7 +363,7 @@ export async function buildCompleteBackupZipOffThread(
   snapshot: WorkspaceSnapshot,
   filterSpecies?: string,
   extraMeta?: {
-    backupScope?: 'barn' | 'species';
+    backupScope?: 'workspace' | 'species';
     backupReason?: SpeciesBackupReason;
     targetSpecies?: string;
   }

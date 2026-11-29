@@ -121,8 +121,8 @@ describe('journal — tag hygiene, rich notes, full-text search, grouping & expo
   });
 
   it('exports Markdown, UTF-8 CSV, and HTML-escaped printable journal books', () => {
-    const md = exportJournalMarkdown(entries, 'Meadowbrook Barn', 'Rabbit', [doe]);
-    expect(md).toContain('# Meadowbrook Barn — Rabbit Personal Journal');
+    const md = exportJournalMarkdown(entries, 'Meadowbrook Workspace', 'Rabbit', [doe]);
+    expect(md).toContain('# Meadowbrook Workspace — Rabbit Personal Journal');
     expect(md).toContain('#winter #kindling');
     expect(md).toContain('Clover (CLV-9)');
 
@@ -133,13 +133,13 @@ describe('journal — tag hygiene, rich notes, full-text search, grouping & expo
 
     const html = generateJournalHtml({
       entries,
-      workspaceName: 'Meadowbrook <Barn>',
+      workspaceName: 'Meadowbrook <Workspace>',
       breederName: 'Breeder',
       speciesName: 'Rabbit',
       animals: [doe],
     });
     expect(html).not.toContain('<script>alert(1)</script>');
     expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
-    expect(html).toContain('Meadowbrook &lt;Barn&gt;');
+    expect(html).toContain('Meadowbrook &lt;Workspace&gt;');
   });
 });

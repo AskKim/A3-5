@@ -457,7 +457,7 @@ export default defineConfig(() => {
           short_name: 'Pedigree',
           lang: 'en-US',
           description:
-            '100% Free Offline-First Multi-Species Livestock Registry, Pedigree & Barn Chore Manager.',
+            '100% Free Offline-First Multi-Species Livestock Registry, Pedigree & Chore Manager.',
           theme_color: '#141814',
           background_color: '#141814',
           display: 'standalone',
@@ -523,7 +523,7 @@ export default defineConfig(() => {
               sizes: '750x1334',
               type: 'image/png',
               form_factor: 'narrow',
-              label: 'Barn hub with the species switcher',
+              label: 'Workspace hub with the species switcher',
             },
             {
               src: 'screenshots/app-wide.png',

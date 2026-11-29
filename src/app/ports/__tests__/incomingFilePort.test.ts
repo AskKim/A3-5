@@ -163,11 +163,11 @@ describe('web file launch port', () => {
   it('guesses a mime type for a launched database and dispatches it live', async () => {
     const listener = vi.fn();
     const stop = webIncomingFilePort.subscribe(listener);
-    const handoff = deliverLaunchedWebFile(new File(['x'], 'barn.db'));
+    const handoff = deliverLaunchedWebFile(new File(['x'], 'workspace.db'));
     expect(handoff.mimeType).toBe('application/vnd.sqlite3');
     expect(listener).toHaveBeenCalledTimes(1);
     stop();
-    deliverLaunchedWebFile(new File(['x'], 'barn.db'));
+    deliverLaunchedWebFile(new File(['x'], 'workspace.db'));
     expect(listener).toHaveBeenCalledTimes(1);
   });
 

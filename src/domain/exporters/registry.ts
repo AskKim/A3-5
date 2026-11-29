@@ -54,7 +54,7 @@ import {
   generateShareablePedigreeCardHtml,
 } from '../shareablePedigreeCard';
 import {
-  buildPdfReadyBarnSnapshot,
+  buildPdfReadyWorkspaceSnapshot,
   buildEvansPedigreeFileName,
   generateEvansPedigreeHtml,
 } from '../syncAndExports';
@@ -228,7 +228,7 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
     description:
       'Lightweight standalone mobile-first HTML summary card with COI badge, honors, 3-generation tree, and optional collapsible Gen 4–8 lineage.',
     compatibilityNote:
-      'Zero external scripts or fonts; embeds optional portrait, barn logo, and scannable QR profile badge.',
+      'Zero external scripts or fonts; embeds optional portrait, workspace logo, and scannable QR profile badge.',
     schemaFields: [
       'Hero Portrait & Honors',
       'Wright COI Badge',
@@ -423,10 +423,10 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
     exportPayload(context: ExporterExecutionContext): ExportedArtifactPayload {
       const { snapshot, speciesName } = context;
       const scopedSpecies = speciesName?.trim() || undefined;
-      const dto = buildPdfReadyBarnSnapshot(snapshot, scopedSpecies);
+      const dto = buildPdfReadyWorkspaceSnapshot(snapshot, scopedSpecies);
       const slug = scopedSpecies
-        ? `barn-report-${sanitizeFileSlug(scopedSpecies, 'species')}-${getLocalDateSlug()}.json`
-        : `barn-report-all-species-${getLocalDateSlug()}.json`;
+        ? `workspace-report-${sanitizeFileSlug(scopedSpecies, 'species')}-${getLocalDateSlug()}.json`
+        : `workspace-report-all-species-${getLocalDateSlug()}.json`;
 
       return {
         exporterId: 'pdf-report-dto-json',
@@ -441,7 +441,7 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
   },
   {
     id: 'calendar-ics',
-    name: 'Barn Chores & Breeding Calendar',
+    name: 'Chores & Breeding Calendar',
     formatExtension: '.ICS',
     category: 'calendar',
     targetPlatform: 'Apple Calendar / Outlook / Thunderbird / Google Import',

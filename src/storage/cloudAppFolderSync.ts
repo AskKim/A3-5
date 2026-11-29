@@ -902,7 +902,7 @@ export async function runCloudAppFolderSync(
       return {
         ok: false,
         skipped: true,
-        skipReason: 'Device appears offline — local barn edits remain safely queued.',
+        skipReason: 'Device appears offline — local workspace edits remain safely queued.',
         circuitBreakerTripped: false,
         prunedRollingCount: 0,
         pulledOpsCount: 0,

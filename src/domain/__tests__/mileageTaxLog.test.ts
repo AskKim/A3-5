@@ -16,7 +16,7 @@ describe('mileageTaxLog — IRS deduction math, annual summary & CSV/HTML export
       species: 'Rabbit',
       dateIso: '2026-04-12',
       purpose: 'Show Travel',
-      origin: 'Home Barn',
+      origin: 'Home Facility',
       destination: 'Springfield Fairgrounds',
       roundTrip: true,
       miles: 120,
@@ -24,7 +24,7 @@ describe('mileageTaxLog — IRS deduction math, annual summary & CSV/HTML export
       odometerEnd: 45220,
       rateCentsPerMile: 70,
       parkingAndTollsCents: 1250,
-      vehicleLabel: 'Barn Sprinter',
+      vehicleLabel: 'Workspace Sprinter',
       linkedShowId: 'sh-1',
       taxDeductible: true,
       notes: 'State ARBA Spring Classic',
@@ -36,7 +36,7 @@ describe('mileageTaxLog — IRS deduction math, annual summary & CSV/HTML export
       species: 'Rabbit',
       dateIso: '2026-06-05',
       purpose: 'Delivery / Pickup',
-      origin: 'Home Barn',
+      origin: 'Home Facility',
       destination: 'Meetup Exit 42',
       roundTrip: true,
       miles: 40,
@@ -53,7 +53,7 @@ describe('mileageTaxLog — IRS deduction math, annual summary & CSV/HTML export
       species: 'Rabbit',
       dateIso: '2025-11-18',
       purpose: 'Feed & Supply Run',
-      origin: 'Home Barn',
+      origin: 'Home Facility',
       destination: 'Co-op Feed Mill',
       roundTrip: true,
       miles: 30,
@@ -73,7 +73,7 @@ describe('mileageTaxLog — IRS deduction math, annual summary & CSV/HTML export
       species: 'Sheep',
       dateIso: '2026-05-01',
       purpose: 'Veterinary',
-      origin: '  Barn\r\nGate ',
+      origin: '  Workspace\r\nGate ',
       destination: 'County Vet',
       roundTrip: 1,
       miles: 24.46,
@@ -84,7 +84,7 @@ describe('mileageTaxLog — IRS deduction math, annual summary & CSV/HTML export
       taxDeductible: true,
     });
     expect(cleaned).not.toBeNull();
-    expect(cleaned?.origin).toBe('Barn Gate');
+    expect(cleaned?.origin).toBe('Workspace Gate');
     expect(cleaned?.miles).toBe(24.5);
 
     const breakdown = computeMileageLogDeductionCents(sampleLogs[0]);

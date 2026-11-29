@@ -70,8 +70,8 @@ export function formatParentReferenceForCsv(
 }
 
 /**
- * Builds a clean, dated CSV download filename using the barn/app name
- * (e.g. `pedigree-export-2026-11-16.csv` or `copper-creek-barn-export-2026-11-16.csv`).
+ * Builds a clean, dated CSV download filename using the workspace/app name
+ * (e.g. `pedigree-export-2026-11-16.csv` or `copper-creek-export-2026-11-16.csv`).
  */
 export function buildCleanCsvExportFileName(
   workspaceName: string | undefined,
@@ -79,7 +79,7 @@ export function buildCleanCsvExportFileName(
   dateSlug?: string
 ): string {
   const trimmed = (workspaceName || '').trim();
-  const isDefault = !trimmed || trimmed.toLowerCase() === 'my barn';
+  const isDefault = !trimmed || trimmed.toLowerCase() === 'my workspace';
   const prefix = isDefault ? 'pedigree' : slugifySegment(trimmed, 'pedigree');
   const stamp = dateSlug || todayDateIso();
   if (filterSpecies && filterSpecies.trim()) {

@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Fills a new barn with example animals, so the app can be tried out safely.
+ * PART 1 — FOR HUMANS: Fills a new workspace with example animals, so the app can be tried out safely.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Multi-Species Sample Herd & Lineage Seeder.
@@ -189,7 +189,7 @@ const SPECIES_SEED_SPECS: SeedFamilySpec[] = [
     shareGrandsireForLinebreeding: false,
     sanctionBody: '4-H / FFA',
     showTitle: 'Regional Heritage Swine Showcase',
-    showLocation: 'Heritage Barn Complex',
+    showLocation: 'Heritage Complex',
   },
   {
     species: 'Cattle',
@@ -229,7 +229,7 @@ const SPECIES_SEED_SPECS: SeedFamilySpec[] = [
     names: {
       pgs: 'Clover Patch Nutmeg',
       pgd: 'Clover Patch Ginger',
-      mgs: 'Sunbeam Barnaby',
+      mgs: 'Sunbeam Bramble',
       mgd: 'Sunbeam Cinnamon',
       sire: 'Clover Patch Rosette King',
       dam: 'Clover Patch Clementine',
@@ -1083,7 +1083,7 @@ export function buildSampleDataForSpecies(
     varietyA: 'Chestnut',
     varietyB: 'Black',
     tagPrefix: codePrefix,
-    breederName: 'Heritage Barn',
+    breederName: 'Heritage',
     cagePrefix: `Pen ${codePrefix}`,
     avgAdultGrams: 5400,
     juniorGrams: 2200,
@@ -1152,7 +1152,7 @@ export function buildSampleDataForSpecies(
       legsCount: params.legs,
       cageLocation: params.cage,
       breederName: spec.breederName.trim(),
-      ownerName: 'My Barn',
+      ownerName: 'My Workspace',
       sireId: params.sireId || '',
       damId: params.damId || '',
       notes: params.notes,
@@ -1641,7 +1641,7 @@ export function buildFullPredefinedSampleSnapshot(
   const ts = nowIsoUtc();
   const settings: WorkspaceSettings = {
     id: 'workspace_settings',
-    workspaceName: existingSettings?.workspaceName || 'Copper Creek Barn',
+    workspaceName: existingSettings?.workspaceName || 'Copper Creek',
     breederName: existingSettings?.breederName || '',
     preferredUnit: existingSettings?.preferredUnit || 'lbs_oz',
     defaultSpecies: existingSettings?.defaultSpecies || 'Rabbit',

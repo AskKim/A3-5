@@ -249,7 +249,7 @@ describe('calendarExport (.ics + VALARM)', () => {
     const singleTaskIcs = buildIcsCalendarForTasks(
       [task],
       { includeAnimalPrefix: false, includeAnimalName: false },
-      'Copper Creek Barn',
+      'Copper Creek',
       undefined,
       ctx
     );
@@ -281,13 +281,13 @@ describe('calendarExport (.ics + VALARM)', () => {
         includeAnimalPrefix: false,
         includeAnimalName: false,
       },
-      'Copper Creek Barn',
+      'Copper Creek',
       'briar-litter-chores',
       {
         animals: [damAnimal, sireAnimal],
         breedings: [sampleBreeding],
         speciesProfiles: [rabbitSpecies],
-        appBaseUrl: 'https://barn.local/',
+        appBaseUrl: 'https://workspace.local/',
       }
     );
 
@@ -302,9 +302,9 @@ describe('calendarExport (.ics + VALARM)', () => {
     expect(res!.icsContent).toContain('Animal Ear #: NZR-102');
     expect(res!.icsContent).not.toContain('Copper Creek Briar');
     expect(res!.icsContent).toContain(
-      `URL;VALUE=URI:${buildTaskAppDeepLink('https://barn.local/', { id: 't1', species: 'Rabbit' })}`
+      `URL;VALUE=URI:${buildTaskAppDeepLink('https://workspace.local/', { id: 't1', species: 'Rabbit' })}`
     );
-    expect(res!.icsContent).toContain('Open Task in App: https://barn.local/?route=dashboard');
+    expect(res!.icsContent).toContain('Open Task in App: https://workspace.local/?route=dashboard');
     expect(res!.icsContent).toContain('BEGIN:VALARM');
     expect(res!.icsContent).toContain('TRIGGER:-PT30M');
     expect(res!.icsContent).toContain('PRIORITY:1');
@@ -318,13 +318,13 @@ describe('calendarExport (.ics + VALARM)', () => {
         reminderTimeLocal: '23:45',
         alarmEnabled: false,
       },
-      'Barn; North, Field'
+      'Workspace; North, Field'
     );
 
     expect(res).not.toBeNull();
     expect(res!.icsContent).toContain('DTSTART:20261130T234500');
     expect(res!.icsContent).toContain('DTEND:20261201T001500');
-    expect(res!.icsContent).toContain('Barn\\; North\\, Field');
+    expect(res!.icsContent).toContain('Workspace\\; North\\, Field');
     expect(res!.icsContent).not.toContain('BEGIN:VALARM');
   });
 
@@ -338,7 +338,7 @@ describe('calendarExport (.ics + VALARM)', () => {
       animals: [damAnimal, sireAnimal],
       breedings: [sampleBreeding],
       speciesProfiles: [rabbitSpecies],
-      appBaseUrl: 'https://barn.local/',
+      appBaseUrl: 'https://workspace.local/',
     };
     const payload = buildGoogleCalendarEventPayload(
       task,
@@ -349,7 +349,7 @@ describe('calendarExport (.ics + VALARM)', () => {
         includeAnimalPrefix: false,
         includeAnimalName: true,
       },
-      'Copper Creek Barn',
+      'Copper Creek',
       'America/Los_Angeles',
       ctx
     );
@@ -369,13 +369,13 @@ describe('calendarExport (.ics + VALARM)', () => {
       overrides: [{ method: 'popup', minutes: 30 }],
     });
     expect(payload!.source?.url).toBe(
-      'https://barn.local/?route=dashboard&species=Rabbit&taskId=g1'
+      'https://workspace.local/?route=dashboard&species=Rabbit&taskId=g1'
     );
 
     const urls = buildExternalCalendarWebUrls(
       task,
       { reminderTimeLocal: '08:15', includeAnimalName: false },
-      'Copper Creek Barn',
+      'Copper Creek',
       ctx
     );
     expect(urls).not.toBeNull();
@@ -474,7 +474,7 @@ describe('calendarExport (.ics + VALARM)', () => {
     const task = makeTask({
       id: 't-allday',
       species: 'Rabbit',
-      title: 'Annual Barn Sanitization',
+      title: 'Annual Workspace Sanitization',
       dueDateIso: '2026-11-20',
     });
     const ics = buildIcsCalendarForTasks([task], { reminderTimeLocal: 'VALUE=DATE' });

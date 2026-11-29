@@ -1039,7 +1039,7 @@ export function HealthReferencePanel({
                   : !status.supported
                     ? 'Disabled: Persistent folder pointers (showDirectoryPicker) are unavailable in this browser (e.g., iOS Safari or Firefox). Save a folder path note or pick PDF files directly below for offline viewing.'
                     : status.hasDirectoryHandle
-                      ? `Connected read-only to "${status.meta.folderName || 'Veterinary PDFs'}" · Files stay on your device and are never modified or copied into barn exports.`
+                      ? `Connected read-only to "${status.meta.folderName || 'Veterinary PDFs'}" · Files stay on your device and are never modified or copied into workspace exports.`
                       : 'Point Pedigree to a local device folder holding Merck/extension PDFs, vet instructions, or lab reports for quick offline access.'}
               </p>
               {status?.supported && status.hasDirectoryHandle && (
@@ -1143,7 +1143,7 @@ export function HealthReferencePanel({
                 id={noteInputId}
                 type="text"
                 maxLength={180}
-                placeholder="e.g. Files > On My iPad > Barn Vet PDFs  or  D:\Livestock\Vet-Guides"
+                placeholder="e.g. Files > On My iPad > Vet PDFs  or  D:\Livestock\Vet-Guides"
                 value={locationNoteDraft}
                 onChange={(e) => {
                   setLocationNoteDraft(e.target.value);

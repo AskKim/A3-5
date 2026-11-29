@@ -10,7 +10,7 @@
  * CROSS-PLATFORM MIGRATION GUARDRAIL:
  * 100% pure TypeScript with zero browser DOM (`window`, `document`) or icon component dependencies.
  * Generates species-adapted report titles and descriptions strictly for species that have been
- * added to the user's barn (`speciesProfiles`), converting sex/age/birth/ID wording into
+ * added to the user's workspace (`speciesProfiles`), converting sex/age/birth/ID wording into
  * universal terms (`Male`, `Female`, `Non-Adults (Male & Female)`, ID labels, and configured birth events).
  */
 
@@ -229,7 +229,7 @@ export function buildReportCatalogForSpecies(
       id: 'my-owned-stock-report',
       title: `My Owned ${spName} Report`,
       category: 'Ownership',
-      description: `${spName} animals currently owned and housed in your barn (adult & non-adult)`,
+      description: `${spName} animals currently owned and housed in your workspace (adult & non-adult)`,
       scopeLabel,
       iconKey: 'ownership',
     },
@@ -242,10 +242,10 @@ export function buildReportCatalogForSpecies(
       iconKey: 'ownership',
     },
     {
-      id: 'barn-economics-report',
+      id: 'economics-report',
       title: `${spName} Economics & P&L Margin Report`,
       category: 'Financial',
-      description: `Revenue, categorized barn expenses, feed allocation costs, and net P&L margins for ${spLower}`,
+      description: `Revenue, categorized workspace expenses, feed allocation costs, and net P&L margins for ${spLower}`,
       scopeLabel,
       iconKey: 'income',
     },

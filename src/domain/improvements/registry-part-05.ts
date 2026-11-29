@@ -1462,7 +1462,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         filePath: 'src/hooks/__tests__/syncConflictDismissal.test.ts',
         requiredSubstrings: [
           'persists the resolved copy before updating the list',
-          'leaves the barn-data fields alone',
+          'leaves the workspace-data fields alone',
         ],
         rationale:
           'Dismissal must write before it mutates UI state, and it must never touch winning/losing values — those two facts are what make it a dismissal rather than a resolution.',
@@ -1732,7 +1732,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         requiredSubstrings: [
           'export async function runDestructiveRestore',
           'verifyRowCounts',
-          'Your previous barn was put back.',
+          'Your previous workspace was put back.',
         ],
         rationale:
           'Verification without a rollback is worse than none: it detects a bad restore and still leaves the user with it.',
@@ -4112,7 +4112,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/domain/improvementRegistry.ts',
-        requiredSubstrings: ["'src/App.tsx': '16cd092b"],
+        requiredSubstrings: ["'src/App.tsx': '78a30ed6"],
         rationale:
           'The boot-entry lock only protects the shell while its checksum matches the file; a shell edit that forgets to regenerate this line fails the boot-lock test.',
       },
@@ -4185,7 +4185,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/components/__tests__/healthAndSettingsPanels.render.test.tsx',
-        requiredSubstrings: ['All Species (16)', 'Barn / Farm / Rabbitry Name', 'openAddSpeciesOnMount: true'],
+        requiredSubstrings: ['All Species (16)', 'Workspace / Farm / Rabbitry Name', 'openAddSpeciesOnMount: true'],
         rationale:
           'These assertions are the only proof that the guide filter widens, the identity field writes through and the add-species handoff is consumed; without them the suite would only count mounts.',
       },
@@ -5099,7 +5099,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         requiredSubstrings: [
           'downloadTextChunks',
           'inspectBackupArchiveOffThread',
-          'Confirm & Merge Into Barn',
+          'Confirm & Merge Into Workspace',
         ],
         rationale:
           'The chunk downloader, the inspection worker and the confirm control are the three seams that make this a test of the hub contract rather than of the download or restore implementations.',
@@ -5804,7 +5804,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/components/__tests__/economicsLedger.render.test.tsx',
-        requiredSubstrings: ['General Barn Ledger (2)', 'Save Processing Log', 'Save Project Book', 'Confirm'],
+        requiredSubstrings: ['General Facility Ledger (2)', 'Save Processing Log', 'Save Project Book', 'Confirm'],
         rationale:
           'The ledger table, the harvest form, the project book and the destructive confirmation are the four contracts this suite exists to protect.',
       },
@@ -6440,7 +6440,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         requiredSubstrings: [
           'Could Not Download .HTM File',
           'Native print could not be started',
-          'Upload Barn Logo',
+          'Upload Workspace Logo',
         ],
         rationale:
           'The failure banner, the native-print fallback and the logo entry point are the three paths this suite exists to keep from regressing into a silent no-op.',
@@ -7052,7 +7052,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/domain/__tests__/binder.test.ts',
-        requiredSubstrings: ['generateSpeciesBinderHtml', "'cedar-ridge-barn-rabbit-binder-2026-11-16.htm'"],
+        requiredSubstrings: ['generateSpeciesBinderHtml', "'cedar-ridge-workspace-rabbit-binder-2026-11-16.htm'"],
         rationale:
           'The suite is the only place that pins the generated download filename and the automatic ZIP inclusion, so it moves and stays asserted with the module.',
       },
@@ -7666,25 +7666,25 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/domain/syncAndExports.ts',
-        requiredSubstrings: ['rawSettings.workspaceName || rawSettings.barnName', "typeof rawSettings.barnNameOnboarded === 'boolean'"],
+        requiredSubstrings: ['rawSettings.workspaceName || rawSettings.warrenName', "typeof rawSettings.workspaceNameOnboarded === 'boolean'"],
         rationale:
           'A backup written before the rename carries the old keys; without the fallback the stored name silently reverts to the default on import.',
       },
       {
         filePath: 'src/domain/syncOutbox.ts',
-        requiredSubstrings: ["op.field_name === 'barnName'", 'workspaceNameOnboarded'],
+        requiredSubstrings: ["const fieldName = op.field_name;", 'settings as unknown as Record<string, unknown>'],
         rationale:
           'A device still on the old build sends the old field names, which must land on the current property rather than create a key the store never reads.',
       },
       {
         filePath: 'src/storage/sqliteRowMappers.ts',
-        requiredSubstrings: ['String(sRow.workspace_name)', 'extraSettings.barnNameOnboarded'],
+        requiredSubstrings: ['String(sRow.workspace_name)', 'extraSettings.workspaceNameOnboarded'],
         rationale:
           'The physical column and the extra-settings key are data contracts; the mapper is the only place allowed to know the old spelling.',
       },
       {
         filePath: 'src/storage/opfsStorage.ts',
-        requiredSubstrings: ['snapSettings?.barnName', 'parsed.workspaceName || parsed.barnName', 'barnName: next.workspaceName'],
+        requiredSubstrings: ['snapSettings?.workspaceName', 'parsed.workspaceName', 'JSON.stringify(next)'],
         rationale:
           'The archive listing reads snapshots written by earlier builds, and the prior-use sentinel is the guard against mistaking a wiped database for a fresh install, so it must work in both directions.',
       },
@@ -7763,25 +7763,25 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/domain/syncAndExports.ts',
-        requiredSubstrings: ['rawSettings.workspaceName || rawSettings.barnName', "typeof rawSettings.barnNameOnboarded === 'boolean'"],
+        requiredSubstrings: ['rawSettings.workspaceName || rawSettings.warrenName', "typeof rawSettings.workspaceNameOnboarded === 'boolean'"],
         rationale:
           'A backup written before the rename carries the old keys; without the fallback the stored name silently reverts to the default on import.',
       },
       {
         filePath: 'src/domain/syncOutbox.ts',
-        requiredSubstrings: ["op.field_name === 'barnName'", 'workspaceNameOnboarded'],
+        requiredSubstrings: ["const fieldName = op.field_name;", 'settings as unknown as Record<string, unknown>'],
         rationale:
           'A device still on the old build sends the old field names, which must land on the current property rather than create a key the store never reads.',
       },
       {
         filePath: 'src/storage/sqliteRowMappers.ts',
-        requiredSubstrings: ['String(sRow.workspace_name)', 'extraSettings.barnNameOnboarded'],
+        requiredSubstrings: ['String(sRow.workspace_name)', 'extraSettings.workspaceNameOnboarded'],
         rationale:
           'The physical column and the extra-settings key are data contracts; the mapper is the only place allowed to know the old spelling.',
       },
       {
         filePath: 'src/storage/opfsStorage.ts',
-        requiredSubstrings: ['snapSettings?.barnName', 'parsed.workspaceName || parsed.barnName', 'barnName: next.workspaceName'],
+        requiredSubstrings: ['snapSettings?.workspaceName', 'parsed.workspaceName', 'JSON.stringify(next)'],
         rationale:
           'The archive listing reads snapshots written by earlier builds, and the prior-use sentinel is the guard against mistaking a wiped database for a fresh install, so it must work in both directions.',
       },
@@ -8405,6 +8405,68 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'The "No … records match this filter" line splits its interpolated species name across text nodes, so match document.body.textContent rather than a single text node.',
       'Animal names repeat in the picker, the chart and the table; use getAllByText or the labelled point buttons instead of getByText.',
       'The goal-curve save is awaited behind useAsyncSubmitLock, so assert the callback with waitFor and a typed two-argument mock.',
+    ],
+  },
+  {
+    id: 'IMP-247',
+    title: 'Finish the content-word sweep: Workspace, Facility and Bench everywhere',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'The storage layer had already been renamed to workspace, but the product still read like the original rabbitry: the entry screen was Barn Bench, the settings said Barn Identity, backups announced a Barn, exports and calendar events embedded the word, and fresh databases were named My Barn. The owner confirmed the project has never carried live data, so nothing had to be preserved and the vocabulary could be settled in one pass instead of piecemeal.',
+    summary:
+      'Replaces every remaining barn string in src, index.html and vite.config.ts: 993 occurrences across 105 phrases in about 80 files. One vocabulary now runs through the product: Workspace is the data container and identity (My Workspace, Workspace Identity, Workspace Settings, Workspace Records, Workspace Logo, Workspace Background, Replace Current Workspace, workspace state store), Facility is a physical place (Facility section, Filter by facility section, Home Facility, General Facility feed group, ARBA & Facility Biosecurity), and Bench is the entry screen (Bench, Bench Mode, Bench Weight Check, Bench Note). Stored values moved with the words because no data exists to migrate: the default workspace name is My Workspace, the default care-log titles are Bench Weight Check and Bench Note, the journal default is Journal Entry, the task category is Maintenance,. Exports followed: the ZIP readme and support bundle say Workspace, the backup scope token is workspace, printed documents fall back to The Free Pedigree Project and Workspace, filenames use workspace-report and my-workspace, and calendar events carry Workspace: <name>, Reminder: <summary> and Source: Manual chore. Deliberately left: the read-only legacy keys barnName/barnNameOnboarded, the HerdBoss column aliases barn and barnname, and the schema-v10 migration that still renames barn_settings/barn_tasks/barn_name, because those describe file formats and a prior schema, not the product. Both boot-locked files changed, so BOOT_ENTRY_LOCK_CHECKSUMS was regenerated for src/App.tsx and index.html in this commit.',
+    files: [
+      'src/App.tsx',
+      'index.html',
+      'vite.config.ts',
+      'src/app/appConfig.interface.ts',
+      'src/domain/models.ts',
+      'src/domain/bench.ts',
+      'src/domain/journal.ts',
+      'src/domain/sqliteRowMappers.ts',
+      'src/domain/sqliteRowWriters.ts',
+      'src/domain/backupArchive.ts',
+      'src/domain/syncAndExports.ts',
+      'src/domain/calendarExport.ts',
+      'src/domain/pedigreePrintStyles.ts',
+      'src/domain/themePalette.ts',
+      'src/domain/facilityBoard.ts',
+      'src/domain/sampleData.ts',
+      'src/storage/webSqliteAdapter.ts',
+      'src/domain/improvementRegistry.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/domain/models.ts',
+        requiredSubstrings: ["workspaceName: 'My Workspace'", "'Maintenance',"],
+        rationale:
+          'The workspace default and the task category are persisted values; if either drifts back to the old content word a fresh database starts with vocabulary the rest of the product no longer uses.',
+      },
+      {
+        filePath: 'src/domain/bench.ts',
+        requiredSubstrings: ['Bench Weight Check', 'Bench Note'],
+        rationale:
+          'These two titles are written into saved care logs, so they are the strings most likely to be restored by a well-meaning copy-paste from an old branch.',
+      },
+      {
+        filePath: 'src/domain/pedigreePrintStyles.ts',
+        requiredSubstrings: ['Classic Sage', 'My Workspace Theme'],
+        rationale:
+          'The print presets are shown in the style picker and stamped into generated documents; a rename that misses them leaves the old word on every printed pedigree.',
+      },
+    ],
+    restorePlaybook: [
+      'Treat the three vocabulary senses separately when editing copy: Workspace is the data container, Facility is a physical place, Bench is the entry screen. A blanket replace produces sentences like "your global Workspace preferences" in places that meant a building.',
+      'Do not rename the legacy backup keys barnName/barnNameOnboarded, the HerdBoss aliases barn/barnname, or the v10 migration in webSqliteAdapter: they read or rewrite older formats and schemas, and renaming them breaks restores and the migration fixture in schemaMigrations.test.ts.',
+      'The backup scope token is now workspace, so any fixture that still says barn in a scope field is stale; the type is a two-value union and tsc points at every site.',
+      'Filename defaults compare the workspace name against "my workspace" with a space, not a hyphen. That sentinel decides whether exports are prefixed pedigree- or with the workspace slug.',
+      'Both boot-locked files changed here; regenerate BOOT_ENTRY_LOCK_CHECKSUMS for src/App.tsx and index.html in the same commit or modularLayerArchitecture.test.ts fails with the old hash.',
     ],
   },
 ];

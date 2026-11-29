@@ -9,9 +9,9 @@ import {
   renderQrSvg,
 } from '../qrCode';
 import {
-  exportBarnBackupJson,
+  exportWorkspaceBackupJson,
   generateThermalCageCardHtml,
-  parseBarnBackupJson,
+  parseWorkspaceBackupJson,
 } from '../syncAndExports';
 import { CageLocation } from '../models';
 import { makeAnimal, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from './testFixtures';
@@ -64,7 +64,7 @@ describe('qrCode — ISO/IEC 18004 pure TS QR encoder, SVG renderer & deep links
 
   it('encodes short, medium, and long deep-link URLs with valid finder, timing, and dark-module geometry', () => {
     const payloads = [
-      'https://barn.app/',
+      'https://workspace.app/',
       'https://example.org/pedigree/?route=herd&species=Rabbit&animalId=animal-12345678-abcd-ef01',
       `https://example.org/pedigree/?route=herd&species=Holland%20Lop%20Rabbit&animalId=${'a'.repeat(160)}`,
       `https://example.org/pedigree/?payload=${'z'.repeat(380)}`,
@@ -210,8 +210,8 @@ describe('qrCode — ISO/IEC 18004 pure TS QR encoder, SVG renderer & deep links
       updatedAt: '2026-11-15T00:00:00.000Z',
     };
     const snap = makeEmptySnapshot({ cages: [cage] });
-    const exported = exportBarnBackupJson(snap);
-    const parsed = parseBarnBackupJson(exported, makeSettings());
+    const exported = exportWorkspaceBackupJson(snap);
+    const parsed = parseWorkspaceBackupJson(exported, makeSettings());
     expect(parsed.cages).toHaveLength(1);
     const restored = parsed.cages[0];
     expect(restored.unitType).toBe('hutch');

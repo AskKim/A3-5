@@ -852,7 +852,7 @@ export function upsertJournalEntryRow(db: Database, je: JournalEntry): void {
       je.id,
       je.species,
       je.entryDateIso || '',
-      je.title || 'Barn Journal Entry',
+      je.title || 'Journal Entry',
       sanitizeSpeciesMemo(je.body || ''),
       normalizeJournalColorCategory(je.colorCategory),
       normalizeJournalStarRating(je.starRating),

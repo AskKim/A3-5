@@ -11,7 +11,7 @@ import {
 } from '../breederShowcase';
 import { sanitizeSafeExternalHttpUrl } from '../inputSanitization';
 import { isAnimalAvailableForSale } from '../models';
-import { exportBarnBackupJson, parseBarnBackupJson } from '../syncAndExports';
+import { exportWorkspaceBackupJson, parseWorkspaceBackupJson } from '../syncAndExports';
 import { makeAnimal, makeEmptySnapshot, makeSettings } from './testFixtures';
 
 const VALID_PNG_DATA_URL =
@@ -364,7 +364,7 @@ describe('breederShowcase — Zero-Server Breeder Showcase & For-Sale Catalog Ex
 
     const snapshot = makeEmptySnapshot({
       settings: makeSettings({
-        workspaceName: '<script>evilBarn()</script> Ranch',
+        workspaceName: '<script>evilWorkspace()</script> Ranch',
         breederWebsite: 'javascript:alert(99)',
         breederLogoDataUrl: 'data:image/svg+xml;base64,PHN2Zz48c2NyaXB0Lz48L3N2Zz4=',
       }),
@@ -393,7 +393,7 @@ describe('breederShowcase — Zero-Server Breeder Showcase & For-Sale Catalog Ex
 
     const html = generateBreederShowcaseHtml(snapshot, { todayIso: '2026-11-23' });
     expect(html).not.toContain('<script>window.pwned');
-    expect(html).not.toContain('<script>evilBarn');
+    expect(html).not.toContain('<script>evilWorkspace');
     expect(html).not.toContain('javascript:alert(99)');
     expect(html).not.toContain('image/svg+xml');
     expect(html).not.toContain('<img src=x onerror');
@@ -405,8 +405,8 @@ describe('breederShowcase — Zero-Server Breeder Showcase & For-Sale Catalog Ex
     });
     expect(emptyRes.animalCount).toBe(0);
     expect(emptyRes.html).toContain('No Animals Currently Listed For Sale');
-    expect(buildBreederShowcaseFileName('Sunrise Barn', 'Angora Rabbit', '2026-11-23')).toBe(
-      'sunrise-barn-angora-rabbit-for-sale-showcase-2026-11-23.html'
+    expect(buildBreederShowcaseFileName('Sunrise Workspace', 'Angora Rabbit', '2026-11-23')).toBe(
+      'sunrise-workspace-angora-rabbit-for-sale-showcase-2026-11-23.html'
     );
   });
 
@@ -421,7 +421,7 @@ describe('breederShowcase — Zero-Server Breeder Showcase & For-Sale Catalog Ex
     const sold = makeAnimal('rt-2', {
       name: 'Sold Star',
       status: 'Sold',
-      forSale: true, // Should be sanitized to false by parseBarnBackupJson
+      forSale: true, // Should be sanitized to false by parseWorkspaceBackupJson
     });
 
     const snapshot = makeEmptySnapshot({
@@ -435,8 +435,8 @@ describe('breederShowcase — Zero-Server Breeder Showcase & For-Sale Catalog Ex
       animals: [buck, sold],
     });
 
-    const json = exportBarnBackupJson(snapshot);
-    const parsed = parseBarnBackupJson(json, makeSettings());
+    const json = exportWorkspaceBackupJson(snapshot);
+    const parsed = parseWorkspaceBackupJson(json, makeSettings());
 
     expect(parsed.settings.breederEmail).toBe('breeder@meadow.example');
     expect(parsed.settings.breederPhone).toBe('503-555-0199');

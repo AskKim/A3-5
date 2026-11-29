@@ -83,7 +83,7 @@ export function createDefaultAppMetadata(
     appVersion: overrides?.appVersion ?? '0.1.0-alpha.3',
     description:
       overrides?.description ??
-      '100% Free Offline-First Multi-Species Livestock Registry, Pedigree & Barn Chore Manager.',
+      '100% Free Offline-First Multi-Species Livestock Registry, Pedigree & Chore Manager.',
     copyrightNotice:
       overrides?.copyrightNotice ??
       'Copyright (C) 2026 Pedigree Contributors (AGPL-3.0-or-later)',

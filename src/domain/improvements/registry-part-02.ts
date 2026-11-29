@@ -1024,7 +1024,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
       },
       {
         filePath: 'src/domain/syncAndExports.ts',
-        requiredSubstrings: ['generateBarnBackupJsonChunks'],
+        requiredSubstrings: ['generateWorkspaceBackupJsonChunks'],
       },
       {
         filePath: 'src/domain/backupArchive.ts',

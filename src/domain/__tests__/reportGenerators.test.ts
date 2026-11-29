@@ -52,7 +52,7 @@ function buildMultiSpeciesTestSnapshot(): WorkspaceSnapshot {
     weightGrams: 4536, // 10 lb 0 oz
     breed: 'New Zealand',
     variety: 'Red',
-    cageLocation: 'Barn A-1',
+    cageLocation: 'Workspace A-1',
     registrationNumber: 'ARBA-101',
     legsCount: 3,
     ownershipType: 'Owned',
@@ -68,7 +68,7 @@ function buildMultiSpeciesTestSnapshot(): WorkspaceSnapshot {
     weightGrams: 4800,
     breed: 'New Zealand',
     variety: 'Red',
-    cageLocation: 'Barn A-2',
+    cageLocation: 'Workspace A-2',
     registrationNumber: 'ARBA-102',
     confirmedCarrierOf: ['Dilute (dd)'],
     ownershipType: 'Owned',
@@ -367,7 +367,7 @@ function buildMultiSpeciesTestSnapshot(): WorkspaceSnapshot {
 
   return makeEmptySnapshot({
     settings: makeSettings({
-      workspaceName: 'Copper Creek Barn',
+      workspaceName: 'Copper Creek',
       currencyCode: 'CAD',
       preferredUnit: 'lbs',
     }),
@@ -421,7 +421,7 @@ describe('reportGenerators (Phase 3)', () => {
 
     expect(rep.speciesAdded).toBe(false);
     expect(rep.rows).toHaveLength(0);
-    expect(rep.summaryMetrics[0]?.value).toBe('Not Added to Barn');
+    expect(rep.summaryMetrics[0]?.value).toBe('Not Added to Workspace');
   });
 
   it('strictly isolates records per species and uses species weight unit overrides', () => {
@@ -567,7 +567,7 @@ describe('reportGenerators (Phase 3)', () => {
     expect(String(brambleRow?.cells.carriers)).toContain('DANGER');
 
     const csvName = buildReportFileName(breedWith, 'csv', snapshot.settings.workspaceName);
-    expect(csvName).toBe('copper-creek-barn-rabbit-breed-with-report-2026-11-01.csv'.replace('2026-11-01', breedWith.generatedAtDateIso));
+    expect(csvName).toBe('copper-creek-rabbit-breed-with-report-2026-11-01.csv'.replace('2026-11-01', breedWith.generatedAtDateIso));
   });
 
   it('matches uncached COI & carrier risk results identically via batch evaluators', () => {
@@ -797,7 +797,7 @@ describe('reportGenerators (Phase 3)', () => {
     expect(brambleRow?.cells.weaned).toBe('7');
   });
 
-  it('generates Barn Economics, Meat & Pelt Yield, and 4-H/FFA Youth Project reports cleanly', () => {
+  it('generates Workspace Economics, Meat & Pelt Yield, and 4-H/FFA Youth Project reports cleanly', () => {
     const base = buildMultiSpeciesTestSnapshot();
     const snap = {
       ...base,
@@ -865,7 +865,7 @@ describe('reportGenerators (Phase 3)', () => {
       ],
     };
 
-    const econRep = generateSpeciesReport(snap, 'Rabbit', 'barn-economics-report', {
+    const econRep = generateSpeciesReport(snap, 'Rabbit', 'economics-report', {
       referenceDateIso: '2026-10-31',
     });
     expect(econRep.rows.some((r) => String(r.cells.title) === 'Shavings Bale')).toBe(true);

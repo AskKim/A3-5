@@ -36,7 +36,7 @@ import {
 } from 'lucide-react';
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { readBlobAsArrayBuffer } from '../utils/es2018Shims';
-import { analyzeBarnAnimalConflicts } from '../domain/animalConflicts';
+import { analyzeWorkspaceAnimalConflicts } from '../domain/animalConflicts';
 import {
   DeviceCapabilityAssessment,
   evaluateWorkloadForTier,
@@ -442,7 +442,7 @@ export function ExternalImporterPanel({
     for (const a of preview.animals) {
       combined.set(a.id, a);
     }
-    const summaries = analyzeBarnAnimalConflicts(Array.from(combined.values()));
+    const summaries = analyzeWorkspaceAnimalConflicts(Array.from(combined.values()));
     let dupCount = 0;
     let sexMismatchCount = 0;
     for (const summary of summaries.values()) {
@@ -911,7 +911,7 @@ export function ExternalImporterPanel({
         <p>{importer.instructions}</p>
         <p className="text-[11px]">
           <strong className="text-[var(--workspace-ink)]">Smart Merge &amp; Image Compression:</strong>{' '}
-          New custom species get a dedicated schedule, preexisting barn animals let you resolve any
+          New custom species get a dedicated schedule, preexisting workspace animals let you resolve any
           contradicting fields side-by-side, and incoming photos are automatically WebP-optimized.
         </p>
       </div>
@@ -1271,7 +1271,7 @@ export function ExternalImporterPanel({
                                       </option>
                                     ))}
                                   </optgroup>
-                                  <optgroup label="Weight, Registry & Barn Details">
+                                  <optgroup label="Weight, Registry & Details">
                                     {detailOptions.map((opt) => (
                                       <option key={opt.key} value={opt.key}>
                                         {opt.label}
@@ -1309,7 +1309,7 @@ export function ExternalImporterPanel({
                   </div>
                   <p className="text-[11px] text-[var(--workspace-muted)]">
                     These Sire or Dam values did not match any animal row in your CSV or your
-                    existing barn herd. Check the column mapping above or choose how to handle them
+                    existing workspace herd. Check the column mapping above or choose how to handle them
                     before importing:
                   </p>
                 </div>
@@ -1471,7 +1471,7 @@ export function ExternalImporterPanel({
                     </div>
                     <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
                       Deceased, sold, retired, or ancestor-only records are automatically tagged as
-                      Archived (retained for pedigrees, excluded from active barn tasks).
+                      Archived (retained for pedigrees, excluded from active workspace tasks).
                     </p>
                   </div>
                   <button
@@ -1554,7 +1554,7 @@ export function ExternalImporterPanel({
                   <p className="text-[var(--workspace-muted)]">
                     {preview.newSpeciesProfiles.length === 1
                       ? `"${preview.newSpeciesProfiles[0].name}" isn't in your configured species yet.`
-                      : `These species aren't in your configured barn list yet.`}{' '}
+                      : `These species aren't in your configured workspace list yet.`}{' '}
                     Review or customize gestation &amp; terminology below—it will be added to the
                     top of your Home page automatically.
                   </p>
@@ -1723,7 +1723,7 @@ export function ExternalImporterPanel({
             <div className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/50 text-xs flex items-center gap-2">
               <Check className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
               <span>
-                Matched <strong>{preview.matchedExistingAnimalsCount}</strong> preexisting barn
+                Matched <strong>{preview.matchedExistingAnimalsCount}</strong> preexisting workspace
                 animal{preview.matchedExistingAnimalsCount === 1 ? '' : 's'} with zero data
                 contradictions — any blank fields, pedigree links, logs, and photos will enrich your
                 existing records cleanly.
@@ -1747,7 +1747,7 @@ export function ExternalImporterPanel({
                       field{totalContradictingFieldsCount === 1 ? '' : 's'})
                     </div>
                     <p className="text-[var(--workspace-muted)]">
-                      These animals already exist in your barn with different values. Click the
+                      These animals already exist in your workspace with different values. Click the
                       value you want to keep for each contradicting field below (or apply a bulk
                       rule).
                     </p>
@@ -1857,7 +1857,7 @@ export function ExternalImporterPanel({
                                     item.supportsCombine ? 'sm:grid-cols-3' : 'sm:grid-cols-2'
                                   } gap-2`}
                                 >
-                                  {/* Choice 1: Keep Current Barn Data */}
+                                  {/* Choice 1: Keep Current Workspace Data */}
                                   <button
                                     type="button"
                                     onClick={() =>
@@ -1877,7 +1877,7 @@ export function ExternalImporterPanel({
                                             : 'text-[var(--workspace-muted)]'
                                         }`}
                                       >
-                                        Current in Barn
+                                        Current in Workspace
                                       </div>
                                       <div className="text-xs font-medium break-words mt-0.5">
                                         {item.existingDisplay}
@@ -2198,7 +2198,7 @@ export function ExternalImporterPanel({
                   importAndOptimizePhotos && preview.stagedPhotos.length > 0
                     ? `, ${preview.stagedPhotos.length} Optimized Photos`
                     : ''
-                } & ${preview.breedings.length + preview.careLogs.length} Records Into Barn`}
+                } & ${preview.breedings.length + preview.careLogs.length} Records Into Workspace`}
           </button>
         </div>
       )}

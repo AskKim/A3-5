@@ -280,7 +280,7 @@ describe('client normalizers', () => {
     ['call', 'phone'],
     ['text', 'sms'],
     ['in person', 'in_person'],
-    ['barn', 'in_person'],
+    ['workspace', 'in_person'],
     ['other', 'other'],
     ['unexpected', 'sms'],
   ])('coerces contact method %j', (raw, expected) => {
@@ -303,7 +303,7 @@ describe('client normalizers', () => {
     ['homestead', 'commercial_meat'],
     ['meat buyer', 'commercial_meat'],
     ['rescue', 'rescue_partner'],
-    ['partner barn', 'rescue_partner'],
+    ['partner workspace', 'rescue_partner'],
     ['companion', 'pet_buyer'],
     ['pet home', 'pet_buyer'],
     ['nonsense', 'pet_buyer'],
@@ -403,7 +403,7 @@ describe('wool and mileage normalizers', () => {
     ['delivery', 'Delivery / Pickup'],
     ['transport', 'Delivery / Pickup'],
     ['stud service', 'Breeding Service'],
-    ['barn repair', 'Barn Maintenance'],
+    ['workspace repair', 'Maintenance'],
     ['other', 'Other'],
     ['unknown', 'Show Travel'],
   ])('coerces mileage purpose %j', (raw, expected) => {

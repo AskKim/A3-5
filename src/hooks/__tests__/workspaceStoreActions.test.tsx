@@ -12,7 +12,7 @@ import 'fake-indexeddb/auto';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
-import { parseBarnBackupJson } from '../../domain/syncAndExports';
+import { parseWorkspaceBackupJson } from '../../domain/syncAndExports';
 import { setOpfsRootResolverForTest } from '../../storage/opfsStorage';
 import { useWorkspaceStore } from '../useWorkspaceStore';
 import { createMemoryStorageAdapter } from './support/memoryStorageAdapter';
@@ -54,7 +54,7 @@ function crmSeed(): WorkspaceSnapshot {
     waitlistEntries: [{ id: 'waitlist-seed', species: 'Rabbit', clientName: 'Ada Lovelace' }],
     animalReservations: [{ id: 'reservation-seed', species: 'Rabbit', status: 'hold' }],
   };
-  return parseBarnBackupJson(JSON.stringify(raw), makeSettings());
+  return parseWorkspaceBackupJson(JSON.stringify(raw), makeSettings());
 }
 
 async function bootStore() {
@@ -80,7 +80,7 @@ afterEach(() => {
   setOpfsRootResolverForTest(null);
 });
 
-describe('barn store mutations', () => {
+describe('workspace store mutations', () => {
   it('saves, completes and deletes husbandry records', async () => {
     const { view, snapshot } = await bootStore();
     const api = () => view.result.current;
@@ -198,9 +198,9 @@ describe('barn store mutations', () => {
     const species = snapshot.speciesProfiles[0].name;
 
     await act(async () => {
-      await api().updateSettings({ workspaceName: 'Renamed Barn', includePhotoOnPedigree: true });
+      await api().updateSettings({ workspaceName: 'Renamed Workspace', includePhotoOnPedigree: true });
     });
-    await waitFor(() => expect(api().snapshot!.settings.workspaceName).toBe('Renamed Barn'));
+    await waitFor(() => expect(api().snapshot!.settings.workspaceName).toBe('Renamed Workspace'));
     expect(api().snapshot!.settings.includePhotoOnPedigree).toBe(true);
 
     await act(async () => {

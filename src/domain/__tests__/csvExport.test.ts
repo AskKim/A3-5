@@ -66,14 +66,14 @@ describe('csvExport — human-readable UTF-8 BOM spreadsheet export', () => {
     expect(escapeCsvCell('line1\r\nline2')).toBe('"line1\r\nline2"');
   });
 
-  it('builds clean dated CSV export filenames from barn name and optional species', () => {
-    expect(buildCleanCsvExportFileName('My Barn', undefined, '2026-11-16')).toBe(
+  it('builds clean dated CSV export filenames from workspace name and optional species', () => {
+    expect(buildCleanCsvExportFileName('My Workspace', undefined, '2026-11-16')).toBe(
       'pedigree-export-2026-11-16.csv'
     );
-    expect(buildCleanCsvExportFileName('Copper Creek Barn', undefined, '2026-11-16')).toBe(
-      'copper-creek-barn-export-2026-11-16.csv'
+    expect(buildCleanCsvExportFileName('Copper Creek', undefined, '2026-11-16')).toBe(
+      'copper-creek-export-2026-11-16.csv'
     );
-    expect(buildCleanCsvExportFileName('My Barn', 'Rabbit', '2026-11-16')).toBe(
+    expect(buildCleanCsvExportFileName('My Workspace', 'Rabbit', '2026-11-16')).toBe(
       'pedigree-rabbit-export-2026-11-16.csv'
     );
   });

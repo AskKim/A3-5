@@ -89,7 +89,7 @@ describe('restoreRollingBackupAction', () => {
     expect(deps.saveSafetyRollingBackup).not.toHaveBeenCalled();
   });
 
-  it('skips the safety snapshot when the barn is empty', async () => {
+  it('skips the safety snapshot when the workspace is empty', async () => {
     const { deps } = makeDeps({ snapshotRef: { current: snapshotOf(0) } });
     await restoreRollingBackupAction(deps, 'k');
     expect(deps.saveSafetyRollingBackup).not.toHaveBeenCalled();

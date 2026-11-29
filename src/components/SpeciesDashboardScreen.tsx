@@ -5,9 +5,9 @@
  * PART 1 — FOR HUMANS: The at-a-glance home for one species: active pregnancies, today chores, and what needs attention.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Species-Isolated Barn Management Dashboard (`Dashboard`).
+ * Species-Isolated Workspace Management Dashboard (`Dashboard`).
  *
- * Displays active gestations/litters, prioritized Master Task List barn chores,
+ * Displays active gestations/litters, prioritized Master Task List chores,
  * cage/pen occupancy, show rosters, and a dedicated Species Settings section at
  * the bottom of the hub strictly scoped to `activeData.speciesProfile.name`.
  */
@@ -161,7 +161,7 @@ import type { ImportExportHubSection } from './ImportExportHubScreen';
 
 const SchedulerGantt = lazyNamedRoute<
   ComponentProps<typeof import('./SchedulerGantt')['SchedulerGantt']>
->(() => import('./SchedulerGantt'), 'SchedulerGantt', 'Barn Scheduler Gantt');
+>(() => import('./SchedulerGantt'), 'SchedulerGantt', 'Scheduler Gantt');
 
 const EMPTY_WITHDRAWAL_MAP = new Map<string, AnimalWithdrawalEvaluation>();
 const EMPTY_SYNC_OPERATIONS: SyncOperation[] = [];
@@ -781,7 +781,7 @@ export function SpeciesDashboardScreen({
     const entryOpts = {
       division: showDocPreview.division,
       exhibitorName: showDocPreview.exhibitorName,
-      exhibitorBarn: settings.workspaceName,
+      exhibitorWorkspace: settings.workspaceName,
       exhibitorAddress: showDocPreview.exhibitorAddress,
       exhibitorPhone: showDocPreview.exhibitorPhone,
       exhibitorEmail: showDocPreview.exhibitorEmail,
@@ -1161,7 +1161,7 @@ export function SpeciesDashboardScreen({
             className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Settings className="w-3.5 h-3.5" aria-hidden="true" />
-            Barn Settings
+            Workspace Settings
           </button>
         </div>
       </div>
@@ -1281,7 +1281,7 @@ export function SpeciesDashboardScreen({
         {totalRecordCount > 0
           ? `Note: Only empty species can be fully removed. Delete or migrate all ${totalRecordCount} ${speciesProfile.name} record${totalRecordCount === 1 ? '' : 's'} first if you want to remove this species.`
           : existingSpeciesNames.length <= 1
-          ? `Note: Only empty species can be fully removed, and at least one species must remain in your barn.`
+          ? `Note: Only empty species can be fully removed, and at least one species must remain in your workspace.`
           : `Note: Only empty species can be fully removed. ${speciesProfile.name} currently has 0 records, so you can remove it now (and add it back anytime).`}
       </p>
 
@@ -1293,7 +1293,7 @@ export function SpeciesDashboardScreen({
               : hubDeleteConfirm === 'non-testing'
               ? `Recommend Backing Up Before Clearing ${nonTestingCount} Non-Testing ${speciesProfile.name} Records`
               : hubDeleteConfirm === 'remove-species'
-              ? `Remove empty ${speciesProfile.name} species from your barn?`
+              ? `Remove empty ${speciesProfile.name} species from your workspace?`
               : `Recommend Backing Up Before Deleting All ${totalRecordCount} ${speciesProfile.name} Records`}
           </div>
           <p className="text-[var(--workspace-muted)]">
@@ -1302,7 +1302,7 @@ export function SpeciesDashboardScreen({
               : hubDeleteConfirm === 'non-testing'
               ? `Removes your real/imported ${speciesProfile.name} animals, breedings, chores, and photos while keeping starter sample data intact. Download a timestamped safety backup first so prior daily backups are never overwritten.`
               : hubDeleteConfirm === 'remove-species'
-              ? `${speciesProfile.name} has 0 records left. Removing it deletes this empty species hub and its schedule settings from your barn list.`
+              ? `${speciesProfile.name} has 0 records left. Removing it deletes this empty species hub and its schedule settings from your workspace list.`
               : `Download a timestamped safety backup first so prior backups are not overwritten if something needs recovery later. Other species stay untouched.`}
           </p>
           <div className="flex flex-wrap items-center gap-2">
@@ -1393,7 +1393,7 @@ export function SpeciesDashboardScreen({
           binderArchivedCount={activeData.archivedAnimals.length}
           headerNotice={
             <p className="text-[11px] text-[var(--workspace-muted)]">
-              White-paper ink-safe layout &middot; Unset species preferences automatically inherit global Barn Settings ({settings.workspaceName || 'Pedigree'}).
+              White-paper ink-safe layout &middot; Unset species preferences automatically inherit global Workspace Settings ({settings.workspaceName || 'Pedigree'}).
             </p>
           }
           onClose={() => setShowBinderPreview(false)}
@@ -1407,7 +1407,7 @@ export function SpeciesDashboardScreen({
       <div className="space-y-6">
         <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-8 text-center space-y-4">
           <h2 className="font-display text-2xl font-semibold">
-            {speciesProfile.name} Barn Hub is Ready
+            {speciesProfile.name} Workspace Hub is Ready
           </h2>
           <p className="text-sm text-[var(--workspace-muted)] max-w-lg mx-auto">
             No {speciesProfile.name.toLowerCase()} records are logged yet. Register your first{' '}
@@ -1562,7 +1562,7 @@ export function SpeciesDashboardScreen({
                 </span>
                 <span className="min-w-0">
                   <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
-                    Barn Bench Mode
+                    Bench Mode
                   </span>
                   <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight">
                     Fast row weights, BCS &amp; trims
@@ -1768,7 +1768,7 @@ export function SpeciesDashboardScreen({
               </span>
               <span className="min-w-0">
                 <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
-                  Barn Bench Mode
+                  Bench Mode
                 </span>
                 <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight">
                   Fast row weights, BCS &amp; trims
@@ -2099,7 +2099,7 @@ export function SpeciesDashboardScreen({
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-display text-base sm:text-lg font-semibold">
-            {speciesProfile.name} Barn Modules
+            {speciesProfile.name} Workspace Modules
           </h2>
           <span className="text-xs text-[var(--workspace-muted)]">
             Use ↑ ↓ / ⤒ arrows (or drag blocks) to sort
@@ -2248,7 +2248,7 @@ export function SpeciesDashboardScreen({
                           type="button"
                           onClick={() => setTaskViewMode('gantt')}
                           aria-pressed={taskViewMode === 'gantt'}
-                          title="Interactive Barn Scheduler Gantt & LAN P2P Sync"
+                          title="Interactive Scheduler Gantt & LAN P2P Sync"
                           className={`min-h-[30px] px-2 py-0.5 rounded-md text-[11px] font-medium inline-flex items-center gap-1 whitespace-nowrap ${
                             taskViewMode === 'gantt'
                               ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold'
@@ -2389,10 +2389,10 @@ export function SpeciesDashboardScreen({
                   {taskViewMode === 'gantt' ? (
                     <RouteErrorBoundary
                       routeKey={`tasks-gantt:${speciesProfile.name}`}
-                      routeLabel="Barn Scheduler Gantt"
+                      routeLabel="Scheduler Gantt"
                       onNavigateHome={() => onNavigate('home')}
                     >
-                      <Suspense fallback={<RouteLoadingFallback label="Barn Scheduler Gantt" />}>
+                      <Suspense fallback={<RouteLoadingFallback label="Scheduler Gantt" />}>
                         <SchedulerGantt
                           speciesProfile={speciesProfile}
                           animals={animals}
@@ -2448,7 +2448,7 @@ export function SpeciesDashboardScreen({
                   ) : visibleTasks.length === 0 ? (
                     <p className="text-sm text-[var(--workspace-muted)] py-3">
                       {taskFilter === 'open'
-                        ? `All ${speciesProfile.name.toLowerCase()} barn chores are caught up.`
+                        ? `All ${speciesProfile.name.toLowerCase()} chores are caught up.`
                         : 'No completed chores yet.'}
                     </p>
                   ) : (
@@ -3052,8 +3052,8 @@ export function SpeciesDashboardScreen({
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <input
                           type="text"
-                          aria-label="Row or barn section"
-                          placeholder="Row / Barn Section (e.g., Row A, North Pasture)"
+                          aria-label="Row or facility section"
+                          placeholder="Row / Facility Section (e.g., Row A, North Pasture)"
                           value={cageSection}
                           onChange={(e) => setCageSection(e.target.value)}
                           className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
@@ -3238,7 +3238,7 @@ export function SpeciesDashboardScreen({
                                     {c.label}
                                   </span>
                                   <span className="text-[var(--workspace-muted)]">
-                                    · {c.section || 'Barn'} ·
+                                    · {c.section || 'Workspace'} ·
                                   </span>
                                   <span
                                     className={`font-mono tabular-nums inline-flex items-center gap-1 ${

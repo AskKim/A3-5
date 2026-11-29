@@ -2,10 +2,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Simpler, safer views of the stored barn, so a screen calls only the parts it needs.
+ * PART 1 — FOR HUMANS: Simpler, safer views of the stored workspace, so a screen calls only the parts it needs.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Typed facades over the barn-store return object.
+ * Typed facades over the workspace-store return object.
  *
  * The store still returns one flat object with its full public surface — that shape is a contract
  * pinned by `storeContract.keys.json` and must not change. What was missing was a way to talk
@@ -81,7 +81,7 @@ export type WorkspaceStorePhotoFacade = Pick<
   | 'hydrateSnapshotForExport'
 >;
 
-/** Backup, vault and recovery: every path that can overwrite or trim the live barn. */
+/** Backup, vault and recovery: every path that can overwrite or trim the live workspace. */
 export type WorkspaceStoreBackupFacade = Pick<
   WorkspaceStore,
   | 'storageStatus'

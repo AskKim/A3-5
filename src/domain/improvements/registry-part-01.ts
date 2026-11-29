@@ -35,7 +35,7 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
     invariants: [
       {
         filePath: 'src/domain/backupStatus.ts',
-        requiredSubstrings: ['evaluateBackupStatus', 'formatLocalDateTimeReadable', 'hasNonTestingBarnData'],
+        requiredSubstrings: ['evaluateBackupStatus', 'formatLocalDateTimeReadable', 'hasNonTestingWorkspaceData'],
       },
       {
         filePath: 'src/domain/syncAndExports.ts',
@@ -355,7 +355,7 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
       },
       {
         filePath: 'src/domain/dataHealthCheck.ts',
-        requiredSubstrings: ['analyzeBarnDataHealth', 'repairBarnDataHealth'],
+        requiredSubstrings: ['analyzeWorkspaceDataHealth', 'repairWorkspaceDataHealth'],
       },
       {
         filePath: 'src/domain/supportBundle.ts',
@@ -547,7 +547,7 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
         requiredSubstrings: [
           'findSameSexDuplicateTattooCollisions',
           'isOverrideConfirmationValid',
-          'analyzeBarnAnimalConflicts',
+          'analyzeWorkspaceAnimalConflicts',
         ],
       },
       {

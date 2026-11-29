@@ -115,7 +115,7 @@ const baseLogs: CareLog[] = [
   }),
 ];
 
-function buildBarn(logs: CareLog[]) {
+function buildWorkspace(logs: CareLog[]) {
   const settings = makeSettings({ preferredUnit: 'grams' });
   const speciesProfile = makeSpeciesProfile('Rabbit');
   const animals = [willow, cedar, pip, hazel];
@@ -165,7 +165,7 @@ function buildBarn(logs: CareLog[]) {
 }
 
 function renderHerd(options: { selectedAnimalId?: string | null; logs?: CareLog[] } = {}) {
-  const { activeData, snapshot, settings, speciesProfile } = buildBarn(options.logs ?? baseLogs);
+  const { activeData, snapshot, settings, speciesProfile } = buildWorkspace(options.logs ?? baseLogs);
   const spies = {
     onSelectAnimal: vi.fn(),
     onSaveAnimal: vi.fn(),

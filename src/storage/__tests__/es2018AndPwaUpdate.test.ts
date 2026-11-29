@@ -131,8 +131,8 @@ describe('ES2018 runtime shims (es2018Shims)', () => {
     expect(arrAt.call([10, 20, 30], 5)).toBeUndefined();
 
     const strAt = fakeStringProto.at as (idx: number) => string | undefined;
-    expect(strAt.call('barn', -1)).toBe('n');
-    expect(strAt.call('barn', 9)).toBeUndefined();
+    expect(strAt.call('workspace', -1)).toBe('e');
+    expect(strAt.call('workspace', 9)).toBeUndefined();
 
     // Frozen host must fail gracefully without throwing
     const frozenHost = Object.freeze({ Object: Object.freeze({}) }) as Record<string, unknown>;

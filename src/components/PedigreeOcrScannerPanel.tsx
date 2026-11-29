@@ -359,7 +359,7 @@ export function PedigreeOcrScannerPanel({
           <p className="text-xs text-[var(--workspace-muted)] leading-relaxed">
             Runs 100% locally in your browser (PDF vector extractor + native{' '}
             <code className="font-mono">TextDetector</code> / Tesseract.js worker) to extract
-            up to 3 generations into an editable draft before merging into your barn.
+            up to 3 generations into an editable draft before merging into your workspace.
           </p>
         </div>
         <ScanText className="w-5 h-5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />

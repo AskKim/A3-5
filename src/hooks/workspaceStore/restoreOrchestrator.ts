@@ -8,7 +8,7 @@
  * One destructive-restore path for every backup source.
  *
  * OPFS vault restores, rolling IndexedDB restores and (eventually) JSON/archive imports all replace
- * the live barn with bytes from elsewhere. Written separately they drifted: each had its own copy of
+ * the live workspace with bytes from elsewhere. Written separately they drifted: each had its own copy of
  * "safety snapshot first, clear the photo cache, strip backup bookkeeping, clear sync state, reset
  * recovery context, reload, toast". This orchestrator owns that order once, and adds the step none
  * of them had — after the replace, re-read what actually landed and roll back if it does not match
@@ -86,7 +86,7 @@ const rowCounts = (snapshot: WorkspaceSnapshot) => ({
 });
 
 /**
- * Replace the live barn with `load()`'s snapshot, in the safe order, and verify the result.
+ * Replace the live workspace with `load()`'s snapshot, in the safe order, and verify the result.
  * Returns the payload on success, or `null` when the source had nothing readable.
  * Throws (after attempting a rollback) when verification fails or a write errors.
  */
@@ -152,7 +152,7 @@ async function runDestructiveRestoreInner<P extends RestorePayload>(
           : 'the committed records do not match the file checksum';
         deps.notify(
           safetySnapshot
-            ? `Restore verification failed (expected ${expected.animals} animals / ${expected.photos} photos, found ${detail}). Your previous barn was put back.`
+            ? `Restore verification failed (expected ${expected.animals} animals / ${expected.photos} photos, found ${detail}). Your previous workspace was put back.`
             : `Restore verification failed (expected ${expected.animals} animals / ${expected.photos} photos, found ${detail}).`
         );
         throw new Error(

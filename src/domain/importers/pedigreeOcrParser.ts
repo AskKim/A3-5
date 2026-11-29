@@ -710,7 +710,7 @@ export function parsePedigreeSlotLines(
     }
   }
 
-  // Extract trailing parenthetical tattoo if embedded in name, e.g. "Oakridge Barnaby (OR-101)"
+  // Extract trailing parenthetical tattoo if embedded in name, e.g. "Oakridge Bramble (OR-101)"
   const parenTag = name.match(/^(.+?)\s*\(([A-Za-z0-9#-]{2,20})\)\s*$/);
   if (parenTag) {
     const tagInsideParens = parenTag[2].trim();
@@ -1267,7 +1267,7 @@ export function parsePedigreeOcrResult(
 
 /**
  * Converts reviewed/edited OCR pedigree slot drafts directly into a standard `PlatformImportPreview`
- * with deterministic IDs, 3-generation parent linking, preexisting barn animal matching,
+ * with deterministic IDs, 3-generation parent linking, preexisting workspace animal matching,
  * and per-field contradiction checks for the Import Review Queue.
  */
 export function buildPlatformImportPreviewFromOcrDrafts(params: {

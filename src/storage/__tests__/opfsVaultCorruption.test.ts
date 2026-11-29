@@ -116,7 +116,7 @@ describe('wiped-storage detection after eviction', () => {
     installLocalStorageShim();
     const opfs = createInMemoryOpfsMock();
     setOpfsRootResolverForTest(async () => opfs.rootHandle);
-    // Sample rows use testing IDs, so onboarding is what makes the barn count as real use.
+    // Sample rows use testing IDs, so onboarding is what makes the workspace count as real use.
     const snapshot = buildFullPredefinedSampleSnapshot();
     snapshot.settings.workspaceNameOnboarded = true;
     markPriorUseSentinelFromSnapshot(snapshot);

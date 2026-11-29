@@ -235,7 +235,7 @@ function buildMissingSpeciesReport(
     reportId,
     title: 'Species Not Added',
     category: 'Unavailable',
-    description: `${speciesName || 'Requested species'} has not been added to this barn.`,
+    description: `${speciesName || 'Requested species'} has not been added to this workspace.`,
     speciesName,
     speciesAdded: false,
     audienceFilter: filter,
@@ -245,9 +245,9 @@ function buildMissingSpeciesReport(
     columns: [{ key: 'notice', label: 'Notice' }],
     rows: [],
     summaryMetrics: [
-      { label: 'Species Status', value: 'Not Added to Barn', tone: 'warning' },
+      { label: 'Species Status', value: 'Not Added to Workspace', tone: 'warning' },
     ],
-    emptyMessage: `${speciesName || 'This species'} has not been added to your barn. Only configured species reports can be generated.`,
+    emptyMessage: `${speciesName || 'This species'} has not been added to your workspace. Only configured species reports can be generated.`,
   };
 }
 
@@ -2390,8 +2390,8 @@ function buildReportBody(ctx: ReportContext): ReportBody {
       };
     }
 
-    // 23. Barn Economics & P&L Margin Report
-    case 'barn-economics-report': {
+    // 23. Workspace Economics & P&L Margin Report
+    case 'economics-report': {
       const speciesLedger = (ctx.snapshot.ledgerEntries ?? []).filter((e) =>
         isSameSpecies(e.species, speciesProfile.name)
       );
@@ -2895,7 +2895,7 @@ export function buildReportFileName(
   workspaceName?: string
 ): string {
   const trimmed = (workspaceName || '').trim();
-  const isDefault = !trimmed || trimmed.toLowerCase() === 'my barn';
+  const isDefault = !trimmed || trimmed.toLowerCase() === 'my workspace';
   const workspaceSlug = isDefault ? 'pedigree' : slugifySegment(trimmed, 'pedigree');
   const spSlug = slugifySegment(report.speciesName, 'species');
   const repSlug = slugifySegment(report.reportId, 'report');

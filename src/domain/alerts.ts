@@ -5,7 +5,7 @@
  * PART 1 — FOR HUMANS: Works out which alerts a species should show - overdue breedings, low feed, chores coming up.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Pure TypeScript Barn Alerts Engine (`src/domain/alerts.ts`).
+ * Pure TypeScript Workspace Alerts Engine (`src/domain/alerts.ts`).
  *
  * Evaluates per-species:
  * 1. Due / overdue tasks alert (filtering permanently ignored task IDs and
@@ -510,7 +510,7 @@ export function evaluateAnimalActiveWithdrawal(
 
 /**
  * Evaluates active medication withdrawal safety alerts for a species card on the Home screen.
- * Excludes Deceased, Sold, and Archived stock from Home barn alerts (Active, Junior, Retired,
+ * Excludes Deceased, Sold, and Archived stock from Home workspace alerts (Active, Junior, Retired,
  * and Flagged-for-Cull animals remain surfaced), and respects session-dismissed species keys.
  */
 export function evaluateSpeciesActiveWithdrawalsAlert(

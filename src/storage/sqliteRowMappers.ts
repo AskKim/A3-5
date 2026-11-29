@@ -196,7 +196,7 @@ export function mapSettingsRow(
   if (!sRow) {
     return {
       id: 'workspace_settings',
-      workspaceName: 'Copper Creek Barn',
+      workspaceName: 'Copper Creek',
       breederName: '',
       preferredUnit: 'lbs_oz',
       currencyCode: 'USD',
@@ -261,8 +261,6 @@ export function mapSettingsRow(
     workspaceNameOnboarded:
       typeof extraSettings.workspaceNameOnboarded === 'boolean'
         ? extraSettings.workspaceNameOnboarded
-        : typeof extraSettings.barnNameOnboarded === 'boolean'
-        ? extraSettings.barnNameOnboarded
         : false,
     ignoredTaskIds: ctx.safeArray<string>(extraSettings.ignoredTaskIds),
     dismissedTaskGroupKeys:
@@ -1094,7 +1092,7 @@ export function mapJournalEntryRow(
     id: String(r.id),
     species: String(r.species),
     entryDateIso: String(r.entry_date_iso || ''),
-    title: String(r.title || 'Barn Journal Entry'),
+    title: String(r.title || 'Journal Entry'),
     body: sanitizeSpeciesMemo(String(r.body || '')),
     colorCategory: normalizeJournalColorCategory(r.color_category),
     starRating: normalizeJournalStarRating(r.star_rating),

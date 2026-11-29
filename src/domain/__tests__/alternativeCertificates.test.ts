@@ -67,7 +67,7 @@ describe('alternativeCertificates — Pet-Sale Birth Cert & Breeding Certificate
     expect(html).not.toContain('<script>');
     expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
     expect(html).not.toContain('javascript:alert(1)');
-    // Strict privacy: breeder contact / barn commercial header / sale price omitted
+    // Strict privacy: breeder contact / workspace commercial header / sale price omitted
     expect(html).not.toContain('$175');
     expect(html).not.toContain('175.00');
     expect(html).not.toContain('50.00');

@@ -109,23 +109,23 @@ describe('SettingsAndSyncScreen', () => {
   it('renders the preference summary with storage and backup state', () => {
     renderSettings();
 
-    expect(screen.getByText('Barn Configuration & Master Preferences')).toBeTruthy();
+    expect(screen.getByText('Workspace Configuration & Master Preferences')).toBeTruthy();
     expect(screen.getByText('Changes since your last backup')).toBeTruthy();
     expect(screen.getByText(/0\.6% quota/)).toBeTruthy();
-    expect(screen.getByText('Save Barn Preferences')).toBeTruthy();
+    expect(screen.getByText('Save Workspace Preferences')).toBeTruthy();
   });
 
-  it('saves the barn identity through onUpdateSettings', () => {
+  it('saves the workspace identity through onUpdateSettings', () => {
     const { onUpdateSettings } = renderSettings();
 
     fireEvent.click(screen.getByRole('button', { name: /Farm & Identity/ }));
-    const nameInput = screen.getByLabelText('Barn / Farm / Rabbitry Name');
-    fireEvent.change(nameInput, { target: { value: 'Willow Bend Barn' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save Barn Preferences' }));
+    const nameInput = screen.getByLabelText('Workspace / Farm / Rabbitry Name');
+    fireEvent.change(nameInput, { target: { value: 'Willow Bend Workspace' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Workspace Preferences' }));
 
     expect(onUpdateSettings).toHaveBeenCalled();
     const [patch] = onUpdateSettings.mock.calls[0] as [{ workspaceName?: string }];
-    expect(patch.workspaceName).toBe('Willow Bend Barn');
+    expect(patch.workspaceName).toBe('Willow Bend Workspace');
   });
 
   it('consumes the add-species request handed in by the shell', () => {

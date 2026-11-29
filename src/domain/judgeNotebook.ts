@@ -637,11 +637,11 @@ export function buildJudgeContractFileName(assignment: Pick<JudgeAssignment, 'sh
 }
 
 export function buildJudgeCsvFileName(kind: 'assignments' | 'expenses', speciesName: string): string {
-  const slug = (speciesName || 'barn')
+  const slug = (speciesName || 'workspace')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
-  return `judge-${kind}-${slug || 'barn'}-${todayDateIso()}.csv`;
+  return `judge-${kind}-${slug || 'workspace'}-${todayDateIso()}.csv`;
 }
 
 export function exportJudgeAssignmentsCsv(

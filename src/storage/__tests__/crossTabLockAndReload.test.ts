@@ -539,7 +539,7 @@ describe('Cross-Tab Web Locks, Stale WASM Reload & Silent Commit Sync', () => {
     ]);
     await saveSyncCheckpointToIdb({
       taskId: 'directory_sync',
-      folderName: 'BarnSync',
+      folderName: 'WorkspaceSync',
       phase: 'writing_delta',
       peerFilesRead: 1,
       incomingOpsQueued: 2,

@@ -88,7 +88,7 @@ const projectBook = (
   ...overrides,
 });
 
-function buildBarn(overrides: {
+function buildWorkspace(overrides: {
   ledgerEntries?: LedgerEntry[];
   processingLogs?: ProcessingLog[];
   youthProjectBooks?: YouthProjectBook[];
@@ -192,7 +192,7 @@ function renderEconomics(
     youthProjectBooks?: YouthProjectBook[];
   } = {}
 ) {
-  const { activeData, snapshot, settings, speciesProfile } = buildBarn(options);
+  const { activeData, snapshot, settings, speciesProfile } = buildWorkspace(options);
   const spies = {
     onBackToHub: vi.fn(),
     onOpenAnimal: vi.fn(),
@@ -234,7 +234,7 @@ describe('EconomicsLedgerScreen ledger tab', () => {
     const harness = renderEconomics();
 
     expect(screen.getByText('Gross Revenue')).toBeTruthy();
-    expect(screen.getByText('General Barn Ledger (2)')).toBeTruthy();
+    expect(screen.getByText('General Facility Ledger (2)')).toBeTruthy();
     expect(screen.getByText('Pine shavings')).toBeTruthy();
     expect(screen.getByText('Expense · Feed & Supplements')).toBeTruthy();
     expect(screen.getByText('Income · Animal / Offspring Sale')).toBeTruthy();
@@ -249,32 +249,32 @@ describe('EconomicsLedgerScreen ledger tab', () => {
     const search = screen.getByLabelText('Search ledger entries');
 
     fireEvent.change(search, { target: { value: 'hay' } });
-    expect(screen.getByText('General Barn Ledger (0)')).toBeTruthy();
+    expect(screen.getByText('General Facility Ledger (0)')).toBeTruthy();
     expect(screen.getByText(/No ledger entries match the current filter/)).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
-    expect(screen.getByText('General Barn Ledger (2)')).toBeTruthy();
+    expect(screen.getByText('General Facility Ledger (2)')).toBeTruthy();
 
     fireEvent.change(search, { target: { value: 'buyer' } });
-    expect(screen.getByText('General Barn Ledger (1)')).toBeTruthy();
+    expect(screen.getByText('General Facility Ledger (1)')).toBeTruthy();
     expect(screen.getByText('Sale of Clover')).toBeTruthy();
 
     fireEvent.change(screen.getByLabelText('Filter ledger entry type'), {
       target: { value: 'expense' },
     });
-    expect(screen.getByText('General Barn Ledger (0)')).toBeTruthy();
+    expect(screen.getByText('General Facility Ledger (0)')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
     fireEvent.change(screen.getByLabelText('Filter ledger category'), {
       target: { value: 'animal_sale' },
     });
-    expect(screen.getByText('General Barn Ledger (1)')).toBeTruthy();
+    expect(screen.getByText('General Facility Ledger (1)')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
     fireEvent.change(screen.getByLabelText('Filter from date'), { target: { value: '2026-11-10' } });
-    expect(screen.getByText('General Barn Ledger (1)')).toBeTruthy();
+    expect(screen.getByText('General Facility Ledger (1)')).toBeTruthy();
     fireEvent.change(screen.getByLabelText('Filter to date'), { target: { value: '2026-11-15' } });
-    expect(screen.getByText('General Barn Ledger (0)')).toBeTruthy();
+    expect(screen.getByText('General Facility Ledger (0)')).toBeTruthy();
   });
 
   it('rejects a blank title, then saves a trimmed entry', async () => {

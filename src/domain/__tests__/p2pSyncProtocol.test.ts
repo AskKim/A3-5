@@ -25,7 +25,7 @@ describe('p2pSyncProtocol — LAN P2P Signaling, Wire Framing & Outbox Reconcili
     const token = encodeP2pSignalToken({
       v: 1,
       type: 'offer',
-      deviceId: 'barn-tablet-ñ1',
+      deviceId: 'workspace-tablet-ñ1',
       sdp: 'v=0\r\no=- 12345 2 IN IP4 192.168.1.42\r\ns=Pedigree™\r\n',
       createdAtIso: TS1,
     });
@@ -33,7 +33,7 @@ describe('p2pSyncProtocol — LAN P2P Signaling, Wire Framing & Outbox Reconcili
     expect(token.startsWith('CP-LAN1:')).toBe(true);
     const decoded = decodeP2pSignalToken(token);
     expect(decoded.type).toBe('offer');
-    expect(decoded.deviceId).toBe('barn-tablet-ñ1');
+    expect(decoded.deviceId).toBe('workspace-tablet-ñ1');
     expect(decoded.sdp).toContain('Pedigree™');
   });
 

@@ -201,7 +201,7 @@ export function findOffspringRequiringParentSex(
 /**
  * Computes live per-animal conflict summaries across all animals (strictly species-isolated).
  */
-export function analyzeBarnAnimalConflicts(
+export function analyzeWorkspaceAnimalConflicts(
   animals: Animal[]
 ): Map<string, AnimalConflictSummary> {
   const result = new Map<string, AnimalConflictSummary>();
@@ -329,7 +329,7 @@ export function applyImportConflictAttentionFlags(
   animals: Animal[],
   importedAnimalIds?: Set<string>
 ): ImportConflictFlagResult {
-  const summaries = analyzeBarnAnimalConflicts(animals);
+  const summaries = analyzeWorkspaceAnimalConflicts(animals);
   const ts = nowIsoUtc();
 
   const touchedIds = new Set<string>();

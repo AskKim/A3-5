@@ -129,7 +129,7 @@ describe('saveSpeciesProfileAction', () => {
     const saved = (saveSpeciesProfile.mock.calls[0] as unknown as [SpeciesProfile])[0];
     expect(saved.id).toMatch(/^species-/);
     expect(saved.sortOrder).toBe(1);
-    expect(deps.notify).toHaveBeenCalledWith('Goat added to your barn.');
+    expect(deps.notify).toHaveBeenCalledWith('Goat added to your workspace.');
   });
 
   it('reports a persistence failure instead of throwing', async () => {

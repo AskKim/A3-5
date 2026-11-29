@@ -34,7 +34,7 @@ export function PWAInstallButton({
       <button
         type="button"
         onClick={() => void promptInstall()}
-        title="Install Pedigree for offline barn use"
+        title="Install Pedigree for offline workspace use"
         className={
           variant === 'header'
             ? 'min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 transition-opacity inline-flex items-center gap-1.5 whitespace-nowrap shrink-0'
@@ -97,7 +97,7 @@ export function PWAInstallButton({
                 </li>
                 <li>
                   Open <strong className="text-[var(--workspace-ink)]">Pedigree</strong> from your home
-                  screen to use it in the barn with zero cell signal.
+                  screen to use it in the workspace with zero cell signal.
                 </li>
               </ol>
               <button

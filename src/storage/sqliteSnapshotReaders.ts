@@ -7,7 +7,7 @@
  *
  * SQLite Snapshot Row Readers (`src/storage/sqliteSnapshotReaders.ts`).
  *
- * Reads every barn table out of an in-memory `sql.js` database and rebuilds the
+ * Reads every workspace table out of an in-memory `sql.js` database and rebuilds the
  * domain snapshot. Kept out of `WebSqliteAdapter` so the adapter owns only
  * connection lifecycle, persistence and write routing.
  */

@@ -15,9 +15,9 @@ import { exportAnimalsCsv } from '../csvExport';
 import { getPlatformImporterById } from '../importers/registry';
 import { buildSpeciesHerdMap } from '../pedigreeCalculator';
 import {
-  exportBarnBackupJson,
+  exportWorkspaceBackupJson,
   generateEvansPedigreeHtml,
-  parseBarnBackupJson,
+  parseWorkspaceBackupJson,
 } from '../syncAndExports';
 import {
   makeAnimal,
@@ -258,8 +258,8 @@ describe('carrierGenetics & pedigree disclosure outputs', () => {
       animals: [doe],
     });
 
-    const json = exportBarnBackupJson(snap);
-    const parsed = parseBarnBackupJson(json, settings);
+    const json = exportWorkspaceBackupJson(snap);
+    const parsed = parseWorkspaceBackupJson(json, settings);
     expect(parsed.animals[0].confirmedCarrierOf).toEqual(['Dilute (dd)']);
     expect(parsed.animals[0].suspectedCarrierOf).toEqual(['Satin Coat']);
     expect(parsed.animals[0].rufusLevel).toBe('High');

@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import type { WorkspaceSnapshot } from '../models';
 import {
   buildSpeciesZipBackupFileName,
-  exportBarnBackupJson,
+  exportWorkspaceBackupJson,
   generateBlankPedigreeHtml,
-  parseBarnBackupJson,
+  parseWorkspaceBackupJson,
 } from '../syncAndExports';
 import { generateSpeciesReport } from '../reportGenerators';
 import { makeAnimal, makeSettings, makeSpeciesProfile } from './testFixtures';
@@ -162,7 +162,7 @@ function messyBackupJson(): string {
 }
 
 function parsedMessySnapshot(): WorkspaceSnapshot {
-  return parseBarnBackupJson(messyBackupJson(), makeSettings());
+  return parseWorkspaceBackupJson(messyBackupJson(), makeSettings());
 }
 
 function first<T>(items: readonly T[] | undefined): T {
@@ -171,13 +171,13 @@ function first<T>(items: readonly T[] | undefined): T {
   return item;
 }
 
-describe('parseBarnBackupJson sanitization', () => {
+describe('parseWorkspaceBackupJson sanitization', () => {
   it('normalizes ledger entries with clamps and safe-id guards', () => {
     const entry = first(parsedMessySnapshot().ledgerEntries);
     expect(entry.entryType).toBe('income');
     expect(entry.category).toBe('vet');
     expect(entry.amountCents).toBe(0);
-    expect(entry.title).toBe('Barn Transaction');
+    expect(entry.title).toBe('Transaction');
     expect(entry.dateIso).toMatch(ISO_DAY);
     expect(entry.linkedAnimalId).toBeUndefined();
   });
@@ -231,7 +231,7 @@ describe('parseBarnBackupJson sanitization', () => {
 
   it('round-trips its own export without losing records', () => {
     const once = parsedMessySnapshot();
-    const twice = parseBarnBackupJson(exportBarnBackupJson(once), makeSettings());
+    const twice = parseWorkspaceBackupJson(exportWorkspaceBackupJson(once), makeSettings());
     for (const key of [
       'ledgerEntries',
       'processingLogs',
@@ -248,8 +248,8 @@ describe('parseBarnBackupJson sanitization', () => {
   });
 
   it('rejects non-object and unknown roots', () => {
-    expect(() => parseBarnBackupJson('[]', makeSettings())).toThrow(/not a valid JSON object/i);
-    expect(() => parseBarnBackupJson('{"unrelated":true}', makeSettings())).toThrow(/backup/i);
+    expect(() => parseWorkspaceBackupJson('[]', makeSettings())).toThrow(/not a valid JSON object/i);
+    expect(() => parseWorkspaceBackupJson('{"unrelated":true}', makeSettings())).toThrow(/backup/i);
   });
 });
 

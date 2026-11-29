@@ -94,18 +94,18 @@ describe('saveEntityRecord', () => {
     const persist = vi.fn(async () => {});
     const { ports, calls, batches } = makePorts();
 
-    const row = await saveEntityRecord(ports, saveSpec(persist), { label: '  Barn A  ' });
+    const row = await saveEntityRecord(ports, saveSpec(persist), { label: '  Workspace A  ' });
 
     expect(row).toEqual({
       id: 'generated-id',
       _rev: 1,
       createdAt: TS,
       updatedAt: TS,
-      label: 'Barn A',
+      label: 'Workspace A',
       notes: undefined,
     });
     expect(persist).toHaveBeenCalledWith(row);
-    expect(calls).toEqual(['outbox:1', 'reload', 'notify:Saved Barn A.']);
+    expect(calls).toEqual(['outbox:1', 'reload', 'notify:Saved Workspace A.']);
     expect(batches[0][0].field_name).toBe('__create__');
     expect(batches[0][0].record_rev).toBe(1);
     expect(batches[0][0].logical_counter).toBe(11);
@@ -145,11 +145,11 @@ describe('saveEntityRecord', () => {
       saveSpec(async () => {
         throw new Error('quota exceeded');
       }),
-      { label: 'Barn B' }
+      { label: 'Workspace B' }
     );
 
     expect(row).toBeNull();
-    expect(calls).toEqual(['fail:save Barn B']);
+    expect(calls).toEqual(['fail:save Workspace B']);
   });
 
   it('runs the whole write inside the serial queue', async () => {
@@ -171,7 +171,7 @@ describe('saveEntityRecord', () => {
       saveSpec(async () => {
         seen.push(inQueue);
       }),
-      { label: 'Barn C' }
+      { label: 'Workspace C' }
     );
 
     expect(seen).toEqual([true]);
@@ -184,9 +184,9 @@ describe('saveEntityRecord', () => {
       outboxRow: (row) => ({ ...row, notes: '' }),
     });
 
-    await saveEntityRecord(ports, spec, { label: 'Barn D', notes: 'base64 payload' });
+    await saveEntityRecord(ports, spec, { label: 'Workspace D', notes: 'base64 payload' });
 
-    expect(batches[0][0].new_value).toMatchObject({ label: 'Barn D', notes: '' });
+    expect(batches[0][0].new_value).toMatchObject({ label: 'Workspace D', notes: '' });
   });
 
   it('keeps the real row in the diff when the outbox replacement only applies to creates', async () => {

@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * Mount coverage for three workspace screens that carried zero executable statements: the reports
- * catalog, the personal barn journal and the fast sequential entry bench. Each mounts the real
- * screen against the predefined sample barn so the catalog filters, the journal editor and the
+ * catalog, the personal journal and the fast sequential entry bench. Each mounts the real
+ * screen against the predefined sample workspace so the catalog filters, the journal editor and the
  * bench auto-advance queue actually run.
  */
 
@@ -140,7 +140,7 @@ describe('JournalScreen', () => {
       />
     );
 
-    expect(screen.getByText(`${speciesName} Personal Barn Journal`)).toBeTruthy();
+    expect(screen.getByText(`${speciesName} Personal Journal`)).toBeTruthy();
     expect(screen.getByText(new RegExp(`No ${speciesName.toLowerCase()} personal journal entries yet`))).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'New Journal Entry' }));

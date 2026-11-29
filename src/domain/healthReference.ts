@@ -493,7 +493,7 @@ export function normalizeRestrictedWikiSources(raw: unknown): RestrictedWikiSour
       : [];
     const reason =
       sanitizeSingleLineText(obj.reason ?? '', 220) ||
-      'Excluded by barn restricted wiki sources list.';
+      'Excluded by workspace restricted wiki sources list.';
     const rawId = sanitizeSingleLineText(obj.id ?? '', 80);
     const id =
       rawId && !merged.has(rawId)
@@ -662,7 +662,7 @@ export function normalizePreferredWikiSources(raw: unknown): PreferredWikiSource
       : [name.toLowerCase()];
     const description =
       sanitizeSingleLineText(obj.description ?? '', 220) ||
-      'Added to barn preferred health wiki sources list.';
+      'Added to workspace preferred health wiki sources list.';
     const rawId = sanitizeSingleLineText(obj.id ?? '', 80);
     const id =
       rawId && !merged.has(rawId)
@@ -1091,6 +1091,6 @@ export function evaluateVetDocsBackupReminder(
     ageDays: setupAgeDays,
     nextDueAtIso: null,
     headline: 'Back up your external veterinary PDF folder',
-    detail: `Local files in ${folderLabel} stay on-device and are not bundled in barn exports. Save an external copy and confirm below.`,
+    detail: `Local files in ${folderLabel} stay on-device and are not bundled in workspace exports. Save an external copy and confirm below.`,
   };
 }

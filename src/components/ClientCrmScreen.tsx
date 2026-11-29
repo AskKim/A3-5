@@ -994,7 +994,7 @@ export function ClientCrmScreen({
                       className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold inline-flex items-center gap-1 disabled:opacity-60"
                     >
                       <ClipboardList className="w-3 h-3 text-[var(--workspace-sage)]" aria-hidden="true" />
-                      {isBusyTask ? 'Adding...' : 'Add Barn Task'}
+                      {isBusyTask ? 'Adding...' : 'Add Workspace Task'}
                     </button>
 
                     {targetReservation &&

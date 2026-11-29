@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * External importer panel: the staging -> review -> merge flow a breeder runs when bringing a
- * spreadsheet, HerdBoss archive or OCR scan into the barn. The parser runs off-thread, so this
+ * spreadsheet, HerdBoss archive or OCR scan into the workspace. The parser runs off-thread, so this
  * stubs it to keep the test on the panel's own contract: what gets staged, what the review queue
  * promises, and exactly which preview is handed back to the store on merge.
  */
@@ -127,7 +127,7 @@ describe('ExternalImporterPanel', () => {
     );
   });
 
-  it('stages an uploaded file, shows the parsed preview, then merges it into the barn', async () => {
+  it('stages an uploaded file, shows the parsed preview, then merges it into the workspace', async () => {
     const snapshot = buildFullPredefinedSampleSnapshot();
     const incoming: Animal = {
       ...snapshot.animals[0],
@@ -149,7 +149,7 @@ describe('ExternalImporterPanel', () => {
     await waitFor(() => expect(parseExternalImportMock).toHaveBeenCalledTimes(1));
 
     const mergeButton = await screen.findByRole('button', { name: /Merge 1 Animals/i });
-    expect(mergeButton.textContent).toMatch(/Records Into Barn/i);
+    expect(mergeButton.textContent).toMatch(/Records Into Workspace/i);
 
     fireEvent.click(mergeButton);
 

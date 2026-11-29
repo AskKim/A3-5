@@ -35,7 +35,7 @@ export const MEMO_EMOJI_PALETTE: MemoEmojiItem[] = [
   { emoji: '🐄', label: 'Cattle' },
   { emoji: '🐾', label: 'Livestock' },
   { emoji: '🌾', label: 'Feed / Hay' },
-  { emoji: '🏡', label: 'Barn' },
+  { emoji: '🏡', label: 'Workspace' },
   { emoji: '🩺', label: 'Health Check' },
   { emoji: '💉', label: 'Care / Meds' },
   { emoji: '⚖️', label: 'Weight' },

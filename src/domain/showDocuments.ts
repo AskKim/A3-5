@@ -32,7 +32,7 @@ export type RemarkCardLayoutMode = '4up' | '1up';
 
 export interface ShowEntryFormOptions {
   exhibitorName?: string;
-  exhibitorBarn?: string;
+  exhibitorWorkspace?: string;
   exhibitorAddress?: string;
   exhibitorPhone?: string;
   exhibitorEmail?: string;
@@ -131,7 +131,7 @@ export function generateShowEntryFormHtml(
   const roster = resolveShowRosterAnimals(show, speciesAnimals);
   const division: ShowEntryDivision = options?.division === 'Youth' ? 'Youth' : 'Open';
   const exhibitorName = (options?.exhibitorName ?? settings.breederName ?? '').trim() || '__________________';
-  const exhibitorBarn = (options?.exhibitorBarn ?? settings.workspaceName ?? '').trim();
+  const exhibitorWorkspace = (options?.exhibitorWorkspace ?? settings.workspaceName ?? '').trim();
   const exhibitorPhone = (options?.exhibitorPhone ?? '').trim();
   const exhibitorEmail = (options?.exhibitorEmail ?? '').trim();
   const exhibitorAddress = (options?.exhibitorAddress ?? '').trim();
@@ -220,7 +220,7 @@ export function generateShowEntryFormHtml(
 
   <div class="exhibitor-grid">
     <div class="ex-field"><span class="ex-label">Exhibitor Name:</span> ${escapeSafeHtml(exhibitorName)}</div>
-    <div class="ex-field"><span class="ex-label">Rabbitry / Barn:</span> ${escapeSafeHtml(exhibitorBarn || '__________________')}</div>
+    <div class="ex-field"><span class="ex-label">Rabbitry / Workspace:</span> ${escapeSafeHtml(exhibitorWorkspace || '__________________')}</div>
     <div class="ex-field"><span class="ex-label">Address:</span> ${escapeSafeHtml(exhibitorAddress || '___________________________')}</div>
     <div class="ex-field"><span class="ex-label">Phone / Email:</span> ${escapeSafeHtml([exhibitorPhone, exhibitorEmail].filter(Boolean).join(' · ') || '___________________________')}</div>
     <div class="ex-field"><span class="ex-label">Sanction / Reg Member #:</span> ${escapeSafeHtml(exhibitorArba || '______________')}</div>
@@ -285,12 +285,12 @@ export function buildShowEntryPlainTextSummary(
   const roster = resolveShowRosterAnimals(show, speciesAnimals);
   const division: ShowEntryDivision = options?.division === 'Youth' ? 'Youth' : 'Open';
   const exhibitorName = (options?.exhibitorName ?? settings.breederName ?? '').trim() || 'Exhibitor';
-  const exhibitorBarn = (options?.exhibitorBarn ?? settings.workspaceName ?? '').trim();
+  const exhibitorWorkspace = (options?.exhibitorWorkspace ?? settings.workspaceName ?? '').trim();
   const lines: string[] = [
     `${show.sanctioningBody || 'ARBA'} SHOW ENTRY - ${show.name}`,
     `Show Date: ${formatReadableDate(show.eventDateIso)}${show.location ? ` | Location: ${show.location}` : ''}`,
     `Division: ${division}`,
-    `Exhibitor: ${exhibitorName}${exhibitorBarn ? ` (${exhibitorBarn})` : ''}`,
+    `Exhibitor: ${exhibitorName}${exhibitorWorkspace ? ` (${exhibitorWorkspace})` : ''}`,
     options?.exhibitorArbaNumber ? `Member #: ${options.exhibitorArbaNumber}` : '',
     options?.exhibitorPhone || options?.exhibitorEmail
       ? `Contact: ${[options.exhibitorPhone, options.exhibitorEmail].filter(Boolean).join(' | ')}`
