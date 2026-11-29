@@ -23,7 +23,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (186 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (187 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -40,7 +40,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (250)
+## Logged Improvements (251)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -4575,10 +4575,23 @@ Status:     active
 **Automated Invariants Checked:**
 - `src/hooks/__tests__/platformImportApply.test.tsx` must contain `import complete: 2 animals (3 parent links), 1 breedings, 1 logs.`, `Could not import HerdBoss data: disk full`, `applyPlatformImportPreview` — *The receipt is the only record of what an import took in, and the refusal path is what proves the barn is left untouched; losing either leaves the write untested.*
 - `src/hooks/__tests__/archivedHerdBundles.test.tsx` must contain `Archived herd bundle could not be loaded or verified.`, `Deleted archive bundle from OPFS /archives.`, `offloadedArchiveKey` — *A restore that cannot read its bundle, a deleted archive, and the stubs that point at it are the three ways an offloaded herd is lost or resurrected; all three are pinned here.*
-- `vitest.config.ts` must contain `'src/hooks/**': { statements: 55, branches: 43, functions: 50, lines: 56 }` — *The hooks floor these suites raised; a silent lowering puts the hook layer back under the measurement it earned here.*
+- `vitest.config.ts` must contain `'src/hooks/**': { statements:`, `'src/storage/**': { statements:` — *Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet. Deleting the block is what this catches.*
 
 **Restoration Playbook if Overwritten:**
 1. The memory adapter declares `seed` / `read` / `writes` but does not implement them, so `adapter.read()` is a TypeError; compare state with `await adapter.loadSnapshot()`.
 2. applyPlatformImportPreview writes once through `replaceSnapshot`, so a spy on that method is how the refusal path is exercised without a real storage failure.
 3. The archive suite mocks only `loadOpfsHerdArchive`, `deleteOpfsHerdArchive` and `readOpfsHerdArchiveBlob`; the merge in `domain/backupVault` stays real, which is what makes the restored counts meaningful.
 4. Restore reloads a fresh base through `adapter.loadSnapshot` before merging, so a test that seeds the adapter after mount must wait for the reload or it will assert on the first base.
+
+## 2026-11-29 — Cover the Photo Footprint Measurement and Cleanup Actions
+Why:        Photos are the largest thing a barn stores, and the Recovery panel offers four actions against them: measure, drop the ones no animal owns, recompress the oversized ones, and swap full-resolution payloads for their thumbnails. Every one of them either reclaims space or quietly does nothing, and the breeder is told which.
+Changed:    `src/hooks/__tests__/photoMaintenanceActions.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `vitest.config.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/__tests__/photoMaintenanceActions.test.tsx` must contain `Photo check finished — zero orphan attachments found.`, `No full-resolution photo payloads needed compacting.`, `All animal photos already fit cleanly inside the active optimization preset.` — *These three are the no-op answers a breeder sees most often; if one changes the panel would claim work it did not do, so each is pinned.*
+- `vitest.config.ts` must contain `'src/hooks/**': { statements: 57, branches: 44, functions: 51, lines: 58 }` — *The hooks floor this slice raised; a silent lowering puts the hook layer back under the measurement it earned here.*
+
+**Restoration Playbook if Overwritten:**
+1. Photo payloads are measured from the data URL when it is present, so a fixture that sets only `storedBytes` can disagree with the report; set both when the exact byte total matters.
+2. The cleanup actions run a pre-check on the in-memory snapshot before hydrating, which is why the nothing-to-do cases touch neither the adapter nor the safety backup. Assert equality on `loadSnapshot()` rather than on a writes list, which this adapter does not implement.
