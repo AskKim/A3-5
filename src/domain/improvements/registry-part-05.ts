@@ -6534,9 +6534,9 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'vitest.config.ts',
-        requiredSubstrings: ['statements: 67', 'branches: 57', 'functions: 56', 'lines: 68'],
+        requiredSubstrings: ['thresholds:', 'statements:', 'branches:'],
         rationale:
-          'The global numbers are pinned here, once, by the newest entry to raise them: an older entry that also pinned them would break on every raise and train the next hand to edit history instead of reading it.',
+          'The numbers themselves are pinned by the newest entry that raised them (IMP-215); this one asserts the gate still declares global thresholds, so an area cannot slide back into a bare average.',
       },
     ],
     restorePlaybook: [
@@ -6589,6 +6589,52 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
   },
   {
     id: 'IMP-214',
+    title: 'Cover the External Importer Staging Guards and Review Queue',
+    category: 'diagnostics-sync',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-28',
+    status: 'active',
+    userIntent:
+      'The external importer is the only door through which another app’s records enter the barn, and the review queue is where a breeder decides what to overwrite, archive or attach. Only the mount, the starter template and the happy-path merge were tested: a staging cap that stopped working, a column remap that silently dropped a field, a conflict bulk rule that applied to the wrong animal or a photo batch that merged unoptimised images would all have shipped unnoticed.',
+    summary:
+      'Adds externalImporterPanel.deep.render.test.tsx (23 renders) around a stubbed off-thread parser and a swapped image-optimiser port. Covered: the count, per-file and combined-byte staging caps plus the duplicate-name replacement, the unreadable-file error and the background parse banner; the species combobox arrow/Enter selection, typed custom species, Escape and outside-press close; the starter-template failure and the switch to the spreadsheet importer; the spreadsheet mapping region’s matched/unmapped counts, samples, remap, explicit ignore and reset; unresolved sire placeholders and their toggle; the deferred-media breadcrumb toggle; the active/archived lifecycle list and the archive override that reaches the merge; new-species gestation/wean/term edits and the clamp at one day; conflict bulk rules, per-animal collapse and per-field choice reaching the commit; the duplicate-tattoo integrity notice; photo optimisation into the merge, the toggle-off path and a failed batch; a failed merge keeping the staged files; the QA report copy plus its clipboard fallback textarea; clearing an OCR scan; and the tier-1 memory caution switching to the compact preset. ExternalImporterPanel goes 43.4% to 86.6% statements (branches 78.4%, functions 82.3%, lines 88.3%); components rise to 53.0/46.2/43.2/54.4, so component floors move to 52/45/42/53. Totals 68.37/58.68/57.95/70.04 sit above the global floors. Not walked: the Home/End combobox shortcuts, the blur-close path, the workload over-limit guidance for a larger tier and the copied-report timer reset. Registering the entry pushed the improvement-registry chunk and the precache past their measured ceilings, so `verify:chunks --write-budget` re-measured both in the same commit.',
+    files: [
+      'vitest.config.ts',
+      'scripts/chunk-budget.json',
+      'src/components/__tests__/externalImporterPanel.deep.render.test.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ['thresholds:', "'src/components/**'"],
+        rationale:
+          'The component numbers are pinned by the newest entry to raise them (IMP-215); this entry proves the gate still declares a components area, so the importer review-queue suite cannot be deleted while the gate quietly stops checking anything.',
+      },
+      {
+        filePath: 'src/components/__tests__/externalImporterPanel.deep.render.test.tsx',
+        requiredSubstrings: [
+          'MAX_EXTERNAL_IMPORT_FILES',
+          'csvColumnMapping',
+          'createPlaceholderAncestorsForUnlinked',
+        ],
+        rationale:
+          'The staging caps, the column remap options and the unresolved-parent toggle are the three review decisions whose silent loss would let an import write records the breeder never approved.',
+      },
+    ],
+    restorePlaybook: [
+      'Stage files with fireEvent.change on the hidden input; the panel clears the input value itself, so a second change with the same name exercises the duplicate-replacement branch.',
+      'For the byte caps, define a File’s size property instead of allocating megabytes; the guard runs before any read, so the fake size is enough.',
+      'Remember the species filter matches substrings — getByLabelText(/Male Term/) also matches the Female Term input, so pass the exact label string.',
+      'The photo path needs setImageOptimizerPort with a typed fake returning BatchImportPhotoResult; reset it in afterEach because the port is module-level.',
+      'Both the importer and the image-compression notice render role="alert", so assert on the message text when a photo batch has proven the notice rendered.',
+    ],
+  },
+  {
+    id: 'IMP-215',
     title: 'Cover the HerdBoss JSON Collections and Every Table Family',
     category: 'backup-safety',
     release: 'alpha-3',
@@ -6598,7 +6644,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       '`herdBossImporter.ts` is 2,530 lines and the largest uncovered file in `src/domain` (354 uncovered statements). The row that sent me here promised an “XLSX worksheet branch”, but this importer never parses a workbook — binary spreadsheets are refused with a message pointing at the universal importer — so nobody had ever driven the JSON collection path or the classifier\u2019s non-animal families. A breeder exporting JSON, or any export with a weights, breedings, treatments, notes, shows, photos or cages table, was running untested code on the one path that merges into live barn data.',
     summary:
-      'Adds `herdBossImporterTables.test.ts` with 12 cases over the JSON path and the table families the CSV suite never reaches. One JSON export carrying seven collections proves the classifier picks `animals`, `weights`, `breedings`, `treatments_care`, `notes_tasks`, `shows` and `media_manifest`, and that the QA column report lists every table with its headers and unmapped columns. Then each family is followed to its output: an animal with object-valued `Notes` keeps that object as JSON text and gets sire/dam stubs with the resolved link count, weight rows become `Weight Check` care logs on the referenced animal, treatments become `Health / Vet` logs carrying `Dose:` and `Withdrawal:`, breedings carry both parent names plus the expected due date, notes stay journal entries instead of inventing a task, shows keep the placing in their notes, and a group table becomes one cage with capacity 10 and no phantom animals. Edge paths: a broken JSON body yields an empty preview and the guidance warning rather than a throw, a `.tsv` is read like a `.csv`, an unknown species (`Silver Fox`) gets a slugged profile while a preset (`Rabbit`) does not, and the weight heuristic is pinned — `4400 g` → 4,400, `9.7 lb` → 4,400, bare `4400` → 1,995,806 g (pounds). `herdBossImporter.ts` goes 52.16% → 70.27% statements (354 → 220 uncovered), 42.48% → 57.65% branches, 45.76% → 66.10% functions, 55.16% → 74.62% lines. On the full suite that is domain 86.06 → 86.90 statements and 88.45 → 89.35 lines, global 67.92 → 68.22, so the floors moved with it in the same commit: global statements 66 → 67, domain branches 70 → 71, functions 84 → 85 and lines 87 → 88. Components and the other areas stayed below their floors\u2019 next step and were left alone. Probing first caught one would-be false positive: my initial fixture used gram values in a bare `Weight` column, which the importer reads as pounds, so the asserted numbers are the importer\u2019s real contract rather than a guess.',
+      'Adds `herdBossImporterTables.test.ts` with 12 cases over the JSON path and the table families the CSV suite never reaches. One JSON export carrying seven collections proves the classifier picks `animals`, `weights`, `breedings`, `treatments_care`, `notes_tasks`, `shows` and `media_manifest`, and that the QA column report lists every table with its headers and unmapped columns. Then each family is followed to its output: an animal with object-valued `Notes` keeps that object as JSON text and gets sire/dam stubs with the resolved link count, weight rows become `Weight Check` care logs on the referenced animal, treatments become `Health / Vet` logs carrying `Dose:` and `Withdrawal:`, breedings carry both parent names plus the expected due date, notes stay journal entries instead of inventing a task, shows keep the placing in their notes, and a group table becomes one cage with capacity 10 and no phantom animals. Edge paths: a broken JSON body yields an empty preview and the guidance warning rather than a throw, a `.tsv` is read like a `.csv`, an unknown species (`Silver Fox`) gets a slugged profile while a preset (`Rabbit`) does not, and the weight heuristic is pinned — `4400 g` → 4,400, `9.7 lb` → 4,400, bare `4400` → 1,995,806 g (pounds). `herdBossImporter.ts` goes 52.16% → 70.27% statements (354 → 220 uncovered), 42.48% → 57.65% branches, 45.76% → 66.10% functions, 55.16% → 74.62% lines. The merge with the concurrent IMP-214 component suite makes the measured full-suite numbers 181 files / 1,541 tests, global 68.68/58.93/58.06/70.35, domain 86.93/72.36/86.51/89.38 and components 52.98/46.21/43.16/54.44, so the floors moved in the same commit that earned them: global 67/57/57/69 (was 66/57/56/68), domain 85/71/85/88 (branches 70 → 71, functions 84 → 85, lines 87 → 88) and components 52/45/42/53 (IMP-214\u2019s raise, kept). Storage, hooks and engine were already at their measurements and were left alone. Probing first caught one would-be false positive: my initial fixture used gram values in a bare `Weight` column, which the importer reads as pounds, so the asserted numbers are the importer\u2019s real contract rather than a guess.',
     files: [
       'src/domain/__tests__/herdBossImporterTables.test.ts',
       'src/domain/improvements/registry-part-05.ts',
@@ -6611,6 +6657,21 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         requiredSubstrings: ['media_manifest', 'treatments_care', 'cages_groups', '1995806'],
         rationale:
           'The three classifier families and the pounds heuristic are what this suite exists to pin; without them the JSON path is back to being asserted only by a smoke import.',
+      },
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ['statements: 67', 'branches: 57', 'functions: 57', 'lines: 69'],
+        rationale:
+          'The global floors this slice moved, pinned here once because this is the newest entry to raise them; older entries carry shape tokens so a future raise edits one place.',
+      },
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: [
+          "'src/domain/**': { statements: 85, branches: 71, functions: 85, lines: 88 }",
+          "'src/components/**': { statements: 52, branches: 45, functions: 42, lines: 53 }",
+        ],
+        rationale:
+          'The two area floors that moved in this same commit (domain on this slice, components on IMP-214 which landed alongside) — a silent lowering of either is the failure this pins.',
       },
     ],
     restorePlaybook: [
