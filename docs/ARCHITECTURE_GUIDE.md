@@ -7,7 +7,7 @@ This guide provides a comprehensive dual-audience breakdown of how The Free Pedi
 ## Part 1: Plain-English Guide (Beginner & Breeder Friendly)
 
 ### 1. What This Application Does
-The Free Pedigree Project is a free, private livestock and pet management system. It acts like a digital barn binder:
+The Free Pedigree Project is a free, private livestock and pet management system. It acts like a digital binder:
 - It records animal lineages, tattoos/ear tags, breed standards, and coat color genetics.
 - It calculates inbreeding percentages (Wright's Coefficient of Inbreeding, or COI) so breeders avoid accidental close inbreeding.
 - It tracks breeding dates, automatically calculates kindling/kidding schedules, and creates chore checklists.
@@ -16,13 +16,13 @@ The Free Pedigree Project is a free, private livestock and pet management system
 ### 2. How Your Data Moves (No Cloud Required)
 Unlike modern apps that require you to create an account, log in with an email, and send all your private livestock records to a remote server in the cloud:
 1. **Everything Runs Locally:** When you click "Save Animal", the record is saved directly to your device's storage.
-2. **Offline-First:** You can take your phone or laptop into a barn with zero Wi-Fi or cellular service and use every single feature without interruption.
+2. **Offline-First:** You can take your phone or laptop into a facility with zero Wi-Fi or cellular service and use every single feature without interruption.
 3. **You Own Your Data:** You can export your entire database at any time as a standard SQLite file, a human-readable JSON backup, or a CSV spreadsheet.
 4. **Device-to-Device Sharing:** You can transfer an animal profile to another breeder's phone using a simple offline QR code scan.
 
 ### 3. Folder Map for Beginners
 - `src/` — The main application code:
-  - `src/components/` — The visual screens you see and interact with (the Barn Bench, Herd screen, Pedigree explorer, Settings).
+  - `src/components/` — The visual screens you see and interact with (the Bench, Herd screen, Pedigree explorer, Settings).
   - `src/domain/` — The underlying livestock calculation and data engines (genetics math, COI math, calendar date calculations).
   - `src/engine/` — The content-agnostic engine (crypto, sanitization, QR coding, storage adapters, platform bridges).
   - `src/features/` — Self-contained tools for importing/exporting spreadsheets, printing documents, backups, OCR, and building calendar files.

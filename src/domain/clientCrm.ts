@@ -747,7 +747,7 @@ export function generateSalesAgreementHtml(input: SalesAgreementHtmlInput): stri
   const safeLogoUrl = settings.breederLogoDataUrl
     ? sanitizeSafeRasterImageDataUrl(settings.breederLogoDataUrl)
     : '';
-  const workspaceTitle = settings.workspaceName?.trim() || 'The Free Pedigree Project Barn';
+  const workspaceTitle = settings.workspaceName?.trim() || 'The Free Pedigree Project';
   const breederDisplay = settings.breederName?.trim() || workspaceTitle;
   const buyerName = client?.fullName?.trim() || reservation.clientName?.trim() || 'Buyer';
   const agreementRef = reservation.agreementNumber?.trim() || reservation.id.slice(0, 8).toUpperCase();
@@ -760,7 +760,7 @@ export function generateSalesAgreementHtml(input: SalesAgreementHtmlInput): stri
     'A deposit holds the described animal or litter pick until the agreed pickup/balance date. Deposits are applied in full toward the total purchase price and are non-refundable if the buyer cancels, unless the animal becomes unavailable due to breeder illness or injury (in which case the deposit is refunded or transferred in full). Ownership and registration/pedigree paperwork transfer upon receipt of full payment.';
 
   const defaultHealthGuarantee =
-    'Seller guarantees that the animal leaves the barn in apparent good health, free of visible signs of illness, injury, or parasites at the time of handoff. Seller does not guarantee future adult weight, show placements, or fertility once the animal leaves Seller custody.';
+    'Seller guarantees that the animal leaves the premises in apparent good health, free of visible signs of illness, injury, or parasites at the time of handoff. Seller does not guarantee future adult weight, show placements, or fertility once the animal leaves Seller custody.';
 
   const termsText = reservation.termsSummary?.trim() || defaultTerms;
   const healthText = reservation.healthGuaranteeNotes?.trim() || defaultHealthGuarantee;
@@ -954,7 +954,7 @@ export function generateSalesAgreementHtml(input: SalesAgreementHtmlInput): stri
   <div class="sheet">
     <div class="header">
       <div class="brand">
-        ${safeLogoUrl ? `<img src="${safeLogoUrl}" alt="Barn Logo" />` : ''}
+        ${safeLogoUrl ? `<img src="${safeLogoUrl}" alt="Workspace Logo" />` : ''}
         <div>
           <h1>${escapeSafeHtml(workspaceTitle)}</h1>
           <p>Breeder / Seller: ${escapeSafeHtml(breederDisplay)} · Species: ${escapeSafeHtml(reservation.species)}</p>

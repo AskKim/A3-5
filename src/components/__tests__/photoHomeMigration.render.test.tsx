@@ -6,7 +6,7 @@
  * Mount coverage for the animal photo gallery, the home species dashboard and the cross-species
  * migration modal — three screens that carried zero executable statements. The gallery renders a
  * real two-photo set (thumbnail strip, viewer, primary flag), home renders every sample species card
- * plus the first-run barn naming form, and the migration modal walks its configure → confirm flow.
+ * plus the first-run workspace naming form, and the migration modal walks its configure → confirm flow.
  */
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
@@ -127,10 +127,10 @@ describe('AnimalPhotoGallery', () => {
 });
 
 describe('HomeSpeciesScreen', () => {
-  it('names the barn on first run', () => {
+  it('names the workspace on first run', () => {
     const { onSaveWorkspaceName } = renderHome();
 
-    expect(screen.getByText('Welcome — Name Your Barn, Rabbitry, or Farm')).toBeTruthy();
+    expect(screen.getByText('Welcome — Name Your Workspace, Rabbitry, or Farm')).toBeTruthy();
     fireEvent.change(screen.getByPlaceholderText(/Copper Creek/i), {
       target: { value: 'Willow Bend Warren' },
     });

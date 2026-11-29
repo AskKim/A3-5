@@ -18,7 +18,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  analyzeBarnAnimalConflicts,
+  analyzeWorkspaceAnimalConflicts,
   AnimalConflictSummary,
   AnimalSaveDraft,
   applyImportConflictAttentionFlags,
@@ -148,7 +148,7 @@ import {
 import {
   BackupStatusEvaluation,
   evaluateBackupStatus,
-  hasNonTestingBarnData,
+  hasNonTestingWorkspaceData,
   LastBackupMeta,
 } from '../domain/backupStatus';
 import type {
@@ -242,10 +242,10 @@ import {
 } from '../storage/photoHydration';
 import { StorageAdapter } from '../storage/storageAdapter';
 import {
-  analyzeBarnDataHealth,
+  analyzeWorkspaceDataHealth,
   HealthRepairResult,
   HealthReport,
-  repairBarnDataHealth,
+  repairWorkspaceDataHealth,
 } from '../domain/dataHealthCheck';
 import {
   checkStorageStatus,
@@ -1123,12 +1123,12 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
           // Non-destructive deferred startup health check & auto-repair serialized through write queue
           try {
             const healthCandidate = snapshotRef.current ?? initial;
-            const healthReport = analyzeBarnDataHealth(healthCandidate);
+            const healthReport = analyzeWorkspaceDataHealth(healthCandidate);
             if (healthReport.autoRepairableCount > 0) {
               void enqueueStoreMutation(async () => {
                 const latestSnap = snapshotRef.current;
                 if (!mounted || !latestSnap) return;
-                const repaired = repairBarnDataHealth(latestSnap);
+                const repaired = repairWorkspaceDataHealth(latestSnap);
                 if (repaired.repairsApplied.length === 0) return;
                 try {
                   await adapter.replaceSnapshot(repaired.nextSnapshot);
@@ -1451,7 +1451,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
         activeConflictAnimalCount: 0,
       };
     }
-    const map = analyzeBarnAnimalConflicts(baseSpeciesData.animals);
+    const map = analyzeWorkspaceAnimalConflicts(baseSpeciesData.animals);
     let conflictedAnimalCount = 0;
     let activeConflictAnimalCount = 0;
     for (const summary of map.values()) {
@@ -1872,7 +1872,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     });
   }, [isLoading, enqueueStoreMutation, reloadFromAdapterSilently]);
 
-  // Keep prior-use sentinel synced with active non-wiped barn data
+  // Keep prior-use sentinel synced with active non-wiped workspace data
   useEffect(() => {
     if (!snapshot || isLoading || wipedRecoveryContext?.detected) return;
     markPriorUseSentinelFromSnapshot(snapshot);
@@ -1881,7 +1881,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   // Trim cached full-res photos & ancestor caches on hide, and catch remote-tab writes when returning visible
   useEffect(() => {
     return registerFreezeLifecycleListener({
-      id: 'barn-store-photo-cache-trim',
+      id: 'workspace-store-photo-cache-trim',
       onHidden: () => {
         clearPhotoCache(photoCacheRef);
         pedigreeAncestorCacheRef.current.clear();
@@ -1923,7 +1923,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
       backgroundMaintenanceInFlightRef.current = true;
       try {
         try {
-          if (currentSnapshot.animals.length > 0 && hasNonTestingBarnData(currentSnapshot)) {
+          if (currentSnapshot.animals.length > 0 && hasNonTestingWorkspaceData(currentSnapshot)) {
             if (await shouldCreateMonthlyOpfsBackup()) {
               assertForegroundOrPause('Monthly OPFS Backup');
               const hydrated = await hydrateSnapshotForExport(currentSnapshot);
@@ -1999,7 +1999,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     scheduleIdleRun();
 
     const unregisterFreeze = registerFreezeLifecycleListener({
-      id: 'barn-store-idle-maintenance',
+      id: 'workspace-store-idle-maintenance',
       onVisible: () => {
         scheduleIdleRun();
       },
@@ -2058,10 +2058,10 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
         snapshotRef.current = { ...currentSnapshot, settings: updated };
         setSnapshot((prev) => (prev ? { ...prev, settings: updated } : prev));
         if (!options?.silent) {
-          notify('Barn preferences saved locally.');
+          notify('Workspace preferences saved locally.');
         }
       } catch (err) {
-        reportPersistenceFailure('save barn preferences', err);
+        reportPersistenceFailure('save workspace preferences', err);
       }
     },
     [deviceId, nextEntityRev, recordOutboxOps, notify, reportPersistenceFailure]
@@ -2360,7 +2360,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
               return;
             }
             if (currentSnapshot.speciesProfiles.length <= 1) {
-              notify('At least one species must remain in your barn.');
+              notify('At least one species must remain in your workspace.');
               return;
             }
             await saveSafetyRollingBackup(currentSnapshot);
@@ -2486,7 +2486,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
           ...(target.ignoredConflicts || []),
           ...kinds,
         ]);
-        const summariesAfter = analyzeBarnAnimalConflicts(
+        const summariesAfter = analyzeWorkspaceAnimalConflicts(
           currentSnapshot.animals.map((a) =>
             a.id === animalId ? { ...a, ignoredConflicts: nextIgnored } : a
           )
@@ -2538,7 +2538,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
           kinds && kinds.length > 0
             ? currentIgnored.filter((k) => !kinds.includes(k))
             : [];
-        const summariesAfter = analyzeBarnAnimalConflicts(
+        const summariesAfter = analyzeWorkspaceAnimalConflicts(
           currentSnapshot.animals.map((a) =>
             a.id === animalId ? { ...a, ignoredConflicts: nextIgnored } : a
           )
@@ -2767,7 +2767,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
 
   /**
    * Logs a new breeding or updates an existing breeding, and automatically runs the
-   * Master Task List engine to cascade species-appropriate barn tasks on creation.
+   * Master Task List engine to cascade species-appropriate workspace tasks on creation.
    */
   // =============================================================================================
   // Breeding and tasks
@@ -2811,8 +2811,8 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
           readRows: (snap) => snap?.tasks,
           build: (task, base) => ({ ...task, ...base, title: task.title.trim() }),
           persist: (task) => adapterRef.current!.saveTask(task),
-          describe: () => 'Barn chore saved.',
-          failureLabel: () => 'save barn chore',
+          describe: () => 'Workspace chore saved.',
+          failureLabel: () => 'save chore',
           afterSave: async ({ row: task, prev, snapshot: currentSnapshot }) => {
             if (prev || !task.dueDateIso) return undefined;
             const calConfig = normalizeCalendarSyncSettings(currentSnapshot?.settings.calendarSync);
@@ -2889,8 +2889,8 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
           filename: ics.filename,
           content: ics.icsContent,
           mimeType: 'text/calendar',
-          title: filenameHint || `${snapshot.settings.workspaceName} Barn Chores`,
-          text: 'Import barn chore into your calendar app',
+          title: filenameHint || `${snapshot.settings.workspaceName} Chores`,
+          text: 'Import chore into your calendar app',
         })
           .then((outcome) => {
             if (outcome === 'cancelled') {
@@ -3192,7 +3192,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
           await reloadFromAdapter();
           return true;
         } catch (err) {
-          reportPersistenceFailure('reschedule barn chore', err);
+          reportPersistenceFailure('reschedule chore', err);
           return false;
         }
       });
@@ -3248,7 +3248,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
           );
           return revAligned.length;
         } catch (err) {
-          reportPersistenceFailure('escalate barn chores', err);
+          reportPersistenceFailure('escalate chores', err);
           return 0;
         }
       });
@@ -3428,7 +3428,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
           notify(`${animal.name}: ${plan.summaryParts.join(' · ')} saved.`);
           return { ok: true, animalId: animal.id, summary: plan.summaryParts };
         } catch (err) {
-          reportPersistenceFailure(`save Barn Bench entry for ${animal.name}`, err);
+          reportPersistenceFailure(`save Bench entry for ${animal.name}`, err);
           return { ok: false, animalId: animal.id, summary: [] };
         }
       });
@@ -3667,7 +3667,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
               quantity: Math.max(0, Number(allocation.quantity) || 0),
               unit: (allocation.unit || '').trim() || batch.bagWeightUnit || 'lbs',
               dateIso: allocation.dateIso || todayDateIso(),
-              targetLabel: (allocation.targetLabel || '').trim() || 'General Barn',
+              targetLabel: (allocation.targetLabel || '').trim() || 'General Facility',
               notes: (allocation.notes || '').trim(),
             };
           },
@@ -4736,8 +4736,8 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
             dismissedTaskGroupKeys: nextDismissed,
             updatedAt: getAdjustedNowIsoUtc(),
           };
-          const { mergeBarnSnapshots } = await import('../domain/syncAndExports');
-          const report = mergeBarnSnapshots(
+          const { mergeWorkspaceSnapshots } = await import('../domain/syncAndExports');
+          const report = mergeWorkspaceSnapshots(
             { ...currentSnapshot, settings: refreshedSettings },
             {
               settings: refreshedSettings,
@@ -5048,8 +5048,8 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
         if (!currentSnapshot) return;
         try {
           invalidateSpeciesSelectorCache();
-          const { parseBarnBackupJson } = await import('../domain/syncAndExports');
-          const incoming = parseBarnBackupJson(jsonText, currentSnapshot.settings);
+          const { parseWorkspaceBackupJson } = await import('../domain/syncAndExports');
+          const incoming = parseWorkspaceBackupJson(jsonText, currentSnapshot.settings);
           const installed = await installImportedSnapshot(backupImportPorts, {
             mode,
             incoming,
@@ -5840,8 +5840,8 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
             judgeAssignments: [],
             judgeExpenses: [],
           };
-          const { mergeBarnSnapshots } = await import('../domain/syncAndExports');
-          const merged = mergeBarnSnapshots(localAdjustedSnapshot, incoming);
+          const { mergeWorkspaceSnapshots } = await import('../domain/syncAndExports');
+          const merged = mergeWorkspaceSnapshots(localAdjustedSnapshot, incoming);
           const importedIds = new Set(resolvedAnimals.map((a) => a.id));
           const flagRes = applyImportConflictAttentionFlags(merged.snapshot.animals, importedIds);
           const finalSnapshot: WorkspaceSnapshot = {
@@ -6160,7 +6160,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
 
   const scanDatabaseHealth = useCallback((): HealthReport | null => {
     if (!snapshot) return null;
-    return analyzeBarnDataHealth(snapshot);
+    return analyzeWorkspaceDataHealth(snapshot);
   }, [snapshot]);
 
   const runHealthCheckAndRepair = useCallback(async (): Promise<HealthRepairResult | null> => {
@@ -6169,7 +6169,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
       if (!currentSnapshot) return null;
       try {
         await saveSafetyRollingBackup(currentSnapshot);
-        const result = repairBarnDataHealth(currentSnapshot);
+        const result = repairWorkspaceDataHealth(currentSnapshot);
         if (result.repairsApplied.length > 0) {
           await adapterRef.current!.replaceSnapshot(result.nextSnapshot);
           await reloadFromAdapter();

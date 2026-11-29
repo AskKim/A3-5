@@ -72,7 +72,7 @@ import { WorkspaceSnapshot } from '../domain/models';
 import type { PhotoStorageFootprintReport } from '../domain/photoMaintenance';
 import {
   formatTimestampedBackupSlug,
-  generateBarnBackupJsonChunks,
+  generateWorkspaceBackupJsonChunks,
 } from '../domain/syncAndExports';
 import type { SyncConflictEntry, SyncOperation } from '../domain/syncOutbox';
 import {
@@ -343,7 +343,7 @@ export function DevelopmentScreen({
   const persistStorageSupported = activeBrowserCompat.signals.persistStorageSupported;
 
   const allPhotos = snapshot.animalPhotos ?? [];
-  const totalBarnRecords =
+  const totalWorkspaceRecords =
     snapshot.animals.length +
     allPhotos.length +
     snapshot.breedings.length +
@@ -352,7 +352,7 @@ export function DevelopmentScreen({
     snapshot.careLogs.length +
     snapshot.shows.length;
 
-  const workload = evaluateWorkloadForTier(totalBarnRecords, assessment);
+  const workload = evaluateWorkloadForTier(totalWorkspaceRecords, assessment);
   const activeTierPolicy = getTierStoragePolicy(assessment.tier);
   const collectionFootprint = useMemo(
     () => computeSnapshotCollectionFootprint(snapshot),
@@ -573,7 +573,7 @@ export function DevelopmentScreen({
         const filename = `pedigree-full-backup-${formatTimestampedBackupSlug()}.json`;
         await downloadTextChunks(
           filename,
-          generateBarnBackupJsonChunks(exportSnapshot),
+          generateWorkspaceBackupJsonChunks(exportSnapshot),
           'application/json'
         );
         void recordBackupExport('json', filename);
@@ -658,7 +658,7 @@ export function DevelopmentScreen({
         await onRefreshStorageStatus();
         setLabFeedback('All animal, breeding, cage, task, care log, and show records cleared.');
       } catch (err) {
-        setLabError(err instanceof Error ? err.message : 'Failed to clear barn records.');
+        setLabError(err instanceof Error ? err.message : 'Failed to clear workspace records.');
       }
     });
   };
@@ -982,7 +982,7 @@ export function DevelopmentScreen({
 
             <div className="bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] rounded-xl p-3.5">
               <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-[var(--workspace-muted)]">
-                <span>Barn Database Footprint</span>
+                <span>Database Footprint</span>
                 <Database className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
               </div>
               <div className="font-mono text-lg font-bold tabular-nums text-[var(--workspace-ink)] mt-1">
@@ -2962,11 +2962,11 @@ export function DevelopmentScreen({
                 )}
               </div>
 
-              {/* 3. Wipe All Barn Records (Keep Species Settings) */}
+              {/* 3. Wipe All Workspace Records (Keep Species Settings) */}
               <div className="p-4 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-danger)] space-y-2.5">
                 <div>
                   <div className="font-semibold text-[var(--workspace-danger)]">
-                    3. Clear All Barn Records (Keep Species Setup)
+                    3. Clear All Workspace Records (Keep Species Setup)
                   </div>
                   <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
                     Deletes all animals, photos, breedings, tasks, logs, and shows while preserving
@@ -3014,7 +3014,7 @@ export function DevelopmentScreen({
                     4. Factory Reset &amp; Reload Default Starter Data
                   </div>
                   <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
-                    Resets barn settings, custom species, and all user data back to the clean
+                    Resets workspace settings, custom species, and all user data back to the clean
                     factory sample database.
                   </p>
                 </div>

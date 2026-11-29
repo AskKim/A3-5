@@ -243,7 +243,7 @@ export interface SyncMergeReport {
  * Merges an incoming `WorkspaceSnapshot` (from a shared cloud folder or peer device)
  * into the local snapshot using deterministic UUID + ISO-8601 `updatedAt` resolution.
  */
-export function mergeBarnSnapshots(
+export function mergeWorkspaceSnapshots(
   local: WorkspaceSnapshot,
   incoming: WorkspaceSnapshot
 ): SyncMergeReport {
@@ -430,7 +430,7 @@ export type SpeciesBackupReason =
 
 /**
  * Builds clean, human-readable filenames for external backups and exports.
- * Default `"My Barn"` normalizes to `"pedigree"` so downloads look tidy.
+ * Default `"My Workspace"` normalizes to `"pedigree"` so downloads look tidy.
  */
 export function buildCleanBackupFileName(
   workspaceName: string | undefined,
@@ -438,7 +438,7 @@ export function buildCleanBackupFileName(
   dateSlug?: string
 ): string {
   const trimmed = (workspaceName || '').trim();
-  const isDefault = !trimmed || trimmed.toLowerCase() === 'my barn';
+  const isDefault = !trimmed || trimmed.toLowerCase() === 'my workspace';
   const prefix = isDefault ? 'pedigree' : slugifySegment(trimmed, 'pedigree');
   const stamp = dateSlug || todayDateIso();
   if (format === 'sqlite') {
@@ -460,7 +460,7 @@ export function buildSpeciesSafetyBackupFileName(
   timestampSlug?: string
 ): string {
   const trimmed = (workspaceName || '').trim();
-  const isDefault = !trimmed || trimmed.toLowerCase() === 'my barn';
+  const isDefault = !trimmed || trimmed.toLowerCase() === 'my workspace';
   const prefix = isDefault ? 'pedigree' : slugifySegment(trimmed, 'pedigree');
   const spSlug = slugifySegment(speciesName, 'species');
   const reasonSlug =
@@ -492,10 +492,10 @@ export function buildSpeciesZipBackupFileName(
 
 const JSON_STREAM_CHUNK_TARGET_CHARS = 64 * 1024;
 
-function buildBarnBackupEnvelopeContext(
+function buildWorkspaceBackupEnvelopeContext(
   snapshot: WorkspaceSnapshot,
   extraMeta?: {
-    backupScope?: 'barn' | 'species';
+    backupScope?: 'workspace' | 'species';
     backupReason?: SpeciesBackupReason;
     targetSpecies?: string;
   }
@@ -597,16 +597,16 @@ function buildBarnBackupEnvelopeContext(
  * Serializes the entire database into an open, human-readable JSON backup (`version: 5`)
  * with summary metadata and deterministic sorting.
  */
-export function exportBarnBackupJson(
+export function exportWorkspaceBackupJson(
   snapshot: WorkspaceSnapshot,
   extraMeta?: {
-    backupScope?: 'barn' | 'species';
+    backupScope?: 'workspace' | 'species';
     backupReason?: SpeciesBackupReason;
     targetSpecies?: string;
   }
 ): string {
   const { headerPayload, exportedSpeciesProfiles, sortedAnimals } =
-    buildBarnBackupEnvelopeContext(snapshot, extraMeta);
+    buildWorkspaceBackupEnvelopeContext(snapshot, extraMeta);
 
   const payload = {
     ...headerPayload,
@@ -640,10 +640,10 @@ export function exportBarnBackupJson(
  * Streams a full JSON v5 backup incrementally in bounded (~64 KB) string chunks so large
  * photo-inclusive backups never materialize a monolithic string in JS heap beforehand.
  */
-export function* generateBarnBackupJsonChunks(
+export function* generateWorkspaceBackupJsonChunks(
   snapshot: WorkspaceSnapshot,
   extraMeta?: {
-    backupScope?: 'barn' | 'species';
+    backupScope?: 'workspace' | 'species';
     backupReason?: SpeciesBackupReason;
     targetSpecies?: string;
   },
@@ -651,7 +651,7 @@ export function* generateBarnBackupJsonChunks(
 ): Generator<string, void, unknown> {
   const targetChars = Math.max(4096, chunkTargetChars);
   const { headerPayload, exportedSpeciesProfiles, sortedAnimals } =
-    buildBarnBackupEnvelopeContext(snapshot, extraMeta);
+    buildWorkspaceBackupEnvelopeContext(snapshot, extraMeta);
 
   const headerJson = JSON.stringify(headerPayload, null, 2);
   let buffer = headerJson.slice(0, -1).trimEnd() + ',\n';
@@ -724,7 +724,7 @@ export function* generateBarnBackupJsonChunks(
  * `WorkspaceSnapshot`, automatically upgrading `earTag` -> `tattoo`, epoch millis -> ISO dates,
  * and `Buck`/`Doe` -> canonical biological sex + strict `species` scoping.
  */
-export function parseBarnBackupJson(
+export function parseWorkspaceBackupJson(
   jsonText: string,
   fallbackSettings: WorkspaceSettings
 ): WorkspaceSnapshot {
@@ -778,11 +778,11 @@ export function parseBarnBackupJson(
     id: 'workspace_settings',
     workspaceName:
       sanitizeSingleLineText(
-        rawSettings.workspaceName || rawSettings.barnName || rawSettings.warrenName,
+        rawSettings.workspaceName || rawSettings.warrenName,
         160
       ) ||
       fallbackSettings.workspaceName ||
-      'My Barn',
+      'My Workspace',
     breederName: sanitizeSingleLineText(rawSettings.breederName, 160) || fallbackSettings.breederName || '',
     preferredUnit: normalizeWeightUnit(rawSettings.preferredUnit, fallbackSettings.preferredUnit || 'lbs_oz'),
     currencyCode: normalizeCurrencyCode(rawSettings.currencyCode, fallbackSettings.currencyCode || 'USD'),
@@ -819,8 +819,6 @@ export function parseBarnBackupJson(
     workspaceNameOnboarded:
       typeof rawSettings.workspaceNameOnboarded === 'boolean'
         ? rawSettings.workspaceNameOnboarded
-        : typeof rawSettings.barnNameOnboarded === 'boolean'
-        ? rawSettings.barnNameOnboarded
         : fallbackSettings.workspaceNameOnboarded ?? true,
     ignoredTaskIds: Array.isArray(rawSettings.ignoredTaskIds)
       ? rawSettings.ignoredTaskIds
@@ -1200,7 +1198,7 @@ export function parseBarnBackupJson(
       return {
         id: safeId(t.id),
         species: inferredSpecies,
-        title: sanitizeSingleLineText(t.title, 200) || 'Barn Chore',
+        title: sanitizeSingleLineText(t.title, 200) || 'Chore',
         category: (t.category as TaskCategory) || 'Care',
         priority: (t.priority as TaskPriority) || 'Normal',
         dueDateIso:
@@ -1425,7 +1423,7 @@ export function parseBarnBackupJson(
         entryType: normalizeLedgerEntryType(le.entryType, 'expense'),
         category: normalizeLedgerCategory(le.category, 'other'),
         amountCents: Math.round(finiteNonNeg(le.amountCents, 0)),
-        title: sanitizeSingleLineText(le.title || 'Barn Transaction', 180) || 'Barn Transaction',
+        title: sanitizeSingleLineText(le.title || 'Transaction', 180) || 'Transaction',
         vendorOrParty: sanitizeSingleLineText(le.vendorOrParty || '', 160),
         ...(typeof le.linkedAnimalId === 'string' && isSafeRecordKey(le.linkedAnimalId)
           ? { linkedAnimalId: le.linkedAnimalId }
@@ -2169,7 +2167,7 @@ export function generateEvansPedigreeHtml(
   <div class="pedigree-frame">
     <div class="header">
       <div class="header-brand">
-        ${safeLogo ? `<img class="workspace-logo" src="${safeLogo}" alt="${escapeHtml(settings.workspaceName || 'Barn Logo')}" />` : ''}
+        ${safeLogo ? `<img class="workspace-logo" src="${safeLogo}" alt="${escapeHtml(settings.workspaceName || 'Workspace Logo')}" />` : ''}
         <div>
           <div class="workspace-title">${escapeHtml(settings.workspaceName || 'Pedigree')}</div>
           <div class="sub-title">${certSubtitle}${settings.breederName ? ` &middot; Breeder: ${escapeHtml(settings.breederName)}` : ''}</div>
@@ -2398,7 +2396,7 @@ export function generateBlankPedigreeHtml(
     ? `${depth}-Generation ${speciesLabel ? `${escapeHtml(speciesLabel)} ` : ''}Blank Pedigree Certificate${
         settings.breederName ? ` &middot; Breeder: ${escapeHtml(settings.breederName)}` : ''
       }`
-    : `${speciesLabel ? `${escapeHtml(speciesLabel)} ` : ''}Registry Template &middot; Barn / Breeder: ____________________________________`;
+    : `${speciesLabel ? `${escapeHtml(speciesLabel)} ` : ''}Registry Template &middot; Workspace / Breeder: ____________________________________`;
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -2453,7 +2451,7 @@ export function generateBlankPedigreeHtml(
   <div class="pedigree-frame">
     <div class="header">
       <div class="header-brand">
-        ${safeLogo ? `<img class="workspace-logo" src="${safeLogo}" alt="${escapeHtml(settings.workspaceName || 'Barn Logo')}" />` : ''}
+        ${safeLogo ? `<img class="workspace-logo" src="${safeLogo}" alt="${escapeHtml(settings.workspaceName || 'Workspace Logo')}" />` : ''}
         <div>
           <div class="workspace-title">${headerTitle}</div>
           <div class="sub-title">${headerSubtitle}</div>
@@ -2572,7 +2570,7 @@ export function exportSpeciesBackupJson(
     isSameSpecies(jx.species, speciesName)
   );
 
-  return exportBarnBackupJson(
+  return exportWorkspaceBackupJson(
     {
       settings: snapshot.settings,
       speciesProfiles: speciesProfile ? [speciesProfile] : [],
@@ -2722,7 +2720,7 @@ export function generateThermalCageCardHtml(
  * Canonical normalized DTO projection preparing 100% of user-entered records for
  * structured JSON reporting and PDF document generation.
  */
-export interface PdfReadyBarnReport {
+export interface PdfReadyWorkspaceReport {
   workspaceName: string;
   breederName: string;
   exportedAtIsoUtc: string;
@@ -2755,10 +2753,10 @@ export interface PdfReadyBarnReport {
 }
 
 /** Projects a snapshot into PDF-ready report DTOs. */
-export function buildPdfReadyBarnSnapshot(
+export function buildPdfReadyWorkspaceSnapshot(
   snapshot: WorkspaceSnapshot,
   filterSpecies?: string
-): PdfReadyBarnReport {
+): PdfReadyWorkspaceReport {
   const scopedAnimals = filterSpecies
     ? snapshot.animals.filter((a) => isSameSpecies(a.species, filterSpecies))
     : snapshot.animals;

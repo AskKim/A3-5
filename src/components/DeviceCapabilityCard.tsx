@@ -40,7 +40,7 @@ interface DeviceCapabilityCardProps {
   location: 'home' | 'settings';
   controller: DeviceCapabilityController;
   settings: WorkspaceSettings;
-  totalBarnRecords: number;
+  totalWorkspaceRecords: number;
   isOnboardingActive?: boolean;
   onApplyLowMemorySettings?: (patch: Partial<WorkspaceSettings>) => void;
   onOpenSettings?: () => void;
@@ -50,7 +50,7 @@ export function DeviceCapabilityCard({
   location,
   controller,
   settings,
-  totalBarnRecords,
+  totalWorkspaceRecords,
   isOnboardingActive = false,
   onApplyLowMemorySettings,
   onOpenSettings,
@@ -99,7 +99,7 @@ export function DeviceCapabilityCard({
     );
   }
 
-  const workload = evaluateWorkloadForTier(totalBarnRecords, assessment);
+  const workload = evaluateWorkloadForTier(totalWorkspaceRecords, assessment);
   const lowMemPatch = buildLowMemorySettingsPatch(settings, assessment);
   const tierPolicy = getTierStoragePolicy(tier);
 
@@ -208,7 +208,7 @@ export function DeviceCapabilityCard({
 
         <div className="p-3 rounded-xl bg-[var(--workspace-surface)]/85 border border-[var(--workspace-border)] space-y-1">
           <div className="flex items-center justify-between gap-2 text-[11px]">
-            <span className="font-semibold text-[var(--workspace-ink)]">Your Current Local Barn</span>
+            <span className="font-semibold text-[var(--workspace-ink)]">Your Current Local Workspace</span>
             <span className="font-mono tabular-nums text-[var(--workspace-muted)]">
               {workload.totalRecords.toLocaleString()}
               {workload.maxRecommendedRecords

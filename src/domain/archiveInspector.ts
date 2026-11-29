@@ -12,9 +12,9 @@
  * detected tattoo/sex conflicts, and replace-vs-merge impact first.
  */
 
-import { analyzeBarnAnimalConflicts } from './animalConflicts';
+import { analyzeWorkspaceAnimalConflicts } from './animalConflicts';
 import { ParsedBackupArchive } from './backupArchive';
-import { analyzeBarnDataHealth } from './dataHealthCheck';
+import { analyzeWorkspaceDataHealth } from './dataHealthCheck';
 import { estimateDataUrlByteLength } from './imageOptimizationSpec';
 import {
   WorkspaceSnapshot,
@@ -146,7 +146,7 @@ export function inspectSnapshotBeforeRestorePure(
         a.species.localeCompare(b.species)
     );
 
-  const conflictMap = analyzeBarnAnimalConflicts(incoming.animals);
+  const conflictMap = analyzeWorkspaceAnimalConflicts(incoming.animals);
   let duplicateTattooCount = 0;
   let parentSexMismatchCount = 0;
   for (const summary of conflictMap.values()) {
@@ -155,7 +155,7 @@ export function inspectSnapshotBeforeRestorePure(
     if (summary.activeKinds.includes('parent_sex_mismatch')) parentSexMismatchCount += 1;
   }
 
-  const healthReport = analyzeBarnDataHealth(incoming);
+  const healthReport = analyzeWorkspaceDataHealth(incoming);
 
   let replaceImpact: PreRestoreArchiveInspection['replaceImpact'] = null;
   let mergeImpact: PreRestoreArchiveInspection['mergeImpact'] = null;

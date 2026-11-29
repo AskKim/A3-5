@@ -43,7 +43,7 @@ describe('pedigreeOcrParser & pdfScanExtractor', () => {
   it('extracts name, parenthetical tattoo, ARBA reg #, GC #, legs, compound weight, DOB, variety & genotype', () => {
     const parsed = parsePedigreeSlotLines(
       [
-        'Oakridge Barnaby (OR-101)',
+        'Oakridge Bramble (OR-101)',
         'Ear: OR-101 · Reg: 4412A · GC: GC-88 · Legs: 4',
         'Wt: 4# 8oz · Born: 03/14/2024',
         'Breed: Holland Lop · Var: Broken Tort · Geno: aa B_ C_ Dd E_ Enen',
@@ -53,7 +53,7 @@ describe('pedigreeOcrParser & pdfScanExtractor', () => {
     );
 
     expect(parsed.isUnknown).toBe(false);
-    expect(parsed.name).toBe('Oakridge Barnaby');
+    expect(parsed.name).toBe('Oakridge Bramble');
     expect(parsed.tattoo).toBe('OR-101');
     expect(parsed.registrationNumber).toBe('4412A');
     expect(parsed.grandChampionNumber).toBe('GC-88');

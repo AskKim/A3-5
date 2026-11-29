@@ -2,15 +2,15 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: A board of your physical cages, hutches and pastures, grouped by barn row, showing what is in each one and how full it is.
+ * PART 1 — FOR HUMANS: A board of your physical cages, hutches and pastures, grouped by workspace row, showing what is in each one and how full it is.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Visual Hutch-by-Hutch / Cage Row & Pasture Board (`src/components/FacilityPenBoard.tsx`).
  *
- * Groups physical pens by barn section/row, displays live capacity warnings (`IMP-028`),
+ * Groups physical pens by facility section/row, displays live capacity warnings (`IMP-028`),
  * links pens to feedlot inventories with quick stock adjustments, tracks recurring maintenance
  * schedules with 1-click completion + Master Task List scheduling, and launches QR-coded
- * cage card printing (`IMP-035` / `IMP-036`) for single pens or entire barn rows.
+ * cage card printing (`IMP-035` / `IMP-036`) for single pens or entire workspace rows.
  */
 
 import {
@@ -620,7 +620,7 @@ export function FacilityPenBoard({
                 />
               </label>
               <label className="space-y-0.5">
-                <span className="text-[10.5px] text-[var(--workspace-muted)]">Barn Section / Row</span>
+                <span className="text-[10.5px] text-[var(--workspace-muted)]">Facility Section / Row</span>
                 <input
                   type="text"
                   value={editDraft.section}
@@ -943,7 +943,7 @@ export function FacilityPenBoard({
         <div className="flex flex-wrap items-center gap-2">
           {boardModel.sections.length > 1 && (
             <select
-              aria-label="Filter by barn section"
+              aria-label="Filter by facility section"
               value={selectedSectionKey}
               onChange={(e) => setSelectedSectionKey(e.target.value)}
               className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
@@ -1104,7 +1104,7 @@ export function FacilityPenBoard({
           {visibleSections.map((sec) => (
             <section
               key={sec.sectionKey}
-              aria-label={`Barn section ${sec.sectionName}`}
+              aria-label={`Facility section ${sec.sectionName}`}
               className="space-y-2"
             >
               <div className="flex flex-wrap items-center justify-between gap-2 pb-1 border-b border-[var(--workspace-border)]">

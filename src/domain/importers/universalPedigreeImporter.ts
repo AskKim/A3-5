@@ -265,7 +265,7 @@ function parseAncestorTextLines(
     }
   }
 
-  // Extract parenthetical tattoo if embedded in name e.g. "Oakridge Barnaby (OR-101)"
+  // Extract parenthetical tattoo if embedded in name e.g. "Oakridge Bramble (OR-101)"
   const parenTag = name.match(/^(.+?)\s*\(([A-Za-z0-9#-]{2,20})\)\s*$/);
   if (parenTag && !tattoo) {
     name = parenTag[1].trim();
@@ -770,16 +770,16 @@ export const UniversalPedigreeImporter: PlatformImporter = {
     }
     const pendingCsvParentRows: PendingCsvParentRow[] = [];
 
-    const existingBarnById = new Map<string, Animal>();
-    const existingBarnLookup = new Map<string, Animal>();
-    const existingBarnNameCounts = new Map<string, number>();
+    const existingWorkspaceById = new Map<string, Animal>();
+    const existingWorkspaceLookup = new Map<string, Animal>();
+    const existingWorkspaceNameCounts = new Map<string, number>();
     for (const ex of existingSnapshot.animals) {
-      existingBarnById.set(ex.id, ex);
+      existingWorkspaceById.set(ex.id, ex);
       const spKey = ex.species.trim().toLowerCase();
       const nameClean = (ex.name || '').trim().toLowerCase();
       if (nameClean) {
         const nk = `${spKey}::${nameClean}`;
-        existingBarnNameCounts.set(nk, (existingBarnNameCounts.get(nk) || 0) + 1);
+        existingWorkspaceNameCounts.set(nk, (existingWorkspaceNameCounts.get(nk) || 0) + 1);
       }
     }
     for (const ex of existingSnapshot.animals) {
@@ -788,25 +788,25 @@ export const UniversalPedigreeImporter: PlatformImporter = {
       const tatClean = (ex.tattoo || '').trim().toLowerCase();
       const idClean = (ex.id || '').trim().toLowerCase();
       const nameClean = (ex.name || '').trim().toLowerCase();
-      if (idClean && !existingBarnLookup.has(`${spKey}::id::${idClean}`)) {
-        existingBarnLookup.set(`${spKey}::id::${idClean}`, ex);
+      if (idClean && !existingWorkspaceLookup.has(`${spKey}::id::${idClean}`)) {
+        existingWorkspaceLookup.set(`${spKey}::id::${idClean}`, ex);
       }
-      if (regClean && !existingBarnLookup.has(`${spKey}::reg::${regClean}`)) {
-        existingBarnLookup.set(`${spKey}::reg::${regClean}`, ex);
+      if (regClean && !existingWorkspaceLookup.has(`${spKey}::reg::${regClean}`)) {
+        existingWorkspaceLookup.set(`${spKey}::reg::${regClean}`, ex);
       }
-      if (tatClean && !existingBarnLookup.has(`${spKey}::tat::${tatClean}`)) {
-        existingBarnLookup.set(`${spKey}::tat::${tatClean}`, ex);
+      if (tatClean && !existingWorkspaceLookup.has(`${spKey}::tat::${tatClean}`)) {
+        existingWorkspaceLookup.set(`${spKey}::tat::${tatClean}`, ex);
       }
       if (
         nameClean &&
-        (existingBarnNameCounts.get(`${spKey}::${nameClean}`) || 0) === 1 &&
-        !existingBarnLookup.has(`${spKey}::name::${nameClean}`)
+        (existingWorkspaceNameCounts.get(`${spKey}::${nameClean}`) || 0) === 1 &&
+        !existingWorkspaceLookup.has(`${spKey}::name::${nameClean}`)
       ) {
-        existingBarnLookup.set(`${spKey}::name::${nameClean}`, ex);
+        existingWorkspaceLookup.set(`${spKey}::name::${nameClean}`, ex);
       }
     }
 
-    const findExistingBarnParent = (
+    const findExistingWorkspaceParent = (
       species: string,
       tokens: Array<string | undefined>
     ): Animal | undefined => {
@@ -815,10 +815,10 @@ export const UniversalPedigreeImporter: PlatformImporter = {
         const clean = (rawTok || '').trim().toLowerCase();
         if (!clean) continue;
         const hit =
-          existingBarnLookup.get(`${spKey}::id::${clean}`) ||
-          existingBarnLookup.get(`${spKey}::reg::${clean}`) ||
-          existingBarnLookup.get(`${spKey}::tat::${clean}`) ||
-          existingBarnLookup.get(`${spKey}::name::${clean}`);
+          existingWorkspaceLookup.get(`${spKey}::id::${clean}`) ||
+          existingWorkspaceLookup.get(`${spKey}::reg::${clean}`) ||
+          existingWorkspaceLookup.get(`${spKey}::tat::${clean}`) ||
+          existingWorkspaceLookup.get(`${spKey}::name::${clean}`);
         if (hit) return hit;
       }
       return undefined;
@@ -1279,7 +1279,7 @@ export const UniversalPedigreeImporter: PlatformImporter = {
         }
 
         if (!matchedRealAnimal) {
-          matchedRealAnimal = findExistingBarnParent(item.species, [
+          matchedRealAnimal = findExistingWorkspaceParent(item.species, [
             ancMeta.tattoo,
             ancMeta.registrationNumber,
             ancMeta.name,

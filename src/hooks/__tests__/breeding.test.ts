@@ -52,7 +52,7 @@ const snapshotOf = (over: Partial<WorkspaceSnapshot> = {}) =>
     breedings: [breeding()],
     tasks: [],
     speciesProfiles: [],
-    settings: { workspaceName: 'Barn', breederName: 'Kim' },
+    settings: { workspaceName: 'Workspace', breederName: 'Kim' },
     ...over,
   }) as unknown as WorkspaceSnapshot;
 
@@ -107,7 +107,7 @@ describe('logBreedingAction', () => {
       .calls[0][0] as BreedingRecord;
     expect(saved.expectedDueDateIso > '2026-02-01').toBe(true);
     expect(deps.adapter.saveTasksBatch).toHaveBeenCalled();
-    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('barn chores'));
+    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('chores'));
   });
 
   it('refuses when neither a sire nor a sire name is supplied', async () => {

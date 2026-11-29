@@ -28,7 +28,7 @@ const backupMeta = (over: Partial<VaultBackupMetadata> = {}): VaultBackupMetadat
     schemaVersion: 3,
     createdAtIso: '2026-01-01T00:00:00.000Z',
     createdByAppVersion: '1.0.0',
-    workspaceName: 'Test Barn',
+    workspaceName: 'Test Workspace',
     animalCount: 4,
     photoCount: 2,
     speciesCount: 1,

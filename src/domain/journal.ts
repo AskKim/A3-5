@@ -2,10 +2,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Stores the private barn journal entries and keeps them organised by date.
+ * PART 1 — FOR HUMANS: Stores the private journal entries and keeps them organised by date.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Pure TypeScript Personal Barn Journal Engine (`src/domain/journal.ts`).
+ * Pure TypeScript Personal Journal Engine (`src/domain/journal.ts`).
  *
  * CROSS-PLATFORM MIGRATION GUARDRAIL:
  * 100% pure TypeScript with zero browser DOM (`window`, `document`) dependencies.
@@ -124,7 +124,7 @@ export function normalizeJournalEntry(raw: unknown): JournalEntry | null {
     typeof obj.entryDateIso === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(obj.entryDateIso.trim())
       ? obj.entryDateIso.trim()
       : todayDateIso();
-  const title = sanitizeSingleLineText(obj.title || '', 160) || 'Barn Journal Entry';
+  const title = sanitizeSingleLineText(obj.title || '', 160) || 'Journal Entry';
   const body = sanitizeSpeciesMemo(obj.body || '', MAX_SPECIES_MEMO_CHARS);
   const linkedAnimalIds = Array.isArray(obj.linkedAnimalIds)
     ? Array.from(
@@ -347,7 +347,7 @@ export function exportJournalMarkdown(
   const animalById = new Map(animals.map((a) => [a.id, a]));
   const sorted = [...entries].sort((a, b) => b.entryDateIso.localeCompare(a.entryDateIso));
   const lines: string[] = [
-    `# ${workspaceName || 'Barn'} — ${speciesName} Personal Journal`,
+    `# ${workspaceName || 'Workspace'} — ${speciesName} Personal Journal`,
     '',
     `Exported: ${formatReadableDate(todayDateIso())} (${sorted.length} entries)`,
     '',
@@ -486,7 +486,7 @@ export function generateJournalHtml(params: {
 </style>
 </head>
 <body>
-  <h1>${escapeSafeHtml(params.workspaceName || 'Barn')} — ${escapeSafeHtml(params.speciesName)} Personal Journal</h1>
+  <h1>${escapeSafeHtml(params.workspaceName || 'Workspace')} — ${escapeSafeHtml(params.speciesName)} Personal Journal</h1>
   <div class="meta">
     Entries: <strong>${sorted.length}</strong> ·
     Keeper: <strong>${escapeSafeHtml(params.breederName || '—')}</strong> ·

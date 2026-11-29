@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  analyzeBarnAnimalConflicts,
+  analyzeWorkspaceAnimalConflicts,
   applyImportConflictAttentionFlags,
   findAllSpeciesDuplicateTattooPeers,
   findLitterOffspringTattooConflicts,
@@ -10,7 +10,7 @@ import {
   isOverrideConfirmationValid,
   mergeConcurrentAnimalEdit,
 } from '../animalConflicts';
-import { analyzeBarnDataHealth, repairBarnDataHealth } from '../dataHealthCheck';
+import { analyzeWorkspaceDataHealth, repairWorkspaceDataHealth } from '../dataHealthCheck';
 import { makeAnimal, makeEmptySnapshot, makeSpeciesProfile } from './testFixtures';
 
 describe('animalConflicts & dataHealthCheck — conflict detection, override guard, import flags & non-destructive health warnings', () => {
@@ -155,7 +155,7 @@ describe('animalConflicts & dataHealthCheck — conflict detection, override gua
       needsAttention: false,
       ignoredConflicts: ['parent_sex_mismatch' as const],
     };
-    const summaries = analyzeBarnAnimalConflicts([
+    const summaries = analyzeWorkspaceAnimalConflicts([
       flaggedMap.get('existing-buck')!,
       flaggedMap.get('imp-buck')!,
       importedFemaleSire,
@@ -226,7 +226,7 @@ describe('animalConflicts & dataHealthCheck — conflict detection, override gua
       ],
     });
 
-    const report = analyzeBarnDataHealth(snapshot);
+    const report = analyzeWorkspaceDataHealth(snapshot);
     const dupIssue = report.issues.find((i) => i.code === 'DUPLICATE_SPECIES_TATTOO');
     const sexIssue = report.issues.find((i) => i.code === 'PARENT_SEX_MISMATCH');
 
@@ -244,7 +244,7 @@ describe('animalConflicts & dataHealthCheck — conflict detection, override gua
     expect(sexIssue?.title).toContain('1 Unknown-sex parent link(s)');
 
     // Non-destructive health repair leaves warning-only parent links & duplicate tattoos intact
-    const repaired = repairBarnDataHealth(snapshot);
+    const repaired = repairWorkspaceDataHealth(snapshot);
     expect(repaired.nextSnapshot.animals).toHaveLength(6);
     const repairedKit = repaired.nextSnapshot.animals.find((a) => a.id === 'kit-bad');
     expect(repairedKit?.sireId).toBe('sire-wrong');

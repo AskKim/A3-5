@@ -9,7 +9,7 @@
  *
  * "Dismiss" is deliberately the quiet sibling of "resolve": it changes no data, applies no delta
  * operation and toasts nothing. It only marks one conflict resolved in IndexedDB and in the React
- * list, so the conflict card disappears without touching the barn. Because resolve performs the
+ * list, so the conflict card disappears without touching the workspace. Because resolve performs the
  * same resolved-marking, both paths share the pure helpers here.
  */
 import { useCallback, type Dispatch, type SetStateAction } from 'react';

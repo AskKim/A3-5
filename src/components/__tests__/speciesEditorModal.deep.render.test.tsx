@@ -128,12 +128,12 @@ describe('SpeciesEditorModal creation', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('refuses a duplicate species name that already exists in the barn', () => {
+  it('refuses a duplicate species name that already exists in the workspace', () => {
     const { onSave } = renderModal();
     fireEvent.change(field(/Livestock \/ Species Name/), { target: { value: 'rabbit' } });
     submitForm();
     expect(screen.getByRole('alert').textContent).toMatch(
-      /"rabbit" is already configured in your barn/
+      /"rabbit" is already configured in your workspace/
     );
     expect(onSave).not.toHaveBeenCalled();
   });
@@ -348,7 +348,7 @@ describe('SpeciesEditorModal empty-species removal', () => {
       recordCount: 0,
     });
     expect(
-      screen.getByText(/At least one species must remain in your barn/)
+      screen.getByText(/At least one species must remain in your workspace/)
     ).toBeTruthy();
   });
 });

@@ -624,7 +624,7 @@ export function PrintPreviewModal({
       if (isMountedRef.current) {
         setFileActionError({
           action: 'download',
-          title: 'Could Not Load Barn Logo',
+          title: 'Could Not Load Workspace Logo',
           detail:
             err instanceof Error
               ? err.message
@@ -1381,7 +1381,7 @@ export function PrintPreviewModal({
                     }
                     className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
                   />
-                  <span>Show Barn Logo</span>
+                  <span>Show Workspace Logo</span>
                 </label>
                 {onUpdateBreederLogo && (
                   <>
@@ -1403,7 +1403,7 @@ export function PrintPreviewModal({
                           breederLogoDataUrl: '',
                         });
                       }}
-                      aria-label="Remove barn logo"
+                      aria-label="Remove workspace logo"
                       className="min-h-[28px] px-2 py-0.5 rounded-md border border-[var(--workspace-border)] hover:bg-[var(--workspace-danger)]/10 text-[11px] font-medium text-[var(--workspace-danger)] whitespace-nowrap"
                     >
                       Clear Logo
@@ -1420,7 +1420,7 @@ export function PrintPreviewModal({
                   className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap"
                 >
                   <Upload className="w-3.5 h-3.5" aria-hidden="true" />
-                  {logoUploading ? 'Loading Logo...' : 'Upload Barn Logo'}
+                  {logoUploading ? 'Loading Logo...' : 'Upload Workspace Logo'}
                 </button>
               )
             )}
@@ -1479,7 +1479,7 @@ export function PrintPreviewModal({
                       : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
                   }`}
                 >
-                  Barn Colors (White Paper)
+                  Workspace Colors (White Paper)
                 </button>
                 <button
                   type="button"

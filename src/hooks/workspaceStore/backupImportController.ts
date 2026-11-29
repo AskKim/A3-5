@@ -7,7 +7,7 @@
  *
  * Shared install path for a snapshot decoded from a file.
  *
- * The JSON backup import and the archive (.zip / .json) import both replace the live barn with rows
+ * The JSON backup import and the archive (.zip / .json) import both replace the live workspace with rows
  * read from disk, and both had grown their own copy of the same order: pre-replace safety snapshot,
  * purge the photo cache, flag duplicate/mismatch animals and surface the alert, strip backup
  * bookkeeping, replace the snapshot, reset sync state and recovery context, reload. The sources
@@ -55,7 +55,7 @@ export interface ImportedSnapshotResult {
 }
 
 /**
- * Installs `incoming` into the live barn.
+ * Installs `incoming` into the live workspace.
  *
  * `replace` is destructive: it takes a safety snapshot first, resets sync bookkeeping and the
  * wiped-recovery context. `merge` folds the file into the current snapshot and leaves both alone.
@@ -107,8 +107,8 @@ export async function installImportedSnapshot(
     return { snapshot: nextSnapshot, alertMessage: flagRes.alertMessage };
   }
 
-  const { mergeBarnSnapshots } = await import('../../domain/syncAndExports');
-  const merged = mergeBarnSnapshots(currentSnapshot, params.incoming);
+  const { mergeWorkspaceSnapshots } = await import('../../domain/syncAndExports');
+  const merged = mergeWorkspaceSnapshots(currentSnapshot, params.incoming);
   const importedIds = new Set(params.incoming.animals.map((animal) => animal.id));
   const flagRes = applyImportConflictAttentionFlags(merged.snapshot.animals, importedIds);
   const nextSnapshot: WorkspaceSnapshot = { ...merged.snapshot, animals: flagRes.animals };

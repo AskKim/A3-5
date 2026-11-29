@@ -5,7 +5,7 @@
  *
  * Mount coverage for four species workspaces that carried zero executable statements: the memo pad,
  * the wool harvest panel, the mileage/tax panel and the founder & heritability panel. Each mount
- * renders the real component against the predefined sample barn, so the summary maths, empty-state
+ * renders the real component against the predefined sample workspace, so the summary maths, empty-state
  * branches and form-open transitions run instead of being skipped as unimported modules.
  */
 

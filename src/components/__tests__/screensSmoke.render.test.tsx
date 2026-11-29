@@ -5,7 +5,7 @@
  *
  * Tier A mount coverage for the five largest workspace screens. These are the files that had zero
  * executable coverage while they carried the bulk of the app's statements: each mount renders the
- * real screen against the full predefined sample barn, so the tables, summaries and empty-state
+ * real screen against the full predefined sample workspace, so the tables, summaries and empty-state
  * branches actually run instead of being skipped as unimported modules.
  */
 
@@ -78,7 +78,7 @@ afterEach(() => {
 });
 
 describe('HerdScreen', () => {
-  it('renders the herd against the sample barn and opens an animal editor', async () => {
+  it('renders the herd against the sample workspace and opens an animal editor', async () => {
     render(
       <HerdScreen
         snapshot={snapshot}
@@ -176,7 +176,7 @@ describe('SpeciesDashboardScreen', () => {
         onOpenHealthReference={vi.fn()}
       />
     );
-    expect(screen.getByText(new RegExp(`${speciesName} Barn Hub|${speciesName} Hub`))).toBeTruthy();
+    expect(screen.getByText(new RegExp(`${speciesName} Workspace Hub|${speciesName} Hub`))).toBeTruthy();
   });
 });
 

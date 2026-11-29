@@ -4,7 +4,7 @@ import {
   formatLocalDateTimeReadable,
   formatRelativeBackupAge,
   getLatestSnapshotTimestamp,
-  hasNonTestingBarnData,
+  hasNonTestingWorkspaceData,
   LastBackupMeta,
 } from '../backupStatus';
 import { makeAnimal, makeEmptySnapshot, makeSettings } from './testFixtures';
@@ -14,15 +14,15 @@ describe('backupStatus — freshness evaluation, sample gating & readable timest
     const sampleOnly = makeEmptySnapshot({
       animals: [makeAnimal('seed-rabbit-1', { name: 'Demo Buck' })],
     });
-    expect(hasNonTestingBarnData(sampleOnly)).toBe(false);
+    expect(hasNonTestingWorkspaceData(sampleOnly)).toBe(false);
 
     const withRealAnimal = makeEmptySnapshot({
       animals: [
         makeAnimal('seed-rabbit-1', { name: 'Demo Buck' }),
-        makeAnimal('real-animal-1', { name: 'Barn Buck' }),
+        makeAnimal('real-animal-1', { name: 'Workspace Buck' }),
       ],
     });
-    expect(hasNonTestingBarnData(withRealAnimal)).toBe(true);
+    expect(hasNonTestingWorkspaceData(withRealAnimal)).toBe(true);
 
     const withCustomSpecies = makeEmptySnapshot({
       speciesProfiles: [
@@ -44,7 +44,7 @@ describe('backupStatus — freshness evaluation, sample gating & readable timest
         },
       ],
     });
-    expect(hasNonTestingBarnData(withCustomSpecies)).toBe(true);
+    expect(hasNonTestingWorkspaceData(withCustomSpecies)).toBe(true);
   });
 
   it('finds the newest ISO updatedAt timestamp across all collections and settings', () => {
@@ -93,7 +93,7 @@ describe('backupStatus — freshness evaluation, sample gating & readable timest
     const recentBackup: LastBackupMeta = {
       exportedAtIso: '2026-06-14T12:00:00.000Z',
       format: 'json',
-      fileName: 'barn-backup.json',
+      fileName: 'workspace-backup.json',
     };
     const upToDate = evaluateBackupStatus(snap, recentBackup, nowMs, 0);
     expect(upToDate.level).toBe('up_to_date');

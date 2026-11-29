@@ -8,13 +8,13 @@
  *
  * Root Cross-Platform PWA Shell.
  * Connects the offline-first local IndexedDB / SQLite store (`useWorkspaceStore`) to:
- * - Multi-Species Barn Home (`home`)
+ * - Multi-Species Workspace Home (`home`)
  * - Species Selector for Herd navigation from Home (`showHerdSpeciesPicker`)
- * - Strictly Species-Isolated Barn Dashboard (`dashboard`) + Species Hub Settings
+ * - Strictly Species-Isolated Workspace Dashboard (`dashboard`) + Species Hub Settings
  * - Strictly Species-Isolated Herd Multi-Select & Dedicated Animal Pages (`herd`)
  * - Strictly Species-Isolated Breeding, COI & Master Task List Lab (`breeding`)
  * - Strictly Species-Isolated 3/4/5/6-Gen Pinch-Zoom Pedigree Explorer (`pedigree`)
- * - Barn Preferences, PWA Storage Defense, Zero-Cloud Sync & Importers (`settings`)
+ * - Workspace Preferences, PWA Storage Defense, Zero-Cloud Sync & Importers (`settings`)
  */
 
 import { SyncConflictSliceProvider } from './hooks/workspaceStore/syncConflictSlice';
@@ -86,7 +86,7 @@ const HerdScreen = lazyNamedRoute<
 
 const BenchScreen = lazyNamedRoute<
   ComponentProps<typeof import('./components/BenchScreen')['BenchScreen']>
->(() => import('./components/BenchScreen'), 'BenchScreen', 'Barn Bench');
+>(() => import('./components/BenchScreen'), 'BenchScreen', 'Bench');
 
 const BreedingScreen = lazyNamedRoute<
   ComponentProps<typeof import('./components/BreedingScreen')['BreedingScreen']>
@@ -184,7 +184,7 @@ const ROUTE_LABELS: Record<WorkspaceRoute, string> = {
   home: 'All Species',
   dashboard: 'Species Dashboard',
   herd: 'Herd Registry',
-  bench: 'Barn Bench',
+  bench: 'Bench',
   breeding: 'Breeding Lab',
   pedigree: 'Pedigree Explorer',
   feed: 'Feed Ledger',
@@ -512,7 +512,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         h: { route: 'home', label: 'All Species' },
         d: { route: 'dashboard', label: 'Dashboard' },
         r: { route: 'herd', label: 'Herd' },
-        k: { route: 'bench', label: 'Barn Bench' },
+        k: { route: 'bench', label: 'Bench' },
         b: { route: 'breeding', label: 'Breeding' },
         p: { route: 'pedigree', label: 'Pedigree' },
         f: { route: 'feed', label: 'Feed Ledger' },
@@ -698,7 +698,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                   ? 'Manual App Offline Mode enabled — click to manage in Development'
                   : connectivity.reason === 'captive_or_unreachable'
                   ? 'Network probe could not reach origin — click to probe in Development'
-                  : 'Operating in offline barn mode — click to inspect connectivity'
+                  : 'Operating in offline workspace mode — click to inspect connectivity'
               }
               className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-[var(--workspace-sage)] px-2.5 py-1 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] hover:opacity-90"
             >
@@ -830,7 +830,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         tabIndex={-1}
         className="flex-1 w-full min-w-0 max-w-7xl mx-auto px-3 sm:px-6 pt-5 space-y-5 focus:outline-none"
       >
-        {/* Offline Barn Mode Banner on Mobile */}
+        {/* Offline Workspace Mode Banner on Mobile */}
         {!isOnline && (
           <div className="sm:hidden bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-xl px-3.5 py-2 text-xs font-medium flex items-center justify-between gap-2">
             <span className="flex items-center gap-2 min-w-0">
@@ -840,7 +840,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                   ? 'Manual App Offline Mode — network actions held locally.'
                   : connectivity.reason === 'captive_or_unreachable'
                   ? 'Unreachable or captive Wi-Fi — saving locally.'
-                  : 'Offline Barn Mode — all records saved locally on device.'}
+                  : 'Offline Workspace Mode — all records saved locally on device.'}
               </span>
             </span>
           </div>
@@ -978,11 +978,11 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 <>
                   <strong className="text-[var(--workspace-ink)]">Protect Local Herd Data:</strong> Tap{' '}
                   <strong>Share</strong> &rarr; <strong>Add to Home Screen</strong> on iOS Safari so
-                  your offline barn database stays immune to 7-day tab cleanup.
+                  your offline workspace database stays immune to 7-day tab cleanup.
                 </>
               ) : (
                 <>
-                  <strong className="text-[var(--workspace-ink)]">Install Offline Barn PWA:</strong>{' '}
+                  <strong className="text-[var(--workspace-ink)]">Install Offline Workspace PWA:</strong>{' '}
                   Add The Free Pedigree Project to your Home Screen / Desktop for airplane-mode access and
                   elevated storage lock.
                 </>
@@ -1250,7 +1250,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                   <div className="text-[11px] text-[var(--workspace-muted)]">
                     {deviceCapability.browserCompatibility.wasmFallbackActive ||
                     /json fallback/i.test(store.engineName)
-                      ? 'WebAssembly is unavailable or blocked in this browser, so your barn data saves safely in IndexedDB JSON mode instead of SQLite. Use Timestamped Backup (.JSON) for full exports.'
+                      ? 'WebAssembly is unavailable or blocked in this browser, so your workspace data saves safely in IndexedDB JSON mode instead of SQLite. Use Timestamped Backup (.JSON) for full exports.'
                       : 'You are on an older browser version. Core herd and pedigree tracking remain ready; if large .ZIP exports struggle, use Timestamped Backup (.JSON) instead.'}
                   </div>
                 </div>
@@ -1310,7 +1310,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
           </div>
         )}
 
-        {/* Transient Barn Action Feedback Banner */}
+        {/* Transient Workspace Action Feedback Banner */}
         {store.statusMessage && (
           <div
             role="status"
@@ -2295,20 +2295,20 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
 
             <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl text-xs bg-[var(--workspace-canvas)]">
               {[
-                { key: 'H', label: 'All Species Home', desc: 'View barn summary & species hub list' },
+                { key: 'H', label: 'All Species Home', desc: 'View workspace summary & species hub list' },
                 { key: 'D', label: 'Species Dashboard', desc: 'Open active species overview & tasks' },
                 { key: 'R', label: 'Herd Registry', desc: 'Open Herd (or Select Livestock Herd from Home)' },
-                { key: 'K', label: 'Barn Bench', desc: 'Fast sequential cage-row entry for weights, BCS, trims & moves' },
+                { key: 'K', label: 'Bench', desc: 'Fast sequential cage-row entry for weights, BCS, trims & moves' },
                 { key: 'B', label: 'Breeding Lab', desc: 'COI pairing check, Punnett predictions & births' },
                 { key: 'P', label: 'Pedigree Explorer', desc: 'Interactive 3–6 generation ancestry tree' },
                 { key: 'F', label: 'Feed & Lot Ledger', desc: 'Feed purchases, tag OCR lot indexing & biosecurity purge' },
                 { key: 'E', label: 'Economics & 4-H Ledger', desc: 'Expenses, receipts, P&L margins, meat/pelt yields, mileage tax & 4-H/FFA books' },
                 { key: 'C', label: 'Client CRM & Waitlist', desc: 'Buyer contacts, ranked waitlist matching, deposits & sales agreements' },
-                { key: 'J', label: 'Personal Journal', desc: 'Date-organized barn journal with rich notes, color tags, ratings & search' },
+                { key: 'J', label: 'Personal Journal', desc: 'Date-organized journal with rich notes, color tags, ratings & search' },
                 { key: 'G', label: "The Judge's Notebook", desc: 'Optional show judge schedule, bids, contracts, club directory & travel expenses' },
-                { key: 'O', label: 'Reports', desc: 'Barn reports, printable herd rosters & inventory summaries' },
+                { key: 'O', label: 'Reports', desc: 'Reports, printable herd rosters & inventory summaries' },
                 { key: 'I', label: 'Import / Export Hub', desc: 'System backups, native restores, sync & external exporters' },
-                { key: 'S', label: 'Settings', desc: 'Barn preferences, calendar sync, appearance & diagnostics' },
+                { key: 'S', label: 'Settings', desc: 'Workspace preferences, calendar sync, appearance & diagnostics' },
                 { key: '?', label: 'Shortcuts Help', desc: 'Open this quick keyboard reference' },
                 { key: 'Tab / Esc', label: 'Dialog Controls', desc: 'Cycle controls inside modals or press Esc to close' },
               ].map((item) => (
@@ -2363,7 +2363,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         {(
           [
             ['home', 'Species', Home],
-            ['dashboard', 'Barn', CalendarCheck],
+            ['dashboard', 'Workspace', CalendarCheck],
             ['herd', 'Herd', ListFilter],
             ['breeding', 'Breeding', Sparkles],
             ['pedigree', 'Pedigree', GitFork],

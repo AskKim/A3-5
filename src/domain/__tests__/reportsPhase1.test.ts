@@ -8,10 +8,10 @@ import {
   normalizeUltrasoundResult,
 } from '../models';
 import {
-  buildPdfReadyBarnSnapshot,
-  exportBarnBackupJson,
-  mergeBarnSnapshots,
-  parseBarnBackupJson,
+  buildPdfReadyWorkspaceSnapshot,
+  exportWorkspaceBackupJson,
+  mergeWorkspaceSnapshots,
+  parseWorkspaceBackupJson,
 } from '../syncAndExports';
 import { makeAnimal, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from './testFixtures';
 
@@ -108,8 +108,8 @@ describe('Reports Phase 1 — structured fields, migrations, CSV/JSON round-trip
       ],
     });
 
-    const json = exportBarnBackupJson(snap);
-    const restored = parseBarnBackupJson(json, makeSettings());
+    const json = exportWorkspaceBackupJson(snap);
+    const restored = parseWorkspaceBackupJson(json, makeSettings());
 
     expect(restored.settings.currencyCode).toBe('CAD');
     expect(restored.speciesProfiles[0]?.maturityDays).toBe(180);
@@ -144,7 +144,7 @@ describe('Reports Phase 1 — structured fields, migrations, CSV/JSON round-trip
     expect(restored.careLogs[0]?.famachaScore).toBe(2);
     expect(restored.careLogs[0]?.fecalEggCount).toBe(150);
 
-    const merged = mergeBarnSnapshots(makeEmptySnapshot(), restored);
+    const merged = mergeWorkspaceSnapshots(makeEmptySnapshot(), restored);
     expect(merged.snapshot.animals).toHaveLength(2);
     expect(merged.snapshot.breedings[0]?.serviceFeeCents).toBe(3500);
   });
@@ -152,7 +152,7 @@ describe('Reports Phase 1 — structured fields, migrations, CSV/JSON round-trip
   it('normalizes legacy v3/v4/v5 backups missing the new Phase 1 fields safely', () => {
     const legacyJson = JSON.stringify({
       version: 4,
-      settings: { workspaceName: 'Legacy Barn', preferredUnit: 'lbs_oz' },
+      settings: { workspaceName: 'Legacy Workspace', preferredUnit: 'lbs_oz' },
       animals: [
         {
           id: 'leg-1',
@@ -166,7 +166,7 @@ describe('Reports Phase 1 — structured fields, migrations, CSV/JSON round-trip
       careLogs: [{ id: 'c-leg', animalId: 'leg-1', type: 'Weight Check', weightGrams: 3200 }],
     });
 
-    const parsed = parseBarnBackupJson(legacyJson, makeSettings());
+    const parsed = parseWorkspaceBackupJson(legacyJson, makeSettings());
     expect(parsed.settings.currencyCode).toBe('USD');
     expect(parsed.animals[0]?.ownershipType).toBe('Owned');
     expect(parsed.animals[0]?.culled).toBe(false);
@@ -204,7 +204,7 @@ describe('Reports Phase 1 — structured fields, migrations, CSV/JSON round-trip
     expect(headerLine.endsWith('Ownership,Culled,Cull_Date,Cull_Reason,Sold_Date,Sale_Price,Buyer,Deceased_Date,Death_Cause')).toBe(true);
     expect(rowLine).toContain('Outside,Yes,2026-10-01,Age,2026-10-05,$95.00,Alex,,');
 
-    const pdf = buildPdfReadyBarnSnapshot(snap, 'Rabbit');
+    const pdf = buildPdfReadyWorkspaceSnapshot(snap, 'Rabbit');
     expect(pdf.animals[0]?.ownershipType).toBe('Outside');
     expect(pdf.animals[0]?.culled).toBe(true);
     expect(pdf.animals[0]?.salePriceCents).toBe(9500);

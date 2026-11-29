@@ -2,14 +2,14 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Packs the whole barn, photos included, into one zip or JSON file, and unpacks it again.
+ * PART 1 — FOR HUMANS: Packs the whole workspace, photos included, into one zip or JSON file, and unpacks it again.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Pure TypeScript Image-Inclusive Archive Packager & Restorer (.ZIP + .JSON).
  *
  * CROSS-PLATFORM MIGRATION GUARDRAIL:
  * 100% pure TypeScript + `fflate` Uint8Array zip/unzip with ZERO browser DOM
- * (`window`, `document`, `<canvas>`) dependencies so full-barn and photo-folder
+ * (`window`, `document`, `<canvas>`) dependencies so full-workspace and photo-folder
  * portability archives run identically on Web PWA and React Native / Expo.
  */
 
@@ -51,9 +51,9 @@ import {
   nowIsoUtc,
 } from './models';
 import {
-  exportBarnBackupJson,
-  generateBarnBackupJsonChunks,
-  parseBarnBackupJson,
+  exportWorkspaceBackupJson,
+  generateWorkspaceBackupJsonChunks,
+  parseWorkspaceBackupJson,
   SpeciesBackupReason,
 } from './syncAndExports';
 
@@ -279,7 +279,7 @@ export function buildPhotosOnlyZipArchive(
         `Photos Included: ${manifest.length} across ${animalCount} animal(s)`,
         '',
         'Folders inside photos/ hold standard viewable image files (.webp / .jpg / .png).',
-        'Use "Merge Backup (.JSON / .ZIP)" in Barn Settings -> Open Data Portability & Backups',
+        'Use "Merge Backup (.JSON / .ZIP)" in Workspace Settings -> Open Data Portability & Backups',
         'to merge these photos back onto matching animals on any device.',
       ].join('\n')
     ),
@@ -296,7 +296,7 @@ export function buildPhotosOnlyZipArchive(
 }
 
 /**
- * Builds a **Complete Barn Archive + Photos (`.ZIP`)** containing:
+ * Builds a **Complete Workspace Archive + Photos (`.ZIP`)** containing:
  * - `pedigree-backup.json`: Full tabular database (settings, species, animals, cages, breedings, tasks, care logs, shows)
  * - `photos/manifest.json`: Full photo metadata + lightweight thumbnails
  * - `photos/<Species>/<Tattoo_Name>/...`: Every stored image as a real viewable binary file
@@ -307,7 +307,7 @@ export function buildCompleteBackupZipFiles(
   snapshot: WorkspaceSnapshot,
   filterSpecies?: string,
   extraMeta?: {
-    backupScope?: 'barn' | 'species';
+    backupScope?: 'workspace' | 'species';
     backupReason?: SpeciesBackupReason;
     targetSpecies?: string;
   }
@@ -392,7 +392,7 @@ export function buildCompleteBackupZipFiles(
       }
     : undefined;
 
-  const mainJsonText = exportBarnBackupJson(scopedSnapshot, resolvedMeta);
+  const mainJsonText = exportWorkspaceBackupJson(scopedSnapshot, resolvedMeta);
   zipFiles['pedigree-backup.json'] = [strToU8(mainJsonText), { level: 6 }];
 
   // Always auto-include human-readable Printable Binder (.HTM) per species
@@ -462,7 +462,7 @@ export function buildCompleteBackupZipFiles(
     strToU8(
       [
         'The Free Pedigree Project — Complete Portable Backup Archive (.ZIP)',
-        `Barn: ${snapshot.settings.workspaceName}`,
+        `Workspace: ${snapshot.settings.workspaceName}`,
         `Exported: ${nowIsoUtc()}`,
         `Animals: ${scopedSnapshot.animals.length}`,
         `Photos: ${manifest.length}`,
@@ -495,7 +495,7 @@ export function buildCompleteBackupZipArchive(
   snapshot: WorkspaceSnapshot,
   filterSpecies?: string,
   extraMeta?: {
-    backupScope?: 'barn' | 'species';
+    backupScope?: 'workspace' | 'species';
     backupReason?: SpeciesBackupReason;
     targetSpecies?: string;
   }
@@ -785,7 +785,7 @@ export async function streamPhotosOnlyZipArchive(
       `Photos Included: ${manifest.length} across ${animalCount} animal(s)`,
       '',
       'Folders inside photos/ hold standard viewable image files (.webp / .jpg / .png).',
-      'Use "Merge Backup (.JSON / .ZIP)" in Barn Settings -> Open Data Portability & Backups',
+      'Use "Merge Backup (.JSON / .ZIP)" in Workspace Settings -> Open Data Portability & Backups',
       'to merge these photos back onto matching animals on any device.',
     ].join('\n');
     await pushTextToZipDeflate(zip, 'README.txt', readme, flushChunks);
@@ -811,7 +811,7 @@ export async function streamPhotosOnlyZipArchive(
 }
 
 /**
- * Streams a **Complete Barn Archive + Photos (`.ZIP`)** incrementally chunk-by-chunk
+ * Streams a **Complete Workspace Archive + Photos (`.ZIP`)** incrementally chunk-by-chunk
  * (`pedigree-backup.json` JSON chunks, one species `binder/*.htm` at a time, and one
  * decoded photo binary at a time) so large archives write directly to OPFS `/tmp` in low RAM.
  */
@@ -820,7 +820,7 @@ export async function streamCompleteBackupZipArchive(
   onChunk: (chunk: Uint8Array) => Promise<void> | void,
   filterSpecies?: string,
   extraMeta?: {
-    backupScope?: 'barn' | 'species';
+    backupScope?: 'workspace' | 'species';
     backupReason?: SpeciesBackupReason;
     targetSpecies?: string;
   }
@@ -909,7 +909,7 @@ export async function streamCompleteBackupZipArchive(
     await pushJsonGeneratorToZipDeflate(
       zip,
       'pedigree-backup.json',
-      generateBarnBackupJsonChunks(scopedSnapshot, resolvedMeta),
+      generateWorkspaceBackupJsonChunks(scopedSnapshot, resolvedMeta),
       flushChunks
     );
 
@@ -967,7 +967,7 @@ export async function streamCompleteBackupZipArchive(
 
     const readme = [
       'The Free Pedigree Project — Complete Portable Backup Archive (.ZIP)',
-      `Barn: ${snapshot.settings.workspaceName}`,
+      `Workspace: ${snapshot.settings.workspaceName}`,
       `Exported: ${nowIsoUtc()}`,
       `Animals: ${scopedSnapshot.animals.length}`,
       `Photos: ${manifest.length}`,
@@ -1045,7 +1045,7 @@ export function parseBackupArchiveInput(
 
   if (!isZip) {
     const jsonText = strFromU8(bytes);
-    const snapshot = parseBarnBackupJson(jsonText, fallbackSettings);
+    const snapshot = parseWorkspaceBackupJson(jsonText, fallbackSettings);
     return {
       kind: 'full_snapshot',
       snapshot,
@@ -1141,7 +1141,7 @@ export function parseBackupArchiveInput(
     if (mainBackupBytes.byteLength > MAX_JSON_BACKUP_BYTES) {
       throw new Error('Backup JSON inside ZIP archive exceeds the rational 150 MB size limit.');
     }
-    const parsedSnap = parseBarnBackupJson(strFromU8(mainBackupBytes), fallbackSettings);
+    const parsedSnap = parseWorkspaceBackupJson(strFromU8(mainBackupBytes), fallbackSettings);
     const mergedPhotos =
       reconstructedPhotos.length > 0 ? reconstructedPhotos : parsedSnap.animalPhotos;
     return {

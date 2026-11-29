@@ -15,9 +15,9 @@ import {
 } from '../showResults';
 import { migrateAnimalsToSpecies } from '../speciesMigration';
 import {
-  exportBarnBackupJson,
+  exportWorkspaceBackupJson,
   generateEvansPedigreeHtml,
-  parseBarnBackupJson,
+  parseWorkspaceBackupJson,
 } from '../syncAndExports';
 import { makeAnimal, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from './testFixtures';
 
@@ -421,8 +421,8 @@ describe('showResults — structured placements, awards, GC progress & E-Leg vau
       shows: [show],
     });
 
-    const json = exportBarnBackupJson(snap);
-    const reimported = parseBarnBackupJson(json, makeSettings());
+    const json = exportWorkspaceBackupJson(snap);
+    const reimported = parseWorkspaceBackupJson(json, makeSettings());
     expect(reimported.shows[0].results).toHaveLength(2);
     expect(reimported.shows[0].results?.[0].awards).toEqual(['BOB']);
 

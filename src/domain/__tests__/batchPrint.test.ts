@@ -66,7 +66,7 @@ describe('batchPrint — multi-select cage cards, 4-up mini sheets, 4x6 photo ca
     expect(computeBatchPrintPageCount(4, { layout: 'stacked_pedigrees', photoCardPaperMode: 'letter_2up' })).toBe(4);
 
     expect(
-      buildBatchPrintFileName('My Barn', 'Rabbit', 'cage_cards', 8, '2026-11-20')
+      buildBatchPrintFileName('My Workspace', 'Rabbit', 'cage_cards', 8, '2026-11-20')
     ).toBe('pedigree-rabbit-cage-cards-8-2026-11-20.htm');
     expect(
       buildBatchPrintFileName('Oak Ridge Rabbitry', 'Rabbit', 'mini_pedigree_4up', 6, '2026-11-20')

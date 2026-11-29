@@ -156,7 +156,7 @@ describe('support bundle redaction', () => {
     expect(parsed.summary.config.supportEmail).toBe('support@example.org');
   });
 
-  it('redacts the barn and breeder names carried by the app-state summary', () => {
+  it('redacts the workspace and breeder names carried by the app-state summary', () => {
     const { logs } = diagnosticsMembers(false);
     const parsed = JSON.parse(logs) as {
       appState: { workspaceName: string; breederName: string };

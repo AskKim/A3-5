@@ -292,7 +292,7 @@ npx tsx scripts/list-modules.ts --check
 
 | Module Path | Purpose / Notes |
 | --- | --- |
-| `src/hooks/useWorkspaceStore.ts` | Content-specific Zustand/React barn state store orchestrating species isolation, breeding chore cascades, and persistence. |
+| `src/hooks/useWorkspaceStore.ts` | Content-specific Zustand/React workspace state store orchestrating species isolation, breeding chore cascades, and persistence. |
 | `src/hooks/workspaceStore/backupImportController.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/backupReminder.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/entityCrudController.ts` | Content-specific application state hook. |

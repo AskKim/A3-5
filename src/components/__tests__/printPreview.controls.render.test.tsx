@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * Tier A render coverage for the print preview modal's option rails and file actions: the
- * pedigree style presets, the binder and batch layout switches, barn-logo upload, and the
+ * pedigree style presets, the binder and batch layout switches, workspace-logo upload, and the
  * busy / error / blocked states around download, PDF export, copy and printing.
  */
 
@@ -339,15 +339,15 @@ describe('PrintPreviewModal option rails', () => {
     const contactInput = within(toolbar).getByLabelText(
       'Optional breeder website or contact footer line'
     ) as HTMLInputElement;
-    fireEvent.change(contactInput, { target: { value: 'willowbarn.example' } });
-    expect(contactInput.value).toBe('willowbarn.example');
+    fireEvent.change(contactInput, { target: { value: 'willowworkspace.example' } });
+    expect(contactInput.value).toBe('willowworkspace.example');
   });
 
-  it('uploads a barn logo through the optimiser port', async () => {
+  it('uploads a workspace logo through the optimiser port', async () => {
     const onUpdateBreederLogo = vi.fn();
     render(<ModalHarness modalProps={{ onUpdateBreederLogo }} />);
 
-    expect(screen.getByRole('button', { name: 'Upload Barn Logo' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Upload Workspace Logo' })).toBeTruthy();
     const fileInput = screen.getByLabelText(
       'Upload breeder logo for pedigree header'
     ) as HTMLInputElement;
@@ -370,7 +370,7 @@ describe('PrintPreviewModal option rails', () => {
       target: { files: [new File(['bad'], 'logo.svg', { type: 'image/svg+xml' })] },
     });
 
-    expect(await screen.findByText('Could Not Load Barn Logo')).toBeTruthy();
+    expect(await screen.findByText('Could Not Load Workspace Logo')).toBeTruthy();
     expect(screen.getByRole('alert').textContent).toContain('Unsupported logo image');
 
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss file export error' }));
@@ -386,9 +386,9 @@ describe('PrintPreviewModal option rails', () => {
       />
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Remove barn logo' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove workspace logo' }));
     expect(onUpdateBreederLogo).toHaveBeenCalledWith(undefined);
-    expect(screen.getByRole('button', { name: 'Upload Barn Logo' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Upload Workspace Logo' })).toBeTruthy();
   });
 
   it('switches the binder colour mode, archive scope, depth and sections', () => {
@@ -472,8 +472,8 @@ describe('PrintPreviewModal option rails', () => {
     const contactInput = within(toolbar).getByLabelText(
       'Optional breeder website or contact footer line'
     ) as HTMLInputElement;
-    fireEvent.change(contactInput, { target: { value: 'barn.example' } });
-    expect(contactInput.value).toBe('barn.example');
+    fireEvent.change(contactInput, { target: { value: 'workspace.example' } });
+    expect(contactInput.value).toBe('workspace.example');
   });
 });
 
@@ -581,7 +581,7 @@ describe('PrintPreviewModal file actions', () => {
     expect((await screen.findByRole('status')).textContent).toContain(
       'blocked the print dialog'
     );
-    expect(document.querySelector('#barn-print-stage')).toBeNull();
+    expect(document.querySelector('#workspace-print-stage')).toBeNull();
 
     cleanup();
     mocks.state.shellType = 'android-webview';

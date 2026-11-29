@@ -11,7 +11,7 @@
  * authoritative snapshot, hydrate photos, build the bundle, write it, replace the snapshot with the
  * stubs-only one, then drop selections that pointed at animals which left. It reads the adapter
  * rather than React state on purpose, so an offload queued right after a save cannot archive a stale
- * barn.
+ * workspace.
  *
  * The bundle builder stays a dynamic import in the default path so `backupVault` keeps its own
  * chunk; tests inject a builder instead of running the real ZIP pipeline.
@@ -51,7 +51,7 @@ export interface OpfsArchiveOffloadDeps {
   notify: (message: string) => void;
   reportPersistenceFailure: (action: string, error: unknown) => void;
   snapshotRef: { current: WorkspaceSnapshot | null };
-  /** Reads the adapter (not React state) so a queued offload never archives a stale barn. */
+  /** Reads the adapter (not React state) so a queued offload never archives a stale workspace. */
   loadFreshSnapshot: () => Promise<WorkspaceSnapshot | null>;
   hydrateSnapshotForExport: (snapshot: WorkspaceSnapshot) => Promise<WorkspaceSnapshot>;
   replaceSnapshot: (snapshot: WorkspaceSnapshot) => Promise<void>;

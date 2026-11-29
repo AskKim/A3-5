@@ -378,13 +378,13 @@ describe('GrowthAndSurvivalLab growth tab', () => {
       }),
     });
 
-    expect(screen.getByRole('checkbox', { name: /Barn Cohort Benchmark/ })).toBeTruthy();
+    expect(screen.getByRole('checkbox', { name: /Cohort Benchmark/ })).toBeTruthy();
     expect(screen.getByText('Rabbit Target / Goal Curve (2 pts)')).toBeTruthy();
-    expect(screen.getByText('Barn Cohort Avg')).toBeTruthy();
+    expect(screen.getByText('Workspace Cohort Avg')).toBeTruthy();
     expect(screen.getByText('Target Curve')).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('checkbox', { name: /Barn Cohort Benchmark/ }));
-    expect(screen.queryByText('Barn Cohort Avg')).toBeNull();
+    fireEvent.click(screen.getByRole('checkbox', { name: /Cohort Benchmark/ }));
+    expect(screen.queryByText('Workspace Cohort Avg')).toBeNull();
     fireEvent.click(screen.getByRole('checkbox', { name: /Rabbit Target \/ Goal Curve/ }));
     expect(screen.queryByText('Target Curve')).toBeNull();
 

@@ -13,7 +13,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BUILTIN_NON_NATIVE_EXPORTERS } from '../../domain/exporters/registry';
-import { analyzeBarnDataHealth } from '../../domain/dataHealthCheck';
+import { analyzeWorkspaceDataHealth } from '../../domain/dataHealthCheck';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 import { SyncConflictSliceProvider } from '../../hooks/workspaceStore/syncConflictSlice';
 import { VaultSliceProvider } from '../../hooks/workspaceStore/vaultSlice';
@@ -176,7 +176,7 @@ describe('ImportExportHubScreen backup & export workspaces', () => {
     const [fileName, content, mimeType] = downloadTextFileMock.mock.calls[0];
     expect(fileName).toMatch(/\.csv$/i);
     expect(mimeType).toContain('text/csv');
-    // RFC-4180 payload: UTF-8 BOM, human-readable header row, and a real animal from the barn.
+    // RFC-4180 payload: UTF-8 BOM, human-readable header row, and a real animal from the workspace.
     expect(content.startsWith('\uFEFF')).toBe(true);
     expect(content).toMatch(/Species/);
     expect(content).toContain(sampleAnimal.tattoo || sampleAnimal.name);
@@ -197,7 +197,7 @@ function renderDiagnostics(
   return render(
     <DiagnosticsAndSupportPanel
       snapshot={snapshot}
-      onScanDatabaseHealth={() => analyzeBarnDataHealth(snapshot)}
+      onScanDatabaseHealth={() => analyzeWorkspaceDataHealth(snapshot)}
       onRepairDatabaseHealth={vi.fn(async () => null)}
       onResetDatabaseConnection={vi.fn(async () => undefined)}
       onPurgeCorruptedCaches={vi.fn(async () => ({
@@ -214,7 +214,7 @@ function renderDiagnostics(
 describe('DiagnosticsAndSupportPanel export & repair entry points', () => {
   it('runs the database health scan and renders the all-clear verdict', async () => {
     const snapshot = buildFullPredefinedSampleSnapshot();
-    const onScanDatabaseHealth = vi.fn(() => analyzeBarnDataHealth(snapshot));
+    const onScanDatabaseHealth = vi.fn(() => analyzeWorkspaceDataHealth(snapshot));
     renderDiagnostics({ snapshot, onScanDatabaseHealth });
 
     fireEvent.click(screen.getByRole('button', { name: /Scan Herd & DB Health/i }));

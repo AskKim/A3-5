@@ -204,7 +204,7 @@ export interface PlatformImportPreview {
   csvTables?: CsvTableMappingSummary[];
   /**
    * Pre-import highlight list of Gen 1 Sire/Dam references on non-HerdBoss CSV imports
-   * that did not match any animal row in the spreadsheet or preexisting barn herd.
+   * that did not match any animal row in the spreadsheet or preexisting workspace herd.
    */
   unresolvedParentLinks?: UnresolvedParentLink[];
   /**

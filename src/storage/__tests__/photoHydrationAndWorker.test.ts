@@ -18,7 +18,7 @@ import {
   streamCompleteBackupZipArchive,
   streamPhotosOnlyZipArchive,
 } from '../../domain/backupArchive';
-import { generateBarnBackupJsonChunks } from '../../domain/syncAndExports';
+import { generateWorkspaceBackupJsonChunks } from '../../domain/syncAndExports';
 import {
   BoundedPhotoDataCache,
   hydrateSnapshotWithPhotoDataUrls,
@@ -776,7 +776,7 @@ describe('Low-RAM export streaming & OPFS /tmp staging for all exports', () => {
       const snap = makeTestSnapshot();
       await downloadTextChunks(
         'streamed-backup.json',
-        generateBarnBackupJsonChunks(snap),
+        generateWorkspaceBackupJsonChunks(snap),
         'application/json'
       );
       expect(clickedAnchors.some((a) => a.download === 'streamed-backup.json')).toBe(true);

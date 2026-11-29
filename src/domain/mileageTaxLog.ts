@@ -5,7 +5,7 @@
  * PART 1 — FOR HUMANS: Adds up business mileage and lays it out as a tax-ready report.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Pure TypeScript Barn & Livestock Mileage & Tax Report Engine (`src/domain/mileageTaxLog.ts`).
+ * Pure TypeScript Workspace & Livestock Mileage & Tax Report Engine (`src/domain/mileageTaxLog.ts`).
  *
  * CROSS-PLATFORM MIGRATION GUARDRAIL:
  * 100% pure TypeScript with zero browser DOM (`window`, `document`) dependencies.
@@ -406,7 +406,7 @@ export function generateAnnualMileageTaxHtml(params: {
       return `<tr>
         <td>${escapeSafeHtml(formatReadableDate(log.dateIso))}</td>
         <td>${escapeSafeHtml(log.purpose)}</td>
-        <td>${escapeSafeHtml(log.origin || 'Barn')} → ${escapeSafeHtml(log.destination || '—')}${
+        <td>${escapeSafeHtml(log.origin || 'Workspace')} → ${escapeSafeHtml(log.destination || '—')}${
         log.roundTrip ? ' (RT)' : ''
       }</td>
         <td class="num">${escapeSafeHtml(bd.miles.toFixed(1))}</td>
@@ -453,7 +453,7 @@ export function generateAnnualMileageTaxHtml(params: {
 </style>
 </head>
 <body>
-  <h1>${escapeSafeHtml(params.workspaceName || 'Barn')} — Annual Mileage &amp; Tax Deduction Log</h1>
+  <h1>${escapeSafeHtml(params.workspaceName || 'Workspace')} — Annual Mileage &amp; Tax Deduction Log</h1>
   <div class="meta">
     Tax Period: <strong>${escapeSafeHtml(params.yearLabel)}</strong> ·
     Species Scope: <strong>${escapeSafeHtml(params.speciesName)}</strong> ·

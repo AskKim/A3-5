@@ -20,14 +20,14 @@ import {
   buildEvansPedigreeFileName,
   buildSpeciesSafetyBackupFileName,
   exportAnimalsCsv,
-  exportBarnBackupJson,
+  exportWorkspaceBackupJson,
   exportSpeciesBackupJson,
-  generateBarnBackupJsonChunks,
+  generateWorkspaceBackupJsonChunks,
   generateBlankPedigreeHtml,
   generateEvansPedigreeHtml,
   generateThermalCageCardHtml,
-  mergeBarnSnapshots,
-  parseBarnBackupJson,
+  mergeWorkspaceSnapshots,
+  parseWorkspaceBackupJson,
 } from '../syncAndExports';
 import { resolvePedigreePrintTheme } from '../pedigreePrintStyles';
 import {
@@ -49,14 +49,14 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     });
 
     const local = makeEmptySnapshot({
-      settings: makeSettings({ updatedAt: '2026-01-01T10:00:00.000Z', workspaceName: 'Old Barn' }),
+      settings: makeSettings({ updatedAt: '2026-01-01T10:00:00.000Z', workspaceName: 'Old Workspace' }),
       animals: [sharedOld, localNewer],
     });
 
     const incoming = makeEmptySnapshot({
       settings: makeSettings({
         updatedAt: '2026-03-01T10:00:00.000Z',
-        workspaceName: 'Updated Barn',
+        workspaceName: 'Updated Workspace',
         defaultGenerations: 5,
       }),
       animals: [
@@ -66,7 +66,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
       ],
     });
 
-    const report = mergeBarnSnapshots(local, incoming);
+    const report = mergeWorkspaceSnapshots(local, incoming);
     const mergedById = new Map(report.snapshot.animals.map((a) => [a.id, a]));
 
     expect(report.animalsAdded).toBe(1);
@@ -75,7 +75,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     expect(mergedById.get('a1')?.name).toBe('Remote Winner');
     expect(mergedById.get('a2')?.name).toBe('Local Winner');
     expect(mergedById.get('a3')?.name).toBe('Brand New');
-    expect(report.snapshot.settings.workspaceName).toBe('Updated Barn');
+    expect(report.snapshot.settings.workspaceName).toBe('Updated Workspace');
     expect(report.snapshot.settings.defaultGenerations).toBe(5);
   });
 
@@ -86,7 +86,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     expect(buildCleanBackupFileName('Meadowbrook Rabbitry', 'sqlite', '2026-11-14')).toBe(
       'meadowbrook-rabbitry-2026-11-14.sqlite'
     );
-    expect(buildCleanBackupFileName('My Barn', 'json', '2026-11-14')).toBe(
+    expect(buildCleanBackupFileName('My Workspace', 'json', '2026-11-14')).toBe(
       'pedigree-backup-2026-11-14.json'
     );
   });
@@ -94,7 +94,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
   it('exports clean human-readable JSON v5 backups with workspaceSummary and deterministic sorting, and round-trips cleanly', () => {
     const snap = makeEmptySnapshot({
       settings: makeSettings({
-        workspaceName: 'Sunny Slope Barn',
+        workspaceName: 'Sunny Slope Workspace',
         breederName: 'Breeder',
         defaultGenerations: 6,
         pinnedLandingSpecies: 'Rabbit',
@@ -117,11 +117,11 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
       ],
     });
 
-    const json = exportBarnBackupJson(snap);
+    const json = exportWorkspaceBackupJson(snap);
     const parsedRaw = JSON.parse(json);
 
     expect(parsedRaw.exportedAtLocal).toBeTruthy();
-    expect(parsedRaw.workspaceSummary.workspaceName).toBe('Sunny Slope Barn');
+    expect(parsedRaw.workspaceSummary.workspaceName).toBe('Sunny Slope Workspace');
     expect(parsedRaw.workspaceSummary.breederName).toBe('Breeder');
     expect(parsedRaw.workspaceSummary.counts.animals).toBe(3);
     expect(parsedRaw.workspaceSummary.counts.activeAnimals).toBe(2);
@@ -130,7 +130,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     // Active Rabbit appears before Archived Rabbit; Rabbit precedes Sheep alphabetically
     expect(parsedRaw.animals.map((a: { id: string }) => a.id)).toEqual(['b1', 'b2', 's1']);
 
-    const restored = parseBarnBackupJson(json, makeSettings());
+    const restored = parseWorkspaceBackupJson(json, makeSettings());
     expect(restored.settings.defaultGenerations).toBe(6);
     expect(restored.settings.pinnedLandingSpecies).toBe('Rabbit');
     expect(restored.animals).toHaveLength(3);
@@ -233,8 +233,8 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
       speciesProfiles: [makeSpeciesProfile('Sheep')],
       animals: [makeAnimal('s1', { name: 'Sheep One', species: 'Sheep' })],
     });
-    const parsedSpecies = parseBarnBackupJson(speciesJson, emptyRabbitSnapshot.settings);
-    const merged = mergeBarnSnapshots(emptyRabbitSnapshot, parsedSpecies);
+    const parsedSpecies = parseWorkspaceBackupJson(speciesJson, emptyRabbitSnapshot.settings);
+    const merged = mergeWorkspaceSnapshots(emptyRabbitSnapshot, parsedSpecies);
     expect(merged.snapshot.animals.map((a) => a.id).sort()).toEqual(['r1', 's1']);
   });
 
@@ -294,7 +294,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     expect(csv).toContain('22.50 kg');
     expect(csv).toContain('10 lb 0 oz');
 
-    const restored = parseBarnBackupJson(exportBarnBackupJson(snap), makeSettings());
+    const restored = parseWorkspaceBackupJson(exportWorkspaceBackupJson(snap), makeSettings());
     expect(restored.speciesProfiles.find((s) => s.name === 'Dog')?.preferredUnit).toBe('kg');
     expect(restored.speciesProfiles.find((s) => s.name === 'Rabbit')?.preferredUnit).toBeUndefined();
 
@@ -385,8 +385,8 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     expect(cardHtml).not.toContain('#0f1611');
   });
 
-  it('includes confirmed, cleared, and ancestral carrier disclosures in buildPdfReadyBarnSnapshot', async () => {
-    const { buildPdfReadyBarnSnapshot } = await import('../syncAndExports');
+  it('includes confirmed, cleared, and ancestral carrier disclosures in buildPdfReadyWorkspaceSnapshot', async () => {
+    const { buildPdfReadyWorkspaceSnapshot } = await import('../syncAndExports');
     const sire = makeAnimal('sire-car', {
       name: 'Carrier Buck',
       species: 'Rabbit',
@@ -401,7 +401,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
       clearedCarrierOf: [{ trait: 'Rex Fur', proofType: 'dna_tested' }],
     });
     const snap = makeEmptySnapshot({ animals: [sire, kit] });
-    const dto = buildPdfReadyBarnSnapshot(snap, 'Rabbit');
+    const dto = buildPdfReadyWorkspaceSnapshot(snap, 'Rabbit');
     const kitDto = dto.animals.find((a) => a.id === 'kit-car');
 
     expect(kitDto).toBeTruthy();
@@ -409,7 +409,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     expect(kitDto?.carrierDisclosures).toContain('Cleared: Rex Fur (DNA Clear)');
   });
 
-  it('streams backup JSON chunks via generateBarnBackupJsonChunks with exact parity to exportBarnBackupJson', () => {
+  it('streams backup JSON chunks via generateWorkspaceBackupJsonChunks with exact parity to exportWorkspaceBackupJson', () => {
     const animals = Array.from({ length: 10 }, (_, idx) =>
       makeAnimal(`a-${idx + 1}`, {
         name: `Animal ${idx + 1}`,
@@ -419,7 +419,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
       })
     );
     const snap = makeEmptySnapshot({
-      settings: makeSettings({ workspaceName: 'Chunked Barn', breederName: 'Alex' }),
+      settings: makeSettings({ workspaceName: 'Chunked Workspace', breederName: 'Alex' }),
       animals,
       animalPhotos: [
         {
@@ -444,12 +444,12 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     });
 
     const chunks = Array.from(
-      generateBarnBackupJsonChunks(snap, { backupScope: 'species', targetSpecies: 'Rabbit' }, 4096)
+      generateWorkspaceBackupJsonChunks(snap, { backupScope: 'species', targetSpecies: 'Rabbit' }, 4096)
     );
     expect(chunks.length).toBeGreaterThan(2);
 
     const streamedJoined = chunks.join('');
-    const monolithic = exportBarnBackupJson(snap, {
+    const monolithic = exportWorkspaceBackupJson(snap, {
       backupScope: 'species',
       targetSpecies: 'Rabbit',
     });
@@ -461,7 +461,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     streamedParsed.exportedAtLocal = monolithicParsed.exportedAtLocal;
     expect(streamedParsed).toEqual(monolithicParsed);
 
-    const restored = parseBarnBackupJson(streamedJoined, makeSettings());
+    const restored = parseWorkspaceBackupJson(streamedJoined, makeSettings());
     expect(restored.animals).toHaveLength(10);
     expect(restored.animalPhotos).toHaveLength(1);
   });
@@ -520,7 +520,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     expect(html8).toContain('#1B365D'); // Royal Navy primary ink
     expect(html8).toContain('background: #ffffff !important;');
 
-    const barnTheme = resolvePedigreePrintTheme(
+    const workspaceTheme = resolvePedigreePrintTheme(
       { colorPreset: 'workspace_palette', borderStyle: 'modern_rounded', layoutPreset: 'compact_ledger' },
       {
         lightPrimary: '#E5E7EB', // very bright color should darken automatically for white-paper contrast
@@ -531,8 +531,8 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
         darkMale: '#60A5FA',
       }
     );
-    expect(barnTheme.paperBg).toBe('#FFFFFF');
-    expect(barnTheme.primaryHex).not.toBe('#E5E7EB');
+    expect(workspaceTheme.paperBg).toBe('#FFFFFF');
+    expect(workspaceTheme.primaryHex).not.toBe('#E5E7EB');
   });
 
   it('builds lightweight standalone shareable pedigree cards with QR link, XSS escaping & collapsible Gen 4-8 details', () => {
@@ -632,7 +632,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
       ],
     });
 
-    const parsed = parseBarnBackupJson(exportBarnBackupJson(snap), makeSettings());
+    const parsed = parseWorkspaceBackupJson(exportWorkspaceBackupJson(snap), makeSettings());
     const parsedRabbit = parsed.speciesProfiles.find((s) => s.name === 'Rabbit');
     expect(parsedRabbit?.targetWeightCurve).toEqual([
       { ageDays: 21, weightGrams: 540, label: '3w Goal' },
@@ -642,7 +642,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     expect(parsed.breedings[0].litterWeightMilestones?.[0].avgWeightGrams).toBe(530);
 
     const localOld = makeEmptySnapshot();
-    const merged = mergeBarnSnapshots(localOld, parsed);
+    const merged = mergeWorkspaceSnapshots(localOld, parsed);
     const mergedRabbit = merged.snapshot.speciesProfiles.find((s) => s.name === 'Rabbit');
     expect(mergedRabbit?.targetWeightCurve).toHaveLength(2);
     expect(merged.snapshot.breedings[0].litterWeightMilestones?.[0].totalWeightGrams).toBe(3180);
@@ -741,7 +741,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
       animals: [subject, sire, dam],
       woolHarvests: [harvest],
     });
-    const parsed = parseBarnBackupJson(exportBarnBackupJson(snap), makeSettings());
+    const parsed = parseWorkspaceBackupJson(exportWorkspaceBackupJson(snap), makeSettings());
     expect(parsed.woolHarvests).toHaveLength(1);
     expect(parsed.woolHarvests?.[0].primeWeightGrams).toBe(280);
     expect(parsed.woolHarvests?.[0].iagarbScore?.totalPts).toBe(90.5);
@@ -753,7 +753,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
       species: 'Rabbit',
       dateIso: '2026-11-12',
       purpose: 'Show Travel',
-      origin: 'Home Barn',
+      origin: 'Home Facility',
       destination: 'State Expo',
       roundTrip: true,
       miles: 145,
@@ -761,7 +761,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
       odometerEnd: 12145,
       rateCentsPerMile: 70,
       parkingAndTollsCents: 1500,
-      vehicleLabel: 'Barn Truck',
+      vehicleLabel: 'Workspace Truck',
       taxDeductible: true,
       notes: 'Winter Convention trip',
       createdAt: '2026-11-12T10:00:00.000Z',
@@ -796,7 +796,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
       journalEntries: [je],
     });
 
-    const parsed = parseBarnBackupJson(exportBarnBackupJson(snap), makeSettings());
+    const parsed = parseWorkspaceBackupJson(exportWorkspaceBackupJson(snap), makeSettings());
     expect(parsed.mileageLogs).toHaveLength(1);
     expect(parsed.mileageLogs?.[0].parkingAndTollsCents).toBe(1500);
     expect(parsed.journalEntries).toHaveLength(1);
@@ -807,7 +807,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
 
     // Merge & delta sync outbox verification
     const base = makeEmptySnapshot();
-    const merged = mergeBarnSnapshots(base, parsed);
+    const merged = mergeWorkspaceSnapshots(base, parsed);
     expect(merged.snapshot.mileageLogs).toHaveLength(1);
     expect(merged.snapshot.journalEntries).toHaveLength(1);
 
@@ -845,7 +845,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
       breederEmail: 'alex@cedarridge.example',
     });
     const snap = makeEmptySnapshot({ settings });
-    const restored = parseBarnBackupJson(exportBarnBackupJson(snap), makeSettings());
+    const restored = parseWorkspaceBackupJson(exportWorkspaceBackupJson(snap), makeSettings());
 
     expect(restored.settings.breederAddress).toBe('742 Evergreen Way');
     expect(restored.settings.breederZip).toBe('78701');

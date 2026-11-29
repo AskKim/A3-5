@@ -19,12 +19,12 @@
 ## Part 1: Plain-English Guide (Beginner Friendly)
 
 ### What Is The Free Pedigree Project?
-The Free Pedigree Project is a digital pedigree book, breeding planner, and herd management system that works on any phone, tablet, or computer. It is built for real-world breeders, homesteaders, and farmers who need reliable records directly at cage-side or in the barn without needing an internet connection.
+The Free Pedigree Project is a digital pedigree book, breeding planner, and herd management system that works on any phone, tablet, or computer. It is built for real-world breeders, homesteaders, and farmers who need reliable records directly at cage-side or in the facility without needing an internet connection.
 
 ### How Does the App Work?
 - **100% Offline & Private:** Everything runs directly on your device. There are no logins, passwords, tracking cookies, or monthly subscriptions.
 - **You Own All Your Data:** Your animal records never leave your control. You can export your data anytime into standard spreadsheet files (CSV), printable PDF certificates, or full backup archives.
-- **Works Anywhere:** Use it in remote barns, fairgrounds, or pastures with zero Wi-Fi or cellular reception.
+- **Works Anywhere:** Use it in remote facilities, fairgrounds, or pastures with zero Wi-Fi or cellular reception.
 
 ### How Does Your Data Move?
 1. **Saving Records:** When you add an animal, record a breeding date, or log a chore, the data is saved into your device's built-in local database.
@@ -67,8 +67,8 @@ The Free Pedigree Project is a digital pedigree book, breeding planner, and herd
 ### Key Capabilities
 
 - **Zero Lock-In Unencrypted Local SQLite:** Runs standard relational SQLite locally on your hardware (`sql.js` WebAssembly + IndexedDB in browsers; ready for native SQLite on Android/iOS/desktop) with zero accounts, subscriptions, or proprietary cloud servers.
-- **Multi-Species Barn Hub + Startup Pinning:** Configure biological gestation, weaning, rebreeding, and Master Task List rules across 11 built-in species presets (**Rabbit, Goat, Sheep, Swine / Pig, Cattle, Guinea Pig, Chinchilla, Ferret, Alpaca, Dog, Cat**) or custom species. Pin any species hub to launch straight into it on startup, or open on the All-Species Barn Home page.
-- **Strict Per-Species Isolation:** Each species workspace strictly scopes its Herd, Sire/Dam pickers, Breeding & COI Lab, Barn Chores, Cages, Shows, and Pedigree Explorer to that species alone.
+- **Multi-Species Barn Hub + Startup Pinning:** Configure biological gestation, weaning, rebreeding, and Master Task List rules across 11 built-in species presets (**Rabbit, Goat, Sheep, Swine / Pig, Cattle, Guinea Pig, Chinchilla, Ferret, Alpaca, Dog, Cat**) or custom species. Pin any species hub to launch straight into it on startup, or open on the All-Species Workspace Home page.
+- **Strict Per-Species Isolation:** Each species workspace strictly scopes its Herd, Sire/Dam pickers, Breeding & COI Lab, Chores, Cages, Shows, and Pedigree Explorer to that species alone.
 - **Automated Master Task List Chore Cascading:** Logging a breeding automatically calculates and schedules downstream chores (e.g., Day 14 Palpation, Day 28 Place Nestbox, Day 31 Expected Kindling, Day 42 Weaning, and Rebreed readiness).
 - **Recursive Pedigree & Wright COI Engine:** Interactive 3–8 generation pan/zoom Bezier pedigree trees with exact memoized coancestry COI, shared ancestor path decomposition, and linebreeding occurrence indicators (`2×`, `3×`).
 - **Coat Color Genetics & Allele Inference:** Structured multi-species coat color loci (including ARBA Rabbit `A, B, C, D, E, W, En, V, Du` plus presets across all 11 built-in species), hidden recessive allele inference from parents and offspring, genetic conflict detection, and test-breeding Punnett predictions.

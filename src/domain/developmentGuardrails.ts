@@ -539,7 +539,7 @@ export function computeSnapshotCollectionFootprint(
     },
     {
       key: 'tasks',
-      label: 'Barn Tasks & Reminders',
+      label: 'Tasks & Reminders',
       recordCount: snapshot.tasks?.length ?? 0,
       estimatedBytes: (snapshot.tasks?.length ?? 0) * 260,
     },
@@ -617,7 +617,7 @@ export function computeSnapshotCollectionFootprint(
     },
     {
       key: 'journalEntries',
-      label: 'Personal Barn Journal',
+      label: 'Personal Journal',
       recordCount: snapshot.journalEntries?.length ?? 0,
       estimatedBytes: (snapshot.journalEntries?.length ?? 0) * 480,
     },

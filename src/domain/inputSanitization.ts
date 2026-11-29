@@ -281,10 +281,7 @@ export const ALLOWED_SYNC_FIELDS_BY_ENTITY: Record<SyncEntityType, ReadonlySet<s
   ]),
   settings: new Set([
     'workspaceName',
-    // Pre-rename spellings still arrive from a device running an older build; they are
-    // accepted here so the delta is not dropped, and mapped onto the current fields on apply.
-    'barnName',
-    'barnNameOnboarded',
+    'workspaceNameOnboarded',
     'breederName',
     'preferredUnit',
     'currencyCode',
@@ -295,7 +292,6 @@ export const ALLOWED_SYNC_FIELDS_BY_ENTITY: Record<SyncEntityType, ReadonlySet<s
     'customColors',
     'imageOptimizationPreset',
     'showHomeSummaryGrid',
-    'workspaceNameOnboarded',
     'ignoredTaskIds',
     'dismissedTaskGroupKeys',
     'dismissedMemoAlertSignatures',

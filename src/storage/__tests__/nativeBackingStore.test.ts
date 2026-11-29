@@ -96,7 +96,7 @@ describe('WebSqliteAdapter + NativeBridgeStorageAdapter (iOS WKWebView without I
 
     const updatedSettings = {
       ...initial.settings,
-      workspaceName: 'iOS Native Vault Barn',
+      workspaceName: 'iOS Native Vault Workspace',
       breederName: 'Bridge Verified',
     };
     await firstAdapter.saveSettings(updatedSettings);
@@ -110,7 +110,7 @@ describe('WebSqliteAdapter + NativeBridgeStorageAdapter (iOS WKWebView without I
       namespace: 'ios_e2e_test',
     });
     const reloaded = await secondAdapter.initialize();
-    expect(reloaded.settings.workspaceName).toBe('iOS Native Vault Barn');
+    expect(reloaded.settings.workspaceName).toBe('iOS Native Vault Workspace');
     expect(reloaded.settings.breederName).toBe('Bridge Verified');
   });
 });

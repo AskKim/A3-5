@@ -54,7 +54,7 @@ describe('buildReportCatalogForSpecies', () => {
     };
     const quailCatalog = buildReportCatalogForSpecies(customProfile);
     expect(quailCatalog).toHaveLength(28);
-    expect(quailCatalog.map((r) => r.id)).toContain('barn-economics-report');
+    expect(quailCatalog.map((r) => r.id)).toContain('economics-report');
     expect(quailCatalog.map((r) => r.id)).toContain('meat-pelt-yield-report');
     expect(quailCatalog.map((r) => r.id)).toContain('youth-project-report');
     expect(quailCatalog.map((r) => r.id)).toContain('crm-waitlist-report');

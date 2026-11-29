@@ -158,13 +158,13 @@ describe('Stage B storage & network resilience (IMP-023)', () => {
       }
 
       const rawBytes = new Uint8Array([1, 2, 3, 4, 5, 99, 250]);
-      const envBytes = await encryptBytesWithPassphrase(rawBytes, 'barn-secret-2026', {
+      const envBytes = await encryptBytesWithPassphrase(rawBytes, 'workspace-secret-2026', {
         payloadKind: 'zip_archive',
-        originalFileName: 'barn.zip',
+        originalFileName: 'workspace.zip',
         iterations: 10_000,
       });
 
-      const restoredBytes = await decryptBytesWithPassphrase(envBytes, 'barn-secret-2026');
+      const restoredBytes = await decryptBytesWithPassphrase(envBytes, 'workspace-secret-2026');
       expect(Array.from(restoredBytes)).toEqual(Array.from(rawBytes));
 
       await expect(decryptBytesWithPassphrase(envBytes, 'wrong-pass')).rejects.toThrow(
@@ -262,7 +262,7 @@ describe('Stage B storage & network resilience (IMP-023)', () => {
         calendarId: 'primary',
         tasks: [task],
         config: {},
-        workspaceName: 'Sunny Barn',
+        workspaceName: 'Sunny Workspace',
       });
 
       expect(res.createdCount).toBe(1);

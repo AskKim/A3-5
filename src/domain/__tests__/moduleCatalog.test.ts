@@ -72,12 +72,12 @@ describe('moduleCatalog — framework vs content-specific split', () => {
 
   it('flags synthetic content-specific framework filenames cleanly', () => {
     const badCatalog = buildModuleCatalog([
-      'src/engine/primitives/barnCache.ts',
+      'src/engine/primitives/workspaceCache.ts',
       'src/features/rabbit-export/exporter.ts',
     ]);
     const violations = verifyNoContentNamesInReusableModules(badCatalog);
     expect(violations).toHaveLength(2);
-    expect(violations[0]).toContain('barnCache.ts');
+    expect(violations[0]).toContain('workspaceCache.ts');
     expect(violations[1]).toContain('rabbit');
   });
 });

@@ -5,7 +5,7 @@
  * PART 1 — FOR HUMANS: Fingerprints a snapshot so a restore can prove it brought back exactly what was saved.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Structural checksum for a barn snapshot — the checksum half of restore verification.
+ * Structural checksum for a workspace snapshot — the checksum half of restore verification.
  *
  * Row counts catch a restore that dropped or duplicated records, but not one that landed the right
  * number of rows with the wrong values. This hasher canonicalises the snapshot (sorted keys, sorted

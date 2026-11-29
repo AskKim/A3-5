@@ -92,7 +92,7 @@ export interface ResolvedPedigreePrintTheme {
 export const PEDIGREE_COLOR_PRESETS: readonly PedigreeColorPresetSpec[] = [
   {
     id: 'classic_sage',
-    label: 'Classic Barn Sage',
+    label: 'Classic Sage',
     description: 'Traditional forest green header with slate sire & terracotta dam accents.',
     primaryHex: '#1E3F2A',
     accentHex: '#2D5A3D',
@@ -115,7 +115,7 @@ export const PEDIGREE_COLOR_PRESETS: readonly PedigreeColorPresetSpec[] = [
   {
     id: 'heritage_burgundy',
     label: 'Heritage Burgundy',
-    description: 'Warm show-barn burgundy headings with espresso rules.',
+    description: 'Warm burgundy headings with espresso rules.',
     primaryHex: '#5C1D28',
     accentHex: '#4A3728',
     sireHex: '#345978',
@@ -125,8 +125,8 @@ export const PEDIGREE_COLOR_PRESETS: readonly PedigreeColorPresetSpec[] = [
   },
   {
     id: 'workspace_palette',
-    label: 'My Barn Theme',
-    description: 'Adapts your custom Barn Color Picker palette safely for white-paper print.',
+    label: 'My Workspace Theme',
+    description: 'Adapts your custom Workspace Color Picker palette safely for white-paper print.',
     primaryHex: DEFAULT_WARM_THEME_COLORS.lightPrimary,
     accentHex: DEFAULT_WARM_THEME_COLORS.lightAccent,
     sireHex: DEFAULT_WARM_THEME_COLORS.lightMale,
@@ -202,7 +202,7 @@ export const PEDIGREE_QUICK_STYLE_PRESETS: readonly PedigreeQuickPresetSpec[] = 
   {
     id: 'evans-classic',
     label: 'Evans Classic',
-    description: 'Barn Sage · Classic Rule · Evans Layout',
+    description: 'Sage · Classic Rule · Evans Layout',
     colorPreset: 'classic_sage',
     borderStyle: 'classic_rule',
     layoutPreset: 'evans_standard',
@@ -218,7 +218,7 @@ export const PEDIGREE_QUICK_STYLE_PRESETS: readonly PedigreeQuickPresetSpec[] = 
   {
     id: 'family-portrait',
     label: 'Family Photo Keepsake',
-    description: 'Barn Sage · Double Frame · Multi-Photo Portrait',
+    description: 'Sage · Double Frame · Multi-Photo Portrait',
     colorPreset: 'classic_sage',
     borderStyle: 'double_frame',
     layoutPreset: 'family_portrait',
@@ -234,7 +234,7 @@ export const PEDIGREE_QUICK_STYLE_PRESETS: readonly PedigreeQuickPresetSpec[] = 
   {
     id: 'deep-archival',
     label: 'Deep 8-Gen Ledger',
-    description: 'Barn Sage · Minimal Hairline · Compact Ledger',
+    description: 'Sage · Minimal Hairline · Compact Ledger',
     colorPreset: 'classic_sage',
     borderStyle: 'minimal_lines',
     layoutPreset: 'compact_ledger',

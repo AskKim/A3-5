@@ -5,7 +5,7 @@
  *
  * External importer panel, review-queue depth. The shallow render suite covers mount, the starter
  * template download and the happy-path merge; this one drives the guards that keep a bad archive out
- * of the barn (count/size caps, duplicate names, unreadable files), the species combobox, spreadsheet
+ * of the workspace (count/size caps, duplicate names, unreadable files), the species combobox, spreadsheet
  * column remapping, unresolved-parent handling, conflict bulk rules, lifecycle archive overrides and
  * the photo-optimise hand-off.
  */
@@ -656,9 +656,9 @@ describe('ExternalImporterPanel conflict resolver', () => {
 
     const collapseToggle = screen.getByRole('button', { expanded: true });
     fireEvent.click(collapseToggle);
-    expect(screen.queryByText('Current in Barn')).toBeNull();
+    expect(screen.queryByText('Current in Workspace')).toBeNull();
     fireEvent.click(collapseToggle);
-    expect(screen.getAllByText('Current in Barn').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Current in Workspace').length).toBeGreaterThan(0);
 
     fireEvent.click(screen.getByRole('button', { name: /Merge 1 Animals/ }));
 
@@ -699,7 +699,7 @@ describe('ExternalImporterPanel conflict resolver', () => {
     );
 
     expect(
-      screen.getByText(/preexisting barn animal with zero data contradictions/i)
+      screen.getByText(/preexisting workspace animal with zero data contradictions/i)
     ).toBeTruthy();
   });
 

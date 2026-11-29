@@ -206,7 +206,7 @@ export async function saveSpeciesProfileAction(
         await deps.reloadFromAdapter();
         deps.notify(
           renamed
-            ? `Renamed ${existing.name} to ${clean.name} across all barn records.`
+            ? `Renamed ${existing.name} to ${clean.name} across all workspace records.`
             : `${clean.name} schedule saved.`
         );
       } else {
@@ -240,7 +240,7 @@ export async function saveSpeciesProfileAction(
           })
         );
         await deps.reloadFromAdapter();
-        deps.notify(`${cleanNew.name} added to your barn.`);
+        deps.notify(`${cleanNew.name} added to your workspace.`);
       }
       return true;
     } catch (err) {

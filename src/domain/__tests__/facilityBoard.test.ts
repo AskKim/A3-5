@@ -65,7 +65,7 @@ describe('facilityBoard — visual hutch-row board, feedlot rollups & maintenanc
   it('infers sensible housing unit types from label and section hints', () => {
     expect(inferHousingUnitType({ label: 'North Pasture', section: 'Field' })).toBe('pasture');
     expect(inferHousingUnitType({ label: 'Colony Run 1', section: 'East Yard' })).toBe('colony');
-    expect(inferHousingUnitType({ label: 'Stall 4', section: 'Main Barn' })).toBe('stall');
+    expect(inferHousingUnitType({ label: 'Stall 4', section: 'Main Workspace' })).toBe('stall');
     expect(inferHousingUnitType({ label: 'Hutch R-01', section: 'Row A' })).toBe('hutch');
     expect(inferHousingUnitType({ label: 'Growout Pen 2', section: 'West Wall' })).toBe('pen');
     expect(inferHousingUnitType({ label: 'R-01', section: 'Row A', unitType: 'stall' })).toBe('stall');
@@ -199,8 +199,8 @@ describe('facilityBoard — visual hutch-row board, feedlot rollups & maintenanc
       todayIso: '2026-11-20',
     });
 
-    // Natural section ordering with General Barn last
-    expect(board.sections.map((s) => s.sectionName)).toEqual(['Row 2', 'Row 10', 'General Barn']);
+    // Natural section ordering with General Facility last
+    expect(board.sections.map((s) => s.sectionName)).toEqual(['Row 2', 'Row 10', 'General Facility']);
     expect(board.totals.totalPens).toBe(3);
     expect(board.totals.overCapacityPens).toBe(1);
     expect(board.totals.maintenanceDueOrOverdue).toBe(1);

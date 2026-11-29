@@ -36,7 +36,7 @@ import {
   stripPhotoBlobsForSync,
 } from '../syncOutbox';
 import { migrateAnimalsToSpecies } from '../speciesMigration';
-import { mergeBarnSnapshots } from '../syncAndExports';
+import { mergeWorkspaceSnapshots } from '../syncAndExports';
 import { AnimalPhoto, WorkspaceTask } from '../models';
 
 function makeFakeBase64DataUrl(byteSize: number, mime = 'image/jpeg'): string {
@@ -151,7 +151,7 @@ describe('Stage B pure domain features (IMP-023)', () => {
   });
 
   describe('archiveInspector — dry-run species breakdown, conflict preview, and replace/merge impact', () => {
-    it('inspects ZIP backups without mutating current barn state and computes replace vs merge deltas', () => {
+    it('inspects ZIP backups without mutating current workspace state and computes replace vs merge deltas', () => {
       const sharedBuck = makeAnimal('buck-shared', {
         name: 'Shared Buck',
         tattoo: 'DUP1',
@@ -185,9 +185,9 @@ describe('Stage B pure domain features (IMP-023)', () => {
       });
 
       const zipArchive = buildCompleteBackupZipArchive(incoming);
-      const parsed = parseBackupArchiveInput(zipArchive.bytes, 'barn-backup.zip', current.settings);
+      const parsed = parseBackupArchiveInput(zipArchive.bytes, 'workspace-backup.zip', current.settings);
       const inspection = inspectParsedArchiveBeforeRestorePure(parsed, current, {
-        fileName: 'barn-backup.zip',
+        fileName: 'workspace-backup.zip',
         encrypted: false,
       });
 
@@ -257,7 +257,7 @@ describe('Stage B pure domain features (IMP-023)', () => {
         ],
       });
       const insp = inspectSnapshotBeforeRestorePure(snap, null, {
-        fileName: 'barn.sqlite',
+        fileName: 'workspace.sqlite',
         sourceFormat: 'sqlite',
       });
       expect(insp.sourceFormat).toBe('sqlite');
@@ -410,7 +410,7 @@ describe('Stage B pure domain features (IMP-023)', () => {
             id: 'sh-1',
             species: 'Rabbit',
             name: 'Spring Classic',
-            location: 'Barn',
+            location: 'Workspace',
             sanctioningBody: 'ARBA',
             eventDateIso: '2026-04-01',
             entryDeadlineIso: '2026-03-25',
@@ -623,7 +623,7 @@ describe('Stage B pure domain features (IMP-023)', () => {
       expect(rehydrated.nextSnapshot.animalPhotos?.[0]?.dataUrl).toBe('data:image/webp;base64,BBBBBBBB');
       expect(rehydrated.nextSnapshot.animalPhotos?.[0]?.caption).toBe('Renamed on Device B');
 
-      const mergedJson = mergeBarnSnapshots(peerEditedSnap, makeEmptySnapshot({
+      const mergedJson = mergeWorkspaceSnapshots(peerEditedSnap, makeEmptySnapshot({
         animals: peerEditedSnap.animals,
         animalPhotos: [fullPhoto],
       }));
@@ -722,7 +722,7 @@ describe('Stage B pure domain features (IMP-023)', () => {
         saltBase64: 'AAAAAAAAAAAAAAAAAAAAAA==',
         ivBase64: 'AAAAAAAAAAAAAAAA',
         payloadKind: 'zip_archive',
-        originalFileName: 'barn.zip',
+        originalFileName: 'workspace.zip',
         createdAtIso: '2026-05-01T00:00:00.000Z',
         ciphertextBase64: 'BBBBBBBB',
       };
@@ -731,8 +731,8 @@ describe('Stage B pure domain features (IMP-023)', () => {
       expect(tryParseEncryptedEnvelopeJson(rawJson)?.format).toBe(ENCRYPTED_ENVELOPE_FORMAT);
       expect(tryParseEncryptedEnvelopeJson('{"plain":true}')).toBeNull();
 
-      const zipBytes = wrapEncryptedZipContainer(sampleEnvelope, 'barn.zip');
-      const extracted = tryExtractEncryptedEnvelopeFromZip(zipBytes, 'barn-encrypted.zip');
+      const zipBytes = wrapEncryptedZipContainer(sampleEnvelope, 'workspace.zip');
+      const extracted = tryExtractEncryptedEnvelopeFromZip(zipBytes, 'workspace-encrypted.zip');
       expect(extracted).toEqual(sampleEnvelope);
 
       const plainZip = buildCompleteBackupZipArchive(makeEmptySnapshot());

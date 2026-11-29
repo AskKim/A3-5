@@ -583,7 +583,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         requiredSubstrings: [
           'evaluateLitterSurvivalAndMilestones',
           'buildAnimalGrowthSeries',
-          'buildBarnCohortBenchmarkCurve',
+          'buildWorkspaceCohortBenchmarkCurve',
           'buildComparativeGrowthChartModel',
           'resolveMeteorologicalSeason',
         ],

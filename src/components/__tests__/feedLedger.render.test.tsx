@@ -101,7 +101,7 @@ const breeding = (id: string): BreedingRecord => ({
   updatedAt: TS,
 });
 
-function buildBarn(
+function buildWorkspace(
   overrides: {
     feedBatches?: FeedBatch[];
     feedAllocations?: FeedAllocation[];
@@ -224,7 +224,7 @@ function renderFeed(
     saveAllocationResult?: boolean;
   } = {}
 ) {
-  const { activeData, snapshot, settings } = buildBarn(options);
+  const { activeData, snapshot, settings } = buildWorkspace(options);
   const spies = {
     onBackToHub: vi.fn(),
     onOpenAnimal: vi.fn(),
@@ -490,7 +490,7 @@ describe('FeedLedgerScreen allocations', () => {
     await waitFor(() => expect((screen.getByLabelText('Quantity *') as HTMLInputElement).value).toBe(''));
   });
 
-  it('allocates to a litter label and to a free-text barn group', async () => {
+  it('allocates to a litter label and to a free-text workspace group', async () => {
     const spies = renderFeed();
 
     fireEvent.click(screen.getByRole('tab', { name: 'Intake Allocations (2)' }));
@@ -516,7 +516,7 @@ describe('FeedLedgerScreen allocations', () => {
       expect(screen.getByRole('button', { name: 'Save Feed Allocation' })).toBeTruthy()
     );
     fireEvent.change(screen.getByLabelText('Target Type'), { target: { value: 'general' } });
-    fireEvent.change(screen.getByLabelText('Barn Group / Section Label'), {
+    fireEvent.change(screen.getByLabelText('Workspace Group / Section Label'), {
       target: { value: 'Growout Row B' },
     });
     fireEvent.change(screen.getByLabelText('Quantity *'), { target: { value: '6.01' } });

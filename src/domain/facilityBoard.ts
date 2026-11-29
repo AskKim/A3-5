@@ -2,12 +2,12 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Groups your cages, hutches and pastures by barn row, and works out what is in each one.
+ * PART 1 — FOR HUMANS: Groups your cages, hutches and pastures by workspace row, and works out what is in each one.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Pure TypeScript Facility Pen Board & Hutch-Row Domain Engine (`src/domain/facilityBoard.ts`).
  *
- * Groups physical housing units (`CageLocation`) by barn section / row / pasture,
+ * Groups physical housing units (`CageLocation`) by facility section / row / pasture,
  * links each pen to its active occupants (`IMP-028`), feedlot inventory stock/thresholds,
  * recurring maintenance schedules (pure UTC calendar math via `Date.UTC`), open linked tasks,
  * unassigned active animals, and unregistered housing labels.
@@ -197,7 +197,7 @@ export function inferHousingUnitType(cage: Pick<CageLocation, 'unitType' | 'labe
   if (cage.unitType) return cage.unitType;
   const combined = `${cage.label || ''} ${cage.section || ''}`.toLowerCase();
   if (/\b(?:pasture|paddock|field|grazing|lot)\b/.test(combined)) return 'pasture';
-  if (/\b(?:stall|barn\s+bay|box\s+stall)\b/.test(combined)) return 'stall';
+  if (/\b(?:stall|workspace\s+bay|box\s+stall)\b/.test(combined)) return 'stall';
   if (/\b(?:colony|run|tractor)\b/.test(combined)) return 'colony';
   if (/\b(?:pen|kidding|lambing|farrowing|growout)\b/.test(combined)) return 'pen';
   if (/\b(?:hutch)\b/.test(combined)) return 'hutch';
@@ -447,7 +447,7 @@ export function buildFacilityBoardModel(params: {
     const maintenance = evaluateCageMaintenanceStatus(cage, todayIso);
     const feed = evaluateCageFeedStatus(cage);
     const unitType = inferHousingUnitType(cage);
-    const sectionName = (cage.section || '').trim() || 'General Barn';
+    const sectionName = (cage.section || '').trim() || 'General Facility';
     const sectionKey = sectionName.toLowerCase();
 
     // Collect open tasks tied to occupants OR referencing `[CageLabel]` in task title
@@ -529,7 +529,7 @@ export function buildFacilityBoardModel(params: {
     }
   }
 
-  // Sort pens within each section naturally, and sort sections naturally with General Barn last
+  // Sort pens within each section naturally, and sort sections naturally with General Facility last
   const sections: FacilitySectionGroup[] = Array.from(sectionBuckets.entries())
     .map(([sectionKey, bucket]) => {
       const sortedPens = [...bucket.pens].sort((a, b) =>
@@ -572,8 +572,8 @@ export function buildFacilityBoardModel(params: {
       };
     })
     .sort((a, b) => {
-      if (a.sectionKey === 'general barn' && b.sectionKey !== 'general barn') return 1;
-      if (b.sectionKey === 'general barn' && a.sectionKey !== 'general barn') return -1;
+      if (a.sectionKey === 'general facility' && b.sectionKey !== 'general facility') return 1;
+      if (b.sectionKey === 'general facility' && a.sectionKey !== 'general facility') return -1;
       return compareNaturalLabels(a.sectionName, b.sectionName);
     });
 

@@ -11,10 +11,10 @@ import {
   toggleMemoChecklistLine,
 } from '../speciesMemo';
 import {
-  exportBarnBackupJson,
+  exportWorkspaceBackupJson,
   exportSpeciesBackupJson,
-  mergeBarnSnapshots,
-  parseBarnBackupJson,
+  mergeWorkspaceSnapshots,
+  parseWorkspaceBackupJson,
 } from '../syncAndExports';
 
 describe('speciesMemo — data hygiene, emoji preservation, and safe formatting', () => {
@@ -104,13 +104,13 @@ describe('speciesMemo — data hygiene, emoji preservation, and safe formatting'
     rabbit.memoText = '## Copper Creek Notes 🐇\n- [ ] Weigh kits ✅';
     rabbit.memoUpdatedAt = '2026-11-15T18:00:00.000Z';
 
-    const exported = exportBarnBackupJson(snap);
+    const exported = exportWorkspaceBackupJson(snap);
     const parsedObj = JSON.parse(exported);
     // Inject an erroneous non-string memoText into Goat in backup JSON to test hygiene on restore
     const goatRow = parsedObj.speciesProfiles.find((s: { name: string }) => s.name === 'Goat');
     goatRow.memoText = { badPayload: 42 };
 
-    const restored = parseBarnBackupJson(JSON.stringify(parsedObj), snap.settings);
+    const restored = parseWorkspaceBackupJson(JSON.stringify(parsedObj), snap.settings);
     const restoredRabbit = restored.speciesProfiles.find((s) => s.name === 'Rabbit')!;
     const restoredGoat = restored.speciesProfiles.find((s) => s.name === 'Goat')!;
 
@@ -142,7 +142,7 @@ describe('speciesMemo — data hygiene, emoji preservation, and safe formatting'
 
     // 2. Targeted single-species backup + restore
     const rabbitOnlyJson = exportSpeciesBackupJson(snap, 'Rabbit');
-    const restoredSpeciesSnap = parseBarnBackupJson(rabbitOnlyJson, snap.settings);
+    const restoredSpeciesSnap = parseWorkspaceBackupJson(rabbitOnlyJson, snap.settings);
     const restoredRabbitOnly = restoredSpeciesSnap.speciesProfiles.find((s) => s.name === 'Rabbit')!;
     expect(restoredRabbitOnly.memoText).toBe('## Winter Feed Mix 🐇🌾\n- [x] Double check heat lamps');
 
@@ -154,7 +154,7 @@ describe('speciesMemo — data hygiene, emoji preservation, and safe formatting'
     peerRabbit.memoUpdatedAt = '';
     peerRabbit.updatedAt = '2099-01-01T00:00:00.000Z';
 
-    const merged = mergeBarnSnapshots(snap, peerSnap);
+    const merged = mergeWorkspaceSnapshots(snap, peerSnap);
     const mergedRabbit = merged.snapshot.speciesProfiles.find((s) => s.name === 'Rabbit')!;
     expect(mergedRabbit.gestationDays).toBe(32);
     expect(mergedRabbit.memoText).toBe('## Winter Feed Mix 🐇🌾\n- [x] Double check heat lamps');

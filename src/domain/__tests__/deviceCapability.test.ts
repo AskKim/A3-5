@@ -212,7 +212,7 @@ describe('deviceCapability — 5-tier classification, closability rules & low-me
     expect(tightHeapPhone.tier).toBe(2);
   });
 
-  it('evaluates barn workload against device tier ceiling and suggests low-memory patches only for Tiers 1-2', () => {
+  it('evaluates workspace workload against device tier ceiling and suggests low-memory patches only for Tiers 1-2', () => {
     const tier2 = classifyDeviceCapability(makeSignals({ deviceMemoryGb: 2 }));
     const okLoad = evaluateWorkloadForTier(1200, tier2);
     expect(okLoad.status).toBe('ok');

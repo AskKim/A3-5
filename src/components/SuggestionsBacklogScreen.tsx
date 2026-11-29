@@ -531,7 +531,7 @@ export function SuggestionsBacklogScreen({ onBackToDevelopment }: SuggestionsBac
             </h1>
             <p className="text-xs text-[var(--workspace-muted)] max-w-3xl leading-relaxed">
               Offline-ready viewer for Pedigree&apos;s saved suggestions backlog, paired
-              with a sanitized local idea capture inbox for recording new roadmap notes in the barn.
+              with a sanitized local idea capture inbox for recording new roadmap notes in the workspace.
             </p>
           </div>
 

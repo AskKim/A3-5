@@ -2,10 +2,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Works out the barn timeline, and which jobs should be pushed up the queue.
+ * PART 1 — FOR HUMANS: Works out the workspace timeline, and which jobs should be pushed up the queue.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Pure TypeScript Barn Scheduler Gantt Timeline & Smart Priority Escalation Engine.
+ * Pure TypeScript Scheduler Gantt Timeline & Smart Priority Escalation Engine.
  *
  * CROSS-PLATFORM MIGRATION GUARDRAIL:
  * 100% pure TypeScript with ZERO browser DOM (`window`, `document`) or framework dependencies.
@@ -317,7 +317,7 @@ export function resizeTaskStartDateByDays(
 }
 
 /**
- * Builds the complete Barn Scheduler Gantt timeline model for the active species.
+ * Builds the complete Scheduler Gantt timeline model for the active species.
  */
 export function buildGanttTimeline(params: {
   tasks: WorkspaceTask[];
@@ -436,8 +436,8 @@ export function buildGanttTimeline(params: {
         linkedAnimalId: task.linkedAnimalId,
       });
     } else {
-      lane = ensureLane('general:barn', {
-        label: 'General Barn Chores',
+      lane = ensureLane('general:facility', {
+        label: 'General Chores',
         subtitle: `${params.speciesProfile.name} facility & routine tasks`,
       });
     }

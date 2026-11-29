@@ -103,7 +103,7 @@ describe('runDestructiveRestore', () => {
     expect(deps.saveSafetyRollingBackup).not.toHaveBeenCalled();
   });
 
-  it('skips the safety snapshot when the current barn is empty', async () => {
+  it('skips the safety snapshot when the current workspace is empty', async () => {
     const { deps } = makeDeps({ snapshotRef: { current: snapshotOf(0) } });
     await runDestructiveRestore(deps, plan, async () => ({ snapshot: snapshotOf(3) }));
     expect(deps.saveSafetyRollingBackup).not.toHaveBeenCalled();
@@ -126,7 +126,7 @@ describe('runDestructiveRestore', () => {
     expect(deps.notify).toHaveBeenCalledWith('Restored 3 animals.');
   });
 
-  it('rolls the previous barn back and fails loudly on a count mismatch', async () => {
+  it('rolls the previous workspace back and fails loudly on a count mismatch', async () => {
     const previous = snapshotOf(2);
     const { deps, calls } = makeDeps({
       snapshotRef: { current: previous },
@@ -143,7 +143,7 @@ describe('runDestructiveRestore', () => {
       (c) => (c[0] as WorkspaceSnapshot).animals.length
     );
     expect(replacedValues).toEqual([3, 2]);
-    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('Your previous barn was put back.'));
+    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('Your previous workspace was put back.'));
     expect(deps.reportPersistenceFailure).toHaveBeenCalledWith('restore test backup', expect.any(Error));
     expect(calls).toContain('reload');
   });
@@ -198,7 +198,7 @@ describe('runDestructiveRestore', () => {
       (c) => (c[0] as WorkspaceSnapshot).animals.length
     );
     expect(replacedValues).toEqual([3, 2]);
-    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('Your previous barn was put back.'));
+    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('Your previous workspace was put back.'));
     expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('checksum'));
   });
 

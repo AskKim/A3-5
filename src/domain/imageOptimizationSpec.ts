@@ -37,7 +37,7 @@ export const IMAGE_OPTIMIZATION_PRESETS: Record<
 > = {
   compact: {
     id: 'compact',
-    label: 'Compact Barn · 960px',
+    label: 'Compact View · 960px',
     shortBadge: '960px · Max Space Savings',
     description:
       'Best for large 200+ animal herds and cloud-folder sync on slow rural connections.',
@@ -73,7 +73,7 @@ export const IMAGE_OPTIMIZATION_PRESETS: Record<
   },
 };
 
-/** Preset used when the barn has not chosen one. */
+/** Preset used when the workspace has not chosen one. */
 export const DEFAULT_IMAGE_OPTIMIZATION_PRESET: ImageOptimizationPresetId = 'balanced';
 
 /** Hard single-canvas backing store area ceiling (16M px) to avoid WebKit/mobile OOM crashes. */

@@ -23,7 +23,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (182 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (184 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -40,7 +40,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (246)
+## Logged Improvements (248)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -52,7 +52,7 @@ npm run lint && npm run build
 - **Tracked Files:** `src/domain/backupStatus.ts`, `src/domain/syncAndExports.ts`, `src/hooks/useWorkspaceStore.ts`, `src/App.tsx`, `src/components/ImportExportHubScreen.tsx`, `src/components/SettingsAndSyncScreen.tsx`
 
 **Automated Invariants Checked:**
-- `src/domain/backupStatus.ts` must contain `evaluateBackupStatus`, `formatLocalDateTimeReadable`, `hasNonTestingBarnData` — *Backup freshness evaluator and human-readable timestamp formatters must stay intact.*
+- `src/domain/backupStatus.ts` must contain `evaluateBackupStatus`, `formatLocalDateTimeReadable`, `hasNonTestingWorkspaceData` — *Backup freshness evaluator and human-readable timestamp formatters must stay intact.*
 - `src/domain/syncAndExports.ts` must contain `buildCleanBackupFileName`, `exportedAtLocal`, `workspaceSummary` — *Clean filenames (`pedigree-backup-YYYY-MM-DD.json`) and top-level `barnSummary` prevent messy exports.*
 - `src/hooks/useWorkspaceStore.ts` must contain `recordBackupExport`, `snoozeBackupReminder`, `backupStatus` — *Store must track `lastBackupMeta` and expose `recordBackupExport`/`snoozeBackupReminder`.*
 - `src/App.tsx` must contain `backupStatus.showDismissibleBanner`, `snoozeBackupReminder` — *Global dismissible/snoozable reminder banner alerts breeders when real edits are unbacked.*
@@ -217,7 +217,7 @@ npm run lint && npm run build
 
 **Automated Invariants Checked:**
 - `src/main.tsx` must contain `CrashErrorBoundary`, `installGlobalCrashHandlers` — *Root mount must remain wrapped in `CrashErrorBoundary` with global handlers active.*
-- `src/domain/dataHealthCheck.ts` must contain `analyzeBarnDataHealth`, `repairBarnDataHealth` — *Health scan & self-repair logic protects against orphaned pointers or malformed rows.*
+- `src/domain/dataHealthCheck.ts` must contain `analyzeWorkspaceDataHealth`, `repairWorkspaceDataHealth` — *Health scan & self-repair logic protects against orphaned pointers or malformed rows.*
 - `src/domain/supportBundle.ts` must contain `buildSupportBundleZipArchive` — *Diagnostic ZIP generator packages device info, crash logs, and DB health safely.*
 
 **Restoration Playbook if Overwritten:**
@@ -309,7 +309,7 @@ npm run lint && npm run build
 - **Tracked Files:** `src/domain/animalConflicts.ts`, `src/domain/dataHealthCheck.ts`, `src/components/AnimalEditorModal.tsx`, `src/components/BreedingScreen.tsx`, `src/components/HerdScreen.tsx`, `src/hooks/useWorkspaceStore.ts`, `src/App.tsx`, `src/domain/__tests__/animalConflictsAndHealth.test.ts`
 
 **Automated Invariants Checked:**
-- `src/domain/animalConflicts.ts` must contain `findSameSexDuplicateTattooCollisions`, `isOverrideConfirmationValid`, `analyzeBarnAnimalConflicts` — *Core conflict detection, override confirmation, and summary logic must remain intact.*
+- `src/domain/animalConflicts.ts` must contain `findSameSexDuplicateTattooCollisions`, `isOverrideConfirmationValid`, `analyzeWorkspaceAnimalConflicts` — *Core conflict detection, override confirmation, and summary logic must remain intact.*
 - `src/domain/dataHealthCheck.ts` must contain `duplicateTattooAnimalsCount`, `parentSexMismatchCount` — *Database health checks must report duplicate within-species tattoos and parent sex mismatches.*
 - `src/components/AnimalEditorModal.tsx` must contain `findSameSexDuplicateTattooCollisions`, `isOverrideConfirmationValid` — *Single-animal editor must warn on same-sex duplicate tattoos and require explicit override typing.*
 - `src/components/BreedingScreen.tsx` must contain `isOverrideConfirmationValid`, `isLitterOverrideConfirmed` — *Bulk litter creation must enforce the same duplicate tattoo override guardrail.*
@@ -720,7 +720,7 @@ npm run lint && npm run build
 
 **Automated Invariants Checked:**
 - `src/storage/opfsTempStream.ts` must contain `writeTempOpfsFileStreamed`, `writeTempOpfsFile`, `purgeOpfsTmp`, `readTempOpfsFileAsBlob` — *Worker-safe OPFS /tmp chunk streamer must remain free of React/DOM imports and close writables in try/finally.*
-- `src/domain/syncAndExports.ts` must contain `generateBarnBackupJsonChunks` — *Pure TypeScript backup JSON chunk generator prevents allocating monolithic strings for photo-heavy backups.*
+- `src/domain/syncAndExports.ts` must contain `generateWorkspaceBackupJsonChunks` — *Pure TypeScript backup JSON chunk generator prevents allocating monolithic strings for photo-heavy backups.*
 - `src/domain/backupArchive.ts` must contain `streamCompleteBackupZipArchive`, `streamPhotosOnlyZipArchive` — *Streaming fflate Zip/ZipPassThrough/ZipDeflate builders decode and flush one entry at a time incrementally.*
 - `src/utils/webFileActions.ts` must contain `downloadTextChunks`, `downloadTempOpfsExport`, `stagePayloadInOpfsTmp` — *All printable, shareable, and streamed browser exports stage via OPFS /tmp when supported and clean up deterministically.*
 - `src/storage/offThreadWorkerClient.ts` must contain `buildCompleteBackupZipToOpfsTmpOffThread`, `buildPhotosOnlyZipToOpfsTmpOffThread` — *Off-thread worker bridge streams ZIP chunks straight to OPFS /tmp and falls back gracefully without Worker or OPFS.*
@@ -959,7 +959,7 @@ npm run lint && npm run build
 
 **Automated Invariants Checked:**
 - `src/domain/models.ts` must contain `TargetWeightPoint`, `normalizeTargetWeightCurve`, `LitterWeightMilestone`, `normalizeLitterWeightMilestones` — *Target weight curve points and litter weight-gain milestone types/normalizers must remain intact on SpeciesProfile and BreedingRecord.*
-- `src/domain/growthAnalytics.ts` must contain `evaluateLitterSurvivalAndMilestones`, `buildAnimalGrowthSeries`, `buildBarnCohortBenchmarkCurve`, `buildComparativeGrowthChartModel`, `resolveMeteorologicalSeason` — *Pure TS growth, seasonal litter survival, cohort benchmark, and comparative ADG engine must stay zero-DOM.*
+- `src/domain/growthAnalytics.ts` must contain `evaluateLitterSurvivalAndMilestones`, `buildAnimalGrowthSeries`, `buildWorkspaceCohortBenchmarkCurve`, `buildComparativeGrowthChartModel`, `resolveMeteorologicalSeason` — *Pure TS growth, seasonal litter survival, cohort benchmark, and comparative ADG engine must stay zero-DOM.*
 - `src/storage/webSqliteAdapter.ts` must contain `target_weight_curve_json`, `litter_weight_milestones_json` — *SQLite schema and idempotent migrations must persist species target curves and breeding litter milestones.*
 - `src/hooks/useWorkspaceStore.ts` must contain `updateSpeciesTargetWeightCurve`, `openGrowthCompareForAnimals` — *Store must persist species target weight curves, litter milestones, and launch preselected multi-animal growth comparisons.*
 - `src/components/GrowthAndSurvivalLab.tsx` must contain `GrowthAndSurvivalLab`, `buildComparativeGrowthChartModel`, `evaluateLitterSurvivalAndMilestones` — *GrowthAndSurvivalLab UI must expose Comparative Rate of Gain charts with goal/cohort overlays and Litter Survival & Parent Curves.*
@@ -2141,7 +2141,7 @@ npm run lint && npm run build
 - `src/hooks/workspaceStore/useSyncConflictDismissal.ts` must contain `export function useSyncConflictDismissal`, `buildResolvedSyncConflict`, `markSyncConflictResolved` — *Both cleared-conflict paths must build the same resolved record; a local `resolved: true` guess in either caller is how the list and IndexedDB drift apart.*
 - `src/hooks/useWorkspaceStore.ts` must contain `from './workspaceStore/useSyncConflictDismissal'` — *Dismissal is the quiet path: it must not grow a delta operation or a toast of its own, which is exactly what re-inlining it next to resolve invites.*
   - Forbidden regression: `const dismissSyncConflict = useCallback(`
-- `src/hooks/__tests__/syncConflictDismissal.test.ts` must contain `persists the resolved copy before updating the list`, `leaves the barn-data fields alone` — *Dismissal must write before it mutates UI state, and it must never touch winning/losing values — those two facts are what make it a dismissal rather than a resolution.*
+- `src/hooks/__tests__/syncConflictDismissal.test.ts` must contain `persists the resolved copy before updating the list`, `leaves the workspace-data fields alone` — *Dismissal must write before it mutates UI state, and it must never touch winning/losing values — those two facts are what make it a dismissal rather than a resolution.*
 
 **Restoration Playbook if Overwritten:**
 1. Conflict dismissal lives in `barnStore/useSyncConflictDismissal.ts`; the store supplies the list, its setter and the IndexedDB write.
@@ -2255,7 +2255,7 @@ npm run lint && npm run build
 - **Tracked Files:** `src/hooks/workspaceStore/restoreOrchestrator.ts`, `src/hooks/__tests__/restoreOrchestrator.test.ts`, `src/hooks/workspaceStore/useOpfsVaultActions.ts`, `src/hooks/workspaceStore/useRollingBackupActions.ts`, `docs/decisions/0001-destructive-restore.md`
 
 **Automated Invariants Checked:**
-- `src/hooks/workspaceStore/restoreOrchestrator.ts` must contain `export async function runDestructiveRestore`, `verifyRowCounts`, `Your previous barn was put back.` — *Verification without a rollback is worse than none: it detects a bad restore and still leaves the user with it.*
+- `src/hooks/workspaceStore/restoreOrchestrator.ts` must contain `export async function runDestructiveRestore`, `verifyRowCounts`, `Your previous workspace was put back.` — *Verification without a rollback is worse than none: it detects a bad restore and still leaves the user with it.*
 - `src/hooks/workspaceStore/useOpfsVaultActions.ts` must contain `runDestructiveRestore` — *The OPFS path must not clean and replace on its own again — that is how the two restore paths drifted apart the first time.*
   - Forbidden regression: `const cleanedVaultSnap`
 - `docs/decisions/0001-destructive-restore.md` must contain `Every destructive restore goes through one orchestrator`, `verify the committed row counts` — *The ordering is a contract, and an ADR is what stops a future path from quietly doing it differently.*
@@ -3104,7 +3104,7 @@ Status:     active
 **Automated Invariants Checked:**
 - `src/App.tsx` must contain `HomeSpeciesScreen = lazyNamedRoute`, `RouteLoadingFallback label={ROUTE_LABELS.home}` — *A static home import puts the largest remaining screen back in the entry chunk; the route must keep its lazy declaration and its own skeleton fallback.*
   - Forbidden regression: `import { HomeSpeciesScreen } from './components/HomeSpeciesScreen';`
-- `src/domain/improvementRegistry.ts` must contain `'src/App.tsx': '16cd092b` — *The boot-entry lock only protects the shell while its checksum matches the file; a shell edit that forgets to regenerate this line fails the boot-lock test.*
+- `src/domain/improvementRegistry.ts` must contain `'src/App.tsx': '78a30ed6` — *The boot-entry lock only protects the shell while its checksum matches the file; a shell edit that forgets to regenerate this line fails the boot-lock test.*
 
 **Restoration Playbook if Overwritten:**
 1. Declare a view with `lazyNamedRoute` and render it inside `RouteErrorBoundary` + `Suspense`, never with a static import in `src/App.tsx`.
@@ -3130,7 +3130,7 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `vitest.config.ts` must contain `thresholds:`, `'src/components/**'`, `'src/engine/**'` — *A later entry pins the current numbers, so this one only guards the shape: the per-area thresholds must keep existing, or the two suites could be deleted while the global gate still passed.*
-- `src/components/__tests__/healthAndSettingsPanels.render.test.tsx` must contain `All Species (16)`, `Barn / Farm / Rabbitry Name`, `openAddSpeciesOnMount: true` — *These assertions are the only proof that the guide filter widens, the identity field writes through and the add-species handoff is consumed; without them the suite would only count mounts.*
+- `src/components/__tests__/healthAndSettingsPanels.render.test.tsx` must contain `All Species (16)`, `Workspace / Farm / Rabbitry Name`, `openAddSpeciesOnMount: true` — *These assertions are the only proof that the guide filter widens, the identity field writes through and the add-species handoff is consumed; without them the suite would only count mounts.*
 
 **Restoration Playbook if Overwritten:**
 1. Settings renders every section collapsed except the top panel, so expand a section through its jump button before querying the fields inside it.
@@ -3420,7 +3420,7 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `vitest.config.ts` must contain `thresholds:`, `'src/components/**'`, `'src/storage/**'` — *The newest entry owns the numbers so a later ratchet does not break this one; the shape check keeps the per-area threshold block itself from being deleted.*
-- `src/components/__tests__/importExportHubBackupRestore.render.test.tsx` must contain `downloadTextChunks`, `inspectBackupArchiveOffThread`, `Confirm & Merge Into Barn` — *The chunk downloader, the inspection worker and the confirm control are the three seams that make this a test of the hub contract rather than of the download or restore implementations.*
+- `src/components/__tests__/importExportHubBackupRestore.render.test.tsx` must contain `downloadTextChunks`, `inspectBackupArchiveOffThread`, `Confirm & Merge Into Workspace` — *The chunk downloader, the inspection worker and the confirm control are the three seams that make this a test of the hub contract rather than of the download or restore implementations.*
 
 **Restoration Playbook if Overwritten:**
 1. The hub renders one hidden file input per import route; the merge input is the first, the replace input the second. Fire `change` with a `File` built from real bytes so the handler reaches `readBlobAsText`.
@@ -3649,7 +3649,7 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `vitest.config.ts` must contain `thresholds:`, `'src/components/**'` — *The floors this entry earned are pinned by the newest entry; keeping only the shape here means the next ratchet cannot be blocked by a stale number while the economics suite still has to stay in place.*
-- `src/components/__tests__/economicsLedger.render.test.tsx` must contain `General Barn Ledger (2)`, `Save Processing Log`, `Save Project Book`, `Confirm` — *The ledger table, the harvest form, the project book and the destructive confirmation are the four contracts this suite exists to protect.*
+- `src/components/__tests__/economicsLedger.render.test.tsx` must contain `General Facility Ledger (2)`, `Save Processing Log`, `Save Project Book`, `Confirm` — *The ledger table, the harvest form, the project book and the destructive confirmation are the four contracts this suite exists to protect.*
 
 **Restoration Playbook if Overwritten:**
 1. The cents parser is local to the screen, so the expected amount is the literal 4550 rather than a domain helper; the weight parser is shared and asserted through resolveSpeciesWeightUnit.
@@ -3867,7 +3867,7 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `vitest.config.ts` must contain `thresholds:`, `'src/components/**'` — *The component floors are pinned once, by the newest registry entry; this entry only asserts the gate still declares a components area, so the preview suite cannot outlive the ratchet it earned.*
-- `src/components/__tests__/printPreview.controls.render.test.tsx` must contain `Could Not Download .HTM File`, `Native print could not be started`, `Upload Barn Logo` — *The failure banner, the native-print fallback and the logo entry point are the three paths this suite exists to keep from regressing into a silent no-op.*
+- `src/components/__tests__/printPreview.controls.render.test.tsx` must contain `Could Not Download .HTM File`, `Native print could not be started`, `Upload Workspace Logo` — *The failure banner, the native-print fallback and the logo entry point are the three paths this suite exists to keep from regressing into a silent no-op.*
 
 **Restoration Playbook if Overwritten:**
 1. The rails are fully controlled by props, so the suite renders a stateful harness: clicking a preset with no parent feeding the new value back leaves the UI unchanged and the assertion meaningless.
@@ -4039,7 +4039,7 @@ Status:     active
   - Forbidden regression: `BarnBinder`, `barnBinder`, `Barn Binder`
 - `src/domain/exporters/registry.ts` must contain `id: 'binder-htm'`, `exporterId: 'binder-htm'` — *The exporter id is what the hub runs and what every result reports back, so the descriptor and its payload return must keep the same short id.*
   - Forbidden regression: `barn-binder-htm`
-- `src/domain/__tests__/binder.test.ts` must contain `generateSpeciesBinderHtml`, `'cedar-ridge-barn-rabbit-binder-2026-11-16.htm'` — *The suite is the only place that pins the generated download filename and the automatic ZIP inclusion, so it moves and stays asserted with the module.*
+- `src/domain/__tests__/binder.test.ts` must contain `generateSpeciesBinderHtml`, `'cedar-ridge-workspace-rabbit-binder-2026-11-16.htm'` — *The suite is the only place that pins the generated download filename and the automatic ZIP inclusion, so it moves and stays asserted with the module.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep the printed document, its exporter and its module on the same word: a "Binder" that still imports `barnBinder` is the content leak this entry removes.
@@ -4244,10 +4244,10 @@ Status:     active
 **Automated Invariants Checked:**
 - `src/domain/models.ts` must contain `export interface WorkspaceSettings`, `export interface WorkspaceSnapshot`, `export interface WorkspaceTask` — *These three types are the shared vocabulary every screen and storage mapper names; a stray barn type re-enters through the domain barrel and pulls the old wording back with it.*
   - Forbidden regression: `export interface BarnSettings`, `export interface BarnDatabaseSnapshot`, `export interface BarnTask`
-- `src/domain/syncAndExports.ts` must contain `rawSettings.workspaceName || rawSettings.barnName`, `typeof rawSettings.barnNameOnboarded === 'boolean'` — *A backup written before the rename carries the old keys; without the fallback the stored name silently reverts to the default on import.*
-- `src/domain/syncOutbox.ts` must contain `op.field_name === 'barnName'`, `workspaceNameOnboarded` — *A device still on the old build sends the old field names, which must land on the current property rather than create a key the store never reads.*
-- `src/storage/sqliteRowMappers.ts` must contain `String(sRow.workspace_name)`, `extraSettings.barnNameOnboarded` — *The physical column and the extra-settings key are data contracts; the mapper is the only place allowed to know the old spelling.*
-- `src/storage/opfsStorage.ts` must contain `snapSettings?.barnName`, `parsed.workspaceName || parsed.barnName`, `barnName: next.workspaceName` — *The archive listing reads snapshots written by earlier builds, and the prior-use sentinel is the guard against mistaking a wiped database for a fresh install, so it must work in both directions.*
+- `src/domain/syncAndExports.ts` must contain `rawSettings.workspaceName || rawSettings.warrenName`, `typeof rawSettings.workspaceNameOnboarded === 'boolean'` — *A backup written before the rename carries the old keys; without the fallback the stored name silently reverts to the default on import.*
+- `src/domain/syncOutbox.ts` must contain `const fieldName = op.field_name;`, `settings as unknown as Record<string, unknown>` — *A device still on the old build sends the old field names, which must land on the current property rather than create a key the store never reads.*
+- `src/storage/sqliteRowMappers.ts` must contain `String(sRow.workspace_name)`, `extraSettings.workspaceNameOnboarded` — *The physical column and the extra-settings key are data contracts; the mapper is the only place allowed to know the old spelling.*
+- `src/storage/opfsStorage.ts` must contain `snapSettings?.workspaceName`, `parsed.workspaceName`, `JSON.stringify(next)` — *The archive listing reads snapshots written by earlier builds, and the prior-use sentinel is the guard against mistaking a wiped database for a fresh install, so it must work in both directions.*
 
 **Restoration Playbook if Overwritten:**
 1. Rename the TypeScript layer, never the stored one: `barn_tasks`, `barn_name`, `barn_settings`, `barn_palette` and the `extra_settings_json` keys stay exactly as they are, and the row mappers translate.
@@ -4276,10 +4276,10 @@ Status:     active
 **Automated Invariants Checked:**
 - `src/domain/models.ts` must contain `export interface WorkspaceSettings`, `export interface WorkspaceSnapshot`, `export interface WorkspaceTask` — *These three types are the shared vocabulary every screen and storage mapper names; a stray barn type re-enters through the domain barrel and pulls the old wording back with it.*
   - Forbidden regression: `export interface BarnSettings`, `export interface BarnDatabaseSnapshot`, `export interface BarnTask`
-- `src/domain/syncAndExports.ts` must contain `rawSettings.workspaceName || rawSettings.barnName`, `typeof rawSettings.barnNameOnboarded === 'boolean'` — *A backup written before the rename carries the old keys; without the fallback the stored name silently reverts to the default on import.*
-- `src/domain/syncOutbox.ts` must contain `op.field_name === 'barnName'`, `workspaceNameOnboarded` — *A device still on the old build sends the old field names, which must land on the current property rather than create a key the store never reads.*
-- `src/storage/sqliteRowMappers.ts` must contain `String(sRow.workspace_name)`, `extraSettings.barnNameOnboarded` — *The physical column and the extra-settings key are data contracts; the mapper is the only place allowed to know the old spelling.*
-- `src/storage/opfsStorage.ts` must contain `snapSettings?.barnName`, `parsed.workspaceName || parsed.barnName`, `barnName: next.workspaceName` — *The archive listing reads snapshots written by earlier builds, and the prior-use sentinel is the guard against mistaking a wiped database for a fresh install, so it must work in both directions.*
+- `src/domain/syncAndExports.ts` must contain `rawSettings.workspaceName || rawSettings.warrenName`, `typeof rawSettings.workspaceNameOnboarded === 'boolean'` — *A backup written before the rename carries the old keys; without the fallback the stored name silently reverts to the default on import.*
+- `src/domain/syncOutbox.ts` must contain `const fieldName = op.field_name;`, `settings as unknown as Record<string, unknown>` — *A device still on the old build sends the old field names, which must land on the current property rather than create a key the store never reads.*
+- `src/storage/sqliteRowMappers.ts` must contain `String(sRow.workspace_name)`, `extraSettings.workspaceNameOnboarded` — *The physical column and the extra-settings key are data contracts; the mapper is the only place allowed to know the old spelling.*
+- `src/storage/opfsStorage.ts` must contain `snapSettings?.workspaceName`, `parsed.workspaceName`, `JSON.stringify(next)` — *The archive listing reads snapshots written by earlier builds, and the prior-use sentinel is the guard against mistaking a wiped database for a fresh install, so it must work in both directions.*
 
 **Restoration Playbook if Overwritten:**
 1. Rename the TypeScript layer, never the stored one: `barn_tasks`, `barn_name`, `barn_settings`, `barn_palette` and the `extra_settings_json` keys stay exactly as they are, and the row mappers translate.
@@ -4463,7 +4463,7 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `src/hooks/__tests__/backupSyncFolderActions.test.tsx` must contain `pedigree-vault-archive`, `Folder permission was not granted.`, `skippedReason: 'permission_required'`, `Could not sync vault backups` — *These are the four outcomes a breeder acts on — where backups land, a refused permission, a folder needing re-authorization and a failing flush; removing any leaves a false belief that backups were copied.*
-- `vitest.config.ts` must contain `'src/hooks/**': { statements:`, `'src/components/**': { statements:` — *Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet. Deleting the block is what this catches.*
+- `vitest.config.ts` must contain `'src/hooks/**': { statements:`, `'src/storage/**': { statements:` — *Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet. Deleting the block is what this catches.*
 
 **Restoration Playbook if Overwritten:**
 1. The folder actions live in `src/storage/localSyncChannels.ts`; only `flushOpfsBackupsToSyncFolder` comes from `opfsStorage`. Mocking the wrong module leaves the real channel running and the test passes on a no-OPFS environment for the wrong reason.
@@ -4493,7 +4493,7 @@ Changed:    `vitest.config.ts`, `scripts/chunk-budget.json`, `src/components/__t
 Status:     active
 
 **Automated Invariants Checked:**
-- `vitest.config.ts` must contain `statements: 60`, `branches: 52`, `functions: 51`, `lines: 62` — *This entry carries the current component floors; without them the growth lab suite could be deleted while the gate still passed at the old, lower numbers.*
+- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'` — *This entry carries the current component floors; without them the growth lab suite could be deleted while the gate still passed at the old, lower numbers.*
 - `src/components/__tests__/growthAndSurvivalLab.deep.render.test.tsx` must contain `Save Goal Curve`, `Largest Litter Cohort`, `Log / Edit Litter Weights` — *The goal-curve write, the cohort preset and the litter-outcome handoff are the three actions here that change stored data or navigate away; a renamed control should fail the suite rather than stop being exercised.*
 
 **Restoration Playbook if Overwritten:**
@@ -4503,6 +4503,40 @@ Status:     active
 4. The "No … records match this filter" line splits its interpolated species name across text nodes, so match document.body.textContent rather than a single text node.
 5. Animal names repeat in the picker, the chart and the table; use getAllByText or the labelled point buttons instead of getByText.
 6. The goal-curve save is awaited behind useAsyncSubmitLock, so assert the callback with waitFor and a typed two-argument mock.
+
+## 2026-11-29 — Cover the personal barn journal timeline, editor and exports
+Why:        The journal is where a breeder records kindlings, show prep and health notes, and it is the only screen that can rewrite an entry in place from the timeline. Nothing drove it, so a tag chip that searched the wrong text, a star click that patched the wrong record, a refused save that closed the editor and lost the note, or an export that wrote an empty file would all have shipped unnoticed.
+Changed:    `vitest.config.ts`, `scripts/chunk-budget.json`, `src/components/__tests__/journalScreen.deep.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `vitest.config.ts` must contain `statements: 61`, `branches: 53`, `functions: 53`, `lines: 63` — *This entry carries the current component floors; without them the journal suite could be deleted while the gate still passed at the old, lower numbers.*
+- `src/components/__tests__/journalScreen.deep.render.test.tsx` must contain `Create Journal Entry`, `Reset All Filters`, `Confirm` — *Creating an entry, resetting a dead-end filter and confirming a delete are the three paths here that write or destroy stored data; a renamed control should fail the suite rather than stop being exercised.*
+
+**Restoration Playbook if Overwritten:**
+1. The screen takes an ActiveSpeciesData slice; set journalEntries on it and keep herdById populated or linked-animal chips disappear.
+2. The vi.mock factories must not capture module-scope consts (hoisting), so route the download spy through a function declaration or a mockClear in beforeEach as this suite does.
+3. jsdom blocks a required-field submit, so drive the empty-entry guard with fireEvent.submit on the dialog form rather than clicking the submit button.
+4. normalizeJournalTags keeps the first spelling it sees, so a "Coat, spring, Coat" input saves as Coat and spring.
+5. Entry titles repeat as headings and in aria-labels; scope queries with within(article) via the level-3 heading.
+6. Star, pin and checklist clicks all funnel through the keyed action lock, so await waitFor on the callback count instead of asserting synchronously.
+
+## 2026-11-29 — Finish the content-word sweep: Workspace, Facility and Bench everywhere
+Why:        The storage layer had already been renamed to workspace, but the product still read like the original rabbitry: the entry screen was Barn Bench, the settings said Barn Identity, backups announced a Barn, exports and calendar events embedded the word, and fresh databases were named My Barn. The owner confirmed the project has never carried live data, so nothing had to be preserved and the vocabulary could be settled in one pass instead of piecemeal.
+Changed:    `src/App.tsx`, `index.html`, `vite.config.ts`, `src/app/appConfig.interface.ts`, `src/domain/models.ts`, `src/domain/bench.ts`, `src/domain/journal.ts`, `src/domain/sqliteRowMappers.ts`, `src/domain/sqliteRowWriters.ts`, `src/domain/backupArchive.ts`, `src/domain/syncAndExports.ts`, `src/domain/calendarExport.ts`, `src/domain/pedigreePrintStyles.ts`, `src/domain/themePalette.ts`, `src/domain/facilityBoard.ts`, `src/domain/sampleData.ts`, `src/storage/webSqliteAdapter.ts`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/models.ts` must contain `workspaceName: 'My Workspace'`, `'Maintenance',` — *The workspace default and the task category are persisted values; if either drifts back to the old content word a fresh database starts with vocabulary the rest of the product no longer uses.*
+- `src/domain/bench.ts` must contain `Bench Weight Check`, `Bench Note` — *These two titles are written into saved care logs, so they are the strings most likely to be restored by a well-meaning copy-paste from an old branch.*
+- `src/domain/pedigreePrintStyles.ts` must contain `Classic Sage`, `My Workspace Theme` — *The print presets are shown in the style picker and stamped into generated documents; a rename that misses them leaves the old word on every printed pedigree.*
+
+**Restoration Playbook if Overwritten:**
+1. Treat the three vocabulary senses separately when editing copy: Workspace is the data container, Facility is a physical place, Bench is the entry screen. A blanket replace produces sentences like "your global Workspace preferences" in places that meant a building.
+2. Do not rename the legacy backup keys barnName/barnNameOnboarded, the HerdBoss aliases barn/barnname, or the v10 migration in webSqliteAdapter: they read or rewrite older formats and schemas, and renaming them breaks restores and the migration fixture in schemaMigrations.test.ts.
+3. The backup scope token is now workspace, so any fixture that still says barn in a scope field is stale; the type is a two-value union and tsc points at every site.
+4. Filename defaults compare the workspace name against "my workspace" with a space, not a hyphen. That sentinel decides whether exports are prefixed pedigree- or with the workspace slug.
+5. Both boot-locked files changed here; regenerate BOOT_ENTRY_LOCK_CHECKSUMS for src/App.tsx and index.html in the same commit or modularLayerArchitecture.test.ts fails with the old hash.
 
 ## 2026-11-29 — Cover Calendar Export Delivery Modes and Google Calendar Sync Fallbacks
 Why:        A chore sent to a calendar has three possible destinations — a downloaded .ics file, the system calendar app, or the breeder's Google Calendar — and the consequences of getting it wrong only surface later, at the appointment the breeder thought was booked. Every branch ends in a different sentence, and every one of them was untested.

@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildAnimalGrowthSeries,
-  buildBarnCohortBenchmarkCurve,
+  buildWorkspaceCohortBenchmarkCurve,
   buildComparativeGrowthChartModel,
   diffCalendarDaysNonNeg,
   diffCalendarDaysSigned,
@@ -279,7 +279,7 @@ describe('growthAnalytics — date, season, litter survival, milestones & compar
     expect(winterOnly.seasonalSummaries.map((s) => s.seasonKey)).toEqual(['Winter 2026']);
   });
 
-  it('computes interpolated goal weights, multi-animal ADG series, and 7-day Barn Cohort Benchmarks', () => {
+  it('computes interpolated goal weights, multi-animal ADG series, and 7-day Cohort Benchmarks', () => {
     const targetCurve = [
       { ageDays: 21, weightGrams: 500, label: '3w' },
       { ageDays: 56, weightGrams: 1900, label: '8w' },
@@ -353,8 +353,8 @@ describe('growthAnalytics — date, season, litter survival, milestones & compar
     expect(noDobSeries.hasBirthDate).toBe(false);
     expect(noDobSeries.points).toEqual([]);
 
-    // Barn cohort curve must group only Rabbit observations into 7-day buckets
-    const cohort = buildBarnCohortBenchmarkCurve({
+    // Workspace cohort curve must group only Rabbit observations into 7-day buckets
+    const cohort = buildWorkspaceCohortBenchmarkCurve({
       animals: [fastKit, slowKit, noDobAnimal, goatAnimal],
       careLogs,
       speciesName: 'Rabbit',

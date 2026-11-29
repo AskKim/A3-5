@@ -5,7 +5,7 @@
  * PART 1 — FOR HUMANS: Packs the logs, and optionally a copy of your data, into one file you can send for support.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Support Bundle Exporter (.ZIP with Logs + Optional Copy of User Barn Data) & Email/Share Helper.
+ * Support Bundle Exporter (.ZIP with Logs + Optional Copy of User Workspace Data) & Email/Share Helper.
  *
  * Packages:
  * - `diagnostics/support-report.txt`: Human-readable device, memory, quota & crash summary
@@ -19,7 +19,7 @@ import { strToU8, zipSync, Zippable } from 'fflate';
 import { buildCompleteBackupZipFiles } from './backupArchive';
 import { formatByteSizePure } from './imageOptimizationSpec';
 import { WorkspaceSnapshot, nowIsoUtc } from './models';
-import { exportBarnBackupJson, formatTimestampedBackupSlug } from './syncAndExports';
+import { exportWorkspaceBackupJson, formatTimestampedBackupSlug } from './syncAndExports';
 
 export type DiagnosticLogLevel = 'debug' | 'info' | 'warn' | 'error' | 'fatal';
 
@@ -149,13 +149,13 @@ export function buildCompactAppStateSummary(
  * Support-bundle redaction.
  *
  * A bundle is written to be e-mailed to a maintainer, so the device-side strings it carries — log
- * messages, details, stacks, the route and the barn's own names — must not carry a breeder's
+ * messages, details, stacks, the route and the workspace's own names — must not carry a breeder's
  * address book with them. These rules run on export only: the in-app log keeps its full detail so
  * the diagnostics screen still shows what happened.
  *
  * Deliberately not redacted: the app's own `supportEmail` config, byte sizes, ids and ISO
  * timestamps (a 13-digit epoch id would not match the phone rule, whose lookarounds reject it).
- * The opt-in copy of barn data (`pedigree-backup.json`) is the user's own export and is left intact;
+ * The opt-in copy of workspace data (`pedigree-backup.json`) is the user's own export and is left intact;
  * the redaction contract covers the `diagnostics/` members.
  */
 const EMAIL_PATTERN = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g;
@@ -277,7 +277,7 @@ export function formatSupportReportText(
     ...(appState
       ? [
           '--------------------------------------------------------------------',
-          `App State:          Barn="${appState.workspaceName}" · Theme=${appState.themeMode} · Default=${appState.defaultSpecies} (${appState.defaultGenerations}-Gen)`,
+          `App State:          Workspace="${appState.workspaceName}" · Theme=${appState.themeMode} · Default=${appState.defaultSpecies} (${appState.defaultGenerations}-Gen)`,
           `Totals:             ${appState.speciesCount} species · ${appState.animalCount} animals · ${appState.photoCount} photos (${formatByteSizePure(appState.totalPhotoStoredBytes)}) · ${appState.breedingCount} breedings · ${appState.openTaskCount} open chores`,
           `Species Counts:     ${appState.speciesBreakdown.map((s) => `${s.name}: ${s.animals}`).join(' | ')}`,
         ]
@@ -361,7 +361,7 @@ export function buildSupportBundleZipArchive(
         animalPhotos: [],
       };
       zipFiles['pedigree-backup.json'] = [
-        strToU8(exportBarnBackupJson(dbOnlySnapshot)),
+        strToU8(exportWorkspaceBackupJson(dbOnlySnapshot)),
         { level: 6 },
       ];
     }
@@ -420,7 +420,7 @@ export function buildSupportMailtoHref(params: {
     } / ${mem.heapLimitBytes !== null ? formatByteSizePure(mem.heapLimitBytes) : 'n/a'}${
       mem.heapPercent !== null ? ` (${mem.heapPercent}%)` : ''
     }`,
-    `Includes Copy of Barn Data: ${
+    `Includes Copy of Workspace Data: ${
       includedData ? (includedPhotos ? 'Yes (Database + Photos)' : 'Yes (Database Only)') : 'Logs Only'
     }`,
     '',

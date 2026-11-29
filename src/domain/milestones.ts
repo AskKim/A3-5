@@ -52,7 +52,7 @@ export const ALPHA_3_MILESTONES: ReleaseMilestone = {
       details: [
         'High-density and multi-frame QR payload encoding for multi-generation pedigrees',
         'Camera viewfinder reader with validation and conflict resolution',
-        'Direct import into local SQLite/OPFS barn store on scan completion',
+        'Direct import into local SQLite/OPFS workspace store on scan completion',
       ],
     },
     {
@@ -92,7 +92,7 @@ export const APP_MILESTONES: Record<string, ReleaseMilestone> = {
     version: '0.1.0-alpha.2',
     label: 'Alpha 2',
     summary:
-      'Client CRM & waitlist, IAGARB wool/fiber tracking, founder loss/heritability analytics, Barn Scheduler Gantt, LAN P2P sync, atomic SQLite migrations, mobile memory hardening & Android WebView packaging. Encompasses all 64 foundational improvements (IMP-001 through IMP-064).',
+      'Client CRM & waitlist, IAGARB wool/fiber tracking, founder loss/heritability analytics, Scheduler Gantt, LAN P2P sync, atomic SQLite migrations, mobile memory hardening & Android WebView packaging. Encompasses all 64 foundational improvements (IMP-001 through IMP-064).',
     status: 'released',
     items: [],
   },

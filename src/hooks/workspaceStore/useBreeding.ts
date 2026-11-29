@@ -9,7 +9,7 @@
  *
  * Five writes that all hinge on the same rule: a breeding record and its linked post-birth chores
  * must agree about dates. Logging a pairing cascades chores from the gestation profile; a palpation,
- * miss or birth updates the record and then shifts (or clears) those chores so the barn never shows
+ * miss or birth updates the record and then shifts (or clears) those chores so the workspace never shows
  * chores for a litter that already arrived — or chores that are still pending for one that did not.
  *
  * Ownership split: the store owns the snapshot ref, adapter, calendar queue and toast channel; this
@@ -323,7 +323,7 @@ export async function logBreedingAction(
         (taskCount > 0
           ? calendarResultMsg
             ? `Logged ${resolvedSire.name} × ${resolvedDam.name}, cascaded ${taskCount} chores${calendarResultMsg}`
-            : `Logged ${resolvedSire.name} × ${resolvedDam.name} and cascaded ${taskCount} barn chores.`
+            : `Logged ${resolvedSire.name} × ${resolvedDam.name} and cascaded ${taskCount} chores.`
           : `Logged pairing ${resolvedSire.name} × ${resolvedDam.name}.`) + quickAddNote
       );
       return true;
@@ -540,7 +540,7 @@ export async function updateBreedingOutcomeAction(
       const extraNotes: string[] = [];
       if (clearedTaskCount > 0) {
         extraNotes.push(
-          `cleared ${clearedTaskCount} pending barn chore${clearedTaskCount === 1 ? '' : 's'}`
+          `cleared ${clearedTaskCount} pending chore${clearedTaskCount === 1 ? '' : 's'}`
         );
       }
       if (shiftedTaskCount > 0) {

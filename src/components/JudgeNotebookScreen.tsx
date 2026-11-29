@@ -779,7 +779,7 @@ export function JudgeNotebookScreen({
               <p className="text-xs sm:text-sm text-[var(--workspace-muted)]">
                 Optional workspace for licensed show judges officiating {speciesProfile.name} events.
                 Keep your judging calendar, club contacts, bid pipeline, contracts, travel mileage,
-                and judging expenses cleanly organized offline alongside your barn records.
+                and judging expenses cleanly organized offline alongside your workspace records.
               </p>
             </div>
           </div>
@@ -914,7 +914,7 @@ export function JudgeNotebookScreen({
       {!isEnabled && (
         <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-xl px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-3">
           <span className="text-[var(--workspace-muted)]">
-            The Judge&apos;s Notebook dashboard shortcut is currently hidden in Barn Preferences,
+            The Judge&apos;s Notebook dashboard shortcut is currently hidden in Workspace Preferences,
             but your existing judging records remain preserved here.
           </span>
           <button

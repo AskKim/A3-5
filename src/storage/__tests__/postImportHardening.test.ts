@@ -219,7 +219,7 @@ describe('IMP-052 — iOS standalone PWA gesture-safe export & share bypass', ()
 
 describe('IMP-052 — Pure binaryEncoding helpers, dialog counter, and index.html bootability', () => {
   it('round-trips UTF-8, base64, and raster data URLs with zero DOM or fflate dependencies', () => {
-    const sample = 'Copper Creek Barn — Doe #42 🐇';
+    const sample = 'Copper Creek — Doe #42 🐇';
     const bytes = utf8StringToBytes(sample);
     expect(bytesToUtf8String(bytes)).toBe(sample);
 

@@ -362,7 +362,7 @@ export function BreedingCalendarPanel({
           </div>
           <p className="text-xs text-[var(--workspace-muted)]">
             Track bred dates, due dates, {speciesProfile.birthEventLabel.toLowerCase()}s, weaning
-            targets, barn chores, shows, offline moon phases &amp; seasonal holidays.
+            targets, chores, shows, offline moon phases &amp; seasonal holidays.
           </p>
         </div>
 
@@ -550,7 +550,7 @@ export function BreedingCalendarPanel({
                 htmlFor={`${baseId}-weather-search`}
                 className="block text-[11px] font-medium text-[var(--workspace-muted)]"
               >
-                Look Up Barn City / Town (Online)
+                Look Up Workspace City / Town (Online)
               </label>
               <div className="flex gap-2">
                 <div className="relative flex-1">
@@ -890,7 +890,7 @@ export function BreedingCalendarPanel({
 
               <div className="space-y-2">
                 <div className="text-[11px] font-semibold text-[var(--workspace-muted)] uppercase">
-                  Barn Schedule ({selectedCell.events.length})
+                  Workspace Schedule ({selectedCell.events.length})
                 </div>
                 {selectedCell.events.length === 0 ? (
                   <p className="text-xs text-[var(--workspace-muted)] italic">

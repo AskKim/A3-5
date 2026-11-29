@@ -19,7 +19,7 @@ describe('binaryEncoding — pure RFC 3629 UTF-8 & base64 helpers', () => {
     'Hello Pedigree 123!',
     'Café naïve résumé — 100% offline',
     '日本語テスト / 兎の血統書',
-    '🐇🐐🐑 Barn #42 — Ω≈100%',
+    '🐇🐐🐑 Workspace #42 — Ω≈100%',
   ];
 
   it('round-trips UTF-8 strings with native TextEncoder/TextDecoder', () => {

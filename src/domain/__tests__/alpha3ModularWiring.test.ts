@@ -90,7 +90,7 @@ describe('Alpha 3 Modular Boundary & Integration Verification', () => {
 
   it('enforces one-way layer imports, zero cross-feature imports, and zero domain terms across @engine primitives/storage/bridge and all @features/*', () => {
     const forbiddenDomainTerms =
-      /\b(pedigree|livestock|animal|rabbit|goat|sheep|cattle|herd|litter|tattoo|eartag|ear_tag|sire|dam|buck|doe|barn)\b/i;
+      /\b(pedigree|livestock|animal|rabbit|goat|sheep|cattle|herd|litter|tattoo|eartag|ear_tag|sire|dam|buck|doe|workspace)\b/i;
 
     const featureDirs = getFeatureDirectories();
     expect(featureDirs).toEqual(

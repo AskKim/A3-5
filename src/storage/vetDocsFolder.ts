@@ -213,7 +213,7 @@ export function addCustomRestrictedWikiSource(input: {
 
   const cleanReason =
     sanitizeSingleLineText(input.reason ?? '', 220) ||
-    'Added to barn restricted wiki sources list.';
+    'Added to workspace restricted wiki sources list.';
 
   const slug =
     effectiveName
@@ -336,7 +336,7 @@ export function addCustomPreferredWikiSource(input: {
 
   const cleanDescription =
     sanitizeSingleLineText(input.description ?? '', 220) ||
-    'Added to barn preferred health wiki sources list.';
+    'Added to workspace preferred health wiki sources list.';
   const slug =
     effectiveName
       .toLowerCase()

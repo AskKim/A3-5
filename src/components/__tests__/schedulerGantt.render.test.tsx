@@ -5,7 +5,7 @@
  *
  * The Gantt scheduler had no mounted coverage at all: it is the only surface where a breeder drags
  * chores on a timeline, nudges due dates, applies smart escalations and reconciles a LAN outbox.
- * These tests mount the real component against the predefined sample barn so that grid, inspector,
+ * These tests mount the real component against the predefined sample workspace so that grid, inspector,
  * escalation banner and reconciliation drawer actually run.
  */
 

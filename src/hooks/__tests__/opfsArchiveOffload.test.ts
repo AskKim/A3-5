@@ -143,7 +143,7 @@ describe('offloadAnimalsToOpfsArchiveUnqueued', () => {
     expect(port.saveOpfsHerdArchive).not.toHaveBeenCalled();
   });
 
-  it('reports a quota failure from the archive write and leaves the barn intact', async () => {
+  it('reports a quota failure from the archive write and leaves the premises intact', async () => {
     const quotaErr = Object.assign(new Error('QuotaExceededError'), { name: 'QuotaExceededError' });
     const port = makePort({ saveOpfsHerdArchive: vi.fn(async () => Promise.reject(quotaErr)) });
     const { deps } = makeDeps({ storage: port });

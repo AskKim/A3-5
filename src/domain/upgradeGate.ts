@@ -136,7 +136,7 @@ export function evaluateUpgradeGate(params: {
       headline: 'App Updates Temporarily Paused',
       detail:
         remoteStatus.advisoryMessage ||
-        'Remote release status currently pauses app-shell upgrades. Your local barn database continues working normally.',
+        'Remote release status currently pauses app-shell upgrades. Your local workspace database continues working normally.',
     };
   }
 

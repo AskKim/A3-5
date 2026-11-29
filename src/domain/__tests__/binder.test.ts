@@ -11,7 +11,7 @@ import {
 import { makeAnimal, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from './testFixtures';
 
 describe('binder — printable human-readable species binders & automatic ZIP inclusion', () => {
-  it('enforces pure white #ffffff paper backgrounds even when Barn is in dark mode with custom Color Picker accents', () => {
+  it('enforces pure white #ffffff paper backgrounds even when Workspace is in dark mode with custom Color Picker accents', () => {
     const paletteColor = resolveBinderPalette('color', {
       lightPrimary: '#9E3D22',
       lightAccent: '#6E4B26',
@@ -62,12 +62,12 @@ describe('binder — printable human-readable species binders & automatic ZIP in
     expect(inkHtml).toContain('Ink Saver Monochrome');
   });
 
-  it('inherits unset species preferences (weight unit, generations, barn & breeder names) from global WorkspaceSettings', () => {
+  it('inherits unset species preferences (weight unit, generations, workspace & breeder names) from global WorkspaceSettings', () => {
     const rabbitProfile = makeSpeciesProfile('Rabbit');
     rabbitProfile.preferredUnit = undefined;
     const snap = makeEmptySnapshot({
       settings: makeSettings({
-        workspaceName: 'Cedar Ridge Barn',
+        workspaceName: 'Cedar Ridge Workspace',
         breederName: 'Breeder B.',
         preferredUnit: 'kg',
         defaultGenerations: 4,
@@ -81,16 +81,16 @@ describe('binder — printable human-readable species binders & automatic ZIP in
     expect(defaults.includeArchived).toBe(false);
 
     const html = generateSpeciesBinderHtml(snap, 'Rabbit', defaults);
-    expect(html).toContain('Cedar Ridge Barn');
+    expect(html).toContain('Cedar Ridge Workspace');
     expect(html).toContain('Breeder B.');
     expect(html).toContain('Kilograms (kg)');
-    expect(html).toContain('inherited from Barn Settings');
+    expect(html).toContain('inherited from Workspace Settings');
     expect(html).toContain('4.50 kg');
     expect(html).toContain('4 Generations (inherited default)');
     expect(html).toContain('Breeder Truthfulness Acknowledgment &amp; Herd Transfer Certification');
 
-    expect(buildBinderFileName('Cedar Ridge Barn', 'Rabbit', '2026-11-16')).toBe(
-      'cedar-ridge-barn-rabbit-binder-2026-11-16.htm'
+    expect(buildBinderFileName('Cedar Ridge Workspace', 'Rabbit', '2026-11-16')).toBe(
+      'cedar-ridge-workspace-rabbit-binder-2026-11-16.htm'
     );
   });
 

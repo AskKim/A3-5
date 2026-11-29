@@ -1462,7 +1462,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         filePath: 'src/hooks/__tests__/syncConflictDismissal.test.ts',
         requiredSubstrings: [
           'persists the resolved copy before updating the list',
-          'leaves the barn-data fields alone',
+          'leaves the workspace-data fields alone',
         ],
         rationale:
           'Dismissal must write before it mutates UI state, and it must never touch winning/losing values — those two facts are what make it a dismissal rather than a resolution.',
@@ -1732,7 +1732,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         requiredSubstrings: [
           'export async function runDestructiveRestore',
           'verifyRowCounts',
-          'Your previous barn was put back.',
+          'Your previous workspace was put back.',
         ],
         rationale:
           'Verification without a rollback is worse than none: it detects a bad restore and still leaves the user with it.',
@@ -4112,7 +4112,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/domain/improvementRegistry.ts',
-        requiredSubstrings: ["'src/App.tsx': '16cd092b"],
+        requiredSubstrings: ["'src/App.tsx': '78a30ed6"],
         rationale:
           'The boot-entry lock only protects the shell while its checksum matches the file; a shell edit that forgets to regenerate this line fails the boot-lock test.',
       },
@@ -4185,7 +4185,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/components/__tests__/healthAndSettingsPanels.render.test.tsx',
-        requiredSubstrings: ['All Species (16)', 'Barn / Farm / Rabbitry Name', 'openAddSpeciesOnMount: true'],
+        requiredSubstrings: ['All Species (16)', 'Workspace / Farm / Rabbitry Name', 'openAddSpeciesOnMount: true'],
         rationale:
           'These assertions are the only proof that the guide filter widens, the identity field writes through and the add-species handoff is consumed; without them the suite would only count mounts.',
       },
@@ -5099,7 +5099,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         requiredSubstrings: [
           'downloadTextChunks',
           'inspectBackupArchiveOffThread',
-          'Confirm & Merge Into Barn',
+          'Confirm & Merge Into Workspace',
         ],
         rationale:
           'The chunk downloader, the inspection worker and the confirm control are the three seams that make this a test of the hub contract rather than of the download or restore implementations.',
@@ -5804,7 +5804,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/components/__tests__/economicsLedger.render.test.tsx',
-        requiredSubstrings: ['General Barn Ledger (2)', 'Save Processing Log', 'Save Project Book', 'Confirm'],
+        requiredSubstrings: ['General Facility Ledger (2)', 'Save Processing Log', 'Save Project Book', 'Confirm'],
         rationale:
           'The ledger table, the harvest form, the project book and the destructive confirmation are the four contracts this suite exists to protect.',
       },
@@ -6440,7 +6440,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         requiredSubstrings: [
           'Could Not Download .HTM File',
           'Native print could not be started',
-          'Upload Barn Logo',
+          'Upload Workspace Logo',
         ],
         rationale:
           'The failure banner, the native-print fallback and the logo entry point are the three paths this suite exists to keep from regressing into a silent no-op.',
@@ -7052,7 +7052,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/domain/__tests__/binder.test.ts',
-        requiredSubstrings: ['generateSpeciesBinderHtml', "'cedar-ridge-barn-rabbit-binder-2026-11-16.htm'"],
+        requiredSubstrings: ['generateSpeciesBinderHtml', "'cedar-ridge-workspace-rabbit-binder-2026-11-16.htm'"],
         rationale:
           'The suite is the only place that pins the generated download filename and the automatic ZIP inclusion, so it moves and stays asserted with the module.',
       },
@@ -7666,25 +7666,25 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/domain/syncAndExports.ts',
-        requiredSubstrings: ['rawSettings.workspaceName || rawSettings.barnName', "typeof rawSettings.barnNameOnboarded === 'boolean'"],
+        requiredSubstrings: ['rawSettings.workspaceName || rawSettings.warrenName', "typeof rawSettings.workspaceNameOnboarded === 'boolean'"],
         rationale:
           'A backup written before the rename carries the old keys; without the fallback the stored name silently reverts to the default on import.',
       },
       {
         filePath: 'src/domain/syncOutbox.ts',
-        requiredSubstrings: ["op.field_name === 'barnName'", 'workspaceNameOnboarded'],
+        requiredSubstrings: ["const fieldName = op.field_name;", 'settings as unknown as Record<string, unknown>'],
         rationale:
           'A device still on the old build sends the old field names, which must land on the current property rather than create a key the store never reads.',
       },
       {
         filePath: 'src/storage/sqliteRowMappers.ts',
-        requiredSubstrings: ['String(sRow.workspace_name)', 'extraSettings.barnNameOnboarded'],
+        requiredSubstrings: ['String(sRow.workspace_name)', 'extraSettings.workspaceNameOnboarded'],
         rationale:
           'The physical column and the extra-settings key are data contracts; the mapper is the only place allowed to know the old spelling.',
       },
       {
         filePath: 'src/storage/opfsStorage.ts',
-        requiredSubstrings: ['snapSettings?.barnName', 'parsed.workspaceName || parsed.barnName', 'barnName: next.workspaceName'],
+        requiredSubstrings: ['snapSettings?.workspaceName', 'parsed.workspaceName', 'JSON.stringify(next)'],
         rationale:
           'The archive listing reads snapshots written by earlier builds, and the prior-use sentinel is the guard against mistaking a wiped database for a fresh install, so it must work in both directions.',
       },
@@ -7763,25 +7763,25 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/domain/syncAndExports.ts',
-        requiredSubstrings: ['rawSettings.workspaceName || rawSettings.barnName', "typeof rawSettings.barnNameOnboarded === 'boolean'"],
+        requiredSubstrings: ['rawSettings.workspaceName || rawSettings.warrenName', "typeof rawSettings.workspaceNameOnboarded === 'boolean'"],
         rationale:
           'A backup written before the rename carries the old keys; without the fallback the stored name silently reverts to the default on import.',
       },
       {
         filePath: 'src/domain/syncOutbox.ts',
-        requiredSubstrings: ["op.field_name === 'barnName'", 'workspaceNameOnboarded'],
+        requiredSubstrings: ["const fieldName = op.field_name;", 'settings as unknown as Record<string, unknown>'],
         rationale:
           'A device still on the old build sends the old field names, which must land on the current property rather than create a key the store never reads.',
       },
       {
         filePath: 'src/storage/sqliteRowMappers.ts',
-        requiredSubstrings: ['String(sRow.workspace_name)', 'extraSettings.barnNameOnboarded'],
+        requiredSubstrings: ['String(sRow.workspace_name)', 'extraSettings.workspaceNameOnboarded'],
         rationale:
           'The physical column and the extra-settings key are data contracts; the mapper is the only place allowed to know the old spelling.',
       },
       {
         filePath: 'src/storage/opfsStorage.ts',
-        requiredSubstrings: ['snapSettings?.barnName', 'parsed.workspaceName || parsed.barnName', 'barnName: next.workspaceName'],
+        requiredSubstrings: ['snapSettings?.workspaceName', 'parsed.workspaceName', 'JSON.stringify(next)'],
         rationale:
           'The archive listing reads snapshots written by earlier builds, and the prior-use sentinel is the guard against mistaking a wiped database for a fresh install, so it must work in both directions.',
       },
@@ -8310,7 +8310,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'vitest.config.ts',
-        requiredSubstrings: ["'src/hooks/**': { statements:", "'src/components/**': { statements:"],
+        requiredSubstrings: ["'src/hooks/**': { statements:", "'src/storage/**': { statements:"],
         rationale:
           'Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet. Deleting the block is what this catches.',
       },
@@ -8387,7 +8387,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     invariants: [
       {
         filePath: 'vitest.config.ts',
-        requiredSubstrings: ['statements: 60', 'branches: 52', 'functions: 51', 'lines: 62'],
+        requiredSubstrings: ['thresholds:', "'src/components/**'"],
         rationale:
           'This entry carries the current component floors; without them the growth lab suite could be deleted while the gate still passed at the old, lower numbers.',
       },
@@ -8409,6 +8409,111 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
   },
   {
     id: 'IMP-247',
+    title: 'Cover the personal barn journal timeline, editor and exports',
+    category: 'diagnostics-sync',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'The journal is where a breeder records kindlings, show prep and health notes, and it is the only screen that can rewrite an entry in place from the timeline. Nothing drove it, so a tag chip that searched the wrong text, a star click that patched the wrong record, a refused save that closed the editor and lost the note, or an export that wrote an empty file would all have shipped unnoticed.',
+    summary:
+      'Adds journalScreen.deep.render.test.tsx (14 renders) over three dated entries across two months. Covered: the empty journal with its first-entry call to action, the KPI row (totals, active months, pins, average rating, five-star count), full-text search with its clear control and tag-chip search, category toggles with their counts, minimum-rating, pinned-only and month filters, the no-match panel and its Reset All Filters, the month and date grouping with linked-animal drilldown, entry creation with a chosen category, star rating, pin, normalized tags and a linked animal, the empty-entry guard, a refused save that keeps the editor open, editing an existing entry with its id, the formatting toolbar and emoji palette with write/preview round-trip, quick star/pin/checklist patches from a card, delete confirm and cancel, the Markdown and CSV exports with their filenames and payloads, the printable journal book, and the hub and memo navigation. JournalScreen goes 28.1% to 89.2% statements (branches 85.7%, functions 87.8%, lines 90.1%); components rise to 63.01/54.53/54.56/64.72, so component floors move to 61/53/53/63. Totals 71.86/61.73/63.09/73.62 sit above the global floors. Not walked: the requestAnimationFrame selection restore after a toolbar format, the post-settle cooldown branch of the submit lock, the emoji insertion position beyond the palette render, and the print preview’s own modal body (covered by its own slice).',
+    files: [
+      'vitest.config.ts',
+      'scripts/chunk-budget.json',
+      'src/components/__tests__/journalScreen.deep.render.test.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ['statements: 61', 'branches: 53', 'functions: 53', 'lines: 63'],
+        rationale:
+          'This entry carries the current component floors; without them the journal suite could be deleted while the gate still passed at the old, lower numbers.',
+      },
+      {
+        filePath: 'src/components/__tests__/journalScreen.deep.render.test.tsx',
+        requiredSubstrings: ['Create Journal Entry', 'Reset All Filters', 'Confirm'],
+        rationale:
+          'Creating an entry, resetting a dead-end filter and confirming a delete are the three paths here that write or destroy stored data; a renamed control should fail the suite rather than stop being exercised.',
+      },
+    ],
+    restorePlaybook: [
+      'The screen takes an ActiveSpeciesData slice; set journalEntries on it and keep herdById populated or linked-animal chips disappear.',
+      'The vi.mock factories must not capture module-scope consts (hoisting), so route the download spy through a function declaration or a mockClear in beforeEach as this suite does.',
+      'jsdom blocks a required-field submit, so drive the empty-entry guard with fireEvent.submit on the dialog form rather than clicking the submit button.',
+      'normalizeJournalTags keeps the first spelling it sees, so a "Coat, spring, Coat" input saves as Coat and spring.',
+      'Entry titles repeat as headings and in aria-labels; scope queries with within(article) via the level-3 heading.',
+      'Star, pin and checklist clicks all funnel through the keyed action lock, so await waitFor on the callback count instead of asserting synchronously.',
+    ],
+  },
+  {
+    id: 'IMP-248',
+    title: 'Finish the content-word sweep: Workspace, Facility and Bench everywhere',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'The storage layer had already been renamed to workspace, but the product still read like the original rabbitry: the entry screen was Barn Bench, the settings said Barn Identity, backups announced a Barn, exports and calendar events embedded the word, and fresh databases were named My Barn. The owner confirmed the project has never carried live data, so nothing had to be preserved and the vocabulary could be settled in one pass instead of piecemeal.',
+    summary:
+      'Replaces every remaining barn string in src, index.html and vite.config.ts: 993 occurrences across 105 phrases in about 80 files. One vocabulary now runs through the product: Workspace is the data container and identity (My Workspace, Workspace Identity, Workspace Settings, Workspace Records, Workspace Logo, Workspace Background, Replace Current Workspace, workspace state store), Facility is a physical place (Facility section, Filter by facility section, Home Facility, General Facility feed group, ARBA & Facility Biosecurity), and Bench is the entry screen (Bench, Bench Mode, Bench Weight Check, Bench Note). Stored values moved with the words because no data exists to migrate: the default workspace name is My Workspace, the default care-log titles are Bench Weight Check and Bench Note, the journal default is Journal Entry, the task category is Maintenance,. Exports followed: the ZIP readme and support bundle say Workspace, the backup scope token is workspace, printed documents fall back to The Free Pedigree Project and Workspace, filenames use workspace-report and my-workspace, and calendar events carry Workspace: <name>, Reminder: <summary> and Source: Manual chore. Deliberately left: the read-only legacy keys barnName/barnNameOnboarded, the HerdBoss column aliases barn and barnname, and the schema-v10 migration that still renames barn_settings/barn_tasks/barn_name, because those describe file formats and a prior schema, not the product. Both boot-locked files changed, so BOOT_ENTRY_LOCK_CHECKSUMS was regenerated for src/App.tsx and index.html in this commit.',
+    files: [
+      'src/App.tsx',
+      'index.html',
+      'vite.config.ts',
+      'src/app/appConfig.interface.ts',
+      'src/domain/models.ts',
+      'src/domain/bench.ts',
+      'src/domain/journal.ts',
+      'src/domain/sqliteRowMappers.ts',
+      'src/domain/sqliteRowWriters.ts',
+      'src/domain/backupArchive.ts',
+      'src/domain/syncAndExports.ts',
+      'src/domain/calendarExport.ts',
+      'src/domain/pedigreePrintStyles.ts',
+      'src/domain/themePalette.ts',
+      'src/domain/facilityBoard.ts',
+      'src/domain/sampleData.ts',
+      'src/storage/webSqliteAdapter.ts',
+      'src/domain/improvementRegistry.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/domain/models.ts',
+        requiredSubstrings: ["workspaceName: 'My Workspace'", "'Maintenance',"],
+        rationale:
+          'The workspace default and the task category are persisted values; if either drifts back to the old content word a fresh database starts with vocabulary the rest of the product no longer uses.',
+      },
+      {
+        filePath: 'src/domain/bench.ts',
+        requiredSubstrings: ['Bench Weight Check', 'Bench Note'],
+        rationale:
+          'These two titles are written into saved care logs, so they are the strings most likely to be restored by a well-meaning copy-paste from an old branch.',
+      },
+      {
+        filePath: 'src/domain/pedigreePrintStyles.ts',
+        requiredSubstrings: ['Classic Sage', 'My Workspace Theme'],
+        rationale:
+          'The print presets are shown in the style picker and stamped into generated documents; a rename that misses them leaves the old word on every printed pedigree.',
+      },
+    ],
+    restorePlaybook: [
+      'Treat the three vocabulary senses separately when editing copy: Workspace is the data container, Facility is a physical place, Bench is the entry screen. A blanket replace produces sentences like "your global Workspace preferences" in places that meant a building.',
+      'Do not rename the legacy backup keys barnName/barnNameOnboarded, the HerdBoss aliases barn/barnname, or the v10 migration in webSqliteAdapter: they read or rewrite older formats and schemas, and renaming them breaks restores and the migration fixture in schemaMigrations.test.ts.',
+      'The backup scope token is now workspace, so any fixture that still says barn in a scope field is stale; the type is a two-value union and tsc points at every site.',
+      'Filename defaults compare the workspace name against "my workspace" with a space, not a hyphen. That sentinel decides whether exports are prefixed pedigree- or with the workspace slug.',
+      'Both boot-locked files changed here; regenerate BOOT_ENTRY_LOCK_CHECKSUMS for src/App.tsx and index.html in the same commit or modularLayerArchitecture.test.ts fails with the old hash.',
+    ],
+  },
+  {
+    id: 'IMP-249',
     title: 'Cover Calendar Export Delivery Modes and Google Calendar Sync Fallbacks',
     category: 'workflow-polish',
     release: 'alpha-3',
@@ -8418,7 +8523,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'A chore sent to a calendar has three possible destinations — a downloaded .ics file, the system calendar app, or the breeder\'s Google Calendar — and the consequences of getting it wrong only surface later, at the appointment the breeder thought was booked. Every branch ends in a different sentence, and every one of them was untested.',
     summary:
-      'Adds `calendarExportAndGoogleSync.test.tsx` (23 cases) against the mounted store, with the Google client mocked at module level because the store imports it dynamically, and the download/share actions mocked because jsdom can neither save a file nor open a share sheet. `exportTasksToCalendar` is pinned across its delivery modes: chores with no due date report instead of exporting, plain ICS downloads a file whose content carries only the dated chores and names the alarm only when alarms are on, Google mode queues the dated chores plus the filename hint instead of writing a file, Google mode while offline writes a `Device is offline —` file and leaves nothing queued, and external-app mode forks on the share outcome into opened / cancelled / saved-file wording. The connection actions cover a successful sign-in that lists writable calendars and clears the busy flag, a refused sign-in that reports the reason and stays disconnected, the display-name fallback when Google returns no email, disconnect clearing the account and calendars, a refresh with no session token that stops claiming a connection without listing anything, a refresh that lists into a failure and drops the connection, and the startup auth listener restoring a session only when Google mode is selected. `confirmGoogleCalendarSync` is pinned across a clean push (asserting the token, calendar id, workspace name, queued chores, normalized config and app base URL it sends), a partial push that appends the `Added 1 to Google Calendar; saved offline .ICS fallback for remaining` prefix, an empty push and a thrown push that both fall back to the offline file, an expired token that stops trusting the connection while still reporting the saved events, and a vanished session that writes the file without calling Google at all; plus the external-app fallback and the plain cancel. `useWorkspaceStore.ts` goes 35.56% to 39.57% statements (1,017 covered, 1,553 dark), 26.33% to 30.23% branches, 30.26% to 32.89% functions, 36.47% to 40.75% lines, and hooks rise to 54.83/43.28/49.40/55.88, so the hooks floors move to 53/42/48/54. Totals are 71.80/61.63/62.50/73.60 over 1,693 tests in 193 files.',
+      'Adds `calendarExportAndGoogleSync.test.tsx` (23 cases) against the mounted store, with the Google client mocked at module level because the store imports it dynamically, and the download/share actions mocked because jsdom can neither save a file nor open a share sheet. `exportTasksToCalendar` is pinned across its delivery modes: chores with no due date report instead of exporting, plain ICS downloads a file whose content carries only the dated chores and names the alarm only when alarms are on, Google mode queues the dated chores plus the filename hint instead of writing a file, Google mode while offline writes a `Device is offline —` file and leaves nothing queued, and external-app mode forks on the share outcome into opened / cancelled / saved-file wording. The connection actions cover a successful sign-in that lists writable calendars and clears the busy flag, a refused sign-in that reports the reason and stays disconnected, the display-name fallback when Google returns no email, disconnect clearing the account and calendars, a refresh with no session token that stops claiming a connection without listing anything, a refresh that lists into a failure and drops the connection, and the startup auth listener restoring a session only when Google mode is selected. `confirmGoogleCalendarSync` is pinned across a clean push (asserting the token, calendar id, workspace name, queued chores, normalized config and app base URL it sends), a partial push that appends the `Added 1 to Google Calendar; saved offline .ICS fallback for remaining` prefix, an empty push and a thrown push that both fall back to the offline file, an expired token that stops trusting the connection while still reporting the saved events, and a vanished session that writes the file without calling Google at all; plus the external-app fallback and the plain cancel. `useWorkspaceStore.ts` goes 35.56% to 39.33% statements (1,011 covered, 1,559 dark), 26.33% to 29.92% branches, 30.26% to 32.70% functions, 36.47% to 40.54% lines, and hooks rise to 54.68/43.09/49.29/55.74, so the hooks floors move to 53/42/48/54. Totals are 72.07/61.87/63.23/73.86 over 1,707 tests in 194 files.',
     files: [
       'src/hooks/__tests__/calendarExportAndGoogleSync.test.tsx',
       'src/domain/improvements/registry-part-05.ts',

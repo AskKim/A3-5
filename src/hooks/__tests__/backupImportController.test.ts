@@ -76,7 +76,7 @@ describe('installImportedSnapshot', () => {
     expect(replaced[0].settings.workspaceName).toBe(incoming.settings.workspaceName);
   });
 
-  it('skips the safety snapshot when the live barn is empty', async () => {
+  it('skips the safety snapshot when the live workspace is empty', async () => {
     const { ports, calls } = makePorts({}, snapshotWith([]));
 
     await installImportedSnapshot(ports, {
@@ -89,7 +89,7 @@ describe('installImportedSnapshot', () => {
     expect(calls).toContain('replace:1');
   });
 
-  it('merges into the live barn without taking a safety snapshot or resetting sync state', async () => {
+  it('merges into the live workspace without taking a safety snapshot or resetting sync state', async () => {
     const { ports, calls } = makePorts();
 
     const result = await installImportedSnapshot(ports, {

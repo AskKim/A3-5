@@ -111,7 +111,7 @@ const APP_FEATURE_DOCS = [
     title: '100% Local Offline Storage & External Backups',
     icon: Database,
     points: [
-      'Your entire barn database runs locally on your device using SQLite/IndexedDB (plus optional OPFS Vault snapshots on supported browsers)—no account, cloud lock-in, or internet connection required.',
+      'Your entire workspace database runs locally on your device using SQLite/IndexedDB (plus optional OPFS Vault snapshots on supported browsers)—no account, cloud lock-in, or internet connection required.',
       'External Backup Rule: Browser cache clears or uninstalls can erase local app storage. Export a Timestamped JSON Backup, SQLite binary, or .ZIP photo archive regularly via the Import / Export Hub.',
       'Settings surfaces any overdue or missing external backup warning right at the top so you never miss a safety checkpoint.',
     ],
@@ -121,7 +121,7 @@ const APP_FEATURE_DOCS = [
     title: 'Herd Registry, Cages & Health / Medication Logs',
     icon: ListFilter,
     points: [
-      'Each species keeps its own isolated Herd Registry, Breeding Lab, and Tasks while sharing your global Barn preferences.',
+      'Each species keeps its own isolated Herd Registry, Breeding Lab, and Tasks while sharing your global Workspace preferences.',
       'Record weights, tattoos/tags/microchips, registration numbers, Grand Champion legs, show placements, and veterinary treatments with automatic meat/dairy withdrawal-clear date alerts.',
       'Archived, Sold, Retired, and Deceased animals stay preserved for complete multi-generation pedigrees without cluttering your active roster.',
     ],
@@ -156,13 +156,13 @@ const APP_FEATURE_DOCS = [
   },
   {
     id: 'ledgers',
-    title: 'Barn Bench, Feed, Economics, CRM, Journal & Judge Modules',
+    title: 'Bench, Feed, Economics, CRM, Journal & Judge Modules',
     icon: Layers,
     points: [
-      'Barn Bench: Fast row-by-row entry for weights, body condition scores, nail trims, and cage moves.',
+      'Bench: Fast row-by-row entry for weights, body condition scores, nail trims, and cage moves.',
       'Feed & Lot Ledger: Purchase tracking, lot numbers, feed-tag photo capture, and automated biosecurity retention.',
       'Economics, Mileage & 4-H Ledger: Expenses, receipts, meat/pelt harvest yields, IRS-deductible farm/show mileage logs, and youth project books.',
-      'Client CRM, Personal Journal & Judge Notebook: Ranked buyer waitlists & deposit agreements, searchable color-coded barn journal entries, and an opt-in show judge schedule & contract tool.',
+      'Client CRM, Personal Journal & Judge Notebook: Ranked buyer waitlists & deposit agreements, searchable color-coded journal entries, and an opt-in show judge schedule & contract tool.',
     ],
   },
   {
@@ -202,7 +202,7 @@ export function HelpDocumentationModal({
     const combined: Array<{
       key: string;
       profile: Omit<SpeciesProfile, 'createdAt' | 'updatedAt'>;
-      isConfiguredInBarn: boolean;
+      isConfiguredInWorkspace: boolean;
     }> = [];
     const seen = new Set<string>();
 
@@ -210,7 +210,7 @@ export function HelpDocumentationModal({
       const key = sp.name.trim().toLowerCase();
       if (!seen.has(key)) {
         seen.add(key);
-        combined.push({ key, profile: sp, isConfiguredInBarn: true });
+        combined.push({ key, profile: sp, isConfiguredInWorkspace: true });
       }
     }
 
@@ -221,7 +221,7 @@ export function HelpDocumentationModal({
         combined.push({
           key,
           profile: preset,
-          isConfiguredInBarn: activeNames.has(key),
+          isConfiguredInWorkspace: activeNames.has(key),
         });
       }
     }
@@ -272,7 +272,7 @@ export function HelpDocumentationModal({
               </h2>
             </div>
             <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
-              Offline reference for everyday barn workflows, backups, printing, and per-species breeding schedules.
+              Offline reference for everyday workspace workflows, backups, printing, and per-species breeding schedules.
             </p>
           </div>
           <button
@@ -390,7 +390,7 @@ export function HelpDocumentationModal({
               </div>
 
               <div className="space-y-2">
-                {orderedSpeciesEntries.map(({ key, profile, isConfiguredInBarn }) => {
+                {orderedSpeciesEntries.map(({ key, profile, isConfiguredInWorkspace }) => {
                   const isOpen = expandedSpeciesKeys.has(key);
                   const isCurrent = Boolean(
                     activeSpeciesName && isSameSpecies(activeSpeciesName, profile.name)
@@ -426,9 +426,9 @@ export function HelpDocumentationModal({
                               Active Tab
                             </span>
                           )}
-                          {!isCurrent && isConfiguredInBarn && (
+                          {!isCurrent && isConfiguredInWorkspace && (
                             <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[var(--workspace-muted)]">
-                              In Your Barn
+                              In Your Workspace
                             </span>
                           )}
                         </div>

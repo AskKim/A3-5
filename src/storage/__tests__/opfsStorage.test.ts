@@ -266,7 +266,7 @@ describe('opfsStorage Backup Vault retention, monthly scheduling & recovery dump
     const snap = buildFullPredefinedSampleSnapshot();
 
     const meta = await dumpRawRecordsToOpfsRecoveryBackup({
-      sourceDbName: 'pedigree-barn-db',
+      sourceDbName: 'pedigree-workspace-db',
       reason: 'Simulated VersionError rescue',
       salvagedSnapshot: snap,
     });
@@ -316,7 +316,7 @@ describe('opfsStorage Archived Herds, Wiped-Storage Detection & Export Canary', 
     snap.animals.push({
       ...snap.animals[0],
       id: 'user-custom-animal-1',
-      name: 'Barn Champion',
+      name: 'Workspace Champion',
       tattoo: 'BC1',
     });
     markPriorUseSentinelFromSnapshot(snap);

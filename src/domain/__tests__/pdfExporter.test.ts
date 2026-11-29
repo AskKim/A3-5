@@ -10,9 +10,9 @@ import {
 } from '../models';
 import { buildBlankPedigreePdfBytes, buildPedigreePdfBytes } from '../pdfExporter';
 import {
-  exportBarnBackupJson,
+  exportWorkspaceBackupJson,
   generateEvansPedigreeHtml,
-  parseBarnBackupJson,
+  parseWorkspaceBackupJson,
 } from '../syncAndExports';
 import { makeAnimal, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from './testFixtures';
 
@@ -205,14 +205,14 @@ describe('ARBA lbs.oz dot notation, pedigree orientation/logo, and offline PDF e
     const snap = makeEmptySnapshot({
       settings: makeSettings({ breederLogoDataUrl: logoUrl }),
     });
-    const json = exportBarnBackupJson(snap);
-    const parsed = parseBarnBackupJson(json, makeSettings());
+    const json = exportWorkspaceBackupJson(snap);
+    const parsed = parseWorkspaceBackupJson(json, makeSettings());
     expect(parsed.settings.breederLogoDataUrl).toBe(logoUrl);
 
     // Rejects unsafe SVG data URLs during backup parse
     const tampered = JSON.parse(json);
     tampered.settings.breederLogoDataUrl = 'data:image/svg+xml,<svg onload=alert(1)/>';
-    const parsedTampered = parseBarnBackupJson(JSON.stringify(tampered), makeSettings());
+    const parsedTampered = parseWorkspaceBackupJson(JSON.stringify(tampered), makeSettings());
     expect(parsedTampered.settings.breederLogoDataUrl).toBeUndefined();
   });
 
@@ -298,7 +298,7 @@ describe('ARBA lbs.oz dot notation, pedigree orientation/logo, and offline PDF e
     const settings = makeSettings({
       workspaceName: 'Meadowbrook Rabbitry',
       breederName: 'Kim Breeder',
-      breederAddress: '100 Barn Ln',
+      breederAddress: '100 Workspace Ln',
       breederLocation: 'Boise, ID',
       breederZip: '83702',
     });
@@ -318,7 +318,7 @@ describe('ARBA lbs.oz dot notation, pedigree orientation/logo, and offline PDF e
     expect(textWithHeader.trimEnd().endsWith('%%EOF')).toBe(true);
     expect(textWithHeader).toContain('Meadowbrook Rabbitry');
     expect(textWithHeader).toContain('5th Gen');
-    expect(textWithHeader).toContain('100 Barn Ln');
+    expect(textWithHeader).toContain('100 Workspace Ln');
 
     const pdfWithoutHeader = buildBlankPedigreePdfBytes({
       settings,

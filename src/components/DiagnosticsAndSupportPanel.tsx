@@ -12,7 +12,7 @@
  * - Live JS Heap memory usage, storage quota, and error/memory-warning counters
  * - Filterable in-app log inspector (All, Errors & Crashes, Memory)
  * - 1-click export of Error Logs Only (.TXT / .JSON) or Full Support Bundle (.ZIP with
- *   diagnostics + optional copy of barn data and photos)
+ *   diagnostics + optional copy of workspace data and photos)
  * - Mobile native Share Sheet OR Download + pre-filled mailto compose to support
  */
 
@@ -411,7 +411,7 @@ export function DiagnosticsAndSupportPanel({
           operationLabel: hasEmbeddedPhotos
             ? 'Support Bundle + Photos (.ZIP)'
             : includeDataInBundle
-              ? 'Support Bundle + Barn Data (.ZIP)'
+              ? 'Support Bundle + Workspace Data (.ZIP)'
               : 'Support Bundle Logs (.ZIP)',
           estimatedRequiredBytes: estimatedBundleBytes,
           requiresOpfsPreferred: true,
@@ -806,7 +806,7 @@ export function DiagnosticsAndSupportPanel({
               className="w-4 h-4 accent-[var(--workspace-sage)]"
             />
             <span>
-              Include a copy of my barn data ({snapshot.animals.length} animals) so crashes can be
+              Include a copy of my-workspace data ({snapshot.animals.length} animals) so crashes can be
               reproduced
             </span>
           </label>
