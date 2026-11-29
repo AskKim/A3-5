@@ -66,6 +66,7 @@ import {
 } from './opfsStorage';
 import { purgeOpfsTmp } from './opfsTempStream';
 import { stripPhotoDataUrlsFromSnapshot } from './photoHydration';
+import { hasStorageOperation } from '@engine/storage/storageAdapter.interface';
 import type { IStorageAdapter } from '@engine/storage';
 import { SnapshotLoadOptions, StorageAdapter } from './storageAdapter';
 import {
@@ -936,8 +937,8 @@ export class WebSqliteAdapter implements StorageAdapter {
           );
           await this.backingStore.setItem(IDB_WRITE_EPOCH_KEY, JSON.stringify(epochMeta));
         }
-        if (this.backingStore.flush) {
-          await this.backingStore.flush();
+        if (hasStorageOperation(this.backingStore, 'flush')) {
+          await this.backingStore.flush?.();
         }
       } else if (this.db) {
         const bytes = this.db.export();

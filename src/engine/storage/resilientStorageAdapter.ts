@@ -19,7 +19,7 @@ import {
 } from './browserStorageAdapters';
 import { NativeBridgeStorageAdapter } from './nativeBridgeStorageAdapter';
 import { SqliteWasmStorageAdapter } from './sqliteWasmStorageAdapter';
-import type { IStorageAdapter } from './storageAdapter.interface';
+import { hasStorageOperation, type IStorageAdapter } from './storageAdapter.interface';
 
 export interface StorageResolutionOptions {
   namespace?: string;
@@ -250,8 +250,8 @@ export async function restorePortableStorageBundle(
     restoredCount += 1;
   }
 
-  if (adapter.flush) {
-    await adapter.flush();
+  if (hasStorageOperation(adapter, 'flush')) {
+    await adapter.flush?.();
   }
 
   return { restoredCount };

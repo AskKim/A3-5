@@ -12,32 +12,16 @@
  * code paths can never drift. Zero domain terms, zero DOM dependencies.
  */
 
-import { sanitizeCsvFormulaCell, sanitizePlainText } from '../primitives/sanitization';
-
-/** UTF-8 Byte Order Mark so spreadsheet apps decode UTF-8 characters properly. */
-export const CSV_UTF8_BOM = '\uFEFF';
-
-/** Default per-cell character cap preserved from the Alpha 2 CSV exporter. */
-export const DEFAULT_CSV_CELL_MAX_LENGTH = 20_000;
-
 /**
- * Escapes a single CSV cell per RFC 4180 with formula-injection and control-character protection,
- * keeping at most `maxLength` characters of the raw value.
+ * CSV cell escaping lives in `./csvCells` so boot-reachable importers do not pull this module's
+ * downstream sanitization graph (and its `fflate` import) into the boot closure.
  */
-export function escapeCsvCellWithLimit(value: unknown, maxLength: number): string {
-  const safe = sanitizeCsvFormulaCell(sanitizePlainText(String(value ?? ''), maxLength));
-  if (safe.includes(',') || safe.includes('"') || safe.includes('\n') || safe.includes('\r')) {
-    return `"${safe.replace(/"/g, '""')}"`;
-  }
-  return safe;
-}
-
-/**
- * Single-argument escaper using the default cap; safe to pass directly to `Array.prototype.map`.
- */
-export function escapeCsvCell(value: unknown): string {
-  return escapeCsvCellWithLimit(value, DEFAULT_CSV_CELL_MAX_LENGTH);
-}
+export {
+  CSV_UTF8_BOM,
+  DEFAULT_CSV_CELL_MAX_LENGTH,
+  escapeCsvCell,
+  escapeCsvCellWithLimit,
+} from './csvCells';
 
 /** Escapes RFC 5545 text values (backslashes, newlines, semicolons, commas). */
 export function escapeIcsText(value: string): string {
