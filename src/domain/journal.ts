@@ -25,6 +25,7 @@ import {
   JournalStarRating,
   normalizeJournalColorCategory,
   normalizeJournalStarRating,
+  normalizeRecordStamps,
   nowIsoUtc,
   todayDateIso,
 } from './models';
@@ -149,11 +150,7 @@ export function normalizeJournalEntry(raw: unknown): JournalEntry | null {
     tags: normalizeJournalTags(obj.tags),
     pinned: Boolean(obj.pinned),
     ...(linkedAnimalIds && linkedAnimalIds.length > 0 ? { linkedAnimalIds } : {}),
-    ...(typeof obj._rev === 'number' && Number.isFinite(obj._rev) && obj._rev >= 0
-      ? { _rev: Math.floor(obj._rev) }
-      : {}),
-    createdAt: typeof obj.createdAt === 'string' && obj.createdAt ? obj.createdAt : ts,
-    updatedAt: typeof obj.updatedAt === 'string' && obj.updatedAt ? obj.updatedAt : ts,
+    ...normalizeRecordStamps(obj, ts),
   };
 }
 
