@@ -59,6 +59,21 @@ function partEntryNumbers(): number[] {
   return numbers;
 }
 
+/**
+ * Ids another chat has already claimed (`claims/IMP-NNN.json`) but not yet written an entry for.
+ * They are treated as used so allocation and `--fix-ids` never hand a reserved number to a second
+ * module; a claim outlives a merge, which is the point of reserving before writing.
+ */
+function claimedNumbers(): number[] {
+  const dir = path.join(IMPROVEMENTS_DIR, 'claims');
+  if (!fs.existsSync(dir)) return [];
+  return fs
+    .readdirSync(dir)
+    .map((file) => /^IMP-(\d{3,})\.json$/.exec(file)?.[1])
+    .filter((value): value is string => Boolean(value))
+    .map(Number);
+}
+
 function entryFileNames(): string[] {
   if (!fs.existsSync(ENTRIES_DIR)) return [];
   return fs
@@ -150,10 +165,12 @@ function renderReadme(entries: EntryModule[]): string {
     'npm run verify:entries  # fail on drift, a duplicate id or an id a frozen part holds',
     '```',
     '',
-    'Add `imp-<NNN>.ts` exporting `IMP_<NNN>: ImprovementEntry`, take the next free id above the highest',
-    'id in the frozen parts beside this folder, then run `npm run regen:entries`. A duplicate id is',
-    'refused by `npm run verify:entries` and fixed by `npx tsx scripts/registry-entries.ts --fix-ids`,',
-    'which renumbers the module and renames it — the rebase step that used to be manual.',
+    'Reserve the number first with `npm run improvements:id -- claim`, which writes a claim under',
+    '`../claims/`; push that claim to `main`, then add `imp-<NNN>.ts` exporting',
+    '`IMP_<NNN>: ImprovementEntry` and run `npm run regen:entries`. A duplicate id is refused by',
+    '`npm run verify:entries` and fixed by `npx tsx scripts/registry-entries.ts --fix-ids`, which',
+    'renumbers the module and renames it — the rebase step that used to be manual — while never',
+    'taking a number a live claim holds.',
     '',
     '| File | Entry |',
     '| --- | --- |',
@@ -173,7 +190,11 @@ function writeIfChanged(file: string, next: string): void {
 function fixIds(entries: EntryModule[]): EntryModule[] {
   const partNumbers = partEntryNumbers();
   const highestPartId = partNumbers.length > 0 ? Math.max(...partNumbers) : 0;
-  const used = new Set<number>([...partNumbers, ...entries.map((entry) => entry.number)]);
+  const used = new Set<number>([
+    ...partNumbers,
+    ...claimedNumbers(),
+    ...entries.map((entry) => entry.number),
+  ]);
   let next = Math.max(...used) + 1;
   const keep = new Set<number>();
   const renamed: EntryModule[] = [];

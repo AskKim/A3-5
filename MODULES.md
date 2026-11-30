@@ -5,17 +5,17 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 342
-- **Reusable Framework (non-content-specific):** 66 (19.3%)
+- **Total Non-Test Source Modules:** 346
+- **Reusable Framework (non-content-specific):** 66 (19.1%)
   - Engine Foundation (`src/engine/`): 34
   - Non-Content Features (`src/features/`): 20
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 276 (80.7%)
-  - Domain Engines (`src/domain/`): 102
+- **Content-Specific Modules:** 280 (80.9%)
+  - Domain Engines (`src/domain/`): 104
   - App Composition & Configs (`src/app/`): 32
   - Storage Adapters & Workers (`src/storage/`): 30
   - Native Bridge (`src/native/`): 1
-  - State Store Hook (`src/hooks/`): 48
+  - State Store Hook (`src/hooks/`): 50
   - UI Screens & Modals (`src/components/`): 59
   - Root Entry & Styles (`src/`): 4
 
@@ -117,9 +117,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (276)
+## 2. Content-Specific Modules (280)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (102)
+### Domain Engines & Compatibility Facades (`src/domain/`) (104)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -176,6 +176,8 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/improvements/entries/imp-318.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-319.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-320.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/improvements/entries/imp-321.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/improvements/entries/imp-322.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/index.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/rationales.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/registry-part-01.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -304,7 +306,7 @@ npx tsx scripts/list-modules.ts --check
 | --- | --- |
 | `src/native/pedigreeBridge.ts` | Content-specific native Android/iOS WebView container bridge (`pedigreeNative`), consumed via `@engine/bridge` contracts. |
 
-### Content-Specific State Controller Hook (`src/hooks/`) (48)
+### Content-Specific State Controller Hook (`src/hooks/`) (50)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -333,6 +335,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/useCollectionActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useDiagnosticsMaintenance.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useEntityAdapters.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/useIdleMaintenance.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useOpfsArchiveOffload.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useOpfsVaultActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/usePedigreeLookup.ts` | Content-specific application state hook. |
@@ -342,6 +345,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/useRollingBackupActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useSettingsActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useShowAndFeedActions.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/useSnapshotReload.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useSpeciesBackupAndMigration.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useSpeciesDataActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useSpeciesOrdering.ts` | Content-specific application state hook. |
