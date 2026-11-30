@@ -10668,7 +10668,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           '"largestChunkKiB": 373',
           '"precacheKiB": 6449',
           '"maxKiB": 1216',
-          '"dataChunkKiB": 848',
+          '"dataChunkKiB": 850',
         ],
       },
     ],
@@ -10676,6 +10676,59 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'The empty-export guard compares the serialized animal count with the live snapshot; dropping it ships a blank database over a full herd when a save is still in flight.',
       'A SQLite import replaces the workspace, so the safety rolling backup must be written before the adapter is asked to accept the bytes; a platform import is a merge and relies on the conflict resolver instead.',
       '`exportSqliteBytes` waits for the write queue first — that wait is the reason the empty-export guard rarely fires in practice, not an alternative to it.',
+    ],
+  },
+  {
+    id: 'IMP-294',
+    title: 'The Verify Sweep Runs the Suite Once, Locally and in CI',
+    category: 'ci-tooling',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      '`npm run verify` ran the whole vitest suite as `npm test` and then again inside `verify:coverage`, and `ci.yml` repeated the same pair, so every sweep spent roughly half its time executing the same files twice to produce one coverage number.',
+    summary:
+      '`verify:coverage` is `vitest run --coverage` — the same files under the same config, instrumented, with the per-area floors attached — so the bare pass bought nothing but time. `npm run verify` now runs `lint`, the invariant gates and then `verify:coverage` once, and `ci.yml` runs the coverage step alone instead of `npm test` followed by `verify:coverage`. The merge-blocking property is unchanged, because the coverage run is the test run: a failing test still fails the job. IMP-008 is re-pinned from the literal `npm test` token to `npm run verify:coverage`, with its restore playbook and rationale updated, and this entry forbids the duplicate from returning in either file.',
+    files: [
+      '.github/workflows/ci.yml',
+      'package.json',
+      'AGENTS.md',
+      'src/domain/improvements/registry-part-01.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'src/domain/improvements/rationales.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'package.json',
+        requiredSubstrings: ['npm run lint && npm run verify:improvements', 'npm run verify:coverage'],
+        forbiddenSubstrings: ['npm run lint && npm test &&'],
+      },
+      {
+        filePath: '.github/workflows/ci.yml',
+        requiredSubstrings: ['npm run verify:coverage', 'npm run verify:improvements'],
+        forbiddenSubstrings: ['run: npm test'],
+      },
+      {
+        filePath: 'AGENTS.md',
+        requiredSubstrings: ['folded into the coverage step so it runs once'],
+      },
+      {
+        filePath: 'scripts/chunk-budget.json',
+        requiredSubstrings: [
+          '"chunkCount"',
+          '"staticEdges"',
+          '"largestChunkKiB"',
+          '"precacheKiB"',
+          '"maxKiB"',
+          '"dataChunkKiB"',
+        ],
+      },
+    ],
+    restorePlaybook: [
+      'Keep one test execution per sweep. A plain suite run is `verify:coverage`; do not reintroduce a bare `npm test` beside it in either the `verify` chain or `ci.yml`.',
+      'A new gate belongs in the `verify` chain and as its own `ci.yml` step, but never as a second full suite run — the coverage gate already executes every test file.',
     ],
   },
 ];

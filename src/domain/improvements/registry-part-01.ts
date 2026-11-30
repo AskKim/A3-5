@@ -311,7 +311,7 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
       },
       {
         filePath: '.github/workflows/ci.yml',
-        requiredSubstrings: ['npm test', 'npm run verify:improvements', 'npm run lint', 'npm run build'],
+        requiredSubstrings: ['npm run verify:coverage', 'npm run verify:improvements', 'npm run lint', 'npm run build'],
       },
       {
         filePath: 'package.json',
@@ -330,7 +330,7 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
       "Keep `const basePath = '/'`, `hmr: false`, and `watch: null` hardcoded in `vite.config.ts` without reading `process.env.VITE_BASE_PATH` or `process.env.DISABLE_HMR`.",
       'Keep relative `id`, `scope`, and `start_url` (`./`) in `VitePWA` manifest and keep `.github/workflows/deploy-pages.yml` strictly on Bun passing `--base=...` via CLI.',
       'Do not add `VITE_BASE_PATH` or `DISABLE_HMR` to `.env.example`.',
-      'Ensure `package.json` defines `"test"` and `"verify:improvements"`, and `.github/workflows/ci.yml` executes both.',
+      'Ensure `package.json` defines `"test"` and `"verify:improvements"`, and `.github/workflows/ci.yml` runs `npm run verify:coverage` (the whole suite inside the coverage gate) beside `verify:improvements`.',
     ],
   },
   {

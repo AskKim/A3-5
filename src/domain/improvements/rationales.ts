@@ -72,7 +72,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-008#.env.example#1':
     'Omitting `VITE_BASE_PATH` and `DISABLE_HMR` from `.env.example` prevents AI Studio from prompting for unconfigured env vars.',
   'IMP-008#.github/workflows/ci.yml#1':
-    'CI must block merges if tests, improvement invariants, TypeScript, or builds break.',
+    'CI must block merges if tests, improvement invariants, TypeScript, or builds break — the coverage gate runs the whole suite once, so that is the test step.',
   'IMP-008#package.json#1':
     'Standard npm scripts power local & CI verification.',
   'IMP-008#.github/workflows/deploy-pages.yml#1':
@@ -1083,6 +1083,14 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The conflict resolver is cold code; the platform import keeps importing it lazily from the slice it lives in.',
   'IMP-126#src/hooks/workspaceStore/useBackupFileTransfers.ts#1':
     'A SQLite or platform import replaces the dataset wholesale, so the selector cache must be flushed on this path before the new snapshot renders.',
+  'IMP-294#package.json#1':
+    'One test execution per sweep: the coverage gate already runs every test file, so the `verify` chain must not call the bare `test` script again.',
+  'IMP-294#.github/workflows/ci.yml#1':
+    'CI still has to run the suite and block a merge on a failing test; the coverage step does both in one execution.',
+  'IMP-294#AGENTS.md#1':
+    'The documented shortcut has to describe what the sweep actually runs, or the next reader reintroduces the second run.',
+  'IMP-294#scripts/chunk-budget.json#1':
+    'Every registry entry grows the data chunk, so the ceiling is re-measured here whenever an entry lands.',
 };
 
 
