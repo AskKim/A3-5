@@ -66,7 +66,7 @@ import {
   getGeneticsSpecForSpecies,
   inferHiddenAlleles,
 } from '../domain/geneticsEngine';
-import { isAppRouteEnabled } from '@app/appConfig';
+import { isAppRouteEnabled } from '@app/ModuleHider';
 import { OptimizedImagePayload } from '../domain/imageOptimizationSpec';
 import {
   addDaysIso,

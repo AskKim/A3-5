@@ -362,7 +362,8 @@ export type WorkspaceRoute =
   | 'settings'
   | 'development'
   | 'prompts'
-  | 'suggestions';
+  | 'suggestions'
+  | 'admin';
 
 export type { BreedingTaskCheckoffAction } from './workspaceStore/useBreeding';
 export type { SpeciesProfileAdapter } from './workspaceStore/useSpeciesProfileActions';
@@ -411,6 +412,7 @@ const NON_SPECIES_ROUTES = new Set<WorkspaceRoute>([
   'development',
   'prompts',
   'suggestions',
+  'admin',
 ]);
 
 export interface UseWorkspaceStoreOptions {

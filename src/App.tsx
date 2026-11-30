@@ -42,7 +42,7 @@ import {
   X,
 } from 'lucide-react';
 import { ComponentProps, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { isAppRouteEnabled } from '@app/appConfig';
+import { isAppRouteEnabled } from '@app/ModuleHider';
 import { getDefaultPedigreeBridge } from '@app/pedigreeAppWiring';
 import { PlatformBridgeProvider } from '@app/PlatformBridgeContext';
 import type { IPlatformBridge } from '@engine/bridge';
@@ -149,6 +149,10 @@ const SuggestionsBacklogScreen = lazyNamedRoute<
   'Suggestion Backlog'
 );
 
+const AdminScreen = lazyNamedRoute<
+  ComponentProps<typeof import('./components/AdminScreen')['AdminScreen']>
+>(() => import('./components/AdminScreen'), 'AdminScreen', 'Admin');
+
 const CalendarSyncConfirmModal = lazyNamedRoute<
   ComponentProps<typeof import('./components/CalendarIntegrationModals')['CalendarSyncConfirmModal']>
 >(
@@ -200,6 +204,7 @@ const ROUTE_LABELS: Record<WorkspaceRoute, string> = {
   development: 'Development',
   prompts: 'Prompts Directory',
   suggestions: 'Suggestion Backlog',
+  admin: 'Admin',
 };
 
 /**
@@ -226,6 +231,7 @@ const ROUTES = {
   development: 'development',
   prompts: 'prompts',
   suggestions: 'suggestions',
+  admin: 'admin',
 } as const satisfies Record<WorkspaceRoute, WorkspaceRoute>;
 
 export interface AppProps {
@@ -258,7 +264,9 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
   const hasOpenModal = openDomModalCount > 0;
   const [importExportInitialSection, setImportExportInitialSection] =
     useState<ImportExportHubSection>('all');
-  const [returnRouteFromPrompts, setReturnRouteFromPrompts] = useState<'settings' | 'development'>(
+  const [returnRouteFromPrompts, setReturnRouteFromPrompts] = useState<
+    'settings' | 'development' | 'admin'
+  >(
     ROUTES.development
   );
   const [healthReferenceSection, setHealthReferenceSection] = useState<
@@ -2016,10 +2024,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             rollingBackups={store.rollingBackups}
             onOpenImportExportHub={openImportExportHub}
             onOpenDevelopment={() => setRoute(ROUTES.development)}
-            onOpenPromptsDirectory={() => {
-              setReturnRouteFromPrompts(ROUTES.settings);
-              setRoute(ROUTES.prompts);
-            }}
+            onOpenAdmin={() => setRoute(ROUTES.admin)}
             onOpenHealthReference={(section) => setHealthReferenceSection(section || 'all')}
             onOpenHelpDocs={() => setShowHelpDocs(true)}
             cloudSyncState={store.cloudSyncState}
@@ -2033,6 +2038,8 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             onExitToSettings={() => setRoute(ROUTES.settings)}
             onExitToHome={() => setRoute(ROUTES.home)}
           >
+            {/* Admin owns the prompts and backlog screens (IMP-287), so Developer no longer offers
+                them: an owned screen has one entry point, which is what makes one switch enough. */}
             <DevelopmentScreen
               snapshot={snapshot}
               engineName={store.engineName}
@@ -2049,11 +2056,6 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               onSyncVaultToSyncFolderNow={store.syncVaultBackupsToSyncNow}
               onBackToSettings={() => setRoute(ROUTES.settings)}
               onOpenImportExportHub={openImportExportHub}
-              onOpenPromptsDirectory={() => {
-                setReturnRouteFromPrompts(ROUTES.development);
-                setRoute(ROUTES.prompts);
-              }}
-              onOpenSuggestionsBacklog={() => setRoute(ROUTES.suggestions)}
               onRefreshStorageStatus={store.refreshStorageStatus}
               onRequestPersistentStorage={store.triggerPersistentStorageRequest}
               onPurgeOpfsTmp={store.purgeOpfsTempWorkspace}
@@ -2097,6 +2099,21 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             onExitToHome={() => setRoute(ROUTES.home)}
           >
             <SuggestionsBacklogScreen onBackToDevelopment={() => setRoute(ROUTES.development)} />
+          </DevelopmentErrorBoundary>
+        )}
+        {route === ROUTES.admin && (
+          <DevelopmentErrorBoundary
+            onExitToSettings={() => setRoute(ROUTES.settings)}
+            onExitToHome={() => setRoute(ROUTES.home)}
+          >
+            <AdminScreen
+              onBackToSettings={() => setRoute(ROUTES.settings)}
+              onOpenPrompts={() => {
+                setReturnRouteFromPrompts(ROUTES.admin);
+                setRoute(ROUTES.prompts);
+              }}
+              onOpenSuggestions={() => setRoute(ROUTES.suggestions)}
+            />
           </DevelopmentErrorBoundary>
         )}
             </Suspense>
