@@ -29,6 +29,7 @@ export const IMP_340: ImprovementEntry = {
     'scripts/verify-hidden-omission.ts',
     'src/app/moduleHiderIds.ts',
     'src/app/__tests__/hiddenOmissionPlan.test.ts',
+    'scripts/README.md',
   ],
   invariants: [
     {
