@@ -32,7 +32,7 @@ import {
   getPedigreeCompletenessSummary,
 } from './pedigreeCalculator';
 
-export interface AncestorGeneticContributionEntry {
+interface AncestorGeneticContributionEntry {
   animal: Animal;
   isFounder: boolean;
   contributionPercent: number; // 0..100 (sum of 0.5^depth across paths)
@@ -43,7 +43,7 @@ export interface AncestorGeneticContributionEntry {
   maxDepth: number;
 }
 
-export interface AnimalFounderAnalysis {
+interface AnimalFounderAnalysis {
   subjectId: string;
   subjectName: string;
   maxDepthAnalyzed: number;
@@ -57,7 +57,7 @@ export interface AnimalFounderAnalysis {
   dominantFounderSharePercent: number; // highest normalized share among known founders
 }
 
-export interface PairingFounderShiftAnalysis {
+interface PairingFounderShiftAnalysis {
   sireAnalysis: AnimalFounderAnalysis;
   damAnalysis: AnimalFounderAnalysis;
   projectedOffspring: AnimalFounderAnalysis;
@@ -70,7 +70,7 @@ export interface PairingFounderShiftAnalysis {
 
 export type FounderStatusCode = 'Active Core' | 'Endangered' | 'Lost';
 
-export interface SpeciesFounderLedgerEntry {
+interface SpeciesFounderLedgerEntry {
   founder: Animal;
   status: FounderStatusCode;
   activeDescendantsCount: number;
@@ -80,7 +80,7 @@ export interface SpeciesFounderLedgerEntry {
   isActiveAnimalItself: boolean;
 }
 
-export interface SpeciesFounderLossReport {
+interface SpeciesFounderLossReport {
   speciesName: string;
   totalAnimalsCount: number;
   activeAnimalsCount: number;
@@ -96,9 +96,9 @@ export interface SpeciesFounderLossReport {
   founderLedger: SpeciesFounderLedgerEntry[];
 }
 
-export type HeritabilityMethod = 'mid_parent' | 'single_parent' | 'insufficient';
+type HeritabilityMethod = 'mid_parent' | 'single_parent' | 'insufficient';
 
-export interface HeritabilityTraitEstimate {
+interface HeritabilityTraitEstimate {
   traitKey: 'weight_grams' | 'adg_grams_per_day' | 'litter_live_born';
   label: string;
   unitLabel: string;
@@ -112,7 +112,7 @@ export interface HeritabilityTraitEstimate {
   confidenceNote: string;
 }
 
-export interface CohortGeneticTrendPoint {
+interface CohortGeneticTrendPoint {
   year: number;
   animalCount: number;
   meanCoiPercent: number;
@@ -124,7 +124,7 @@ export interface CohortGeneticTrendPoint {
   weightPairCount: number;
 }
 
-export interface SpeciesHeritabilityReport {
+interface SpeciesHeritabilityReport {
   speciesName: string;
   traits: HeritabilityTraitEstimate[];
   cohorts: CohortGeneticTrendPoint[];

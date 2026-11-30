@@ -7,9 +7,9 @@
  * PART 2 — FOR AI / DEVELOPERS:
  */
 
-export type NativePlatform = 'android' | 'ios' | 'web';
+type NativePlatform = 'android' | 'ios' | 'web';
 
-export interface NativeEnvelope<TPayload extends Record<string, unknown> = Record<string, unknown>> {
+interface NativeEnvelope<TPayload extends Record<string, unknown> = Record<string, unknown>> {
   type: string;
   requestId?: string;
   payload?: TPayload;
@@ -30,26 +30,26 @@ export interface NativeContainerInfo {
   appWebViewBytes?: number;
 }
 
-export interface BinaryExportOptions {
+interface BinaryExportOptions {
   filename: string;
   mimeType: string;
   mode: 'save' | 'share';
   bytes: Uint8Array | ArrayBuffer;
 }
 
-export interface BinaryExportResult {
+interface BinaryExportResult {
   ok: boolean;
   handledBy: 'android' | 'ios' | 'web-share' | 'web-download' | 'error';
   error?: string;
 }
 
-export interface NativePrintOptions {
+interface NativePrintOptions {
   title?: string;
   orientation?: 'landscape' | 'portrait';
   htmlContent?: string;
 }
 
-export interface BackupSnapshotInput {
+interface BackupSnapshotInput {
   snapshotId: string;
   createdAt: string;
   format: 'json' | 'sqlite' | 'zip';
@@ -57,7 +57,7 @@ export interface BackupSnapshotInput {
   metadata?: Record<string, unknown>;
 }
 
-export interface NativeReminderEntry {
+interface NativeReminderEntry {
   key: string;
   title: string;
   detail?: string;
@@ -75,15 +75,15 @@ export interface IncomingExternalFile {
   base64Data?: string;
 }
 
-export interface BridgeDiagnosticEvent {
+interface BridgeDiagnosticEvent {
   timestamp: string;
   level: 'info' | 'warn' | 'error';
   code: string;
   message: string;
 }
 
-export type BackHandler = () => boolean | Promise<boolean>;
-export type DiagnosticEventListener = (event: BridgeDiagnosticEvent) => void;
+type BackHandler = () => boolean | Promise<boolean>;
+type DiagnosticEventListener = (event: BridgeDiagnosticEvent) => void;
 
 interface AndroidWebMessageEvent {
   data: unknown;

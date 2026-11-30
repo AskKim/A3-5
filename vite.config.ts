@@ -368,6 +368,49 @@ function importFolderGuardPlugin(): Plugin {
   };
 }
 
+/**
+ * Writes `dist/build.json` with the entry chunk this build actually emitted.
+ *
+ * The Settings page compares its own `import.meta.url` against this file to say whether the copy
+ * the browser is running is still the one the server serves (IMP-310). The file is left out of the
+ * Workbox precache glob on purpose: a cached answer would let a stale copy claim to be current.
+ * Build only (`apply: 'build'`), so `npm run dev` keeps serving a single in-memory graph.
+ */
+function buildManifestPlugin(): Plugin {
+  return {
+    name: 'emit-build-manifest',
+    apply: 'build',
+    async generateBundle(_options, bundle) {
+      const entry = Object.values(bundle).find(
+        (output) => output.type === 'chunk' && output.isEntry
+      );
+      if (!entry || entry.type !== 'chunk') return;
+
+      let appVersion: string | null = null;
+      try {
+        const raw = await fs.readFile(path.resolve(process.cwd(), 'public/version.json'), 'utf8');
+        const parsed: unknown = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object' && 'appVersion' in parsed) {
+          const candidate = (parsed as { appVersion?: unknown }).appVersion;
+          appVersion = typeof candidate === 'string' ? candidate : null;
+        }
+      } catch {
+        // version.json is optional here; the stamp falls back to the compiled version.
+      }
+
+      this.emitFile({
+        type: 'asset',
+        fileName: 'build.json',
+        source: JSON.stringify(
+          { entry: entry.fileName, appVersion, builtAt: new Date().toISOString() },
+          null,
+          2
+        ),
+      });
+    },
+  };
+}
+
 function oldFolderGuardPlugin(): Plugin {
   const oldRoot = path.resolve(import.meta.dirname, 'old') + path.sep;
   return {
@@ -422,6 +465,7 @@ export default defineConfig(() => {
       tailwindcss(),
       importFolderGuardPlugin(),
       oldFolderGuardPlugin(),
+      buildManifestPlugin(),
       devServiceWorkerCleanupPlugin(),
       promptsDirectoryPlugin(),
       siteIdentityPlugin(),

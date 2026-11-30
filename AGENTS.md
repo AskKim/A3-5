@@ -172,6 +172,25 @@ Minimum tokens and minimum round trips are requirements here, not preferences. T
 
 ---
 
+### Generated files, ids and merges
+
+Three files are renders, not sources: `IMPROVEMENTS.md`, `PROMPT_CHANGES.md` and `MODULES.md`.
+`.gitattributes` marks all three `merge=ours`, so a merge or rebase keeps the local render instead of
+conflicting on it — that file is inert until the driver exists, and `scripts/install-git-hooks.mjs`
+(run from `npm run prepare`) defines `merge.ours.driver` and `core.hooksPath=.githooks` in the clone.
+`.githooks/post-merge` and `post-rewrite` then call `scripts/post-git-merge.sh`, which re-renders all
+three from the merged registry and sources. **Never hand-resolve a rendered file:** regenerate it, and
+commit the result (amend the rebased commit). `npm run verify` still fails if that render never ran.
+
+- **New entries are new files.** Write `src/domain/improvements/entries/imp-<NNN>.ts` exporting
+`IMP_<NNN>`, then `npm run regen:entries` (also part of `regen:ledgers`) rewrites `entries/index.ts`
+(`NEW_ENTRIES`, spread after the frozen parts) and the folder README. Never edit `entries/index.ts` by
+hand and never append to `registry-part-05.ts`.
+- **Ids:** take the next free number above the last part id, from the remote rather than the local
+tree. `npm run verify:entries` (inside `npm run verify` and CI) refuses a duplicate or an
+out-of-order id; `npx tsx scripts/registry-entries.ts --fix-ids` renumbers the module and renames it,
+which replaces the manual renumber a rebase used to require.
+
 ## 7. Chat Title Status Line (Required)
 
 The owner reads progress from the chat title on a phone, so every reply opens with one line that fits

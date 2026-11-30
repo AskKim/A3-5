@@ -1,0 +1,279 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Generated entry index for the registry (`npm run regen:entries` / `npm run verify:entries`).
+ *
+ * `src/domain/improvements/entries/` is one module per entry, but `entries/index.ts` used to be
+ * hand-maintained: every chat had to add its import and its symbol to that one shared file, which is
+ * the same append collision the per-entry split removed, just three lines lower. This command owns
+ * the index and the folder README, so a new entry is one new file plus `npm run regen:entries`.
+ *
+ * It also owns id uniqueness: a duplicate, an id already taken by a frozen `registry-part-0N.ts`, or
+ * an import list that does not match the modules is a failure, and `--fix-ids` renumbers and renames
+ * the colliding module — the manual rebase step a concurrent merge used to require.
+ *
+ * Usage:
+ *   npx tsx scripts/registry-entries.ts --write     # rewrite entries/index.ts and entries/README.md
+ *   npx tsx scripts/registry-entries.ts --check     # fail on drift, duplicate ids or bad names
+ *   npx tsx scripts/registry-entries.ts --fix-ids   # renumber duplicate/out-of-order ids, then write
+ */
+
+import fs from 'node:fs';
+import path from 'node:path';
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+const IMPROVEMENTS_DIR = path.join(ROOT, 'src', 'domain', 'improvements');
+const ENTRIES_DIR = path.join(IMPROVEMENTS_DIR, 'entries');
+const INDEX_FILE = path.join(ENTRIES_DIR, 'index.ts');
+const README_FILE = path.join(ENTRIES_DIR, 'README.md');
+
+const FIX_IDS = process.argv.includes('--fix-ids');
+const WRITE = FIX_IDS || process.argv.includes('--write');
+
+const FILE_NAME = /^imp-(\d{3,})\.ts$/;
+const PART_ENTRY_ID = /^ {2,6}id: 'IMP-(\d{3,})',?\s*$/gm;
+const ENTRY_ID_LINE = /^\s*id:\s*'IMP-\d{3,}',?\s*$/m;
+const ENTRY_EXPORT = /^export const (IMP_\d{3,}): ImprovementEntry = \{/m;
+
+interface EntryModule {
+  fileName: string;
+  number: number;
+  id: string;
+  exportName: string;
+}
+
+const pad = (value: number) => String(value).padStart(3, '0');
+const exportNameFor = (number: number) => `IMP_${pad(number)}`;
+
+const problems: string[] = [];
+
+/** Ids owned by the frozen `registry-part-0N.ts` arrays; a new entry must sort after all of them. */
+function partEntryNumbers(): number[] {
+  const numbers: number[] = [];
+  for (const file of fs.readdirSync(IMPROVEMENTS_DIR).sort()) {
+    if (!/^registry-part-\d+\.ts$/.test(file)) continue;
+    const text = fs.readFileSync(path.join(IMPROVEMENTS_DIR, file), 'utf8');
+    for (const match of text.matchAll(PART_ENTRY_ID)) numbers.push(Number(match[1]));
+  }
+  return numbers;
+}
+
+/**
+ * Ids another chat has already claimed (`claims/IMP-NNN.json`) but not yet written an entry for.
+ * They are treated as used so allocation and `--fix-ids` never hand a reserved number to a second
+ * module; a claim outlives a merge, which is the point of reserving before writing.
+ */
+function claimedNumbers(): number[] {
+  const dir = path.join(IMPROVEMENTS_DIR, 'claims');
+  if (!fs.existsSync(dir)) return [];
+  return fs
+    .readdirSync(dir)
+    .map((file) => /^IMP-(\d{3,})\.json$/.exec(file)?.[1])
+    .filter((value): value is string => Boolean(value))
+    .map(Number);
+}
+
+function entryFileNames(): string[] {
+  if (!fs.existsSync(ENTRIES_DIR)) return [];
+  return fs
+    .readdirSync(ENTRIES_DIR)
+    .filter((file) => file.endsWith('.ts') && file !== 'index.ts')
+    .sort();
+}
+
+function readEntryModule(fileName: string): EntryModule | null {
+  const named = FILE_NAME.exec(fileName);
+  if (!named) {
+    problems.push(
+      `${fileName} is not named imp-<NNN>.ts — the file name carries the id, and every entry module in this folder follows it`
+    );
+    return null;
+  }
+
+  const number = Number(named[1]);
+  const text = fs.readFileSync(path.join(ENTRIES_DIR, fileName), 'utf8');
+  const idLine = ENTRY_ID_LINE.exec(text);
+  const exportLine = ENTRY_EXPORT.exec(text);
+  const expectedExport = exportNameFor(number);
+
+  if (!idLine) {
+    problems.push(`${fileName} has no top-level \`id: 'IMP-NNN'\` line`);
+    return null;
+  }
+  if (!exportLine) {
+    problems.push(`${fileName} must export its entry as \`export const ${expectedExport}: ImprovementEntry = {...}\``);
+    return null;
+  }
+
+  const id = /IMP-\d{3,}/.exec(idLine[0])?.[0] ?? '';
+  if (exportLine[1] !== expectedExport) {
+    problems.push(
+      `${fileName} exports ${exportLine[1]}, but the file name implies ${expectedExport} — rename one to match the other`
+    );
+  }
+  if (id !== `IMP-${pad(number)}`) {
+    problems.push(`${fileName} holds ${id}, but its file name says IMP-${pad(number)} — keep the two in step`);
+  }
+
+  return { fileName, number, id: `IMP-${pad(number)}`, exportName: expectedExport };
+}
+
+function renderIndex(entries: EntryModule[]): string {
+  const imports = entries
+    .map((entry) => `import { ${entry.exportName} } from './${entry.fileName.replace(/\.ts$/, '')}';`)
+    .join('\n');
+  const symbols = entries.map((entry) => `  ${entry.exportName},`).join('\n');
+
+  return [
+    '/**',
+    ' * @license',
+    ' * SPDX-License-Identifier: AGPL-3.0-or-later',
+    ' *',
+    ' * PART 1 — FOR HUMANS: New fixes, one small file each, gathered here so two chats never edit one file.',
+    ' * PART 2 — FOR AI / DEVELOPERS:',
+    ' *',
+    ' * GENERATED by `npm run regen:entries` (`scripts/registry-entries.ts`) from the modules beside it.',
+    ' * Never edit this file and never add an entry to it: create `imp-<NNN>.ts` exporting `IMP_<NNN>`,',
+    ' * then re-run the command. Import order is render order, so ids ascend; `npm run verify:entries`',
+    ' * fails on a stale index, a duplicate id or an id that a frozen part already holds.',
+    ' */',
+    "import type { ImprovementEntry } from '../types';",
+    imports,
+    '',
+    'export const NEW_ENTRIES: ImprovementEntry[] = [',
+    symbols,
+    '];',
+    '',
+  ]
+    .join('\n')
+    .replace(/\n\n\nexport const/, '\n\nexport const');
+}
+
+function renderReadme(entries: EntryModule[]): string {
+  const rows = entries.map((entry) => `| \`${entry.fileName}\` | \`${entry.id}\` |`);
+  const body = entries.length > 0 ? rows.join('\n') : '| — | _no per-file entries yet_ |';
+
+  return [
+    '# `src/domain/improvements/entries/` — One File Per Improvement',
+    '',
+    'A new registry entry is a new file in this folder, so two chats logging work at the same time',
+    'never edit the same lines. `index.ts` and this README are generated:',
+    '',
+    '```bash',
+    'npm run regen:entries   # rewrite index.ts and this README from the modules here',
+    'npm run verify:entries  # fail on drift, a duplicate id or an id a frozen part holds',
+    '```',
+    '',
+    'Reserve the number first with `npm run improvements:id -- claim`, which writes a claim under',
+    '`../claims/`; push that claim to `main`, then add `imp-<NNN>.ts` exporting',
+    '`IMP_<NNN>: ImprovementEntry` and run `npm run regen:entries`. A duplicate id is refused by',
+    '`npm run verify:entries` and fixed by `npx tsx scripts/registry-entries.ts --fix-ids`, which',
+    'renumbers the module and renames it — the rebase step that used to be manual — while never',
+    'taking a number a live claim holds.',
+    '',
+    '| File | Entry |',
+    '| --- | --- |',
+    '| `index.ts` | The generated import list (`NEW_ENTRIES`). |',
+    body,
+    '',
+  ].join('\n');
+}
+
+function writeIfChanged(file: string, next: string): void {
+  const current = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+  if (current === next) return;
+  fs.writeFileSync(file, next, 'utf8');
+  console.log(`[registry-entries] wrote ${path.relative(ROOT, file)}`);
+}
+
+function fixIds(entries: EntryModule[]): EntryModule[] {
+  const partNumbers = partEntryNumbers();
+  const highestPartId = partNumbers.length > 0 ? Math.max(...partNumbers) : 0;
+  const used = new Set<number>([
+    ...partNumbers,
+    ...claimedNumbers(),
+    ...entries.map((entry) => entry.number),
+  ]);
+  let next = Math.max(...used) + 1;
+  const keep = new Set<number>();
+  const renamed: EntryModule[] = [];
+
+  for (const entry of entries.slice().sort((a, b) => a.number - b.number || a.fileName.localeCompare(b.fileName))) {
+    if (entry.number > highestPartId && !keep.has(entry.number)) {
+      keep.add(entry.number);
+      renamed.push(entry);
+      continue;
+    }
+    while (used.has(next)) next += 1;
+    const id = `IMP-${pad(next)}`;
+    const fileName = `imp-${pad(next)}.ts`;
+    const exportName = exportNameFor(next);
+    const from = path.join(ENTRIES_DIR, entry.fileName);
+    const to = path.join(ENTRIES_DIR, fileName);
+    const text = fs
+      .readFileSync(from, 'utf8')
+      .replace(ENTRY_ID_LINE, `  id: '${id}',`)
+      .replace(new RegExp(`export const ${entry.exportName}:`, 'm'), `export const ${exportName}:`);
+    fs.writeFileSync(to, text, 'utf8');
+    if (to !== from) fs.unlinkSync(from);
+    used.add(next);
+    renamed.push({ fileName, number: next, id, exportName });
+    console.log(`[registry-entries] renumbered ${entry.id} → ${id} (${entry.fileName} → ${fileName})`);
+  }
+
+  return renamed.sort((a, b) => a.number - b.number);
+}
+
+let entries = entryFileNames()
+  .map(readEntryModule)
+  .filter((entry): entry is EntryModule => entry !== null);
+
+const partNumbers = partEntryNumbers();
+const frozenNumbers = new Set(partNumbers);
+const seen = new Map<string, string>();
+for (const entry of entries) {
+  const first = seen.get(entry.id);
+  if (first) {
+    problems.push(`${entry.fileName} reuses ${entry.id}, already held by ${first} — give it the next free id`);
+  } else if (frozenNumbers.has(entry.number)) {
+    problems.push(`${entry.fileName} reuses ${entry.id}, which a frozen registry part already holds — give it the next free id`);
+  } else {
+    seen.set(entry.id, entry.fileName);
+  }
+}
+
+if (FIX_IDS && problems.length > 0 && problems.every((problem) => /reuses|in step/.test(problem))) {
+  entries = fixIds(entries);
+  problems.length = 0;
+}
+
+
+const index = renderIndex(entries);
+const readme = renderReadme(entries);
+
+if (problems.length > 0) {
+  console.error(`[registry-entries] FAIL — ${problems.length} problem(s):`);
+  for (const problem of problems) console.error(`  - ${problem}`);
+  process.exit(1);
+}
+
+if (WRITE) {
+  writeIfChanged(INDEX_FILE, index);
+  writeIfChanged(README_FILE, readme);
+  console.log(`[registry-entries] ${entries.length} per-file entr${entries.length === 1 ? 'y' : 'ies'}.`);
+  process.exit(0);
+}
+
+const drifted: string[] = [];
+if (!fs.existsSync(INDEX_FILE) || fs.readFileSync(INDEX_FILE, 'utf8') !== index) drifted.push('index.ts');
+if (!fs.existsSync(README_FILE) || fs.readFileSync(README_FILE, 'utf8') !== readme) drifted.push('README.md');
+
+if (drifted.length > 0) {
+  console.error(
+    `[registry-entries] FAIL — ${drifted.join(' and ')} out of date with the modules here. Run \`npm run regen:entries\`.`
+  );
+  process.exit(1);
+}
+
+console.log(`[registry-entries] PASS — ${entries.length} per-file entr${entries.length === 1 ? 'y' : 'ies'}, index and README current.`);

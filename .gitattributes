@@ -1,0 +1,7 @@
+# Rendered files: their whole content is a render of a registry or of src/. A conflict here is not a
+# decision, so keep the local copy and let .githooks/post-merge (scripts/post-git-merge.sh) rebuild it
+# from the merged sources. `scripts/install-git-hooks.mjs` (npm prepare) defines the driver; without it
+# the attribute is inert and git falls back to a normal conflict.
+IMPROVEMENTS.md    merge=ours
+PROMPT_CHANGES.md  merge=ours
+MODULES.md         merge=ours
