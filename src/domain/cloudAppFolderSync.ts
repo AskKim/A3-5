@@ -34,20 +34,20 @@ import { SyncOperation } from './syncOutbox';
 
 export type CloudSyncProvider = 'google_drive' | 'onedrive';
 
-export const CLOUD_DELTA_FILE_PREFIX = 'cp-delta-';
-export const CLOUD_ROLLING_BACKUP_PREFIX = 'cp-rolling-';
+const CLOUD_DELTA_FILE_PREFIX = 'cp-delta-';
+const CLOUD_ROLLING_BACKUP_PREFIX = 'cp-rolling-';
 
-export const DEFAULT_CLOUD_STORAGE_TIGHT_THRESHOLD_PERCENT = 75;
-export const DEFAULT_CLOUD_ROLLING_RETENTION_COUNT = 3;
-export const MAX_CLOUD_ROLLING_RETENTION_COUNT = 10;
+const DEFAULT_CLOUD_STORAGE_TIGHT_THRESHOLD_PERCENT = 75;
+const DEFAULT_CLOUD_ROLLING_RETENTION_COUNT = 3;
+const MAX_CLOUD_ROLLING_RETENTION_COUNT = 10;
 export const MAX_PERSISTED_UPLOADED_OP_IDS = 2500;
 
 export const NORMAL_DELTA_CHUNK_MAX_OPS = 150;
-export const NORMAL_DELTA_CHUNK_MAX_BYTES = 256 * 1024;
+const NORMAL_DELTA_CHUNK_MAX_BYTES = 256 * 1024;
 export const TIGHT_STORAGE_DELTA_CHUNK_MAX_OPS = 25;
 export const TIGHT_STORAGE_DELTA_CHUNK_MAX_BYTES = 48 * 1024;
 
-export interface CloudSyncProviderDescriptor {
+interface CloudSyncProviderDescriptor {
   id: CloudSyncProvider;
   label: string;
   folderName: string;
@@ -106,7 +106,7 @@ export interface CloudQuotaCircuitBreakerState {
   warningDismissedAtIso: string | null;
 }
 
-export interface CloudSyncRuntimeStatus {
+interface CloudSyncRuntimeStatus {
   lastSyncAttemptAtIso: string | null;
   lastSuccessfulSyncAtIso: string | null;
   lastChunkStrategy: 'normal' | 'tight_storage_incremental';
@@ -143,13 +143,13 @@ export interface CloudDeltaChunkBundle {
   operations: SyncOperation[];
 }
 
-export interface CloudDeltaChunkPlanItem {
+interface CloudDeltaChunkPlanItem {
   fileName: string;
   bundle: CloudDeltaChunkBundle;
   estimatedBytes: number;
 }
 
-export interface CloudSyncChunkPlan {
+interface CloudSyncChunkPlan {
   strategy: 'normal' | 'tight_storage_incremental';
   tightReasons: string[];
   maxOpsPerChunk: number;
@@ -158,7 +158,7 @@ export interface CloudSyncChunkPlan {
   chunks: CloudDeltaChunkPlanItem[];
 }
 
-export interface CloudRollingBackupEnvelope {
+interface CloudRollingBackupEnvelope {
   format: 'pedigree-cloud-rolling-backup-v1';
   createdAtIso: string;
   deviceId: string;
@@ -169,7 +169,7 @@ export interface CloudRollingBackupEnvelope {
   snapshot: WorkspaceSnapshot;
 }
 
-export type CloudHttpFailureKind =
+type CloudHttpFailureKind =
   | 'ok'
   | 'insufficient_storage_507'
   | 'quota_exceeded_403'
@@ -186,7 +186,7 @@ export interface CloudHttpClassification {
   reason: string;
 }
 
-export function isValidCloudSyncProvider(val: unknown): val is CloudSyncProvider {
+function isValidCloudSyncProvider(val: unknown): val is CloudSyncProvider {
   return val === 'google_drive' || val === 'onedrive';
 }
 
@@ -231,7 +231,7 @@ export function createDefaultCloudQuotaCircuitBreaker(): CloudQuotaCircuitBreake
   };
 }
 
-export function normalizeCloudQuotaCircuitBreakerState(
+function normalizeCloudQuotaCircuitBreakerState(
   raw: unknown
 ): CloudQuotaCircuitBreakerState {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
@@ -260,7 +260,7 @@ export function normalizeCloudQuotaCircuitBreakerState(
   };
 }
 
-export function createDefaultCloudSyncRuntimeStatus(): CloudSyncRuntimeStatus {
+function createDefaultCloudSyncRuntimeStatus(): CloudSyncRuntimeStatus {
   return {
     lastSyncAttemptAtIso: null,
     lastSuccessfulSyncAtIso: null,
@@ -273,7 +273,7 @@ export function createDefaultCloudSyncRuntimeStatus(): CloudSyncRuntimeStatus {
   };
 }
 
-export function normalizeCloudSyncRuntimeStatus(raw: unknown): CloudSyncRuntimeStatus {
+function normalizeCloudSyncRuntimeStatus(raw: unknown): CloudSyncRuntimeStatus {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     return createDefaultCloudSyncRuntimeStatus();
   }
@@ -537,7 +537,7 @@ function sanitizeFilenameSegment(raw: string, fallback: string): string {
   return cleaned || fallback;
 }
 
-export function buildCloudDeltaChunkFileName(params: {
+function buildCloudDeltaChunkFileName(params: {
   deviceId: string;
   createdAtIso: string;
   chunkIndex: number;
@@ -561,7 +561,7 @@ export function buildRollingCloudBackupFileName(params: {
   return `${CLOUD_ROLLING_BACKUP_PREFIX}${slug}-${safeDevice}.json`;
 }
 
-export function parseRollingCloudBackupTimestampMs(name: string): number {
+function parseRollingCloudBackupTimestampMs(name: string): number {
   if (!name.startsWith(CLOUD_ROLLING_BACKUP_PREFIX) || !name.toLowerCase().endsWith('.json')) {
     return 0;
   }

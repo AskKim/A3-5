@@ -1163,4 +1163,10 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Conflict retention runs during the deferred startup probes; keeping the planner and the delete call together is what stops resolved rows accumulating forever.',
   'IMP-179#src/hooks/workspaceStore/useStartupHydration.ts#1':
     'The ?route= guard is consulted by the startup landing decision, so the boot branch now lives in the startup slice.',
+  'IMP-319#vite.config.ts#1':
+    'The build manifest is written by the plugin because only the build knows the entry hash it emitted; without it the stamp cannot tell a stale page from a fresh one.',
+  'IMP-319#src/components/AdminBuildStamp.tsx#1':
+    'The stamp is the only surface that admits a stale build; losing it leaves an installed PWA silently serving an old copy.',
+  'IMP-319#src/components/SettingsAndSyncScreen.tsx#1':
+    'The stamp has to sit above the Settings header to be seen before anything is changed, and it belongs to the admin module so one switch hides it.',
 };

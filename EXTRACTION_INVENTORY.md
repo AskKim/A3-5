@@ -140,11 +140,12 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-313.ts` — `pedigree-domain` — The sweep/CI parity gate's entry; one file per registry entry.
 - `src/domain/improvements/entries/imp-314.ts` — `pedigree-domain` — One normalizeRecordStamps helper replaces five copied stamp blocks.
 - `src/domain/improvements/entries/imp-315.ts` — `pedigree-domain` — Native backup doors stay with every format module off, and document-export retires.
-- `src/domain/improvements/entries/imp-316.ts` — `pedigree-domain` — Settings prints the running build and admits a stale copy; extracted from the frozen part so the per-file range stays above it.
-- `src/domain/improvements/entries/imp-318.ts` — `pedigree-domain` — The generated entry index and regenerated ledgers skip the append collision; took the next free id after the duplicate.
-- `src/domain/improvements/entries/imp-319.ts` — `pedigree-domain` — Snapshot reload earned its own slice; the slice-core reload port and the silent cross-tab reload live together.
-- `src/domain/improvements/entries/imp-320.ts` — `pedigree-domain` — Idle monthly backup and export canary left the store for their own gated effect.
+- `src/domain/improvements/entries/imp-316.ts` — `pedigree-domain` — One registry entry per file, kept above the frozen parts.
+- `src/domain/improvements/entries/imp-318.ts` — `pedigree-domain` — One registry entry per file, kept above the frozen parts.
 - `src/domain/improvements/entries/imp-317.ts` — `pedigree-domain` — Generated registry index and regenerated ledgers: the append collision stops at the last shared line.
+- `src/domain/improvements/entries/imp-319.ts` — `pedigree-domain` — The measured dead-export sweep: 131 names stopped being exported.
+- `src/domain/improvements/entries/imp-320.ts` — `pedigree-domain` — Snapshot reload earned its own slice; the slice-core reload port and the silent cross-tab reload live together.
+- `src/domain/improvements/entries/imp-321.ts` — `pedigree-domain` — Idle monthly backup and export canary left the store for their own gated effect.
 - `src/domain/judgeNotebook.ts` — `pedigree-domain` — Show judge comments and placement notebook engine.
 - `src/domain/ledgerContract.ts` — `pedigree-domain` — Append-only ledger header contract and new-entry shape validator shared by `IMPROVEMENTS.md` and `PROMPT_CHANGES.md`.
 - `src/domain/mileageTaxLog.ts` — `pedigree-domain` — Agricultural travel mileage and tax deduction calculator.
