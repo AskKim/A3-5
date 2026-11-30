@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (251 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (252 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (318)
+## Logged Improvements (319)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -5613,17 +5613,34 @@ Status:     active
 2. Every caller of `dumpRawRecordsToOpfsRecoveryBackup` either passes a snapshot or `storeBatches` — the `stores:` argument is for callers that already hold rows, and no rescue path should.
 3. Keep the snapshot preference: a readable snapshot is the richer artifact, and the streamed raw dump is the fallback, not the first choice.
 
-## 2026-11-30 — Settings Says Which Build You Are Running
-Why:        The owner could not tell a freshly opened build from the old copy a service worker or a stale preview was still serving, and asked for a small version entry at the very top of Settings that admits when the site is out of date.
-Changed:    `src/components/AdminBuildStamp.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `vite.config.ts`, `src/components/README.md`, `src/components/__tests__/adminBuildStamp.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+## 2026-11-30 — Unused Exports Dropped From the Thirteen Modules That Held the Most
+Why:        The audit backlog claimed roughly 155 dead exports. That number was never measured, so the first job was to count them: an export whose name appears in no other module of `src/` or `scripts/`, and which no `export *` barrel re-exports, is…
+Changed:    `src/domain/cloudAppFolderSync.ts`, `src/domain/geneticsEngine.ts`, `src/domain/alerts.ts`, `src/domain/healthReference.ts`, `src/domain/native/pedigreeBridge.ts`, `src/domain/breedingCalendar.ts`, `src/domain/pedigreeAnalytics.ts`, `src/domain/developmentGuardrails.ts`, `src/domain/growthAnalytics.ts`, `src/domain/improvements/entries/imp-319.ts`, `src/domain/improvements/entries/index.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `vite.config.ts` must contain `function buildManifestPlugin`, `fileName: 'build.json'`
-- `src/components/AdminBuildStamp.tsx` must contain `RUNNING_BUILD_ENTRY`, `build.json`, `isAppRouteEnabled('admin')`
-- `src/components/SettingsAndSyncScreen.tsx` must contain `<AdminBuildStamp />`
+- `src/domain/cloudAppFolderSync.ts` must contain `const DEFAULT_CLOUD_ROLLING_RETENTION_COUNT` — *These constants are read only inside their module; re-exporting them puts a knob back on the API that nothing turns.*
+  - Forbidden regression: `export const DEFAULT_CLOUD_ROLLING_RETENTION_COUNT`, `export const CLOUD_DELTA_FILE_PREFIX`
+- `src/domain/geneticsEngine.ts` must contain `interface LocusDefinition` — *A local type explains the module; an exported one promises other layers may depend on it.*
+  - Forbidden regression: `export interface LocusDefinition`, `export interface InheritanceMode`
 
 **Restoration Playbook if Overwritten:**
-1. The running build is identified by the entry chunk file name, never by a value baked into the bundle: the same build must be able to tell itself apart from another build without a rebuild.
-2. `build.json` stays out of the precache glob. A cached answer would let the oldest copy on a device report itself as current, which is the one failure this entry exists to prevent.
-3. The stamp is an admin surface: gate it on `isAppRouteEnabled('admin')` like every other operator view, and make no claim when the manifest is unreachable.
+1. Re-run the measurement before trusting any dead-export count: parse exported identifiers, search every other file for the name, and subtract the names reachable through an `export *` barrel.
+2. Drop the `export` keyword and keep the declaration; deleting the code is a separate decision that needs its own evidence that the value is unused, not merely unexported.
+3. A name that becomes needed again is exported again in the change that needs it, not pre-emptively.
+
+## 2026-11-30 — Dead-Export Sweep Finished: Every Unreachable Name Is Module-Private
+Why:        The earlier slice only took the thirteen modules holding eight or more unreachable exports, which left 344 names in 141 modules still advertising themselves as shared API.…
+Changed:    `src/domain/backupVault.ts`, `src/domain/carrierGenetics.ts`, `src/domain/pairingMatrix.ts`, `src/domain/improvements/entries/imp-320.ts`, `src/domain/improvements/entries/README.md`, `IMPROVEMENTS.md`, `MODULES.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/pairingMatrix.ts` must contain `const TOP_BOTTLENECK_LIMIT` — *The limits are read inside the matrix builder only; exporting them invites a second source of truth for the same number.*
+  - Forbidden regression: `export const TOP_BOTTLENECK_LIMIT`
+- `src/domain/carrierGenetics.ts` must contain `const SPECIES_CARRIER_TRAIT_PRESETS` — *A preset table is data this module owns; a public name would let callers mutate the shape of the disclosure feature from outside.*
+  - Forbidden regression: `export const SPECIES_CARRIER_TRAIT_PRESETS`
+
+**Restoration Playbook if Overwritten:**
+1. Re-run the measurement before adding an `export`: a name is public API only when another module names it or a barrel re-exports it.
+2. Keep the declaration when removing the keyword; deleting the value needs separate evidence that nothing reads it.
+3. When a name really is needed outside again, export it in that change and add the consumer in the same commit so the measurement stays honest.

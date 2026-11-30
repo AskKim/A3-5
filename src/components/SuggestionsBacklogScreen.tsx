@@ -62,7 +62,7 @@ function readBundledBacklogMarkdown(): string {
   return '';
 }
 
-export interface SuggestionsBacklogScreenProps {
+interface SuggestionsBacklogScreenProps {
   onBackToDevelopment: () => void;
 }
 

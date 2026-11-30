@@ -26,7 +26,7 @@ import { bumpRecordRevision } from './syncOutbox';
 export type GanttGroupingMode = 'breeding_or_animal' | 'category';
 export type GanttWindowDays = 14 | 21 | 30;
 
-export interface TaskEscalationEvaluation {
+interface TaskEscalationEvaluation {
   taskId: string;
   storedPriority: TaskPriority;
   effectivePriority: TaskPriority;
@@ -46,7 +46,7 @@ export interface SchedulerSummary {
   unscheduledCount: number;
 }
 
-export interface GanttDayColumn {
+interface GanttDayColumn {
   dateIso: string;
   dayOfMonth: string;
   weekdayShort: string;
@@ -81,7 +81,7 @@ export interface GanttLane {
   hasOverdueTask: boolean;
 }
 
-export interface GanttTimelineModel {
+interface GanttTimelineModel {
   windowStartIso: string;
   windowEndIso: string;
   windowDays: GanttWindowDays;
@@ -111,7 +111,7 @@ export function isValidYmdIso(iso: string | undefined): iso is string {
 /**
  * Computes exact signed calendar days (`toIso - fromIso`) using `Date.UTC`.
  */
-export function diffYmdDays(fromIso: string, toIso: string): number | null {
+function diffYmdDays(fromIso: string, toIso: string): number | null {
   if (!isValidYmdIso(fromIso) || !isValidYmdIso(toIso)) return null;
   const [y1, m1, d1] = fromIso.split('-').map(Number);
   const [y2, m2, d2] = toIso.split('-').map(Number);
@@ -244,7 +244,7 @@ export function buildPriorityEscalationUpdates(
 /**
  * Resolves the effective `[startDateIso, dueDateIso]` pair for a `WorkspaceTask`.
  */
-export function resolveTaskSpanDates(task: Pick<WorkspaceTask, 'startDateIso' | 'dueDateIso'>): {
+function resolveTaskSpanDates(task: Pick<WorkspaceTask, 'startDateIso' | 'dueDateIso'>): {
   startDateIso: string;
   dueDateIso: string;
   durationDays: number;

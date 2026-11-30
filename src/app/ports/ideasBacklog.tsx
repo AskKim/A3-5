@@ -20,7 +20,7 @@ import {
   saveCapturedIdea,
 } from '../../storage/capturedIdeasStore';
 
-export interface SavedIdeaResult {
+interface SavedIdeaResult {
   entry: CapturedIdeaEntry;
   ideas: CapturedIdeaEntry[];
   truncated: boolean;

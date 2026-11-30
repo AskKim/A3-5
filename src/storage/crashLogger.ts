@@ -421,7 +421,7 @@ export function captureMemorySample(): MemorySample {
 }
 
 /** Memory sample plus origin storage usage and quota. */
-export async function captureMemoryAndStorageSample(): Promise<MemorySample> {
+async function captureMemoryAndStorageSample(): Promise<MemorySample> {
   const base = captureMemorySample();
   const storage = getSafeStorageManager();
   if (storage && typeof storage.estimate === 'function') {

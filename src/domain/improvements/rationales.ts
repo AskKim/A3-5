@@ -15,6 +15,14 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
+  'IMP-319#src/domain/cloudAppFolderSync.ts#1':
+    'These constants are read only inside their module; re-exporting them puts a knob back on the API that nothing turns.',
+  'IMP-319#src/domain/geneticsEngine.ts#1':
+    'A local type explains the module; an exported one promises other layers may depend on it.',
+  'IMP-320#src/domain/pairingMatrix.ts#1':
+    'The limits are read inside the matrix builder only; exporting them invites a second source of truth for the same number.',
+  'IMP-320#src/domain/carrierGenetics.ts#1':
+    'A preset table is data this module owns; a public name would let callers mutate the shape of the disclosure feature from outside.',
   'IMP-316#vite.config.ts#1':
     'The deployed build has to name its own entry chunk, and only the build knows the hash it emitted, so the manifest is written from the bundle rather than predicted.',
   'IMP-316#src/components/AdminBuildStamp.tsx#1':

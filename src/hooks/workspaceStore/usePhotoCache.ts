@@ -49,7 +49,7 @@ export function clearPhotoCache(photoCacheRef: MutableRefObject<BoundedPhotoData
   photoCacheRef.current.clear();
 }
 
-export interface PhotoCacheDeps {
+interface PhotoCacheDeps {
   adapterRef: MutableRefObject<StorageAdapter | null>;
   snapshotRef: MutableRefObject<WorkspaceSnapshot | null>;
   /** Live snapshot state; the single-photo loader closes over it exactly as the hook did. */
@@ -177,7 +177,7 @@ export async function loadLedgerEntryReceiptPhotoDataUrlWith(
   return inState?.receiptPhotoThumbnailDataUrl || null;
 }
 
-export interface PhotoCache {
+interface PhotoCache {
   photoCacheRef: MutableRefObject<BoundedPhotoDataCache>;
   loadAnimalPhotoDataUrl: (photoId: string) => Promise<string | null>;
   loadAnimalPhotoDataUrlsBatch: (photoIds: string[]) => Promise<Record<string, string>>;

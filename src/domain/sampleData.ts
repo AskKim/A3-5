@@ -1044,7 +1044,7 @@ export function purgeAllSpeciesRecordsPure(
   };
 }
 
-export interface SpeciesSeedBundle {
+interface SpeciesSeedBundle {
   speciesProfile: SpeciesProfile;
   animals: Animal[];
   cages: CageLocation[];

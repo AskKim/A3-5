@@ -33,7 +33,7 @@ export interface PersistedWriteEpochMeta {
 
 const IDB_OPEN_TIMEOUT_MS = 8000;
 
-export async function openSqliteIdb(): Promise<IDBDatabase> {
+async function openSqliteIdb(): Promise<IDBDatabase> {
   const dbName = IDB_DB_NAME;
   return new Promise((resolve, reject) => {
     const idb = getSafeIndexedDb();
