@@ -9065,10 +9065,10 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: [
-          '"largestChunkKiB": 350',
-          '"precacheKiB": 6423',
+          '"largestChunkKiB": 351',
+          '"precacheKiB": 6424',
           '"maxChunks": 31',
-          '"maxKiB": 1191',
+          '"maxKiB": 1192',
           '"dataChunkKiB": 829',
         ],
         rationale:
@@ -9706,6 +9706,56 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'Data chunks are named by base name (hash stripped) in `dataChunks`; a chunk listed there is excluded from `largestChunkKiB` and `precacheKiB` and measured by `dataChunkKiB` (plus `dataPrecacheKiB` when it is precached) instead.',
       'The registry is cached on first use, not precached (IMP-243); never put it back into the precache to make these numbers move, and never count it as code again.',
       'Code caps stay at exact measured values; only the data allowance carries headroom, and it is the one to widen when prose genuinely grows.',
+    ],
+  },
+  {
+    id: 'IMP-275',
+    title: 'Species Backups and Migration Leave the Store Function',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'Downloading one species as a dated ZIP and moving animals to another species were the last two species-wide actions still inline in the 5,900-line store hook, so the only way to test either without a mounted React store was an end-to-end screen test.',
+    summary:
+      'Q7 slice 5: `exportTimestampedSpeciesBackup` and `migrateAnimalsSpecies` move to `src/hooks/workspaceStore/useSpeciesBackupAndMigration.ts` behind one narrow `replaceSnapshot` port. The export still reads the rendered snapshot (not the ref) so the archive matches the screen, and the ZIP builder plus the migration engine keep their dynamic imports, so the boot chunk graph does not move. `useWorkspaceStore.ts` 6,030 → 5,943 lines and the function 5,592 → 5,511; key set unchanged (`verify:contract` PASS); `speciesBackupAndMigration.test.ts` 6/6 (unloaded workspace no-op, filename/hydrate/zip/download/record/toast order, empty-selection guard, full migration with safety snapshot and outbox delta, selection cleared only for moved animals, rejected write reported without a success toast). Ratchet R7: −590 function lines across slices 1–5. Measured: 107 chunks / 635 static edges / 25 cycles, largest 351 KiB, precache 142 / 6,424 KiB, registry data 795 KiB against the 829 KiB allowance, boot 31 chunks / 1,192 KiB — `largestChunkKiB` 350 → 351, `precacheKiB` 6,423 → 6,424 and `boot.maxKiB` 1,191 → 1,192 are the measured cost of one more eagerly loaded slice module, not prose.',
+    files: [
+      'src/hooks/workspaceStore/useSpeciesBackupAndMigration.ts',
+      'src/hooks/useWorkspaceStore.ts',
+      'src/hooks/__tests__/speciesBackupAndMigration.test.ts',
+      'src/hooks/workspaceStore/README.md',
+      'EXTRACTION_INVENTORY.md',
+      'MODULES.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+      'docs/code-spaghetti-audit.md',
+      'docs/plans/handoff-spaghetti-audit.yaml',
+    ],
+    invariants: [
+      {
+        filePath: 'src/hooks/workspaceStore/useSpeciesBackupAndMigration.ts',
+        requiredSubstrings: [
+          'export async function migrateAnimalsSpeciesAction',
+          'saveSafetyRollingBackup(currentSnapshot)',
+          'replaceSnapshot(result.snapshot)',
+        ],
+        forbiddenSubstrings: ["from '../../hooks/useWorkspaceStore'"],
+        rationale:
+          'A whole-species rewrite must take the safety snapshot first and never import the store it was split out of.',
+      },
+      {
+        filePath: 'src/hooks/useWorkspaceStore.ts',
+        requiredSubstrings: ['useSpeciesBackupAndMigration({'],
+        forbiddenSubstrings: ['const migrateAnimalsSpecies = useCallback('],
+        rationale:
+          'A second inline migration would skip the safety snapshot and the selection cleanup the slice owns.',
+      },
+    ],
+    restorePlaybook: [
+      'Species export hydrates the rendered snapshot with its photos, builds the ZIP off-thread and downloads it; it must never write to the workspace.',
+      'Migration is one queued task: safety snapshot, `migrateAnimalsToSpecies`, `replaceSnapshot`, snapshot-level outbox delta, then clear any selection that changed species, reload and toast.',
+      'The ZIP builder and `speciesMigration` stay on dynamic imports; making either static changes the boot chunk graph.',
     ],
   },
 ];

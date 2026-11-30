@@ -53,8 +53,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Herd screen uses `SpeciesMigrationModal` and paginates large rosters at 50 rows per page.',
   'IMP-005#src/components/SpeciesDashboardScreen.tsx#1':
     'Species Hub exposes hub-level backup, migration, and safety-backed deletion controls.',
-  'IMP-005#src/hooks/useWorkspaceStore.ts#1':
-    'Store delegates species migration to the tested `migrateAnimalsToSpecies` engine.',
+  'IMP-005#src/hooks/workspaceStore/useSpeciesBackupAndMigration.ts#1':
+    'The migration slice delegates to the tested `migrateAnimalsToSpecies` engine.',
   'IMP-006#src/domain/models.ts#1':
     'Canonical Archived status and importer helpers must stay exported from `models.ts`.',
   'IMP-006#src/domain/importers/herdBossImporter.ts#1':
@@ -283,6 +283,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Barn snapshot merges must rehydrate blobs onto metadata-only photos without losing existing local blobs.',
   'IMP-025#src/hooks/useWorkspaceStore.ts#1':
     'Store must clear sync/backup-reminder state on resets/replaces and enqueue metadata-only photo & migration outbox ops.',
+  'IMP-025#src/hooks/workspaceStore/useSpeciesBackupAndMigration.ts#1':
+    'Migration must emit its snapshot-level outbox delta through `diffSnapshotsToSyncOperations`.',
   'IMP-025#src/components/AnimalPhotoGallery.tsx#1':
     'Photo gallery must avoid rendering broken <img src=""> tags for metadata-only synced photo placeholders.',
   'IMP-026#src/domain/upgradeGate.ts#1':

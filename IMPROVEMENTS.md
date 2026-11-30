@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (209 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (210 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (273)
+## Logged Improvements (274)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -135,7 +135,7 @@ npm run lint && npm run build
 - `src/domain/speciesMigration.ts` must contain `expandPedigreeFamilyInSpecies`, `migrateAnimalsToSpecies` — *Cross-species migration preserves ancestor/descendant links and moves photos/logs/breedings/tasks cleanly.*
 - `src/components/HerdScreen.tsx` must contain `SpeciesMigrationModal`, `HERD_PAGE_SIZE` — *Herd screen uses `SpeciesMigrationModal` and paginates large rosters at 50 rows per page.*
 - `src/components/SpeciesDashboardScreen.tsx` must contain `SpeciesMigrationModal`, `onDownloadTimestampedSpeciesBackup` — *Species Hub exposes hub-level backup, migration, and safety-backed deletion controls.*
-- `src/hooks/useWorkspaceStore.ts` must contain `migrateAnimalsToSpecies`, `SpeciesMigrationOptions` — *Store delegates species migration to the tested `migrateAnimalsToSpecies` engine.*
+- `src/hooks/workspaceStore/useSpeciesBackupAndMigration.ts` must contain `migrateAnimalsToSpecies`, `SpeciesMigrationOptions` — *The migration slice delegates to the tested `migrateAnimalsToSpecies` engine.*
 
 **Restoration Playbook if Overwritten:**
 1. Wire `migrateAnimalsToSpecies` + rolling safety snapshot inside `useBarnStore.ts`.
@@ -572,7 +572,8 @@ npm run lint && npm run build
 - `src/domain/speciesMigration.ts` must contain `bumpRecordRevision` — *Cross-species migration must advance `_rev` counters on every migrated or created record.*
 - `src/domain/backupArchive.ts` must contain `existingHasBlob`, `incHasBlob` — *Photos-Only ZIP merge must hydrate blobs onto metadata-only photo placeholders without overwriting newer metadata.*
 - `src/domain/syncAndExports.ts` must contain `mergeAnimalPhotosWithBlobPreservation` — *Barn snapshot merges must rehydrate blobs onto metadata-only photos without losing existing local blobs.*
-- `src/hooks/useWorkspaceStore.ts` must contain `clearLocalSyncAndBackupReminderState`, `clearAllSyncStateInIdb`, `stripPhotoBlobsForSync`, `diffSnapshotsToSyncOperations` — *Store must clear sync/backup-reminder state on resets/replaces and enqueue metadata-only photo & migration outbox ops.*
+- `src/hooks/useWorkspaceStore.ts` must contain `clearLocalSyncAndBackupReminderState`, `clearAllSyncStateInIdb`, `stripPhotoBlobsForSync` — *Store must clear sync/backup-reminder state on resets/replaces and enqueue metadata-only photo & migration outbox ops.*
+- `src/hooks/workspaceStore/useSpeciesBackupAndMigration.ts` must contain `diffSnapshotsToSyncOperations` — *Migration must emit its snapshot-level outbox delta through `diffSnapshotsToSyncOperations`.*
 - `src/components/AnimalPhotoGallery.tsx` must contain `p.thumbnailDataUrl || p.dataUrl` — *Photo gallery must avoid rendering broken <img src=""> tags for metadata-only synced photo placeholders.*
 
 **Restoration Playbook if Overwritten:**
@@ -4722,7 +4723,7 @@ Changed:    `scripts/chunk-budget.json`, `src/domain/improvements/registry-part-
 Status:     active
 
 **Automated Invariants Checked:**
-- `scripts/chunk-budget.json` must contain `"largestChunkKiB": 350`, `"precacheKiB": 6423`, `"maxChunks": 31`, `"maxKiB": 1191`, `"dataChunkKiB": 829` — *The boot ceilings must not move with the data allowance: a raise there would let a shared-sanitizer import pull `fflate` into the boot path silently, which is exactly the…*
+- `scripts/chunk-budget.json` must contain `"largestChunkKiB": 351`, `"precacheKiB": 6424`, `"maxChunks": 31`, `"maxKiB": 1192`, `"dataChunkKiB": 829` — *The boot ceilings must not move with the data allowance: a raise there would let a shared-sanitizer import pull `fflate` into the boot path silently, which is exactly the…*
 
 **Restoration Playbook if Overwritten:**
 1. Only `largestChunkKiB` and `precacheKiB` were widened; `chunkCount`, `staticEdges` and the boot allowlist are unchanged. Re-measure with `npm run build && npm run verify:chunks -- --write-budget` only after reading the diff, and never let a boot chunk appear without an explicit decision.
@@ -4924,3 +4925,19 @@ Status:     active
 1. Data chunks are named by base name (hash stripped) in `dataChunks`; a chunk listed there is excluded from `largestChunkKiB` and `precacheKiB` and measured by `dataChunkKiB` (plus `dataPrecacheKiB` when it is precached) instead.
 2. The registry is cached on first use, not precached (IMP-243); never put it back into the precache to make these numbers move, and never count it as code again.
 3. Code caps stay at exact measured values; only the data allowance carries headroom, and it is the one to widen when prose genuinely grows.
+
+## 2026-11-30 — Species Backups and Migration Leave the Store Function
+Why:        Downloading one species as a dated ZIP and moving animals to another species were the last two species-wide actions still inline in the 5,900-line store hook, so the only way to test either without a mounted React store was an end-to-end…
+Changed:    `src/hooks/workspaceStore/useSpeciesBackupAndMigration.ts`, `src/hooks/useWorkspaceStore.ts`, `src/hooks/__tests__/speciesBackupAndMigration.test.ts`, `src/hooks/workspaceStore/README.md`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `docs/code-spaghetti-audit.md`, `docs/plans/handoff-spaghetti-audit.yaml`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/workspaceStore/useSpeciesBackupAndMigration.ts` must contain `export async function migrateAnimalsSpeciesAction`, `saveSafetyRollingBackup(currentSnapshot)`, `replaceSnapshot(result.snapshot)` — *A whole-species rewrite must take the safety snapshot first and never import the store it was split out of.*
+  - Forbidden regression: `from '../../hooks/useWorkspaceStore'`
+- `src/hooks/useWorkspaceStore.ts` must contain `useSpeciesBackupAndMigration({` — *A second inline migration would skip the safety snapshot and the selection cleanup the slice owns.*
+  - Forbidden regression: `const migrateAnimalsSpecies = useCallback(`
+
+**Restoration Playbook if Overwritten:**
+1. Species export hydrates the rendered snapshot with its photos, builds the ZIP off-thread and downloads it; it must never write to the workspace.
+2. Migration is one queued task: safety snapshot, `migrateAnimalsToSpecies`, `replaceSnapshot`, snapshot-level outbox delta, then clear any selection that changed species, reload and toast.
+3. The ZIP builder and `speciesMigration` stay on dynamic imports; making either static changes the boot chunk graph.

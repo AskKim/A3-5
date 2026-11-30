@@ -170,16 +170,10 @@ import {
 } from '../domain/showResults';
 import type { ConflictSelectionMap } from '../domain/importers/conflictResolver';
 import { PlatformImportPreview } from '../domain/importers/importerTypes';
-import type { SpeciesBackupReason } from '../domain/syncAndExports';
-import type {
-  SpeciesMigrationOptions,
-  SpeciesMigrationResult,
-} from '../domain/speciesMigration';
 import {
   bumpRecordRevision,
   createOutboxOperation,
   diffEntityFieldsToOperations,
-  diffSnapshotsToSyncOperations,
   mergeDeltaOperations,
   stripPhotoBlobsForSync,
   SyncConflictEntry,
@@ -318,6 +312,7 @@ import { useCareLogActions } from './workspaceStore/useCareLogActions';
 import { useSpeciesOrdering } from './workspaceStore/useSpeciesOrdering';
 import { useSettingsActions } from './workspaceStore/useSettingsActions';
 import { useSpeciesProfileWrites } from './workspaceStore/useSpeciesProfileWrites';
+import { useSpeciesBackupAndMigration } from './workspaceStore/useSpeciesBackupAndMigration';
 import { useAlertDismissals } from './workspaceStore/useAlertDismissals';
 import { useReservationSale } from './workspaceStore/useReservationSale';
 import {
@@ -2094,32 +2089,19 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   // Species backups and species migration
   // =============================================================================================
 
-  const exportTimestampedSpeciesBackup = useCallback(
-    async (speciesName: string, reason: SpeciesBackupReason = 'manual') => {
-      if (!snapshot) return;
-      const { buildSpeciesZipBackupFileName } = await import('../domain/syncAndExports');
-      const filename = buildSpeciesZipBackupFileName(
-        snapshot.settings.workspaceName,
-        speciesName,
-        reason
-      );
-      const hydrated = await hydrateSnapshotForExport(snapshot, speciesName);
-      const { buildCompleteBackupZipToOpfsTmpOffThread } = await import(
-        '../storage/offThreadWorkerClient'
-      );
-      const archive = await buildCompleteBackupZipToOpfsTmpOffThread(hydrated, speciesName, {
-        backupScope: 'species',
-        backupReason: reason,
-        targetSpecies: speciesName,
-      });
-      await downloadTempOpfsExport(filename, archive, 'application/zip');
-      void recordBackupExport('zip', filename);
-      notify(
-        `Saved ${speciesName} backup archive: ${filename} (${archive.animalCount} animals, ${archive.photoCount} photos, Printable Binder included)`
-      );
-    },
-    [snapshot, hydrateSnapshotForExport, recordBackupExport, notify]
-  );
+  const { exportTimestampedSpeciesBackup, migrateAnimalsSpecies } =
+    useSpeciesBackupAndMigration({
+      ...sliceCorePorts,
+      adapterRef,
+      snapshot,
+      hydrateSnapshotForExport,
+      recordBackupExport,
+      saveSafetyRollingBackup,
+      selectedAnimalId,
+      pedigreeAnimalId,
+      setSelectedAnimalId,
+      setPedigreeAnimalId,
+    });
 
   // Stable adapter facade so the CRUD callbacks keep their identity across renders.
   // =============================================================================================
@@ -2255,75 +2237,6 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     [enqueueStoreMutation, deviceId, nextEntityRev, recordOutboxOps, reloadFromAdapter, notify, reportPersistenceFailure]
   );
 
-  /**
-   * Migrates one or more selected animals (or an entire species) via the pure `migrateAnimalsToSpecies`
-   * engine, preserving linked family lines, photos, care logs, breedings, tasks, cages, and shows.
-   */
-  const migrateAnimalsSpecies = useCallback(
-    async (
-      animalIds: string[],
-      targetSpeciesName: string,
-      options?: SpeciesMigrationOptions
-    ): Promise<SpeciesMigrationResult | null> => {
-      if (!options?.migrateEntireSpecies && animalIds.length === 0) return null;
-      return enqueueStoreMutation(async () => {
-        const currentSnapshot = snapshotRef.current;
-        if (!currentSnapshot) return null;
-
-        try {
-          await saveSafetyRollingBackup(currentSnapshot);
-          const { migrateAnimalsToSpecies } = await import('../domain/speciesMigration');
-          const result = migrateAnimalsToSpecies(
-            currentSnapshot,
-            animalIds,
-            targetSpeciesName,
-            options
-          );
-          await adapterRef.current!.replaceSnapshot(result.snapshot);
-          const migrationOps = diffSnapshotsToSyncOperations({
-            previous: currentSnapshot,
-            next: result.snapshot,
-            deviceId,
-            nextCounter: allocateNextLogicalCounter,
-            timestamp: getAdjustedNowIsoUtc(),
-          });
-          await recordOutboxOps(migrationOps);
-
-          const prevSpeciesById = new Map(currentSnapshot.animals.map((a) => [a.id, a.species]));
-          const movedSet = new Set(
-            result.snapshot.animals
-              .filter((a) => {
-                const prevSpecies = prevSpeciesById.get(a.id);
-                return prevSpecies !== undefined && !isSameSpecies(prevSpecies, a.species);
-              })
-              .map((a) => a.id)
-          );
-          if (selectedAnimalId && movedSet.has(selectedAnimalId)) setSelectedAnimalId(null);
-          if (pedigreeAnimalId && movedSet.has(pedigreeAnimalId)) setPedigreeAnimalId(null);
-
-          await reloadFromAdapter();
-          notify(
-            `Moved ${result.animalsMigrated} animal${result.animalsMigrated === 1 ? '' : 's'} to ${result.targetSpecies}.`
-          );
-          return result;
-        } catch (err) {
-          reportPersistenceFailure(`migrate stock to ${targetSpeciesName}`, err);
-          return null;
-        }
-      });
-    },
-    [
-      enqueueStoreMutation,
-      saveSafetyRollingBackup,
-      deviceId,
-      recordOutboxOps,
-      selectedAnimalId,
-      pedigreeAnimalId,
-      reloadFromAdapter,
-      notify,
-      reportPersistenceFailure,
-    ]
-  );
 
   // Stable adapter facade so the photo callbacks keep their identity across renders.
   const photoMutationAdapter = useMemo<PhotoMutationAdapter>(

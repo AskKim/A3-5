@@ -361,13 +361,13 @@ here so the inventory keeps matching the tree without rewriting the sections abo
 
 ### 8.3 `src/hooks/workspaceStore/` (new folder, `pedigree-domain`)
 
-Twenty-eight modules split out of `useWorkspaceStore.ts`: two pure policy modules (`photoCacheBudget`,
+Twenty-nine modules split out of `useWorkspaceStore.ts`: two pure policy modules (`photoCacheBudget`,
 `backupReminder`), the restore orchestrator, rev-keyed species selectors, the typed facades and
 React-free ports, three context slices (`syncConflictSlice`, `vaultSlice`, `syncStateSlice`) and
-nineteen mutation sub-hooks (`useAnimalsCrud`, `usePhotoMutations`, `useBreeding`, `useSpeciesProfileActions`,
+twenty mutation sub-hooks (`useAnimalsCrud`, `usePhotoMutations`, `useBreeding`, `useSpeciesProfileActions`,
 `useReservationSale`, `useAlertDismissals`, `useCloudSyncActions`, `useOpfsVaultActions`, `useRollingBackupActions`,
 `useOpfsArchiveOffload`, `useSyncConflictResolution`, `useSyncConflictDismissal`, `usePhotoCache`,
-`useBackupReminderActions`, `useCareLogActions`, `useSpeciesOrdering`, `useSettingsActions`, `useSpeciesProfileWrites`), plus the `storeNoticeActions` factories behind the frozen return literal.
+`useBackupReminderActions`, `useCareLogActions`, `useSpeciesOrdering`, `useSettingsActions`, `useSpeciesProfileWrites`, `useSpeciesBackupAndMigration`), plus the `storeNoticeActions` factories behind the frozen return literal.
 See `src/hooks/workspaceStore/README.md` for the map and the contract rules.
 
 ### 8.4 `src/domain/` additions (`pedigree-domain`)

@@ -206,7 +206,7 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
         requiredSubstrings: ['SpeciesMigrationModal', 'onDownloadTimestampedSpeciesBackup'],
       },
       {
-        filePath: 'src/hooks/useWorkspaceStore.ts',
+        filePath: 'src/hooks/workspaceStore/useSpeciesBackupAndMigration.ts',
         requiredSubstrings: ['migrateAnimalsToSpecies', 'SpeciesMigrationOptions'],
       },
     ],
