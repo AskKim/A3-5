@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (222 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (223 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (286)
+## Logged Improvements (287)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3115,7 +3115,7 @@ Status:     active
 **Automated Invariants Checked:**
 - `src/App.tsx` must contain `HomeSpeciesScreen = lazyNamedRoute`, `RouteLoadingFallback label={ROUTE_LABELS.home}` — *A static home import puts the largest remaining screen back in the entry chunk; the route must keep its lazy declaration and its own skeleton fallback.*
   - Forbidden regression: `import { HomeSpeciesScreen } from './components/HomeSpeciesScreen';`
-- `src/domain/improvementRegistry.ts` must contain `'src/App.tsx': '4f0daed1` — *The boot-entry lock only protects the shell while its checksum matches the file; a shell edit that forgets to regenerate this line fails the boot-lock test.*
+- `src/domain/improvementRegistry.ts` must contain `'src/App.tsx': 'bfda92f8` — *The boot-entry lock only protects the shell while its checksum matches the file; a shell edit that forgets to regenerate this line fails the boot-lock test.*
 
 **Restoration Playbook if Overwritten:**
 1. Declare a view with `lazyNamedRoute` and render it inside `RouteErrorBoundary` + `Suspense`, never with a static import in `src/App.tsx`.
@@ -5115,6 +5115,22 @@ Status:     active
 1. Keep the three builders pure and port-free; if the store needs a new derived collection, add it to `SpeciesBaseData` and its selector here rather than in the store.
 2. Never import `useWorkspaceStore` from a slice: shared route vocabulary belongs in `workspaceRoutes.ts`, because a slice-to-store import closes a cycle the layer gate rejects.
 
+## 2026-11-30 — Any Registered Module Can Be Hidden, Framework or Content
+Why:        The owner needs to ship a build with half-finished modules switched off while the code stays in place, so the hiding unit cannot reserve some ids — every registration, framework or content, route-backed or not, has to answer to `status:…
+Changed:    `src/app/appConfig.ts`, `src/App.tsx`, `src/components/__tests__/moduleGating.render.test.tsx`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/app/appConfig.ts` must contain `APP_MODULES.some(`, `module.status === 'active'`, `LEGACY_FEATURE_MODULE_IDS.map` — *The legacy switches must stay a render of the registry; a second hardcoded `enabled: true` is how a hidden module keeps answering on.*
+- `src/App.tsx` must contain `const openHubDoor = isAppRouteEnabled(ROUTES.importExport) ? openImportExportHub : undefined`, `onOpenImportExportHub={openHubDoor}` — *One derived opener is what removes every import/export door at once; calling the raw callback from a banner leaves a button that navigates nowhere.*
+- `src/components/__tests__/moduleGating.render.test.tsx` must contain `isModuleEnabled(config, moduleId)`, `pre-registry feature switches` — *The sweep is the proof that hiding is category-blind; it fails the moment a registration is exempted or the two switches drift apart.*
+
+**Restoration Playbook if Overwritten:**
+1. Never add a `hideable` flag, an always-on list or a category exception: a module the owner cannot hide is a module that cannot ship half-finished.
+2. Read every new module-owned launcher through `isAppRouteEnabled` or an opener derived from it, and pass `undefined` instead of a callback that no-ops.
+3. Keep `features` derived from `APP_MODULES`; if a legacy caller needs a new switch, register the module instead of adding a fourth list.
+4. Recompute the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` after any edit to the shell.
+
 ## 2026-11-30 — Backup Hydration Is Its Own Tested Slice
 Why:        Backup status, export hydration, the native-vault mirror and the pre-destructive safety snapshot sat in the store between the species derivation and the pedigree lookup.…
 Changed:    `src/hooks/useWorkspaceStore.ts`, `src/hooks/workspaceStore/useBackupExports.ts`, `src/hooks/__tests__/backupExports.test.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
@@ -5125,7 +5141,7 @@ Status:     active
   - Forbidden regression: `const hydrateSnapshotForExport = useCallback(`
 - `src/hooks/workspaceStore/useBackupExports.ts` must contain `hydrateSnapshotForExportAction`, `saveSafetyRollingBackupAction`, `mirrorSnapshotToNativeVaultIfWrappedAction` — *These three functions are the only export/safety path; inlining them back removes the blank-target and no-bridge tests that pin the fallbacks.*
 - `src/hooks/__tests__/backupExports.test.ts` must contain `hydrateSnapshotForExportAction`, `saveSafetyRollingBackupAction` — *The blank-target fallback and the three-copy safety write are the parts most likely to be broken by an innocent refactor.*
-- `scripts/chunk-budget.json` must contain `"chunkCount": 112`, `"staticEdges": 641`, `"largestChunkKiB": 372`, `"precacheKiB": 6445`, `"maxKiB": 1213`, `"dataChunkKiB": 828` — *Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
+- `scripts/chunk-budget.json` must contain `"chunkCount": 112`, `"staticEdges": 641`, `"largestChunkKiB": 372`, `"precacheKiB": 6445`, `"maxKiB": 1213`, `"dataChunkKiB": 831` — *Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep both backup writers in this slice: an export that skips `hydrateSnapshotForExport` loses full-res photos, and a destructive action that skips `saveSafetyRollingBackup` has no undo.

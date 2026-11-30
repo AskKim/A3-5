@@ -4117,7 +4117,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/domain/improvementRegistry.ts',
-        requiredSubstrings: ["'src/App.tsx': '4f0daed1"],
+        requiredSubstrings: ["'src/App.tsx': 'bfda92f8"],
         rationale:
           'The boot-entry lock only protects the shell while its checksum matches the file; a shell edit that forgets to regenerate this line fails the boot-lock test.',
       },
@@ -10279,6 +10279,60 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
   },
   {
     id: 'IMP-287',
+    title: 'Any Registered Module Can Be Hidden, Framework or Content',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The owner needs to ship a build with half-finished modules switched off while the code stays in place, so the hiding unit cannot reserve some ids — every registration, framework or content, route-backed or not, has to answer to `status: hidden` and lose its entry points.',
+    summary:
+      'Two places still escaped the registry. The pre-registry feature list (`features`) hardcoded `enabled: true` for the six `@features/*` ids, so hiding `csv-importer` or `backup-vault` left a second switch reporting the module on; it is now a view of `APP_MODULES`, reading each legacy id back through the registry, and an invariant test keeps the two answers equal. The import/export hub is a module too, but hiding it only unmounted its route: five banners and the shell\u2019s child screens still called `openImportExportHub`, which set a hidden route and bounced home, leaving dead buttons. `src/App.tsx` now derives `openHubDoor` (undefined while the hub module is hidden) and hands that single opener to the banner buttons, `AsyncErrorToastHost`, All Species, the species hub, Settings and Development; every consumer already renders no door when the opener is absent. The gating suite also sweeps every id in `APP_MODULES`, flips it to `hidden` in a real registration list and proves the real predicate answers false for that id only, so no future registration can be exempt by category.',
+    files: [
+      'src/app/appConfig.ts',
+      'src/App.tsx',
+      'src/components/__tests__/moduleGating.render.test.tsx',
+      'src/domain/improvementRegistry.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/app/appConfig.ts',
+        requiredSubstrings: [
+          'APP_MODULES.some(',
+          "module.status === 'active'",
+          'LEGACY_FEATURE_MODULE_IDS.map',
+        ],
+        rationale:
+          'The legacy switches must stay a render of the registry; a second hardcoded `enabled: true` is how a hidden module keeps answering on.',
+      },
+      {
+        filePath: 'src/App.tsx',
+        requiredSubstrings: [
+          'const openHubDoor = isAppRouteEnabled(ROUTES.importExport) ? openImportExportHub : undefined',
+          'onOpenImportExportHub={openHubDoor}',
+        ],
+        rationale:
+          'One derived opener is what removes every import/export door at once; calling the raw callback from a banner leaves a button that navigates nowhere.',
+      },
+      {
+        filePath: 'src/components/__tests__/moduleGating.render.test.tsx',
+        requiredSubstrings: ['isModuleEnabled(config, moduleId)', 'pre-registry feature switches'],
+        rationale:
+          'The sweep is the proof that hiding is category-blind; it fails the moment a registration is exempted or the two switches drift apart.',
+      },
+    ],
+    restorePlaybook: [
+      'Never add a `hideable` flag, an always-on list or a category exception: a module the owner cannot hide is a module that cannot ship half-finished.',
+      'Read every new module-owned launcher through `isAppRouteEnabled` or an opener derived from it, and pass `undefined` instead of a callback that no-ops.',
+      'Keep `features` derived from `APP_MODULES`; if a legacy caller needs a new switch, register the module instead of adding a fourth list.',
+      'Recompute the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` after any edit to the shell.',
+    ],
+  },
+  {
+    id: 'IMP-288',
     title: 'Backup Hydration Is Its Own Tested Slice',
     category: 'workflow-polish',
     release: 'alpha-3',
@@ -10322,7 +10376,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           '"largestChunkKiB": 372',
           '"precacheKiB": 6445',
           '"maxKiB": 1213',
-          '"dataChunkKiB": 828',
+          '"dataChunkKiB": 831',
         ],
       },
     ],
