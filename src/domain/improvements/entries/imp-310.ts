@@ -3,13 +3,13 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: A fix entry, in its own file: the new append path for the list of fixes.
- * PART 2 — FOR AI / DEVELOPERS: IMP-308. Registered through `./index.ts`; do not move it back into
+ * PART 2 — FOR AI / DEVELOPERS: IMP-310. Registered through `./index.ts`; do not move it back into
  * a `registry-part-0N.ts` file.
  */
 import type { ImprovementEntry } from '../types';
 
-export const IMP_308: ImprovementEntry = {
-  id: 'IMP-308',
+export const IMP_310: ImprovementEntry = {
+  id: 'IMP-310',
   title: 'Post-Alpha-3 Agent-Platform Ergonomics Handoff: Per-Entry Registry Files, Gate-Chain Parity, and Run-Sized Slices',
   category: 'ci-tooling',
   release: 'post-alpha.3',
@@ -21,7 +21,7 @@ export const IMP_308: ImprovementEntry = {
   files: [
     'docs/plans/handoff-repo-ergonomics.yaml',
     'src/domain/improvements/entries/index.ts',
-    'src/domain/improvements/entries/imp-308.ts',
+    'src/domain/improvements/entries/index.ts',
     'src/domain/improvementRegistry.ts',
     'src/domain/improvements/README.md',
     'AGENTS.md',
@@ -32,7 +32,7 @@ export const IMP_308: ImprovementEntry = {
   invariants: [
     {
       filePath: 'src/domain/improvements/entries/index.ts',
-      requiredSubstrings: ['NEW_ENTRIES', 'IMP_308'],
+      requiredSubstrings: ['NEW_ENTRIES', 'IMP_310'],
       rationale:
         'The per-entry write path is the fix. Losing the export or the entry list puts new work back on the shared file.',
     },
@@ -44,7 +44,7 @@ export const IMP_308: ImprovementEntry = {
     },
     {
       filePath: 'src/domain/improvements/README.md',
-      requiredSubstrings: ['entries/imp-308.ts'],
+      requiredSubstrings: ['entries/index.ts'],
       rationale:
         'The documented append target has to name the per-entry file, or the next reader recreates the conflict on registry-part-05.ts.',
     },

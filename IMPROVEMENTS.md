@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (242 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (243 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (307)
+## Logged Improvements (308)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3629,7 +3629,7 @@ Status:     active
 - `src/domain/promptsCatalog.ts` must contain `isCataloguedPromptPath`, `PROMPTS_CATALOG_NON_PROMPT_SEGMENTS` — *One exported predicate decides what the directory lists; if a second, drifting copy of that rule appears, the screen and the disk scanner can disagree about the same folder.*
 - `src/components/PromptsDirectoryScreen.tsx` must contain `import.meta.glob('/prompts/**/*.md'` — *The recursive glob is what puts the preflight prompts on the screen; narrowing it back to `/prompts/*` silently hides twenty-two of them again.*
 - `vite.config.ts` must contain `collectPromptFiles` — *The disk scanner feeds the Force Refresh path and the shipped `prompts-manifest.json`; a non-recursive scan would make Refresh claim files disappeared.*
-- `src/domain/__tests__/promptsCatalog.test.ts` must contain `prompts/preflight/uni/run/core-hygiene.md`, `toHaveLength(29)` — *The inventory test is the only thing that fails when a prompt is added or the glob stops reaching it, so it must name a real preflight step and pin the total.*
+- `src/domain/__tests__/promptsCatalog.test.ts` must contain `prompts/preflight/uni/run/core-hygiene.md`, `expect(paths).toEqual(`, `expect(stepPrompts).toHaveLength(` — *The inventory test is the only thing that fails when a prompt is added or the glob stops reaching it, so it must name a real preflight step and keep the total pinned.…*
 
 **Restoration Playbook if Overwritten:**
 1. Keep the glob recursive and keep `isCataloguedPromptPath` as the single selection rule. Widening or narrowing one without the other is how the screen and the disk scan start disagreeing.
@@ -5360,7 +5360,7 @@ Changed:    `src/storage/localSyncChannels.ts`, `src/storage/__tests__/localSync
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/storage/localSyncChannels.ts` must contain `MAX_SYNC_OUTBOX_OPERATIONS`, `MAX_SYNC_CONFLICT_ENTRIES`, `selectExportedOperationsToTrim`, `recordExportedSyncOperations` — *Removing either constant returns the store to unbounded growth, and losing the exported proof or the selector turns the trim back into data loss.*
+- `src/storage/localSyncChannels.ts` must contain `MAX_SYNC_OUTBOX_OPERATIONS`, `MAX_SYNC_CONFLICT_ENTRIES`, `selectExportedOperationsToTrim`, `recordExportedSyncOperations`, `Sync Outbox Is Full` — *Removing either constant returns the store to unbounded growth, and losing the exported proof or the selector turns the trim back into data loss.*
 
 **Restoration Playbook if Overwritten:**
 1. The conflict log is a review record, not user data: keep the newest 200 and drop the oldest inside the append transaction.
@@ -5443,15 +5443,31 @@ Status:     active
 3. The shared pedigree parser takes a scope argument. Add a format branch behind that scope, not a runtime module lookup in `src/domain/`.
 4. Render the external importer while any importer module is active, and keep the OCR scanner tied to the queue it stages into.
 
-## 2026-11-30 — Post-Alpha-3 Agent-Platform Ergonomics Handoff: Per-Entry Registry Files, Gate-Chain Parity, and Run-Sized Slices
-Why:        Put every follow-up into one handoff, size its checkpoints for whichever agent platform runs it, and stop the concurrent-chat merge treadmill at its cause before starting the work.
-Changed:    `docs/plans/handoff-repo-ergonomics.yaml`, `src/domain/improvements/entries/index.ts`, `src/domain/improvements/entries/imp-308.ts`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/README.md`, `AGENTS.md`, `IMPROVEMENTS.md`, `MODULES.md`, `scripts/chunk-budget.json`
+## 2026-11-30 — The Two Static Audits Are Preflight Steps, Not Pasted Text
+Why:        The structural and low-RAM audits existed only as prompt text pasted into a chat, so every run invented its own scope, output path and wording — and a read-only audit is exactly the kind of step that must not start from scratch each time.
+Changed:    `prompts/preflight/uni/run/spaghetti-audit.md`, `prompts/preflight/uni/run/memory-audit.md`, `prompts/preflight/uni/run/read/spaghetti-audit-readme.md`, `prompts/preflight/uni/run/read/memory-audit-readme.md`, `prompts/preflight/uni/manifest/preflight.manifest.json`, `prompts/preflight/uni/pf-launcher-uni.md`, `prompts/preflight/uni/pf-launcher-uni-wiring.md`, `prompts/preflight/uni/pf-launcher-uni-readme.md`, `src/domain/promptsCatalog.ts`, `src/domain/__tests__/promptsCatalog.test.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/domain/improvements/entries/index.ts` must contain `NEW_ENTRIES`, `IMP_308` — *The per-entry write path is the fix. Losing the export or the entry list puts new work back on the shared file.*
+- `prompts/preflight/uni/manifest/preflight.manifest.json` must contain `"id": "spaghetti-audit"`, `"id": "memory-audit"` — *The manifest is the single source of truth for the launcher: dropping either id removes the step from every generated file at once.*
+- `prompts/preflight/uni/run/spaghetti-audit.md` must contain `Read-Only Lock`, `SPAGHETTI: FLAG`, `reports/spaghetti-audit.md` — *The lock line and the report path are the whole contract: without them the step starts editing source or writes nowhere reproducible.*
+- `prompts/preflight/uni/run/memory-audit.md` must contain `Read-Only Lock`, `MEMORY: FLAG`, `reports/memory-audit.md` — *Same contract for the memory audit, plus its own triage wording so the two audits cannot overwrite each other's status line.*
+- `src/domain/promptsCatalog.ts` must contain `'reports'` — *Audit output is not a prompt: without the exclusion the Prompts Directory lists reports as executable instructions and the inventory test fails.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep both steps read-only. A finding is reported and returned; fixing it is a separate request with its own diff and gates.
+2. Commit the two report files with the step. The launcher halts a run whose tree starts dirty, so an untracked report blocks every later step.
+3. Never copy module or step counts into `pf-launcher-uni-readme.md` by hand: `gen-preflight.mjs` renders them, and a hand-copied number goes stale the next time a step is added.
+
+## 2026-11-30 — Post-Alpha-3 Agent-Platform Ergonomics Handoff: Per-Entry Registry Files, Gate-Chain Parity, and Run-Sized Slices
+Why:        Put every follow-up into one handoff, size its checkpoints for whichever agent platform runs it, and stop the concurrent-chat merge treadmill at its cause before starting the work.
+Changed:    `docs/plans/handoff-repo-ergonomics.yaml`, `src/domain/improvements/entries/index.ts`, `src/domain/improvements/entries/index.ts`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/README.md`, `AGENTS.md`, `IMPROVEMENTS.md`, `MODULES.md`, `scripts/chunk-budget.json`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/improvements/entries/index.ts` must contain `NEW_ENTRIES`, `IMP_310` — *The per-entry write path is the fix. Losing the export or the entry list puts new work back on the shared file.*
 - `src/domain/improvementRegistry.ts` must contain `NEW_ENTRIES` — *The facade must spread the per-entry modules after the legacy parts, or a new entry never reaches the ledger.*
-- `src/domain/improvements/README.md` must contain `entries/imp-308.ts` — *The documented append target has to name the per-entry file, or the next reader recreates the conflict on registry-part-05.ts.*
+- `src/domain/improvements/README.md` must contain `entries/index.ts` — *The documented append target has to name the per-entry file, or the next reader recreates the conflict on registry-part-05.ts.*
 - `AGENTS.md` must contain `fewest steps that still fit a single run` — *The slice rule is the portable part of the handoff: every agent platform reads AGENTS.md, and none of them reads a plan file it was not told to open.*
 
 **Restoration Playbook if Overwritten:**
