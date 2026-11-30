@@ -73,6 +73,21 @@ for everything behind it.
 hand edit cannot survive a gate run. Log work by adding a registry entry instead — see
 `src/domain/improvements/README.md` and `src/domain/promptsCatalog.ts`.
 
+## Operator pages shown in Admin
+
+[`PRE_RELEASE_DEVICE_VERIFICATION.md`](../src/app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md) is the pre-release browser and
+device sweep: the external test tools, the legacy engine matrix, the offline and storage round-trip
+checks, and the sign-off gate before merging to `release`. It is the owner's process document and is
+shown at **Admin → Pre-release verification**, bundled with the Admin chunk only.
+
+## Agent expectations
+
+[`AGENT_EXPECTATIONS.md`](../src/app/adminDocs/AGENT_EXPECTATIONS.md) is the readable copy of the two rules every agent
+in this repo is held to — verification is reported as one line, and pushback is expected rather than
+tolerated. The binding text is in `../prompts/master_system_prompt.md` §1 and `../AGENTS.md` §1, pinned
+by `PRM-015` and `PRM-016`; the Admin screen shows this page in a modal, so it ships with the Admin
+chunk and stops being requested when the admin module is hidden.
+
 ## Module-level documentation
 
 The layer and folder READMEs describe the code inside them:

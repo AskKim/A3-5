@@ -27,9 +27,15 @@ import {
   FileCode2,
   LayoutGrid,
   Lightbulb,
+  ScrollText,
   ShieldCheck,
 } from 'lucide-react';
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
+// Both pages live under `src/app/adminDocs/` so they ride this Admin chunk. A root-level `docs/`
+// import is a layer violation (`verify:layers`), and a `.md` import outside a chunk would either
+// fail the build or move the prose into a shared chunk.
+import AGENT_EXPECTATIONS_MARKDOWN from '../app/adminDocs/AGENT_EXPECTATIONS.md?raw';
+import PRE_RELEASE_VERIFICATION_MARKDOWN from '../app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md?raw';
 import {
   buildAdminModuleChart,
   MODULE_CHART_LEGEND,
@@ -152,6 +158,13 @@ function ModuleTable({ caption, rows }: { caption: string; rows: readonly AdminM
 }
 
 export function AdminScreen({ onBackToSettings, onOpenPrompts, onOpenSuggestions }: AdminScreenProps) {
+  const [openDoc, setOpenDoc] = useState<'agents' | 'release' | null>(null);
+  const openDocContent =
+    openDoc === 'agents'
+      ? { title: 'Agent expectations', body: AGENT_EXPECTATIONS_MARKDOWN }
+      : openDoc === 'release'
+      ? { title: 'Pre-release verification', body: PRE_RELEASE_VERIFICATION_MARKDOWN }
+      : null;
   const rows = useMemo(() => buildAdminModuleChart(), []);
   const summary = useMemo(() => summarizeAdminModuleChart(rows), [rows]);
   const frameworkRows = useMemo(() => rows.filter((row) => row.category === 'framework'), [rows]);
@@ -237,6 +250,40 @@ export function AdminScreen({ onBackToSettings, onOpenPrompts, onOpenSuggestions
             </p>
           </button>
 
+          <button
+            type="button"
+            onClick={() => setOpenDoc('agents')}
+            className={`${CARD_CLASS} text-left hover:bg-[var(--workspace-subtle)] transition-colors`}
+          >
+            <div className="flex items-center gap-2">
+              <ScrollText className="h-4 w-4 text-[var(--workspace-sage)]" aria-hidden="true" />
+              <span className="text-sm font-semibold text-[var(--workspace-ink)]">
+                Agent expectations
+              </span>
+            </div>
+            <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+              How agents report verification and when they must push back, opened in a modal from
+              this page instead of the repository.
+            </p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setOpenDoc('release')}
+            className={`${CARD_CLASS} text-left hover:bg-[var(--workspace-subtle)] transition-colors`}
+          >
+            <div className="flex items-center gap-2">
+              <BookOpen className="h-4 w-4 text-[var(--workspace-sage)]" aria-hidden="true" />
+              <span className="text-sm font-semibold text-[var(--workspace-ink)]">
+                Pre-release verification
+              </span>
+            </div>
+            <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+              The browser and device sweep to run on a preview before merging to release — tools,
+              legacy matrix, offline checks and sign-off.
+            </p>
+          </button>
+
           <div
             className={`${CARD_CLASS} border-dashed text-[var(--workspace-muted)]`}
             aria-label="Room for more admin tools"
@@ -319,6 +366,40 @@ export function AdminScreen({ onBackToSettings, onOpenPrompts, onOpenSuggestions
         </h3>
         <ModuleTable caption="Content modules: screens and feature packs" rows={contentRows} />
       </section>
+
+      {openDocContent && (
+        <div
+          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4 sm:p-8"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="agent-expectations-title"
+        >
+          <div className={`${CARD_CLASS} w-full max-w-3xl`}>
+            <div className="flex items-start justify-between gap-3">
+              <h2
+                id="agent-expectations-title"
+                className="font-display text-sm font-bold text-[var(--workspace-ink)]"
+              >
+                {openDocContent.title}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setOpenDoc(null)}
+                className="rounded-lg border border-[var(--workspace-border)] px-2 py-1 text-[11px] font-semibold text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)]"
+              >
+                Close
+              </button>
+            </div>
+            <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+              Project documentation, bundled with this Admin chunk only — hiding the admin module
+              means the app never requests it.
+            </p>
+            <pre className="mt-3 max-h-[70vh] overflow-auto rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-3.5 text-[11px] font-mono leading-relaxed whitespace-pre-wrap break-words text-[var(--workspace-ink)]">
+              {openDocContent.body}
+            </pre>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
