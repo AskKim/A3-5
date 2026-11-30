@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (341)
+## Logged Improvements (342)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -5968,6 +5968,21 @@ Status:     active
 1. Save through `saveOpfsVaultBackup` with `policyOverride` so the case states its caps instead of inheriting whatever device tier the test host is detected as.
 2. Mock `Date.now` to walk the clock forward; the vault orders strictly by `createdAtIso`, so identical timestamps make the "oldest is pruned" assertion meaningless.
 3. If the MAX_* constants ever become the enforcement source, replace the tier-equality case with real assertions on the enforcement path.
+
+## 2026-11-30 — V4 List Schedules Claim Safety And A Handoff Landing Check
+Why:        A review of this project’s follow-ups found two that should be done immediately after the Alpha 3 tag: registry claim safety (prune deletes a claim by number, so a live reservation below the newest id can vanish;…
+Changed:    `src/domain/milestones.ts`, `src/domain/__tests__/milestones.test.ts`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Rejected:   Adding either item to the Alpha 3 tag: the pin is one row from done, its constraints forbid new work, and its numbers must come from gates run on the tag commit — so landing tooling now would invalidate the verified tree to ship something no user can see. A new planning document was rejected too: the milestone registry is already where the V3 triage shelved work, and a second list would drift from it.
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/milestones.ts` must contain `claim-safety`, `handoff-landing-check`, `0.1.0-alpha.4` — *The two items and their target release are the whole change: dropping either id removes scheduled work, and a target other than Alpha 4 would silently promote tooling into the…*
+- `src/domain/__tests__/milestones.test.ts` must contain `claim-safety`, `handoff-landing-check` — *The V4 record is only preserved if a test reads it; without this the two items can vanish in a refactor and nobody notices until the friction returns.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep both items at `0.1.0-alpha.4`: the Alpha 3 pin is release-copy truth and verification only, and neither item changes anything a user sees.
+2. Keep the descriptions specific — claim pruning by token and a command that checks conflict markers, renders and `origin/main` — because a vague roadmap row ("improve the registry") cannot be scheduled or verified.
+3. When either lands, follow `supersededBy` rather than deleting the row: the V4 record is how the next cycle remembers why the tooling moved.
 
 ## 2026-11-30 — The Ledger Render Takes Prose From a Resolved Map, Byte-Identical
 Why:        The synchronous render was the blocker the previous handoff recorded: prose cannot move behind a dynamic import while the ledger renderer reads it off the entry. Establish the contract first, prove it changes nothing, then move data.
