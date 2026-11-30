@@ -113,6 +113,7 @@ The application must execute reliably across diverse host environments:
 ### 5.3 Strict TypeScript Verification and Drift Invariants
 - **No Type Escapes:** Never silence TypeScript compiler errors with `as any`, `@ts-ignore`, or `@ts-expect-error`. Resolve root types cleanly.
 - **Automated Invariant Verification:** Every file modification must preserve existing invariants verified by `npm run verify:improvements`, `npm run verify:naming` and layer checks (`npm run verify:layers`, `npm run verify:engine`, `npm run verify:extraction`).
+- **Verification Reporting (One Verdict Line):** end a finished turn with `Verified: PASS` or `Verified: FAIL — <the check that failed>` — never the gate list, command lines, test counts, timings or run order; a number appears only when it changes a decision, such as a moved bundle budget. The rule lives in `prompts/master_system_prompt.md` §1 and binds every agent.
 - **Pre-Completion Build Verification:** Run `npm run verify` (which executes `tsc --noEmit`, `npm test`, the coverage floor, and `verify:improvements`, `verify:prompts`, `verify:modules`, `verify:readmes`, `audit:docs`, `verify:layers`, `verify:engine`, `verify:extraction`, `verify:android`, `verify:contract`, `verify:plans`) plus `npm run build` before declaring tasks complete. Run `npm run verify:chunks` on the build output whenever imports changed; it is deliberately outside `verify` because it needs `dist/`.
 
 ---

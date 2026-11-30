@@ -744,6 +744,47 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
     commitShaOrTag: 'unreleased-alpha-3',
     status: 'active',
   },
+  {
+    id: 'PRM-015',
+    promptFile: 'prompts/master_system_prompt.md',
+    title: 'Verification Reports Are One Verdict Line',
+    category: 'system-governance',
+    lifecycle: 'active',
+    lastEdited: '2026-11-30',
+    intent:
+      'Every finished turn ended with a `Verified:` paragraph listing gates, commands, test-file counts and the order they ran in. The owner reads reports on a phone and wants the verdict; the checklist is what the agent runs, not what the owner reads.',
+    changeSummary:
+      'Adds one directive to `prompts/master_system_prompt.md` §1: report `Verified: PASS` or `Verified: FAIL — <the one check that failed>`, with no gate names, command lines, test counts, timings or run order, and with a number only when it changes a decision (a moved bundle budget, coverage). `AGENTS.md` §5.3 carries the same rule in one line beside pre-completion verification and points at the canonical text, so the gate checklist stays required while the report stays one line. Applies to any agent that reads these instructions, whatever the project.',
+    trackedFiles: [
+      'prompts/master_system_prompt.md',
+      'AGENTS.md',
+      'src/domain/promptRegistry.ts',
+      'PROMPT_CHANGES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'prompts/master_system_prompt.md',
+        requiredSubstrings: ['Verification Reports Are One Verdict Line', 'Verified: PASS'],
+        rationale:
+          'The canonical directive is the only place that binds reporting across projects; losing it returns finished turns to full verification walkthroughs.',
+      },
+      {
+        filePath: 'AGENTS.md',
+        requiredSubstrings: ['Verification Reporting (One Verdict Line)', 'Verified: FAIL'],
+        rationale:
+          'Agents read the project instructions before the canonical prompt; without the pointer the one-line rule gets skipped on the way in.',
+      },
+    ],
+    restorePlaybook: [
+      'Restore both files from git; the change is prose only and affects no runtime behaviour.',
+      'The report form is exactly `Verified: PASS` or `Verified: FAIL — <check>`; do not re-expand it into a gate list to look thorough.',
+      'Keep the AGENTS.md line pointing at `prompts/master_system_prompt.md` §1 so there is one canonical wording.',
+    ],
+    decidedOn: '2026-11-30',
+    version: '2026-11-30',
+    commitShaOrTag: '45b4e95',
+    status: 'active',
+  },
 ];
 
 /**

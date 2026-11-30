@@ -10428,7 +10428,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           '"chunkCount": 113',
           '"staticEdges": 646',
           '"largestChunkKiB": 372',
-          '"precacheKiB": 6450',
+          '"precacheKiB": 6451',
           '"maxKiB": 1214',
           '"dataChunkKiB": 854',
         ],

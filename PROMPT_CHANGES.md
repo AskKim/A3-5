@@ -24,7 +24,7 @@ by `npm run verify:prompts`. Whenever a prompt in `/prompts/` is added, refined,
 accidentally overwritten, run the verifier to pinpoint any lost directives or protection flags
 and follow the restoration playbook below.
 
-- **Active Prompt Trackers:** 13
+- **Active Prompt Trackers:** 14
 - **Archived Snapshot Trackers:** 1
 
 ## Quick Verification Commands
@@ -39,7 +39,7 @@ npm run verify
 
 ---
 
-## Logged Prompt Revisions (14)
+## Logged Prompt Revisions (15)
 
 ### PRM-001: Active Master System Prompt Governance, Alignment & Registry Mandates
 
@@ -252,3 +252,18 @@ Status:     active
 **Recovery Playbook if Broken or Overwritten:**
 1. Re-add the folder README from git; it is documentation only and safe to restore verbatim.
 2. The script headers are comments: restore them from git rather than re-deriving the wording, and keep them above the first statement so no runtime behaviour changes.
+
+## master_system_prompt 2026-11-30 — Verification Reports Are One Verdict Line
+Prompt:     prompts/master_system_prompt.md @ 45b4e95
+Why:        Every finished turn ended with a `Verified:` paragraph listing gates, commands, test-file counts and the order they ran in. The owner reads reports on a phone and wants the verdict;…
+Changed:    Adds one directive to `prompts/master_system_prompt.md` §1: report `Verified: PASS` or `Verified: FAIL — <the one check that failed>`, with no gate names, command lines, test counts, timings or run order, and with a number only when it changes a decision (a moved bundle budget, coverage).…
+Status:     active
+
+**Protected Invariants:**
+- `prompts/master_system_prompt.md` must contain `Verification Reports Are One Verdict Line`, `Verified: PASS` — *The canonical directive is the only place that binds reporting across projects; losing it returns finished turns to full verification walkthroughs.*
+- `AGENTS.md` must contain `Verification Reporting (One Verdict Line)`, `Verified: FAIL` — *Agents read the project instructions before the canonical prompt; without the pointer the one-line rule gets skipped on the way in.*
+
+**Recovery Playbook if Broken or Overwritten:**
+1. Restore both files from git; the change is prose only and affects no runtime behaviour.
+2. The report form is exactly `Verified: PASS` or `Verified: FAIL — <check>`; do not re-expand it into a gate list to look thorough.
+3. Keep the AGENTS.md line pointing at `prompts/master_system_prompt.md` §1 so there is one canonical wording.
