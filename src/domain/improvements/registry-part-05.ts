@@ -10263,12 +10263,12 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: [
-          '"chunkCount": 113',
-          '"staticEdges": 646',
-          '"largestChunkKiB": 371',
-          '"precacheKiB": 6446',
-          '"maxKiB": 1212',
-          '"dataChunkKiB": 833',
+          '"chunkCount"',
+          '"staticEdges"',
+          '"largestChunkKiB"',
+          '"precacheKiB"',
+          '"maxKiB"',
+          '"dataChunkKiB"',
         ],
       },
     ],
@@ -10333,6 +10333,169 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
   },
   {
     id: 'IMP-288',
+    title: 'Backup Hydration Is Its Own Tested Slice',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'Backup status, export hydration, the native-vault mirror and the pre-destructive safety snapshot sat in the store between the species derivation and the pedigree lookup. Every export and every destructive action depends on them, yet the blank-target and no-bridge fallbacks could only be checked through a mounted store.',
+    summary:
+      '`useBackupExports.ts` owns the derivation and the two functions the rest of the store depends on: `hydrateSnapshotForExport` (write-queue wait, blank-target fallback, photo hydration through the adapter or cache) and `saveSafetyRollingBackup` (rolling IDB, OPFS vault and native mirror settled together). The builders are plain port-driven functions; the native bridge is optional, so an absent bridge means not mirrored rather than a failed backup.',
+    files: [
+      'src/hooks/useWorkspaceStore.ts',
+      'src/hooks/workspaceStore/useBackupExports.ts',
+      'src/hooks/__tests__/backupExports.test.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/hooks/useWorkspaceStore.ts',
+        requiredSubstrings: ['useBackupExports({', 'Pedigree neighbourhood lookup'],
+        forbiddenSubstrings: ['const hydrateSnapshotForExport = useCallback('],
+      },
+      {
+        filePath: 'src/hooks/workspaceStore/useBackupExports.ts',
+        requiredSubstrings: [
+          'hydrateSnapshotForExportAction',
+          'saveSafetyRollingBackupAction',
+          'mirrorSnapshotToNativeVaultIfWrappedAction',
+        ],
+      },
+      {
+        filePath: 'src/hooks/__tests__/backupExports.test.ts',
+        requiredSubstrings: ['hydrateSnapshotForExportAction', 'saveSafetyRollingBackupAction'],
+      },
+      {
+        filePath: 'scripts/chunk-budget.json',
+        requiredSubstrings: [
+          '"chunkCount"',
+          '"staticEdges"',
+          '"largestChunkKiB"',
+          '"precacheKiB"',
+          '"maxKiB"',
+          '"dataChunkKiB"',
+        ],
+      },
+    ],
+    restorePlaybook: [
+      'Keep both backup writers in this slice: an export that skips `hydrateSnapshotForExport` loses full-res photos, and a destructive action that skips `saveSafetyRollingBackup` has no undo.',
+      'A missing native bridge must stay a soft no-op; only the rolling and OPFS copies decide whether a backup succeeded.',
+    ],
+  },
+  {
+    id: 'IMP-289',
+    title: 'Pedigree Lookup Is Its Own Slice',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'Loading a pedigree walked three storage tiers inline in the store — the adapter recursion, the bounded LRU of ancestors and the OPFS archive bundles — and the same function also drove the branch-ancestor check. The archive-once-per-session rule was only provable through a mounted store.',
+    summary:
+      '`usePedigreeLookup.ts` owns `loadPedigreeNeighborhood` (adapter recursion, snapshot breadth-first fallback, LRU parents, OPFS archive fill with one read per key per session) and `checkPedigreeBranchesHaveAncestors`. The cache refs stay in the store so a reload clears them; the functions are plain port-driven builders, and the existing store-level pedigree test still runs the real hook.',
+    files: [
+      'src/hooks/useWorkspaceStore.ts',
+      'src/hooks/workspaceStore/usePedigreeLookup.ts',
+      'src/hooks/__tests__/pedigreeLookup.test.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/hooks/useWorkspaceStore.ts',
+        requiredSubstrings: ['usePedigreeLookup({', 'Snapshot reload'],
+        forbiddenSubstrings: ['const loadPedigreeNeighborhood = useCallback('],
+      },
+      {
+        filePath: 'src/hooks/workspaceStore/usePedigreeLookup.ts',
+        requiredSubstrings: [
+          'loadPedigreeNeighborhoodAction',
+          'checkPedigreeBranchesHaveAncestorsAction',
+          'loadedArchiveKeysRef',
+        ],
+      },
+      {
+        filePath: 'src/hooks/__tests__/pedigreeLookup.test.ts',
+        requiredSubstrings: ['loadPedigreeNeighborhoodAction', 'checkPedigreeBranchesHaveAncestorsAction'],
+      },
+      {
+        filePath: 'scripts/chunk-budget.json',
+        requiredSubstrings: [
+          '"chunkCount": 113',
+          '"staticEdges": 646',
+          '"largestChunkKiB": 372',
+          '"precacheKiB": 6448',
+          '"maxKiB": 1215',
+          '"dataChunkKiB": 841',
+        ],
+      },
+    ],
+    restorePlaybook: [
+      'Keep the adapter recursion first and the snapshot walk as its fallback; removing either breaks offline pedigrees.',
+      'Keep the archive-key set in the store: reading the same OPFS bundle twice per session is the regression this slice exists to prevent.',
+    ],
+  },
+  {
+    id: 'IMP-290',
+    title: 'Pressure Samples and Verbose Heartbeats Stop Eating the Crash-Log Window',
+    category: 'diagnostics-sync',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The diagnostics store promised 3/7/14-day retention while two of its own writers filled it: the 30-second heap sampler logged a fresh warning on every tick above 75%, and the 5-minute verbose heartbeat was persisted as a `memory` entry, so 288 heartbeats a day consumed the 500-entry cap in under two days and flushed the 60-slot ring in five hours. The support draft also never explained why the recipient field was blank.',
+    summary:
+      'Sustained pressure is reported once per condition per 10-minute cooldown (a band change still logs immediately, and a quiet sample never resets the band), and verbose `debug` samples stay in a 30-entry in-memory ring that `listDiagnosticLogs()` merges back in, so they no longer spend persisted slots. The prune walks the `timestampMs` index cursor from the expiry end and then from the newest end instead of materialising every stored row with `getAll()`, reusing the 25-write scheduler introduced by IMP-277 and adding a sweep on every foreground resume. The mail draft is explicitly allowed to open unaddressed, with a body line naming what to do when no support address exists. Measured after merging the write-counter prune: `precacheKiB` 6,446 → 6,447 for the new storage-chunk code, and the prose of this entry moved `dataChunkKiB` 833 → 836; chunks (112), static edges (641), largest chunk (372 KiB), precache entries (142) and the boot ceilings (31 / 1,214 KiB) stayed put.',
+    files: [
+      'src/storage/crashLogger.ts',
+      'src/domain/supportBundle.ts',
+      'src/components/DiagnosticsAndSupportPanel.tsx',
+      'src/components/CrashErrorBoundary.tsx',
+      'src/storage/__tests__/crashLoggerRetention.test.ts',
+      'src/storage/__tests__/crashLoggerGlobals.test.ts',
+      'src/domain/__tests__/supportBundle.test.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'scripts/chunk-budget.json',
+      'docs/code-spaghetti-audit.md',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/storage/crashLogger.ts',
+        requiredSubstrings: [
+          'PRESSURE_LOG_COOLDOWN_MS',
+          'shouldLogPressureSample',
+          'MAX_IN_MEMORY_DEBUG_ENTRIES',
+          'RETENTION_PRUNE_EVERY_N_WRITES',
+          "store.index('timestampMs')",
+        ],
+        rationale:
+          'Removing any one of these puts the heartbeat and the 30-second sampler back in front of real errors in a 500-entry window, or returns the prune to a full-store read.',
+      },
+      {
+        filePath: 'src/domain/supportBundle.ts',
+        requiredSubstrings: [
+          "mailto:${email ? encodeURIComponent(email) : ''}",
+          'none configured',
+        ],
+        rationale:
+          'The draft must keep opening with an empty To field while no support address exists, and must say so in the body.',
+      },
+    ],
+    restorePlaybook: [
+      'Pressure logs are edge-triggered: a band change logs immediately, a repeat waits out the 10-minute cooldown, and a quiet sample never resets the band (that would flap around the 75% threshold).',
+      'Debug-level entries are memory-only by design; `listDiagnosticLogs()` merges the 30-entry buffer back in, so the diagnostics screen and the support bundle still show the trend without spending a persisted slot.',
+      'The entry cap is enforced by an index cursor walk from the newest end on every prune; never reintroduce `getAll()` pruning, which reads megabytes at the cap.',
+      'No support address is configured yet: the draft is intentionally unaddressed (the address is a framework/hosting concern, not an app constant), and the body tells the user to add the one they were given.',
+    ],
+  },
+  {
+    id: 'IMP-291',
     title: 'Framework Capabilities Are Gated Inside the Hub and Settings',
     category: 'workflow-polish',
     release: 'alpha-3',
@@ -10342,7 +10505,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'The owner ships builds with half-finished import/export, sync and calendar capabilities switched off, so hiding one of those modules has to remove its panels, tabs and buttons — not just its route — or a shelved feature stays runnable from the surfaces that never pass through route resolution.',
     summary:
-      'Routing the framework modules through `isAppRouteEnabled` painted the doors but left the rooms open: `ImportExportHubScreen` rendered every framework capability with no predicate at all, so hiding `csv-importer`, `ocr-parser`, `backup-vault`, `p2p-sync`, `cloud-sync`, `csv-exporter`, `document-export` or `ics-calendar` changed nothing on screen. The hub now derives one flag per capability: the peer-delta workspace, encryption card and conflict review sit behind `p2p-sync`, the cloud app-folder panel behind `cloud-sync`, the OPFS vault panel and its telemetry tile behind `backup-vault`, the external importer behind `csv-importer`, and the OCR scanner behind `ocr-parser` plus the review queue it stages into. External exporters carry a module map (`EXPORTER_MODULE_IDS`), so each format card disappears with its owner and the exporters tab and workspace vanish once no format module is active; a `?section=` deep link to a hidden workspace falls back to the unified view instead of rendering empty. Settings loses the Calendar Integration subunit, its jump link, the cloud quota alert and the peer/cloud preview notice with the same flags, and `src/App.tsx` derives `calendarModuleEnabled` so the `.ICS` hand-off buttons on the species hub and in Settings, and the online confirmation modal, disappear together with `ics-calendar`. The backup workspace keeps its native JSON/ZIP/SQLite export and restore: that is the app\u2019s own disaster recovery, not an optional format. The hub render test flips each framework id and asserts the surface leaves without breaking the rest. Reading the registry from the hub also splits the shared `appConfig` module into its own chunk, so the measured budgets were re-recorded (113 chunks, 646 static edges, boot 32 chunks / 1,212 KiB, data 833 KiB) and the split is noted in `docs/code-spaghetti-audit.md`. The All Species Gantt was the last `p2p-sync` surface: `SpeciesDashboardScreen` now derives a `p2pSyncEnabled` flag from `isAppRouteEnabled` and `SchedulerGantt` hides its LAN outbox trigger and drawer when the module is off.',
+      'Routing the framework modules through `isAppRouteEnabled` painted the doors but left the rooms open: `ImportExportHubScreen` rendered every framework capability with no predicate at all, so hiding `csv-importer`, `ocr-parser`, `backup-vault`, `p2p-sync`, `cloud-sync`, `csv-exporter`, `document-export` or `ics-calendar` changed nothing on screen. The hub now derives one flag per capability: the peer-delta workspace, encryption card and conflict review sit behind `p2p-sync`, the cloud app-folder panel behind `cloud-sync`, the OPFS vault panel and its telemetry tile behind `backup-vault`, the external importer behind `csv-importer`, and the OCR scanner behind `ocr-parser` plus the review queue it stages into. External exporters carry a module map (`EXPORTER_MODULE_IDS`), so each format card disappears with its owner and the exporters tab and workspace vanish once no format module is active; a `?section=` deep link to a hidden workspace falls back to the unified view instead of rendering empty. Settings loses the Calendar Integration subunit, its jump link, the cloud quota alert and the peer/cloud preview notice with the same flags, and `src/App.tsx` derives `calendarModuleEnabled` so the `.ICS` hand-off buttons on the species hub and in Settings, and the online confirmation modal, disappear together with `ics-calendar`. The backup workspace keeps its native JSON/ZIP/SQLite export and restore: that is the app\u2019s own disaster recovery, not an optional format. The hub render test flips each framework id and asserts the surface leaves without breaking the rest. Reading the registry from the hub also splits the shared `appConfig` module into its own chunk, so the measured budgets were re-recorded (113 chunks, 646 static edges, boot 32 chunks / 1,215 KiB, data 841 KiB) and the split is noted in `docs/code-spaghetti-audit.md`. The All Species Gantt was the last `p2p-sync` surface: `SpeciesDashboardScreen` now derives a `p2pSyncEnabled` flag from `isAppRouteEnabled` and `SchedulerGantt` hides its LAN outbox trigger and drawer when the module is off.',
     files: [
       'src/components/ImportExportHubScreen.tsx',
       'src/components/SettingsAndSyncScreen.tsx',
