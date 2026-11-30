@@ -127,6 +127,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/importers/universalPedigreeImporter.ts` — `pedigree-domain` — Universal pedigree CSV/archive importer.
 - `src/domain/improvementRegistry.ts` — `pedigree-domain` — Anti-wipeout invariant registry, boot-entry lock checksums, and recovery log formatter.
 - `src/domain/improvements/rationales.ts` — `pedigree-domain` — Invariant rationale prose keyed by entry/file/ordinal, loaded only for markdown and JSON export.
+- `src/domain/improvements/granularity.ts` — `pedigree-domain` — Advisory detection of over-granular logging (same-day volume, same-category file overlap), consumed by `scripts/verify-improvements.ts`; never fails a gate.
 - `src/domain/improvements/types.ts` — `pedigree-domain` — Shared registry types (entry, invariant, category, release) so part modules avoid a registry import cycle.
 - `src/domain/improvements/registry-part-01.ts` — `pedigree-domain` — Registry entries IMP-001 … IMP-017.
 - `src/domain/improvements/registry-part-02.ts` — `pedigree-domain` — Registry entries IMP-018 … IMP-034.
@@ -149,11 +150,12 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-320.ts` — `pedigree-domain` — Snapshot reload earned its own slice; the slice-core reload port and the silent cross-tab reload live together.
 - `src/domain/improvements/entries/imp-323.ts` — `pedigree-domain` — The preflight writer signs its own Phase A/Phase B exits so a Freebuff run passes through both blocks.
 - `src/domain/improvements/entries/imp-321.ts` — `pedigree-domain` — Idle monthly backup and export canary left the store for their own gated effect.
-- `src/domain/improvements/entries/imp-324.ts` — `pedigree-domain` — The five shell effects leave the store together, with the calendar and outbox gates named and tested.
+- `src/domain/improvements/entries/imp-329.ts` — `pedigree-domain` — The five shell effects leave the store together, with the calendar and outbox gates named and tested.
 - `src/domain/improvements/entries/imp-325.ts` — `pedigree-domain` — The sync stores read by cursor and the copy toast clears its timer.
 - `src/domain/improvements/entries/imp-327.ts` — `pedigree-domain` — The first dead-export slice: 131 names stopped being exported.
 - `src/domain/improvements/entries/imp-328.ts` — `pedigree-domain` — The finished dead-export sweep: every unreachable name is module-private.
 - `src/domain/improvements/entries/imp-329.ts` — `pedigree-domain` — The device-capability engine pinned by tests: tiers, heap caps and workload ceilings.
+- `src/domain/improvements/entries/imp-330.ts` — `pedigree-domain` — The device-capability engine pinned by tests: tiers, heap caps and workload ceilings.
 - `src/domain/judgeNotebook.ts` — `pedigree-domain` — Show judge comments and placement notebook engine.
 - `src/domain/ledgerContract.ts` — `pedigree-domain` — Append-only ledger header contract and new-entry shape validator shared by `IMPROVEMENTS.md` and `PROMPT_CHANGES.md`.
 - `src/domain/mileageTaxLog.ts` — `pedigree-domain` — Agricultural travel mileage and tax deduction calculator.

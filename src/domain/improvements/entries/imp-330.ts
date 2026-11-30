@@ -4,13 +4,13 @@
  *
  * PART 1 — FOR HUMANS: The device-capability engine finally has a test, so the tier maths is pinned
  * instead of assumed.
- * PART 2 — FOR AI / DEVELOPERS: IMP-329. Registered through the generated `./index.ts`.
+ * PART 2 — FOR AI / DEVELOPERS: IMP-330. Registered through the generated `./index.ts`.
  */
 import type { ImprovementEntry } from '../types';
 
-export const IMP_329: ImprovementEntry = {
-  id: 'IMP-329',
-  claimToken: 'a49b192f-896c-4fc0-9f74-c3ece8fc4c78',
+export const IMP_330: ImprovementEntry = {
+  id: 'IMP-330',
+  claimToken: '24208d7a-f582-4d6f-9fc1-fecd3527cf1c',
   title: 'Device Capability Engine Pinned by Tests',
   category: 'workflow-polish',
   release: 'alpha-3',

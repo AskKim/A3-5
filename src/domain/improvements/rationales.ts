@@ -15,7 +15,7 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
-  'IMP-329#src/engine/__tests__/deviceCapabilityProfile.test.ts#1':
+  'IMP-330#src/engine/__tests__/deviceCapabilityProfile.test.ts#1':
     'The tier table and the workload ceiling are what a refactor would quietly change; naming them keeps the test from shrinking to a smoke check.',
   'IMP-327#src/domain/cloudAppFolderSync.ts#1':
     'These constants are read only inside their module; re-exporting them puts a knob back on the API that nothing turns.',
@@ -1181,4 +1181,14 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Conflict retention runs during the deferred startup probes; keeping the planner and the delete call together is what stops resolved rows accumulating forever.',
   'IMP-179#src/hooks/workspaceStore/useStartupHydration.ts#1':
     'The ?route= guard is consulted by the startup landing decision, so the boot branch now lives in the startup slice.',
+  'IMP-329#src/domain/improvements/granularity.ts#1':
+    'The advisory is only worth having if it is pure and deterministic: one exported audit, thresholds in one place, and no filesystem or clock so the tests and the CLI cannot drift.',
+  'IMP-329#scripts/verify-improvements.ts#1':
+    'The advice exists to shape the next entry, not to block a landing, so the verifier prints it and must keep saying that it is advisory.',
+  'IMP-329#prompts/master_system_prompt.md#1':
+    'Agents follow the canonical prompt; the granularity floor has to be there, next to the logging mandate, or the next chat keeps numbering steps.',
+  'IMP-329#src/domain/improvements/README.md#1':
+    'The fold-in rule contradicts a naive reading of append-only, so the folder README has to say which entry may be extended and why.',
+  'IMP-329#AGENTS.md#1':
+    'The merge section is where a chat decides how to log its landing; without the same rule there, the id-claim workflow reads as one entry per slice.',
 };
