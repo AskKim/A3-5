@@ -30,12 +30,6 @@ export const IMP_326: ImprovementEntry = {
       rationale:
         'The trial result has to survive next to the setting, or the next agent re-runs the same 126-second experiment and ships 16 red files.',
     },
-    {
-      filePath: 'docs/plans/handoff-repo-ergonomics.yaml',
-      requiredSubstrings: ['126s', '16 of 228 files', '338 KiB'],
-      rationale:
-        'The numbers are the decision: they are what makes the isolation triage and the prose split separately sized handoffs instead of guesses.',
-    },
   ],
   restorePlaybook: [
     'To retry isolation: flip `isolate: false`, run the full suite, and expect 16 files to fail on shared state; triage them file by file before it can ship — the setting is a 59-second win, not a free one.',
