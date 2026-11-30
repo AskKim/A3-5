@@ -733,11 +733,11 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
       },
       {
         filePath: 'src/hooks/useWorkspaceStore.ts',
-        requiredSubstrings: [
-          'loadAnimalPhotoDataUrl',
-          'hydrateSnapshotForExport',
-          'buildCompleteBackupZipToOpfsTmpOffThread',
-        ],
+        requiredSubstrings: ['loadAnimalPhotoDataUrl', 'hydrateSnapshotForExport'],
+      },
+      {
+        filePath: 'src/hooks/workspaceStore/useDiagnosticsMaintenance.ts',
+        requiredSubstrings: ['buildCompleteBackupZipToOpfsTmpOffThread'],
       },
       {
         filePath: 'src/components/AnimalPhotoGallery.tsx',
