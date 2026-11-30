@@ -4,13 +4,13 @@
  *
  * PART 1 — FOR HUMANS: The dead-export sweep is finished — every name nothing outside its module used
  * has stopped claiming to be public API.
- * PART 2 — FOR AI / DEVELOPERS: IMP-324. Registered through the generated `./index.ts`.
+ * PART 2 — FOR AI / DEVELOPERS: IMP-328. Registered through the generated `./index.ts`.
  */
 import type { ImprovementEntry } from '../types';
 
-export const IMP_324: ImprovementEntry = {
-  id: 'IMP-324',
-  claimToken: 'cb505a7a-ed71-486e-976f-90ca7e1960b3',
+export const IMP_328: ImprovementEntry = {
+  id: 'IMP-328',
+  claimToken: 'e0ba5a52-cbbe-4c57-9361-fb3eeb202ccf',
   title: 'Dead-Export Sweep Finished: Every Unreachable Name Is Module-Private',
   category: 'workflow-polish',
   release: 'alpha-3',
@@ -25,7 +25,7 @@ export const IMP_324: ImprovementEntry = {
     'src/domain/backupVault.ts',
     'src/domain/carrierGenetics.ts',
     'src/domain/pairingMatrix.ts',
-    'src/domain/improvements/entries/imp-324.ts',
+    'src/domain/improvements/entries/imp-328.ts',
     'src/domain/improvements/entries/README.md',
     'IMPROVEMENTS.md',
     'MODULES.md',

@@ -138,9 +138,10 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-311.ts` — `pedigree-domain` — Report body switch split into 28 named report builders, one registry entry per file.
 - `src/domain/improvements/entries/imp-312.ts` — `pedigree-domain` — The corruption-recovery dump streams rows in 200-row cursor batches instead of holding every store.
 - `src/domain/improvements/entries/imp-313.ts` — `pedigree-domain` — The sweep/CI parity gate's entry; one file per registry entry.
+- `src/domain/improvements/entries/imp-316.ts` — `pedigree-domain` — The Settings build stamp: version, running entry chunk and a reload when the page is stale.
+- `src/domain/improvements/entries/imp-326.ts` — `pedigree-domain` — The isolation-trial and registry-prose measurements; one file per registry entry.
 - `src/domain/improvements/entries/imp-314.ts` — `pedigree-domain` — One normalizeRecordStamps helper replaces five copied stamp blocks.
 - `src/domain/improvements/entries/imp-315.ts` — `pedigree-domain` — Native backup doors stay with every format module off, and document-export retires.
-- `src/domain/improvements/entries/imp-316.ts` — `pedigree-domain` — One registry entry per file, kept above the frozen parts.
 - `src/domain/improvements/entries/imp-318.ts` — `pedigree-domain` — One registry entry per file, kept above the frozen parts.
 - `src/domain/improvements/entries/imp-317.ts` — `pedigree-domain` — Generated registry index and regenerated ledgers: the append collision stops at the last shared line.
 - `src/domain/improvements/entries/imp-319.ts` — `pedigree-domain` — The measured dead-export sweep: 131 names stopped being exported.
@@ -148,10 +149,10 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-320.ts` — `pedigree-domain` — Snapshot reload earned its own slice; the slice-core reload port and the silent cross-tab reload live together.
 - `src/domain/improvements/entries/imp-323.ts` — `pedigree-domain` — The preflight writer signs its own Phase A/Phase B exits so a Freebuff run passes through both blocks.
 - `src/domain/improvements/entries/imp-321.ts` — `pedigree-domain` — Idle monthly backup and export canary left the store for their own gated effect.
-- `src/domain/improvements/entries/imp-323.ts` — `pedigree-domain` — The first dead-export slice: 131 names stopped being exported.
-- `src/domain/improvements/entries/imp-324.ts` — `pedigree-domain` — The finished dead-export sweep: every unreachable name is module-private.
-- `src/domain/improvements/entries/imp-325.ts` — `pedigree-domain` — The first dead-export slice: 131 names stopped being exported.
-- `src/domain/improvements/entries/imp-324.ts` — `pedigree-domain` — The finished dead-export sweep: every unreachable name is module-private.
+- `src/domain/improvements/entries/imp-324.ts` — `pedigree-domain` — The five shell effects leave the store together, with the calendar and outbox gates named and tested.
+- `src/domain/improvements/entries/imp-325.ts` — `pedigree-domain` — The sync stores read by cursor and the copy toast clears its timer.
+- `src/domain/improvements/entries/imp-327.ts` — `pedigree-domain` — The first dead-export slice: 131 names stopped being exported.
+- `src/domain/improvements/entries/imp-328.ts` — `pedigree-domain` — The finished dead-export sweep: every unreachable name is module-private.
 - `src/domain/judgeNotebook.ts` — `pedigree-domain` — Show judge comments and placement notebook engine.
 - `src/domain/ledgerContract.ts` — `pedigree-domain` — Append-only ledger header contract and new-entry shape validator shared by `IMPROVEMENTS.md` and `PROMPT_CHANGES.md`.
 - `src/domain/mileageTaxLog.ts` — `pedigree-domain` — Agricultural travel mileage and tax deduction calculator.
