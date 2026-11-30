@@ -4117,7 +4117,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/domain/improvementRegistry.ts',
-        requiredSubstrings: ["'src/App.tsx': 'bfda92f8"],
+        requiredSubstrings: ["'src/App.tsx': '7919f151"],
         rationale:
           'The boot-entry lock only protects the shell while its checksum matches the file; a shell edit that forgets to regenerate this line fails the boot-lock test.',
       },
@@ -10263,12 +10263,12 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: [
-          '"chunkCount": 112',
-          '"staticEdges": 641',
-          '"largestChunkKiB": 370',
-          '"precacheKiB": 6444',
+          '"chunkCount": 113',
+          '"staticEdges": 646',
+          '"largestChunkKiB": 371',
+          '"precacheKiB": 6446',
           '"maxKiB": 1212',
-          '"dataChunkKiB": 826',
+          '"dataChunkKiB": 833',
         ],
       },
     ],
@@ -10328,6 +10328,74 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'Never add a `hideable` flag, an always-on list or a category exception: a module the owner cannot hide is a module that cannot ship half-finished.',
       'Read every new module-owned launcher through `isAppRouteEnabled` or an opener derived from it, and pass `undefined` instead of a callback that no-ops.',
       'Keep `features` derived from `APP_MODULES`; if a legacy caller needs a new switch, register the module instead of adding a fourth list.',
+      'Recompute the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` after any edit to the shell.',
+    ],
+  },
+  {
+    id: 'IMP-288',
+    title: 'Framework Capabilities Are Gated Inside the Hub and Settings',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The owner ships builds with half-finished import/export, sync and calendar capabilities switched off, so hiding one of those modules has to remove its panels, tabs and buttons — not just its route — or a shelved feature stays runnable from the surfaces that never pass through route resolution.',
+    summary:
+      'Routing the framework modules through `isAppRouteEnabled` painted the doors but left the rooms open: `ImportExportHubScreen` rendered every framework capability with no predicate at all, so hiding `csv-importer`, `ocr-parser`, `backup-vault`, `p2p-sync`, `cloud-sync`, `csv-exporter`, `document-export` or `ics-calendar` changed nothing on screen. The hub now derives one flag per capability: the peer-delta workspace, encryption card and conflict review sit behind `p2p-sync`, the cloud app-folder panel behind `cloud-sync`, the OPFS vault panel and its telemetry tile behind `backup-vault`, the external importer behind `csv-importer`, and the OCR scanner behind `ocr-parser` plus the review queue it stages into. External exporters carry a module map (`EXPORTER_MODULE_IDS`), so each format card disappears with its owner and the exporters tab and workspace vanish once no format module is active; a `?section=` deep link to a hidden workspace falls back to the unified view instead of rendering empty. Settings loses the Calendar Integration subunit, its jump link, the cloud quota alert and the peer/cloud preview notice with the same flags, and `src/App.tsx` derives `calendarModuleEnabled` so the `.ICS` hand-off buttons on the species hub and in Settings, and the online confirmation modal, disappear together with `ics-calendar`. The backup workspace keeps its native JSON/ZIP/SQLite export and restore: that is the app\u2019s own disaster recovery, not an optional format. The hub render test flips each framework id and asserts the surface leaves without breaking the rest. Reading the registry from the hub also splits the shared `appConfig` module into its own chunk, so the measured budgets were re-recorded (113 chunks, 646 static edges, boot 32 chunks / 1,212 KiB, data 833 KiB) and the split is noted in `docs/code-spaghetti-audit.md`. The All Species Gantt was the last `p2p-sync` surface: `SpeciesDashboardScreen` now derives a `p2pSyncEnabled` flag from `isAppRouteEnabled` and `SchedulerGantt` hides its LAN outbox trigger and drawer when the module is off.',
+    files: [
+      'src/components/ImportExportHubScreen.tsx',
+      'src/components/SettingsAndSyncScreen.tsx',
+      'src/App.tsx',
+      'src/components/SchedulerGantt.tsx',
+      'src/components/SpeciesDashboardScreen.tsx',
+      'src/components/__tests__/backupExportSurfaces.render.test.tsx',
+      'src/components/__tests__/schedulerGantt.render.test.tsx',
+      'docs/code-spaghetti-audit.md',
+      'src/domain/improvementRegistry.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/components/ImportExportHubScreen.tsx',
+        requiredSubstrings: [
+          'const EXPORTER_MODULE_IDS',
+          "const csvImportEnabled = isAppRouteEnabled('csv-importer')",
+          "const peerSyncEnabled = isAppRouteEnabled('p2p-sync')",
+        ],
+        rationale:
+          'The hub is where every framework capability becomes a button; a predicate missing here leaves a hidden module fully usable.',
+      },
+      {
+        filePath: 'src/components/SettingsAndSyncScreen.tsx',
+        requiredSubstrings: [
+          "const calendarModuleEnabled = isAppRouteEnabled('ics-calendar')",
+          "const peerSyncModuleEnabled = isAppRouteEnabled('p2p-sync')",
+        ],
+        rationale:
+          'Settings holds the second door into the calendar and sync modules; gating only the hub would leave its subunit and preview notice behind.',
+      },
+      {
+        filePath: 'src/components/SchedulerGantt.tsx',
+        requiredSubstrings: ['p2pSyncEnabled?: boolean', 'p2pSyncEnabled && showP2pDrawer'],
+        rationale:
+          'The scheduler drawer pairs devices over the LAN; leaving it ungated keeps the peer-sync module reachable from a content screen.',
+      },
+      {
+        filePath: 'src/components/__tests__/backupExportSurfaces.render.test.tsx',
+        requiredSubstrings: [
+          'ImportExportHubScreen framework-module gating',
+          "HIDDEN_MODULES.add('csv-exporter')",
+        ],
+        rationale:
+          'The test is what proves a framework flip reaches the hub instead of only unmounting its route.',
+      },
+    ],
+    restorePlaybook: [
+      'Gate a new framework capability at the surface that renders it, not only at its route: the hub and Settings never pass through route resolution.',
+      'Map a new external exporter to its owning module in `EXPORTER_MODULE_IDS`; an unmapped card falls back to `importExport` and survives its module being hidden.',
+      'Keep native JSON/ZIP/SQLite backup and restore ungated: hiding a format module must never remove the owner\u2019s disaster recovery.',
       'Recompute the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` after any edit to the shell.',
     ],
   },

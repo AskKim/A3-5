@@ -320,6 +320,9 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
   // "no door", so one undefined removes the banner buttons, the hub cards and the child screens'
   // links together.
   const openHubDoor = isAppRouteEnabled(ROUTES.importExport) ? openImportExportHub : undefined;
+  // The calendar module owns both the .ICS hand-off and the online confirmation modal: one flag
+  // removes the Settings subunit, the species-page task button and the modal together.
+  const calendarModuleEnabled = isAppRouteEnabled('ics-calendar');
 
   const shortcutToastTimerRef = useRef<number | null>(null);
   const herdPickerModalRef = useAccessibleDialog({
@@ -1564,9 +1567,13 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             onToggleTaskCompleted={(task) => {
               void store.toggleTaskCompleted(task);
             }}
-            onExportTasksToCalendar={(tasks, hint) => {
-              store.exportTasksToCalendar(tasks, hint);
-            }}
+            onExportTasksToCalendar={
+              calendarModuleEnabled
+                ? (tasks, hint) => {
+                    store.exportTasksToCalendar(tasks, hint);
+                  }
+                : undefined
+            }
             onNavigateToAddSpecies={() => {
               store.setOpenAddSpeciesInSettings(true);
               setRoute(ROUTES.settings);
@@ -1637,12 +1644,16 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             onReorderHubBlocks={(orderedIds) => {
               void store.reorderSpeciesHubBlocks(activeSpeciesName, orderedIds);
             }}
-            onExportTaskToCalendar={(task) => {
-              store.exportTasksToCalendar(
-                [task],
-                formatSystemTaskTitle(task, snapshot.settings.calendarSync, snapshot)
-              );
-            }}
+            onExportTaskToCalendar={
+              calendarModuleEnabled
+                ? (task) => {
+                    store.exportTasksToCalendar(
+                      [task],
+                      formatSystemTaskTitle(task, snapshot.settings.calendarSync, snapshot)
+                    );
+                  }
+                : undefined
+            }
             onCopyTaskAppLink={(task) => {
               void store.copyTaskAppLink(task);
             }}
@@ -2013,7 +2024,9 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               void store.deleteSpeciesProfile(profile);
             }}
             onDownloadTimestampedSpeciesBackup={store.exportTimestampedSpeciesBackup}
-            onExportTasksToCalendar={store.exportTasksToCalendar}
+            onExportTasksToCalendar={
+              calendarModuleEnabled ? store.exportTasksToCalendar : undefined
+            }
             googleAuthConnected={store.googleAuthConnected}
             googleUserEmail={store.googleUserEmail}
             googleCalendars={store.googleCalendars}
@@ -2157,7 +2170,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
       </main>
 
       {/* Online Google Calendar Confirmation + Automatic Offline .ICS Fallback */}
-      {store.pendingCalendarSync && (
+      {calendarModuleEnabled && store.pendingCalendarSync && (
         <RouteErrorBoundary
           routeKey="calendar-sync-confirm"
           routeLabel="Calendar Sync"

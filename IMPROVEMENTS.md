@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (222 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (223 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (286)
+## Logged Improvements (287)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3115,7 +3115,7 @@ Status:     active
 **Automated Invariants Checked:**
 - `src/App.tsx` must contain `HomeSpeciesScreen = lazyNamedRoute`, `RouteLoadingFallback label={ROUTE_LABELS.home}` — *A static home import puts the largest remaining screen back in the entry chunk; the route must keep its lazy declaration and its own skeleton fallback.*
   - Forbidden regression: `import { HomeSpeciesScreen } from './components/HomeSpeciesScreen';`
-- `src/domain/improvementRegistry.ts` must contain `'src/App.tsx': 'bfda92f8` — *The boot-entry lock only protects the shell while its checksum matches the file; a shell edit that forgets to regenerate this line fails the boot-lock test.*
+- `src/domain/improvementRegistry.ts` must contain `'src/App.tsx': '7919f151` — *The boot-entry lock only protects the shell while its checksum matches the file; a shell edit that forgets to regenerate this line fails the boot-lock test.*
 
 **Restoration Playbook if Overwritten:**
 1. Declare a view with `lazyNamedRoute` and render it inside `RouteErrorBoundary` + `Suspense`, never with a static import in `src/App.tsx`.
@@ -5109,7 +5109,7 @@ Status:     active
 - `src/hooks/workspaceStore/useSpeciesSelection.ts` must contain `buildSpeciesBaseData`, `buildSpeciesConflictSummary`, `buildSpeciesCoiMap`, `NON_SPECIES_ROUTES` — *The three builders are the only place species isolation and the COI targeting rules live; inlining them back into the store removes the tests that pin them.*
 - `src/hooks/workspaceStore/workspaceRoutes.ts` must contain `export type WorkspaceRoute`, `export const NON_SPECIES_ROUTES` — *Route vocabulary must stay a leaf module; importing it from the store would close the slice-to-store cycle again.*
 - `src/hooks/__tests__/speciesSelection.test.ts` must contain `buildSpeciesBaseData`, `buildSpeciesConflictSummary`, `buildSpeciesCoiMap` — *These fixtures are the only proof that a non-species route returns empty collections and that a duplicate tattoo counts as an active conflict.*
-- `scripts/chunk-budget.json` must contain `"chunkCount": 112`, `"staticEdges": 641`, `"largestChunkKiB": 370`, `"precacheKiB": 6444`, `"maxKiB": 1212`, `"dataChunkKiB": 826` — *Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
+- `scripts/chunk-budget.json` must contain `"chunkCount": 113`, `"staticEdges": 646`, `"largestChunkKiB": 371`, `"precacheKiB": 6446`, `"maxKiB": 1212`, `"dataChunkKiB": 833` — *Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep the three builders pure and port-free; if the store needs a new derived collection, add it to `SpeciesBaseData` and its selector here rather than in the store.
@@ -5129,4 +5129,21 @@ Status:     active
 1. Never add a `hideable` flag, an always-on list or a category exception: a module the owner cannot hide is a module that cannot ship half-finished.
 2. Read every new module-owned launcher through `isAppRouteEnabled` or an opener derived from it, and pass `undefined` instead of a callback that no-ops.
 3. Keep `features` derived from `APP_MODULES`; if a legacy caller needs a new switch, register the module instead of adding a fourth list.
+4. Recompute the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` after any edit to the shell.
+
+## 2026-11-30 — Framework Capabilities Are Gated Inside the Hub and Settings
+Why:        The owner ships builds with half-finished import/export, sync and calendar capabilities switched off, so hiding one of those modules has to remove its panels, tabs and buttons — not just its route — or a shelved feature stays runnable from…
+Changed:    `src/components/ImportExportHubScreen.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/App.tsx`, `src/components/SchedulerGantt.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `src/components/__tests__/backupExportSurfaces.render.test.tsx`, `src/components/__tests__/schedulerGantt.render.test.tsx`, `docs/code-spaghetti-audit.md`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/components/ImportExportHubScreen.tsx` must contain `const EXPORTER_MODULE_IDS`, `const csvImportEnabled = isAppRouteEnabled('csv-importer')`, `const peerSyncEnabled = isAppRouteEnabled('p2p-sync')` — *The hub is where every framework capability becomes a button; a predicate missing here leaves a hidden module fully usable.*
+- `src/components/SettingsAndSyncScreen.tsx` must contain `const calendarModuleEnabled = isAppRouteEnabled('ics-calendar')`, `const peerSyncModuleEnabled = isAppRouteEnabled('p2p-sync')` — *Settings holds the second door into the calendar and sync modules; gating only the hub would leave its subunit and preview notice behind.*
+- `src/components/SchedulerGantt.tsx` must contain `p2pSyncEnabled?: boolean`, `p2pSyncEnabled && showP2pDrawer` — *The scheduler drawer pairs devices over the LAN; leaving it ungated keeps the peer-sync module reachable from a content screen.*
+- `src/components/__tests__/backupExportSurfaces.render.test.tsx` must contain `ImportExportHubScreen framework-module gating`, `HIDDEN_MODULES.add('csv-exporter')` — *The test is what proves a framework flip reaches the hub instead of only unmounting its route.*
+
+**Restoration Playbook if Overwritten:**
+1. Gate a new framework capability at the surface that renders it, not only at its route: the hub and Settings never pass through route resolution.
+2. Map a new external exporter to its owning module in `EXPORTER_MODULE_IDS`; an unmapped card falls back to `importExport` and survives its module being hidden.
+3. Keep native JSON/ZIP/SQLite backup and restore ungated: hiding a format module must never remove the owner’s disaster recovery.
 4. Recompute the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` after any edit to the shell.
