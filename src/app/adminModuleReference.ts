@@ -160,17 +160,6 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     hideNote:
       'The hub loses the local vault panel and its telemetry tile; the native JSON/ZIP/SQLite backup and restore stay, because that is the app\'s own disaster recovery.',
   },
-  'document-export': {
-    id: 'document-export',
-    title: 'Document export',
-    summary:
-      'HTML/PDF documents: pedigree certificates, cage cards, herd sheets and the printable pack behind every print button.',
-    suite: 'src/domain/__tests__/pdfExporter.test.ts',
-    evidence: 'tested',
-    hideEffect: 'none',
-    hideNote:
-      'The print pack every screen uses is not behind this id — the hub\'s document cards each own their own module, so hiding this changes nothing at runtime.',
-  },
   'ics-calendar': {
     id: 'ics-calendar',
     title: 'ICS calendar',
