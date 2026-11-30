@@ -58,6 +58,8 @@ when the two disagree.
 | `useReservationSale.ts` | Complete a reservation sale: ledger, animal, waitlist and reservation in one slot. |
 | `storeNoticeActions.ts` | Clear/dismiss banner state and locate herd conflicts; the closures behind the return literal. |
 | `useAlertDismissals.ts` | Ignore task ids, clear one species' alert group, dismiss the species memo. |
+| `useSpeciesDataActions.ts` | Whole-snapshot species actions: seeding, the three purges, clear-keeping-species, factory reset, species backup ZIP and migration. |
+| `useTaskCalendarActions.ts` | Chore writes, .ICS export and Google Calendar connect/sync/fallback. |
 | `useCloudSyncActions.ts` | Cloud app-folder settings patch, token adoption, disconnect, PKCE start. |
 | `useOpfsVaultActions.ts` | Save, describe, download, delete, restore-by-key. |
 | `useRollingBackupActions.ts` | Rolling IndexedDB snapshot restore and delete. |

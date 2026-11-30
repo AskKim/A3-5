@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (210 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (211 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (274)
+## Logged Improvements (275)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -77,7 +77,7 @@ npm run lint && npm run build
 **Automated Invariants Checked:**
 - `src/domain/syncAndExports.ts` must contain `SpeciesBackupReason`, `buildSpeciesSafetyBackupFileName`, `exportSpeciesBackupJson` — *Pre-removal species JSON exports require distinct timestamped filenames and reason metadata.*
 - `src/domain/sampleData.ts` must contain `countSpeciesNonTestingRecords`, `purgeSpeciesNonTestingDataPure` — *Non-testing purge must isolate user records cleanly without deleting starter sample rows.*
-- `src/hooks/useWorkspaceStore.ts` must contain `deleteSpeciesNonTestingData`, `purgeSpeciesNonTestingDataPure` — *Store must persist non-testing purges via batch operations and clear stale caches.*
+- `src/hooks/workspaceStore/useSpeciesDataActions.ts` must contain `deleteSpeciesNonTestingData`, `purgeSpeciesNonTestingDataPure` — *Store must persist non-testing purges via batch operations and clear stale caches.*
 - `src/components/SpeciesDashboardScreen.tsx` must contain `countSpeciesNonTestingRecords`, `pre-remove-non-testing`, `pre-remove-species` — *Species hub safety controls must offer 1-click timestamped safety backups before destructive wipes.*
 
 **Restoration Playbook if Overwritten:**
@@ -135,7 +135,7 @@ npm run lint && npm run build
 - `src/domain/speciesMigration.ts` must contain `expandPedigreeFamilyInSpecies`, `migrateAnimalsToSpecies` — *Cross-species migration preserves ancestor/descendant links and moves photos/logs/breedings/tasks cleanly.*
 - `src/components/HerdScreen.tsx` must contain `SpeciesMigrationModal`, `HERD_PAGE_SIZE` — *Herd screen uses `SpeciesMigrationModal` and paginates large rosters at 50 rows per page.*
 - `src/components/SpeciesDashboardScreen.tsx` must contain `SpeciesMigrationModal`, `onDownloadTimestampedSpeciesBackup` — *Species Hub exposes hub-level backup, migration, and safety-backed deletion controls.*
-- `src/hooks/useWorkspaceStore.ts` must contain `migrateAnimalsToSpecies`, `SpeciesMigrationOptions` — *Store delegates species migration to the tested `migrateAnimalsToSpecies` engine.*
+- `src/hooks/workspaceStore/useSpeciesDataActions.ts` must contain `migrateAnimalsToSpecies`, `SpeciesMigrationOptions` — *Store delegates species migration to the tested `migrateAnimalsToSpecies` engine.*
 
 **Restoration Playbook if Overwritten:**
 1. Wire `migrateAnimalsToSpecies` + rolling safety snapshot inside `useBarnStore.ts`.
@@ -1204,7 +1204,8 @@ npm run lint && npm run build
 **Automated Invariants Checked:**
 - `tsconfig.json` must contain `"noImplicitAny": true`, `"strictFunctionTypes": true`, `"useUnknownInCatchVariables": true`, `"noFallthroughCasesInSwitch": true` — *Targeted strict TypeScript checks must remain enabled to catch implicit-any and untyped catch regressions before release.*
 - `src/engine/codecs/archiveAndCsvUtils.ts` must contain `Date.UTC(1899, 11, 30 + serial)` — *Excel serial date decoding must use explicit Date.UTC calendar offset math instead of raw millisecond addition.*
-- `src/hooks/useWorkspaceStore.ts` must contain `import('../domain/economicsLedger')`, `import('../domain/clientCrm')`, `import('../domain/scheduler')`, `import('../domain/p2pSyncProtocol')`, `import('../domain/feedInventory')`, `import('../domain/importers/conflictResolver')` — *Cold domain modules must remain dynamically imported inside async store handlers to keep the initial entry bundle lean.*
+- `src/hooks/useWorkspaceStore.ts` must contain `import('../domain/economicsLedger')`, `import('../domain/clientCrm')`, `import('../domain/p2pSyncProtocol')`, `import('../domain/feedInventory')`, `import('../domain/importers/conflictResolver')` — *Cold domain modules must remain dynamically imported inside async store handlers to keep the initial entry bundle lean.*
+- `src/hooks/workspaceStore/useTaskCalendarActions.ts` must contain `import('../../domain/scheduler')` — *The scheduler module must stay a dynamic import wherever its caller lives, or the cold-start split this entry protects is lost.*
 - `src/hooks/workspaceStore/useCareLogActions.ts` must contain `import('../../domain/bench')` — *The bench module must stay a dynamic import wherever its caller lives, or the cold-start split this entry protects is lost.*
 - `src/storage/offThreadWorkerClient.ts` must contain `terminateIdleArchiveWorker`, `archive-worker-freeze-trim`, `registerFreezeLifecycleListener` — *Idle archive/import Web Workers must terminate promptly on background hide/pagehide to release mobile RAM.*
 - `.github/workflows/release.yml` must contain `Verify cross-file version alignment`, `release-android-apk:`, `publish-github-release:`, `release-pwa-dist` — *GitHub tag releases must verify version sync and package + attach both the PWA ZIP and Android WebView APKs with SHA-256 checksums.*
@@ -4722,7 +4723,7 @@ Changed:    `scripts/chunk-budget.json`, `src/domain/improvements/registry-part-
 Status:     active
 
 **Automated Invariants Checked:**
-- `scripts/chunk-budget.json` must contain `"largestChunkKiB": 350`, `"precacheKiB": 6423`, `"maxChunks": 31`, `"maxKiB": 1191`, `"dataChunkKiB": 830` — *The boot ceilings must not move with the data allowance: a raise there would let a shared-sanitizer import pull `fflate` into the boot path silently, which is exactly the…*
+- `scripts/chunk-budget.json` must contain `"largestChunkKiB": 354`, `"precacheKiB": 6427`, `"maxChunks": 31`, `"maxKiB": 1195`, `"dataChunkKiB": 830` — *The boot ceilings must not move with the data allowance: a raise there would let a shared-sanitizer import pull `fflate` into the boot path silently, which is exactly the…*
 
 **Restoration Playbook if Overwritten:**
 1. Only `largestChunkKiB` and `precacheKiB` were widened; `chunkCount`, `staticEdges` and the boot allowlist are unchanged. Re-measure with `npm run build && npm run verify:chunks -- --write-budget` only after reading the diff, and never let a boot chunk appear without an explicit decision.
@@ -4936,3 +4937,18 @@ Status:     active
 1. Data chunks are named by base name (hash stripped) in `dataChunks`; a chunk listed there is excluded from `largestChunkKiB` and `precacheKiB` and measured by `dataChunkKiB` (plus `dataPrecacheKiB` when it is precached) instead.
 2. The registry is cached on first use, not precached (IMP-243); never put it back into the precache to make these numbers move, and never count it as code again.
 3. Code caps stay at exact measured values; only the data allowance carries headroom, and it is the one to widen when prose genuinely grows.
+
+## 2026-11-30 — Workspace Store Split: Species Data and Task Calendar Slices
+Why:        Q7 of the code-spaghetti audit left `useWorkspaceStore` as one 6,030-line function. Every slice that moves one concern out makes the contract checked by `verify:contract` and the hook suites readable again, and the coverage handoff still…
+Changed:    `src/hooks/workspaceStore/useSpeciesDataActions.ts`, `src/hooks/workspaceStore/useTaskCalendarActions.ts`, `src/hooks/useWorkspaceStore.ts`, `src/hooks/__tests__/speciesDataActions.test.ts`, `src/hooks/workspaceStore/README.md`, `MODULES.md`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`, `docs/README.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/workspaceStore/useSpeciesDataActions.ts` must contain `seedAllPredefinedSpeciesAction`, `deleteSpeciesNonTestingDataAction`, `deleteAllSpeciesRecordsAction` — *The three purges must stay named exports so the coverage suite can drive them without mounting the store.*
+- `src/hooks/workspaceStore/useTaskCalendarActions.ts` must contain `confirmGoogleCalendarSyncAction`, `rescheduleTaskAction` — *Splitting the tasks slice must not move calendar delivery back into the store.*
+
+**Restoration Playbook if Overwritten:**
+1. A slice takes the shared `SliceCorePorts` bundle and adds only its own narrow adapter port; never pass the 86-member `StorageAdapter` into a slice.
+2. Whole-snapshot actions keep using `replaceSnapshot` and share the removed-photo and cleared-selection cleanup helpers; record-level actions keep the revision → outbox → reload order.
+3. Keep the dynamic imports for sample data, migration, scheduler and the Google client so the store’s eager graph does not grow.
+4. After any slice, run `npm run verify:contract` plus the affected hook suites; the frozen return literal is never edited.

@@ -31,7 +31,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Pre-removal species JSON exports require distinct timestamped filenames and reason metadata.',
   'IMP-002#src/domain/sampleData.ts#1':
     'Non-testing purge must isolate user records cleanly without deleting starter sample rows.',
-  'IMP-002#src/hooks/useWorkspaceStore.ts#1':
+  'IMP-002#src/hooks/workspaceStore/useSpeciesDataActions.ts#1':
     'Store must persist non-testing purges via batch operations and clear stale caches.',
   'IMP-002#src/components/SpeciesDashboardScreen.tsx#1':
     'Species hub safety controls must offer 1-click timestamped safety backups before destructive wipes.',
@@ -53,7 +53,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Herd screen uses `SpeciesMigrationModal` and paginates large rosters at 50 rows per page.',
   'IMP-005#src/components/SpeciesDashboardScreen.tsx#1':
     'Species Hub exposes hub-level backup, migration, and safety-backed deletion controls.',
-  'IMP-005#src/hooks/useWorkspaceStore.ts#1':
+  'IMP-005#src/hooks/workspaceStore/useSpeciesDataActions.ts#1':
     'Store delegates species migration to the tested `migrateAnimalsToSpecies` engine.',
   'IMP-006#src/domain/models.ts#1':
     'Canonical Archived status and importer helpers must stay exported from `models.ts`.',

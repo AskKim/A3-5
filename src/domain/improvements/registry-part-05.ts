@@ -9065,10 +9065,10 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: [
-          '"largestChunkKiB": 350',
-          '"precacheKiB": 6423',
+          '"largestChunkKiB": 354',
+          '"precacheKiB": 6427',
           '"maxChunks": 31',
-          '"maxKiB": 1191',
+          '"maxKiB": 1195',
           '"dataChunkKiB": 830',
         ],
         rationale:
@@ -9732,6 +9732,58 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'Data chunks are named by base name (hash stripped) in `dataChunks`; a chunk listed there is excluded from `largestChunkKiB` and `precacheKiB` and measured by `dataChunkKiB` (plus `dataPrecacheKiB` when it is precached) instead.',
       'The registry is cached on first use, not precached (IMP-243); never put it back into the precache to make these numbers move, and never count it as code again.',
       'Code caps stay at exact measured values; only the data allowance carries headroom, and it is the one to widen when prose genuinely grows.',
+    ],
+  },
+  {
+    id: 'IMP-276',
+    title: 'Workspace Store Split: Species Data and Task Calendar Slices',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'Q7 of the code-spaghetti audit left `useWorkspaceStore` as one 6,030-line function. Every slice that moves one concern out makes the contract checked by `verify:contract` and the hook suites readable again, and the coverage handoff still had three species-purge actions no test named.',
+    summary:
+      'Two Q7 slices landed. `useSpeciesDataActions.ts` owns the nine whole-snapshot species actions — per-species and all-species seeding, the three purges (all records, testing only, non-testing only), clear-keeping-species, factory reset, the species backup ZIP and migration — with a narrow `replaceSnapshot` port and shared cleanup for removed photos and selections. '+
+      '`useTaskCalendarActions.ts` owns chore save/toggle/reschedule/escalate/delete plus .ICS export and Google Calendar connect, refresh, confirm and fallback, with a three-method task adapter port. '+
+      '`useWorkspaceStore.ts` is 6,030 → 5,197 lines; the return literal and `storeContract.keys.json` are untouched. `speciesDataActions.test.ts` adds 7 cases for the three previously unnamed purges plus the all-species seed, including the refused-write path. '+
+      'The two new modules are eager (the store imports both), so their headers and hook plumbing moved measured output rather than adding behaviour: largest chunk 350 → 354 KiB, precache 6,423 → 6,427 KiB and boot closure 1,191 → 1,195 KiB, recorded with `verify:chunks --write-budget` in the same change.',
+    files: [
+      'src/hooks/workspaceStore/useSpeciesDataActions.ts',
+      'src/hooks/workspaceStore/useTaskCalendarActions.ts',
+      'src/hooks/useWorkspaceStore.ts',
+      'src/hooks/__tests__/speciesDataActions.test.ts',
+      'src/hooks/workspaceStore/README.md',
+      'MODULES.md',
+      'IMPROVEMENTS.md',
+      'PROMPT_CHANGES.md',
+      'EXTRACTION_INVENTORY.md',
+      'docs/README.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/hooks/workspaceStore/useSpeciesDataActions.ts',
+        requiredSubstrings: [
+          'seedAllPredefinedSpeciesAction',
+          'deleteSpeciesNonTestingDataAction',
+          'deleteAllSpeciesRecordsAction',
+        ],
+        rationale:
+          'The three purges must stay named exports so the coverage suite can drive them without mounting the store.',
+      },
+      {
+        filePath: 'src/hooks/workspaceStore/useTaskCalendarActions.ts',
+        requiredSubstrings: ['confirmGoogleCalendarSyncAction', 'rescheduleTaskAction'],
+        rationale:
+          'Splitting the tasks slice must not move calendar delivery back into the store.',
+      },
+    ],
+    restorePlaybook: [
+      'A slice takes the shared `SliceCorePorts` bundle and adds only its own narrow adapter port; never pass the 86-member `StorageAdapter` into a slice.',
+      'Whole-snapshot actions keep using `replaceSnapshot` and share the removed-photo and cleared-selection cleanup helpers; record-level actions keep the revision → outbox → reload order.',
+      'Keep the dynamic imports for sample data, migration, scheduler and the Google client so the store’s eager graph does not grow.',
+      'After any slice, run `npm run verify:contract` plus the affected hook suites; the frozen return literal is never edited.',
     ],
   },
 ];

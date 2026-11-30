@@ -89,7 +89,8 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
         requiredSubstrings: ['countSpeciesNonTestingRecords', 'purgeSpeciesNonTestingDataPure'],
       },
       {
-        filePath: 'src/hooks/useWorkspaceStore.ts',
+        // The purge moved into the species-data slice with IMP-276; it must stay wired there.
+        filePath: 'src/hooks/workspaceStore/useSpeciesDataActions.ts',
         requiredSubstrings: ['deleteSpeciesNonTestingData', 'purgeSpeciesNonTestingDataPure'],
       },
       {
@@ -206,7 +207,8 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
         requiredSubstrings: ['SpeciesMigrationModal', 'onDownloadTimestampedSpeciesBackup'],
       },
       {
-        filePath: 'src/hooks/useWorkspaceStore.ts',
+        // Migration moved into the species-data slice with IMP-276; it must stay wired there.
+        filePath: 'src/hooks/workspaceStore/useSpeciesDataActions.ts',
         requiredSubstrings: ['migrateAnimalsToSpecies', 'SpeciesMigrationOptions'],
       },
     ],
