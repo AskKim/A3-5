@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (225 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (227 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (289)
+## Logged Improvements (291)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3115,7 +3115,7 @@ Status:     active
 **Automated Invariants Checked:**
 - `src/App.tsx` must contain `HomeSpeciesScreen = lazyNamedRoute`, `RouteLoadingFallback label={ROUTE_LABELS.home}` — *A static home import puts the largest remaining screen back in the entry chunk; the route must keep its lazy declaration and its own skeleton fallback.*
   - Forbidden regression: `import { HomeSpeciesScreen } from './components/HomeSpeciesScreen';`
-- `src/domain/improvementRegistry.ts` must contain `'src/App.tsx': 'bfda92f8` — *The boot-entry lock only protects the shell while its checksum matches the file; a shell edit that forgets to regenerate this line fails the boot-lock test.*
+- `src/domain/improvementRegistry.ts` must contain `'src/App.tsx': '` — *The boot-entry lock only protects the shell while its checksum matches the file; a shell edit that forgets to regenerate this line fails the boot-lock test.*
 
 **Restoration Playbook if Overwritten:**
 1. Declare a view with `lazyNamedRoute` and render it inside `RouteErrorBoundary` + `Suspense`, never with a static import in `src/App.tsx`.
@@ -5157,7 +5157,7 @@ Status:     active
   - Forbidden regression: `const loadPedigreeNeighborhood = useCallback(`
 - `src/hooks/workspaceStore/usePedigreeLookup.ts` must contain `loadPedigreeNeighborhoodAction`, `checkPedigreeBranchesHaveAncestorsAction`, `loadedArchiveKeysRef` — *The three-tier lookup and the once-per-session archive rule live here; inlining them back removes the tests that pin the fallbacks.*
 - `src/hooks/__tests__/pedigreeLookup.test.ts` must contain `loadPedigreeNeighborhoodAction`, `checkPedigreeBranchesHaveAncestorsAction` — *The depth clamp, SQL delegation and in-memory parent fallback are the parts a refactor can silently change.*
-- `scripts/chunk-budget.json` must contain `"chunkCount": 112`, `"staticEdges": 641`, `"largestChunkKiB": 372`, `"precacheKiB": 6447`, `"maxKiB": 1214`, `"dataChunkKiB": 836` — *Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
+- `scripts/chunk-budget.json` must contain `"chunkCount": 113`, `"staticEdges": 646`, `"largestChunkKiB": 372`, `"precacheKiB": 6448`, `"maxKiB": 1215`, `"dataChunkKiB": ` — *Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep the adapter recursion first and the snapshot walk as its fallback; removing either breaks offline pedigrees.
@@ -5177,3 +5177,37 @@ Status:     active
 2. Debug-level entries are memory-only by design; `listDiagnosticLogs()` merges the 30-entry buffer back in, so the diagnostics screen and the support bundle still show the trend without spending a persisted slot.
 3. The entry cap is enforced by an index cursor walk from the newest end on every prune; never reintroduce `getAll()` pruning, which reads megabytes at the cap.
 4. No support address is configured yet: the draft is intentionally unaddressed (the address is a framework/hosting concern, not an app constant), and the body tells the user to add the one they were given.
+
+## 2026-11-30 — Framework Capabilities Are Gated Inside the Hub and Settings
+Why:        The owner ships builds with half-finished import/export, sync and calendar capabilities switched off, so hiding one of those modules has to remove its panels, tabs and buttons — not just its route — or a shelved feature stays runnable from…
+Changed:    `src/components/ImportExportHubScreen.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/App.tsx`, `src/components/SchedulerGantt.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `src/components/__tests__/backupExportSurfaces.render.test.tsx`, `src/components/__tests__/schedulerGantt.render.test.tsx`, `docs/code-spaghetti-audit.md`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/components/ImportExportHubScreen.tsx` must contain `const EXPORTER_MODULE_IDS`, `const csvImportEnabled = isAppRouteEnabled('csv-importer')`, `const peerSyncEnabled = isAppRouteEnabled('p2p-sync')` — *The hub is where every framework capability becomes a button; a predicate missing here leaves a hidden module fully usable.*
+- `src/components/SettingsAndSyncScreen.tsx` must contain `const calendarModuleEnabled = isAppRouteEnabled('ics-calendar')`, `const peerSyncModuleEnabled = isAppRouteEnabled('p2p-sync')` — *Settings holds the second door into the calendar and sync modules; gating only the hub would leave its subunit and preview notice behind.*
+- `src/components/SchedulerGantt.tsx` must contain `p2pSyncEnabled?: boolean`, `p2pSyncEnabled && showP2pDrawer` — *The scheduler drawer pairs devices over the LAN; leaving it ungated keeps the peer-sync module reachable from a content screen.*
+- `src/components/__tests__/backupExportSurfaces.render.test.tsx` must contain `ImportExportHubScreen framework-module gating`, `HIDDEN_MODULES.add('csv-exporter')` — *The test is what proves a framework flip reaches the hub instead of only unmounting its route.*
+
+**Restoration Playbook if Overwritten:**
+1. Gate a new framework capability at the surface that renders it, not only at its route: the hub and Settings never pass through route resolution.
+2. Map a new external exporter to its owning module in `EXPORTER_MODULE_IDS`; an unmapped card falls back to `importExport` and survives its module being hidden.
+3. Keep native JSON/ZIP/SQLite backup and restore ungated: hiding a format module must never remove the owner’s disaster recovery.
+4. Recompute the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` after any edit to the shell.
+
+## 2026-11-30 — Store Facades Get Their First Consumer
+Why:        The nine store facades covered the whole store surface and were imported by nothing, so App.tsx still wired the species dashboard field by field and the only record of which store key feeds which callback lived in that boot-locked file.…
+Changed:    `src/components/speciesDashboardStoreProps.ts`, `src/App.tsx`, `src/hooks/workspaceStore/useTaskCalendarActions.ts`, `src/components/README.md`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/registry-part-05.ts`, `scripts/chunk-budget.json`, `MODULES.md`, `IMPROVEMENTS.md`, `docs/plans/handoff-store-facade-adoption.yaml`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/components/speciesDashboardStoreProps.ts` must contain `export function buildSpeciesDashboardScreenProps`, `from '../hooks/workspaceStore/storeFacades'` — *The mapping must stay typed against the facade Picks; accepting the whole store would put every key back in reach of the dashboard.*
+- `src/App.tsx` must contain `buildSpeciesDashboardScreenProps({` — *The shell passes the builder its sources, not the 46 dashboard attributes; a hand-wired block coming back is the state this entry replaces.*
+  - Forbidden regression: `onCompleteBreedingTask={store.completeBreedingTaskWithOutcome}`
+- `src/hooks/workspaceStore/useTaskCalendarActions.ts` must contain `from './useBreedingAndTasks'` — *One .ICS implementation only: the calendar slice imports the shared function instead of carrying its own copy.*
+  - Forbidden regression: `function downloadOfflineIcsForTasksAction`
+
+**Restoration Playbook if Overwritten:**
+1. A screen props builder lives in `src/components/` and takes the facade Picks plus the shell callbacks; `src/app/` cannot host it because app may not import hooks or components.
+2. `downloadOfflineIcsForTasksAction` lives in `useBreedingAndTasks.ts`; the calendar slice and the task lists both import it, so a message change happens once.
+3. Regenerate the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` whenever the dashboard block changes, then re-run `npm run build` and `npm run verify:chunks`.

@@ -4117,7 +4117,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/domain/improvementRegistry.ts',
-        requiredSubstrings: ["'src/App.tsx': 'bfda92f8"],
+        requiredSubstrings: ["'src/App.tsx': '"],
         rationale:
           'The boot-entry lock only protects the shell while its checksum matches the file; a shell edit that forgets to regenerate this line fails the boot-lock test.',
       },
@@ -10425,12 +10425,12 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: [
-          '"chunkCount": 112',
-          '"staticEdges": 641',
+          '"chunkCount": 113',
+          '"staticEdges": 646',
           '"largestChunkKiB": 372',
-          '"precacheKiB": 6447',
-          '"maxKiB": 1214',
-          '"dataChunkKiB": 836',
+          '"precacheKiB": 6448',
+          '"maxKiB": 1215',
+          '"dataChunkKiB": ',
         ],
       },
     ],
@@ -10492,6 +10492,129 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'Debug-level entries are memory-only by design; `listDiagnosticLogs()` merges the 30-entry buffer back in, so the diagnostics screen and the support bundle still show the trend without spending a persisted slot.',
       'The entry cap is enforced by an index cursor walk from the newest end on every prune; never reintroduce `getAll()` pruning, which reads megabytes at the cap.',
       'No support address is configured yet: the draft is intentionally unaddressed (the address is a framework/hosting concern, not an app constant), and the body tells the user to add the one they were given.',
+    ],
+  },
+  {
+    id: 'IMP-291',
+    title: 'Framework Capabilities Are Gated Inside the Hub and Settings',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The owner ships builds with half-finished import/export, sync and calendar capabilities switched off, so hiding one of those modules has to remove its panels, tabs and buttons — not just its route — or a shelved feature stays runnable from the surfaces that never pass through route resolution.',
+    summary:
+      'Routing the framework modules through `isAppRouteEnabled` painted the doors but left the rooms open: `ImportExportHubScreen` rendered every framework capability with no predicate at all, so hiding `csv-importer`, `ocr-parser`, `backup-vault`, `p2p-sync`, `cloud-sync`, `csv-exporter`, `document-export` or `ics-calendar` changed nothing on screen. The hub now derives one flag per capability: the peer-delta workspace, encryption card and conflict review sit behind `p2p-sync`, the cloud app-folder panel behind `cloud-sync`, the OPFS vault panel and its telemetry tile behind `backup-vault`, the external importer behind `csv-importer`, and the OCR scanner behind `ocr-parser` plus the review queue it stages into. External exporters carry a module map (`EXPORTER_MODULE_IDS`), so each format card disappears with its owner and the exporters tab and workspace vanish once no format module is active; a `?section=` deep link to a hidden workspace falls back to the unified view instead of rendering empty. Settings loses the Calendar Integration subunit, its jump link, the cloud quota alert and the peer/cloud preview notice with the same flags, and `src/App.tsx` derives `calendarModuleEnabled` so the `.ICS` hand-off buttons on the species hub and in Settings, and the online confirmation modal, disappear together with `ics-calendar`. The backup workspace keeps its native JSON/ZIP/SQLite export and restore: that is the app\u2019s own disaster recovery, not an optional format. The hub render test flips each framework id and asserts the surface leaves without breaking the rest. Reading the registry from the hub also splits the shared `appConfig` module into its own chunk, so the measured budgets were re-recorded (113 chunks, 646 static edges, boot 32 chunks / 1,215 KiB, data 841 KiB) and the split is noted in `docs/code-spaghetti-audit.md`. The All Species Gantt was the last `p2p-sync` surface: `SpeciesDashboardScreen` now derives a `p2pSyncEnabled` flag from `isAppRouteEnabled` and `SchedulerGantt` hides its LAN outbox trigger and drawer when the module is off.',
+    files: [
+      'src/components/ImportExportHubScreen.tsx',
+      'src/components/SettingsAndSyncScreen.tsx',
+      'src/App.tsx',
+      'src/components/SchedulerGantt.tsx',
+      'src/components/SpeciesDashboardScreen.tsx',
+      'src/components/__tests__/backupExportSurfaces.render.test.tsx',
+      'src/components/__tests__/schedulerGantt.render.test.tsx',
+      'docs/code-spaghetti-audit.md',
+      'src/domain/improvementRegistry.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/components/ImportExportHubScreen.tsx',
+        requiredSubstrings: [
+          'const EXPORTER_MODULE_IDS',
+          "const csvImportEnabled = isAppRouteEnabled('csv-importer')",
+          "const peerSyncEnabled = isAppRouteEnabled('p2p-sync')",
+        ],
+        rationale:
+          'The hub is where every framework capability becomes a button; a predicate missing here leaves a hidden module fully usable.',
+      },
+      {
+        filePath: 'src/components/SettingsAndSyncScreen.tsx',
+        requiredSubstrings: [
+          "const calendarModuleEnabled = isAppRouteEnabled('ics-calendar')",
+          "const peerSyncModuleEnabled = isAppRouteEnabled('p2p-sync')",
+        ],
+        rationale:
+          'Settings holds the second door into the calendar and sync modules; gating only the hub would leave its subunit and preview notice behind.',
+      },
+      {
+        filePath: 'src/components/SchedulerGantt.tsx',
+        requiredSubstrings: ['p2pSyncEnabled?: boolean', 'p2pSyncEnabled && showP2pDrawer'],
+        rationale:
+          'The scheduler drawer pairs devices over the LAN; leaving it ungated keeps the peer-sync module reachable from a content screen.',
+      },
+      {
+        filePath: 'src/components/__tests__/backupExportSurfaces.render.test.tsx',
+        requiredSubstrings: [
+          'ImportExportHubScreen framework-module gating',
+          "HIDDEN_MODULES.add('csv-exporter')",
+        ],
+        rationale:
+          'The test is what proves a framework flip reaches the hub instead of only unmounting its route.',
+      },
+    ],
+    restorePlaybook: [
+      'Gate a new framework capability at the surface that renders it, not only at its route: the hub and Settings never pass through route resolution.',
+      'Map a new external exporter to its owning module in `EXPORTER_MODULE_IDS`; an unmapped card falls back to `importExport` and survives its module being hidden.',
+      'Keep native JSON/ZIP/SQLite backup and restore ungated: hiding a format module must never remove the owner\u2019s disaster recovery.',
+      'Recompute the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` after any edit to the shell.',
+    ],
+  },
+  {
+    id: 'IMP-292',
+    title: 'Store Facades Get Their First Consumer',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The nine store facades covered the whole store surface and were imported by nothing, so App.tsx still wired the species dashboard field by field and the only record of which store key feeds which callback lived in that boot-locked file. The .ICS download was simultaneously maintained as two near-identical functions in two slices.',
+    summary:
+      'Q7 follow-through. `src/components/speciesDashboardStoreProps.ts` is the first real consumer of `src/hooks/workspaceStore/storeFacades.ts`: `buildSpeciesDashboardScreenProps` takes the facade `Pick` intersection (shell minus the two keys the shell already narrows, plus animal, photo, backup, sync, species, calendar and husbandry) and returns `ComponentProps<typeof SpeciesDashboardScreen>`, so the prop type of the screen stays the single source of truth and a prop added there fails to compile in the builder. It lives in `src/components/` because `verify:layers` rejects app -> hooks and app -> components and a builder needs both. The wiring moved out of `src/App.tsx` verbatim: the same `void` prefixes, the same `activeSpeciesName` first argument, the same async wrapper, so the screen and its three render suites (screensSmoke, speciesDashboardHub, moduleGating) are untouched. `src/App.tsx` 2,496 -> 2,430 lines, with its SHA-256 regenerated in `BOOT_ENTRY_LOCK_CHECKSUMS` in this commit. The cloned `downloadOfflineIcsForTasksAction` in `useTaskCalendarActions.ts` is deleted: the one in `useBreedingAndTasks.ts` (pinned by IMP-280) is imported by the calendar slice, so the offline copy, the share-sheet fallback and the alarm note have one owner and cannot drift apart. `useTaskCalendarActions.ts` 555 -> 485 lines. Measured: 113 chunks / 646 static edges / 25 cycles, largest chunk 372 KiB, precache 143 entries / 6,448 KiB, boot 32 chunks / 1,214 KiB of the 1,215 KiB ceiling, so every code budget held. The only raise is prose: `dataChunkKiB` 841 -> 845 KiB, which is this entry being rendered into the registry data chunk, and the older numeric pin for that budget is now a shape token so the next entry does not break it.',
+    files: [
+      'src/components/speciesDashboardStoreProps.ts',
+      'src/App.tsx',
+      'src/hooks/workspaceStore/useTaskCalendarActions.ts',
+      'src/components/README.md',
+      'src/domain/improvementRegistry.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'scripts/chunk-budget.json',
+      'MODULES.md',
+      'IMPROVEMENTS.md',
+      'docs/plans/handoff-store-facade-adoption.yaml',
+    ],
+    invariants: [
+      {
+        filePath: 'src/components/speciesDashboardStoreProps.ts',
+        requiredSubstrings: [
+          'export function buildSpeciesDashboardScreenProps',
+          "from '../hooks/workspaceStore/storeFacades'",
+        ],
+        rationale:
+          'The mapping must stay typed against the facade Picks; accepting the whole store would put every key back in reach of the dashboard.',
+      },
+      {
+        filePath: 'src/App.tsx',
+        requiredSubstrings: ['buildSpeciesDashboardScreenProps({'],
+        forbiddenSubstrings: ['onCompleteBreedingTask={store.completeBreedingTaskWithOutcome}'],
+        rationale:
+          'The shell passes the builder its sources, not the 46 dashboard attributes; a hand-wired block coming back is the state this entry replaces.',
+      },
+      {
+        filePath: 'src/hooks/workspaceStore/useTaskCalendarActions.ts',
+        requiredSubstrings: ["from './useBreedingAndTasks'"],
+        forbiddenSubstrings: ['function downloadOfflineIcsForTasksAction'],
+        rationale:
+          'One .ICS implementation only: the calendar slice imports the shared function instead of carrying its own copy.',
+      },
+    ],
+    restorePlaybook: [
+      'A screen props builder lives in `src/components/` and takes the facade Picks plus the shell callbacks; `src/app/` cannot host it because app may not import hooks or components.',
+      '`downloadOfflineIcsForTasksAction` lives in `useBreedingAndTasks.ts`; the calendar slice and the task lists both import it, so a message change happens once.',
+      'Regenerate the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` whenever the dashboard block changes, then re-run `npm run build` and `npm run verify:chunks`.',
     ],
   },
 ];
