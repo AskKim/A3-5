@@ -45,6 +45,7 @@ import { ComponentProps, Suspense, useCallback, useEffect, useMemo, useRef, useS
 import { isAppRouteEnabled } from '@app/appConfig';
 import { getDefaultPedigreeBridge } from '@app/pedigreeAppWiring';
 import { PlatformBridgeProvider } from '@app/PlatformBridgeContext';
+import { buildSpeciesDashboardScreenProps } from './components/speciesDashboardStoreProps';
 import type { IPlatformBridge } from '@engine/bridge';
 import { AsyncErrorToastHost } from './components/AsyncErrorToastHost';
 import { DevelopmentErrorBoundary } from './components/DevelopmentErrorBoundary';
@@ -1597,89 +1598,22 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             <Suspense fallback={<RouteLoadingFallback label={ROUTE_LABELS[route]} />}>
               {route === ROUTES.dashboard && (
                 <SpeciesDashboardScreen
-                  snapshot={snapshot}
-                  activeData={activeSpeciesData}
-                  settings={snapshot.settings}
-                  isPinned={isActivePinned}
-            existingSpeciesNames={snapshot.speciesProfiles.map((sp) => sp.name)}
-            onNavigate={setRoute}
-            onOpenAnimal={(animalId) => {
-              store.setSelectedAnimalId(animalId);
-              setRoute(ROUTES.herd);
-            }}
-            onToggleTask={store.toggleTaskCompleted}
-            onCompleteBreedingTask={store.completeBreedingTaskWithOutcome}
-            onRecalculatePostBirthTasks={store.recalculateBreedingPostBirthTasks}
-            onSaveTask={store.saveTask}
-            onDeleteTask={store.deleteTask}
-            onSaveCage={store.saveCage}
-            onDeleteCage={store.deleteCage}
-            onAssignAnimalToCage={store.assignAnimalToCage}
-            onSaveShow={store.saveShow}
-            onDeleteShow={store.deleteShow}
-            onSeedSpeciesSample={store.seedSpeciesSampleData}
-            onTogglePinSpecies={(speciesName) => {
-              void store.togglePinSpeciesLanding(speciesName);
-            }}
-            onSaveSpecies={(profile) => store.saveSpeciesProfile(profile)}
-            onDeleteSpecies={(profile) => {
-              void store.deleteSpeciesProfile(profile);
-            }}
-            onDeleteSpeciesTestingData={(speciesName) => {
-              void store.deleteSpeciesTestingData(speciesName);
-            }}
-            onDeleteSpeciesNonTestingData={(speciesName) => {
-              void store.deleteSpeciesNonTestingData(speciesName);
-            }}
-            onDeleteAllSpeciesRecords={(speciesName) => {
-              void store.deleteAllSpeciesRecords(speciesName);
-            }}
-            onDownloadTimestampedSpeciesBackup={store.exportTimestampedSpeciesBackup}
-            onMigrateAnimalsSpecies={async (ids, targetSpecies, options) => {
-              await store.migrateAnimalsSpecies(ids, targetSpecies, options);
-            }}
-            onMoveHubBlock={(blockId, dir) => {
-              void store.moveSpeciesHubBlock(activeSpeciesName, blockId, dir);
-            }}
-            onReorderHubBlocks={(orderedIds) => {
-              void store.reorderSpeciesHubBlocks(activeSpeciesName, orderedIds);
-            }}
-            onExportTaskToCalendar={
-              calendarModuleEnabled
-                ? (task) => {
-                    store.exportTasksToCalendar(
-                      [task],
-                      formatSystemTaskTitle(task, snapshot.settings.calendarSync, snapshot)
-                    );
-                  }
-                : undefined
-            }
-            onCopyTaskAppLink={(task) => {
-              void store.copyTaskAppLink(task);
-            }}
-            highlightedTaskId={store.highlightedTaskId}
-            onClearHighlightedTask={() => store.setHighlightedTaskId(null)}
-            highlightedCageId={store.highlightedCageId}
-            onClearHighlightedCage={() => store.setHighlightedCageId(null)}
-            onHideSummaryGrid={() => {
-              void store.updateSettings(
-                { showHomeSummaryGrid: false },
-                { silent: true }
-              );
-            }}
-            onLocateConflicts={() => store.locateConflictsInHerd(activeSpeciesName)}
-            onOpenSettings={() => setRoute(ROUTES.settings)}
-            onOpenImportExportHub={openHubDoor}
-            onHydrateSnapshotForExport={store.hydrateSnapshotForExport}
-            deviceId={store.deviceId}
-            syncOperations={store.syncOperations}
-            backupSyncStatus={store.backupSyncStatus}
-            onRescheduleTask={store.rescheduleTask}
-            onApplySmartEscalations={store.applySmartTaskEscalations}
-            onReconcileOutboxOps={store.reconcileP2pOutboxOps}
-            onBuildLocalDeltaJson={store.buildLocalDeltaJsonPayload}
-            onOpenHealthReference={openHealthReference}
-          />
+                  {...buildSpeciesDashboardScreenProps({
+                    store,
+                    snapshot,
+                    activeSpeciesData,
+                    activeSpeciesName,
+                    isPinned: isActivePinned,
+                    navigate: setRoute,
+                    openAnimal: (animalId) => {
+                      store.setSelectedAnimalId(animalId);
+                      setRoute(ROUTES.herd);
+                    },
+                    openSettings: () => setRoute(ROUTES.settings),
+                    openImportExportHub: openHubDoor,
+                    openHealthReference,
+                  })}
+                />
         )}
 
         {route === ROUTES.herd && (

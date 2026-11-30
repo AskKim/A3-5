@@ -13,6 +13,10 @@
  * calendar surface is a delivery choice, not a second copy of the chores: the store keeps the Google
  * session state and the queued `PendingGoogleCalendarSync`, and this slice only reads the snapshot to
  * build the events it hands to the .ICS builder or the Google client.
+ *
+ * The .ICS download itself has one implementation, `downloadOfflineIcsForTasksAction` in
+ * `useBreedingAndTasks.ts`: the calendar routes and the task lists share it, so the offline message,
+ * the share-sheet fallback and the alarm note cannot drift apart between them.
  */
 import { useCallback, useMemo, type MutableRefObject } from 'react';
 import {
@@ -21,24 +25,17 @@ import {
   type WorkspaceSnapshot,
   type WorkspaceTask,
 } from '../../domain/models';
-import {
-  buildIcsCalendarForTasks,
-  buildTaskAppDeepLink,
-  formatSystemTaskTitle,
-} from '../../domain/calendarExport';
+import { buildTaskAppDeepLink, formatSystemTaskTitle } from '../../domain/calendarExport';
 import type { PendingGoogleCalendarSync } from '../../domain/calendarExport';
 import {
   diffEntityFieldsToOperations,
   type SyncOperation,
 } from '../../domain/syncOutbox';
 import { getEffectiveOnlineStatus } from '../../storage/storageProtection';
-import {
-  copyTextWithFallback,
-  downloadTextFile,
-  shareTextFileOrDownload,
-} from '../../utils/webFileActions';
+import { copyTextWithFallback } from '../../utils/webFileActions';
 import type { GoogleCalendarOption } from '../../app/pedigreeCalendarClient';
 import { deleteEntityRecord, type EntityCrudPorts } from './entityCrudController';
+import { downloadOfflineIcsForTasksAction } from './useBreedingAndTasks';
 import type { SliceCorePorts } from './slicePorts';
 
 /** The task calls these actions need; the store's full `StorageAdapter` satisfies them. */
@@ -66,73 +63,6 @@ function appBaseUrl(): string {
   return typeof window !== 'undefined'
     ? `${window.location.origin}${window.location.pathname}`
     : '';
-}
-
-export function downloadOfflineIcsForTasksAction(
-  deps: TaskCalendarActionsDeps,
-  tasksToExport: WorkspaceTask[],
-  filenameHint?: string,
-  options?: { useExternalShare?: boolean; fallbackPrefix?: string }
-): number {
-  const { snapshot, notify, reportPersistenceFailure } = deps;
-  if (!snapshot) return 0;
-  const calConfig = normalizeCalendarSyncSettings(snapshot.settings.calendarSync);
-  const ics = buildIcsCalendarForTasks(
-    tasksToExport,
-    calConfig,
-    snapshot.settings.workspaceName,
-    filenameHint,
-    {
-      animals: snapshot.animals,
-      breedings: snapshot.breedings,
-      speciesProfiles: snapshot.speciesProfiles,
-      appBaseUrl: appBaseUrl(),
-    }
-  );
-  if (!ics) {
-    notify('Selected chore(s) have no due date to add to calendar.');
-    return 0;
-  }
-
-  if (options?.useExternalShare) {
-    void shareTextFileOrDownload({
-      filename: ics.filename,
-      content: ics.icsContent,
-      mimeType: 'text/calendar',
-      title: filenameHint || `${snapshot.settings.workspaceName} Chores`,
-      text: 'Import chore into your calendar app',
-    })
-      .then((outcome) => {
-        if (outcome === 'cancelled') {
-          notify('Calendar share cancelled.');
-          return;
-        }
-        notify(
-          outcome === 'shared'
-            ? `Opened external calendar handoff for ${ics.eventCount} event${
-                ics.eventCount === 1 ? '' : 's'
-              }.`
-            : `Saved ${ics.eventCount} event${
-                ics.eventCount === 1 ? '' : 's'
-              } (.ICS) — open file to add to Outlook, Apple, or system calendar.`
-        );
-      })
-      .catch((err) => {
-        reportPersistenceFailure('share .ICS calendar file', err);
-      });
-    return ics.eventCount;
-  }
-
-  void downloadTextFile(ics.filename, ics.icsContent, 'text/calendar').catch((err) => {
-    reportPersistenceFailure('download .ICS calendar file', err);
-  });
-  const prefix = options?.fallbackPrefix ? `${options.fallbackPrefix} ` : '';
-  notify(
-    `${prefix}Downloaded ${ics.eventCount} calendar event${
-      ics.eventCount === 1 ? '' : 's'
-    } (.ICS)${calConfig.alarmEnabled ? ' with alarm' : ''}.`
-  );
-  return ics.eventCount;
 }
 
 export function exportTasksToCalendarAction(

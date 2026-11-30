@@ -4117,7 +4117,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/domain/improvementRegistry.ts',
-        requiredSubstrings: ["'src/App.tsx': '7919f151"],
+        requiredSubstrings: ["'src/App.tsx': '"],
         rationale:
           'The boot-entry lock only protects the shell while its checksum matches the file; a shell edit that forgets to regenerate this line fails the boot-lock test.',
       },
@@ -10430,7 +10430,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           '"largestChunkKiB": 372',
           '"precacheKiB": 6448',
           '"maxKiB": 1215',
-          '"dataChunkKiB": 841',
+          '"dataChunkKiB": ',
         ],
       },
     ],
@@ -10560,6 +10560,61 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'Map a new external exporter to its owning module in `EXPORTER_MODULE_IDS`; an unmapped card falls back to `importExport` and survives its module being hidden.',
       'Keep native JSON/ZIP/SQLite backup and restore ungated: hiding a format module must never remove the owner\u2019s disaster recovery.',
       'Recompute the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` after any edit to the shell.',
+    ],
+  },
+  {
+    id: 'IMP-292',
+    title: 'Store Facades Get Their First Consumer',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The nine store facades covered the whole store surface and were imported by nothing, so App.tsx still wired the species dashboard field by field and the only record of which store key feeds which callback lived in that boot-locked file. The .ICS download was simultaneously maintained as two near-identical functions in two slices.',
+    summary:
+      'Q7 follow-through. `src/components/speciesDashboardStoreProps.ts` is the first real consumer of `src/hooks/workspaceStore/storeFacades.ts`: `buildSpeciesDashboardScreenProps` takes the facade `Pick` intersection (shell minus the two keys the shell already narrows, plus animal, photo, backup, sync, species, calendar and husbandry) and returns `ComponentProps<typeof SpeciesDashboardScreen>`, so the prop type of the screen stays the single source of truth and a prop added there fails to compile in the builder. It lives in `src/components/` because `verify:layers` rejects app -> hooks and app -> components and a builder needs both. The wiring moved out of `src/App.tsx` verbatim: the same `void` prefixes, the same `activeSpeciesName` first argument, the same async wrapper, so the screen and its three render suites (screensSmoke, speciesDashboardHub, moduleGating) are untouched. `src/App.tsx` 2,496 -> 2,430 lines, with its SHA-256 regenerated in `BOOT_ENTRY_LOCK_CHECKSUMS` in this commit. The cloned `downloadOfflineIcsForTasksAction` in `useTaskCalendarActions.ts` is deleted: the one in `useBreedingAndTasks.ts` (pinned by IMP-280) is imported by the calendar slice, so the offline copy, the share-sheet fallback and the alarm note have one owner and cannot drift apart. `useTaskCalendarActions.ts` 555 -> 485 lines. Measured: 113 chunks / 646 static edges / 25 cycles, largest chunk 372 KiB, precache 143 entries / 6,448 KiB, boot 32 chunks / 1,214 KiB of the 1,215 KiB ceiling, so every code budget held. The only raise is prose: `dataChunkKiB` 841 -> 845 KiB, which is this entry being rendered into the registry data chunk, and the older numeric pin for that budget is now a shape token so the next entry does not break it.',
+    files: [
+      'src/components/speciesDashboardStoreProps.ts',
+      'src/App.tsx',
+      'src/hooks/workspaceStore/useTaskCalendarActions.ts',
+      'src/components/README.md',
+      'src/domain/improvementRegistry.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'scripts/chunk-budget.json',
+      'MODULES.md',
+      'IMPROVEMENTS.md',
+      'docs/plans/handoff-store-facade-adoption.yaml',
+    ],
+    invariants: [
+      {
+        filePath: 'src/components/speciesDashboardStoreProps.ts',
+        requiredSubstrings: [
+          'export function buildSpeciesDashboardScreenProps',
+          "from '../hooks/workspaceStore/storeFacades'",
+        ],
+        rationale:
+          'The mapping must stay typed against the facade Picks; accepting the whole store would put every key back in reach of the dashboard.',
+      },
+      {
+        filePath: 'src/App.tsx',
+        requiredSubstrings: ['buildSpeciesDashboardScreenProps({'],
+        forbiddenSubstrings: ['onCompleteBreedingTask={store.completeBreedingTaskWithOutcome}'],
+        rationale:
+          'The shell passes the builder its sources, not the 46 dashboard attributes; a hand-wired block coming back is the state this entry replaces.',
+      },
+      {
+        filePath: 'src/hooks/workspaceStore/useTaskCalendarActions.ts',
+        requiredSubstrings: ["from './useBreedingAndTasks'"],
+        forbiddenSubstrings: ['function downloadOfflineIcsForTasksAction'],
+        rationale:
+          'One .ICS implementation only: the calendar slice imports the shared function instead of carrying its own copy.',
+      },
+    ],
+    restorePlaybook: [
+      'A screen props builder lives in `src/components/` and takes the facade Picks plus the shell callbacks; `src/app/` cannot host it because app may not import hooks or components.',
+      '`downloadOfflineIcsForTasksAction` lives in `useBreedingAndTasks.ts`; the calendar slice and the task lists both import it, so a message change happens once.',
+      'Regenerate the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` whenever the dashboard block changes, then re-run `npm run build` and `npm run verify:chunks`.',
     ],
   },
 ];
