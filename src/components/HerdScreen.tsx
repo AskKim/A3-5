@@ -131,7 +131,7 @@ import {
   PedigreePrintOptions,
 } from '../domain/syncAndExports';
 import { ArchivedHerdIndexEntry } from '../domain/backupVault';
-import { ActiveSpeciesData } from '../hooks/useWorkspaceStore';
+import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 import { AnimalPhotoGallery } from './AnimalPhotoGallery';
 import { ColorGeneticsNotice } from './ColorGeneticsNotice';
 import { ColoredGenotypeDisplay } from './ColoredGenotypeDisplay';

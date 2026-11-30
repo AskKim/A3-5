@@ -1099,7 +1099,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
       'src/features/document-export/htmlPrintPackage.ts',
       'src/features/ics-calendar/icsBuilder.ts',
       'src/features/ocr-parser/ocrTextPipeline.ts',
-      'src/app/pedigreeAppConfig.ts',
+      'src/app/ModuleHider.ts',
       'src/app/pedigreeAppWiring.ts',
       'src/hooks/useWorkspaceStore.ts',
       'android-wrapper/app/build.gradle.kts',
@@ -1156,7 +1156,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         requiredSubstrings: ['groupWordBoxesIntoLines', 'extractStructuredFieldsFromOcr', 'createOcrParserFeatureModule'],
       },
       {
-        filePath: 'src/app/pedigreeAppConfig.ts',
+        filePath: 'src/app/ModuleHider.ts',
         requiredSubstrings: ['export const PEDIGREE_APP_CONFIG', 'document-export', 'backup-vault'],
         forbiddenSubstrings: ['fflate', 'sql.js'],
       },

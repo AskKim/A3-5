@@ -455,7 +455,12 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
     invariants: [
       {
         filePath: 'src/hooks/useWorkspaceStore.ts',
-        requiredSubstrings: ['normalizeRufusLevel', 'Promise.allSettled', 'Corrective action:'],
+        requiredSubstrings: ['normalizeRufusLevel', 'Corrective action:'],
+      },
+      {
+        // The startup's all-settled reads moved into the storage slice with IMP-294.
+        filePath: 'src/hooks/workspaceStore/useStorageStatus.ts',
+        requiredSubstrings: ['Promise.allSettled'],
       },
       {
         filePath: 'src/storage/webSqliteAdapter.ts',

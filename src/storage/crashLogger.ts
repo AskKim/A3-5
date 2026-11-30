@@ -83,6 +83,8 @@ const MAX_IN_MEMORY_DEBUG_ENTRIES = 30;
 const PRESSURE_LOG_COOLDOWN_MS = 10 * 60_000;
 /** Writes between in-session retention prunes; see `scheduleRetentionPrune`. */
 const RETENTION_PRUNE_EVERY_N_WRITES = 25;
+/** Longest support recipient the settings field will accept before trimming. */
+const MAX_SUPPORT_EMAIL_LENGTH = 120;
 const MEMORY_POLL_INTERVAL_MS = 30_000;
 const HEARTBEAT_INTERVAL_MS = 30_000;
 const VERBOSE_MEMORY_HEARTBEAT_MS = 5 * 60_000;
@@ -314,7 +316,7 @@ export function getDiagnosticConfig(): DiagnosticConfig {
     return {
       verboseEnabled: parsed.verboseEnabled !== false,
       retentionDays: days,
-      supportEmail: '',
+      supportEmail: normalizeSupportEmail(parsed.supportEmail),
     };
   } catch {
     return { ...DEFAULT_CONFIG };
@@ -326,8 +328,8 @@ export function updateDiagnosticConfig(patch: Partial<DiagnosticConfig>): Diagno
   const next: DiagnosticConfig = {
     ...getDiagnosticConfig(),
     ...patch,
-    supportEmail: '',
   };
+  next.supportEmail = normalizeSupportEmail(next.supportEmail);
   if (next.retentionDays !== 3 && next.retentionDays !== 7 && next.retentionDays !== 14) {
     next.retentionDays = 7;
   }
@@ -342,6 +344,20 @@ export function updateDiagnosticConfig(patch: Partial<DiagnosticConfig>): Diagno
   void pruneExpiredDiagnosticLogs();
   notifySubscribers();
   return next;
+}
+
+/**
+ * Keeps the support recipient a single usable address, or nothing at all.
+ *
+ * The default stays empty while no support address exists (see `DEFAULT_SUPPORT_EMAIL`), so the
+ * draft opens unaddressed; once the user types the address they were given it is persisted here
+ * rather than edited into the code.
+ */
+function normalizeSupportEmail(raw: unknown): string {
+  if (typeof raw !== 'string') return '';
+  const trimmed = raw.trim().replace(/\s+/g, '');
+  if (!trimmed || trimmed.length > MAX_SUPPORT_EMAIL_LENGTH) return '';
+  return trimmed.includes('@') ? trimmed : '';
 }
 
 function sanitizeLogString(raw: unknown, maxLen: number): string {
@@ -850,18 +866,27 @@ export async function listDiagnosticLogs(): Promise<DiagnosticLogEntry[]> {
       const idbItems = await new Promise<DiagnosticLogEntry[]>((resolve) => {
         const tx = db!.transaction(LOG_STORE_NAME, 'readonly');
         const untrackTx = trackActiveIdbTransaction(tx);
-        const req = tx.objectStore(LOG_STORE_NAME).getAll();
+        const collected: DiagnosticLogEntry[] = [];
+        // Same index walk as the prune: newest first, stopping at the entry cap, so the read never
+        // materialises more rows than the store is allowed to hold.
+        const req = tx.objectStore(LOG_STORE_NAME).index('timestampMs').openCursor(null, 'prev');
         req.onsuccess = () => {
-          untrackTx();
-          resolve((req.result as DiagnosticLogEntry[]) || []);
+          const cursor = req.result;
+          if (!cursor || collected.length >= MAX_IDB_ENTRIES) {
+            untrackTx();
+            resolve(collected);
+            return;
+          }
+          collected.push(cursor.value as DiagnosticLogEntry);
+          cursor.continue();
         };
         req.onerror = () => {
           untrackTx();
-          resolve([]);
+          resolve(collected);
         };
         tx.onabort = () => {
           untrackTx();
-          resolve([]);
+          resolve(collected);
         };
       });
       for (const e of idbItems) {
@@ -1202,6 +1227,20 @@ async function sampleMemoryPressure(): Promise<void> {
       details: { ...mem, storagePct },
     });
     return;
+  }
+
+  // Recovery is an edge too: one info line when every band clears, so the log shows where a
+  // pressure episode ended instead of leaving a burst of warnings dangling.
+  if (lastPressureBand !== 'none') {
+    shouldLogPressureSample('none', sampledAtMs);
+    logDiagnosticEvent({
+      level: 'info',
+      category: 'memory',
+      message: `Memory and storage pressure cleared (${
+        heapPct !== null ? `${heapPct}% heap` : 'heap metric n/a'
+      }, ${storagePct}% storage)`,
+      details: { ...mem, storagePct },
+    });
   }
 
   const now = Date.now();
