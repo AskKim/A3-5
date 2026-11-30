@@ -72,10 +72,15 @@ describe('ModuleReferenceScreen', () => {
 
     expect(screen.getByRole('heading', { name: 'Hiding removes' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Hiding leaves alone' })).toBeTruthy();
-    expect(screen.getByText(/chunk still ships in the build/i)).toBeTruthy();
+    expect(
+      screen.getAllByText(/leaves a hidden screen’s module out of the bundle/i).length
+    ).toBeGreaterThan(0);
     expect(screen.getByText(/never deletes, rewrites or migrates a record/i)).toBeTruthy();
     expect(screen.getByText(/Hides the screen —/)).toBeTruthy();
-    expect(screen.getAllByText(/src\/app\/ModuleHider\.ts/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/src\/app\/moduleHiderIds\.ts/).length).toBeGreaterThan(0);
+    // The reversal has to be on the page: hiding drops code at build time, not only at runtime.
+    expect(screen.getByText(/build plugin is build-only/i)).toBeTruthy();
+    expect(screen.queryByText(/chunk still ships in the build/i)).toBeNull();
   });
 
   it('summarises group sizes, hidden count and inert switches in the jump bar', () => {

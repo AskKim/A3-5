@@ -145,6 +145,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-317.ts` — `pedigree-domain` — Generated registry index and regenerated ledgers: the append collision stops at the last shared line.
 - `src/domain/improvements/entries/imp-319.ts` — `pedigree-domain` — The measured dead-export sweep: 131 names stopped being exported.
 - `src/domain/improvements/entries/imp-320.ts` — `pedigree-domain` — Snapshot reload earned its own slice; the slice-core reload port and the silent cross-tab reload live together.
+- `src/domain/improvements/entries/imp-322.ts` — `pedigree-domain` — Registry entry per file: hidden modules leave the build, not just the menu.
 - `src/domain/improvements/entries/imp-321.ts` — `pedigree-domain` — Idle monthly backup and export canary left the store for their own gated effect.
 - `src/domain/judgeNotebook.ts` — `pedigree-domain` — Show judge comments and placement notebook engine.
 - `src/domain/ledgerContract.ts` — `pedigree-domain` — Append-only ledger header contract and new-entry shape validator shared by `IMPROVEMENTS.md` and `PROMPT_CHANGES.md`.
@@ -209,6 +210,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 
 - `src/app/index.ts` — `pedigree-domain` — Application layer barrel export.
 - `src/app/appConfig.interface.ts` — `pedigree-domain` — Re-exports the sterilized `IAppConfiguration` contract from `@engine/primitives/appConfig`, keeps `AppRuntimeServices`, and adds the `IPedigreeAppConfiguration` domain fields.
+- `src/app/moduleHiderIds.ts` — `pedigree-domain` — Dependency-free leaf: framework/content module ids, the `MODULE_STATUS` hide switch, `HIDDEN_MODULE_IDS` for the build plugin, the ownership map and the shared visibility rule.
 - `src/app/ModuleHider.ts` — `pedigree-domain` — The Module Hider: framework and content module registrations (`status: 'active'`) plus this app's metadata, species and terminology configuration; exports `AppModuleId`, the two id lists the Admin chart is keyed by, and `MODULE_HIDER_BEHAVIOUR` (hiding removes surfaces, never module code).
 - `src/app/adminModuleReference.ts` — `pedigree-domain` — Human copy for the Admin module chart: per-module summary, hide effect, evidence class and driving suite, plus the chart/summary builders the Admin screen renders. Keyed by `AppModuleId` so registry drift is a typecheck failure.
 - `src/app/pedigreeAppConfig.ts` — `pedigree-domain` — Compatibility facade re-exporting `PEDIGREE_APP_CONFIG` and metadata helpers from `appConfig.ts`.

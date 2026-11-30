@@ -5,7 +5,7 @@ edit source. Only two commands write, and both are explicit: `list-modules.ts --
 `regen-ledgers.ts --write`.
 
 Run the whole set with `npm run verify`. The umbrella deliberately excludes the two build-dependent
-gates (`verify:chunks`, `verify:site-identity`), so a full local pass is:
+gates (`verify:chunks`, `verify:hidden-omission`, `verify:site-identity`), so a full local pass is:
 
 ```bash
 npm run verify
@@ -35,6 +35,7 @@ npm run build          # leave dist/ in root form again
 | `npm run verify:pages-publication` | `verify-pages-publication.ts` | The live Pages workflow losing Bun, one of its Pages actions, the `release` trigger or a `package.json` script it calls, or gaining an npm/npx/yarn/pnpm toolchain in Bun's place. |
 | `npm run verify:coverage` | `vitest.config.ts` | Coverage below the ratcheted floor, or source files excluded from the floor. |
 | `npm run verify:chunks` | `verify-chunk-graph.ts` | A new circular import between two build chunks. **Run after `npm run build`.** Ratchet: `chunk-cycle-allowlist.json`. |
+| `npm run verify:hidden-omission` | `verify-hidden-omission.ts` | A hidden module's screen still in the build: a stale `dist/hidden-omitted.json`, the screen's chunk in `dist/assets`, its entry in the service-worker precache, or a precache/chunk count above `chunk-budget.json`. **Run after `npm run build`**, beside `verify:chunks`. |
 | `npm run verify:site-identity` | `verify-site-identity.ts` | A finished subpath build whose canonical link, `robots.txt`, `sitemap.xml` or `404.html` disagrees with `--base`. Run it on the subpath build, before rebuilding for root. |
 
 `siteIdentity.ts` is the shared resolver behind both the build and `verify:site-identity`; the public

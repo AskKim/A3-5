@@ -25,7 +25,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'One route, one lazy import: the module page is a route of the shell like every other screen, so it is added to the route map rather than mounted from inside Admin.',
   'IMP-309#vite.config.ts#1':
     'The cycle the ratchet named is fixed by grouping its members, not by an allowlist row, so the two files travel in one chunk and the edges between them disappear.',
-  'IMP-309#src/app/ModuleHider.ts#1':
+  'IMP-309#src/app/moduleHiderIds.ts#1':
     'A page added to the owner cluster must follow the same switch, so it is registered and owned like the two screens beside it instead of being a fourth thing to hide by hand.',
   'IMP-309#src/components/ModuleReferenceScreen.tsx#1':
     'The jump bar targets the two group sections by id and scrolls in place; filtering would shrink the summary line and make the halves impossible to compare.',
@@ -51,7 +51,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'A storage guard that asks one capability question must not pull the entry chunk in to answer it, so the probe comes from the engine leaf.',
   'IMP-298#scripts/chunk-cycle-allowlist.json#1':
     'A ratchet row is deleted by the change that removes its cycle; the two storage-sync rows lost theirs when the facade stopped being the only route to the leaf helpers.',
-  'IMP-296#src/app/ModuleHider.ts#1':
+  'IMP-296#src/app/moduleHiderIds.ts#1':
     'The ownership map is the single switch: a reader must be able to see which cluster follows `admin` without reading the shell.',
   'IMP-296#src/app/adminModuleReference.ts#1':
     'The chart is what a release review reads, so the owned rows must say they follow Admin instead of implying their own status is the whole answer.',
@@ -67,7 +67,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'A folder README is where the next reader looks for the difference between hiding and disabling; both halves must stay named.',
   'IMP-294#src/app/adminModuleReference.ts#1':
     'The Admin chart must keep deriving from the registry (`ADMIN_MODULE_REFERENCE` + `buildAdminModuleChart`) and keep the third hide outcome spelled as the release question it answers; replacing it with a hand-maintained list is the drift this screen exists to prevent.',
-  'IMP-294#src/app/ModuleHider.ts#1':
+  'IMP-294#src/app/moduleHiderIds.ts#1':
     '`AppModuleId` is what makes the chart impossible to leave incomplete, and `admin` must stay in the framework list so the page appears in its own hide list instead of being an invisible shell route.',
   'IMP-294#src/App.tsx#1':
     'The admin route and its lazy screen are mounted from the shell; losing either leaves a Settings launcher that opens All Species.',
@@ -891,7 +891,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'RFC 5545 calendar builder must accept generic events without livestock domain coupling.',
   'IMP-066#src/features/ocr-parser/ocrTextPipeline.ts#1':
     'OCR line/field extraction pipeline must remain schema-driven and domain-agnostic.',
-  'IMP-066#src/app/ModuleHider.ts#1':
+  'IMP-066#src/app/moduleHiderIds.ts#1':
     'PEDIGREE_APP_CONFIG must stay lightweight so useBarnStore startup does not pull ZIP or SQLite WASM engines.',
   'IMP-066#src/app/pedigreeAppWiring.ts#1':
     '@app/pedigreeAppWiring.ts is the sole composition layer connecting domain configs to @features/* and @engine/*.',
@@ -1163,4 +1163,12 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Conflict retention runs during the deferred startup probes; keeping the planner and the delete call together is what stops resolved rows accumulating forever.',
   'IMP-179#src/hooks/workspaceStore/useStartupHydration.ts#1':
     'The ?route= guard is consulted by the startup landing decision, so the boot branch now lives in the startup slice.',
+  'IMP-322#src/app/moduleHiderIds.ts#1':
+    'The status word and the ids it applies to must live together, or the runtime gate and the build plugin can disagree about what is hidden.',
+  'IMP-322#scripts/vite-plugin-omit-hidden-screens.ts#1':
+    'A stub that also runs in dev would hide a working screen from the developer, and a build that emits no manifest cannot be checked after the fact.',
+  'IMP-322#scripts/verify-hidden-omission.ts#1':
+    'Ownership and weight are the two things a name-only check misses: admin’s children would ship, and a screen could be replaced by a stub while its bytes stayed cached.',
+  'IMP-322#vite.config.ts#1':
+    'The plugin has to be registered to run at all, and the chunk group keeps the new leaf from costing boot an extra chunk.',
 };

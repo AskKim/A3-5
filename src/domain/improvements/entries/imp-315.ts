@@ -47,7 +47,7 @@ export const IMP_315: ImprovementEntry = {
         'This case is the only guard that a future format module cannot take the native disaster-recovery doors with it.',
     },
     {
-      filePath: 'src/app/ModuleHider.ts',
+      filePath: 'src/app/moduleHiderIds.ts',
       requiredSubstrings: ['export const FRAMEWORK_MODULE_IDS'],
       forbiddenSubstrings: ["'document-export',"],
       rationale:
