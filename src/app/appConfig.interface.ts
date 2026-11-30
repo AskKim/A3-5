@@ -73,6 +73,8 @@ export function createDefaultAppMetadata(
   return Object.freeze({
     appId: overrides?.appId ?? 'pedigree',
     appName: overrides?.appName ?? 'The Free Pedigree Project',
+    // Kept literal on purpose: this chunk cannot import @domain without closing a chunk cycle.
+    // `releaseReadiness.test.ts` pins it to package.json / CURRENT_APP_VERSION instead.
     appVersion: overrides?.appVersion ?? '0.1.0-alpha.3',
     description:
       overrides?.description ??
