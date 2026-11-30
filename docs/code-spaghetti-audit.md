@@ -236,6 +236,12 @@ that. Grouping `engine/render/htmlDocument` into the existing `domain-foundation
 ceilings stay untouched; the config line carries the reason, and IMP-274's invariant fails if the
 grouping is dropped. Cycles stayed at 25 throughout.
 
+**IMP-276** (diagnostic-log retention) is the first entry whose own *code*, not only its ledger prose,
+touched a code ceiling: the pressure cooldown, the memory-only sample buffer and the index-cursor
+prune added 1 KiB to a precached storage chunk, so `precacheKiB` moved 6,423 → 6,424. Chunks, edges,
+largest chunk, precache entries and the boot ceilings are unchanged, and the registry data allowance
+is untouched.
+
 ### 2.6 Dead code: 139 of 1,672 runtime exports referenced nowhere
 Searched across all repo `.ts/.tsx/.js/.mjs/.cjs/.json` (src, scripts, configs) — not just `src/`.
 Concentrations:

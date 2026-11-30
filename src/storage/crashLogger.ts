@@ -57,7 +57,11 @@ export type {
   MemorySample,
 };
 
-/** Support address shown in diagnostics; empty until configured. */
+/**
+ * Support address shown in diagnostics. Deliberately empty: the address is a framework/hosting
+ * concern and no working one exists yet, so the mail draft opens with an empty recipient and the
+ * user adds the address they were given (or sends the bundle themselves).
+ */
 export const DEFAULT_SUPPORT_EMAIL = '';
 
 const LOG_IDB_NAME = 'pedigree_diagnostics_v1';
@@ -70,6 +74,15 @@ const SESSION_HEARTBEAT_KEY = 'pedigree_session_heartbeat_v1';
 const MAX_RING_ENTRIES = 60;
 const MAX_EMERGENCY_SESSION_ENTRIES = 5;
 const MAX_IDB_ENTRIES = 500;
+/**
+ * Verbose memory samples are kept in memory only. They are the highest-volume writer and the least
+ * useful thing to keep: persisting them was evicting real errors from the 500-entry window.
+ */
+const MAX_IN_MEMORY_DEBUG_ENTRIES = 30;
+/** One pressure log per condition per cooldown; a sustained 75% heap must not log every tick. */
+const PRESSURE_LOG_COOLDOWN_MS = 10 * 60_000;
+/** Persisted writes between two retention sweeps inside a long-lived session. */
+const WRITES_PER_RETENTION_SWEEP = 40;
 const MEMORY_POLL_INTERVAL_MS = 30_000;
 const HEARTBEAT_INTERVAL_MS = 30_000;
 const VERBOSE_MEMORY_HEARTBEAT_MS = 5 * 60_000;
@@ -118,6 +131,12 @@ let lastVerboseMemoryLogMs = 0;
 let loggingConsole = false;
 let memoryIntervalId: ReturnType<typeof setInterval> | null = null;
 let heartbeatIntervalId: ReturnType<typeof setInterval> | null = null;
+type MemoryPressureBand = 'none' | 'heap-high' | 'heap-critical' | 'heap-spike' | 'storage-high';
+let lastPressureBand: MemoryPressureBand = 'none';
+let lastPressureLoggedMs = 0;
+let persistedWriteCount = 0;
+let retentionSweepInFlight = false;
+const inMemoryDebugEntries: DiagnosticLogEntry[] = [];
 
 const subscribers = new Set<() => void>();
 const asyncToastSubscribers = new Set<(notices: AsyncErrorNotice[]) => void>();
@@ -415,6 +434,28 @@ function getCutoffTimestampMs(retentionDays: number): number {
   return Date.now() - Math.max(1, retentionDays) * 86_400_000;
 }
 
+/**
+ * Decides whether one memory/storage pressure sample is worth a log entry. A band change always is
+ * (an escalation is the signal); a repeat waits for the cooldown so a device parked at 76% heap
+ * logs twice an hour instead of twice a minute.
+ */
+function shouldLogPressureSample(band: MemoryPressureBand, nowMs: number): boolean {
+  const changedBand = band !== lastPressureBand;
+  const cooledDown = nowMs - lastPressureLoggedMs >= PRESSURE_LOG_COOLDOWN_MS;
+  lastPressureBand = band;
+  if (!changedBand && !cooledDown) return false;
+  lastPressureLoggedMs = nowMs;
+  return true;
+}
+
+function scheduleRetentionSweep(): void {
+  if (retentionSweepInFlight) return;
+  retentionSweepInFlight = true;
+  void pruneExpiredDiagnosticLogs().finally(() => {
+    retentionSweepInFlight = false;
+  });
+}
+
 /** Filters noisy console messages that are not worth retaining. */
 export function shouldIgnoreConsoleDiagnosticMessage(message: string): boolean {
   const trimmed = String(message || '').trim();
@@ -666,6 +707,11 @@ function openLogsIdbNamed(dbName: string): Promise<IDBDatabase> {
 
 async function persistEntryToIdb(entry: DiagnosticLogEntry): Promise<void> {
   if (!getSafeIndexedDb()) return;
+  persistedWriteCount += 1;
+  if (persistedWriteCount >= WRITES_PER_RETENTION_SWEEP) {
+    persistedWriteCount = 0;
+    scheduleRetentionSweep();
+  }
   let db: IDBDatabase | null = null;
   let untrackDb: (() => void) | null = null;
   try {
@@ -722,15 +768,28 @@ export async function pruneExpiredDiagnosticLogs(): Promise<void> {
       const tx = db!.transaction(LOG_STORE_NAME, 'readwrite');
       const untrackTx = trackActiveIdbTransaction(tx);
       const store = tx.objectStore(LOG_STORE_NAME);
-      const req = store.getAll();
-      req.onsuccess = () => {
-        const all = (req.result as DiagnosticLogEntry[]) || [];
-        all.sort((a, b) => b.timestampMs - a.timestampMs);
-        all.forEach((item, idx) => {
-          if (item.timestampMs < cutoff || idx >= MAX_IDB_ENTRIES) {
-            store.delete(item.id);
-          }
-        });
+      // Walk the timestamp index and delete as we go: `getAll()` materialised every stored row,
+      // stacks included, just to drop a few of them.
+      const byTimestamp = store.index('timestampMs');
+      const expired = byTimestamp.openCursor();
+      expired.onsuccess = () => {
+        const cursor = expired.result;
+        if (cursor) {
+          if (Number(cursor.key) < cutoff) cursor.delete();
+          cursor.continue();
+          return;
+        }
+        // Then hold the entry cap from the newest end, so one long session cannot outgrow it
+        // between launches.
+        let seen = 0;
+        const newestFirst = byTimestamp.openCursor(null, 'prev');
+        newestFirst.onsuccess = () => {
+          const capCursor = newestFirst.result;
+          if (!capCursor) return;
+          seen += 1;
+          if (seen > MAX_IDB_ENTRIES) capCursor.delete();
+          capCursor.continue();
+        };
       };
       tx.oncomplete = () => {
         untrackTx();
@@ -800,6 +859,12 @@ export async function listDiagnosticLogs(): Promise<DiagnosticLogEntry[]> {
     }
   }
 
+  for (const e of inMemoryDebugEntries) {
+    if (e.timestampMs >= cutoff && !byId.has(e.id)) {
+      byId.set(e.id, e);
+    }
+  }
+
   for (const e of readEmergencySessionTrace()) {
     const clean = normalizeStoredDiagnosticEntry(e);
     if (clean && clean.timestampMs >= cutoff && !byId.has(clean.id)) {
@@ -812,6 +877,7 @@ export async function listDiagnosticLogs(): Promise<DiagnosticLogEntry[]> {
 
 /** Deletes every stored diagnostic entry. */
 export async function clearAllDiagnosticLogs(): Promise<void> {
+  inMemoryDebugEntries.length = 0;
   clearEmergencySessionTrace();
   const ls = getSafeLocalStorage();
   if (ls) {
@@ -944,6 +1010,16 @@ export function logDiagnosticEvent(params: {
     memory: captureMemorySample(),
   };
 
+  if (params.level === 'debug') {
+    // Verbose samples live in memory only: not the localStorage ring, not the 500-entry ledger.
+    inMemoryDebugEntries.push(entry);
+    while (inMemoryDebugEntries.length > MAX_IN_MEMORY_DEBUG_ENTRIES) {
+      inMemoryDebugEntries.shift();
+    }
+    notifySubscribers();
+    return entry;
+  }
+
   if (isCritical || params.level === 'warn' || params.category === 'memory') {
     writeRingBufferSync(entry);
   }
@@ -1064,7 +1140,9 @@ async function sampleMemoryPressure(): Promise<void> {
       ? Math.round((mem.storageUsageBytes / mem.storageQuotaBytes) * 1000) / 10
       : 0;
 
+  const sampledAtMs = Date.now();
   if (heapPct !== null && heapPct >= 88) {
+    if (!shouldLogPressureSample('heap-critical', sampledAtMs)) return;
     logDiagnosticEvent({
       level: 'error',
       category: 'memory',
@@ -1075,6 +1153,7 @@ async function sampleMemoryPressure(): Promise<void> {
   }
 
   if (heapPct !== null && heapPct >= 75) {
+    if (!shouldLogPressureSample('heap-high', sampledAtMs)) return;
     logDiagnosticEvent({
       level: 'warn',
       category: 'memory',
@@ -1085,6 +1164,7 @@ async function sampleMemoryPressure(): Promise<void> {
   }
 
   if (deltaBytes >= 45 * 1024 * 1024) {
+    if (!shouldLogPressureSample('heap-spike', sampledAtMs)) return;
     logDiagnosticEvent({
       level: 'warn',
       category: 'memory',
@@ -1095,6 +1175,7 @@ async function sampleMemoryPressure(): Promise<void> {
   }
 
   if (storagePct >= 85) {
+    if (!shouldLogPressureSample('storage-high', sampledAtMs)) return;
     logDiagnosticEvent({
       level: 'warn',
       category: 'storage',
@@ -1205,7 +1286,7 @@ export function installGlobalCrashHandlers(): void {
 
   inspectPreviousSessionUncleanExit();
   updateSessionHeartbeat(true);
-  void pruneExpiredDiagnosticLogs();
+  scheduleRetentionSweep();
 
   logDiagnosticEvent({
     level: 'info',
@@ -1296,6 +1377,7 @@ export function installGlobalCrashHandlers(): void {
 
   const startVisibleWatchdogs = () => {
     if (document.visibilityState === 'hidden') return;
+    scheduleRetentionSweep();
     if (!heartbeatIntervalId) {
       heartbeatIntervalId = setInterval(() => {
         if (document.visibilityState === 'visible') {

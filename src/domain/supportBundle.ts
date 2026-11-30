@@ -399,6 +399,8 @@ export function buildSupportMailtoHref(params: {
   includedPhotos: boolean;
 }): string {
   const { recipientEmail, filename, summary, includedData, includedPhotos } = params;
+  // No support address is configured (see `DEFAULT_SUPPORT_EMAIL`): an empty recipient is the
+  // normal case, and `mailto:?subject=…` still opens a draft the user can address themselves.
   const email = (recipientEmail || '').trim();
   const subject = `[Pedigree] Bug Report & Diagnostic Bundle (${
     summary.errorCount
@@ -410,6 +412,11 @@ export function buildSupportMailtoHref(params: {
     '',
     'I am sending a bug report & diagnostic export from Pedigree.',
     `Attached / Downloaded File: ${filename}`,
+    ...(email
+      ? []
+      : [
+          'Recipient: (none configured — add the support address you were given here, or send this file yourself.)',
+        ]),
     '',
     '--- Device & Diagnostic Summary ---',
     `Platform / Screen: ${summary.platformInfo}`,
