@@ -43,7 +43,7 @@ constraints:
   - "No `as any` / `@ts-ignore` / `@ts-expect-error`; prefer a typed fixture over a cast, and delete a contrived test rather than casting around it"
   - "Floors are measured minus about one point, set in the same commit that earns them, and only the newest registry entry pins the numbers; convert older numeric invariants to shape tokens so the next ratchet does not break them"
   - "Per-area thresholds exist so one area never pays for another; keep every area's floor at or below its measured value"
-  - "Never hand-edit IMPROVEMENTS.md or PROMPT_CHANGES.md — add a registry entry in src/domain/improvements/registry-part-05.ts and run npm run regen:ledgers"
+  - "Never hand-edit IMPROVEMENTS.md or PROMPT_CHANGES.md — add a registry entry as src/domain/improvements/entries/imp-NNN.ts, list it in entries/index.ts, and run npm run regen:ledgers (registry-part-0N.ts parts are frozen)"
   - "Protected — src/main.tsx, src/App.tsx, index.html (SHA-256 boot lock) and prompts/master_system_prompt.md"
 decisions: "Per-area thresholds plus a shared global floor, because the components bucket is the only large uncovered area and a single global number would let it hide behind domain coverage; coverage work stays on files no parallel chat is editing (components tests, storage tests, docs), and the boot-locked entry files are accepted as 0% rather than unlocked"
 recipes:

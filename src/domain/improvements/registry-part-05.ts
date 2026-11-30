@@ -10771,7 +10771,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         requiredSubstrings: ['MODULE_HIDER_BEHAVIOUR', 'Hiding is a **surface** switch'],
       },
       {
-        filePath: 'src/components/AdminScreen.tsx',
+        filePath: 'src/components/ModuleReferenceScreen.tsx',
         requiredSubstrings: ['MODULE_HIDER_BEHAVIOUR', 'Hiding removes', 'Hiding leaves alone'],
       },
       {
@@ -10826,7 +10826,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/components/AdminScreen.tsx',
-        requiredSubstrings: ['both screens and their shortcuts together'],
+        requiredSubstrings: ['all three screens and their shortcuts together'],
       },
     ],
     restorePlaybook: [
@@ -11410,6 +11410,61 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
   },
   {
     id: 'IMP-309',
+    title: 'The Module Unit Has Its Own Page',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The owner asked for the module chart to leave the Admin page and become a page of its own, linked from the Admin tool list, with a quick jump to the framework and content halves — the Admin page was carrying a full registry table it could not read as a tool list.',
+    summary:
+      'The chart moves to `ModuleReferenceScreen` on its own `modules` route, opened from a third Admin tool card; Admin drops the two module tables plus the hide-behaviour and legend blocks and keeps only its doors. The new page prints the same chart from `buildAdminModuleChart()` and adds a jump bar that scrolls to either group in place, so the summary line keeps counting the whole registry instead of a filtered view. `modules` is registered as a framework module owned by `admin` (`MODULE_OWNERS`), so hiding the owner toolkit still takes every screen at once, and the Admin copy names the third screen it owns. `src/App.tsx` gained one lazy route and lost a footer hint, so `BOOT_ENTRY_LOCK_CHECKSUMS` was regenerated in the same change. The new lazy chunk re-rolled placement around `domain/animalConflicts` and produced an `animalConflicts <-> domain-foundations` cycle the ratchet rejected; grouping that file into `domain-foundations` where `dataHealthCheck` already sits fixed it, and the ratchet tightened: 113 chunks, 642 → 637 static edges, 22 → 21 cycles, boot 31 → 30 chunks at 1,219 KiB, with the stale `animalConflicts <-> domain-foundations <-> index` allowlist row and its boot-list entry deleted.',
+    files: [
+      'src/components/ModuleReferenceScreen.tsx',
+      'src/components/AdminScreen.tsx',
+      'src/app/ModuleHider.ts',
+      'src/app/adminModuleReference.ts',
+      'src/hooks/workspaceStore/workspaceRoutes.ts',
+      'src/App.tsx',
+      'vite.config.ts',
+      'scripts/chunk-cycle-allowlist.json',
+      'scripts/chunk-budget.json',
+      'src/domain/improvementRegistry.ts',
+      'src/components/README.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/app/ModuleHider.ts',
+        requiredSubstrings: ['modules: \'admin\'', '\'modules\','],
+      },
+      {
+        filePath: 'vite.config.ts',
+        requiredSubstrings: ['dataHealthCheck|animalConflicts'],
+      },
+      {
+        filePath: 'src/components/ModuleReferenceScreen.tsx',
+        requiredSubstrings: ['buildAdminModuleChart', 'aria-controls', 'scrollIntoView'],
+      },
+      {
+        filePath: 'src/components/AdminScreen.tsx',
+        requiredSubstrings: ['onOpenModules', 'Module reference'],
+      },
+      {
+        filePath: 'src/App.tsx',
+        requiredSubstrings: ['ModuleReferenceScreen', 'modules: \'Module Reference\''],
+      },
+    ],
+    restorePlaybook: [
+      'Admin stays a list of doors: a new operator surface is a card that opens an existing screen, never a table rendered in place.',
+      'A page owned by the admin cluster is registered in `FRAMEWORK_MODULE_IDS` and listed in `MODULE_OWNERS` as `admin`, so one word still hides the whole toolkit.',
+      'The module chart reads `buildAdminModuleChart()` only; the copy for a module lives in `@app/adminModuleReference`, where the compiler requires an entry per registered id.',
+    ],
+  },
+  {
+    id: 'IMP-311',
     title: 'Every Format Off Still Leaves the Native Backup Doors',
     category: 'workflow-polish',
     release: 'alpha-3',
@@ -11464,4 +11519,5 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'The @features/document-export engine is the print pack, not an app module; do not delete it to retire the id.',
     ],
   },
+
 ];
