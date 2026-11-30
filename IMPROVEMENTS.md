@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (237 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (238 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (301)
+## Logged Improvements (302)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -2376,7 +2376,7 @@ npm run lint && npm run build
 - **Category:** Workflow & UI Polish (`workflow-polish`)
 - **Origin:** Session Improvement
 - **User Goal:** A handoff run asked to go milestone to milestone stopped after each green verification instead of continuing, because the closure ritual read like the end of the work.
-- **Summary:** The handoff now states its own execution policy: a milestone is not a turn boundary and not a stopping point, and gates, registry entries and commits are batched to the end of the run (IMP-302 tightened this from the earlier per-milestone checkpoint).…
+- **Summary:** The handoff now states its own execution policy: a milestone is not a turn boundary and not a stopping point, and gates, registry entries and commits are batched to the end of the run (IMP-303 tightened this from the earlier per-milestone checkpoint).…
 - **Tracked Files:** `GEMINI.md`, `prompts/resume_backlog_plan_prompt.md`, `src/domain/promptRegistry.ts`, `src/domain/promptsCatalog.ts`
 
 **Automated Invariants Checked:**
@@ -2815,7 +2815,7 @@ Changed:    `prompts/resume_backlog_plan_prompt.md`, `prompts/start_new_backlog_
 Status:     active
 
 **Automated Invariants Checked:**
-- `GEMINI.md` must contain `for **every** open file`, `after scanning **all** `handoff-*.yaml` files` — *The status line is the first thing a run reports; if it can name only one file, a second open handoff stays invisible.*
+- `GEMINI.md` must contain `PLANS: mine=`, `held=`, `--verbose` — *The status line is the first thing a run reports; if it can name only one file, a second open handoff stays invisible.*
 - `prompts/resume_backlog_plan_prompt.md` must contain `re-scan `docs/plans/handoff-*.yaml` after every closure`, `List **every** open `handoff-*.yaml`` — *The resume path decides when a run is finished, so the all-files scan and the re-scan rule have to live there.*
 - `prompts/start_new_backlog_prompt.md` must contain `scan every `handoff-*.yaml`, not just the first`, `a finished file is not a finished directory` — *The backlog gate is the other place that can start unrelated work while a handoff is still open.*
 
@@ -3448,7 +3448,7 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `scripts/verify-plans.ts` must contain `HELD_BY`, `held_by` — *The hold marker is only worth trusting if a malformed one fails a gate; otherwise a typo silently returns a claimed plan to PENDING.*
-- `GEMINI.md` must contain `HELD:`, `held_by:` — *The status block is generated from this rule, not from memory: losing the HELD bullet loses the subsection on every future turn.*
+- `GEMINI.md` must contain `PLANS:`, `held_by:` — *The status block is generated from this rule, not from memory: losing the HELD bullet loses the subsection on every future turn.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep the HELD line conditional — printing an empty HELD: on every turn defeats its purpose.
@@ -5326,6 +5326,19 @@ Status:     active
 **Restoration Playbook if Overwritten:**
 1. Keep one test execution per sweep. A plain suite run is `verify:coverage`; do not reintroduce a bare `npm test` beside it in either the verify chain or `ci.yml`.
 2. A new gate belongs in the verify chain and as its own `ci.yml` step, but never as a second full suite run — the coverage gate already executes every test file.
+
+## 2026-11-30 — The Plan Status Is One Line, Not a Name List
+Why:        The owner reads the chat title and the first lines on a phone, half a screen wide. The startup status listed every open plan filename on every reply, which cost tokens each turn and still left one question unanswered: which handoff is this…
+Changed:    `scripts/verify-plans.ts`, `GEMINI.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/verify-plans.ts` must contain `PLANS mine=`, `--mine`, `--verbose` — *The default output is rendered on every reply, so it carries counts and this chat's topic only; the names live behind --verbose where the tokens are worth spending.*
+- `GEMINI.md` must contain `PLANS:`, `held_by:` — *The startup line is generated from the gate rather than remembered, so the protocol and the script cannot disagree about what is open or held.*
+
+**Restoration Playbook if Overwritten:**
+1. The status line stays one line: it is rendered on every reply, so a filename list belongs behind `--verbose`, never in the default output.
+2. `mine` is derived from `held_by` alone; a chat that works a plan without claiming it will read `none`, so claim on the first edit and drop the hold when the plan finishes or is handed off.
 
 ## 2026-11-30 — Diagnostics Show Their Retention and Honor a Saved Support Address
 Why:        The capability existed but nothing surfaced it: the panel showed a stored-log count with no cap or window beside it, the support address field was discarded on every panel reload, a cleared pressure band left the last warning dangling, and…

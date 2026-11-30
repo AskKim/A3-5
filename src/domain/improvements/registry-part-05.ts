@@ -1983,7 +1983,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'A handoff run asked to go milestone to milestone stopped after each green verification instead of continuing, because the closure ritual read like the end of the work.',
     summary:
-      'The handoff now states its own execution policy: a milestone is not a turn boundary and not a stopping point, and gates, registry entries and commits are batched to the end of the run (IMP-302 tightened this from the earlier per-milestone checkpoint). After a checkpoint the run continues straight into the next milestone with no confirmation and no hand-back, and it ends only when the remaining list is empty or the run budget is exhausted — at which point the stop is reported as budget, with what landed and what remains. Missing tooling for a later milestone (coverage provider, jsdom harness, SDK) is added when needed and reported as a limitation instead of ending the run early. The resume prompt carries the same rule in an *Execution Continuity* section, and its “work remains ongoing” branch now says to continue rather than stop, with PRM-004 enforcing the phrase so the rule cannot be quietly dropped.',
+      'The handoff now states its own execution policy: a milestone is not a turn boundary and not a stopping point, and gates, registry entries and commits are batched to the end of the run (IMP-303 tightened this from the earlier per-milestone checkpoint). After a checkpoint the run continues straight into the next milestone with no confirmation and no hand-back, and it ends only when the remaining list is empty or the run budget is exhausted — at which point the stop is reported as budget, with what landed and what remains. Missing tooling for a later milestone (coverage provider, jsdom harness, SDK) is added when needed and reported as a limitation instead of ending the run early. The resume prompt carries the same rule in an *Execution Continuity* section, and its “work remains ongoing” branch now says to continue rather than stop, with PRM-004 enforcing the phrase so the rule cannot be quietly dropped.',
     files: [
       'GEMINI.md',
       'prompts/resume_backlog_plan_prompt.md',
@@ -3165,7 +3165,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     invariants: [
       {
         filePath: 'GEMINI.md',
-        requiredSubstrings: ['for **every** open file', 'after scanning **all** `handoff-*.yaml` files'],
+        requiredSubstrings: ['PLANS: mine=', 'held=', '--verbose'],
         rationale:
           'The status line is the first thing a run reports; if it can name only one file, a second open handoff stays invisible.',
       },
@@ -5148,7 +5148,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'GEMINI.md',
-        requiredSubstrings: ['HELD:', 'held_by:'],
+        requiredSubstrings: ['PLANS:', 'held_by:'],
         rationale:
           'The status block is generated from this rule, not from memory: losing the HELD bullet loses the subsection on every future turn.',
       },
@@ -10994,6 +10994,39 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
   },
   {
     id: 'IMP-300',
+    title: 'The Plan Status Is One Line, Not a Name List',
+    category: 'ci-tooling',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The owner reads the chat title and the first lines on a phone, half a screen wide. The startup status listed every open plan filename on every reply, which cost tokens each turn and still left one question unanswered: which handoff is this chat working, and which are another chat holding.',
+    summary:
+      '`scripts/verify-plans.ts` now prints one line — `PLANS: mine=<topic|none> held=<n> open=<n>` — replacing the old `PENDING:` / `HELD:` / `EXISTING INCOMPLETE:` filename lists. `--mine <label>` matches this chat against the top-level `held_by` markers, so `mine` names the plan this chat holds and `held` counts the plans other chats claimed; `--verbose` prints the names when they are actually wanted. `GEMINI.md` carries the same single-line rule plus a label convention (`c` + six hex of the chat id, or a plain kebab slug), and keeps the deletion rule: a file with no open steps is deleted in the run that finds it, which the gate still fails on.',
+    files: [
+      'scripts/verify-plans.ts',
+      'GEMINI.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'scripts/verify-plans.ts',
+        requiredSubstrings: ['PLANS mine=', '--mine', '--verbose'],
+      },
+      {
+        filePath: 'GEMINI.md',
+        requiredSubstrings: ['PLANS:', 'held_by:'],
+      },
+    ],
+    restorePlaybook: [
+      'The status line stays one line: it is rendered on every reply, so a filename list belongs behind `--verbose`, never in the default output.',
+      '`mine` is derived from `held_by` alone; a chat that works a plan without claiming it will read `none`, so claim on the first edit and drop the hold when the plan finishes or is handed off.',
+    ],
+  },
+  {
+    id: 'IMP-301',
     title: 'Diagnostics Show Their Retention and Honor a Saved Support Address',
     category: 'diagnostics-sync',
     release: 'alpha-3',
@@ -11035,7 +11068,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
   },
   {
-    id: 'IMP-301',
+    id: 'IMP-302',
     title: 'The Sync Outbox and Conflict Log Can No Longer Grow Forever',
     category: 'diagnostics-sync',
     release: 'alpha-3',
@@ -11066,7 +11099,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
   },
   {
-    id: 'IMP-302',
+    id: 'IMP-303',
     title: 'Milestones Are Progress Notes, Not Stopping Points',
     category: 'workflow-polish',
     release: 'alpha-3',
