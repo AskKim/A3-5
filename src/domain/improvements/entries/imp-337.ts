@@ -6,16 +6,16 @@
  * left on the table: fold the `workflow-polish` and `ci-tooling` entries into a rolling "churn" section
  * so the ledger stops growing by meta work. It is declined here, with the reasons, so the next chat does
  * not spend a turn proposing it again.
- * PART 2 — FOR AI / DEVELOPERS: IMP-336. Registered through `./index.ts`, which is generated; never
+ * PART 2 — FOR AI / DEVELOPERS: IMP-337. Registered through `./index.ts`, which is generated; never
  * move it into a `registry-part-0N.ts` file. This is a decision entry: it changes no code, and its
  * invariants pin the rules that made the decision for us.
  */
 
 import type { ImprovementEntry } from '../types';
 
-export const IMP_336: ImprovementEntry = {
-  id: 'IMP-336',
-  claimToken: 'a988982d-5939-495d-9236-b54b56690f26',
+export const IMP_337: ImprovementEntry = {
+  id: 'IMP-337',
+  claimToken: 'd586c18d-41ff-409c-a86e-7c0fc055a74d',
   title: 'The Improvement Ledger Stays Append-Only: Rolling Churn Section Declined',
   category: 'workflow-polish',
   release: 'post-alpha.3',
