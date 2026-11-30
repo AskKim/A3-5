@@ -160,7 +160,7 @@ export function DiagnosticsAndSupportPanel({
 
   const [includeDataInBundle, setIncludeDataInBundle] = useState(true);
   const [includePhotosInBundle, setIncludePhotosInBundle] = useState(true);
-  const [recipientEmail, setRecipientEmail] = useState('');
+  const [recipientEmail, setRecipientEmail] = useState(() => config.supportEmail);
   const [recipientEmailError, setRecipientEmailError] = useState<string | null>(null);
   const actionLock = useAsyncSubmitLock();
   const busyAction = actionLock.isSubmitting;
@@ -339,6 +339,11 @@ export function DiagnosticsAndSupportPanel({
     setRecipientEmail(email);
     const check = validateSupportRecipientEmail(email);
     setRecipientEmailError(check.ok ? null : check.error);
+    // Persist the address the user was given, so the draft is addressed next time too. An empty
+    // field is a valid state and keeps the draft unaddressed.
+    if (check.ok) {
+      setConfig(getDiagnosticsPort().updateDiagnosticConfig({ supportEmail: email }));
+    }
   };
 
   const copiedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -616,6 +621,9 @@ export function DiagnosticsAndSupportPanel({
         <div className="p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
           <div className="text-[11px] text-[var(--workspace-muted)]">Stored Logs</div>
           <div className="font-mono font-semibold tabular-nums mt-0.5">{entries.length}</div>
+          <div className="text-[10px] text-[var(--workspace-muted)] mt-0.5">
+            of 500 cap · {config.retentionDays}-day window
+          </div>
         </div>
         <div className="p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
           <div className="text-[11px] text-[var(--workspace-muted)]">Errors / Crashes</div>

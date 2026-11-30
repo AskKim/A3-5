@@ -52,7 +52,7 @@ import {
   resolveSpeciesWeightUnit,
   TargetWeightPoint,
 } from '../domain/models';
-import { ActiveSpeciesData } from '../hooks/useWorkspaceStore';
+import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { useSpeciesReset } from '../utils/useSpeciesReset';
 

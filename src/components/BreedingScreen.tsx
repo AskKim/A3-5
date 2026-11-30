@@ -59,7 +59,7 @@ import {
   getPendingBreedingCleanupTasks,
   resolveEffectiveSpeciesProfileForBreeding,
 } from '../domain/taskMaster';
-import { ActiveSpeciesData } from '../hooks/useWorkspaceStore';
+import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 import { lazyNamedRoute, RouteErrorBoundary, RouteLoadingFallback } from '../utils/lazyRoute';
 import { useSpeciesReset } from '../utils/useSpeciesReset';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';

@@ -25,7 +25,7 @@ import type { IPlatformBridge, PlatformContainerInfo } from '@engine/bridge';
 import { isQuotaExceededError } from '@engine/storage/browserProbes';
 import { logDiagnosticEvent } from './crashLogger';
 import { detectCurrentDeviceCapability } from './deviceCapabilityDetector';
-import { isOpfsSupported } from './opfsTempStream';
+import { isOpfsSupported } from '@engine/storage/opfsStream';
 import { stripPhotoDataUrlsFromSnapshot } from './photoHydration';
 import {
   getSafeIndexedDb,

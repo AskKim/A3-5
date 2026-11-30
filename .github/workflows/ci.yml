@@ -42,10 +42,8 @@ jobs:
             npm install --legacy-peer-deps --no-audit --no-fund
           fi
 
-      - name: Run domain unit tests
-        run: npm test
-
-      - name: Enforce the coverage floor
+      # One execution, not two: verify:coverage runs the whole suite and enforces the floors.
+      - name: Run domain unit tests and enforce the coverage floor
         run: npm run verify:coverage
 
       - name: Verify App Improvements Registry

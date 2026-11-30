@@ -71,7 +71,7 @@ import {
   generateEvansPedigreeHtml,
   PedigreePrintOptions,
 } from '../domain/syncAndExports';
-import { ActiveSpeciesData } from '../hooks/useWorkspaceStore';
+import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 import { lazyNamedRoute, RouteErrorBoundary, RouteLoadingFallback } from '../utils/lazyRoute';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { AnimalEditorModal } from './AnimalEditorModal';

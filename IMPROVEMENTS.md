@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (233 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (242 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (297)
+## Logged Improvements (306)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -196,7 +196,7 @@ npm run lint && npm run build
   - Forbidden regression: `process.env.VITE_BASE_PATH`, `process.env.DISABLE_HMR`
 - `.env.example` must contain `# No required environment variables.` — *Omitting `VITE_BASE_PATH` and `DISABLE_HMR` from `.env.example` prevents AI Studio from prompting for unconfigured env vars.*
   - Forbidden regression: `VITE_BASE_PATH`, `DISABLE_HMR`
-- `.github/workflows/ci.yml` must contain `npm test`, `npm run verify:improvements`, `npm run lint`, `npm run build` — *CI must block merges if tests, improvement invariants, TypeScript, or builds break.*
+- `.github/workflows/ci.yml` must contain `npm run verify:coverage`, `npm run verify:improvements`, `npm run lint`, `npm run build` — *CI must block merges if tests, improvement invariants, TypeScript, or builds break.*
 - `package.json` must contain `"test": "vitest run"`, `"verify:improvements": "tsx scripts/verify-improvements.ts"` — *Standard npm scripts power local & CI verification.*
 - `.github/workflows/deploy-pages.yml` must contain `oven-sh/setup-bun`, `bun run build --base=` — *GitHub Pages deployment strictly requires Bun and passes dynamic --base on CLI.*
 - `vite.config.ts` must contain `scope: './'`, `start_url: './'`, `id: './'` — *Relative PWA manifest fields ensure installability on both root (/) and GitHub Pages subpaths (/Pedigree/).*
@@ -205,7 +205,7 @@ npm run lint && npm run build
 1. Keep `const basePath = '/'`, `hmr: false`, and `watch: null` hardcoded in `vite.config.ts` without reading `process.env.VITE_BASE_PATH` or `process.env.DISABLE_HMR`.
 2. Keep relative `id`, `scope`, and `start_url` (`./`) in `VitePWA` manifest and keep `.github/workflows/deploy-pages.yml` strictly on Bun passing `--base=...` via CLI.
 3. Do not add `VITE_BASE_PATH` or `DISABLE_HMR` to `.env.example`.
-4. Ensure `package.json` defines `"test"` and `"verify:improvements"`, and `.github/workflows/ci.yml` executes both.
+4. Ensure `package.json` defines `"test"` and `"verify:improvements"`, and `.github/workflows/ci.yml` runs `npm run verify:coverage` (the whole suite inside the coverage gate) beside `verify:improvements`.
 
 ### IMP-009: Crash Error Boundary, Persistent Crash Log & DB Health Self-Repair
 
@@ -269,7 +269,8 @@ npm run lint && npm run build
 - **Tracked Files:** `src/hooks/useWorkspaceStore.ts`, `src/storage/webSqliteAdapter.ts`, `src/utils/googleCalendarClient.ts`, `src/App.tsx`
 
 **Automated Invariants Checked:**
-- `src/hooks/useWorkspaceStore.ts` must contain `normalizeRufusLevel`, `Promise.allSettled`, `Corrective action:` — *Startup must import normalizeRufusLevel, isolate secondary boot promises, and log corrective recovery actions.*
+- `src/hooks/useWorkspaceStore.ts` must contain `normalizeRufusLevel`, `Corrective action:` — *Startup must import normalizeRufusLevel, isolate secondary boot promises, and log corrective recovery actions.*
+- `src/hooks/workspaceStore/useStorageStatus.ts` must contain `Promise.allSettled` — *Startup must keep settling independent storage reads together instead of failing the first paint on one of them.*
 - `src/storage/webSqliteAdapter.ts` must contain `safeParseJson`, `Corrective action:` — *Malformed SQLite row JSON must auto-recover cleanly and record a diagnostic log entry.*
 - `src/utils/googleCalendarClient.ts` must contain `initGoogleCalendarAuth`, `Corrective action:` — *Calendar auth hooks must initialize cleanly offline without external Firebase dependencies before React mounts.*
 - `src/App.tsx` must contain `Local Database Recovery Needed` — *Render a non-blocking recovery UI if snapshot loading fails instead of trapping users on a loading skeleton.*
@@ -1499,7 +1500,7 @@ npm run lint && npm run build
 - **Origin:** Session Improvement
 - **User Goal:** Execute the modular architecture plan with strict three-layer boundaries, iOS/desktop/Android storage and print bridges, decoupled feature packages, and zero boot or Alpha 2 baseline regressions.
 - **Summary:** Establishes `@engine/primitives/*` pure sanitization and crypto utilities; upgrades `@engine/bridge/*` with request-ID-correlated iOS `WKWebView` SQLite storage replies + timeouts (`ios-wrapper/BRIDGE_CONTRACT.md`), runtime Electron/Tauri `desktopBridgeAdapter.ts` delegation, and Android WebView two-frame…
-- **Tracked Files:** `src/engine/primitives/index.ts`, `src/engine/primitives/sanitization.ts`, `src/engine/primitives/crypto.ts`, `src/engine/bridge/platformBridge.ts`, `src/engine/bridge/desktopBridgeAdapter.ts`, `src/engine/storage/resilientStorageAdapter.ts`, `src/engine/storage/nativeBridgeStorageAdapter.ts`, `src/features/csv-exporter/csvExporter.ts`, `src/features/backup-vault/portableVault.ts`, `src/features/document-export/htmlPrintPackage.ts`, `src/features/ics-calendar/icsBuilder.ts`, `src/features/ocr-parser/ocrTextPipeline.ts`, `src/app/pedigreeAppConfig.ts`, `src/app/pedigreeAppWiring.ts`, `src/hooks/useWorkspaceStore.ts`, `android-wrapper/app/build.gradle.kts`, `android-wrapper/settings.gradle.kts`, `ios-wrapper/BRIDGE_CONTRACT.md`
+- **Tracked Files:** `src/engine/primitives/index.ts`, `src/engine/primitives/sanitization.ts`, `src/engine/primitives/crypto.ts`, `src/engine/bridge/platformBridge.ts`, `src/engine/bridge/desktopBridgeAdapter.ts`, `src/engine/storage/resilientStorageAdapter.ts`, `src/engine/storage/nativeBridgeStorageAdapter.ts`, `src/features/csv-exporter/csvExporter.ts`, `src/features/backup-vault/portableVault.ts`, `src/features/document-export/htmlPrintPackage.ts`, `src/features/ics-calendar/icsBuilder.ts`, `src/features/ocr-parser/ocrTextPipeline.ts`, `src/app/ModuleHider.ts`, `src/app/pedigreeAppWiring.ts`, `src/hooks/useWorkspaceStore.ts`, `android-wrapper/app/build.gradle.kts`, `android-wrapper/settings.gradle.kts`, `ios-wrapper/BRIDGE_CONTRACT.md`
 
 **Automated Invariants Checked:**
 - `src/engine/primitives/sanitization.ts` must contain `isSafeObjectKey`, `sanitizeCsvFormulaCell`, `escapeSafeHtml` — *Shared pure sanitization helpers must live in @engine/primitives without DOM/Node or domain dependencies.*
@@ -1513,7 +1514,7 @@ npm run lint && npm run build
 - `src/features/document-export/htmlPrintPackage.ts` must contain `buildPrintableHtmlDocument`, `dispatchPrintPackage`, `createDocumentExportFeatureModule` — *Printable HTML packager must dispatch through IPlatformBridge without domain coupling.*
 - `src/features/ics-calendar/icsBuilder.ts` must contain `buildGenericIcsCalendar`, `createIcsCalendarFeatureModule` — *RFC 5545 calendar builder must accept generic events without livestock domain coupling.*
 - `src/features/ocr-parser/ocrTextPipeline.ts` must contain `groupWordBoxesIntoLines`, `extractStructuredFieldsFromOcr`, `createOcrParserFeatureModule` — *OCR line/field extraction pipeline must remain schema-driven and domain-agnostic.*
-- `src/app/pedigreeAppConfig.ts` must contain `export const PEDIGREE_APP_CONFIG`, `document-export`, `backup-vault` — *PEDIGREE_APP_CONFIG must stay lightweight so useBarnStore startup does not pull ZIP or SQLite WASM engines.*
+- `src/app/ModuleHider.ts` must contain `export const PEDIGREE_APP_CONFIG`, `document-export`, `backup-vault` — *PEDIGREE_APP_CONFIG must stay lightweight so useBarnStore startup does not pull ZIP or SQLite WASM engines.*
   - Forbidden regression: `fflate`, `sql.js`
 - `src/app/pedigreeAppWiring.ts` must contain `exportAnimalCsvFromStorage`, `exportPedigreePortableVault`, `printPedigreeDocument`, `buildPedigreeTasksIcsFeed`, `extractPedigreeOcrSummary` — *@app/pedigreeAppWiring.ts is the sole composition layer connecting domain configs to @features/* and @engine/*.*
 - `android-wrapper/app/build.gradle.kts` must contain `minSdk = 26`, `pedigree.wrapper.appName`, `pedigree.wrapper.debugPrefsName`, `pedigree.wrapper.diagnosticsClipLabel`, `pedigree.wrapper.defaultExportFilename` — *Android wrapper must preserve minSdk = 26 and Gradle property parameterization.*
@@ -2369,21 +2370,21 @@ npm run lint && npm run build
 1. Unmountable callers build deps with `createStorePorts({ deviceId, snapshotRef })` rather than hand-rolling a queue and rev counter.
 2. One storage-backed sync counter; never a second in-memory counter.
 
-### IMP-109: Milestone Closure Is a Checkpoint, Not a Turn Boundary
+### IMP-109: Milestone Closure Is Not a Turn Boundary
 
 - **Release Milestone:** Alpha 3 (`alpha-3`)
 - **Category:** Workflow & UI Polish (`workflow-polish`)
 - **Origin:** Session Improvement
 - **User Goal:** A handoff run asked to go milestone to milestone stopped after each green verification instead of continuing, because the closure ritual read like the end of the work.
-- **Summary:** The handoff now states its own execution policy: registering, verifying and committing a milestone is a checkpoint, not a turn boundary. After a checkpoint the run continues straight into the next milestone with no confirmation and no hand-back, and it ends only when the remaining list is empty or the run budget is…
+- **Summary:** The handoff now states its own execution policy: a milestone is not a turn boundary and not a stopping point, and gates, registry entries and commits are batched to the end of the run (IMP-303 tightened this from the earlier per-milestone checkpoint).…
 - **Tracked Files:** `GEMINI.md`, `prompts/resume_backlog_plan_prompt.md`, `src/domain/promptRegistry.ts`, `src/domain/promptsCatalog.ts`
 
 **Automated Invariants Checked:**
-- `prompts/resume_backlog_plan_prompt.md` must contain `checkpoint, not a turn boundary`, `Execution Continuity`, `only acceptable reason to stop with work left` — *Without the continuity rule the resume workflow hands back after every verified milestone — the exact behaviour this entry exists to prevent.*
-- `GEMINI.md` must contain `execution_policy`, `checkpoint, not a turn boundary` — *The rule has to live in the always-loaded rules, not in a single handoff: a finished handoff is deleted, so a rule parked only in one disappears with it.*
+- `prompts/resume_backlog_plan_prompt.md` must contain `not a stopping point`, `Execution Continuity`, `only acceptable reason to stop with work left` — *Without the continuity rule the resume workflow hands back after every verified milestone — the exact behaviour this entry exists to prevent.*
+- `GEMINI.md` must contain `execution_policy`, `not a stopping point` — *The rule has to live in the always-loaded rules, not in a single handoff: a finished handoff is deleted, so a rule parked only in one disappears with it.*
 
 **Restoration Playbook if Overwritten:**
-1. A milestone closure is a checkpoint: register, verify, commit, then start the next milestone in the same run.
+1. A milestone is a progress note, not a stop: start the next milestone in the same run, and batch gates, registry entries and the commit to the end.
 2. Only an empty remaining list or an exhausted budget ends a handoff run; report budget stops as budget, with what landed.
 
 ### IMP-110: Sync Outbox Retention (Age Window Plus Hard Cap)
@@ -2814,7 +2815,7 @@ Changed:    `prompts/resume_backlog_plan_prompt.md`, `prompts/start_new_backlog_
 Status:     active
 
 **Automated Invariants Checked:**
-- `GEMINI.md` must contain `for **every** open file`, `after scanning **all** `handoff-*.yaml` files` — *The status line is the first thing a run reports; if it can name only one file, a second open handoff stays invisible.*
+- `GEMINI.md` must contain `PLANS: mine=`, `held=`, `--verbose` — *The status line is the first thing a run reports; if it can name only one file, a second open handoff stays invisible.*
 - `prompts/resume_backlog_plan_prompt.md` must contain `re-scan `docs/plans/handoff-*.yaml` after every closure`, `List **every** open `handoff-*.yaml`` — *The resume path decides when a run is finished, so the all-files scan and the re-scan rule have to live there.*
 - `prompts/start_new_backlog_prompt.md` must contain `scan every `handoff-*.yaml`, not just the first`, `a finished file is not a finished directory` — *The backlog gate is the other place that can start unrelated work while a handoff is still open.*
 
@@ -3447,7 +3448,7 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `scripts/verify-plans.ts` must contain `HELD_BY`, `held_by` — *The hold marker is only worth trusting if a malformed one fails a gate; otherwise a typo silently returns a claimed plan to PENDING.*
-- `GEMINI.md` must contain `HELD:`, `held_by:` — *The status block is generated from this rule, not from memory: losing the HELD bullet loses the subsection on every future turn.*
+- `GEMINI.md` must contain `PLANS:`, `held_by:` — *The status block is generated from this rule, not from memory: losing the HELD bullet loses the subsection on every future turn.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep the HELD line conditional — printing an empty HELD: on every turn defeats its purpose.
@@ -5292,6 +5293,137 @@ Status:     active
 1. Screen props builders live in `src/components/` and take only the facades that screen reads; a screen that reads no shell key leaves the shell facade out of its input type.
 2. Pin adapter behaviour with spies typed through `vi.fn<SpeciesDashboardStore['key']>()` against a mounted store, never against a cast stub.
 3. Regenerate the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` whenever a route block changes, then re-run `npm run build` and `npm run verify:chunks`.
+
+## 2026-11-30 — The OPFS Leaf Helpers Skip the App Facade
+Why:        The structural-debt handoff names `opfsTempStream` as the single module behind most of the circular chunk edges, because every storage consumer that only wanted `isOpfsSupported` or the safe close/flush helpers imported the Pedigree…
+Changed:    `src/storage/localSyncChannels.ts`, `src/storage/storageProtection.ts`, `src/storage/capturedIdeasStore.ts`, `src/storage/offThreadWorkerClient.ts`, `src/storage/archiveAndImport.worker.ts`, `scripts/chunk-cycle-allowlist.json`, `scripts/chunk-budget.json`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/localSyncChannels.ts` must contain `safeAwaitOpfsClose, safeAwaitOpfsFlush } from '@engine/storage/opfsStream'` — *The sync channel only closes and flushes handles; reaching those helpers through the app facade is what put pedigree domain code on its side of the chunk boundary.*
+- `src/storage/storageProtection.ts` must contain `import { isOpfsSupported } from '@engine/storage/opfsStream'` — *A storage guard that asks one capability question must not pull the entry chunk in to answer it, so the probe comes from the engine leaf.*
+- `scripts/chunk-cycle-allowlist.json` must contain `"index <-> offThreadWorkerClient <-> storage-sqlite <-> storage-sync"` — *A ratchet row is deleted by the change that removes its cycle; the two storage-sync rows lost theirs when the facade stopped being the only route to the leaf helpers.*
+  - Forbidden regression: `"storage-sqlite <-> storage-sync"`, `"storage-sqlite <-> storage-sync <-> storageProtection"`
+
+**Restoration Playbook if Overwritten:**
+1. Leaf helpers live in `@engine/storage/opfsStream`; the app facade `src/storage/opfsTempStream.ts` is for the temp-file API that needs pedigree UUIDs, so a consumer that needs only capability or handle hygiene imports the engine directly.
+2. A ratchet row is deleted in the same change that removes its cycle; never re-add one because a later edit made the facade look convenient again.
+3. Boot is untouched by this slice: re-run `npm run build && npm run verify:chunks` after a repoint and compare 31 chunks / 1,216 KiB before touching `scripts/chunk-budget.json`.
+
+## 2026-11-30 — The Verify Sweep Runs the Suite Once, Locally and in CI
+Why:        `npm run verify` ran the whole vitest suite as `npm test` and then again inside `verify:coverage`, and `ci.yml` repeated the same pair, so every sweep spent about half its time executing the same files twice for one coverage number.
+Changed:    `.github/workflows/ci.yml`, `package.json`, `AGENTS.md`, `src/domain/improvements/registry-part-01.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `package.json` must contain `npm run lint && npm run verify:improvements`, `npm run verify:coverage` — *One test execution per sweep: the coverage gate already runs every test file, so the verify chain must not call the bare test script again.*
+  - Forbidden regression: `npm run lint && npm test &&`
+- `.github/workflows/ci.yml` must contain `npm run verify:coverage`, `npm run verify:improvements` — *CI still has to run the suite and block a merge on a failing test; the coverage step does both in one execution.*
+  - Forbidden regression: `run: npm test`
+- `AGENTS.md` must contain `folded into the coverage step so it runs once` — *The documented shortcut has to describe what the sweep actually runs, or the next reader reintroduces the second run.*
+- `scripts/chunk-budget.json` must contain `"chunkCount"`, `"staticEdges"`, `"largestChunkKiB"`, `"precacheKiB"`, `"maxKiB"`, `"dataChunkKiB"` — *Every registry entry grows the data chunk, so the ceiling is re-measured here whenever an entry lands; the numbers stay shapes so the next entry does not break them.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep one test execution per sweep. A plain suite run is `verify:coverage`; do not reintroduce a bare `npm test` beside it in either the verify chain or `ci.yml`.
+2. A new gate belongs in the verify chain and as its own `ci.yml` step, but never as a second full suite run — the coverage gate already executes every test file.
+
+## 2026-11-30 — The Plan Status Is One Line, Not a Name List
+Why:        The owner reads the chat title and the first lines on a phone, half a screen wide. The startup status listed every open plan filename on every reply, which cost tokens each turn and still left one question unanswered: which handoff is this…
+Changed:    `scripts/verify-plans.ts`, `GEMINI.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/verify-plans.ts` must contain `PLANS mine=`, `--mine`, `--verbose` — *The default output is rendered on every reply, so it carries counts and this chat's topic only; the names live behind --verbose where the tokens are worth spending.*
+- `GEMINI.md` must contain `PLANS:`, `held_by:` — *The startup line is generated from the gate rather than remembered, so the protocol and the script cannot disagree about what is open or held.*
+
+**Restoration Playbook if Overwritten:**
+1. The status line stays one line: it is rendered on every reply, so a filename list belongs behind `--verbose`, never in the default output.
+2. `mine` is derived from `held_by` alone; a chat that works a plan without claiming it will read `none`, so claim on the first edit and drop the hold when the plan finishes or is handed off.
+
+## 2026-11-30 — Diagnostics Show Their Retention and Honor a Saved Support Address
+Why:        The capability existed but nothing surfaced it: the panel showed a stored-log count with no cap or window beside it, the support address field was discarded on every panel reload, a cleared pressure band left the last warning dangling, and…
+Changed:    `src/storage/crashLogger.ts`, `src/domain/supportBundle.ts`, `src/components/DiagnosticsAndSupportPanel.tsx`, `src/storage/__tests__/crashLogger.test.ts`, `src/domain/__tests__/supportBundle.test.ts`, `src/domain/improvements/registry-part-05.ts`, `scripts/chunk-budget.json`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/crashLogger.ts` must contain `normalizeSupportEmail`, `openCursor(null, 'prev')`, `MAX_IDB_ENTRIES` — *Dropping the address normalizer or the capped cursor read brings back a discarded recipient and a full-store read.*
+- `src/domain/supportBundle.ts` must contain `MAX_BUNDLE_LOG_ENTRIES` — *Without the cap a mail bundle grows with the store; 200 newest entries explain a failure without shipping everything.*
+
+**Restoration Playbook if Overwritten:**
+1. The recipient is the address the user was given, never a constant: empty stays valid and must keep opening an unaddressed draft.
+2. The bundle cap belongs in `buildRedactedContext`, so text, JSON and ZIP output cannot disagree about how many rows they carry.
+3. Pressure recovery is logged once per cleared band, next to the verbose heartbeat, so an episode has an end line.
+
+## 2026-11-30 — The Sync Outbox and Conflict Log Can No Longer Grow Forever
+Why:        Both IndexedDB stores in the zero-cloud sync path were append-only with no ceiling: a device that kept syncing collected every operation and every conflict, and each append or read materialised the whole store.
+Changed:    `src/storage/localSyncChannels.ts`, `src/storage/__tests__/localSyncChannelsCaps.test.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/localSyncChannels.ts` must contain `MAX_SYNC_OUTBOX_OPERATIONS`, `MAX_SYNC_CONFLICT_ENTRIES`, `selectExportedOperationsToTrim`, `recordExportedSyncOperations` — *Removing either constant returns the store to unbounded growth, and losing the exported proof or the selector turns the trim back into data loss.*
+
+**Restoration Playbook if Overwritten:**
+1. The conflict log is a review record, not user data: keep the newest 200 and drop the oldest inside the append transaction.
+2. The outbox trim may only drop local operations whose logical counter a written delta file already carried; an over-cap outbox with nothing proven exported keeps everything and warns.
+3. Do not raise either cap to hide a trim: a store at the ceiling means the outbox is not draining, which is the real fault.
+
+## 2026-11-30 — Milestones Are Progress Notes, Not Stopping Points
+Why:        The handoff policy read as a checkpoint: agents paused at each milestone to run the full gates and commit, and the backlog gate was being read as a project-wide lock instead of the owner intake rule.
+Changed:    `GEMINI.md`, `prompts/resume_backlog_plan_prompt.md`, `prompts/start_new_backlog_prompt.md`, `docs/plans/suggestions-backlog.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `GEMINI.md` must contain `not a stopping point` — *Without this the execution policy reads as permission to halt at every milestone again.*
+- `prompts/resume_backlog_plan_prompt.md` must contain `not a stopping point` — *The resume workflow is where the checkpoint wording used to make a green milestone end the run.*
+- `docs/plans/suggestions-backlog.md` must contain `not a global rule` — *The gate must say it is the owner intake rule, or agents keep treating an open handoff as a lock on unrelated repair work.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the gate one-at-a-time for the owner intake of new ideas; it never blocks maintenance, tests or repairs.
+2. A milestone writes progress into the handoff and the next one starts immediately; gates, registry entry and commit land once per run.
+
+## 2026-11-30 — Developer Console Props Builder
+Why:        The developer console is the one screen that can overwrite, repair and purge the whole workspace, and its wiring was the longest block left in `src/App.tsx`: 36 attributes spanning six facets of the store.…
+Changed:    `src/components/developmentScreenStoreProps.ts`, `src/App.tsx`, `src/components/README.md`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/registry-part-05.ts`, `scripts/chunk-budget.json`, `MODULES.md`, `IMPROVEMENTS.md`, `docs/plans/handoff-store-facade-adoption.yaml`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/components/developmentScreenStoreProps.ts` must contain `export function buildDevelopmentScreenProps`, `from '../hooks/workspaceStore/storeFacades'` — *The mapping must stay typed against the facade Picks; accepting the whole store would put every key back in reach of the developer console.*
+- `src/App.tsx` must contain `buildDevelopmentScreenProps({` — *The shell passes the builder its sources; the repair, purge and reset buttons must keep their one mapping, not a second hand-wired block.*
+  - Forbidden regression: `onRepairDatabaseHealth={store.runHealthCheckAndRepair}`
+
+**Restoration Playbook if Overwritten:**
+1. Screen props builders live in `src/components/` and take only the facades that screen reads; the shell keeps the snapshot, the active species and its own navigation callbacks.
+2. The developer console writes workspace-wide state: keep `runHealthCheckAndRepair`, `purgeCorruptedCachesAndRecover` and the three reset actions in the data and species facades, never inline in the shell.
+3. Regenerate the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` whenever a route block changes, then re-run `npm run build` and `npm run verify:chunks`.
+
+## 2026-11-30 — Screens Reach the Store Only Through the Facades
+Why:        The store facades were advice, not a rule: a component could still import `useWorkspaceStore` for a type or a key no facade claimed, so the seam depended on reviewers noticing. The owner asked for it to be enforceable.
+Changed:    `src/hooks/workspaceStore/storeFacades.ts`, `scripts/verify-facades.ts`, `package.json`, `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboardStoreProps.ts`, `src/components/herdScreenStoreProps.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/verify-facades.ts` must contain `STORE_IMPORT`, `workspaceStore/storeFacades`, `verify:facades` — *The seam is only real if a component cannot walk around it, so the rule lives in a gate with no allowlist rather than in a reviewer's memory.*
+- `src/hooks/workspaceStore/storeFacades.ts` must contain `ActiveSpeciesData`, `WorkspaceRoute` — *A screen that only names a shape should not import the store module to do it; exporting the shapes here keeps the facade the single door.*
+- `package.json` must contain `verify:facades` — *A gate outside the verify chain is a suggestion, so verify:facades is chained next to the other boundary checks.*
+
+**Restoration Playbook if Overwritten:**
+1. A component takes its data from the facades; a shape it merely names is exported from the facade module too, never imported from the store.
+2. A new screen adds a `*StoreProps.ts` builder that reads the facade Picks and returns `ComponentProps<typeof Screen>`, which is the only place the store key to prop mapping belongs.
+3. Tests stay exempt: they build a real store to render against, which is the opposite direction from a component reaching into one.
+
+## 2026-11-30 — The Last App Config Compat Shim Is Gone
+Why:        `src/app/pedigreeAppConfig.ts` was a 22-line re-export of `@app/ModuleHider` kept for pre-registry importers; after the Module Hider rename it was the only remaining double name for the same registry.
+Changed:    `src/app/ModuleHider.ts`, `src/hooks/useWorkspaceStore.ts`, `src/components/SettingsAndSyncScreen.tsx`, `src/app/README.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/useWorkspaceStore.ts` must contain `'../app/ModuleHider'` — *One name per registry: the store reads the module that owns the registrations rather than a compat re-export of it.*
+- `src/app/README.md` must contain `ModuleHider.ts` — *The folder README names every module in it; a retired shim that stays documented is a shim the next reader will import.*
+  - Forbidden regression: `pedigreeAppConfig.ts`
+
+**Restoration Playbook if Overwritten:**
+1. One name per registry: an importer reads `@app/ModuleHider`, and a compat re-export is not re-added to spare an import edit.
+2. If an external consumer needs the old path, it needs a deprecation note and a removal date — not a silent second door.
 
 ## 2026-11-30 — Report Body Switch Split into 28 Named Report Builders
 Why:        The audit backlog flagged `buildReportBody` as a single 2,475-line function, and it was one: a 28-case switch whose cases ran 48 to 128 lines each, so every reader and every diff had to page through all 28 report templates to see one.

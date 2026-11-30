@@ -216,9 +216,9 @@ const precacheUrls: string[] = fs.existsSync(SW_PATH)
 /**
  * Resolves a precache URL against the files on disk, base-independently: the Pages deploy builds
  * with `--base=/<repo>/`, so a URL there may carry a prefix the file does not. A full relative path
- * is tried first (the `android-icons/mipmap-*` PNGs share base names across densities, so a base
- * name alone would count the wrong file), then the path with its first segment dropped, and only a
- * base name that is unique in the tree as a last resort.
+ * is tried first (density variants of one icon share a base name, so a base name alone would count
+ * the wrong file), then the path with its first segment dropped, and only a base name that is
+ * unique in the tree as a last resort.
  */
 const DIST = path.join(ROOT, 'dist');
 const sizeByRelative = new Map<string, number>();
