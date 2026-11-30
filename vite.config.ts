@@ -515,8 +515,10 @@ export default defineConfig(() => {
           name: 'Pedigree',
           short_name: 'Pedigree',
           lang: 'en-US',
+          // One sentence for every description surface (meta, OG, Twitter, JSON-LD, manifest): five
+          // different phrasings split the entity across names nothing matches on.
           description:
-            '100% Free Offline-First Multi-Species Livestock Registry, Pedigree & Chore Manager.',
+            'Free, open-source, offline-first multi-species livestock registry, pedigree generator, chore manager, and Wright COI genetics lab. Works 100% offline with local SQLite.',
           theme_color: '#141814',
           background_color: '#141814',
           display: 'standalone',

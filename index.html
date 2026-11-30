@@ -31,7 +31,7 @@
     <meta property="og:type" content="website" />
     <meta property="og:url" content="%SITE_URL%" />
     <meta property="og:title" content="The Free Pedigree Project — Free Offline Livestock Registry & Pedigree Engine" />
-    <meta property="og:description" content="Free, open-source, offline-first multi-species livestock registry, pedigree generator, chore manager, and Wright COI genetics lab. Works 100% offline with zero cloud lock-in." />
+    <meta property="og:description" content="Free, open-source, offline-first multi-species livestock registry, pedigree generator, chore manager, and Wright COI genetics lab. Works 100% offline with local SQLite." />
     <meta property="og:image" content="%SITE_URL%social-card.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -42,7 +42,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:url" content="%SITE_URL%" />
     <meta name="twitter:title" content="The Free Pedigree Project — Free Offline Livestock Registry & Pedigree Engine" />
-    <meta name="twitter:description" content="Free, open-source, offline-first multi-species livestock registry, pedigree generator, chore manager, and Wright COI genetics lab. Works 100% offline." />
+    <meta name="twitter:description" content="Free, open-source, offline-first multi-species livestock registry, pedigree generator, chore manager, and Wright COI genetics lab. Works 100% offline with local SQLite." />
     <meta name="twitter:image" content="%SITE_URL%social-card.png" />
     <meta name="twitter:image:alt" content="The Free Pedigree Project: a house containing a two-parent, one-offspring pedigree glyph, beside the words Every animal&#39;s pedigree, offline." />
     <!-- Structured Data (JSON-LD) for Search Engine Optimization -->
@@ -55,11 +55,16 @@
         "url": "%SITE_URL%",
         "applicationCategory": "ProductivityApplication",
         "operatingSystem": "Web, Android, iOS, Windows, macOS, Linux",
-        "description": "Free, open-source, offline-first multi-species livestock registry, pedigree generator, chore manager, and Wright COI genetics lab.",
+        "description": "Free, open-source, offline-first multi-species livestock registry, pedigree generator, chore manager, and Wright COI genetics lab. Works 100% offline with local SQLite.",
+        "inLanguage": "en-US",
+        "softwareVersion": "%SITE_VERSION%",
+        "isAccessibleForFree": true,
+        "screenshot": "%SITE_URL%screenshots/app-wide.png",
         "offers": {
           "@type": "Offer",
           "price": "0",
-          "priceCurrency": "USD"
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock"
         },
         "featureList": [
           "Offline-first local SQLite and IndexedDB storage",
@@ -70,7 +75,26 @@
           "Coat color genetics and Punnett square breeding predictions",
           "Printable PDF pedigrees and thermal cage card exports"
         ],
-        "license": "https://www.gnu.org/licenses/agpl-3.0.html"
+        "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+        "publisher": { "@id": "%SITE_URL%#organization" }
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "@id": "%SITE_URL%#website",
+        "url": "%SITE_URL%",
+        "name": "The Free Pedigree Project",
+        "alternateName": "Pedigree",
+        "inLanguage": "en-US",
+        "publisher": {
+          "@type": "Organization",
+          "@id": "%SITE_URL%#organization",
+          "name": "The Free Pedigree Project",
+          "url": "%SITE_URL%",
+          "logo": "%SITE_URL%icon.svg"
+        }
       }
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -183,6 +207,50 @@
           outline-color: #88c096;
         }
       }
+      /* Static first paint: real content for a crawler without JavaScript, and for the visitor
+         while the SQLite WASM bundle boots. React clears #root on mount; the guard below removes
+         this block if a slow or failed boot would otherwise leave it on screen. */
+      .pedigree-static-intro {
+        max-width: 680px;
+        margin: 0 auto;
+        padding: 12vh 20px 64px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        color: #241e18;
+      }
+      .pedigree-static-intro h1 {
+        margin: 0 0 18px;
+        font-size: clamp(28px, 5vw, 44px);
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+      }
+      .pedigree-static-intro p {
+        margin: 0 0 16px;
+        font-size: 16px;
+        line-height: 1.6;
+        color: #4a4035;
+      }
+      .pedigree-static-intro a {
+        display: inline-block;
+        margin-top: 8px;
+        padding: 11px 20px;
+        border-radius: 10px;
+        background-color: #2d5e3f;
+        color: #fff8f0;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      @media (prefers-color-scheme: dark) {
+        .pedigree-static-intro {
+          color: #ede5d6;
+        }
+        .pedigree-static-intro p {
+          color: #c2b8a6;
+        }
+        .pedigree-static-intro a {
+          background-color: #3a7550;
+        }
+      }
     </style>
   </head>
   <body>
@@ -199,7 +267,22 @@
       </div>
     </noscript>
     <div id="pedigree-preflight-guard" style="display:none;"></div>
-    <div id="root"></div>
+    <div id="root">
+      <div class="pedigree-static-intro">
+        <h1>The Free Pedigree Project</h1>
+        <p>
+          A free, open-source livestock registry and pedigree generator that runs entirely on your
+          own device. Keep herd records, breeding dates, chores and printed pedigrees for rabbits,
+          goats, sheep, swine and cattle in local storage &mdash; no account and no cloud.
+        </p>
+        <p>
+          It calculates Wright coefficients of inbreeding across three to six generations, predicts
+          coat-colour genetics, cascades care tasks from breeding dates, and prints pedigree
+          certificates and cage cards.
+        </p>
+        <p><a href="%SITE_BASE%">Open The Free Pedigree Project</a></p>
+      </div>
+    </div>
     <script>
       (function () {
         var CRASH_TS_KEY = 'pedigree_boot_crash_ts';
@@ -645,6 +728,15 @@
             );
           }
         }, 30000);
+
+        // The static introduction is the crawlable first paint. React replaces the contents of
+        // #root on mount; this removes the block if a slow or skipped boot would otherwise leave
+        // it above the app. Removing it is idempotent when React already cleared the container.
+        window.addEventListener('load', function () {
+          var intro = document.getElementById('root');
+          var block = intro && intro.querySelector('.pedigree-static-intro');
+          if (block && block.parentNode) block.parentNode.removeChild(block);
+        });
       })();
     </script>
     <script type="module" src="/src/main.tsx"></script>

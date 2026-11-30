@@ -21,8 +21,8 @@ This readme is **dual-audience**: **Part 1** explains the step in plain English 
 - **Step ID:** crawl-setup - **Type:** FIRST_TIME - **Phase:** A (ai-studio)
 - **Run it when:** the repository has never been published, or the live URL changed.
 - **Reads:** `public/robots.txt`, `public/sitemap.xml`, `public/404.html`, `index.html`, `vite.config.ts` (manifest block).
-- **Writes:** `public/robots.txt`, `public/sitemap.xml`, `public/404.html`; `index.html` head only, and only with human approval because it is boot-locked.
-- **Pass signal:** `OK [crawl-setup] files=<count>`.
-- **Fail signal:** `STEP_BLOCKED [crawl-setup]: ...`.
-- **Human-only:** Search Console / Bing verification, sitemap submission, "Request Indexing".
-- **Notes:** Absolute URLs only - the Pages subpath breaks relative ones. Manifest `id`/`scope`/`start_url` stay `./`.
+- **Writes:** `public/robots.txt`, `public/sitemap.xml`, `public/404.html`; `index.html` head only, and only with human approval because it is boot-locked; `prompts/preflight/uni/reports/crawl-audit.md` and one triage line.
+- **Pass signal:** `OK [crawl-setup] files=<count> issues=<n>`.
+- **Fail signal:** `STEP_BLOCKED [crawl-setup]: ... issues=<n>`.
+- **Human-only:** Search Console / Bing verification, sitemap submission, "Request Indexing" - reported `UNRESOLVED` and counted, never claimed.
+- **Notes:** Absolute URLs only - the Pages subpath breaks relative ones. Manifest `id`/`scope`/`start_url` stay `./`. The step also measures the crawler view (page text and `<h1>` with JavaScript off), the indexable URL budget and any large non-page artifact, and every report's issue count must equal the exit line's count.

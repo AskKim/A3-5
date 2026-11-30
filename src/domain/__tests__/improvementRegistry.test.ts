@@ -9,6 +9,7 @@ import {
   getImprovementRelease,
   getImprovementsByRelease,
   IMPROVEMENTS_REGISTRY,
+  loadImprovementsProse,
   resolveEntryRationales,
   isAlpha2Improvement,
   isAlpha3Improvement,
@@ -310,6 +311,34 @@ describe('improvementRegistry — anti-wipeout tracking & drift verification', (
       (_, index) => `IMP-${String(index + 1).padStart(3, '0')}`
     );
     expect([...LEGACY_IMPROVEMENT_ENTRY_IDS]).toEqual(pinnedSnapshot);
+  });
+
+  it('renders a byte-identical ledger from a separately resolved prose map', async () => {
+    // S1 of handoff-registry-prose-split: the renderer must read prose from the map, not off the
+    // entry, or the later split cannot move a field without changing IMPROVEMENTS.md.
+    const prose = await loadImprovementsProse();
+    expect(Object.keys(prose)).toHaveLength(IMPROVEMENTS_REGISTRY.length);
+    for (const entry of IMPROVEMENTS_REGISTRY) {
+      expect(prose[entry.id]).toEqual({
+        summary: entry.summary,
+        userIntent: entry.userIntent,
+        restorePlaybook: entry.restorePlaybook,
+      });
+    }
+
+    expect(formatImprovementsMarkdown(undefined, INVARIANT_RATIONALES, prose)).toBe(
+      formatImprovementsMarkdown(undefined, INVARIANT_RATIONALES)
+    );
+
+    const withMap = JSON.parse(
+      buildImprovementsRecoveryJson(undefined, INVARIANT_RATIONALES, prose)
+    ) as { exportedAtIsoUtc?: string };
+    const withoutMap = JSON.parse(
+      buildImprovementsRecoveryJson(undefined, INVARIANT_RATIONALES)
+    ) as { exportedAtIsoUtc?: string };
+    delete withMap.exportedAtIsoUtc;
+    delete withoutMap.exportedAtIsoUtc;
+    expect(withMap).toEqual(withoutMap);
   });
 
   it('resolves an explanation for every invariant from the rationale map', () => {
