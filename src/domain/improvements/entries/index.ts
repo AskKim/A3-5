@@ -21,5 +21,14 @@ import { IMP_312 } from './imp-312';
 import { IMP_313 } from './imp-313';
 import { IMP_314 } from './imp-314';
 import { IMP_315 } from './imp-315';
+import { IMP_317 } from './imp-317';
 
-export const NEW_ENTRIES: ImprovementEntry[] = [IMP_310, IMP_311, IMP_312, IMP_313, IMP_314, IMP_315];
+export const NEW_ENTRIES: ImprovementEntry[] = [
+  IMP_310,
+  IMP_311,
+  IMP_312,
+  IMP_313,
+  IMP_314,
+  IMP_315,
+  IMP_317,
+];

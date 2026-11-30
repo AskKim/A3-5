@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (314)
+## Logged Improvements (315)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -5565,3 +5565,16 @@ Status:     active
 1. Hide every format module in the test when adding one: the native backup doors must stay, and the assertion names each button rather than counting panels.
 2. A retired module id leaves the registry, the legacy feature list and the Admin chart together, and its old invariants are repointed at a live id instead of deleted.
 3. The @features/document-export engine is the print pack, not an app module; do not delete it to retire the id.
+
+## 2026-11-30 — Suite Isolation Trial Measured and Kept Off: 59s Faster, 16 Files Share Module State
+Why:        Take the two S3 items to a measured decision rather than a half-built change, and leave the numbers where the next run will look.
+Changed:    `vitest.config.ts`, `docs/plans/handoff-repo-ergonomics.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `vitest.config.ts` must contain `isolate: true`, `S3b trial measured` — *The trial result has to survive next to the setting, or the next agent re-runs the same 126-second experiment and ships 16 red files.*
+- `docs/plans/handoff-repo-ergonomics.yaml` must contain `126s`, `16 of 228 files`, `338 KiB` — *The numbers are the decision: they are what makes the isolation triage and the prose split separately sized handoffs instead of guesses.*
+
+**Restoration Playbook if Overwritten:**
+1. To retry isolation: flip `isolate: false`, run the full suite, and expect 16 files to fail on shared state; triage them file by file before it can ship — the setting is a 59-second win, not a free one.
+2. To split registry prose: `summary`, `userIntent` and `restorePlaybook` are a third of the chunk, and the ledger renderer reads them synchronously — that render path is the thing to change first.
