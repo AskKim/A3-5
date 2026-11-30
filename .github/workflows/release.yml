@@ -21,6 +21,11 @@ on:
         required: false
         default: true
         type: boolean
+      allow_unacked:
+        description: "Release even though owner checks are still open in docs/HUMAN_ACK.md"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -53,6 +58,11 @@ jobs:
           else
             npm install --legacy-peer-deps --no-audit --no-fund
           fi
+
+      - name: Check owner sign-off queue
+        env:
+          ALLOW_UNACKED: ${{ inputs.allow_unacked }}
+        run: node prompts/preflight/uni/scripts/human-ack.mjs --check --allow-unacked "$ALLOW_UNACKED"
 
       - name: Verify cross-file version alignment
         env:

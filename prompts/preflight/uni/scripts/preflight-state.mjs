@@ -18,6 +18,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import { dirname } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { sweepStatus, trackOf } from './sweep-status.mjs';
+import { collectItems, openItems, readSignoffs } from './human-ack.mjs';
 import { anchorSummary, phaseAScopeHash, retiredStepIds } from './state-facts.mjs';
 
 const STATE_PATH = 'docs/handoff-state.json';
@@ -159,6 +160,18 @@ const retired = retiredStepIds(LAUNCHER_PATH);
 const sweep = sweepStatus(state, manifestSteps, retired);
 const requireSweep = args.includes('--require-sweep');
 
+// Owner checks are reported, never blocking: a human gate no longer holds the run, so the release
+// workflow is what stops. A manifest whose prompt modules are absent (a fixture) has none.
+let ownerItems = [];
+let signoffs = { schema_version: 1, signoffs: {} };
+try {
+  ownerItems = collectItems(manifestSteps);
+  signoffs = readSignoffs();
+} catch {
+  ownerItems = [];
+}
+const openOwnerChecks = openItems(state, ownerItems, signoffs);
+
 const reasons = [];
 if (validationErrors.length > 0) reasons.push('state_invalid');
 if (requireSweep && sweep.missing.length > 0) reasons.push('sweep_incomplete');
@@ -222,6 +235,13 @@ const summary = {
   phase_a_scope_delta: delta,
   improvement_log_anchor: currentAnchor,
   sweep,
+  human_total: ownerItems.length,
+  human_signed: ownerItems.filter((item) => signoffs.signoffs[item.id]).length,
+  human_open: openOwnerChecks.length,
+  human_open_ids: openOwnerChecks.map((item) => item.id),
+  next_human: openOwnerChecks.length
+    ? `${openOwnerChecks[0].id} (${openOwnerChecks[0].step_id})`
+    : null,
   resume_cursor: state.resume_cursor ?? null,
   resume_step_id: nextStep ? nextStep.id : null,
   // Phase comes from the manifest, never from a second hand-maintained list in this file.

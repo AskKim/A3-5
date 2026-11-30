@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (280 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (281 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (355)
+## Logged Improvements (356)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6217,3 +6217,22 @@ Status:     active
 2. Assert the mode flag and the epoch together; the in-memory seed counts as the first write, so an epoch of 0 would mean the seed never happened.
 3. Keep the export assertion on the real `SQLit` header — a JSON fallback dressed up as a database is exactly the bug this guards.
 4. Keep raising a floor only in the commit that adds the test which earned it, and leave an area floor alone when nothing in that area moved.
+
+## 2026-11-30 — Owner Checks Instead Of A Blocking Human Gate
+Why:        The livetest of the phase pass-through showed the release tail still stopping at `release-check-p2` because the human gate is not something a runner can satisfy.…
+Changed:    `prompts/preflight/uni/scripts/human-ack.mjs`, `prompts/preflight/uni/scripts/preflight-log.mjs`, `prompts/preflight/uni/scripts/preflight-state.mjs`, `prompts/preflight/uni/scripts/gen-preflight.mjs`, `prompts/preflight/uni/run/release-check.md`, `prompts/preflight/uni/run/release-plan.md`, `prompts/preflight/uni/pf-release-uni.md`, `prompts/preflight/uni/pf-launcher-uni-wiring.md`, `docs/HUMAN_ACK.md`, `docs/human-ack-signoffs.json`, `.github/workflows/release.yml`, `.github/workflows/ci.yml`, `package.json`, `src/domain/__tests__/humanAck.test.ts`, `src/domain/improvements/entries/imp-360.ts`, `src/domain/improvements/entries/index.ts`, `src/domain/improvements/entries/README.md`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `prompts/preflight/uni/scripts/human-ack.mjs` must contain `HUMAN_ACK_OPEN`, `HUMAN_ACK_STALE`, `openItems`, `signItemsOfStep` — *The queue, its gate and its freshness check live in one script; splitting them is how the checklist and the state start disagreeing.*
+- `prompts/preflight/uni/scripts/preflight-log.mjs` must contain `OWNER_CHECK`, `signItemsOfStep` — *The writer is where the run stopped; it must record the gate and tick the rows when a person really signed, not park the cursor.*
+- `prompts/preflight/uni/scripts/preflight-state.mjs` must contain `human_open`, `next_human` — *The reader reports the open rows so the status line can nag; it must never turn them into a blocked reason, or the run stops again.*
+- `docs/HUMAN_ACK.md` must contain `HUM-1`, `HUM-6` — *Every owner check is rendered into the committed checklist; an item that exists only in a prompt module is one nobody ticks.*
+- `.github/workflows/release.yml` must contain `allow_unacked`, `human-ack.mjs --check` — *The release button is the only thing that can publish, so the signature belongs there — with an explicit override rather than a silent pass.*
+- `src/domain/__tests__/humanAck.test.ts` must contain `HUMAN_ACK_OPEN`, `HUMAN_ACK_STALE`, `OWNER_CHECK` — *The claim is only real if a test drives the gate and reads the state the writer left behind.*
+
+**Restoration Playbook if Overwritten:**
+1. A human-gated step records `awaiting_human` and advances; it never holds `resume_cursor`, and nothing in the sweep treats an unsigned row as unfinished work.
+2. Owner checks are declared once, in the prompt module between `HUMAN_ITEMS_START` and `HUMAN_ITEMS_END`, and rendered into `docs/HUMAN_ACK.md`; never duplicate the text in the manifest or hand-edit the doc (`npm run verify:human-ack`).
+3. The gate belongs to the manual release workflow (`allow_unacked` is the explicit override), not to the agent run, because publishing is what a person actually decides.
+4. Sign with `npm run human-ack -- sign <id> --note "<what you checked>"`; `--human-signoff` on the state writer ticks every row of that step at the same time, so `completed` and the checklist cannot drift.
