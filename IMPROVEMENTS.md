@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (232 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (233 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (296)
+## Logged Improvements (297)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -5292,3 +5292,17 @@ Status:     active
 1. Screen props builders live in `src/components/` and take only the facades that screen reads; a screen that reads no shell key leaves the shell facade out of its input type.
 2. Pin adapter behaviour with spies typed through `vi.fn<SpeciesDashboardStore['key']>()` against a mounted store, never against a cast stub.
 3. Regenerate the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` whenever a route block changes, then re-run `npm run build` and `npm run verify:chunks`.
+
+## 2026-11-30 — Report Body Switch Split into 28 Named Report Builders
+Why:        The audit backlog flagged `buildReportBody` as a single 2,475-line function, and it was one: a 28-case switch whose cases ran 48 to 128 lines each, so every reader and every diff had to page through all 28 report templates to see one.
+Changed:    `src/domain/reportGenerators.ts`, `scripts/chunk-budget.json`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/reportGenerators.ts` must contain `interface ReportBodyHelpers {`, `return birthCalendarMarksReport(ctx, helpers);`, `case 'crm-reservations-deposits-report':` — *A case body pasted back into the switch is the state this entry replaces; the builder call is what keeps one report template readable on its own.*
+  - Forbidden regression: `case 'birth-calendar-marks': {`
+
+**Restoration Playbook if Overwritten:**
+1. Report templates live beside the dispatcher in `src/domain/reportGenerators.ts`; a new template is one `case` key plus one builder, never an inline body.
+2. Shared filtering goes through `ReportBodyHelpers`; a builder that needs a new shared closure adds it to the interface and to the single construction site in `buildReportBody`.
+3. Verify a mechanical move by comparing bodies against `git show HEAD:<path>` rather than by eye, then re-run `npm run lint`, the report suites and `npm run build && npm run verify:chunks`.
