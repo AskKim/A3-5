@@ -15,7 +15,7 @@ Saved to `docs/WORKFLOW_DEPLOYMENT.md` on 2026-11-28 and updated the same day to
 
 ## Overview & Purpose
 
-This operational guide details the end-to-end lifecycle for developing, testing, staging, and deploying reusable GitHub Actions workflows across The Free Pedigree Project (CPP) and future satellite pedigree sites.
+This operational guide details the end-to-end lifecycle for developing, testing, staging, and deploying reusable GitHub Actions workflows across The Free Pedigree Project and future satellite pedigree sites.
 
 While the reusable workflows under `.github/workflows/reusable-*.yml` carry the individual job parameters and step logic, this document establishes the deployment patterns, execution guards, resource caps, and branch flow strategies required to roll them out reliably without risking service disruptions or repository corruptions.
 
