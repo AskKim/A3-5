@@ -1,1 +1,0 @@
-import{n as e,r as t}from"./webImageOptimizer-D36X01Sj.js";var n={optimizeImageFile:e,optimizeStagedImporterPhotos:t};function r(){return n}export{r as t};
