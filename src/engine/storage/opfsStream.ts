@@ -633,6 +633,49 @@ export async function writeFileToOpfsDir(
   }
 }
 
+export interface OpfsFileChunkWriter {
+  write(chunk: string | Uint8Array): Promise<void>;
+  close: () => Promise<{ byteSize: number | null }>;
+  abort: () => Promise<void>;
+}
+
+/**
+ * Opens an OPFS file for incremental chunk writes. Unlike `writeFileToOpfsDir`, this never holds
+ * the whole payload in memory: the caller streams text or bytes and closes when finished, so a
+ * file larger than the remaining heap can still be written.
+ */
+export async function openOpfsFileChunkWriter(
+  dir: OpfsDirectoryHandle,
+  fileName: string
+): Promise<OpfsFileChunkWriter> {
+  const fh = await dir.getFileHandle(fileName, { create: true });
+  const sink = await openOpfsHandleSink(fh);
+  let closed = false;
+
+  return {
+    async write(chunk: string | Uint8Array): Promise<void> {
+      if (closed) throw new Error('OPFS chunk writer is already closed.');
+      await sink.writeChunk(chunk);
+    },
+    async close(): Promise<{ byteSize: number | null }> {
+      if (closed) return { byteSize: null };
+      closed = true;
+      const byteSize = await sink.flushAndSize();
+      await safeAwaitOpfsClose(sink.handle);
+      return { byteSize };
+    },
+    async abort(): Promise<void> {
+      if (closed) return;
+      closed = true;
+      try {
+        await safeAwaitOpfsClose(sink.handle);
+      } catch {
+        // Best-effort: the caller removes the partial file itself.
+      }
+    },
+  };
+}
+
 export async function purgeOpfsTmp(options: { includeActive?: boolean } = {}): Promise<{
   filesRemoved: number;
   bytesFreed: number;
