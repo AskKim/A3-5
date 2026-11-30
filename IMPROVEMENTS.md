@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (319)
+## Logged Improvements (320)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -5644,3 +5644,20 @@ Status:     active
 1. Keep the effect visibility-guarded on entry and after each phase: a hidden tab must not start or continue the backup.
 2. Keep `backgroundMaintenanceInFlightRef` as the single-flight guard shared with the store, and clear it in `finally` on every path.
 3. Never let the canary failure throw: a failed read-back sets `exportCanaryWarning` and continues.
+
+## 2026-11-30 — Improvement Logging Counts Outcomes, Not Refactor Steps
+Why:        The ledger was inflating faster than the product changed: 317 entries, 196 of them dated in three days, five of them slices of one store split. The rule said to log "every significant change" with no floor on granularity, so every parallel…
+Changed:    `src/domain/improvements/granularity.ts`, `src/domain/__tests__/granularity.test.ts`, `scripts/verify-improvements.ts`, `prompts/master_system_prompt.md`, `AGENTS.md`, `src/domain/improvements/README.md`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/improvements/granularity.ts` must contain `auditGranularity`, `GRANULARITY_DEFAULTS`, `fileOverlapRatio` — *The advisory is only worth having if it is pure and deterministic: one exported audit, thresholds in one place, and no filesystem or clock so the tests and the CLI cannot drift.*
+- `scripts/verify-improvements.ts` must contain `auditGranularity`, `never fails the gate` — *The advice exists to shape the next entry, not to block a landing, so the verifier prints it and must keep saying that it is advisory.*
+- `prompts/master_system_prompt.md` must contain `Log Outcomes, Not Steps`, `verify:improvements` — *Agents follow the canonical prompt; the granularity floor has to be there, next to the logging mandate, or the next chat keeps numbering steps.*
+- `src/domain/improvements/README.md` must contain `When a change deserves an entry`, `Fold in, don` — *The fold-in rule contradicts a naive reading of append-only, so the folder README has to say which entry may be extended and why.*
+- `AGENTS.md` must contain `One entry per outcome, not per step` — *The merge section is where a chat decides how to log its landing; without the same rule there, the id-claim workflow reads as one entry per slice.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep `auditGranularity` advisory: it reports the current day's count and same-category fold-in candidates and never changes the verifier's exit status.
+2. Keep the granularity floor in `prompts/master_system_prompt.md`, `AGENTS.md` and this folder's README together — a rule in one of the three is a rule the next chat will not read.
+3. Extend the newest unreleased entry of a series instead of adding an id; the ledger stays append-only, so a second entry for the same files is only fixable before it is written.

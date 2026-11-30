@@ -10,11 +10,29 @@ logging work means adding an entry here and regenerating — never editing the l
 | `entries/index.ts` | **Generated** by `npm run regen:entries` from the modules beside it, which are one entry per file; two chats adding entries touch disjoint files and never this list. |
 | `entries/imp-<NNN>.ts` | One entry per file, exporting `IMP_<NNN>`. A new fix is a new module here, never an append to a legacy part. |
 | `registry-part-01.ts` … `registry-part-05.ts` | Frozen legacy history (IMP-001 … IMP-299), in id order. Never append here. |
+| `granularity.ts` | Advisory fold-in detection for the current ledger day (same-category file overlap, entries per day). `verify:improvements` prints it; it never fails a gate. |
 | `types.ts` | `ImprovementEntry`, `ImprovementInvariant`, `ImprovementCategory`, ledger-field types. Shared so part modules do not import the assembling registry (a type-only cycle is still a cycle to the analyser). |
 | `rationales.ts` | Prose for each invariant, keyed `${entryId}#${filePath}#${ordinalForThatFile}`. Loaded only when explanations are displayed, so the registry chunk stays lean. |
 
 `src/domain/improvementRegistry.ts` is still the public surface: it assembles the parts, evaluates
 invariants, exports markdown/JSON, and owns `BOOT_ENTRY_LOCK_CHECKSUMS`.
+
+## When a change deserves an entry
+
+An entry exists so a reader can find out **why** something is the way it is. That is one entry per
+outcome, not one per step:
+
+- **A slice of a refactor is not an outcome.** Plan a multi-slice series as a single entry written
+  when the series lands, with the slices named in `summary` and every file they touched in `files`.
+- **Fold in, don't add an id.** If mid-series you find the series already logged, extend that entry's
+  `files` and `invariants` and note the extension in its `summary` — it is `active` and unreleased, and
+  a second id for the same files is what the advisory line below flags.
+- **A day of small fixes is one session entry.** `restorePlaybook` may be empty when nothing needs
+  restoring; an invariant is only required where a check can actually be run from disk.
+- **Advice, not a gate.** `verify:improvements` prints how many entries are dated today and names any
+  that overlap an earlier entry of the same category. It never fails on them, and nothing here
+  rewrites an existing entry: the ledger is append-only, so the control point is the entry about to
+  be written.
 
 ## Logging a change
 
