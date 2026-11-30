@@ -9,11 +9,15 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
+  PLAN_HOLD_EXPIRY_WARNING_HOURS,
   PLAN_HOLD_QUIET_HOURS,
   childClaimProblem,
+  holdOwnershipProblem,
   parsePlanClaim,
   planHoldAgeHours,
+  planHoldExpiryHours,
   planHoldState,
+  resolveClaim,
 } from '../planClaims';
 import type { PlanClaim } from '../planClaims';
 
@@ -118,6 +122,77 @@ describe('childClaimProblem', () => {
         parentQuiet: true,
       })
     ).toContain('gone quiet');
+  });
+});
+
+describe('resolveClaim', () => {
+  const claim = (label: string, heartbeatAt: string): PlanClaim => {
+    const parsedClaim = parsePlanClaim(claimOf({ label, heartbeatAt }), 'handoff-x');
+    if (typeof parsedClaim === 'string') throw new Error(parsedClaim);
+    return parsedClaim;
+  };
+
+  it('claims a plan nobody holds and renews one this chat already holds', () => {
+    expect(resolveClaim(null, 'c9361e0', NOW).action).toBe('new');
+    expect(resolveClaim(claim('c9361e0', '2026-11-30T16:00:00Z'), 'c9361e0', NOW).action).toBe(
+      'renew'
+    );
+  });
+
+  it('adopts a hold whose heartbeat passed the quiet window', () => {
+    const verdict = resolveClaim(claim('c112233', '2026-11-30T08:00:00Z'), 'c9361e0', NOW);
+    expect(verdict.action).toBe('adopt');
+    if (verdict.action !== 'adopt') throw new Error('expected adopt');
+    expect(verdict.replaced).toBe('c112233');
+    expect(verdict.ageHours).toBeGreaterThan(PLAN_HOLD_QUIET_HOURS);
+  });
+
+  it('refuses a live hold held by another chat', () => {
+    const verdict = resolveClaim(claim('c112233', '2026-11-30T16:30:00Z'), 'c9361e0', NOW);
+    expect(verdict.action).toBe('refuse');
+    if (verdict.action !== 'refuse') throw new Error('expected refuse');
+    expect(verdict.holder).toBe('c112233');
+    expect(verdict.ageHours).toBe(1.5);
+  });
+});
+
+describe('planHoldExpiryHours', () => {
+  const stale = (heartbeatAt: string): PlanClaim => {
+    const claim = parsePlanClaim(claimOf({ heartbeatAt }), 'handoff-x');
+    if (typeof claim === 'string') throw new Error(claim);
+    return claim;
+  };
+
+  it('warns only inside the last hours of the window', () => {
+    expect(planHoldExpiryHours(stale('2026-11-30T15:00:00Z'), NOW)).toBeNull();
+    const remaining = planHoldExpiryHours(stale('2026-11-30T11:30:00Z'), NOW);
+    expect(remaining).not.toBeNull();
+    expect(remaining as number).toBeLessThanOrEqual(PLAN_HOLD_EXPIRY_WARNING_HOURS);
+    expect(remaining as number).toBeGreaterThan(0);
+  });
+
+  it('says nothing about a hold that is already quiet', () => {
+    expect(planHoldExpiryHours(stale('2026-11-30T08:00:00Z'), NOW)).toBeNull();
+  });
+});
+
+describe('holdOwnershipProblem', () => {
+  const claim: PlanClaim = (() => {
+    const parsedClaim = parsePlanClaim(claimOf(), 'handoff-x');
+    if (typeof parsedClaim === 'string') throw new Error(parsedClaim);
+    return parsedClaim;
+  })();
+
+  it('allows the holder, force, and the release path with no claim', () => {
+    expect(holdOwnershipProblem(claim, 'c9361e0', false, 'touch')).toBeNull();
+    expect(holdOwnershipProblem(claim, 'c112233', true, 'release')).toBeNull();
+    expect(holdOwnershipProblem(null, undefined, false, 'release')).toBeNull();
+  });
+
+  it('refuses another chat and names the flag that would allow it', () => {
+    expect(holdOwnershipProblem(claim, 'c112233', false, 'touch')).toContain('held by c9361e0');
+    expect(holdOwnershipProblem(claim, 'c112233', false, 'release')).toContain('--force');
+    expect(holdOwnershipProblem(claim, undefined, false, 'release')).toContain('--mine c9361e0');
   });
 });
 
