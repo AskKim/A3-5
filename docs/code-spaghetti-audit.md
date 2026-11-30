@@ -234,7 +234,7 @@ standalone shared module it landed as a 32nd boot chunk at 1,191 KiB — the fir
 that. Grouping `engine/render/htmlDocument` into the existing `domain-foundations` chunk in
 `vite.config.ts` puts the same bytes in a chunk boot already loads, so the allowlist and the boot
 ceilings stay untouched; the config line carries the reason, and IMP-274's invariant fails if the
-grouping is dropped. Cycles stayed at 25 throughout. **IMP-278** (species backup + migration slice) moved `largestChunkKiB` 350 → 351, `precacheKiB` 6,424 → 6,425 and `boot.maxKiB` 1,191 → 1,192 — the slice module is imported by the store, so its bytes are eager; the data allowance stayed at 830 KiB and the registry facade measured 797 KiB (the five parts are their own chunks since IMP-275). **IMP-279** (entity adapters + conflict alerts) cost the same three ceilings again, all eager: `largestChunkKiB` 351 → 354, `precacheKiB` 6,425 → 6,427, `boot.maxKiB` 1,192 → 1,195; the registry facade then measured 804 KiB, still inside the 830 allowance.
+grouping is dropped. Cycles stayed at 25 throughout. **IMP-278** (species backup + migration slice) moved `largestChunkKiB` 350 → 351, `precacheKiB` 6,424 → 6,425 and `boot.maxKiB` 1,191 → 1,192 — the slice module is imported by the store, so its bytes are eager; the data allowance stayed at 830 KiB and the registry facade measured 797 KiB (the five parts are their own chunks since IMP-275). **IMP-279** (entity adapters + conflict alerts) cost the same three ceilings again, all eager: `largestChunkKiB` 351 → 354, `precacheKiB` 6,425 → 6,427, `boot.maxKiB` 1,192 → 1,195; the registry facade then measured 804 KiB, still inside the 830 allowance. **IMP-280** (breeding writes + task save) added 1 KiB to each of `largestChunkKiB` (354 → 355), `precacheKiB` (6,427 → 6,428) and `boot.maxKiB` (1,195 → 1,196) for the same eager-module reason; the registry facade measured 808 KiB of the 830 allowance.
 
 ### 2.6 Dead code: 139 of 1,672 runtime exports referenced nowhere
 Searched across all repo `.ts/.tsx/.js/.mjs/.cjs/.json` (src, scripts, configs) — not just `src/`.
@@ -719,7 +719,7 @@ wrong fix.
 | R4 | Species-switch reset effects | **1 hook, 0 suppressions** (was 10 copies with 3 suppressed deps — IMP-274; the field lists still differ per screen, the trigger does not) | §1.5 |
 | R5 | Comment-only catches with no safety wording | **0 unclassified** (was 24; re-measured 35 with the broader rule — 10 comments rewritten to name the failure and its fallback, the rest already stated one, no live failure found — IMP-274) | §6.2 |
 | R6 | `<!DOCTYPE html>` emitters in `src/` (tests and registry prose aside) | **1** (was 21 across 12 modules — IMP-274 moved them onto `@engine/render/htmlDocument`; per-exporter CSS is unchanged on purpose) | §4.3 |
-| R7 | `useWorkspaceStore` size | **slices 1–6 landed (IMP-274…279): file 6,533 → 5,721 lines, function 6,101 → 5,290 lines**; 187 keys unchanged and `verify:contract` green; 97 non-null assertions untouched | §1.1, §6.3 |
+| R7 | `useWorkspaceStore` size | **slices 1–7 landed (IMP-274…280): file 6,533 → 5,575 lines, function 6,101 → 5,150 lines**; 187 keys unchanged and `verify:contract` green; 97 non-null assertions untouched | §1.1, §6.3 |
 | R8 | Largest screen | 4,773 lines, depth 15, 1,675 deep lines | §3.1 |
 | R9 | Untouched-by-fix hygiene counts | `catch {}` empty 0 · module cycles 0 · type escapes 0 · layer allowlist `[]` · `window.confirm` 0 · `innerHTML` 1 | §2.3, §6.6 |
 | R10 | Allowlisted chunk cycles | 25 | §2.5 |

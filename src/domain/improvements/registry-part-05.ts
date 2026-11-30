@@ -1917,8 +1917,8 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'A breeding write that forgets to clear or shift its chores leaves the barn showing work for a litter that will never arrive.',
       },
       {
-        filePath: 'src/hooks/useWorkspaceStore.ts',
-        requiredSubstrings: ["from './workspaceStore/useBreeding'"],
+        filePath: 'src/hooks/workspaceStore/useBreedingAndTasks.ts',
+        requiredSubstrings: ["from './useBreeding'"],
         forbiddenSubstrings: ['const logBreedingWithCascade = useCallback('],
         rationale:
           'Re-inlining any one breeding callback would split the date coupling that this module exists to hold together.',
@@ -9065,10 +9065,10 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: [
-          '"largestChunkKiB": 354',
-          '"precacheKiB": 6427',
+          '"largestChunkKiB": 355',
+          '"precacheKiB": 6428',
           '"maxChunks": 31',
-          '"maxKiB": 1195',
+          '"maxKiB": 1196',
           '"dataChunkKiB": 830',
         ],
         rationale:
@@ -9912,6 +9912,56 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'Conflict acknowledgements merge or drop kinds, recompute the conflict summary for the row, then write, record the outbox diff, reload and toast; never skip the summary or the reload.',
       'The three adapter facades stay `useMemo` with only `adapterRef` in the dependency list: their identity must not move when the adapter instance is replaced on a reload.',
       'Cage save/delete stay on `entityCrudController`; anything with cross-entity effects (feed batches, show legs) belongs in its own controller, not here.',
+    ],
+  },
+  {
+    id: 'IMP-280',
+    title: 'Breeding Writes and the Task Save Leave the Store Function',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The breeding section of the store hook still wired the six-method breeding adapter by hand, called `useBreeding`, and carried the task save with its calendar hand-off, so the one place a new chore is offered to Google Calendar was only reachable through a mounted store.',
+    summary:
+      'Q7 slice 7: `src/hooks/workspaceStore/useBreedingAndTasks.ts` takes the shared ports, the render snapshot, the active species, the adapter ref and the entity CRUD ports, builds the `BreedingAdapter` facade, calls `useBreeding` and returns its five cascade actions plus `saveTask` and `downloadOfflineIcsForTasks`. `saveTaskAction` keeps the new-chore calendar hand-off inside `entityCrudController`\'s `afterSave` (Google Calendar when online and configured, otherwise the `.ICS` download with its offline fallback copy), and `downloadOfflineIcsForTasksAction` keeps the export path shared by the calendar screen and the task lists; both are plain functions over a six-method `BreedingStoragePort`, covered 7/7 by `breedingAndTasks.test.ts` (queued Google hand-off, `.ICS` download, existing chore untouched, disabled auto-add, missing snapshot, undated chores refused, event count and fallback prefix). `useWorkspaceStore.ts` 5,721 → 5,575 lines and the function 5,290 → 5,150; key set unchanged (`verify:contract` PASS). Measured: 112 chunks / 640 static edges / 25 cycles, largest 355 KiB, precache 142 / 6,428 KiB, registry data 808 KiB against the 830 KiB allowance, boot 31 chunks / 1,196 KiB — `largestChunkKiB` 354 → 355, `precacheKiB` 6,427 → 6,428 and `boot.maxKiB` 1,195 → 1,196 are the measured cost of the slice module, which the store imports eagerly, not prose.',
+    files: [
+      'src/hooks/workspaceStore/useBreedingAndTasks.ts',
+      'src/hooks/useWorkspaceStore.ts',
+      'src/hooks/__tests__/breedingAndTasks.test.ts',
+      'src/hooks/__tests__/slicePorts.test.ts',
+      'src/hooks/workspaceStore/README.md',
+      'EXTRACTION_INVENTORY.md',
+      'MODULES.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+      'docs/code-spaghetti-audit.md',
+      'docs/plans/handoff-spaghetti-audit.yaml',
+    ],
+    invariants: [
+      {
+        filePath: 'src/hooks/workspaceStore/useBreedingAndTasks.ts',
+        requiredSubstrings: [
+          'export async function saveTaskAction',
+          'afterSave: async ({ row: task, prev, snapshot: currentSnapshot })',
+          'export function downloadOfflineIcsForTasksAction',
+        ],
+        rationale:
+          'The calendar hand-off only exists on a new dated chore; loosening that condition would re-offer every saved chore to the calendar, and the export path must stay one shared function.',
+      },
+      {
+        filePath: 'src/hooks/useWorkspaceStore.ts',
+        requiredSubstrings: ['useBreedingAndTasks({'],
+        forbiddenSubstrings: ['const saveTask = useCallback('],
+        rationale:
+          'A second inline task save would drop the calendar hand-off or the queue/revision/outbox order the controller guarantees.',
+      },
+    ],
+    restorePlaybook: [
+      'A new chore with a due date is offered to the calendar only when `autoAddNewTasks` and `includeManualTasks` are both on: Google Calendar queues a confirmation when online, everything else downloads the `.ICS` with the offline fallback copy.',
+      'Breeding cascades stay in `useBreeding`; this slice only supplies the adapter facade, the species and the pending-calendar setter, so a cascade change belongs there, not here.',
+      '`downloadOfflineIcsForTasks` is shared with the calendar screen: keep it one function and keep its `cancelled` branch silent apart from the cancel notice.',
     ],
   },
 ];

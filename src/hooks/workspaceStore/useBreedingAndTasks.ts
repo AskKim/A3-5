@@ -1,0 +1,296 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Logging breedings and saving chores, including the calendar hand-off a new chore triggers.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Breeding writes and the task save path, extracted from `useWorkspaceStore` as a sub-hook.
+ *
+ * `useBreeding` already owns the cascade (a new litter schedules species-appropriate chores), so this
+ * slice supplies only what that hook needs: the six-method adapter facade, the active species and the
+ * pending-calendar hand-off. `saveTask` goes through `entityCrudController`, and its `afterSave` hook
+ * is where a *new* chore with a due date is offered to Google Calendar or downloaded as `.ICS` — the
+ * one place the task write and the calendar hand-off must stay together.
+ *
+ * `downloadOfflineIcsForTasks` is the same export path without a write, shared by the calendar screen
+ * and the task lists; it reads the render snapshot, so a test can pass one in.
+ *
+ * Ownership split: the store keeps the adapter instance, the render snapshot and the write queue;
+ * this slice receives them as ports. The two functions with logic of their own are plain functions,
+ * so they run without a React renderer.
+ */
+import { useCallback, useMemo, type MutableRefObject } from 'react';
+import { buildIcsCalendarForTasks, formatSystemTaskTitle } from '../../domain/calendarExport';
+import {
+  type WorkspaceSnapshot,
+  type WorkspaceTask,
+  normalizeCalendarSyncSettings,
+} from '../../domain/models';
+import { downloadTextFile, shareTextFileOrDownload } from '../../utils/webFileActions';
+import { saveEntityRecord, type EntityCrudPorts } from './entityCrudController';
+import type { SliceCorePorts } from './slicePorts';
+import {
+  useBreeding,
+  type Breeding,
+  type BreedingAdapter,
+} from './useBreeding';
+
+/** The adapter methods the breeding cascade and the task save call. */
+export interface BreedingStoragePort {
+  saveAnimalsBatch(animals: BreedingAnimalsBatch): Promise<void>;
+  saveBreeding(breeding: BreedingRecordRow): Promise<void>;
+  saveTasksBatch(tasks: WorkspaceTask[]): Promise<void>;
+  saveTask(task: WorkspaceTask): Promise<void>;
+  deleteTasksBatch(taskIds: string[]): Promise<void>;
+  deleteBreeding(breedingId: string): Promise<void>;
+}
+
+/**
+ * The two row types the port hands back are the store's own domain rows; they are re-declared
+ * structurally here so this file needs no adapter import it does not use.
+ */
+type BreedingAnimalsBatch = Parameters<BreedingAdapter['saveAnimalsBatch']>[0];
+type BreedingRecordRow = Parameters<BreedingAdapter['saveBreeding']>[0];
+
+export interface BreedingAndTasksDeps extends SliceCorePorts {
+  snapshot: WorkspaceSnapshot | null;
+  activeSpeciesName: string;
+  adapterRef: MutableRefObject<BreedingStoragePort | null>;
+  entityCrudPorts: EntityCrudPorts;
+  isOnline: () => boolean;
+  setPendingCalendarSync: (payload: { tasks: WorkspaceTask[]; filenameHint: string }) => void;
+}
+
+export interface TaskCalendarExportOptions {
+  useExternalShare?: boolean;
+  fallbackPrefix?: string;
+}
+
+/**
+ * Save one chore. A brand-new chore with a due date also triggers the calendar hand-off configured
+ * in settings: Google Calendar when the workspace is online, otherwise an `.ICS` download.
+ */
+export async function saveTaskAction(
+  deps: BreedingAndTasksDeps,
+  taskDraft: Omit<WorkspaceTask, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
+): Promise<boolean> {
+  const saved = await saveEntityRecord(
+    deps.entityCrudPorts,
+    {
+      entityType: 'task',
+      readRows: (snap) => snap?.tasks,
+      build: (task, base) => ({ ...task, ...base, title: task.title.trim() }),
+      persist: (task) => deps.adapterRef.current!.saveTask(task),
+      describe: () => 'Chore saved.',
+      failureLabel: () => 'save chore',
+      afterSave: async ({ row: task, prev, snapshot: currentSnapshot }) => {
+        if (prev || !task.dueDateIso) return undefined;
+        const calConfig = normalizeCalendarSyncSettings(currentSnapshot?.settings.calendarSync);
+        if (!calConfig.autoAddNewTasks || !calConfig.includeManualTasks) return undefined;
+        const isOnline = deps.isOnline();
+        if (calConfig.deliveryMode === 'google_calendar' && isOnline) {
+          deps.setPendingCalendarSync({
+            tasks: [task],
+            filenameHint: formatSystemTaskTitle(task, calConfig, currentSnapshot ?? undefined),
+          });
+          return 'Ready to add to Google Calendar.';
+        }
+        const appBaseUrl =
+          typeof window !== 'undefined'
+            ? `${window.location.origin}${window.location.pathname}`
+            : '';
+        const ics = buildIcsCalendarForTasks(
+          [task],
+          calConfig,
+          currentSnapshot?.settings.workspaceName,
+          undefined,
+          {
+            animals: currentSnapshot?.animals,
+            breedings: currentSnapshot?.breedings,
+            speciesProfiles: currentSnapshot?.speciesProfiles,
+            appBaseUrl,
+          }
+        );
+        if (!ics) return undefined;
+        await downloadTextFile(ics.filename, ics.icsContent, 'text/calendar');
+        return calConfig.deliveryMode === 'google_calendar' && !isOnline
+          ? 'Offline — downloaded .ICS fallback.'
+          : 'Exported to calendar (.ICS).';
+      },
+    },
+    taskDraft
+  );
+  return saved !== null;
+}
+
+/** Export chores to `.ICS` (download, or the external share sheet), returning the event count. */
+export function downloadOfflineIcsForTasksAction(
+  deps: Pick<BreedingAndTasksDeps, 'snapshot' | 'notify' | 'reportPersistenceFailure'>,
+  tasksToExport: WorkspaceTask[],
+  filenameHint?: string,
+  options?: TaskCalendarExportOptions
+): number {
+  const { snapshot, notify, reportPersistenceFailure } = deps;
+  if (!snapshot) return 0;
+  const calConfig = normalizeCalendarSyncSettings(snapshot.settings.calendarSync);
+  const appBaseUrl =
+    typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname}` : '';
+  const ics = buildIcsCalendarForTasks(
+    tasksToExport,
+    calConfig,
+    snapshot.settings.workspaceName,
+    filenameHint,
+    {
+      animals: snapshot.animals,
+      breedings: snapshot.breedings,
+      speciesProfiles: snapshot.speciesProfiles,
+      appBaseUrl,
+    }
+  );
+  if (!ics) {
+    notify('Selected chore(s) have no due date to add to calendar.');
+    return 0;
+  }
+
+  if (options?.useExternalShare) {
+    void shareTextFileOrDownload({
+      filename: ics.filename,
+      content: ics.icsContent,
+      mimeType: 'text/calendar',
+      title: filenameHint || `${snapshot.settings.workspaceName} Chores`,
+      text: 'Import chore into your calendar app',
+    })
+      .then((outcome) => {
+        if (outcome === 'cancelled') {
+          notify('Calendar share cancelled.');
+          return;
+        }
+        notify(
+          outcome === 'shared'
+            ? `Opened external calendar handoff for ${ics.eventCount} event${
+                ics.eventCount === 1 ? '' : 's'
+              }.`
+            : `Saved ${ics.eventCount} event${
+                ics.eventCount === 1 ? '' : 's'
+              } (.ICS) — open file to add to Outlook, Apple, or system calendar.`
+        );
+      })
+      .catch((err) => {
+        reportPersistenceFailure('share .ICS calendar file', err);
+      });
+    return ics.eventCount;
+  }
+
+  void downloadTextFile(ics.filename, ics.icsContent, 'text/calendar').catch((err) => {
+    reportPersistenceFailure('download .ICS calendar file', err);
+  });
+  const prefix = options?.fallbackPrefix ? `${options.fallbackPrefix} ` : '';
+  notify(
+    `${prefix}Downloaded ${ics.eventCount} calendar event${
+      ics.eventCount === 1 ? '' : 's'
+    } (.ICS)${calConfig.alarmEnabled ? ' with alarm' : ''}.`
+  );
+  return ics.eventCount;
+}
+
+export interface BreedingAndTasks extends Breeding {
+  saveTask: (
+    taskDraft: Omit<WorkspaceTask, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
+  ) => Promise<boolean>;
+  downloadOfflineIcsForTasks: (
+    tasksToExport: WorkspaceTask[],
+    filenameHint?: string,
+    options?: TaskCalendarExportOptions
+  ) => number;
+}
+
+export function useBreedingAndTasks(deps: BreedingAndTasksDeps): BreedingAndTasks {
+  const { adapterRef, snapshot, activeSpeciesName, entityCrudPorts } = deps;
+  const { isOnline, setPendingCalendarSync } = deps;
+
+  const ports = useMemo<BreedingAndTasksDeps>(
+    () => ({
+      enqueueStoreMutation: deps.enqueueStoreMutation,
+      snapshotRef: deps.snapshotRef,
+      deviceId: deps.deviceId,
+      nextEntityRev: deps.nextEntityRev,
+      allocateNextLogicalCounter: deps.allocateNextLogicalCounter,
+      nowIsoUtc: deps.nowIsoUtc,
+      recordOutboxOps: deps.recordOutboxOps,
+      reloadFromAdapter: deps.reloadFromAdapter,
+      notify: deps.notify,
+      reportPersistenceFailure: deps.reportPersistenceFailure,
+      snapshot,
+      activeSpeciesName,
+      adapterRef,
+      entityCrudPorts,
+      isOnline,
+      setPendingCalendarSync,
+    }),
+    [
+      deps.enqueueStoreMutation,
+      deps.snapshotRef,
+      deps.deviceId,
+      deps.nextEntityRev,
+      deps.allocateNextLogicalCounter,
+      deps.nowIsoUtc,
+      deps.recordOutboxOps,
+      deps.reloadFromAdapter,
+      deps.notify,
+      deps.reportPersistenceFailure,
+      snapshot,
+      activeSpeciesName,
+      adapterRef,
+      entityCrudPorts,
+      isOnline,
+      setPendingCalendarSync,
+    ]
+  );
+
+  // Stable adapter facade so the breeding callbacks keep their identity across renders.
+  const breedingAdapter = useMemo<BreedingAdapter>(
+    () => ({
+      saveAnimalsBatch: (animals) => adapterRef.current!.saveAnimalsBatch(animals),
+      saveBreeding: (breeding) => adapterRef.current!.saveBreeding(breeding),
+      saveTasksBatch: (tasks) => adapterRef.current!.saveTasksBatch(tasks),
+      saveTask: (task) => adapterRef.current!.saveTask(task),
+      deleteTasksBatch: (taskIds) => adapterRef.current!.deleteTasksBatch(taskIds),
+      deleteBreeding: (breedingId) => adapterRef.current!.deleteBreeding(breedingId),
+    }),
+    [adapterRef]
+  );
+
+  const {
+    logBreedingWithCascade,
+    updateBreedingOutcome,
+    recalculateBreedingPostBirthTasks,
+    completeBreedingTaskWithOutcome,
+    deleteBreeding,
+  } = useBreeding({ ...ports, adapter: breedingAdapter });
+
+  const saveTask = useCallback(
+    (taskDraft: Omit<WorkspaceTask, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }) =>
+      saveTaskAction(ports, taskDraft),
+    [ports]
+  );
+
+  const downloadOfflineIcsForTasks = useCallback(
+    (
+      tasksToExport: WorkspaceTask[],
+      filenameHint?: string,
+      options?: TaskCalendarExportOptions
+    ) => downloadOfflineIcsForTasksAction(ports, tasksToExport, filenameHint, options),
+    [ports]
+  );
+
+  return {
+    logBreedingWithCascade,
+    updateBreedingOutcome,
+    recalculateBreedingPostBirthTasks,
+    completeBreedingTaskWithOutcome,
+    deleteBreeding,
+    saveTask,
+    downloadOfflineIcsForTasks,
+  };
+}

@@ -138,11 +138,7 @@ import {
 import { normalizeMileageLog } from '../domain/mileageTaxLog';
 import { normalizeWoolHarvest } from '../domain/woolFiber';
 import type { CrmFollowUpReminder } from '../domain/clientCrm';
-import {
-  buildIcsCalendarForTasks,
-  buildTaskAppDeepLink,
-  formatSystemTaskTitle,
-} from '../domain/calendarExport';
+import { buildTaskAppDeepLink } from '../domain/calendarExport';
 import {
   BackupStatusEvaluation,
   evaluateBackupStatus,
@@ -287,7 +283,6 @@ import {
   downloadBlobDirect,
   downloadTempOpfsExport,
   downloadTextFile,
-  shareTextFileOrDownload,
 } from '../utils/webFileActions';
 import {
   createPedigreeDomainStorageAdapter,
@@ -325,7 +320,7 @@ import { useSyncConflictResolution } from './workspaceStore/useSyncConflictResol
 import { useRollingBackupActions } from './workspaceStore/useRollingBackupActions';
 import { useOpfsArchiveOffload } from './workspaceStore/useOpfsArchiveOffload';
 import { useEntityAdapters } from './workspaceStore/useEntityAdapters';
-import { useBreeding, type BreedingAdapter } from './workspaceStore/useBreeding';
+import { useBreedingAndTasks } from './workspaceStore/useBreedingAndTasks';
 import {
   useSpeciesProfileActions,
   type SpeciesProfileAdapter,
@@ -2136,25 +2131,9 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     getOffloadAnimals: () => offloadAnimalsRef.current,
   });
 
-  /**
-   * Logs a new breeding or updates an existing breeding, and automatically runs the
-   * Master Task List engine to cascade species-appropriate workspace tasks on creation.
-   */
   // =============================================================================================
   // Breeding and tasks
   // =============================================================================================
-
-  const breedingAdapter = useMemo<BreedingAdapter>(
-    () => ({
-      saveAnimalsBatch: (animals) => adapterRef.current!.saveAnimalsBatch(animals),
-      saveBreeding: (breeding) => adapterRef.current!.saveBreeding(breeding),
-      saveTasksBatch: (tasks) => adapterRef.current!.saveTasksBatch(tasks),
-      saveTask: (task) => adapterRef.current!.saveTask(task),
-      deleteTasksBatch: (taskIds) => adapterRef.current!.deleteTasksBatch(taskIds),
-      deleteBreeding: (breedingId) => adapterRef.current!.deleteBreeding(breedingId),
-    }),
-    []
-  );
 
   const {
     logBreedingWithCascade,
@@ -2162,141 +2141,17 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     recalculateBreedingPostBirthTasks,
     completeBreedingTaskWithOutcome,
     deleteBreeding,
-  } = useBreeding({
+    saveTask,
+    downloadOfflineIcsForTasks,
+  } = useBreedingAndTasks({
     ...sliceCorePorts,
     snapshot,
     activeSpeciesName,
-    adapter: breedingAdapter,
+    adapterRef,
+    entityCrudPorts,
     isOnline: getEffectiveOnlineStatus,
     setPendingCalendarSync: (payload) => setPendingCalendarSync(payload),
   });
-
-  const saveTask = useCallback(
-    async (
-      taskDraft: Omit<WorkspaceTask, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
-    ): Promise<boolean> => {
-      const saved = await saveEntityRecord(
-        entityCrudPorts,
-        {
-          entityType: 'task',
-          readRows: (snap) => snap?.tasks,
-          build: (task, base) => ({ ...task, ...base, title: task.title.trim() }),
-          persist: (task) => adapterRef.current!.saveTask(task),
-          describe: () => 'Chore saved.',
-          failureLabel: () => 'save chore',
-          afterSave: async ({ row: task, prev, snapshot: currentSnapshot }) => {
-            if (prev || !task.dueDateIso) return undefined;
-            const calConfig = normalizeCalendarSyncSettings(currentSnapshot?.settings.calendarSync);
-            if (!calConfig.autoAddNewTasks || !calConfig.includeManualTasks) return undefined;
-            const isOnline = getEffectiveOnlineStatus();
-            if (calConfig.deliveryMode === 'google_calendar' && isOnline) {
-              setPendingCalendarSync({
-                tasks: [task],
-                filenameHint: formatSystemTaskTitle(task, calConfig, currentSnapshot ?? undefined),
-              });
-              return 'Ready to add to Google Calendar.';
-            }
-            const appBaseUrl =
-              typeof window !== 'undefined'
-                ? `${window.location.origin}${window.location.pathname}`
-                : '';
-            const ics = buildIcsCalendarForTasks(
-              [task],
-              calConfig,
-              currentSnapshot?.settings.workspaceName,
-              undefined,
-              {
-                animals: currentSnapshot?.animals,
-                breedings: currentSnapshot?.breedings,
-                speciesProfiles: currentSnapshot?.speciesProfiles,
-                appBaseUrl,
-              }
-            );
-            if (!ics) return undefined;
-            await downloadTextFile(ics.filename, ics.icsContent, 'text/calendar');
-            return calConfig.deliveryMode === 'google_calendar' && !isOnline
-              ? 'Offline — downloaded .ICS fallback.'
-              : 'Exported to calendar (.ICS).';
-          },
-        },
-        taskDraft
-      );
-      return saved !== null;
-    },
-    [entityCrudPorts]
-  );
-
-  const downloadOfflineIcsForTasks = useCallback(
-    (
-      tasksToExport: WorkspaceTask[],
-      filenameHint?: string,
-      options?: { useExternalShare?: boolean; fallbackPrefix?: string }
-    ) => {
-      if (!snapshot) return 0;
-      const calConfig = normalizeCalendarSyncSettings(snapshot.settings.calendarSync);
-      const appBaseUrl =
-        typeof window !== 'undefined'
-          ? `${window.location.origin}${window.location.pathname}`
-          : '';
-      const ics = buildIcsCalendarForTasks(
-        tasksToExport,
-        calConfig,
-        snapshot.settings.workspaceName,
-        filenameHint,
-        {
-          animals: snapshot.animals,
-          breedings: snapshot.breedings,
-          speciesProfiles: snapshot.speciesProfiles,
-          appBaseUrl,
-        }
-      );
-      if (!ics) {
-        notify('Selected chore(s) have no due date to add to calendar.');
-        return 0;
-      }
-
-      if (options?.useExternalShare) {
-        void shareTextFileOrDownload({
-          filename: ics.filename,
-          content: ics.icsContent,
-          mimeType: 'text/calendar',
-          title: filenameHint || `${snapshot.settings.workspaceName} Chores`,
-          text: 'Import chore into your calendar app',
-        })
-          .then((outcome) => {
-            if (outcome === 'cancelled') {
-              notify('Calendar share cancelled.');
-              return;
-            }
-            notify(
-              outcome === 'shared'
-                ? `Opened external calendar handoff for ${ics.eventCount} event${
-                    ics.eventCount === 1 ? '' : 's'
-                  }.`
-                : `Saved ${ics.eventCount} event${
-                    ics.eventCount === 1 ? '' : 's'
-                  } (.ICS) — open file to add to Outlook, Apple, or system calendar.`
-            );
-          })
-          .catch((err) => {
-            reportPersistenceFailure('share .ICS calendar file', err);
-          });
-        return ics.eventCount;
-      }
-
-      void downloadTextFile(ics.filename, ics.icsContent, 'text/calendar').catch((err) => {
-        reportPersistenceFailure('download .ICS calendar file', err);
-      });
-      const prefix = options?.fallbackPrefix ? `${options.fallbackPrefix} ` : '';
-      notify(
-        `${prefix}Downloaded ${ics.eventCount} calendar event${
-          ics.eventCount === 1 ? '' : 's'
-        } (.ICS)${calConfig.alarmEnabled ? ' with alarm' : ''}.`
-      );
-      return ics.eventCount;
-    },
-    [snapshot, notify, reportPersistenceFailure]
-  );
 
   // =============================================================================================
   // Calendar export, Google sync and CRM reminders
