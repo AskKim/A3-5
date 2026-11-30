@@ -79,6 +79,7 @@ import {
   CareLogType,
   doesAnimalNeedAttention,
   formatCurrencyCents,
+  formatIsoDateForDisplay,
   formatReadableDate,
   formatSexForSpecies,
   formatWeight,
@@ -1448,7 +1449,7 @@ export function HerdScreen({
                 <p className="text-[var(--workspace-muted)]">
                   Full-resolution photos and historical care logs were offloaded
                   {activeAnimal.offloadedAtIso
-                    ? ` on ${new Date(activeAnimal.offloadedAtIso).toLocaleDateString('en-US')}`
+                    ? ` on ${formatIsoDateForDisplay(activeAnimal.offloadedAtIso)}`
                     : ''}{' '}
                   while keeping lineage links intact for descendants.
                 </p>
