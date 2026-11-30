@@ -234,7 +234,7 @@ standalone shared module it landed as a 32nd boot chunk at 1,191 KiB — the fir
 that. Grouping `engine/render/htmlDocument` into the existing `domain-foundations` chunk in
 `vite.config.ts` puts the same bytes in a chunk boot already loads, so the allowlist and the boot
 ceilings stay untouched; the config line carries the reason, and IMP-274's invariant fails if the
-grouping is dropped. Cycles stayed at 25 throughout. **IMP-276** (species backup + migration slice) moved `largestChunkKiB` 350 → 351, `precacheKiB` 6,424 → 6,425 and `boot.maxKiB` 1,191 → 1,192 — the slice module is imported by the store, so its bytes are eager; the data allowance stayed at 830 KiB and the registry facade measured 797 KiB (the five parts are their own chunks since IMP-275).
+grouping is dropped. Cycles stayed at 25 throughout. **IMP-278** (species backup + migration slice) moved `largestChunkKiB` 350 → 351, `precacheKiB` 6,424 → 6,425 and `boot.maxKiB` 1,191 → 1,192 — the slice module is imported by the store, so its bytes are eager; the data allowance stayed at 830 KiB and the registry facade measured 797 KiB (the five parts are their own chunks since IMP-275).
 
 ### 2.6 Dead code: 139 of 1,672 runtime exports referenced nowhere
 Searched across all repo `.ts/.tsx/.js/.mjs/.cjs/.json` (src, scripts, configs) — not just `src/`.

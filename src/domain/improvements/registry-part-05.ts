@@ -9735,7 +9735,86 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
   },
   {
+    id: 'IMP-277',
+    title: 'The Crash Log Stays Capped While the App Is Open',
+    category: 'diagnostics-sync',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The 500-entry and 3/7/14-day crash-log caps looked enforced, but only at boot and on a settings change, so an app left open for days kept appending to IndexedDB with nothing pruning it. A "bounded" log was bounded by the next restart.',
+    summary:
+      '`logDiagnosticEvent` now counts verbose-store writes and runs `pruneExpiredDiagnosticLogs` every 25 of them, so the entry cap and the retention window are applied within a few dozen writes instead of a restart. An in-flight prune suppresses a second one.',
+    files: [
+      'src/storage/crashLogger.ts',
+      'src/storage/__tests__/crashLoggerWritePruning.test.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/storage/crashLogger.ts',
+        requiredSubstrings: [
+          'RETENTION_PRUNE_EVERY_N_WRITES',
+          'scheduleRetentionPrune()',
+          'retentionPruneInFlight',
+        ],
+        rationale:
+          'Without the write counter the prune runs only at boot and on a config change, so a long session grows past the cap again.',
+      },
+      {
+        filePath: 'src/storage/__tests__/crashLoggerWritePruning.test.ts',
+        requiredSubstrings: [
+          'prunes the IndexedDB store back to the 500-entry cap',
+          'drops entries older than the retention window without waiting for a restart',
+        ],
+        rationale:
+          'Both limits need a test that keeps logging inside one session — a boot-time prune passes a weaker test.',
+      },
+    ],
+    restorePlaybook: [
+      'Every verbose-store write calls `scheduleRetentionPrune()`, which prunes once the counter reaches `RETENTION_PRUNE_EVERY_N_WRITES` (25) and no prune is already in flight.',
+      'Keep the boot prune in `installGlobalCrashHandlers` and the config-change prune in `updateDiagnosticConfig`; the write counter supplements them, it does not replace them.',
+      'The ring buffer already trims itself on every write; this counter is about the IndexedDB store, which is where a long session accumulates entries.',
+    ],
+  },
+  {
     id: 'IMP-276',
+    title: 'The Suggestions Backlog Protection Is Now a Checked Invariant',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The backlog was marked never-delete with a line-1 flag and a prose note, but nothing failed if a sync or cleanup pass dropped them; `verify:plans` only ever saw an empty backlog. The protection was a comment, not a check.',
+    summary:
+      'Logged the backlog\'s protection flag and prose note as a drift invariant on `docs/plans/suggestions-backlog.md`, so `verify:improvements` — and therefore `npm run verify` and CI — now fails with a restore playbook if either disappears.',
+    files: [
+      'docs/plans/suggestions-backlog.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'docs/plans/suggestions-backlog.md',
+        requiredSubstrings: [
+          '<!-- DO_NOT_REMOVE_WITHOUT_CONFIRMATION: true -->',
+          'this file is permanent project documentation',
+        ],
+        rationale:
+          'The line-1 marker is what keeps an automated sync from deleting the file; the note is what keeps a human from clearing it.',
+      },
+    ],
+    restorePlaybook: [
+      'Put `<!-- DO_NOT_REMOVE_WITHOUT_CONFIRMATION: true -->` back on line 1 of `docs/plans/suggestions-backlog.md`.',
+      'Restore the **Protection Flag** note: this file is permanent project documentation, never a finished `handoff-*` / `plan-*` file to delete, and an empty list is its correct resting state.',
+      'Removing completed items from the list below is still the only edit that empties it; never delete, move, rename or clear the file itself.',
+    ],
+  },
+  {
+    id: 'IMP-278',
     title: 'Species Backups and Migration Leave the Store Function',
     category: 'workflow-polish',
     release: 'alpha-3',
