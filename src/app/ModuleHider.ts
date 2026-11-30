@@ -38,10 +38,22 @@ import type {
   IPedigreeAppConfiguration,
 } from './appConfig.interface';
 
-/** Plumbing the shell ships: importers, exporters, sync transports and the export hub. */
+/**
+ * Plumbing the shell ships: importers, exporters, sync transports and the export hub.
+ *
+ * Import and export formats are registered one logical family at a time, so a half-finished format
+ * can be hidden without taking its neighbours with it. HerdBoss is deliberately a single module:
+ * its importer and its transfer-table bundle are one round trip, so they switch together.
+ */
 export const FRAMEWORK_MODULE_IDS = [
+  'herdboss',
   'csv-importer',
+  'evans-importer',
   'csv-exporter',
+  'evans-export',
+  'pedigree-cards',
+  'binder-export',
+  'report-dto',
   'backup-vault',
   'document-export',
   'ics-calendar',

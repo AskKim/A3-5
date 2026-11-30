@@ -135,9 +135,9 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
       'Reads third-party herd exports (HerdBoss, spreadsheets, generic CSV) and maps their columns onto animal records.',
     suite: 'src/domain/__tests__/herdBossImporter.test.ts',
     evidence: 'tested',
-    hideEffect: 'none',
+    hideEffect: 'launcher',
     hideNote:
-      'Declared by the feature module as its id, but no route or launcher reads it — the hub opens it unconditionally, so hiding it changes nothing today.',
+      'Read by the Import / Export Hub: the Source Platform selector only offers the spreadsheet/JSON importer while this module is active, and the importer panel and OCR queue go when no importer module is left.',
   },
   'csv-exporter': {
     id: 'csv-exporter',
@@ -145,8 +145,9 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     summary: 'Writes animals, ledger and care records out as spreadsheet-safe CSV.',
     suite: 'src/domain/__tests__/csvExport.test.ts',
     evidence: 'tested',
-    hideEffect: 'none',
-    hideNote: 'Same as the importer: declared, never consulted by a gate.',
+    hideEffect: 'launcher',
+    hideNote:
+      'Two exporter cards leave the hub: Herd Roster Spreadsheet and Breed Registry & Show Worksheets.',
   },
   'backup-vault': {
     id: 'backup-vault',
@@ -155,8 +156,9 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
       'Portable encrypted backup envelopes, rolling snapshots and the restore path behind the Import / Export Hub.',
     suite: 'src/domain/__tests__/backupVault.test.ts',
     evidence: 'tested',
-    hideEffect: 'none',
-    hideNote: 'Declared, never consulted — the vault lives inside the Import / Export Hub screen.',
+    hideEffect: 'launcher',
+    hideNote:
+      'The hub loses the local vault panel and its telemetry tile; the native JSON/ZIP/SQLite backup and restore stay, because that is the app\'s own disaster recovery.',
   },
   'document-export': {
     id: 'document-export',
@@ -166,7 +168,8 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     suite: 'src/domain/__tests__/pdfExporter.test.ts',
     evidence: 'tested',
     hideEffect: 'none',
-    hideNote: 'Declared, never consulted — printing is reached from the screens that use it.',
+    hideNote:
+      'The print pack every screen uses is not behind this id — the hub\'s document cards each own their own module, so hiding this changes nothing at runtime.',
   },
   'ics-calendar': {
     id: 'ics-calendar',
@@ -175,8 +178,9 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
       'Builds the .ics files and Google/Outlook links for breeding, kindling, weaning and chore dates.',
     suite: 'src/domain/__tests__/calendarExport.test.ts',
     evidence: 'tested',
-    hideEffect: 'none',
-    hideNote: 'Declared, never consulted — calendar export is a Settings action, not a route.',
+    hideEffect: 'launcher',
+    hideNote:
+      'The calendar card leaves the hub, the Calendar Integration subunit and its jump link leave Settings, and the .ICS hand-off buttons and their confirmation modal go with it.',
   },
   'ocr-parser': {
     id: 'ocr-parser',
@@ -185,8 +189,9 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
       'Reads text off pedigree cards and vet documents and turns it into animal fields for review before import.',
     suite: 'src/domain/__tests__/pedigreeOcrParser.test.ts',
     evidence: 'tested',
-    hideEffect: 'none',
-    hideNote: 'Declared, never consulted — the OCR panel lives inside the importer.',
+    hideEffect: 'launcher',
+    hideNote:
+      'The Offline Paper & PDF Pedigree Scanner leaves the importer it stages into; the importer itself stays while one of its own modules is active.',
   },
   'p2p-sync': {
     id: 'p2p-sync',
@@ -195,9 +200,9 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
       'The WebRTC/LAN delta exchange: two devices on the same network swap changes through a pairing code, with no server.',
     suite: 'src/domain/__tests__/p2pSyncProtocol.test.ts',
     evidence: 'tested',
-    hideEffect: 'none',
+    hideEffect: 'launcher',
     hideNote:
-      'The id is not referenced anywhere outside the registry — the pairing UI is part of the scheduler screen, so hiding this changes nothing.',
+      'The hub loses its peer-delta workspace, encryption card and conflict review, and the All Species Gantt loses its LAN outbox trigger and drawer.',
   },
   'cloud-sync': {
     id: 'cloud-sync',
@@ -206,9 +211,71 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
       'Optional sync through a user-chosen cloud folder (Drive or a local folder), including permission re-confirmation.',
     suite: 'src/domain/__tests__/cloudAppFolderSync.test.ts',
     evidence: 'tested',
-    hideEffect: 'none',
+    hideEffect: 'launcher',
     hideNote:
-      'Not referenced outside the registry either — the panel ships inside Settings, so the switch is inert.',
+      'The hub loses its cloud app-folder panel, and Settings loses the cloud quota alert and the peer/cloud preview notice.',
+  },
+  herdboss: {
+    id: 'herdboss',
+    title: 'HerdBoss transfer',
+    summary:
+      'The HerdBoss round trip: its multi-ZIP importer and the relational four-table transfer bundle that re-imports cleanly.',
+    suite: 'src/domain/__tests__/herdBossImporter.test.ts',
+    evidence: 'tested',
+    hideEffect: 'launcher',
+    hideNote:
+      'Both directions leave together — the HerdBoss entry in the Source Platform selector and the HerdBoss Transfer Tables card.',
+  },
+  'evans-importer': {
+    id: 'evans-importer',
+    title: 'Evans pedigree importer',
+    summary:
+      'Reads Evans Software / ARBA .HTM and .HTML pedigree charts into animals with Sire, Dam and grandparent links.',
+    suite: 'src/domain/__tests__/resilienceAndUniversalImport.test.ts',
+    evidence: 'tested',
+    hideEffect: 'launcher',
+    hideNote:
+      'The Evans entry leaves the Source Platform selector; the spreadsheet/JSON importer stays and refuses .HTM files rather than importing them through the wrong module.',
+  },
+  'evans-export': {
+    id: 'evans-export',
+    title: 'Evans pedigree certificate',
+    summary:
+      'Writes an Evans-compatible multi-generation pedigree certificate as .HTM for browser print or PDF.',
+    suite: 'src/domain/__tests__/exportersRegistry.test.ts',
+    evidence: 'tested',
+    hideEffect: 'launcher',
+    hideNote: 'Only the Evans Pedigree Certificate card leaves the hub; the other document formats stay.',
+  },
+  'pedigree-cards': {
+    id: 'pedigree-cards',
+    title: 'Share cards & breeder showcase',
+    summary:
+      'The shareable pedigree card and the zero-server breeder showcase with its for-sale catalog page.',
+    suite: 'src/domain/__tests__/exportersRegistry.test.ts',
+    evidence: 'tested',
+    hideEffect: 'launcher',
+    hideNote: 'The two shareable document cards leave the hub together; the certificate and binder stay.',
+  },
+  'binder-export': {
+    id: 'binder-export',
+    title: 'Printable binder export',
+    summary:
+      'The printable per-species binder as a standalone .HTM export from the hub.',
+    suite: 'src/domain/__tests__/exportersRegistry.test.ts',
+    evidence: 'tested',
+    hideEffect: 'launcher',
+    hideNote: 'One card leaves the hub. The Binder content module and its print preview are separate and stay.',
+  },
+  'report-dto': {
+    id: 'report-dto',
+    title: 'Normalized report DTO',
+    summary:
+      'The normalized PDF-ready report DTO as .JSON, for a report pipeline outside the app.',
+    suite: 'src/domain/__tests__/exportersRegistry.test.ts',
+    evidence: 'tested',
+    hideEffect: 'launcher',
+    hideNote: 'One card leaves the hub. The Reports screen and its own report catalogue are a separate module.',
   },
   importExport: {
     id: 'importExport',

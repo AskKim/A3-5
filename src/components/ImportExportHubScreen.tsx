@@ -168,20 +168,31 @@ import { UnifiedBackupVaultPanel } from './UnifiedBackupVaultPanel';
 const BULK_RESOLVE_LOCK_KEY = '__bulk_conflict_resolve__';
 
 /**
- * The module that own each external exporter. Hiding a module drops its formats from the grid, so a
- * capability the owner has shelved cannot still be run from a list built before the switch.
+ * The module that owns each external exporter. One module per logical format family, so hiding a
+ * half-finished format drops only its card instead of the whole document group.
  */
 const EXPORTER_MODULE_IDS: Readonly<Record<string, string>> = Object.freeze({
   'clean-csv': 'csv-exporter',
   'registry-worksheet-csv': 'csv-exporter',
-  'herdboss-transfer-bundle': 'csv-exporter',
-  'evans-htm': 'document-export',
-  'shareable-pedigree-card': 'document-export',
-  'breeder-showcase-html': 'document-export',
-  'binder-htm': 'document-export',
-  'pdf-report-dto-json': 'document-export',
+  'herdboss-transfer-bundle': 'herdboss',
+  'evans-htm': 'evans-export',
+  'shareable-pedigree-card': 'pedigree-cards',
+  'breeder-showcase-html': 'pedigree-cards',
+  'binder-htm': 'binder-export',
+  'pdf-report-dto-json': 'report-dto',
   'calendar-ics': 'ics-calendar',
 });
+
+/**
+ * Registered external importers, in the order the panel offers them. HerdBoss imports and exports
+ * the same transfer tables, so both directions sit behind its one module; Evans `.HTM` charts are
+ * their own importer because the spreadsheet/JSON importer ships without them.
+ */
+const IMPORTER_MODULE_FLAGS: ReadonlyArray<{ importerId: string; moduleId: string }> = Object.freeze([
+  { importerId: 'herdboss', moduleId: 'herdboss' },
+  { importerId: 'evans-pedigree', moduleId: 'evans-importer' },
+  { importerId: 'universal-pedigree', moduleId: 'csv-importer' },
+]);
 
 export type ImportExportHubSection = 'all' | 'sync' | 'backup' | 'imports' | 'exporters';
 
@@ -1300,9 +1311,13 @@ export function ImportExportHubScreen({
   // peer-delta core is the app's own disaster recovery and stays even when an external format module
   // is hidden; what goes is the capability's own section tab, panel and format cards.
   const csvImportEnabled = isAppRouteEnabled('csv-importer');
+  const platformImporterIds = IMPORTER_MODULE_FLAGS.filter((entry) =>
+    isAppRouteEnabled(entry.moduleId)
+  ).map((entry) => entry.importerId);
+  const importerPanelEnabled = platformImporterIds.length > 0;
   // The scanner stages paper pedigrees into the external importer's review queue, so it needs the
   // queue it feeds as well as its own module.
-  const ocrScannerEnabled = isAppRouteEnabled('ocr-parser') && csvImportEnabled;
+  const ocrScannerEnabled = isAppRouteEnabled('ocr-parser') && importerPanelEnabled;
   const backupVaultEnabled = isAppRouteEnabled('backup-vault');
   const peerSyncEnabled = isAppRouteEnabled('p2p-sync');
   const cloudSyncEnabled = isAppRouteEnabled('cloud-sync');
@@ -2269,7 +2284,7 @@ export function ImportExportHubScreen({
                 </h2>
                 <p className="text-xs text-[var(--workspace-muted)] leading-relaxed">
                   Restore or merge native Pedigree backup files first, or import records
-                  from external platforms like HerdBoss and Evans .HTM below.
+                  from the external platforms below.
                 </p>
               </div>
               <Upload className="w-5 h-5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
@@ -2712,7 +2727,7 @@ export function ImportExportHubScreen({
           </div>
 
           {/* Part 2B: External Format Importers & Paper OCR Scanner */}
-          {(ocrScannerEnabled || csvImportEnabled) && (
+          {(ocrScannerEnabled || importerPanelEnabled) && (
           <div className="space-y-4">
             <div className="px-1">
               <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[var(--workspace-terracotta)]">
@@ -2736,13 +2751,14 @@ export function ImportExportHubScreen({
               }}
             />
             )}
-            {csvImportEnabled && (
+            {importerPanelEnabled && (
             <ExternalImporterPanel
               snapshot={snapshot}
               activeSpeciesName={activeSpeciesName}
               deviceCapabilityAssessment={deviceCapability?.assessment}
               externalOcrPreview={stagedOcrPreview}
               onClearExternalOcrPreview={() => setStagedOcrPreview(null)}
+              availablePlatformIds={platformImporterIds}
               onCommitImport={onApplyPlatformImport}
             />
             )}

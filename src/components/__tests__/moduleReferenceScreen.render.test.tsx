@@ -13,6 +13,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ModuleReferenceScreen } from '../ModuleReferenceScreen';
 import { APP_MODULES, CONTENT_MODULE_IDS, FRAMEWORK_MODULE_IDS } from '../../app/ModuleHider';
+import { MODULE_EVIDENCE_LABELS, MODULE_HIDE_EFFECT_LABELS } from '../../app/adminModuleReference';
 
 afterEach(cleanup);
 
@@ -56,12 +57,13 @@ describe('ModuleReferenceScreen', () => {
     const frameworkTable = screen.getByRole('table', {
       name: /Framework modules: plumbing the shell ships/i,
     });
-    const csvRow = within(frameworkTable).getByText('csv-importer').closest('tr');
-    expect(csvRow).toBeTruthy();
-    const row = within(csvRow as HTMLElement);
+    const adminRow = within(frameworkTable).getByText('modules').closest('tr');
+    expect(adminRow).toBeTruthy();
+    const row = within(adminRow as HTMLElement);
 
-    expect(row.getByText('Is this even a thing?')).toBeTruthy();
-    expect(row.getByText('Tested as working')).toBeTruthy();
+    // Read from the table, not from the copy: the badge labels are the chart's own vocabulary.
+    expect(row.getByText(MODULE_HIDE_EFFECT_LABELS.screen)).toBeTruthy();
+    expect(row.getByText(MODULE_EVIDENCE_LABELS.tested)).toBeTruthy();
     expect(row.getByText('Active')).toBeTruthy();
   });
 
