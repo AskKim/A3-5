@@ -5,17 +5,17 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 309
-- **Reusable Framework (non-content-specific):** 66 (21.4%)
+- **Total Non-Test Source Modules:** 317
+- **Reusable Framework (non-content-specific):** 66 (20.8%)
   - Engine Foundation (`src/engine/`): 34
   - Non-Content Features (`src/features/`): 20
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 243 (78.6%)
+- **Content-Specific Modules:** 251 (79.2%)
   - Domain Engines (`src/domain/`): 91
   - App Composition & Configs (`src/app/`): 32
   - Storage Adapters & Workers (`src/storage/`): 30
   - Native Bridge (`src/native/`): 1
-  - State Store Hook (`src/hooks/`): 32
+  - State Store Hook (`src/hooks/`): 40
   - UI Screens & Modals (`src/components/`): 53
   - Root Entry & Styles (`src/`): 4
 
@@ -117,7 +117,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (243)
+## 2. Content-Specific Modules (251)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (91)
 
@@ -293,7 +293,7 @@ npx tsx scripts/list-modules.ts --check
 | --- | --- |
 | `src/native/pedigreeBridge.ts` | Content-specific native Android/iOS WebView container bridge (`pedigreeNative`), consumed via `@engine/bridge` contracts. |
 
-### Content-Specific State Controller Hook (`src/hooks/`) (32)
+### Content-Specific State Controller Hook (`src/hooks/`) (40)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -314,8 +314,11 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/useAnimalsCrud.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useBackupReminderActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useBreeding.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/useBreedingAndTasks.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useCareLogActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useCloudSyncActions.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/useCollectionActions.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/useEntityAdapters.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useOpfsArchiveOffload.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useOpfsVaultActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/usePhotoCache.ts` | Content-specific application state hook. |
@@ -323,11 +326,16 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/useReservationSale.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useRollingBackupActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useSettingsActions.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/useShowAndFeedActions.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/useSpeciesBackupAndMigration.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/useSpeciesDataActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useSpeciesOrdering.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useSpeciesProfileActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useSpeciesProfileWrites.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/useSyncActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useSyncConflictDismissal.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useSyncConflictResolution.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/useTaskCalendarActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 
 ### Content-Specific UI Screens & Modals (`src/components/`) (53)

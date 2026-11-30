@@ -4,6 +4,8 @@ import type { AlertDismissalDeps } from '../workspaceStore/useAlertDismissals';
 import type { AnimalsCrudDeps } from '../workspaceStore/useAnimalsCrud';
 import type { BackupReminderActionDeps } from '../workspaceStore/useBackupReminderActions';
 import type { BreedingDeps } from '../workspaceStore/useBreeding';
+import type { BreedingAndTasksDeps } from '../workspaceStore/useBreedingAndTasks';
+import type { EntityAdaptersDeps } from '../workspaceStore/useEntityAdapters';
 import type { OpfsArchiveOffloadDeps } from '../workspaceStore/useOpfsArchiveOffload';
 import type { OpfsVaultDeps } from '../workspaceStore/useOpfsVaultActions';
 import type { PhotoMutationDeps } from '../workspaceStore/usePhotoMutations';
@@ -30,6 +32,8 @@ export type SliceWiringCoverage = [
   Expect<CoreCovers<AnimalsCrudDeps>>,
   Expect<CoreCovers<BackupReminderActionDeps>>,
   Expect<CoreCovers<BreedingDeps>>,
+  Expect<CoreCovers<BreedingAndTasksDeps>>,
+  Expect<CoreCovers<EntityAdaptersDeps>>,
   Expect<CoreCovers<OpfsArchiveOffloadDeps>>,
   Expect<CoreCovers<OpfsVaultDeps>>,
   Expect<CoreCovers<PhotoMutationDeps>>,

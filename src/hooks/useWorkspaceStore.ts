@@ -70,7 +70,6 @@ import {
   normalizeCalendarSyncSettings,
   normalizeDefaultPedigreeGenerations,
   normalizeFeedPurgeWindowDays,
-  normalizeIgnoredConflicts,
   normalizeLedgerCategory,
   normalizeClientKind,
   normalizeLedgerEntryType,
@@ -139,11 +138,7 @@ import {
 import { normalizeMileageLog } from '../domain/mileageTaxLog';
 import { normalizeWoolHarvest } from '../domain/woolFiber';
 import type { CrmFollowUpReminder } from '../domain/clientCrm';
-import {
-  buildIcsCalendarForTasks,
-  buildTaskAppDeepLink,
-  formatSystemTaskTitle,
-} from '../domain/calendarExport';
+import { buildTaskAppDeepLink } from '../domain/calendarExport';
 import {
   BackupStatusEvaluation,
   evaluateBackupStatus,
@@ -170,16 +165,10 @@ import {
 } from '../domain/showResults';
 import type { ConflictSelectionMap } from '../domain/importers/conflictResolver';
 import { PlatformImportPreview } from '../domain/importers/importerTypes';
-import type { SpeciesBackupReason } from '../domain/syncAndExports';
-import type {
-  SpeciesMigrationOptions,
-  SpeciesMigrationResult,
-} from '../domain/speciesMigration';
 import {
   bumpRecordRevision,
   createOutboxOperation,
   diffEntityFieldsToOperations,
-  diffSnapshotsToSyncOperations,
   mergeDeltaOperations,
   stripPhotoBlobsForSync,
   SyncConflictEntry,
@@ -294,7 +283,6 @@ import {
   downloadBlobDirect,
   downloadTempOpfsExport,
   downloadTextFile,
-  shareTextFileOrDownload,
 } from '../utils/webFileActions';
 import {
   createPedigreeDomainStorageAdapter,
@@ -317,7 +305,13 @@ import {
 import { useCareLogActions } from './workspaceStore/useCareLogActions';
 import { useSpeciesOrdering } from './workspaceStore/useSpeciesOrdering';
 import { useSettingsActions } from './workspaceStore/useSettingsActions';
+import { useSpeciesDataActions } from './workspaceStore/useSpeciesDataActions';
+import { useTaskCalendarActions } from './workspaceStore/useTaskCalendarActions';
+import { useShowAndFeedActions } from './workspaceStore/useShowAndFeedActions';
+import { useCollectionActions } from './workspaceStore/useCollectionActions';
+import { useSyncActions } from './workspaceStore/useSyncActions';
 import { useSpeciesProfileWrites } from './workspaceStore/useSpeciesProfileWrites';
+import { useSpeciesBackupAndMigration } from './workspaceStore/useSpeciesBackupAndMigration';
 import { useAlertDismissals } from './workspaceStore/useAlertDismissals';
 import { useReservationSale } from './workspaceStore/useReservationSale';
 import {
@@ -330,9 +324,8 @@ import { useSyncConflictDismissal } from './workspaceStore/useSyncConflictDismis
 import { useSyncConflictResolution } from './workspaceStore/useSyncConflictResolution';
 import { useRollingBackupActions } from './workspaceStore/useRollingBackupActions';
 import { useOpfsArchiveOffload } from './workspaceStore/useOpfsArchiveOffload';
-import { useAnimalsCrud, type AnimalsCrudAdapter } from './workspaceStore/useAnimalsCrud';
-import { usePhotoMutations, type PhotoMutationAdapter } from './workspaceStore/usePhotoMutations';
-import { useBreeding, type BreedingAdapter } from './workspaceStore/useBreeding';
+import { useEntityAdapters } from './workspaceStore/useEntityAdapters';
+import { useBreedingAndTasks } from './workspaceStore/useBreedingAndTasks';
 import {
   useSpeciesProfileActions,
   type SpeciesProfileAdapter,
@@ -2097,377 +2090,84 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   // Species backups and species migration
   // =============================================================================================
 
-  const exportTimestampedSpeciesBackup = useCallback(
-    async (speciesName: string, reason: SpeciesBackupReason = 'manual') => {
-      if (!snapshot) return;
-      const { buildSpeciesZipBackupFileName } = await import('../domain/syncAndExports');
-      const filename = buildSpeciesZipBackupFileName(
-        snapshot.settings.workspaceName,
-        speciesName,
-        reason
-      );
-      const hydrated = await hydrateSnapshotForExport(snapshot, speciesName);
-      const { buildCompleteBackupZipToOpfsTmpOffThread } = await import(
-        '../storage/offThreadWorkerClient'
-      );
-      const archive = await buildCompleteBackupZipToOpfsTmpOffThread(hydrated, speciesName, {
-        backupScope: 'species',
-        backupReason: reason,
-        targetSpecies: speciesName,
-      });
-      await downloadTempOpfsExport(filename, archive, 'application/zip');
-      void recordBackupExport('zip', filename);
-      notify(
-        `Saved ${speciesName} backup archive: ${filename} (${archive.animalCount} animals, ${archive.photoCount} photos, Printable Binder included)`
-      );
-    },
-    [snapshot, hydrateSnapshotForExport, recordBackupExport, notify]
-  );
+  const { exportTimestampedSpeciesBackup, migrateAnimalsSpecies } =
+    useSpeciesBackupAndMigration({
+      ...sliceCorePorts,
+      adapterRef,
+      snapshot,
+      hydrateSnapshotForExport,
+      recordBackupExport,
+      saveSafetyRollingBackup,
+      selectedAnimalId,
+      pedigreeAnimalId,
+      setSelectedAnimalId,
+      setPedigreeAnimalId,
+    });
 
-  // Stable adapter facade so the CRUD callbacks keep their identity across renders.
+  const {
+    seedSpeciesSampleData,
+    seedAllPredefinedSpecies,
+    deleteSpeciesTestingData,
+    deleteSpeciesNonTestingData,
+    deleteAllSpeciesRecords,
+    clearAllRecordsKeepSpecies,
+    restoreFactoryDefaults,
+  } = useSpeciesDataActions({
+    ...sliceCorePorts,
+    adapterRef,
+    snapshot,
+    hydrateSnapshotForExport,
+    recordBackupExport,
+    saveSafetyRollingBackup,
+    photoCacheRef,
+    selectedAnimalId,
+    pedigreeAnimalId,
+    setSelectedAnimalId,
+    setPedigreeAnimalId,
+    clearLocalSyncAndBackupReminderState,
+    setPedigreeGenerations,
+    setActiveSpeciesName,
+    setRoute,
+  });
+
   // =============================================================================================
   // Entity adapters: animals, photos, cages and shared CRUD
   // =============================================================================================
 
-  const animalsCrudAdapter = useMemo<AnimalsCrudAdapter>(
-    () => ({
-      saveAnimal: (animal) => adapterRef.current!.saveAnimal(animal),
-      saveAnimalPhotosBatch: (photos) => adapterRef.current!.saveAnimalPhotosBatch(photos),
-      saveAnimalsBatch: (animals) => adapterRef.current!.saveAnimalsBatch(animals),
-      deleteAnimalsBatch: (ids) => adapterRef.current!.deleteAnimalsBatch(ids),
-      syncFromPersistedStorageIfStale: () =>
-        adapterRef.current?.syncFromPersistedStorageIfStale?.() ?? Promise.resolve(false),
-    }),
-    []
-  );
-
-  const { saveAnimal, archiveAnimals, deleteAnimalsBatch, deleteAnimal } = useAnimalsCrud({
+  const {
+    saveAnimal,
+    archiveAnimals,
+    deleteAnimalsBatch,
+    deleteAnimal,
+    addOptimizedAnimalPhotos,
+    setPrimaryAnimalPhoto,
+    updateAnimalPhotoCaption,
+    deleteAnimalPhoto,
+    entityCrudPorts,
+    saveCage,
+    deleteCage,
+    assignAnimalToCage,
+    ignoreAnimalConflicts,
+    restoreAnimalConflictAlert,
+  } = useEntityAdapters({
     ...sliceCorePorts,
-    fallbackSnapshot: snapshot,
-    adapter: animalsCrudAdapter,
+    adapterRef,
+    snapshot,
     reloadFromAdapterSilently,
     rememberPhoto: (photoId, dataUrl) => rememberPhoto(photoCacheRef, photoId, dataUrl),
     forgetPhoto: (photoId) => forgetPhoto(photoCacheRef, photoId),
     saveSafetyRollingBackup,
     selectedAnimalId,
     pedigreeAnimalId,
-    clearSelectedAnimal: () => setSelectedAnimalId(null),
-    clearPedigreeAnimal: () => setPedigreeAnimalId(null),
+    setSelectedAnimalId,
+    setPedigreeAnimalId,
     isOpfsSupported: () => isOpfsSupported(),
     getOffloadAnimals: () => offloadAnimalsRef.current,
   });
-  const ignoreAnimalConflicts = useCallback(
-    async (animalId: string, kinds: AnimalConflictKind[]) => {
-      if (kinds.length === 0) return;
-      return enqueueStoreMutation(async () => {
-        const currentSnapshot = snapshotRef.current;
-        if (!currentSnapshot) return;
-        const target = currentSnapshot.animals.find((a) => a.id === animalId);
-        if (!target) return;
-        const ts = getAdjustedNowIsoUtc();
-        const rev = nextEntityRev(target.id, target._rev);
-        const nextIgnored = normalizeIgnoredConflicts([
-          ...(target.ignoredConflicts || []),
-          ...kinds,
-        ]);
-        const summariesAfter = analyzeWorkspaceAnimalConflicts(
-          currentSnapshot.animals.map((a) =>
-            a.id === animalId ? { ...a, ignoredConflicts: nextIgnored } : a
-          )
-        );
-        const stillHasActive = Boolean(summariesAfter.get(animalId)?.hasActiveConflict);
-        const updated: Animal = {
-          ...target,
-          ignoredConflicts: nextIgnored,
-          needsAttention: stillHasActive ? target.needsAttention : false,
-          _rev: rev,
-          updatedAt: ts,
-        };
-        try {
-          await adapterRef.current!.saveAnimal(updated);
-          await recordOutboxOps(
-            diffEntityFieldsToOperations({
-              entityType: 'animal',
-              previous: target,
-              next: updated,
-              deviceId,
-              nextCounter: allocateNextLogicalCounter,
-              timestamp: ts,
-              recordRev: rev,
-            })
-          );
-          await reloadFromAdapter();
-          notify(
-            `Conflict alert ignored for ${target.name}. A soft warning remains visible until the underlying issue is resolved.`
-          );
-        } catch (err) {
-          reportPersistenceFailure(`ignore conflict for ${target.name}`, err);
-        }
-      });
-    },
-    [enqueueStoreMutation, deviceId, nextEntityRev, recordOutboxOps, reloadFromAdapter, notify, reportPersistenceFailure]
-  );
 
-  const restoreAnimalConflictAlert = useCallback(
-    async (animalId: string, kinds?: AnimalConflictKind[]) => {
-      return enqueueStoreMutation(async () => {
-        const currentSnapshot = snapshotRef.current;
-        if (!currentSnapshot) return;
-        const target = currentSnapshot.animals.find((a) => a.id === animalId);
-        if (!target) return;
-        const ts = getAdjustedNowIsoUtc();
-        const rev = nextEntityRev(target.id, target._rev);
-        const currentIgnored = normalizeIgnoredConflicts(target.ignoredConflicts);
-        const nextIgnored =
-          kinds && kinds.length > 0
-            ? currentIgnored.filter((k) => !kinds.includes(k))
-            : [];
-        const summariesAfter = analyzeWorkspaceAnimalConflicts(
-          currentSnapshot.animals.map((a) =>
-            a.id === animalId ? { ...a, ignoredConflicts: nextIgnored } : a
-          )
-        );
-        const hasActive = Boolean(summariesAfter.get(animalId)?.hasActiveConflict);
-        const updated: Animal = {
-          ...target,
-          ignoredConflicts: nextIgnored,
-          needsAttention: hasActive ? true : target.needsAttention,
-          _rev: rev,
-          updatedAt: ts,
-        };
-        try {
-          await adapterRef.current!.saveAnimal(updated);
-          await recordOutboxOps(
-            diffEntityFieldsToOperations({
-              entityType: 'animal',
-              previous: target,
-              next: updated,
-              deviceId,
-              nextCounter: allocateNextLogicalCounter,
-              timestamp: ts,
-              recordRev: rev,
-            })
-          );
-          await reloadFromAdapter();
-          notify(`Conflict alert re-enabled for ${target.name}.`);
-        } catch (err) {
-          reportPersistenceFailure(`restore conflict alert for ${target.name}`, err);
-        }
-      });
-    },
-    [enqueueStoreMutation, deviceId, nextEntityRev, recordOutboxOps, reloadFromAdapter, notify, reportPersistenceFailure]
-  );
-
-  /**
-   * Migrates one or more selected animals (or an entire species) via the pure `migrateAnimalsToSpecies`
-   * engine, preserving linked family lines, photos, care logs, breedings, tasks, cages, and shows.
-   */
-  const migrateAnimalsSpecies = useCallback(
-    async (
-      animalIds: string[],
-      targetSpeciesName: string,
-      options?: SpeciesMigrationOptions
-    ): Promise<SpeciesMigrationResult | null> => {
-      if (!options?.migrateEntireSpecies && animalIds.length === 0) return null;
-      return enqueueStoreMutation(async () => {
-        const currentSnapshot = snapshotRef.current;
-        if (!currentSnapshot) return null;
-
-        try {
-          await saveSafetyRollingBackup(currentSnapshot);
-          const { migrateAnimalsToSpecies } = await import('../domain/speciesMigration');
-          const result = migrateAnimalsToSpecies(
-            currentSnapshot,
-            animalIds,
-            targetSpeciesName,
-            options
-          );
-          await adapterRef.current!.replaceSnapshot(result.snapshot);
-          const migrationOps = diffSnapshotsToSyncOperations({
-            previous: currentSnapshot,
-            next: result.snapshot,
-            deviceId,
-            nextCounter: allocateNextLogicalCounter,
-            timestamp: getAdjustedNowIsoUtc(),
-          });
-          await recordOutboxOps(migrationOps);
-
-          const prevSpeciesById = new Map(currentSnapshot.animals.map((a) => [a.id, a.species]));
-          const movedSet = new Set(
-            result.snapshot.animals
-              .filter((a) => {
-                const prevSpecies = prevSpeciesById.get(a.id);
-                return prevSpecies !== undefined && !isSameSpecies(prevSpecies, a.species);
-              })
-              .map((a) => a.id)
-          );
-          if (selectedAnimalId && movedSet.has(selectedAnimalId)) setSelectedAnimalId(null);
-          if (pedigreeAnimalId && movedSet.has(pedigreeAnimalId)) setPedigreeAnimalId(null);
-
-          await reloadFromAdapter();
-          notify(
-            `Moved ${result.animalsMigrated} animal${result.animalsMigrated === 1 ? '' : 's'} to ${result.targetSpecies}.`
-          );
-          return result;
-        } catch (err) {
-          reportPersistenceFailure(`migrate stock to ${targetSpeciesName}`, err);
-          return null;
-        }
-      });
-    },
-    [
-      enqueueStoreMutation,
-      saveSafetyRollingBackup,
-      deviceId,
-      recordOutboxOps,
-      selectedAnimalId,
-      pedigreeAnimalId,
-      reloadFromAdapter,
-      notify,
-      reportPersistenceFailure,
-    ]
-  );
-
-  // Stable adapter facade so the photo callbacks keep their identity across renders.
-  const photoMutationAdapter = useMemo<PhotoMutationAdapter>(
-    () => ({
-      saveAnimalPhotosBatch: (photos) => adapterRef.current!.saveAnimalPhotosBatch(photos),
-      saveAnimalPhoto: (photo) => adapterRef.current!.saveAnimalPhoto(photo),
-      deleteAnimalPhoto: (photoId) => adapterRef.current!.deleteAnimalPhoto(photoId),
-    }),
-    []
-  );
-
-  const {
-    addOptimizedAnimalPhotos,
-    setPrimaryAnimalPhoto,
-    updateAnimalPhotoCaption,
-    deleteAnimalPhoto,
-  } = usePhotoMutations({
-    ...sliceCorePorts,
-    adapter: photoMutationAdapter,
-    rememberPhoto: (photoId, dataUrl) => rememberPhoto(photoCacheRef, photoId, dataUrl),
-    forgetPhoto: (photoId) => forgetPhoto(photoCacheRef, photoId),
-  });
-  /**
-   * Shared entity write path: the collections below differ only in their builder, adapter method
-   * and copy, so the queue/revision/outbox/reload order lives in `entityCrudController`.
-   */
-  const entityCrudPorts = useMemo<EntityCrudPorts>(
-    () => ({ ...sliceCorePorts, fallbackSnapshot: () => snapshot, generateId: generateUuid }),
-    [sliceCorePorts, snapshot]
-  );
-
-  const saveCage = useCallback(
-    async (
-      cageDraft: Omit<CageLocation, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
-    ): Promise<boolean> => {
-      const saved = await saveEntityRecord(
-        entityCrudPorts,
-        {
-          entityType: 'cage',
-          readRows: (snap) => snap?.cages,
-          build: (draft, base) => ({ ...draft, ...base, label: draft.label.trim() }),
-          persist: (cage) => adapterRef.current!.saveCage(cage),
-          describe: (cage) => `Location ${cage.label} saved.`,
-          failureLabel: (cage) => `save location ${cage.label}`,
-        },
-        cageDraft
-      );
-      return saved !== null;
-    },
-    [entityCrudPorts]
-  );
-
-  const deleteCage = useCallback(
-    async (id: string) =>
-      deleteEntityRecord(
-        entityCrudPorts,
-        {
-          entityType: 'cage',
-          readRows: (snap) => snap?.cages,
-          remove: (cageId) => adapterRef.current!.deleteCage(cageId),
-          message: 'Cage/location removed.',
-          failureLabel: 'delete cage location',
-        },
-        id
-      ),
-    [entityCrudPorts]
-  );
-
-  const assignAnimalToCage = useCallback(
-    async (animalId: string, nextCageLabel: string): Promise<boolean> => {
-      return enqueueStoreMutation(async () => {
-        const currentSnapshot = snapshotRef.current ?? snapshot;
-        const target = currentSnapshot?.animals.find((a) => a.id === animalId);
-        if (!target || target.offloadedArchiveKey) return false;
-        const cleanLabel = nextCageLabel.trim();
-        if (target.cageLocation.trim() === cleanLabel) return true;
-        const ts = getAdjustedNowIsoUtc();
-        const rev = nextEntityRev(target.id, target._rev);
-        const updated: Animal = {
-          ...target,
-          cageLocation: cleanLabel,
-          _rev: rev,
-          updatedAt: ts,
-        };
-        try {
-          await adapterRef.current!.saveAnimal(updated);
-          await recordOutboxOps(
-            diffEntityFieldsToOperations({
-              entityType: 'animal',
-              previous: target,
-              next: updated,
-              deviceId,
-              nextCounter: allocateNextLogicalCounter,
-              timestamp: ts,
-              recordRev: rev,
-            })
-          );
-          await reloadFromAdapter();
-          notify(
-            cleanLabel
-              ? `Assigned ${target.name} to ${cleanLabel}.`
-              : `Removed ${target.name} from cage assignment.`
-          );
-          return true;
-        } catch (err) {
-          reportPersistenceFailure(`assign ${target.name} to cage`, err);
-          return false;
-        }
-      });
-    },
-    [
-      snapshot,
-      enqueueStoreMutation,
-      deviceId,
-      nextEntityRev,
-      recordOutboxOps,
-      reloadFromAdapter,
-      notify,
-      reportPersistenceFailure,
-    ]
-  );
-
-  /**
-   * Logs a new breeding or updates an existing breeding, and automatically runs the
-   * Master Task List engine to cascade species-appropriate workspace tasks on creation.
-   */
   // =============================================================================================
   // Breeding and tasks
   // =============================================================================================
-
-  const breedingAdapter = useMemo<BreedingAdapter>(
-    () => ({
-      saveAnimalsBatch: (animals) => adapterRef.current!.saveAnimalsBatch(animals),
-      saveBreeding: (breeding) => adapterRef.current!.saveBreeding(breeding),
-      saveTasksBatch: (tasks) => adapterRef.current!.saveTasksBatch(tasks),
-      saveTask: (task) => adapterRef.current!.saveTask(task),
-      deleteTasksBatch: (taskIds) => adapterRef.current!.deleteTasksBatch(taskIds),
-      deleteBreeding: (breedingId) => adapterRef.current!.deleteBreeding(breedingId),
-    }),
-    []
-  );
 
   const {
     logBreedingWithCascade,
@@ -2475,494 +2175,44 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     recalculateBreedingPostBirthTasks,
     completeBreedingTaskWithOutcome,
     deleteBreeding,
-  } = useBreeding({
+    saveTask,
+    downloadOfflineIcsForTasks,
+  } = useBreedingAndTasks({
     ...sliceCorePorts,
     snapshot,
     activeSpeciesName,
-    adapter: breedingAdapter,
+    adapterRef,
+    entityCrudPorts,
     isOnline: getEffectiveOnlineStatus,
     setPendingCalendarSync: (payload) => setPendingCalendarSync(payload),
   });
 
-  const saveTask = useCallback(
-    async (
-      taskDraft: Omit<WorkspaceTask, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
-    ): Promise<boolean> => {
-      const saved = await saveEntityRecord(
-        entityCrudPorts,
-        {
-          entityType: 'task',
-          readRows: (snap) => snap?.tasks,
-          build: (task, base) => ({ ...task, ...base, title: task.title.trim() }),
-          persist: (task) => adapterRef.current!.saveTask(task),
-          describe: () => 'Chore saved.',
-          failureLabel: () => 'save chore',
-          afterSave: async ({ row: task, prev, snapshot: currentSnapshot }) => {
-            if (prev || !task.dueDateIso) return undefined;
-            const calConfig = normalizeCalendarSyncSettings(currentSnapshot?.settings.calendarSync);
-            if (!calConfig.autoAddNewTasks || !calConfig.includeManualTasks) return undefined;
-            const isOnline = getEffectiveOnlineStatus();
-            if (calConfig.deliveryMode === 'google_calendar' && isOnline) {
-              setPendingCalendarSync({
-                tasks: [task],
-                filenameHint: formatSystemTaskTitle(task, calConfig, currentSnapshot ?? undefined),
-              });
-              return 'Ready to add to Google Calendar.';
-            }
-            const appBaseUrl =
-              typeof window !== 'undefined'
-                ? `${window.location.origin}${window.location.pathname}`
-                : '';
-            const ics = buildIcsCalendarForTasks(
-              [task],
-              calConfig,
-              currentSnapshot?.settings.workspaceName,
-              undefined,
-              {
-                animals: currentSnapshot?.animals,
-                breedings: currentSnapshot?.breedings,
-                speciesProfiles: currentSnapshot?.speciesProfiles,
-                appBaseUrl,
-              }
-            );
-            if (!ics) return undefined;
-            await downloadTextFile(ics.filename, ics.icsContent, 'text/calendar');
-            return calConfig.deliveryMode === 'google_calendar' && !isOnline
-              ? 'Offline — downloaded .ICS fallback.'
-              : 'Exported to calendar (.ICS).';
-          },
-        },
-        taskDraft
-      );
-      return saved !== null;
-    },
-    [entityCrudPorts]
-  );
-
-  const downloadOfflineIcsForTasks = useCallback(
-    (
-      tasksToExport: WorkspaceTask[],
-      filenameHint?: string,
-      options?: { useExternalShare?: boolean; fallbackPrefix?: string }
-    ) => {
-      if (!snapshot) return 0;
-      const calConfig = normalizeCalendarSyncSettings(snapshot.settings.calendarSync);
-      const appBaseUrl =
-        typeof window !== 'undefined'
-          ? `${window.location.origin}${window.location.pathname}`
-          : '';
-      const ics = buildIcsCalendarForTasks(
-        tasksToExport,
-        calConfig,
-        snapshot.settings.workspaceName,
-        filenameHint,
-        {
-          animals: snapshot.animals,
-          breedings: snapshot.breedings,
-          speciesProfiles: snapshot.speciesProfiles,
-          appBaseUrl,
-        }
-      );
-      if (!ics) {
-        notify('Selected chore(s) have no due date to add to calendar.');
-        return 0;
-      }
-
-      if (options?.useExternalShare) {
-        void shareTextFileOrDownload({
-          filename: ics.filename,
-          content: ics.icsContent,
-          mimeType: 'text/calendar',
-          title: filenameHint || `${snapshot.settings.workspaceName} Chores`,
-          text: 'Import chore into your calendar app',
-        })
-          .then((outcome) => {
-            if (outcome === 'cancelled') {
-              notify('Calendar share cancelled.');
-              return;
-            }
-            notify(
-              outcome === 'shared'
-                ? `Opened external calendar handoff for ${ics.eventCount} event${
-                    ics.eventCount === 1 ? '' : 's'
-                  }.`
-                : `Saved ${ics.eventCount} event${
-                    ics.eventCount === 1 ? '' : 's'
-                  } (.ICS) — open file to add to Outlook, Apple, or system calendar.`
-            );
-          })
-          .catch((err) => {
-            reportPersistenceFailure('share .ICS calendar file', err);
-          });
-        return ics.eventCount;
-      }
-
-      void downloadTextFile(ics.filename, ics.icsContent, 'text/calendar').catch((err) => {
-        reportPersistenceFailure('download .ICS calendar file', err);
-      });
-      const prefix = options?.fallbackPrefix ? `${options.fallbackPrefix} ` : '';
-      notify(
-        `${prefix}Downloaded ${ics.eventCount} calendar event${
-          ics.eventCount === 1 ? '' : 's'
-        } (.ICS)${calConfig.alarmEnabled ? ' with alarm' : ''}.`
-      );
-      return ics.eventCount;
-    },
-    [snapshot, notify, reportPersistenceFailure]
-  );
-
-  // =============================================================================================
-  // Calendar export, Google sync and CRM reminders
-  // =============================================================================================
-
-  const exportTasksToCalendar = useCallback(
-    (tasksToExport: WorkspaceTask[], filenameHint?: string) => {
-      if (!snapshot) return 0;
-      const dated = tasksToExport.filter((t) => /^\d{4}-\d{2}-\d{2}$/.test(t.dueDateIso || ''));
-      if (dated.length === 0) {
-        notify('Selected chore(s) have no due date to add to calendar.');
-        return 0;
-      }
-
-      const calConfig = normalizeCalendarSyncSettings(snapshot.settings.calendarSync);
-      const isOnline = getEffectiveOnlineStatus();
-
-      if (calConfig.deliveryMode === 'google_calendar') {
-        if (!isOnline) {
-          return downloadOfflineIcsForTasks(dated, filenameHint, {
-            fallbackPrefix: 'Device is offline —',
-          });
-        }
-        setPendingCalendarSync({ tasks: dated, filenameHint });
-        return dated.length;
-      }
-
-      if (calConfig.deliveryMode === 'external_app_or_ics') {
-        return downloadOfflineIcsForTasks(dated, filenameHint, {
-          useExternalShare: true,
-        });
-      }
-
-      return downloadOfflineIcsForTasks(dated, filenameHint);
-    },
-    [snapshot, downloadOfflineIcsForTasks, notify]
-  );
-
-  const connectGoogleCalendar = useCallback(async (): Promise<boolean> => {
-    setGoogleSyncBusy(true);
-    try {
-      const { listWritableGoogleCalendars, signInGoogleCalendar } = await import(
-        '../app/pedigreeCalendarClient'
-      );
-      const { user, accessToken } = await signInGoogleCalendar();
-      setGoogleAuthConnected(true);
-      setGoogleUserEmail(user.email || user.displayName || 'Google Account');
-      const cals = await listWritableGoogleCalendars(accessToken);
-      setGoogleCalendars(cals);
-      notify(`Connected Google Calendar${user.email ? ` (${user.email})` : ''}.`);
-      return true;
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Google Calendar sign-in cancelled.';
-      setErrorMessage(`Could not connect Google Calendar: ${msg}`);
-      return false;
-    } finally {
-      setGoogleSyncBusy(false);
-    }
-  }, [notify]);
-
-  const disconnectGoogleCalendar = useCallback(async () => {
-    const { signOutGoogleCalendar } = await import('../app/pedigreeCalendarClient');
-    await signOutGoogleCalendar();
-    setGoogleAuthConnected(false);
-    setGoogleUserEmail(null);
-    setGoogleCalendars([]);
-    notify('Signed out of Google Calendar.');
-  }, [notify]);
-
-  const refreshGoogleCalendars = useCallback(async () => {
-    const { getGoogleCalendarAccessToken, listWritableGoogleCalendars } = await import(
-      '../app/pedigreeCalendarClient'
-    );
-    const token = getGoogleCalendarAccessToken();
-    if (!token) {
-      setGoogleAuthConnected(false);
-      return;
-    }
-    setGoogleSyncBusy(true);
-    try {
-      const cals = await listWritableGoogleCalendars(token);
-      setGoogleCalendars(cals);
-    } catch {
-      setGoogleAuthConnected(false);
-    } finally {
-      setGoogleSyncBusy(false);
-    }
-  }, []);
-
-  const confirmGoogleCalendarSync = useCallback(async () => {
-    if (!snapshot || !pendingCalendarSync) return;
-    const { tasks: queuedTasks, filenameHint } = pendingCalendarSync;
-    const calConfig = normalizeCalendarSyncSettings(snapshot.settings.calendarSync);
-    const { getGoogleCalendarAccessToken, pushTasksToGoogleCalendar } = await import(
-      '../app/pedigreeCalendarClient'
-    );
-    const token = getGoogleCalendarAccessToken();
-    const isOnline = getEffectiveOnlineStatus();
-
-    if (!isOnline || !token) {
-      setPendingCalendarSync(null);
-      downloadOfflineIcsForTasks(queuedTasks, filenameHint, {
-        fallbackPrefix: !isOnline
-          ? 'Device is offline —'
-          : 'Google session unavailable —',
-      });
-      return;
-    }
-
-    setGoogleSyncBusy(true);
-    try {
-      const appBaseUrl =
-        typeof window !== 'undefined'
-          ? `${window.location.origin}${window.location.pathname}`
-          : '';
-      const result = await pushTasksToGoogleCalendar({
-        accessToken: token,
-        calendarId: calConfig.googleCalendarId || 'primary',
-        tasks: queuedTasks,
-        config: calConfig,
-        workspaceName: snapshot.settings.workspaceName,
-        context: {
-          animals: snapshot.animals,
-          breedings: snapshot.breedings,
-          speciesProfiles: snapshot.speciesProfiles,
-          appBaseUrl,
-        },
-      });
-
-      if (result.authExpired) {
-        setGoogleAuthConnected(false);
-      }
-
-      if (result.createdCount > 0 && result.failedCount === 0) {
-        setPendingCalendarSync(null);
-        notify(
-          `Added ${result.createdCount} event${
-            result.createdCount === 1 ? '' : 's'
-          } to ${calConfig.googleCalendarName || 'Google Calendar'}.`
-        );
-        return;
-      }
-
-      // Automatic fallback to offline .ICS if Google Calendar couldn't save all events
-      setPendingCalendarSync(null);
-      downloadOfflineIcsForTasks(queuedTasks, filenameHint, {
-        fallbackPrefix:
-          result.createdCount > 0
-            ? `Added ${result.createdCount} to Google Calendar; saved offline .ICS fallback for remaining`
-            : 'Could not reach Google Calendar —',
-      });
-    } catch {
-      setPendingCalendarSync(null);
-      downloadOfflineIcsForTasks(queuedTasks, filenameHint, {
-        fallbackPrefix: 'Could not reach Google Calendar —',
-      });
-    } finally {
-      setGoogleSyncBusy(false);
-    }
-  }, [snapshot, pendingCalendarSync, downloadOfflineIcsForTasks, notify]);
-
-  const fallbackPendingCalendarSyncToIcs = useCallback(() => {
-    if (!pendingCalendarSync) return;
-    const { tasks: queuedTasks, filenameHint } = pendingCalendarSync;
-    setPendingCalendarSync(null);
-    downloadOfflineIcsForTasks(queuedTasks, filenameHint, {
-      useExternalShare: true,
-    });
-  }, [pendingCalendarSync, downloadOfflineIcsForTasks]);
-
-  const cancelPendingCalendarSync = useCallback(() => {
-    setPendingCalendarSync(null);
-  }, []);
-
-  const copyTaskAppLink = useCallback(
-    async (task: WorkspaceTask) => {
-      const appBaseUrl =
-        typeof window !== 'undefined'
-          ? `${window.location.origin}${window.location.pathname}`
-          : '';
-      const link = buildTaskAppDeepLink(appBaseUrl, task);
-      if (!link) return;
-      const mode = await copyTextWithFallback(link);
-      if (mode !== 'unsupported') {
-        notify('Copied direct app task link to clipboard.');
-        return;
-      }
-      notify(`App task link: ${link}`);
-    },
-    [notify]
-  );
-
-  const toggleTaskCompleted = useCallback(
-    async (task: WorkspaceTask): Promise<boolean> => {
-      return enqueueStoreMutation(async () => {
-        const ts = getAdjustedNowIsoUtc();
-        const rev = nextEntityRev(task.id, task._rev);
-        const updated: WorkspaceTask = {
-          ...task,
-          completed: !task.completed,
-          _rev: rev,
-          updatedAt: ts,
-        };
-        try {
-          await adapterRef.current!.saveTask(updated);
-          await recordOutboxOps(
-            diffEntityFieldsToOperations({
-              entityType: 'task',
-              previous: task,
-              next: updated,
-              deviceId,
-              nextCounter: allocateNextLogicalCounter,
-              timestamp: ts,
-              recordRev: rev,
-            })
-          );
-          await reloadFromAdapter();
-          return true;
-        } catch (err) {
-          reportPersistenceFailure('update task completion', err);
-          return false;
-        }
-      });
-    },
-    [
-      deviceId,
-      nextEntityRev,
-      enqueueStoreMutation,
-      recordOutboxOps,
-      reloadFromAdapter,
-      reportPersistenceFailure,
-    ]
-  );
-
-  const rescheduleTask = useCallback(
-    async (
-      task: WorkspaceTask,
-      nextDates: { startDateIso?: string; dueDateIso: string }
-    ): Promise<boolean> => {
-      return enqueueStoreMutation(async () => {
-        const ts = getAdjustedNowIsoUtc();
-        const rev = nextEntityRev(task.id, task._rev);
-        const cleanStart = nextDates.startDateIso?.trim() || '';
-        const updated: WorkspaceTask = {
-          ...task,
-          ...(cleanStart ? { startDateIso: cleanStart } : { startDateIso: '' }),
-          dueDateIso: nextDates.dueDateIso.trim() || task.dueDateIso,
-          _rev: rev,
-          updatedAt: ts,
-        };
-        try {
-          await adapterRef.current!.saveTask(updated);
-          await recordOutboxOps(
-            diffEntityFieldsToOperations({
-              entityType: 'task',
-              previous: task,
-              next: updated,
-              deviceId,
-              nextCounter: allocateNextLogicalCounter,
-              timestamp: ts,
-              recordRev: rev,
-            })
-          );
-          await reloadFromAdapter();
-          return true;
-        } catch (err) {
-          reportPersistenceFailure('reschedule chore', err);
-          return false;
-        }
-      });
-    },
-    [
-      deviceId,
-      nextEntityRev,
-      enqueueStoreMutation,
-      recordOutboxOps,
-      reloadFromAdapter,
-      reportPersistenceFailure,
-    ]
-  );
-
-  const applySmartTaskEscalations = useCallback(
-    async (tasksToEscalate?: WorkspaceTask[]): Promise<number> => {
-      return enqueueStoreMutation(async () => {
-        const currentSnapshot = snapshotRef.current ?? snapshot;
-        if (!currentSnapshot) return 0;
-        const sourceTasks = tasksToEscalate ?? currentSnapshot.tasks;
-        const ts = getAdjustedNowIsoUtc();
-        const { buildPriorityEscalationUpdates } = await import('../domain/scheduler');
-        const rawUpdates = buildPriorityEscalationUpdates(sourceTasks, todayDateIso(), ts);
-        if (rawUpdates.length === 0) return 0;
-
-        const prevById = new Map(currentSnapshot.tasks.map((t) => [t.id, t]));
-        const revAligned: WorkspaceTask[] = [];
-        const ops: SyncOperation[] = [];
-        for (const u of rawUpdates) {
-          const prev = prevById.get(u.id);
-          const rev = nextEntityRev(u.id, prev?._rev ?? u._rev);
-          const nextTask: WorkspaceTask = { ...u, _rev: rev, updatedAt: ts };
-          revAligned.push(nextTask);
-          ops.push(
-            ...diffEntityFieldsToOperations({
-              entityType: 'task',
-              previous: prev,
-              next: nextTask,
-              deviceId,
-              nextCounter: allocateNextLogicalCounter,
-              timestamp: ts,
-              recordRev: rev,
-            })
-          );
-        }
-
-        try {
-          await adapterRef.current!.saveTasksBatch(revAligned);
-          await recordOutboxOps(ops);
-          await reloadFromAdapter();
-          notify(
-            `Escalated ${revAligned.length} time-critical chore${revAligned.length === 1 ? '' : 's'}.`
-          );
-          return revAligned.length;
-        } catch (err) {
-          reportPersistenceFailure('escalate chores', err);
-          return 0;
-        }
-      });
-    },
-    [
-      snapshot,
-      deviceId,
-      nextEntityRev,
-      enqueueStoreMutation,
-      recordOutboxOps,
-      reloadFromAdapter,
-      notify,
-      reportPersistenceFailure,
-    ]
-  );
-
-  const deleteTask = useCallback(
-    async (id: string) =>
-      deleteEntityRecord(
-        entityCrudPorts,
-        {
-          entityType: 'task',
-          readRows: (snap) => snap?.tasks,
-          remove: (taskId) => adapterRef.current!.deleteTask(taskId),
-          failureLabel: 'delete task',
-        },
-        id
-      ),
-    [entityCrudPorts]
-  );
+  const {
+    exportTasksToCalendar,
+    connectGoogleCalendar,
+    disconnectGoogleCalendar,
+    refreshGoogleCalendars,
+    confirmGoogleCalendarSync,
+    fallbackPendingCalendarSyncToIcs,
+    cancelPendingCalendarSync,
+    copyTaskAppLink,
+    toggleTaskCompleted,
+    rescheduleTask,
+    applySmartTaskEscalations,
+    deleteTask,
+  } = useTaskCalendarActions({
+    ...sliceCorePorts,
+    entityCrudPorts,
+    adapterRef,
+    snapshot,
+    pendingCalendarSync,
+    setPendingCalendarSync,
+    setGoogleSyncBusy,
+    setGoogleAuthConnected,
+    setGoogleUserEmail,
+    setGoogleCalendars,
+    setErrorMessage,
+  });
 
   // =============================================================================================
   // Care logs
@@ -2979,407 +2229,19 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   // Shows and feed inventory
   // =============================================================================================
 
-  const applyShowLegDeltas = useCallback(
-    async (
-      previousResults: ShowEvent['results'],
-      nextResults: ShowEvent['results'],
-      snapshotForLegs: WorkspaceSnapshot | null,
-      timestamp: string,
-      ops: SyncOperation[]
-    ) => {
-      const legDeltas = computeShowLegDeltas(previousResults, nextResults);
-      if (legDeltas.size === 0 || !snapshotForLegs) return;
-      for (const [animalId, delta] of legDeltas.entries()) {
-        const animal = snapshotForLegs.animals.find((a) => a.id === animalId);
-        if (!animal) continue;
-        const nextLegs = Math.max(0, (animal.legsCount || 0) + delta);
-        if (nextLegs === animal.legsCount) continue;
-        const animalRev = nextEntityRev(animal.id, animal._rev);
-        const nextAnimal: Animal = {
-          ...animal,
-          legsCount: nextLegs,
-          _rev: animalRev,
-          updatedAt: timestamp,
-        };
-        await adapterRef.current!.saveAnimal(nextAnimal);
-        ops.push(
-          ...diffEntityFieldsToOperations({
-            entityType: 'animal',
-            previous: animal,
-            next: nextAnimal,
-            deviceId,
-            nextCounter: allocateNextLogicalCounter,
-            timestamp,
-            recordRev: animalRev,
-          })
-        );
-      }
-    },
-    [deviceId, nextEntityRev]
-  );
-
-  const saveShow = useCallback(
-    async (
-      draft: Omit<ShowEvent, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
-    ): Promise<boolean> => {
-      const saved = await saveEntityRecord(
-        entityCrudPorts,
-        {
-          entityType: 'show',
-          readRows: (snap) => snap?.shows,
-          build: (show, base): ShowEvent => {
-            const cleanResults = normalizeShowResults(show.results ?? [], { dropEmpty: true });
-            return {
-              ...show,
-              ...base,
-              name: show.name.trim(),
-              enteredAnimalIds: mergeEnteredAnimalIdsWithResults(
-                show.enteredAnimalIds ?? [],
-                cleanResults
-              ),
-              results: cleanResults.length > 0 ? cleanResults : undefined,
-            };
-          },
-          persist: (show) => adapterRef.current!.saveShow(show),
-          describe: (show) => `Show "${show.name}" saved.`,
-          failureLabel: (show) => `save show "${show.name}"`,
-          cascade: ({ row: show, prev, snapshot: currentSnapshot, timestamp, ops }) =>
-            applyShowLegDeltas(prev?.results, show.results, currentSnapshot, timestamp, ops),
-        },
-        draft
-      );
-      return saved !== null;
-    },
-    [entityCrudPorts, applyShowLegDeltas]
-  );
-
-  const deleteShow = useCallback(
-    async (id: string) =>
-      deleteEntityRecord(
-        entityCrudPorts,
-        {
-          entityType: 'show',
-          readRows: (snap) => snap?.shows,
-          remove: (showId) => adapterRef.current!.deleteShow(showId),
-          message: 'Show removed.',
-          failureLabel: 'delete show',
-          cascade: ({ target, snapshot: currentSnapshot, timestamp, ops }) =>
-            applyShowLegDeltas(target?.results, undefined, currentSnapshot, timestamp, ops),
-        },
-        id
-      ),
-    [entityCrudPorts, applyShowLegDeltas]
-  );
-
-  const saveFeedBatch = useCallback(
-    async (
-      batchDraft: Omit<FeedBatch, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
-    ): Promise<boolean> => {
-      const saved = await saveEntityRecord(
-        entityCrudPorts,
-        {
-          entityType: 'feedBatch',
-          readRows: (snap) => snap?.feedBatches,
-          build: (batch, base) => ({
-            ...batch,
-            ...base,
-            brand: batch.brand.trim(),
-            productName: batch.productName.trim(),
-            lotNumber: batch.lotNumber.trim(),
-            millCode: (batch.millCode || '').trim(),
-            manufactureDateIso: (batch.manufactureDateIso || '').trim(),
-            purchaseDateIso: batch.purchaseDateIso || todayDateIso(),
-            bagCount: Math.max(0, Number(batch.bagCount) || 0),
-            bagWeightValue: Math.max(0, Number(batch.bagWeightValue) || 0),
-            bagWeightUnit: (batch.bagWeightUnit || '').trim() || 'lbs',
-            totalQuantity: Math.max(0, Number(batch.totalQuantity) || 0),
-            remainingQuantity: Math.max(0, Number(batch.remainingQuantity) || 0),
-            lowStockThreshold: Math.max(0, Number(batch.lowStockThreshold) || 0),
-            supplierName: (batch.supplierName || '').trim(),
-            notes: (batch.notes || '').trim(),
-          }),
-          persist: (batch) => adapterRef.current!.saveFeedBatch(batch),
-          describe: (batch) =>
-            batch.lotNumber
-              ? `Saved feed batch ${batch.brand || batch.productName} (Lot ${batch.lotNumber}).`
-              : `Saved feed batch ${batch.brand || batch.productName}.`,
-          failureLabel: (batch) => `save feed batch ${batch.brand || batch.productName}`,
-        },
-        batchDraft
-      );
-      return saved !== null;
-    },
-    [entityCrudPorts]
-  );
-
-  const deleteFeedBatch = useCallback(
-    async (id: string) =>
-      deleteEntityRecord(
-        entityCrudPorts,
-        {
-          entityType: 'feedBatch',
-          readRows: (snap) => snap?.feedBatches,
-          remove: (batchId) => adapterRef.current!.deleteFeedBatch(batchId),
-          message: 'Feed batch and linked allocations removed.',
-          failureLabel: 'delete feed batch',
-          cascade: async ({ snapshot: currentSnapshot, timestamp, ops }) => {
-            const linkedAllocations = (currentSnapshot?.feedAllocations ?? []).filter(
-              (allocation) => allocation.feedBatchId === id
-            );
-            for (const allocation of linkedAllocations) {
-              await adapterRef.current!.deleteFeedAllocation(allocation.id);
-              ops.push(
-                createOutboxOperation({
-                  entityType: 'feedAllocation',
-                  entityUuid: allocation.id,
-                  deviceId,
-                  logicalCounter: allocateNextLogicalCounter(),
-                  fieldName: '__delete__',
-                  newValue: true,
-                  timestamp,
-                  recordRev: nextEntityRev(allocation.id, allocation._rev),
-                })
-              );
-            }
-          },
-        },
-        id
-      ),
-    [entityCrudPorts, deviceId, nextEntityRev]
-  );
-
-  const logFeedAllocation = useCallback(
-    async (
-      allocationDraft: Omit<FeedAllocation, 'id' | 'createdAt' | 'updatedAt'> & { id?: string },
-      options?: { syncLinkedCageFeed?: boolean }
-    ): Promise<boolean> => {
-      const saved = await saveEntityRecord(
-        entityCrudPorts,
-        {
-          entityType: 'feedAllocation',
-          readRows: (snap) => snap?.feedAllocations,
-          build: (allocation, base, snap): FeedAllocation | null => {
-            const batch = (snap?.feedBatches ?? []).find((b) => b.id === allocation.feedBatchId);
-            if (!batch) return null;
-            return {
-              ...allocation,
-              ...base,
-              quantity: Math.max(0, Number(allocation.quantity) || 0),
-              unit: (allocation.unit || '').trim() || batch.bagWeightUnit || 'lbs',
-              dateIso: allocation.dateIso || todayDateIso(),
-              targetLabel: (allocation.targetLabel || '').trim() || 'General Facility',
-              notes: (allocation.notes || '').trim(),
-            };
-          },
-          onAborted: () => notify('Selected feed batch no longer exists.'),
-          persist: (allocation) => adapterRef.current!.saveFeedAllocation(allocation),
-          describe: (allocation) =>
-            `Logged ${allocation.quantity} ${allocation.unit} feed allocation to ${allocation.targetLabel}.`,
-          failureLabel: () => 'log feed allocation',
-          cascade: async ({ row: allocation, prev, snapshot: currentSnapshot, timestamp, ops }) => {
-            const batch = (currentSnapshot?.feedBatches ?? []).find(
-              (b) => b.id === allocation.feedBatchId
-            );
-            if (!batch) return;
-            if (!prev && allocation.quantity > 0) {
-              const { applyFeedAllocationToBatch } = await import('../domain/feedInventory');
-              const batchRev = nextEntityRev(batch.id, batch._rev);
-              const updatedBatch: FeedBatch = {
-                ...applyFeedAllocationToBatch(batch, allocation.quantity, timestamp),
-                _rev: batchRev,
-              };
-              await adapterRef.current!.saveFeedBatch(updatedBatch);
-              ops.push(
-                ...diffEntityFieldsToOperations({
-                  entityType: 'feedBatch',
-                  previous: batch,
-                  next: updatedBatch,
-                  deviceId,
-                  nextCounter: allocateNextLogicalCounter,
-                  timestamp,
-                  recordRev: batchRev,
-                })
-              );
-            }
-
-            if (
-              options?.syncLinkedCageFeed &&
-              allocation.targetType === 'cage' &&
-              allocation.targetId
-            ) {
-              const targetCage = currentSnapshot?.cages.find((c) => c.id === allocation.targetId);
-              if (targetCage) {
-                const cageRev = nextEntityRev(targetCage.id, targetCage._rev);
-                const lotSummary = batch.lotNumber
-                  ? `${batch.brand || batch.productName} (Lot ${batch.lotNumber})`
-                  : `${batch.brand} ${batch.productName}`.trim();
-                const nextCageStock =
-                  Math.round(
-                    ((Number(targetCage.feedStockRemaining) || 0) + allocation.quantity) * 100
-                  ) / 100;
-                const updatedCage: CageLocation = {
-                  ...targetCage,
-                  feedLotName: lotSummary,
-                  feedStockRemaining: nextCageStock,
-                  feedStockUnit: allocation.unit,
-                  _rev: cageRev,
-                  updatedAt: timestamp,
-                };
-                await adapterRef.current!.saveCage(updatedCage);
-                ops.push(
-                  ...diffEntityFieldsToOperations({
-                    entityType: 'cage',
-                    previous: targetCage,
-                    next: updatedCage,
-                    deviceId,
-                    nextCounter: allocateNextLogicalCounter,
-                    timestamp,
-                    recordRev: cageRev,
-                  })
-                );
-              }
-            }
-          },
-        },
-        allocationDraft
-      );
-      return saved !== null;
-    },
-    [entityCrudPorts, deviceId, nextEntityRev]
-  );
-
-  const deleteFeedAllocation = useCallback(
-    async (id: string) => {
-      const target = snapshotRef.current?.feedAllocations?.find((allocation) => allocation.id === id);
-      if (!target) return;
-      await deleteEntityRecord(
-        entityCrudPorts,
-        {
-          entityType: 'feedAllocation',
-          readRows: (snap) => snap?.feedAllocations,
-          remove: (allocationId) => adapterRef.current!.deleteFeedAllocation(allocationId),
-          message: 'Feed allocation removed and batch stock restored.',
-          failureLabel: 'delete feed allocation',
-          cascade: async ({ target: allocation, snapshot: currentSnapshot, timestamp, ops }) => {
-            if (!allocation || allocation.quantity <= 0) return;
-            const batch = (currentSnapshot?.feedBatches ?? []).find(
-              (b) => b.id === allocation.feedBatchId
-            );
-            if (!batch) return;
-            const { reverseFeedAllocationFromBatch } = await import('../domain/feedInventory');
-            const batchRev = nextEntityRev(batch.id, batch._rev);
-            const restoredBatch: FeedBatch = {
-              ...reverseFeedAllocationFromBatch(batch, allocation.quantity, timestamp),
-              _rev: batchRev,
-            };
-            await adapterRef.current!.saveFeedBatch(restoredBatch);
-            ops.push(
-              ...diffEntityFieldsToOperations({
-                entityType: 'feedBatch',
-                previous: batch,
-                next: restoredBatch,
-                deviceId,
-                nextCounter: allocateNextLogicalCounter,
-                timestamp,
-                recordRev: batchRev,
-              })
-            );
-          },
-        },
-        id
-      );
-    },
-    [entityCrudPorts, deviceId, nextEntityRev]
-  );
-
-  const runFeedTagBiosecurityAutoPurge = useCallback(
-    async (options?: {
-      windowDays?: FeedPurgeWindowDays;
-      silent?: boolean;
-      todayIso?: string;
-    }): Promise<{ purgedCount: number; reclaimedBytes: number }> => {
-      return enqueueStoreMutation(async () => {
-        const currentSnapshot = snapshotRef.current;
-        if (!currentSnapshot) return { purgedCount: 0, reclaimedBytes: 0 };
-        const effectiveWindow = normalizeFeedPurgeWindowDays(
-          options?.windowDays ?? currentSnapshot.settings.feedTagPurgeWindowDays
-        );
-        if (effectiveWindow === 0) {
-          if (!options?.silent) {
-            notify('Biosecurity auto-purge is set to Manual Only (0 days).');
-          }
-          return { purgedCount: 0, reclaimedBytes: 0 };
-        }
-        const ts = getAdjustedNowIsoUtc();
-        const { purgeExpiredFeedTagPhotosPure } = await import('../domain/feedInventory');
-        const result = purgeExpiredFeedTagPhotosPure(
-          currentSnapshot.feedBatches ?? [],
-          effectiveWindow,
-          {
-            todayIso: options?.todayIso ?? todayDateIso(),
-            nowIso: ts,
-          }
-        );
-        if (result.purgedCount === 0) {
-          if (!options?.silent) {
-            notify(
-              `No indexed feed tag photos older than ${effectiveWindow} days needed purging.`
-            );
-          }
-          return { purgedCount: 0, reclaimedBytes: 0 };
-        }
-        try {
-          const prevById = new Map((currentSnapshot.feedBatches ?? []).map((b) => [b.id, b]));
-          const changedBatches: FeedBatch[] = [];
-          const ops: SyncOperation[] = [];
-          for (const nextBatch of result.nextBatches) {
-            const prev = prevById.get(nextBatch.id);
-            if (!prev || prev.tagPhotoPurgedAtIso === nextBatch.tagPhotoPurgedAtIso) continue;
-            const rev = nextEntityRev(nextBatch.id, prev._rev);
-            const bumped: FeedBatch = {
-              ...nextBatch,
-              _rev: rev,
-            };
-            changedBatches.push(bumped);
-            ops.push(
-              ...diffEntityFieldsToOperations({
-                entityType: 'feedBatch',
-                previous: prev,
-                next: bumped,
-                deviceId,
-                nextCounter: allocateNextLogicalCounter,
-                timestamp: ts,
-                recordRev: rev,
-              })
-            );
-          }
-          if (changedBatches.length > 0) {
-            await adapterRef.current!.saveFeedBatchesBatch(changedBatches);
-            await recordOutboxOps(ops);
-            await reloadFromAdapter();
-          }
-          if (!options?.silent) {
-            notify(
-              `Biosecurity purge reclaimed ${formatByteSizePure(result.reclaimedBytes)} across ${result.purgedCount} indexed feed tag photo${result.purgedCount === 1 ? '' : 's'} (lot numbers kept intact).`
-            );
-          }
-          return { purgedCount: result.purgedCount, reclaimedBytes: result.reclaimedBytes };
-        } catch (err) {
-          reportPersistenceFailure('purge expired feed tag photos', err);
-          return { purgedCount: 0, reclaimedBytes: 0 };
-        }
-      });
-    },
-    [
-      enqueueStoreMutation,
-      deviceId,
-      nextEntityRev,
-      recordOutboxOps,
-      reloadFromAdapter,
-      notify,
-      reportPersistenceFailure,
-    ]
-  );
+  const {
+    saveShow,
+    deleteShow,
+    saveFeedBatch,
+    deleteFeedBatch,
+    logFeedAllocation,
+    deleteFeedAllocation,
+    runFeedTagBiosecurityAutoPurge,
+  } = useShowAndFeedActions({
+    ...sliceCorePorts,
+    entityCrudPorts,
+    adapterRef,
+  });
 
   const feedAutoPurgeRanRef = useRef<boolean>(false);
   useEffect(() => {
@@ -3413,1392 +2275,53 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   // Ledger, clients, reservations and money
   // =============================================================================================
 
-  const saveLedgerEntry = useCallback(
-    async (
-      draft: Omit<LedgerEntry, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
-    ): Promise<boolean> => {
-      const saved = await saveEntityRecord(
-        entityCrudPorts,
-        {
-          entityType: 'ledgerEntry',
-          readRows: (snap) => snap?.ledgerEntries,
-          build: (entry, base) => ({
-            ...entry,
-            ...base,
-            dateIso: (entry.dateIso || '').trim() || todayDateIso(),
-            entryType: normalizeLedgerEntryType(entry.entryType, 'expense'),
-            category: normalizeLedgerCategory(entry.category, 'other'),
-            amountCents: Math.max(0, Math.round(Number(entry.amountCents) || 0)),
-            title: (entry.title || '').trim() || 'Ledger Entry',
-            vendorOrParty: (entry.vendorOrParty || '').trim(),
-            notes: (entry.notes || '').trim(),
-          }),
-          persist: (entry) => adapterRef.current!.saveLedgerEntry(entry),
-          describe: (entry) =>
-            `Saved ${entry.entryType === 'income' ? 'income' : 'expense'}: ${entry.title}.`,
-          failureLabel: (entry) => `save ledger entry ${entry.title}`,
-          ignoreFields: ['receiptPhotoDataUrl', 'receiptPhotoThumbnailDataUrl'],
-          outboxRow: (entry) => ({
-            ...entry,
-            receiptPhotoDataUrl: '',
-            receiptPhotoThumbnailDataUrl: '',
-          }),
-        },
-        draft
-      );
-      return saved !== null;
-    },
-    [entityCrudPorts]
-  );
-
-  const deleteLedgerEntry = useCallback(
-    async (id: string) =>
-      deleteEntityRecord(
-        entityCrudPorts,
-        {
-          entityType: 'ledgerEntry',
-          readRows: (snap) => snap?.ledgerEntries,
-          remove: (entryId) => adapterRef.current!.deleteLedgerEntry(entryId),
-          message: 'Ledger entry deleted.',
-          failureLabel: 'delete ledger entry',
-        },
-        id
-      ),
-    [entityCrudPorts]
-  );
-
-  const saveProcessingLog = useCallback(
-    async (
-      draft: Omit<ProcessingLog, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
-    ): Promise<boolean> => {
-      const saved = await saveEntityRecord(
-        entityCrudPorts,
-        {
-          entityType: 'processingLog',
-          readRows: (snap) => snap?.processingLogs,
-          build: async (log, base) => {
-            const liveGrams = Math.max(0, Math.round(Number(log.liveWeightGrams) || 0));
-            const dressedGrams = Math.max(0, Math.round(Number(log.dressedWeightGrams) || 0));
-            const { calculateDressOutPercent } = await import('../domain/economicsLedger');
-            const computedDressPct = calculateDressOutPercent(liveGrams, dressedGrams);
-            return {
-              ...log,
-              ...base,
-              title: (log.title || '').trim() || 'Processing Batch',
-              scheduledDateIso: (log.scheduledDateIso || '').trim(),
-              harvestDateIso: (log.harvestDateIso || '').trim(),
-              status: normalizeProcessingStatus(log.status, 'Processed'),
-              animalCount: Math.max(1, Math.round(Number(log.animalCount) || 1)),
-              liveWeightGrams: liveGrams,
-              dressedWeightGrams: dressedGrams,
-              ...(computedDressPct !== undefined
-                ? { dressOutPercent: computedDressPct }
-                : typeof log.dressOutPercent === 'number' && log.dressOutPercent > 0
-                ? { dressOutPercent: log.dressOutPercent }
-                : {}),
-              peltCount: Math.max(0, Math.round(Number(log.peltCount) || 0)),
-              peltGrade: normalizePeltGrade(log.peltGrade),
-              peltColorNotes: (log.peltColorNotes || '').trim(),
-              notes: (log.notes || '').trim(),
-            };
-          },
-          persist: (log) => adapterRef.current!.saveProcessingLog(log),
-          describe: (log) => `Saved processing log: ${log.title} (${log.status}).`,
-          failureLabel: (log) => `save processing log ${log.title}`,
-        },
-        draft
-      );
-      return saved !== null;
-    },
-    [entityCrudPorts]
-  );
-
-  const deleteProcessingLog = useCallback(
-    async (id: string) =>
-      deleteEntityRecord(
-        entityCrudPorts,
-        {
-          entityType: 'processingLog',
-          readRows: (snap) => snap?.processingLogs,
-          remove: (logId) => adapterRef.current!.deleteProcessingLog(logId),
-          message: 'Processing log deleted.',
-          failureLabel: 'delete processing log',
-        },
-        id
-      ),
-    [entityCrudPorts]
-  );
-
-  const saveYouthProjectBook = useCallback(
-    async (
-      draft: Omit<YouthProjectBook, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
-    ): Promise<boolean> => {
-      const saved = await saveEntityRecord(
-        entityCrudPorts,
-        {
-          entityType: 'youthProjectBook',
-          readRows: (snap) => snap?.youthProjectBooks,
-          build: (project, base): YouthProjectBook => ({
-            ...project,
-            ...base,
-            organization: normalizeYouthOrgType(project.organization, '4-H'),
-            projectTitle: (project.projectTitle || '').trim() || 'Youth Livestock Project',
-            memberName: (project.memberName || '').trim(),
-            clubOrChapter: (project.clubOrChapter || '').trim(),
-            leaderOrAdvisor: (project.leaderOrAdvisor || '').trim(),
-            projectYear: (project.projectYear || '').trim() || todayDateIso().slice(0, 4),
-            startDateIso: (project.startDateIso || '').trim() || todayDateIso(),
-            endDateIso: (project.endDateIso || '').trim(),
-            status: project.status === 'Completed' ? 'Completed' : 'Active',
-            linkedAnimalIds: Array.isArray(project.linkedAnimalIds) ? project.linkedAnimalIds : [],
-            linkedBreedingIds: Array.isArray(project.linkedBreedingIds)
-              ? project.linkedBreedingIds
-              : [],
-            startingInventoryValueCents: Math.max(
-              0,
-              Math.round(Number(project.startingInventoryValueCents) || 0)
-            ),
-            endingInventoryValueCents: Math.max(
-              0,
-              Math.round(Number(project.endingInventoryValueCents) || 0)
-            ),
-            feedLogs: normalizeYouthProjectFeedLogs(project.feedLogs),
-            goalsAndReflection: (project.goalsAndReflection || '').trim(),
-            showAndCommunityNotes: (project.showAndCommunityNotes || '').trim(),
-            notes: (project.notes || '').trim(),
-          }),
-          persist: (project) => adapterRef.current!.saveYouthProjectBook(project),
-          describe: (project) =>
-            `Saved ${project.organization} project book: ${project.projectTitle}.`,
-          failureLabel: (project) => `save youth project book ${project.projectTitle}`,
-        },
-        draft
-      );
-      return saved !== null;
-    },
-    [entityCrudPorts]
-  );
-
-  const deleteYouthProjectBook = useCallback(
-    async (id: string) =>
-      deleteEntityRecord(
-        entityCrudPorts,
-        {
-          entityType: 'youthProjectBook',
-          readRows: (snap) => snap?.youthProjectBooks,
-          remove: (projectId) => adapterRef.current!.deleteYouthProjectBook(projectId),
-          message: 'Youth project record book deleted.',
-          failureLabel: 'delete youth project book',
-        },
-        id
-      ),
-    [entityCrudPorts]
-  );
-
-  const saveClientContact = useCallback(
-    async (
-      draft: Omit<ClientContact, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
-    ): Promise<string | null> => {
-      const saved = await saveEntityRecord(
-        entityCrudPorts,
-        {
-          entityType: 'clientContact',
-          readRows: (snap) => snap?.clientContacts,
-          build: (contact, base) => ({
-            ...contact,
-            ...base,
-            fullName: (contact.fullName || '').trim() || 'Buyer',
-            ranchOrHerdName: (contact.ranchOrHerdName || '').trim(),
-            email: (contact.email || '').trim(),
-            phone: (contact.phone || '').trim(),
-            preferredContact: normalizePreferredContactMethod(contact.preferredContact, 'sms'),
-            clientKind: normalizeClientKind(contact.clientKind, 'pet_buyer'),
-            cityState: (contact.cityState || '').trim(),
-            shippingAddress: (contact.shippingAddress || '').trim(),
-            tags: Array.isArray(contact.tags)
-              ? Array.from(new Set(contact.tags.map((t) => t.trim()).filter(Boolean)))
-              : [],
-            notes: (contact.notes || '').trim(),
-          }),
-          persist: (contact) => adapterRef.current!.saveClientContact(contact),
-          describe: (contact) => `Saved client contact: ${contact.fullName}.`,
-          failureLabel: (contact) => `save client contact ${contact.fullName}`,
-        },
-        draft
-      );
-      return saved ? saved.id : null;
-    },
-    [entityCrudPorts]
-  );
-
-  const deleteClientContact = useCallback(
-    async (id: string) =>
-      deleteEntityRecord(
-        entityCrudPorts,
-        {
-          entityType: 'clientContact',
-          readRows: (snap) => snap?.clientContacts,
-          remove: (contactId) => adapterRef.current!.deleteClientContact(contactId),
-          message: 'Client contact deleted.',
-          failureLabel: 'delete client contact',
-        },
-        id
-      ),
-    [entityCrudPorts]
-  );
-
-  const saveWaitlistEntry = useCallback(
-    async (
-      draft: Omit<WaitlistEntry, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
-    ): Promise<string | null> => {
-      const saved = await saveEntityRecord(
-        entityCrudPorts,
-        {
-          entityType: 'waitlistEntry',
-          readRows: (snap) => snap?.waitlistEntries,
-          build: (entry, base, snap): WaitlistEntry => {
-            const linkedClient = entry.clientId
-              ? (snap?.clientContacts ?? []).find((c) => c.id === entry.clientId)
-              : undefined;
-            const maxBudgetNum =
-              entry.maxBudgetCents !== undefined && Number.isFinite(Number(entry.maxBudgetCents))
-                ? Math.max(0, Math.round(Number(entry.maxBudgetCents)))
-                : undefined;
-            return {
-              ...entry,
-              ...base,
-              clientName: linkedClient?.fullName || (entry.clientName || '').trim() || 'Buyer',
-              priorityRank: Math.max(1, Math.round(Number(entry.priorityRank) || 1)),
-              status: normalizeWaitlistStatus(entry.status, 'Active'),
-              intent: normalizeWaitlistIntent(entry.intent, 'Show / Breeding'),
-              desiredBreed: (entry.desiredBreed || '').trim(),
-              desiredVariety: (entry.desiredVariety || '').trim(),
-              preferredSex:
-                entry.preferredSex === 'Male' || entry.preferredSex === 'Female'
-                  ? entry.preferredSex
-                  : 'Any',
-              preferredBreedingId: entry.preferredBreedingId || undefined,
-              requestedByDateIso: (entry.requestedByDateIso || '').trim(),
-              inquiryDateIso: (entry.inquiryDateIso || '').trim() || todayDateIso(),
-              followUpDateIso: (entry.followUpDateIso || '').trim(),
-              lastContactedDateIso: (entry.lastContactedDateIso || '').trim(),
-              maxBudgetCents: maxBudgetNum && maxBudgetNum > 0 ? maxBudgetNum : undefined,
-              notes: (entry.notes || '').trim(),
-            };
-          },
-          persist: (entry) => adapterRef.current!.saveWaitlistEntry(entry),
-          describe: (entry) =>
-            `Saved waitlist entry #${entry.priorityRank} for ${entry.clientName}.`,
-          failureLabel: (entry) => `save waitlist entry for ${entry.clientName}`,
-        },
-        draft
-      );
-      return saved ? saved.id : null;
-    },
-    [entityCrudPorts]
-  );
-
-  const deleteWaitlistEntry = useCallback(
-    async (id: string) =>
-      deleteEntityRecord(
-        entityCrudPorts,
-        {
-          entityType: 'waitlistEntry',
-          readRows: (snap) => snap?.waitlistEntries,
-          remove: (entryId) => adapterRef.current!.deleteWaitlistEntry(entryId),
-          message: 'Waitlist entry deleted.',
-          failureLabel: 'delete waitlist entry',
-        },
-        id
-      ),
-    [entityCrudPorts]
-  );
-
-  const saveAnimalReservation = useCallback(
-    async (
-      draft: Omit<AnimalReservation, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
-    ): Promise<string | null> => {
-      const isEdit = Boolean(draft.id);
-      const saved = await saveEntityRecord(
-        entityCrudPorts,
-        {
-          entityType: 'animalReservation',
-          readRows: (snap) => snap?.animalReservations,
-          build: async (reservation, base, snap, prev): Promise<AnimalReservation> => {
-            const linkedClient = reservation.clientId
-              ? (snap?.clientContacts ?? []).find((c) => c.id === reservation.clientId)
-              : undefined;
-            const speciesReservations = (snap?.animalReservations ?? []).filter((r) =>
-              isSameSpecies(r.species, reservation.species)
-            );
-            const { buildSuggestedAgreementNumber, evaluateReservationFinancials } =
-              await import('../domain/clientCrm');
-            const agreementNumber =
-              (reservation.agreementNumber || '').trim() ||
-              prev?.agreementNumber ||
-              buildSuggestedAgreementNumber(speciesReservations);
-            const status = normalizeReservationStatus(reservation.status, 'Pending Deposit');
-            const totalPriceCents = Math.max(
-              0,
-              Math.round(Number(reservation.totalPriceCents) || 0)
-            );
-            const depositRequiredCents = Math.max(
-              0,
-              Math.round(Number(reservation.depositRequiredCents) || 0)
-            );
-            const depositPaidCents = Math.max(
-              0,
-              Math.round(Number(reservation.depositPaidCents) || 0)
-            );
-            const fin = evaluateReservationFinancials({
-              status,
-              totalPriceCents,
-              depositRequiredCents,
-              depositPaidCents,
-            });
-            return {
-              ...reservation,
-              ...base,
-              agreementNumber,
-              clientName:
-                linkedClient?.fullName || (reservation.clientName || '').trim() || 'Buyer',
-              waitlistEntryId: reservation.waitlistEntryId || undefined,
-              animalId: reservation.animalId || undefined,
-              breedingId: reservation.breedingId || undefined,
-              pickOrder:
-                reservation.pickOrder !== undefined && Number(reservation.pickOrder) > 0
-                  ? Math.round(Number(reservation.pickOrder))
-                  : undefined,
-              itemLabel: (reservation.itemLabel || '').trim() || 'Reserved Animal / Pick',
-              status: isEdit ? status : fin.suggestedStatus,
-              reservedDateIso: (reservation.reservedDateIso || '').trim() || todayDateIso(),
-              holdExpiresDateIso: (reservation.holdExpiresDateIso || '').trim(),
-              totalPriceCents,
-              depositRequiredCents,
-              depositPaidCents,
-              depositDueDateIso: (reservation.depositDueDateIso || '').trim(),
-              depositPaidDateIso: (reservation.depositPaidDateIso || '').trim(),
-              pickupScheduledDateIso: (reservation.pickupScheduledDateIso || '').trim(),
-              completedDateIso: (reservation.completedDateIso || '').trim(),
-              balanceReminderDateIso: (reservation.balanceReminderDateIso || '').trim(),
-              paymentMethod: (reservation.paymentMethod || '').trim(),
-              ledgerEntryId: reservation.ledgerEntryId || undefined,
-              termsSummary: (reservation.termsSummary || '').trim(),
-              healthGuaranteeNotes: (reservation.healthGuaranteeNotes || '').trim(),
-              notes: (reservation.notes || '').trim(),
-            };
-          },
-          persist: (reservation) => adapterRef.current!.saveAnimalReservation(reservation),
-          describe: (reservation) =>
-            `Saved reservation ${reservation.agreementNumber} (${reservation.clientName}).`,
-          failureLabel: (reservation) => `save reservation ${reservation.agreementNumber}`,
-          cascade: async ({ row: reservation, snapshot: currentSnapshot, timestamp, ops }) => {
-            if (
-              !reservation.waitlistEntryId ||
-              reservation.status === 'Cancelled' ||
-              reservation.status === 'Inquiry Hold'
-            ) {
-              return;
-            }
-            const linkedWait = (currentSnapshot?.waitlistEntries ?? []).find(
-              (entry) => entry.id === reservation.waitlistEntryId
-            );
-            if (!linkedWait || (linkedWait.status !== 'Active' && linkedWait.status !== 'Matched')) {
-              return;
-            }
-            const nextWaitStatus: WaitlistEntry['status'] =
-              reservation.status === 'Picked Up / Completed' ? 'Fulfilled' : 'Deposited';
-            const waitRev = nextEntityRev(linkedWait.id, linkedWait._rev);
-            const updatedWait: WaitlistEntry = {
-              ...linkedWait,
-              status: nextWaitStatus,
-              _rev: waitRev,
-              updatedAt: timestamp,
-            };
-            await adapterRef.current!.saveWaitlistEntry(updatedWait);
-            ops.push(
-              ...diffEntityFieldsToOperations({
-                entityType: 'waitlistEntry',
-                previous: linkedWait,
-                next: updatedWait,
-                deviceId,
-                nextCounter: allocateNextLogicalCounter,
-                timestamp,
-                recordRev: waitRev,
-              })
-            );
-          },
-        },
-        draft
-      );
-      return saved ? saved.id : null;
-    },
-    [entityCrudPorts, deviceId, nextEntityRev]
-  );
-
-  const deleteAnimalReservation = useCallback(
-    async (id: string) => {
-      return enqueueStoreMutation(async () => {
-        const currentSnapshot = snapshotRef.current;
-        const target = (currentSnapshot?.animalReservations ?? []).find((x) => x.id === id);
-        const ts = getAdjustedNowIsoUtc();
-        try {
-          await adapterRef.current!.deleteAnimalReservation(id);
-          await recordOutboxOps([
-            createOutboxOperation({
-              entityType: 'animalReservation',
-              entityUuid: id,
-              deviceId,
-              logicalCounter: allocateNextLogicalCounter(),
-              fieldName: '__delete__',
-              newValue: true,
-              timestamp: ts,
-              recordRev: nextEntityRev(id, target?._rev),
-            }),
-          ]);
-          await reloadFromAdapter();
-          notify('Reservation deleted.');
-        } catch (err) {
-          reportPersistenceFailure('delete reservation', err);
-        }
-      });
-    },
-    [
-      enqueueStoreMutation,
-      deviceId,
-      nextEntityRev,
-      recordOutboxOps,
-      reloadFromAdapter,
-      notify,
-      reportPersistenceFailure,
-    ]
-  );
-
-  const saveWoolHarvest = useCallback(
-    async (
-      draft: Omit<WoolHarvest, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
-    ): Promise<string | null> => {
-      const saved = await saveEntityRecord(
-        entityCrudPorts,
-        {
-          entityType: 'woolHarvest',
-          readRows: (snap) => snap?.woolHarvests,
-          build: (harvest, base) =>
-            normalizeWoolHarvest(
-              {
-                ...harvest,
-                ...base,
-              },
-              harvest.species || activeSpeciesNameRef.current || 'Rabbit'
-            ),
-          persist: (harvest) => adapterRef.current!.saveWoolHarvest(harvest),
-          describe: (harvest) =>
-            `Saved wool harvest (${
-              harvest.primeWeightGrams + harvest.gradeWeightGrams
-            } g on ${harvest.harvestDateIso}).`,
-          failureLabel: () => 'save wool harvest',
-        },
-        draft
-      );
-      return saved ? saved.id : null;
-    },
-    [entityCrudPorts]
-  );
-
-  const deleteWoolHarvest = useCallback(
-    async (id: string) =>
-      deleteEntityRecord(
-        entityCrudPorts,
-        {
-          entityType: 'woolHarvest',
-          readRows: (snap) => snap?.woolHarvests,
-          remove: (harvestId) => adapterRef.current!.deleteWoolHarvest(harvestId),
-          message: 'Wool harvest record deleted.',
-          failureLabel: 'delete wool harvest',
-        },
-        id
-      ),
-    [entityCrudPorts]
-  );
-
-  const saveMileageLog = useCallback(
-    async (
-      draft: Omit<MileageLog, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
-    ): Promise<string | null> => {
-      const saved = await saveEntityRecord(
-        entityCrudPorts,
-        {
-          entityType: 'mileageLog',
-          readRows: (snap) => snap?.mileageLogs,
-          build: (trip, base) =>
-            normalizeMileageLog({
-              ...trip,
-              ...base,
-              species: trip.species || activeSpeciesNameRef.current || 'Rabbit',
-            }),
-          persist: (trip) => adapterRef.current!.saveMileageLog(trip),
-          describe: (trip) => `Saved mileage trip (${trip.miles.toFixed(1)} mi on ${trip.dateIso}).`,
-          failureLabel: () => 'save mileage trip',
-        },
-        draft
-      );
-      return saved ? saved.id : null;
-    },
-    [entityCrudPorts]
-  );
-
-  const deleteMileageLog = useCallback(
-    async (id: string) =>
-      deleteEntityRecord(
-        entityCrudPorts,
-        {
-          entityType: 'mileageLog',
-          readRows: (snap) => snap?.mileageLogs,
-          remove: (tripId) => adapterRef.current!.deleteMileageLog(tripId),
-          message: 'Mileage trip deleted.',
-          failureLabel: 'delete mileage trip',
-        },
-        id
-      ),
-    [entityCrudPorts]
-  );
-
-  const saveJournalEntry = useCallback(
-    async (
-      draft: Omit<JournalEntry, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
-    ): Promise<string | null> => {
-      const saved = await saveEntityRecord(
-        entityCrudPorts,
-        {
-          entityType: 'journalEntry',
-          readRows: (snap) => snap?.journalEntries,
-          build: (entry, base) =>
-            normalizeJournalEntry({
-              ...entry,
-              ...base,
-              species: entry.species || activeSpeciesNameRef.current || 'Rabbit',
-            }),
-          persist: (entry) => adapterRef.current!.saveJournalEntry(entry),
-          describe: (entry) => `Saved journal entry "${entry.title}".`,
-          failureLabel: () => 'save journal entry',
-        },
-        draft
-      );
-      return saved ? saved.id : null;
-    },
-    [entityCrudPorts]
-  );
-
-  const deleteJournalEntry = useCallback(
-    async (id: string) =>
-      deleteEntityRecord(
-        entityCrudPorts,
-        {
-          entityType: 'journalEntry',
-          readRows: (snap) => snap?.journalEntries,
-          remove: (entryId) => adapterRef.current!.deleteJournalEntry(entryId),
-          message: 'Journal entry deleted.',
-          failureLabel: 'delete journal entry',
-        },
-        id
-      ),
-    [entityCrudPorts]
-  );
-
-  const saveJudgeClub = useCallback(
-    async (
-      draft: Omit<JudgeClubContact, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
-    ): Promise<string | null> => {
-      const saved = await saveEntityRecord(
-        entityCrudPorts,
-        {
-          entityType: 'judgeClub',
-          readRows: (snap) => snap?.judgeClubs,
-          build: (club, base) =>
-            normalizeJudgeClubContact({
-              ...club,
-              ...base,
-              species: club.species || activeSpeciesNameRef.current || 'Rabbit',
-            }),
-          persist: (club) => adapterRef.current!.saveJudgeClub(club),
-          describe: (club) => `Saved club contact "${club.clubName}".`,
-          failureLabel: () => 'save club contact',
-        },
-        draft
-      );
-      return saved ? saved.id : null;
-    },
-    [entityCrudPorts]
-  );
-
-  const deleteJudgeClub = useCallback(
-    async (id: string) =>
-      deleteEntityRecord(
-        entityCrudPorts,
-        {
-          entityType: 'judgeClub',
-          readRows: (snap) => snap?.judgeClubs,
-          remove: (clubId) => adapterRef.current!.deleteJudgeClub(clubId),
-          message: 'Club contact deleted.',
-          failureLabel: 'delete club contact',
-        },
-        id
-      ),
-    [entityCrudPorts]
-  );
-
-  const saveJudgeAssignment = useCallback(
-    async (
-      draft: Omit<JudgeAssignment, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
-    ): Promise<string | null> => {
-      const saved = await saveEntityRecord(
-        entityCrudPorts,
-        {
-          entityType: 'judgeAssignment',
-          readRows: (snap) => snap?.judgeAssignments,
-          build: (assignment, base) =>
-            normalizeJudgeAssignment({
-              ...assignment,
-              ...base,
-              species: assignment.species || activeSpeciesNameRef.current || 'Rabbit',
-            }),
-          persist: (assignment) => adapterRef.current!.saveJudgeAssignment(assignment),
-          describe: (assignment) => `Saved show assignment "${assignment.showName}".`,
-          failureLabel: () => 'save show assignment',
-        },
-        draft
-      );
-      return saved ? saved.id : null;
-    },
-    [entityCrudPorts]
-  );
-
-  const deleteJudgeAssignment = useCallback(
-    async (id: string) =>
-      deleteEntityRecord(
-        entityCrudPorts,
-        {
-          entityType: 'judgeAssignment',
-          readRows: (snap) => snap?.judgeAssignments,
-          remove: (assignmentId) => adapterRef.current!.deleteJudgeAssignment(assignmentId),
-          message: 'Show assignment deleted.',
-          failureLabel: 'delete show assignment',
-        },
-        id
-      ),
-    [entityCrudPorts]
-  );
-
-  const saveJudgeExpense = useCallback(
-    async (
-      draft: Omit<JudgeExpense, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
-    ): Promise<string | null> => {
-      const saved = await saveEntityRecord(
-        entityCrudPorts,
-        {
-          entityType: 'judgeExpense',
-          readRows: (snap) => snap?.judgeExpenses,
-          build: (expense, base) =>
-            normalizeJudgeExpense({
-              ...expense,
-              ...base,
-              species: expense.species || activeSpeciesNameRef.current || 'Rabbit',
-            }),
-          persist: (expense) => adapterRef.current!.saveJudgeExpense(expense),
-          describe: (expense) => `Saved judging expense "${expense.description}".`,
-          failureLabel: () => 'save judging expense',
-        },
-        draft
-      );
-      return saved ? saved.id : null;
-    },
-    [entityCrudPorts]
-  );
-
-  const deleteJudgeExpense = useCallback(
-    async (id: string) =>
-      deleteEntityRecord(
-        entityCrudPorts,
-        {
-          entityType: 'judgeExpense',
-          readRows: (snap) => snap?.judgeExpenses,
-          remove: (expenseId) => adapterRef.current!.deleteJudgeExpense(expenseId),
-          message: 'Judging expense deleted.',
-          failureLabel: 'delete judging expense',
-        },
-        id
-      ),
-    [entityCrudPorts]
-  );
-
-  const { completeReservationSale } = useReservationSale({
-    enqueueStoreMutation,
-    snapshotRef,
-    fallbackSnapshot: snapshot,
-    getAdapter: () => adapterRef.current!,
-    deviceId,
-    nextEntityRev,
-    allocateNextLogicalCounter,
-    nowIsoUtc: getAdjustedNowIsoUtc,
-    recordOutboxOps,
-    reloadFromAdapter,
-    notify,
-    reportPersistenceFailure,
+  const {
+    saveLedgerEntry,
+    deleteLedgerEntry,
+    saveProcessingLog,
+    deleteProcessingLog,
+    saveYouthProjectBook,
+    deleteYouthProjectBook,
+    saveClientContact,
+    deleteClientContact,
+    saveWaitlistEntry,
+    deleteWaitlistEntry,
+    saveAnimalReservation,
+    deleteAnimalReservation,
+    saveWoolHarvest,
+    deleteWoolHarvest,
+    saveMileageLog,
+    deleteMileageLog,
+    saveJournalEntry,
+    deleteJournalEntry,
+    saveJudgeClub,
+    deleteJudgeClub,
+    saveJudgeAssignment,
+    deleteJudgeAssignment,
+    saveJudgeExpense,
+    deleteJudgeExpense,
+    createCrmReminderTask,
+    importJsonBackup,
+    importBackupArchiveBytes,
+    completeReservationSale,
+  } = useCollectionActions({
+    ...sliceCorePorts,
+    entityCrudPorts,
+    adapterRef,
+    snapshot,
+    photoCacheRef,
+    saveSafetyRollingBackup,
+    activeSpeciesNameRef,
+    clearLocalSyncAndBackupReminderState,
+    setWipedRecoveryContext,
+    setImportConflictAlert,
   });
 
-  // =============================================================================================
-  // CRM reminders and species seeding
-  // =============================================================================================
-
-  const createCrmReminderTask = useCallback(
-    async (speciesName: string, reminder: CrmFollowUpReminder): Promise<boolean> => {
-      return enqueueStoreMutation(async () => {
-        const currentSnapshot = snapshotRef.current;
-        const ts = getAdjustedNowIsoUtc();
-        const taskId = generateUuid();
-        const taskRev = nextEntityRev(taskId);
-        const linkedAnimal = reminder.linkedAnimalId
-          ? currentSnapshot?.animals.find((a) => a.id === reminder.linkedAnimalId)
-          : undefined;
-        const task: WorkspaceTask = {
-          id: taskId,
-          species: speciesName,
-          title: reminder.suggestedTaskTitle,
-          category: reminder.suggestedTaskCategory,
-          priority: reminder.suggestedTaskPriority,
-          dueDateIso: reminder.targetDateIso || todayDateIso(),
-          completed: false,
-          linkedBreedingId: reminder.linkedBreedingId || '',
-          linkedAnimalId: reminder.linkedAnimalId || '',
-          linkedAnimalName: linkedAnimal?.name || reminder.clientName || '',
-          _rev: taskRev,
-          createdAt: ts,
-          updatedAt: ts,
-        };
-        try {
-          await adapterRef.current!.saveTask(task);
-          await recordOutboxOps(
-            diffEntityFieldsToOperations({
-              entityType: 'task',
-              previous: undefined,
-              next: task,
-              deviceId,
-              nextCounter: allocateNextLogicalCounter,
-              timestamp: ts,
-              recordRev: taskRev,
-            })
-          );
-          await reloadFromAdapter();
-          notify(`Added Master Task: ${task.title}`);
-          return true;
-        } catch (err) {
-          reportPersistenceFailure(`create CRM task ${task.title}`, err);
-          return false;
-        }
-      });
-    },
-    [
-      deviceId,
-      nextEntityRev,
-      enqueueStoreMutation,
-      recordOutboxOps,
-      reloadFromAdapter,
-      notify,
-      reportPersistenceFailure,
-    ]
-  );
-
-  const seedSpeciesSampleData = useCallback(
-    async (speciesName: string) => {
-      return enqueueStoreMutation(async () => {
-        const currentSnapshot = snapshotRef.current;
-        if (!currentSnapshot) return;
-        const existingProfile = currentSnapshot.speciesProfiles.find((sp) =>
-          isSameSpecies(sp.name, speciesName)
-        );
-        const { buildSampleDataForSpecies } = await import('../domain/sampleData');
-        const bundle = buildSampleDataForSpecies(speciesName, existingProfile);
-        if (!bundle) {
-          notify(`No predefined testing dataset found for ${speciesName}.`);
-          return;
-        }
-        try {
-          const spKey = speciesName.trim().toLowerCase();
-          const seedTaskIds = new Set(bundle.tasks.map((t) => t.id));
-          const nextIgnored = (currentSnapshot.settings.ignoredTaskIds || []).filter(
-            (id) => !seedTaskIds.has(id)
-          );
-          const nextDismissed = { ...(currentSnapshot.settings.dismissedTaskGroupKeys || {}) };
-          delete nextDismissed[spKey];
-          const refreshedSettings: WorkspaceSettings = {
-            ...currentSnapshot.settings,
-            ignoredTaskIds: nextIgnored,
-            dismissedTaskGroupKeys: nextDismissed,
-            updatedAt: getAdjustedNowIsoUtc(),
-          };
-          const { mergeWorkspaceSnapshots } = await import('../domain/syncAndExports');
-          const report = mergeWorkspaceSnapshots(
-            { ...currentSnapshot, settings: refreshedSettings },
-            {
-              settings: refreshedSettings,
-              speciesProfiles: [bundle.speciesProfile],
-              animals: bundle.animals,
-              animalPhotos: [],
-              cages: bundle.cages,
-              breedings: bundle.breedings,
-              tasks: bundle.tasks,
-              careLogs: bundle.careLogs,
-              shows: bundle.shows,
-              feedBatches: [],
-              feedAllocations: [],
-              ledgerEntries: [],
-              processingLogs: [],
-              youthProjectBooks: [],
-              clientContacts: [],
-              waitlistEntries: [],
-              animalReservations: [],
-              woolHarvests: [],
-              mileageLogs: [],
-              journalEntries: [],
-              judgeClubs: [],
-              judgeAssignments: [],
-              judgeExpenses: [],
-            }
-          );
-          await adapterRef.current!.replaceSnapshot(report.snapshot);
-          await reloadFromAdapter();
-          notify(`Loaded 6-generation testing dataset for ${speciesName}.`);
-        } catch (err) {
-          reportPersistenceFailure(`load ${speciesName} testing dataset`, err);
-        }
-      });
-    },
-    [enqueueStoreMutation, reloadFromAdapter, notify, reportPersistenceFailure]
-  );
-
-  const seedAllPredefinedSpecies = useCallback(async () => {
-    return enqueueStoreMutation(async () => {
-      const currentSnapshot = snapshotRef.current;
-      try {
-        const cleanedSettings: Partial<WorkspaceSettings> | undefined = currentSnapshot?.settings
-          ? {
-              ...currentSnapshot.settings,
-              ignoredTaskIds: (currentSnapshot.settings.ignoredTaskIds || []).filter(
-                (id) => !isSampleTestingId(id)
-              ),
-              dismissedTaskGroupKeys: {},
-            }
-          : undefined;
-        const { buildFullPredefinedSampleSnapshot } = await import('../domain/sampleData');
-        const full = buildFullPredefinedSampleSnapshot(cleanedSettings);
-        const memoBySpeciesKey = new Map(
-          (currentSnapshot?.speciesProfiles || []).map((sp) => [
-            sp.name.trim().toLowerCase(),
-            {
-              memoText: sanitizeSpeciesMemo(sp.memoText ?? ''),
-              memoUpdatedAt: sp.memoUpdatedAt || '',
-            },
-          ])
-        );
-        full.speciesProfiles = full.speciesProfiles.map((sp) => {
-          const prevMemo = memoBySpeciesKey.get(sp.name.trim().toLowerCase());
-          return prevMemo && prevMemo.memoText
-            ? { ...sp, memoText: prevMemo.memoText, memoUpdatedAt: prevMemo.memoUpdatedAt }
-            : sp;
-        });
-        await adapterRef.current!.replaceSnapshot(full);
-        await reloadFromAdapter();
-        notify(
-          `Loaded 6-generation testing herds across all ${PREDEFINED_SPECIES_PRESETS.length} predefined species.`
-        );
-      } catch (err) {
-        reportPersistenceFailure('load predefined testing herds', err);
-      }
-    });
-  }, [enqueueStoreMutation, reloadFromAdapter, notify, reportPersistenceFailure]);
-
-  const deleteSpeciesTestingData = useCallback(
-    async (speciesName: string) => {
-      return enqueueStoreMutation(async () => {
-        const currentSnapshot = snapshotRef.current;
-        if (!currentSnapshot) return;
-        const { purgeSpeciesTestingDataPure } = await import('../domain/sampleData');
-        const { nextSnapshot, removedAnimals, removedTotalRecords, removedAnimalIds } =
-          purgeSpeciesTestingDataPure(currentSnapshot, speciesName);
-        if (removedTotalRecords === 0) {
-          notify(`No testing records found in ${speciesName}.`);
-          return;
-        }
-        try {
-          await saveSafetyRollingBackup(currentSnapshot);
-          await adapterRef.current!.replaceSnapshot(nextSnapshot);
-          const keptPhotoIds = new Set((nextSnapshot.animalPhotos ?? []).map((p) => p.id));
-          for (const photo of currentSnapshot.animalPhotos ?? []) {
-            if (!keptPhotoIds.has(photo.id)) {
-              forgetPhoto(photoCacheRef, photo.id);
-            }
-          }
-          if (selectedAnimalId && removedAnimalIds.has(selectedAnimalId)) {
-            setSelectedAnimalId(null);
-          }
-          if (pedigreeAnimalId && removedAnimalIds.has(pedigreeAnimalId)) {
-            setPedigreeAnimalId(null);
-          }
-          await reloadFromAdapter();
-          notify(
-            `Deleted ${speciesName} testing data (${removedAnimals} sample animals, ${removedTotalRecords} total testing records).`
-          );
-        } catch (err) {
-          reportPersistenceFailure(`delete ${speciesName} testing data`, err);
-        }
-      });
-    },
-    [enqueueStoreMutation, selectedAnimalId, pedigreeAnimalId, saveSafetyRollingBackup, reloadFromAdapter, notify, reportPersistenceFailure]
-  );
-
-  const deleteSpeciesNonTestingData = useCallback(
-    async (speciesName: string) => {
-      return enqueueStoreMutation(async () => {
-        const currentSnapshot = snapshotRef.current;
-        if (!currentSnapshot) return;
-        const { purgeSpeciesNonTestingDataPure } = await import('../domain/sampleData');
-        const { nextSnapshot, removedAnimals, removedTotalRecords, removedAnimalIds } =
-          purgeSpeciesNonTestingDataPure(currentSnapshot, speciesName);
-        if (removedTotalRecords === 0) {
-          notify(`No non-testing records found in ${speciesName}.`);
-          return;
-        }
-        try {
-          await saveSafetyRollingBackup(currentSnapshot);
-          await adapterRef.current!.replaceSnapshot(nextSnapshot);
-          const keptPhotoIds = new Set((nextSnapshot.animalPhotos ?? []).map((p) => p.id));
-          for (const photo of currentSnapshot.animalPhotos ?? []) {
-            if (!keptPhotoIds.has(photo.id)) {
-              forgetPhoto(photoCacheRef, photo.id);
-            }
-          }
-          if (selectedAnimalId && removedAnimalIds.has(selectedAnimalId)) {
-            setSelectedAnimalId(null);
-          }
-          if (pedigreeAnimalId && removedAnimalIds.has(pedigreeAnimalId)) {
-            setPedigreeAnimalId(null);
-          }
-          await reloadFromAdapter();
-          notify(
-            `Removed ${speciesName} non-testing data (${removedAnimals} animals, ${removedTotalRecords} total records).`
-          );
-        } catch (err) {
-          reportPersistenceFailure(`remove ${speciesName} non-testing data`, err);
-        }
-      });
-    },
-    [enqueueStoreMutation, selectedAnimalId, pedigreeAnimalId, saveSafetyRollingBackup, reloadFromAdapter, notify, reportPersistenceFailure]
-  );
-
-  const deleteAllSpeciesRecords = useCallback(
-    async (speciesName: string) => {
-      return enqueueStoreMutation(async () => {
-        const currentSnapshot = snapshotRef.current;
-        if (!currentSnapshot) return;
-        const { purgeAllSpeciesRecordsPure } = await import('../domain/sampleData');
-        const { nextSnapshot, removedAnimals, removedTotalRecords, removedAnimalIds } =
-          purgeAllSpeciesRecordsPure(currentSnapshot, speciesName);
-        if (removedTotalRecords === 0) {
-          notify(`${speciesName} already has zero records.`);
-          return;
-        }
-        try {
-          await saveSafetyRollingBackup(currentSnapshot);
-          await adapterRef.current!.replaceSnapshot(nextSnapshot);
-          const keptPhotoIds = new Set((nextSnapshot.animalPhotos ?? []).map((p) => p.id));
-          for (const photo of currentSnapshot.animalPhotos ?? []) {
-            if (!keptPhotoIds.has(photo.id)) {
-              forgetPhoto(photoCacheRef, photo.id);
-            }
-          }
-          if (selectedAnimalId && removedAnimalIds.has(selectedAnimalId)) {
-            setSelectedAnimalId(null);
-          }
-          if (pedigreeAnimalId && removedAnimalIds.has(pedigreeAnimalId)) {
-            setPedigreeAnimalId(null);
-          }
-          await reloadFromAdapter();
-          notify(
-            `Deleted all ${speciesName} records (${removedAnimals} animals, ${removedTotalRecords} total records) while keeping ${speciesName} configured.`
-          );
-        } catch (err) {
-          reportPersistenceFailure(`delete all ${speciesName} records`, err);
-        }
-      });
-    },
-    [enqueueStoreMutation, selectedAnimalId, pedigreeAnimalId, saveSafetyRollingBackup, reloadFromAdapter, notify, reportPersistenceFailure]
-  );
-
-  const clearAllRecordsKeepSpecies = useCallback(async () => {
-    return enqueueStoreMutation(async () => {
-      const currentSnapshot = snapshotRef.current;
-      if (!currentSnapshot) return;
-      try {
-        await saveSafetyRollingBackup(currentSnapshot);
-        const empty: WorkspaceSnapshot = {
-          settings: {
-            ...currentSnapshot.settings,
-            lastBackupMeta: undefined,
-            backupReminderSnoozedUntilMs: undefined,
-            updatedAt: getAdjustedNowIsoUtc(),
-          },
-          speciesProfiles: currentSnapshot.speciesProfiles,
-          animals: [],
-          animalPhotos: [],
-          cages: [],
-          breedings: [],
-          tasks: [],
-          careLogs: [],
-          shows: [],
-          feedBatches: [],
-          feedAllocations: [],
-          ledgerEntries: [],
-          processingLogs: [],
-          youthProjectBooks: [],
-          clientContacts: [],
-          waitlistEntries: [],
-          animalReservations: [],
-          woolHarvests: [],
-          mileageLogs: [],
-          journalEntries: [],
-          judgeClubs: [],
-          judgeAssignments: [],
-          judgeExpenses: [],
-        };
-        await adapterRef.current!.replaceSnapshot(empty);
-        clearPhotoCache(photoCacheRef);
-        await clearLocalSyncAndBackupReminderState();
-        setSelectedAnimalId(null);
-        setPedigreeAnimalId(null);
-        await reloadFromAdapter();
-        notify('Deleted all animal, photo, breeding, and chore data across all species.');
-      } catch (err) {
-        reportPersistenceFailure('clear all animal data', err);
-      }
-    });
-  }, [
-    enqueueStoreMutation,
-    saveSafetyRollingBackup,
-    clearLocalSyncAndBackupReminderState,
-    reloadFromAdapter,
-    notify,
-    reportPersistenceFailure,
-  ]);
-
-  // =============================================================================================
-  // Factory reset and backup import
-  // =============================================================================================
-
-  const restoreFactoryDefaults = useCallback(async () => {
-    return enqueueStoreMutation(async () => {
-      const currentSnapshot = snapshotRef.current;
-      try {
-        if (currentSnapshot) {
-          await saveSafetyRollingBackup(currentSnapshot);
-        }
-        const { buildFullPredefinedSampleSnapshot } = await import('../domain/sampleData');
-        const factorySnapshot = buildFullPredefinedSampleSnapshot();
-        await adapterRef.current!.replaceSnapshot(factorySnapshot);
-        clearPhotoCache(photoCacheRef);
-        await clearLocalSyncAndBackupReminderState();
-        setSelectedAnimalId(null);
-        setPedigreeAnimalId(null);
-        setPedigreeGenerations(factorySnapshot.settings.defaultGenerations);
-        setActiveSpeciesName(factorySnapshot.settings.defaultSpecies || 'Rabbit');
-        setRoute('home');
-        await reloadFromAdapter();
-        notify('Restored app to factory settings, theme palette, and 9 starter species herds.');
-      } catch (err) {
-        reportPersistenceFailure('restore factory defaults', err);
-      }
-    });
-  }, [
-    enqueueStoreMutation,
-    saveSafetyRollingBackup,
-    clearLocalSyncAndBackupReminderState,
-    reloadFromAdapter,
-    notify,
-    reportPersistenceFailure,
-  ]);
-
-  const backupImportPorts = useMemo<BackupImportPorts>(
-    () => ({
-      snapshotRef,
-      saveSafetyRollingBackup,
-      clearPhotoCache: () => clearPhotoCache(photoCacheRef),
-      replaceSnapshot: (next) => adapterRef.current!.replaceSnapshot(next),
-      clearLocalSyncAndBackupReminderState,
-      clearWipedRecoveryContext: () => setWipedRecoveryContext(null),
-      reloadFromAdapter,
-      setImportConflictAlert,
-      logDiagnosticEvent,
-    }),
-    [saveSafetyRollingBackup, clearLocalSyncAndBackupReminderState, reloadFromAdapter]
-  );
-
-  const importJsonBackup = useCallback(
-    async (jsonText: string, mode: 'merge' | 'replace') => {
-      return enqueueStoreMutation(async () => {
-        const currentSnapshot = snapshotRef.current;
-        if (!currentSnapshot) return;
-        try {
-          invalidateSpeciesSelectorCache();
-          const { parseWorkspaceBackupJson } = await import('../domain/syncAndExports');
-          const incoming = parseWorkspaceBackupJson(jsonText, currentSnapshot.settings);
-          const installed = await installImportedSnapshot(backupImportPorts, {
-            mode,
-            incoming,
-            safetyNote: 'Pre-JSON-replace safety snapshot',
-          });
-          if (!installed) return;
-          const alertSuffix = installed.alertMessage ? ` ${installed.alertMessage}` : '';
-          if (mode === 'replace') {
-            notify(
-              `Restored ${incoming.animals.length} animals & ${incoming.animalPhotos.length} photos from JSON backup.${alertSuffix}`
-            );
-          } else {
-            notify(
-              `UUID/Timestamp sync complete: +${installed.merged?.animalsAdded ?? 0} added, ${
-                installed.merged?.animalsUpdated ?? 0
-              } updated, ${installed.merged?.photosMerged ?? 0} photos merged.${alertSuffix}`
-            );
-          }
-        } catch (err) {
-          reportPersistenceFailure('import JSON backup', err);
-          throw err;
-        }
-      });
-    },
-    [enqueueStoreMutation, backupImportPorts, notify, reportPersistenceFailure]
-  );
-
-  const importBackupArchiveBytes = useCallback(
-    async (bytes: Uint8Array, fileName: string, mode: 'merge' | 'replace') => {
-      return enqueueStoreMutation(async () => {
-        const currentSnapshot = snapshotRef.current;
-        if (!currentSnapshot) return;
-        try {
-          invalidateSpeciesSelectorCache();
-          const { parseBackupArchiveOffThread } = await import('../storage/offThreadWorkerClient');
-          const parsed = await parseBackupArchiveOffThread(
-            bytes,
-            fileName,
-            currentSnapshot.settings
-          );
-
-          if (parsed.kind === 'photos_only') {
-            if (mode === 'replace') {
-              throw new Error(
-                'This ZIP contains only animal photos (photos/manifest.json without herd tables). Use "Merge (.JSON / .ZIP)" to restore photos without wiping your records.'
-              );
-            }
-            const { mergePhotosOnlyIntoSnapshot } = await import('../domain/backupArchive');
-            const photoMerge = mergePhotosOnlyIntoSnapshot(
-              currentSnapshot,
-              parsed.photos,
-              parsed.manifestEntries
-            );
-            await adapterRef.current!.replaceSnapshot(photoMerge.nextSnapshot);
-            await reloadFromAdapter();
-            const skippedMsg =
-              photoMerge.unmatchedSkipped > 0
-                ? ` (${photoMerge.unmatchedSkipped} unmatched skipped)`
-                : '';
-            logDiagnosticEvent({
-              level: 'info',
-              category: 'storage',
-              message: `Merged photos-only archive "${fileName}" (+${photoMerge.photosAdded} added, ${photoMerge.photosUpdated} updated)`,
-            });
-            notify(
-              `Photos archive merged: +${photoMerge.photosAdded} added, ${photoMerge.photosUpdated} updated${skippedMsg}.`
-            );
-            return;
-          }
-
-          const installed = await installImportedSnapshot(backupImportPorts, {
-            mode,
-            incoming: parsed.snapshot,
-            safetyNote: 'Pre-archive-replace safety snapshot',
-          });
-          if (!installed) return;
-          const alertSuffix = installed.alertMessage ? ` ${installed.alertMessage}` : '';
-
-          if (mode === 'replace') {
-            logDiagnosticEvent({
-              level: 'info',
-              category: 'storage',
-              message: `Restored full archive "${fileName}" (${parsed.snapshot.animals.length} animals, ${parsed.photosReconstructed} photos)`,
-            });
-            notify(
-              `Restored ${parsed.snapshot.animals.length} animals & ${parsed.photosReconstructed} photos from ${parsed.sourceFormat.toUpperCase()} backup.${alertSuffix}`
-            );
-          } else {
-            logDiagnosticEvent({
-              level: 'info',
-              category: 'storage',
-              message: `Merged archive "${fileName}" (+${
-                installed.merged?.animalsAdded ?? 0
-              } added, ${installed.merged?.photosMerged ?? 0} photos merged)`,
-            });
-            notify(
-              `Merge complete: +${installed.merged?.animalsAdded ?? 0} added, ${
-                installed.merged?.animalsUpdated ?? 0
-              } updated, ${installed.merged?.photosMerged ?? 0} photos merged.${alertSuffix}`
-            );
-          }
-
-        } catch (err) {
-          logDiagnosticEvent({
-            level: 'error',
-            category: isMemoryLikeError(err) ? 'memory' : 'storage',
-            message: `Archive import failed for "${fileName}" (${bytes.byteLength} bytes, mode=${mode})`,
-            error: err,
-          });
-          throw err;
-        }
-      });
-    },
-    [enqueueStoreMutation, backupImportPorts, notify]
-  );
-
-  const importDeltaOperations = useCallback(
-    async (incomingOps: SyncOperation[]) => {
-      return enqueueStoreMutation(async () => {
-        const currentSnapshot = snapshotRef.current ?? snapshot;
-        if (!currentSnapshot) return;
-        try {
-          invalidateSpeciesSelectorCache();
-          const baseOps = syncOperationsHydratedRef.current
-            ? syncOperationsRef.current
-            : await loadSyncOperationsFromIdbAndIndex();
-          const result = mergeDeltaOperations(
-            currentSnapshot,
-            baseOps,
-            incomingOps,
-            deviceId
-          );
-          if (result.appliedOpCount === 0) {
-            notify('Delta sync checked — no new remote operations needed applying.');
-            return;
-          }
-          await adapterRef.current!.replaceSnapshot(result.nextSnapshot);
-          await replaceSyncOperationsWithRetention(result.mergedOperations);
-          rebuildMaxRevIndex(result.mergedOperations);
-          if (syncOperationsHydratedRef.current) {
-            syncOperationsRef.current = result.mergedOperations;
-            setSyncOperations(result.mergedOperations);
-          }
-          if (result.newConflicts.length > 0) {
-            await appendSyncConflictsToIdb(result.newConflicts);
-            setSyncConflicts((prev) => [...result.newConflicts, ...prev]);
-          }
-          await reloadFromAdapter();
-          notify(
-            result.newConflicts.length > 0
-              ? `Merged ${result.appliedOpCount} field operation(s); ${result.newConflicts.length} field collision(s) logged for review.`
-              : `Merged ${result.appliedOpCount} field operation(s) cleanly with zero collisions.`
-          );
-        } catch (err) {
-          reportPersistenceFailure('apply delta sync operations', err);
-          throw err;
-        }
-      });
-    },
-    [
-      snapshot,
-      deviceId,
-      enqueueStoreMutation,
-      loadSyncOperationsFromIdbAndIndex,
-      rebuildMaxRevIndex,
-      reloadFromAdapter,
-      notify,
-      reportPersistenceFailure,
-    ]
-  );
 
   // =============================================================================================
   // Sync: P2P reconcile, cloud folder sync and manual sync
   // =============================================================================================
 
-  const reconcileP2pOutboxOps = useCallback(
-    async (
-      incomingOps: SyncOperation[],
-      peerDeviceId?: string
-    ): Promise<P2pReconciliationSummary> => {
-      return enqueueStoreMutation(async () => {
-        const currentSnapshot = snapshotRef.current ?? snapshot;
-        const { summarizeTaskReconciliation } = await import('../domain/p2pSyncProtocol');
-        if (!currentSnapshot) {
-          return summarizeTaskReconciliation({
-            peerDeviceId: peerDeviceId || 'peer',
-            receivedOps: incomingOps,
-            appliedOpCount: 0,
-            newConflicts: [],
-            reconciledAtIso: getAdjustedNowIsoUtc(),
-          });
-        }
-        try {
-          const baseOps = syncOperationsHydratedRef.current
-            ? syncOperationsRef.current
-            : await loadSyncOperationsFromIdbAndIndex();
-          const result = mergeDeltaOperations(
-            currentSnapshot,
-            baseOps,
-            incomingOps,
-            deviceId
-          );
-          if (result.appliedOpCount > 0 || result.newConflicts.length > 0) {
-            if (result.appliedOpCount > 0) {
-              await adapterRef.current!.replaceSnapshot(result.nextSnapshot);
-            }
-            await replaceSyncOperationsWithRetention(result.mergedOperations);
-            rebuildMaxRevIndex(result.mergedOperations);
-            if (syncOperationsHydratedRef.current) {
-              syncOperationsRef.current = result.mergedOperations;
-              setSyncOperations(result.mergedOperations);
-            }
-            if (result.newConflicts.length > 0) {
-              await appendSyncConflictsToIdb(result.newConflicts);
-              setSyncConflicts((prev) => [...result.newConflicts, ...prev]);
-            }
-            if (result.appliedOpCount > 0) {
-              await reloadFromAdapter();
-            }
-            notify(
-              result.newConflicts.length > 0
-                ? `LAN P2P merged ${result.appliedOpCount} op(s); ${result.newConflicts.length} conflict(s) logged.`
-                : `LAN P2P merged ${result.appliedOpCount} op(s) cleanly.`
-            );
-          }
-          return summarizeTaskReconciliation({
-            peerDeviceId: peerDeviceId || 'peer',
-            receivedOps: incomingOps,
-            appliedOpCount: result.appliedOpCount,
-            newConflicts: result.newConflicts,
-            reconciledAtIso: getAdjustedNowIsoUtc(),
-          });
-        } catch (err) {
-          reportPersistenceFailure('reconcile LAN P2P outbox', err);
-          throw err;
-        }
-      });
-    },
-    [
-      snapshot,
-      deviceId,
-      enqueueStoreMutation,
-      loadSyncOperationsFromIdbAndIndex,
-      rebuildMaxRevIndex,
-      reloadFromAdapter,
-      notify,
-      reportPersistenceFailure,
-    ]
-  );
 
   const { resolveSyncConflict } = useSyncConflictResolution({
     ...sliceCorePorts,
@@ -4822,85 +2345,9 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     nowIsoUtc: getAdjustedNowIsoUtc,
   });
 
-  const buildLocalDeltaJsonPayload = useCallback(() => {
-    return {
-      filename: `delta_${deviceId}.json`,
-      content: JSON.stringify(buildDeltaFilePayload(deviceId, syncOperations), null, 2),
-    };
-  }, [deviceId, syncOperations]);
 
-  const executeCloudAppFolderSync = useCallback(
-    async (trigger: 'auto_background' | 'manual'): Promise<RunCloudAppFolderSyncResult> => {
-      if (trigger === 'manual') {
-        setCloudSyncBusy(true);
-      }
-      try {
-        const result = await runCloudAppFolderSync({
-          trigger,
-          deviceId,
-          loadLocalSyncOperations: loadSyncOperationsFromIdbAndIndex,
-          getSnapshotForRollingBackup: async () => snapshotRef.current,
-          onMergeRemoteOperations: async (ops) => {
-            if (ops.length > 0) {
-              await importDeltaOperations(ops);
-            }
-          },
-          uploadRollingBackup: trigger === 'manual',
-        });
-        setCloudSyncState(result.state);
-        if (trigger === 'manual') {
-          if (result.ok) {
-            notify(
-              `Cloud App-Folder Sync complete (${result.uploadedOpsCount} ops uploaded across ${result.uploadedChunksCount} ${
-                result.chunkStrategy === 'tight_storage_incremental'
-                  ? 'tight-storage incremental '
-                  : ''
-              }chunk(s), ${result.pulledOpsCount} pulled).`
-            );
-          } else if (result.circuitBreakerTripped) {
-            setErrorMessage(
-              result.error ||
-                'Cloud storage/quota limit hit (HTTP 403/507). Automated cloud sync paused; local IndexedDB saves are unaffected.'
-            );
-          } else if (result.skipReason || result.error) {
-            setErrorMessage(result.skipReason || result.error || 'Cloud sync paused.');
-          }
-        }
-        return result;
-      } finally {
-        if (trigger === 'manual') {
-          setCloudSyncBusy(false);
-        }
-      }
-    },
-    [deviceId, loadSyncOperationsFromIdbAndIndex, importDeltaOperations, notify]
-  );
 
-  const scheduleBackgroundCloudSync = useCallback(() => {
-    const latest = getCloudSyncClientState();
-    if (
-      !latest.settings.enabled ||
-      !latest.settings.autoBackgroundSync ||
-      latest.circuitBreaker.tripped ||
-      latest.circuitBreaker.pausedAutomatedSync ||
-      !latest.hasMemoryTokenByProvider[latest.settings.provider]
-    ) {
-      return;
-    }
-    if (cloudBackgroundTimerRef.current !== null) {
-      clearTimeout(cloudBackgroundTimerRef.current);
-    }
-    cloudBackgroundTimerRef.current = setTimeout(() => {
-      cloudBackgroundTimerRef.current = null;
-      void executeCloudAppFolderSync('auto_background').catch(() => {
-        // Cloud failures must never surface unhandled rejections or affect local IndexedDB writes
-      });
-    }, 1800);
-  }, [executeCloudAppFolderSync]);
 
-  useEffect(() => {
-    scheduleBackgroundCloudSyncRef.current = scheduleBackgroundCloudSync;
-  }, [scheduleBackgroundCloudSync]);
 
   useEffect(() => {
     void consumeCloudOAuthPkceCallback()
@@ -4935,20 +2382,8 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     startCloudSyncPkce,
   } = useCloudSyncActions({ setCloudSyncState, notify });
 
-  const runManualCloudSyncNow = useCallback(async () => {
-    return executeCloudAppFolderSync('manual');
-  }, [executeCloudAppFolderSync]);
 
-  const resetAndRetryCloudSync = useCallback(async () => {
-    const next = resetPersistedCloudCircuitBreaker();
-    setCloudSyncState(next);
-    return executeCloudAppFolderSync('manual');
-  }, [executeCloudAppFolderSync]);
 
-  const dismissCloudCircuitBreakerWarning = useCallback(() => {
-    const next = acknowledgeCloudCircuitBreakerWarning();
-    setCloudSyncState(next);
-  }, []);
 
   const { restoreRollingBackupByKey, deleteRollingIdbBackupByKey } = useRollingBackupActions({
     ...sliceCorePorts,
@@ -4993,62 +2428,6 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   // Backups, restores and wipe recovery
   // =============================================================================================
 
-  const createAndVerifyPreUpgradeBackup = useCallback(async (): Promise<{
-    verified: boolean;
-    checksumSha256: string;
-    fileName: string;
-  } | null> => {
-    if (!snapshot) return null;
-    try {
-      const hydrated = await hydrateSnapshotForExport(snapshot);
-      const [{ buildVerifiedPreUpgradeJsonBackup }, { formatTimestampedBackupSlug }] =
-        await Promise.all([
-          import('../domain/backupVault'),
-          import('../domain/syncAndExports'),
-        ]);
-      const { jsonText, verification } = buildVerifiedPreUpgradeJsonBackup(
-        hydrated,
-        CURRENT_APP_VERSION
-      );
-      const stampSlug = formatTimestampedBackupSlug();
-      const fileName = `pedigree-pre-upgrade-backup-${stampSlug}.json`;
-      await downloadTextFile(fileName, jsonText, 'application/json');
-      const mirroredNative = await mirrorSnapshotToNativeVaultIfWrapped(hydrated, 'pre_upgrade');
-      if (isOpfsSupported()) {
-        await saveOpfsVaultBackup(hydrated, {
-          kind: 'pre_upgrade',
-          appVersion: CURRENT_APP_VERSION,
-          note: `Pre-upgrade verified (${verification.checksumSha256.slice(0, 12)})`,
-        }).catch(() => null);
-        await refreshVaultAndArchives();
-      }
-      if (mirroredNative) {
-        void refreshStorageStatus();
-      }
-      await recordBackupExport('json', fileName);
-      markPreUpgradeBackupVerified(verification.ok);
-      notify(
-        `Verified Pre-Upgrade Safety Backup saved (${verification.animalCount} animals · SHA-256 ${verification.checksumSha256.slice(0, 12)}…).`
-      );
-      return {
-        verified: verification.ok,
-        checksumSha256: verification.checksumSha256,
-        fileName,
-      };
-    } catch (err) {
-      reportPersistenceFailure('create verified pre-upgrade safety backup', err);
-      return null;
-    }
-  }, [
-    snapshot,
-    hydrateSnapshotForExport,
-    mirrorSnapshotToNativeVaultIfWrapped,
-    refreshVaultAndArchives,
-    refreshStorageStatus,
-    recordBackupExport,
-    notify,
-    reportPersistenceFailure,
-  ]);
 
   const {
     offloadAnimalsToOpfsArchive,
@@ -5070,211 +2449,75 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   offloadAnimalsRef.current = offloadAnimalsToOpfsArchiveInternal;
 
 
-  const connectBackupSyncFolder = useCallback(async () => {
-    try {
-      const nextStatus = await configureBackupSyncFolder();
-      const flushRes = await flushOpfsBackupsToSyncFolder();
-      await refreshVaultAndArchives();
-      const syncNote =
-        flushRes.pushed > 0
-          ? ` Synced ${flushRes.pushed} current vault backup(s) into "${nextStatus.folderName}/pedigree-vault-archive".`
-          : '';
-      notify(
-        `Connected Backup Sync folder "${nextStatus.folderName}". Expiring local backups will copy there automatically before pruning.${syncNote}`
-      );
-      return nextStatus;
-    } catch (err) {
-      reportPersistenceFailure('connect Backup Sync folder', err);
-      return null;
-    }
-  }, [refreshVaultAndArchives, notify, reportPersistenceFailure]);
 
-  const reauthorizeBackupSyncFolderAction = useCallback(async () => {
-    try {
-      const nextStatus = await reauthorizeBackupSyncFolder();
-      if (nextStatus.permissionState === 'granted') {
-        const flushRes = await flushOpfsBackupsToSyncFolder();
-        await refreshVaultAndArchives();
-        notify(
-          flushRes.pushed > 0
-            ? `Re-authorized "${nextStatus.folderName}" and synced ${flushRes.pushed} vault backup(s).`
-            : `Re-authorized "${nextStatus.folderName}" for pre-prune vault offload.`
-        );
-      } else {
-        await refreshVaultAndArchives();
-        notify('Folder permission was not granted.');
-      }
-      return nextStatus;
-    } catch (err) {
-      reportPersistenceFailure('re-authorize Backup Sync folder', err);
-      return null;
-    }
-  }, [refreshVaultAndArchives, notify, reportPersistenceFailure]);
 
-  const disconnectBackupSyncFolderAction = useCallback(async () => {
-    try {
-      const nextStatus = await disconnectBackupSyncFolder();
-      setBackupSyncStatus(nextStatus);
-      notify('Disconnected Backup Sync folder.');
-    } catch (err) {
-      reportPersistenceFailure('disconnect Backup Sync folder', err);
-    }
-  }, [notify, reportPersistenceFailure]);
 
-  const syncVaultBackupsToSyncNow = useCallback(async () => {
-    try {
-      const res = await flushOpfsBackupsToSyncFolder();
-      await refreshVaultAndArchives();
-      if (res.pushed > 0) {
-        notify(`Synced ${res.pushed} vault backup(s) to connected Backup Sync folder.`);
-      } else if (res.skippedReason === 'permission_required') {
-        notify('Backup Sync folder needs re-authorization before syncing.');
-      } else if (res.skippedReason === 'not_configured') {
-        notify('Connect a Backup Sync folder first.');
-      } else {
-        notify('Vault backups are already empty or up to date.');
-      }
-      return res;
-    } catch (err) {
-      reportPersistenceFailure('sync vault backups to folder', err);
-      return { pushed: 0, failed: 0 };
-    }
-  }, [refreshVaultAndArchives, notify, reportPersistenceFailure]);
 
-  const dismissPruneSyncWarning = useCallback(() => {
-    clearOpfsPruneSyncWarning();
-    setPruneSyncWarning(null);
-  }, []);
 
-  const restoreArchivedHerdBundle = useCallback(
-    async (
-      archiveKey: string,
-      options?: { restoreToActiveStatus?: boolean; deleteArchiveAfterRestore?: boolean }
-    ) => {
-      return enqueueStoreMutation(async () => {
-        const freshBase = adapterRef.current
-          ? await adapterRef.current.loadSnapshot({ lightweightPhotos: true })
-          : snapshotRef.current;
-        if (!freshBase) return;
-        try {
-          invalidateSpeciesSelectorCache();
-          const [loaded, { mergeRestoredArchiveIntoSnapshot }] = await Promise.all([
-            loadOpfsHerdArchive(archiveKey, freshBase.settings),
-            import('../domain/backupVault'),
-          ]);
-          if (!loaded) {
-            notify('Archived herd bundle could not be loaded or verified.');
-            return;
-          }
-          const merged = mergeRestoredArchiveIntoSnapshot(freshBase, loaded.unpacked, options);
-          await adapterRef.current!.replaceSnapshot(merged.nextSnapshot);
-          if (options?.deleteArchiveAfterRestore !== false) {
-            await deleteOpfsHerdArchive(archiveKey);
-          }
-          clearPhotoCache(photoCacheRef);
-          setWipedRecoveryContext(null);
-          await reloadFromAdapter();
-          notify(
-            `Restored ${merged.restoredAnimalCount} animal(s), ${merged.restoredPhotoCount} photo(s), and ${merged.restoredCareLogCount} care log(s) from OPFS /archives.`
-          );
-        } catch (err) {
-          reportPersistenceFailure('restore archived herd bundle', err);
-          throw err;
-        }
-      });
-    },
-    [enqueueStoreMutation, reloadFromAdapter, notify, reportPersistenceFailure]
-  );
 
-  const downloadArchivedHerdBundle = useCallback(
-    async (archiveKey: string) => {
-      const res = await readOpfsHerdArchiveBlob(archiveKey);
-      if (!res) {
-        notify('Archived bundle file not found in OPFS /archives.');
-        return;
-      }
-      await downloadBlobDirect(res.fileName, res.blob);
-      notify(`Downloaded ${res.fileName}.`);
-    },
-    [notify]
-  );
 
-  const deleteArchivedHerdBundle = useCallback(
-    async (archiveKey: string) => {
-      return enqueueStoreMutation(async () => {
-        try {
-          await deleteOpfsHerdArchive(archiveKey);
-          const currentSnap = snapshotRef.current;
-          if (currentSnap) {
-            const ts = getAdjustedNowIsoUtc();
-            const staleStubs = currentSnap.animals
-              .filter((a) => a.offloadedArchiveKey === archiveKey)
-              .map((a) => ({
-                ...a,
-                offloadedArchiveKey: '',
-                offloadedAtIso: '',
-                _rev: nextEntityRev(a.id, a._rev),
-                updatedAt: ts,
-              }));
-            if (staleStubs.length > 0) {
-              await adapterRef.current!.saveAnimalsBatch(staleStubs);
-            }
-          }
-          await reloadFromAdapter();
-          notify('Deleted archive bundle from OPFS /archives.');
-        } catch (err) {
-          reportPersistenceFailure('delete archived herd bundle', err);
-        }
-      });
-    },
-    [enqueueStoreMutation, nextEntityRev, reloadFromAdapter, notify, reportPersistenceFailure]
-  );
 
-  const restoreLatestOpfsOnWipedRecovery = useCallback(async () => {
-    return enqueueStoreMutation(async () => {
-      let targetKey = wipedRecoveryContext?.latestOpfsBackup?.key;
-      if (!targetKey) {
-        const list = await listOpfsVaultBackups();
-        targetKey = list[0]?.key;
-      }
-      if (!targetKey) {
-        notify('No OPFS vault backup found to restore.');
-        return;
-      }
-      await restoreOpfsVaultBackupUnqueued(targetKey);
-    });
-  }, [enqueueStoreMutation, wipedRecoveryContext, restoreOpfsVaultBackupUnqueued, notify]);
 
-  const startFreshAfterWipedRecovery = useCallback(async () => {
-    return enqueueStoreMutation(async () => {
-      try {
-        clearPriorUseSentinel();
-        clearPhotoCache(photoCacheRef);
-        const adapter = adapterRef.current!;
-        const fresh = adapter.rebuildCleanDatabase
-          ? await adapter.rebuildCleanDatabase({ lightweightPhotos: true, allowSeedFresh: true })
-          : await adapter.initialize({ lightweightPhotos: true, allowSeedFresh: true });
-        await clearLocalSyncAndBackupReminderState();
-        snapshotRef.current = fresh;
-        setSnapshot(fresh);
-        setWipedRecoveryContext(null);
-        setSelectedAnimalId(null);
-        setPedigreeAnimalId(null);
-        setActiveSpeciesName(fresh.settings.defaultSpecies || 'Rabbit');
-        setRoute('home');
-        await refreshVaultAndArchives();
-        notify(`Initialized fresh starter herds (${fresh.animals.length} sample animals).`);
-      } catch (err) {
-        reportPersistenceFailure('start fresh starter herds', err);
-      }
-    });
-  }, [
-    enqueueStoreMutation,
+
+  const {
+    importDeltaOperations,
+    reconcileP2pOutboxOps,
+    buildLocalDeltaJsonPayload,
+    executeCloudAppFolderSync,
+    scheduleBackgroundCloudSync,
+    runManualCloudSyncNow,
+    resetAndRetryCloudSync,
+    dismissCloudCircuitBreakerWarning,
+    createAndVerifyPreUpgradeBackup,
+    connectBackupSyncFolder,
+    reauthorizeBackupSyncFolderAction,
+    disconnectBackupSyncFolderAction,
+    syncVaultBackupsToSyncNow,
+    dismissPruneSyncWarning,
+    restoreArchivedHerdBundle,
+    downloadArchivedHerdBundle,
+    deleteArchivedHerdBundle,
+    restoreLatestOpfsOnWipedRecovery,
+    startFreshAfterWipedRecovery,
+  } = useSyncActions({
+    ...sliceCorePorts,
+    adapterRef,
+    snapshot,
+    snapshotRef,
+    restoreOpfsVaultBackupUnqueued,
+    hydrateSnapshotForExport,
+    mirrorSnapshotToNativeVaultIfWrapped,
     clearLocalSyncAndBackupReminderState,
+    loadSyncOperationsFromIdbAndIndex,
+    replaceSyncOperationsWithRetention,
+    rebuildMaxRevIndex,
+    refreshStorageStatus,
     refreshVaultAndArchives,
-    notify,
-    reportPersistenceFailure,
-  ]);
+    syncOperationsRef,
+    syncOperationsHydratedRef,
+    cloudBackgroundTimerRef,
+    photoCacheRef,
+    recordBackupExport,
+    syncOperations,
+    wipedRecoveryContext,
+    setBackupSyncStatus,
+    setCloudSyncBusy,
+    setCloudSyncState,
+    setErrorMessage,
+    setPruneSyncWarning,
+    setRoute,
+    setSelectedAnimalId,
+    setPedigreeAnimalId,
+    setActiveSpeciesName,
+    setSnapshot,
+    setSyncConflicts,
+    setSyncOperations,
+    setWipedRecoveryContext,
+  });
+
+  useEffect(() => {
+    scheduleBackgroundCloudSyncRef.current = scheduleBackgroundCloudSync;
+  }, [scheduleBackgroundCloudSync]);
 
   const applyPlatformImportPreview = useCallback(
     async (

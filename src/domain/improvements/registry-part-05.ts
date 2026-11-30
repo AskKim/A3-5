@@ -1687,8 +1687,8 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'A concurrent edit must keep rejecting the save rather than silently overwrite a remote change; that check lives in the save action and nowhere else.',
       },
       {
-        filePath: 'src/hooks/useWorkspaceStore.ts',
-        requiredSubstrings: ["from './workspaceStore/useAnimalsCrud'"],
+        filePath: 'src/hooks/workspaceStore/useEntityAdapters.ts',
+        requiredSubstrings: ["from './useAnimalsCrud'"],
         forbiddenSubstrings: ['const saveAnimal = useCallback('],
         rationale:
           'Re-inlining save would separate the `_rev` bump from the outbox diff, which is how rows and sync operations drift apart.',
@@ -1869,8 +1869,8 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'Photo binaries must never enter the sync log, and the primary rule must stay one-per-animal — both are silent corruption when they drift.',
       },
       {
-        filePath: 'src/hooks/useWorkspaceStore.ts',
-        requiredSubstrings: ["from './workspaceStore/usePhotoMutations'"],
+        filePath: 'src/hooks/workspaceStore/useEntityAdapters.ts',
+        requiredSubstrings: ["from './usePhotoMutations'"],
         forbiddenSubstrings: ['const deleteAnimalPhoto = useCallback('],
         rationale:
           'Re-inlining delete would separate the primary-promotion step from the delete, leaving an animal with no cover photo.',
@@ -1917,8 +1917,8 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'A breeding write that forgets to clear or shift its chores leaves the barn showing work for a litter that will never arrive.',
       },
       {
-        filePath: 'src/hooks/useWorkspaceStore.ts',
-        requiredSubstrings: ["from './workspaceStore/useBreeding'"],
+        filePath: 'src/hooks/workspaceStore/useBreedingAndTasks.ts',
+        requiredSubstrings: ["from './useBreeding'"],
         forbiddenSubstrings: ['const logBreedingWithCascade = useCallback('],
         rationale:
           'Re-inlining any one breeding callback would split the date coupling that this module exists to hold together.',
@@ -3355,9 +3355,15 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/hooks/useWorkspaceStore.ts',
-        requiredSubstrings: ['sliceCorePorts', 'applyShowLegDeltas'],
+        requiredSubstrings: ['sliceCorePorts'],
         rationale:
-          'The store must keep spreading the shared bundle into every slice and keep show leg maths in one helper used by both save and delete.',
+          'The store must keep spreading the shared bundle into every slice instead of wiring one by hand.',
+      },
+      {
+        filePath: 'src/hooks/workspaceStore/useShowAndFeedActions.ts',
+        requiredSubstrings: ['applyShowLegDeltasAction'],
+        rationale:
+          'Show leg maths stays one helper used by both save and delete (IMP-282).',
       },
     ],
     restorePlaybook: [
@@ -9065,10 +9071,10 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: [
-          '"largestChunkKiB": 350',
-          '"precacheKiB": 6424',
+          '"largestChunkKiB": 368',
+          '"precacheKiB": 6441',
           '"maxChunks": 31',
-          '"maxKiB": 1191',
+          '"maxKiB": 1209',
           '"dataChunkKiB": 830',
         ],
         rationale:
@@ -9815,6 +9821,261 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
   },
   {
     id: 'IMP-278',
+    title: 'Species Backups and Migration Leave the Store Function',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'Downloading one species as a dated ZIP and moving animals to another species were the last two species-wide actions still inline in the 5,900-line store hook, so the only way to test either without a mounted React store was an end-to-end screen test.',
+    summary:
+      'Q7 slice 5: `exportTimestampedSpeciesBackup` and `migrateAnimalsSpecies` move to `src/hooks/workspaceStore/useSpeciesBackupAndMigration.ts` behind one narrow `replaceSnapshot` port. The export still reads the rendered snapshot (not the ref) so the archive matches the screen, and the ZIP builder plus the migration engine keep their dynamic imports, so the boot chunk graph does not move. `useWorkspaceStore.ts` 6,030 → 5,943 lines and the function 5,592 → 5,511; key set unchanged (`verify:contract` PASS); `speciesBackupAndMigration.test.ts` 6/6 (unloaded workspace no-op, filename/hydrate/zip/download/record/toast order, empty-selection guard, full migration with safety snapshot and outbox delta, selection cleared only for moved animals, rejected write reported without a success toast). Ratchet R7: −590 function lines across slices 1–5. Measured after the merge with the per-part registry chunks: 112 chunks / 640 static edges / 25 cycles, largest 351 KiB, precache 142 / 6,425 KiB, registry data 797 KiB against the 830 KiB allowance, boot 31 chunks / 1,192 KiB — `largestChunkKiB` 350 → 351, `precacheKiB` 6,424 → 6,425 and `boot.maxKiB` 1,191 → 1,192 are the measured cost of one more eagerly loaded slice module, not prose.',
+    files: [
+      'src/hooks/workspaceStore/useSpeciesBackupAndMigration.ts',
+      'src/hooks/useWorkspaceStore.ts',
+      'src/hooks/__tests__/speciesBackupAndMigration.test.ts',
+      'src/hooks/workspaceStore/README.md',
+      'EXTRACTION_INVENTORY.md',
+      'MODULES.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+      'docs/code-spaghetti-audit.md',
+      'docs/plans/handoff-spaghetti-audit.yaml',
+    ],
+    invariants: [
+      {
+        filePath: 'src/hooks/workspaceStore/useSpeciesBackupAndMigration.ts',
+        requiredSubstrings: [
+          'export async function migrateAnimalsSpeciesAction',
+          'saveSafetyRollingBackup(currentSnapshot)',
+          'replaceSnapshot(result.snapshot)',
+        ],
+        forbiddenSubstrings: ["from '../../hooks/useWorkspaceStore'"],
+        rationale:
+          'A whole-species rewrite must take the safety snapshot first and never import the store it was split out of.',
+      },
+      {
+        filePath: 'src/hooks/useWorkspaceStore.ts',
+        requiredSubstrings: ['useSpeciesBackupAndMigration({'],
+        forbiddenSubstrings: ['const migrateAnimalsSpecies = useCallback('],
+        rationale:
+          'A second inline migration would skip the safety snapshot and the selection cleanup the slice owns.',
+      },
+    ],
+    restorePlaybook: [
+      'Species export hydrates the rendered snapshot with its photos, builds the ZIP off-thread and downloads it; it must never write to the workspace.',
+      'Migration is one queued task: safety snapshot, `migrateAnimalsToSpecies`, `replaceSnapshot`, snapshot-level outbox delta, then clear any selection that changed species, reload and toast.',
+      'The ZIP builder and `speciesMigration` stay on dynamic imports; making either static changes the boot chunk graph.',
+    ],
+  },
+  {
+    id: 'IMP-279',
+    title: 'Entity Adapters and Their CRUD Calls Leave the Store Function',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The animal, photo and cage write paths were still wired by hand inside the 5,700-line store hook: three adapter facades, the two animal CRUD sub-hooks and the conflict-alert acknowledgements sat between the species migration block and the breeding block, so exercising the conflict handling meant mounting the whole store.',
+    summary:
+      'Q7 slice 6: `src/hooks/workspaceStore/useEntityAdapters.ts` takes the shared ports, the adapter ref and the render snapshot, builds `animalsCrudAdapter`, `photoMutationAdapter` and `entityCrudPorts`, calls `useAnimalsCrud` and `usePhotoMutations` and returns their eight actions, and owns the conflict-alert acknowledgements, cage save/delete and `assignAnimalToCage`. The three actions with logic of their own (`ignoreAnimalConflictsAction`, `restoreAnimalConflictAlertAction`, `assignAnimalToCageAction`) are plain functions over a narrow nine-method `EntityAdaptersStoragePort`, so `entityAdapters.test.ts` covers them 10/10 without a React renderer (merge an ignored kind and clear attention, keep it while a second kind is active, empty list and unknown animal no-ops, drop one kind and re-raise attention, clear all kinds, missing adapter reported, trimmed cage label with revision and outbox, cleared label, unchanged label short-circuit, offloaded animal refused). `useWorkspaceStore.ts` 5,943 → 5,721 lines and the function 5,511 → 5,290; key set unchanged (`verify:contract` PASS). Measured: 112 chunks / 640 static edges / 25 cycles, largest 354 KiB, precache 142 / 6,427 KiB, registry data 804 KiB against the 830 KiB allowance, boot 31 chunks / 1,195 KiB — `largestChunkKiB` 351 → 354, `precacheKiB` 6,425 → 6,427 and `boot.maxKiB` 1,192 → 1,195 are the measured cost of the slice module, which the store imports eagerly, not prose.',
+    files: [
+      'src/hooks/workspaceStore/useEntityAdapters.ts',
+      'src/hooks/useWorkspaceStore.ts',
+      'src/hooks/__tests__/entityAdapters.test.ts',
+      'src/hooks/__tests__/slicePorts.test.ts',
+      'src/hooks/workspaceStore/README.md',
+      'EXTRACTION_INVENTORY.md',
+      'MODULES.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+      'docs/code-spaghetti-audit.md',
+      'docs/plans/handoff-spaghetti-audit.yaml',
+    ],
+    invariants: [
+      {
+        filePath: 'src/hooks/workspaceStore/useEntityAdapters.ts',
+        requiredSubstrings: [
+          'export async function ignoreAnimalConflictsAction',
+          'export async function restoreAnimalConflictAlertAction',
+          'export async function assignAnimalToCageAction',
+        ],
+        forbiddenSubstrings: ["from '../../hooks/useWorkspaceStore'"],
+        rationale:
+          'The conflict and location writes must stay plain port-driven functions that never import the store they were split out of, or the test path and the store path drift apart again.',
+      },
+      {
+        filePath: 'src/hooks/useWorkspaceStore.ts',
+        requiredSubstrings: ['useEntityAdapters({'],
+        forbiddenSubstrings: ['const ignoreAnimalConflicts = useCallback('],
+        rationale:
+          'A second inline conflict handler would write the animal without the summary recomputation the slice owns.',
+      },
+    ],
+    restorePlaybook: [
+      'Conflict acknowledgements merge or drop kinds, recompute the conflict summary for the row, then write, record the outbox diff, reload and toast; never skip the summary or the reload.',
+      'The three adapter facades stay `useMemo` with only `adapterRef` in the dependency list: their identity must not move when the adapter instance is replaced on a reload.',
+      'Cage save/delete stay on `entityCrudController`; anything with cross-entity effects (feed batches, show legs) belongs in its own controller, not here.',
+    ],
+  },
+  {
+    id: 'IMP-280',
+    title: 'Breeding Writes and the Task Save Leave the Store Function',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The breeding section of the store hook still wired the six-method breeding adapter by hand, called `useBreeding`, and carried the task save with its calendar hand-off, so the one place a new chore is offered to Google Calendar was only reachable through a mounted store.',
+    summary:
+      'Q7 slice 7: `src/hooks/workspaceStore/useBreedingAndTasks.ts` takes the shared ports, the render snapshot, the active species, the adapter ref and the entity CRUD ports, builds the `BreedingAdapter` facade, calls `useBreeding` and returns its five cascade actions plus `saveTask` and `downloadOfflineIcsForTasks`. `saveTaskAction` keeps the new-chore calendar hand-off inside `entityCrudController`\'s `afterSave` (Google Calendar when online and configured, otherwise the `.ICS` download with its offline fallback copy), and `downloadOfflineIcsForTasksAction` keeps the export path shared by the calendar screen and the task lists; both are plain functions over a six-method `BreedingStoragePort`, covered 7/7 by `breedingAndTasks.test.ts` (queued Google hand-off, `.ICS` download, existing chore untouched, disabled auto-add, missing snapshot, undated chores refused, event count and fallback prefix). `useWorkspaceStore.ts` 5,721 → 5,575 lines and the function 5,290 → 5,150; key set unchanged (`verify:contract` PASS). Measured: 112 chunks / 640 static edges / 25 cycles, largest 355 KiB, precache 142 / 6,428 KiB, registry data 808 KiB against the 830 KiB allowance, boot 31 chunks / 1,196 KiB — `largestChunkKiB` 354 → 355, `precacheKiB` 6,427 → 6,428 and `boot.maxKiB` 1,195 → 1,196 are the measured cost of the slice module, which the store imports eagerly, not prose.',
+    files: [
+      'src/hooks/workspaceStore/useBreedingAndTasks.ts',
+      'src/hooks/useWorkspaceStore.ts',
+      'src/hooks/__tests__/breedingAndTasks.test.ts',
+      'src/hooks/__tests__/slicePorts.test.ts',
+      'src/hooks/workspaceStore/README.md',
+      'EXTRACTION_INVENTORY.md',
+      'MODULES.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+      'docs/code-spaghetti-audit.md',
+      'docs/plans/handoff-spaghetti-audit.yaml',
+    ],
+    invariants: [
+      {
+        filePath: 'src/hooks/workspaceStore/useBreedingAndTasks.ts',
+        requiredSubstrings: [
+          'export async function saveTaskAction',
+          'afterSave: async ({ row: task, prev, snapshot: currentSnapshot })',
+          'export function downloadOfflineIcsForTasksAction',
+        ],
+        rationale:
+          'The calendar hand-off only exists on a new dated chore; loosening that condition would re-offer every saved chore to the calendar, and the export path must stay one shared function.',
+      },
+      {
+        filePath: 'src/hooks/useWorkspaceStore.ts',
+        requiredSubstrings: ['useBreedingAndTasks({'],
+        forbiddenSubstrings: ['const saveTask = useCallback('],
+        rationale:
+          'A second inline task save would drop the calendar hand-off or the queue/revision/outbox order the controller guarantees.',
+      },
+    ],
+    restorePlaybook: [
+      'A new chore with a due date is offered to the calendar only when `autoAddNewTasks` and `includeManualTasks` are both on: Google Calendar queues a confirmation when online, everything else downloads the `.ICS` with the offline fallback copy.',
+      'Breeding cascades stay in `useBreeding`; this slice only supplies the adapter facade, the species and the pending-calendar setter, so a cascade change belongs there, not here.',
+      '`downloadOfflineIcsForTasks` is shared with the calendar screen: keep it one function and keep its `cancelled` branch silent apart from the cancel notice.',
+    ],
+  },
+  {
+    id: 'IMP-281',
+    title: 'Workspace Store Split: Species Purges and Task Calendar Surface',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'Q7 of the code-spaghetti audit left `useWorkspaceStore` as one 6,030-line function, and the coverage handoff still had three species-purge actions no test file named. Moving the seeding/purge/factory-reset group out gives those actions a testable seam without mounting the store.',
+    summary:
+      '`useSpeciesDataActions.ts` takes the whole-snapshot species group that stayed in the store after the backup/migration slice: per-species and all-species seeding, the three purges (all records, testing only, non-testing only), clear-keeping-species and factory reset, with a narrow `replaceSnapshot` port and shared cleanup for removed photos and selections. '+
+      '`useTaskCalendarActions.ts` takes the calendar half of the chore surface — .ICS export, Google Calendar connect, refresh, confirm and fallback, the app-link copy and the completion/reschedule/escalation/delete writes — with a three-method task adapter port. '+
+      'The store keeps state, persistence and the frozen return literal. `speciesDataActions.test.ts` adds 7 cases for the three previously unnamed purges plus the all-species seed, including the refused-write path.',
+    files: [
+      'src/hooks/workspaceStore/useSpeciesDataActions.ts',
+      'src/hooks/workspaceStore/useTaskCalendarActions.ts',
+      'src/hooks/useWorkspaceStore.ts',
+      'src/hooks/__tests__/speciesDataActions.test.ts',
+      'src/hooks/workspaceStore/README.md',
+      'MODULES.md',
+      'IMPROVEMENTS.md',
+      'PROMPT_CHANGES.md',
+      'EXTRACTION_INVENTORY.md',
+      'docs/README.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/hooks/workspaceStore/useSpeciesDataActions.ts',
+        requiredSubstrings: [
+          'seedAllPredefinedSpeciesAction',
+          'deleteSpeciesNonTestingDataAction',
+          'deleteAllSpeciesRecordsAction',
+        ],
+        rationale:
+          'The three purges must stay named exports so the coverage suite can drive them without mounting the store.',
+      },
+      {
+        filePath: 'src/hooks/workspaceStore/useTaskCalendarActions.ts',
+        requiredSubstrings: ['confirmGoogleCalendarSyncAction', 'rescheduleTaskAction'],
+        rationale:
+          'Splitting the calendar surface must not move delivery back into the store.',
+      },
+    ],
+    restorePlaybook: [
+      'A slice takes the shared `SliceCorePorts` bundle and adds only its own narrow adapter port; never pass the 86-member `StorageAdapter` into a slice.',
+      'Whole-snapshot actions keep using `replaceSnapshot` and share the removed-photo and cleared-selection cleanup helpers; record-level actions keep the revision → outbox → reload order.',
+      'Keep the dynamic imports for sample data, scheduler and the Google client so the store’s eager graph does not grow.',
+      'After any slice, run `npm run verify:contract` plus the affected hook suites; the frozen return literal is never edited.',
+    ],
+  },
+  {
+    id: 'IMP-282',
+    title: 'Workspace Store Split: Shows, Collections and Sync Surface',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The last three groups still inside `useWorkspaceStore` were the show/feed writes, the dozen record collections that all share one save/delete shape, and every device-transfer action. Splitting them leaves the store as state, persistence and the frozen return literal, so each group can be read and tested on its own.',
+    summary:
+      '`useShowAndFeedActions.ts` takes the show placement (with its leg deltas) and the feed batch/allocation writes plus the feed-tag biosecurity auto-purge. '+
+      '`useCollectionActions.ts` takes the collections that all repeat the same save/delete shape — ledgers, processing logs, project books, contacts, waitlists, reservations, wool, mileage, journal, judges — together with JSON/ZIP backup import and the reservation-sale hand-off, behind the `SliceCorePorts` bundle. '+
+      '`useSyncActions.ts` takes the delta import and P2P outbox reconcile, cloud app-folder sync with its manual/retry controls, the pre-upgrade verified backup, backup-folder connect/reauthorize/disconnect, the archived herd bundles and the wiped-storage recovery; the one effect that publishes the background scheduler stays beside the call. The store keeps state, the write queue and the frozen return literal.',
+    files: [
+      'src/hooks/workspaceStore/useShowAndFeedActions.ts',
+      'src/hooks/workspaceStore/useCollectionActions.ts',
+      'src/hooks/workspaceStore/useSyncActions.ts',
+      'src/hooks/useWorkspaceStore.ts',
+      'src/hooks/workspaceStore/README.md',
+      'MODULES.md',
+      'IMPROVEMENTS.md',
+      'PROMPT_CHANGES.md',
+      'EXTRACTION_INVENTORY.md',
+      'docs/README.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/hooks/workspaceStore/useShowAndFeedActions.ts',
+        requiredSubstrings: ['saveShowAction', 'applyShowLegDeltasAction'],
+        rationale:
+          'A show placement and its leg deltas must stay one action, so a save can never publish legs that disagree with the placement.',
+      },
+      {
+        filePath: 'src/hooks/workspaceStore/useCollectionActions.ts',
+        requiredSubstrings: ['saveLedgerEntry', 'importBackupArchiveBytes'],
+        rationale:
+          'Every collection save still goes through the same revision → outbox → reload order; backup import must stay in this slice so it keeps using the same queue.',
+      },
+      {
+        filePath: 'src/hooks/workspaceStore/useSyncActions.ts',
+        requiredSubstrings: ['importDeltaOperations', 'createAndVerifyPreUpgradeBackup'],
+        rationale:
+          'The delta import is the only writer of remote operations and the pre-upgrade backup is the only path that verifies before it promises safety.',
+      },
+    ],
+    restorePlaybook: [
+      'Slices take the shared `SliceCorePorts` bundle and add only their own narrow ports; never pass the 86-member `StorageAdapter`.',
+      'The sync slice never owns the write queue: `enqueueStoreMutation` and the outbox helpers arrive through `SliceCorePorts`, so retry policy has one home.',
+      'The background scheduler ref is published by one effect; keep it next to the `useSyncActions` call so it cannot read the scheduler before the call runs.',
+      'After any slice, run `npm run verify:contract` plus the affected hook suites; the frozen return literal is never edited.',
+    ],
+  },
+  {
+    id: 'IMP-283',
     title: 'Module Status Is the Single Visibility Gate for Screens, Routes and Chunks',
     category: 'workflow-polish',
     release: 'alpha-3',
@@ -9824,14 +10085,11 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'The module registry listed which modules ship, but nothing read it: flipping a module to `hidden` left its navigation item, keyboard shortcut, shortcut-help row, footer hint, dashboard card, hub block and lazy route chunk all reachable.',
     summary:
-      '`isAppRouteEnabled` in `@app/appConfig` is now the one visibility check: a module-backed screen is open only while its registration is `active`, and the shell screens (home, settings, development, prompts, suggestions) always are. `src/App.tsx` filters its navigation, keyboard shortcuts, shortcut help, footer hints and mobile bar through it, mounts a hidden route as All Species before any screen renders so the lazy chunk is never requested, and reconciles the stored route back to home. `?route=` deep links pass the same check inside `resolveDeepLinkableRouteName`, and `SpeciesDashboardScreen` gates its quick-action cards and reorderable hub blocks. The same test flips the wiki / local-library module (`healthReference`) to hidden and proves the Health Wikis & Vet PDFs launcher disappears from the species hub (all three layouts), the animal page and Settings, its reminder banner and lazy modal go with it, and the neighbouring growth-chart and bench entry points stay. Registry simplification in the same pass: the three unused metadata getters, `getActiveModules` and the unused `label` / `config` registration fields are gone; app identity stays on the guarded `createDefaultAppMetadata` defaults (IMP-216/217). The IMP-158 boot-lock token and the IMP-261 chunk ceiling were re-pinned to the values this run actually ships, and `scripts/chunk-budget.json` takes one measured raise (static edges 640 → 641) for the import edge the gate adds, taken with `--write-budget` and leaving precache and data headroom untouched.',
+      '`isAppRouteEnabled` in `@app/appConfig` is now the one visibility check: a module-backed screen is open only while its registration is `active`, and the shell screens (home, settings, development, prompts, suggestions) always are. `src/App.tsx` filters its navigation, keyboard shortcuts, shortcut help, footer hints and mobile bar through it, mounts a hidden route as All Species before any screen renders so the lazy chunk is never requested, and reconciles the stored route back to home. `?route=` deep links pass the same check inside `resolveDeepLinkableRouteName`, and `SpeciesDashboardScreen` gates its quick-action cards and reorderable hub blocks. Modules with no route needed explicit launcher gates: the wiki / local library (`healthReference`) lost its animal-page launcher, both Settings entry points, its reminder banner and its lazy modal, and its hub cards in all three layouts — the first pass missed those because a modal never passes through route resolution. Registry simplification in the same pass: three unused metadata getters, `getActiveModules` and the unused `label` / `config` registration fields are gone; app identity stays on the guarded `createDefaultAppMetadata` defaults (IMP-216/217). The IMP-158 boot-lock token and the IMP-261 chunk ceiling are re-pinned to what this run ships.',
     files: [
       'src/app/appConfig.ts',
-      'src/app/appConfig.interface.ts',
-      'src/app/pedigreeAppConfig.ts',
       'src/app/README.md',
       'src/engine/primitives/appConfig.ts',
-      'src/engine/README.md',
       'src/domain/deepLinkRoutes.ts',
       'src/hooks/useWorkspaceStore.ts',
       'src/App.tsx',
@@ -9841,8 +10099,6 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'src/components/__tests__/moduleGating.render.test.tsx',
       'src/domain/improvementRegistry.ts',
       'src/domain/improvements/registry-part-05.ts',
-      'src/domain/__tests__/alpha3ModularWiring.test.ts',
-      'src/domain/__tests__/modularLayerArchitecture.test.ts',
       'docs/plans/hydrogen_module_gating.md',
       'IMPROVEMENTS.md',
     ],
@@ -9873,10 +10129,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/components/SettingsAndSyncScreen.tsx',
-        requiredSubstrings: [
-          "isAppRouteEnabled('healthReference') && onOpenHealthReference",
-          'Health Library',
-        ],
+        requiredSubstrings: ["isAppRouteEnabled('healthReference') && onOpenHealthReference", 'Health Library'],
         rationale:
           'Settings exposes the library twice (header action and backup section); gating only one leaves a second door into a hidden module.',
       },
@@ -9884,12 +10137,13 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         filePath: 'src/domain/deepLinkRoutes.ts',
         requiredSubstrings: ['isRouteEnabled?: (route: DeepLinkableRouteName) => boolean'],
         rationale:
-          'A `?route=` link to a shelfed screen must be rejected at resolution, before the shell has a route to normalise.',
+          'A `?route=` link to a shelved screen must be rejected at resolution, before the shell has a route to normalise.',
       },
     ],
     restorePlaybook: [
       'Keep `isAppRouteEnabled` as the only route-visibility check; add a new screen by registering its module id in `src/app/appConfig.ts` instead of branching in `App.tsx`.',
-      'A module id doubles as its workspace route id, so `moduleEnabled(\'bench\')` and `isAppRouteEnabled(\'bench\')` answer the same question.',
+      'A module id doubles as its workspace route id, so `isAppRouteEnabled(\'bench\')` and `moduleEnabled(\'bench\')` answer the same question.',
+      'A module with no route (the wiki library, the binder print modal) needs a launcher gate wherever it opens; the route guard cannot see it.',
       'Recompute the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` after any edit to the shell.',
     ],
   },

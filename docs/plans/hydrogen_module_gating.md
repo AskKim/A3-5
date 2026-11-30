@@ -31,7 +31,7 @@ routes, shortcuts and dashboard cards.
    page launcher in `HerdScreen.tsx`, the two Settings entry points in `SettingsAndSyncScreen.tsx`,
    and the vet-PDF reminder banner plus lazy library modal in `src/App.tsx` — all four now read
    `isAppRouteEnabled('healthReference')`.
-4. [DONE] Re-pinned the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS`, logged IMP-278 in
+4. [DONE] Re-pinned the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS`, logged IMP-283 in
    `src/domain/improvements/registry-part-05.ts`, regenerated the ledgers with `npm run regen:ledgers`,
    and deleted the finished `docs/plans/flash_module_scaffold.md`.
 5. [DONE] Rechecked the whole system: `src/components/__tests__/moduleGating.render.test.tsx` flips
@@ -56,12 +56,13 @@ app name and slug. `IAppConfiguration` is metadata plus `modules`; the app's own
 | Build | `npm run build` |
 | Chunk graph | `npm run verify:chunks` |
 
-**Result:** `npm run verify` is green in full — `tsc --noEmit` clean, 1828/1828 tests (210 files,
+**Result:** `npm run verify` is green in full — `tsc --noEmit` clean, 1858/1858 tests (214 files,
 including the 8 gating cases: 4 for a hidden route's shell surfaces and 4 for the wiki / local-library
-module), 277/277 improvements intact, and coverage at 73.60 / 62.81 / 64.55 / 75.45 (statements /
+module), 282/282 improvements intact, and coverage at 73.86 / 62.97 / 64.73 / 75.71 (statements /
 branches / functions / lines) over the floors. `npm run build` passes and `npm run verify:chunks` passes at 641
-static edges (the one measured budget raise, taken with `--write-budget`, for the extra import edge
-the visibility gate adds), precache 6,424 KiB and data 802/830 KiB unchanged.
+static edges (our one raise, 640 → 641, for the extra import edge the visibility gate adds; the
+`largestChunkKiB` 368, precache 6,441 KiB and data 830 KiB ceilings came in from main), with the measured
+values 367 KiB / 6,441 KiB / 819 KiB sitting inside them.
 
 Gating is covered by `src/components/__tests__/moduleGating.render.test.tsx`: the shell and the hub
 are rendered with `breeding` hidden, and the suite fails if the flip is removed (checked by
