@@ -269,7 +269,7 @@ describe('Alpha 3 Modular Scaffold & Three-Layer Architecture Contracts', () => 
 
     // Required invariant strings for improvement registry
     expect(content).toContain('Never Convert PWA Away From React');
-    expect(content).toContain('Core PWA MUST Always Stay in React');
+    expect(content).toContain('The PWA Must Always Stay React');
     expect(content).toContain('NEVER recode the site in Kotlin');
 
     // Three layer boundary definitions

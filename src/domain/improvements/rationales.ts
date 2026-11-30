@@ -550,7 +550,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-048#AGENTS.md#1':
     'AGENTS.md must explicitly define the hybrid wrapper boundary and forbid Kotlin rewrites during bootability recovery.',
   'IMP-048#README.md#1':
-    'Root README must immediately clarify the React + Vite + TypeScript core PWA vs thin android-wrapper/ split.',
+    'Root README must immediately clarify that the web app stays React + Vite + TypeScript and android-wrapper/ is only a thin container.',
   'IMP-048#ARCHITECTURE.md#1':
     'ARCHITECTURE.md must define the thin Kotlin WebView shell vs mandatory React PWA architecture.',
   'IMP-048#metadata.json#1':

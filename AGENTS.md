@@ -39,10 +39,10 @@ When initializing or importing this repository into AI Studio (boot-to-ready wit
 
 ---
 
-## 2. Critical Rule: Core PWA MUST Always Stay in React
+## 2. Critical Rule: The PWA Must Always Stay React
 
-- **Never Convert PWA Away From React (Core PWA MUST Always Stay in React / Hybrid Wrapper Boundary):**
-  - The core application / PWA (`/src/`, `/index.html`, `/vite.config.ts`, `/package.json`) MUST NEVER be converted, rewritten, or migrated away from **React + Vite + TypeScript**—not to Kotlin, Jetpack Compose, vanilla HTML/JS, or any other framework—even during GitHub import triage, bootability recovery, emergency fixes, or refactors.
+- **Never Convert PWA Away From React (Hybrid Wrapper Boundary):**
+  - The web app (`/src/`, `/index.html`, `/vite.config.ts`, `/package.json`) MUST NEVER be converted, rewritten, or migrated away from **React + Vite + TypeScript**—not to Kotlin, Jetpack Compose, vanilla HTML/JS, or any other framework—even during GitHub import triage, bootability recovery, emergency fixes, or refactors.
   - `/android-wrapper/` creates a **hybrid packaging situation**: it is **ONLY a thin native Android WebView shell** (Kotlin + Gradle) that serves the compiled React PWA (`dist/` copied into `assets/www/`) and exposes narrow native bridges (printing, file export, native backup vault, back button).
   - If the app fails to boot or fails to compile after a GitHub import/upgrade, **diagnose and fix the React + Vite + TypeScript PWA directly**—NEVER recode the site in Kotlin.
 

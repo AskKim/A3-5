@@ -55,13 +55,13 @@ The Free Pedigree Project is a digital pedigree book, breeding planner, and herd
 
 ## Part 2: AI & Developer Reference (Architecture & Boundaries)
 
-### Architecture & Critical Stack Rule (Hybrid React PWA + Thin Android Wrapper)
+### Critical Stack Rule: The Web App Stays React
 
-> **CRITICAL RULE — Core PWA MUST Always Stay in React:**
-> Even though `/android-wrapper/` introduces Kotlin and Gradle files and creates a hybrid repository, **the core application and PWA (`/src/`, `index.html`, `vite.config.ts`) MUST ALWAYS remain React + Vite + TypeScript**.
-> - **Web & Core App (`/src/`):** 100% React 19 + Vite + TypeScript + Tailwind CSS offline-first PWA.
-> - **Android Wrapper (`/android-wrapper/`):** Strictly a **thin native Kotlin WebView shell** (`WebViewAssetLoader` + IPC bridges) that packages and serves the built React `dist/` bundle offline inside an APK.
-> - **Never Recode the PWA in Kotlin:** Never rewrite, convert, or migrate the web app/UI/domain logic into Kotlin or Jetpack Compose—even when troubleshooting bootability or importing from GitHub. See [AGENTS.md](./AGENTS.md) and [android-wrapper/README.md](./android-wrapper/README.md).
+> **Never rewrite the app in Kotlin or another framework.** `/android-wrapper/` adds Kotlin and Gradle files and makes this a hybrid repository, but the web app (`/src/`, `index.html`, `vite.config.ts`) must always stay **React + Vite + TypeScript**.
+> - **The web app (`/src/`):** React 19 + Vite + TypeScript + Tailwind CSS, offline-first PWA.
+> - **The Android wrapper (`/android-wrapper/`):** strictly a **thin native Kotlin WebView shell** (`WebViewAssetLoader` + IPC bridges) that packages and serves the built `dist/` bundle offline inside an APK. It is a container, not a second implementation.
+> - **Why this is written down:** an AI Studio import once disliked how the app booted and recoded the UI in Kotlin. That failure mode is exactly what this rule prevents, including during bootability triage, GitHub imports or emergency fixes. See [AGENTS.md](./AGENTS.md) and [android-wrapper/README.md](./android-wrapper/README.md).
+> - **Naming note:** the folder once called `core` is now `src/engine/` (`@engine/*`). "Core" is not a layer or a product here, and the engine is the part that may become its own package someday.
 
 ### Three-Layer Modular Boundaries
 - **Layer 1: Content-Agnostic Engine (`@engine/*`, `src/engine/`):** Contains **zero livestock or pedigree terms**. Provides pure cryptographic hashing, sanitization, QR encoding, P2P sync primitives, swappable `IStorageAdapter` implementations (`MemoryStorageAdapter`, `IndexedDbStorageAdapter`, `OpfsStorageAdapter`, `SqliteWasmStorageAdapter`, `NativeBridgeStorageAdapter`), and universal `IPlatformBridge` contracts.

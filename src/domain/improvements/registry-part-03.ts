@@ -921,13 +921,13 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
   },
   {
     id: 'IMP-048',
-    title: 'Hybrid Architecture Guardrails & React-Only Core PWA Lock',
+    title: 'Hybrid Architecture Guardrails & React-Only Web App Lock',
     category: 'ci-tooling',
     source: 'session',
     userIntent:
-      'Prevent AI Studio, GitHub import triage, or contributors from misinterpreting the hybrid Kotlin Android WebView wrapper (`android-wrapper/`) as a signal to rewrite the core React PWA into Kotlin.',
+      'Prevent AI Studio, GitHub import triage, or contributors from misinterpreting the hybrid Kotlin Android WebView wrapper (`android-wrapper/`) as a signal to rewrite the React web app into Kotlin.',
     summary:
-      'Documents and enforces across `AGENTS.md`, `README.md`, `ARCHITECTURE.md`, `metadata.json`, `package.json`, `index.html`, `.github/structure.txt`, `.github/workflows/build-android-apk.yml`, and `android-wrapper/` (`README.md`, Gradle build files, `MainActivity.kt`) that the core PWA (`/src/`) MUST always stay React + Vite + TypeScript while `android-wrapper/` is strictly a thin hybrid WebView shell.',
+      'Documents and enforces across `AGENTS.md`, `README.md`, `ARCHITECTURE.md`, `metadata.json`, `package.json`, `index.html`, `.github/structure.txt`, `.github/workflows/build-android-apk.yml`, and `android-wrapper/` (`README.md`, Gradle build files, `MainActivity.kt`) that the web app (`/src/`) MUST always stay React + Vite + TypeScript while `android-wrapper/` is strictly a thin hybrid WebView shell.',
     files: [
       'AGENTS.md',
       'README.md',
@@ -947,15 +947,15 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
       {
         filePath: 'AGENTS.md',
         requiredSubstrings: [
-          'Core PWA MUST Always Stay in React',
+          'The PWA Must Always Stay React',
           'NEVER recode the site in Kotlin',
         ],
       },
       {
         filePath: 'README.md',
         requiredSubstrings: [
-          'Core PWA MUST Always Stay in React',
-          'Never Recode the PWA in Kotlin',
+          'The Web App Stays React',
+          'Never rewrite the app in Kotlin',
         ],
       },
       {
