@@ -21,7 +21,7 @@
  *   stay comparable and the summary line keeps counting the whole registry.
  *
  * It is deliberately not a control panel: the Module Hider stays a one-word edit in
- * `src/app/ModuleHider.ts`, which is what the release flow reviews. This screen must never write.
+ * `src/app/moduleHiderIds.ts`, which is what the release flow reviews. This screen must never write.
  */
 
 import { ArrowLeft, ArrowUpRight, FileCode2, Layers, ShieldCheck } from 'lucide-react';

@@ -5894,12 +5894,14 @@ Status:     active
 
 ## 2026-11-30 — Hidden-Module Releases Pass Their Gates and Report What Still Ships
 Why:        The next release hides six or seven modules, and the measured 7-id build failed `verify:chunks` on a boot chunk leaving the closure while the omission gate stayed silent about a hidden module that has no route.…
-Changed:    `scripts/verify-chunk-graph.ts`, `scripts/hidden-omission-plan.ts`, `scripts/verify-hidden-omission.ts`, `src/app/moduleHiderIds.ts`, `src/app/__tests__/hiddenOmissionPlan.test.ts`, `scripts/README.md`, `ROADMAP.md`, `artifacts/hidden-judge-lands-on-all-species.png`
+Changed:    `scripts/verify-chunk-graph.ts`, `scripts/hidden-omission-plan.ts`, `scripts/verify-hidden-omission.ts`, `src/app/ModuleHider.ts`, `src/components/ModuleReferenceScreen.tsx`, `src/app/moduleHiderIds.ts`, `src/app/__tests__/hiddenOmissionPlan.test.ts`, `scripts/README.md`, `ROADMAP.md`, `artifacts/hidden-judge-lands-on-all-species.png`
 Status:     active
 
 **Automated Invariants Checked:**
 - `scripts/verify-chunk-graph.ts` must contain `HIDDEN_MODULE_IDS.length > 0`, `budgetWarnings.push`, `boot allowlist` — *A hidden-module build legitimately boots fewer chunks, so removals must warn while anything is hidden; an addition must keep failing, and with nothing hidden the allowlist must…*
 - `scripts/verify-hidden-omission.ts` must contain `hiddenContentModulesWithoutRoute` — *A hidden content module with no route omits no screen; without the warning, a manifest listing six of seven hidden ids reads as a bug instead of the documented behaviour.*
+- `scripts/verify-hidden-omission.ts` must contain `HIDDEN_MODULE_IDS.length === 0` — *The PASS line must read the hide list, not the omission manifest: hiding only route-less modules omits no screen, and reporting that as “nothing hidden” hides a real flip in the…*
+- `src/app/ModuleHider.ts` must contain `build switch`, `precache` — *The file a release reviewer opens first must not describe hiding as surface-only; the build plugin drops a hidden screen from the bundle and the precache.*
 - `scripts/hidden-omission-plan.ts` must contain `CONTENT_IDS.has(id)` — *Only content modules can be screenless surprises — framework plumbing such as `ocr-parser` is expected to have no route, and warning about it would train the reader to ignore the…*
 
 **Restoration Playbook if Overwritten:**

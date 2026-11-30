@@ -72,10 +72,10 @@ out of this section before the tag exists; finished items move up into the miles
   human-level testing on real data yet, so that check stays open for every one of them.
 - **Per-species printable exports and all-day calendar entries:** certificates and herd sheets use
   each species' own terms, and a breeding, kindling or weaning date no longer shifts by timezone.
-- **Hidden-module release flip (deferred by owner, 2026-11-30):** the hide switch, the build-time
-  screen omission and both build gates are in place (`IMP-340`), and a seven-id trial build was
-  measured and booted; which six or seven modules this release hides is the owner's call, so
-  `MODULE_STATUS` stays all-active until that list arrives.
+- **Hidden-module release flip (owner's own release edit, deferred 2026-11-30):** the hide switch,
+  the build-time screen omission and both build gates are in place (`IMP-340`), and a seven-id trial
+  build was measured and booted; the owner makes the flip themselves as part of the release process
+  when ready, so `MODULE_STATUS` stays all-active in this tree until they do.
 
 Explicitly out of scope for this version: extracting a standalone `engine` package (§4) and any
 repository or branch split (§3).
