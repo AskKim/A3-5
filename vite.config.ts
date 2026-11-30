@@ -662,7 +662,12 @@ export default defineConfig(() => {
                 // and count it as a 32nd boot chunk for bytes boot already loads. Grouping puts the
                 // registry in a chunk boot pays for anyway; hiding a module still costs nothing.
                 name: 'domain-foundations',
-                test: /(?:^|[\\/])src[\\/]domain[\\/](models|sampleData|geneticsEngine|pedigreeCalculator|dataHealthCheck)\.ts$|(?:^|[\\/])src[\\/]engine[\\/]render[\\/]htmlDocument\.ts$|(?:^|[\\/])src[\\/]engine[\\/]primitives[\\/]appConfig\.ts$|(?:^|[\\/])src[\\/]app[\\/](?:ModuleHider|appConfig\.interface)\.ts$/,
+                //
+                // `domain/animalConflicts` is here too (IMP-307): `dataHealthCheck` (in this group)
+                // imports it and it imports `domain/models`, so leaving its placement to the
+                // automatic chunker produced a `animalConflicts <-> domain-foundations` cycle the
+                // ratchet rejected. Grouping the members is the fix the ratchet asks for.
+                test: /(?:^|[\\/])src[\\/]domain[\\/](models|sampleData|geneticsEngine|pedigreeCalculator|dataHealthCheck|animalConflicts)\.ts$|(?:^|[\\/])src[\\/]engine[\\/]render[\\/]htmlDocument\.ts$|(?:^|[\\/])src[\\/]engine[\\/]primitives[\\/]appConfig\.ts$|(?:^|[\\/])src[\\/]app[\\/](?:ModuleHider|appConfig\.interface)\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 11,
               },
@@ -701,12 +706,14 @@ export default defineConfig(() => {
                 priority: 14,
               },
               {
-                // The facade, its types and `ledgerContract` stay together: splitting the facade
-                // itself produced a chunk pair that threw "not iterable" at init. The five part
-                // chunks hang off this one as ordinary static imports. Rationale prose stays in
-                // its own lazily-imported chunk on purpose.
+                // The facade, its types, `ledgerContract` and the per-entry modules in
+                // `improvements/entries/` stay together: splitting the facade itself produced a
+                // chunk pair that threw "not iterable" at init, and letting the entries fall out
+                // as an unmatched dependency cost a new chunk plus a precache entry for three
+                // small files (IMP-300). The five part chunks hang off this one as ordinary static
+                // imports. Rationale prose stays in its own lazily-imported chunk on purpose.
                 name: 'improvement-registry',
-                test: /[\\/]src[\\/]domain[\\/](improvementRegistry\.ts$|improvements[\\/]types\.ts$|ledgerContract\.ts$)/,
+                test: /[\\/]src[\\/]domain[\\/](improvementRegistry\.ts$|improvements[\\/]types\.ts$|improvements[\\/]entries[\\/]|ledgerContract\.ts$)/,
                 includeDependenciesRecursively: false,
                 priority: 10,
               },

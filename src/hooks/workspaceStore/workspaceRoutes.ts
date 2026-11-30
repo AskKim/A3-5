@@ -32,7 +32,8 @@ export type WorkspaceRoute =
   | 'development'
   | 'prompts'
   | 'suggestions'
-  | 'admin';
+  | 'admin'
+  | 'modules';
 
 /** Routes outside a species: no species records are selected while one of these is showing. */
 export const NON_SPECIES_ROUTES = new Set<WorkspaceRoute>([
@@ -43,4 +44,5 @@ export const NON_SPECIES_ROUTES = new Set<WorkspaceRoute>([
   'prompts',
   'suggestions',
   'admin',
+  'modules',
 ]);

@@ -7,7 +7,8 @@ logging work means adding an entry here and regenerating — never editing the l
 
 | File | Holds |
 | --- | --- |
-| `registry-part-01.ts` … `registry-part-05.ts` | The entries, in id order. `registry-part-05.ts` is the append target for new work. |
+| `entries/index.ts` | **The append target.** Every new entry is its own module beside it, one entry per file, listed in id order here; two chats adding entries touch disjoint files. |
+| `registry-part-01.ts` … `registry-part-05.ts` | Frozen legacy history (IMP-001 … IMP-299), in id order. Never append here. |
 | `types.ts` | `ImprovementEntry`, `ImprovementInvariant`, `ImprovementCategory`, ledger-field types. Shared so part modules do not import the assembling registry (a type-only cycle is still a cycle to the analyser). |
 | `rationales.ts` | Prose for each invariant, keyed `${entryId}#${filePath}#${ordinalForThatFile}`. Loaded only when explanations are displayed, so the registry chunk stays lean. |
 
@@ -16,7 +17,7 @@ invariants, exports markdown/JSON, and owns `BOOT_ENTRY_LOCK_CHECKSUMS`.
 
 ## Logging a change
 
-1. Append an entry to `registry-part-05.ts` with the next free `IMP-NNN` id.
+1. Take the next free id from the remote (not the local tree), add one new module beside `entries/index.ts` exporting that entry, then list it there. Never append to a legacy part.
 2. Required fields: `id`, `title`, `category`, `source`, `summary`, `userIntent`, `files`,
    `invariants`, `restorePlaybook`.
 3. Ledger fields (what makes a new entry render in the documented shape):

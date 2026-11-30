@@ -156,6 +156,10 @@ const AdminScreen = lazyNamedRoute<
   ComponentProps<typeof import('./components/AdminScreen')['AdminScreen']>
 >(() => import('./components/AdminScreen'), 'AdminScreen', 'Admin');
 
+const ModuleReferenceScreen = lazyNamedRoute<
+  ComponentProps<typeof import('./components/ModuleReferenceScreen')['ModuleReferenceScreen']>
+>(() => import('./components/ModuleReferenceScreen'), 'ModuleReferenceScreen', 'Module Reference');
+
 const CalendarSyncConfirmModal = lazyNamedRoute<
   ComponentProps<typeof import('./components/CalendarIntegrationModals')['CalendarSyncConfirmModal']>
 >(
@@ -208,6 +212,7 @@ const ROUTE_LABELS: Record<WorkspaceRoute, string> = {
   prompts: 'Prompts Directory',
   suggestions: 'Suggestion Backlog',
   admin: 'Admin',
+  modules: 'Module Reference',
 };
 
 /**
@@ -235,6 +240,7 @@ const ROUTES = {
   prompts: 'prompts',
   suggestions: 'suggestions',
   admin: 'admin',
+  modules: 'modules',
 } as const satisfies Record<WorkspaceRoute, WorkspaceRoute>;
 
 export interface AppProps {
@@ -1996,7 +2002,16 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 setRoute(ROUTES.prompts);
               }}
               onOpenSuggestions={() => setRoute(ROUTES.suggestions)}
+              onOpenModules={() => setRoute(ROUTES.modules)}
             />
+          </DevelopmentErrorBoundary>
+        )}
+        {route === ROUTES.modules && (
+          <DevelopmentErrorBoundary
+            onExitToSettings={() => setRoute(ROUTES.settings)}
+            onExitToHome={() => setRoute(ROUTES.home)}
+          >
+            <ModuleReferenceScreen onBackToAdmin={() => setRoute(ROUTES.admin)} />
           </DevelopmentErrorBoundary>
         )}
             </Suspense>
@@ -2008,7 +2023,8 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
           route !== ROUTES.importExport &&
           route !== ROUTES.development &&
           route !== ROUTES.prompts &&
-          route !== ROUTES.suggestions && (
+          route !== ROUTES.suggestions &&
+          route !== ROUTES.modules && (
           <footer className="hidden md:flex items-center justify-between gap-4 pt-3 pb-1 border-t border-[var(--workspace-border)]/60 text-[11px] text-[var(--workspace-muted)]">
             <span>
               Shortcuts:{' '}

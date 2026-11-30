@@ -95,7 +95,8 @@ this stack.
 | `DevelopmentErrorBoundary.tsx` | Fault containment for those developer screens. |
 | `DiagnosticsAndSupportPanel.tsx` | Crash and memory collection into one support file. |
 | `PromptsDirectoryScreen.tsx` | The prompt inventory and what each prompt is for. |
-| `AdminScreen.tsx` | The owner's toolkit: it owns the prompts directory and the suggestion backlog (both leave Settings), plus a read-only chart of every registered module — framework then content — with what hiding it really does. Hiding `admin` takes the page and both screens with it. |
+| `AdminScreen.tsx` | The owner's toolkit: a list of doors to the prompts directory, the suggestion backlog and the module reference (all three leave Settings). Hiding `admin` takes the page and every screen it owns with it. |
+| `ModuleReferenceScreen.tsx` | The module unit's own page: a read-only chart of every registered module — framework then content — with what hiding it really does, plus a quick jump to either group. Owned by `admin`. |
 
 ## Rules
 
