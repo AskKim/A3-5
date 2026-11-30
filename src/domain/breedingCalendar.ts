@@ -34,10 +34,10 @@ export function isValidYmdIso(iso: string | undefined): iso is string {
 
 // Reference astronomical New Moon: 2000-01-06T18:14:00Z
 const EPOCH_NEW_MOON_UTC_MS = Date.UTC(2000, 0, 6, 18, 14, 0);
-export const SYNODIC_MONTH_DAYS = 29.53058867;
+const SYNODIC_MONTH_DAYS = 29.53058867;
 const SYNODIC_MONTH_MS = SYNODIC_MONTH_DAYS * 86_400_000;
 
-export type MoonPhaseId =
+type MoonPhaseId =
   | 'new_moon'
   | 'waxing_crescent'
   | 'first_quarter'
@@ -47,13 +47,13 @@ export type MoonPhaseId =
   | 'last_quarter'
   | 'waning_crescent';
 
-export type MoonPrimaryQuarterId =
+type MoonPrimaryQuarterId =
   | 'new_moon'
   | 'first_quarter'
   | 'full_moon'
   | 'last_quarter';
 
-export interface MoonPhaseInfo {
+interface MoonPhaseInfo {
   dateIso: string;
   phaseId: MoonPhaseId;
   label: string;
@@ -64,7 +64,7 @@ export interface MoonPhaseInfo {
   primaryQuarterId: MoonPrimaryQuarterId | null;
 }
 
-export interface CalendarHolidayMarker {
+interface CalendarHolidayMarker {
   id: string;
   dateIso: string;
   name: string;
@@ -90,7 +90,7 @@ export interface WeatherForecastBundle {
   days: WeatherForecastDay[];
 }
 
-export type BreedingCalendarEventKind =
+type BreedingCalendarEventKind =
   | 'breeding_bred'
   | 'breeding_due'
   | 'breeding_birth'
@@ -123,7 +123,7 @@ export interface BreedingCalendarDayCell {
   events: BreedingCalendarEvent[];
 }
 
-export interface BreedingCalendarMonthModel {
+interface BreedingCalendarMonthModel {
   year: number;
   month: number; // 1..12
   monthKey: string; // YYYY-MM
@@ -449,7 +449,7 @@ const MONTH_NAMES = [
   'December',
 ];
 
-export function parseMonthKey(monthKey: string): { year: number; month: number } {
+function parseMonthKey(monthKey: string): { year: number; month: number } {
   const m = /^(\d{4})-(\d{2})$/.exec((monthKey || '').trim());
   if (m) {
     const year = Math.max(1970, Math.min(2100, Number(m[1])));
@@ -461,7 +461,7 @@ export function parseMonthKey(monthKey: string): { year: number; month: number }
   return { year: Number(yStr) || 2026, month: Number(mStr) || 1 };
 }
 
-export function formatMonthKey(year: number, month: number): string {
+function formatMonthKey(year: number, month: number): string {
   const dt = new Date(Date.UTC(year, month - 1, 1));
   return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}`;
 }

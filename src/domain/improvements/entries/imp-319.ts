@@ -2,44 +2,56 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: A fix entry, in its own file.
- * PART 2 — FOR AI / DEVELOPERS: IMP-319 (S3 of handoff-repo-ergonomics). Registered through
- * `./index.ts`.
+ * PART 1 — FOR HUMANS: The Settings version line, moved out of the frozen part file it had been
+ * appended to, because the entries gate requires every per-file entry to sort after the parts.
+ * PART 2 — FOR AI / DEVELOPERS: IMP-319. Registered through the generated `./index.ts`.
  */
 import type { ImprovementEntry } from '../types';
 
 export const IMP_319: ImprovementEntry = {
   id: 'IMP-319',
-  title: 'Suite Isolation Trial Measured and Kept Off: 59s Faster, 16 Files Share Module State',
-  category: 'ci-tooling',
-  release: 'post-alpha.3',
+  title: 'Settings Says Which Build You Are Running',
+  category: 'workflow-polish',
+  release: 'alpha-3',
   source: 'session',
-  summary:
-    'Trialled `isolate: false` on the full suite and measured the real answer instead of the suggestion: 126s against 185s (vitest\'s own hint said ~41s), but 16 of 228 files and 98 of 1,987 tests fail on shared module state — fake-indexeddb databases, module-level singletons and timers carried across files — so the setting is pinned back to `isolate: true` with the measurements recorded in the config, and the triage becomes its own handoff. Also measured the registry chunk that S3a would split: prose fields (`summary`, `userIntent`, `restorePlaybook`) are 338 KiB of 1,020 KiB of registry source (33%), invariants only 9%, so splitting prose would cut the data chunk by about a third rather than end it — and the ledger renderer reads those fields synchronously, which is the blocker recorded for the secondary handoff.',
+  decidedOn: '2026-11-30',
+  status: 'active',
   userIntent:
-    'Take the two S3 items to a measured decision rather than a half-built change, and leave the numbers where the next run will look.',
+    'The owner could not tell a freshly opened build from the old copy a service worker or a stale preview was still serving, and asked for a small version entry at the very top of Settings that admits when the site is out of date.',
+  summary:
+    '`AdminBuildStamp` sits above the Settings header and belongs to the `admin` module, so hiding that module hides the stamp with the rest of the toolkit. It prints the app version, the running build reference and the build time, then compares `import.meta.url` — the entry chunk the page is actually executing — against `/build.json`, a file the new `buildManifestPlugin()` in `vite.config.ts` writes on every production build with the entry chunk it emitted. A different entry means the page is an old copy: the stamp says so and offers a Reload. `build.json` is outside the Workbox precache glob on purpose, so the answer cannot come from the installed worker cache and a stale page cannot claim to be current. With no manifest (dev server, or an offline copy that cannot ask) the stamp prints the version and makes no claim.',
   files: [
-    'vitest.config.ts',
-    'docs/plans/handoff-repo-ergonomics.yaml',
+    'src/components/AdminBuildStamp.tsx',
+    'src/components/SettingsAndSyncScreen.tsx',
+    'vite.config.ts',
+    'src/components/README.md',
+    'src/components/__tests__/adminBuildStamp.render.test.tsx',
+    'src/domain/improvements/registry-part-05.ts',
     'IMPROVEMENTS.md',
   ],
   invariants: [
     {
-      filePath: 'vitest.config.ts',
-      requiredSubstrings: ['isolate: true', 'S3b trial measured'],
+      filePath: 'vite.config.ts',
+      requiredSubstrings: ['function buildManifestPlugin', "fileName: 'build.json'"],
       rationale:
-        'The trial result has to survive next to the setting, or the next agent re-runs the same 126-second experiment and ships 16 red files.',
+        'The manifest is written by the build, not by the app: without this plugin there is no build.json, and the stamp can only print a version it cannot confirm.',
     },
     {
-      filePath: 'docs/plans/handoff-repo-ergonomics.yaml',
-      requiredSubstrings: ['126s', '16 of 228 files', '338 KiB'],
+      filePath: 'src/components/AdminBuildStamp.tsx',
+      requiredSubstrings: ['RUNNING_BUILD_ENTRY', 'build.json', "isAppRouteEnabled('admin')"],
       rationale:
-        'The numbers are the decision: they are what makes the isolation triage and the prose split separately sized handoffs instead of guesses.',
+        'The entry URL is the only honest answer to "which build is running"; the admin gate keeps the stamp inside the module it belongs to, so hiding the toolkit hides it too.',
+    },
+    {
+      filePath: 'src/components/SettingsAndSyncScreen.tsx',
+      requiredSubstrings: ['<AdminBuildStamp />'],
+      rationale:
+        'The stamp is answerable from Settings — the screen a confused owner already opens — rather than from a diagnostics panel they would have to know about.',
     },
   ],
   restorePlaybook: [
-    'To retry isolation: flip `isolate: false`, run the full suite, and expect 16 files to fail on shared state; triage them file by file before it can ship — the setting is a 59-second win, not a free one.',
-    'To split registry prose: `summary`, `userIntent` and `restorePlaybook` are a third of the chunk, and the ledger renderer reads them synchronously — that render path is the thing to change first.',
+    'The running build is identified by the entry chunk file name, never by a value baked into the bundle: the same build must be able to tell itself apart from another build without a rebuild.',
+    '`build.json` stays out of the precache glob. A cached answer would let the oldest copy on a device report itself as current, which is the one failure this entry exists to prevent.',
+    'The stamp is an admin surface: gate it on `isAppRouteEnabled(\'admin\')` like every other operator view, and make no claim when the manifest is unreachable.',
   ],
-  decidedOn: '2026-11-30',
 };

@@ -41,7 +41,7 @@ import { deleteEntityRecord, saveEntityRecord, type EntityCrudPorts } from './en
 import type { SliceCorePorts } from './slicePorts';
 
 /** The record calls these actions need; the store's full `StorageAdapter` satisfies them. */
-export interface ShowFeedAdapterPort {
+interface ShowFeedAdapterPort {
   saveAnimal(animal: Animal): Promise<void>;
   saveCage(cage: CageLocation): Promise<void>;
   saveShow(show: ShowEvent): Promise<void>;
@@ -136,7 +136,7 @@ export async function saveShowAction(
   return saved !== null;
 }
 
-export async function deleteShowAction(deps: ShowFeedActionsDeps, id: string): Promise<void> {
+async function deleteShowAction(deps: ShowFeedActionsDeps, id: string): Promise<void> {
   return deleteEntityRecord(
     deps.entityCrudPorts,
     {
@@ -152,7 +152,7 @@ export async function deleteShowAction(deps: ShowFeedActionsDeps, id: string): P
   );
 }
 
-export async function saveFeedBatchAction(
+async function saveFeedBatchAction(
   deps: ShowFeedActionsDeps,
   batchDraft: Omit<FeedBatch, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
 ): Promise<boolean> {
@@ -191,7 +191,7 @@ export async function saveFeedBatchAction(
   return saved !== null;
 }
 
-export async function deleteFeedBatchAction(
+async function deleteFeedBatchAction(
   deps: ShowFeedActionsDeps,
   id: string
 ): Promise<void> {
@@ -228,7 +228,7 @@ export async function deleteFeedBatchAction(
   );
 }
 
-export async function logFeedAllocationAction(
+async function logFeedAllocationAction(
   deps: ShowFeedActionsDeps,
   allocationDraft: Omit<FeedAllocation, 'id' | 'createdAt' | 'updatedAt'> & { id?: string },
   options?: { syncLinkedCageFeed?: boolean }
@@ -325,7 +325,7 @@ export async function logFeedAllocationAction(
   return saved !== null;
 }
 
-export async function deleteFeedAllocationAction(
+async function deleteFeedAllocationAction(
   deps: ShowFeedActionsDeps,
   id: string
 ): Promise<void> {
@@ -372,7 +372,7 @@ export async function deleteFeedAllocationAction(
 }
 
 /** Purges indexed feed-tag photos past the biosecurity window, keeping lot numbers. */
-export async function runFeedTagBiosecurityAutoPurgeAction(
+async function runFeedTagBiosecurityAutoPurgeAction(
   deps: ShowFeedActionsDeps,
   options?: { windowDays?: FeedPurgeWindowDays; silent?: boolean; todayIso?: string }
 ): Promise<{ purgedCount: number; reclaimedBytes: number }> {
@@ -443,7 +443,7 @@ export async function runFeedTagBiosecurityAutoPurgeAction(
   });
 }
 
-export interface ShowFeedActions {
+interface ShowFeedActions {
   saveShow: (
     draft: Omit<ShowEvent, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
   ) => Promise<boolean>;

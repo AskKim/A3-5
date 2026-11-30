@@ -40,7 +40,7 @@ export type PedigreeLayoutPresetId =
   | 'family_portrait'
   | 'iagarb_angora';
 
-export interface PedigreeColorPresetSpec {
+interface PedigreeColorPresetSpec {
   id: PedigreeColorPresetId;
   label: string;
   description: string;
@@ -52,19 +52,19 @@ export interface PedigreeColorPresetSpec {
   cellBorderHex: string;
 }
 
-export interface PedigreeBorderStyleSpec {
+interface PedigreeBorderStyleSpec {
   id: PedigreeBorderStyleId;
   label: string;
   description: string;
 }
 
-export interface PedigreeLayoutPresetSpec {
+interface PedigreeLayoutPresetSpec {
   id: PedigreeLayoutPresetId;
   label: string;
   description: string;
 }
 
-export interface PedigreeQuickPresetSpec {
+interface PedigreeQuickPresetSpec {
   id: string;
   label: string;
   description: string;
@@ -73,7 +73,7 @@ export interface PedigreeQuickPresetSpec {
   layoutPreset: PedigreeLayoutPresetId;
 }
 
-export interface ResolvedPedigreePrintTheme {
+interface ResolvedPedigreePrintTheme {
   colorPreset: PedigreeColorPresetId;
   borderStyle: PedigreeBorderStyleId;
   layoutPreset: PedigreeLayoutPresetId;
@@ -274,7 +274,7 @@ export function hexToPdfRgb(hex: string): [number, number, number] {
   ];
 }
 
-export function normalizeColorPresetId(raw: unknown): PedigreeColorPresetId {
+function normalizeColorPresetId(raw: unknown): PedigreeColorPresetId {
   if (
     raw === 'classic_sage' ||
     raw === 'royal_navy' ||
@@ -287,7 +287,7 @@ export function normalizeColorPresetId(raw: unknown): PedigreeColorPresetId {
   return 'classic_sage';
 }
 
-export function normalizeBorderStyleId(raw: unknown): PedigreeBorderStyleId {
+function normalizeBorderStyleId(raw: unknown): PedigreeBorderStyleId {
   if (
     raw === 'classic_rule' ||
     raw === 'double_frame' ||
@@ -299,7 +299,7 @@ export function normalizeBorderStyleId(raw: unknown): PedigreeBorderStyleId {
   return 'classic_rule';
 }
 
-export function normalizeLayoutPresetId(raw: unknown): PedigreeLayoutPresetId {
+function normalizeLayoutPresetId(raw: unknown): PedigreeLayoutPresetId {
   if (
     raw === 'evans_standard' ||
     raw === 'show_certificate' ||

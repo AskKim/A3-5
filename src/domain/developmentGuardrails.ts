@@ -27,7 +27,7 @@ export type DiagnosticQuotaOperationKind =
   | 'opfs_tmp_purge'
   | 'pre_upgrade_backup';
 
-export type StorageQuotaStatusSnapshot = {
+type StorageQuotaStatusSnapshot = {
   supported: boolean;
   persisted: boolean;
   usageBytes: number;
@@ -35,7 +35,7 @@ export type StorageQuotaStatusSnapshot = {
   percentUsed: number;
 };
 
-export interface StorageQuotaEvaluationInput {
+interface StorageQuotaEvaluationInput {
   operation: DiagnosticQuotaOperationKind;
   operationLabel: string;
   estimatedRequiredBytes: number;
@@ -178,7 +178,7 @@ export function evaluateStorageQuotaForOperation(
 export type DiagnosticEventLevelOverride = 'info' | 'warn' | 'error';
 export type DiagnosticEventCategoryOverride = 'lifecycle' | 'storage' | 'memory';
 
-export interface ValidatedDiagnosticTriggerPayload {
+interface ValidatedDiagnosticTriggerPayload {
   level: DiagnosticEventLevelOverride;
   category: DiagnosticEventCategoryOverride;
   message: string;
@@ -273,7 +273,7 @@ export function validateSupportRecipientEmail(raw: unknown):
   return { ok: true, email: cleaned };
 }
 
-export type DestructiveDeveloperActionId =
+type DestructiveDeveloperActionId =
   | 'purge_opfs_tmp'
   | 'clear_sync_outbox'
   | 'clear_diagnostic_logs'
@@ -309,7 +309,7 @@ export type DeveloperConsoleTabId =
   | 'maintenance'
   | 'all';
 
-export interface DeveloperConsoleTabDefinition {
+interface DeveloperConsoleTabDefinition {
   id: DeveloperConsoleTabId;
   label: string;
   shortDescription: string;
@@ -393,7 +393,7 @@ export function normalizeDeveloperConsoleTab(value: unknown): DeveloperConsoleTa
   return 'storage';
 }
 
-export interface SnapshotCollectionFootprintRow {
+interface SnapshotCollectionFootprintRow {
   key: string;
   label: string;
   recordCount: number;
@@ -401,7 +401,7 @@ export interface SnapshotCollectionFootprintRow {
   sharePercent: number;
 }
 
-export interface SnapshotCollectionFootprintReport {
+interface SnapshotCollectionFootprintReport {
   totalRecords: number;
   totalEstimatedBytes: number;
   speciesCount: number;
@@ -414,7 +414,7 @@ export interface SnapshotCollectionFootprintReport {
   collections: SnapshotCollectionFootprintRow[];
 }
 
-export interface MinimalSnapshotForFootprint {
+interface MinimalSnapshotForFootprint {
   speciesProfiles?: ReadonlyArray<unknown>;
   animals?: ReadonlyArray<unknown>;
   animalPhotos?: ReadonlyArray<{

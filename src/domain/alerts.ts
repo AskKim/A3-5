@@ -31,7 +31,7 @@ import {
 } from './models';
 
 /** Due-task alert state for one species. */
-export interface DueTaskAlertEvaluation {
+interface DueTaskAlertEvaluation {
   tasks: WorkspaceTask[];
   overdueCount: number;
   dueTodayCount: number;
@@ -40,14 +40,14 @@ export interface DueTaskAlertEvaluation {
 }
 
 /** One litter expected soon. */
-export interface ArrivingBabiesItem {
+interface ArrivingBabiesItem {
   breeding: BreedingRecord;
   daysUntilDue: number;
   timingLabel: string;
 }
 
 /** Arriving-litter alert state for one species. */
-export interface ArrivingBabiesAlertEvaluation {
+interface ArrivingBabiesAlertEvaluation {
   items: ArrivingBabiesItem[];
   windowDays: number;
   offspringPluralLabel: string;
@@ -189,7 +189,7 @@ export function evaluateSpeciesArrivingBabiesAlert(
 }
 
 /** Needs-attention alert state for one species. */
-export interface NeedsAttentionAlertEvaluation {
+interface NeedsAttentionAlertEvaluation {
   animals: Animal[];
   shouldShow: boolean;
 }
@@ -213,7 +213,7 @@ export function evaluateSpeciesNeedsAttentionAlert(
 }
 
 /** Species memo reminder state. */
-export interface SpeciesMemoAlertEvaluation {
+interface SpeciesMemoAlertEvaluation {
   hasMemo: boolean;
   signature: string;
   previewText: string;
@@ -301,7 +301,7 @@ export function evaluateSpeciesMemoReminderAlert(
 const ISO_CALENDAR_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** One care log with an active medication withdrawal. */
-export interface ActiveWithdrawalLogItem {
+interface ActiveWithdrawalLogItem {
   log: CareLog;
   medicationLabel: string;
   clearDateIso: string;
@@ -321,13 +321,13 @@ export interface AnimalWithdrawalEvaluation {
 }
 
 /** Animal listed in the species withdrawal alert. */
-export interface SpeciesWithdrawalAnimalItem {
+interface SpeciesWithdrawalAnimalItem {
   animal: Animal;
   evaluation: AnimalWithdrawalEvaluation;
 }
 
 /** Withdrawal alert state for one species. */
-export interface SpeciesWithdrawalAlertEvaluation {
+interface SpeciesWithdrawalAlertEvaluation {
   items: SpeciesWithdrawalAnimalItem[];
   shouldShow: boolean;
 }
@@ -344,7 +344,7 @@ export interface WithdrawalDispositionWarning {
 }
 
 /** Show entry that clashes with a withdrawal period. */
-export interface ShowWithdrawalConflictItem {
+interface ShowWithdrawalConflictItem {
   animal: Animal;
   evaluation: AnimalWithdrawalEvaluation;
 }
@@ -653,7 +653,7 @@ export function evaluateShowWithdrawalConflicts(
 // ============================================================================
 
 /** Occupancy band for one cage. */
-export type CageOccupancyStatus = 'empty' | 'available' | 'full' | 'over_capacity';
+type CageOccupancyStatus = 'empty' | 'available' | 'full' | 'over_capacity';
 
 /** Occupancy state for one cage. */
 export interface CageOccupancyEvaluation {
