@@ -34,7 +34,9 @@ You are auditing a React PWA with an offline SQLite/IndexedDB storage stack and 
 
 ## 3. Grep First, Read Second (token budget)
 
-Target these patterns before opening any file: `useEffect`, `indexedDB`, `getAll(`, `openCursor(`, `createObjectURL`, `addEventListener`, `setInterval`, `setTimeout`, `ResizeObserver`, `MutationObserver`, `toDataURL`, `readAsDataURL`, `btoa(`.
+Target these patterns before opening any file: `useEffect`, `indexedDB`, `getAll(`, `openCursor(`, `createObjectURL`, `addEventListener`, `setInterval`, `setTimeout`, `ResizeObserver`, `MutationObserver`, `toDataURL`, `readAsDataURL`, `btoa(`, `toString('base64')`, `atob(`, `JSON.stringify(`, `structuredClone(`, `queryObjects(`, `SELECT *`, `new .*Database(`, `zipSync`, `unzipSync`, `arrayBuffer()`, `readAsArrayBuffer`, `new Map(`.
+
+Then answer two questions the pattern list cannot: **who calls this helper**, and **does the same risk exist on the other storage engine**. A risky helper is only as safe as its worst caller — `dumpRawRecordsToOpfsRecoveryBackup` was fixed for the IndexedDB caller while the SQLite migration caller kept passing whole `SELECT *` result sets — so every shared dump/backup/sanitise helper gets its call sites enumerated (`code_search` for the name) before it is cleared.
 
 Then **pair the counters per file** — `addEventListener` vs `removeEventListener`, `set*` vs `clear*`, `createObjectURL` vs `revokeObjectURL` — and read a window (`grep -n -A/-B`, `offset`/`limit`) only where a pair looks unpaired. A raw count mismatch is a lead, never a finding on its own: the repo deliberately installs some listeners once per session.
 
@@ -44,6 +46,9 @@ Then **pair the counters per file** — `addEventListener` vs `removeEventListen
 2. **Leaked hooks:** `addEventListener`, `setInterval`, `setTimeout`, `ResizeObserver`, `MutationObserver` or WebView bridge listeners without teardown (`return () => …`, `clear*`, `removeEventListener`, `disconnect()`, `removeCallbacks`).
 3. **Retained media:** `URL.createObjectURL()` without a matching revoke on every path including the error path; large base64/data-URL strings kept in state or written to IndexedDB; unoptimized assets in `public/`.
 4. **Closure & bundle bloat:** whole-library imports used for one helper, heavy optional dependencies pulled into startup code, and large arrays or objects captured by an unbounded `useMemo`/`useCallback` or a module-level cache that only grows.
+5. **Serialize-then-hash whole payloads:** `JSON.stringify` of a snapshot or store followed by a byte-length pass and a SHA-256 pass holds two or three full copies of the same payload at once, and base64 (`toString('base64')` / `btoa`) multiplies every binary by 1.33. The shape that is not a finding is a streaming writer (`openOpfsFileChunkWriter`) plus an incremental hash (`createSha256Stream`), because the recorded size and digest then describe the bytes that actually reached disk.
+6. **Both storage engines, and every recovery path:** the same risk must be judged on the IndexedDB path *and* the SQLite/sql.js path, and inside the paths that run while the device is already in trouble — migration failure, corruption rescue, pre-upgrade snapshot, boot load of the whole SQLite file, import/export, backup writes. A recovery path that allocates the most is the finding, even when the same code on a happy path would be fine.
+7. **Pair every wait with its teardown:** a `setTimeout` id kept only in a local (`const id = setTimeout(...)`) cannot be cleared on unmount even when the author intended to; report it as a leak of the closure it holds, not just as a stray timer.
 
 ## 5. Known-Intentional Patterns (do not report)
 
@@ -57,6 +62,8 @@ Verified in the 2026-11-30 audit; re-flagging them wastes the run. Confirm the g
 - `src/storage/pedigreeOcrScanner.ts` / `feedTagOcr.ts` — tesseract.js is dynamically imported inside a bounded worker with termination; that is the correct shape.
 - `src/hooks/useWorkspaceStore.ts` full-snapshot hydration — the documented design, bounded by lightweight photos and `useVirtualWindow`, with a 5 s heap watchdog that clears the photo cache above 80% of the heap limit.
 - Kotlin `postDelayed` handlers — each has a matching `removeCallbacks`/`removeCallbacksAndMessages`; `addJavascriptInterface` is rejected by design.
+- `src/storage/webSqliteAdapter.ts` loading the whole SQLite file (`idbGet<Uint8Array>(IDB_PRIMARY_KEY)` → `new SQL.Database(bytes)`) — inherent to sql.js, which has no partial-file mode. Do not report the load itself; do report every *additional* whole copy layered on top of it (a snapshot, a `SELECT *` result set, a serialised string).
+- `MAX_RAW_DUMP_BINARY_BYTES` (16 MB) in the rescue dump — a deliberate per-field cap that turns an oversized binary into `{ omitted: true }`; the cap is the guard, not a finding.
 
 ## 6. Output Contract
 
@@ -64,6 +71,7 @@ Verified in the 2026-11-30 audit; re-flagging them wastes the run. Confirm the g
    - Header: `Memory Audit | <ISO-8601 timestamp> | <agent>`
    - Bullets grouped `[CRIT]`, `[WARN]`, `[INFO]`: `` `path:line-range` — risk (1-line mitigation) ``
    - If clean: `PASS: No memory leaks or bloat patterns found.`
+   - **Coverage receipt (required, one line, after the bullets):** `SCOPE: <n> files scanned | largest <path> <lines> | shared helpers checked: <name list> | recovery paths checked: <list>` — a reader must be able to see what was *not* looked at from the report alone.
    - **Cap: 60 lines.** One line per finding.
 2. Append exactly **one** line to `prompts/preflight/uni/reports/_triage.md` (create if missing):
    - `CRIT` count > 0: `MEMORY: FLAG (<count> CRIT) -> prompts/preflight/uni/reports/memory-audit.md`
