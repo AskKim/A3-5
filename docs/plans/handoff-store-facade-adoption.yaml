@@ -2,10 +2,10 @@ goal: "Finish the store-facade seam: a screen learns what it may touch from the 
 status:
   - [DONE] docs/plans/handoff-store-facade-adoption.yaml | plan cut; sequenced so each screen lands with its own gates and the store contract is never touched
   - [DONE] src/hooks/workspaceStore/useTaskCalendarActions.ts | cloned `downloadOfflineIcsForTasksAction` deleted; the one in `useBreedingAndTasks.ts` (pinned by IMP-280) is imported, so the .ICS path has a single implementation
-  - [DONE] src/components/speciesDashboardStoreProps.ts | first facade consumer: `buildSpeciesDashboardScreenProps` maps the facade Picks plus the shell's navigation callbacks onto the 46 screen props (IMP-290)
-  - [DONE] src/App.tsx | dashboard route spreads the builder instead of 46 hand-written attributes, 2,496 → 2,430 lines; `BOOT_ENTRY_LOCK_CHECKSUMS` re-pinned in the same commit
-  - [TODO] src/components/herdScreenStoreProps.ts | same builder for `HerdScreen` (37 props), then delete its App.tsx block and re-pin the App.tsx SHA-256
-  - [TODO] src/components/developmentScreenStoreProps.ts | same builder for `DevelopmentScreen` (34 props), then delete its App.tsx block
+  - [DONE] src/components/speciesDashboardStoreProps.ts | first facade consumer: `buildSpeciesDashboardScreenProps` maps the facade Picks plus the shell's navigation callbacks onto the 46 screen props (IMP-290), pinned by `speciesDashboardStoreProps.test.tsx` (species forwarding, void/silent wrappers, untouched hand-offs)
+  - [DONE] src/App.tsx | the dashboard and herd routes spread their builders instead of 46 and 37 hand-written attributes, 2,496 → 2,403 lines; `BOOT_ENTRY_LOCK_CHECKSUMS` re-pinned in the same commit
+  - [DONE] src/components/herdScreenStoreProps.ts | same builder for `HerdScreen` (37 props) against the animal/photo/backup/sync/species/husbandry facades; the herd registry reads no shell key, so the shell facade stays out of its input type (IMP-293)
+  - [TODO] src/components/developmentScreenStoreProps.ts | same builder for `DevelopmentScreen` (34 props), then replace its App.tsx block with a spread and re-pin the SHA-256
   - [TODO] src/components/settingsScreenStoreProps.ts | same builder for `SettingsAndSyncScreen` (21 props), then delete its App.tsx block
   - [TODO] src/components/SpeciesDashboardScreen.tsx | take the facades directly and drop the flat prop interface — the seam's payoff, only after every builder is in use and its render suites are migrated
 constraints:
@@ -17,5 +17,5 @@ constraints:
   - "No `as any` / `@ts-ignore` / `@ts-expect-error`; the three render suites that build screen props (screensSmoke, speciesDashboardHub, moduleGating) must keep passing untouched until a screen's own contract changes"
   - "Gates per step: `npm run verify:plans` after the plan edit, `npx tsc --noEmit` plus the affected gates after an edit, then `npm run verify` + `npm run build` + `npm run verify:chunks` before the commit; registry entry + `npm run regen:ledgers` for the change"
 decisions: "Builders before screens. A builder returns today's exact prop object, so App.tsx stops holding the mapping while the screen and its render suites stay untouched; only once every screen has a builder does a screen shed its flat interface, one at a time, with its own suite migration."
-verified: tsc=pass | test=pass (218 files, coverage floors held) | build=pass, chunks=pass (113 chunks / 646 edges / boot 32 chunks at 1,214 KiB)
-next_action: "Write src/components/herdScreenStoreProps.ts against the same facade theorem the dashboard builder uses (read HerdScreen's props and the App.tsx herd block first), swap that block to a spread, re-pin the App.tsx SHA-256, then run npm run verify, npm run build and npm run verify:chunks."
+verified: tsc=pass | test=pass (223 files, coverage floors held) | build=pass, chunks=pass (113 chunks / 646 edges / boot 31 chunks at 1,217 KiB)
+next_action: "Write src/components/developmentScreenStoreProps.ts the way the herd builder was done (read DevelopmentScreen's props and the App.tsx development block first), swap that block to a spread, re-pin the App.tsx SHA-256, then run npm run verify, npm run build and npm run verify:chunks."
