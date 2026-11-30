@@ -24,6 +24,40 @@ import { IMP_320 } from './imp-320';
 import { IMP_321 } from './imp-321';
 import { IMP_322 } from './imp-322';
 import { IMP_323 } from './imp-323';
+import { IMP_325 } from './imp-325';
+import { IMP_326 } from './imp-326';
+import { IMP_327 } from './imp-327';
+import { IMP_328 } from './imp-328';
+import { IMP_330 } from './imp-330';
+import { IMP_331 } from './imp-331';
+import { IMP_332 } from './imp-332';
+import { IMP_333 } from './imp-333';
+import { IMP_334 } from './imp-334';
+import { IMP_335 } from './imp-335';
+import { IMP_336 } from './imp-336';
+import { IMP_337 } from './imp-337';
+import { IMP_338 } from './imp-338';
+import { IMP_339 } from './imp-339';
+import { IMP_340 } from './imp-340';
+import { IMP_341 } from './imp-341';
+import { IMP_342 } from './imp-342';
+import { IMP_343 } from './imp-343';
+import { IMP_344 } from './imp-344';
+import { IMP_345 } from './imp-345';
+import { IMP_346 } from './imp-346';
+import { IMP_347 } from './imp-347';
+import { IMP_348 } from './imp-348';
+import { IMP_349 } from './imp-349';
+import { IMP_350 } from './imp-350';
+import { IMP_351 } from './imp-351';
+import { IMP_352 } from './imp-352';
+import { IMP_353 } from './imp-353';
+import { IMP_354 } from './imp-354';
+import { IMP_355 } from './imp-355';
+import { IMP_356 } from './imp-356';
+import { IMP_357 } from './imp-357';
+import { IMP_358 } from './imp-358';
+import { IMP_359 } from './imp-359';
 
 export const NEW_ENTRIES: ImprovementEntry[] = [
   IMP_310,
@@ -39,4 +73,38 @@ export const NEW_ENTRIES: ImprovementEntry[] = [
   IMP_321,
   IMP_322,
   IMP_323,
+  IMP_325,
+  IMP_326,
+  IMP_327,
+  IMP_328,
+  IMP_330,
+  IMP_331,
+  IMP_332,
+  IMP_333,
+  IMP_334,
+  IMP_335,
+  IMP_336,
+  IMP_337,
+  IMP_338,
+  IMP_339,
+  IMP_340,
+  IMP_341,
+  IMP_342,
+  IMP_343,
+  IMP_344,
+  IMP_345,
+  IMP_346,
+  IMP_347,
+  IMP_348,
+  IMP_349,
+  IMP_350,
+  IMP_351,
+  IMP_352,
+  IMP_353,
+  IMP_354,
+  IMP_355,
+  IMP_356,
+  IMP_357,
+  IMP_358,
+  IMP_359,
 ];

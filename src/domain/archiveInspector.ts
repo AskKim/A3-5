@@ -24,7 +24,7 @@ import {
 } from './models';
 import { computeCollectionSetImpact } from '@engine/primitives/genericSync';
 
-export interface ArchiveSpeciesSummaryItem {
+interface ArchiveSpeciesSummaryItem {
   species: string;
   animalCount: number;
   photoCount: number;

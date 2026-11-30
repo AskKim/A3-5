@@ -15,7 +15,7 @@
  * 100% pure TypeScript with zero browser DOM (`window`, `document`) or Node imports.
  */
 
-export interface MilestoneItem {
+interface MilestoneItem {
   id: string;
   title: string;
   description: string;
@@ -24,7 +24,7 @@ export interface MilestoneItem {
   details?: string[];
 }
 
-export interface ReleaseMilestone {
+interface ReleaseMilestone {
   version: string;
   label: string;
   summary: string;
@@ -33,26 +33,27 @@ export interface ReleaseMilestone {
 }
 
 /**
- * Milestones established for Alpha 3.
+ * Milestones established for Alpha 3 (V3).
  */
 export const ALPHA_3_MILESTONES: ReleaseMilestone = {
   version: '0.1.0-alpha.3',
   label: 'Alpha 3',
   summary:
-    'Device-to-device QR pedigree exchange, architectural modularity, and resolving outdated file dependencies and toolchains. Tracks subsequent improvements starting from IMP-065.',
-  status: 'planned',
+    'Architectural modularity, resolving outdated file dependencies and toolchains, and the automated-tested module surfaces that still need human-level testing. QR device-to-device exchange moved to `0.1.0-alpha.4` (V4). Tracks subsequent improvements starting from IMP-065.',
+  status: 'in_progress',
   items: [
     {
-      id: 'qr-device-to-device-sync',
-      title: 'QR code device to device read and receive of pedigrees',
+      id: 'automated-tested-modules',
+      title: 'Automated-tested module surfaces (human testing pending)',
       description:
-        'Direct offline peer-to-peer scanning and receiving of pedigree data via animated or chunked QR codes between mobile and desktop devices without requiring an external internet connection or cloud server.',
+        'The 33 modules the Admin module chart marks `tested` are on the Alpha 3 list because a suite in this repo drives each one. Automated coverage is not human sign-off: every one of them still has to be exercised by a person on real data before this release counts it as verified.',
       targetRelease: '0.1.0-alpha.3',
-      status: 'planned',
+      status: 'in_progress',
       details: [
-        'High-density and multi-frame QR payload encoding for multi-generation pedigrees',
-        'Camera viewfinder reader with validation and conflict resolution',
-        'Direct import into local SQLite/OPFS workspace store on scan completion',
+        'Framework modules (18): admin, prompts, modules, suggestions, csv-importer, csv-exporter, backup-vault, ics-calendar, ocr-parser, p2p-sync, cloud-sync, herdboss, evans-importer, evans-export, pedigree-cards, binder-export, report-dto, importExport — each names its driving suite in `src/app/adminModuleReference.ts`.',
+        'Content modules (15): dashboard, herd, bench, breeding, pedigree, feed, economics, crm, reports, memo, journal, judge, genetics, healthReference, binder — same rule, same table.',
+        '`p2p-sync` here means the LAN sync protocol suite, not the unbuilt QR exchange; that feature is the `qr-device-to-device-sync` item below, now targeted at `0.1.0-alpha.4`.',
+        'No module on this list has passed human-level testing yet: the automated suites are the only evidence so far.',
       ],
     },
     {
@@ -61,7 +62,7 @@ export const ALPHA_3_MILESTONES: ReleaseMilestone = {
       description:
         'Architectural decoupling and modular restructuring of domain logic, UI screens, and storage engines to optimize memory footprint, reduce eager heap consumption, and enable lazy-loaded feature boundaries.',
       targetRelease: '0.1.0-alpha.3',
-      status: 'planned',
+      status: 'completed',
       details: [
         'Strict boundary separation between core domain computations and UI components',
         'Fine-grained code-splitting and dynamic route/feature imports',
@@ -74,12 +75,110 @@ export const ALPHA_3_MILESTONES: ReleaseMilestone = {
       description:
         'Comprehensive audit and resolution of outdated files, legacy imports, deprecated package dependencies, and build toolchain hygiene across PWA and Android wrappers.',
       targetRelease: '0.1.0-alpha.3',
-      status: 'planned',
+      status: 'completed',
       details: [
         'Resolve legacy peer dependency conflicts and upgrade tooling',
         'Deprecate and prune unused legacy import templates and static files',
         'Harden lockfile reproducibility and CI verification passes',
       ],
+    },
+    {
+      id: 'qr-device-to-device-sync',
+      title: 'QR code device to device read and receive of pedigrees',
+      description:
+        'Direct offline peer-to-peer scanning and receiving of pedigree data via animated or chunked QR codes between mobile and desktop devices without requiring an external internet connection or cloud server. Planned for V4: not built in Alpha 3, which only prints QR deep links on certificates and cage cards.',
+      targetRelease: '0.1.0-alpha.4',
+      status: 'planned',
+      details: [
+        'High-density and multi-frame QR payload encoding for multi-generation pedigrees',
+        'Camera viewfinder reader with validation and conflict resolution',
+        'Direct import into local SQLite/OPFS workspace store on scan completion',
+      ],
+    },
+  ],
+};
+
+/**
+ * Candidates shelved for Alpha 4 (V4). Not a commitment: this release does not exist yet.
+ */
+export const ALPHA_4_MILESTONES: ReleaseMilestone = {
+  version: '0.1.0-alpha.4',
+  label: 'Alpha 4',
+  summary:
+    'Shelved from the V3 triage on 2026-11-30: the QR exchange carried over from Alpha 3 (one item, kept in the Alpha 3 record with an Alpha 4 target), structural chunk debt, the standalone engine extraction, and two follow-ups from the registry review: claim safety and a handoff landing check.',
+  status: 'planned',
+  items: [
+    {
+      id: 'structural-chunk-debt',
+      title: 'Structural chunk debt',
+      description:
+        'Drive the allowlisted circular chunk edges and the dead store-facade layer to zero without changing runtime behaviour or the frozen store contract.',
+      targetRelease: '0.1.0-alpha.4',
+      status: 'planned',
+      details: ['Worked in `docs/plans/handoff-structural-debt.yaml`'],
+    },
+    {
+      id: 'standalone-engine-extraction',
+      title: 'Standalone engine extraction',
+      description:
+        'Publish `src/engine`, `src/features` and `src/utils` as a standalone package once the tree is modular enough that it needs no rewrite after the split.',
+      targetRelease: '0.1.0-alpha.4 or later',
+      status: 'planned',
+      details: ['V4 or higher: worked in `docs/plans/handoff-engine-extraction.yaml`'],
+    },
+    {
+      id: 'claim-safety',
+      title: 'Registry claim safety',
+      description:
+        'Prune a claim only when an entry carries its token — the current number-based rule can delete a live reservation that sits below the newest id — and make `improvements:id claim` fetch the tip and renumber when the number is already claimed there, so two chats cannot both be handed the same id.',
+      targetRelease: '0.1.0-alpha.4',
+      status: 'planned',
+      details: [
+        'Scripts: `scripts/improvement-id.ts` and `scripts/registry-entries.ts`; ids stay merge anchors and no landed entry is renumbered.',
+        'Next cycle, not Alpha 3: the release is one row from its tag and this changes tooling only.',
+      ],
+    },
+    {
+      id: 'handoff-landing-check',
+      title: 'Handoff landing check',
+      description:
+        'A `npm run handoff:land` command that fails on conflict markers, stale rendered files, a HEAD that the fetched `origin/main` does not contain, and a claim with no entry — so the landing step of a handoff is checked by a command instead of by memory.',
+      targetRelease: '0.1.0-alpha.4',
+      status: 'planned',
+      details: [
+        'A local pre-push hook cannot cover pushes made through the GitHub API, so this is a command the agent runs before pushing, named in the closing line of the handoff protocol.',
+        'Next cycle, not Alpha 3: the release is one row from its tag and this adds a gate, not release copy.',
+      ],
+    },
+  ],
+};
+
+/**
+ * Possibilities shelved for Alpha 5 (V5). Deliberately unproven and uncommitted.
+ */
+export const ALPHA_5_MILESTONES: ReleaseMilestone = {
+  version: '0.1.0-alpha.5',
+  label: 'Alpha 5',
+  summary:
+    'Possibilities only, not a promise: Android splash polish and an optional native app lock. This user base is privacy-sensitive, so a biometric prompt may be rejected when it is offered.',
+  status: 'planned',
+  items: [
+    {
+      id: 'android-splash-polish',
+      title: 'Android splash-screen polish',
+      description: 'Modern splash theme over the existing launcher icon, returning to the normal wrapper theme.',
+      targetRelease: '0.1.0-alpha.5',
+      status: 'planned',
+      details: ['Possibility only; needs a device run before it can be called done'],
+    },
+    {
+      id: 'biometric-app-lock',
+      title: 'Optional biometric app lock',
+      description:
+        'Off-by-default native lock in front of the WebView, with a device-credential fallback and normal entry when the prompt is unavailable or cancelled.',
+      targetRelease: '0.1.0-alpha.5',
+      status: 'planned',
+      details: ['Possibility only; privacy-sensitive users may prefer no lock at all'],
     },
   ],
 };
@@ -97,6 +196,8 @@ export const APP_MILESTONES: Record<string, ReleaseMilestone> = {
     items: [],
   },
   'alpha-3': ALPHA_3_MILESTONES,
+  'alpha-4': ALPHA_4_MILESTONES,
+  'alpha-5': ALPHA_5_MILESTONES,
 };
 
 /**

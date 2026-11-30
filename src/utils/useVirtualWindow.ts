@@ -11,7 +11,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-export interface VirtualWindowRange {
+interface VirtualWindowRange {
   startIndex: number;
   endIndex: number;
   paddingTop: number;
@@ -19,7 +19,7 @@ export interface VirtualWindowRange {
   totalHeight: number;
 }
 
-export interface ComputeVirtualWindowParams {
+interface ComputeVirtualWindowParams {
   itemCount: number;
   scrollTop: number;
   viewportHeight: number;
@@ -124,7 +124,7 @@ export function computeVirtualWindow(params: ComputeVirtualWindowParams): Virtua
   };
 }
 
-export interface UseVirtualWindowOptions {
+interface UseVirtualWindowOptions {
   itemCount: number;
   estimateSize: number;
   overscan?: number;
@@ -133,7 +133,7 @@ export interface UseVirtualWindowOptions {
   resetKey?: string;
 }
 
-export interface UseVirtualWindowResult {
+interface UseVirtualWindowResult {
   scrollContainerRef: (node: HTMLDivElement | null) => void;
   measureRowRef: (index: number) => (node: HTMLElement | null) => void;
   windowRange: VirtualWindowRange;

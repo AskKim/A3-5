@@ -236,10 +236,14 @@ export function ModuleReferenceScreen({ onBackToAdmin }: ModuleReferenceScreenPr
           </h2>
         </div>
         <p className="text-xs leading-relaxed text-[var(--workspace-muted)] max-w-3xl">
-          Read straight from the Module Hider. A module is taken off the screens by setting it to{' '}
+          Read straight from the Module Hider. A module is taken off the app by setting it to{' '}
           <span className="font-mono">status: 'hidden'</span> in{' '}
-          <span className="font-mono">src/app/ModuleHider.ts</span>; this chart tells you what that
-          edit would actually remove.
+          <span className="font-mono">src/app/moduleHiderIds.ts</span>; this chart tells you what
+          that edit would actually remove. Hiding is a build switch as well as a surface switch: the
+          next release build leaves a hidden screen’s module out of the bundle and out of the
+          precache list, so the code cannot be served or held offline. <span className="font-mono">npm run dev</span>{' '}
+          still serves it, because the build plugin is build-only — the change lands at the next
+          build.
         </p>
 
         <div className="grid gap-3 sm:grid-cols-2">

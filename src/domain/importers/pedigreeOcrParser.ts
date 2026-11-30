@@ -63,7 +63,7 @@ export type PedigreeOcrSlotKey =
   | 'dds'
   | 'ddd';
 
-export interface PedigreeOcrSlotDescriptor {
+interface PedigreeOcrSlotDescriptor {
   key: PedigreeOcrSlotKey;
   label: string;
   shortLabel: string;
@@ -236,7 +236,7 @@ export interface OcrWordBox {
   confidence?: number;
 }
 
-export interface OcrScannedPageInput {
+interface OcrScannedPageInput {
   pageIndex?: number;
   sourceFileName: string;
   rawText: string;

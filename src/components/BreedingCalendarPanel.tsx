@@ -54,7 +54,7 @@ import {
 } from '../app/ports/weatherForecast';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 
-export interface BreedingCalendarPanelProps {
+interface BreedingCalendarPanelProps {
   speciesProfile: SpeciesProfile;
   breedings: BreedingRecord[];
   tasks: WorkspaceTask[];

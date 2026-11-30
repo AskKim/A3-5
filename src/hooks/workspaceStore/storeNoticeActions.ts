@@ -15,19 +15,19 @@
  * Ownership split: the store owns the state and the setters; this slice only decides what a clear or
  * a locate does to that state.
  */
-export interface StoreImportConflictAlert {
+interface StoreImportConflictAlert {
   message: string;
   speciesNames: string[];
   conflictedCount: number;
 }
 
-export interface StoreNoticeDeps {
+interface StoreNoticeDeps {
   setStatusMessage: (value: null) => void;
   setErrorMessage: (value: null) => void;
   setImportConflictAlert: (value: StoreImportConflictAlert | null) => void;
 }
 
-export interface StoreNoticeActions {
+interface StoreNoticeActions {
   clearStatusMessage: () => void;
   clearErrorMessage: () => void;
   dismissImportConflictAlert: () => void;
@@ -41,7 +41,7 @@ export function createStoreNoticeActions(deps: StoreNoticeDeps): StoreNoticeActi
   };
 }
 
-export interface LocateConflictsDeps {
+interface LocateConflictsDeps {
   setActiveSpeciesName: (name: string) => void;
   clearSelectedAnimal: () => void;
   requestHerdConflictView: () => void;

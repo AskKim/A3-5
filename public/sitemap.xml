@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <!-- One indexable URL: the app shell is the whole product, and the workspace screens are
+       query-parameter views of it. `lastmod` is the deployment date, which is the last time this
+       URL's content actually changed; changefreq and priority are omitted because search engines
+       ignore both. -->
   <url>
     <loc>%SITE_URL%</loc>
     <lastmod>%SITE_LASTMOD%</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
   </url>
 </urlset>

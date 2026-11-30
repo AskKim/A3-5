@@ -22,14 +22,14 @@
  *   imports. Disk reads stay in `scripts/`.
  */
 
-export type LedgerKind = 'improvements' | 'prompt-changes';
+type LedgerKind = 'improvements' | 'prompt-changes';
 
 export type LedgerEntryStatus = 'active' | 'reverted' | 'superseded';
 
 /** Day the header contract landed. Entries dated earlier predate Status/Rejected. */
 export const LEDGER_FORMAT_UPDATED = '2026-11-28';
 
-export const LEDGER_DECISIONS_DIR = 'docs/decisions';
+const LEDGER_DECISIONS_DIR = 'docs/decisions';
 
 /**
  * Per-entry prose caps for the rendered ledgers, in characters.
@@ -76,13 +76,13 @@ export function isRealCalendarDate(value: string): boolean {
   );
 }
 
-export interface LedgerContractViolation {
+interface LedgerContractViolation {
   /** Entry heading (or `header`) the violation belongs to. */
   heading: string;
   issue: string;
 }
 
-export interface LedgerContractReport {
+interface LedgerContractReport {
   kind: LedgerKind;
   /** Every entry heading found, legacy and contract-shaped. */
   totalEntries: number;

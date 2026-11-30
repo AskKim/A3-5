@@ -417,7 +417,7 @@ export function selectSpeciesJudgeExpenses(
 }
 
 /** Pre-grouped photo views so galleries and pedigree prints do not re-scan every photo. */
-export interface SpeciesPhotoIndex {
+interface SpeciesPhotoIndex {
   animalPhotos: AnimalPhoto[];
   photosByAnimalId: Map<string, AnimalPhoto[]>;
   primaryPhotoByAnimalId: Map<string, AnimalPhoto>;

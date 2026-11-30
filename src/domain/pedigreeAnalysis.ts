@@ -15,7 +15,7 @@
 import { Animal } from './models';
 import { PedigreeSlot } from './pedigreeCalculator';
 
-export type RegistrationDeficiencyCode =
+type RegistrationDeficiencyCode =
   | 'missing_tattoo'
   | 'missing_breed'
   | 'missing_variety'
@@ -26,13 +26,13 @@ export type RegistrationDeficiencyCode =
   | 'breed_mismatch'
   | 'missing_ancestor_slot';
 
-export interface RegistrationDeficiency {
+interface RegistrationDeficiency {
   code: RegistrationDeficiencyCode;
   label: string;
   shortLabel: string;
 }
 
-export interface PedigreeNodeRegistrationStatus {
+interface PedigreeNodeRegistrationStatus {
   slotKey: string;
   generation: number;
   isApplicable: boolean;
@@ -41,7 +41,7 @@ export interface PedigreeNodeRegistrationStatus {
   summaryText: string;
 }
 
-export interface PedigreeTreeAnalysis {
+interface PedigreeTreeAnalysis {
   isArbaSpecies: boolean;
   convergentAnimalIds: Set<string>;
   convergentSlotKeys: Set<string>;

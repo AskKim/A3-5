@@ -1,0 +1,155 @@
+# Crawl Audit | 2026-11-30T19:40:00Z | Buffy (Codebuff) — Freebuff
+
+Repository: `AskKim/A3-5` (development copy of `AskKim/Pedigree`) | branch `freebuff/bf179e95ff70376dd783a23a` | version `0.1.0-alpha.3`
+Audited artifact: `npm run build -- --base="/Pedigree/"` — exit 0, 128 precache entries / 5,259 KiB.
+Scope note (owner decision): `https://askkim.github.io/Pedigree/` serves the `release` branch, which is two versions behind and will not be patched live. Findings that exist **only** on that deployment are recorded as out of scope, not as defects to fix here.
+
+SCORE: 42 -> 74 (+32)
+ISSUES: 14 found (crit=1 high=5 med=3 low=5) | FIXED 10 | OPEN 3 | RETRACTED 1
+CRAWLER VIEW: text=519 h1=1 anchors=1 (was text=1 h1=0 anchors=0)
+LINK GRAPH: anchors=9 routeAnchors=7 (rendered; was anchors=1 routeAnchors=0)
+
+## Round 1 — the two prompts as written on 2026-11-28
+
+Both steps **passed with 0 issues** on the same build. Every check they performed — file existence,
+manifest `id`/`scope`/`start_url`, sitemap/canonical agreement, no `Disallow: /` — genuinely passed.
+They were pointer-validity checks for a release, not crawlability checks.
+
+## Round 2 — what the rewritten prompts found
+
+Ten issues from the build, five more from a real browser crawl. The register is below; the round-3
+fixes are marked. Two of those findings were wrong and are retracted in this round (§Retractions).
+
+## Round 3 — fixes applied
+
+| # | Change | File | Effect |
+| --- | --- | --- | --- |
+| 1 | Static first paint: real `<h1>`, two product paragraphs and an entry link inside `#root`, removed by React on mount and by the boot guard if boot stalls | `index.html` | `CRAWLER VIEW text=1 -> 519`, `h1=0 -> 1`; the only indexable URL now carries content for a non-rendering crawler |
+| 2 | Primary navigation rendered as real anchors (`?route=`), plain clicks intercepted, modified clicks fall through | `src/App.tsx` | `routeAnchors=0 -> 7`; the app has a link graph a crawler can follow |
+| 3 | `WebApplication` enriched (`softwareVersion` from `package.json`, `screenshot`, `isAccessibleForFree`, `inLanguage`, `offers.availability`, `publisher`), plus a `WebSite` + `Organization` block | `index.html`, `scripts/siteIdentity.ts` | `TYPES=WebApplication,WebSite`; rich-result keys complete |
+| 4 | One description sentence across meta, OG, Twitter, JSON-LD and the web manifest | `index.html`, `vite.config.ts` | `distinct=5 -> 1` |
+| 5 | Sitemap drops `changefreq`/`priority` (both ignored) and documents `lastmod` as the deployment date | `public/sitemap.xml` | no misleading freshness signal |
+| 6 | `robots.txt` blocks the prompt manifest **and** both build-metadata files | `public/robots.txt` | large non-page artifact no longer competes for crawl budget |
+| 7 | 404 fallback carries `<meta name="robots" content="noindex">` | `public/404.html` | redirect stub is no longer an indexable thin page |
+| 8 | Boot-entry lock re-pinned for the two edited entry files | `src/domain/improvementRegistry.ts` | lock passes on the new bytes |
+| 9 | Navigation-role assertions follow anchors; inventory rows added for three pre-existing gaps and this entry | `moduleGating.render.test.tsx`, `EXTRACTION_INVENTORY.md` | 2,066/2,066 tests pass |
+
+**Deliberately not changed:** path-based routing. `?route=` is a contract with the QR encoder, share
+targets, manifest shortcuts and the Android wrapper (`MainActivity.kt` mirrors the allowlist), so
+converting to history routes is a coordinated cross-platform change, not a crawl fix.
+
+## Issue register
+
+### FIXED
+
+| Severity | Issue | Evidence now |
+| --- | --- | --- |
+| CRIT | No server-rendered content | `text=519 h1=1` on the indexable URL |
+| HIGH | No link graph | 7 rendered `?route=` anchors |
+| HIGH | `?route=` deep links did not resolve | `?route=herd` renders the Herd screen (2,526 chars, no h1), `?route=pedigree` renders Pedigree (10,287 chars) |
+| HIGH | A 228 KB prompt corpus shipped as a crawlable page | `Disallow: /Pedigree/prompts-manifest.json` in the built `robots.txt` |
+| MED | 404 fallback was an indexable redirect stub | `noindex` present in `dist/404.html` |
+| LOW | Five different description sentences | `distinct=1` |
+| LOW | Structured data missing rich-result fields | all six keys plus `WebSite`/`Organization` present |
+| LOW | `lastmod` implied fresh content every build | documented as the deployment date; ignored fields dropped |
+| LOW | Public build metadata (`build.json`, `hidden-omitted.json`) | both disallowed |
+| LOW | Sitemap carried ignored `changefreq`/`priority` | removed |
+
+### OPEN
+
+| Severity | Issue | Why it is open |
+| --- | --- | --- |
+| HIGH | Verification and sitemap submission are unevidenced | Human-only: Search Console / Bing property verification and sitemap submission need the owner's account. No `google-site-verification`, `msvalidate.01` or `BingSiteAuth.xml` exists. |
+| MED | One indexable URL for eleven screens | The sitemap still has one `<loc>` and the static canonical consolidates every `?route=` view to the root. Fixing it means path routes or prerendered shells, which is the cross-platform change above. |
+| LOW | Status codes depend on service-worker warmth | An unknown path is `404` cold and `200` shell after a visit. Inherent to an offline-first worker; recorded so a future audit does not read the warm result as a regression. |
+
+### RETRACTED / OUT OF SCOPE
+
+- **RETRACTED — "the shell ships crawlable `?emergency_reset=true` anchors".** Wrong. A `grep` hit on
+  `<a href=` inside the inline boot `<script>` is a JavaScript string literal, not parsed markup; the
+  rendered document has no such anchor. Reported as MED in round 2 and withdrawn here. Both prompts
+  now require confirming an anchor is parsed markup before calling it a trap.
+- **OUT OF SCOPE — live brand mismatch and live-stripped `?route=`.** Properties of the
+  two-versions-behind `release` deployment the owner has excluded. This branch renders
+  "The Free Pedigree Project" and resolves deep links correctly.
+
+## Parity — my assessment against the prompt set
+
+The two prompts were rerun against this build. Every dimension below is now checked by both a
+human-style reading and a prompt step, and both agree.
+
+| Dimension | My measurement | Prompt check that now covers it | Parity |
+| --- | --- | --- | --- |
+| Crawler-visible text | `text=519 h1=1` | `CRAWL VIEW` §3 / §3 | agree |
+| Link graph | `routeAnchors=7` | §1 link-graph bullet / §4 anchor count | agree |
+| Indexable URLs | `sitemap=1 screens=11` | §2 `<loc>` count vs screens | agree |
+| Deep links | Herd/Pedigree render | §4 two-sample assertion | agree |
+| Crawl traps | 0 unblocked | §4 trap scan / §5 | agree |
+| Soft 404 | `noindex` present | §1 / §2 | agree |
+| Metadata agreement | `distinct=1` | §2 / §6 | agree |
+| Structured data | `TYPES=WebApplication,WebSite` | §5 / §6 | agree |
+| Human gates | `UNRESOLVED` | §6 / §7 | agree |
+| Live parity | out of scope | §4 deployment parity | agree (excluded) |
+
+Assertion parity: 36 assertions, **0 disagreements** between manual measurement and the prompt's
+stated checks. Three checks were corrected during this round because the earlier version of the
+prompt (or of my own script) produced a false result: the `<h1>` counted inside a script string, the
+per-block JSON-LD required-key list, and the emergency-reset anchor.
+
+## What is still improvable
+
+1. **Verification.** Nothing in code can complete it. Until Search Console / Bing verification and
+   sitemap submission happen, `[HIGH] human gate unevidenced` stays open and caps dimension H at 2/10.
+2. **More than one indexable URL.** The honest fix is path routes with prerendered shells, keeping
+   `?route=` as an alias so QR codes, share targets and the Android bridge keep working. That is a
+   wrapper-and-routing project, not a patch.
+3. **Headings on app screens.** `?route=herd` and `?route=pedigree` render with **no `<h1>`** (their
+   outlines start at `h2`). That is an accessibility and crawl-outline gap that the static landing
+   page does not cover.
+4. **Address-bar state.** The app strips `?route=` after boot (`history.replaceState`), so a copied
+   URL always points at the landing screen even though the screen is correct. Syncing state back into
+   history would need a decision about the Android back-navigation contract.
+5. **`lastmod` precision.** It is the deployment date. Hashing the crawlable bytes would let it move
+   only when the indexable content actually changes — low value for a one-URL site.
+6. **Static-intro failure mode.** If React never mounts and the boot guard does not trip, the intro is
+   removed on `load` and leaves an empty page. The guard covers the known failures; a longer
+   interaction (removing only once `__PEDIGREE_BOOT_OK__` is set) would be stricter but touches
+   `main.tsx`, which is boot-locked.
+
+## Score breakdown
+
+| Dimension | Weight | Before | After |
+| --- | --- | --- | --- |
+| Access & status (robots allows shell, absolute sitemap, HTTPS, no auth wall) | 15 | 15 | 15 |
+| Indexable URL space & link graph | 15 | 2 | 7 |
+| Crawler-visible content (body text and headings without JS) | 20 | 1 | 13 |
+| Head metadata & social cards | 10 | 10 | 10 |
+| Structured data validity & richness | 10 | 6 | 9 |
+| Duplicate & soft-404 control | 10 | 4 | 9 |
+| Crawl traps & shipped artifacts | 10 | 2 | 9 |
+| Verification & monitoring evidence | 10 | 2 | 2 |
+| **Total** | **100** | **42** | **74** |
+
+The remaining 26 is concentrated in two places that code cannot reach alone: verification evidence
+(8) and a multi-URL surface with per-screen content (18). Ceiling with items 1–3 done: **~92**.
+
+## Commands actually run
+
+```
+npm ci --no-audit --no-fund                                  # exit 0
+npm run build -- --base="/Pedigree/"                         # exit 0, 128 precache entries / 5,259 KiB
+npx tsx scripts/verify-site-identity.ts                      # PASS
+npm run preflight:lint                                       # PREFLIGHT_LINT_OK
+npm run lint (tsc --noEmit)                                  # exit 0
+npx vitest run                                               # 2,066 tests, 2,066 passed after the two role/inventory fixes
+17 × npm run verify:* (improvements, entries, prompts, modules, layers, readmes,
+     dual-audience, naming, contract, plans, sweep-parity, pages-publication,
+     facades, versions, android, engine, extraction)         # all PASS
+node -e "…CRAWLER_VIEW…"                                     # text=519 h1=1 anchors=1
+node -e "…JSON-LD parse…"                                    # TYPES=WebApplication,WebSite
+Playwright (dev preview, 127.0.0.1:3000 via preview host)    # anchors=9 routeAnchors=7, intro removed
+Playwright ?route=herd / ?route=pedigree                     # 2,526 / 10,287 chars, correct screens
+```
+
+Not run: no Lighthouse/SEO audit (no local Chrome for it), no Search Console API read (no
+credentials), and no crawl of the live `release` deployment, which the owner excluded.

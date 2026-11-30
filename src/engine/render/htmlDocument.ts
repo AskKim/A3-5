@@ -14,7 +14,7 @@
  * output matches the pre-extraction builders byte for byte.
  */
 
-export interface HtmlDocumentOptions {
+interface HtmlDocumentOptions {
   /** Text between `<title>` and `</title>`; the caller is responsible for escaping it. */
   title: string;
   /** CSS inserted verbatim between `<style>` and `</style>`. */

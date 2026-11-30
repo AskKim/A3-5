@@ -39,7 +39,7 @@ const SOURCE_SHORT_LABEL: Record<AlleleProvenanceSource, string> = {
   unknown: 'Unverified (_)',
 };
 
-export interface AlleleProvenanceLegendProps {
+interface AlleleProvenanceLegendProps {
   compact?: boolean;
   className?: string;
 }
@@ -90,7 +90,7 @@ export function AlleleProvenanceLegend({
   );
 }
 
-export interface ColoredGenotypeDisplayProps {
+interface ColoredGenotypeDisplayProps {
   provenance: AnimalAlleleProvenanceResult | null | undefined;
   fallbackText?: string;
   compact?: boolean;

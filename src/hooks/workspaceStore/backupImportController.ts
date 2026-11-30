@@ -21,7 +21,7 @@ import type { WorkspaceSnapshot } from '../../domain/models';
 import { applyImportConflictAttentionFlags } from '../../domain/animalConflicts';
 import { stripRestoredBackupBookkeeping } from './restoreOrchestrator';
 
-export type BackupImportMode = 'merge' | 'replace';
+type BackupImportMode = 'merge' | 'replace';
 
 /** Store capabilities the install path needs; built once per store render. */
 export interface BackupImportPorts {
@@ -45,7 +45,7 @@ export interface BackupImportPorts {
 }
 
 /** What the install landed, so the caller can word its own toast. */
-export interface ImportedSnapshotResult {
+interface ImportedSnapshotResult {
   /** The snapshot the adapter now holds. */
   snapshot: WorkspaceSnapshot;
   /** Warning surfaced about duplicate/mismatched animals, when the import produced one. */

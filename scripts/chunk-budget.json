@@ -1,17 +1,17 @@
 {
-  "chunkCount": 113,
-  "staticEdges": 637,
-  "largestChunkKiB": 379,
-  "precacheEntries": 128,
-  "precacheKiB": 5261,
+  "chunkCount": 114,
+  "staticEdges": 639,
+  "largestChunkKiB": 380,
+  "precacheEntries": 129,
+  "precacheKiB": 5296,
   "dataChunks": [
     "improvement-registry"
   ],
-  "dataChunkKiB": 933,
+  "dataChunkKiB": 1056,
   "dataPrecacheKiB": 0,
   "boot": {
     "maxChunks": 30,
-    "maxKiB": 1225,
+    "maxKiB": 1228,
     "chunks": [
       "capturedIdeasStore",
       "crypto",

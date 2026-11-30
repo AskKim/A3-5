@@ -5,6 +5,7 @@ import path from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { siteIdentityPlugin } from './scripts/siteIdentity.ts';
+import { omitHiddenScreensPlugin } from './scripts/vite-plugin-omit-hidden-screens.ts';
 import { buildPromptsCatalogManifest } from './src/domain/promptsCatalog.ts';
 
 async function collectPromptFiles(
@@ -465,6 +466,7 @@ export default defineConfig(() => {
       tailwindcss(),
       importFolderGuardPlugin(),
       oldFolderGuardPlugin(),
+      omitHiddenScreensPlugin(),
       buildManifestPlugin(),
       devServiceWorkerCleanupPlugin(),
       promptsDirectoryPlugin(),
@@ -505,8 +507,10 @@ export default defineConfig(() => {
           name: 'Pedigree',
           short_name: 'Pedigree',
           lang: 'en-US',
+          // One sentence for every description surface (meta, OG, Twitter, JSON-LD, manifest): five
+          // different phrasings split the entity across names nothing matches on.
           description:
-            '100% Free Offline-First Multi-Species Livestock Registry, Pedigree & Chore Manager.',
+            'Free, open-source, offline-first multi-species livestock registry, pedigree generator, chore manager, and Wright COI genetics lab. Works 100% offline with local SQLite.',
           theme_color: '#141814',
           background_color: '#141814',
           display: 'standalone',
@@ -711,7 +715,11 @@ export default defineConfig(() => {
                 // imports it and it imports `domain/models`, so leaving its placement to the
                 // automatic chunker produced a `animalConflicts <-> domain-foundations` cycle the
                 // ratchet rejected. Grouping the members is the fix the ratchet asks for.
-                test: /(?:^|[\\/])src[\\/]domain[\\/](models|sampleData|geneticsEngine|pedigreeCalculator|dataHealthCheck|animalConflicts)\.ts$|(?:^|[\\/])src[\\/]engine[\\/]render[\\/]htmlDocument\.ts$|(?:^|[\\/])src[\\/]engine[\\/]primitives[\\/]appConfig\.ts$|(?:^|[\\/])src[\\/]app[\\/](?:ModuleHider|appConfig\.interface)\.ts$/,
+                // `app/moduleHiderIds` joins the same group: the boot shell imports `ModuleHider`
+                // and the lazy Admin chart imports `adminModuleReference`, which reads the leaf, so
+                // left alone rolldown gave the leaf its own chunk — a 31st boot chunk (+2 KiB) for
+                // ids boot already loads (IMP-320, build-time hidden omission).
+                test: /(?:^|[\\/])src[\\/]domain[\\/](models|sampleData|geneticsEngine|pedigreeCalculator|dataHealthCheck|animalConflicts)\.ts$|(?:^|[\\/])src[\\/]engine[\\/]render[\\/]htmlDocument\.ts$|(?:^|[\\/])src[\\/]engine[\\/]primitives[\\/]appConfig\.ts$|(?:^|[\\/])src[\\/]app[\\/](?:ModuleHider|moduleHiderIds|appConfig\.interface)\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 11,
               },

@@ -25,14 +25,14 @@ import type { CustomThemeColors } from './themePalette';
  */
 export const APP_LOCALE = 'en-US' as const;
 /** Language subtag of `APP_LOCALE`, for `lang` attributes and Intl calls. */
-export const APP_LANGUAGE_CODE = 'en' as const;
+const APP_LANGUAGE_CODE = 'en' as const;
 /** Region subtag of `APP_LOCALE`. */
-export const APP_REGION_CODE = 'US' as const;
+const APP_REGION_CODE = 'US' as const;
 /** The one locale the app is authored in. */
-export type SupportedAppLocale = typeof APP_LOCALE;
+type SupportedAppLocale = typeof APP_LOCALE;
 
 /** Human-readable description of the authored locale. */
-export interface AppLocaleMetadata {
+interface AppLocaleMetadata {
   locale: SupportedAppLocale;
   baseLanguage: string;
   region: string;
@@ -305,7 +305,7 @@ export interface ClearedCarrierRecord {
 export type SpeciesHubBlockId = 'tasks' | 'breedings' | 'cages' | 'feed' | 'shows';
 
 /** Default block order for a new species hub. */
-export const DEFAULT_SPECIES_HUB_BLOCK_ORDER: SpeciesHubBlockId[] = [
+const DEFAULT_SPECIES_HUB_BLOCK_ORDER: SpeciesHubBlockId[] = [
   'tasks',
   'breedings',
   'cages',
@@ -1895,7 +1895,7 @@ export type JournalColorCategory =
   | 'slate';
 
 /** Display metadata for a journal category. */
-export interface JournalCategoryMeta {
+interface JournalCategoryMeta {
   id: JournalColorCategory;
   label: string;
   hexAccent: string;

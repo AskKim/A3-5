@@ -21,7 +21,7 @@ import type { SyncConflictEntry } from './syncOutbox';
 
 export const DEFAULT_SYNC_CONFLICT_RETENTION_DAYS = 30;
 
-export interface SyncConflictRetentionPlan {
+interface SyncConflictRetentionPlan {
   kept: SyncConflictEntry[];
   expired: SyncConflictEntry[];
 }

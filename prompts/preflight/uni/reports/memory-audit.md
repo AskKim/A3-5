@@ -1,28 +1,30 @@
-# Memory Audit | 2026-11-30T16:01:33Z | Buffy (Codebuff)
+# Memory Audit | 2026-11-30T19:57:27Z | Buffy (Codebuff)
 
-Scope: `src/` (335 non-test files), `public/`, `src/sw.ts`, `android-wrapper/**/*.kt` (13 files). Static only — no dev server, browser or profiler. Tier 1: pattern counts plus caller enumeration for every shared dump/backup/hash helper; windows read only where a pair looked unpaired.
+Scope: `src/` (369 non-test files), `public/`, `src/sw.ts`, `android-wrapper/**/*.kt` (13 files). Static only — no dev server, browser, profiler or heap measurement; every line below is a code-path argument. Rerun after IMP-343 (bounded photo hydration + streamed vault write), so the three WARNs of the 16:36Z report are judged again rather than copied forward.
 
 [CRIT]
-- `src/storage/webSqliteAdapter.ts:754-769` — the SQLite migration-failure rescue runs `queryObjects('SELECT * FROM animals')` and `SELECT * FROM species_profiles`, so every row of both tables is materialised, then sanitised, then stringified — the same peak-allocation class as the IndexedDB rescue CRIT, on the primary engine, and missed the first run because nobody asked who else calls the dump helper (stream the two queries in 200-row batches into `storeBatches`, which now exists).
+- None.
 
 [WARN]
-- `src/storage/webSqliteAdapter.ts:1134` — without a `photoIds` filter, photo hydration runs `SELECT id, data_url, thumbnail_data_url FROM animal_photos` and keeps every full data URL in one `Map`; peak is the whole photo table, not a page (pass ids, or hydrate in chunks and cap the retained set).
-- `src/storage/localSyncChannels.ts:575` — outbox read with `getAll()`: peak scales with how long the device was offline (cursor + per-pass batch cap).
-- `src/storage/localSyncChannels.ts:643` — conflicts read with `getAll()` and trimmed to `maxEntries` only afterwards, so the cap never applies to the peak (the `openCursor('prev')` + delete-past-cap pattern from `crashLogger.ts:806` is the fix).
-- `src/storage/localSyncChannels.ts:679` — the conflict review list is an unbounded `getAll()` into a caller-held array (page it, or cap at the review window).
-- `src/domain/backupVault.ts:323,673,866` — serialize-then-hash: `JSON.stringify(snapshot)` then `sha256HexPure` over the string, sometimes with a byte-length pass too, holds two or three full copies of a photo-bearing snapshot (write through `openOpfsFileChunkWriter` and feed `createSha256Stream`, as the rescue dump now does).
-- `src/domain/supportBundle.ts:390` — `zipSync` builds the whole support bundle in memory on the calling thread; `backupArchive`/`portableVault` go through the archive worker, this path does not (confirm the caller is the worker, or stream it).
-- `src/components/FeedLedgerScreen.tsx:717`, `src/components/ImportExportHubScreen.tsx:2745` — 2.2 s "copied" toast `setTimeout` with no `clearTimeout` on unmount, so a fast navigation leaves a timer holding the entry id and its closure (keep the id in a ref, clear it in effect cleanup).
+- None. The three previous WARNs are resolved, not merely excused:
+  - Photo hydration: `src/storage/webSqliteAdapter.ts:1130-1168`, `:1196-1240`, `:1283-1325` — the three batch readers require ids and read 200 ids per `WHERE id IN (…)` statement; the id-less `SELECT … FROM <table>` branches are gone, so a call can no longer hold a whole photo table in one map.
+  - Serialize-then-hash: `src/domain/backupVault.ts:320-400` — `createVaultBackupJsonStream` hashes the snapshot with `sha256HexTextStream` and re-emits it through `iterateJsonTextChunks`, and `src/storage/opfsStorage.ts:620-660` writes those chunks through `writeChunksToOpfsDir` (quota purge-and-retry), so no pretty-printed envelope string exists. The archived-cohort bundle splices its checksum into the serialized payload (`backupVault.ts:866-878`) instead of stringifying the cohort twice.
+  - Support bundle: `zipSync` at `src/domain/supportBundle.ts:390` is now reached through `buildSupportBundleZipOffThread` (`src/storage/offThreadWorkerClient.ts:451-466`) from `CrashErrorBoundary`; `archiveAndImport.worker.ts:256` owns the build, and the main-thread fallback runs only when no worker starts and yields a frame first.
 
 [INFO]
-- `src/storage/opfsStorage.ts:1270` — the shim-only `getAll()` fallback added with IMP-312: never reached when `openCursor` exists, which every supported browser has.
-- `src/storage/opfsStorage.ts:1372` — the streamed rescue dump accumulates byte size and SHA-256 per chunk; no full-payload string is ever built.
-- `src/storage/crashLogger.ts:806` — cursor walk with delete-as-you-go; the correct bounded shape, unchanged.
-- `src/storage/capturedIdeasStore.ts:155` — bounded by `MAX_CAPTURED_IDEAS_COUNT` (500).
-- `src/storage/pedigreeOcrScanner.ts`, `feedTagOcr.ts` — tesseract.js dynamically imported inside a terminated worker.
-- `src/hooks/useWorkspaceStore.ts:353-2031` — full-snapshot hydration is the documented design, bounded by lightweight photos, `useVirtualWindow` and the 5 s heap watchdog; the 1,678-line span is a structure finding, filed by the spaghetti audit.
-- `android-wrapper/**/*.kt` — every `postDelayed` has a matching `removeCallbacks` (DeveloperPanelDialog 3/6, BackNavigationBridge 1/1, PrintBridge/FileAndExportBridge 0/1); `addJavascriptInterface` rejected by design.
+- `src/features/backup-vault/portableVault.ts:59-85` — `bundleCanonical` + pretty `jsonText` + `bytes` hold three copies of a bundle that can carry base64 entries; only reachable via `exportPedigreePortableVault`, which no screen calls today (would be a WARN if wired).
+- `src/engine/storage/resilientStorageAdapter.ts:53-67,167-196` — the portable bundle builds the canonical entries string twice (FNV-1a then SHA-256) beside the entries array; same unreachable-today caveat.
+- `src/domain/snapshotChecksum.ts:38-65` — restore verification canonicalises (deep copy) and stringifies the row set; `VOLATILE_KEYS` strips every photo payload, so the peak is records, once per restore.
+- `src/domain/backupVault.ts:662,761,1113,1233` — verify paths hash a JSON string they already hold with `sha256HexPure` (one transient UTF-8 copy); they do not stringify the payload a second time.
+- `src/storage/opfsStorage.ts:1468` — recovery-dump fallback stringifies the whole dump, reached only when the IndexedDB shim has no `openCursor`.
+- `src/storage/localSyncChannels.ts:448` — outbox trim still reads the store to pick victims, capped by `MAX_SYNC_OUTBOX_OPERATIONS` (5,000) and delete-only.
+- `src/storage/sqliteSnapshotReaders.ts:156-273` — one `SELECT *` per table for the full snapshot is the documented boot design, bounded by lightweight photos plus `useVirtualWindow` and the 5 s heap watchdog.
+- `src/domain/exporters/registry.ts:709` — CSV zip (four text entries) built in memory on export; no photos, no store rows.
+- `src/domain/backupVault.ts:550,953` — vault and archive zips are `zipSync` output held until written; the vault write runs from idle maintenance and the archive build hydrates only the selected animals' photos.
+- `src/hooks/workspaceStore/speciesSelectors.ts:47-111` — module memo bounded at `MAX_CACHE_ENTRIES` (64) with oldest-first eviction and a clear on every restore; `src/storage/crashLogger.ts:147-148` bounds its signature map at 32.
+- `src/storage/crashLogger.ts`, `src/storage/storageProtection.ts`, `src/storage/pwaUpdateManager.ts`, `src/domain/breederShowcase.ts` — once-per-install listeners unchanged and still deliberate.
+- `android-wrapper/**/*.kt` — 4 `postDelayed` against 9 `removeCallbacks`; every scheduled post has teardown, `addJavascriptInterface` still rejected.
 
-PASS: no leaked object URLs (6 `createObjectURL` vs 11 `revokeObjectURL`), no observer leaks, `src/sw.ts` has no retained state, `public/` adds nothing new, and sql.js loading the whole SQLite file at boot is inherent to that library — no extra whole-file copy was found on top of it.
+PASS: 7 `createObjectURL` against 15 `revokeObjectURL`; one observer with one `disconnect()`; every inspected timer keeps its id in a ref or an effect cleanup (`FeedLedgerScreen`, `DiagnosticsAndSupportPanel`, `ExternalImporterPanel`, `AnimalPhotoGallery`, `useWorkspaceShellEffects` 5 s banner, `useWorkspaceStore` feed-purge 2.5 s, `useIdleMaintenance`, `useStartupHydration`); `public/` is 544 KiB with no asset over 300 KiB; `src/sw.ts` retains no state (`FormData.getAll` only); tesseract.js stays dynamically imported inside terminated workers.
 
-SCOPE: 335 src files + 13 Kotlin scanned | largest src/domain/improvements/registry-part-05.ts 11468 (generated), largest hand-written src/components/SpeciesDashboardScreen.tsx 4836 | shared helpers checked: dumpIndexedDbDatabaseToOpfs, dumpRawRecordsToOpfsRecoveryBackup (both callers), saveOpfsVaultBackup, sha256HexPure, writeFileToOpfsDir, openOpfsFileChunkWriter, createSha256Stream | recovery paths checked: IndexedDB rescue, SQLite migration rescue, pre-upgrade snapshot, boot load, import parse, export zip, backup write
+SCOPE: 369 src files + 13 Kotlin scanned | largest src/domain/improvements/registry-part-05.ts 11466 (generated), largest hand-written src/components/SpeciesDashboardScreen.tsx 4835 | shared helpers checked: dumpIndexedDbDatabaseToOpfs, dumpRawRecordsToOpfsRecoveryBackup (both callers), queryObjectBatchesFromDb, saveOpfsVaultBackup, createVaultBackupJsonStream, iterateJsonTextChunks, sha256HexTextStream, writeChunksToOpfsDir, openOpfsFileChunkWriter, createSha256Stream, buildSupportBundleZipOffThread, exportPortableStorageBundle, zipSync call sites (10) | recovery paths checked: IndexedDB rescue, SQLite migration rescue, pre-upgrade snapshot, boot load, import/verify, export zip, vault write, archive offload, support bundle
