@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (246 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (247 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (311)
+## Logged Improvements (312)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -5506,9 +5506,23 @@ Status:     active
 2. Shared filtering goes through `ReportBodyHelpers`; a builder that needs a new shared closure adds it to the interface and to the single construction site in `buildReportBody`.
 3. Verify a mechanical move by comparing bodies against `git show HEAD:<path>` rather than by eye, then re-run `npm run lint`, the report suites and `npm run build && npm run verify:chunks`.
 
+## 2026-11-30 — The Rescue Dump Streams Rows Instead of Holding Every Store
+Why:        The memory audit found the corruption-recovery dump taking the single largest allocation in the app at the worst possible moment: a low-RAM phone already failing a migration, where an out-of-memory here strands the very data the dump…
+Changed:    `src/storage/opfsStorage.ts`, `src/engine/storage/opfsStream.ts`, `src/engine/primitives/crypto.ts`, `src/storage/__tests__/opfsStorage.test.ts`, `src/engine/__tests__/storageAndCrypto.test.ts`, `scripts/chunk-budget.json`, `src/domain/improvements/entries/imp-312.ts`, `src/domain/improvements/entries/index.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/opfsStorage.ts` must contain `storeBatches: readObjectStoresInBatches(`, `RAW_DUMP_CURSOR_BATCH = 200` — *The rescue must stay batched: reading every store with getAll() again restores the critical allocation the memory audit reported.*
+- `src/engine/primitives/crypto.ts` must contain `export function createSha256Stream`, `return stream.digestHex();` — *One SHA-256 implementation: the digest recorded in the dump metadata must be produced by the same function the vault verifier uses.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the IndexedDB rescue on `storeBatches`. The exported `stores` argument remains for callers that already hold rows in memory, but a new caller must stream.
+2. Change the header and the trailer together if the dump format moves: the writer emits `{"…","stores":{` first and `}}` last, with commas only between stores and between batches of the same store.
+3. A dump that fails mid-write must abort the writer and remove the partial file, never leave a truncated `.json` that looks like a backup.
+
 ## 2026-11-30 — Every Format Off Still Leaves the Native Backup Doors
 Why:        The owner ships builds with every import and export format switched off, so the one thing that must never disappear with them is the app’s own JSON, ZIP and SQLite backup and restore.…
-Changed:    `src/app/ModuleHider.ts`, `src/app/adminModuleReference.ts`, `src/app/README.md`, `src/components/__tests__/backupExportSurfaces.render.test.tsx`, `src/domain/__tests__/alpha3ModularWiring.test.ts`, `src/domain/improvements/registry-part-04.ts`, `src/domain/improvements/entries/imp-312.ts`, `src/domain/improvements/entries/index.ts`, `docs/code-spaghetti-audit.md`, `scripts/chunk-budget.json`, `IMPROVEMENTS.md`
+Changed:    `src/app/ModuleHider.ts`, `src/app/adminModuleReference.ts`, `src/app/README.md`, `src/components/__tests__/backupExportSurfaces.render.test.tsx`, `src/domain/__tests__/alpha3ModularWiring.test.ts`, `src/domain/improvements/registry-part-04.ts`, `src/domain/improvements/entries/imp-313.ts`, `src/domain/improvements/entries/index.ts`, `EXTRACTION_INVENTORY.md`, `docs/code-spaghetti-audit.md`, `scripts/chunk-budget.json`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
