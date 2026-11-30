@@ -769,13 +769,20 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
       {/* 3-Zone Top Navigation Bar */}
       <header className="sticky top-0 z-30 h-14 w-full bg-[var(--workspace-surface)]/95 backdrop-blur-md border-b border-[var(--workspace-border)] px-3 sm:px-6 flex items-center justify-between gap-2 md:gap-3 lg:gap-6 overflow-x-clip">
         {/* Zone 1: Single-line Brand Wordmark */}
-        <button
-          type="button"
-          onClick={() => setRoute(ROUTES.home)}
+        <a
+          href="./"
+          onClick={(event) => {
+            // A modified click keeps the real URL (new tab, copy address); a plain click stays in-app.
+            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+              return;
+            }
+            event.preventDefault();
+            setRoute(ROUTES.home);
+          }}
           className="font-display text-base sm:text-lg font-semibold tracking-tight truncate min-w-0 text-left"
         >
           Pedigree
-        </button>
+        </a>
 
         {/* Zone 2: Concise Single-Line Navigation Links */}
         <nav
@@ -784,11 +791,27 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         >
           {navItems.map((item) => {
             const active = route === item.id;
+            // A real anchor, not a button: the eleven workspaces are the site's only link graph, and
+            // a crawler can only follow hrefs. The click handler keeps in-app navigation instant and
+            // lets modified clicks (new tab, copy link) fall through to the query URL the boot code
+            // already resolves through `resolveDeepLinkableRouteName`.
             return (
-              <button
+              <a
                 key={item.id}
-                type="button"
-                onClick={() => handlePrimaryNavClick(item.id)}
+                href={`?route=${item.id}`}
+                onClick={(event) => {
+                  if (
+                    event.button !== 0 ||
+                    event.metaKey ||
+                    event.ctrlKey ||
+                    event.shiftKey ||
+                    event.altKey
+                  ) {
+                    return;
+                  }
+                  event.preventDefault();
+                  handlePrimaryNavClick(item.id);
+                }}
                 aria-current={active ? 'page' : undefined}
                 aria-keyshortcuts={item.shortcut || undefined}
                 title={item.shortcut ? `${item.label} (Shortcut: ${item.shortcut.toUpperCase()})` : item.label}
@@ -799,7 +822,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 }`}
               >
                 {item.label}
-              </button>
+              </a>
             );
           })}
         </nav>

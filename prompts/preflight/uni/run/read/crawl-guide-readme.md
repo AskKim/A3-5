@@ -20,9 +20,9 @@ This readme is **dual-audience**: **Part 1** explains the step in plain English 
 - **Prompt:** `prompts/preflight/uni/run/crawl-guide.md`
 - **Step ID:** crawl-guide - **Type:** REUSABLE - **Phase:** B (antigravity)
 - **Run it when:** every release, after the subpath build exists.
-- **Reads:** `dist/robots.txt`, `dist/sitemap.xml`, `dist/404.html`, `dist/manifest.webmanifest`, `dist/index.html`.
-- **Writes:** nothing by default; a broken pointer may be fixed in the three `public/` static files.
-- **Pass signal:** `OK [crawl-guide] files=<count>`.
-- **Fail signal:** `STEP_BLOCKED [crawl-guide]: ...`.
-- **Human-only:** submitting an updated sitemap to Search Console.
-- **Notes:** Quote the grep counts you ran. A missing sitemap submission is a follow-up, not a failed step.
+- **Reads:** `dist/robots.txt`, `dist/sitemap.xml`, `dist/404.html`, `dist/manifest.webmanifest`, `dist/index.html`, `dist/` artifact sizes, and the previous `prompts/preflight/uni/reports/crawl-audit.md`.
+- **Writes:** nothing by default; a broken pointer may be fixed in the three `public/` static files; always appends a re-check section to `prompts/preflight/uni/reports/crawl-audit.md` plus one triage line.
+- **Pass signal:** `OK [crawl-guide] files=<count> issues=<n>`.
+- **Fail signal:** `STEP_BLOCKED [crawl-guide]: ... issues=<n>`.
+- **Human-only:** submitting an updated sitemap to Search Console - reported `UNRESOLVED` and counted HIGH, not waved through.
+- **Notes:** Quote the grep counts you ran. Every release prints the crawler view (`text`/`h1`) and a `SCORE: <before> -> <after>` delta against the last report, so a fix that silently regressed shows up as a reappeared issue. §4 is a live crawl: `curl` for cold status codes and a headless browser for the rendered view, the anchor count, two `?route=` samples and every shell anchor. Test status with `curl`, never from a tab that has already installed the service worker. The report's issue count must equal the exit line's count.

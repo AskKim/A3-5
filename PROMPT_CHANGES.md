@@ -24,7 +24,7 @@ by `npm run verify:prompts`. Whenever a prompt in `/prompts/` is added, refined,
 accidentally overwritten, run the verifier to pinpoint any lost directives or protection flags
 and follow the restoration playbook below.
 
-- **Active Prompt Trackers:** 14
+- **Active Prompt Trackers:** 16
 - **Archived Snapshot Trackers:** 1
 
 ## Quick Verification Commands
@@ -39,7 +39,7 @@ npm run verify
 
 ---
 
-## Logged Prompt Revisions (15)
+## Logged Prompt Revisions (17)
 
 ### PRM-001: Active Master System Prompt Governance, Alignment & Registry Mandates
 
@@ -266,3 +266,31 @@ Status:     active
 1. Measure function spans before drawing conclusions from file sizes; the 2,475-line switch lived in a file a size-only pass had already filed as one big module.
 2. Keep `models.ts` in scope: exempting it as `data` is what hid the five copied stamp blocks from the first run.
 3. Keep the `SCOPE:` receipt, including the dead-export count, so a future run cannot silently scan less and report the same confidence.
+
+## crawl-setup 2026-11-30 — Crawl Setup — Crawler-View, Crawl-Trap And Issue-Report Revision
+Prompt:     prompts/preflight/uni/run/crawl-setup.md @ working-tree
+Why:        The step closed as OK while the deployed shell carried one character of crawlable body text, a 228 KB prompt corpus sat unblocked in `dist/`, the 404 fallback was an indexable redirect stub, and nothing recorded whether the property was…
+Changed:    Adds §3 CRAWLER VIEW (body text and `h1` with `script`/`style`/`noscript` stripped, quoted as `text=`/`h1=`, failing under 400 characters or zero headings), §4 a crawl-trap scan for non-page artifacts over 50 KB, §5 JSON-LD parsing with required and rich-result keys, a metadata-agreement rule across the…
+Status:     active
+
+**Protected Invariants:**
+- `prompts/preflight/uni/run/crawl-setup.md` must contain `Crawler View`, `Crawl Traps And Shipped Artifacts`, `noindex`, `ISSUES:`, `crawl-audit.md` — *The crawler-view measurement and the crawl-trap scan are the two checks whose absence let a zero-issue score sit next to an unindexable site;…*
+
+**Recovery Playbook if Broken or Overwritten:**
+1. Measure before concluding: strip `script`/`style`/`noscript` from `dist/index.html` and quote `text=`/`h1=`. A file-existence pass cannot see a JavaScript-only shell.
+2. Keep the crawl-trap scan: `prompts-manifest.json` is a shipped product artifact, so it must be listed and blocked rather than assumed harmless.
+3. Keep human gates falsifiable — `UNRESOLVED` plus a count, never a neutral follow-up that lets a completed step sit beside an unverified property.
+
+## crawl-guide 2026-11-30 — Crawl Guide — Crawler-View Regression Gate And Score Delta Revision
+Prompt:     prompts/preflight/uni/run/crawl-guide.md @ working-tree
+Why:        The per-release check could only notice a broken pointer: it never measured what a crawler receives, never counted the indexable URL space, never scanned for crawl traps, and had no stored baseline, so a release could not see the site get…
+Changed:    Adds §3 CRAWLER VIEW as a regression gate against the previous `CRAWLER VIEW:` line in `reports/crawl-audit.md`, §4 a **live crawl** (cold `curl` status, deployment parity against `dist/`, rendered anchor count, two `?route=` samples judged by the rendered screen because the app strips the query with…
+Status:     active
+
+**Protected Invariants:**
+- `prompts/preflight/uni/run/crawl-guide.md` must contain `Crawler View Measurement`, `Crawl Trap Scan`, `SCORE: <before> -> <after>`, `ISSUES:`, `crawl-audit.md` — *The baseline comparison is what turns a per-release checklist into a regression gate; without the stored `SCORE` and `CRAWLER VIEW` lines a release can silently ship the same…*
+
+**Recovery Playbook if Broken or Overwritten:**
+1. Read the previous report before measuring; a re-check with no baseline cannot report a delta.
+2. Keep the crawl-trap scan and the JSON-LD parse: both are cheap, and both were silently absent from every earlier release.
+3. Keep the exit contract tied to the report count so a run cannot report fewer issues than it lists.

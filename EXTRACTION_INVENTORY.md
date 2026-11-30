@@ -158,6 +158,10 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-331.ts` — `pedigree-domain` — Registry entry per file: hidden modules leave the build, not just the menu.
 - `src/domain/improvements/entries/imp-333.ts` — `pedigree-domain` — The store split ends at the contract: 1,790 lines, with the boundary stated in the slice README; one registry entry per file.
 - `src/domain/improvements/entries/imp-330.ts` — `pedigree-domain` — The device-capability engine pinned by tests: tiers, heap caps and workload ceilings.
+- `src/domain/improvements/entries/imp-332.ts` — `pedigree-domain` — Claim handoffs per chat and score quiet holds free; one registry entry per file.
+- `src/domain/improvements/entries/imp-334.ts` — `pedigree-domain` — The workspace-store split closes at the wiring boundary; one registry entry per file.
+- `src/domain/improvements/entries/imp-335.ts` — `pedigree-domain` — Crawl-surface repair: the prompt manifest is disallowed in `robots.txt`, the 404 stub is `noindex`, and the entry reports the findings that need boot-lock approval.
+- `src/domain/planClaims.ts` — `pedigree-domain` — Plan-claim heartbeat model shared by the claim writer and `verify:plans`, so a stale hold frees itself.
 - `src/domain/judgeNotebook.ts` — `pedigree-domain` — Show judge comments and placement notebook engine.
 - `src/domain/ledgerContract.ts` — `pedigree-domain` — Append-only ledger header contract and new-entry shape validator shared by `IMPROVEMENTS.md` and `PROMPT_CHANGES.md`.
 - `src/domain/mileageTaxLog.ts` — `pedigree-domain` — Agricultural travel mileage and tax deduction calculator.
