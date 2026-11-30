@@ -60,6 +60,7 @@ import { IMP_358 } from './imp-358';
 import { IMP_359 } from './imp-359';
 import { IMP_369 } from './imp-369';
 import { IMP_370 } from './imp-370';
+import { IMP_371 } from './imp-371';
 
 export const NEW_ENTRIES: ImprovementEntry[] = [
   IMP_310,
@@ -111,4 +112,5 @@ export const NEW_ENTRIES: ImprovementEntry[] = [
   IMP_359,
   IMP_369,
   IMP_370,
+  IMP_371,
 ];

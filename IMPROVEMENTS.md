@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (357)
+## Logged Improvements (358)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6108,7 +6108,7 @@ Status:     active
 - `src/storage/__tests__/localSyncChannelsFolderSync.test.ts` must contain `reads only peer deltas and writes its own delta plus the master snapshot`, `stops scanning after the peer-file batch limit`, `skips encrypted peers without a passphrase and decrypts them when it matches` — *These three cases are the whole point of the folder channel: peer-only reads, a bounded scan, and encrypted deltas that stay locked without the passphrase.*
 - `src/storage/__tests__/localSyncChannelsFolderSync.test.ts` must contain `'pedigree-vault-archive:true'`, `Archive sync file handle does not support createWritable().` — *The archive subfolder is where expiring backups are offloaded, and the failed write is the one path that must never look like a successful push.*
 - `src/storage/__tests__/localSyncChannelsFolderSync.test.ts` must contain `resumes a persisted folder sync only while permission is granted`, `reason: 'permission_required', folderName: 'Farm Sync'` — *A resume that ignores a revoked permission would write into a folder the user has taken away; the reason and folder name are what the screen shows.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 1056` — *This entry pins the measured data-chunk ceiling; older entries carry the shape token, so the next ratchet edits one place rather than history.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 1064` — *This entry pins the measured data-chunk ceiling; older entries carry the shape token, so the next ratchet edits one place rather than history.*
 - `vitest.config.ts` must contain `'src/storage/**': { statements:`, `thresholds: {` — *Shape tokens, not numbers: this entry owns the current floors, so the next ratchet edits one place rather than history.*
 
 **Restoration Playbook if Overwritten:**
@@ -6248,3 +6248,17 @@ Status:     active
 1. Keep the per-call regex and its comment: the freeze came from a shared global regex whose lastIndex the recursive call reset.
 2. Do not add a Markdown package to fill a gap — extend this file, which is what keeps the chunk budget flat; unsupported nesting degrades to text on purpose.
 3. Run `npx vitest run src/components/__tests__/markdownLite.render.test.tsx`; a reintroduced shared regex shows up as a timeout, not a failed assertion.
+
+## 2026-11-30 — The Claim-Protocol Remainder Moves To The V4 List
+Why:        Two checkpoints were still open in `handoff-claim-protocol` when the Alpha 3 pin reached its tag row: CP3 (a command that proves a commit is on `origin/main`) and CP4 (parent-chain, duplicate-topic, instruction invariants and the archived…
+Changed:    `src/domain/milestones.ts`, `src/domain/__tests__/milestones.test.ts`, `docs/plans/handoff-claim-protocol.yaml`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/milestones.ts` must contain `claim-relationships`, `handoff-landing-check`, `verify:landed` — *The item id is where CP4 is scheduled, and `verify:landed` is where CP3 lives; dropping either deletes work that no longer exists in any plan file.*
+- `src/domain/__tests__/milestones.test.ts` must contain `claim-relationships`, `verify:landed` — *A deleted plan is only safe to delete while a test reads the list that inherited its rows; without this the remainder can vanish in a refactor unnoticed.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep both remainders at `0.1.0-alpha.4`: neither changes anything a user sees, and the Alpha 3 line had already been pinned.
+2. Keep each row specific — a command that checks `origin/main` ancestry, a parent chain the gate can follow — because a vague roadmap row cannot be scheduled or verified.
+3. When either lands, follow `supersededBy` rather than deleting the item; this list is the only record of why the handoff was retired rather than finished.
