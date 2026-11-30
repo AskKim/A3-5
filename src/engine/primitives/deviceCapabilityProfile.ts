@@ -511,7 +511,7 @@ export function evaluateGenericWorkloadForTier(
       status: 'over_limit',
       guidance:
         options?.overLimitAdvice ||
-        `Local database size (${safeTotal.toLocaleString()} records) exceeds this ${assessment.definition.shortLabel} device's ~${limit.toLocaleString()}-record comfort limit. Enable Compact media, minimize embedded attachment images, and keep recent backups exported.`,
+        `Local database size (${safeTotal.toLocaleString('en-US')} records) exceeds this ${assessment.definition.shortLabel} device's ~${limit.toLocaleString('en-US')}-record comfort limit. Enable Compact media, minimize embedded attachment images, and keep recent backups exported.`,
     };
   }
   if (safeTotal >= Math.round(limit * 0.75)) {
@@ -522,7 +522,7 @@ export function evaluateGenericWorkloadForTier(
       status: 'approaching_limit',
       guidance:
         options?.approachingLimitAdvice ||
-        `Local database (${safeTotal.toLocaleString()} / ~${limit.toLocaleString()} recommended records) is approaching this device's memory ceiling (${pct}%). Compact photo optimization is recommended.`,
+        `Local database (${safeTotal.toLocaleString('en-US')} / ~${limit.toLocaleString('en-US')} recommended records) is approaching this device's memory ceiling (${pct}%). Compact photo optimization is recommended.`,
     };
   }
   return {

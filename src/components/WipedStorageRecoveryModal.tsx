@@ -226,7 +226,7 @@ export function WipedStorageRecoveryModal({
                 <span>Latest OPFS Vault Backup Available</span>
               </div>
               <div className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
-                {VAULT_KIND_LABELS[latest.kind]} · {new Date(latest.createdAtIso).toLocaleString()} ·{' '}
+                {VAULT_KIND_LABELS[latest.kind]} · {new Date(latest.createdAtIso).toLocaleString('en-US')} ·{' '}
                 {latest.animalCount} animals · {latest.photoCount} photos ·{' '}
                 {formatByteSizePure(latest.byteSize)}
               </div>
@@ -241,7 +241,7 @@ export function WipedStorageRecoveryModal({
                 </span>
               </div>
               <div className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
-                Latest: {new Date(nonEmptyRollingBackups[0].savedAtIso).toLocaleString()} ·{' '}
+                Latest: {new Date(nonEmptyRollingBackups[0].savedAtIso).toLocaleString('en-US')} ·{' '}
                 {nonEmptyRollingBackups[0].animalCount} animals ·{' '}
                 {nonEmptyRollingBackups[0].photoCount} photos
               </div>
@@ -296,7 +296,7 @@ export function WipedStorageRecoveryModal({
                 <RotateCcw className="w-4 h-4" aria-hidden="true" />
                 {busyAction === 'rolling'
                   ? 'Restoring Rolling Snapshot...'
-                  : `Restore Rolling Backup (${new Date(rb.savedAtIso).toLocaleString()} · ${rb.animalCount} animals)`}
+                  : `Restore Rolling Backup (${new Date(rb.savedAtIso).toLocaleString('en-US')} · ${rb.animalCount} animals)`}
               </button>
             ))}
 

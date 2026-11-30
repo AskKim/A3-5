@@ -222,7 +222,7 @@ export function UnifiedBackupVaultPanel({
                       : backupSyncStatus.permissionState}
                 </span>
                 {backupSyncStatus.lastPushFileName && backupSyncStatus.lastPushAtIso
-                  ? ` · Last synced ${backupSyncStatus.lastPushFileName} (${new Date(backupSyncStatus.lastPushAtIso).toLocaleDateString()})`
+                  ? ` · Last synced ${backupSyncStatus.lastPushFileName} (${new Date(backupSyncStatus.lastPushAtIso).toLocaleDateString('en-US')})`
                   : ''}
                 {backupSyncStatus.lastPushError ? ` · ${backupSyncStatus.lastPushError}` : ''}
               </div>
@@ -375,7 +375,7 @@ export function UnifiedBackupVaultPanel({
                     <span>{VAULT_KIND_LABELS[item.kind]}</span>
                     <span className="text-[var(--workspace-muted)]">·</span>
                     <span className="font-mono text-[11px] text-[var(--workspace-muted)] tabular-nums">
-                      {new Date(item.createdAtIso).toLocaleString()}
+                      {new Date(item.createdAtIso).toLocaleString('en-US')}
                     </span>
                   </div>
                   <div className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)] truncate">
@@ -480,7 +480,7 @@ export function UnifiedBackupVaultPanel({
                     <span>Rolling IndexedDB Snapshot (Fallback)</span>
                     <span className="text-[var(--workspace-muted)]">·</span>
                     <span className="font-mono text-[11px] text-[var(--workspace-muted)] tabular-nums">
-                      {new Date(rb.savedAtIso).toLocaleString()}
+                      {new Date(rb.savedAtIso).toLocaleString('en-US')}
                     </span>
                   </div>
                   <div className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">

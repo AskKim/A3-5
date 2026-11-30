@@ -210,9 +210,9 @@ export function DeviceCapabilityCard({
           <div className="flex items-center justify-between gap-2 text-[11px]">
             <span className="font-semibold text-[var(--workspace-ink)]">Your Current Local Workspace</span>
             <span className="font-mono tabular-nums text-[var(--workspace-muted)]">
-              {workload.totalRecords.toLocaleString()}
+              {workload.totalRecords.toLocaleString('en-US')}
               {workload.maxRecommendedRecords
-                ? ` / ~${workload.maxRecommendedRecords.toLocaleString()} rec. max`
+                ? ` / ~${workload.maxRecommendedRecords.toLocaleString('en-US')} rec. max`
                 : ' records'}
             </span>
           </div>
@@ -346,7 +346,7 @@ export function DeviceCapabilityCard({
                       )}
                       <span className="font-mono text-[10px] text-[var(--workspace-muted)]">
                         {item.maxRecommendedRecords
-                          ? `≤~${item.maxRecommendedRecords.toLocaleString()} rec.`
+                          ? `≤~${item.maxRecommendedRecords.toLocaleString('en-US')} rec.`
                           : 'Commercial scale'}
                       </span>
                     </div>

@@ -534,7 +534,7 @@ export function SpeciesMemoScreen({
         {/* Footer Metadata */}
         <div className="px-4 py-2.5 border-t border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/40 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--workspace-muted)] font-mono tabular-nums">
           <span>
-            {draft.length.toLocaleString()} / {MAX_SPECIES_MEMO_CHARS.toLocaleString()} chars · Plain
+            {draft.length.toLocaleString('en-US')} / {MAX_SPECIES_MEMO_CHARS.toLocaleString('en-US')} chars · Plain
             text only (scripts disabled)
           </span>
           <span>
