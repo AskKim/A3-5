@@ -174,7 +174,6 @@ import {
   resolveEffectiveSpeciesProfileForBreeding,
 } from '../domain/taskMaster';
 import { sanitizeSpeciesMemo } from '../domain/speciesMemo';
-import { resolveThemeCssVariables } from '../domain/themePalette';
 import {
   allocateNextLogicalCounter,
   appendSyncConflictsToIdb,
@@ -209,7 +208,6 @@ import {
   emitAsyncErrorToast,
   isMemoryLikeError,
   logDiagnosticEvent,
-  setCurrentDiagnosticRoute,
 } from '../storage/crashLogger';
 import { hydrateSnapshotWithPhotoDataUrls } from '../storage/photoHydration';
 import { StorageAdapter } from '../storage/storageAdapter';
@@ -280,6 +278,7 @@ import { useBackupFileTransfers } from './workspaceStore/useBackupFileTransfers'
 import { useStorageStatus } from './workspaceStore/useStorageStatus';
 import { useSnapshotReload } from './workspaceStore/useSnapshotReload';
 import { useIdleMaintenance } from './workspaceStore/useIdleMaintenance';
+import { useWorkspaceShellEffects } from './workspaceStore/useWorkspaceShellEffects';
 import { useStartupHydration } from './workspaceStore/useStartupHydration';
 import { usePedigreeLookup } from './workspaceStore/usePedigreeLookup';
 import type { WorkspaceRoute } from './workspaceStore/workspaceRoutes';
@@ -677,9 +676,19 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   // Startup: snapshot load, hydration and wiped-recovery detection
   // =============================================================================================
 
-  useEffect(() => {
-    setCurrentDiagnosticRoute(route);
-  }, [route]);
+  useWorkspaceShellEffects({
+    route,
+    isLoading,
+    snapshot,
+    statusMessage,
+    setStatusMessage,
+    setGoogleAuthConnected,
+    setGoogleUserEmail,
+    syncOperationsRef,
+    syncOperationsHydratedRef,
+    setSyncOperations,
+    loadSyncOperationsFromIdbAndIndex,
+  });
 
   // Sync WorkspaceRoute steps with browser history (without interfering with ?emergency_reset=true)
   useEffect(() => {
@@ -799,38 +808,6 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     }, 0);
   }, [activeBridge, route]);
 
-  // Monitor Google Calendar auth state only when direct Google Calendar mode is enabled
-  // =============================================================================================
-  // Calendar delivery mode
-  // =============================================================================================
-
-  const calendarDeliveryMode = snapshot?.settings.calendarSync?.deliveryMode;
-  useEffect(() => {
-    if (calendarDeliveryMode !== 'google_calendar') {
-      setGoogleAuthConnected(false);
-      setGoogleUserEmail(null);
-      return;
-    }
-    let cancelled = false;
-    let teardown: (() => void) | undefined;
-    void import('../app/pedigreeCalendarClient').then(({ initGoogleCalendarAuth }) => {
-      if (cancelled) return;
-      teardown = initGoogleCalendarAuth(
-        (user) => {
-          setGoogleAuthConnected(true);
-          setGoogleUserEmail(user.email || user.displayName || 'Google Account');
-        },
-        (user) => {
-          setGoogleAuthConnected(false);
-          setGoogleUserEmail(user?.email || null);
-        }
-      );
-    });
-    return () => {
-      cancelled = true;
-      teardown?.();
-    };
-  }, [calendarDeliveryMode]);
 
   // Initialize local SQLite / IndexedDB store for fast first paint; defer non-critical probes & auto-repair
   useStartupHydration({
@@ -860,55 +837,8 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   // Route guard and workspace navigation
   // =============================================================================================
 
-  const isSyncOperationsRoute = route === 'importExport' || route === 'dashboard';
-  useEffect(() => {
-    if (isLoading) return;
-    if (!isSyncOperationsRoute) {
-      syncOperationsHydratedRef.current = false;
-      syncOperationsRef.current = [];
-      setSyncOperations((prev) => (prev.length === 0 ? prev : []));
-      return;
-    }
-    let active = true;
-    syncOperationsHydratedRef.current = true;
-    void loadSyncOperationsFromIdbAndIndex()
-      .then((ops) => {
-        if (!active || !syncOperationsHydratedRef.current) return;
-        syncOperationsRef.current = ops;
-        setSyncOperations(ops);
-      })
-      .catch(() => {
-        // Non-fatal; outbox remains safely in IndexedDB
-      });
-    return () => {
-      active = false;
-    };
-  }, [isLoading, isSyncOperationsRoute, loadSyncOperationsFromIdbAndIndex]);
 
-  // Sync light/dark class and resolved warm/custom CSS variables on <html>
-  useEffect(() => {
-    if (!snapshot) return;
-    const root = document.documentElement;
-    if (snapshot.settings.themeMode === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
-    const vars = resolveThemeCssVariables(
-      snapshot.settings.themeMode,
-      snapshot.settings.customColors
-    );
-    for (const [prop, val] of Object.entries(vars)) {
-      root.style.setProperty(prop, val);
-    }
-  }, [snapshot]);
 
-  // Auto-clear transient status banner after 5s
-  useEffect(() => {
-    if (!statusMessage) return;
-    const timer = setTimeout(() => setStatusMessage(null), 5000);
-    return () => clearTimeout(timer);
-  }, [statusMessage]);
 
   /**
    * Switches the active livestock species and clears any cross-species animal selection
