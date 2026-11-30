@@ -13,7 +13,7 @@
  * is hidden by flipping its registration to `status: 'hidden'`. This file only documents the
  * consequence, including `MODULE_HIDER_BEHAVIOUR` — the surface-versus-code contract.
  *
- * The behaviour contract lives here rather than in `ModuleHider.ts` on purpose (IMP-286): it is
+ * The behaviour contract lives here rather than in `ModuleHider.ts` on purpose (IMP-294): it is
  * prose, and `ModuleHider.ts` is in the boot chunk. Admin is a lazy route, so the words ship with
  * the page that shows them and cost the shell nothing.
  *

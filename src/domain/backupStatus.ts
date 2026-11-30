@@ -55,7 +55,7 @@ export function formatLocalDateTimeReadable(iso: string | undefined | null): str
   if (!iso) return 'Not recorded';
   const dt = new Date(iso);
   if (Number.isNaN(dt.getTime())) return iso;
-  return dt.toLocaleString(undefined, {
+  return dt.toLocaleString('en-US', {
     month: 'short',
     day: 'numeric',
     year: 'numeric',

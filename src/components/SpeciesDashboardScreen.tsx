@@ -391,6 +391,9 @@ export function SpeciesDashboardScreen({
     setBinderOptions(buildDefaultBinderOptions(settings));
     setShowBinderPreview(true);
   };
+  // The printable binder is a modal, not a route, so the opener is its gate: `undefined` removes the
+  // header button, both hub cards and the preview modal together, with no per-launcher check.
+  const openBinder = isAppRouteEnabled('binder') ? openBinderPreview : undefined;
 
   useEffect(() => {
     if (!showBinderPreview || !binderOptions.includePhotos || !onHydrateSnapshotForExport) {
@@ -1224,14 +1227,16 @@ export function SpeciesDashboardScreen({
           </button>
         )}
 
-        <button
-          type="button"
-          onClick={openBinderPreview}
-          className="min-h-[40px] px-3.5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 inline-flex items-center gap-1.5 whitespace-nowrap"
-        >
-          <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
-          Printable {speciesProfile.name} Binder
-        </button>
+        {openBinder && (
+          <button
+            type="button"
+            onClick={openBinder}
+            className="min-h-[40px] px-3.5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 inline-flex items-center gap-1.5 whitespace-nowrap"
+          >
+            <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
+            Printable {speciesProfile.name} Binder
+          </button>
+        )}
 
         {totalRecordCount > 0 && (
           <button
@@ -1395,7 +1400,7 @@ export function SpeciesDashboardScreen({
         />
       )}
 
-      {showBinderPreview && (
+      {showBinderPreview && openBinder && (
         <PrintPreviewModal
           title={`${speciesProfile.name} Binder`}
           filename={binderFileName}
@@ -1747,10 +1752,10 @@ export function SpeciesDashboardScreen({
               </button>
             )}
 
-            {isAppRouteEnabled('binder') && (
+            {openBinder && (
             <button
               type="button"
-              onClick={openBinderPreview}
+              onClick={openBinder}
               className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors"
             >
               <span className="inline-flex items-center gap-2.5 min-w-0">
@@ -1892,10 +1897,10 @@ export function SpeciesDashboardScreen({
           </button>
           )}
 
-          {isAppRouteEnabled('binder') && (
+          {openBinder && (
           <button
             type="button"
-            onClick={openBinderPreview}
+            onClick={openBinder}
             className="w-full sm:w-auto max-w-full bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-colors"
           >
             <span className="inline-flex items-center gap-2.5 min-w-0">
@@ -2454,6 +2459,7 @@ export function SpeciesDashboardScreen({
                           speciesProfile={speciesProfile}
                           animals={animals}
                           tasks={tasks}
+                          p2pSyncEnabled={isAppRouteEnabled('p2p-sync')}
                           breedings={breedings}
                           settings={settings}
                           deviceId={deviceId}

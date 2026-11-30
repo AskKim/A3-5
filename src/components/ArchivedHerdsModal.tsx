@@ -237,7 +237,7 @@ export function ArchivedHerdsModal({
                           {bundle.animalCount === 1 ? '' : 's'}
                         </div>
                         <div className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
-                          Archived {new Date(bundle.createdAtIso).toLocaleString()} ·{' '}
+                          Archived {new Date(bundle.createdAtIso).toLocaleString('en-US')} ·{' '}
                           {bundle.photoCount} photo{bundle.photoCount === 1 ? '' : 's'} ·{' '}
                           {bundle.careLogCount} care log{bundle.careLogCount === 1 ? '' : 's'} ·{' '}
                           {formatByteSizePure(bundle.byteSize)}

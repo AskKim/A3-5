@@ -248,7 +248,7 @@ export interface SettingsAndSyncScreenProps {
   onOpenHealthReference?: (section?: 'all' | 'wikis' | 'pdfs') => void;
   onOpenHelpDocs?: () => void;
   /**
-   * Deliberately absent: the Prompts Directory moved under Admin (IMP-287) and Settings no longer
+   * Deliberately absent: the Prompts Directory moved under Admin (IMP-295) and Settings no longer
    * launches it. The About modal keeps a read-only reference view, gated on that module.
    */
   onOpenAbout?: () => void;
@@ -292,6 +292,11 @@ export function SettingsAndSyncScreen({
   const baseId = useId();
   const { settings, speciesProfiles } = snapshot;
   const calendarSync = normalizeCalendarSyncSettings(settings.calendarSync);
+  // Calendar output is one module: hiding `ics-calendar` removes the integration & alarms subunit,
+  // its jump link, the hand-off button and the cloud-side surfaces that only feed it.
+  const calendarModuleEnabled = isAppRouteEnabled('ics-calendar');
+  const cloudFoldersEnabled = isAppRouteEnabled('cloud-sync');
+  const peerSyncModuleEnabled = isAppRouteEnabled('p2p-sync');
   const selectedAlarmOffsets = normalizeCalendarAlarmList(
     calendarSync.alarmMinutesBeforeList,
     calendarSync.alarmMinutesBefore
@@ -665,11 +670,7 @@ export function SettingsAndSyncScreen({
     setShowPromptsModal(true);
   };
 
-  const sectionJumpItems: Array<{
-    id: SettingsSectionId;
-    label: string;
-    icon: React.ReactNode;
-  }> = [
+  const sectionJumpItems = ([
     {
       id: 'identity',
       label: 'Farm & Identity',
@@ -700,7 +701,9 @@ export function SettingsAndSyncScreen({
       label: 'Backup & Shortcuts',
       icon: <FolderSync className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />,
     },
-  ];
+  ] as Array<{ id: SettingsSectionId; label: string; icon: React.ReactNode }>).filter(
+    (item) => item.id !== 'calendar' || calendarModuleEnabled
+  );
 
   const storageQuotaSummary =
     storageStatus && storageStatus.supported && storageStatus.quotaBytes > 0
@@ -1001,7 +1004,7 @@ export function SettingsAndSyncScreen({
       )}
 
       {/* Tripped Cloud Sync Quota Alert */}
-      {cloudSyncState && cloudSyncState.circuitBreaker.tripped && (
+      {cloudFoldersEnabled && cloudSyncState && cloudSyncState.circuitBreaker.tripped && (
         <div
           role="alert"
           className="p-4 rounded-2xl border border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] text-xs space-y-2"
@@ -1981,6 +1984,7 @@ export function SettingsAndSyncScreen({
             {/* -----------------------------------------------------------------------
                 SUBUNIT 4: Calendar Integration & Task Alarms (Default: Collapsed)
                ----------------------------------------------------------------------- */}
+            {calendarModuleEnabled && (
             <section
               id={`${baseId}-section-calendar`}
               aria-labelledby={`${baseId}-heading-calendar`}
@@ -2375,6 +2379,7 @@ export function SettingsAndSyncScreen({
                 </div>
               )}
             </section>
+            )}
 
             {/* -----------------------------------------------------------------------
                 SUBUNIT 6: Backup, Sync, Install & Shortcuts (Default: Collapsed)
@@ -2437,6 +2442,7 @@ export function SettingsAndSyncScreen({
                     </div>
 
                     {/* Multi-Device Sync Preview Notice */}
+                    {(peerSyncModuleEnabled || cloudFoldersEnabled) && (
                     <div className="p-3.5 rounded-2xl border border-[var(--workspace-terracotta)]/40 bg-[var(--workspace-terracotta-tint)]/40 space-y-1.5 text-xs">
                       <div className="flex items-center justify-between gap-2">
                         <div className="font-semibold text-[var(--workspace-ink)] flex items-center gap-1.5">
@@ -2451,6 +2457,7 @@ export function SettingsAndSyncScreen({
                         Direct peer delta syncing and cloud folder previews are experimental. For reliable cross-device transfers today, export a full <strong>.ZIP</strong> or <strong>.JSON</strong> backup in the Hub.
                       </p>
                     </div>
+                    )}
 
                     <div className="flex flex-wrap gap-2">
                       {onOpenImportExportHub && (

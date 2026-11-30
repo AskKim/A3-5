@@ -15,7 +15,7 @@
  * engines, or delete any record. `MODULE_HIDER_BEHAVIOUR` in `@app/adminModuleReference` is the
  * canonical two-sided statement, and the Admin chart renders it so the page cannot drift from the
  * README. It lives there, not here, because it is prose: keeping it out of this file keeps it out of
- * the boot chunk (IMP-286).
+ * the boot chunk (IMP-294).
  *
  * Registers every framework module (shipped plumbing) and content module (screen or feature pack)
  * against the sterilized contract in `@engine/primitives/appConfig`, then assembles the concrete
@@ -142,8 +142,17 @@ const SUPPORTED_SPECIES: readonly string[] = Object.freeze([
   'cat',
 ]);
 
+// The pre-registry feature switches are a view of the module registry, not a second switch: hiding
+// `csv-importer` here hides it there too, so no caller can see a module as both off and on.
 const DEFAULT_FEATURES: readonly AppFeatureRegistration[] = Object.freeze(
-  LEGACY_FEATURE_MODULE_IDS.map((featureId) => Object.freeze({ featureId, enabled: true }))
+  LEGACY_FEATURE_MODULE_IDS.map((featureId) =>
+    Object.freeze({
+      featureId,
+      enabled: APP_MODULES.some(
+        (module) => module.id === featureId && module.status === 'active'
+      ),
+    })
+  )
 );
 
 /**

@@ -178,7 +178,7 @@ export function safeUnzipArchive(
         entryCount++;
         if (entryCount > maxEntries) {
           throw new Error(
-            `ZIP archive "${archiveName}" contains more than ${maxEntries.toLocaleString()} entries and was rejected to prevent resource exhaustion.`
+            `ZIP archive "${archiveName}" contains more than ${maxEntries.toLocaleString('en-US')} entries and was rejected to prevent resource exhaustion.`
           );
         }
         const declaredSize = Number(file.originalSize) || 0;

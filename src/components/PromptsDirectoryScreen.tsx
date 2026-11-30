@@ -214,7 +214,7 @@ export function PromptsDirectoryScreen({ onBackToDevelopment }: PromptsDirectory
                 </>
               )}
               <span aria-hidden="true">·</span>
-              <span>{entry.lineCount.toLocaleString()} lines</span>
+              <span>{entry.lineCount.toLocaleString('en-US')} lines</span>
               <span aria-hidden="true">·</span>
               <span>{formatByteSizePure(entry.byteLength)}</span>
             </div>
@@ -347,7 +347,7 @@ export function PromptsDirectoryScreen({ onBackToDevelopment }: PromptsDirectory
             <span aria-hidden="true">·</span>
             <span className="font-mono text-[11px]">
               Source: {sourceOrigin === 'live_scan' ? 'Live /prompts/ scan' : 'Bundled snapshot'} ·
-              Checked {new Date(manifest.scannedAtIso).toLocaleTimeString()}
+              Checked {new Date(manifest.scannedAtIso).toLocaleTimeString('en-US')}
             </span>
           </div>
 

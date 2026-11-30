@@ -11,6 +11,7 @@ this stack.
 | --- | --- |
 | `HomeSpeciesScreen.tsx` | The landing screen: name the barn on first use, then pick a species. |
 | `SpeciesDashboardScreen.tsx` | The at-a-glance hub for one species: pregnancies, today's chores, what needs attention. |
+| `speciesDashboardStoreProps.ts` | Builds the dashboard's props from the workspace-store facades, so the shell stops wiring 46 attributes by hand. |
 | `CrashErrorBoundary.tsx` | The recovery screen (and support file) shown instead of a blank page after a crash. |
 | `AsyncErrorToastHost.tsx` | The non-blocking notice when a background job fails or pauses. |
 | `PWAInstallButton.tsx` | The install offer and the offline banner. |

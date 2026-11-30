@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 319
-- **Reusable Framework (non-content-specific):** 66 (20.7%)
+- **Total Non-Test Source Modules:** 325
+- **Reusable Framework (non-content-specific):** 66 (20.3%)
   - Engine Foundation (`src/engine/`): 34
   - Non-Content Features (`src/features/`): 20
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 253 (79.3%)
+- **Content-Specific Modules:** 259 (79.7%)
   - Domain Engines (`src/domain/`): 91
   - App Composition & Configs (`src/app/`): 33
   - Storage Adapters & Workers (`src/storage/`): 30
   - Native Bridge (`src/native/`): 1
-  - State Store Hook (`src/hooks/`): 40
-  - UI Screens & Modals (`src/components/`): 54
+  - State Store Hook (`src/hooks/`): 45
+  - UI Screens & Modals (`src/components/`): 55
   - Root Entry & Styles (`src/`): 4
 
 ```bash
@@ -117,7 +117,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (253)
+## 2. Content-Specific Modules (259)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (91)
 
@@ -294,7 +294,7 @@ npx tsx scripts/list-modules.ts --check
 | --- | --- |
 | `src/native/pedigreeBridge.ts` | Content-specific native Android/iOS WebView container bridge (`pedigreeNative`), consumed via `@engine/bridge` contracts. |
 
-### Content-Specific State Controller Hook (`src/hooks/`) (40)
+### Content-Specific State Controller Hook (`src/hooks/`) (45)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -313,15 +313,18 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/syncStateSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useAlertDismissals.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useAnimalsCrud.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/useBackupExports.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useBackupReminderActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useBreeding.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useBreedingAndTasks.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useCareLogActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useCloudSyncActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useCollectionActions.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/useDiagnosticsMaintenance.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useEntityAdapters.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useOpfsArchiveOffload.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useOpfsVaultActions.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/usePedigreeLookup.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/usePhotoCache.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/usePhotoMutations.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useReservationSale.ts` | Content-specific application state hook. |
@@ -333,13 +336,15 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/useSpeciesOrdering.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useSpeciesProfileActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useSpeciesProfileWrites.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/useSpeciesSelection.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useSyncActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useSyncConflictDismissal.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useSyncConflictResolution.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useTaskCalendarActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (54)
+### Content-Specific UI Screens & Modals (`src/components/`) (55)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -390,6 +395,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/SearchableParentPicker.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/SettingsAndSyncScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/SpeciesDashboardScreen.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/speciesDashboardStoreProps.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/SpeciesEditorModal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/SpeciesMemoScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/SpeciesMigrationModal.tsx` | Content-specific React screen, panel, or modal component. |

@@ -115,4 +115,37 @@ describe('src/domain/ isolation & supportBundle', () => {
     });
     expect(mailto).toContain('mailto:support%40example.com');
   });
+
+  it('opens an unaddressed draft while no support address is configured', () => {
+    const summary: DiagnosticSummary = {
+      totalEntries: 0,
+      errorCount: 0,
+      memoryWarningCount: 0,
+      crashCount: 0,
+      oldestEntryIso: null,
+      newestEntryIso: null,
+      currentMemory: {
+        usedHeapBytes: null,
+        totalHeapBytes: null,
+        heapLimitBytes: null,
+        heapPercent: null,
+        deviceMemoryGb: null,
+      },
+      config: { verboseEnabled: true, retentionDays: 7, supportEmail: '' },
+      sessionId: 'sess-test',
+      userAgent: 'vitest',
+      platformInfo: 'test',
+    };
+
+    const mailto = buildSupportMailtoHref({
+      recipientEmail: '',
+      filename: 'pedigree-error-logs-2026-11-30.zip',
+      summary,
+      includedData: false,
+      includedPhotos: false,
+    });
+
+    expect(mailto.startsWith('mailto:?subject=')).toBe(true);
+    expect(decodeURIComponent(mailto)).toContain('add the support address you were given');
+  });
 });

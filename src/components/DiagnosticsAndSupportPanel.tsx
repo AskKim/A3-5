@@ -768,7 +768,9 @@ export function DiagnosticsAndSupportPanel({
               onChange={(e) => handleToggleVerbose(e.target.checked)}
               className="w-4 h-4 accent-[var(--workspace-sage)]"
             />
-            <span>Verbose logging &amp; 30s memory watchdog (crashes always log)</span>
+            <span>
+              Verbose logging &amp; 30s memory watchdog (samples stay in memory; crashes always log)
+            </span>
           </label>
         </div>
 
@@ -829,7 +831,7 @@ export function DiagnosticsAndSupportPanel({
         <div className="space-y-1 text-xs">
           <div className="flex flex-col sm:flex-row sm:items-center gap-2">
             <label htmlFor="support-recipient-email" className="text-[var(--workspace-muted)] shrink-0">
-              Recipient Email:
+              Recipient Email (optional):
             </label>
             <input
               id="support-recipient-email"
@@ -840,7 +842,7 @@ export function DiagnosticsAndSupportPanel({
               spellCheck={false}
               value={recipientEmail}
               onChange={(e) => handleSupportEmailChange(e.target.value)}
-              placeholder="Type recipient email address"
+              placeholder="Leave blank to add it in your mail app"
               aria-invalid={Boolean(recipientEmailError)}
               className="flex-1 min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-xs"
             />
@@ -1201,7 +1203,7 @@ export function DiagnosticsAndSupportPanel({
                           </div>
                         </div>
                         <span className="font-mono text-[10px] text-[var(--workspace-muted)] shrink-0">
-                          {new Date(entry.timestampMs).toLocaleTimeString()}
+                          {new Date(entry.timestampMs).toLocaleTimeString('en-US')}
                         </span>
                       </button>
 
