@@ -5667,7 +5667,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'The Prompts Directory exists to show what prompts this repository has, but it only globbed the top level of `/prompts`. Every preflight step prompt lives under `prompts/preflight/uni/`, so twenty-two working prompts were invisible on that screen — including the hygiene step that had just moved there.',
     summary:
-      'The catalog is now path-aware: entries keep their `relativePath` (`prompts/preflight/uni/run/audit.md`) instead of collapsing to a bare filename, so two files with the same name cannot collide and the screen can say where a prompt lives. `isCataloguedPromptPath` decides what counts as a prompt — everything `.md` under `/prompts`, minus the `read/`, `templates/`, `scripts/` and `manifest/` companions, `*-readme.md`, `*-wiring.md` and `*.schema.json.md` — and the same rule now drives the bundled `import.meta.glob` and the Vite disk scanner, which both walk the tree recursively. Preflight steps read well without hand-written copy because summaries fall back to the `- **Purpose:**` line or the `> **Part 1 — For A Human**` brief (skipping HTML comment blocks and metadata headers), and `whenToUse` names the `Step ID` and its track; the launcher, release runner and human-review guide get curated descriptions. 29 entries: 7 root prompts, 19 step prompts and 3 preflight runners/doc-prompts.',
+      'The catalog is now path-aware: entries keep their `relativePath` (`prompts/preflight/uni/run/audit.md`) instead of collapsing to a bare filename, so two files with the same name cannot collide and the screen can say where a prompt lives. `isCataloguedPromptPath` decides what counts as a prompt — everything `.md` under `/prompts`, minus the `read/`, `templates/`, `scripts/` and `manifest/` companions, `*-readme.md`, `*-wiring.md` and `*.schema.json.md` — and the same rule now drives the bundled `import.meta.glob` and the Vite disk scanner, which both walk the tree recursively. Preflight steps read well without hand-written copy because summaries fall back to the `- **Purpose:**` line or the `> **Part 1 — For A Human**` brief (skipping HTML comment blocks and metadata headers), and `whenToUse` names the `Step ID` and its track; the launcher, release runner and human-review guide get curated descriptions. 31 entries: 7 root prompts, 21 step prompts and 3 preflight runners/doc-prompts; the audit reports under `reports/` are excluded, because a step writes them rather than running them.',
     files: [
       'src/domain/promptsCatalog.ts',
       'src/components/PromptsDirectoryScreen.tsx',
@@ -5698,9 +5698,13 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/domain/__tests__/promptsCatalog.test.ts',
-        requiredSubstrings: ['prompts/preflight/uni/run/core-hygiene.md', 'toHaveLength(29)'],
+        requiredSubstrings: [
+          'prompts/preflight/uni/run/core-hygiene.md',
+          'expect(paths).toEqual(',
+          'expect(stepPrompts).toHaveLength(',
+        ],
         rationale:
-          'The inventory test is the only thing that fails when a prompt is added or the glob stops reaching it, so it must name a real preflight step and pin the total.',
+          'The inventory test is the only thing that fails when a prompt is added or the glob stops reaching it, so it must name a real preflight step and keep the total pinned. The invariant pins the assertions, not a literal count: a number here drifts on every added prompt and would force a registry edit just to add a step.',
       },
     ],
     restorePlaybook: [
@@ -11078,7 +11082,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'Both IndexedDB stores in the zero-cloud sync path were append-only with no ceiling: a device that kept syncing collected every operation and every conflict, and each append or read materialised the whole store.',
     summary:
-      '`sync_outbox` is held to 5000 pending operations and `sync_conflicts` to the newest 200, trimmed inside the same write transaction as the append. The outbox trim is not oldest-first: `buildDeltaFilePayload` records the highest logical counter each written delta file carried, and only local operations at or below that counter may be dropped, so peer rows and unexported work always survive. Any shortfall is reported as a warning naming the dropped and kept counts.',
+      '`sync_outbox` is held to 5000 pending operations and `sync_conflicts` to the newest 200, trimmed inside the same write transaction as the append. The outbox trim is not oldest-first: `buildDeltaFilePayload` records the highest logical counter each written delta file carried, and only local operations at or below that counter may be dropped, so peer rows and unexported work always survive. A shortfall is not a quiet log line: when nothing can be trimmed the append raises a sticky `Sync Outbox Is Full` toast that says sync has stopped draining. Any shortfall is also reported as a warning naming the dropped and kept counts.',
     files: [
       'src/storage/localSyncChannels.ts',
       'src/storage/__tests__/localSyncChannelsCaps.test.ts',
@@ -11093,6 +11097,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'MAX_SYNC_CONFLICT_ENTRIES',
           'selectExportedOperationsToTrim',
           'recordExportedSyncOperations',
+          'Sync Outbox Is Full',
         ],
         rationale:
           'Removing either constant returns the store to unbounded growth, and losing the exported proof or the selector turns the trim back into data loss.',
@@ -11347,6 +11352,64 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
   },
   {
     id: 'IMP-308',
+    title: 'The Two Static Audits Are Preflight Steps, Not Pasted Text',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The structural and low-RAM audits existed only as prompt text pasted into a chat, so every run invented its own scope, output path and wording — and a read-only audit is exactly the kind of step that must not start from scratch each time.',
+    summary:
+      '`spaghetti-audit` and `memory-audit` are `REUSABLE` Phase A steps with prompt files, mate readmes and manifest entries, rendered into the launcher and wiring table by the generator. Both are read-only by contract: the only writes are `prompts/preflight/uni/reports/<name>.md` (capped at 60 lines) and one appended `_triage.md` line, both committed in the step\'s own commit so the launcher\'s clean-tree rollback never sees an untracked report. Scope, exclusions (`import/`, `old/`, `docs/archive/`) and the known-intentional pattern lists — crash-logger one-shot handlers, storage-protection connectivity pair, popup-template listeners, capped ideas store, tesseract worker, full-snapshot hydration, Kotlin `removeCallbacks` — are written into the prompts, so a re-run reports new drift instead of re-litigating settled decisions. The Prompts Directory treats `reports/` as output rather than prompts, and the launcher readme no longer copies module counts by hand.',
+    files: [
+      'prompts/preflight/uni/run/spaghetti-audit.md',
+      'prompts/preflight/uni/run/memory-audit.md',
+      'prompts/preflight/uni/run/read/spaghetti-audit-readme.md',
+      'prompts/preflight/uni/run/read/memory-audit-readme.md',
+      'prompts/preflight/uni/manifest/preflight.manifest.json',
+      'prompts/preflight/uni/pf-launcher-uni.md',
+      'prompts/preflight/uni/pf-launcher-uni-wiring.md',
+      'prompts/preflight/uni/pf-launcher-uni-readme.md',
+      'src/domain/promptsCatalog.ts',
+      'src/domain/__tests__/promptsCatalog.test.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'prompts/preflight/uni/manifest/preflight.manifest.json',
+        requiredSubstrings: ['"id": "spaghetti-audit"', '"id": "memory-audit"'],
+        rationale:
+          'The manifest is the single source of truth for the launcher: dropping either id removes the step from every generated file at once.',
+      },
+      {
+        filePath: 'prompts/preflight/uni/run/spaghetti-audit.md',
+        requiredSubstrings: ['Read-Only Lock', 'SPAGHETTI: FLAG', 'reports/spaghetti-audit.md'],
+        rationale:
+          'The lock line and the report path are the whole contract: without them the step starts editing source or writes nowhere reproducible.',
+      },
+      {
+        filePath: 'prompts/preflight/uni/run/memory-audit.md',
+        requiredSubstrings: ['Read-Only Lock', 'MEMORY: FLAG', 'reports/memory-audit.md'],
+        rationale:
+          'Same contract for the memory audit, plus its own triage wording so the two audits cannot overwrite each other\'s status line.',
+      },
+      {
+        filePath: 'src/domain/promptsCatalog.ts',
+        requiredSubstrings: ["'reports'"],
+        rationale:
+          'Audit output is not a prompt: without the exclusion the Prompts Directory lists reports as executable instructions and the inventory test fails.',
+      },
+    ],
+    restorePlaybook: [
+      'Keep both steps read-only. A finding is reported and returned; fixing it is a separate request with its own diff and gates.',
+      'Commit the two report files with the step. The launcher halts a run whose tree starts dirty, so an untracked report blocks every later step.',
+      'Never copy module or step counts into `pf-launcher-uni-readme.md` by hand: `gen-preflight.mjs` renders them, and a hand-copied number goes stale the next time a step is added.',
+    ],
+  },
+  {
+    id: 'IMP-309',
     title: 'Every Format Off Still Leaves the Native Backup Doors',
     category: 'workflow-polish',
     release: 'alpha-3',
