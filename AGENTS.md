@@ -186,6 +186,11 @@ commit the result (amend the rebased commit). `npm run verify` still fails if th
 `IMP_<NNN>`, then `npm run regen:entries` (also part of `regen:ledgers`) rewrites `entries/index.ts`
 (`NEW_ENTRIES`, spread after the frozen parts) and the folder README. Never edit `entries/index.ts` by
 hand and never append to `registry-part-05.ts`.
+- **One entry per outcome, not per step.** A slice of a refactor that is already logged (same
+  `category`, overlapping `files`, target still `active`) is folded into that newest entry's `files`
+  and `invariants` and named in its `summary` rather than taking a new id; a day of small fixes is one
+  session entry. `verify:improvements` prints same-series fold-in candidates for the current day as
+  advice and never fails on them — fix it in the entry you are about to write, not in the ledger.
 - **Ids:** take the next free number above the last part id, from the remote rather than the local
 tree. `npm run verify:entries` (inside `npm run verify` and CI) refuses a duplicate or an
 out-of-order id; `npx tsx scripts/registry-entries.ts --fix-ids` renumbers the module and renames it,
@@ -226,8 +231,8 @@ answer is never mistaken for a finished job.
 - **Several items:** list the blocking one and mark the rest optional in the same line; never make
   the owner read back through the reply to guess what matters.
 - **Fill the three jobs separately:** `STATUS:` (§7) names the current step at the top,
-  `Need from you:` names the next owner action at the bottom, and the `GEMINI.md` `PENDING:` / `HELD:`
-  line reports plan state — never merge or duplicate them.
+  `Need from you:` names the next owner action at the bottom, and the `PLANS:` line reports plan state —
+  never merge or duplicate them.
 - **Omit it only where the other status lines are omitted** (§7, §0).
 
 ---

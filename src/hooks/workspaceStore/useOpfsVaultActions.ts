@@ -238,7 +238,7 @@ export async function deleteOpfsVaultBackupAction(
   deps.notify('Removed backup from OPFS Vault.');
 }
 
-export interface OpfsVaultActions {
+interface OpfsVaultActions {
   saveManualOpfsVaultBackup: (note?: string) => Promise<VaultBackupMetadata | null>;
   describeOpfsVaultBackup: (key: string) => VaultBackupMetadata | null;
   downloadOpfsVaultBackupByKey: (key: string) => Promise<void>;

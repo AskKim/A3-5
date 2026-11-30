@@ -233,7 +233,7 @@ function mergeAnimalPhotosWithBlobPreservation(
 }
 
 /** Counts of rows added, updated and skipped by a snapshot merge. */
-export interface SyncMergeReport {
+interface SyncMergeReport {
   snapshot: WorkspaceSnapshot;
   animalsAdded: number;
   animalsUpdated: number;
@@ -2717,7 +2717,7 @@ export function generateThermalCageCardHtml(
  * Canonical normalized DTO projection preparing 100% of user-entered records for
  * structured JSON reporting and PDF document generation.
  */
-export interface PdfReadyWorkspaceReport {
+interface PdfReadyWorkspaceReport {
   workspaceName: string;
   breederName: string;
   exportedAtIsoUtc: string;

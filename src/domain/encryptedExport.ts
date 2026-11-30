@@ -21,7 +21,7 @@ import {
 } from '@engine/primitives/crypto';
 
 export const ENCRYPTED_ENVELOPE_FORMAT = 'pedigree-encrypted-v1' as const;
-export const ENCRYPTED_ZIP_PAYLOAD_ENTRY = 'ENCRYPTED-PAYLOAD.json';
+const ENCRYPTED_ZIP_PAYLOAD_ENTRY = 'ENCRYPTED-PAYLOAD.json';
 export const DEFAULT_PBKDF2_ITERATIONS = 210_000;
 
 export type EncryptedPayloadKind =
@@ -43,7 +43,7 @@ export interface EncryptedPayloadEnvelope {
   ciphertextBase64: string;
 }
 
-export function isEncryptedPayloadEnvelope(
+function isEncryptedPayloadEnvelope(
   value: unknown
 ): value is EncryptedPayloadEnvelope {
   return isGenericEncryptedEnvelope(value, ENCRYPTED_ENVELOPE_FORMAT);

@@ -51,7 +51,7 @@ export type SpeciesDashboardStore =
     WorkspaceStoreHusbandryFacade;
 
 /** The store, the narrowed snapshot the shell already holds, and the shell's own callbacks. */
-export interface SpeciesDashboardStorePropsSources {
+interface SpeciesDashboardStorePropsSources {
   store: SpeciesDashboardStore;
   snapshot: WorkspaceSnapshot;
   activeSpeciesData: ActiveSpeciesData;

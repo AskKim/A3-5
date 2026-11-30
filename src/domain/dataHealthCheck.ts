@@ -55,9 +55,9 @@ import {
 } from './models';
 import { buildSpeciesHerdMap, wouldCreateCycle } from './pedigreeCalculator';
 
-export type HealthIssueSeverity = 'warn' | 'error';
+type HealthIssueSeverity = 'warn' | 'error';
 
-export type HealthIssueCode =
+type HealthIssueCode =
   | 'ORPHANED_SPECIES'
   | 'DUPLICATE_SPECIES_PROFILE'
   | 'DANGLING_PARENT_LINK'
@@ -70,7 +70,7 @@ export type HealthIssueCode =
   | 'INVALID_SETTINGS_SPECIES'
   | 'NEGATIVE_NUMERIC_FIELD';
 
-export interface HealthIssue {
+interface HealthIssue {
   code: HealthIssueCode;
   severity: HealthIssueSeverity;
   autoRepairable: boolean;

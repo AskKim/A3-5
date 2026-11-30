@@ -40,7 +40,7 @@ import {
 } from './models';
 import { renderHtmlDocument } from '@engine/render/htmlDocument';
 
-export interface AnimalProfitMarginRow {
+interface AnimalProfitMarginRow {
   animal: Animal;
   directSaleCents: number;
   studFeesEarnedCents: number;
@@ -57,7 +57,7 @@ export interface AnimalProfitMarginRow {
   marginPercent: number | null;
 }
 
-export interface LitterProfitMarginRow {
+interface LitterProfitMarginRow {
   breeding: BreedingRecord;
   label: string;
   offspringMatchedCount: number;
@@ -76,14 +76,14 @@ export interface LitterProfitMarginRow {
   costPerWeanedCents: number | null;
 }
 
-export interface ExpenseCategoryBreakdownItem {
+interface ExpenseCategoryBreakdownItem {
   categoryKey: string;
   label: string;
   amountCents: number;
   sharePercent: number;
 }
 
-export interface SpeciesEconomicsSummary {
+interface SpeciesEconomicsSummary {
   currencyCode: string;
   totalRevenueCents: number;
   totalExpenseCents: number;
@@ -102,7 +102,7 @@ export interface SpeciesEconomicsSummary {
   expenseBreakdown: ExpenseCategoryBreakdownItem[];
 }
 
-export interface ProcessingSummary {
+interface ProcessingSummary {
   totalLogs: number;
   scheduledCount: number;
   processedCount: number;
@@ -120,7 +120,7 @@ export interface ProcessingSummary {
   totalProcessingCostCents: number;
 }
 
-export interface YouthProjectSummary {
+interface YouthProjectSummary {
   project: YouthProjectBook;
   enrolledAnimals: Animal[];
   enrolledBreedings: BreedingRecord[];

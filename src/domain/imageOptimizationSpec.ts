@@ -18,7 +18,7 @@
 export type ImageOptimizationPresetId = 'compact' | 'balanced' | 'high_detail';
 
 /** Dimensions and quality budget for one preset. */
-export interface ImageOptimizationPreset {
+interface ImageOptimizationPreset {
   id: ImageOptimizationPresetId;
   label: string;
   shortBadge: string;
@@ -74,7 +74,7 @@ export const IMAGE_OPTIMIZATION_PRESETS: Record<
 };
 
 /** Preset used when the workspace has not chosen one. */
-export const DEFAULT_IMAGE_OPTIMIZATION_PRESET: ImageOptimizationPresetId = 'balanced';
+const DEFAULT_IMAGE_OPTIMIZATION_PRESET: ImageOptimizationPresetId = 'balanced';
 
 /** Hard single-canvas backing store area ceiling (16M px) to avoid WebKit/mobile OOM crashes. */
 export const MAX_CANVAS_AREA_PX = 16_000_000;

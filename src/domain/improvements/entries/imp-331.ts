@@ -2,58 +2,72 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The store split is finished on purpose, not abandoned. What is left in the
- * giant hook is the part that cannot move without moving the contract: state, the persistence
- * primitives, the port bundle, the wiring calls and the 200-key return.
- * PART 2 — FOR AI / DEVELOPERS: IMP-331, allocated from `claims/IMP-331.json` (claimToken below).
- * Registered through `./index.ts`; do not move it into a `registry-part-0N.ts` file.
+ * PART 1 — FOR HUMANS: A switched-off module now leaves the build, not just the menu — its screen is
+ * not shipped and not precached.
+ * PART 2 — FOR AI / DEVELOPERS: IMP-331. Registered through `./index.ts`, which is generated; do
+ * not move it back into a `registry-part-0N.ts` file.
  */
+
 import type { ImprovementEntry } from '../types';
 
 export const IMP_331: ImprovementEntry = {
   id: 'IMP-331',
-  claimToken: '554d848b-f385-4d57-9f26-0dd4be04608e',
-  title: 'The Store Split Ends Where the Contract Begins',
-  category: 'workflow-polish',
-  release: 'alpha-3',
+  claimToken: '4bf0e546-1215-43d5-a90d-348de0a9c11d',
+  title: 'Hidden Modules Leave the Build, Not Just the Menu',
+  category: 'ci-tooling',
+  release: 'post-alpha.3',
   source: 'session',
   decidedOn: '2026-11-30',
   status: 'active',
   userIntent:
-    'Batch 3 of the Q7 workspace-store split: close the series instead of queueing another round. What remained after the reload, idle and shell-effect extractions is state, wiring and the return literal — slicing further would move the contract, not behaviour.',
+    'Hiding a module took its screens off the app but still shipped and precached its code; the owner asked for hidden modules to be left out at build time, so a hidden screen costs nothing and cannot be served offline.',
   summary:
-    'Freezes `src/hooks/useWorkspaceStore.ts` at 1,790 lines as the documented boundary. Everything above the return literal is now one of five things and nothing else: the store shell (refs, routing history, notice state, memory-pressure effect), the persistence primitives (revision index, mutation queue, outbox retention, toasts, failure reporting, sync-state reset), the `sliceCorePorts` memo, one wiring call per slice, and the frozen 200-key return. No inline block over 80 lines remains apart from the import header, the one-line state declarations and that return; the largest single statement is a 55-line `useSyncActions` wiring call. `src/hooks/workspaceStore/` holds 49 modules, 36 of them sub-hooks. The README gains a `What stays in the store` section stating the boundary and the rule for adding a slice, so the next extraction starts from a decision instead of a line count. Measured on the merged tree: 200 contract keys, 113 chunks / 637 static edges / 379 KiB largest / 128 precache entries at 5,261 KiB / 939 KiB data chunk / boot 30 chunks at 1,226 KiB.',
+    'Reverses the surface-only half of the Module Hider. `src/app/moduleHiderIds.ts` is a dependency-free leaf holding the id lists, the one-word `MODULE_STATUS` switch, `HIDDEN_MODULE_IDS`, the ownership map and the shared visibility rule, and `ModuleHider.ts` now builds its registrations from it, so a Node build config can read the hide decision without the app aliases. `scripts/hidden-omission-plan.ts` parses `src/App.tsx` once (route table, `lazyNamedRoute` consts and the route-to-screen JSX) into route id to module plus export, applies ownership, and throws when a hidden route has no parseable screen instead of shipping it. `scripts/vite-plugin-omit-hidden-screens.ts` (`apply: build`) resolves each omitted screen to a virtual stub exporting a component that returns null and emits `dist/hidden-omitted.json`; with nothing hidden the plan is empty and the bundle is unchanged. `scripts/verify-hidden-omission.ts` (`verify:hidden-omission`, beside `verify:chunks` in `verify:build` and CI) fails when the manifest disagrees with `MODULE_STATUS`, an omitted screen still has a chunk or a precache URL, or the precache weight does not drop. `MODULE_HIDER_BEHAVIOUR`, the chart legend, every `hideNote`, the Module reference page and both READMEs state the reversal, including that `npm run dev` still serves the code and that a module hidden at build time returns only with the next build. Measured in a scratch flip: hiding `judge` left no `JudgeNotebookScreen` chunk, precache fell from 5,262 KiB to 5,174 KiB and both gates passed; `App.tsx` was not edited, so `BOOT_ENTRY_LOCK_CHECKSUMS` is untouched.',
   files: [
-    'src/hooks/useWorkspaceStore.ts',
-    'src/hooks/workspaceStore/README.md',
+    'src/app/moduleHiderIds.ts',
+    'src/app/ModuleHider.ts',
+    'scripts/hidden-omission-plan.ts',
+    'scripts/vite-plugin-omit-hidden-screens.ts',
+    'scripts/verify-hidden-omission.ts',
+    'vite.config.ts',
+    'package.json',
+    '.github/workflows/ci.yml',
+    'src/app/adminModuleReference.ts',
+    'src/components/ModuleReferenceScreen.tsx',
+    'src/app/__tests__/hiddenOmissionPlan.test.ts',
+    'src/app/README.md',
+    'scripts/README.md',
     'EXTRACTION_INVENTORY.md',
-    'src/domain/improvements/claims/IMP-331.json',
-    'MODULES.md',
-    'IMPROVEMENTS.md',
   ],
   invariants: [
     {
-      filePath: 'src/hooks/workspaceStore/README.md',
-      requiredSubstrings: [
-        'What stays in the store',
-        'Slicing stops at the contract',
-      ],
+      filePath: 'src/app/moduleHiderIds.ts',
+      requiredSubstrings: ['MODULE_STATUS', 'HIDDEN_MODULE_IDS'],
       rationale:
-        'The boundary is the only thing that keeps this from being sliced again in six months: state, the port bundle, the wiring calls and the return literal stay, because moving any of them moves the 200-key contract rather than behaviour.',
+        'The leaf is the one place a module is switched off and the one list the build plugin reads; splitting the status word away from it puts hiding back in two places that can disagree.',
     },
     {
-      filePath: 'src/hooks/useWorkspaceStore.ts',
-      requiredSubstrings: [
-        'Public surface: the 200-key contract consumed through the store context',
-        'const sliceCorePorts = useMemo<SliceCorePorts>(',
-      ],
+      filePath: 'scripts/vite-plugin-omit-hidden-screens.ts',
+      requiredSubstrings: ["apply: 'build'", 'hidden-omitted.json'],
       rationale:
-        'These two markers are the bottom of the store: the port bundle every slice is wired with and the return literal the contract freezes. A slice that reaches past them is a slice that owns state.',
+        'Build-only keeps `npm run dev` honest about the code it still serves, and the emitted manifest is what lets the gate check a build instead of trusting the plugin.',
+    },
+    {
+      filePath: 'scripts/verify-hidden-omission.ts',
+      requiredSubstrings: ['hiddenRouteIdsFor', 'precacheKiB'],
+      rationale:
+        'Ownership has to be applied on both sides or hiding admin ships its child screens, and a gate that only looks at file names would pass while the weight stayed cached.',
+    },
+    {
+      filePath: 'vite.config.ts',
+      requiredSubstrings: ['omitHiddenScreensPlugin()', 'moduleHiderIds'],
+      rationale:
+        'An unregistered plugin never runs, and without the manual chunk group the leaf became a 31st boot chunk for ids the shell already loads.',
     },
   ],
   restorePlaybook: [
-    'Add behaviour as a sub-hook in `src/hooks/workspaceStore/` and wire it in the store; do not grow the store body, and do not move `sliceCorePorts` into a slice — every slice depends on that bundle and its position in the hook.',
-    'Keep the return literal and `storeContract.keys.json` frozen at 200 keys; a new key needs a facade decision and a contract changelog entry, not a patch to the test fixture.',
-    'Keep the persistence primitives (`enqueueStoreMutation`, `nextEntityRev`, `recordOutboxOps`, `replaceSyncOperationsWithRetention`, the max-rev index) in the store: they are the ordering guarantee every slice write relies on.',
+    'Keep a module switch in `MODULE_STATUS` (`src/app/moduleHiderIds.ts`) and keep that file import-free: `vite.config.ts` and the plugin load it from Node, where `@engine/*` does not resolve.',
+    'Keep the omission plugin build-only and keep `verify:hidden-omission` beside `verify:chunks`: a hidden screen that is stubbed but still served, or served but not stubbed, is the failure this pair exists to catch.',
+    'Keep `MODULE_HIDER_BEHAVIOUR`, the chart legend, the `hideNote` suffix and both READMEs saying that hiding drops code at the next build, that `npm run dev` still serves it, and that an installed copy cannot re-enable a module the build left out.',
   ],
 };

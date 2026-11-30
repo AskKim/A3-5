@@ -56,7 +56,7 @@ export const IMPROVEMENT_RELEASE_LABELS: Record<string, string> = {
   'alpha-3': 'Alpha 3',
 };
 
-export interface ImprovementDriftViolation {
+interface ImprovementDriftViolation {
   entryId: string;
   title: string;
   filePath: string;
@@ -64,7 +64,7 @@ export interface ImprovementDriftViolation {
   restorePlaybook: string[];
 }
 
-export interface ImprovementDriftReport {
+interface ImprovementDriftReport {
   checkedAtIso: string;
   totalEntries: number;
   totalFilesChecked: number;
@@ -110,7 +110,7 @@ export const LEGACY_IMPROVEMENT_ENTRY_IDS: readonly string[] = Array.from(
   (_, index) => `IMP-${String(index + 1).padStart(3, '0')}`
 );
 
-export interface ImprovementLedgerOptInViolation {
+interface ImprovementLedgerOptInViolation {
   entryId: string;
   title: string;
   issue: string;
@@ -205,7 +205,7 @@ export function findImprovementLedgerPinViolations(
  */
 export const IMPROVEMENT_ID_MAX_SKIP = 10;
 
-export interface ImprovementIdViolation {
+interface ImprovementIdViolation {
   entryId: string;
   title: string;
   issue: string;

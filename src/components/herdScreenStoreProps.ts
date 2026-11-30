@@ -32,7 +32,7 @@ import type {
 } from '../hooks/workspaceStore/storeFacades';
 
 /** What the herd registry may read and write. */
-export type HerdScreenStore = WorkspaceStoreAnimalFacade &
+type HerdScreenStore = WorkspaceStoreAnimalFacade &
   WorkspaceStorePhotoFacade &
   WorkspaceStoreBackupFacade &
   WorkspaceStoreSyncFacade &
@@ -40,7 +40,7 @@ export type HerdScreenStore = WorkspaceStoreAnimalFacade &
   WorkspaceStoreHusbandryFacade;
 
 /** The store, the snapshot the shell already holds, and the shell's own navigation callbacks. */
-export interface HerdScreenStorePropsSources {
+interface HerdScreenStorePropsSources {
   store: HerdScreenStore;
   snapshot: WorkspaceSnapshot;
   activeSpeciesData: ActiveSpeciesData;
@@ -52,7 +52,7 @@ export interface HerdScreenStorePropsSources {
   openHealthReference?: ((section?: 'all' | 'wikis' | 'pdfs') => void) | undefined;
 }
 
-export type HerdScreenStoreProps = ComponentProps<typeof HerdScreen>;
+type HerdScreenStoreProps = ComponentProps<typeof HerdScreen>;
 
 /** Builds the herd registry's props from the facades plus the shell callbacks. */
 export function buildHerdScreenProps(

@@ -40,7 +40,7 @@ export const OPFS_ARCHIVE_STORAGE_PORT: OpfsArchiveStoragePort = {
   saveOpfsHerdArchive,
 };
 
-export interface OpfsOffloadResult {
+interface OpfsOffloadResult {
   archivedCount: number;
   stubCount: number;
   removedCount: number;
@@ -128,7 +128,7 @@ export function offloadAnimalsToOpfsArchiveAction(
   return deps.enqueueStoreMutation(() => offloadAnimalsToOpfsArchiveUnqueued(deps, animalIds));
 }
 
-export interface OpfsArchiveOffload {
+interface OpfsArchiveOffload {
   offloadAnimalsToOpfsArchive: (animalIds: string[]) => Promise<OpfsOffloadResult | null>;
   offloadAnimalsToOpfsArchiveInternal: (
     animalIds: string[]

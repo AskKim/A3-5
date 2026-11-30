@@ -34,7 +34,7 @@ export interface CustomThemeColors {
   darkSurface?: string;
 }
 
-export interface ThemePresetOption {
+interface ThemePresetOption {
   id: string;
   name: string;
   description: string;
@@ -153,7 +153,7 @@ export function relativeLuminance(hex: string): number {
 /**
  * Picks warm dark espresso or warm cream text for crisp contrast on any user-chosen button fill.
  */
-export function pickContrastInk(bgHex: string): string {
+function pickContrastInk(bgHex: string): string {
   return pickReadableContrastInk(bgHex, '#0D2616', '#FFF8F0');
 }
 

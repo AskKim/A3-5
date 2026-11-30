@@ -29,7 +29,7 @@ import {
   SpeciesProfile,
 } from './models';
 
-export interface ResolvedBreedSchedule {
+interface ResolvedBreedSchedule {
   profile: SpeciesProfile;
   matchedBreed?: string;
   matchedOverride?: BreedScheduleOverride;
@@ -124,7 +124,7 @@ export function resolveEffectiveSpeciesProfileForBreeding(
  * Computes the ISO `YYYY-MM-DD` due date for a single `SpeciesMilestoneTemplate`
  * given a breeding record's bred, expected due, and actual birth dates.
  */
-export function computeMilestoneDueDateIso(
+function computeMilestoneDueDateIso(
   milestone: SpeciesMilestoneTemplate,
   bredDateIso: string,
   expectedDueDateIso: string,
@@ -283,7 +283,7 @@ export function identifyPostBirthTaskOffset(
   return null;
 }
 
-export interface StalePostBirthTaskEntry {
+interface StalePostBirthTaskEntry {
   task: WorkspaceTask;
   offsetDays: number;
   expectedDueDateIso: string;

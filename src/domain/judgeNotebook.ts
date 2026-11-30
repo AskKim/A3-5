@@ -255,7 +255,7 @@ export function createJudgeExpenseDraft(
   };
 }
 
-export interface JudgeDateConflict {
+interface JudgeDateConflict {
   assignmentIdA: string;
   assignmentIdB: string;
   showNameA: string;
@@ -311,7 +311,7 @@ export function detectJudgeDateConflicts(
   return conflicts;
 }
 
-export interface JudgeAssignmentFinancials {
+interface JudgeAssignmentFinancials {
   effectiveMiles: number;
   mileageAllowanceCents: number;
   grossFeeAndPerDiemCents: number;
@@ -401,7 +401,7 @@ export function evaluateJudgeAssignmentFinancials(
   };
 }
 
-export interface JudgeNotebookSummary {
+interface JudgeNotebookSummary {
   yearLabel: string;
   totalAssignments: number;
   upcomingAssignmentsCount: number;
@@ -540,7 +540,7 @@ export function summarizeJudgeNotebook(
   };
 }
 
-export interface JudgeAssignmentFilter {
+interface JudgeAssignmentFilter {
   query?: string;
   bidStatus?: 'all' | JudgeBidStatus;
   contractStatus?: 'all' | JudgeContractStatus;

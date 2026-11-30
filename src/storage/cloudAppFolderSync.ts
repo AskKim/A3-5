@@ -140,7 +140,7 @@ export function clearCloudSyncMemoryToken(provider?: CloudSyncProvider): void {
   delete memoryTokensByProvider.onedrive;
 }
 
-export function readPersistedCloudSyncState(): CloudSyncPersistedState {
+function readPersistedCloudSyncState(): CloudSyncPersistedState {
   try {
     const ls = getSafeLocalStorage();
     if (!ls) return createDefaultCloudSyncState();
@@ -152,7 +152,7 @@ export function readPersistedCloudSyncState(): CloudSyncPersistedState {
   }
 }
 
-export function writePersistedCloudSyncState(state: CloudSyncPersistedState): void {
+function writePersistedCloudSyncState(state: CloudSyncPersistedState): void {
   try {
     const ls = getSafeLocalStorage();
     if (!ls) return;
@@ -580,7 +580,7 @@ export function createOneDriveAppRootTransport(
   };
 }
 
-export function createCloudSyncTransport(provider: CloudSyncProvider): CloudSyncTransport {
+function createCloudSyncTransport(provider: CloudSyncProvider): CloudSyncTransport {
   return provider === 'onedrive'
     ? createOneDriveAppRootTransport()
     : createGoogleDriveAppFolderTransport();
@@ -764,7 +764,7 @@ export async function consumeCloudOAuthPkceCallback(): Promise<{
   }
 }
 
-export interface RunCloudAppFolderSyncParams {
+interface RunCloudAppFolderSyncParams {
   trigger: 'auto_background' | 'manual';
   deviceId: string;
   loadLocalSyncOperations: () => Promise<SyncOperation[]>;

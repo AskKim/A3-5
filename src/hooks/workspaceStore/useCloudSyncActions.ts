@@ -53,7 +53,7 @@ export const CLOUD_SYNC_CLIENT_PORT: CloudSyncClientPort = {
   startPkceRedirect: startCloudOAuthPkceRedirect,
 };
 
-export interface CloudSyncActionDeps {
+interface CloudSyncActionDeps {
   setCloudSyncState: Dispatch<SetStateAction<CloudSyncClientState>>;
   notify: (message: string) => void;
   /** Test seam; production leaves this unset to use the real client-state module. */
@@ -111,7 +111,7 @@ export async function startCloudSyncPkceAction(
   await client.startPkceRedirect(provider, clientId);
 }
 
-export interface CloudSyncActions {
+interface CloudSyncActions {
   updateCloudSyncSettings: (patch: Partial<CloudSyncSettings>) => CloudSyncClientState;
   connectCloudSyncAccessToken: (provider: CloudSyncProvider, accessToken: string) => boolean;
   disconnectCloudSync: (provider?: CloudSyncProvider) => void;

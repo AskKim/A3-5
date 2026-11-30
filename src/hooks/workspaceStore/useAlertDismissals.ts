@@ -125,7 +125,7 @@ export async function dismissSpeciesMemoAlertAction(
   });
 }
 
-export interface AlertDismissals {
+interface AlertDismissals {
   ignoreTaskAlertsPermanently: (taskIds: string[]) => Promise<void>;
   clearTaskAlertGroup: (
     speciesName: string,
