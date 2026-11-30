@@ -46,6 +46,7 @@ import { isAppRouteEnabled } from '@app/ModuleHider';
 import { getDefaultPedigreeBridge } from '@app/pedigreeAppWiring';
 import { PlatformBridgeProvider } from '@app/PlatformBridgeContext';
 import { buildSpeciesDashboardScreenProps } from './components/speciesDashboardStoreProps';
+import { buildHerdScreenProps } from './components/herdScreenStoreProps';
 import type { IPlatformBridge } from '@engine/bridge';
 import { AsyncErrorToastHost } from './components/AsyncErrorToastHost';
 import { DevelopmentErrorBoundary } from './components/DevelopmentErrorBoundary';
@@ -1626,65 +1627,20 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
 
         {route === ROUTES.herd && (
           <HerdScreen
-            snapshot={snapshot}
-            activeData={activeSpeciesData}
-            allAnimals={snapshot.animals}
-            speciesProfiles={snapshot.speciesProfiles}
-            settings={snapshot.settings}
-            selectedAnimalId={store.selectedAnimalId}
-            onSelectAnimal={store.setSelectedAnimalId}
-            onOpenPedigreeForAnimal={(id) => {
-              store.setPedigreeAnimalId(id);
-              setRoute(ROUTES.pedigree);
-            }}
-            onSaveAnimal={(draft, pendingPhotos) =>
-              store.saveAnimal(draft, undefined, pendingPhotos)
-            }
-            onAddAnimalPhotos={store.addOptimizedAnimalPhotos}
-            onSetPrimaryAnimalPhoto={store.setPrimaryAnimalPhoto}
-            onUpdateAnimalPhotoCaption={store.updateAnimalPhotoCaption}
-            onDeleteAnimalPhoto={store.deleteAnimalPhoto}
-            onDeleteAnimal={(animal) => {
-              void store.deleteAnimal(animal);
-            }}
-            onArchiveAnimals={(ids, archived) => store.archiveAnimals(ids, archived)}
-            onDeleteAnimalsBatch={(ids) => {
-              void store.deleteAnimalsBatch(ids);
-            }}
-            onMigrateAnimalsSpecies={async (ids, targetSpecies, options) => {
-              await store.migrateAnimalsSpecies(ids, targetSpecies, options);
-            }}
-            onToggleIncludePhotoOnPedigree={(include) => {
-              void store.updateSettings({ includePhotoOnPedigree: include }, { silent: true });
-            }}
-            onAddCareLog={(draft) => store.addCareLog(draft)}
-            onDeleteCareLog={(id) => {
-              void store.deleteCareLog(id);
-            }}
-            onIgnoreConflicts={(animalId, kinds) => {
-              void store.ignoreAnimalConflicts(animalId, kinds);
-            }}
-            onRestoreConflictAlert={(animalId, kinds) => {
-              void store.restoreAnimalConflictAlert(animalId, kinds);
-            }}
-            requestedConflictFocusNonce={store.requestedHerdConflictNonce}
-            requestedWithdrawalFocusNonce={requestedHerdWithdrawalNonce}
-            onConsumeWithdrawalFocus={() => setRequestedHerdWithdrawalNonce(0)}
-            onLoadFullPhoto={store.loadAnimalPhotoDataUrl}
-            onLoadFullPhotosBatch={store.loadAnimalPhotoDataUrlsBatch}
-            onOffloadAnimalsToOpfsArchive={store.offloadAnimalsToOpfsArchive}
-            onRestoreArchivedHerdBundle={store.restoreArchivedHerdBundle}
-            onDownloadArchivedHerdBundle={store.downloadArchivedHerdBundle}
-            onDeleteArchivedHerdBundle={store.deleteArchivedHerdBundle}
-            onOpenBench={() => setRoute(ROUTES.bench)}
-            onCompareGrowthForAnimals={store.openGrowthCompareForAnimals}
-            onUpdateSettings={(patch, options) => {
-              void store.updateSettings(patch, options);
-            }}
-            onSaveWoolHarvest={store.saveWoolHarvest}
-            onDeleteWoolHarvest={store.deleteWoolHarvest}
-            onOpenHealthReference={openHealthReference}
-            isConstrainedDevice={deviceCapability.assessment.shouldApplyLowMemoryHandling}
+            {...buildHerdScreenProps({
+              store,
+              snapshot,
+              activeSpeciesData,
+              openPedigree: (id) => {
+                store.setPedigreeAnimalId(id);
+                setRoute(ROUTES.pedigree);
+              },
+              requestedWithdrawalFocusNonce: requestedHerdWithdrawalNonce,
+              consumeWithdrawalFocus: () => setRequestedHerdWithdrawalNonce(0),
+              openBench: () => setRoute(ROUTES.bench),
+              isConstrainedDevice: deviceCapability.assessment.shouldApplyLowMemoryHandling,
+              openHealthReference,
+            })}
           />
         )}
 
