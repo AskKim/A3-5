@@ -3,13 +3,13 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: A fix entry, in its own file.
- * PART 2 — FOR AI / DEVELOPERS: IMP-329 (S3 of handoff-repo-ergonomics). Registered through
+ * PART 2 — FOR AI / DEVELOPERS: IMP-324 (S3 of handoff-repo-ergonomics). Registered through
  * `./index.ts`.
  */
 import type { ImprovementEntry } from '../types';
 
-export const IMP_329: ImprovementEntry = {
-  id: 'IMP-329',
+export const IMP_324: ImprovementEntry = {
+  id: 'IMP-324',
   title: 'Suite Isolation Trial Measured and Kept Off: 59s Faster, 16 Files Share Module State',
   category: 'ci-tooling',
   release: 'post-alpha.3',
@@ -42,4 +42,5 @@ export const IMP_329: ImprovementEntry = {
     'To split registry prose: `summary`, `userIntent` and `restorePlaybook` are a third of the chunk, and the ledger renderer reads them synchronously — that render path is the thing to change first.',
   ],
   decidedOn: '2026-11-30',
+  claimToken: '3477e243-c324-4451-a99d-8bf4feaaabf7',
 };
