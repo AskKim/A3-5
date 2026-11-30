@@ -2,68 +2,54 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: A fix entry, in its own file: every import and export format switched off
- * still leaves the app's own backup and restore, and the module with nothing left to hide retires.
- * PART 2 — FOR AI / DEVELOPERS: IMP-313. Registered through `./index.ts`; do not move it into a
- * `registry-part-0N.ts` file.
+ * PART 1 — FOR HUMANS: A fix entry, in its own file.
+ * PART 2 — FOR AI / DEVELOPERS: IMP-313 (S2 of handoff-repo-ergonomics). Registered through
+ * `./index.ts`.
  */
 import type { ImprovementEntry } from '../types';
 
 export const IMP_313: ImprovementEntry = {
   id: 'IMP-313',
-  title: 'Every Format Off Still Leaves the Native Backup Doors',
-  category: 'workflow-polish',
-  release: 'alpha-3',
+  title: 'Sweep/CI Parity Gate, verify:build Aggregate, and the Two Gates CI Never Ran',
+  category: 'ci-tooling',
+  release: 'post-alpha.3',
   source: 'session',
-  decidedOn: '2026-11-30',
-  status: 'active',
-  userIntent:
-    'The owner ships builds with every import and export format switched off, so the one thing that must never disappear with them is the app\u2019s own JSON, ZIP and SQLite backup and restore. The accepted plan needed proof, and the split left document-export registered with nothing left to hide.',
   summary:
-    'Adds a hub case that hides all ten format modules (`herdboss`, `csv-importer`, `evans-importer`, `csv-exporter`, `evans-export`, `pedigree-cards`, `binder-export`, `report-dto`, `ics-calendar`, `ocr-parser`) and asserts the native doors are still there: Merge and Restore/Replace for JSON and ZIP plus the raw SQLITE loader in Imports, and the Complete ZIP, Timestamped JSON, records-only JSON and raw SQLITE exports in System Backup, with no external importer, OCR scanner or exporters tab left to click. `document-export` then retires: it left `FRAMEWORK_MODULE_IDS` and the legacy feature switch list, its Admin chart row is gone, and the old registry invariant that pinned the id in `ModuleHider.ts` now pins `evans-export` instead. Print preview and the `@features/document-export` engine are untouched \u2014 the app-level id was a grouping that stopped owning any card once the formats split. The entry is its own file because new entries moved to `entries/` in the same merge; 309 through 312 were all claimed concurrently, so it lands on the next free id and this prose records why.',
+    'Adds `scripts/verify-sweep-parity.ts`: it parses the `verify` chain from `package.json` and every `run:` body in `.github/workflows/ci.yml` as command lists, then fails on a gate CI never runs, a gate that runs only in CI, a repeated gate, or a bare `npm test` beside `verify:coverage`; `build`, `verify:chunks` and `verify:site-identity` are declared build-only with the reason each needs `dist/`. The gate immediately found two real holes — `verify:versions` and `verify:facades` were in the local chain and in no CI step — which now run in the module-catalog CI step. Also adds `npm run verify:build` (build then the chunk graph) so the two post-build commands stop being remembered separately.',
+  userIntent:
+    'Make the sweep and CI prove the same thing, without pinning another string that a rename or a comment can satisfy.',
   files: [
-    'src/app/ModuleHider.ts',
-    'src/app/adminModuleReference.ts',
-    'src/app/README.md',
-    'src/components/__tests__/backupExportSurfaces.render.test.tsx',
-    'src/domain/__tests__/alpha3ModularWiring.test.ts',
-    'src/domain/improvements/registry-part-04.ts',
-    'src/domain/improvements/entries/imp-313.ts',
-    'src/domain/improvements/entries/index.ts',
-    'EXTRACTION_INVENTORY.md',
-    'docs/code-spaghetti-audit.md',
-    'scripts/chunk-budget.json',
+    'scripts/verify-sweep-parity.ts',
+    'package.json',
+    '.github/workflows/ci.yml',
+    'docs/plans/handoff-repo-ergonomics.yaml',
     'IMPROVEMENTS.md',
+    'MODULES.md',
   ],
   invariants: [
     {
-      filePath: 'src/components/__tests__/backupExportSurfaces.render.test.tsx',
-      requiredSubstrings: [
-        'keeps every native JSON, ZIP and SQLite door with all format modules off',
-        "HIDDEN_MODULES.add('report-dto')",
-        'Download Raw',
-      ],
+      filePath: 'package.json',
+      requiredSubstrings: ['"verify:sweep-parity"', '"verify:build"', 'npm run verify:sweep-parity'],
       rationale:
-        'This case is the only guard that a future format module cannot take the native disaster-recovery doors with it.',
+        'The parity gate has to be in the chain it polices, and `verify:build` is the aggregate the post-build checks are reached through.',
     },
     {
-      filePath: 'src/app/ModuleHider.ts',
-      requiredSubstrings: ['export const FRAMEWORK_MODULE_IDS'],
-      forbiddenSubstrings: ["'document-export',"],
+      filePath: '.github/workflows/ci.yml',
+      requiredSubstrings: ['npm run verify:sweep-parity', 'npm run verify:versions', 'npm run verify:facades'],
       rationale:
-        'The id was retired as an app module; re-adding it without a surface brings the inert switch back.',
+        'CI runs the parity gate itself, and the two gates it silently skipped now run there; deleting either line puts the hole back.',
     },
     {
-      filePath: 'src/app/adminModuleReference.ts',
-      requiredSubstrings: ["id: 'herdboss'"],
-      forbiddenSubstrings: ["id: 'document-export'"],
+      filePath: 'scripts/verify-sweep-parity.ts',
+      requiredSubstrings: ['BUILD_ONLY', 'npm test', 'workflowCommands'],
       rationale:
-        'The chart is a Record over AppModuleId, so a row cannot outlive its registration.',
+        'The build-only allowlist is the only sanctioned exception, the bare-suite rule is the duplicate this plan was cut to prevent, and the YAML reader is what makes it a command-list comparison rather than a substring pin.',
     },
   ],
   restorePlaybook: [
-    'Hide every format module in the test when adding one: the native backup doors must stay, and the assertion names each button rather than counting panels.',
-    'A retired module id leaves the registry, the legacy feature list and the Admin chart together, and its old invariants are repointed at a live id instead of deleted.',
-    'The @features/document-export engine is the print pack, not an app module; do not delete it to retire the id.',
+    'A new gate belongs in the `verify` chain and in `ci.yml` in the same change — parity fails otherwise. A gate that needs `dist/` goes in `BUILD_ONLY` with its reason and stays out of the chain.',
+    'Run `npm run verify:sweep-parity` after editing either list; it names the gate and the direction of the drift.',
+    '`npm run verify:build` is the post-build pair (build, then the chunk graph); the Pages subpath build and site-identity stay in CI because they need `--base`.',
   ],
+  decidedOn: '2026-11-30',
 };

@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (312)
+## Logged Improvements (313)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -5520,9 +5520,24 @@ Status:     active
 2. Change the header and the trailer together if the dump format moves: the writer emits `{"…","stores":{` first and `}}` last, with commas only between stores and between batches of the same store.
 3. A dump that fails mid-write must abort the writer and remove the partial file, never leave a truncated `.json` that looks like a backup.
 
+## 2026-11-30 — Sweep/CI Parity Gate, verify:build Aggregate, and the Two Gates CI Never Ran
+Why:        Make the sweep and CI prove the same thing, without pinning another string that a rename or a comment can satisfy.
+Changed:    `scripts/verify-sweep-parity.ts`, `package.json`, `.github/workflows/ci.yml`, `docs/plans/handoff-repo-ergonomics.yaml`, `IMPROVEMENTS.md`, `MODULES.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `package.json` must contain `"verify:sweep-parity"`, `"verify:build"`, `npm run verify:sweep-parity` — *The parity gate has to be in the chain it polices, and `verify:build` is the aggregate the post-build checks are reached through.*
+- `.github/workflows/ci.yml` must contain `npm run verify:sweep-parity`, `npm run verify:versions`, `npm run verify:facades` — *CI runs the parity gate itself, and the two gates it silently skipped now run there; deleting either line puts the hole back.*
+- `scripts/verify-sweep-parity.ts` must contain `BUILD_ONLY`, `npm test`, `workflowCommands` — *The build-only allowlist is the only sanctioned exception, the bare-suite rule is the duplicate this plan was cut to prevent, and the YAML reader is what makes it a command-list…*
+
+**Restoration Playbook if Overwritten:**
+1. A new gate belongs in the `verify` chain and in `ci.yml` in the same change — parity fails otherwise. A gate that needs `dist/` goes in `BUILD_ONLY` with its reason and stays out of the chain.
+2. Run `npm run verify:sweep-parity` after editing either list; it names the gate and the direction of the drift.
+3. `npm run verify:build` is the post-build pair (build, then the chunk graph); the Pages subpath build and site-identity stay in CI because they need `--base`.
+
 ## 2026-11-30 — Every Format Off Still Leaves the Native Backup Doors
 Why:        The owner ships builds with every import and export format switched off, so the one thing that must never disappear with them is the app’s own JSON, ZIP and SQLite backup and restore.…
-Changed:    `src/app/ModuleHider.ts`, `src/app/adminModuleReference.ts`, `src/app/README.md`, `src/components/__tests__/backupExportSurfaces.render.test.tsx`, `src/domain/__tests__/alpha3ModularWiring.test.ts`, `src/domain/improvements/registry-part-04.ts`, `src/domain/improvements/entries/imp-313.ts`, `src/domain/improvements/entries/index.ts`, `EXTRACTION_INVENTORY.md`, `docs/code-spaghetti-audit.md`, `scripts/chunk-budget.json`, `IMPROVEMENTS.md`
+Changed:    `src/app/ModuleHider.ts`, `src/app/adminModuleReference.ts`, `src/app/README.md`, `src/components/__tests__/backupExportSurfaces.render.test.tsx`, `src/domain/__tests__/alpha3ModularWiring.test.ts`, `src/domain/improvements/registry-part-04.ts`, `src/domain/improvements/entries/imp-314.ts`, `src/domain/improvements/entries/index.ts`, `EXTRACTION_INVENTORY.md`, `docs/code-spaghetti-audit.md`, `scripts/chunk-budget.json`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
