@@ -5,8 +5,8 @@
  * Build-Time Site Identity (`scripts/siteIdentity.ts`).
  *
  * The public GitHub Pages location is authored exactly once, in `package.json#homepage`.
- * This module resolves it into `%SITE_URL%`, `%SITE_BASE%` and `%SITE_LASTMOD%` tokens that
- * `vite.config.ts` substitutes into `index.html` and into the
+ * This module resolves it into `%SITE_URL%`, `%SITE_BASE%`, `%SITE_VERSION%` and `%SITE_LASTMOD%`
+ * tokens that `vite.config.ts` substitutes into `index.html` and into the
  * `public/robots.txt`, `public/sitemap.xml` and `public/404.html` templates at build time,
  * so the same source deploys unchanged from any repository name or Pages subpath.
  *
@@ -30,6 +30,8 @@ export interface SiteIdentity {
   base: string;
   /** Build date (`YYYY-MM-DD`) written into the sitemap `lastmod` entry. */
   lastModified: string;
+  /** `package.json#version`, so JSON-LD `softwareVersion` cannot drift from the release. */
+  version: string;
 }
 
 export interface ResolveSiteIdentityOptions {
@@ -65,6 +67,20 @@ function normalizeBasePath(raw: string): string {
   if (!trimmed || trimmed === '.' || trimmed === './') return '/';
   const stripped = trimmed.replace(/^\/+/, '').replace(/\/+$/, '');
   return stripped ? `/${stripped}/` : '/';
+}
+
+function readPackageVersion(rootDir: string): string {
+  try {
+    const raw = readFileSync(path.resolve(rootDir, 'package.json'), 'utf8');
+    const parsed: unknown = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object' && 'version' in parsed) {
+      const value = (parsed as { version?: unknown }).version;
+      return typeof value === 'string' ? value : '';
+    }
+  } catch {
+    // A missing or unparsable package.json leaves the version empty; the token then resolves blank.
+  }
+  return '';
 }
 
 function readHomepageUrl(rootDir: string): string {
@@ -126,6 +142,7 @@ export function resolveSiteIdentity(options: ResolveSiteIdentityOptions = {}): S
     url: origin ? `${origin}${base}` : base,
     base,
     lastModified,
+    version: readPackageVersion(rootDir),
   };
 }
 
@@ -136,6 +153,8 @@ function applySiteIdentity(text: string, identity: SiteIdentity): string {
     .join(identity.url)
     .split('%SITE_BASE%')
     .join(identity.base)
+    .split('%SITE_VERSION%')
+    .join(identity.version)
     .split('%SITE_LASTMOD%')
     .join(identity.lastModified);
 }

@@ -66,3 +66,4 @@ renumbered entry needs a fresh claim, and `--fix-ids` never takes a number a liv
 | `imp-356.ts` | `IMP-356` |
 | `imp-357.ts` | `IMP-357` |
 | `imp-358.ts` | `IMP-358` |
+| `imp-359.ts` | `IMP-359` |

@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (279 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (280 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (354)
+## Logged Improvements (355)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6014,22 +6014,25 @@ Status:     active
 2. Any new ledger renderer takes the same `ImprovementProseMap`; never read `summary`, `userIntent` or `restorePlaybook` off an entry inside a render path again.
 3. The byte-identity test is the gate for every later prose move: run it first when a slice relocates fields, because a change in whitespace there is a change in the generated ledger.
 
-## 2026-11-30 — Private Browsing Keeps Working Instead of Failing Every Save
-Why:        With IndexedDB blocked — Private Browsing, Lockdown Mode, a refused permission — the app must still open the herd and accept a record for this session.…
-Changed:    `src/storage/__tests__/webSqliteAdapterEphemeral.test.ts`, `vitest.config.ts`, `src/domain/improvements/entries/imp-348.ts`, `scripts/chunk-budget.json`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+## 2026-11-30 — Make the Site Crawlable: Static First Paint, Real Links, Clean Crawl Surface
+Why:        A crawlability audit measured the shipped site the way a search engine does and found the crawl preflight closing both steps as OK while the shell carried one character of body text, the app offered no link for a crawler to follow, and a…
+Changed:    `index.html`, `src/App.tsx`, `src/domain/improvementRegistry.ts`, `scripts/siteIdentity.ts`, `vite.config.ts`, `public/robots.txt`, `public/sitemap.xml`, `public/404.html`, `src/components/__tests__/moduleGating.render.test.tsx`, `EXTRACTION_INVENTORY.md`, `prompts/preflight/uni/reports/crawl-audit.md`, `prompts/preflight/uni/reports/_triage.md`, `src/domain/improvements/claims/IMP-348.json`, `src/domain/improvements/entries/imp-348.ts`
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/storage/__tests__/webSqliteAdapterEphemeral.test.ts` must contain `boots the sample herd in memory and says the session is ephemeral`, `still exports a real SQLite file from memory`, `imports raw SQLite bytes into a second ephemeral tab` — *Mode detection, a usable export and a working restore are the three promises Private Browsing makes to a breeder.*
-- `src/storage/webSqliteAdapter.ts` must contain `isEphemeralMode()`, `ephemeralMode = true` — *The suite exists to pin the ephemeral branch; if the flag or its setter disappears the tests would silently exercise the disk path instead.*
-- `vitest.config.ts` must contain `'src/storage/**': { statements:`, `'src/hooks/**': { statements:` — *Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-349 owns the current ceiling, so the next ratchet edits one place rather than history.*
+- `index.html` must contain `pedigree-static-intro`, `<h1>The Free Pedigree Project</h1>`, `%SITE_VERSION%`, `"@type": "WebSite"` — *The static intro is the only content a non-rendering crawler can index; losing it puts the indexable URL back to zero characters, and the WebSite node is what separates an app…*
+- `src/App.tsx` must contain `href={`?route=${item.id}`}` — *The anchors are the crawlable link graph; reverting navigation to plain buttons removes every edge a crawler can follow, which is the defect this entry exists to close.*
+  - Forbidden regression: `onClick={() => handlePrimaryNavClick(item.id)}`
+- `public/robots.txt` must contain `Disallow: %SITE_BASE%prompts-manifest.json`, `Sitemap: %SITE_URL%sitemap.xml` — *The token form keeps the block correct on a subpath build; a bare `Disallow: /` would de-index the whole app.*
+  - Forbidden regression: `Disallow: /`
+- `public/404.html` must contain `<meta name="robots" content="noindex" />`, `%SITE_BASE%` — *Without `noindex` the redirect stub is indexable thin content, and dropping the tokenised redirect breaks the Pages SPA fallback.*
 
 **Restoration Playbook if Overwritten:**
-1. Stub `indexedDB` to undefined rather than deleting it: the adapter probes the global and jsdom keeps its own window reference.
-2. Assert the mode flag and the epoch together; the in-memory seed counts as the first write, so an epoch of 0 would mean the seed never happened.
-3. Keep the export assertion on the real `SQLit` header — a JSON fallback dressed up as a database is exactly the bug this guards.
-4. Keep raising a floor only in the commit that adds the test which earned it, and leave an area floor alone when nothing in that area moved.
+1. Keep the static intro inside `#root`: React replaces it on mount, and the inline guard removes it on `load` so a slow boot cannot leave it above the app. Removing it from the markup returns the site to a JavaScript-only shell.
+2. Keep navigation as anchors with `?route=` hrefs. Do not convert back to buttons to "simplify" the click handler — that is the link graph.
+3. Re-pin `BOOT_ENTRY_LOCK_CHECKSUMS` whenever `index.html` or `src/App.tsx` changes; the lock is what makes an accidental entry edit fail loudly.
+4. Keep `Disallow` tokenised and keep `noindex` on the 404 stub; `verify:site-identity` does not catch either.
+5. Do not treat the open findings as fixed: verification needs the owner's Search Console account, and a multi-URL surface needs path routes plus prerendering that keeps `?route=` working for QR codes, share targets and the Android wrapper.
 
 ## 2026-11-30 — The Chat Title Names The Topic, Then The Plan
 Why:        The owner keeps the chat title in step from a phone, and a free-form `STATUS:` line made that a rewrite every turn: the topic of the work was buried inside a step description, and the plan file the chat was working through sat on the line…
@@ -6103,7 +6106,7 @@ Status:     active
 - `src/storage/__tests__/localSyncChannelsFolderSync.test.ts` must contain `reads only peer deltas and writes its own delta plus the master snapshot`, `stops scanning after the peer-file batch limit`, `skips encrypted peers without a passphrase and decrypts them when it matches` — *These three cases are the whole point of the folder channel: peer-only reads, a bounded scan, and encrypted deltas that stay locked without the passphrase.*
 - `src/storage/__tests__/localSyncChannelsFolderSync.test.ts` must contain `'pedigree-vault-archive:true'`, `Archive sync file handle does not support createWritable().` — *The archive subfolder is where expiring backups are offloaded, and the failed write is the one path that must never look like a successful push.*
 - `src/storage/__tests__/localSyncChannelsFolderSync.test.ts` must contain `resumes a persisted folder sync only while permission is granted`, `reason: 'permission_required', folderName: 'Farm Sync'` — *A resume that ignores a revoked permission would write into a folder the user has taken away; the reason and folder name are what the screen shows.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 1051` — *This entry pins the measured data-chunk ceiling; older entries carry the shape token, so the next ratchet edits one place rather than history.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 1056` — *This entry pins the measured data-chunk ceiling; older entries carry the shape token, so the next ratchet edits one place rather than history.*
 - `vitest.config.ts` must contain `'src/storage/**': { statements:`, `thresholds: {` — *Shape tokens, not numbers: this entry owns the current floors, so the next ratchet edits one place rather than history.*
 
 **Restoration Playbook if Overwritten:**
@@ -6196,4 +6199,21 @@ Status:     active
 1. Keep the store mounting for real: only the raw byte boundary is stubbed, so the safety backup, settings clean-up and selection pruning run as shipped.
 2. Assert the message a breeder sees, not an internal flag — a silently swallowed restore failure is exactly the bug this slice exists to catch.
 3. Set the deep link with history.replaceState before mounting; the store reads location.search once during boot and then cleans the query away.
+4. Keep raising a floor only in the commit that adds the test which earned it, and leave an area floor alone when nothing in that area moved.
+
+## 2026-11-30 — Private Browsing Keeps Working Instead of Failing Every Save
+Why:        With IndexedDB blocked — Private Browsing, Lockdown Mode, a refused permission — the app must still open the herd and accept a record for this session.…
+Changed:    `src/storage/__tests__/webSqliteAdapterEphemeral.test.ts`, `vitest.config.ts`, `src/domain/improvements/entries/imp-359.ts`, `scripts/chunk-budget.json`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/__tests__/webSqliteAdapterEphemeral.test.ts` must contain `boots the sample herd in memory and says the session is ephemeral`, `still exports a real SQLite file from memory`, `imports raw SQLite bytes into a second ephemeral tab` — *Mode detection, a usable export and a working restore are the three promises Private Browsing makes to a breeder.*
+- `src/storage/webSqliteAdapter.ts` must contain `isEphemeralMode()`, `ephemeralMode = true` — *The suite exists to pin the ephemeral branch; if the flag or its setter disappears the tests would silently exercise the disk path instead.*
+- `vitest.config.ts` must contain `'src/storage/**': { statements:`, `'src/hooks/**': { statements:` — *Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-349 owns the current ceiling, so the next ratchet edits one place rather than history.*
+
+**Restoration Playbook if Overwritten:**
+1. Stub `indexedDB` to undefined rather than deleting it: the adapter probes the global and jsdom keeps its own window reference.
+2. Assert the mode flag and the epoch together; the in-memory seed counts as the first write, so an epoch of 0 would mean the seed never happened.
+3. Keep the export assertion on the real `SQLit` header — a JSON fallback dressed up as a database is exactly the bug this guards.
 4. Keep raising a floor only in the commit that adds the test which earned it, and leave an area floor alone when nothing in that area moved.

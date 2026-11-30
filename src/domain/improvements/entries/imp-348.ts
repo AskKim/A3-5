@@ -2,67 +2,83 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Private Browsing Keeps Working Instead of Failing Every Save.
- * PART 2 — FOR AI / DEVELOPERS: IMP-348. Private Browsing Keeps Working Instead of Failing Every Save. Registered through
- * `./index.ts`; never move it into a `registry-part-0N.ts`.
+ * PART 1 — FOR HUMANS: The site now says what it is before any JavaScript runs, its screens are
+ * real links instead of dead ends, and the files search engines were wasting time on are closed.
+ * PART 2 — FOR AI / DEVELOPERS: IMP-348, allocated from `claims/IMP-348.json` (claimToken below).
+ * Registered through the generated `./index.ts`; do not move it into a `registry-part-0N.ts` file.
  */
 import type { ImprovementEntry } from '../types';
 
 export const IMP_348: ImprovementEntry = {
-id: 'IMP-348',
-    claimToken: '2b315581-fe06-481c-b7de-8cd799a609da',
-    title: 'Private Browsing Keeps Working Instead of Failing Every Save',
-    category: 'diagnostics-sync',
-    release: 'alpha-3',
-    source: 'session',
-    decidedOn: '2026-11-30',
-    status: 'active',
-    userIntent:
-      'With IndexedDB blocked — Private Browsing, Lockdown Mode, a refused permission — the app must still open the herd and accept a record for this session. Every save and delete in the SQLite adapter has a persistence step that has to notice there is no disk, and the export button still has to produce a real file. A missed branch there turns a temporary session into a broken screen.',
-    summary:
-      'Adds `webSqliteAdapterEphemeral.test.ts` (8 cases) running the real adapter with IndexedDB stubbed away. `initialize` takes the ephemeral path, seeds the sample herd in memory, reports `isEphemeralMode()` and an epoch of 1 from the seed write, and offers no wipe or corruption context. Writes and deletes land for the session without a persistence step, `syncFromPersistedStorageIfStale()` resolves false, `replaceSnapshot` swaps the in-memory dataset in one write, an export still produces bytes starting with `SQLit` that inspect back with the saved animal, those bytes import into a second ephemeral adapter, empty and missing photo/feed/receipt lookups resolve empty, and two ephemeral adapters never see each other. `webSqliteAdapter.ts` goes 63.70% to 64.31 statements, 44.76 branches, 68.25 lines; storage rises 66.58/58.56/67.91/68.57 to 66.69/58.69/67.91/68.61 and totals to 75.37/64.80/67.56/77.28 over 1,971 tests in 222 files. No floor moves with this step: storage needs a later slice to cross 67 statements before its own floor can rise, and the hooks/global floors set by IMP-347 still hold. 405 adapter statements remain dark, mostly the disk-persistence and recovery clusters that this suite deliberately avoids.',
-    files: [
-      'src/storage/__tests__/webSqliteAdapterEphemeral.test.ts',
-      'vitest.config.ts',
-      'src/domain/improvements/entries/imp-348.ts',
-      'scripts/chunk-budget.json',
-      'docs/plans/handoff-coverage-ratchet.yaml',
-      'IMPROVEMENTS.md',
-    ],
-    invariants: [
-      {
-        filePath: 'src/storage/__tests__/webSqliteAdapterEphemeral.test.ts',
-        requiredSubstrings: [
-          'boots the sample herd in memory and says the session is ephemeral',
-          'still exports a real SQLite file from memory',
-          'imports raw SQLite bytes into a second ephemeral tab',
-        ],
-        rationale:
-          'Mode detection, a usable export and a working restore are the three promises Private Browsing makes to a breeder.',
-      },
-      {
-        filePath: 'src/storage/webSqliteAdapter.ts',
-        requiredSubstrings: ['isEphemeralMode()', 'ephemeralMode = true'],
-        rationale:
-          'The suite exists to pin the ephemeral branch; if the flag or its setter disappears the tests would silently exercise the disk path instead.',
-      },
-      {
-        filePath: 'vitest.config.ts',
-        requiredSubstrings: ["'src/storage/**': { statements:", "'src/hooks/**': { statements:"],
-        rationale:
-          'Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet.',
-      },
-      {
-        filePath: 'scripts/chunk-budget.json',
-        requiredSubstrings: ["\"dataChunkKiB\":"],
-        rationale:
-          'Shape token, not a number: IMP-349 owns the current ceiling, so the next ratchet edits one place rather than history.',
-      },
-    ],
-    restorePlaybook: [
-      'Stub `indexedDB` to undefined rather than deleting it: the adapter probes the global and jsdom keeps its own window reference.',
-      'Assert the mode flag and the epoch together; the in-memory seed counts as the first write, so an epoch of 0 would mean the seed never happened.',
-      'Keep the export assertion on the real `SQLit` header — a JSON fallback dressed up as a database is exactly the bug this guards.',
-      'Keep raising a floor only in the commit that adds the test which earned it, and leave an area floor alone when nothing in that area moved.',
-    ],
+  id: 'IMP-348',
+  claimToken: 'a2ddd165-94d7-48bd-9c74-437549c0d6be',
+  title: 'Make the Site Crawlable: Static First Paint, Real Links, Clean Crawl Surface',
+  category: 'workflow-polish',
+  release: 'alpha-3',
+  source: 'session',
+  decidedOn: '2026-11-30',
+  status: 'active',
+  userIntent:
+    'A crawlability audit measured the shipped site the way a search engine does and found the crawl preflight closing both steps as OK while the shell carried one character of body text, the app offered no link for a crawler to follow, and a 228 KB prompt corpus sat crawlable. The owner asked for the findings to be fixed with best practices, then re-measured.',
+  summary:
+    'The indexable URL now has a static first paint: `index.html` carries a real `<h1>`, two product paragraphs and an entry link inside `#root`, which React clears on mount and the boot guard removes if boot stalls, taking crawler-visible text from 1 character to 519 with one heading and one anchor. Primary navigation in `src/App.tsx` renders real `<a href="?route=...">` elements (plain clicks intercepted, modified clicks fall through), so the rendered app has 7 crawlable edges where it had none — and `?route=herd` / `?route=pedigree` now demonstrably render their own screens. `%SITE_VERSION%` was added to `scripts/siteIdentity.ts` so JSON-LD `softwareVersion` cannot drift from `package.json`; the `WebApplication` block gained `screenshot`, `isAccessibleForFree`, `inLanguage`, `offers.availability` and `publisher`, and a `WebSite` + `Organization` block supplies sitelinks eligibility. The five description surfaces (meta, OG, Twitter, JSON-LD, manifest) now carry one sentence instead of five. `public/robots.txt` disallows the prompt manifest and both build-metadata files, `public/404.html` carries `noindex`, and `public/sitemap.xml` drops the ignored `changefreq`/`priority` while documenting `lastmod` as the deployment date. Both boot-entry checksums were re-pinned for the two edited entry files. Rubric score: 42 -> 74, with 10 of 14 findings fixed and 3 open (human verification, one indexable URL, worker-warm status). A round-2 finding about crawlable `?emergency_reset=true` anchors was retracted: the matches were JavaScript string literals, not parsed markup.',
+  files: [
+    'index.html',
+    'src/App.tsx',
+    'src/domain/improvementRegistry.ts',
+    'scripts/siteIdentity.ts',
+    'vite.config.ts',
+    'public/robots.txt',
+    'public/sitemap.xml',
+    'public/404.html',
+    'src/components/__tests__/moduleGating.render.test.tsx',
+    'EXTRACTION_INVENTORY.md',
+    'prompts/preflight/uni/reports/crawl-audit.md',
+    'prompts/preflight/uni/reports/_triage.md',
+    'src/domain/improvements/claims/IMP-348.json',
+    'src/domain/improvements/entries/imp-348.ts',
+  ],
+  invariants: [
+    {
+      filePath: 'index.html',
+      requiredSubstrings: [
+        'pedigree-static-intro',
+        '<h1>The Free Pedigree Project</h1>',
+        '%SITE_VERSION%',
+        '"@type": "WebSite"',
+      ],
+      rationale:
+        'The static intro is the only content a non-rendering crawler can index; losing it puts the indexable URL back to zero characters, and the WebSite node is what separates an app page from a lookalike.',
+    },
+    {
+      filePath: 'src/App.tsx',
+      requiredSubstrings: ['href={`?route=${item.id}`}'],
+      forbiddenSubstrings: ['onClick={() => handlePrimaryNavClick(item.id)}'],
+      rationale:
+        'The anchors are the crawlable link graph; reverting navigation to plain buttons removes every edge a crawler can follow, which is the defect this entry exists to close.',
+    },
+    {
+      filePath: 'public/robots.txt',
+      requiredSubstrings: [
+        'Disallow: %SITE_BASE%prompts-manifest.json',
+        'Sitemap: %SITE_URL%sitemap.xml',
+      ],
+      forbiddenSubstrings: ['Disallow: /'],
+      rationale:
+        'The token form keeps the block correct on a subpath build; a bare `Disallow: /` would de-index the whole app.',
+    },
+    {
+      filePath: 'public/404.html',
+      requiredSubstrings: ['<meta name="robots" content="noindex" />', '%SITE_BASE%'],
+      rationale:
+        'Without `noindex` the redirect stub is indexable thin content, and dropping the tokenised redirect breaks the Pages SPA fallback.',
+    },
+  ],
+  restorePlaybook: [
+    'Keep the static intro inside `#root`: React replaces it on mount, and the inline guard removes it on `load` so a slow boot cannot leave it above the app. Removing it from the markup returns the site to a JavaScript-only shell.',
+    'Keep navigation as anchors with `?route=` hrefs. Do not convert back to buttons to "simplify" the click handler — that is the link graph.',
+    'Re-pin `BOOT_ENTRY_LOCK_CHECKSUMS` whenever `index.html` or `src/App.tsx` changes; the lock is what makes an accidental entry edit fail loudly.',
+    'Keep `Disallow` tokenised and keep `noindex` on the 404 stub; `verify:site-identity` does not catch either.',
+    'Do not treat the open findings as fixed: verification needs the owner\'s Search Console account, and a multi-URL surface needs path routes plus prerendering that keeps `?route=` working for QR codes, share targets and the Android wrapper.',
+  ],
 };
