@@ -76,6 +76,16 @@ describe('IMP-053 release readiness — version sync, calendar math, worker free
     expect((parsedVersion?.releaseNotes || '').length).toBeLessThanOrEqual(280);
   });
 
+  it('resolves the preflight workflow version from package.json instead of hardcoding the release', () => {
+    const workflowSrc = fs.readFileSync(
+      path.join(ROOT_DIR, '.github/workflows/preflight.yml'),
+      'utf8'
+    );
+    expect(workflowSrc).not.toMatch(/0\.1\.0-alpha/);
+    expect(workflowSrc).toContain("require('./package.json').version");
+    expect(workflowSrc).toContain('steps.target_version.outputs.version');
+  });
+
   it('decodes Excel serial dates cleanly via Date.UTC calendar arithmetic across leap years', () => {
     expect(normalizeFlexibleDateIso('45351')).toBe('2024-02-29');
     expect(normalizeFlexibleDateIso('45658')).toBe('2025-01-01');
