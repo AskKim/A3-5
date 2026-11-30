@@ -1,3 +1,4 @@
+target_release: v0.1.0-alpha.4
 goal: "Take the 25 allowlisted circular chunk edges to zero — and the three module-level leaks that create most of them (the opfsTempStream pivot, the webSqliteAdapter helper spread, sampleData->taskMaster, dataHealthCheck's exporter imports) — plus retire or adopt the dead storeFacades layer, without changing runtime behaviour, the frozen store contract, or any boot budget"
 status:
   - [TODO] Start from the map, not the refactor — docs/code-spaghetti-audit.md | §Round 7 already attributes all 25 allowlist keys to 51 chunk-to-chunk edges, 20 of them one module import. Re-measure on the current tree before touching an import (npm ci, npm run build, npm run verify:chunks) because the audit's numbers were taken at 112 chunks / 640 edges and the checked-in ratchet now holds 641. Every later row is measured against that baseline, and each ratchet row is deleted in the same change that kills its cycle

@@ -18,7 +18,7 @@ Unlike modern apps that require you to create an account, log in with an email, 
 1. **Everything Runs Locally:** When you click "Save Animal", the record is saved directly to your device's storage.
 2. **Offline-First:** You can take your phone or laptop into a facility with zero Wi-Fi or cellular service and use every single feature without interruption.
 3. **You Own Your Data:** You can export your entire database at any time as a standard SQLite file, a human-readable JSON backup, or a CSV spreadsheet.
-4. **Device-to-Device Sharing:** You can transfer an animal profile to another breeder's phone using a simple offline QR code scan.
+4. **Device-to-Device Sharing:** Today you move records with a file export (JSON, ZIP or SQLite) or the built-in offline LAN and cloud-folder sync; printed certificates and cage cards also carry a QR code that opens that animal's record in the app. Receiving a whole herd by scanning a QR code on a second phone is planned for a later release (`v0.1.0-alpha.4`), not built yet.
 
 ### 3. Folder Map for Beginners
 - `src/` — The main application code:
