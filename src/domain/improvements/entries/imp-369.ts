@@ -5,15 +5,15 @@
  * PART 1 — FOR HUMANS: The release sweep and the agent rules were a Google Doc and a prompt file, so
  * reading either meant leaving the app. Both are now pages in Admin that ship with the Admin chunk and
  * disappear with it.
- * PART 2 — FOR AI / DEVELOPERS: IMP-357. Registered through the generated `./index.ts`; do not move
+ * PART 2 — FOR AI / DEVELOPERS: IMP-369. Registered through the generated `./index.ts`; do not move
  * this entry into a `registry-part-0N.ts` file.
  */
 
 import type { ImprovementEntry } from '../types';
 
-export const IMP_357: ImprovementEntry = {
-  id: 'IMP-357',
-  claimToken: '6e49f0d3-06cb-4dc3-94e2-9765bc94b3c1',
+export const IMP_369: ImprovementEntry = {
+  id: 'IMP-369',
+  claimToken: '6187399c-1223-4248-a767-760e61162e33',
   title: 'The Operator Documents Are Readable Inside Admin',
   category: 'workflow-polish',
   release: 'post-alpha.3',
