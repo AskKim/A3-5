@@ -2,46 +2,71 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The OPFS leaf that every storage path imports finally has tests, so its
- * handle hygiene and its quota retry are pinned instead of hoped for.
- * PART 2 — FOR AI / DEVELOPERS: IMP-335. Registered through the generated `./index.ts`.
+ * PART 1 — FOR HUMANS: Splitting a large handoff into a secondary one no longer lets the parent go
+ * free: the same chat keeps the parent and the child claimed together.
+ * PART 2 — FOR AI / DEVELOPERS: IMP-335, allocated from `claims/IMP-335.json` (claimToken below).
+ * Registered through the generated `./index.ts`; do not move it into a `registry-part-0N.ts` file.
  */
 import type { ImprovementEntry } from '../types';
 
 export const IMP_335: ImprovementEntry = {
   id: 'IMP-335',
-  claimToken: '87da0281-4a82-4ba5-a5e9-1bec644f1dbb',
-  title: 'OPFS Leaf Pinned by Fake-Handle Tests',
-  category: 'stability-pwa',
+  claimToken: '2ac1a426-3984-4975-bd01-2d04e86be92c',
+  title: 'Hold a Parent Handoff and Its Secondary Plans Together',
+  category: 'ci-tooling',
   release: 'alpha-3',
   source: 'session',
   decidedOn: '2026-11-30',
   status: 'active',
   userIntent:
-    'IMP-298 repointed every OPFS consumer at the engine leaf and left that module with no test at all, so the code that decides whether a large export survives a full disk was the least proven path in storage. The owner asked for the OPFS work to be taken as its own handoff, starting with the leaf.',
+    'Claims fixed the case where nobody had reserved a plan, but not the case where one chat splits a large project into a second handoff: the parent could be released or go quiet while its child was still open, so another chat could pick the same project up and collide with work already in flight. The owner asked that a chat which starts a secondary handoff keeps claiming the parent and the new file.',
   summary:
-    'Added `src/engine/storage/__tests__/opfsStream.test.ts`: 19 fake-handle tests over `@engine/storage/opfsStream`, driven entirely through `setOpfsRootResolverForTest` with an in-memory directory, file and writable handle, so no browser is involved. Covered: close-once semantics and the closed-handle set, a flush that only touches handles publishing one and lets a failure surface, the size and truncate guards, the active-handle registry (track, untrack, count, flush-all counting only clean flushes, release-all), the active temp-file registry, `isOpfsQuotaError` on every shape browsers actually throw, the runtime probe and namespace creation, text read and directory listing, the streamed temp write path (empty chunks skipped, file unmarked after a normal write, kept active on request, partial file removed and mark cleared when the producer throws), the purge-and-retry recovery on a QuotaExceededError with its corrective-action log, the write/read/remove round trip, and `/tmp` purge counting that skips active files unless asked. No production file changed; row 2 of `docs/plans/handoff-opfs-storage.yaml` is marked DONE in the same change.',
+    'A child claim now carries `parent`, and the pair is enforced rather than remembered. `npm run plans:claim -- claim --plan handoff-child --mine <label> --parent handoff-parent` claims or re-affirms the parent for the same label before writing the child, and refuses when the parent belongs to another label. `touch` on the child refreshes both heartbeats, so a long child run cannot make the parent look abandoned; `release` on a parent with live children is refused, and `--with-children` releases the pair in one step. `verify:plans` checks every child claim against the parent\u2019s claim and file: unclaimed, held by another label, finished, quiet, or part of a parent cycle each fail with the exact fix. The pure rule lives in `childClaimProblem`, so the tests cover the four refusals without touching the filesystem. Dogfooded on two throwaway plans: `held=6` while both were held, the parent release was refused, touching the child moved the parent\u2019s heartbeat, deleting the parent claim failed the gate with both messages, and `--with-children` cleared the pair.',
   files: [
-    'src/engine/storage/__tests__/opfsStream.test.ts',
-    'docs/plans/handoff-opfs-storage.yaml',
+    'src/domain/planClaims.ts',
+    'src/domain/__tests__/planClaims.test.ts',
+    'scripts/plan-claim.ts',
+    'scripts/verify-plans.ts',
+    'docs/plans/claims/README.md',
+    'GEMINI.md',
+    'src/domain/improvements/claims/IMP-335.json',
     'src/domain/improvements/entries/imp-335.ts',
     'IMPROVEMENTS.md',
   ],
   invariants: [
     {
-      filePath: 'src/engine/storage/__tests__/opfsStream.test.ts',
+      filePath: 'src/domain/planClaims.ts',
       requiredSubstrings: [
-        'setOpfsRootResolverForTest',
-        'writeTempOpfsFileStreamed',
-        "name: 'QuotaExceededError'",
+        'export const PLAN_NAME',
+        'export function childClaimProblem(',
+        'one chat holds a parent and its secondary plans',
       ],
       rationale:
-        'A leaf test that stopped using the root resolver would have to reach for a real browser, and the quota case is the only proof that a full disk still returns the file.',
+        'The one rule that makes a split safe is that the parent stays held by the same chat; putting it in the same pure module as the quiet window keeps the CLI and the gate from inventing two versions of it.',
+    },
+    {
+      filePath: 'scripts/plan-claim.ts',
+      requiredSubstrings: ['--parent', 'refreshed with its child', '--with-children'],
+      rationale:
+        'Claiming, touching and releasing the pair are three different moments where the link can be lost; each one is handled by the command the agent already runs.',
+    },
+    {
+      filePath: 'scripts/verify-plans.ts',
+      requiredSubstrings: ['childClaimProblem({', 'are in a parent cycle'],
+      rationale:
+        'A parent that reads free while its child is open is exactly the collision this closes, so the gate has to check the link on every run instead of trusting the claim command.',
+    },
+    {
+      filePath: 'GEMINI.md',
+      requiredSubstrings: ['--parent handoff-<parent>', '--with-children'],
+      rationale:
+        'An agent that splits a plan without the parent flag leaves a child whose parent reads free; the protocol has to name the flag where the split is described.',
     },
   ],
   restorePlaybook: [
-    'Drive the module through `setOpfsRootResolverForTest`; a case that needs a real OPFS handle is a device check and belongs in the platform handoff, not here.',
-    'Reset in `afterEach` (resolver null plus `resetOpfsProbesForTests`) — the handle and temp-file registries are module state shared across cases.',
-    'Assert the guard rather than the call: close-once, flush counting and the quota retry are the behaviours a regression shows up in.',
+    'When a project needs a second file, claim the child with `--parent handoff-parent`; the command claims or re-affirms the parent for the same label and prints both.',
+    'Run `touch` on the child, not only on the parent: it refreshes both heartbeats, which is what keeps the pair live through a long child run.',
+    'Release the child when it finishes; release a parent only with `--with-children`, which takes the pair down together.',
+    'If `verify:plans` reports a child whose parent is quiet, touch the child rather than the parent — one command fixes both.',
   ],
 };

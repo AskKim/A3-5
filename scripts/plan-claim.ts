@@ -17,7 +17,13 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { PLAN_HOLD_LABEL, parsePlanClaim, planHoldAgeHours, planHoldState } from '../src/domain/planClaims';
+import {
+  PLAN_HOLD_LABEL,
+  PLAN_NAME,
+  parsePlanClaim,
+  planHoldAgeHours,
+  planHoldState,
+} from '../src/domain/planClaims';
 import type { PlanClaim } from '../src/domain/planClaims';
 
 const PLANS_DIR = path.join(process.cwd(), 'docs/plans');
@@ -82,6 +88,15 @@ function setHeldBy(plan: string, label: string | null): void {
   if (next !== text) fs.writeFileSync(file, next);
 }
 
+function allClaims(): PlanClaim[] {
+  if (!fs.existsSync(CLAIMS_DIR)) return [];
+  return fs
+    .readdirSync(CLAIMS_DIR)
+    .filter((file) => file.endsWith('.json'))
+    .map((file) => readClaim(file.replace(/\.json$/, '')))
+    .filter((claim): claim is PlanClaim => claim !== null);
+}
+
 function writeClaim(plan: string, claim: PlanClaim): void {
   fs.mkdirSync(CLAIMS_DIR, { recursive: true });
   fs.writeFileSync(claimPath(plan), `${JSON.stringify(claim, null, 2)}\n`);
@@ -112,6 +127,30 @@ function main(): void {
       if (existing && existing.label !== mine) {
         fail(`${plan} is claimed by ${existing.label} — release it first, or pick another plan`);
       }
+      const parent = flagValue('--parent');
+      if (parent) {
+        if (!PLAN_NAME.test(parent)) fail(`--parent expects a plan name (handoff-<topic>), got "${parent}"`);
+        if (parent === plan) fail('a plan cannot be its own parent');
+        planFile(parent);
+        const parentClaim = readClaim(parent);
+        if (parentClaim && parentClaim.label !== mine) {
+          fail(`${parent} is held by ${parentClaim.label} — one chat holds a parent and its secondary plans`);
+        }
+        const now = stamp();
+        writeClaim(parent, {
+          plan: parent,
+          label: mine,
+          claimedAt: parentClaim?.claimedAt ?? now,
+          heartbeatAt: now,
+          ...(branch() ? { branch: branch() as string } : {}),
+        });
+        setHeldBy(parent, mine);
+        console.log(
+          parentClaim
+            ? `[plans:claim] ${parent} re-affirmed by ${mine}; heartbeat ${now}.`
+            : `[plans:claim] ${parent} claimed by ${mine} as the parent of ${plan}.`
+        );
+      }
       const now = stamp();
       const claim: PlanClaim = {
         plan,
@@ -119,10 +158,15 @@ function main(): void {
         claimedAt: existing?.claimedAt ?? now,
         heartbeatAt: now,
         ...(branch() ? { branch: branch() as string } : {}),
+        ...(parent ? { parent } : {}),
       };
       writeClaim(plan, claim);
       setHeldBy(plan, mine);
-      console.log(`[plans:claim] ${plan} held by ${mine}; heartbeat ${now}.`);
+      console.log(
+        parent
+          ? `[plans:claim] ${plan} held by ${mine} alongside its parent ${parent}; heartbeat ${now}.`
+          : `[plans:claim] ${plan} held by ${mine}; heartbeat ${now}.`
+      );
       console.log('[plans:claim] Run `touch` on later runs and `release` when the plan finishes.');
       return;
     }
@@ -134,12 +178,35 @@ function main(): void {
       const now = stamp();
       writeClaim(plan, { ...existing, heartbeatAt: now });
       setHeldBy(plan, existing.label);
+      if (existing.parent) {
+        const parentClaim = readClaim(existing.parent);
+        if (!parentClaim) {
+          fail(`${existing.parent} is this plan's parent but is not claimed — run claim --plan ${existing.parent} --mine ${existing.label}`);
+        }
+        if (parentClaim.label !== existing.label) {
+          fail(`${existing.parent} is held by ${parentClaim.label}, not ${existing.label} — one chat holds a parent and its child`);
+        }
+        writeClaim(existing.parent, { ...parentClaim, heartbeatAt: now });
+        setHeldBy(existing.parent, parentClaim.label);
+        console.log(`[plans:claim] ${existing.parent} refreshed with its child ${plan} (${existing.label}).`);
+      }
       console.log(`[plans:claim] ${plan} heartbeat ${now} (${existing.label}).`);
       return;
     }
 
     case 'release': {
       if (!plan) fail('release needs --plan <handoff-topic>');
+      const children = allClaims().filter((claim) => claim.parent === plan);
+      if (children.length > 0 && !args.includes('--with-children')) {
+        fail(
+          `${plan} still parents ${children.map((child) => child.plan).join(', ')} — one chat holds a parent and its secondary plans; release the child first, or pass --with-children`
+        );
+      }
+      for (const child of children) {
+        fs.rmSync(claimPath(child.plan), { force: true });
+        setHeldBy(child.plan, null);
+        console.log(`[plans:claim] ${child.plan} released with its parent (${child.label}).`);
+      }
       const existing = readClaim(plan);
       if (fs.existsSync(claimPath(plan))) fs.rmSync(claimPath(plan));
       setHeldBy(plan, null);

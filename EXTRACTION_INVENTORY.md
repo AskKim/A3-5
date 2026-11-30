@@ -158,10 +158,11 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-331.ts` — `pedigree-domain` — Registry entry per file: hidden modules leave the build, not just the menu.
 - `src/domain/improvements/entries/imp-333.ts` — `pedigree-domain` — The store split ends at the contract: 1,790 lines, with the boundary stated in the slice README; one registry entry per file.
 - `src/domain/improvements/entries/imp-330.ts` — `pedigree-domain` — The device-capability engine pinned by tests: tiers, heap caps and workload ceilings.
-- `src/domain/improvements/entries/imp-335.ts` — `pedigree-domain` — The OPFS leaf pinned by fake-handle tests; one registry entry per file.
-- `src/domain/planClaims.ts` — `pedigree-domain` — Plan claim files under docs/plans/claims/ so a handoff names the chat that holds it.
+- `src/domain/improvements/entries/imp-336.ts` — `pedigree-domain` — The OPFS leaf pinned by fake-handle tests; one registry entry per file.
+- `src/domain/planClaims.ts` — `pedigree-domain` — Plan claim files under docs/plans/claims/ name the chat that holds a handoff, with a heartbeat.
+- `src/domain/improvements/entries/imp-335.ts` — `pedigree-domain` — Registry entry per file: the sensor bridge handoff.
 - `src/domain/improvements/entries/imp-334.ts` — `pedigree-domain` — Registry entry per file: the workspace store slice handoff.
-- `src/domain/improvements/entries/imp-332.ts` — `pedigree-domain` — Registry entry per file: the workspace-store plan claim scheme.
+- `src/domain/improvements/entries/imp-332.ts` — `pedigree-domain` — Registry entry per file: the plan-claim scheme.
 - `src/domain/judgeNotebook.ts` — `pedigree-domain` — Show judge comments and placement notebook engine.
 - `src/domain/ledgerContract.ts` — `pedigree-domain` — Append-only ledger header contract and new-entry shape validator shared by `IMPROVEMENTS.md` and `PROMPT_CHANGES.md`.
 - `src/domain/mileageTaxLog.ts` — `pedigree-domain` — Agricultural travel mileage and tax deduction calculator.

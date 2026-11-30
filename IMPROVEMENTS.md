@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (262 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (263 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (331)
+## Logged Improvements (332)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -5815,9 +5815,26 @@ Status:     active
 3. When a key genuinely changes, update `storeContract.keys.json` and `docs/contracts/store-contract.md` together and run `npm run verify:contract`.
 4. Re-measure with `npm run build` then `npm run verify:chunks`; only `--write-budget` may move the ceilings, and the raise is stated in the commit that needs it.
 
+## 2026-11-30 — Hold a Parent Handoff and Its Secondary Plans Together
+Why:        Claims fixed the case where nobody had reserved a plan, but not the case where one chat splits a large project into a second handoff: the parent could be released or go quiet while its child was still open, so another chat could pick the…
+Changed:    `src/domain/planClaims.ts`, `src/domain/__tests__/planClaims.test.ts`, `scripts/plan-claim.ts`, `scripts/verify-plans.ts`, `docs/plans/claims/README.md`, `GEMINI.md`, `src/domain/improvements/claims/IMP-335.json`, `src/domain/improvements/entries/imp-335.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/planClaims.ts` must contain `export const PLAN_NAME`, `export function childClaimProblem(`, `one chat holds a parent and its secondary plans` — *The one rule that makes a split safe is that the parent stays held by the same chat; putting it in the same pure module as the quiet window keeps the CLI and the gate from…*
+- `scripts/plan-claim.ts` must contain `--parent`, `refreshed with its child`, `--with-children` — *Claiming, touching and releasing the pair are three different moments where the link can be lost; each one is handled by the command the agent already runs.*
+- `scripts/verify-plans.ts` must contain `childClaimProblem({`, `are in a parent cycle` — *A parent that reads free while its child is open is exactly the collision this closes, so the gate has to check the link on every run instead of trusting the claim command.*
+- `GEMINI.md` must contain `--parent handoff-<parent>`, `--with-children` — *An agent that splits a plan without the parent flag leaves a child whose parent reads free; the protocol has to name the flag where the split is described.*
+
+**Restoration Playbook if Overwritten:**
+1. When a project needs a second file, claim the child with `--parent handoff-parent`; the command claims or re-affirms the parent for the same label and prints both.
+2. Run `touch` on the child, not only on the parent: it refreshes both heartbeats, which is what keeps the pair live through a long child run.
+3. Release the child when it finishes; release a parent only with `--with-children`, which takes the pair down together.
+4. If `verify:plans` reports a child whose parent is quiet, touch the child rather than the parent — one command fixes both.
+
 ## 2026-11-30 — OPFS Leaf Pinned by Fake-Handle Tests
 Why:        IMP-298 repointed every OPFS consumer at the engine leaf and left that module with no test at all, so the code that decides whether a large export survives a full disk was the least proven path in storage.…
-Changed:    `src/engine/storage/__tests__/opfsStream.test.ts`, `docs/plans/handoff-opfs-storage.yaml`, `src/domain/improvements/entries/imp-335.ts`, `IMPROVEMENTS.md`
+Changed:    `src/engine/storage/__tests__/opfsStream.test.ts`, `docs/plans/handoff-opfs-storage.yaml`, `src/domain/improvements/entries/imp-336.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
