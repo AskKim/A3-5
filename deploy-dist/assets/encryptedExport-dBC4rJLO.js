@@ -1,0 +1,3 @@
+import{d as e,f as t,s as n,u as r}from"./crypto-DHzhKJti.js";var i=`pedigree-encrypted-v1`,a=`ENCRYPTED-PAYLOAD.json`,o=21e4;function s(e){return n(e,i)}function c(t){let n=e(t,i);return n&&s(n)?n:null}function l(e,n=`archive.zip`){return t({envelope:e,payloadEntryName:a,readmeTitle:`The Free Pedigree Project — Passphrase-Encrypted Backup Archive`,originalFileNameLabel:n,restoreHint:`To restore or merge this encrypted backup:
+Open The Free Pedigree Project -> Settings -> Open Data Portability & Backups
+-> Restore (.JSON / .ZIP) or Merge (.JSON / .ZIP), then enter your passphrase.`})}function u(e,t=`encrypted.zip`){let n=r(e,{fileName:t,expectedFormat:i,payloadEntryName:a});return n&&s(n)?n:null}export{l as a,c as i,i as n,u as r,o as t};

@@ -15,25 +15,19 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
-  'IMP-316#vite.config.ts#1':
-    'The deployed build has to name its own entry chunk, and only the build knows the hash it emitted, so the manifest is written from the bundle rather than predicted.',
-  'IMP-316#src/components/AdminBuildStamp.tsx#1':
-    'Comparing the entry chunk the page is running with the one the server lists is the only check that survives a service worker, a CDN and an unknown host.',
-  'IMP-316#src/components/SettingsAndSyncScreen.tsx#1':
-    'Settings is where an owner looks when something feels off, so the build answer belongs at the top of it, above the preferences.',
   'IMP-319#vite.config.ts#1':
-    'The manifest has to be written by the build that emitted the chunk, because only the build knows the hash the page will run.',
+    'The deployed build has to name its own entry chunk, and only the build knows the hash it emitted, so the manifest is written from the bundle rather than predicted.',
   'IMP-319#src/components/AdminBuildStamp.tsx#1':
-    'The comparison against the running entry chunk is what makes a stale page admit it is stale; a version string alone cannot.',
+    'Comparing the entry chunk the page is running with the one the server lists is the only check that survives a service worker, a CDN and an unknown host.',
   'IMP-319#src/components/SettingsAndSyncScreen.tsx#1':
-    'The stamp is only useful where the owner looks first, and hiding the admin module has to hide it with the rest of the toolkit.',
-  'IMP-320#src/domain/improvementRegistry.ts#1':
+    'Settings is where an owner looks when something feels off, so the build answer belongs at the top of it, above the preferences.',
+  'IMP-322#src/domain/improvementRegistry.ts#1':
     'One arithmetic function keeps allocation and its test honest; a second copy in a script would drift the moment a claim or a ref source is added.',
-  'IMP-320#scripts/improvement-id.ts#1':
+  'IMP-322#scripts/improvement-id.ts#1':
     'The claim command is the reservation itself, and it has to read main (or a fetch of it), not just the local tree, or it reserves a number someone already took.',
-  'IMP-320#scripts/registry-entries.ts#1':
+  'IMP-322#scripts/registry-entries.ts#1':
     'Without claims in the used set, --fix-ids would happily renumber a colliding module onto a number another chat is about to write.',
-  'IMP-320#src/domain/improvements/README.md#1':
+  'IMP-322#src/domain/improvements/README.md#1':
     'The README is what an author reads before touching the registry; the reservation has to be step one there, not a footnote.',
   'IMP-309#src/App.tsx#1':
     'One route, one lazy import: the module page is a route of the shell like every other screen, so it is added to the route map rather than mounted from inside Admin.',
@@ -1178,7 +1172,3 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-179#src/hooks/workspaceStore/useStartupHydration.ts#1':
     'The ?route= guard is consulted by the startup landing decision, so the boot branch now lives in the startup slice.',
 };
-
-
-
-
