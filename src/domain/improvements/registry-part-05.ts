@@ -10430,7 +10430,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           '"largestChunkKiB": 372',
           '"precacheKiB": 6450',
           '"maxKiB": 1214',
-          '"dataChunkKiB": 851',
+          '"dataChunkKiB": 854',
         ],
       },
     ],
@@ -10736,6 +10736,49 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'Restore `scripts/audit-docs.ts` from git and run `npm run audit:docs` to see the live gap list; it never edits a file.',
       'Keep the elision expansion and the `index.html` exemption: without them the report drowns in false positives and stops being read.',
       'Keep `pinnedTokenDrift` in the chunk gate; it is the only place that knows what a moved measurement should say in the registry.',
+    ],
+  },
+  {
+    id: 'IMP-295',
+    title: 'Docs Drift Blocks The Build, And One Drive Export Map',
+    category: 'ci-tooling',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'A report nobody runs is where the drift came from in the first place, and the repo carried two copies of the same Google Drive export map that could disagree without any check noticing.',
+    summary:
+      'Adds `npm run audit:docs -- --check` to the `npm run verify` chain, so an undocumented `src` module, a code file without its dual-audience header pair, a `src` README missing from `docs/README.md`, a gate missing from `scripts/README.md` or a README citing a file the repo no longer owns now fails the build; the gate is listed in the gates table and in the pre-completion checklist in `AGENTS.md`. Also consolidates the duplicated Drive export helpers: `export_all.sh` keeps the `[id]=name` maps and its working export loops, and `export_all_fixed.sh` is deleted, so one map decides which Drive file writes which prompt file. `PRM-014` drops the deleted path from its tracked files.',
+    files: [
+      'scripts/audit-docs.ts',
+      'scripts/README.md',
+      'package.json',
+      'AGENTS.md',
+      'prompts/preflight/uni/export_all.sh',
+      'src/domain/promptRegistry.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+      'PROMPT_CHANGES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'package.json',
+        requiredSubstrings: ['"audit:docs": "tsx scripts/audit-docs.ts"', 'npm run audit:docs -- --check'],
+        rationale:
+          'The command and its place in `npm run verify` are the whole change; dropping either returns documentation drift to a manual sweep.',
+      },
+      {
+        filePath: 'prompts/preflight/uni/export_all.sh',
+        requiredSubstrings: ['declare -A files=(', 'gdrive readonly export'],
+        rationale:
+          'One map, one exporter: the consolidated script must keep both the id map and the export call that consumes it.',
+      },
+    ],
+    restorePlaybook: [
+      'Restore `scripts/audit-docs.ts` and the `audit:docs` entry in `package.json`; the gate is read-only and edits nothing itself.',
+      'If the gate fails on a legitimate parent-table folder, fix the README that should name the module rather than loosening the check — the report already accepts an ancestor README and `part-01.ts … part-05.ts` elisions.',
+      'Do not reintroduce a second `export_all*.sh`: a re-export overwrites the prompt files it names, so two maps can quietly restore the wrong prompt text.',
     ],
   },
 ];

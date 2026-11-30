@@ -15,9 +15,10 @@
  *   4. a README citing a code file (`ts`, `tsx`, `mjs`, `js`, `kt`, `kts`, `swift`, `sh`, `gradle`,
  *      `html`) that exists nowhere in the repo.
  *
- * This is a report, not a gate: the boot-locked entries are excluded by name, and a folder may
- * legitimately be documented by its parent's table. Wire it into `npm run verify` only when every
- * section prints nothing.
+ * Runs inside `npm run verify` with `--check`, so a new undocumented module, a header-less file, an
+ * index omission or a stale citation fails the build instead of waiting for the next sweep. The
+ * boot-locked entries are excluded by name, and a folder is legitimately documented by its parent's
+ * table, so the check follows the repo's own conventions rather than demanding a README per folder.
  */
 import fs from 'node:fs';
 import path from 'node:path';

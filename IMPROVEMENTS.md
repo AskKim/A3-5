@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (229 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (230 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (293)
+## Logged Improvements (294)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -5157,7 +5157,7 @@ Status:     active
   - Forbidden regression: `const loadPedigreeNeighborhood = useCallback(`
 - `src/hooks/workspaceStore/usePedigreeLookup.ts` must contain `loadPedigreeNeighborhoodAction`, `checkPedigreeBranchesHaveAncestorsAction`, `loadedArchiveKeysRef` — *The three-tier lookup and the once-per-session archive rule live here; inlining them back removes the tests that pin the fallbacks.*
 - `src/hooks/__tests__/pedigreeLookup.test.ts` must contain `loadPedigreeNeighborhoodAction`, `checkPedigreeBranchesHaveAncestorsAction` — *The depth clamp, SQL delegation and in-memory parent fallback are the parts a refactor can silently change.*
-- `scripts/chunk-budget.json` must contain `"chunkCount": 113`, `"staticEdges": 646`, `"largestChunkKiB": 372`, `"precacheKiB": 6450`, `"maxKiB": 1214`, `"dataChunkKiB": 851` — *Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
+- `scripts/chunk-budget.json` must contain `"chunkCount": 113`, `"staticEdges": 646`, `"largestChunkKiB": 372`, `"precacheKiB": 6450`, `"maxKiB": 1214`, `"dataChunkKiB": 854` — *Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep the adapter recursion first and the snapshot walk as its fallback; removing either breaks offline pedigrees.
@@ -5243,3 +5243,17 @@ Status:     active
 1. Restore `scripts/audit-docs.ts` from git and run `npm run audit:docs` to see the live gap list; it never edits a file.
 2. Keep the elision expansion and the `index.html` exemption: without them the report drowns in false positives and stops being read.
 3. Keep `pinnedTokenDrift` in the chunk gate; it is the only place that knows what a moved measurement should say in the registry.
+
+## 2026-11-30 — Docs Drift Blocks The Build, And One Drive Export Map
+Why:        A report nobody runs is where the drift came from in the first place, and the repo carried two copies of the same Google Drive export map that could disagree without any check noticing.
+Changed:    `scripts/audit-docs.ts`, `scripts/README.md`, `package.json`, `AGENTS.md`, `prompts/preflight/uni/export_all.sh`, `src/domain/promptRegistry.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `package.json` must contain `"audit:docs": "tsx scripts/audit-docs.ts"`, `npm run audit:docs -- --check` — *The command and its place in `npm run verify` are the whole change; dropping either returns documentation drift to a manual sweep.*
+- `prompts/preflight/uni/export_all.sh` must contain `declare -A files=(`, `gdrive readonly export` — *One map, one exporter: the consolidated script must keep both the id map and the export call that consumes it.*
+
+**Restoration Playbook if Overwritten:**
+1. Restore `scripts/audit-docs.ts` and the `audit:docs` entry in `package.json`; the gate is read-only and edits nothing itself.
+2. If the gate fails on a legitimate parent-table folder, fix the README that should name the module rather than loosening the check — the report already accepts an ancestor README and `part-01.ts … part-05.ts` elisions.
+3. Do not reintroduce a second `export_all*.sh`: a re-export overwrites the prompt files it names, so two maps can quietly restore the wrong prompt text.

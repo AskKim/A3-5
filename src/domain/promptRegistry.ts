@@ -720,7 +720,6 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
       'prompts/preflight/uni/scripts/preflight-state.mjs',
       'prompts/preflight/uni/scripts/sweep-status.mjs',
       'prompts/preflight/uni/export_all.sh',
-      'prompts/preflight/uni/export_all_fixed.sh',
     ],
     invariants: [
       {
