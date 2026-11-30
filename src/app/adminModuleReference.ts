@@ -1,0 +1,466 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The words behind the Admin module chart — what each module does, what hiding it actually changes, and which test drives it.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Admin Module Reference (`@app/adminModuleReference.ts`).
+ *
+ * The chart the Admin screen renders is the app's own module registry (`APP_MODULES` in
+ * `./ModuleHider`) joined to this table of human copy. Nothing here decides visibility: the
+ * Module Hider is `FRAMEWORK_MODULE_IDS` / `CONTENT_MODULE_IDS` in `./ModuleHider`, and a module
+ * is hidden by flipping its registration to `status: 'hidden'`. This file only documents the
+ * consequence, including `MODULE_HIDER_BEHAVIOUR` — the surface-versus-code contract.
+ *
+ * The behaviour contract lives here rather than in `ModuleHider.ts` on purpose (IMP-295): it is
+ * prose, and `ModuleHider.ts` is in the boot chunk. Admin is a lazy route, so the words ship with
+ * the page that shows them and cost the shell nothing.
+ *
+ * Accuracy is enforced by the compiler, not by prose: `ModuleReferenceTable` is a
+ * `Record<AppModuleId, ModuleReference>`, so a module added to the registry without an entry
+ * (or an entry left behind for a module that no longer exists) fails `tsc --noEmit`. The
+ * `hideEffect` values were measured against the real call sites — `isAppRouteEnabled('<id>')`
+ * and the feature-module registration ids — and are re-checked by `adminModuleReference.test.ts`.
+ */
+
+import {
+  APP_MODULES,
+  CONTENT_MODULE_IDS,
+  FRAMEWORK_MODULE_IDS,
+  type AppModuleId,
+} from './ModuleHider';
+import type { AppModuleRegistration, ModuleCategory, ModuleStatus } from '@engine/primitives/appConfig';
+
+/**
+ * What backs a module, as far as this repo can show.
+ *
+ * - `tested` — a suite in the repo drives it; `suite` names the file.
+ * - `untested` — the code ships and is reachable, but no suite drives it.
+ * - `nothing` — no implementation behind the id at all; it exists only in the hide list.
+ */
+export type ModuleEvidence = 'tested' | 'untested' | 'nothing';
+
+/**
+ * What flipping a module to `hidden` actually does.
+ *
+ * - `screen` — the id is a route id, so the screen, its nav entry, its shortcut and its chunk go away.
+ * - `launcher` — the id has no route; specific launcher buttons check it and disappear.
+ * - `none` — nothing reads the id, so hiding it changes nothing at runtime.
+ */
+export type ModuleHideEffect = 'screen' | 'launcher' | 'none';
+
+/** One row of human copy for a registered module. */
+export interface ModuleReference {
+  readonly id: AppModuleId;
+  /** Short human name for the chart. */
+  readonly title: string;
+  /** One sentence: what the module is for. */
+  readonly summary: string;
+  /** The suite that drives it, repo-relative, or `null` when nothing does. */
+  readonly suite: string | null;
+  /** Evidence class, kept consistent with `suite` by the test beside this file. */
+  readonly evidence: ModuleEvidence;
+  /** What hiding the module removes. */
+  readonly hideEffect: ModuleHideEffect;
+  /** Where the id is read, or why flipping it does nothing. */
+  readonly hideNote: string;
+}
+
+/** A registered module joined to its copy, ready for rendering. */
+export interface AdminModuleRow extends ModuleReference {
+  readonly category: ModuleCategory;
+  readonly status: ModuleStatus;
+}
+
+type ModuleReferenceTable = Readonly<Record<AppModuleId, ModuleReference>>;
+
+/**
+ * The copy for every registered module.
+ *
+ * `AppModuleId` is derived from the two id lists in `./appConfig`, so this record cannot drift:
+ * a new module id is a compile error here until it is described, and a removed id is a compile
+ * error until its entry goes.
+ */
+export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
+  // ── Framework: plumbing the shell ships ────────────────────────────────────────────────
+  admin: {
+    id: 'admin',
+    title: 'Admin',
+    summary:
+      'This page: operator tools in one place, plus the module chart you are reading. Registered as a framework module so it appears in its own hide list.',
+    suite: 'src/components/__tests__/adminScreen.render.test.tsx',
+    evidence: 'tested',
+    hideEffect: 'screen',
+    hideNote:
+      'Route id — hiding it removes the page, its Settings launcher, and the Prompts Directory and Suggestion Backlog it owns.',
+  },
+  prompts: {
+    id: 'prompts',
+    title: 'Prompts Directory',
+    summary:
+      'The prompt inventory: every system instruction this project keeps, with its status and purpose. Owned by Admin, so it is reached from there and leaves with it.',
+    suite: 'src/domain/__tests__/promptRegistry.test.ts',
+    evidence: 'tested',
+    hideEffect: 'screen',
+    hideNote:
+      'Follows Admin: its own status is only half the answer — hiding Admin removes this screen, its card and its Admin card too.',
+  },
+  suggestions: {
+    id: 'suggestions',
+    title: 'Suggestion Backlog',
+    summary:
+      'The owner\'s scratch pad of ideas, worked one entry at a time between releases. Owned by Admin, so it is reached from there and leaves with it.',
+    suite: 'src/components/__tests__/suggestionsIdeasPort.render.test.tsx',
+    evidence: 'tested',
+    hideEffect: 'screen',
+    hideNote:
+      'Follows Admin: its own status is only half the answer — hiding Admin removes this screen, its card and its Admin card too.',
+  },
+  'csv-importer': {
+    id: 'csv-importer',
+    title: 'CSV importer',
+    summary:
+      'Reads third-party herd exports (HerdBoss, spreadsheets, generic CSV) and maps their columns onto animal records.',
+    suite: 'src/domain/__tests__/herdBossImporter.test.ts',
+    evidence: 'tested',
+    hideEffect: 'none',
+    hideNote:
+      'Declared by the feature module as its id, but no route or launcher reads it — the hub opens it unconditionally, so hiding it changes nothing today.',
+  },
+  'csv-exporter': {
+    id: 'csv-exporter',
+    title: 'CSV exporter',
+    summary: 'Writes animals, ledger and care records out as spreadsheet-safe CSV.',
+    suite: 'src/domain/__tests__/csvExport.test.ts',
+    evidence: 'tested',
+    hideEffect: 'none',
+    hideNote: 'Same as the importer: declared, never consulted by a gate.',
+  },
+  'backup-vault': {
+    id: 'backup-vault',
+    title: 'Backup vault',
+    summary:
+      'Portable encrypted backup envelopes, rolling snapshots and the restore path behind the Import / Export Hub.',
+    suite: 'src/domain/__tests__/backupVault.test.ts',
+    evidence: 'tested',
+    hideEffect: 'none',
+    hideNote: 'Declared, never consulted — the vault lives inside the Import / Export Hub screen.',
+  },
+  'document-export': {
+    id: 'document-export',
+    title: 'Document export',
+    summary:
+      'HTML/PDF documents: pedigree certificates, cage cards, herd sheets and the printable pack behind every print button.',
+    suite: 'src/domain/__tests__/pdfExporter.test.ts',
+    evidence: 'tested',
+    hideEffect: 'none',
+    hideNote: 'Declared, never consulted — printing is reached from the screens that use it.',
+  },
+  'ics-calendar': {
+    id: 'ics-calendar',
+    title: 'ICS calendar',
+    summary:
+      'Builds the .ics files and Google/Outlook links for breeding, kindling, weaning and chore dates.',
+    suite: 'src/domain/__tests__/calendarExport.test.ts',
+    evidence: 'tested',
+    hideEffect: 'none',
+    hideNote: 'Declared, never consulted — calendar export is a Settings action, not a route.',
+  },
+  'ocr-parser': {
+    id: 'ocr-parser',
+    title: 'OCR parser',
+    summary:
+      'Reads text off pedigree cards and vet documents and turns it into animal fields for review before import.',
+    suite: 'src/domain/__tests__/pedigreeOcrParser.test.ts',
+    evidence: 'tested',
+    hideEffect: 'none',
+    hideNote: 'Declared, never consulted — the OCR panel lives inside the importer.',
+  },
+  'p2p-sync': {
+    id: 'p2p-sync',
+    title: 'Device-to-device sync',
+    summary:
+      'The WebRTC/LAN delta exchange: two devices on the same network swap changes through a pairing code, with no server.',
+    suite: 'src/domain/__tests__/p2pSyncProtocol.test.ts',
+    evidence: 'tested',
+    hideEffect: 'none',
+    hideNote:
+      'The id is not referenced anywhere outside the registry — the pairing UI is part of the scheduler screen, so hiding this changes nothing.',
+  },
+  'cloud-sync': {
+    id: 'cloud-sync',
+    title: 'Cloud folder sync',
+    summary:
+      'Optional sync through a user-chosen cloud folder (Drive or a local folder), including permission re-confirmation.',
+    suite: 'src/domain/__tests__/cloudAppFolderSync.test.ts',
+    evidence: 'tested',
+    hideEffect: 'none',
+    hideNote:
+      'Not referenced outside the registry either — the panel ships inside Settings, so the switch is inert.',
+  },
+  importExport: {
+    id: 'importExport',
+    title: 'Import / Export Hub',
+    summary:
+      'The single screen for backup, restore, import, archive and raw database export — one place instead of scattered buttons.',
+    suite: 'src/components/__tests__/importExportHubBackupRestore.render.test.tsx',
+    evidence: 'tested',
+    hideEffect: 'screen',
+    hideNote: 'Route id — hiding it removes the hub screen, nav entry and shortcut.',
+  },
+
+  // ── Content: screens and feature packs ─────────────────────────────────────────────────
+  dashboard: {
+    id: 'dashboard',
+    title: 'Species dashboard',
+    summary:
+      'The per-species start screen: pregnancies due, today’s chores, ready-to-breed animals and quick actions.',
+    suite: 'src/components/__tests__/speciesDashboardHub.render.test.tsx',
+    evidence: 'tested',
+    hideEffect: 'screen',
+    hideNote: 'Route id — hiding it removes the screen, its cards and its shortcuts.',
+  },
+  herd: {
+    id: 'herd',
+    title: 'Herd registry',
+    summary:
+      'Every animal for the active species: search, filters, sorting, bulk archive and the animal care page.',
+    suite: 'src/components/__tests__/herdRegistry.render.test.tsx',
+    evidence: 'tested',
+    hideEffect: 'screen',
+    hideNote: 'Route id — hiding it removes the registry and every card that links to it.',
+  },
+  bench: {
+    id: 'bench',
+    title: 'Bench',
+    summary:
+      'The working bench: pairing plans, litters in progress and the side-by-side comparisons used while breeding.',
+    suite: 'src/components/__tests__/reportsJournalBench.render.test.tsx',
+    evidence: 'tested',
+    hideEffect: 'screen',
+    hideNote: 'Route id — hiding it removes the bench screen and its nav entry; the dashboard keeps no bench card.',
+  },
+  breeding: {
+    id: 'breeding',
+    title: 'Breeding lab',
+    summary:
+      'Breeding records, due-date maths, pairing matrix and the genetics prediction behind a planned litter.',
+    suite: 'src/components/__tests__/breedingScreen.deep.render.test.tsx',
+    evidence: 'tested',
+    hideEffect: 'screen',
+    hideNote: 'Route id — also removed from the dashboard quick actions.',
+  },
+  pedigree: {
+    id: 'pedigree',
+    title: 'Pedigree explorer',
+    summary:
+      'Interactive ancestry tree with inbreeding coefficients, ancestor drilling and printable pedigrees.',
+    suite: 'src/components/__tests__/pedigreeExplorer.render.test.tsx',
+    evidence: 'tested',
+    hideEffect: 'screen',
+    hideNote:
+      'Route id — hiding it removes the ancestry explorer and its nav entry; no other screen embeds the tree.',
+  },
+  feed: {
+    id: 'feed',
+    title: 'Feed ledger',
+    summary:
+      'Feed batches, allocations and cost per animal, with inventory tracking and consumption history.',
+    suite: 'src/components/__tests__/feedLedger.render.test.tsx',
+    evidence: 'tested',
+    hideEffect: 'screen',
+    hideNote: 'Route id — also removed from the dashboard cards.',
+  },
+  economics: {
+    id: 'economics',
+    title: 'Economics & 4-H ledger',
+    summary:
+      'Income and expenses, per-animal profitability, processing schedules and the youth project book.',
+    suite: 'src/components/__tests__/economicsLedger.render.test.tsx',
+    evidence: 'tested',
+    hideEffect: 'screen',
+    hideNote: 'Route id — also removed from the dashboard cards.',
+  },
+  crm: {
+    id: 'crm',
+    title: 'Client CRM & waitlist',
+    summary:
+      'Buyer contacts, waitlist entries and reservations, so a litter can be spoken for before it is born.',
+    suite: 'src/components/__tests__/clientCrm.deep.render.test.tsx',
+    evidence: 'tested',
+    hideEffect: 'screen',
+    hideNote: 'Route id — also removed from the dashboard cards.',
+  },
+  reports: {
+    id: 'reports',
+    title: 'Reports',
+    summary:
+      'Generated herd, breeding and financial reports, plus the report catalogue and its export formats.',
+    suite: 'src/components/__tests__/reportsJournalBench.render.test.tsx',
+    evidence: 'tested',
+    hideEffect: 'screen',
+    hideNote:
+      'Route id — hiding it removes the reports screen, its report catalogue and its nav entry.',
+  },
+  memo: {
+    id: 'memo',
+    title: 'Species memo',
+    summary:
+      'A permanent scratch pad per species, opened from that species panel, with basic formatting. Once it holds saved text, that species panel on the All Species home screen raises a dismissible “Memo Pad Notes” reminder with a preview and an Open Pad button.',
+    suite: 'src/domain/__tests__/speciesMemo.test.ts',
+    evidence: 'tested',
+    hideEffect: 'screen',
+    hideNote:
+      'Route id — hiding it removes the memo screen, its dashboard cards, and the home-panel reminder that opens it.',
+  },
+  journal: {
+    id: 'journal',
+    title: 'Personal journal',
+    summary: 'Dated journal entries per species, attached to animals when it matters.',
+    suite: 'src/components/__tests__/journalScreen.deep.render.test.tsx',
+    evidence: 'tested',
+    hideEffect: 'screen',
+    hideNote: 'Route id — also removed from the dashboard cards.',
+  },
+  judge: {
+    id: 'judge',
+    title: "Judge's notebook",
+    summary:
+      'Show judging: clubs, assignments and expenses, kept separate from the herd economics ledger.',
+    suite: 'src/components/__tests__/judgeNotebook.render.test.tsx',
+    evidence: 'tested',
+    hideEffect: 'screen',
+    hideNote: 'Route id — also removed from the dashboard cards.',
+  },
+  genetics: {
+    id: 'genetics',
+    title: 'Genetics',
+    summary:
+      'The carrier/genotype engine and the coat sandbox: predicted genotypes, carrier status and pairing outcomes.',
+    suite: 'src/domain/__tests__/geneticsEngine.test.ts',
+    evidence: 'tested',
+    hideEffect: 'none',
+    hideNote:
+      'No route and no launcher reads this id — the engine ships inside breeding and the bench, so hiding the module hides nothing.',
+  },
+  healthReference: {
+    id: 'healthReference',
+    title: 'Health library',
+    summary:
+      'The offline health reference wikis and locally stored vet PDFs, opened from the animal page, the dashboard and Settings.',
+    suite: 'src/domain/__tests__/healthReference.test.ts',
+    evidence: 'tested',
+    hideEffect: 'launcher',
+    hideNote:
+      'No route: it is a modal gated at three launchers (Settings, the animal page and the species dashboard).',
+  },
+  binder: {
+    id: 'binder',
+    title: 'Binder',
+    summary:
+      'The printable per-species reference book: table of contents, herd sheets, embedded pedigrees, breedings, cages and memos.',
+    suite: 'src/domain/__tests__/binder.test.ts',
+    evidence: 'tested',
+    hideEffect: 'launcher',
+    hideNote: 'No route: a print modal gated on the species dashboard hub block.',
+  },
+};
+
+/** How each hide effect reads in the chart, and what it means. */
+export const MODULE_HIDE_EFFECT_LABELS: Readonly<Record<ModuleHideEffect, string>> = Object.freeze({
+  screen: 'Hides the screen',
+  launcher: 'Hides its launchers',
+  none: 'Is this even a thing?',
+});
+
+/** How each evidence class reads in the chart. */
+export const MODULE_EVIDENCE_LABELS: Readonly<Record<ModuleEvidence, string>> = Object.freeze({
+  tested: 'Tested as working',
+  untested: 'Untested',
+  nothing: 'No code found',
+});
+
+/** The one-line legend the Admin screen prints under the chart. */
+/**
+ * What hiding a module does, and what it deliberately leaves alone.
+ *
+ * The Admin chart renders both lists verbatim, so the answer to "is this just a hide, or does it
+ * block the code?" lives in one place. Keep them honest: if a future change starts dropping a
+ * hidden module's chunk from the build, `keeps` is the line that must change with it.
+ */
+export const MODULE_HIDER_BEHAVIOUR = Object.freeze({
+  hides: Object.freeze([
+    'The route: the screen never mounts, and its lazy chunk is never requested — the shell resolves a hidden route to All Species first.',
+    'Navigation: desktop nav, mobile bar, footer hint and the keyboard shortcut, because they all read `isAppRouteEnabled`.',
+    'Cards and hub blocks on the species dashboard, plus launcher buttons on Settings, the animal page and the home species panel.',
+    'Reminders and prompts whose only job is to open that module — the memo pad alert is gated this way.',
+  ]),
+  keeps: Object.freeze([
+    'The module code: its chunk still ships in the build and in the precache list, so hiding is not a way to drop weight or remove code.',
+    'Storage, migrations and data paths: hiding never deletes, rewrites or migrates a record.',
+    'Engines another screen already uses — genetics inside breeding, the P2P protocol inside the scheduler keep working.',
+    'An id that nothing reads: the chart marks those “Is this even a thing?”, and hiding them changes nothing at runtime.',
+  ]),
+});
+
+export const MODULE_CHART_LEGEND: readonly string[] = Object.freeze([
+  'Hides the screen — the id is a route id, so the page, its navigation entry, its shortcut and its lazy chunk all go away.',
+  'Hides its launchers — the module has no route; the buttons that open it check the id and disappear.',
+  'Is this even a thing? — the id is in the hide list but nothing reads it, so flipping it changes nothing at runtime.',
+  'Tested as working — a suite in the repo drives that module; the chart names the file.',
+]);
+
+/** Registry order the chart uses: framework first, then content, alphabetical by title. */
+const MODULE_CATEGORY_ORDER: readonly ModuleCategory[] = Object.freeze(['framework', 'content']);
+
+/**
+ * Joins the registry to the copy above, sorted framework-then-content, alphabetical inside each
+ * group. A module whose registration is missing is skipped rather than invented — the compiler
+ * already guarantees the registry and this table agree on ids.
+ *
+ * @param modules Registrations to chart; defaults to the app's own registry.
+ */
+export function buildAdminModuleChart(
+  modules: readonly AppModuleRegistration[] = APP_MODULES
+): readonly AdminModuleRow[] {
+  const registrationById = new Map(modules.map((module) => [module.id, module]));
+  const rows: AdminModuleRow[] = [];
+
+  const ids: readonly AppModuleId[] = [...FRAMEWORK_MODULE_IDS, ...CONTENT_MODULE_IDS];
+  for (const category of MODULE_CATEGORY_ORDER) {
+    const group = ids
+      .map((id) => {
+        const registration = registrationById.get(id);
+        if (!registration || registration.category !== category) return null;
+        const reference = ADMIN_MODULE_REFERENCE[id];
+        return { ...reference, category, status: registration.status };
+      })
+      .filter((row): row is AdminModuleRow => row !== null)
+      .sort((a, b) => a.title.localeCompare(b.title));
+    rows.push(...group);
+  }
+
+  return Object.freeze(rows);
+}
+
+/** Counts the chart shows in its summary line. */
+export interface AdminModuleChartSummary {
+  readonly framework: number;
+  readonly content: number;
+  readonly hidden: number;
+  /** Registered modules whose hide switch does nothing. */
+  readonly inert: number;
+}
+
+/** Totals for the chart header: group sizes, how many are hidden, how many switches are inert. */
+export function summarizeAdminModuleChart(
+  rows: readonly AdminModuleRow[]
+): AdminModuleChartSummary {
+  return {
+    framework: rows.filter((row) => row.category === 'framework').length,
+    content: rows.filter((row) => row.category === 'content').length,
+    hidden: rows.filter((row) => row.status === 'hidden').length,
+    inert: rows.filter((row) => row.hideEffect === 'none').length,
+  };
+}

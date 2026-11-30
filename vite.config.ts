@@ -643,8 +643,15 @@ export default defineConfig(() => {
                 // It is grouped here on purpose: two boot-resident exporters import it, so a
                 // standalone shared module would become a 32nd boot chunk (+1 KiB) for ~700 bytes
                 // of string building. Grouping keeps boot at 31 chunks / 1,190 KiB.
+                //
+                // `app/ModuleHider` (and the `appConfig.interface` it re-exports) is here for the
+                // same reason (IMP-285/IMP-286): the shell reads
+                // `isAppRouteEnabled` and the lazy Admin chart reads `APP_MODULES` from it, so two
+                // importers in different chunks made rolldown hoist the registry into its own chunk
+                // and count it as a 32nd boot chunk for bytes boot already loads. Grouping puts the
+                // registry in a chunk boot pays for anyway; hiding a module still costs nothing.
                 name: 'domain-foundations',
-                test: /[\\/]src[\\/]domain[\\/](models|sampleData|geneticsEngine|pedigreeCalculator|dataHealthCheck)\.ts$|[\\/]src[\\/]engine[\\/]render[\\/]htmlDocument\.ts$/,
+                test: /(?:^|[\\/])src[\\/]domain[\\/](models|sampleData|geneticsEngine|pedigreeCalculator|dataHealthCheck)\.ts$|(?:^|[\\/])src[\\/]engine[\\/]render[\\/]htmlDocument\.ts$|(?:^|[\\/])src[\\/]engine[\\/]primitives[\\/]appConfig\.ts$|(?:^|[\\/])src[\\/]app[\\/](?:ModuleHider|appConfig\.interface)\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 11,
               },

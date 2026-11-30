@@ -15,6 +15,26 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
+  'IMP-296#src/app/ModuleHider.ts#1':
+    'The ownership map is the single switch: a reader must be able to see which cluster follows `admin` without reading the shell.',
+  'IMP-296#src/app/adminModuleReference.ts#1':
+    'The chart is what a release review reads, so the owned rows must say they follow Admin instead of implying their own status is the whole answer.',
+  'IMP-296#src/components/AdminScreen.tsx#1':
+    'The page states that the toolkit is one cluster; without that sentence a reader would expect hiding `prompts` alone to be the way to take it down.',
+  'IMP-295#src/app/ModuleHider.ts#1':
+    'The name and the contract are the point: hiding removes surfaces and never module code, and `MODULE_HIDER_BEHAVIOUR` is the copy the page and the README both render.',
+  'IMP-295#src/components/AdminScreen.tsx#1':
+    'The page must render the behaviour lists rather than restating them, or it will drift from the Module Hider it is describing.',
+  'IMP-295#src/app/adminModuleReference.ts#1':
+    'The contract is prose, so it lives with the other chart copy on the lazy Admin route; moving it back into `ModuleHider.ts` adds it to the boot chunk, which is what the split avoids.',
+  'IMP-295#src/app/README.md#1':
+    'A folder README is where the next reader looks for the difference between hiding and disabling; both halves must stay named.',
+  'IMP-294#src/app/adminModuleReference.ts#1':
+    'The Admin chart must keep deriving from the registry (`ADMIN_MODULE_REFERENCE` + `buildAdminModuleChart`) and keep the third hide outcome spelled as the release question it answers; replacing it with a hand-maintained list is the drift this screen exists to prevent.',
+  'IMP-294#src/app/ModuleHider.ts#1':
+    '`AppModuleId` is what makes the chart impossible to leave incomplete, and `admin` must stay in the framework list so the page appears in its own hide list instead of being an invisible shell route.',
+  'IMP-294#src/App.tsx#1':
+    'The admin route and its lazy screen are mounted from the shell; losing either leaves a Settings launcher that opens All Species.',
   'IMP-001#src/domain/backupStatus.ts#1':
     'Backup freshness evaluator and human-readable timestamp formatters must stay intact.',
   'IMP-001#src/domain/syncAndExports.ts#1':
@@ -72,7 +92,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-008#.env.example#1':
     'Omitting `VITE_BASE_PATH` and `DISABLE_HMR` from `.env.example` prevents AI Studio from prompting for unconfigured env vars.',
   'IMP-008#.github/workflows/ci.yml#1':
-    'CI must block merges if tests, improvement invariants, TypeScript, or builds break — the coverage gate runs the whole suite once, so that is the test step.',
+    'CI must block merges if tests, improvement invariants, TypeScript, or builds break.',
   'IMP-008#package.json#1':
     'Standard npm scripts power local & CI verification.',
   'IMP-008#.github/workflows/deploy-pages.yml#1':
@@ -904,11 +924,11 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-073#.github/workflows/build-android-apk.yml#1':
     'Android APK workflow must enforce layer boundary and engine extraction gates.',
   'IMP-074#src/components/SettingsAndSyncScreen.tsx#1':
-    'SettingsAndSyncScreen must include title header, quick jump links for prompts, about, developer, and help.',
+    'SettingsAndSyncScreen must include the title header, quick links for about, developer and help, and the About prompts link gated on that owned module.',
   'IMP-074#src/components/AboutModal.tsx#1':
     'AboutModal must present app details, offline architecture, and AGPL-3.0 license.',
   'IMP-074#src/App.tsx#1':
-    'App.tsx must wire onOpenPromptsDirectory and track return routing for PromptsDirectoryScreen.',
+    'App.tsx must wire the Admin entry point and still track return routing for PromptsDirectoryScreen, which now opens from Admin.',
   'IMP-075#package.json#1':
     'Unused autoprefixer must not be re-introduced under Tailwind CSS v4 (@tailwindcss/vite).',
   'IMP-075#tsconfig.json#1':
@@ -1083,14 +1103,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The conflict resolver is cold code; the platform import keeps importing it lazily from the slice it lives in.',
   'IMP-126#src/hooks/workspaceStore/useBackupFileTransfers.ts#1':
     'A SQLite or platform import replaces the dataset wholesale, so the selector cache must be flushed on this path before the new snapshot renders.',
-  'IMP-294#package.json#1':
-    'One test execution per sweep: the coverage gate already runs every test file, so the `verify` chain must not call the bare `test` script again.',
-  'IMP-294#.github/workflows/ci.yml#1':
-    'CI still has to run the suite and block a merge on a failing test; the coverage step does both in one execution.',
-  'IMP-294#AGENTS.md#1':
-    'The documented shortcut has to describe what the sweep actually runs, or the next reader reintroduces the second run.',
-  'IMP-294#scripts/chunk-budget.json#1':
-    'Every registry entry grows the data chunk, so the ceiling is re-measured here whenever an entry lands.',
 };
 
 

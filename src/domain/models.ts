@@ -2782,6 +2782,28 @@ export function formatReadableDate(dateIso: string): string {
 }
 
 /**
+ * Formats a stored ISO value for display without moving a calendar date across midnight.
+ *
+ * A strict `YYYY-MM-DD` is a calendar date, not an instant: it is rendered with `timeZone: 'UTC'`,
+ * so `2026-02-03` reads as Feb 3 in every timezone instead of sliding to Feb 2 west of UTC. A
+ * fuller ISO timestamp is a real instant and still renders in the device's zone. Empty or
+ * unparseable values render as `''`.
+ */
+export function formatIsoDateForDisplay(value: string | null | undefined): string {
+  const calendarMs = parseIsoUtcMs(value ?? undefined);
+  if (calendarMs !== null) {
+    return new Date(calendarMs).toLocaleDateString('en-US', { timeZone: 'UTC' });
+  }
+  const trimmed = value?.trim() ?? '';
+  if (!trimmed) return '';
+  // A date-shaped value that failed the calendar check (e.g. `2026-02-30`) must not fall through
+  // to `Date.parse`, which would roll it forward into March.
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return '';
+  const instantMs = Date.parse(trimmed);
+  return Number.isFinite(instantMs) ? new Date(instantMs).toLocaleDateString('en-US') : '';
+}
+
+/**
  * Predefined starter livestock species with authentic gestation, weaning, rebreeding,
  * sex/birth terminology, and cascading Master Task List care templates.
  */

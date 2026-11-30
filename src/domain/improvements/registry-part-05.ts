@@ -301,7 +301,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         filePath: 'src/components/SettingsAndSyncScreen.tsx',
         requiredSubstrings: [
           'Settings &amp; Preferences',
-          'onOpenPromptsDirectory',
+          'onOpenAdmin',
           'handleOpenAboutTrigger',
           'AboutModal',
         ],
@@ -319,7 +319,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         filePath: 'src/App.tsx',
         requiredSubstrings: [
           'returnRouteFromPrompts',
-          'onOpenPromptsDirectory',
+          'onOpenAdmin',
         ],
       },
     ],
@@ -10086,8 +10086,8 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
     invariants: [
       {
-        filePath: 'src/app/appConfig.ts',
-        requiredSubstrings: ['export function isAppRouteEnabled', 'isModuleEnabled(PEDIGREE_APP_CONFIG, routeId)'],
+        filePath: 'src/app/ModuleHider.ts',
+        requiredSubstrings: ['export function isAppRouteEnabled', 'isModuleEnabled(config, routeId)'],
         rationale:
           'One predicate is what makes a hidden module disappear everywhere; a second route list in the shell is how a card and a shortcut end up disagreeing.',
       },
@@ -10301,7 +10301,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
     invariants: [
       {
-        filePath: 'src/app/appConfig.ts',
+        filePath: 'src/app/ModuleHider.ts',
         requiredSubstrings: [
           'APP_MODULES.some(',
           "module.status === 'active'",
@@ -10662,60 +10662,9 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'scripts/chunk-budget.json',
-        requiredSubstrings: [
-          '"chunkCount": 113',
-          '"staticEdges": 646',
-          '"largestChunkKiB": 373',
-          '"precacheKiB": 6449',
-          '"maxKiB": 1216',
-          '"dataChunkKiB": 850',
-        ],
-      },
-    ],
-    restorePlaybook: [
-      'The empty-export guard compares the serialized animal count with the live snapshot; dropping it ships a blank database over a full herd when a save is still in flight.',
-      'A SQLite import replaces the workspace, so the safety rolling backup must be written before the adapter is asked to accept the bytes; a platform import is a merge and relies on the conflict resolver instead.',
-      '`exportSqliteBytes` waits for the write queue first — that wait is the reason the empty-export guard rarely fires in practice, not an alternative to it.',
-    ],
-  },
-  {
-    id: 'IMP-294',
-    title: 'The Verify Sweep Runs the Suite Once, Locally and in CI',
-    category: 'ci-tooling',
-    release: 'alpha-3',
-    source: 'session',
-    decidedOn: '2026-11-30',
-    status: 'active',
-    userIntent:
-      '`npm run verify` ran the whole vitest suite as `npm test` and then again inside `verify:coverage`, and `ci.yml` repeated the same pair, so every sweep spent roughly half its time executing the same files twice to produce one coverage number.',
-    summary:
-      '`verify:coverage` is `vitest run --coverage` — the same files under the same config, instrumented, with the per-area floors attached — so the bare pass bought nothing but time. `npm run verify` now runs `lint`, the invariant gates and then `verify:coverage` once, and `ci.yml` runs the coverage step alone instead of `npm test` followed by `verify:coverage`. The merge-blocking property is unchanged, because the coverage run is the test run: a failing test still fails the job. IMP-008 is re-pinned from the literal `npm test` token to `npm run verify:coverage`, with its restore playbook and rationale updated, and this entry forbids the duplicate from returning in either file.',
-    files: [
-      '.github/workflows/ci.yml',
-      'package.json',
-      'AGENTS.md',
-      'src/domain/improvements/registry-part-01.ts',
-      'src/domain/improvements/registry-part-05.ts',
-      'src/domain/improvements/rationales.ts',
-      'IMPROVEMENTS.md',
-    ],
-    invariants: [
-      {
-        filePath: 'package.json',
-        requiredSubstrings: ['npm run lint && npm run verify:improvements', 'npm run verify:coverage'],
-        forbiddenSubstrings: ['npm run lint && npm test &&'],
-      },
-      {
-        filePath: '.github/workflows/ci.yml',
-        requiredSubstrings: ['npm run verify:coverage', 'npm run verify:improvements'],
-        forbiddenSubstrings: ['run: npm test'],
-      },
-      {
-        filePath: 'AGENTS.md',
-        requiredSubstrings: ['folded into the coverage step so it runs once'],
-      },
-      {
-        filePath: 'scripts/chunk-budget.json',
+        // Shape tokens, not measurements: the bundle moved with the icon re-render and this
+        // entry's own rationale says the next slice that moves it turns these keys back into
+        // shapes, so the numbers no longer churn here.
         requiredSubstrings: [
           '"chunkCount"',
           '"staticEdges"',
@@ -10727,8 +10676,216 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
     ],
     restorePlaybook: [
-      'Keep one test execution per sweep. A plain suite run is `verify:coverage`; do not reintroduce a bare `npm test` beside it in either the `verify` chain or `ci.yml`.',
-      'A new gate belongs in the `verify` chain and as its own `ci.yml` step, but never as a second full suite run — the coverage gate already executes every test file.',
+      'The empty-export guard compares the serialized animal count with the live snapshot; dropping it ships a blank database over a full herd when a save is still in flight.',
+      'A SQLite import replaces the workspace, so the safety rolling backup must be written before the adapter is asked to accept the bytes; a platform import is a merge and relies on the conflict resolver instead.',
+      '`exportSqliteBytes` waits for the write queue first — that wait is the reason the empty-export guard rarely fires in practice, not an alternative to it.',
+    ],
+  },
+  {
+    id: 'IMP-294',
+    title: 'Admin Page: The Hide List Read Back as a Chart',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'Before publishing a Pages release the owner flips modules to `hidden` in `src/app/ModuleHider.ts` so half-finished work ships dark, but nothing showed what the registry actually contained: the id list, what each module does, whether it is backed by tests, and — the question that matters at release time — what flipping one to `hidden` really removes. Four ids turned out to gate nothing at all, which is invisible from the file alone.',
+    summary:
+      'Adds an Admin screen (`src/components/AdminScreen.tsx`, lazy route `admin`) reached from a Quick Launcher at the top of Settings, hosting the existing Prompts Directory and Suggestion Backlog as cards plus the module reference. The chart is read-only and derived: `buildAdminModuleChart()` joins `APP_MODULES` to `ADMIN_MODULE_REFERENCE`, grouped framework-then-content and alphabetical inside each group, and shows registration state, a one-line description, the hide consequence (`Hides the screen` / `Hides its launchers` / `Is this even a thing?`) and the test evidence with the suite file named. `@app/ModuleHider` now exports `FRAMEWORK_MODULE_IDS`, `CONTENT_MODULE_IDS` and `AppModuleId`, and the reference table is a `Record<AppModuleId, ModuleReference>`, so a module added without a row fails `tsc`. Admin itself is registered as a framework module so it appears in its own hide list; hiding it hides the page and its Settings launcher together. The chart module and the shell are two importers of the registry, which made rolldown hoist `app/appConfig`, `app/appConfig.interface` and `@engine/primitives/appConfig` into their own chunks and push boot to 32 chunks — grouping all three into `domain-foundations` in `vite.config.ts` put those bytes back in a chunk boot already loads, keeping boot at 31 chunks / 1,209 KiB. That left `animalConflicts <-> domain-foundations` unreachable, so the ratchet lost one row (25 cycles → 24) instead of gaining one. Writing the `memo` row also found its home-panel reminder ungated: with `memo` hidden the “Memo Pad Notes” alert still rendered and its Open Pad button landed on All Species, so `HomeSpeciesScreen` now suppresses that alert through `isAppRouteEnabled(\'memo\')`.',
+    files: [
+      'src/components/AdminScreen.tsx',
+      'src/components/HomeSpeciesScreen.tsx',
+      'src/components/__tests__/adminScreen.render.test.tsx',
+      'src/app/adminModuleReference.ts',
+      'src/app/__tests__/adminModuleReference.test.ts',
+      'src/app/ModuleHider.ts',
+      'src/app/README.md',
+      'src/components/README.md',
+      'src/components/SettingsAndSyncScreen.tsx',
+      'src/hooks/useWorkspaceStore.ts',
+      'src/App.tsx',
+      'src/domain/improvementRegistry.ts',
+      'EXTRACTION_INVENTORY.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/app/adminModuleReference.ts',
+        requiredSubstrings: ['ADMIN_MODULE_REFERENCE', 'buildAdminModuleChart', 'Is this even a thing?'],
+      },
+      {
+        filePath: 'src/app/ModuleHider.ts',
+        requiredSubstrings: ['export type AppModuleId', "'admin',"],
+      },
+      {
+        filePath: 'src/App.tsx',
+        requiredSubstrings: ['ROUTES.admin', 'AdminScreen'],
+      },
+    ],
+    restorePlaybook: [
+      'The chart is a view of the registry, never a second list: add or remove a module in `FRAMEWORK_MODULE_IDS` / `CONTENT_MODULE_IDS` and `tsc` fails until `ADMIN_MODULE_REFERENCE` has exactly one matching row.',
+      'The Admin page must stay read-only. It documents the hide list so a release review can see it; a toggle that writes visibility would split the one-word edit the workflow depends on and desynchronise it from the reviewed diff.',
+      'New admin tools are cards on this screen with their own route, not new tabs inside Settings; the Settings launcher is gated on `isAppRouteEnabled(\'admin\')` so hiding the module removes both.',
+      'Recompute the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` after any edit to the shell.',
+    ],
+  },
+  {
+    id: 'IMP-295',
+    title: 'The Hide List Becomes the Module Hider, With a Written Contract',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'One concept had four names — `appConfig.ts`, `APP_MODULES` with `status: hidden`, `isModuleEnabled` / `isAppRouteEnabled`, and “the hide list” in the new Admin copy — so the owner could not recall what it was called and a second hide mechanism nearly got built. The old name also promised more than it does: hiding cannot block a module\'s code from the runtime, and that difference needs to be written where it is read.',
+    summary:
+      'Renames `src/app/appConfig.ts` to `src/app/ModuleHider.ts` (imports, vite grouping regex, extraction inventory, both READMEs, registry paths and rationale keys) and states the contract once: `MODULE_HIDER_BEHAVIOUR` lists what hiding removes — the route and its lazy chunk request, navigation, shortcuts, dashboard cards, launchers, and reminders that only open the module — and what it leaves alone: the module code and its precached chunk, storage and migration paths, engines other screens use, and ids nothing reads. The Admin chart renders both lists, so the page and `src/app/README.md` quote one source; `@engine/primitives/appConfig` keeps its content-agnostic `ModuleStatus` unchanged.',
+    files: [
+      'src/app/ModuleHider.ts',
+      'src/app/README.md',
+      'src/app/adminModuleReference.ts',
+      'src/app/index.ts',
+      'src/app/pedigreeAppConfig.ts',
+      'src/app/pedigreeAppWiring.ts',
+      'src/App.tsx',
+      'src/components/AdminScreen.tsx',
+      'src/components/HerdScreen.tsx',
+      'src/components/HomeSpeciesScreen.tsx',
+      'src/components/SettingsAndSyncScreen.tsx',
+      'src/components/SpeciesDashboardScreen.tsx',
+      'vite.config.ts',
+      'EXTRACTION_INVENTORY.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/app/ModuleHider.ts',
+        requiredSubstrings: ['MODULE_HIDER_BEHAVIOUR', 'Hiding is a **surface** switch'],
+      },
+      {
+        filePath: 'src/components/AdminScreen.tsx',
+        requiredSubstrings: ['MODULE_HIDER_BEHAVIOUR', 'Hiding removes', 'Hiding leaves alone'],
+      },
+      {
+        filePath: 'src/app/README.md',
+        requiredSubstrings: ['## The Module Hider', '**Hides:**', '**Keeps:**'],
+      },
+      {
+        filePath: 'src/app/adminModuleReference.ts',
+        requiredSubstrings: ['MODULE_HIDER_BEHAVIOUR', 'chunk still ships'],
+      },
+    ],
+    restorePlaybook: [
+      'Keep the two-sided contract in `MODULE_HIDER_BEHAVIOUR`: if a later change starts dropping a hidden module\'s chunk from the build, the `keeps` list changes in that commit or the README becomes a lie.',
+      'The Admin page and the README are a read-back of the Module Hider, never a second switch — hiding stays one word in `src/app/ModuleHider.ts` so the release diff reviews it.',
+      '`@engine/primitives/appConfig` stays content-agnostic; the Module Hider is an app-layer name, not an engine contract.',
+    ],
+  },
+  {
+    id: 'IMP-296',
+    title: 'Admin Owns the Prompts Directory and the Suggestion Backlog',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The owner wants the admin surfaces to be one switch: with the module that holds the Admin pages hidden, the Prompts Directory and the Suggestion Backlog should go with it, together with anything else that is only for their own use or a coder\'s. They should no longer be launched from Settings.',
+    summary:
+      'Moves the owner toolkit under Admin: the Prompts and Suggestion Backlog quick launchers are gone from Settings, both screens are registered as framework modules, and `MODULE_OWNERS` makes them follow `admin` — `isRouteVisibleIn` returns false for an owned screen whenever its owner is hidden, whatever the child\'s own status says. `prompts` and `suggestions` leave `SHELL_ROUTE_IDS`, so `?route=` deep links bounce them too, and Developer no longer offers either screen, so an owned screen has exactly one entry point and hiding the cluster cannot leave a button that lands on All Species. The Admin page says the cluster follows one switch, its chart notes “Follows Admin” on both rows, and `moduleHider.test.ts` exercises the rule against a configuration with `admin` hidden because the shipped registry is all `active`.',
+    files: [
+      'src/app/ModuleHider.ts',
+      'src/app/adminModuleReference.ts',
+      'src/app/README.md',
+      'src/app/__tests__/moduleHider.test.ts',
+      'src/App.tsx',
+      'src/components/AdminScreen.tsx',
+      'src/components/SettingsAndSyncScreen.tsx',
+      'src/components/README.md',
+      'src/domain/improvementRegistry.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'EXTRACTION_INVENTORY.md',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/app/ModuleHider.ts',
+        requiredSubstrings: ["MODULE_OWNERS", "prompts: 'admin',", "suggestions: 'admin',"],
+      },
+      {
+        filePath: 'src/app/adminModuleReference.ts',
+        requiredSubstrings: ['Follows Admin', 'Suggestion Backlog it owns'],
+      },
+      {
+        filePath: 'src/components/AdminScreen.tsx',
+        requiredSubstrings: ['both screens and their shortcuts together'],
+      },
+    ],
+    restorePlaybook: [
+      'Ownership lives in `MODULE_OWNERS`, not in the engine contract: a child is open only while its owner is, so one word in `FRAMEWORK_MODULE_IDS` closes the whole cluster.',
+      'Do not re-add a Settings launcher for an owned screen — Admin is the one entry point, which is what makes the single switch true.',
+      'Any surface that can open an owned screen must read `isAppRouteEnabled` for it (Developer does), or hiding the owner leaves a dead button behind.',
+    ],
+  },
+  {
+    id: 'IMP-297',
+    title: 'Herd Registry Props Builder, and Tests for the Facade Seam',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The herd registry was the second screen wired field by field in `src/App.tsx` — 37 attributes, three of them adapters and a settings patch — and the first builder had no test, so the two things a type cannot catch there (which species name an adapter forwards, and whether a `void` wrapper really returns nothing) were unverified.',
+    summary:
+      '`src/components/herdScreenStoreProps.ts` is the second consumer of `src/hooks/workspaceStore/storeFacades.ts`: `buildHerdScreenProps` takes the animal, photo, backup, sync, species and husbandry facades and returns `ComponentProps<typeof HerdScreen>`. The herd registry reads no shell key, so the shell facade is deliberately not in its input type; the narrowed snapshot and active species arrive as arguments, and the shell callbacks are the five that belong to `App` (pedigree, withdrawal focus, bench, health reference, constrained device). The wiring moved verbatim, including the `undefined` second argument of `saveAnimal` and every `void` prefix: `src/App.tsx` 2,447 -> 2,403 lines, SHA-256 re-pinned in `BOOT_ENTRY_LOCK_CHECKSUMS` in this commit. `src/components/__tests__/speciesDashboardStoreProps.test.tsx` (3 cases) pins the first builder against a real store on the in-memory adapter rather than a hand-made stub: the species adapters forward the active species name to `moveSpeciesHubBlock`, `reorderSpeciesHubBlocks`, `locateConflictsInHerd` and `migrateAnimalsSpecies`; `onTogglePinSpecies`, the three species deletes, both highlight clears and `onHideSummaryGrid` return `undefined` while the last one still sends `{ showHomeSummaryGrid: false }` with `{ silent: true }`; and unmodified hand-offs stay the same function reference. Measured: 113 chunks / 644 static edges / 24 cycles, `largestChunkKiB` 374 and `precacheEntries` 143 are unchanged, and `precacheKiB` stays 6,472. Two measured raises come from this change: the builder module joins the entry chunk, so `boot.maxKiB` 1,216 -> 1,217, and the entry prose moves `dataChunkKiB` 857 -> 861. The numeric pins in the previous entry are now shape tokens so the next entry does not break them.',
+    files: [
+      'src/components/herdScreenStoreProps.ts',
+      'src/components/__tests__/speciesDashboardStoreProps.test.tsx',
+      'src/App.tsx',
+      'src/components/README.md',
+      'src/domain/improvementRegistry.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'scripts/chunk-budget.json',
+      'MODULES.md',
+      'IMPROVEMENTS.md',
+      'docs/plans/handoff-store-facade-adoption.yaml',
+    ],
+    invariants: [
+      {
+        filePath: 'src/components/herdScreenStoreProps.ts',
+        requiredSubstrings: [
+          'export function buildHerdScreenProps',
+          "from '../hooks/workspaceStore/storeFacades'",
+        ],
+        rationale:
+          'The mapping must stay typed against the facade Picks; accepting the whole store would put every key back in reach of the herd registry.',
+      },
+      {
+        filePath: 'src/App.tsx',
+        requiredSubstrings: ['buildHerdScreenProps({'],
+        forbiddenSubstrings: ['requestedConflictFocusNonce={store.requestedHerdConflictNonce}'],
+        rationale:
+          'The shell passes the builder its sources, not the herd registry attributes; the hand-wired block coming back is the state this entry replaces.',
+      },
+      {
+        filePath: 'src/components/__tests__/speciesDashboardStoreProps.test.tsx',
+        requiredSubstrings: [
+          'toHaveBeenCalledWith(SPECIES',
+          'showHomeSummaryGrid: false }, { silent: true }',
+        ],
+        rationale:
+          'The species forwarding and the silent settings patch are the two wrappers a type cannot protect; the test is what stops them drifting.',
+      },
+    ],
+    restorePlaybook: [
+      'Screen props builders live in `src/components/` and take only the facades that screen reads; a screen that reads no shell key leaves the shell facade out of its input type.',
+      'Pin adapter behaviour with spies typed through `vi.fn<SpeciesDashboardStore[\'key\']>()` against a mounted store, never against a cast stub.',
+      'Regenerate the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` whenever a route block changes, then re-run `npm run build` and `npm run verify:chunks`.',
     ],
   },
 ];

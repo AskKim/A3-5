@@ -281,7 +281,7 @@ export function findImprovementIdViolations(
  */
 export const BOOT_ENTRY_LOCK_CHECKSUMS: Readonly<Record<string, string>> = {
   'src/main.tsx': 'b77239b90e2ab0ca96469ccd8692531d17fddc73267cc9aab3a3638a49a663dc',
-  'src/App.tsx': '58a48f3a3e42a59d4221d49bfeb78adc966d9e16f6b1717023fe81d1a54a0e04',
+  'src/App.tsx': 'b84da8085b9c20fa65c677f93d1f2696f24a424c3f7a2d5efb205e43a5f49234',
   'index.html': 'c629850b39dcfa1cd5056bacdf97330a9fb1487afe2463b39e24ae4774f9b3db',
 };
 

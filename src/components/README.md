@@ -12,6 +12,7 @@ this stack.
 | `HomeSpeciesScreen.tsx` | The landing screen: name the barn on first use, then pick a species. |
 | `SpeciesDashboardScreen.tsx` | The at-a-glance hub for one species: pregnancies, today's chores, what needs attention. |
 | `speciesDashboardStoreProps.ts` | Builds the dashboard's props from the workspace-store facades, so the shell stops wiring 46 attributes by hand. |
+| `herdScreenStoreProps.ts` | The same seam for the herd registry: animal, photo, backup, sync, species and husbandry facades in, `HerdScreen` props out. |
 | `CrashErrorBoundary.tsx` | The recovery screen (and support file) shown instead of a blank page after a crash. |
 | `AsyncErrorToastHost.tsx` | The non-blocking notice when a background job fails or pauses. |
 | `PWAInstallButton.tsx` | The install offer and the offline banner. |
@@ -93,6 +94,7 @@ this stack.
 | `DevelopmentErrorBoundary.tsx` | Fault containment for those developer screens. |
 | `DiagnosticsAndSupportPanel.tsx` | Crash and memory collection into one support file. |
 | `PromptsDirectoryScreen.tsx` | The prompt inventory and what each prompt is for. |
+| `AdminScreen.tsx` | The owner's toolkit: it owns the prompts directory and the suggestion backlog (both leave Settings), plus a read-only chart of every registered module — framework then content — with what hiding it really does. Hiding `admin` takes the page and both screens with it. |
 
 ## Rules
 

@@ -1,0 +1,56 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * The Module Hider's ownership rule: the owner's toolkit is one cluster (IMP-296). These tests
+ * read a hand-built configuration instead of the live one so a hidden `admin` can be exercised —
+ * the shipped registry is all `active`, which would otherwise make the rule untestable.
+ */
+
+import { describe, expect, it } from 'vitest';
+import type { AppModuleRegistration } from '@engine/primitives/appConfig';
+import { MODULE_OWNERS, isRouteVisibleIn, PEDIGREE_APP_CONFIG } from '../ModuleHider';
+import type { IPedigreeAppConfiguration } from '../appConfig.interface';
+
+function configWithHidden(...hiddenIds: readonly string[]): IPedigreeAppConfiguration {
+  const modules: AppModuleRegistration[] = PEDIGREE_APP_CONFIG.modules.map((module) =>
+    hiddenIds.includes(module.id) ? Object.freeze({ ...module, status: 'hidden' as const }) : module
+  );
+  return { ...PEDIGREE_APP_CONFIG, modules };
+}
+
+describe('Module Hider ownership', () => {
+  it('ships the owner toolkit open: admin, prompts and suggestions all reachable', () => {
+    expect(MODULE_OWNERS).toEqual({ prompts: 'admin', suggestions: 'admin' });
+    expect(isRouteVisibleIn(PEDIGREE_APP_CONFIG, 'admin')).toBe(true);
+    expect(isRouteVisibleIn(PEDIGREE_APP_CONFIG, 'prompts')).toBe(true);
+    expect(isRouteVisibleIn(PEDIGREE_APP_CONFIG, 'suggestions')).toBe(true);
+  });
+
+  it('takes prompts and suggestions with admin, even while their own status stays active', () => {
+    const config = configWithHidden('admin');
+
+    expect(isRouteVisibleIn(config, 'admin')).toBe(false);
+    expect(isRouteVisibleIn(config, 'prompts')).toBe(false);
+    expect(isRouteVisibleIn(config, 'suggestions')).toBe(false);
+  });
+
+  it('still hides a child on its own, and never hides a sibling of the owner', () => {
+    const promptsHidden = configWithHidden('prompts');
+    expect(isRouteVisibleIn(promptsHidden, 'prompts')).toBe(false);
+    expect(isRouteVisibleIn(promptsHidden, 'suggestions')).toBe(true);
+    expect(isRouteVisibleIn(promptsHidden, 'admin')).toBe(true);
+
+    const herdHidden = configWithHidden('herd');
+    expect(isRouteVisibleIn(herdHidden, 'herd')).toBe(false);
+    expect(isRouteVisibleIn(herdHidden, 'prompts')).toBe(true);
+  });
+
+  it('keeps the shell screens open regardless of any module', () => {
+    const config = configWithHidden('admin', 'prompts', 'suggestions');
+    for (const routeId of ['home', 'settings', 'development']) {
+      expect(isRouteVisibleIn(config, routeId)).toBe(true);
+    }
+    expect(isRouteVisibleIn(config, 'bench')).toBe(true);
+  });
+});
