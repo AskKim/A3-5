@@ -344,7 +344,7 @@ export class CrashErrorBoundary extends React.Component<
 
             <div className="flex flex-col sm:flex-row sm:items-center gap-2 text-xs">
               <label htmlFor="crash-recipient-email" className="text-[var(--workspace-muted,#63584a)] shrink-0">
-                Recipient Email:
+                Recipient Email (optional):
               </label>
               <input
                 id="crash-recipient-email"
@@ -357,7 +357,7 @@ export class CrashErrorBoundary extends React.Component<
                 onChange={(e) => {
                   this.setState({ recipientEmail: e.target.value });
                 }}
-                placeholder="Type recipient email address"
+                placeholder="Leave blank to add it in your mail app"
                 className="flex-1 min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas,#f2e9da)] border border-[var(--workspace-border,#cfc0a8)] font-mono text-xs"
               />
             </div>

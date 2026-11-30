@@ -265,7 +265,7 @@ export function extractVirtualEntries(
     cumulativeEntries++;
     if (cumulativeEntries > MAX_ZIP_ENTRY_COUNT) {
       throw new Error(
-        `Import archives contain more than ${MAX_ZIP_ENTRY_COUNT.toLocaleString()} files and were rejected to protect memory.`
+        `Import archives contain more than ${MAX_ZIP_ENTRY_COUNT.toLocaleString('en-US')} files and were rejected to protect memory.`
       );
     }
 
@@ -441,7 +441,7 @@ export function parseDelimitedTable(rawText: string): ParsedDelimitedTable {
   const pushRowObject = (hdrs: string[], values: string[]) => {
     if (rows.length >= MAX_CSV_ROWS) {
       throw new Error(
-        `Spreadsheet table exceeds the ${MAX_CSV_ROWS.toLocaleString()}-row safety limit.`
+        `Spreadsheet table exceeds the ${MAX_CSV_ROWS.toLocaleString('en-US')}-row safety limit.`
       );
     }
     const obj: Record<string, string> = Object.create(null);

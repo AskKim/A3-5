@@ -74,6 +74,8 @@ interface SchedulerGanttProps {
   syncConflicts: SyncConflictEntry[];
   backupSyncStatus?: BackupSyncStatus | null;
   masterBackupJson?: string;
+  /** `p2p-sync` is a module: when it is hidden the LAN drawer and its trigger are not rendered. */
+  p2pSyncEnabled?: boolean;
   onToggleTask: (task: WorkspaceTask) => Promise<boolean | void> | void;
   onRescheduleTask: (
     task: WorkspaceTask,
@@ -110,6 +112,7 @@ export function SchedulerGantt({
   syncConflicts,
   backupSyncStatus,
   masterBackupJson,
+  p2pSyncEnabled = true,
   onToggleTask,
   onRescheduleTask,
   onApplySmartEscalations,
@@ -634,6 +637,7 @@ export function SchedulerGantt({
           </label>
         </div>
 
+        {p2pSyncEnabled && (
         <button
           type="button"
           aria-expanded={showP2pDrawer}
@@ -654,10 +658,11 @@ export function SchedulerGantt({
             </span>
           )}
         </button>
+        )}
       </div>
 
       {/* Collapsible P2P / LAN Outbox Reconciliation Drawer */}
-      {showP2pDrawer && (
+      {p2pSyncEnabled && showP2pDrawer && (
         <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-4 text-xs">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>

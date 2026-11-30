@@ -165,7 +165,7 @@ const IdeaCaptureComposer = memo(function IdeaCaptureComposer({
           </h2>
           <p id={helpId} className="text-xs text-[var(--workspace-muted)]">
             Entries are sanitized (HTML stripped/escaped, whitespace normalized, max{' '}
-            {MAX_CAPTURED_IDEA_LENGTH.toLocaleString()} characters) and saved offline to your
+            {MAX_CAPTURED_IDEA_LENGTH.toLocaleString('en-US')} characters) and saved offline to your
             ongoing pending ideas list.
           </p>
         </div>
@@ -216,7 +216,7 @@ const IdeaCaptureComposer = memo(function IdeaCaptureComposer({
               isOverLimit ? 'text-[var(--workspace-terracotta)] font-semibold' : 'text-[var(--workspace-muted)]'
             }`}
           >
-            {draftText.length.toLocaleString()} / {MAX_CAPTURED_IDEA_LENGTH.toLocaleString()} chars
+            {draftText.length.toLocaleString('en-US')} / {MAX_CAPTURED_IDEA_LENGTH.toLocaleString('en-US')} chars
             {isOverLimit ? ' (will be trimmed cleanly on save)' : ''}
           </span>
 
@@ -764,7 +764,7 @@ export function SuggestionsBacklogScreen({ onBackToDevelopment }: SuggestionsBac
               >
                 <div className="space-y-1 min-w-0 flex-1">
                   <div className="font-mono text-[11px] text-[var(--workspace-muted)] tabular-nums">
-                    Captured {new Date(idea.createdAtIso).toLocaleString()}
+                    Captured {new Date(idea.createdAtIso).toLocaleString('en-US')}
                   </div>
                   <p className="text-xs sm:text-sm text-[var(--workspace-ink)] leading-relaxed break-words">
                     {formatSanitizedIdeaForDisplay(idea.text)}

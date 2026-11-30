@@ -2459,6 +2459,7 @@ export function SpeciesDashboardScreen({
                           speciesProfile={speciesProfile}
                           animals={animals}
                           tasks={tasks}
+                          p2pSyncEnabled={isAppRouteEnabled('p2p-sync')}
                           breedings={breedings}
                           settings={settings}
                           deviceId={deviceId}
