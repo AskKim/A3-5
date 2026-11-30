@@ -48,6 +48,12 @@ export interface ImprovementEntry {
   summary: string;
   userIntent: string;
   files: string[];
+  /**
+   * The `token` of the `improvements/claims/IMP-NNN.json` claim this id was allocated against.
+   * `npm run verify:entries` requires it for ids from `CLAIMED_ID_FLOOR` on, so an entry cannot be
+   * written against a number the author never reserved.
+   */
+  claimToken?: string;
   invariants: ImprovementInvariant[];
   restorePlaybook: string[];
   /**

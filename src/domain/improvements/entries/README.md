@@ -8,12 +8,14 @@ npm run regen:entries   # rewrite index.ts and this README from the modules here
 npm run verify:entries  # fail on drift, a duplicate id or an id a frozen part holds
 ```
 
-Reserve the number first with `npm run improvements:id -- claim`, which writes a claim under
-`../claims/`; push that claim to `main`, then add `imp-<NNN>.ts` exporting
-`IMP_<NNN>: ImprovementEntry` and run `npm run regen:entries`. A duplicate id is refused by
-`npm run verify:entries` and fixed by `npx tsx scripts/registry-entries.ts --fix-ids`, which
-renumbers the module and renames it — the rebase step that used to be manual — while never
-taking a number a live claim holds.
+Reserve the number first with `npm run improvements:id -- claim`, which writes a claim (with a
+token) under `../claims/`; push that claim to `main`, then add `imp-<NNN>.ts` exporting
+`IMP_<NNN>: ImprovementEntry` **with that token as `claimToken`**, and run
+`npm run regen:entries`. From id 322 on, `verify:entries` refuses an entry with no claim or with
+a token that is not the claim’s — so an id someone else reserved cannot be taken by writing
+the file anyway. A duplicate id is still refused and fixed by
+`npx tsx scripts/registry-entries.ts --fix-ids`, which renumbers and renames the module; that
+renumbered entry needs a fresh claim, and `--fix-ids` never takes a number a live claim holds.
 
 | File | Entry |
 | --- | --- |
@@ -30,3 +32,4 @@ taking a number a live claim holds.
 | `imp-320.ts` | `IMP-320` |
 | `imp-321.ts` | `IMP-321` |
 | `imp-322.ts` | `IMP-322` |
+| `imp-323.ts` | `IMP-323` |
