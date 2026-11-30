@@ -277,6 +277,27 @@ describe('boot-time routing', () => {
 
     await waitFor(() => expect(view.result.current.route).toBe('herd'));
   });
+
+  it('says the scanned animal is missing when the linked species is unknown too', async () => {
+    const { view } = mountStore({ search: 'species=Unicorn&animalId=ghost-1' });
+    await booted(view);
+
+    expect(view.result.current.route).toBe('home');
+    expect(view.result.current.activeSpeciesName).toBe(
+      view.result.current.snapshot!.settings.defaultSpecies
+    );
+    expect(view.result.current.statusMessage).toMatch(/Scanned animal profile was not found/);
+  });
+
+  it('opens a pinned landing species on its dashboard instead of the home page', async () => {
+    const seed = seedSnapshot();
+    seed.settings = { ...seed.settings, pinnedLandingSpecies: 'Sheep' };
+    const { view } = mountStore({ adapter: createMemoryStorageAdapter(seed) });
+    await booted(view);
+
+    expect(view.result.current.route).toBe('dashboard');
+    expect(view.result.current.activeSpeciesName).toBe('Sheep');
+  });
 });
 
 describe('cross-tab and recovery signals at boot', () => {
