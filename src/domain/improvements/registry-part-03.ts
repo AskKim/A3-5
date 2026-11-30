@@ -135,7 +135,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/hooks/useWorkspaceStore.ts',
+        filePath: 'src/hooks/workspaceStore/useStartupHydration.ts',
         requiredSubstrings: ['parseAppDeepLinkParams', 'highlightedCageId', 'setHighlightedCageId'],
       },
       {

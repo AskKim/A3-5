@@ -2275,7 +2275,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'The resolved check is the safety property: expiring an open conflict destroys an undecided choice.',
       },
       {
-        filePath: 'src/hooks/useWorkspaceStore.ts',
+        filePath: 'src/hooks/workspaceStore/useStartupHydration.ts',
         requiredSubstrings: ['planSyncConflictRetention', 'deleteSyncConflictsFromIdb'],
         rationale:
           'A planner nobody calls leaves the log growing forever — the state this entry replaces.',
@@ -5058,7 +5058,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'One allowlist, one guard: a second list in the shell or in the manifest is how the two drift apart and a shortcut starts opening a screen that no longer exists.',
       },
       {
-        filePath: 'src/hooks/useWorkspaceStore.ts',
+        filePath: 'src/hooks/workspaceStore/useStartupHydration.ts',
         requiredSubstrings: ['resolveDeepLinkableRouteName'],
         rationale:
           'If the boot branch stops consulting the guard, ?route= silently falls back to the pinned landing screen again — the exact bug this entry fixes.',
@@ -10990,6 +10990,69 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     restorePlaybook: [
       'Keep one test execution per sweep. A plain suite run is `verify:coverage`; do not reintroduce a bare `npm test` beside it in either the verify chain or `ci.yml`.',
       'A new gate belongs in the verify chain and as its own `ci.yml` step, but never as a second full suite run — the coverage gate already executes every test file.',
+    ],
+  },
+  {
+    id: 'IMP-305',
+    title: 'Startup Hydration Is Its Own Slice',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The largest effect left in the store was the boot sequence: initialize the adapter, decide the first screen from a scanned link or the pinned species, then run the slow probes a tick later, with a rolling-backup fallback when the database refuses to open. None of it could be tested without rendering the whole 200-key hook.',
+    summary:
+      '`useStartupHydration.ts` owns startup. `resolveStartupLanding` is the pure first-screen decision (scanned animal, cage or chore first, then the species hint, then the route hint, then the pinned landing species); `loadStartupWorkspace` is the load with its rolling-backup and sample-snapshot recovery; `runDeferredStartupProbes` is everything that must not block first paint (vault refresh, persistent-storage probe, conflict retention, outbox revision warming and health auto-repair through the write queue, re-reading the snapshot first). The hook is one effect that applies the loaded result and schedules the probes on the next tick. `useWorkspaceStore.ts` 2,312 to 2,050 lines with no change to the 200-key contract.',
+    files: [
+      'src/hooks/useWorkspaceStore.ts',
+      'src/hooks/workspaceStore/useStartupHydration.ts',
+      'src/hooks/__tests__/startupHydration.test.ts',
+      'src/hooks/workspaceStore/README.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'src/domain/improvements/rationales.ts',
+      'scripts/chunk-budget.json',
+      'MODULES.md',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/hooks/useWorkspaceStore.ts',
+        requiredSubstrings: [
+          'useStartupHydration({',
+          'Startup: snapshot load, hydration and wiped-recovery detection',
+        ],
+        forbiddenSubstrings: ['const initial = await adapter.initialize('],
+      },
+      {
+        filePath: 'src/hooks/workspaceStore/useStartupHydration.ts',
+        requiredSubstrings: [
+          'resolveStartupLanding',
+          'loadStartupWorkspace',
+          'runDeferredStartupProbes',
+          'listRollingSnapshotBackups',
+        ],
+      },
+      {
+        filePath: 'src/hooks/__tests__/startupHydration.test.ts',
+        requiredSubstrings: ['says a linked animal was not found', 'recovers a failed initialise'],
+      },
+      {
+        filePath: 'scripts/chunk-budget.json',
+        requiredSubstrings: [
+          '"chunkCount"',
+          '"staticEdges"',
+          '"largestChunkKiB"',
+          '"precacheKiB"',
+          '"maxKiB"',
+          '"dataChunkKiB"',
+        ],
+      },
+    ],
+    restorePlaybook: [
+      'First paint waits for `adapter.initialize` only. Every other probe rides the `setTimeout 0` in the hook; moving one back before `setIsLoading(false)` is a cold-start regression.',
+      'A failed initialise is recovered, never rethrown: the newest rolling backup first, the shipped sample snapshot second, and the reason shown in the error banner.',
+      'Health auto-repair re-reads `snapshotRef` inside the queued task, so a user edit made after the scan is never overwritten by the repair.',
     ],
   },
 ];

@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (234 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (235 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (298)
+## Logged Improvements (299)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -814,7 +814,7 @@ npm run lint && npm run build
 - `src/domain/batchPrint.ts` must contain `includeQrCodes`, `supportsQrCode`, `buildAnimalProfileDeepLink` — *8-up batch cage cards must support scannable QR profile codes via includeQrCodes.*
 - `src/domain/syncAndExports.ts` must contain `ThermalCageCardOptions`, `buildAnimalProfileDeepLink`, `renderQrSvg` — *Single thermal cage cards must embed optional QR profile deep links and backup JSON must preserve extended CageLocation metadata.*
 - `src/storage/webSqliteAdapter.ts` must contain `feed_lot_name`, `maintenance_interval_days`, `last_maintenance_date_iso` — *SQLite cages table and idempotent migrations must persist housing type, feedlot inventory, and maintenance schedule columns.*
-- `src/hooks/useWorkspaceStore.ts` must contain `parseAppDeepLinkParams`, `highlightedCageId`, `setHighlightedCageId` — *Store startup deep-link handler must resolve scanned QR animalId and cageId routes cleanly.*
+- `src/hooks/workspaceStore/useStartupHydration.ts` must contain `parseAppDeepLinkParams`, `highlightedCageId`, `setHighlightedCageId` — *The scanned animal and cage ids are resolved once, at startup, from the QR deep link; the slice owns that branch now, so the token moved with it.*
 - `src/components/FacilityPenBoard.tsx` must contain `FacilityPenBoard`, `buildCageMaintenanceTaskDraft`, `onPrintCageCardsForAnimals` — *Visual Hutch-Row & Pasture Board must display grouped pens, feedlot controls, maintenance checkoffs, and QR cage card printing.*
 - `src/components/SpeciesDashboardScreen.tsx` must contain `FacilityPenBoard`, `facilityBoardModel`, `handlePrintCageCardsForAnimals`, `highlightedCageId` — *Species dashboard Cages & Pens block must mount FacilityPenBoard alongside compact list view, full-screen board modal, and QR card print preview.*
 
@@ -2516,7 +2516,7 @@ npm run lint && npm run build
 
 **Automated Invariants Checked:**
 - `src/domain/syncConflictExpiry.ts` must contain `export function planSyncConflictRetention`, `conflict.resolved === true` — *The resolved check is the safety property: expiring an open conflict destroys an undecided choice.*
-- `src/hooks/useWorkspaceStore.ts` must contain `planSyncConflictRetention`, `deleteSyncConflictsFromIdb` — *A planner nobody calls leaves the log growing forever — the state this entry replaces.*
+- `src/hooks/workspaceStore/useStartupHydration.ts` must contain `planSyncConflictRetention`, `deleteSyncConflictsFromIdb` — *A planner nobody calls leaves the log growing forever — the state this entry replaces.*
 
 **Restoration Playbook if Overwritten:**
 1. Only resolved conflicts expire; the window runs from `resolved_at`.
@@ -3419,7 +3419,7 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `src/domain/deepLinkRoutes.ts` must contain `DEEP_LINKABLE_ROUTE_NAMES`, `resolveDeepLinkableRouteName` — *One allowlist, one guard: a second list in the shell or in the manifest is how the two drift apart and a shortcut starts opening a screen that no longer exists.*
-- `src/hooks/useWorkspaceStore.ts` must contain `resolveDeepLinkableRouteName` — *If the boot branch stops consulting the guard, ?route= silently falls back to the pinned landing screen again — the exact bug this entry fixes.*
+- `src/hooks/workspaceStore/useStartupHydration.ts` must contain `resolveDeepLinkableRouteName` — *If the boot branch stops consulting the guard, ?route= silently falls back to the pinned landing screen again — the exact bug this entry fixes.*
 - `android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/MainActivity.kt` must contain `ACTION_OPEN_ROUTE`, `DEEP_LINKABLE_ROUTES` — *The shell must validate before it forwards: an unchecked route string reaches the WebView as a query the app may not understand.*
 
 **Restoration Playbook if Overwritten:**
@@ -5326,3 +5326,20 @@ Status:     active
 **Restoration Playbook if Overwritten:**
 1. Keep one test execution per sweep. A plain suite run is `verify:coverage`; do not reintroduce a bare `npm test` beside it in either the verify chain or `ci.yml`.
 2. A new gate belongs in the verify chain and as its own `ci.yml` step, but never as a second full suite run — the coverage gate already executes every test file.
+
+## 2026-11-30 — Startup Hydration Is Its Own Slice
+Why:        The largest effect left in the store was the boot sequence: initialize the adapter, decide the first screen from a scanned link or the pinned species, then run the slow probes a tick later, with a rolling-backup fallback when the database…
+Changed:    `src/hooks/useWorkspaceStore.ts`, `src/hooks/workspaceStore/useStartupHydration.ts`, `src/hooks/__tests__/startupHydration.test.ts`, `src/hooks/workspaceStore/README.md`, `src/domain/improvements/registry-part-05.ts`, `src/domain/improvements/rationales.ts`, `scripts/chunk-budget.json`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/useWorkspaceStore.ts` must contain `useStartupHydration({`, `Startup: snapshot load, hydration and wiped-recovery detection` — *The store must delegate startup and keep its section marker, or the boot effect and its recovery ladder grow back inline.*
+  - Forbidden regression: `const initial = await adapter.initialize(`
+- `src/hooks/workspaceStore/useStartupHydration.ts` must contain `resolveStartupLanding`, `loadStartupWorkspace`, `runDeferredStartupProbes`, `listRollingSnapshotBackups` — *The landing order, the recovery ladder and the deferred-probe list are the three behaviours this slice owns; each has a test beside it.*
+- `src/hooks/__tests__/startupHydration.test.ts` must contain `says a linked animal was not found`, `recovers a failed initialise` — *A missing deep-link target and a failed initialize are the cases a refactor silently turns into a crash or an empty workspace.*
+- `scripts/chunk-budget.json` must contain `"chunkCount"`, `"staticEdges"`, `"largestChunkKiB"`, `"precacheKiB"`, `"maxKiB"`, `"dataChunkKiB"` — *Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
+
+**Restoration Playbook if Overwritten:**
+1. First paint waits for `adapter.initialize` only. Every other probe rides the `setTimeout 0` in the hook; moving one back before `setIsLoading(false)` is a cold-start regression.
+2. A failed initialise is recovered, never rethrown: the newest rolling backup first, the shipped sample snapshot second, and the reason shown in the error banner.
+3. Health auto-repair re-reads `snapshotRef` inside the queued task, so a user edit made after the scan is never overwritten by the repair.

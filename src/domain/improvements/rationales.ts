@@ -1119,6 +1119,20 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.',
   'IMP-012#src/hooks/workspaceStore/useStorageStatus.ts#1':
     'Startup must keep settling independent storage reads together instead of failing the first paint on one of them.',
+  'IMP-305#src/hooks/useWorkspaceStore.ts#1':
+    'The store must delegate startup and keep its section marker, or the boot effect and its recovery ladder grow back inline.',
+  'IMP-305#src/hooks/workspaceStore/useStartupHydration.ts#1':
+    'The landing order, the recovery ladder and the deferred-probe list are the three behaviours this slice owns; each has a test beside it.',
+  'IMP-305#src/hooks/__tests__/startupHydration.test.ts#1':
+    'A missing deep-link target and a failed initialize are the cases a refactor silently turns into a crash or an empty workspace.',
+  'IMP-305#scripts/chunk-budget.json#1':
+    'Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.',
+  'IMP-036#src/hooks/workspaceStore/useStartupHydration.ts#1':
+    'The scanned animal and cage ids are resolved once, at startup, from the QR deep link; the slice owns that branch now, so the token moved with it.',
+  'IMP-117#src/hooks/workspaceStore/useStartupHydration.ts#1':
+    'Conflict retention runs during the deferred startup probes; keeping the planner and the delete call together is what stops resolved rows accumulating forever.',
+  'IMP-179#src/hooks/workspaceStore/useStartupHydration.ts#1':
+    'The ?route= guard is consulted by the startup landing decision, so the boot branch now lives in the startup slice.',
 };
 
 
