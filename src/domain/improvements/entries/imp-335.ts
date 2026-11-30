@@ -2,8 +2,8 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The site now says what it is before any JavaScript runs, its screens are
- * real links instead of dead ends, and the files search engines were wasting time on are closed.
+ * PART 1 — FOR HUMANS: Splitting a large handoff into a secondary one no longer lets the parent go
+ * free: the same chat keeps the parent and the child claimed together.
  * PART 2 — FOR AI / DEVELOPERS: IMP-335, allocated from `claims/IMP-335.json` (claimToken below).
  * Registered through the generated `./index.ts`; do not move it into a `registry-part-0N.ts` file.
  */
@@ -11,74 +11,62 @@ import type { ImprovementEntry } from '../types';
 
 export const IMP_335: ImprovementEntry = {
   id: 'IMP-335',
-  claimToken: 'a2ddd165-94d7-48bd-9c74-437549c0d6be',
-  title: 'Make the Site Crawlable: Static First Paint, Real Links, Clean Crawl Surface',
-  category: 'workflow-polish',
+  claimToken: '2ac1a426-3984-4975-bd01-2d04e86be92c',
+  title: 'Hold a Parent Handoff and Its Secondary Plans Together',
+  category: 'ci-tooling',
   release: 'alpha-3',
   source: 'session',
   decidedOn: '2026-11-30',
   status: 'active',
   userIntent:
-    'A crawlability audit measured the shipped site the way a search engine does and found the crawl preflight closing both steps as OK while the shell carried one character of body text, the app offered no link for a crawler to follow, and a 228 KB prompt corpus sat crawlable. The owner asked for the findings to be fixed with best practices, then re-measured.',
+    'Claims fixed the case where nobody had reserved a plan, but not the case where one chat splits a large project into a second handoff: the parent could be released or go quiet while its child was still open, so another chat could pick the same project up and collide with work already in flight. The owner asked that a chat which starts a secondary handoff keeps claiming the parent and the new file.',
   summary:
-    'The indexable URL now has a static first paint: `index.html` carries a real `<h1>`, two product paragraphs and an entry link inside `#root`, which React clears on mount and the boot guard removes if boot stalls, taking crawler-visible text from 1 character to 519 with one heading and one anchor. Primary navigation in `src/App.tsx` renders real `<a href="?route=...">` elements (plain clicks intercepted, modified clicks fall through), so the rendered app has 7 crawlable edges where it had none — and `?route=herd` / `?route=pedigree` now demonstrably render their own screens. `%SITE_VERSION%` was added to `scripts/siteIdentity.ts` so JSON-LD `softwareVersion` cannot drift from `package.json`; the `WebApplication` block gained `screenshot`, `isAccessibleForFree`, `inLanguage`, `offers.availability` and `publisher`, and a `WebSite` + `Organization` block supplies sitelinks eligibility. The five description surfaces (meta, OG, Twitter, JSON-LD, manifest) now carry one sentence instead of five. `public/robots.txt` disallows the prompt manifest and both build-metadata files, `public/404.html` carries `noindex`, and `public/sitemap.xml` drops the ignored `changefreq`/`priority` while documenting `lastmod` as the deployment date. Both boot-entry checksums were re-pinned for the two edited entry files. Rubric score: 42 -> 74, with 10 of 14 findings fixed and 3 open (human verification, one indexable URL, worker-warm status). A round-2 finding about crawlable `?emergency_reset=true` anchors was retracted: the matches were JavaScript string literals, not parsed markup.',
+    'A child claim now carries `parent`, and the pair is enforced rather than remembered. `npm run plans:claim -- claim --plan handoff-child --mine <label> --parent handoff-parent` claims or re-affirms the parent for the same label before writing the child, and refuses when the parent belongs to another label. `touch` on the child refreshes both heartbeats, so a long child run cannot make the parent look abandoned; `release` on a parent with live children is refused, and `--with-children` releases the pair in one step. `verify:plans` checks every child claim against the parent\u2019s claim and file: unclaimed, held by another label, finished, quiet, or part of a parent cycle each fail with the exact fix. The pure rule lives in `childClaimProblem`, so the tests cover the four refusals without touching the filesystem. Dogfooded on two throwaway plans: `held=6` while both were held, the parent release was refused, touching the child moved the parent\u2019s heartbeat, deleting the parent claim failed the gate with both messages, and `--with-children` cleared the pair.',
   files: [
-    'index.html',
-    'src/App.tsx',
-    'src/domain/improvementRegistry.ts',
-    'scripts/siteIdentity.ts',
-    'vite.config.ts',
-    'public/robots.txt',
-    'public/sitemap.xml',
-    'public/404.html',
-    'src/components/__tests__/moduleGating.render.test.tsx',
-    'EXTRACTION_INVENTORY.md',
-    'prompts/preflight/uni/reports/crawl-audit.md',
-    'prompts/preflight/uni/reports/_triage.md',
+    'src/domain/planClaims.ts',
+    'src/domain/__tests__/planClaims.test.ts',
+    'scripts/plan-claim.ts',
+    'scripts/verify-plans.ts',
+    'docs/plans/claims/README.md',
+    'GEMINI.md',
     'src/domain/improvements/claims/IMP-335.json',
     'src/domain/improvements/entries/imp-335.ts',
+    'IMPROVEMENTS.md',
   ],
   invariants: [
     {
-      filePath: 'index.html',
+      filePath: 'src/domain/planClaims.ts',
       requiredSubstrings: [
-        'pedigree-static-intro',
-        '<h1>The Free Pedigree Project</h1>',
-        '%SITE_VERSION%',
-        '"@type": "WebSite"',
+        'export const PLAN_NAME',
+        'export function childClaimProblem(',
+        'one chat holds a parent and its secondary plans',
       ],
       rationale:
-        'The static intro is the only content a non-rendering crawler can index; losing it puts the indexable URL back to zero characters, and the WebSite node is what separates an app page from a lookalike.',
+        'The one rule that makes a split safe is that the parent stays held by the same chat; putting it in the same pure module as the quiet window keeps the CLI and the gate from inventing two versions of it.',
     },
     {
-      filePath: 'src/App.tsx',
-      requiredSubstrings: ['href={`?route=${item.id}`}'],
-      forbiddenSubstrings: ['onClick={() => handlePrimaryNavClick(item.id)}'],
+      filePath: 'scripts/plan-claim.ts',
+      requiredSubstrings: ['--parent', 'refreshed with its child', '--with-children'],
       rationale:
-        'The anchors are the crawlable link graph; reverting navigation to plain buttons removes every edge a crawler can follow, which is the defect this entry exists to close.',
+        'Claiming, touching and releasing the pair are three different moments where the link can be lost; each one is handled by the command the agent already runs.',
     },
     {
-      filePath: 'public/robots.txt',
-      requiredSubstrings: [
-        'Disallow: %SITE_BASE%prompts-manifest.json',
-        'Sitemap: %SITE_URL%sitemap.xml',
-      ],
-      forbiddenSubstrings: ['Disallow: /'],
+      filePath: 'scripts/verify-plans.ts',
+      requiredSubstrings: ['childClaimProblem({', 'are in a parent cycle'],
       rationale:
-        'The token form keeps the block correct on a subpath build; a bare `Disallow: /` would de-index the whole app.',
+        'A parent that reads free while its child is open is exactly the collision this closes, so the gate has to check the link on every run instead of trusting the claim command.',
     },
     {
-      filePath: 'public/404.html',
-      requiredSubstrings: ['<meta name="robots" content="noindex" />', '%SITE_BASE%'],
+      filePath: 'GEMINI.md',
+      requiredSubstrings: ['--parent handoff-<parent>', '--with-children'],
       rationale:
-        'Without `noindex` the redirect stub is indexable thin content, and dropping the tokenised redirect breaks the Pages SPA fallback.',
+        'An agent that splits a plan without the parent flag leaves a child whose parent reads free; the protocol has to name the flag where the split is described.',
     },
   ],
   restorePlaybook: [
-    'Keep the static intro inside `#root`: React replaces it on mount, and the inline guard removes it on `load` so a slow boot cannot leave it above the app. Removing it from the markup returns the site to a JavaScript-only shell.',
-    'Keep navigation as anchors with `?route=` hrefs. Do not convert back to buttons to "simplify" the click handler — that is the link graph.',
-    'Re-pin `BOOT_ENTRY_LOCK_CHECKSUMS` whenever `index.html` or `src/App.tsx` changes; the lock is what makes an accidental entry edit fail loudly.',
-    'Keep `Disallow` tokenised and keep `noindex` on the 404 stub; `verify:site-identity` does not catch either.',
-    'Do not treat the open findings as fixed: verification needs the owner\'s Search Console account, and a multi-URL surface needs path routes plus prerendering that keeps `?route=` working for QR codes, share targets and the Android wrapper.',
+    'When a project needs a second file, claim the child with `--parent handoff-parent`; the command claims or re-affirms the parent for the same label and prints both.',
+    'Run `touch` on the child, not only on the parent: it refreshes both heartbeats, which is what keeps the pair live through a long child run.',
+    'Release the child when it finishes; release a parent only with `--with-children`, which takes the pair down together.',
+    'If `verify:plans` reports a child whose parent is quiet, touch the child rather than the parent — one command fixes both.',
   ],
 };

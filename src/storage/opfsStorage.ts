@@ -75,6 +75,7 @@ import {
   StreamedOpfsTempFileResult,
   sweepOrphanedOpfsTmpOnBoot,
   unmarkTempOpfsFileActive,
+  writeChunksToOpfsDir,
   writeFileToOpfsDir,
   writeTempOpfsFile,
   writeTempOpfsFileStreamed,
@@ -622,9 +623,10 @@ export async function saveOpfsVaultBackup(
     let envelopeNote: string | undefined;
     let byteSize = 0;
 
-    const { serializeCompressedVaultBackupZip, serializeVaultBackupEnvelope } = await import(
-      '../domain/backupVault'
-    );
+    const {
+      createVaultBackupJsonStream,
+      serializeCompressedVaultBackupZip,
+    } = await import('../domain/backupVault');
     if (compressed) {
       const { envelope, zipBytes } = serializeCompressedVaultBackupZip(snapshot, {
         kind: options.kind,
@@ -639,18 +641,20 @@ export async function saveOpfsVaultBackup(
       envelopeNote = envelope.note;
       byteSize = zipBytes.byteLength;
     } else {
-      const { envelope, jsonText } = serializeVaultBackupEnvelope(snapshot, {
+      // Stream the envelope straight to disk: the snapshot is hashed and written chunk by
+      // chunk, so no full serialized copy of a photo-bearing workspace is held in memory.
+      const stream = createVaultBackupJsonStream(snapshot, {
         kind: options.kind,
         createdAtIso,
         createdByAppVersion: envelopeCreatedBy,
         note: options.note,
       });
-      await writeFileToOpfsDir(backupsDir, fileName, jsonText);
-      envelopeCreatedBy = envelope.createdByAppVersion;
-      schemaVersion = envelope._schemaVersion;
-      checksumSha256 = envelope.checksumSha256;
-      envelopeNote = envelope.note;
-      byteSize = measureUtf8ByteLength(jsonText);
+      await writeChunksToOpfsDir(backupsDir, fileName, stream.chunks);
+      envelopeCreatedBy = stream.envelope.createdByAppVersion;
+      schemaVersion = stream.envelope._schemaVersion;
+      checksumSha256 = stream.envelope.checksumSha256;
+      envelopeNote = stream.envelope.note;
+      byteSize = stream.byteSize;
     }
 
     const meta: VaultBackupMetadata = {

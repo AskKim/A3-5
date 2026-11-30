@@ -2,5 +2,5 @@
   "appVersion": "0.1.0-alpha.3",
   "schemaVersion": 6,
   "minDirectUpgradeSchema": 4,
-  "releaseNotes": "Alpha 3: Device-to-device QR exchange, Settings & Import/Export Hub polish, per-species printable exports, calendar all-day support, and Alpha 3 roadmap alignment."
+  "releaseNotes": "Alpha 3: Settings & Import/Export Hub polish, per-species printable exports, calendar all-day support, and Alpha 3 roadmap alignment. Device-to-device QR exchange is planned for v0.1.0-alpha.4, not included in this release."
 }

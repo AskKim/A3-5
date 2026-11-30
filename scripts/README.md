@@ -34,8 +34,10 @@ npm run build          # leave dist/ in root form again
 | `npm run verify:contract` | `verify-contract-changelog.ts` | A change to `storeContract.keys.json` without an updated key count, SHA-256 and dated changelog line in `docs/contracts/store-contract.md`. |
 | `npm run verify:pages-publication` | `verify-pages-publication.ts` | The live Pages workflow losing Bun, one of its Pages actions, the `release` trigger or a `package.json` script it calls, or gaining an npm/npx/yarn/pnpm toolchain in Bun's place. |
 | `npm run verify:coverage` | `vitest.config.ts` | Coverage below the ratcheted floor, or source files excluded from the floor. |
-| `npm run verify:chunks` | `verify-chunk-graph.ts` | A new circular import between two build chunks. **Run after `npm run build`.** Ratchet: `chunk-cycle-allowlist.json`. |
-| `npm run verify:hidden-omission` | `verify-hidden-omission.ts` | A hidden module's screen still in the build: a stale `dist/hidden-omitted.json`, the screen's chunk in `dist/assets`, its entry in the service-worker precache, or a precache/chunk count above `chunk-budget.json`. **Run after `npm run build`**, beside `verify:chunks`. |
+| `npm run verify:inventory` | `verify-inventory.ts` | A count in `EXTRACTION_INVENTORY.md` that disagrees with `moduleCatalog`, or a bullet naming a file that no longer exists. `--write` rewrites the counts, never the bullets. |
+| `npm run verify:sweep-hygiene` | `verify-sweep-hygiene.ts` | A fixed `/tmp/<name>` path in `scripts/` (two runs share the file), or `.nvmrc` and `engines.node` naming different Node majors. |
+| `npm run verify:chunks` | `verify-chunk-graph.ts` | A new circular import between two build chunks, or a boot chunk appearing. **Run after `npm run build`.** Ratchet: `chunk-cycle-allowlist.json`. A boot chunk that disappears fails while every module is active and warns while `MODULE_STATUS` hides one, because a hidden-module release boots less. |
+| `npm run verify:hidden-omission` | `verify-hidden-omission.ts` | A hidden module's screen still in the build: a stale `dist/hidden-omitted.json`, the screen's chunk in `dist/assets`, its entry in the service-worker precache, or a precache/chunk count above `chunk-budget.json`. It also warns when a hidden **content** module has no route — its launchers go but its code stays. **Run after `npm run build`**, beside `verify:chunks`. |
 | `npm run verify:site-identity` | `verify-site-identity.ts` | A finished subpath build whose canonical link, `robots.txt`, `sitemap.xml` or `404.html` disagrees with `--base`. Run it on the subpath build, before rebuilding for root. |
 
 `siteIdentity.ts` is the shared resolver behind both the build and `verify:site-identity`; the public
@@ -49,6 +51,15 @@ location is authored once, in `package.json#homepage`, and reaches the build as 
 | `npm run list:modules` | `list-modules.ts` | Nothing; prints the live split. |
 | `npx tsx scripts/list-modules.ts --write` | `list-modules.ts` | `MODULES.md`. |
 | `npm run regen:ledgers` | `regen-ledgers.ts` | `IMPROVEMENTS.md` and `PROMPT_CHANGES.md` from their registries. |
+| `npx tsx scripts/verify-inventory.ts --write` | `verify-inventory.ts` | The leading counts in `EXTRACTION_INVENTORY.md` only. |
+| `npm run relock:boot` / `-- --write` | `relock-boot.ts` | Nothing by default; with `--write`, the boot-lock SHA-256 for a changed boot file in `BOOT_ENTRY_LOCK_CHECKSUMS` and `EXTRACTION_INVENTORY.md` §0.2. |
+
+## Read-only tools
+
+| Command | File | Prints |
+| --- | --- | --- |
+| `npm run handoff:list` | `handoff-list.ts` | Each open plan's title, next action, last-touching commit and blocker. `plans:claim list` is the hold and heartbeat view beside it. |
+| `npm run improvements:id -- claim` | `improvement-id.ts` | The next free `IMP-` id and a claim file; push the claim before writing the entry. |
 
 ## Remote tooling
 

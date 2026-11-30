@@ -134,6 +134,12 @@ Minimum tokens and minimum round trips are requirements here, not preferences. T
   instead of serial round trips.
 - **Scope the output:** Summarise tool output and quote only the lines that change a decision. No
   build logs, no unchanged code, no restating the prompt, no postmortems.
+- **Verification reporting — one line when it passes:** A green run is reported as one short
+  sentence ("All checks pass") and nothing else. Never enumerate the commands, test counts, exit
+  codes, timings or files behind a pass, on any agent or platform; that list is output on request
+  only. Name a check only when it failed, could not run, or was skipped, and quote just its failing
+  output. Full-sweep reports are the deliberate exception: their contract is one status row per
+  check, because the report is the deliverable.
 - **Scratch space:** Logs, drafts and throwaway scripts live in `/tmp`, never in the repo.
 - **Incremental docs:** Insert or replace only the affected section of a Markdown file. Do not
   regenerate whole documents by hand — including `MODULES.md`, the ledgers (`IMPROVEMENTS.md`,
@@ -233,6 +239,17 @@ answer is never mistaken for a finished job.
 - **Fill the three jobs separately:** `STATUS:` (§7) names the current step at the top,
   `Need from you:` names the next owner action at the bottom, and the `PLANS:` line reports plan state —
   never merge or duplicate them.
+- **Land the work before you ask for more.** When the run produced commits, the closing line names the
+  landing step, never the next feature: `Need from you: push <sha> to main` or
+  `merge <branch> into main` — whatever this repo's own process actually needs. A handoff is finished
+  only when its commits are on `main`; a local commit, an unpushed branch or a green local gate run is
+  not a landing. Never offer, claim or start another handoff while this run's work is unlanded: ask
+  for the landing first, and only once `origin/main` contains the work does the line move on to what
+  comes next.
+- **Check the landing instead of assuming it.** `git fetch origin main` and confirm the run's commit (or
+  a merge containing it) is the tip or in `origin/main`'s history. A rejected push, a merge left
+  uncommitted, or a "pushed" branch that main does not contain is reported as unlanded — with the exact
+  next step — not as done.
 - **Omit it only where the other status lines are omitted** (§7, §0).
 
 ---

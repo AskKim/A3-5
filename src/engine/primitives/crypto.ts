@@ -181,6 +181,28 @@ export function sha256HexPure(input: Uint8Array | string): string {
   return stream.digestHex();
 }
 
+/**
+ * SHA-256 hex digest of UTF-8 text, encoded and folded into the digest one surrogate-safe
+ * slice at a time. `sha256HexPure` would allocate a full byte copy of the text first; this
+ * keeps the extra memory to one chunk when the text is already a large string.
+ */
+export function sha256HexTextStream(text: string, maxChunkChars = 64 * 1024): string {
+  if (text.length === 0) return sha256HexPure('');
+  const stream = createSha256Stream();
+  const windowChars = Math.max(1024, Math.floor(maxChunkChars));
+  let offset = 0;
+  while (offset < text.length) {
+    let end = Math.min(text.length, offset + windowChars);
+    if (end < text.length) {
+      const lastCode = text.charCodeAt(end - 1);
+      if (lastCode >= 0xd800 && lastCode <= 0xdbff) end += 1;
+    }
+    stream.update(utf8StringToBytes(text.slice(offset, end)));
+    offset = end;
+  }
+  return stream.digestHex();
+}
+
 
 export interface GenericEncryptedEnvelope {
   format: string;

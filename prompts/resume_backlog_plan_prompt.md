@@ -40,6 +40,6 @@
      - Log any significant changes (especially anything affecting bootability, loading, storage, or memory) in `src/domain/improvementRegistry.ts` and `IMPROVEMENTS.md` and verify with `npm run verify:improvements`.
      - Delete the active implementation plan file in `docs/plans/`.
      - Remove the corresponding completed item(s) from `docs/plans/suggestions-backlog.md` (updating remaining counts/numbering cleanly).
-     - End your response per `prompts/master_system_prompt.md` (`Complete: [Task Name]`).
+     - Land the work on `main`, then close with the `STATUS:` line and the `Need from you:` last line from `AGENTS.md` §7–§8 — the landing step when the run made commits, never `Complete: [Task Name]`.
    - **If work remains ongoing:**
      - Note progress in the active implementation plan file in `docs/plans/` and then continue immediately with the next milestone — progress notes and gates are batched to the end of the run, not stops (see *Execution Continuity* above). Do not end the run there.
