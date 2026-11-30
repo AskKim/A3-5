@@ -46,6 +46,9 @@ jobs:
       - name: Run domain unit tests and enforce the coverage floor
         run: npm run verify:coverage
 
+      - name: Verify the generated per-entry registry index
+        run: npm run verify:entries
+
       - name: Verify App Improvements Registry
         run: npm run verify:improvements
 
