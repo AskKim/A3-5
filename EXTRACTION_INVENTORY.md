@@ -14,8 +14,8 @@
 ### 0.2 Boot-Entry Lock Baseline (Read-Only Checksums)
 The following startup/entry files are locked during the modularity pass to preserve active boot testing and ES2018 boot stability:
 - `src/main.tsx` — SHA-256: `b77239b90e2ab0ca96469ccd8692531d17fddc73267cc9aab3a3638a49a663dc`
-- `src/App.tsx` — SHA-256: `d994d56dbfd8aa51430b014aa14992c41bb9ce4f336167baabd994c5ae64465f`
-- `index.html` — SHA-256: `189064b22d02b64e2e282f74221c352a44f5555d7de5145d2f7ed4003e5728f4`
+- `src/App.tsx` — SHA-256: `ba9fb778c2d249a017660efcf55e2e1ed48cbd600ea6f67fd35a314c0dc530e5`
+- `index.html` — SHA-256: `c3d435e03d822b6bf2e2a647468e69f657f7d00102ec16fca46d6d406ad6b40a`
 
 ### 0.3 Build & Test Configuration Parity Audit (Read-Only Verified)
 - `tsconfig.json`: `"target": "ES2018"`, `"lib": ["ES2018", ...]`, `"exclude": ["dist", "import"]`, path aliases `@engine/*`, `@features/*`, `@app/*` active.
@@ -31,9 +31,9 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (121 Non-Test Files: 32 in `src/engine/`, 89 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (160 Non-Test Files: 34 in `src/engine/`, 126 in `src/domain/`)
 
-### 1.1 Content-Agnostic Engine Modules (`extractable-engine` — 32 files in `src/engine/`; the two `src/domain/` compatibility shims were retired in IMP-142)
+### 1.1 Content-Agnostic Engine Modules (`extractable-engine` — 34 files in `src/engine/`; the two `src/domain/` compatibility shims were retired in IMP-142)
 - `src/engine/index.ts` — `extractable-engine` — Top-level modular engine entry barrel exposing strictly domain-free primitives, codecs, bridge, storage, and sync surfaces.
 - `src/engine/binaryEncoding.ts` — `extractable-engine` — Pure byte, UTF-8, and base64 encoding/decoding utilities.
 - `src/engine/codecs/index.ts` — `extractable-engine` — Pure codecs sub-module barrel (`binaryEncoding`, `qrCodec`, `pdfDocumentExtractor`, `archiveAndCsvUtils`).
@@ -69,7 +69,7 @@ The following startup/entry files are locked during the modularity pass to prese
 - `src/engine/codecs/textFormats.ts` — `extractable-engine` — Shared RFC-4180 CSV cell escaping and RFC-5545 iCalendar text/alarm encoders used by both `@features/*` and domain facades.
 - `src/engine/render/htmlDocument.ts` — `extractable-engine` — The single printable-document shell (`<!DOCTYPE html>` / head / meta lines / title / style / body) that all 21 export builders render through; styles and body are inserted verbatim so each exporter keeps its bespoke CSS without re-typing the wrapper.
 
-### 1.2 Alpha 2 Compatibility Facades in `src/domain/` (`pedigree-domain` — 13 files)
+### 1.2 Alpha 2 Compatibility Facades in `src/domain/` (`pedigree-domain` — 18 files)
 These files preserve 100% of Alpha 2 public exports and domain defaults while delegating engine algorithms to `@engine/primitives/*`:
 - `src/domain/archiveInspector.ts` — `pedigree-domain` — Delegates set impact math to `@engine/primitives/genericSync`.
 - `src/domain/deviceCapability.ts` — `pedigree-domain` — Delegates hardware/browser classification and gates to `@engine/primitives/deviceCapabilityProfile`.
@@ -90,7 +90,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalised) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 64 files)
+### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 108 files)
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Alternative pedigree certificate templates and layouts.
 - `src/domain/animalConflicts.ts` — `pedigree-domain` — Animal conflict detection and lineage validation rules.
 - `src/domain/backupArchive.ts` — `pedigree-domain` — Pedigree backup ZIP builder and parser.
@@ -139,7 +139,6 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-311.ts` — `pedigree-domain` — Report body switch split into 28 named report builders, one registry entry per file.
 - `src/domain/improvements/entries/imp-312.ts` — `pedigree-domain` — The corruption-recovery dump streams rows in 200-row cursor batches instead of holding every store.
 - `src/domain/improvements/entries/imp-313.ts` — `pedigree-domain` — The sweep/CI parity gate's entry; one file per registry entry.
-- `src/domain/improvements/entries/imp-316.ts` — `pedigree-domain` — The Settings build stamp: version, running entry chunk and a reload when the page is stale.
 - `src/domain/improvements/entries/imp-326.ts` — `pedigree-domain` — The isolation-trial and registry-prose measurements; one file per registry entry.
 - `src/domain/improvements/entries/imp-314.ts` — `pedigree-domain` — One normalizeRecordStamps helper replaces five copied stamp blocks.
 - `src/domain/improvements/entries/imp-315.ts` — `pedigree-domain` — Native backup doors stay with every format module off, and document-export retires.
@@ -150,14 +149,13 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-320.ts` — `pedigree-domain` — Snapshot reload earned its own slice; the slice-core reload port and the silent cross-tab reload live together.
 - `src/domain/improvements/entries/imp-323.ts` — `pedigree-domain` — The preflight writer signs its own Phase A/Phase B exits so a Freebuff run passes through both blocks.
 - `src/domain/improvements/entries/imp-321.ts` — `pedigree-domain` — Idle monthly backup and export canary left the store for their own gated effect.
-- `src/domain/improvements/entries/imp-329.ts` — `pedigree-domain` — The five shell effects leave the store together, with the calendar and outbox gates named and tested.
 - `src/domain/improvements/entries/imp-325.ts` — `pedigree-domain` — The sync stores read by cursor and the copy toast clears its timer.
 - `src/domain/improvements/entries/imp-327.ts` — `pedigree-domain` — The first dead-export slice: 131 names stopped being exported.
 - `src/domain/improvements/entries/imp-328.ts` — `pedigree-domain` — The finished dead-export sweep: every unreachable name is module-private.
-- `src/domain/improvements/entries/imp-329.ts` — `pedigree-domain` — The device-capability engine pinned by tests: tiers, heap caps and workload ceilings.
 - `src/domain/improvements/entries/imp-340.ts` — `pedigree-domain` — Build gates describe a hidden-module release: boot removals warn, screenless modules are named.
 - `src/domain/improvements/entries/imp-331.ts` — `pedigree-domain` — Registry entry per file: hidden modules leave the build, not just the menu.
 - `src/domain/improvements/entries/imp-333.ts` — `pedigree-domain` — The store split ends at the contract: 1,790 lines, with the boundary stated in the slice README; one registry entry per file.
+- `src/domain/improvements/entries/imp-342.ts` — `pedigree-domain` — The four S4 small tools: boot relock, the handoff index, generated inventory counts and sweep hygiene; one registry entry per file.
 - `src/domain/improvements/entries/imp-330.ts` — `pedigree-domain` — The device-capability engine pinned by tests: tiers, heap caps and workload ceilings.
 - `src/domain/improvements/entries/imp-332.ts` — `pedigree-domain` — Handoff claim files: one registry entry per chat-owned handoff, one file per registry entry.
 - `src/domain/improvements/entries/imp-334.ts` — `pedigree-domain` — Store-split close-out: the split ends at the contract, and one registry entry per file keeps the merge disjoint.
@@ -168,9 +166,8 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-336.ts` — `pedigree-domain` — The OPFS leaf pinned by fake-handle tests; one registry entry per file.
 - `src/domain/improvements/entries/imp-339.ts` — `pedigree-domain` — Alpha 3 notes stop claiming the unbuilt QR exchange; the tested-module list and the V4/V5 shelves are recorded.
 - `src/domain/improvements/entries/imp-338.ts` — `pedigree-domain` — Coverage entry restored after a merge; describe the module when it next changes.
-- `src/domain/improvements/entries/imp-339.ts` — `pedigree-domain` — Vault retention pinned at its boundary, with the declared-cap finding; one registry entry per file.
-- `src/domain/improvements/entries/imp-342.ts` — `pedigree-domain` — The Admin operator documents: the pre-release sweep and the agent rules, read in place.
-- `src/domain/improvements/entries/imp-343.ts` — `pedigree-domain` — `MarkdownLite` renders those pages instead of their source; one registry entry per file.
+- `src/domain/improvements/entries/imp-343.ts` — `pedigree-domain` — The Admin operator documents: the pre-release sweep and the agent rules, read in place.
+- `src/domain/improvements/entries/imp-344.ts` — `pedigree-domain` — `MarkdownLite` renders those pages instead of their source; one registry entry per file.
 - `src/domain/judgeNotebook.ts` — `pedigree-domain` — Show judge comments and placement notebook engine.
 - `src/domain/ledgerContract.ts` — `pedigree-domain` — Append-only ledger header contract and new-entry shape validator shared by `IMPROVEMENTS.md` and `PROMPT_CHANGES.md`.
 - `src/domain/mileageTaxLog.ts` — `pedigree-domain` — Agricultural travel mileage and tax deduction calculator.
@@ -237,7 +234,6 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/app/moduleHiderIds.ts` — `pedigree-domain` — Dependency-free leaf: framework/content module ids, the `MODULE_STATUS` hide switch, `HIDDEN_MODULE_IDS` for the build plugin, the ownership map and the shared visibility rule.
 - `src/app/ModuleHider.ts` — `pedigree-domain` — The Module Hider: framework and content module registrations (`status: 'active'`) plus this app's metadata, species and terminology configuration; exports `AppModuleId`, the two id lists the Admin chart is keyed by, and `MODULE_HIDER_BEHAVIOUR` (hiding removes surfaces, never module code).
 - `src/app/adminModuleReference.ts` — `pedigree-domain` — Human copy for the Admin module chart: per-module summary, hide effect, evidence class and driving suite, plus the chart/summary builders the Admin screen renders. Keyed by `AppModuleId` so registry drift is a typecheck failure.
-- `src/app/pedigreeAppConfig.ts` — `pedigree-domain` — Compatibility facade re-exporting `PEDIGREE_APP_CONFIG` and metadata helpers from `appConfig.ts`.
 - `src/app/animalProfileSchema.ts` — `pedigree-domain` — Domain animal profile schema normalization and JSON serialization.
 - `src/app/animalCsvConfig.ts` — `pedigree-domain` — Pedigree animal CSV import/export schemas.
 - `src/app/pedigreeAppWiring.ts` — `pedigree-domain` — Sole composition layer connecting `@engine/*` primitives/storage/bridges and `@features/*` to The Free Pedigree Project domain workflows.
@@ -269,7 +265,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 
 ---
 
-## 4. `src/storage/` File-by-File Inventory (29 Non-Test Files — Phase 3 Storage Alignment)
+## 4. `src/storage/` File-by-File Inventory (30 Non-Test Files — Phase 3 Storage Alignment)
 
 All legacy browser/worker storage modules are classified `pedigree-domain` in Phases 1–3 (`storageProbes`, `opfsTempStream`, `passphraseCrypto`, `backgroundFreezeCoordinator`, `p2pLanChannel`, `photoHydration`, `localSyncChannels`, `storageProtection`, `cloudAppFolderSync`, and `weatherForecast` delegate engine primitives to `@engine/storage/*` & `@engine/primitives/*`):
 - `src/storage/archiveAndImport.worker.ts` — `pedigree-domain` — Off-thread `.ZIP` backup and external archive import Web Worker.
@@ -305,9 +301,9 @@ All legacy browser/worker storage modules are classified `pedigree-domain` in Ph
 
 ---
 
-## 5. `src/utils/` File-by-File Inventory (10 Non-Test Files — All `extractable-ui-util`)
+## 5. `src/utils/` File-by-File Inventory (12 Non-Test Files — All `extractable-ui-util`)
 
-### 5.1 Reusable UI & Runtime Utilities (`extractable-ui-util` — 10 files)
+### 5.1 Reusable UI & Runtime Utilities (`extractable-ui-util` — 12 files)
 - `src/utils/canvasUtils.ts` — `extractable-ui-util` — Pure browser `<canvas>` / `OffscreenCanvas` GPU memory release and safe pixel-area clamping helpers.
 - `src/utils/comboboxNav.ts` — `extractable-ui-util` — Pure keyboard navigation state helper for accessible comboboxes.
 - `src/utils/es2018Shims.ts` — `extractable-ui-util` — Minimal ES2018 browser compatibility shims (`globalThis`, `allSettled`, `fromEntries`, `flat`/`flatMap`, `Blob` readers).

@@ -2,9 +2,9 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The pages opened from Admin showed their own punctuation — `#`, `**`, pipe
- * tables — so they read as files, not pages. A small renderer now formats them, and a test holds the
- * once-fatal inline-regex shape.
+ * PART 1 — FOR HUMANS: The release sweep and the agent rules were a Google Doc and a prompt file, so
+ * reading either meant leaving the app. Both are now pages in Admin that ship with the Admin chunk and
+ * disappear with it.
  * PART 2 — FOR AI / DEVELOPERS: IMP-343. Registered through the generated `./index.ts`; do not move
  * this entry into a `registry-part-0N.ts` file.
  */
@@ -13,44 +13,43 @@ import type { ImprovementEntry } from '../types';
 
 export const IMP_343: ImprovementEntry = {
   id: 'IMP-343',
-  claimToken: '0c079e24-bd81-4951-a4fd-34e48334be80',
-  title: '`MarkdownLite` Renders The Operator Pages Instead Of Their Source',
-  category: 'species-ux',
+  claimToken: '2c92a53e-9a7d-4278-980e-0f442aa6b0d6',
+  title: 'The Operator Documents Are Readable Inside Admin',
+  category: 'workflow-polish',
   release: 'post-alpha.3',
   source: 'session',
   decidedOn: '2026-11-30',
   userIntent:
-    'Opening either documentation page from Admin showed `# Pre-Release Browser & Device Verification`, literal `**bold**`, flattened pipe tables and backticks, which is a source file rather than a page the owner can read.',
+    'The pre-release sweep existed only as a Google Doc and the agent rules only as a prompt file, so checking either meant leaving the app; the owner asked for the converted document to be reachable from Admin and to vanish with the Admin module.',
   summary:
-    'Adds `src/components/MarkdownLite.tsx`, a dependency-free renderer that returns React elements rather than HTML strings, so there is no `dangerouslySetInnerHTML` and no sanitiser to get wrong. It covers headings 1–4, paragraphs, bullets, numbered lists, pipe tables, fenced code, blockquotes, rules and inline code/bold/italic/links — the constructs these pages use. A Markdown package was rejected because it would cost tens of KiB against a pinned chunk budget for four constructs. The first version shared one module-level `/g` regex across recursive inline calls; the inner call reset `lastIndex`, the outer loop re-matched, and the Admin modal froze the tab. Each call now builds its own pattern and a guard skips any match behind the cursor. Behaviour is covered by `markdownLite.render.test.tsx`: every construct, the bold-holding-a-link recursion, and the unsupported same-marker nesting degrading instead of hanging. Reintroducing the shared regex makes that suite time out, so the freeze cannot reach a browser again.',
+    'Adds `src/app/adminDocs/` with `PRE_RELEASE_DEVICE_VERIFICATION.md` (the browser and device sweep converted from the Drive doc — five phases, the legacy matrix, the guardrail list) and `AGENT_EXPECTATIONS.md` (the one-line verification verdict and the pushback rule), and gives `AdminScreen` a Documentation section whose two cards open either page in a modal. The prose is imported with `?raw` inside the Admin screen, so it lives in the Admin chunk and in no shared one: hiding the `admin` module stops the app requesting it. The pages sit under `src/app/` rather than the repo-root `docs/` because `verify:layers` refuses a component importing a root file.',
   files: [
-    'src/components/MarkdownLite.tsx',
-    'src/components/__tests__/markdownLite.render.test.tsx',
+    'src/app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md',
+    'src/app/adminDocs/AGENT_EXPECTATIONS.md',
     'src/components/AdminScreen.tsx',
+    'src/components/__tests__/adminScreen.render.test.tsx',
     'src/components/README.md',
     'MODULES.md',
+    'EXTRACTION_INVENTORY.md',
     'IMPROVEMENTS.md',
-    'scripts/chunk-budget.json',
   ],
   invariants: [
     {
-      filePath: 'src/components/MarkdownLite.tsx',
-      requiredSubstrings: ['INLINE_PATTERN_SOURCE', 'new RegExp(INLINE_PATTERN_SOURCE', 'PART 1 — FOR HUMANS'],
+      filePath: 'src/components/AdminScreen.tsx',
+      requiredSubstrings: ['PRE_RELEASE_VERIFICATION_MARKDOWN', 'AGENT_EXPECTATIONS_MARKDOWN', '?raw'],
       rationale:
-        'The per-call regex is the fix for the frozen modal: a shared `/g` pattern has its lastIndex reset by the recursive call and never terminates.',
+        'The `?raw` imports are what keep the prose in the Admin chunk; a route or a lazy import would move it into a chunk that loads without the module.',
     },
     {
-      filePath: 'src/components/__tests__/markdownLite.render.test.tsx',
-      requiredSubstrings: ['once-freezing path', 'without hanging'],
+      filePath: 'src/app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md',
+      requiredSubstrings: ['## Phase 1', '## Phase 5', 'Legacy browser'],
       rationale:
-        'Those two cases are the regression guard; without them the freeze is only caught by opening the modal by hand.',
+        'The five phases and the legacy matrix are the document; a partial conversion would read as a different procedure.',
     },
   ],
   restorePlaybook: [
-    'Keep the per-call regex and its comment: the freeze came from a shared global regex whose lastIndex the recursive call reset.',
-    'Do not add a Markdown package to fill a gap — extend this file, which is what keeps the chunk budget flat; unsupported nesting degrades to text on purpose.',
-    'Run `npx vitest run src/components/__tests__/markdownLite.render.test.tsx`; a reintroduced shared regex shows up as a timeout, not a failed assertion.',
+    'The source of truth is the owner’s Google Doc: re-export it and re-convert rather than editing the copy in place, so the repo page and the original stay the same text.',
+    'Keep the pages under `src/app/adminDocs/`; moving them to `docs/` fails `verify:layers`.',
+    'After editing either page, re-run the Admin screen test — it opens both cards and renders them, so a broken import shows up there rather than only in the browser.',
   ],
-  rejected:
-    'A Markdown library (`marked`, `markdown-it`, ~40 KiB) and `dangerouslySetInnerHTML`: the page set uses four constructs, the bundles are budgeted, and HTML injection would need a sanitiser to be safe with text an agent later edits.',
 };
