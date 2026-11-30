@@ -135,7 +135,9 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/registry-part-05.ts` — `pedigree-domain` — Frozen legacy entries IMP-069 … IMP-299; new entries never append here.
 - `src/domain/improvements/entries/index.ts` — `pedigree-domain` — Append target: lists the per-entry registry modules in id order.
 - `src/domain/improvements/entries/imp-310.ts` — `pedigree-domain` — One registry entry per file, so two chats adding entries touch disjoint files.
-- `src/domain/improvements/entries/imp-313.ts` — `pedigree-domain` — Same per-entry layout; logs the sweep/CI parity gate.
+- `src/domain/improvements/entries/imp-311.ts` — `pedigree-domain` — Report body switch split into 28 named report builders, one registry entry per file.
+- `src/domain/improvements/entries/imp-312.ts` — `pedigree-domain` — The corruption-recovery dump streams rows in 200-row cursor batches instead of holding every store.
+- `src/domain/improvements/entries/imp-313.ts` — `pedigree-domain` — The sweep/CI parity gate's entry; one file per registry entry.
 - `src/domain/judgeNotebook.ts` — `pedigree-domain` — Show judge comments and placement notebook engine.
 - `src/domain/ledgerContract.ts` — `pedigree-domain` — Append-only ledger header contract and new-entry shape validator shared by `IMPROVEMENTS.md` and `PROMPT_CHANGES.md`.
 - `src/domain/mileageTaxLog.ts` — `pedigree-domain` — Agricultural travel mileage and tax deduction calculator.

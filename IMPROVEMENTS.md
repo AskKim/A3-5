@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (244 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (246 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (310)
+## Logged Improvements (312)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -5491,6 +5491,34 @@ Status:     active
 1. A new entry is a new file: create `src/domain/improvements/entries/imp-<id>.ts` exporting one `ImprovementEntry` named `IMP_<id>`, add it to `entries/index.ts`, then run `npm run regen:ledgers`. Never append to `registry-part-01..05` again.
 2. Size a handoff by runs, not by tasks: one checkpoint per slice, each slice finishable inside one agent run with its gates. If a slice cannot finish, write the remainder into its own row instead of adding a checkpoint.
 3. Re-measure `scripts/chunk-budget.json` after any entry lands; the data chunk moves with registry prose and the ceiling is never guessed.
+
+## 2026-11-30 — Report Body Switch Split into 28 Named Report Builders
+Why:        The audit backlog flagged `buildReportBody` as a single 2,475-line function, and it was one: a 28-case switch whose cases ran 48 to 128 lines each, so every reader and every diff had to page through all 28 report templates to see one.
+Changed:    `src/domain/reportGenerators.ts`, `scripts/chunk-budget.json`, `src/domain/improvements/entries/imp-311.ts`, `src/domain/improvements/entries/index.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/reportGenerators.ts` must contain `interface ReportBodyHelpers {`, `return birthCalendarMarksReport(ctx, helpers);`, `case 'crm-reservations-deposits-report':` — *A case body pasted back into the switch is the state this entry replaces; the builder call is what keeps one report template readable on its own.*
+  - Forbidden regression: `case 'birth-calendar-marks': {`
+
+**Restoration Playbook if Overwritten:**
+1. Report templates live beside the dispatcher in `src/domain/reportGenerators.ts`; a new template is one `case` key plus one builder, never an inline body.
+2. Shared filtering goes through `ReportBodyHelpers`; a builder that needs a new shared closure adds it to the interface and to the single construction site in `buildReportBody`.
+3. Verify a mechanical move by comparing bodies against `git show HEAD:<path>` rather than by eye, then re-run `npm run lint`, the report suites and `npm run build && npm run verify:chunks`.
+
+## 2026-11-30 — The Rescue Dump Streams Rows Instead of Holding Every Store
+Why:        The memory audit found the corruption-recovery dump taking the single largest allocation in the app at the worst possible moment: a low-RAM phone already failing a migration, where an out-of-memory here strands the very data the dump…
+Changed:    `src/storage/opfsStorage.ts`, `src/engine/storage/opfsStream.ts`, `src/engine/primitives/crypto.ts`, `src/storage/__tests__/opfsStorage.test.ts`, `src/engine/__tests__/storageAndCrypto.test.ts`, `scripts/chunk-budget.json`, `src/domain/improvements/entries/imp-312.ts`, `src/domain/improvements/entries/index.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/opfsStorage.ts` must contain `storeBatches: readObjectStoresInBatches(`, `RAW_DUMP_CURSOR_BATCH = 200` — *The rescue must stay batched: reading every store with getAll() again restores the critical allocation the memory audit reported.*
+- `src/engine/primitives/crypto.ts` must contain `export function createSha256Stream`, `return stream.digestHex();` — *One SHA-256 implementation: the digest recorded in the dump metadata must be produced by the same function the vault verifier uses.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the IndexedDB rescue on `storeBatches`. The exported `stores` argument remains for callers that already hold rows in memory, but a new caller must stream.
+2. Change the header and the trailer together if the dump format moves: the writer emits `{"…","stores":{` first and `}}` last, with commas only between stores and between batches of the same store.
+3. A dump that fails mid-write must abort the writer and remove the partial file, never leave a truncated `.json` that looks like a backup.
 
 ## 2026-11-30 — Sweep/CI Parity Gate, verify:build Aggregate, and the Two Gates CI Never Ran
 Why:        Make the sweep and CI prove the same thing, without pinning another string that a rename or a comment can satisfy.
