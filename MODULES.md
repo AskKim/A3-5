@@ -5,14 +5,14 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 330
-- **Reusable Framework (non-content-specific):** 66 (20.0%)
+- **Total Non-Test Source Modules:** 329
+- **Reusable Framework (non-content-specific):** 66 (20.1%)
   - Engine Foundation (`src/engine/`): 34
   - Non-Content Features (`src/features/`): 20
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 264 (80.0%)
+- **Content-Specific Modules:** 263 (79.9%)
   - Domain Engines (`src/domain/`): 91
-  - App Composition & Configs (`src/app/`): 33
+  - App Composition & Configs (`src/app/`): 32
   - Storage Adapters & Workers (`src/storage/`): 30
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 48
@@ -117,7 +117,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (264)
+## 2. Content-Specific Modules (263)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (91)
 
@@ -215,7 +215,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/upgradeGate.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/woolFiber.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 
-### Application Composition & Configs (`src/app/`, `@app/*`) (33)
+### Application Composition & Configs (`src/app/`, `@app/*`) (32)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -225,7 +225,6 @@ npx tsx scripts/list-modules.ts --check
 | `src/app/appConfig.interface.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/index.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ModuleHider.ts` | Application-level species/domain configuration or dependency-injection wiring. |
-| `src/app/pedigreeAppConfig.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/pedigreeAppWiring.ts` | Sole composition root wiring content-agnostic `@engine/*` + `@features/*` to The Free Pedigree Project domain modules. |
 | `src/app/pedigreeCalendarClient.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/pedigreePdfActions.ts` | Application-level species/domain configuration or dependency-injection wiring. |

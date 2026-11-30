@@ -27,7 +27,7 @@ import {
 import type { AppDeepLinkTarget } from '../../domain/qrCode';
 import { parseAppDeepLinkParams } from '../../domain/qrCode';
 import { resolveDeepLinkableRouteName } from '../../domain/deepLinkRoutes';
-import { isAppRouteEnabled } from '../../app/pedigreeAppConfig';
+import { isAppRouteEnabled } from '../../app/ModuleHider';
 import {
   analyzeWorkspaceDataHealth,
   repairWorkspaceDataHealth,

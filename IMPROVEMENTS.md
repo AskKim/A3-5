@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (240 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (241 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (304)
+## Logged Improvements (305)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -1500,7 +1500,7 @@ npm run lint && npm run build
 - **Origin:** Session Improvement
 - **User Goal:** Execute the modular architecture plan with strict three-layer boundaries, iOS/desktop/Android storage and print bridges, decoupled feature packages, and zero boot or Alpha 2 baseline regressions.
 - **Summary:** Establishes `@engine/primitives/*` pure sanitization and crypto utilities; upgrades `@engine/bridge/*` with request-ID-correlated iOS `WKWebView` SQLite storage replies + timeouts (`ios-wrapper/BRIDGE_CONTRACT.md`), runtime Electron/Tauri `desktopBridgeAdapter.ts` delegation, and Android WebView two-frame…
-- **Tracked Files:** `src/engine/primitives/index.ts`, `src/engine/primitives/sanitization.ts`, `src/engine/primitives/crypto.ts`, `src/engine/bridge/platformBridge.ts`, `src/engine/bridge/desktopBridgeAdapter.ts`, `src/engine/storage/resilientStorageAdapter.ts`, `src/engine/storage/nativeBridgeStorageAdapter.ts`, `src/features/csv-exporter/csvExporter.ts`, `src/features/backup-vault/portableVault.ts`, `src/features/document-export/htmlPrintPackage.ts`, `src/features/ics-calendar/icsBuilder.ts`, `src/features/ocr-parser/ocrTextPipeline.ts`, `src/app/pedigreeAppConfig.ts`, `src/app/pedigreeAppWiring.ts`, `src/hooks/useWorkspaceStore.ts`, `android-wrapper/app/build.gradle.kts`, `android-wrapper/settings.gradle.kts`, `ios-wrapper/BRIDGE_CONTRACT.md`
+- **Tracked Files:** `src/engine/primitives/index.ts`, `src/engine/primitives/sanitization.ts`, `src/engine/primitives/crypto.ts`, `src/engine/bridge/platformBridge.ts`, `src/engine/bridge/desktopBridgeAdapter.ts`, `src/engine/storage/resilientStorageAdapter.ts`, `src/engine/storage/nativeBridgeStorageAdapter.ts`, `src/features/csv-exporter/csvExporter.ts`, `src/features/backup-vault/portableVault.ts`, `src/features/document-export/htmlPrintPackage.ts`, `src/features/ics-calendar/icsBuilder.ts`, `src/features/ocr-parser/ocrTextPipeline.ts`, `src/app/ModuleHider.ts`, `src/app/pedigreeAppWiring.ts`, `src/hooks/useWorkspaceStore.ts`, `android-wrapper/app/build.gradle.kts`, `android-wrapper/settings.gradle.kts`, `ios-wrapper/BRIDGE_CONTRACT.md`
 
 **Automated Invariants Checked:**
 - `src/engine/primitives/sanitization.ts` must contain `isSafeObjectKey`, `sanitizeCsvFormulaCell`, `escapeSafeHtml` — *Shared pure sanitization helpers must live in @engine/primitives without DOM/Node or domain dependencies.*
@@ -1514,7 +1514,7 @@ npm run lint && npm run build
 - `src/features/document-export/htmlPrintPackage.ts` must contain `buildPrintableHtmlDocument`, `dispatchPrintPackage`, `createDocumentExportFeatureModule` — *Printable HTML packager must dispatch through IPlatformBridge without domain coupling.*
 - `src/features/ics-calendar/icsBuilder.ts` must contain `buildGenericIcsCalendar`, `createIcsCalendarFeatureModule` — *RFC 5545 calendar builder must accept generic events without livestock domain coupling.*
 - `src/features/ocr-parser/ocrTextPipeline.ts` must contain `groupWordBoxesIntoLines`, `extractStructuredFieldsFromOcr`, `createOcrParserFeatureModule` — *OCR line/field extraction pipeline must remain schema-driven and domain-agnostic.*
-- `src/app/pedigreeAppConfig.ts` must contain `export const PEDIGREE_APP_CONFIG`, `document-export`, `backup-vault` — *PEDIGREE_APP_CONFIG must stay lightweight so useBarnStore startup does not pull ZIP or SQLite WASM engines.*
+- `src/app/ModuleHider.ts` must contain `export const PEDIGREE_APP_CONFIG`, `document-export`, `backup-vault` — *PEDIGREE_APP_CONFIG must stay lightweight so useBarnStore startup does not pull ZIP or SQLite WASM engines.*
   - Forbidden regression: `fflate`, `sql.js`
 - `src/app/pedigreeAppWiring.ts` must contain `exportAnimalCsvFromStorage`, `exportPedigreePortableVault`, `printPedigreeDocument`, `buildPedigreeTasksIcsFeed`, `extractPedigreeOcrSummary` — *@app/pedigreeAppWiring.ts is the sole composition layer connecting domain configs to @features/* and @engine/*.*
 - `android-wrapper/app/build.gradle.kts` must contain `minSdk = 26`, `pedigree.wrapper.appName`, `pedigree.wrapper.debugPrefsName`, `pedigree.wrapper.diagnosticsClipLabel`, `pedigree.wrapper.defaultExportFilename` — *Android wrapper must preserve minSdk = 26 and Gradle property parameterization.*
@@ -5356,15 +5356,15 @@ Status:     active
 
 ## 2026-11-30 — The Sync Outbox and Conflict Log Can No Longer Grow Forever
 Why:        Both IndexedDB stores in the zero-cloud sync path were append-only with no ceiling: a device that kept syncing collected every operation and every conflict, and each append or read materialised the whole store.
-Changed:    `src/storage/localSyncChannels.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Changed:    `src/storage/localSyncChannels.ts`, `src/storage/__tests__/localSyncChannelsCaps.test.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/storage/localSyncChannels.ts` must contain `MAX_SYNC_OUTBOX_OPERATIONS`, `MAX_SYNC_CONFLICT_ENTRIES` — *Removing either constant returns the store to unbounded growth, and the outbox cap must keep reporting its trim.*
+- `src/storage/localSyncChannels.ts` must contain `MAX_SYNC_OUTBOX_OPERATIONS`, `MAX_SYNC_CONFLICT_ENTRIES`, `selectExportedOperationsToTrim`, `recordExportedSyncOperations` — *Removing either constant returns the store to unbounded growth, and losing the exported proof or the selector turns the trim back into data loss.*
 
 **Restoration Playbook if Overwritten:**
 1. The conflict log is a review record, not user data: keep the newest 200 and drop the oldest inside the append transaction.
-2. The outbox cap is a guard beyond any normal session; when it trims, the diagnostic warning names the count so the loss is visible.
+2. The outbox trim may only drop local operations whose logical counter a written delta file already carried; an over-cap outbox with nothing proven exported keeps everything and warns.
 3. Do not raise either cap to hide a trim: a store at the ceiling means the outbox is not draining, which is the real fault.
 
 ## 2026-11-30 — Milestones Are Progress Notes, Not Stopping Points
@@ -5396,19 +5396,31 @@ Status:     active
 2. The developer console writes workspace-wide state: keep `runHealthCheckAndRepair`, `purgeCorruptedCachesAndRecover` and the three reset actions in the data and species facades, never inline in the shell.
 3. Regenerate the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` whenever a route block changes, then re-run `npm run build` and `npm run verify:chunks`.
 
-## 2026-11-30 — Startup Hydration Is Its Own Slice
-Why:        The largest effect left in the store was the boot sequence: initialize the adapter, decide the first screen from a scanned link or the pinned species, then run the slow probes a tick later, with a rolling-backup fallback when the database…
-Changed:    `src/hooks/useWorkspaceStore.ts`, `src/hooks/workspaceStore/useStartupHydration.ts`, `src/hooks/__tests__/startupHydration.test.ts`, `src/hooks/workspaceStore/README.md`, `src/domain/improvements/registry-part-05.ts`, `src/domain/improvements/rationales.ts`, `scripts/chunk-budget.json`, `MODULES.md`, `IMPROVEMENTS.md`
+## 2026-11-30 — Screens Reach the Store Only Through the Facades
+Why:        The store facades were advice, not a rule: a component could still import `useWorkspaceStore` for a type or a key no facade claimed, so the seam depended on reviewers noticing. The owner asked for it to be enforceable.
+Changed:    `src/hooks/workspaceStore/storeFacades.ts`, `scripts/verify-facades.ts`, `package.json`, `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboardStoreProps.ts`, `src/components/herdScreenStoreProps.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/hooks/useWorkspaceStore.ts` must contain `useStartupHydration({`, `Startup: snapshot load, hydration and wiped-recovery detection` — *The store must delegate startup and keep its section marker, or the boot effect and its recovery ladder grow back inline.*
-  - Forbidden regression: `const initial = await adapter.initialize(`
-- `src/hooks/workspaceStore/useStartupHydration.ts` must contain `resolveStartupLanding`, `loadStartupWorkspace`, `runDeferredStartupProbes`, `listRollingSnapshotBackups` — *The landing order, the recovery ladder and the deferred-probe list are the three behaviours this slice owns; each has a test beside it.*
-- `src/hooks/__tests__/startupHydration.test.ts` must contain `says a linked animal was not found`, `recovers a failed initialise` — *A missing deep-link target and a failed initialize are the cases a refactor silently turns into a crash or an empty workspace.*
-- `scripts/chunk-budget.json` must contain `"chunkCount"`, `"staticEdges"`, `"largestChunkKiB"`, `"precacheKiB"`, `"maxKiB"`, `"dataChunkKiB"` — *Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
+- `scripts/verify-facades.ts` must contain `STORE_IMPORT`, `workspaceStore/storeFacades`, `verify:facades` — *The seam is only real if a component cannot walk around it, so the rule lives in a gate with no allowlist rather than in a reviewer's memory.*
+- `src/hooks/workspaceStore/storeFacades.ts` must contain `ActiveSpeciesData`, `WorkspaceRoute` — *A screen that only names a shape should not import the store module to do it; exporting the shapes here keeps the facade the single door.*
+- `package.json` must contain `verify:facades` — *A gate outside the verify chain is a suggestion, so verify:facades is chained next to the other boundary checks.*
 
 **Restoration Playbook if Overwritten:**
-1. First paint waits for `adapter.initialize` only. Every other probe rides the `setTimeout 0` in the hook; moving one back before `setIsLoading(false)` is a cold-start regression.
-2. A failed initialise is recovered, never rethrown: the newest rolling backup first, the shipped sample snapshot second, and the reason shown in the error banner.
-3. Health auto-repair re-reads `snapshotRef` inside the queued task, so a user edit made after the scan is never overwritten by the repair.
+1. A component takes its data from the facades; a shape it merely names is exported from the facade module too, never imported from the store.
+2. A new screen adds a `*StoreProps.ts` builder that reads the facade Picks and returns `ComponentProps<typeof Screen>`, which is the only place the store key to prop mapping belongs.
+3. Tests stay exempt: they build a real store to render against, which is the opposite direction from a component reaching into one.
+
+## 2026-11-30 — The Last App Config Compat Shim Is Gone
+Why:        `src/app/pedigreeAppConfig.ts` was a 22-line re-export of `@app/ModuleHider` kept for pre-registry importers; after the Module Hider rename it was the only remaining double name for the same registry.
+Changed:    `src/app/ModuleHider.ts`, `src/hooks/useWorkspaceStore.ts`, `src/components/SettingsAndSyncScreen.tsx`, `src/app/README.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/useWorkspaceStore.ts` must contain `'../app/ModuleHider'` — *One name per registry: the store reads the module that owns the registrations rather than a compat re-export of it.*
+- `src/app/README.md` must contain `ModuleHider.ts` — *The folder README names every module in it; a retired shim that stays documented is a shim the next reader will import.*
+  - Forbidden regression: `pedigreeAppConfig.ts`
+
+**Restoration Playbook if Overwritten:**
+1. One name per registry: an importer reads `@app/ModuleHider`, and a compat re-export is not re-added to spare an import edit.
+2. If an external consumer needs the old path, it needs a deprecation note and a removal date — not a silent second door.

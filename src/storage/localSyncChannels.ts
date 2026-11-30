@@ -75,6 +75,8 @@ const MAX_SYNC_OUTBOX_OPERATIONS = 5000;
 const BACKUP_SYNC_HANDLE_KEY = 'backup_sync_folder';
 const BACKUP_SYNC_ARCHIVE_SUBDIR = 'pedigree-vault-archive';
 const BACKUP_SYNC_META_LS_KEY = 'pedigree.backupSyncMeta.v1';
+/** Highest logical counter per device that a written delta file already carried. */
+const SYNC_EXPORTED_COUNTERS_LS_KEY = 'pedigree.syncExportedCounters.v1';
 const DEVICE_ID_LS_KEY = 'pedigree_device_id_v1';
 const LOGICAL_COUNTER_LS_KEY = 'pedigree_logical_counter_v1';
 const SYNC_IDB_TIMEOUT_MS = 7000;
@@ -425,8 +427,10 @@ export async function clearSyncCheckpointFromIdb(taskId: string): Promise<void> 
 }
 
 export async function appendSyncOperationsToIdb(
-  ops: SyncOperation[]
+  ops: SyncOperation[],
+  options?: { maxOperations?: number }
 ): Promise<SyncOperation[]> {
+  const maxOperations = options?.maxOperations ?? MAX_SYNC_OUTBOX_OPERATIONS;
   if (ops.length === 0 || !getSafeIndexedDb()) return ops;
   return withCrossTabLock(SYNC_OUTBOX_LOCK_NAME, async () => {
     try {
@@ -443,19 +447,30 @@ export async function appendSyncOperationsToIdb(
 
               existingReq.onsuccess = () => {
                 const existing = (existingReq.result as SyncOperation[]) || [];
-                const overflow = existing.length + ops.length - MAX_SYNC_OUTBOX_OPERATIONS;
+                const overflow = existing.length + ops.length - maxOperations;
                 if (overflow > 0) {
-                  const oldest = [...existing]
-                    .sort((a, b) => (a.logical_counter ?? 0) - (b.logical_counter ?? 0))
-                    .slice(0, overflow);
-                  for (const op of oldest) {
+                  const localDeviceId = getOrCreateLocalDeviceId();
+                  const trimmable = selectExportedOperationsToTrim({
+                    existing,
+                    overflow,
+                    localDeviceId,
+                    exportedUpTo: getExportedSyncCounter(localDeviceId),
+                  });
+                  for (const op of trimmable) {
                     if (op?.op_id) store.delete(op.op_id);
                   }
+                  const keptUnexported = overflow - trimmable.length;
                   logDiagnosticEvent({
                     level: 'warn',
                     category: 'lifecycle',
-                    message: `Sync outbox reached its ${MAX_SYNC_OUTBOX_OPERATIONS}-operation cap; dropped the ${overflow} oldest pending operations.`,
-                    details: { droppedOperations: overflow },
+                    message:
+                      keptUnexported > 0
+                        ? `Sync outbox is over its ${maxOperations}-operation cap; dropped ${trimmable.length} already-exported operations and kept ${keptUnexported} that no delta file has carried yet.`
+                        : `Sync outbox reached its ${maxOperations}-operation cap; dropped ${trimmable.length} already-exported operations.`,
+                    details: {
+                      droppedOperations: trimmable.length,
+                      keptUnexportedOperations: keptUnexported,
+                    },
                   });
                 }
                 const usedByDevice = new Map<string, Set<number>>();
@@ -596,7 +611,11 @@ export async function replaceSyncOperationsInIdb(ops: SyncOperation[]): Promise<
   });
 }
 
-export async function appendSyncConflictsToIdb(conflicts: SyncConflictEntry[]): Promise<void> {
+export async function appendSyncConflictsToIdb(
+  conflicts: SyncConflictEntry[],
+  options?: { maxEntries?: number }
+): Promise<void> {
+  const maxEntries = options?.maxEntries ?? MAX_SYNC_CONFLICT_ENTRIES;
   if (conflicts.length === 0 || !getSafeIndexedDb()) return;
   try {
     await withSyncIdb(
@@ -611,9 +630,9 @@ export async function appendSyncConflictsToIdb(conflicts: SyncConflictEntry[]): 
           const allReq = store.getAll();
           allReq.onsuccess = () => {
             const rows = (allReq.result as SyncConflictEntry[]) || [];
-            if (rows.length <= MAX_SYNC_CONFLICT_ENTRIES) return;
+            if (rows.length <= maxEntries) return;
             rows.sort((a, b) => a.detected_at.localeCompare(b.detected_at));
-            for (const row of rows.slice(0, rows.length - MAX_SYNC_CONFLICT_ENTRIES)) {
+            for (const row of rows.slice(0, rows.length - maxEntries)) {
               if (row?.conflict_id) store.delete(row.conflict_id);
             }
           };
@@ -750,15 +769,87 @@ export class EncryptedSyncPassphraseError extends Error {
   }
 }
 
+function readExportedSyncCounters(): Record<string, number> {
+  const ls = getSafeLocalStorage();
+  if (!ls) return {};
+  try {
+    const parsed = JSON.parse(ls.getItem(SYNC_EXPORTED_COUNTERS_LS_KEY) || '{}');
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+    const out: Record<string, number> = {};
+    for (const [deviceId, value] of Object.entries(parsed as Record<string, unknown>)) {
+      if (typeof deviceId === 'string' && typeof value === 'number' && Number.isFinite(value)) {
+        out[deviceId] = value;
+      }
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+/** Highest logical counter a written delta file already carried for one device. */
+export function getExportedSyncCounter(deviceId: string): number {
+  return readExportedSyncCounters()[deviceId] ?? 0;
+}
+
+/** Records what a written delta file carried, so the outbox can trim only proven work. */
+export function recordExportedSyncOperations(ops: SyncOperation[]): void {
+  const ls = getSafeLocalStorage();
+  if (!ls || ops.length === 0) return;
+  const counters = readExportedSyncCounters();
+  let changed = false;
+  for (const op of ops) {
+    if (!op || typeof op.device_id !== 'string') continue;
+    if (typeof op.logical_counter !== 'number' || !Number.isFinite(op.logical_counter)) continue;
+    const previous = counters[op.device_id] ?? 0;
+    if (op.logical_counter > previous) {
+      counters[op.device_id] = op.logical_counter;
+      changed = true;
+    }
+  }
+  if (!changed) return;
+  try {
+    ls.setItem(SYNC_EXPORTED_COUNTERS_LS_KEY, JSON.stringify(counters));
+  } catch {
+    // Non-fatal: the outbox simply keeps more than it needs to.
+  }
+}
+
+/**
+ * Local operations the outbox may drop without losing work: their logical counter is already inside
+ * a written delta file for this device. Peer operations and anything newer are never candidates.
+ */
+export function selectExportedOperationsToTrim(params: {
+  existing: SyncOperation[];
+  overflow: number;
+  localDeviceId: string;
+  exportedUpTo: number;
+}): SyncOperation[] {
+  if (params.overflow <= 0) return [];
+  return params.existing
+    .filter(
+      (op) =>
+        op &&
+        op.device_id === params.localDeviceId &&
+        typeof op.logical_counter === 'number' &&
+        Number.isFinite(op.logical_counter) &&
+        op.logical_counter <= params.exportedUpTo
+    )
+    .sort((a, b) => a.logical_counter - b.logical_counter)
+    .slice(0, params.overflow);
+}
+
 export function buildDeltaFilePayload(
   deviceId: string,
   operations: SyncOperation[]
 ): DeltaExportFile {
+  const localOperations = operations.filter((op) => op.device_id === deviceId);
+  recordExportedSyncOperations(localOperations);
   return {
     format: 'pedigree-delta-v1',
     device_id: deviceId,
     exported_at: getAdjustedNowIsoUtc(),
-    operations: operations.filter((op) => op.device_id === deviceId),
+    operations: localOperations,
   };
 }
 

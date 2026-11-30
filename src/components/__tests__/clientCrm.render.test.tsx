@@ -10,7 +10,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ClientCrmScreen } from '../ClientCrmScreen';
-import type { ActiveSpeciesData } from '../../hooks/useWorkspaceStore';
+import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import { parseWorkspaceBackupJson } from '../../domain/syncAndExports';
 import { makeAnimal, makeSettings, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';

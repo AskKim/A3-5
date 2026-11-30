@@ -441,7 +441,12 @@ export default defineConfig(() => {
           // The diagnostics ledger is excluded on purpose: it is ~700 KiB of prose that only the
           // developer panel reads, and it is fetched and cached on first online open instead
           // (`src/sw.ts` routes it CacheFirst). Owner decision 2026-11-29, reversing IMP-088.
-          globIgnores: ['screenshots/**', '**/improvement-registry-*.js', '**/rationales-*.js'],
+          globIgnores: [
+            'screenshots/**',
+            'social-card.png',
+            '**/improvement-registry-*.js',
+            '**/rationales-*.js',
+          ],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         },
         includeAssets: [

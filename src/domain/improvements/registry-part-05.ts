@@ -11078,23 +11078,29 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'Both IndexedDB stores in the zero-cloud sync path were append-only with no ceiling: a device that kept syncing collected every operation and every conflict, and each append or read materialised the whole store.',
     summary:
-      '`sync_outbox` is held to 5000 pending operations and `sync_conflicts` to the newest 200, trimmed inside the same write transaction as the append. A trim of the outbox logs a warning that names how many operations were dropped; normal sessions never reach either ceiling.',
+      '`sync_outbox` is held to 5000 pending operations and `sync_conflicts` to the newest 200, trimmed inside the same write transaction as the append. The outbox trim is not oldest-first: `buildDeltaFilePayload` records the highest logical counter each written delta file carried, and only local operations at or below that counter may be dropped, so peer rows and unexported work always survive. Any shortfall is reported as a warning naming the dropped and kept counts.',
     files: [
       'src/storage/localSyncChannels.ts',
+      'src/storage/__tests__/localSyncChannelsCaps.test.ts',
       'src/domain/improvements/registry-part-05.ts',
       'IMPROVEMENTS.md',
     ],
     invariants: [
       {
         filePath: 'src/storage/localSyncChannels.ts',
-        requiredSubstrings: ['MAX_SYNC_OUTBOX_OPERATIONS', 'MAX_SYNC_CONFLICT_ENTRIES'],
+        requiredSubstrings: [
+          'MAX_SYNC_OUTBOX_OPERATIONS',
+          'MAX_SYNC_CONFLICT_ENTRIES',
+          'selectExportedOperationsToTrim',
+          'recordExportedSyncOperations',
+        ],
         rationale:
-          'Removing either constant returns the store to unbounded growth, and the outbox cap must keep reporting its trim.',
+          'Removing either constant returns the store to unbounded growth, and losing the exported proof or the selector turns the trim back into data loss.',
       },
     ],
     restorePlaybook: [
       'The conflict log is a review record, not user data: keep the newest 200 and drop the oldest inside the append transaction.',
-      'The outbox cap is a guard beyond any normal session; when it trims, the diagnostic warning names the count so the loss is visible.',
+      'The outbox trim may only drop local operations whose logical counter a written delta file already carried; an over-cap outbox with nothing proven exported keeps everything and warns.',
       'Do not raise either cap to hide a trim: a store at the ceiling means the outbox is not draining, which is the real fault.',
     ],
   },
@@ -11192,65 +11198,80 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
   },
   {
     id: 'IMP-305',
-    title: 'Startup Hydration Is Its Own Slice',
+    title: 'Screens Reach the Store Only Through the Facades',
     category: 'workflow-polish',
     release: 'alpha-3',
     source: 'session',
     decidedOn: '2026-11-30',
     status: 'active',
     userIntent:
-      'The largest effect left in the store was the boot sequence: initialize the adapter, decide the first screen from a scanned link or the pinned species, then run the slow probes a tick later, with a rolling-backup fallback when the database refuses to open. None of it could be tested without rendering the whole 200-key hook.',
+      'The store facades were advice, not a rule: a component could still import `useWorkspaceStore` for a type or a key no facade claimed, so the seam depended on reviewers noticing. The owner asked for it to be enforceable.',
     summary:
-      '`useStartupHydration.ts` owns startup. `resolveStartupLanding` is the pure first-screen decision (scanned animal, cage or chore first, then the species hint, then the route hint, then the pinned landing species); `loadStartupWorkspace` is the load with its rolling-backup and sample-snapshot recovery; `runDeferredStartupProbes` is everything that must not block first paint (vault refresh, persistent-storage probe, conflict retention, outbox revision warming and health auto-repair through the write queue, re-reading the snapshot first). The hook is one effect that applies the loaded result and schedules the probes on the next tick. `useWorkspaceStore.ts` 2,312 to 2,050 lines with no change to the 200-key contract.',
+      '`storeFacades.ts` now also exports the shapes screens render (`ActiveSpeciesData`, `BreedingTaskCheckoffAction`, `WorkspaceRoute`), so naming a type no longer means importing the 2,500-line store module. Thirty component files (screens, panels, render suites) and both store-props builders were repointed at the facade door. `scripts/verify-facades.ts` is the rule itself: any file under `src/components/` outside `__tests__` that imports the store fails, and a `*StoreProps.ts` builder that reads no facade fails, wired into `npm run verify` as `verify:facades`. Suites keep the real store on purpose — they build one to render against.',
     files: [
-      'src/hooks/useWorkspaceStore.ts',
-      'src/hooks/workspaceStore/useStartupHydration.ts',
-      'src/hooks/__tests__/startupHydration.test.ts',
-      'src/hooks/workspaceStore/README.md',
+      'src/hooks/workspaceStore/storeFacades.ts',
+      'scripts/verify-facades.ts',
+      'package.json',
+      'src/components/SpeciesDashboardScreen.tsx',
+      'src/components/speciesDashboardStoreProps.ts',
+      'src/components/herdScreenStoreProps.ts',
       'src/domain/improvements/registry-part-05.ts',
-      'src/domain/improvements/rationales.ts',
-      'scripts/chunk-budget.json',
-      'MODULES.md',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'scripts/verify-facades.ts',
+        requiredSubstrings: ['STORE_IMPORT', 'workspaceStore/storeFacades', 'verify:facades'],
+      },
+      {
+        filePath: 'src/hooks/workspaceStore/storeFacades.ts',
+        requiredSubstrings: ['ActiveSpeciesData', 'WorkspaceRoute'],
+      },
+      {
+        filePath: 'package.json',
+        requiredSubstrings: ['verify:facades'],
+      },
+    ],
+    restorePlaybook: [
+      'A component takes its data from the facades; a shape it merely names is exported from the facade module too, never imported from the store.',
+      'A new screen adds a `*StoreProps.ts` builder that reads the facade Picks and returns `ComponentProps<typeof Screen>`, which is the only place the store key to prop mapping belongs.',
+      'Tests stay exempt: they build a real store to render against, which is the opposite direction from a component reaching into one.',
+    ],
+  },
+  {
+    id: 'IMP-306',
+    title: 'The Last App Config Compat Shim Is Gone',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      '`src/app/pedigreeAppConfig.ts` was a 22-line re-export of `@app/ModuleHider` kept for pre-registry importers; after the Module Hider rename it was the only remaining double name for the same registry.',
+    summary:
+      'Deletes the shim and points its three importers (`useWorkspaceStore`, `SettingsAndSyncScreen`, `alpha3ModularWiring.test`) at `@app/ModuleHider`, which exports the same `PEDIGREE_APP_CONFIG`, `APP_MODULES` and `isAppRouteEnabled`. The registry entries and rationale that tracked the shim now track the module that owns the registry, and the `src/app/README.md` row is gone so `verify:readmes` stays honest.',
+    files: [
+      'src/app/ModuleHider.ts',
+      'src/hooks/useWorkspaceStore.ts',
+      'src/components/SettingsAndSyncScreen.tsx',
+      'src/app/README.md',
+      'src/domain/improvements/registry-part-05.ts',
       'IMPROVEMENTS.md',
     ],
     invariants: [
       {
         filePath: 'src/hooks/useWorkspaceStore.ts',
-        requiredSubstrings: [
-          'useStartupHydration({',
-          'Startup: snapshot load, hydration and wiped-recovery detection',
-        ],
-        forbiddenSubstrings: ['const initial = await adapter.initialize('],
+        requiredSubstrings: ["'../app/ModuleHider'"],
       },
       {
-        filePath: 'src/hooks/workspaceStore/useStartupHydration.ts',
-        requiredSubstrings: [
-          'resolveStartupLanding',
-          'loadStartupWorkspace',
-          'runDeferredStartupProbes',
-          'listRollingSnapshotBackups',
-        ],
-      },
-      {
-        filePath: 'src/hooks/__tests__/startupHydration.test.ts',
-        requiredSubstrings: ['says a linked animal was not found', 'recovers a failed initialise'],
-      },
-      {
-        filePath: 'scripts/chunk-budget.json',
-        requiredSubstrings: [
-          '"chunkCount"',
-          '"staticEdges"',
-          '"largestChunkKiB"',
-          '"precacheKiB"',
-          '"maxKiB"',
-          '"dataChunkKiB"',
-        ],
+        filePath: 'src/app/README.md',
+        requiredSubstrings: ['ModuleHider.ts'],
+        forbiddenSubstrings: ['pedigreeAppConfig.ts'],
       },
     ],
     restorePlaybook: [
-      'First paint waits for `adapter.initialize` only. Every other probe rides the `setTimeout 0` in the hook; moving one back before `setIsLoading(false)` is a cold-start regression.',
-      'A failed initialise is recovered, never rethrown: the newest rolling backup first, the shipped sample snapshot second, and the reason shown in the error banner.',
-      'Health auto-repair re-reads `snapshotRef` inside the queued task, so a user edit made after the scan is never overwritten by the repair.',
+      'One name per registry: an importer reads `@app/ModuleHider`, and a compat re-export is not re-added to spare an import edit.',
+      'If an external consumer needs the old path, it needs a deprecation note and a removal date — not a silent second door.',
     ],
   },
 ];

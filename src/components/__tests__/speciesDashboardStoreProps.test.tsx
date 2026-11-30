@@ -14,7 +14,7 @@ import 'fake-indexeddb/auto';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
-import type { ActiveSpeciesData } from '../../hooks/useWorkspaceStore';
+import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import { useWorkspaceStore } from '../../hooks/useWorkspaceStore';
 import { createMemoryStorageAdapter } from '../../hooks/__tests__/support/memoryStorageAdapter';
 import type { WorkspaceSnapshot } from '../../domain/models';

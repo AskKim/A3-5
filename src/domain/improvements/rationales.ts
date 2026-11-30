@@ -15,6 +15,16 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
+  'IMP-305#scripts/verify-facades.ts#1':
+    'The seam is only real if a component cannot walk around it, so the rule lives in a gate with no allowlist rather than in a reviewer\'s memory.',
+  'IMP-305#src/hooks/workspaceStore/storeFacades.ts#1':
+    'A screen that only names a shape should not import the store module to do it; exporting the shapes here keeps the facade the single door.',
+  'IMP-305#package.json#1':
+    'A gate outside the verify chain is a suggestion, so verify:facades is chained next to the other boundary checks.',
+  'IMP-306#src/hooks/useWorkspaceStore.ts#1':
+    'One name per registry: the store reads the module that owns the registrations rather than a compat re-export of it.',
+  'IMP-306#src/app/README.md#1':
+    'The folder README names every module in it; a retired shim that stays documented is a shim the next reader will import.',
   'IMP-300#scripts/verify-plans.ts#1':
     'The default output is rendered on every reply, so it carries counts and this chat\'s topic only; the names live behind --verbose where the tokens are worth spending.',
   'IMP-300#GEMINI.md#1':
@@ -865,7 +875,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'RFC 5545 calendar builder must accept generic events without livestock domain coupling.',
   'IMP-066#src/features/ocr-parser/ocrTextPipeline.ts#1':
     'OCR line/field extraction pipeline must remain schema-driven and domain-agnostic.',
-  'IMP-066#src/app/pedigreeAppConfig.ts#1':
+  'IMP-066#src/app/ModuleHider.ts#1':
     'PEDIGREE_APP_CONFIG must stay lightweight so useBarnStore startup does not pull ZIP or SQLite WASM engines.',
   'IMP-066#src/app/pedigreeAppWiring.ts#1':
     '@app/pedigreeAppWiring.ts is the sole composition layer connecting domain configs to @features/* and @engine/*.',

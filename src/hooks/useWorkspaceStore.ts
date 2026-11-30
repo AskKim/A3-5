@@ -126,7 +126,7 @@ import {
 } from './workspaceStore/speciesSelectors';
 
 import { normalizeJournalEntry } from '../domain/journal';
-import { PEDIGREE_APP_CONFIG } from '../app/pedigreeAppConfig';
+import { PEDIGREE_APP_CONFIG } from '../app/ModuleHider';
 import {
   normalizeJudgeAssignment,
   normalizeJudgeClubContact,

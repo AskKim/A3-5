@@ -247,7 +247,7 @@ renumbered when main merged it.
 **IMP-301** (diagnostics visibility, saved recipient, bundle cap, capped list read) and **IMP-302**
 (sync outbox/conflict ceilings) cost three ceilings again, because `crashLogger` is a boot chunk
 and `localSyncChannels` a precached storage chunk. Measured after merging main's IMP-288…300:
-`precacheKiB` 5,197 → 5,200, `boot.maxKiB` 1,217 → 1,218, and the new ledger entries moved
+`precacheKiB` 5,197 → 5,205, `boot.maxKiB` 1,217 → 1,220, and the new ledger entries moved
 `dataChunkKiB` 867 → 874. `chunkCount` (113), `staticEdges` (642), largest chunk (375 KiB) and
 precache entries (128) did not move.
 
