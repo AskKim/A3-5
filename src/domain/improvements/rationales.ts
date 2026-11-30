@@ -15,8 +15,10 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
-  'IMP-337#src/storage/__tests__/opfsTempStream.test.ts#1':
-    'The identity comparison is the whole point of the file; without it the facade can drift into a copy while every behavioural case still passes.',
+  'IMP-338#AGENTS.md#1':
+    'The closing line is the only place the owner sees what the run needs; if it offers more work while commits are unlanded, the run looks finished when it is not.',
+  'IMP-338#GEMINI.md#1':
+    'Claiming is how a new handoff starts, so the landing rule has to sit next to the claim rules rather than only in the turn-end formatting section.',
   'IMP-336#src/engine/storage/__tests__/opfsStream.test.ts#1':
     'A leaf test that stopped using the root resolver would have to reach for a real browser, and the quota case is the only proof that a full disk still returns the file.',
   'IMP-335#src/domain/planClaims.ts#1':

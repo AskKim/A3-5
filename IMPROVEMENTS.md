@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (333)
+## Logged Improvements (334)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -5845,15 +5845,34 @@ Status:     active
 2. Reset in `afterEach` (resolver null plus `resetOpfsProbesForTests`) — the handle and temp-file registries are module state shared across cases.
 3. Assert the guard rather than the call: close-once, flush counting and the quota retry are the behaviours a regression shows up in.
 
-## 2026-11-30 — OPFS Facade Proved a Door, Not a Copy
-Why:        IMP-298 left `src/storage/opfsTempStream.ts` as a compatibility facade over the engine leaf, and nothing checked that it stayed one. The next refactor could turn a re-export into a wrapper with its own behaviour and no test would notice.
-Changed:    `src/storage/__tests__/opfsTempStream.test.ts`, `docs/plans/handoff-opfs-storage.yaml`, `src/domain/improvements/entries/imp-337.ts`, `IMPROVEMENTS.md`
+## 2026-11-30 — The Improvement Ledger Stays Append-Only: Rolling Churn Section Declined
+Why:        With the granularity floor landed, one option from that review was still open: a rolling section that would collapse the older `workflow-polish` and `ci-tooling` entries into a single re-written block, on the theory that meta entries are…
+Changed:    `prompts/master_system_prompt.md`, `src/domain/improvements/README.md`, `scripts/regen-ledgers.ts`, `scripts/verify-improvements.ts`, `src/domain/improvements/granularity.ts`, `IMPROVEMENTS.md`
+Rejected:   A rolling churn section for `workflow-polish` and `ci-tooling` in `IMPROVEMENTS.md` — older entries in those two categories collapsed into one block that is rewritten as new meta work lands. Declined on the repo's own terms: it rewrites the presentation of appended history, which the append-only rule forbids; it cannot be hand-kept, because `regen-ledgers.ts` renders the whole file and `verify:improvements` fails on any drift; and it does not reduce the measured cost — entries per commit and id collisions — which the granularity floor and `claims/` already address. The only compliant form is a deterministic block produced by the renderer, and nothing has asked for one.
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/storage/__tests__/opfsTempStream.test.ts` must contain `toBe(leaf[name])`, `resetOpfsProbesForTests`, `keepActiveAfterWrite: true` — *The identity comparison is the whole point of the file; without it the facade can drift into a copy while every behavioural case still passes.*
+- `prompts/master_system_prompt.md` must contain `never hand-edit them`, `the ledger is append-only` — *Both halves of the ruling live in the canonical prompt: the ledger is a render, and the only place to fix granularity is the entry that has not been written yet.*
+- `src/domain/improvements/README.md` must contain `Append, never renumber`, `existing entries are never rewritten` — *The folder README is what a chat reads before logging; a rolling section is only impossible while that rule is still there to read.*
+- `scripts/regen-ledgers.ts` must contain `evaluateLedgerFreshness` — *Whole-file freshness is the mechanism that makes a hand-kept section fail instead of drifting silently, so the gate has to keep comparing the entire ledger.*
+- `src/domain/improvements/granularity.ts` must contain `auditGranularity`, `GRANULARITY_DEFAULTS` — *The advisory audit is the compliant answer to the same complaint; if it is ever removed, the declined option comes back with no cheaper alternative on the table.*
+- `scripts/verify-improvements.ts` must contain `auditGranularity`, `never fails the gate` — *The audit is printed by the verifier and must stay advisory — advice that can fail a landing is a gate, and a gate on history is the rolling section under another name.*
 
 **Restoration Playbook if Overwritten:**
-1. Compare exports by identity, not by behaviour, when the claim is "this is the same function".
-2. Reset both the root resolver and the probes after each case; the facade reset is also what restores the UUID generator.
-3. A facade case that needs a real OPFS handle belongs in the platform/device handoff, not here.
+1. Do not reintroduce a rolling or per-category summary block by hand: `npm run verify` re-renders the ledger and reports every line that drifts.
+2. If a discoverability aid is ever genuinely needed, implement it in `scripts/regen-ledgers.ts` as a deterministic block so the same freshness check covers it, and say which request asked for it.
+3. Keep the granularity floor in place: entries per outcome plus `claims/` is the fix for growth and id collisions, not a change to how already-appended history is displayed.
+
+## 2026-11-30 — Land on Main Before Asking for the Next Handoff
+Why:        The close-out line kept ending with an offer to start another handoff, which read as if the run were finished while its work still had to be pushed and merged.…
+Changed:    `AGENTS.md`, `GEMINI.md`, `src/domain/improvements/claims/IMP-338.json`, `src/domain/improvements/entries/imp-338.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `AGENTS.md` must contain `Land the work before you ask for more`, `a local commit, an unpushed branch or a green local gate run is`, `Never offer, claim or start another handoff` — *The closing line is the only place the owner sees what the run needs; if it offers more work while commits are unlanded, the run looks finished when it is not.*
+- `GEMINI.md` must contain `Landing comes before the next claim`, `no new plan is claimed until it is landed` — *Claiming is how a new handoff starts, so the landing rule has to sit next to the claim rules rather than only in the turn-end formatting section.*
+
+**Restoration Playbook if Overwritten:**
+1. Finish the checks first, then push the run’s commits to `main` (or merge the branch) through the repo’s own process before writing the closing line.
+2. Fetch `origin/main` and confirm the commit or its merge is in history; if the push was rejected, fetch, merge, re-run the affected gates, and land the merge commit.
+3. Close with the landing step as `Need from you:` when it is not landed; offer the next handoff only once `origin/main` contains the work.
