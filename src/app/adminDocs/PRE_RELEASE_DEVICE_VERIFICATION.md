@@ -1,8 +1,8 @@
 # Pre-Release Browser & Device Verification
 
-Created / last edited: 2026-11-30
-Project: The Free Pedigree Project ([askkim.github.io/Pedigree/](https://askkim.github.io/Pedigree/))
-Purpose: human visual and functional verification on a development-repo GitHub Pages preview before merging to `release` and pinning any version tag.
+- **Created / last edited:** 2026-11-30
+- **Project:** The Free Pedigree Project ([askkim.github.io/Pedigree/](https://askkim.github.io/Pedigree/))
+- **Purpose:** human visual and functional verification on a development-repo GitHub Pages preview before merging to `release` and pinning any version tag.
 
 This is the operator copy, linked from **Admin → Pre-release verification**, and it ships with the Admin
 chunk only. It is a process document, not app behaviour: hiding the admin module removes the link, and

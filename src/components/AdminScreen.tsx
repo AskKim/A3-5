@@ -45,6 +45,7 @@ import {
   summarizeAdminModuleChart,
   type AdminModuleRow,
 } from '../app/adminModuleReference';
+import { MarkdownLite } from './MarkdownLite';
 
 interface AdminScreenProps {
   onBackToSettings: () => void;
@@ -369,12 +370,12 @@ export function AdminScreen({ onBackToSettings, onOpenPrompts, onOpenSuggestions
 
       {openDocContent && (
         <div
-          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4 sm:p-8"
+          className="fixed inset-0 z-50 flex items-start justify-center overflow-hidden bg-black/40 p-4 sm:p-8"
           role="dialog"
           aria-modal="true"
           aria-labelledby="agent-expectations-title"
         >
-          <div className={`${CARD_CLASS} w-full max-w-3xl`}>
+          <div className={`${CARD_CLASS} w-full max-w-3xl max-h-[85vh] overflow-y-auto`}>
             <div className="flex items-start justify-between gap-3">
               <h2
                 id="agent-expectations-title"
@@ -394,9 +395,9 @@ export function AdminScreen({ onBackToSettings, onOpenPrompts, onOpenSuggestions
               Project documentation, bundled with this Admin chunk only — hiding the admin module
               means the app never requests it.
             </p>
-            <pre className="mt-3 max-h-[70vh] overflow-auto rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-3.5 text-[11px] font-mono leading-relaxed whitespace-pre-wrap break-words text-[var(--workspace-ink)]">
-              {openDocContent.body}
-            </pre>
+            <div className="mt-3 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-3.5">
+              <MarkdownLite source={openDocContent.body} />
+            </div>
           </div>
         </div>
       )}

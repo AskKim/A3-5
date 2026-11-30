@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (245 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (246 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (309)
+## Logged Improvements (310)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -4732,7 +4732,7 @@ Changed:    `scripts/chunk-budget.json`, `src/domain/improvements/registry-part-
 Status:     active
 
 **Automated Invariants Checked:**
-- `scripts/chunk-budget.json` must contain `"chunkCount": 113`, `"staticEdges": 642`, `"largestChunkKiB": 375`, `"precacheKiB": 5224`, `"maxChunks"`, `"maxKiB": 1220`, `"dataChunkKiB": 892` — *The boot ceilings must not move with the data allowance: a raise there would let a shared-sanitizer import pull `fflate` into the boot path silently, which is exactly the…*
+- `scripts/chunk-budget.json` must contain `"chunkCount": 113`, `"staticEdges": 642`, `"largestChunkKiB": 375`, `"precacheKiB": 5228`, `"maxChunks"`, `"maxKiB": 1220`, `"dataChunkKiB": 895` — *The boot ceilings must not move with the data allowance: a raise there would let a shared-sanitizer import pull `fflate` into the boot path silently, which is exactly the…*
 
 **Restoration Playbook if Overwritten:**
 1. Only `largestChunkKiB` and `precacheKiB` were widened; `chunkCount`, `staticEdges` and the boot allowlist are unchanged. Re-measure with `npm run build && npm run verify:chunks -- --write-budget` only after reading the diff, and never let a boot chunk appear without an explicit decision.
@@ -4939,7 +4939,7 @@ Changed:    `scripts/chunk-budget.json`, `scripts/verify-chunk-graph.ts`, `src/d
 Status:     active
 
 **Automated Invariants Checked:**
-- `scripts/chunk-budget.json` must contain `"dataChunks"`, `"improvement-registry"`, `"dataChunkKiB": 892`, `"dataChunkKiB": 892` — *Without the declaration the registry prose silently re-enters the code budgets and the per-entry raise treadmill returns.*
+- `scripts/chunk-budget.json` must contain `"dataChunks"`, `"improvement-registry"`, `"dataChunkKiB": 895`, `"dataChunkKiB": 895` — *Without the declaration the registry prose silently re-enters the code budgets and the per-entry raise treadmill returns.*
 - `scripts/verify-chunk-graph.ts` must contain `isDataChunk`, `dataChunkKiB`, `no data chunks declared` — *The exclusion must stay implemented — and declaring no data chunk is an error, not a default — or the split is cosmetic.*
 
 **Restoration Playbook if Overwritten:**
@@ -5094,7 +5094,7 @@ Status:     active
   - Forbidden regression: `const analyzePhotoStorageFootprint = useCallback(`
 - `src/hooks/workspaceStore/useDiagnosticsMaintenance.ts` must contain `export interface DiagnosticsMaintenanceStoragePort`, `purgeCorruptedCachesAndRecoverAction`, `rebuildCleanDatabase`, `saveSafetyRollingBackup` — *The destructive actions, their safety backup and the clean-rebuild path must stay in the slice; dropping the port would push adapter calls back inline.*
 - `src/hooks/__tests__/diagnosticsMaintenance.test.ts` must contain `pruneOrphanAnimalPhotosAction`, `purgeCorruptedCachesAndRecoverAction` — *The orphan-prune and cache-recovery paths are the only proof those destructive branches stay exercised.*
-- `scripts/chunk-budget.json` must contain `"chunkCount": 113`, `"staticEdges": 642`, `"largestChunkKiB": 375`, `"precacheKiB": 5224`, `"maxKiB": 1220`, `"dataChunkKiB": 892` — *This is the newest measurement; the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
+- `scripts/chunk-budget.json` must contain `"chunkCount": 113`, `"staticEdges": 642`, `"largestChunkKiB": 375`, `"precacheKiB": 5228`, `"maxKiB": 1220`, `"dataChunkKiB": 895` — *This is the newest measurement; the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep the store delegating to `useDiagnosticsMaintenance`; if a maintenance action grows state of its own, add it to the slice and widen the port, not the store.
@@ -5111,7 +5111,7 @@ Status:     active
 - `src/hooks/workspaceStore/useSpeciesSelection.ts` must contain `buildSpeciesBaseData`, `buildSpeciesConflictSummary`, `buildSpeciesCoiMap`, `NON_SPECIES_ROUTES` — *The three builders are the only place species isolation and the COI targeting rules live; inlining them back into the store removes the tests that pin them.*
 - `src/hooks/workspaceStore/workspaceRoutes.ts` must contain `export type WorkspaceRoute`, `export const NON_SPECIES_ROUTES` — *Route vocabulary must stay a leaf module; importing it from the store would close the slice-to-store cycle again.*
 - `src/hooks/__tests__/speciesSelection.test.ts` must contain `buildSpeciesBaseData`, `buildSpeciesConflictSummary`, `buildSpeciesCoiMap` — *These fixtures are the only proof that a non-species route returns empty collections and that a duplicate tattoo counts as an active conflict.*
-- `scripts/chunk-budget.json` must contain `"chunkCount": 113`, `"staticEdges": 642`, `"largestChunkKiB": 375`, `"precacheKiB": 5224`, `"maxKiB": 1220`, `"dataChunkKiB": 892` — *Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
+- `scripts/chunk-budget.json` must contain `"chunkCount": 113`, `"staticEdges": 642`, `"largestChunkKiB": 375`, `"precacheKiB": 5228`, `"maxKiB": 1220`, `"dataChunkKiB": 895` — *Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep the three builders pure and port-free; if the store needs a new derived collection, add it to `SpeciesBaseData` and its selector here rather than in the store.
@@ -5143,7 +5143,7 @@ Status:     active
   - Forbidden regression: `const hydrateSnapshotForExport = useCallback(`
 - `src/hooks/workspaceStore/useBackupExports.ts` must contain `hydrateSnapshotForExportAction`, `saveSafetyRollingBackupAction`, `mirrorSnapshotToNativeVaultIfWrappedAction` — *These three functions are the only export/safety path; inlining them back removes the blank-target and no-bridge tests that pin the fallbacks.*
 - `src/hooks/__tests__/backupExports.test.ts` must contain `hydrateSnapshotForExportAction`, `saveSafetyRollingBackupAction` — *The blank-target fallback and the three-copy safety write are the parts most likely to be broken by an innocent refactor.*
-- `scripts/chunk-budget.json` must contain `"chunkCount": 113`, `"staticEdges": 642`, `"largestChunkKiB": 375`, `"precacheKiB": 5224`, `"maxKiB": 1220`, `"dataChunkKiB": 892` — *Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
+- `scripts/chunk-budget.json` must contain `"chunkCount": 113`, `"staticEdges": 642`, `"largestChunkKiB": 375`, `"precacheKiB": 5228`, `"maxKiB": 1220`, `"dataChunkKiB": 895` — *Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep both backup writers in this slice: an export that skips `hydrateSnapshotForExport` loses full-res photos, and a destructive action that skips `saveSafetyRollingBackup` has no undo.
@@ -5159,7 +5159,7 @@ Status:     active
   - Forbidden regression: `const loadPedigreeNeighborhood = useCallback(`
 - `src/hooks/workspaceStore/usePedigreeLookup.ts` must contain `loadPedigreeNeighborhoodAction`, `checkPedigreeBranchesHaveAncestorsAction`, `loadedArchiveKeysRef` — *The three-tier lookup and the once-per-session archive rule live here; inlining them back removes the tests that pin the fallbacks.*
 - `src/hooks/__tests__/pedigreeLookup.test.ts` must contain `loadPedigreeNeighborhoodAction`, `checkPedigreeBranchesHaveAncestorsAction` — *The depth clamp, SQL delegation and in-memory parent fallback are the parts a refactor can silently change.*
-- `scripts/chunk-budget.json` must contain `"chunkCount": 113`, `"staticEdges": 642`, `"largestChunkKiB": 375`, `"precacheKiB": 5224`, `"maxKiB": 1220`, `"dataChunkKiB": 892` — *Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
+- `scripts/chunk-budget.json` must contain `"chunkCount": 113`, `"staticEdges": 642`, `"largestChunkKiB": 375`, `"precacheKiB": 5228`, `"maxKiB": 1220`, `"dataChunkKiB": 895` — *Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep the adapter recursion first and the snapshot walk as its fallback; removing either breaks offline pedigrees.
@@ -5224,7 +5224,7 @@ Status:     active
   - Forbidden regression: `const exportSqliteBytes = useCallback(`
 - `src/hooks/workspaceStore/useBackupFileTransfers.ts` must contain `exportSqliteBytesAction`, `inspectSqliteRestoreBytesAction`, `importSqliteBytesAction`, `Pre-SQLite-import safety snapshot` — *The empty-export guard and the pre-import safety snapshot are the only things standing between a bad file and the herd; they live here with the tests that pin them.*
 - `src/hooks/__tests__/backupFileTransfers.test.ts` must contain `Blocked empty SQLite export`, `saveSafetyRollingBackup` — *The guard, the safety-backup ordering and the failure path are the parts a refactor can silently drop.*
-- `scripts/chunk-budget.json` must contain `"chunkCount": 113`, `"staticEdges": 642`, `"largestChunkKiB": 375`, `"precacheKiB": 5224`, `"maxKiB": 1220`, `"dataChunkKiB": 892` — *Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
+- `scripts/chunk-budget.json` must contain `"chunkCount": 113`, `"staticEdges": 642`, `"largestChunkKiB": 375`, `"precacheKiB": 5228`, `"maxKiB": 1220`, `"dataChunkKiB": 895` — *Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
 
 **Restoration Playbook if Overwritten:**
 1. The empty-export guard compares the serialized animal count with the live snapshot; dropping it ships a blank database over a full herd when a save is still in flight.
@@ -5321,7 +5321,7 @@ Status:     active
 - `.github/workflows/ci.yml` must contain `npm run verify:coverage`, `npm run verify:improvements` — *CI still has to run the suite and block a merge on a failing test; the coverage step does both in one execution.*
   - Forbidden regression: `run: npm test`
 - `AGENTS.md` must contain `folded into the coverage step so it runs once` — *The documented shortcut has to describe what the sweep actually runs, or the next reader reintroduces the second run.*
-- `scripts/chunk-budget.json` must contain `"chunkCount": 113`, `"staticEdges": 642`, `"largestChunkKiB": 375`, `"precacheKiB": 5224`, `"maxKiB": 1220`, `"dataChunkKiB": 892` — *Every registry entry grows the data chunk, so the ceiling is re-measured here whenever an entry lands; the numbers stay shapes so the next entry does not break them.*
+- `scripts/chunk-budget.json` must contain `"chunkCount": 113`, `"staticEdges": 642`, `"largestChunkKiB": 375`, `"precacheKiB": 5228`, `"maxKiB": 1220`, `"dataChunkKiB": 895` — *Every registry entry grows the data chunk, so the ceiling is re-measured here whenever an entry lands; the numbers stay shapes so the next entry does not break them.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep one test execution per sweep. A plain suite run is `verify:coverage`; do not reintroduce a bare `npm test` beside it in either the verify chain or `ci.yml`.
@@ -5484,3 +5484,17 @@ Status:     active
 1. Restore both documents and the two cards from git; they are prose and cost nothing at boot because only the Admin chunk imports them.
 2. Keep the `?raw` imports: a normal import of a `.md` file would either fail the build or move the text into a shared chunk.
 3. If the domain document changes, re-export it from the source Google Doc and re-convert rather than editing the copy in place, so the repo copy stays the same text as the owner's original.
+
+## 2026-11-30 — The Admin Pages Render As Markdown, Not As Source
+Why:        Opening the pre-release sweep from Admin showed its own punctuation: `#` headings, `**bold**` markers, pipe tables and backticks, which is a source file rather than a page.
+Changed:    `src/components/MarkdownLite.tsx`, `src/components/AdminScreen.tsx`, `src/app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md`, `src/components/README.md`, `MODULES.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `scripts/chunk-budget.json`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/components/MarkdownLite.tsx` must contain `INLINE_PATTERN_SOURCE`, `new RegExp(INLINE_PATTERN_SOURCE`, `PART 1 — FOR HUMANS` — *The per-call regex is the fix for the modal freeze; a shared `/g` pattern recurses into its own lastIndex and hangs the page.*
+- `src/components/AdminScreen.tsx` must contain `<MarkdownLite source={openDocContent.body} />` — *One renderer call is what keeps both operator pages formatted; a `<pre>` fallback would silently return the raw source.*
+
+**Restoration Playbook if Overwritten:**
+1. Restore `markdownLite.tsx` and the Admin import from git; the renderer is pure and has no runtime dependency.
+2. Keep the per-call regex: the freeze came from a shared global regex whose lastIndex the recursive call reset.
+3. Do not add a Markdown package to fix a gap — extend this file, which is what keeps the chunk budget flat.
