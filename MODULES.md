@@ -185,7 +185,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/improvements/entries/imp-328.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-330.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-331.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/improvements/entries/imp-332.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/improvements/entries/imp-333.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/index.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/granularity.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/rationales.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |

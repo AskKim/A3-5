@@ -5771,7 +5771,7 @@ Status:     active
 
 ## 2026-11-30 — The Store Split Ends Where the Contract Begins
 Why:        Batch 3 of the Q7 workspace-store split: close the series instead of queueing another round. What remained after the reload, idle and shell-effect extractions is state, wiring and the return literal — slicing further would move the…
-Changed:    `src/hooks/useWorkspaceStore.ts`, `src/hooks/workspaceStore/README.md`, `EXTRACTION_INVENTORY.md`, `src/domain/improvements/claims/IMP-332.json`, `MODULES.md`, `IMPROVEMENTS.md`
+Changed:    `src/hooks/useWorkspaceStore.ts`, `src/hooks/workspaceStore/README.md`, `EXTRACTION_INVENTORY.md`, `src/domain/improvements/claims/IMP-333.json`, `MODULES.md`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**

@@ -5,14 +5,14 @@
  * PART 1 — FOR HUMANS: The store split is finished on purpose, not abandoned. What is left in the
  * giant hook is the part that cannot move without moving the contract: state, the persistence
  * primitives, the port bundle, the wiring calls and the 200-key return.
- * PART 2 — FOR AI / DEVELOPERS: IMP-332, allocated from `claims/IMP-332.json` (claimToken below).
+ * PART 2 — FOR AI / DEVELOPERS: IMP-333, allocated from `claims/IMP-333.json` (claimToken below).
  * Registered through `./index.ts`; do not move it into a `registry-part-0N.ts` file.
  */
 import type { ImprovementEntry } from '../types';
 
-export const IMP_332: ImprovementEntry = {
-  id: 'IMP-332',
-  claimToken: '7c5cf8ad-df28-4848-b3a8-de16651c9bcc',
+export const IMP_333: ImprovementEntry = {
+  id: 'IMP-333',
+  claimToken: '7f137ba7-c8fd-4d48-92c9-19c283847048',
   title: 'The Store Split Ends Where the Contract Begins',
   category: 'workflow-polish',
   release: 'alpha-3',
@@ -27,7 +27,7 @@ export const IMP_332: ImprovementEntry = {
     'src/hooks/useWorkspaceStore.ts',
     'src/hooks/workspaceStore/README.md',
     'EXTRACTION_INVENTORY.md',
-    'src/domain/improvements/claims/IMP-332.json',
+    'src/domain/improvements/claims/IMP-333.json',
     'MODULES.md',
     'IMPROVEMENTS.md',
   ],
