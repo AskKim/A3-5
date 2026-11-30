@@ -10387,15 +10387,76 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'scripts/chunk-budget.json',
-        requiredSubstrings: ["\"dataChunkKiB\": 836"],
+        requiredSubstrings: ["\"dataChunkKiB\":"],
         rationale:
-          'This is the newest measurement; the next slice that moves the registry prose updates these numbers here and turns them back into shape tokens.',
+          'Shape token, not a number: IMP-289 owns the current ceiling, so the next ratchet edits one place rather than history.',
       },
     ],
     restorePlaybook: [
       'Assert the persisted row, not the draft: builders trim, default and clamp, so a fixture that already looks clean proves nothing. Keep the blank and invalid inputs in the test.',
       'Outbox operations persist snake_case keys (`entity_type`, `entity_uuid`, `field_name`) even though `createOutboxOperation` accepts camelCase.',
       'A reservation save only cascades to its waitlist entry for an Active/Matched row and a status other than Cancelled/Inquiry Hold; test both sides or the skip branch stays dark.',
+      'Keep raising a floor only in the commit that adds the test which earned it, and leave an area floor alone when nothing in that area moved.',
+    ],
+  },
+  {
+    id: 'IMP-289',
+    title: 'Sync Orchestration Is Tested Where It Moves a Barn Between Devices',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'LAN reconciliation, cloud app-folder sync, the verified pre-upgrade backup and the archive/restore actions are the paths a breeder trusts with the only copy of a herd. A merge that silently drops a peer edit, a background tick that surfaces an unhandled rejection or a backup that reports success without a download leaves the barn in a state nobody chose, so the orchestration slice needs its branches pinned.',
+    summary:
+      'Adds `syncOrchestration.test.ts` (17 cases) rendering `useSyncActions` directly, with the real `mergeDeltaOperations` and only the cloud, OPFS and file boundaries stubbed. P2P: no snapshot answers an empty summary without a toast, a clean peer edit writes the merged snapshot and records retention/max-rev/index/state with `LAN P2P merged 1 op(s) cleanly.`, a real due-date collision still applies the peer start date while logging one task conflict through `appendSyncConflictsToIdb`, and a refused write reports `reconcile LAN P2P outbox` and rethrows. Delta payload: the file is `delta_<deviceId>.json`, carries `pedigree-delta-v1` and only the exporting device’s operations. Cloud: manual sync toggles busy, reports 3 uploads across 2 tight-storage chunks and 1 pull, names the HTTP 403/507 pause, falls back to a skip reason, and a background tick neither toasts nor claims a rolling backup; the scheduler refuses a disabled, non-automatic or token-less state and fires the 1,800 ms timer when all three hold; reset-before-retry and warning acknowledgement publish the persisted states. Pre-upgrade backup: downloads the verified JSON, keeps the OPFS copy, mirrors the native vault, records the export and the verification flag and reports the animal count, returning null without a snapshot or on a failed download. Recovery: prune-warning dismissal, missing-archive notice, archive download, stub-clearing delete, and the last/latest-vault restore and clean-rebuild paths with their failures. `useSyncActions.ts` goes 61.80% to 93.56 statements, 75.45 branches, 88.57 functions, 94.29 lines. Hooks rise 75.11/60.75/70.94/76.76 to 76.90/62.47/72.02/78.64, so their floors move to 75/61/71/77; totals are 74.53/63.57/65.99/76.40 over 1,936 tests in 219 files. Global, domain, components, storage and engine floors stay put because no whole point was earned outside hooks.',
+    files: [
+      'src/hooks/__tests__/syncOrchestration.test.tsx',
+      'vitest.config.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'scripts/chunk-budget.json',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/hooks/__tests__/syncOrchestration.test.tsx',
+        requiredSubstrings: [
+          'LAN P2P merged 1 op(s) cleanly.',
+          'Verified Pre-Upgrade Safety Backup saved (1 animals',
+          'Deleted archive bundle from OPFS /archives.',
+        ],
+        rationale:
+          'These receipts prove the peer merge, the verified backup and the archive cleanup are still asserted instead of only their returned values.',
+      },
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: [
+          "'src/hooks/**': { statements:",
+          "'src/storage/**': { statements:",
+          "'src/components/**': { statements:",
+        ],
+        rationale:
+          'Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet.',
+      },
+      {
+        filePath: 'src/hooks/workspaceStore/useSyncActions.ts',
+        requiredSubstrings: ['export function useSyncActions', 'reconcileP2pOutboxOps'],
+        rationale:
+          'The suite drives these entry points; a rename that leaves the tests pointing at nothing must fail the ledger gate rather than pass silently.',
+      },
+      {
+        filePath: 'scripts/chunk-budget.json',
+        requiredSubstrings: ["\"dataChunkKiB\": 840"],
+        rationale:
+          'This is the newest measurement; the next slice that moves the registry prose updates these numbers here and turns them back into shape tokens.',
+      },
+    ],
+    restorePlaybook: [
+      'Keep `mergeDeltaOperations` real in these tests: the applied counts and conflict rows are the guarantee, and stubbing the merge would only test the stub.',
+      'The background cloud tick must never toast or report an error; if a test needs to observe the failure, observe the returned result, not the UI setters.',
+      '`buildDeltaFilePayload` is snake_case (`device_id`) and filters to the exporting device, so a peer-authored op in the fixture proves the filter rather than padding the count.',
       'Keep raising a floor only in the commit that adds the test which earned it, and leave an area floor alone when nothing in that area moved.',
     ],
   },
