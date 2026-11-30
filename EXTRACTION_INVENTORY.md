@@ -41,7 +41,8 @@ The following startup/entry files are locked during the modularity pass to prese
 - `src/engine/primitives/index.ts` — `extractable-engine` — Pure primitives barrel export.
 - `src/engine/primitives/boundedCache.ts` — `extractable-engine` — Bounded string LRU cache (`BoundedStringLruCache`) and safe object-URL revocation helper (`revokeBlobUrlSafe`).
 - `src/engine/primitives/appConfig.ts` — `extractable-engine` — Sterilized module registry contract (`ModuleCategory`, `ModuleStatus`, `AppModuleRegistration`, `AppMetadataConfig`, `IAppConfiguration`) plus `isModuleEnabled`/`getActiveModules` queries.
-- `src/engine/primitives/crypto.ts` — `extractable-engine` — Pure synchronous FNV-1a 64-bit hash, SHA-256 hex digest, generic AES-256-GCM/PBKDF2 envelope validation and WebCrypto encryption/decryption, JSON/ZIP extraction, and encrypted ZIP wrapper.
+- `src/engine/primitives/crypto.ts` — `extractable-engine` — Pure synchronous FNV-1a 64-bit hash, one-shot and streamed SHA-256 hex digests, generic AES-256-GCM/PBKDF2 envelope validation and WebCrypto encryption/decryption, JSON/ZIP extraction, and encrypted ZIP wrapper.
+- `src/engine/primitives/jsonStream.ts` — `extractable-engine` — Chunked JSON text serializer (`iterateJsonTextChunks`) that reproduces `JSON.stringify` output one piece at a time so large payloads can be hashed and written without one full copy in memory.
 - `src/engine/primitives/sanitization.ts` — `extractable-engine` — Payload size limits, prototype-safe key guards, text sanitization, SQLite header check, zip-slip/zip-bomb safe extraction, CSV formula escaping, HTML escaping, raster data URL check, CSS hex check, external HTTP URL validation, plain dictionary sanitizer, and slugifier.
 - `src/engine/primitives/themeColor.ts` — `extractable-engine` — Generic semantic palette mixing, relative luminance contrast math, and prefixed CSS custom property resolution.
 - `src/engine/primitives/qrCodec.ts` — `extractable-engine` — Pure ISO 18004 QR matrix encoder (versions 1–12, Reed-Solomon ECC, mask scoring), SVG renderer, and generic query deep-link builder/parser.
@@ -149,6 +150,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-320.ts` — `pedigree-domain` — Snapshot reload earned its own slice; the slice-core reload port and the silent cross-tab reload live together.
 - `src/domain/improvements/entries/imp-323.ts` — `pedigree-domain` — The preflight writer signs its own Phase A/Phase B exits so a Freebuff run passes through both blocks.
 - `src/domain/improvements/entries/imp-321.ts` — `pedigree-domain` — Idle monthly backup and export canary left the store for their own gated effect.
+- `src/domain/improvements/entries/imp-327.ts` — `pedigree-domain` — Photo hydration needs ids and the vault backup streams instead of stringifying twice.
 - `src/domain/improvements/entries/imp-324.ts` — `pedigree-domain` — The five shell effects leave the store together, with the calendar and outbox gates named and tested.
 - `src/domain/improvements/entries/imp-325.ts` — `pedigree-domain` — The sync stores read by cursor and the copy toast clears its timer.
 - `src/domain/judgeNotebook.ts` — `pedigree-domain` — Show judge comments and placement notebook engine.

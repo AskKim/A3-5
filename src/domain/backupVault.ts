@@ -16,7 +16,9 @@
 import { strFromU8, strToU8, zipSync, Zippable } from 'fflate';
 import { formatTagMatches } from './formatTags';
 import type { BackupPhotoManifestEntry } from './backupArchive';
-import { binaryToDataUrl, dataUrlToBinary } from '@engine/binaryEncoding';
+import { binaryToDataUrl, dataUrlToBinary, utf8StringToBytes } from '@engine/binaryEncoding';
+import { createSha256Stream, sha256HexTextStream } from '@engine/primitives/crypto';
+import { iterateJsonTextChunks } from '@engine/primitives/jsonStream';
 import {
   isSvgImageInput,
   MAX_JSON_BACKUP_BYTES,
@@ -305,14 +307,39 @@ export function sha256HexPure(input: string | Uint8Array): string {
 // Unified Backup Vault Envelope, Schema Migration & Root Validation
 // ---------------------------------------------------------------------------
 
-function buildVaultEnvelopeParts(
-  snapshot: WorkspaceSnapshot,
-  options: {
+interface VaultEnvelopeOptions {
+  kind: VaultBackupKind;
+  createdAtIso?: string;
+  createdByAppVersion?: string;
+  note?: string;
+}
+
+function buildVaultEnvelopeHeaderFields(
+  checksumSha256: string,
+  resolved: {
     kind: VaultBackupKind;
-    createdAtIso?: string;
+    createdAtIso: string;
     createdByAppVersion?: string;
     note?: string;
   }
+): Omit<VaultBackupEnvelope, 'snapshot'> {
+  const sanitizedNote = resolved.note ? sanitizeSingleLineText(resolved.note, 220) : undefined;
+  return {
+    format: 'pedigree-vault-backup',
+    package: 'Pedigree',
+    version: BACKUP_ENVELOPE_FORMAT_VERSION,
+    _schemaVersion: CURRENT_BACKUP_SCHEMA_VERSION,
+    createdAtIso: resolved.createdAtIso,
+    createdByAppVersion: resolved.createdByAppVersion || APP_SCHEMA_BUILD_TAG,
+    vaultKind: resolved.kind,
+    checksumSha256,
+    note: sanitizedNote,
+  };
+}
+
+function buildVaultEnvelopeParts(
+  snapshot: WorkspaceSnapshot,
+  options: VaultEnvelopeOptions
 ): {
   envelope: VaultBackupEnvelope;
   headerJson: string;
@@ -320,19 +347,11 @@ function buildVaultEnvelopeParts(
 } {
   const createdAtIso = options.createdAtIso || nowIsoUtc();
   const snapshotJson = JSON.stringify(snapshot);
-  const checksumSha256 = sha256HexPure(snapshotJson);
-  const sanitizedNote = options.note ? sanitizeSingleLineText(options.note, 220) : undefined;
-  const headerFields: Omit<VaultBackupEnvelope, 'snapshot'> = {
-    format: 'pedigree-vault-backup',
-    package: 'Pedigree',
-    version: BACKUP_ENVELOPE_FORMAT_VERSION,
-    _schemaVersion: CURRENT_BACKUP_SCHEMA_VERSION,
+  const checksumSha256 = sha256HexTextStream(snapshotJson);
+  const headerFields = buildVaultEnvelopeHeaderFields(checksumSha256, {
+    ...options,
     createdAtIso,
-    createdByAppVersion: options.createdByAppVersion || APP_SCHEMA_BUILD_TAG,
-    vaultKind: options.kind,
-    checksumSha256,
-    note: sanitizedNote,
-  };
+  });
   return {
     envelope: {
       ...headerFields,
@@ -340,6 +359,52 @@ function buildVaultEnvelopeParts(
     },
     headerJson: JSON.stringify(headerFields),
     snapshotJson,
+  };
+}
+
+/** A vault envelope plus its JSON text as a re-runnable chunk stream. */
+export interface StreamedVaultBackupJson {
+  envelope: VaultBackupEnvelope;
+  byteSize: number;
+  /** Re-callable because an OPFS quota retry restarts the write from the first chunk. */
+  chunks: () => Generator<string>;
+}
+
+/**
+ * Streams a vault envelope as JSON text instead of stringifying it twice: the snapshot is
+ * walked once to hash it for the header checksum and once more to write it, so peak memory is
+ * the snapshot object plus one chunk rather than two or three full serialized copies. The
+ * emitted text concatenates to exactly the same JSON as `JSON.stringify(envelope)`, which is
+ * what the loader re-hashes when it verifies the checksum.
+ */
+export function createVaultBackupJsonStream(
+  snapshot: WorkspaceSnapshot,
+  options: VaultEnvelopeOptions
+): StreamedVaultBackupJson {
+  const createdAtIso = options.createdAtIso || nowIsoUtc();
+  const hash = createSha256Stream();
+  let snapshotByteSize = 0;
+  for (const chunk of iterateJsonTextChunks(snapshot)) {
+    const bytes = utf8StringToBytes(chunk);
+    hash.update(bytes);
+    snapshotByteSize += bytes.byteLength;
+  }
+
+  const headerFields = buildVaultEnvelopeHeaderFields(hash.digestHex(), {
+    ...options,
+    createdAtIso,
+  });
+  const headerPrefixJson = `${JSON.stringify(headerFields).slice(0, -1)},"snapshot":`;
+  const byteSize = utf8StringToBytes(headerPrefixJson).byteLength + snapshotByteSize + 1;
+
+  return {
+    envelope: { ...headerFields, snapshot },
+    byteSize,
+    chunks: function* vaultBackupJsonChunks(): Generator<string> {
+      yield headerPrefixJson;
+      yield* iterateJsonTextChunks(snapshot);
+      yield '}';
+    },
   };
 }
 
@@ -670,7 +735,7 @@ export function buildExportCanaryProbe(snapshot: WorkspaceSnapshot): ExportCanar
     speciesCount,
     sampleAnimalIds,
     sampleAnimalNames,
-    checksumSha256: sha256HexPure(bodyToHash),
+    checksumSha256: sha256HexTextStream(bodyToHash),
   };
 }
 
@@ -863,16 +928,14 @@ export function buildArchivedAnimalsBundle(
     photoManifest,
   };
   const corePayloadStr = JSON.stringify(corePayload, null, 2);
-  const checksumSha256 = sha256HexPure(corePayloadStr);
+  const checksumSha256 = sha256HexTextStream(corePayloadStr);
 
-  const bundleEnvelopeStr = JSON.stringify(
-    {
-      ...corePayload,
-      checksumSha256,
-    },
-    null,
-    2
-  );
+  // Splice the checksum into the already-serialized payload instead of re-stringifying the
+  // whole cohort (and its photo manifest) a second time. The pretty-printed object always ends
+  // with `\n}` and `checksumSha256` is the last key, so this reproduces `JSON.stringify({...corePayload, checksumSha256}, null, 2)` byte for byte.
+  const bundleEnvelopeStr = corePayloadStr.endsWith('\n}')
+    ? `${corePayloadStr.slice(0, -2)},\n  "checksumSha256": ${JSON.stringify(checksumSha256)}\n}`
+    : JSON.stringify({ ...corePayload, checksumSha256 }, null, 2);
   zipFiles['archive-bundle.json'] = [strToU8(bundleEnvelopeStr), { level: 6 }];
   zipFiles['README.txt'] = [
     strToU8(
