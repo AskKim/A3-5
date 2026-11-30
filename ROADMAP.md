@@ -65,12 +65,28 @@ out of this section before the tag exists; finished items move up into the miles
   (see §2.2).
 - **Universal CSV and tabular importer:** preview-and-map flow with per-column type inference
   (see §2.3).
-- **Device-to-device QR exchange:** move a herd to a second device without a file transfer.
+- **Automated-tested module surfaces:** the 33 modules the Admin module chart marks `tested` are on
+  this release's list because a suite in this repo drives each one (18 framework, 15 content — see
+  `src/app/adminModuleReference.ts`). The chart's `p2p-sync` entry is the LAN sync protocol, not the
+  unbuilt QR exchange. Automated coverage is not human sign-off: none of these modules has passed
+  human-level testing on real data yet, so that check stays open for every one of them.
 - **Per-species printable exports and all-day calendar entries:** certificates and herd sheets use
   each species' own terms, and a breeding, kindling or weaning date no longer shifts by timezone.
 
 Explicitly out of scope for this version: extracting a standalone `engine` package (§4) and any
 repository or branch split (§3).
+
+### Deferred past this version
+
+Shelf work goes on when someone picks it up. Nothing here is a commitment.
+
+- **V4 candidates (`v0.1.0-alpha.4`):** device-to-device QR exchange (Alpha 3 only prints QR deep
+  links on certificates and cage cards; nothing scans one or receives a herd), structural chunk debt
+  (the allowlisted circular chunk edges and the dead store-facade layer), and the standalone `engine`
+  extraction, which is V4 or later because it needs the whole tree modular first.
+- **V5 possibilities (`v0.1.0-alpha.5`):** Android splash-screen polish and an optional native app
+  lock (biometric with a device-credential fallback). Neither is promised: this user base is
+  privacy-sensitive enough that a biometric prompt may be rejected outright when it is offered.
 
 ## 3. Branching Strategy & Repository Boundaries
 

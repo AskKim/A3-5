@@ -164,6 +164,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-335.ts` — `pedigree-domain` — A parent handoff and its secondary plans are held as one claim, so a second chat cannot take the child work.
 - `src/domain/planClaims.ts` — `pedigree-domain` — Reads the per-chat handoff claims under `docs/plans/` so two runs cannot hold the same plan, and feeds `verify:plans`.
 - `src/domain/improvements/entries/imp-336.ts` — `pedigree-domain` — The OPFS leaf pinned by fake-handle tests; one registry entry per file.
+- `src/domain/improvements/entries/imp-339.ts` — `pedigree-domain` — Alpha 3 notes stop claiming the unbuilt QR exchange; the tested-module list and the V4/V5 shelves are recorded.
 - `src/domain/improvements/entries/imp-338.ts` — `pedigree-domain` — Coverage entry restored after a merge; describe the module when it next changes.
 - `src/domain/judgeNotebook.ts` — `pedigree-domain` — Show judge comments and placement notebook engine.
 - `src/domain/ledgerContract.ts` — `pedigree-domain` — Append-only ledger header contract and new-entry shape validator shared by `IMPROVEMENTS.md` and `PROMPT_CHANGES.md`.
