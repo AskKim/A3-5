@@ -158,8 +158,9 @@ describe('human gate survives a finished sweep', () => {
     const last = state.history[state.history.length - 1];
     expect(last.status).toBe('awaiting_human');
     expect(last.signed_off_by).toBeUndefined();
-    // The gate holds the cursor on the step instead of advancing past it.
-    expect(state.resume_cursor?.next_step_id).toBe('release-plan');
+    // The gate no longer holds the run: the step is recorded, its items are queued for the owner
+    // in docs/HUMAN_ACK.md, and the release workflow is what refuses to cut until they are signed.
+    expect(state.resume_cursor).toBeNull();
   });
 });
 
