@@ -59,7 +59,7 @@ import {
   X,
 } from 'lucide-react';
 import React, { ComponentProps, Suspense, useCallback, useEffect, useId, useMemo, useState } from 'react';
-import { isAppRouteEnabled } from '@app/appConfig';
+import { isAppRouteEnabled } from '@app/ModuleHider';
 import { lazyNamedRoute, RouteErrorBoundary, RouteLoadingFallback } from '../utils/lazyRoute';
 import { useSpeciesReset } from '../utils/useSpeciesReset';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';

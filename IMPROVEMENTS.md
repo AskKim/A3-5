@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (228 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (231 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (292)
+## Logged Improvements (295)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -1683,9 +1683,9 @@ npm run lint && npm run build
 - **Tracked Files:** `src/components/SettingsAndSyncScreen.tsx`, `src/components/AboutModal.tsx`, `src/App.tsx`
 
 **Automated Invariants Checked:**
-- `src/components/SettingsAndSyncScreen.tsx` must contain `Settings &amp; Preferences`, `onOpenPromptsDirectory`, `handleOpenAboutTrigger`, `AboutModal` — *SettingsAndSyncScreen must include title header, quick jump links for prompts, about, developer, and help.*
+- `src/components/SettingsAndSyncScreen.tsx` must contain `Settings &amp; Preferences`, `onOpenAdmin`, `handleOpenAboutTrigger`, `AboutModal` — *SettingsAndSyncScreen must include the title header, quick links for about, developer and help, and the About prompts link gated on that owned module.*
 - `src/components/AboutModal.tsx` must contain `The Free Pedigree Project`, `100% On-Device`, `Zero Telemetry`, `AGPL-3.0` — *AboutModal must present app details, offline architecture, and AGPL-3.0 license.*
-- `src/App.tsx` must contain `returnRouteFromPrompts`, `onOpenPromptsDirectory` — *App.tsx must wire onOpenPromptsDirectory and track return routing for PromptsDirectoryScreen.*
+- `src/App.tsx` must contain `returnRouteFromPrompts`, `onOpenAdmin` — *App.tsx must wire the Admin entry point and still track return routing for PromptsDirectoryScreen, which now opens from Admin.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep Settings header title, quick navigation links (Prompts, About, Developer, Help), and 8 modular subunits in `src/components/SettingsAndSyncScreen.tsx`.
@@ -5057,7 +5057,7 @@ Changed:    `src/app/appConfig.ts`, `src/app/README.md`, `src/engine/primitives/
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/app/appConfig.ts` must contain `export function isAppRouteEnabled`, `isModuleEnabled(PEDIGREE_APP_CONFIG, routeId)` — *One predicate is what makes a hidden module disappear everywhere; a second route list in the shell is how a card and a shortcut end up disagreeing.*
+- `src/app/ModuleHider.ts` must contain `export function isAppRouteEnabled`, `isModuleEnabled(config, routeId)` — *One predicate is what makes a hidden module disappear everywhere; a second route list in the shell is how a card and a shortcut end up disagreeing.*
 - `src/App.tsx` must contain `isAppRouteEnabled(store.route) ? store.route : ROUTES.home`, `isAppRouteEnabled(entry.route)` — *The guarded `route` is what stops a hidden screen rendering (and fetching its chunk); without it the store route wins the first render.*
 - `src/components/SpeciesDashboardScreen.tsx` must contain `isAppRouteEnabled(moduleId)`, `HUB_BLOCK_MODULE_IDS` — *Cards and hub blocks are the loudest surface: a hidden module that still shows a card sends the owner to a screen the app will bounce back from.*
 - `src/components/HerdScreen.tsx` must contain `isAppRouteEnabled('healthReference')` — *The animal page is the second place a vet asks for a care guide; a hidden library must not leave a launcher that opens nothing.*
@@ -5122,7 +5122,7 @@ Changed:    `src/app/appConfig.ts`, `src/App.tsx`, `src/components/__tests__/mod
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/app/appConfig.ts` must contain `APP_MODULES.some(`, `module.status === 'active'`, `LEGACY_FEATURE_MODULE_IDS.map` — *The legacy switches must stay a render of the registry; a second hardcoded `enabled: true` is how a hidden module keeps answering on.*
+- `src/app/ModuleHider.ts` must contain `APP_MODULES.some(`, `module.status === 'active'`, `LEGACY_FEATURE_MODULE_IDS.map` — *The legacy switches must stay a render of the registry; a second hardcoded `enabled: true` is how a hidden module keeps answering on.*
 - `src/App.tsx` must contain `const openHubDoor = isAppRouteEnabled(ROUTES.importExport) ? openImportExportHub : undefined`, `onOpenImportExportHub={openHubDoor}` — *One derived opener is what removes every import/export door at once; calling the raw callback from a banner leaves a button that navigates nowhere.*
 - `src/components/__tests__/moduleGating.render.test.tsx` must contain `isModuleEnabled(config, moduleId)`, `pre-registry feature switches` — *The sweep is the proof that hiding is category-blind; it fails the moment a registration is exempted or the two switches drift apart.*
 
@@ -5223,9 +5223,56 @@ Status:     active
   - Forbidden regression: `const exportSqliteBytes = useCallback(`
 - `src/hooks/workspaceStore/useBackupFileTransfers.ts` must contain `exportSqliteBytesAction`, `inspectSqliteRestoreBytesAction`, `importSqliteBytesAction`, `Pre-SQLite-import safety snapshot` — *The empty-export guard and the pre-import safety snapshot are the only things standing between a bad file and the herd; they live here with the tests that pin them.*
 - `src/hooks/__tests__/backupFileTransfers.test.ts` must contain `Blocked empty SQLite export`, `saveSafetyRollingBackup` — *The guard, the safety-backup ordering and the failure path are the parts a refactor can silently drop.*
-- `scripts/chunk-budget.json` must contain `"chunkCount": 113`, `"staticEdges": 646`, `"largestChunkKiB": 373`, `"precacheKiB": 6450`, `"maxKiB": 1216`, `"dataChunkKiB": 848` — *Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
+- `scripts/chunk-budget.json` must contain `"chunkCount": 113`, `"staticEdges": 644`, `"largestChunkKiB": 374`, `"precacheKiB": 6472`, `"maxKiB": 1216`, `"dataChunkKiB": 857` — *Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
 
 **Restoration Playbook if Overwritten:**
 1. The empty-export guard compares the serialized animal count with the live snapshot; dropping it ships a blank database over a full herd when a save is still in flight.
 2. A SQLite import replaces the workspace, so the safety rolling backup must be written before the adapter is asked to accept the bytes; a platform import is a merge and relies on the conflict resolver instead.
 3. `exportSqliteBytes` waits for the write queue first — that wait is the reason the empty-export guard rarely fires in practice, not an alternative to it.
+
+## 2026-11-30 — Admin Page: The Hide List Read Back as a Chart
+Why:        Before publishing a Pages release the owner flips modules to `hidden` in `src/app/ModuleHider.ts` so half-finished work ships dark, but nothing showed what the registry actually contained: the id list, what each module does, whether it is…
+Changed:    `src/components/AdminScreen.tsx`, `src/components/HomeSpeciesScreen.tsx`, `src/components/__tests__/adminScreen.render.test.tsx`, `src/app/adminModuleReference.ts`, `src/app/__tests__/adminModuleReference.test.ts`, `src/app/ModuleHider.ts`, `src/app/README.md`, `src/components/README.md`, `src/components/SettingsAndSyncScreen.tsx`, `src/hooks/useWorkspaceStore.ts`, `src/App.tsx`, `src/domain/improvementRegistry.ts`, `EXTRACTION_INVENTORY.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/app/adminModuleReference.ts` must contain `ADMIN_MODULE_REFERENCE`, `buildAdminModuleChart`, `Is this even a thing?` — *The Admin chart must keep deriving from the registry (`ADMIN_MODULE_REFERENCE` + `buildAdminModuleChart`) and keep the third hide outcome spelled as the release question it…*
+- `src/app/ModuleHider.ts` must contain `export type AppModuleId`, `'admin',` — *`AppModuleId` is what makes the chart impossible to leave incomplete, and `admin` must stay in the framework list so the page appears in its own hide list instead of being an…*
+- `src/App.tsx` must contain `ROUTES.admin`, `AdminScreen` — *The admin route and its lazy screen are mounted from the shell; losing either leaves a Settings launcher that opens All Species.*
+
+**Restoration Playbook if Overwritten:**
+1. The chart is a view of the registry, never a second list: add or remove a module in `FRAMEWORK_MODULE_IDS` / `CONTENT_MODULE_IDS` and `tsc` fails until `ADMIN_MODULE_REFERENCE` has exactly one matching row.
+2. The Admin page must stay read-only. It documents the hide list so a release review can see it; a toggle that writes visibility would split the one-word edit the workflow depends on and desynchronise it from the reviewed diff.
+3. New admin tools are cards on this screen with their own route, not new tabs inside Settings; the Settings launcher is gated on `isAppRouteEnabled('admin')` so hiding the module removes both.
+4. Recompute the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` after any edit to the shell.
+
+## 2026-11-30 — The Hide List Becomes the Module Hider, With a Written Contract
+Why:        One concept had four names — `appConfig.ts`, `APP_MODULES` with `status: hidden`, `isModuleEnabled` / `isAppRouteEnabled`, and “the hide list” in the new Admin copy — so the owner could not recall what it was called and a second hide…
+Changed:    `src/app/ModuleHider.ts`, `src/app/README.md`, `src/app/adminModuleReference.ts`, `src/app/index.ts`, `src/app/pedigreeAppConfig.ts`, `src/app/pedigreeAppWiring.ts`, `src/App.tsx`, `src/components/AdminScreen.tsx`, `src/components/HerdScreen.tsx`, `src/components/HomeSpeciesScreen.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `vite.config.ts`, `EXTRACTION_INVENTORY.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/app/ModuleHider.ts` must contain `MODULE_HIDER_BEHAVIOUR`, `Hiding is a **surface** switch` — *The name and the contract are the point: hiding removes surfaces and never module code, and `MODULE_HIDER_BEHAVIOUR` is the copy the page and the README both render.*
+- `src/components/AdminScreen.tsx` must contain `MODULE_HIDER_BEHAVIOUR`, `Hiding removes`, `Hiding leaves alone` — *The page must render the behaviour lists rather than restating them, or it will drift from the Module Hider it is describing.*
+- `src/app/README.md` must contain `## The Module Hider`, `**Hides:**`, `**Keeps:**` — *A folder README is where the next reader looks for the difference between hiding and disabling; both halves must stay named.*
+- `src/app/adminModuleReference.ts` must contain `MODULE_HIDER_BEHAVIOUR`, `chunk still ships` — *The contract is prose, so it lives with the other chart copy on the lazy Admin route; moving it back into `ModuleHider.ts` adds it to the boot chunk, which is what the split…*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the two-sided contract in `MODULE_HIDER_BEHAVIOUR`: if a later change starts dropping a hidden module's chunk from the build, the `keeps` list changes in that commit or the README becomes a lie.
+2. The Admin page and the README are a read-back of the Module Hider, never a second switch — hiding stays one word in `src/app/ModuleHider.ts` so the release diff reviews it.
+3. `@engine/primitives/appConfig` stays content-agnostic; the Module Hider is an app-layer name, not an engine contract.
+
+## 2026-11-30 — Admin Owns the Prompts Directory and the Suggestion Backlog
+Why:        The owner wants the admin surfaces to be one switch: with the module that holds the Admin pages hidden, the Prompts Directory and the Suggestion Backlog should go with it, together with anything else that is only for their own use or a…
+Changed:    `src/app/ModuleHider.ts`, `src/app/adminModuleReference.ts`, `src/app/README.md`, `src/app/__tests__/moduleHider.test.ts`, `src/App.tsx`, `src/components/AdminScreen.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/components/README.md`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/registry-part-05.ts`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/app/ModuleHider.ts` must contain `MODULE_OWNERS`, `prompts: 'admin',`, `suggestions: 'admin',` — *The ownership map is the single switch: a reader must be able to see which cluster follows `admin` without reading the shell.*
+- `src/app/adminModuleReference.ts` must contain `Follows Admin`, `Suggestion Backlog it owns` — *The chart is what a release review reads, so the owned rows must say they follow Admin instead of implying their own status is the whole answer.*
+- `src/components/AdminScreen.tsx` must contain `both screens and their shortcuts together` — *The page states that the toolkit is one cluster; without that sentence a reader would expect hiding `prompts` alone to be the way to take it down.*
+
+**Restoration Playbook if Overwritten:**
+1. Ownership lives in `MODULE_OWNERS`, not in the engine contract: a child is open only while its owner is, so one word in `FRAMEWORK_MODULE_IDS` closes the whole cluster.
+2. Do not re-add a Settings launcher for an owned screen — Admin is the one entry point, which is what makes the single switch true.
+3. Any surface that can open an owned screen must read `isAppRouteEnabled` for it (Developer does), or hiding the owner leaves a dead button behind.

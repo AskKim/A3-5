@@ -1,5 +1,4 @@
 [
-  "animalConflicts <-> domain-foundations",
   "animalConflicts <-> domain-foundations <-> index",
   "capturedIdeasStore <-> domain-foundations <-> index <-> offThreadWorkerClient <-> pedigreeAppWiring <-> storage-sqlite",
   "capturedIdeasStore <-> offThreadWorkerClient <-> pedigreeAppWiring <-> storage-sqlite",
