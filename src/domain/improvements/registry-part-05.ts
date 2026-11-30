@@ -11276,6 +11276,77 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
   },
   {
     id: 'IMP-307',
+    title: 'Import and Export Formats Are Separate Modules',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The owner hides half-finished formats one at a time. A single document-export or csv-exporter switch took five unrelated formats with it, so a broken Evans import could only be shelved by hiding every spreadsheet and JSON import too.',
+    summary:
+      'Import and export now carry one framework module per logical format family instead of three coarse groups. HerdBoss is one module on purpose (`herdboss`), because its importer and its transfer-table bundle are the same round trip; Evans charts are their own importer (`evans-importer`) and their own export (`evans-export`); pedigree cards (`pedigree-cards`), the printable binder (`binder-export`) and the normalized report DTO (`report-dto`) each leave alone. `csv-exporter` keeps the two spreadsheet formats and `ics-calendar` the calendar feed. `EXPORTER_MODULE_IDS` maps every card to its module, and `IMPORTER_MODULE_FLAGS` filters the Source Platform selector, so hiding HerdBoss leaves the Evans and spreadsheet entries selectable and vice versa. The universal importer became two registered descriptors over one shared parser: `UniversalPedigreeImporter` reads spreadsheets and JSON only and `EvansPedigreeImporter` reads Evans `.HTM` charts only, each warning when handed the other family, so a hidden format cannot be imported through its sibling. The hub renders the external importer while any of the three importer modules is active, and the OCR scanner with the queue it stages into. The Admin module chart gains a row per new id and its csv-importer, csv-exporter, backup-vault, ics-calendar, ocr-parser, p2p-sync and cloud-sync rows now read `Hides its launchers` instead of `Is this even a thing?`, because the earlier gating pass made those switches real. The hub test flips every id and asserts only that family leaves, and the importer suite proves the two descriptors do not import each other\u2019s files.',
+    files: [
+      'src/app/ModuleHider.ts',
+      'src/app/adminModuleReference.ts',
+      'src/app/README.md',
+      'src/components/ImportExportHubScreen.tsx',
+      'src/components/ExternalImporterPanel.tsx',
+      'src/components/__tests__/backupExportSurfaces.render.test.tsx',
+      'src/components/__tests__/adminScreen.render.test.tsx',
+      'src/domain/importers/registry.ts',
+      'src/domain/importers/universalPedigreeImporter.ts',
+      'src/domain/__tests__/resilienceAndUniversalImport.test.ts',
+      'docs/code-spaghetti-audit.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'scripts/chunk-budget.json',
+      'MODULES.md',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/app/ModuleHider.ts',
+        requiredSubstrings: ["'herdboss'", "'evans-importer'", "'evans-export'"],
+        rationale:
+          'A coarse module re-added here would collapse the per-format switches again.',
+      },
+      {
+        filePath: 'src/app/adminModuleReference.ts',
+        requiredSubstrings: ["id: 'herdboss'", "id: 'report-dto'"],
+        rationale:
+          'The Admin chart is a Record over AppModuleId, so every format module must stay described with its real hide effect.',
+      },
+      {
+        filePath: 'src/components/ImportExportHubScreen.tsx',
+        requiredSubstrings: ['const EXPORTER_MODULE_IDS', 'const IMPORTER_MODULE_FLAGS'],
+        rationale:
+          'Every format card and every importer entry must resolve its owning module through these lists.',
+      },
+      {
+        filePath: 'src/domain/importers/registry.ts',
+        requiredSubstrings: ['EvansPedigreeImporter', 'UniversalPedigreeImporter'],
+        rationale:
+          'Two importers share one parser but stay separately registered, which is what lets each be hidden on its own.',
+      },
+      {
+        filePath: 'src/components/__tests__/backupExportSurfaces.render.test.tsx',
+        requiredSubstrings: [
+          "HIDDEN_MODULES.add('herdboss')",
+          "HIDDEN_MODULES.add('evans-importer')",
+        ],
+        rationale:
+          'The test is what proves a per-format flip reaches the hub and the importer selector.',
+      },
+    ],
+    restorePlaybook: [
+      'Keep HerdBoss one module: its importer and transfer bundle are a single round trip.',
+      'Give each new format its own module id, map it in `EXPORTER_MODULE_IDS` or `IMPORTER_MODULE_FLAGS`, and add its row to `ADMIN_MODULE_REFERENCE` with the real hide effect.',
+      'The shared pedigree parser takes a scope argument. Add a format branch behind that scope, not a runtime module lookup in `src/domain/`.',
+      'Render the external importer while any importer module is active, and keep the OCR scanner tied to the queue it stages into.',
+    ],
+  },
+  {
+    id: 'IMP-308',
     title: 'Report Body Switch Split into 28 Named Report Builders',
     category: 'workflow-polish',
     release: 'alpha-3',
@@ -11285,7 +11356,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'The audit backlog flagged `buildReportBody` as a single 2,475-line function, and it was one: a 28-case switch whose cases ran 48 to 128 lines each, so every reader and every diff had to page through all 28 report templates to see one.',
     summary:
-      '`src/domain/reportGenerators.ts`: the 28 cases of `buildReportBody` became 28 module-level builders (`birthCalendarMarksReport`, `rosterReport`, `weightGainReport` and so on) that each take `(ctx, helpers)` and return a `ReportBody`, with the shared `spShows`, `matchesFilter` and `matchesBreedingFilter` closures carried in a typed `ReportBodyHelpers`. `buildReportBody` is now a 144-line dispatcher of 28 one-line routing cases plus the default block and the three shared helpers; the largest builder body left is `breedWithReport` at 128 lines. The case bodies moved verbatim, which was checked rather than assumed: a script extracted every old case body, dedented it by four spaces and required an exact substring match in the new file, 28/28 identical, and the 28 case comments stayed as the switch labels. No imports were added or removed, so on its own the change keeps the chunk graph at 113 chunks / 644 static edges / 24 cycles and leaves the boot allowlist untouched. Its measured cost is the per-builder signature and destructuring: `precacheKiB` 6,472 -> 6,477 (+5 KiB) against an unchanged `largestChunkKiB` 374, and `dataChunkKiB` 861 -> 863 is this entry prose. The merge that carried it onto a newer trunk picked up a concurrent slice which had already deleted two cycles, so the merged tree measures 113 chunks / 642 static edges / 22 cycles and was re-measured once with `--write-budget`. Gates on the change: `npm run lint` 0, the three report suites 30/30, `npm run build` 0.',
+      '`src/domain/reportGenerators.ts`: the 28 cases of `buildReportBody` became 28 module-level builders (`birthCalendarMarksReport`, `rosterReport`, `weightGainReport` and so on) that each take `(ctx, helpers)` and return a `ReportBody`, with the shared `spShows`, `matchesFilter` and `matchesBreedingFilter` closures carried in a typed `ReportBodyHelpers`. `buildReportBody` is now a 144-line dispatcher of 28 one-line routing cases plus the default block and the three shared helpers; the largest builder body left is `breedWithReport` at 128 lines. The case bodies moved verbatim, which was checked rather than assumed: a script extracted every old case body, dedented it by four spaces and required an exact substring match in the new file, 28/28 identical, and the 28 case comments stayed as the switch labels. No imports were added or removed, so on its own the change keeps the chunk graph at 113 chunks / 644 static edges / 24 cycles and leaves the boot allowlist untouched. Its measured cost is the per-builder signature and destructuring: `precacheKiB` 6,472 -> 6,477 (+5 KiB) against an unchanged `largestChunkKiB` 374, and `dataChunkKiB` 861 -> 863 is this entry prose. The trunk it merged onto had meanwhile deleted two cycles and moved both budgets for its own slices, so the numbers the final tree carries are the ones measured on the merged tree, once with `--write-budget` rather than taken from either side. Gates on the change: `npm run lint` 0, the three report suites 30/30, `npm run build` 0.',
     files: [
       'src/domain/reportGenerators.ts',
       'scripts/chunk-budget.json',
