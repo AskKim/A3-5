@@ -1,3 +1,9 @@
+CANONICAL HOME: https://github.com/AskKim/Pedigree
+  The permanent repository for this codebase. A branch of that repo is the only expected
+  variant of it; a copy of this app running anywhere else - another repository, a fork, an
+  AI Studio import, an agent sandbox - is a development copy. This holds only in part once
+  the shared engine/features framework is split into its own repository.
+
 Pedigree/
 ├── .cursor/
 │   └── rules/                             <-- Cursor IDE project & path-scoped rules

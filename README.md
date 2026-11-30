@@ -21,7 +21,8 @@ install it to a phone or tablet home screen.
 | Cost and accounts | free, no login, no subscription |
 | Your data | stored on your device, exportable at any time |
 | Licence | GNU AGPLv3 — see [LICENSE](./LICENSE) |
-| Package and repo | `pedigree` · [`AskKim/Pedigree`](https://github.com/AskKim/Pedigree) |
+| Package | `pedigree` |
+| Permanent home | [`AskKim/Pedigree`](https://github.com/AskKim/Pedigree) — a copy running anywhere else is a development copy |
 
 ---
 
