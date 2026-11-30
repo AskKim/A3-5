@@ -10,7 +10,12 @@
 
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AdminBuildStamp, RUNNING_BUILD_ENTRY, buildReference } from '../AdminBuildStamp';
+import {
+  AdminBuildStamp,
+  RUNNING_BUILD_ENTRY,
+  buildReference,
+  reloadFromNetwork,
+} from '../AdminBuildStamp';
 
 const adminEnabled = vi.fn((): boolean => true);
 
@@ -93,5 +98,33 @@ describe('AdminBuildStamp', () => {
     expect(stamp.textContent).toContain('v0.1.0-alpha.3');
     expect(stamp.textContent).not.toContain('up to date');
     expect(stamp.textContent).not.toContain('Outdated');
+  });
+
+  it('clears the installed worker and its caches before reloading, so the reload cannot bounce back', async () => {
+    const unregister = vi.fn(async () => true);
+    const deleteCache = vi.fn(async () => true);
+    vi.stubGlobal('navigator', {
+      serviceWorker: { getRegistrations: async () => [{ unregister }] },
+    });
+    vi.stubGlobal('caches', { keys: async () => ['workbox-precache-v2'], delete: deleteCache });
+    const reload = vi.fn();
+    vi.stubGlobal('location', { reload });
+
+    await reloadFromNetwork();
+
+    expect(unregister).toHaveBeenCalledTimes(1);
+    expect(deleteCache).toHaveBeenCalledWith('workbox-precache-v2');
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it('still reloads when the browser exposes no worker or caches', async () => {
+    vi.stubGlobal('navigator', {});
+    vi.stubGlobal('caches', undefined);
+    const reload = vi.fn();
+    vi.stubGlobal('location', { reload });
+
+    await reloadFromNetwork();
+
+    expect(reload).toHaveBeenCalledTimes(1);
   });
 });

@@ -2,88 +2,51 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Logging a fix is now one new file plus one command. The shared list that every
- * chat used to edit is generated, and the generated ledgers rebuild themselves after a merge instead
- * of being resolved by hand.
- * PART 2 — FOR AI / DEVELOPERS: IMP-316. Registered through `./index.ts`, which is generated; do not
- * move it back into a `registry-part-0N.ts` file.
+ * PART 1 — FOR HUMANS: A fix entry, in its own file: the settings screen names the build it is running.
+ * PART 2 — FOR AI / DEVELOPERS: IMP-316. Moved out of `registry-part-05.ts` when the parts were
+ * frozen at 309, so every per-file entry now sorts above the frozen parts. Registered through
+ * `./index.ts`.
  */
-
 import type { ImprovementEntry } from '../types';
 
 export const IMP_316: ImprovementEntry = {
   id: 'IMP-316',
-  title: 'Generated Registry Index & Regenerated Ledgers: The Append Collision Stops at the Last Shared Line',
-  category: 'ci-tooling',
-  release: 'post-alpha.3',
+  title: 'Settings Says Which Build You Are Running',
+  category: 'workflow-polish',
+  release: 'alpha-3',
   source: 'session',
   decidedOn: '2026-11-30',
+  status: 'active',
   userIntent:
-    'Finish the per-entry write path: two chats still had to add their import and symbol to the one hand-maintained entries/index.ts, and every landing still hand-resolved the generated ledger, MODULES.md and the chunk budget.',
+    'The owner could not tell a freshly opened build from the old copy a service worker or a stale preview was still serving, and asked for a small version entry at the very top of Settings that admits when the site is out of date.',
   summary:
-    'Takes the last hand-edited file out of the registry write path: `scripts/registry-entries.ts` generates `entries/index.ts` (`NEW_ENTRIES`, spread by `improvementRegistry.ts` after the frozen parts) and the folder README, fails on a stale index, a duplicate id or an id a frozen part already holds, and renumbers and renames a colliding module on `--fix-ids`. `regen:entries` runs inside `regen:ledgers`, and `verify:entries` joins `verify` and its own CI step. Adds `.gitattributes` `merge=ours` for `IMPROVEMENTS.md`, `PROMPT_CHANGES.md` and `MODULES.md`, `scripts/install-git-hooks.mjs` (from `prepare`) to define the driver and `core.hooksPath=.githooks`, and `scripts/post-git-merge.sh` behind `post-merge`/`post-rewrite` to rebuild all three from the merged registry — a render conflict is regenerated rather than hand-resolved, and `verify` still fails when that never happened.',
+    '`AdminBuildStamp` sits above the Settings header and belongs to the `admin` module, so hiding that module hides the stamp with the rest of the toolkit. It prints the app version, the running build reference and the build time, then compares `import.meta.url` — the entry chunk the page is actually executing — against `/build.json`, a file the new `buildManifestPlugin()` in `vite.config.ts` writes on every production build with the entry chunk it emitted. A different entry means the page is an old copy: the stamp says so and offers a Reload. `build.json` is outside the Workbox precache glob on purpose, so the answer cannot come from the installed worker cache and a stale page cannot claim to be current. With no manifest (dev server, or an offline copy that cannot ask) the stamp prints the version and makes no claim. Its Reload unregisters the installed service worker and deletes its caches before reloading, because a plain reload on an installed PWA is answered from the worker precache and bounces straight back into the build it was told to leave.',
   files: [
-    'scripts/registry-entries.ts',
-    'scripts/install-git-hooks.mjs',
-    'scripts/post-git-merge.sh',
-    '.gitattributes',
-    '.githooks/post-merge',
-    '.githooks/post-rewrite',
-    'src/domain/improvements/entries/imp-316.ts',
-    'src/domain/improvements/entries/index.ts',
-    'src/domain/improvements/entries/README.md',
-    'src/domain/improvements/README.md',
-    'src/domain/improvementRegistry.ts',
-    'package.json',
-    '.github/workflows/ci.yml',
-    'AGENTS.md',
-    'MODULES.md',
+    'src/components/AdminBuildStamp.tsx',
+    'src/components/SettingsAndSyncScreen.tsx',
+    'vite.config.ts',
+    'src/components/README.md',
+    'src/components/__tests__/adminBuildStamp.render.test.tsx',
+    'src/domain/improvements/registry-part-05.ts',
     'IMPROVEMENTS.md',
   ],
   invariants: [
     {
-      filePath: 'scripts/registry-entries.ts',
-      requiredSubstrings: ['NEW_ENTRIES', 'ENTRIES_DIR', '--fix-ids'],
-      rationale:
-        'The generator is what makes the index a build product: without it the import list is the shared append target the per-entry split was meant to remove.',
+      filePath: 'vite.config.ts',
+      requiredSubstrings: ['function buildManifestPlugin', "fileName: 'build.json'"],
     },
     {
-      filePath: 'src/domain/improvements/entries/index.ts',
-      requiredSubstrings: ['GENERATED by', 'NEW_ENTRIES'],
-      rationale:
-        'A hand-edited index is a shared file again, so the header must keep saying it is generated and the export must keep the name the registry spreads.',
+      filePath: 'src/components/AdminBuildStamp.tsx',
+      requiredSubstrings: ['RUNNING_BUILD_ENTRY', 'build.json', "isAppRouteEnabled('admin')", 'reloadFromNetwork'],
     },
     {
-      filePath: 'src/domain/improvementRegistry.ts',
-      requiredSubstrings: ['...NEW_ENTRIES'],
-      rationale:
-        'An entry the assembler never spreads is logged nowhere the ledger can see it; this spread is the join between the per-file modules and the public registry.',
-    },
-    {
-      filePath: 'package.json',
-      requiredSubstrings: [
-        '"verify:entries": "tsx scripts/registry-entries.ts --check"',
-        '"prepare": "node scripts/install-git-hooks.mjs"',
-      ],
-      rationale:
-        '`verify:entries` is the gate that catches a stale index or a duplicate id, and `prepare` is the only place that installs the merge driver in a fresh clone.',
-    },
-    {
-      filePath: '.gitattributes',
-      requiredSubstrings: ['merge=ours', 'MODULES.md'],
-      rationale:
-        'Without the attribute a render conflict is a hand merge again; with it the hook regenerates the file from the merged registry.',
-    },
-    {
-      filePath: 'scripts/install-git-hooks.mjs',
-      requiredSubstrings: ['core.hooksPath', 'merge.ours.driver'],
-      rationale:
-        '`merge=ours` and the hooks are inert until a clone defines the driver and the hooks path, and a fresh clone has neither.',
+      filePath: 'src/components/SettingsAndSyncScreen.tsx',
+      requiredSubstrings: ['<AdminBuildStamp />'],
     },
   ],
   restorePlaybook: [
-    'Keep a new entry in its own `src/domain/improvements/entries/imp-<NNN>.ts` module and regenerate the index with `npm run regen:entries`; never edit `entries/index.ts` or append to a `registry-part-0N.ts` file by hand.',
-    'Keep `.gitattributes` `merge=ours` on `IMPROVEMENTS.md`, `PROMPT_CHANGES.md` and `MODULES.md`, `scripts/install-git-hooks.mjs` on `prepare`, and the `post-merge` / `post-rewrite` hooks calling `scripts/post-git-merge.sh`, so a render conflict is regenerated instead of resolved.',
-    'Keep `verify:entries` in `npm run verify` and in `.github/workflows/ci.yml`: a stale index must fail rather than silently drop an entry from the ledger.',
+    'The running build is identified by the entry chunk file name, never by a value baked into the bundle: the same build must be able to tell itself apart from another build without a rebuild.',
+    '`build.json` stays out of the precache glob. A cached answer would let the oldest copy on a device report itself as current, which is the one failure this entry exists to prevent.',
+    'The stamp is an admin surface: gate it on `isAppRouteEnabled(\'admin\')` like every other operator view, and make no claim when the manifest is unreachable.',
   ],
 };

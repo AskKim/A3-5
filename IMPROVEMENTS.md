@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (248 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (250 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (317)
+## Logged Improvements (318)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -4696,6 +4696,20 @@ Status:     active
 1. Do not widen the allowlist to silence a hit: a real database name, tag, host or fixture belongs on the canonical `pedigree` token, and prose that genuinely needs the phrase takes the `naming-gate: allow` marker, which shows up in review.
 2. The gate reads tracked files only, so an untracked draft is invisible to it; add the file to git to have CI check it.
 
+## 2026-11-29 — Cover the Diagnostics Repairs and Species Cleanup Writes
+Why:        The repair, reconnect and cache-purge buttons are what a breeder presses when the database looks wrong, and the sample-herd and wipe buttons are what they press when the data is wrong.…
+Changed:    `src/hooks/__tests__/diagnosticsAndCleanupWrites.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `vitest.config.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/__tests__/diagnosticsAndCleanupWrites.test.tsx` must contain `Database health repair complete (2 fix(es) applied safely with zero data loss).`, `Purged 0 browser cache(s) & 0 service worker(s) and reset DB connection (1 animals intact).`, `Could not restore factory defaults: disk full` — *The repair receipt is the only confirmation that fixes were applied without data loss, the purge receipt is the only statement of what survived a cache wipe, and the failed-reset…*
+- `vitest.config.ts` must contain `'src/hooks/**': { statements: `, `'src/engine/**': { statements: ` — *Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet. Deleting the block is what this catches.*
+
+**Restoration Playbook if Overwritten:**
+1. The memory adapter's `seed`/`read`/`writes` helpers are declared on its interface but never implemented by the proxy it returns; seed through `replaceSnapshot` and read the rendered snapshot after `act`, or the test dies on `is not a function`.
+2. Damage the health fixture after boot: the deferred startup auto-repair already fixes repairable issues, so the test seeds a damaged snapshot into the adapter and pulls it in with `resetDatabaseConnection` before calling the repair.
+3. The pre-recovery ZIP builder needs OPFS and a Worker, so it is mocked; the download is mocked too, and the failed-build test asserts the purge still ran without a retained backup.
+
 ## 2026-11-29 — Finish the Pre-Rename Cleanup and Strip It From Every Artifact
 Why:        The owner confirmed there is no pre-existing database, print or export anywhere, so nothing needs backward compatibility. That removed the last justification for the compatibility readers left in the tree and for the retired spelling still…
 Changed:    `src/domain/namingPolicy.ts`, `src/domain/__tests__/namingPolicy.test.ts`, `scripts/verify-naming.ts`, `src/storage/localSyncChannels.ts`, `src/engine/storage/resilientStorageAdapter.ts`, `docs/decisions/0003-retire-pre-rename-storage-names.md`, `CHANGELOG.md`
@@ -4712,20 +4726,6 @@ Status:     active
 1. Do not reintroduce a compatibility reader without a shipped release that actually wrote the old value; the premise is recorded in `docs/decisions/0003-retire-pre-rename-storage-names.md`.
 2. An exemption for a line of prose is the `naming-gate: allow` marker, never a new rule branch: the marker shows up in review and in `git grep`.
 
-## 2026-11-29 — Cover the Diagnostics Repairs and Species Cleanup Writes
-Why:        The repair, reconnect and cache-purge buttons are what a breeder presses when the database looks wrong, and the sample-herd and wipe buttons are what they press when the data is wrong.…
-Changed:    `src/hooks/__tests__/diagnosticsAndCleanupWrites.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `vitest.config.ts`, `IMPROVEMENTS.md`
-Status:     active
-
-**Automated Invariants Checked:**
-- `src/hooks/__tests__/diagnosticsAndCleanupWrites.test.tsx` must contain `Database health repair complete (2 fix(es) applied safely with zero data loss).`, `Purged 0 browser cache(s) & 0 service worker(s) and reset DB connection (1 animals intact).`, `Could not restore factory defaults: disk full` — *The repair receipt is the only confirmation that fixes were applied without data loss, the purge receipt is the only statement of what survived a cache wipe, and the failed-reset…*
-- `vitest.config.ts` must contain `'src/hooks/**': { statements: `, `'src/engine/**': { statements: ` — *Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet. Deleting the block is what this catches.*
-
-**Restoration Playbook if Overwritten:**
-1. The memory adapter's `seed`/`read`/`writes` helpers are declared on its interface but never implemented by the proxy it returns; seed through `replaceSnapshot` and read the rendered snapshot after `act`, or the test dies on `is not a function`.
-2. Damage the health fixture after boot: the deferred startup auto-repair already fixes repairable issues, so the test seeds a damaged snapshot into the adapter and pulls it in with `resetDatabaseConnection` before calling the repair.
-3. The pre-recovery ZIP builder needs OPFS and a Worker, so it is mocked; the download is mocked too, and the failed-build test asserts the purge still ran without a retained backup.
-
 ## 2026-11-29 — Chunk Budgets Get Measured Headroom for the Registry
 Why:        `verify:chunks` passed only because every budget sat exactly on its measured value: largest chunk 676 KiB against a 676 cap, precache 7,171 KiB against 7,171, boot 31 chunks / 1,189 KiB against the same.…
 Changed:    `scripts/chunk-budget.json`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `docs/code-spaghetti-audit.md`
@@ -4738,18 +4738,6 @@ Status:     active
 1. Only `largestChunkKiB` and `precacheKiB` were widened; `chunkCount`, `staticEdges` and the boot allowlist are unchanged. Re-measure with `npm run build && npm run verify:chunks -- --write-budget` only after reading the diff, and never let a boot chunk appear without an explicit decision.
 2. Ledger prose grows the data budget (`dataChunkKiB`), never `largestChunkKiB` or `precacheKiB` — those two now measure code only (IMP-273).
 3. If the registry data chunk grows past its allowance, prefer keeping ledger prose lean over widening; the 95% warning in `verify-chunk-graph.ts` is the reminder that a budget has drifted from what the build actually needs.
-
-## 2026-11-29 — Emit Each Registry Part as Its Own Lazy Data Chunk
-Why:        The data-chunk split stopped ledger prose from moving the code budgets, but the whole ledger still arrived in one chunk when diagnostics opened. The parts should load as their own chunks so no single file carries every entry and the data…
-Changed:    `vite.config.ts`, `scripts/chunk-budget.json`
-Status:     active
-
-**Automated Invariants Checked:**
-- `vite.config.ts` must contain `'improvement-registry-part-01'`, `'improvement-registry-part-05'` — *Without the per-part rules the parts collapse back into one chunk, which puts the whole ledger on a single file again.*
-
-**Restoration Playbook if Overwritten:**
-1. A sixth part needs a matching chunk rule with the same priority and the `improvement-registry-part-06` name, so the data-chunk prefix and precache ignore still cover it.
-2. Never move the facade or `ledgerContract` into a part chunk: that was the split that failed chunk init before.
 
 ## 2026-11-29 — Clip Long Prose in the Two Generated Ledgers
 Why:        `IMPROVEMENTS.md` reached 605 KiB of rendered prose for 238 entries and `PROMPT_CHANGES.md` 24 KiB for 21, most of it multi-sentence motivation and rationale repeated on every entry, which makes the log unreadable on the device it is read…
@@ -4947,19 +4935,17 @@ Status:     active
 2. The registry is cached on first use, not precached (IMP-243); never put it back into the precache to make these numbers move, and never count it as code again.
 3. Code caps stay at exact measured values; only the data allowance carries headroom, and it is the one to widen when prose genuinely grows.
 
-## 2026-11-30 — The Crash Log Stays Capped While the App Is Open
-Why:        The 500-entry and 3/7/14-day crash-log caps looked enforced, but only at boot and on a settings change, so an app left open for days kept appending to IndexedDB with nothing pruning it. A "bounded" log was bounded by the next restart.
-Changed:    `src/storage/crashLogger.ts`, `src/storage/__tests__/crashLoggerWritePruning.test.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+## 2026-11-29 — Emit Each Registry Part as Its Own Lazy Data Chunk
+Why:        The data-chunk split stopped ledger prose from moving the code budgets, but the whole ledger still arrived in one chunk when diagnostics opened. The parts should load as their own chunks so no single file carries every entry and the data…
+Changed:    `vite.config.ts`, `scripts/chunk-budget.json`
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/storage/crashLogger.ts` must contain `RETENTION_PRUNE_EVERY_N_WRITES`, `scheduleRetentionPrune()`, `retentionPruneInFlight` — *Without the write counter the prune runs only at boot and on a config change, so a long session grows past the cap again.*
-- `src/storage/__tests__/crashLoggerWritePruning.test.ts` must contain `prunes the IndexedDB store back to the 500-entry cap`, `drops entries older than the retention window without waiting for a restart` — *Both limits need a test that keeps logging inside one session — a boot-time prune passes a weaker test.*
+- `vite.config.ts` must contain `'improvement-registry-part-01'`, `'improvement-registry-part-05'` — *Without the per-part rules the parts collapse back into one chunk, which puts the whole ledger on a single file again.*
 
 **Restoration Playbook if Overwritten:**
-1. Every verbose-store write calls `scheduleRetentionPrune()`, which prunes once the counter reaches `RETENTION_PRUNE_EVERY_N_WRITES` (25) and no prune is already in flight.
-2. Keep the boot prune in `installGlobalCrashHandlers` and the config-change prune in `updateDiagnosticConfig`; the write counter supplements them, it does not replace them.
-3. The ring buffer already trims itself on every write; this counter is about the IndexedDB store, which is where a long session accumulates entries.
+1. A sixth part needs a matching chunk rule with the same priority and the `improvement-registry-part-06` name, so the data-chunk prefix and precache ignore still cover it.
+2. Never move the facade or `ledgerContract` into a part chunk: that was the split that failed chunk init before.
 
 ## 2026-11-30 — The Suggestions Backlog Protection Is Now a Checked Invariant
 Why:        The backlog was marked never-delete with a line-1 flag and a prose note, but nothing failed if a sync or cleanup pass dropped them; `verify:plans` only ever saw an empty backlog. The protection was a comment, not a check.
@@ -4973,6 +4959,20 @@ Status:     active
 1. Put `<!-- DO_NOT_REMOVE_WITHOUT_CONFIRMATION: true -->` back on line 1 of `docs/plans/suggestions-backlog.md`.
 2. Restore the **Protection Flag** note: this file is permanent project documentation, never a finished `handoff-*` / `plan-*` file to delete, and an empty list is its correct resting state.
 3. Removing completed items from the list below is still the only edit that empties it; never delete, move, rename or clear the file itself.
+
+## 2026-11-30 — The Crash Log Stays Capped While the App Is Open
+Why:        The 500-entry and 3/7/14-day crash-log caps looked enforced, but only at boot and on a settings change, so an app left open for days kept appending to IndexedDB with nothing pruning it. A "bounded" log was bounded by the next restart.
+Changed:    `src/storage/crashLogger.ts`, `src/storage/__tests__/crashLoggerWritePruning.test.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/crashLogger.ts` must contain `RETENTION_PRUNE_EVERY_N_WRITES`, `scheduleRetentionPrune()`, `retentionPruneInFlight` — *Without the write counter the prune runs only at boot and on a config change, so a long session grows past the cap again.*
+- `src/storage/__tests__/crashLoggerWritePruning.test.ts` must contain `prunes the IndexedDB store back to the 500-entry cap`, `drops entries older than the retention window without waiting for a restart` — *Both limits need a test that keeps logging inside one session — a boot-time prune passes a weaker test.*
+
+**Restoration Playbook if Overwritten:**
+1. Every verbose-store write calls `scheduleRetentionPrune()`, which prunes once the counter reaches `RETENTION_PRUNE_EVERY_N_WRITES` (25) and no prune is already in flight.
+2. Keep the boot prune in `installGlobalCrashHandlers` and the config-change prune in `updateDiagnosticConfig`; the write counter supplements them, it does not replace them.
+3. The ring buffer already trims itself on every write; this counter is about the IndexedDB store, which is where a long session accumulates entries.
 
 ## 2026-11-30 — Species Backups and Migration Leave the Store Function
 Why:        Downloading one species as a dated ZIP and moving animals to another species were the last two species-wide actions still inline in the 5,900-line store hook, so the only way to test either without a mounted React store was an end-to-end…
@@ -5566,23 +5566,20 @@ Status:     active
 2. A retired module id leaves the registry, the legacy feature list and the Admin chart together, and its old invariants are repointed at a live id instead of deleted.
 3. The @features/document-export engine is the print pack, not an app module; do not delete it to retire the id.
 
-## 2026-11-30 — Generated Registry Index & Regenerated Ledgers: The Append Collision Stops at the Last Shared Line
-Why:        Finish the per-entry write path: two chats still had to add their import and symbol to the one hand-maintained entries/index.ts, and every landing still hand-resolved the generated ledger, MODULES.md and the chunk budget.
-Changed:    `scripts/registry-entries.ts`, `scripts/install-git-hooks.mjs`, `scripts/post-git-merge.sh`, `.gitattributes`, `.githooks/post-merge`, `.githooks/post-rewrite`, `src/domain/improvements/entries/imp-316.ts`, `src/domain/improvements/entries/index.ts`, `src/domain/improvements/entries/README.md`, `src/domain/improvements/README.md`, `src/domain/improvementRegistry.ts`, `package.json`, `.github/workflows/ci.yml`, `AGENTS.md`, `MODULES.md`, `IMPROVEMENTS.md`
+## 2026-11-30 — Settings Says Which Build You Are Running
+Why:        The owner could not tell a freshly opened build from the old copy a service worker or a stale preview was still serving, and asked for a small version entry at the very top of Settings that admits when the site is out of date.
+Changed:    `src/components/AdminBuildStamp.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `vite.config.ts`, `src/components/README.md`, `src/components/__tests__/adminBuildStamp.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `scripts/registry-entries.ts` must contain `NEW_ENTRIES`, `ENTRIES_DIR`, `--fix-ids` — *The generator is what makes the index a build product: without it the import list is the shared append target the per-entry split was meant to remove.*
-- `src/domain/improvements/entries/index.ts` must contain `GENERATED by`, `NEW_ENTRIES` — *A hand-edited index is a shared file again, so the header must keep saying it is generated and the export must keep the name the registry spreads.*
-- `src/domain/improvementRegistry.ts` must contain `...NEW_ENTRIES` — *An entry the assembler never spreads is logged nowhere the ledger can see it; this spread is the join between the per-file modules and the public registry.*
-- `package.json` must contain `"verify:entries": "tsx scripts/registry-entries.ts --check"`, `"prepare": "node scripts/install-git-hooks.mjs"` — *`verify:entries` is the gate that catches a stale index or a duplicate id, and `prepare` is the only place that installs the merge driver in a fresh clone.*
-- `.gitattributes` must contain `merge=ours`, `MODULES.md` — *Without the attribute a render conflict is a hand merge again; with it the hook regenerates the file from the merged registry.*
-- `scripts/install-git-hooks.mjs` must contain `core.hooksPath`, `merge.ours.driver` — *`merge=ours` and the hooks are inert until a clone defines the driver and the hooks path, and a fresh clone has neither.*
+- `vite.config.ts` must contain `function buildManifestPlugin`, `fileName: 'build.json'` — *The deployed build has to name its own entry chunk, and only the build knows the hash it emitted, so the manifest is written from the bundle rather than predicted.*
+- `src/components/AdminBuildStamp.tsx` must contain `RUNNING_BUILD_ENTRY`, `build.json`, `isAppRouteEnabled('admin')`, `reloadFromNetwork` — *Comparing the entry chunk the page is running with the one the server lists is the only check that survives a service worker, a CDN and an unknown host.*
+- `src/components/SettingsAndSyncScreen.tsx` must contain `<AdminBuildStamp />` — *Settings is where an owner looks when something feels off, so the build answer belongs at the top of it, above the preferences.*
 
 **Restoration Playbook if Overwritten:**
-1. Keep a new entry in its own `src/domain/improvements/entries/imp-<NNN>.ts` module and regenerate the index with `npm run regen:entries`; never edit `entries/index.ts` or append to a `registry-part-0N.ts` file by hand.
-2. Keep `.gitattributes` `merge=ours` on `IMPROVEMENTS.md`, `PROMPT_CHANGES.md` and `MODULES.md`, `scripts/install-git-hooks.mjs` on `prepare`, and the `post-merge` / `post-rewrite` hooks calling `scripts/post-git-merge.sh`, so a render conflict is regenerated instead of resolved.
-3. Keep `verify:entries` in `npm run verify` and in `.github/workflows/ci.yml`: a stale index must fail rather than silently drop an entry from the ledger.
+1. The running build is identified by the entry chunk file name, never by a value baked into the bundle: the same build must be able to tell itself apart from another build without a rebuild.
+2. `build.json` stays out of the precache glob. A cached answer would let the oldest copy on a device report itself as current, which is the one failure this entry exists to prevent.
+3. The stamp is an admin surface: gate it on `isAppRouteEnabled('admin')` like every other operator view, and make no claim when the manifest is unreachable.
 
 ## 2026-11-30 — Generated Registry Index & Regenerated Ledgers: The Append Collision Stops at the Last Shared Line
 Why:        Finish the per-entry write path: two chats still had to add their import and symbol to the one hand-maintained entries/index.ts, and every landing still hand-resolved the generated ledger, MODULES.md and the chunk budget.
@@ -5601,6 +5598,20 @@ Status:     active
 1. Keep a new entry in its own `src/domain/improvements/entries/imp-<NNN>.ts` module and regenerate the index with `npm run regen:entries`; never edit `entries/index.ts` or append to a `registry-part-0N.ts` file by hand.
 2. Keep `.gitattributes` `merge=ours` on `IMPROVEMENTS.md`, `PROMPT_CHANGES.md` and `MODULES.md`, `scripts/install-git-hooks.mjs` on `prepare`, and the `post-merge` / `post-rewrite` hooks calling `scripts/post-git-merge.sh`, so a render conflict is regenerated instead of resolved.
 3. Keep `verify:entries` in `npm run verify` and in `.github/workflows/ci.yml`: a stale index must fail rather than silently drop an entry from the ledger.
+
+## 2026-11-30 — The SQLite Migration Rescue Streams Its Tables Instead of SELECT * Into Memory
+Why:        The memory audit rerun found the same peak-allocation shape one engine over: when `applySchemaMigrations` throws, the SQLite path ran `SELECT * FROM animals` and `SELECT * FROM species_profiles` through `queryObjects`, so both tables were…
+Changed:    `src/storage/sqliteSnapshotReaders.ts`, `src/storage/webSqliteAdapter.ts`, `src/storage/__tests__/sqliteSnapshotReaders.test.ts`, `src/domain/improvements/entries/imp-315.ts`, `src/domain/improvements/entries/index.ts`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/webSqliteAdapter.ts` must contain `storeBatches: this.streamSalvageStoreBatches()`, `queryObjectBatchesFromDb(this.db` — *The rescue must stay streamed: a `SELECT *` back into `stores:` restores the CRIT the rerun reported.*
+- `src/storage/sqliteSnapshotReaders.ts` must contain `export function* queryObjectBatchesFromDb`, `stmt.free();` — *One statement per table, freed in `finally`: a leaked prepared statement pins the page cache for the rest of the session.*
+
+**Restoration Playbook if Overwritten:**
+1. A whole-table read on a recovery path uses `queryObjectBatchesFromDb`; `queryObjectsFromDb` stays for bounded lookups that genuinely need the array.
+2. Every caller of `dumpRawRecordsToOpfsRecoveryBackup` either passes a snapshot or `storeBatches` — the `stores:` argument is for callers that already hold rows, and no rescue path should.
+3. Keep the snapshot preference: a readable snapshot is the richer artifact, and the streamed raw dump is the fallback, not the first choice.
 
 ## 2026-11-30 — Suite Isolation Trial Measured and Kept Off: 59s Faster, 16 Files Share Module State
 Why:        Take the two S3 items to a measured decision rather than a half-built change, and leave the numbers where the next run will look.

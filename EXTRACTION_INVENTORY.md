@@ -142,6 +142,8 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-319.ts` — `pedigree-domain` — The isolation-trial and registry-prose measurements; one file per registry entry.
 - `src/domain/improvements/entries/imp-314.ts` — `pedigree-domain` — One normalizeRecordStamps helper replaces five copied stamp blocks.
 - `src/domain/improvements/entries/imp-315.ts` — `pedigree-domain` — Native backup doors stay with every format module off, and document-export retires.
+- `src/domain/improvements/entries/imp-316.ts` — `pedigree-domain` — One registry entry per file, kept above the frozen parts.
+- `src/domain/improvements/entries/imp-318.ts` — `pedigree-domain` — One registry entry per file, kept above the frozen parts.
 - `src/domain/improvements/entries/imp-317.ts` — `pedigree-domain` — Generated registry index and regenerated ledgers: the append collision stops at the last shared line.
 - `src/domain/judgeNotebook.ts` — `pedigree-domain` — Show judge comments and placement notebook engine.
 - `src/domain/ledgerContract.ts` — `pedigree-domain` — Append-only ledger header contract and new-entry shape validator shared by `IMPROVEMENTS.md` and `PROMPT_CHANGES.md`.
