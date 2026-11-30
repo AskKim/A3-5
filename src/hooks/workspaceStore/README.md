@@ -16,6 +16,7 @@ when the two disagree.
 | --- | --- |
 | `photoCacheBudget.ts` | Per-device-tier photo cache budgets. |
 | `backupReminder.ts` | Last-export and snooze state, read from local storage. |
+| `workspaceRoutes.ts` | The `WorkspaceRoute` union and which routes sit outside a species; a leaf module so slices never import the store back. |
 
 ### Orchestration
 
@@ -77,6 +78,7 @@ when the two disagree.
 | `useCareLogActions.ts` | Log a care entry and cascade its weight/show-leg onto the animal, save a Barn Bench batch, delete an entry. Takes a four-method adapter port, so a test supplies plain functions instead of the 86-member `StorageAdapter`. |
 | `useShowAndFeedActions.ts` | Show placement with its leg deltas and feed batches/allocations: save, delete, and the feed-tag biosecurity auto-purge. |
 | `useDiagnosticsMaintenance.ts` | Photo footprint and orphan/full-res pruning, photo re-optimization, the database health scan and repair, connection reset and cache recovery — each write behind a safety rolling backup, through a narrow adapter port. |
+| `useSpeciesSelection.ts` | The species-isolated view every screen consumes: the selector pass (empty on non-species routes), the herd conflict counts and the COI figure for the shown animal. The three builders are plain functions. |
 | `useCollectionActions.ts` | The record collections that share one shape — ledgers, processing logs, project books, contacts, waitlists, reservations, wool, mileage, journal, judges — plus JSON/ZIP backup import and the reservation sale hand-off. |
 | `useSyncActions.ts` | Everything that moves a workspace between devices or brings one back: the delta import and P2P outbox reconcile, cloud app-folder sync and its manual/retry controls, pre-upgrade backup, backup-folder connect, the archived herd bundles and the wiped-storage recovery. |
 

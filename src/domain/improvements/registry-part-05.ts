@@ -10203,18 +10203,78 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: [
-          '"chunkCount": 112',
-          '"staticEdges": 641',
-          '"largestChunkKiB": 370',
-          '"precacheKiB": 6444',
-          '"maxKiB": 1212',
-          '"dataChunkKiB": 823',
+          '"chunkCount"',
+          '"staticEdges"',
+          '"largestChunkKiB"',
+          '"precacheKiB"',
+          '"maxKiB"',
+          '"dataChunkKiB"',
         ],
       },
     ],
     restorePlaybook: [
       'Keep the store delegating to `useDiagnosticsMaintenance`; if a maintenance action grows state of its own, add it to the slice and widen the port, not the store.',
       'Every action here must keep taking a safety rolling backup before a destructive write, and the photo modules must stay dynamically imported so the boot chunk graph does not grow.',
+    ],
+  },
+  {
+    id: 'IMP-286',
+    title: 'Species Selection Is a Derived, Tested Slice',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The species view every screen consumes was derived inline in `useWorkspaceStore` across two banner sections, so the isolation rules — which route counts as outside a species, which records belong to it, which animal gets a COI figure — could only be checked by mounting the store.',
+    summary:
+      '`useSpeciesSelection.ts` now owns the derivation: `buildSpeciesBaseData` runs the selector pass and the non-species short-circuit, `buildSpeciesConflictSummary` counts the herd badges and `buildSpeciesCoiMap` evaluates only the shown animal. `WorkspaceRoute` and `NON_SPECIES_ROUTES` move to a leaf `workspaceRoutes.ts` (re-exported by the store) so no slice imports the store back.',
+    files: [
+      'src/hooks/useWorkspaceStore.ts',
+      'src/hooks/workspaceStore/useSpeciesSelection.ts',
+      'src/hooks/workspaceStore/workspaceRoutes.ts',
+      'src/hooks/__tests__/speciesSelection.test.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/hooks/useWorkspaceStore.ts',
+        requiredSubstrings: ['useSpeciesSelection({', 'extends SpeciesBaseData', 'export type { WorkspaceRoute } from'],
+        forbiddenSubstrings: ['const isNonSpeciesRoute = NON_SPECIES_ROUTES.has(route);'],
+      },
+      {
+        filePath: 'src/hooks/workspaceStore/useSpeciesSelection.ts',
+        requiredSubstrings: [
+          'buildSpeciesBaseData',
+          'buildSpeciesConflictSummary',
+          'buildSpeciesCoiMap',
+          'NON_SPECIES_ROUTES',
+        ],
+      },
+      {
+        filePath: 'src/hooks/workspaceStore/workspaceRoutes.ts',
+        requiredSubstrings: ['export type WorkspaceRoute', 'export const NON_SPECIES_ROUTES'],
+      },
+      {
+        filePath: 'src/hooks/__tests__/speciesSelection.test.ts',
+        requiredSubstrings: ['buildSpeciesBaseData', 'buildSpeciesConflictSummary', 'buildSpeciesCoiMap'],
+      },
+      {
+        filePath: 'scripts/chunk-budget.json',
+        requiredSubstrings: [
+          '"chunkCount": 112',
+          '"staticEdges": 641',
+          '"largestChunkKiB": 370',
+          '"precacheKiB": 6444',
+          '"maxKiB": 1212',
+          '"dataChunkKiB": 826',
+        ],
+      },
+    ],
+    restorePlaybook: [
+      'Keep the three builders pure and port-free; if the store needs a new derived collection, add it to `SpeciesBaseData` and its selector here rather than in the store.',
+      'Never import `useWorkspaceStore` from a slice: shared route vocabulary belongs in `workspaceRoutes.ts`, because a slice-to-store import closes a cycle the layer gate rejects.',
     ],
   },
 ];

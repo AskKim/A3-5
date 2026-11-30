@@ -309,6 +309,8 @@ import { useSpeciesDataActions } from './workspaceStore/useSpeciesDataActions';
 import { useTaskCalendarActions } from './workspaceStore/useTaskCalendarActions';
 import { useShowAndFeedActions } from './workspaceStore/useShowAndFeedActions';
 import { useDiagnosticsMaintenance } from './workspaceStore/useDiagnosticsMaintenance';
+import { useSpeciesSelection, type SpeciesBaseData } from './workspaceStore/useSpeciesSelection';
+import type { WorkspaceRoute } from './workspaceStore/workspaceRoutes';
 import { useCollectionActions } from './workspaceStore/useCollectionActions';
 import { useSyncActions } from './workspaceStore/useSyncActions';
 import { useSpeciesProfileWrites } from './workspaceStore/useSpeciesProfileWrites';
@@ -345,74 +347,18 @@ import {
 } from './workspaceStore/backupImportController';
 import { createSliceCorePorts, type SliceCorePorts } from './workspaceStore/slicePorts';
 
-export type WorkspaceRoute =
-  | 'home'
-  | 'dashboard'
-  | 'herd'
-  | 'bench'
-  | 'breeding'
-  | 'pedigree'
-  | 'feed'
-  | 'economics'
-  | 'crm'
-  | 'reports'
-  | 'memo'
-  | 'journal'
-  | 'judge'
-  | 'importExport'
-  | 'settings'
-  | 'development'
-  | 'prompts'
-  | 'suggestions';
+export type { WorkspaceRoute } from './workspaceStore/workspaceRoutes';
 
 export type { BreedingTaskCheckoffAction } from './workspaceStore/useBreeding';
 export type { SpeciesProfileAdapter } from './workspaceStore/useSpeciesProfileActions';
 
-export interface ActiveSpeciesData {
-  speciesProfile: SpeciesProfile;
-  animals: Animal[];
-  activeAnimals: Animal[];
-  archivedAnimals: Animal[];
-  animalPhotos: AnimalPhoto[];
-  photosByAnimalId: Map<string, AnimalPhoto[]>;
-  primaryPhotoByAnimalId: Map<string, AnimalPhoto>;
-  herdById: Map<string, Animal>;
+export interface ActiveSpeciesData extends SpeciesBaseData {
   conflictsByAnimalId: Map<string, AnimalConflictSummary>;
   conflictedAnimalCount: number;
   activeConflictAnimalCount: number;
   coiByAnimalId: Map<string, CoiAnalysis>;
-  cages: CageLocation[];
-  breedings: BreedingRecord[];
-  tasks: WorkspaceTask[];
-  careLogs: CareLog[];
-  shows: ShowEvent[];
-  feedBatches: FeedBatch[];
-  feedAllocations: FeedAllocation[];
-  ledgerEntries: LedgerEntry[];
-  processingLogs: ProcessingLog[];
-  youthProjectBooks: YouthProjectBook[];
-  clientContacts: ClientContact[];
-  waitlistEntries: WaitlistEntry[];
-  animalReservations: AnimalReservation[];
-  woolHarvests: WoolHarvest[];
-  mileageLogs: MileageLog[];
-  journalEntries: JournalEntry[];
-  judgeClubs: JudgeClubContact[];
-  judgeAssignments: JudgeAssignment[];
-  judgeExpenses: JudgeExpense[];
-  testingRecordCount: number;
-  nonTestingRecordCount: number;
-  totalRecordCount: number;
 }
 
-const NON_SPECIES_ROUTES = new Set<WorkspaceRoute>([
-  'home',
-  'settings',
-  'importExport',
-  'development',
-  'prompts',
-  'suggestions',
-]);
 
 export interface UseWorkspaceStoreOptions {
   storageAdapter?: StorageAdapter;
@@ -1306,186 +1252,13 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     []
   );
 
-  const isNonSpeciesRoute = NON_SPECIES_ROUTES.has(route);
-
-  /**
-   * Strictly species-isolated slice of all records for `activeSpeciesName`.
-   * Skips heavy filtering/sorting when viewing global non-species routes (`home`, `settings`, etc.).
-   */
-  const baseSpeciesData = useMemo(() => {
-    if (!snapshot) return null;
-    const speciesProfile = resolveSpeciesProfile(activeSpeciesName, snapshot.speciesProfiles);
-    if (isNonSpeciesRoute) {
-      return {
-        speciesProfile,
-        animals: [],
-        activeAnimals: [],
-        archivedAnimals: [],
-        animalPhotos: [],
-        photosByAnimalId: new Map<string, AnimalPhoto[]>(),
-        primaryPhotoByAnimalId: new Map<string, AnimalPhoto>(),
-        herdById: new Map<string, Animal>(),
-        cages: [],
-        breedings: [],
-        tasks: [],
-        careLogs: [],
-        shows: [],
-        feedBatches: [],
-        feedAllocations: [],
-        ledgerEntries: [],
-        processingLogs: [],
-        youthProjectBooks: [],
-        clientContacts: [],
-        waitlistEntries: [],
-        animalReservations: [],
-        woolHarvests: [],
-        mileageLogs: [],
-        journalEntries: [],
-        judgeClubs: [],
-        judgeAssignments: [],
-        judgeExpenses: [],
-        testingRecordCount: 0,
-        nonTestingRecordCount: 0,
-        totalRecordCount: 0,
-      };
-    }
-    const animals = selectSpeciesAnimals(snapshot.animals, speciesProfile.name);
-
-    const activeAnimals = animals.filter((a) => !isAnimalArchived(a));
-    const archivedAnimals = animals.filter((a) => isAnimalArchived(a));
-    const archivedIds = new Set(archivedAnimals.map((a) => a.id));
-
-    const herdById = buildSpeciesHerdMap(animals, speciesProfile.name);
-    const cages = selectSpeciesCages(snapshot.cages, speciesProfile.name);
-    const breedings = selectSpeciesBreedings(snapshot.breedings, speciesProfile.name);
-    // Archived animals stay in storage for pedigrees but do not generate active incomplete tasks
-    const tasks = selectSpeciesTasks(snapshot.tasks, speciesProfile.name, archivedAnimals);
-    const careLogs = selectSpeciesCareLogs(snapshot.careLogs, speciesProfile.name);
-    const { animalPhotos, photosByAnimalId, primaryPhotoByAnimalId } = selectSpeciesPhotoIndex(
-      snapshot.animalPhotos ?? [],
-      speciesProfile.name
-    );
-    const shows = selectSpeciesShows(snapshot.shows, speciesProfile.name);
-    const feedBatches = selectSpeciesFeedBatches(snapshot.feedBatches, speciesProfile.name);
-    const feedAllocations = selectSpeciesFeedAllocations(
-      snapshot.feedAllocations,
-      speciesProfile.name
-    );
-    const ledgerEntries = selectSpeciesLedgerEntries(snapshot.ledgerEntries, speciesProfile.name);
-    const processingLogs = selectSpeciesProcessingLogs(
-      snapshot.processingLogs,
-      speciesProfile.name
-    );
-    const youthProjectBooks = selectSpeciesYouthProjectBooks(
-      snapshot.youthProjectBooks,
-      speciesProfile.name
-    );
-    const clientContacts = selectSpeciesClientContacts(
-      snapshot.clientContacts,
-      speciesProfile.name
-    );
-    const waitlistEntries = selectSpeciesWaitlistEntries(
-      snapshot.waitlistEntries,
-      speciesProfile.name
-    );
-    const animalReservations = selectSpeciesAnimalReservations(
-      snapshot.animalReservations,
-      speciesProfile.name
-    );
-    const woolHarvests = selectSpeciesWoolHarvests(snapshot.woolHarvests, speciesProfile.name);
-    const mileageLogs = selectSpeciesMileageLogs(snapshot.mileageLogs, speciesProfile.name);
-    const journalEntries = selectSpeciesJournalEntries(
-      snapshot.journalEntries,
-      speciesProfile.name
-    );
-    const judgeClubs = selectSpeciesJudgeClubs(snapshot.judgeClubs, speciesProfile.name);
-    const judgeAssignments = selectSpeciesJudgeAssignments(
-      snapshot.judgeAssignments,
-      speciesProfile.name
-    );
-    const judgeExpenses = selectSpeciesJudgeExpenses(snapshot.judgeExpenses, speciesProfile.name);
-
-    const testingRecordCount = countSpeciesTestingRecords(snapshot, speciesProfile.name);
-    const nonTestingRecordCount = countSpeciesNonTestingRecords(snapshot, speciesProfile.name);
-    const totalRecordCount = countAllSpeciesRecords(snapshot, speciesProfile.name);
-
-    return {
-      speciesProfile,
-      animals,
-      activeAnimals,
-      archivedAnimals,
-      animalPhotos,
-      photosByAnimalId,
-      primaryPhotoByAnimalId,
-      herdById,
-      cages,
-      breedings,
-      tasks,
-      careLogs,
-      shows,
-      feedBatches,
-      feedAllocations,
-      ledgerEntries,
-      processingLogs,
-      youthProjectBooks,
-      clientContacts,
-      waitlistEntries,
-      animalReservations,
-      woolHarvests,
-      mileageLogs,
-      journalEntries,
-      judgeClubs,
-      judgeAssignments,
-      judgeExpenses,
-      testingRecordCount,
-      nonTestingRecordCount,
-      totalRecordCount,
-    };
-  }, [snapshot, activeSpeciesName, isNonSpeciesRoute]);
-
-  const conflictsBySpeciesAnimalId = useMemo(() => {
-    if (!baseSpeciesData || isNonSpeciesRoute || baseSpeciesData.animals.length === 0) {
-      return {
-        map: new Map<string, AnimalConflictSummary>(),
-        conflictedAnimalCount: 0,
-        activeConflictAnimalCount: 0,
-      };
-    }
-    const map = analyzeWorkspaceAnimalConflicts(baseSpeciesData.animals);
-    let conflictedAnimalCount = 0;
-    let activeConflictAnimalCount = 0;
-    for (const summary of map.values()) {
-      if (summary.hasAnyConflict) conflictedAnimalCount++;
-      if (summary.hasActiveConflict) activeConflictAnimalCount++;
-    }
-    return { map, conflictedAnimalCount, activeConflictAnimalCount };
-  }, [baseSpeciesData, isNonSpeciesRoute]);
-
-  // =============================================================================================
-  // Animal selection, pedigree neighbourhood and COI
-  // =============================================================================================
-
-  const coiByAnimalId = useMemo(() => {
-    const map = new Map<string, CoiAnalysis>();
-    if (!baseSpeciesData || isNonSpeciesRoute || baseSpeciesData.animals.length === 0) return map;
-    if (route === 'pedigree') {
-      const targetSubject =
-        (pedigreeAnimalId && baseSpeciesData.herdById.get(pedigreeAnimalId)) ||
-        baseSpeciesData.animals[0] ||
-        null;
-      if (targetSubject) {
-        const evaluator = createSpeciesCoiEvaluator(baseSpeciesData.herdById);
-        map.set(targetSubject.id, evaluator.calculateAnimalCoi(targetSubject));
-      }
-    } else if (route === 'herd' && selectedAnimalId) {
-      const selected = baseSpeciesData.herdById.get(selectedAnimalId);
-      if (selected) {
-        const evaluator = createSpeciesCoiEvaluator(baseSpeciesData.herdById);
-        map.set(selected.id, evaluator.calculateAnimalCoi(selected));
-      }
-    }
-    return map;
-  }, [baseSpeciesData, isNonSpeciesRoute, route, pedigreeAnimalId, selectedAnimalId]);
+  const { baseSpeciesData, conflictsBySpeciesAnimalId, coiByAnimalId } = useSpeciesSelection({
+    snapshot,
+    activeSpeciesName,
+    route,
+    pedigreeAnimalId,
+    selectedAnimalId,
+  });
 
   const activeSpeciesData: ActiveSpeciesData | null = useMemo(() => {
     if (!baseSpeciesData) return null;

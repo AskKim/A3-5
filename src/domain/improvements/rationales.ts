@@ -1039,4 +1039,18 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The orphan-prune and cache-recovery paths are the only proof those destructive branches stay exercised.',
   'IMP-285#scripts/chunk-budget.json#1':
     'This is the newest measurement; the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.',
+  'IMP-286#src/hooks/useWorkspaceStore.ts#1':
+    'The store must delegate species derivation and keep the public route/type re-export, or screens importing WorkspaceRoute from the store break.',
+  'IMP-286#src/hooks/workspaceStore/useSpeciesSelection.ts#1':
+    'The three builders are the only place species isolation and the COI targeting rules live; inlining them back into the store removes the tests that pin them.',
+  'IMP-286#src/hooks/workspaceStore/workspaceRoutes.ts#1':
+    'Route vocabulary must stay a leaf module; importing it from the store would close the slice-to-store cycle again.',
+  'IMP-286#src/hooks/__tests__/speciesSelection.test.ts#1':
+    'These fixtures are the only proof that a non-species route returns empty collections and that a duplicate tattoo counts as an active conflict.',
+  'IMP-286#scripts/chunk-budget.json#1':
+    'Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.',
+  'IMP-030#src/hooks/workspaceStore/workspaceRoutes.ts#1':
+    'The route union moved to a leaf module; the import/export route token must travel with it so the hub stays reachable.',
+  'IMP-034#src/hooks/workspaceStore/workspaceRoutes.ts#1':
+    'The bench route moved to a leaf module; the token must stay in the union or the bench screen cannot be reached.',
 };

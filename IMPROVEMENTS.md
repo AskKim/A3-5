@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (220 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (221 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (284)
+## Logged Improvements (285)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -683,7 +683,7 @@ npm run lint && npm run build
 - `src/domain/exporters/exporterTypes.ts` must contain `ExternalExporterDescriptor`, `ExportedArtifactPayload` — *Pure TypeScript exporter interface contracts must remain DOM-free for cross-platform reuse.*
 - `src/domain/exporters/registry.ts` must contain `BUILTIN_NON_NATIVE_EXPORTERS`, `PLANNED_EXTERNAL_SCHEMA_TARGETS`, `buildExporterCatalog`, `runExternalExporter` — *Non-native exporter catalog must keep built-in formats and extensible registry hooks intact.*
 - `src/components/ImportExportHubScreen.tsx` must contain `ImportExportHubScreen`, `ExternalImporterPanel`, `UnifiedBackupVaultPanel`, `BUILTIN_NON_NATIVE_EXPORTERS` — *Hub screen must organize System Backup, Native & External Imports, and Exporters cleanly.*
-- `src/hooks/useWorkspaceStore.ts` must contain `| 'importExport'` — *WorkspaceRoute union must include importExport.*
+- `src/hooks/workspaceStore/workspaceRoutes.ts` must contain `| 'importExport'` — *The route union moved to a leaf module; the import/export route token must travel with it so the hub stays reachable.*
 - `src/App.tsx` must contain `ImportExportHubScreen`, `openImportExportHub` — *Root shell must route, lazy-load, and link banners/shortcuts cleanly to ImportExportHubScreen.*
 - `src/components/SettingsAndSyncScreen.tsx` must contain `onOpenImportExportHub` — *Settings must link cleanly into all sections of the Import/Export Hub without duplicating forms.*
 
@@ -767,7 +767,8 @@ npm run lint && npm run build
 **Automated Invariants Checked:**
 - `src/domain/bench.ts` must contain `extractSpeciesCageSections`, `buildBenchQueue`, `buildBenchCommitPlan`, `findNextBenchIndex`, `BENCH_BCS_PRESETS` — *Pure TS Barn Bench queue builder, commit planner, and auto-advance selector must remain DOM-free and species-isolated.*
 - `src/storage/webSqliteAdapter.ts` must contain `saveCareLogsBatch` — *Transactional batch CareLog persistence prevents multi-flush overhead when logging combined bench entries.*
-- `src/hooks/useWorkspaceStore.ts` must contain `| 'bench'`, `commitBenchEntry` — *Store must expose the bench route and queued atomic commitBenchEntry action with outbox sync ops.*
+- `src/hooks/useWorkspaceStore.ts` must contain `commitBenchEntry` — *Store must expose the bench route and queued atomic commitBenchEntry action with outbox sync ops.*
+- `src/hooks/workspaceStore/workspaceRoutes.ts` must contain `| 'bench'` — *The bench route moved to a leaf module; the token must stay in the union or the bench screen cannot be reached.*
 - `src/hooks/workspaceStore/useCareLogActions.ts` must contain `buildBenchCommitPlan` — *The Barn Bench commit plan is built beside the care-log write it feeds; this token proves the queue still goes through the shared planner.*
 - `src/components/BenchScreen.tsx` must contain `BenchScreen`, `evaluateCageAssignmentCapacityWarning`, `useAsyncSubmitLock`, `findNextBenchIndex` — *Barn Bench screen must guard async commits against double-taps, check cage capacity on moves, and auto-advance cleanly.*
 - `src/App.tsx` must contain `BenchScreen`, `route === ROUTES.bench`, `k: { route: ROUTES.bench` — *Root shell must lazy-load BenchScreen under route === bench with keyboard shortcut K.*
@@ -5091,8 +5092,25 @@ Status:     active
   - Forbidden regression: `const analyzePhotoStorageFootprint = useCallback(`
 - `src/hooks/workspaceStore/useDiagnosticsMaintenance.ts` must contain `export interface DiagnosticsMaintenanceStoragePort`, `purgeCorruptedCachesAndRecoverAction`, `rebuildCleanDatabase`, `saveSafetyRollingBackup` — *The destructive actions, their safety backup and the clean-rebuild path must stay in the slice; dropping the port would push adapter calls back inline.*
 - `src/hooks/__tests__/diagnosticsMaintenance.test.ts` must contain `pruneOrphanAnimalPhotosAction`, `purgeCorruptedCachesAndRecoverAction` — *The orphan-prune and cache-recovery paths are the only proof those destructive branches stay exercised.*
-- `scripts/chunk-budget.json` must contain `"chunkCount": 112`, `"staticEdges": 641`, `"largestChunkKiB": 370`, `"precacheKiB": 6444`, `"maxKiB": 1212`, `"dataChunkKiB": 823` — *This is the newest measurement; the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
+- `scripts/chunk-budget.json` must contain `"chunkCount"`, `"staticEdges"`, `"largestChunkKiB"`, `"precacheKiB"`, `"maxKiB"`, `"dataChunkKiB"` — *This is the newest measurement; the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep the store delegating to `useDiagnosticsMaintenance`; if a maintenance action grows state of its own, add it to the slice and widen the port, not the store.
 2. Every action here must keep taking a safety rolling backup before a destructive write, and the photo modules must stay dynamically imported so the boot chunk graph does not grow.
+
+## 2026-11-30 — Species Selection Is a Derived, Tested Slice
+Why:        The species view every screen consumes was derived inline in `useWorkspaceStore` across two banner sections, so the isolation rules — which route counts as outside a species, which records belong to it, which animal gets a COI figure —…
+Changed:    `src/hooks/useWorkspaceStore.ts`, `src/hooks/workspaceStore/useSpeciesSelection.ts`, `src/hooks/workspaceStore/workspaceRoutes.ts`, `src/hooks/__tests__/speciesSelection.test.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/useWorkspaceStore.ts` must contain `useSpeciesSelection({`, `extends SpeciesBaseData`, `export type { WorkspaceRoute } from` — *The store must delegate species derivation and keep the public route/type re-export, or screens importing WorkspaceRoute from the store break.*
+  - Forbidden regression: `const isNonSpeciesRoute = NON_SPECIES_ROUTES.has(route);`
+- `src/hooks/workspaceStore/useSpeciesSelection.ts` must contain `buildSpeciesBaseData`, `buildSpeciesConflictSummary`, `buildSpeciesCoiMap`, `NON_SPECIES_ROUTES` — *The three builders are the only place species isolation and the COI targeting rules live; inlining them back into the store removes the tests that pin them.*
+- `src/hooks/workspaceStore/workspaceRoutes.ts` must contain `export type WorkspaceRoute`, `export const NON_SPECIES_ROUTES` — *Route vocabulary must stay a leaf module; importing it from the store would close the slice-to-store cycle again.*
+- `src/hooks/__tests__/speciesSelection.test.ts` must contain `buildSpeciesBaseData`, `buildSpeciesConflictSummary`, `buildSpeciesCoiMap` — *These fixtures are the only proof that a non-species route returns empty collections and that a duplicate tattoo counts as an active conflict.*
+- `scripts/chunk-budget.json` must contain `"chunkCount": 112`, `"staticEdges": 641`, `"largestChunkKiB": 370`, `"precacheKiB": 6444`, `"maxKiB": 1212`, `"dataChunkKiB": 826` — *Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the three builders pure and port-free; if the store needs a new derived collection, add it to `SpeciesBaseData` and its selector here rather than in the store.
+2. Never import `useWorkspaceStore` from a slice: shared route vocabulary belongs in `workspaceRoutes.ts`, because a slice-to-store import closes a cycle the layer gate rejects.
