@@ -29,6 +29,10 @@ for everything behind it.
   destructive restore goes through one orchestrator, in one order.
 - [`decisions/0002-platform-depth-gates.md`](./decisions/0002-platform-depth-gates.md) — what each
   depth gate fails on, and the two rules that keep its ceilings honest.
+- [`decisions/0003-retire-pre-rename-storage-names.md`](./decisions/0003-retire-pre-rename-storage-names.md)
+  — the old names are retired outright: no compatibility readers, no copy migration.
+- [`decisions/0004-defer-history-rewrite.md`](./decisions/0004-defer-history-rewrite.md) — the
+  historical spelling stays in git history; deferred indefinitely, for stated reasons.
 
 ### Working audits
 
