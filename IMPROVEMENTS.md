@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (255 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (254 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (322)
+## Logged Improvements (321)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -1190,7 +1190,8 @@ npm run lint && npm run build
 - `src/utils/webFileActions.ts` must contain `shouldBypassOpfsForIosGesture` — *Small (<512 KB) iOS standalone PWA shares must bypass OPFS /tmp staging to preserve tap gesture activation.*
 - `src/utils/useAccessibleDialog.ts` must contain `getOpenDialogCount`, `subscribeOpenDialogCount` — *Dialog count subscription replaces document.body MutationObserver in App.tsx.*
 - `src/App.tsx` must contain `subscribeOpenDialogCount`, `__PEDIGREE_MARK_BOOT_STABLE__`, `routeKey="calendar-sync-confirm"` — *Root shell must mark boot stable after store hydration, track dialogs via subscription, and guard CalendarSyncConfirmModal.*
-- `src/hooks/useWorkspaceStore.ts` must contain `isSyncOperationsRoute`, `ensureMaxRevIndexInitialized` — *Store must defer non-critical startup probes, scope syncOperations state to sync routes, and dynamic-import cold modules.*
+- `src/hooks/useWorkspaceStore.ts` must contain `ensureMaxRevIndexInitialized` — *Store must defer non-critical startup probes, scope syncOperations state to sync routes, and dynamic-import cold modules.*
+- `src/hooks/workspaceStore/useWorkspaceShellEffects.ts` must contain `usesSyncOperationsRoute` — *The outbox is hydrated only on the routes that render it; the guard follows the predicate into the slice so the scope cannot be lost.*
 - `src/hooks/workspaceStore/useBackupFileTransfers.ts` must contain `import('../../domain/archiveInspector')` — *The pre-restore inspection must stay a dynamic import on the path that calls it, so a settings screen never pays for the archive inspector.*
 - `src/components/AnimalPhotoGallery.tsx` must contain `hydratedUrlsRef`, `inFlightPhotoIdsRef` — *Photo gallery lazy hydration must guard duplicate requests via refs instead of self-retriggering effect deps.*
 
@@ -5679,17 +5680,3 @@ Status:     active
 2. Completeness is answered once: `phaseStatus`/`sweepStatus` in `sweep-status.mjs`, with retired single-use steps excluded because their prompt lines are gone.
 3. The branch and version a run is filed under come from the run itself; a mismatch re-arms both phases rather than attributing new work to the old branch.
 4. A pass-through claim is covered by a test that drives the real script: a freebuff run that finishes Phase A must leave `ai_studio_status` completed and the cursor on the first runnable Phase B step.
-
-## 2026-11-30 — The Sync Stores Read by Cursor, and the Copy Toast Clears Its Timer
-Why:        The memory audit listed three `getAll()` reads in the sync layer: the outbox read, the conflict-log trim that read every payload before deciding what to delete, and the conflict review list handed to an operator screen.…
-Changed:    `src/storage/localSyncChannels.ts`, `src/components/FeedLedgerScreen.tsx`, `src/storage/__tests__/localSyncChannelsCaps.test.ts`
-Rejected:   Capping the outbox read instead of its write-side trim: a short read followed by a rewrite would drop pending operations a delta file never carried.
-Status:     active
-
-**Automated Invariants Checked:**
-- `src/storage/localSyncChannels.ts` must contain `const req = tx.objectStore(STORE_OUTBOX).openCursor();`, `const trimReq = store.openCursor();`, `MAX_SYNC_CONFLICT_REVIEW_ROWS` — *A `getAll()` back into any of the three reads restores the peak the memory audit reported.*
-- `src/components/FeedLedgerScreen.tsx` must contain `copiedPhoneTimerRef`, `clearTimeout(copiedPhoneTimerRef.current)` — *The copy toast must keep its timer in a ref and clear it, or a fast navigation leaves the entry id retained.*
-
-**Restoration Playbook if Overwritten:**
-1. Re-introduce `getAll()` only with a measured ceiling the caller can prove; the cursor shapes here are the bounded versions.
-2. Keep conflict retention at `MAX_SYNC_CONFLICT_ENTRIES` and the review read at the same cap so a legacy store cannot return more rows than the log is allowed to keep.
