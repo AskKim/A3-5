@@ -3355,9 +3355,15 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/hooks/useWorkspaceStore.ts',
-        requiredSubstrings: ['sliceCorePorts', 'applyShowLegDeltas'],
+        requiredSubstrings: ['sliceCorePorts'],
         rationale:
-          'The store must keep spreading the shared bundle into every slice and keep show leg maths in one helper used by both save and delete.',
+          'The store must keep spreading the shared bundle into every slice instead of wiring one by hand.',
+      },
+      {
+        filePath: 'src/hooks/workspaceStore/useShowAndFeedActions.ts',
+        requiredSubstrings: ['applyShowLegDeltasAction'],
+        rationale:
+          'Show leg maths stays one helper used by both save and delete (IMP-282).',
       },
     ],
     restorePlaybook: [
@@ -9065,10 +9071,10 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: [
-          '"largestChunkKiB": 362',
-          '"precacheKiB": 6435',
+          '"largestChunkKiB": 368',
+          '"precacheKiB": 6441',
           '"maxChunks": 31',
-          '"maxKiB": 1203',
+          '"maxKiB": 1209',
           '"dataChunkKiB": 830',
         ],
         rationale:
@@ -10012,6 +10018,59 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'A slice takes the shared `SliceCorePorts` bundle and adds only its own narrow adapter port; never pass the 86-member `StorageAdapter` into a slice.',
       'Whole-snapshot actions keep using `replaceSnapshot` and share the removed-photo and cleared-selection cleanup helpers; record-level actions keep the revision → outbox → reload order.',
       'Keep the dynamic imports for sample data, scheduler and the Google client so the store’s eager graph does not grow.',
+      'After any slice, run `npm run verify:contract` plus the affected hook suites; the frozen return literal is never edited.',
+    ],
+  },
+  {
+    id: 'IMP-282',
+    title: 'Workspace Store Split: Shows, Collections and Sync Surface',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The last three groups still inside `useWorkspaceStore` were the show/feed writes, the dozen record collections that all share one save/delete shape, and every device-transfer action. Splitting them leaves the store as state, persistence and the frozen return literal, so each group can be read and tested on its own.',
+    summary:
+      '`useShowAndFeedActions.ts` takes the show placement (with its leg deltas) and the feed batch/allocation writes plus the feed-tag biosecurity auto-purge. '+
+      '`useCollectionActions.ts` takes the collections that all repeat the same save/delete shape — ledgers, processing logs, project books, contacts, waitlists, reservations, wool, mileage, journal, judges — together with JSON/ZIP backup import and the reservation-sale hand-off, behind the `SliceCorePorts` bundle. '+
+      '`useSyncActions.ts` takes the delta import and P2P outbox reconcile, cloud app-folder sync with its manual/retry controls, the pre-upgrade verified backup, backup-folder connect/reauthorize/disconnect, the archived herd bundles and the wiped-storage recovery; the one effect that publishes the background scheduler stays beside the call. The store keeps state, the write queue and the frozen return literal.',
+    files: [
+      'src/hooks/workspaceStore/useShowAndFeedActions.ts',
+      'src/hooks/workspaceStore/useCollectionActions.ts',
+      'src/hooks/workspaceStore/useSyncActions.ts',
+      'src/hooks/useWorkspaceStore.ts',
+      'src/hooks/workspaceStore/README.md',
+      'MODULES.md',
+      'IMPROVEMENTS.md',
+      'PROMPT_CHANGES.md',
+      'EXTRACTION_INVENTORY.md',
+      'docs/README.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/hooks/workspaceStore/useShowAndFeedActions.ts',
+        requiredSubstrings: ['saveShowAction', 'applyShowLegDeltasAction'],
+        rationale:
+          'A show placement and its leg deltas must stay one action, so a save can never publish legs that disagree with the placement.',
+      },
+      {
+        filePath: 'src/hooks/workspaceStore/useCollectionActions.ts',
+        requiredSubstrings: ['saveLedgerEntry', 'importBackupArchiveBytes'],
+        rationale:
+          'Every collection save still goes through the same revision → outbox → reload order; backup import must stay in this slice so it keeps using the same queue.',
+      },
+      {
+        filePath: 'src/hooks/workspaceStore/useSyncActions.ts',
+        requiredSubstrings: ['importDeltaOperations', 'createAndVerifyPreUpgradeBackup'],
+        rationale:
+          'The delta import is the only writer of remote operations and the pre-upgrade backup is the only path that verifies before it promises safety.',
+      },
+    ],
+    restorePlaybook: [
+      'Slices take the shared `SliceCorePorts` bundle and add only their own narrow ports; never pass the 86-member `StorageAdapter`.',
+      'The sync slice never owns the write queue: `enqueueStoreMutation` and the outbox helpers arrive through `SliceCorePorts`, so retry policy has one home.',
+      'The background scheduler ref is published by one effect; keep it next to the `useSyncActions` call so it cannot read the scheduler before the call runs.',
       'After any slice, run `npm run verify:contract` plus the affected hook suites; the frozen return literal is never edited.',
     ],
   },

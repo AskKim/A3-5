@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (216 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (217 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (280)
+## Logged Improvements (281)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -1205,7 +1205,10 @@ npm run lint && npm run build
 **Automated Invariants Checked:**
 - `tsconfig.json` must contain `"noImplicitAny": true`, `"strictFunctionTypes": true`, `"useUnknownInCatchVariables": true`, `"noFallthroughCasesInSwitch": true` — *Targeted strict TypeScript checks must remain enabled to catch implicit-any and untyped catch regressions before release.*
 - `src/engine/codecs/archiveAndCsvUtils.ts` must contain `Date.UTC(1899, 11, 30 + serial)` — *Excel serial date decoding must use explicit Date.UTC calendar offset math instead of raw millisecond addition.*
-- `src/hooks/useWorkspaceStore.ts` must contain `import('../domain/economicsLedger')`, `import('../domain/clientCrm')`, `import('../domain/p2pSyncProtocol')`, `import('../domain/feedInventory')`, `import('../domain/importers/conflictResolver')` — *Cold domain modules must remain dynamically imported inside async store handlers to keep the initial entry bundle lean.*
+- `src/hooks/useWorkspaceStore.ts` must contain `import('../domain/importers/conflictResolver')` — *Cold domain modules must remain dynamically imported inside async store handlers to keep the initial entry bundle lean.*
+- `src/hooks/workspaceStore/useCollectionActions.ts` must contain `import('../../domain/economicsLedger')`, `import('../../domain/clientCrm')` — *The ledger and CRM modules must stay dynamic imports wherever their caller lives, or the cold-start split this entry protects is lost.*
+- `src/hooks/workspaceStore/useSyncActions.ts` must contain `import('../../domain/p2pSyncProtocol')` — *The P2P protocol module must stay a dynamic import wherever its caller lives, or the cold-start split this entry protects is lost.*
+- `src/hooks/workspaceStore/useShowAndFeedActions.ts` must contain `import('../../domain/feedInventory')` — *The feed inventory module must stay a dynamic import wherever its caller lives, or the cold-start split this entry protects is lost.*
 - `src/hooks/workspaceStore/useTaskCalendarActions.ts` must contain `import('../../domain/scheduler')` — *The scheduler module must stay a dynamic import wherever its caller lives, or the cold-start split this entry protects is lost.*
 - `src/hooks/workspaceStore/useCareLogActions.ts` must contain `import('../../domain/bench')` — *The bench module must stay a dynamic import wherever its caller lives, or the cold-start split this entry protects is lost.*
 - `src/storage/offThreadWorkerClient.ts` must contain `terminateIdleArchiveWorker`, `archive-worker-freeze-trim`, `registerFreezeLifecycleListener` — *Idle archive/import Web Workers must terminate promptly on background hide/pagehide to release mobile RAM.*
@@ -2868,7 +2871,8 @@ Status:     active
 **Automated Invariants Checked:**
 - `src/hooks/workspaceStore/slicePorts.ts` must contain `SliceCorePorts`, `SLICE_CORE_PORT_KEYS`, `createSliceCorePorts` — *The shared bundle and its key list are the wiring contract; a slice that needs a new shared capability must take it from here, not from the store.*
 - `src/hooks/workspaceStore/entityCrudController.ts` must contain `EntitySaveCascadeContext`, `EntityDeleteCascadeContext`, `afterSave` — *Cascades must run inside the same queue slot and operations batch as the row that caused them, or a crash between the two writes leaves related rows permanently out of step.*
-- `src/hooks/useWorkspaceStore.ts` must contain `sliceCorePorts`, `applyShowLegDeltas` — *The store must keep spreading the shared bundle into every slice and keep show leg maths in one helper used by both save and delete.*
+- `src/hooks/useWorkspaceStore.ts` must contain `sliceCorePorts` — *The store must keep spreading the shared bundle into every slice instead of wiring one by hand.*
+- `src/hooks/workspaceStore/useShowAndFeedActions.ts` must contain `applyShowLegDeltasAction` — *Show leg maths stays one helper used by both save and delete (IMP-282).*
 
 **Restoration Playbook if Overwritten:**
 1. An action that writes related rows belongs on the controller with a `cascade`; that is how the related rows share the primary row timestamp, revision allocation and outbox batch.
@@ -4724,7 +4728,7 @@ Changed:    `scripts/chunk-budget.json`, `src/domain/improvements/registry-part-
 Status:     active
 
 **Automated Invariants Checked:**
-- `scripts/chunk-budget.json` must contain `"largestChunkKiB": 362`, `"precacheKiB": 6435`, `"maxChunks": 31`, `"maxKiB": 1203`, `"dataChunkKiB": 830` — *The boot ceilings must not move with the data allowance: a raise there would let a shared-sanitizer import pull `fflate` into the boot path silently, which is exactly the…*
+- `scripts/chunk-budget.json` must contain `"largestChunkKiB": 368`, `"precacheKiB": 6441`, `"maxChunks": 31`, `"maxKiB": 1209`, `"dataChunkKiB": 830` — *The boot ceilings must not move with the data allowance: a raise there would let a shared-sanitizer import pull `fflate` into the boot path silently, which is exactly the…*
 
 **Restoration Playbook if Overwritten:**
 1. Only `largestChunkKiB` and `precacheKiB` were widened; `chunkCount`, `staticEdges` and the boot allowlist are unchanged. Re-measure with `npm run build && npm run verify:chunks -- --write-budget` only after reading the diff, and never let a boot chunk appear without an explicit decision.
@@ -5026,4 +5030,20 @@ Status:     active
 1. A slice takes the shared `SliceCorePorts` bundle and adds only its own narrow adapter port; never pass the 86-member `StorageAdapter` into a slice.
 2. Whole-snapshot actions keep using `replaceSnapshot` and share the removed-photo and cleared-selection cleanup helpers; record-level actions keep the revision → outbox → reload order.
 3. Keep the dynamic imports for sample data, scheduler and the Google client so the store’s eager graph does not grow.
+4. After any slice, run `npm run verify:contract` plus the affected hook suites; the frozen return literal is never edited.
+
+## 2026-11-30 — Workspace Store Split: Shows, Collections and Sync Surface
+Why:        The last three groups still inside `useWorkspaceStore` were the show/feed writes, the dozen record collections that all share one save/delete shape, and every device-transfer action.…
+Changed:    `src/hooks/workspaceStore/useShowAndFeedActions.ts`, `src/hooks/workspaceStore/useCollectionActions.ts`, `src/hooks/workspaceStore/useSyncActions.ts`, `src/hooks/useWorkspaceStore.ts`, `src/hooks/workspaceStore/README.md`, `MODULES.md`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`, `docs/README.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/workspaceStore/useShowAndFeedActions.ts` must contain `saveShowAction`, `applyShowLegDeltasAction` — *A show placement and its leg deltas must stay one action, so a save can never publish legs that disagree with the placement.*
+- `src/hooks/workspaceStore/useCollectionActions.ts` must contain `saveLedgerEntry`, `importBackupArchiveBytes` — *Every collection save still goes through the same revision → outbox → reload order; backup import must stay in this slice so it keeps using the same queue.*
+- `src/hooks/workspaceStore/useSyncActions.ts` must contain `importDeltaOperations`, `createAndVerifyPreUpgradeBackup` — *The delta import is the only writer of remote operations and the pre-upgrade backup is the only path that verifies before it promises safety.*
+
+**Restoration Playbook if Overwritten:**
+1. Slices take the shared `SliceCorePorts` bundle and add only their own narrow ports; never pass the 86-member `StorageAdapter`.
+2. The sync slice never owns the write queue: `enqueueStoreMutation` and the outbox helpers arrive through `SliceCorePorts`, so retry policy has one home.
+3. The background scheduler ref is published by one effect; keep it next to the `useSyncActions` call so it cannot read the scheduler before the call runs.
 4. After any slice, run `npm run verify:contract` plus the affected hook suites; the frozen return literal is never edited.

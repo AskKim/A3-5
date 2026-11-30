@@ -163,13 +163,31 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
       },
       {
         filePath: 'src/hooks/useWorkspaceStore.ts',
+        requiredSubstrings: ["import('../domain/importers/conflictResolver')"],
+      },
+      {
+        // The ledger and CRM modules moved into the collection slice with IMP-282.
+        filePath: 'src/hooks/workspaceStore/useCollectionActions.ts',
         requiredSubstrings: [
-          "import('../domain/economicsLedger')",
-          "import('../domain/clientCrm')",
-          "import('../domain/p2pSyncProtocol')",
-          "import('../domain/feedInventory')",
-          "import('../domain/importers/conflictResolver')",
+          "import('../../domain/economicsLedger')",
+          "import('../../domain/clientCrm')",
         ],
+        rationale:
+          'The ledger and CRM modules must stay dynamic imports wherever their caller lives, or the cold-start split this entry protects is lost.',
+      },
+      {
+        // The P2P protocol moved into the sync slice with IMP-282.
+        filePath: 'src/hooks/workspaceStore/useSyncActions.ts',
+        requiredSubstrings: ["import('../../domain/p2pSyncProtocol')"],
+        rationale:
+          'The P2P protocol module must stay a dynamic import wherever its caller lives, or the cold-start split this entry protects is lost.',
+      },
+      {
+        // Feed inventory moved into the show/feed slice with IMP-282.
+        filePath: 'src/hooks/workspaceStore/useShowAndFeedActions.ts',
+        requiredSubstrings: ["import('../../domain/feedInventory')"],
+        rationale:
+          'The feed inventory module must stay a dynamic import wherever its caller lives, or the cold-start split this entry protects is lost.',
       },
       {
         // The scheduler moved into the task slice with IMP-276; it must stay a dynamic import there.
