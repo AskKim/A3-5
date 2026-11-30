@@ -34,11 +34,12 @@ for everything behind it.
 - [`decisions/0004-defer-history-rewrite.md`](./decisions/0004-defer-history-rewrite.md) — the
   historical spelling stays in git history; deferred indefinitely, for stated reasons.
 
-### Working audits
+### Audit records
 
-- [`code-spaghetti-audit.md`](./code-spaghetti-audit.md) — in-progress, evidence-backed map of the
-  existing structural tangles in `src/` (measurements, duplicate sites, corrections, clean list).
-  Read-only analysis; no fix is scheduled until the owner picks one.
+- [`code-spaghetti-audit.md`](./code-spaghetti-audit.md) — evidence-backed map of the structural
+  tangles found in `src/` (measurements, duplicate sites, corrections, clean list) and what each fix
+  changed. Complete: the Q1→Q7 queue landed as IMP-274…282, and the ratchet rows hold the post-fix
+  numbers; the only open thread is mapping the remaining allowlisted chunk cycles.
 
 ### Plans and handoffs
 

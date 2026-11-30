@@ -9065,7 +9065,6 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'src/domain/improvements/registry-part-05.ts',
       'IMPROVEMENTS.md',
       'docs/code-spaghetti-audit.md',
-      'docs/plans/handoff-spaghetti-audit.yaml',
     ],
     invariants: [
       {
@@ -9168,7 +9167,6 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'src/domain/improvements/registry-part-05.ts',
       'IMPROVEMENTS.md',
       'docs/code-spaghetti-audit.md',
-      'docs/plans/handoff-spaghetti-audit.yaml',
     ],
     invariants: [
       {
@@ -9213,7 +9211,6 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'src/domain/improvements/registry-part-05.ts',
       'IMPROVEMENTS.md',
       'docs/code-spaghetti-audit.md',
-      'docs/plans/handoff-spaghetti-audit.yaml',
     ],
     invariants: [
       {
@@ -9252,7 +9249,6 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'src/domain/improvements/registry-part-05.ts',
       'IMPROVEMENTS.md',
       'docs/code-spaghetti-audit.md',
-      'docs/plans/handoff-spaghetti-audit.yaml',
     ],
     invariants: [
       {
@@ -9313,7 +9309,6 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'src/domain/improvements/registry-part-05.ts',
       'IMPROVEMENTS.md',
       'docs/code-spaghetti-audit.md',
-      'docs/plans/handoff-spaghetti-audit.yaml',
     ],
     invariants: [
       {
@@ -9357,7 +9352,6 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'src/domain/improvements/registry-part-05.ts',
       'IMPROVEMENTS.md',
       'docs/code-spaghetti-audit.md',
-      'docs/plans/handoff-spaghetti-audit.yaml',
     ],
     invariants: [
       {
@@ -9398,7 +9392,6 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'src/domain/improvements/registry-part-05.ts',
       'IMPROVEMENTS.md',
       'docs/code-spaghetti-audit.md',
-      'docs/plans/handoff-spaghetti-audit.yaml',
     ],
     invariants: [
       {
@@ -9457,7 +9450,6 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'src/domain/improvements/registry-part-05.ts',
       'IMPROVEMENTS.md',
       'docs/code-spaghetti-audit.md',
-      'docs/plans/handoff-spaghetti-audit.yaml',
     ],
     invariants: [
       {
@@ -9516,7 +9508,6 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'src/domain/improvements/registry-part-05.ts',
       'IMPROVEMENTS.md',
       'docs/code-spaghetti-audit.md',
-      'docs/plans/handoff-spaghetti-audit.yaml',
     ],
     invariants: [
       {
@@ -9566,7 +9557,6 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'src/domain/improvements/registry-part-05.ts',
       'IMPROVEMENTS.md',
       'docs/code-spaghetti-audit.md',
-      'docs/plans/handoff-spaghetti-audit.yaml',
     ],
     invariants: [
       {
@@ -9615,7 +9605,6 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'src/domain/improvements/registry-part-05.ts',
       'IMPROVEMENTS.md',
       'docs/code-spaghetti-audit.md',
-      'docs/plans/handoff-spaghetti-audit.yaml',
     ],
     invariants: [
       {
@@ -9664,7 +9653,6 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'src/domain/improvements/registry-part-05.ts',
       'IMPROVEMENTS.md',
       'docs/code-spaghetti-audit.md',
-      'docs/plans/handoff-spaghetti-audit.yaml',
     ],
     invariants: [
       {
@@ -9841,7 +9829,6 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'src/domain/improvements/registry-part-05.ts',
       'IMPROVEMENTS.md',
       'docs/code-spaghetti-audit.md',
-      'docs/plans/handoff-spaghetti-audit.yaml',
     ],
     invariants: [
       {
@@ -9892,7 +9879,6 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'src/domain/improvements/registry-part-05.ts',
       'IMPROVEMENTS.md',
       'docs/code-spaghetti-audit.md',
-      'docs/plans/handoff-spaghetti-audit.yaml',
     ],
     invariants: [
       {
@@ -9943,7 +9929,6 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'src/domain/improvements/registry-part-05.ts',
       'IMPROVEMENTS.md',
       'docs/code-spaghetti-audit.md',
-      'docs/plans/handoff-spaghetti-audit.yaml',
     ],
     invariants: [
       {
