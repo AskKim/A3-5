@@ -17,7 +17,7 @@ install it to a phone or tablet home screen.
 | At a glance | |
 | --- | --- |
 | Live app | [askkim.github.io/Pedigree](https://askkim.github.io/Pedigree/) |
-| Runs on | any modern browser; an Android APK through the release workflow; the iPhone/iPad and desktop folders are blueprints, not released apps |
+| Runs on | any modern browser; an Android APK from the build or release workflow; the iPhone/iPad and desktop folders are blueprints, not released apps |
 | Cost and accounts | free, no login, no subscription |
 | Your data | stored on your device, exportable at any time |
 | Licence | GNU AGPLv3 — see [LICENSE](./LICENSE) |
@@ -40,7 +40,7 @@ The Free Pedigree Project is a digital pedigree book, breeding planner, and herd
 1. **Saving Records:** When you add an animal, record a breeding date, or log a chore, the data is saved into your device's built-in local database.
 2. **Backing Up:** You can create a complete backup with 1 click. You can save the backup file onto a USB drive, email it to yourself, or store it in your personal cloud folder.
 3. **Sharing Between Breeders:** You can export standard pedigree certificates and print cage cards; each card carries a QR code that jumps straight to that animal's record in the app. Sending a whole pedigree phone-to-phone by QR is planned, not built yet.
-4. **Permanent Safe Storage:** On phones and tablets, the app stores data in protected folders that survive system cleanups and browser updates.
+4. **Protected on the Device:** The Android app mirrors verified snapshots into its own private folder, so records survive a WebView upgrade or a browser storage eviction. In a plain browser tab, also keep a backup: browsers may clear site storage.
 
 ### Simple Folder Guide
 - `src/` — The main app code (`components/` UI screens, `domain/` calculation & data engines, `engine/` content-agnostic engine, `features/` reusable modules, `app/` app wiring, `storage/` SQLite/OPFS adapters, `hooks/` state store, `utils/` UI utilities, and `native/` device bridges).
@@ -81,8 +81,8 @@ The Free Pedigree Project is a digital pedigree book, breeding planner, and herd
 - **Strict Per-Species Isolation:** Each species workspace strictly scopes its Herd, Sire/Dam pickers, Breeding & COI Lab, Chores, Cages, Shows, and Pedigree Explorer to that species alone.
 - **Automated Master Task List Chore Cascading:** Logging a breeding automatically calculates and schedules downstream chores (e.g., Day 14 Palpation, Day 28 Place Nestbox, Day 31 Expected Kindling, Day 42 Weaning, and Rebreed readiness).
 - **Recursive Pedigree & Wright COI Engine:** Interactive 3–8 generation pan/zoom Bezier pedigree trees with exact memoized coancestry COI, shared ancestor path decomposition, and linebreeding occurrence indicators (`2×`, `3×`).
-- **Coat Color Genetics & Allele Inference:** Structured multi-species coat color loci (including ARBA Rabbit `A, B, C, D, E, W, En, V, Du` plus presets across all 11 built-in species), hidden recessive allele inference from parents and offspring, genetic conflict detection, and test-breeding Punnett predictions.
-- **Open Portability & Multi-Device Sync:** 1-click exports to raw `.sqlite`, `.json` (v5/v6 backups + backward-compatible import of v3/v4 backups), `.csv`, Evans-compatible `.HTM` pedigrees, printable offline `.pdf` certificates, and 4"×2" thermal cage cards, plus deterministic UUID + ISO-8601 `updatedAt` multi-device file merging.
+- **Coat Color Genetics & Allele Inference:** Structured multi-species coat color loci (including the ARBA Rabbit `A, B, C, D, E, W, En, V, Du` set, with species-specific presets where the species defines them), hidden recessive allele inference from parents and offspring, genetic conflict detection, and test-breeding Punnett predictions.
+- **Open Portability & Multi-Device Sync:** 1-click exports to raw `.sqlite`, `.json` (v6 backups, with backward-compatible import of v3/v4/v5 backups), `.csv`, Evans-compatible `.HTM` pedigrees, printable offline `.pdf` certificates, and 4"×2" thermal cage cards, plus deterministic UUID + ISO-8601 `updatedAt` multi-device file merging.
 
 ### Local Development & Verification
 
@@ -91,7 +91,7 @@ npm ci          # deterministic install from the committed lockfile
 npm run dev     # dev server on http://localhost:3000
 
 # Every gate: typecheck, tests, coverage floor, and the registry / prompt / module /
-# layer / engine / extraction / Android / contract invariants
+# layer / engine / extraction / Android / contract / plan invariants
 npm run verify
 
 # Build-dependent gates (not part of npm run verify)
