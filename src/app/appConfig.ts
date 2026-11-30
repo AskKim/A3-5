@@ -11,7 +11,9 @@
  * pack) against the sterilized contract in `@engine/primitives/appConfig`, then assembles
  * the concrete `IPedigreeAppConfiguration` consumed by the composition root. All modules
  * ship `status: 'active'`; hiding one is a one-word change here with no import churn, and
- * nothing in this file pulls storage, ZIP or SQLite engines into the boot chunk.
+ * no registration is exempt — framework and content modules, route-backed or not, all
+ * answer to the same `status`. Nothing in this file pulls storage, ZIP or SQLite engines
+ * into the boot chunk.
  *
  * `isAppRouteEnabled` is the single visibility check every consumer reads: the shell's route
  * mounting, navigation, keyboard shortcuts and `?route=` deep links.
@@ -117,8 +119,17 @@ const SUPPORTED_SPECIES: readonly string[] = Object.freeze([
   'cat',
 ]);
 
+// The pre-registry feature switches are a view of the module registry, not a second switch: hiding
+// `csv-importer` here hides it there too, so no caller can see a module as both off and on.
 const DEFAULT_FEATURES: readonly AppFeatureRegistration[] = Object.freeze(
-  LEGACY_FEATURE_MODULE_IDS.map((featureId) => Object.freeze({ featureId, enabled: true }))
+  LEGACY_FEATURE_MODULE_IDS.map((featureId) =>
+    Object.freeze({
+      featureId,
+      enabled: APP_MODULES.some(
+        (module) => module.id === featureId && module.status === 'active'
+      ),
+    })
+  )
 );
 
 /**

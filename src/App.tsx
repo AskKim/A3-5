@@ -315,6 +315,11 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
     },
     [store]
   );
+  // The hub is a module like any other: when it is hidden its opener is withdrawn rather than left
+  // as a door that bounces back to All Species. Every consumer already reads a missing opener as
+  // "no door", so one undefined removes the banner buttons, the hub cards and the child screens'
+  // links together.
+  const openHubDoor = isAppRouteEnabled(ROUTES.importExport) ? openImportExportHub : undefined;
 
   const shortcutToastTimerRef = useRef<number | null>(null);
   const herdPickerModalRef = useAccessibleDialog({
@@ -637,7 +642,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         </div>
         <AsyncErrorToastHost
           onOpenDiagnostics={() => store.setRoute(ROUTES.development)}
-          onOpenBackups={() => openImportExportHub('backup')}
+          onOpenBackups={openHubDoor ? () => openHubDoor('backup') : undefined}
           isOnSettingsRoute={store.route === ROUTES.development}
           isOnBackupsRoute={store.route === ROUTES.importExport}
         />
@@ -1122,7 +1127,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2 max-w-full">
-              {route !== ROUTES.importExport && (
+              {openHubDoor && route !== ROUTES.importExport && (
                 <button
                   type="button"
                   onClick={() => openImportExportHub('backup')}
@@ -1170,7 +1175,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2 max-w-full">
-              {route !== ROUTES.importExport && (
+              {openHubDoor && route !== ROUTES.importExport && (
                 <button
                   type="button"
                   onClick={() => openImportExportHub('sync')}
@@ -1193,6 +1198,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         {/* Proactive Unbacked-Edits Reminder Banner (IMP-001) */}
         {store.backupStatus &&
           store.backupStatus.showDismissibleBanner &&
+          openHubDoor &&
           route !== ROUTES.importExport && (
           <div
             role="status"
@@ -1350,7 +1356,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-2 max-w-full">
-                {route !== ROUTES.importExport && (
+                {openHubDoor && route !== ROUTES.importExport && (
                   <button
                     type="button"
                     onClick={() => openImportExportHub('backup')}
@@ -1384,7 +1390,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               <span className="break-words">{store.errorMessage}</span>
             </div>
             <div className="flex flex-wrap items-center gap-2 max-w-full">
-              {route !== ROUTES.importExport && (
+              {openHubDoor && route !== ROUTES.importExport && (
                 <button
                   type="button"
                   onClick={() => openImportExportHub('backup')}
@@ -1570,7 +1576,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               void store.updateSettings(patch);
             }}
             onOpenSettings={() => setRoute(ROUTES.settings)}
-            onOpenImportExportHub={openImportExportHub}
+            onOpenImportExportHub={openHubDoor}
           />
           </Suspense>
         )}
@@ -1652,7 +1658,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             }}
             onLocateConflicts={() => store.locateConflictsInHerd(activeSpeciesName)}
             onOpenSettings={() => setRoute(ROUTES.settings)}
-            onOpenImportExportHub={openImportExportHub}
+            onOpenImportExportHub={openHubDoor}
             onHydrateSnapshotForExport={store.hydrateSnapshotForExport}
             deviceId={store.deviceId}
             syncOperations={store.syncOperations}
@@ -2020,7 +2026,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             opfsSupported={store.opfsSupported}
             opfsVaultBackups={store.opfsVaultBackups}
             rollingBackups={store.rollingBackups}
-            onOpenImportExportHub={openImportExportHub}
+            onOpenImportExportHub={openHubDoor}
             onOpenDevelopment={() => setRoute(ROUTES.development)}
             onOpenPromptsDirectory={() => {
               setReturnRouteFromPrompts(ROUTES.settings);
@@ -2054,7 +2060,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               cloudSyncState={store.cloudSyncState}
               onSyncVaultToSyncFolderNow={store.syncVaultBackupsToSyncNow}
               onBackToSettings={() => setRoute(ROUTES.settings)}
-              onOpenImportExportHub={openImportExportHub}
+              onOpenImportExportHub={openHubDoor}
               onOpenPromptsDirectory={() => {
                 setReturnRouteFromPrompts(ROUTES.development);
                 setRoute(ROUTES.prompts);
@@ -2424,7 +2430,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
 
       <AsyncErrorToastHost
         onOpenDiagnostics={() => setRoute(ROUTES.development)}
-        onOpenBackups={() => openImportExportHub('backup')}
+        onOpenBackups={openHubDoor ? () => openHubDoor('backup') : undefined}
         isOnSettingsRoute={route === ROUTES.development}
         isOnBackupsRoute={route === ROUTES.importExport}
       />

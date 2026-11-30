@@ -18,7 +18,8 @@
 import { readFileSync } from 'node:fs';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { APP_MODULES } from '../../app/appConfig';
+import { APP_MODULES, PEDIGREE_APP_CONFIG } from '../../app/appConfig';
+import { isModuleEnabled } from '../../engine/primitives/appConfig';
 import {
   DEEP_LINKABLE_ROUTE_NAMES,
   resolveDeepLinkableRouteName,
@@ -384,6 +385,20 @@ describe('module gating in the shell', () => {
     expect(within(dialog).getByText('Bench')).toBeTruthy();
   });
 
+  it('withdraws every import/export door, including the shortcut-help row', () => {
+    HIDDEN_MODULES.add('importExport');
+    render(<App />);
+
+    expect(screen.queryByRole('button', { name: 'Import / Export Hub' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /keyboard shortcuts help/i }));
+    expect(within(screen.getByRole('dialog')).queryByText(/Import \/ Export Hub/)).toBeNull();
+    cleanup();
+
+    HIDDEN_MODULES.delete('importExport');
+    render(<App />);
+    expect(screen.getAllByRole('button', { name: 'Import / Export Hub' }).length).toBeGreaterThan(0);
+  });
+
   it('ignores the hidden module key while its neighbour still navigates', () => {
     render(<App />);
     mocks.setRoute.mockClear();
@@ -535,6 +550,31 @@ describe('module registry gating coverage', () => {
       if (!(DEEP_LINKABLE_ROUTE_NAMES as readonly string[]).includes(routeId)) continue;
       expect(resolveDeepLinkableRouteName(routeId)).toBe(routeId);
       expect(resolveDeepLinkableRouteName(routeId, (candidate) => candidate !== routeId)).toBeNull();
+    }
+  });
+
+  it('accepts `hidden` for every registered id, framework and content alike', () => {
+    // The flip is applied to a real registration list and read through the real predicate, so this
+    // is the contract itself: no id is reserved, and hiding one leaves every other registration on.
+    for (const { id: moduleId } of APP_MODULES) {
+      HIDDEN_MODULES.clear();
+      const config = {
+        ...PEDIGREE_APP_CONFIG,
+        modules: APP_MODULES.map((module) =>
+          module.id === moduleId ? { ...module, status: 'hidden' as const } : module
+        ),
+      };
+      expect(isModuleEnabled(config, moduleId)).toBe(false);
+      expect(
+        APP_MODULES.filter((module) => module.id !== moduleId && isModuleEnabled(config, module.id))
+      ).toHaveLength(APP_MODULES.length - 1);
+    }
+  });
+
+  it('reports the same on/off state through the pre-registry feature switches', () => {
+    expect(PEDIGREE_APP_CONFIG.features.length).toBeGreaterThan(0);
+    for (const feature of PEDIGREE_APP_CONFIG.features) {
+      expect(feature.enabled).toBe(isModuleEnabled(PEDIGREE_APP_CONFIG, feature.featureId));
     }
   });
 
