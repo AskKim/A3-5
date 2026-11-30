@@ -149,7 +149,9 @@ Minimum tokens and minimum round trips are requirements here, not preferences. T
     `active`, and `rejected`, `supersededBy` and `commitSha` apply where relevant. Ids need not be
     dense: when a concurrent merge already claimed the next number, take the one after it —
     `verify:improvements` fails on a reused or malformed id, and on a run of more than ten unused
-    numbers (`IMPROVEMENT_ID_MAX_SKIP`).
+    numbers (`IMPROVEMENT_ID_MAX_SKIP`). Reserve before writing: `npm run improvements:id -- claim`
+    writes `src/domain/improvements/claims/IMP-NNN.json`; push that file to `main` first so the id is
+    taken before the entry exists and no later merge can force a renumber.
   - **Prompts:** opt in with all three of `decidedOn`, `version` and `commitShaOrTag`. `supersedes`
     is optional — omit it for a first kept version, which has nothing to replace — but
     `status: superseded` requires `supersededBy`.

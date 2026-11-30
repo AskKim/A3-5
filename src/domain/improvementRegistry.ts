@@ -278,6 +278,21 @@ export function findImprovementIdViolations(
 }
 
 /**
+ * Picks the id a new entry should take, given every id already visible — the local registry, the
+ * base branch's entries and the ids other chats have already claimed (`improvements/claims/`).
+ * Allocation is deliberately a separate step from writing: a chat claims this id against `main`
+ * before it writes the entry, so a merge that lands first can never force a renumber.
+ */
+export function nextFreeImprovementId(ids: Iterable<string>): string {
+  let highest = 0;
+  for (const id of ids) {
+    const match = /^IMP-(\d{3,})$/.exec(id);
+    if (match) highest = Math.max(highest, Number(match[1]));
+  }
+  return `IMP-${String(highest + 1).padStart(3, '0')}`;
+}
+
+/**
  * Immutable SHA-256 baseline checksums for boot/entry files locked during the modularity baseline pass
  * to prevent accidental boot/initialization regressions during modular extraction.
  */

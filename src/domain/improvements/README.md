@@ -17,7 +17,7 @@ invariants, exports markdown/JSON, and owns `BOOT_ENTRY_LOCK_CHECKSUMS`.
 
 ## Logging a change
 
-1. Take the next free id from the remote (not the local tree), add one new module beside `entries/index.ts` exporting that entry, then list it there. Never append to a legacy part.
+1. Reserve the id first: `npm run improvements:id -- claim` reads the local registry, `origin/main` (or the last fetch) and the existing claims, then writes `claims/IMP-NNN.json`. Push that claim file to `main` before writing the entry — a claim that lands first cannot be renumbered by the merge that follows. If the claim push is rejected, fetch and rerun it. Then add one new module beside `entries/index.ts` exporting that entry and list it there. Never append to a legacy part.
 2. Required fields: `id`, `title`, `category`, `source`, `summary`, `userIntent`, `files`,
    `invariants`, `restorePlaybook`.
 3. Ledger fields (what makes a new entry render in the documented shape):
