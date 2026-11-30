@@ -5,8 +5,12 @@
  * PART 1 — FOR HUMANS: The general-purpose importer: handles pedigree pages and spreadsheets from several other systems.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Universal Pedigree, Evans `.HTM` & Multi-System Spreadsheet Importer
+ * Pedigree File Importers: Spreadsheet/JSON and Evans `.HTM`
  * (`src/domain/importers/universalPedigreeImporter.ts`).
+ *
+ * One parser, two registered descriptor entries: `UniversalPedigreeImporter` reads spreadsheets and
+ * JSON, `EvansPedigreeImporter` reads Evans pedigree charts. Each is a separate app module, so a
+ * broken format can be switched off without hiding its sibling.
  *
  * CROSS-PLATFORM MIGRATION GUARDRAIL:
  * 100% pure TypeScript with zero browser DOM (`window`, `document`, `DOMParser`) dependencies.
@@ -705,22 +709,26 @@ function createMissingSpeciesProfile(
   };
 }
 
-export const UniversalPedigreeImporter: PlatformImporter = {
-  id: 'universal-pedigree',
-  name: 'Universal Pedigree / Evans .HTM / Spreadsheets',
-  badge: 'Evans · Kintracs · CSV · JSON',
-  supportsMultiZip: true,
-  acceptedExtensions: ['.htm', '.html', '.csv', '.tsv', '.txt', '.json', '.zip'],
-  summary:
-    'Imports Evans Software `.HTM`/`.HTML` 3-to-6-generation pedigree charts, Kintracs / ZooEasy / Hutch / Everbreed multi-generation CSV/TSV/pipe spreadsheets (UTF-8, UTF-16, or Windows-1252), and generic JSON pedigrees.',
-  instructions:
-    'Drop one or more Evans `.HTM`/`.HTML` pedigree files, CSV/TSV spreadsheets (even wide sheets with Sire/Dam/Grandparents columns), `.JSON` files, or `.ZIP` bundles. Binary `.PDF` or `.XLSX` files will display safe export instructions instead of crashing.',
+/** File families the shared pedigree parser reads; each registered importer picks one. */
+type PedigreeImportScope = 'tables' | 'evans-html';
 
-  parse(
-    inputs: RawArchiveInput[],
-    existingSnapshot: WorkspaceSnapshot,
-    options: ImporterRunOptions
-  ): PlatformImportPreview {
+const UNIVERSAL_IMPORTER_META = {
+  id: 'universal-pedigree',
+  name: 'Spreadsheet & JSON Pedigree Importer',
+} as const;
+
+const EVANS_IMPORTER_META = {
+  id: 'evans-pedigree',
+  name: 'Evans Software Pedigree (.HTM)',
+} as const;
+
+function parsePedigreeFiles(
+  descriptor: { readonly id: string; readonly name: string },
+  scope: PedigreeImportScope,
+  inputs: RawArchiveInput[],
+  existingSnapshot: WorkspaceSnapshot,
+  options: ImporterRunOptions
+): PlatformImportPreview {
     const ts = nowIsoUtc();
     const warnings: string[] = [];
     const archiveNames = inputs.map((i) => i.fileName);
@@ -973,6 +981,12 @@ export const UniversalPedigreeImporter: PlatformImporter = {
         entry.extension === 'html' ||
         /<(?:html|table|tr|td)\b/i.test(trimmed.slice(0, 1200))
       ) {
+        if (scope === 'tables') {
+          warnings.push(
+            `Skipped "${entry.baseName}": this importer reads spreadsheets and JSON, not Evans .HTM pedigrees.`
+          );
+          continue;
+        }
         const sp = ensureSpecies(undefined, text, entry.baseName);
         const res = parseEvansHtmlEntry(
           entry,
@@ -995,6 +1009,14 @@ export const UniversalPedigreeImporter: PlatformImporter = {
             `Could not locate an animal or pedigree table inside "${entry.baseName}". Verify it is an exported pedigree HTML page rather than a login/redirect page.`
           );
         }
+        continue;
+      }
+
+      // The Evans importer reads `.HTM` pedigree charts only; tables would bypass their own module.
+      if (scope === 'evans-html') {
+        warnings.push(
+          `Skipped "${entry.baseName}": the Evans importer reads .HTM/.HTML pedigree charts only.`
+        );
         continue;
       }
 
@@ -1376,7 +1398,7 @@ export const UniversalPedigreeImporter: PlatformImporter = {
     }
 
     const reportLines: string[] = [
-      `Importer: ${this.name}`,
+      `Importer: ${descriptor.name}`,
       `Files (${archiveNames.length}): ${archiveNames.join(', ')}`,
       `Animals & Ancestors Parsed: ${animalsById.size} (${parentLinksResolved} parent links resolved)`,
       ...diagnostics.map(
@@ -1386,8 +1408,8 @@ export const UniversalPedigreeImporter: PlatformImporter = {
     ];
 
     return {
-      platformId: this.id,
-      platformName: this.name,
+      platformId: descriptor.id,
+      platformName: descriptor.name,
       archiveNames,
       diagnostics,
       stagedPhotos: [],
@@ -1415,5 +1437,36 @@ export const UniversalPedigreeImporter: PlatformImporter = {
       unresolvedParentLinks,
       schemaDiagnosticReport: reportLines.join('\n'),
     };
-  },
+}
+
+/**
+ * Spreadsheets (CSV/TSV/pipe), generic JSON trees and ZIP bundles — never Evans `.HTM` charts.
+ */
+export const UniversalPedigreeImporter: PlatformImporter = {
+  ...UNIVERSAL_IMPORTER_META,
+  badge: 'Kintracs · ZooEasy · CSV · JSON',
+  supportsMultiZip: true,
+  acceptedExtensions: ['.csv', '.tsv', '.txt', '.json', '.zip'],
+  summary:
+    'Imports Kintracs / ZooEasy / Hutch / Everbreed / CattleMax multi-generation CSV/TSV/pipe spreadsheets (UTF-8, UTF-16, or Windows-1252) and generic JSON pedigrees.',
+  instructions:
+    'Drop one or more CSV/TSV spreadsheets (even wide sheets with Sire/Dam/Grandparents columns), `.JSON` files, or `.ZIP` bundles. Evans `.HTM` pedigree charts belong in the Evans importer. Binary `.PDF` or `.XLSX` files will display safe export instructions instead of crashing.',
+  parse: (inputs, existingSnapshot, options) =>
+    parsePedigreeFiles(UNIVERSAL_IMPORTER_META, 'tables', inputs, existingSnapshot, options),
+};
+
+/**
+ * Evans Software / ARBA `.HTM` pedigree charts only; spreadsheets and JSON are skipped.
+ */
+export const EvansPedigreeImporter: PlatformImporter = {
+  ...EVANS_IMPORTER_META,
+  badge: 'Evans · ARBA · .HTM',
+  supportsMultiZip: true,
+  acceptedExtensions: ['.htm', '.html', '.zip'],
+  summary:
+    'Imports Evans Software / ARBA 3-to-6-generation pedigree charts exported as `.HTM` or `.HTML` into animals and Sire/Dam/Grandparent links.',
+  instructions:
+    'Drop one or more Evans `.HTM`/`.HTML` pedigree files or a `.ZIP` bundle of them. Rows become animals with their pedigree links; the subject row becomes the animal record.',
+  parse: (inputs, existingSnapshot, options) =>
+    parsePedigreeFiles(EVANS_IMPORTER_META, 'evans-html', inputs, existingSnapshot, options),
 };

@@ -55,6 +55,24 @@
       "description": "Layer, cycle and boundary audit."
     },
     {
+      "id": "spaghetti-audit",
+      "file": "run/spaghetti-audit.md",
+      "type": "REUSABLE",
+      "phase": "A",
+      "runners": ["ai-studio", "freebuff"],
+      "instruction": "read-only structural audit (duplication, coupling, bloat, dead code); writes `reports/spaghetti-audit.md` plus one `_triage.md` line and edits no source",
+      "description": "Duplication, coupling, bloat and dead-code audit."
+    },
+    {
+      "id": "memory-audit",
+      "file": "run/memory-audit.md",
+      "type": "REUSABLE",
+      "phase": "A",
+      "runners": ["ai-studio", "freebuff"],
+      "instruction": "read-only low-RAM audit (unbounded loads, leaked hooks, retained media, bundle bloat); writes `reports/memory-audit.md` plus one `_triage.md` line and edits no source",
+      "description": "Low-RAM leak and bloat audit."
+    },
+    {
       "id": "reusability-check",
       "file": "run/reusability-check.md",
       "type": "REUSABLE",
