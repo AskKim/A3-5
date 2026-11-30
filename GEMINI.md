@@ -20,16 +20,17 @@ Whenever project rules (`GEMINI.md`, `AGENTS.md`, or `prompts/master_system_prom
 - Check `docs/plans/` (excluding `suggestions-backlog.md`) for `handoff-*.yaml`, `plan-*.yaml`, `handoff.yaml`, or an active `*.md` plan with `[WIP]`/`[TODO]` or uncompleted steps.
 - Emit **one** line right after `ALIGNED` (never at the end), copied from `npm run verify:plans -- --mine <label>`:
   `PLANS: mine=<topic|none> held=<n> open=<n>` — 45 characters or fewer, no paths, no extensions, no goal text.
-- **Pass the hold label.** Run it with `--mine <label>` when this chat holds a plan (the same label it wrote to `held_by:`), so `mine=` names the working plan; omit `--mine` when it holds nothing and `mine=none` is the honest answer. Strip the `[verify:plans] ` prefix when copying the line.
-  It answers the owner's two questions at once: which handoff this chat is on (`mine`), and how many are claimed by other chats (`held`).
+- **Pass the hold label.** Run it with `--mine <label>` when this chat holds a plan (the same label its claim names), so `mine=` names the working plan; omit `--mine` when it holds nothing and `mine=none` is the honest answer. Strip the `[verify:plans] ` prefix when copying the line.
+  It answers the owner's two questions at once: which handoff this chat is on (`mine`), and how many are claimed and current by other chats (`held`).
+- **`quiet=<n>` is the third answer.** A hold whose claim heartbeat is older than 8 hours is reported on its own `QUIET …` line and counted out of `held=`, because a marker left behind by a chat that stopped answering must not hide a free plan. `held=` therefore means somebody is on it now; `open=` counts every plan with a step left, held or not.
 - The `PLANS:` line replaces the old `PENDING:` / `HELD:` / `EXISTING INCOMPLETE:` name lists. Names are on demand only — `--verbose` prints them — because five filenames on every turn cost more tokens than they save.
 - A file with no open steps is finished work sitting in the tree: delete it in the same run (report `Cleared: <file>`). `verify:plans` fails on it, so it cannot be forgotten silently.
 - `mine` is a held file whose label matches this chat; with no hold it reads `none`, which is also the honest answer while only measuring.
 - Only when `docs/plans/` holds no `handoff-*`/`plan-*` file at all, output ONE compact line right after `ALIGNED`:
   `NO PENDING WORK`
-- Claiming rules: when you begin work in a plan another chat could pick up, add `held_by: <label>` as a top-level key, and drop it in the run that finishes, abandons or hands off the plan. One label per file; unrelated files may share one.
+- Claiming rules: when you begin work in a plan another chat could pick up, claim it in one command — `npm run plans:claim -- claim --plan handoff-<topic> --mine <label>` writes `held_by: <label>` **and** `docs/plans/claims/handoff-<topic>.json`. Run `npm run plans:claim -- touch --plan handoff-<topic>` on later runs so the heartbeat stays inside the 8-hour window, and `release` in the run that finishes, abandons or hands off the plan. One label per file; unrelated files may share one.
 - Label convention: `c` plus the first six hex characters of the chat id (`c76027a`), so two chats are distinguishable without prose; a project-level holder may use a plain kebab slug (`platform-capabilities`). The label is 2–24 chars of `a-z`, `0-9`, `-`.
-- `verify:plans` owns this marker: it fails on a malformed label and on a hold left on a file with no open steps.
+- `verify:plans` owns the pair: it fails on a malformed label, on a `held_by:` with no claim file, on a claim and marker naming different chats, on a claim whose plan is finished or gone, and on a hold left on a file with no open steps. A claim is a heartbeat, not a transcript: it shows the hold is current, never what another chat is doing.
 - Example: `ALIGNED` / `PENDING: handoff-platform-depth, handoff-modularity-reusability` / `HELD: handoff-platform-capabilities (platform-capabilities)` / `EXISTING INCOMPLETE: handoff-barn-store-improvements`.
 
 ## Auto-Handoff for Complex Features & "Write and Build a Handoff"

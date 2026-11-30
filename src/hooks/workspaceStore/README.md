@@ -8,6 +8,22 @@ The return shape is a contract. `src/hooks/__tests__/storeContract.keys.json` fr
 `docs/contracts/store-contract.md` records why it changes, and `npm run verify:contract` fails
 when the two disagree.
 
+## The boundary (the split is closed)
+
+The series ended on 2026-11-30 at 1,790 lines. What is left in `useWorkspaceStore.ts` is the layer, not
+work waiting to move: state and its setters, the ports every slice is handed, the wiring calls, and the
+200-key return literal. Three things stay inline on purpose:
+
+- the `sliceCorePorts` memo, because every wiring call spreads it and its position among the hooks is
+  part of the contract;
+- the per-slice wiring calls, because they are the assembly point, not logic;
+- the return literal, because it is the public shape.
+
+`src/hooks/__tests__/storeSliceBoundary.test.ts` enforces the rule: every `useEffect`, `useMemo` and
+`useCallback` body in the store is measured to its balanced close, and one over 80 lines fails with its
+line range (the longest remaining is 57). New behaviour goes in a slice file with its own tests; the
+store may gain a wiring call and a key, never a body.
+
 ## Map
 
 ### Policy (pure, testable, no React)
@@ -104,6 +120,8 @@ when the two disagree.
    `.ts` file like `photoCacheBudget.ts`.
 7. **`backupVault` stays on its dynamic import.** Making it static reintroduces the chunk cycle that
    `verify:chunks` catches.
+8. **No new body in the store.** A hook body or callback longer than 80 lines belongs in
+   `src/hooks/workspaceStore/`; `storeSliceBoundary.test.ts` fails on it, beside this README's own map.
 
 ## Verification
 
