@@ -24,7 +24,7 @@ by `npm run verify:prompts`. Whenever a prompt in `/prompts/` is added, refined,
 accidentally overwritten, run the verifier to pinpoint any lost directives or protection flags
 and follow the restoration playbook below.
 
-- **Active Prompt Trackers:** 14
+- **Active Prompt Trackers:** 15
 - **Archived Snapshot Trackers:** 1
 
 ## Quick Verification Commands
@@ -39,7 +39,7 @@ npm run verify
 
 ---
 
-## Logged Prompt Revisions (15)
+## Logged Prompt Revisions (16)
 
 ### PRM-001: Active Master System Prompt Governance, Alignment & Registry Mandates
 
@@ -267,3 +267,18 @@ Status:     active
 1. Restore both files from git; the change is prose only and affects no runtime behaviour.
 2. The report form is exactly `Verified: PASS` or `Verified: FAIL — <check>`; do not re-expand it into a gate list to look thorough.
 3. Keep the AGENTS.md line pointing at `prompts/master_system_prompt.md` §1 so there is one canonical wording.
+
+## master_system_prompt 2026-11-30 — Pushback Is Expected, Not Tolerated
+Prompt:     prompts/master_system_prompt.md @ 3414a07
+Why:        Agents were consistent and agreeable even when a request rested on a wrong premise or would have weakened a guardrail, and the owner only found the gap afterwards. Refraining from pushback is how things get missed.
+Changed:    Adds one directive to `prompts/master_system_prompt.md` §1: a natural level of pushback is expected and desired — when a request rests on a wrong premise, loosens a gate instead of fixing what it caught, hides a failure or leaves an obvious hole, say so in one or two sentences with the evidence and the cheaper…
+Status:     active
+
+**Protected Invariants:**
+- `prompts/master_system_prompt.md` must contain `Push Back When the Work Warrants It (Required)`, `Silence is not neutrality` — *The canonical directive is what makes disagreement a requirement instead of a personality trait; without it agents default to agreeable execution.*
+- `AGENTS.md` must contain `Pushback Is Expected (Required)`, `Refraining from pushback` — *Agents read the project instructions before the canonical prompt, so the one-line rule there is what stops the directive being skipped on the way in.*
+
+**Recovery Playbook if Broken or Overwritten:**
+1. Restore both files from git; the change is prose and affects no runtime behaviour.
+2. Keep the two limits in the wording: pushback is short and specific, and it never replaces doing the work the owner decided on.
+3. Keep the `AGENTS.md` line pointing at `prompts/master_system_prompt.md` §1 so there is one canonical wording.

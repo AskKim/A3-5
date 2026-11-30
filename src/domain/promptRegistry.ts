@@ -785,6 +785,47 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
     commitShaOrTag: '45b4e95',
     status: 'active',
   },
+  {
+    id: 'PRM-016',
+    promptFile: 'prompts/master_system_prompt.md',
+    title: 'Pushback Is Expected, Not Tolerated',
+    category: 'system-governance',
+    lifecycle: 'active',
+    lastEdited: '2026-11-30',
+    intent:
+      'Agents were consistent and agreeable even when a request rested on a wrong premise or would have weakened a guardrail, and the owner only found the gap afterwards. Refraining from pushback is how things get missed.',
+    changeSummary:
+      'Adds one directive to `prompts/master_system_prompt.md` §1: a natural level of pushback is expected and desired — when a request rests on a wrong premise, loosens a gate instead of fixing what it caught, hides a failure or leaves an obvious hole, say so in one or two sentences with the evidence and the cheaper alternative, then build what the owner decides. Explicitly rules out silence as neutrality, and keeps pushback a specific objection rather than a survey of options or a request for permission, so it does not contradict the token-discipline rules. `AGENTS.md` §1 carries the same rule in one line and points at the canonical text.',
+    trackedFiles: [
+      'prompts/master_system_prompt.md',
+      'AGENTS.md',
+      'src/domain/promptRegistry.ts',
+      'PROMPT_CHANGES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'prompts/master_system_prompt.md',
+        requiredSubstrings: ['Push Back When the Work Warrants It (Required)', 'Silence is not neutrality'],
+        rationale:
+          'The canonical directive is what makes disagreement a requirement instead of a personality trait; without it agents default to agreeable execution.',
+      },
+      {
+        filePath: 'AGENTS.md',
+        requiredSubstrings: ['Pushback Is Expected (Required)', 'Refraining from pushback'],
+        rationale:
+          'Agents read the project instructions before the canonical prompt, so the one-line rule there is what stops the directive being skipped on the way in.',
+      },
+    ],
+    restorePlaybook: [
+      'Restore both files from git; the change is prose and affects no runtime behaviour.',
+      'Keep the two limits in the wording: pushback is short and specific, and it never replaces doing the work the owner decided on.',
+      'Keep the `AGENTS.md` line pointing at `prompts/master_system_prompt.md` §1 so there is one canonical wording.',
+    ],
+    decidedOn: '2026-11-30',
+    version: '2026-11-30',
+    commitShaOrTag: '3414a07',
+    status: 'active',
+  },
 ];
 
 /**
