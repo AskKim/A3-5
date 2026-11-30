@@ -1061,4 +1061,12 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The blank-target fallback and the three-copy safety write are the parts most likely to be broken by an innocent refactor.',
   'IMP-288#scripts/chunk-budget.json#1':
     'Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.',
+  'IMP-289#src/hooks/useWorkspaceStore.ts#1':
+    'The store must delegate pedigree lookup and keep the reload boundary, or two ancestor-cache owners drift apart.',
+  'IMP-289#src/hooks/workspaceStore/usePedigreeLookup.ts#1':
+    'The three-tier lookup and the once-per-session archive rule live here; inlining them back removes the tests that pin the fallbacks.',
+  'IMP-289#src/hooks/__tests__/pedigreeLookup.test.ts#1':
+    'The depth clamp, SQL delegation and in-memory parent fallback are the parts a refactor can silently change.',
+  'IMP-289#scripts/chunk-budget.json#1':
+    'Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.',
 };

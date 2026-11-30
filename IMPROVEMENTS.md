@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (223 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (224 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (287)
+## Logged Improvements (288)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -5141,8 +5141,24 @@ Status:     active
   - Forbidden regression: `const hydrateSnapshotForExport = useCallback(`
 - `src/hooks/workspaceStore/useBackupExports.ts` must contain `hydrateSnapshotForExportAction`, `saveSafetyRollingBackupAction`, `mirrorSnapshotToNativeVaultIfWrappedAction` — *These three functions are the only export/safety path; inlining them back removes the blank-target and no-bridge tests that pin the fallbacks.*
 - `src/hooks/__tests__/backupExports.test.ts` must contain `hydrateSnapshotForExportAction`, `saveSafetyRollingBackupAction` — *The blank-target fallback and the three-copy safety write are the parts most likely to be broken by an innocent refactor.*
-- `scripts/chunk-budget.json` must contain `"chunkCount": 112`, `"staticEdges": 641`, `"largestChunkKiB": 372`, `"precacheKiB": 6445`, `"maxKiB": 1213`, `"dataChunkKiB": 831` — *Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
+- `scripts/chunk-budget.json` must contain `"chunkCount"`, `"staticEdges"`, `"largestChunkKiB"`, `"precacheKiB"`, `"maxKiB"`, `"dataChunkKiB"` — *Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep both backup writers in this slice: an export that skips `hydrateSnapshotForExport` loses full-res photos, and a destructive action that skips `saveSafetyRollingBackup` has no undo.
 2. A missing native bridge must stay a soft no-op; only the rolling and OPFS copies decide whether a backup succeeded.
+
+## 2026-11-30 — Pedigree Lookup Is Its Own Slice
+Why:        Loading a pedigree walked three storage tiers inline in the store — the adapter recursion, the bounded LRU of ancestors and the OPFS archive bundles — and the same function also drove the branch-ancestor check.…
+Changed:    `src/hooks/useWorkspaceStore.ts`, `src/hooks/workspaceStore/usePedigreeLookup.ts`, `src/hooks/__tests__/pedigreeLookup.test.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/useWorkspaceStore.ts` must contain `usePedigreeLookup({`, `Snapshot reload` — *The store must delegate pedigree lookup and keep the reload boundary, or two ancestor-cache owners drift apart.*
+  - Forbidden regression: `const loadPedigreeNeighborhood = useCallback(`
+- `src/hooks/workspaceStore/usePedigreeLookup.ts` must contain `loadPedigreeNeighborhoodAction`, `checkPedigreeBranchesHaveAncestorsAction`, `loadedArchiveKeysRef` — *The three-tier lookup and the once-per-session archive rule live here; inlining them back removes the tests that pin the fallbacks.*
+- `src/hooks/__tests__/pedigreeLookup.test.ts` must contain `loadPedigreeNeighborhoodAction`, `checkPedigreeBranchesHaveAncestorsAction` — *The depth clamp, SQL delegation and in-memory parent fallback are the parts a refactor can silently change.*
+- `scripts/chunk-budget.json` must contain `"chunkCount": 112`, `"staticEdges": 641`, `"largestChunkKiB": 372`, `"precacheKiB": 6446`, `"maxKiB": 1214`, `"dataChunkKiB": 833` — *Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the adapter recursion first and the snapshot walk as its fallback; removing either breaks offline pedigrees.
+2. Keep the archive-key set in the store: reading the same OPFS bundle twice per session is the regression this slice exists to prevent.

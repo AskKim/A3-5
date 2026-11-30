@@ -311,6 +311,7 @@ import { useShowAndFeedActions } from './workspaceStore/useShowAndFeedActions';
 import { useDiagnosticsMaintenance } from './workspaceStore/useDiagnosticsMaintenance';
 import { useSpeciesSelection, type SpeciesBaseData } from './workspaceStore/useSpeciesSelection';
 import { useBackupExports } from './workspaceStore/useBackupExports';
+import { usePedigreeLookup } from './workspaceStore/usePedigreeLookup';
 import type { WorkspaceRoute } from './workspaceStore/workspaceRoutes';
 import { useCollectionActions } from './workspaceStore/useCollectionActions';
 import { useSyncActions } from './workspaceStore/useSyncActions';
@@ -1300,157 +1301,12 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   // Pedigree neighbourhood lookup
   // =============================================================================================
 
-  const loadPedigreeNeighborhood = useCallback(
-    async (rootIds: string[], maxDepth: number): Promise<Animal[]> => {
-      const cleanRoots = Array.from(
-        new Set(rootIds.filter((id) => typeof id === 'string' && id.trim().length > 0))
-      );
-      if (cleanRoots.length === 0) return [];
-      const boundedDepth = Math.min(8, Math.max(0, Math.floor(maxDepth)));
-      const adapter = adapterRef.current;
-
-      const resolvedMap = new Map<string, Animal>();
-      if (adapter?.queryPedigreeNeighborhood) {
-        const rows = await adapter.queryPedigreeNeighborhood(cleanRoots, boundedDepth);
-        for (const a of rows) {
-          resolvedMap.set(a.id, a);
-        }
-      } else {
-        const all = snapshotRef.current?.animals ?? [];
-        const byId = new Map<string, Animal>(all.map((a) => [a.id, a]));
-        const visited = new Set<string>();
-        let frontier = cleanRoots;
-        for (let depth = 0; depth <= boundedDepth && frontier.length > 0; depth++) {
-          const nextFrontier: string[] = [];
-          for (const id of frontier) {
-            if (visited.has(id)) continue;
-            visited.add(id);
-            const found = byId.get(id);
-            if (!found) continue;
-            resolvedMap.set(found.id, found);
-            if (depth < boundedDepth) {
-              if (found.sireId && !visited.has(found.sireId)) nextFrontier.push(found.sireId);
-              if (found.damId && !visited.has(found.damId)) nextFrontier.push(found.damId);
-            }
-          }
-          frontier = nextFrontier;
-        }
-      }
-
-      // Hydrate any offloaded OPFS /archives ancestor stubs lazily from cache or OPFS
-      const cache = pedigreeAncestorCacheRef.current;
-      const walkCacheParents = () => {
-        let extraFrontier: string[] = [];
-        for (const a of resolvedMap.values()) {
-          if (a.sireId && !resolvedMap.has(a.sireId)) extraFrontier.push(a.sireId);
-          if (a.damId && !resolvedMap.has(a.damId)) extraFrontier.push(a.damId);
-        }
-        for (let step = 0; step < boundedDepth && extraFrontier.length > 0; step++) {
-          const nextExtra: string[] = [];
-          for (const pid of extraFrontier) {
-            if (resolvedMap.has(pid)) continue;
-            const cachedParent = cache.get(pid);
-            if (cachedParent) {
-              // Refresh LRU position
-              cache.delete(pid);
-              cache.set(pid, cachedParent);
-              resolvedMap.set(cachedParent.id, cachedParent);
-              if (cachedParent.sireId && !resolvedMap.has(cachedParent.sireId)) {
-                nextExtra.push(cachedParent.sireId);
-              }
-              if (cachedParent.damId && !resolvedMap.has(cachedParent.damId)) {
-                nextExtra.push(cachedParent.damId);
-              }
-            }
-          }
-          extraFrontier = nextExtra;
-        }
-      };
-
-      walkCacheParents();
-
-      const candidateArchiveKeys = new Set<string>();
-      for (const a of resolvedMap.values()) {
-        if (!a.offloadedArchiveKey) continue;
-        const missingParent =
-          (a.sireId && !resolvedMap.has(a.sireId)) ||
-          (a.damId && !resolvedMap.has(a.damId));
-        if (
-          missingParent ||
-          !loadedPedigreeArchiveKeysRef.current.has(a.offloadedArchiveKey)
-        ) {
-          candidateArchiveKeys.add(a.offloadedArchiveKey);
-        }
-      }
-      if (candidateArchiveKeys.size > 0 && isOpfsSupported()) {
-        for (const archiveKey of candidateArchiveKeys) {
-          loadedPedigreeArchiveKeysRef.current.add(archiveKey);
-          try {
-            const loaded = await loadOpfsHerdArchive(
-              archiveKey,
-              snapshotRef.current?.settings
-            );
-            if (loaded?.unpacked?.animals) {
-              for (const archAnimal of loaded.unpacked.animals) {
-                if (cache.has(archAnimal.id)) cache.delete(archAnimal.id);
-                cache.set(archAnimal.id, archAnimal);
-                while (cache.size > 256) {
-                  const oldest = cache.keys().next().value;
-                  if (oldest !== undefined) cache.delete(oldest);
-                  else break;
-                }
-              }
-            }
-          } catch {
-            // Best-effort archive hydration; stub remains safely usable
-          }
-        }
-        walkCacheParents();
-      }
-
-      // Keep bounded LRU cache synced with fresh records
-      for (const a of resolvedMap.values()) {
-        if (cache.has(a.id)) cache.delete(a.id);
-        cache.set(a.id, a);
-        while (cache.size > 256) {
-          const oldest = cache.keys().next().value;
-          if (oldest !== undefined) cache.delete(oldest);
-          else break;
-        }
-      }
-
-      return Array.from(resolvedMap.values());
-    },
-    []
-  );
-
-  const checkPedigreeBranchesHaveAncestors = useCallback(
-    async (animalIds: string[]): Promise<Record<string, boolean>> => {
-      const cleanIds = Array.from(
-        new Set(animalIds.filter((id) => typeof id === 'string' && id.trim().length > 0))
-      );
-      if (cleanIds.length === 0) return {};
-      const adapter = adapterRef.current;
-      if (adapter?.queryPedigreeBranchAncestorsExist) {
-        return adapter.queryPedigreeBranchAncestorsExist(cleanIds);
-      }
-      const byId = new Map<string, Animal>(
-        (snapshotRef.current?.animals ?? []).map((a) => [a.id, a])
-      );
-      const out: Record<string, boolean> = {};
-      for (const id of cleanIds) {
-        const a = byId.get(id);
-        out[id] = Boolean(
-          a &&
-            ((a.sireId && byId.has(a.sireId)) ||
-              (a.damId && byId.has(a.damId)) ||
-              a.offloadedArchiveKey)
-        );
-      }
-      return out;
-    },
-    []
-  );
+  const { loadPedigreeNeighborhood, checkPedigreeBranchesHaveAncestors } = usePedigreeLookup({
+    snapshotRef,
+    adapterRef,
+    ancestorCacheRef: pedigreeAncestorCacheRef,
+    loadedArchiveKeysRef: loadedPedigreeArchiveKeysRef,
+  });
 
   // =============================================================================================
   // Snapshot reload

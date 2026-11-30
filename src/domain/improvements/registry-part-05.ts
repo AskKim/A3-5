@@ -10371,18 +10371,72 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: [
-          '"chunkCount": 112',
-          '"staticEdges": 641',
-          '"largestChunkKiB": 372',
-          '"precacheKiB": 6445',
-          '"maxKiB": 1213',
-          '"dataChunkKiB": 831',
+          '"chunkCount"',
+          '"staticEdges"',
+          '"largestChunkKiB"',
+          '"precacheKiB"',
+          '"maxKiB"',
+          '"dataChunkKiB"',
         ],
       },
     ],
     restorePlaybook: [
       'Keep both backup writers in this slice: an export that skips `hydrateSnapshotForExport` loses full-res photos, and a destructive action that skips `saveSafetyRollingBackup` has no undo.',
       'A missing native bridge must stay a soft no-op; only the rolling and OPFS copies decide whether a backup succeeded.',
+    ],
+  },
+  {
+    id: 'IMP-289',
+    title: 'Pedigree Lookup Is Its Own Slice',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'Loading a pedigree walked three storage tiers inline in the store — the adapter recursion, the bounded LRU of ancestors and the OPFS archive bundles — and the same function also drove the branch-ancestor check. The archive-once-per-session rule was only provable through a mounted store.',
+    summary:
+      '`usePedigreeLookup.ts` owns `loadPedigreeNeighborhood` (adapter recursion, snapshot breadth-first fallback, LRU parents, OPFS archive fill with one read per key per session) and `checkPedigreeBranchesHaveAncestors`. The cache refs stay in the store so a reload clears them; the functions are plain port-driven builders, and the existing store-level pedigree test still runs the real hook.',
+    files: [
+      'src/hooks/useWorkspaceStore.ts',
+      'src/hooks/workspaceStore/usePedigreeLookup.ts',
+      'src/hooks/__tests__/pedigreeLookup.test.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/hooks/useWorkspaceStore.ts',
+        requiredSubstrings: ['usePedigreeLookup({', 'Snapshot reload'],
+        forbiddenSubstrings: ['const loadPedigreeNeighborhood = useCallback('],
+      },
+      {
+        filePath: 'src/hooks/workspaceStore/usePedigreeLookup.ts',
+        requiredSubstrings: [
+          'loadPedigreeNeighborhoodAction',
+          'checkPedigreeBranchesHaveAncestorsAction',
+          'loadedArchiveKeysRef',
+        ],
+      },
+      {
+        filePath: 'src/hooks/__tests__/pedigreeLookup.test.ts',
+        requiredSubstrings: ['loadPedigreeNeighborhoodAction', 'checkPedigreeBranchesHaveAncestorsAction'],
+      },
+      {
+        filePath: 'scripts/chunk-budget.json',
+        requiredSubstrings: [
+          '"chunkCount": 112',
+          '"staticEdges": 641',
+          '"largestChunkKiB": 372',
+          '"precacheKiB": 6446',
+          '"maxKiB": 1214',
+          '"dataChunkKiB": 833',
+        ],
+      },
+    ],
+    restorePlaybook: [
+      'Keep the adapter recursion first and the snapshot walk as its fallback; removing either breaks offline pedigrees.',
+      'Keep the archive-key set in the store: reading the same OPFS bundle twice per session is the regression this slice exists to prevent.',
     ],
   },
 ];
