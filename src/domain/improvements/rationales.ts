@@ -15,6 +15,8 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
+  'IMP-329#src/engine/__tests__/deviceCapabilityProfile.test.ts#1':
+    'The tier table and the workload ceiling are what a refactor would quietly change; naming them keeps the test from shrinking to a smoke check.',
   'IMP-327#src/domain/cloudAppFolderSync.ts#1':
     'These constants are read only inside their module; re-exporting them puts a knob back on the API that nothing turns.',
   'IMP-327#src/domain/geneticsEngine.ts#1':

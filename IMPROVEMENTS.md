@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (257 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (258 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (325)
+## Logged Improvements (326)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -5739,3 +5739,16 @@ Status:     active
 1. Re-run the measurement before adding an `export`: a name is public API only when another module names it or a barrel re-exports it.
 2. Keep the declaration when removing the keyword; deleting the value needs separate evidence that nothing reads it.
 3. When a name really is needed outside again, export it in that change and add the consumer in the same commit so the measurement stays honest.
+
+## 2026-11-30 — Device Capability Engine Pinned by Tests
+Why:        The audit backlog named modules no test refers to. This one decides which device tier the app believes it is running on, and therefore how much data it keeps and which images it compresses, so a quiet mistake here shows up as a slow…
+Changed:    `src/engine/__tests__/deviceCapabilityProfile.test.ts`, `src/domain/improvements/entries/imp-329.ts`, `IMPROVEMENTS.md`, `MODULES.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/engine/__tests__/deviceCapabilityProfile.test.ts` must contain `classifyGenericDeviceCapability`, `evaluateGenericWorkloadForTier`, `utilizationPercent).toBe(999)` — *The three-tier table and the workload ceiling are the parts a refactor would quietly change; naming them keeps the test from shrinking to a smoke check.*
+
+**Restoration Playbook if Overwritten:**
+1. A behavioural rule worth keeping belongs in this file as an assertion on the exported function, not in a comment on the implementation.
+2. When a tier boundary moves, change the boundary and the assertion in one commit so the test documents the new rule rather than the old one.
+3. Keep the module pure: these tests call the functions directly, with no DOM or storage doubles.
