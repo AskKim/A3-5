@@ -23,26 +23,27 @@ export default defineConfig({
       reporter: ['text-summary', 'json-summary'],
       include: ['src/**/*.{ts,tsx}'],
       exclude: ['src/**/__tests__/**', 'src/**/*.d.ts'],
-      // Ratchet, re-measured 2026-11-28 from the full 179-file run over all of src/** (unimported
-      // files count, so a new file cannot float in untested): st 67.92, br 58.23, fn 57.11,
-      // ln 69.59. Each floor is the measured value minus one point, rounded down: close enough
+      // Ratchet, re-measured 2026-11-30 from the full 217-file run over all of src/** (unimported
+      // files count, so a new file cannot float in untested): st 74.17, br 63.20, fn 65.22,
+      // ln 76.01. Each floor is the measured value minus one point, rounded down: close enough
       // that a regression fails on the next run, with enough room that the one-function wobble
       // between two runs of the same suite does not turn the gate red on its own.
       thresholds: {
-        statements: 66,
-        branches: 57,
-        functions: 56,
-        lines: 68,
+        statements: 73,
+        branches: 62,
+        functions: 64,
+        lines: 75,
         // Per-area floors stop one area's gains paying for another's gaps: components are the
-        // thinnest shell (58.33% st) and domain the most mature (86.16% st), so a global average
+        // thinnest shell (63.08% st) and domain the most mature (87.87% st), so a global average
         // alone would let new untested screens ride on tested domain code. Measured on the same
-        // 193-file run: domain 87.69/73.13/86.82/90.17, components 63.01/54.53/54.56/64.72,
-        // storage 61.97/48.30/55.91/63.76, hooks 60.81/46.73/54.19/62.17, engine
-        // 74.55/64.76/80.51/77.29.
+        // 217-file run: domain 87.87/73.27/86.90/90.34, components 63.08/54.92/54.67/64.79,
+        // storage 62.05/48.59/56.38/63.85, hooks 72.91/56.91/64.63/74.34, engine
+        // 75.04/65.22/81.42/77.75. Domain and engine keep their floors: no test in those areas
+        // moved in this ratchet, so their headroom is not this commit's to spend.
         'src/domain/**': { statements: 86, branches: 71, functions: 85, lines: 88 },
-        'src/components/**': { statements: 61, branches: 53, functions: 53, lines: 63 },
-        'src/storage/**': { statements: 60, branches: 47, functions: 54, lines: 62 },
-        'src/hooks/**': { statements: 63, branches: 47, functions: 55, lines: 64 },
+        'src/components/**': { statements: 62, branches: 53, functions: 53, lines: 63 },
+        'src/storage/**': { statements: 61, branches: 47, functions: 55, lines: 62 },
+        'src/hooks/**': { statements: 71, branches: 55, functions: 63, lines: 73 },
         'src/engine/**': { statements: 73, branches: 63, functions: 79, lines: 76 },
       },
     },
