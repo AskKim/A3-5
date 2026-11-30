@@ -1,7 +1,0 @@
-{
-  "entrypoint": "index.js",
-  "compatibilityDate": "2026-11-30",
-  "modules": [{ "name": "index.js", "type": "esm", "path": "./sites-preview.worker.mjs" }],
-  "assetsDirectory": "./deploy-dist",
-  "spa": true
-}

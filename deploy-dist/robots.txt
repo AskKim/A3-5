@@ -1,5 +1,0 @@
-User-agent: *
-Allow: /
-
-# https://askkim.github.io/Pedigree/ is resolved at build time from package.json#homepage (see scripts/siteIdentity.ts).
-Sitemap: https://askkim.github.io/Pedigree/sitemap.xml
