@@ -14,7 +14,7 @@
 ### 0.2 Boot-Entry Lock Baseline (Read-Only Checksums)
 The following startup/entry files are locked during the modularity pass to preserve active boot testing and ES2018 boot stability:
 - `src/main.tsx` — SHA-256: `b77239b90e2ab0ca96469ccd8692531d17fddc73267cc9aab3a3638a49a663dc`
-- `src/App.tsx` — SHA-256: `4f0daed12b1907d9b2aecddc184bd4ab82fe54b6cad071739323819aa18ab908`
+- `src/App.tsx` — SHA-256: `d994d56dbfd8aa51430b014aa14992c41bb9ce4f336167baabd994c5ae64465f`
 - `index.html` — SHA-256: `189064b22d02b64e2e282f74221c352a44f5555d7de5145d2f7ed4003e5728f4`
 
 ### 0.3 Build & Test Configuration Parity Audit (Read-Only Verified)
@@ -192,11 +192,12 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 
 ---
 
-## 3. `src/app/` File-by-File Inventory (32 Non-Test Files — All `pedigree-domain`)
+## 3. `src/app/` File-by-File Inventory (33 Non-Test Files — All `pedigree-domain`)
 
 - `src/app/index.ts` — `pedigree-domain` — Application layer barrel export.
 - `src/app/appConfig.interface.ts` — `pedigree-domain` — Re-exports the sterilized `IAppConfiguration` contract from `@engine/primitives/appConfig`, keeps `AppRuntimeServices`, and adds the `IPedigreeAppConfiguration` domain fields.
-- `src/app/appConfig.ts` — `pedigree-domain` — Module registry: framework and content module registrations (`status: 'active'`) plus this app's metadata, species and terminology configuration.
+- `src/app/ModuleHider.ts` — `pedigree-domain` — The Module Hider: framework and content module registrations (`status: 'active'`) plus this app's metadata, species and terminology configuration; exports `AppModuleId`, the two id lists the Admin chart is keyed by, and `MODULE_HIDER_BEHAVIOUR` (hiding removes surfaces, never module code).
+- `src/app/adminModuleReference.ts` — `pedigree-domain` — Human copy for the Admin module chart: per-module summary, hide effect, evidence class and driving suite, plus the chart/summary builders the Admin screen renders. Keyed by `AppModuleId` so registry drift is a typecheck failure.
 - `src/app/pedigreeAppConfig.ts` — `pedigree-domain` — Compatibility facade re-exporting `PEDIGREE_APP_CONFIG` and metadata helpers from `appConfig.ts`.
 - `src/app/animalProfileSchema.ts` — `pedigree-domain` — Domain animal profile schema normalization and JSON serialization.
 - `src/app/animalCsvConfig.ts` — `pedigree-domain` — Pedigree animal CSV import/export schemas.

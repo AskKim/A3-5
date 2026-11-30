@@ -393,7 +393,7 @@ export function parseGenericP2pWirePayload<
   }
   if (rawOps.length > maxOps) {
     throw new Error(
-      `Peer payload contains ${rawOps.length.toLocaleString()} operations, exceeding the ${maxOps.toLocaleString()} safety limit.`
+      `Peer payload contains ${rawOps.length.toLocaleString('en-US')} operations, exceeding the ${maxOps.toLocaleString('en-US')} safety limit.`
     );
   }
 

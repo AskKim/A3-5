@@ -43,6 +43,7 @@ import {
   evaluateSpeciesNeedsAttentionAlert,
 } from '../domain/alerts';
 import { buildMultiSpeciesAgenda, formatSystemTaskTitle } from '../domain/calendarExport';
+import { isAppRouteEnabled } from '../app/ModuleHider';
 import {
   WorkspaceSnapshot,
   WorkspaceSettings,
@@ -195,9 +196,16 @@ export function HomeSpeciesScreen({
             dismissedSpeciesKeys: dismissedWithdrawalKeySet,
           }
         );
-        const memoAlert = evaluateSpeciesMemoReminderAlert(sp, {
+        // The reminder opens the memo screen, so it is part of that module's surface: with `memo`
+        // hidden the pad cannot be reached, and a reminder whose "Open Pad" lands on All Species is
+        // worse than no reminder. Suppressed here rather than at the button, so the row carries the
+        // same answer everywhere it is read.
+        const memoAlertRaw = evaluateSpeciesMemoReminderAlert(sp, {
           dismissedSignature: snapshot.settings.dismissedMemoAlertSignatures?.[spKey],
         });
+        const memoAlert = isAppRouteEnabled('memo')
+          ? memoAlertRaw
+          : { ...memoAlertRaw, shouldShow: false };
         const cagesOccupancy = evaluateSpeciesCagesOccupancy(
           snapshot.cages,
           snapshot.animals,

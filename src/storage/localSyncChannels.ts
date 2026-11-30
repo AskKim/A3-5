@@ -45,7 +45,7 @@ import {
   registerFreezeLifecycleListener,
 } from './backgroundFreezeCoordinator';
 import { logDiagnosticEvent } from './crashLogger';
-import { safeAwaitOpfsClose, safeAwaitOpfsFlush } from './opfsTempStream';
+import { safeAwaitOpfsClose, safeAwaitOpfsFlush } from '@engine/storage/opfsStream';
 import {
   decryptTextWithPassphrase,
   encryptTextWithPassphrase,
@@ -786,7 +786,7 @@ export function parseDeltaFileJson(text: string): SyncOperation[] {
   }
   if (rawOps.length > MAX_DELTA_OPERATIONS) {
     throw new Error(
-      `Delta log contains ${rawOps.length.toLocaleString()} operations, exceeding the ${MAX_DELTA_OPERATIONS.toLocaleString()} operation safety limit.`
+      `Delta log contains ${rawOps.length.toLocaleString('en-US')} operations, exceeding the ${MAX_DELTA_OPERATIONS.toLocaleString('en-US')} operation safety limit.`
     );
   }
   return rawOps.filter((op: unknown): op is SyncOperation => isValidSyncOperation(op));

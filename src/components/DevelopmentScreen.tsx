@@ -918,7 +918,7 @@ export function DevelopmentScreen({
                 : opfsSupported
                 ? 'OPFS active'
                 : 'IDB active'}{' '}
-              · {collectionFootprint.totalRecords.toLocaleString()} records ·{' '}
+              · {collectionFootprint.totalRecords.toLocaleString('en-US')} records ·{' '}
               {connectivity.manualOffline
                 ? 'Manual Offline'
                 : connectivity.isEffectivelyOnline
@@ -986,7 +986,7 @@ export function DevelopmentScreen({
                 <Database className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
               </div>
               <div className="font-mono text-lg font-bold tabular-nums text-[var(--workspace-ink)] mt-1">
-                {collectionFootprint.totalRecords.toLocaleString()} records
+                {collectionFootprint.totalRecords.toLocaleString('en-US')} records
               </div>
               <div className="text-[11px] font-mono text-[var(--workspace-muted)] truncate mt-0.5">
                 ~{formatByteSizePure(collectionFootprint.totalEstimatedBytes)} ·{' '}
@@ -1148,7 +1148,7 @@ export function DevelopmentScreen({
                           <div>
                             Cap:{' '}
                             {def.maxRecommendedRecords
-                              ? `≤ ${def.maxRecommendedRecords.toLocaleString()}`
+                              ? `≤ ${def.maxRecommendedRecords.toLocaleString('en-US')}`
                               : '25,000+'}
                           </div>
                           <div className="text-[var(--workspace-muted)]">
@@ -1757,7 +1757,7 @@ export function DevelopmentScreen({
                           </span>
                         </td>
                         <td className="py-2 px-3 text-right font-mono tabular-nums">
-                          {row.recordCount.toLocaleString()}
+                          {row.recordCount.toLocaleString('en-US')}
                         </td>
                         <td className="py-2 px-3 text-right font-mono tabular-nums text-[var(--workspace-muted)]">
                           {formatByteSizePure(row.estimatedBytes)}

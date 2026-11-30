@@ -32,6 +32,7 @@ import {
   AnimalPhoto,
   AnimalStatus,
   APP_SCHEMA_BUILD_TAG,
+  BACKUP_ENVELOPE_FORMAT_VERSION,
   WorkspaceSnapshot,
   WorkspaceSettings,
   BiologicalSex,
@@ -48,6 +49,7 @@ import { parseWorkspaceBackupJson } from './syncAndExports';
 
 export {
   APP_SCHEMA_BUILD_TAG,
+  BACKUP_ENVELOPE_FORMAT_VERSION,
   buildEmptyFallbackSettings,
   buildEmptyShellSnapshot,
   CURRENT_BACKUP_SCHEMA_VERSION,
@@ -93,7 +95,7 @@ export interface VaultBackupMetadata {
 export interface VaultBackupEnvelope {
   format: 'pedigree-vault-backup';
   package: 'Pedigree';
-  version: 5;
+  version: typeof BACKUP_ENVELOPE_FORMAT_VERSION;
   _schemaVersion: number;
   createdAtIso: string;
   createdByAppVersion: string;
@@ -323,7 +325,7 @@ function buildVaultEnvelopeParts(
   const headerFields: Omit<VaultBackupEnvelope, 'snapshot'> = {
     format: 'pedigree-vault-backup',
     package: 'Pedigree',
-    version: 5,
+    version: BACKUP_ENVELOPE_FORMAT_VERSION,
     _schemaVersion: CURRENT_BACKUP_SCHEMA_VERSION,
     createdAtIso,
     createdByAppVersion: options.createdByAppVersion || APP_SCHEMA_BUILD_TAG,
@@ -1056,7 +1058,7 @@ export function extractArchiveIndexMetadataOnly(
   const normalizedSnap = parseWorkspaceBackupJson(
     JSON.stringify({
       format: 'pedigree-backup',
-      version: 5,
+      version: BACKUP_ENVELOPE_FORMAT_VERSION,
       settings: fallback,
       speciesProfiles: [],
       animals: parsed.animals,
@@ -1175,7 +1177,7 @@ export function unpackArchivedAnimalBundle(
   const normalizedSnap = parseWorkspaceBackupJson(
     JSON.stringify({
       format: 'pedigree-backup',
-      version: 5,
+      version: BACKUP_ENVELOPE_FORMAT_VERSION,
       settings: fallbackSettings,
       speciesProfiles: [],
       animals: parsed.animals,

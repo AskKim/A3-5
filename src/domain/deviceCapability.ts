@@ -244,7 +244,7 @@ export function evaluateWorkloadForTier(
   return evaluateGenericWorkloadForTier(safeTotal, assessment, {
     overLimitAdvice:
       limit !== null && limit > 0
-        ? `Local database size (${safeTotal.toLocaleString()} records) exceeds this ${assessment.definition.shortLabel} device's ~${limit.toLocaleString()}-record comfort limit. Enable Compact photos, avoid loading unnecessary photos on printed pedigrees, and keep recent backups exported.`
+        ? `Local database size (${safeTotal.toLocaleString('en-US')} records) exceeds this ${assessment.definition.shortLabel} device's ~${limit.toLocaleString('en-US')}-record comfort limit. Enable Compact photos, avoid loading unnecessary photos on printed pedigrees, and keep recent backups exported.`
         : undefined,
   });
 }

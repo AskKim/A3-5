@@ -85,7 +85,8 @@ import {
   WARM_THEME_PRESETS,
 } from '../domain/themePalette';
 import { sanitizeSafeRasterImageDataUrl } from '../domain/inputSanitization';
-import { isAppRouteEnabled } from '@app/appConfig';
+import { isAppRouteEnabled } from '@app/ModuleHider';
+import { PEDIGREE_APP_CONFIG } from '@app/pedigreeAppConfig';
 import { usePlatformBridge } from '@app/PlatformBridgeContext';
 import type { DeviceCapabilityController } from '../app/ports/deviceCapabilityDetector';
 import { getImageOptimizerPort } from '../app/ports/imageOptimizer';
@@ -244,9 +245,13 @@ export interface SettingsAndSyncScreenProps {
   rollingBackups?: RollingBackupMeta[];
   onOpenImportExportHub?: (section?: ImportExportHubSection) => void;
   onOpenDevelopment?: () => void;
+  onOpenAdmin?: () => void;
   onOpenHealthReference?: (section?: 'all' | 'wikis' | 'pdfs') => void;
   onOpenHelpDocs?: () => void;
-  onOpenPromptsDirectory?: () => void;
+  /**
+   * Deliberately absent: the Prompts Directory moved under Admin (IMP-296) and Settings no longer
+   * launches it. The About modal keeps a read-only reference view, gated on that module.
+   */
   onOpenAbout?: () => void;
   cloudSyncState?: CloudSyncClientState | null;
   cloudSyncBusy?: boolean;
@@ -277,9 +282,9 @@ export function SettingsAndSyncScreen({
   rollingBackups = [],
   onOpenImportExportHub,
   onOpenDevelopment,
+  onOpenAdmin,
   onOpenHealthReference,
   onOpenHelpDocs,
-  onOpenPromptsDirectory,
   onOpenAbout,
   cloudSyncState = null,
   cloudSyncBusy = false,
@@ -288,6 +293,11 @@ export function SettingsAndSyncScreen({
   const baseId = useId();
   const { settings, speciesProfiles } = snapshot;
   const calendarSync = normalizeCalendarSyncSettings(settings.calendarSync);
+  // Calendar output is one module: hiding `ics-calendar` removes the integration & alarms subunit,
+  // its jump link, the hand-off button and the cloud-side surfaces that only feed it.
+  const calendarModuleEnabled = isAppRouteEnabled('ics-calendar');
+  const cloudFoldersEnabled = isAppRouteEnabled('cloud-sync');
+  const peerSyncModuleEnabled = isAppRouteEnabled('p2p-sync');
   const selectedAlarmOffsets = normalizeCalendarAlarmList(
     calendarSync.alarmMinutesBeforeList,
     calendarSync.alarmMinutesBefore
@@ -658,18 +668,10 @@ export function SettingsAndSyncScreen({
   };
 
   const handleOpenPromptsTrigger = () => {
-    if (onOpenPromptsDirectory) {
-      onOpenPromptsDirectory();
-    } else {
-      setShowPromptsModal(true);
-    }
+    setShowPromptsModal(true);
   };
 
-  const sectionJumpItems: Array<{
-    id: SettingsSectionId;
-    label: string;
-    icon: React.ReactNode;
-  }> = [
+  const sectionJumpItems = ([
     {
       id: 'identity',
       label: 'Farm & Identity',
@@ -700,7 +702,9 @@ export function SettingsAndSyncScreen({
       label: 'Backup & Shortcuts',
       icon: <FolderSync className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />,
     },
-  ];
+  ] as Array<{ id: SettingsSectionId; label: string; icon: React.ReactNode }>).filter(
+    (item) => item.id !== 'calendar' || calendarModuleEnabled
+  );
 
   const storageQuotaSummary =
     storageStatus && storageStatus.supported && storageStatus.quotaBytes > 0
@@ -722,7 +726,7 @@ export function SettingsAndSyncScreen({
               <Settings className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
               <span>Workspace Configuration &amp; Master Preferences</span>
               <span aria-hidden="true">·</span>
-              <span className="font-semibold text-[var(--workspace-ink)]">v0.1.0-alpha.3</span>
+              <span className="font-semibold text-[var(--workspace-ink)]">v{PEDIGREE_APP_CONFIG.metadata.appVersion}</span>
               <span aria-hidden="true">·</span>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] border border-[var(--workspace-sage)]/35">
                 100% Offline-First
@@ -853,6 +857,18 @@ export function SettingsAndSyncScreen({
                   </button>
                 )}
 
+                {isAppRouteEnabled('admin') && onOpenAdmin && (
+                  <button
+                    type="button"
+                    onClick={onOpenAdmin}
+                    className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5 transition-colors shadow-2xs"
+                    title="Open Admin: module reference chart and operator tools"
+                  >
+                    <ShieldCheck className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+                    <span>Admin</span>
+                  </button>
+                )}
+
                 <button
                   type="button"
                   onClick={handleOpenAboutTrigger}
@@ -863,15 +879,6 @@ export function SettingsAndSyncScreen({
                   <span>About</span>
                 </button>
 
-                <button
-                  type="button"
-                  onClick={handleOpenPromptsTrigger}
-                  className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5 transition-colors shadow-2xs"
-                  title="View the Prompts Directory"
-                >
-                  <FileCode2 className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-                  <span>Prompts</span>
-                </button>
               </div>
             </div>
 
@@ -998,7 +1005,7 @@ export function SettingsAndSyncScreen({
       )}
 
       {/* Tripped Cloud Sync Quota Alert */}
-      {cloudSyncState && cloudSyncState.circuitBreaker.tripped && (
+      {cloudFoldersEnabled && cloudSyncState && cloudSyncState.circuitBreaker.tripped && (
         <div
           role="alert"
           className="p-4 rounded-2xl border border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] text-xs space-y-2"
@@ -1978,6 +1985,7 @@ export function SettingsAndSyncScreen({
             {/* -----------------------------------------------------------------------
                 SUBUNIT 4: Calendar Integration & Task Alarms (Default: Collapsed)
                ----------------------------------------------------------------------- */}
+            {calendarModuleEnabled && (
             <section
               id={`${baseId}-section-calendar`}
               aria-labelledby={`${baseId}-heading-calendar`}
@@ -2372,6 +2380,7 @@ export function SettingsAndSyncScreen({
                 </div>
               )}
             </section>
+            )}
 
             {/* -----------------------------------------------------------------------
                 SUBUNIT 6: Backup, Sync, Install & Shortcuts (Default: Collapsed)
@@ -2434,6 +2443,7 @@ export function SettingsAndSyncScreen({
                     </div>
 
                     {/* Multi-Device Sync Preview Notice */}
+                    {(peerSyncModuleEnabled || cloudFoldersEnabled) && (
                     <div className="p-3.5 rounded-2xl border border-[var(--workspace-terracotta)]/40 bg-[var(--workspace-terracotta-tint)]/40 space-y-1.5 text-xs">
                       <div className="flex items-center justify-between gap-2">
                         <div className="font-semibold text-[var(--workspace-ink)] flex items-center gap-1.5">
@@ -2448,6 +2458,7 @@ export function SettingsAndSyncScreen({
                         Direct peer delta syncing and cloud folder previews are experimental. For reliable cross-device transfers today, export a full <strong>.ZIP</strong> or <strong>.JSON</strong> backup in the Hub.
                       </p>
                     </div>
+                    )}
 
                     <div className="flex flex-wrap gap-2">
                       {onOpenImportExportHub && (
@@ -2642,7 +2653,9 @@ export function SettingsAndSyncScreen({
           onClose={() => setShowInternalAboutModal(false)}
           onOpenHelpDocs={onOpenHelpDocs}
           onOpenDevelopment={onOpenDevelopment}
-          onOpenPromptsDirectory={handleOpenPromptsTrigger}
+          onOpenPromptsDirectory={
+            isAppRouteEnabled('prompts') ? handleOpenPromptsTrigger : undefined
+          }
           onOpenImportExportHub={onOpenImportExportHub ? () => onOpenImportExportHub('all') : undefined}
         />
       )}

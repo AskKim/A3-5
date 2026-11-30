@@ -2699,7 +2699,7 @@ export function getSpeciesIdentifierLabels(speciesName?: string): {
 export function formatWeight(weightGrams: number, unit: WeightUnit): string {
   if (!weightGrams || weightGrams <= 0) return 'Unweighed';
   if (unit === 'grams') {
-    return `${Math.round(weightGrams).toLocaleString()} g`;
+    return `${Math.round(weightGrams).toLocaleString('en-US')} g`;
   }
   if (unit === 'kg') {
     return `${(weightGrams / 1000).toFixed(2)} kg`;
@@ -2779,6 +2779,28 @@ export function formatReadableDate(dateIso: string): string {
     year: 'numeric',
     timeZone: 'UTC',
   });
+}
+
+/**
+ * Formats a stored ISO value for display without moving a calendar date across midnight.
+ *
+ * A strict `YYYY-MM-DD` is a calendar date, not an instant: it is rendered with `timeZone: 'UTC'`,
+ * so `2026-02-03` reads as Feb 3 in every timezone instead of sliding to Feb 2 west of UTC. A
+ * fuller ISO timestamp is a real instant and still renders in the device's zone. Empty or
+ * unparseable values render as `''`.
+ */
+export function formatIsoDateForDisplay(value: string | null | undefined): string {
+  const calendarMs = parseIsoUtcMs(value ?? undefined);
+  if (calendarMs !== null) {
+    return new Date(calendarMs).toLocaleDateString('en-US', { timeZone: 'UTC' });
+  }
+  const trimmed = value?.trim() ?? '';
+  if (!trimmed) return '';
+  // A date-shaped value that failed the calendar check (e.g. `2026-02-30`) must not fall through
+  // to `Date.parse`, which would roll it forward into March.
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return '';
+  const instantMs = Date.parse(trimmed);
+  return Number.isFinite(instantMs) ? new Date(instantMs).toLocaleDateString('en-US') : '';
 }
 
 /**
@@ -3261,8 +3283,10 @@ export function isAnimalNonAdult(
 
 /** JSON backup schema version written by current exports. */
 export const CURRENT_BACKUP_SCHEMA_VERSION = 6;
+/** Envelope `version` every backup writer stamps — the container format revision, not the schema. */
+export const BACKUP_ENVELOPE_FORMAT_VERSION = 5;
 /** Schema build tag stored in backups and checked by the upgrade gate. */
-export const APP_SCHEMA_BUILD_TAG = 'pedigree-v6';
+export const APP_SCHEMA_BUILD_TAG = `pedigree-v${CURRENT_BACKUP_SCHEMA_VERSION}`;
 
 /** Minimal settings used when storage cannot be read. */
 export function buildEmptyFallbackSettings(): WorkspaceSettings {

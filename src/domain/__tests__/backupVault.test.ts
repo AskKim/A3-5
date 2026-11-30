@@ -6,6 +6,7 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import {
+  BACKUP_ENVELOPE_FORMAT_VERSION,
   buildArchivedAnimalsBundle,
   buildExportCanaryProbe,
   buildVaultBackupEnvelope,
@@ -189,6 +190,7 @@ describe('backupVault envelopes, schema migration & root validation', () => {
     });
 
     expect(envelope._schemaVersion).toBe(CURRENT_BACKUP_SCHEMA_VERSION);
+    expect(envelope.version).toBe(BACKUP_ENVELOPE_FORMAT_VERSION);
     expect(envelope.checksumSha256).toMatch(/^[0-9a-f]{64}$/);
     expect(sha256HexPure('abc')).toBe(
       'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'

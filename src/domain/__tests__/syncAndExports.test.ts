@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   applyAnimalNamePrefix,
+  BACKUP_ENVELOPE_FORMAT_VERSION,
+  CURRENT_BACKUP_SCHEMA_VERSION,
   JournalEntry,
   formatWeight,
   getSpeciesIdentifierLabels,
@@ -121,6 +123,8 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     const parsedRaw = JSON.parse(json);
 
     expect(parsedRaw.exportedAtLocal).toBeTruthy();
+    expect(parsedRaw._schemaVersion).toBe(CURRENT_BACKUP_SCHEMA_VERSION);
+    expect(parsedRaw.version).toBe(BACKUP_ENVELOPE_FORMAT_VERSION);
     expect(parsedRaw.workspaceSummary.workspaceName).toBe('Sunny Slope Workspace');
     expect(parsedRaw.workspaceSummary.breederName).toBe('Breeder');
     expect(parsedRaw.workspaceSummary.counts.animals).toBe(3);

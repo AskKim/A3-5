@@ -107,8 +107,12 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         requiredSubstrings: [
           'isSyncOperationsRoute',
           'ensureMaxRevIndexInitialized',
-          "import('../domain/archiveInspector')",
         ],
+      },
+      {
+        // The pre-restore inspection moved with its import path into the backup file slice (IMP-293).
+        filePath: 'src/hooks/workspaceStore/useBackupFileTransfers.ts',
+        requiredSubstrings: ["import('../../domain/archiveInspector')"],
       },
       {
         filePath: 'src/components/AnimalPhotoGallery.tsx',
@@ -162,8 +166,10 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         requiredSubstrings: ['Date.UTC(1899, 11, 30 + serial)'],
       },
       {
-        filePath: 'src/hooks/useWorkspaceStore.ts',
-        requiredSubstrings: ["import('../domain/importers/conflictResolver')"],
+        // The conflict resolver stays a cold dynamic import; the platform import path now lives in
+        // the backup file slice (IMP-293).
+        filePath: 'src/hooks/workspaceStore/useBackupFileTransfers.ts',
+        requiredSubstrings: ["import('../../domain/importers/conflictResolver')"],
       },
       {
         // The ledger and CRM modules moved into the collection slice with IMP-282.

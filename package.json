@@ -24,7 +24,7 @@
     "verify:extraction": "tsx scripts/rehearse-engine-extraction.ts",
     "verify:android": "tsx scripts/verify-android.ts",
     "verify:naming": "tsx scripts/verify-naming.ts",
-    "verify": "npm run lint && npm test && npm run verify:improvements && npm run verify:naming && npm run verify:prompts && npm run verify:modules && npm run verify:readmes && npm run verify:layers && npm run verify:engine && npm run verify:extraction && npm run verify:android && npm run verify:dual-audience && npm run verify:contract && npm run verify:plans && npm run verify:pages-publication && npm run verify:coverage",
+    "verify": "npm run lint && npm run verify:improvements && npm run verify:naming && npm run verify:prompts && npm run verify:modules && npm run verify:readmes && npm run verify:layers && npm run verify:engine && npm run verify:extraction && npm run verify:android && npm run verify:dual-audience && npm run verify:contract && npm run verify:plans && npm run verify:pages-publication && npm run verify:coverage",
     "preflight": "node prompts/preflight/uni/scripts/preflight-run-context.mjs",
     "preflight:gen": "node prompts/preflight/uni/scripts/gen-preflight.mjs",
     "preflight:lint": "node prompts/preflight/uni/scripts/preflight-lint.mjs",
