@@ -15,6 +15,18 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
+  'IMP-334#src/hooks/__tests__/storeSliceBoundary.test.ts#1':
+    'A ceiling with no named exception would force the slice-core port bundle out of the store, and a scan with no floor could pass by measuring nothing at all.',
+  'IMP-334#src/hooks/workspaceStore/README.md#1':
+    'The next author reads the map before adding a slice; the closure decision and the rule belong on that page, not only in a test failure message.',
+  'IMP-332#src/domain/planClaims.ts#1':
+    'The quiet window and the two contradiction states are the whole rule; loosening either silently turns a stale marker back into a live hold.',
+  'IMP-332#scripts/verify-plans.ts#1':
+    'Reading the claim beside the marker, and scoring a stale one quiet instead of held, is what makes the count mean someone is on it.',
+  'IMP-332#scripts/plan-claim.ts#1':
+    'The marker and the claim are written and refreshed by one command, so the pair cannot drift the way a hand-edited pair would.',
+  'IMP-332#GEMINI.md#1':
+    'An agent that never reads the claim command leaves unclaimed markers behind, which the gate then refuses; the protocol has to name the command.',
   'IMP-330#src/engine/__tests__/deviceCapabilityProfile.test.ts#1':
     'The tier table and the workload ceiling are what a refactor would quietly change; naming them keeps the test from shrinking to a smoke check.',
   'IMP-327#src/domain/cloudAppFolderSync.ts#1':
