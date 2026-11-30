@@ -2,46 +2,58 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The OPFS leaf that every storage path imports finally has tests, so its
- * handle hygiene and its quota retry are pinned instead of hoped for.
- * PART 2 — FOR AI / DEVELOPERS: IMP-333. Registered through the generated `./index.ts`.
+ * PART 1 — FOR HUMANS: The store split is finished on purpose, not abandoned. What is left in the
+ * giant hook is the part that cannot move without moving the contract: state, the persistence
+ * primitives, the port bundle, the wiring calls and the 200-key return.
+ * PART 2 — FOR AI / DEVELOPERS: IMP-333, allocated from `claims/IMP-333.json` (claimToken below).
+ * Registered through `./index.ts`; do not move it into a `registry-part-0N.ts` file.
  */
 import type { ImprovementEntry } from '../types';
 
 export const IMP_333: ImprovementEntry = {
   id: 'IMP-333',
-  claimToken: '67214e4a-d729-4246-9178-712b9f0692fa',
-  title: 'OPFS Leaf Pinned by Fake-Handle Tests',
-  category: 'stability-pwa',
+  claimToken: '7f137ba7-c8fd-4d48-92c9-19c283847048',
+  title: 'The Store Split Ends Where the Contract Begins',
+  category: 'workflow-polish',
   release: 'alpha-3',
   source: 'session',
   decidedOn: '2026-11-30',
   status: 'active',
   userIntent:
-    'IMP-298 repointed every OPFS consumer at the engine leaf and left that module with no test at all, so the code that decides whether a large export survives a full disk was the least proven path in storage. The owner asked for the OPFS work to be taken as its own handoff, starting with the leaf.',
+    'Batch 3 of the Q7 workspace-store split: close the series instead of queueing another round. What remained after the reload, idle and shell-effect extractions is state, wiring and the return literal — slicing further would move the contract, not behaviour.',
   summary:
-    'Added `src/engine/storage/__tests__/opfsStream.test.ts`: 19 fake-handle tests over `@engine/storage/opfsStream`, driven entirely through `setOpfsRootResolverForTest` with an in-memory directory, file and writable handle, so no browser is involved. Covered: close-once semantics and the closed-handle set, a flush that only touches handles publishing one and lets a failure surface, the size and truncate guards, the active-handle registry (track, untrack, count, flush-all counting only clean flushes, release-all), the active temp-file registry, `isOpfsQuotaError` on every shape browsers actually throw, the runtime probe and namespace creation, text read and directory listing, the streamed temp write path (empty chunks skipped, file unmarked after a normal write, kept active on request, partial file removed and mark cleared when the producer throws), the purge-and-retry recovery on a QuotaExceededError with its corrective-action log, the write/read/remove round trip, and `/tmp` purge counting that skips active files unless asked. No production file changed; row 2 of `docs/plans/handoff-opfs-storage.yaml` is marked DONE in the same change.',
+    'Freezes `src/hooks/useWorkspaceStore.ts` at 1,790 lines as the documented boundary. Everything above the return literal is now one of five things and nothing else: the store shell (refs, routing history, notice state, memory-pressure effect), the persistence primitives (revision index, mutation queue, outbox retention, toasts, failure reporting, sync-state reset), the `sliceCorePorts` memo, one wiring call per slice, and the frozen 200-key return. No inline block over 80 lines remains apart from the import header, the one-line state declarations and that return; the largest single statement is a 55-line `useSyncActions` wiring call. `src/hooks/workspaceStore/` holds 49 modules, 36 of them sub-hooks. The README gains a `What stays in the store` section stating the boundary and the rule for adding a slice, so the next extraction starts from a decision instead of a line count. Measured on the merged tree: 200 contract keys, 113 chunks / 637 static edges / 379 KiB largest / 128 precache entries at 5,263 KiB / 953 KiB data chunk / boot 30 chunks at 1,227 KiB.',
   files: [
-    'src/engine/storage/__tests__/opfsStream.test.ts',
-    'docs/plans/handoff-opfs-storage.yaml',
-    'src/domain/improvements/entries/imp-331.ts',
+    'src/hooks/useWorkspaceStore.ts',
+    'src/hooks/workspaceStore/README.md',
+    'EXTRACTION_INVENTORY.md',
+    'src/domain/improvements/claims/IMP-333.json',
+    'MODULES.md',
     'IMPROVEMENTS.md',
   ],
   invariants: [
     {
-      filePath: 'src/engine/storage/__tests__/opfsStream.test.ts',
+      filePath: 'src/hooks/workspaceStore/README.md',
       requiredSubstrings: [
-        'setOpfsRootResolverForTest',
-        'writeTempOpfsFileStreamed',
-        "name: 'QuotaExceededError'",
+        'What stays in the store',
+        'Slicing stops at the contract',
       ],
       rationale:
-        'A leaf test that stopped using the root resolver would have to reach for a real browser, and the quota case is the only proof that a full disk still returns the file.',
+        'The boundary is the only thing that keeps this from being sliced again in six months: state, the port bundle, the wiring calls and the return literal stay, because moving any of them moves the 200-key contract rather than behaviour.',
+    },
+    {
+      filePath: 'src/hooks/useWorkspaceStore.ts',
+      requiredSubstrings: [
+        'Public surface: the 200-key contract consumed through the store context',
+        'const sliceCorePorts = useMemo<SliceCorePorts>(',
+      ],
+      rationale:
+        'These two markers are the bottom of the store: the port bundle every slice is wired with and the return literal the contract freezes. A slice that reaches past them is a slice that owns state.',
     },
   ],
   restorePlaybook: [
-    'Drive the module through `setOpfsRootResolverForTest`; a case that needs a real OPFS handle is a device check and belongs in the platform handoff, not here.',
-    'Reset in `afterEach` (resolver null plus `resetOpfsProbesForTests`) — the handle and temp-file registries are module state shared across cases.',
-    'Assert the guard rather than the call: close-once, flush counting and the quota retry are the behaviours a regression shows up in.',
+    'Add behaviour as a sub-hook in `src/hooks/workspaceStore/` and wire it in the store; do not grow the store body, and do not move `sliceCorePorts` into a slice — every slice depends on that bundle and its position in the hook.',
+    'Keep the return literal and `storeContract.keys.json` frozen at 200 keys; a new key needs a facade decision and a contract changelog entry, not a patch to the test fixture.',
+    'Keep the persistence primitives (`enqueueStoreMutation`, `nextEntityRev`, `recordOutboxOps`, `replaceSyncOperationsWithRetention`, the max-rev index) in the store: they are the ordering guarantee every slice write relies on.',
   ],
 };

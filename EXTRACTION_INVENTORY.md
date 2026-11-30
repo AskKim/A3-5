@@ -156,8 +156,12 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-328.ts` — `pedigree-domain` — The finished dead-export sweep: every unreachable name is module-private.
 - `src/domain/improvements/entries/imp-329.ts` — `pedigree-domain` — The device-capability engine pinned by tests: tiers, heap caps and workload ceilings.
 - `src/domain/improvements/entries/imp-331.ts` — `pedigree-domain` — Registry entry per file: hidden modules leave the build, not just the menu.
+- `src/domain/improvements/entries/imp-333.ts` — `pedigree-domain` — The store split ends at the contract: 1,790 lines, with the boundary stated in the slice README; one registry entry per file.
 - `src/domain/improvements/entries/imp-330.ts` — `pedigree-domain` — The device-capability engine pinned by tests: tiers, heap caps and workload ceilings.
-- `src/domain/improvements/entries/imp-333.ts` — `pedigree-domain` — The OPFS leaf pinned by fake-handle tests; one registry entry per file.
+- `src/domain/improvements/entries/imp-335.ts` — `pedigree-domain` — The OPFS leaf pinned by fake-handle tests; one registry entry per file.
+- `src/domain/planClaims.ts` — `pedigree-domain` — Plan claim files under docs/plans/claims/ so a handoff names the chat that holds it.
+- `src/domain/improvements/entries/imp-334.ts` — `pedigree-domain` — Registry entry per file: the workspace store slice handoff.
+- `src/domain/improvements/entries/imp-332.ts` — `pedigree-domain` — Registry entry per file: the workspace-store plan claim scheme.
 - `src/domain/judgeNotebook.ts` — `pedigree-domain` — Show judge comments and placement notebook engine.
 - `src/domain/ledgerContract.ts` — `pedigree-domain` — Append-only ledger header contract and new-entry shape validator shared by `IMPROVEMENTS.md` and `PROMPT_CHANGES.md`.
 - `src/domain/mileageTaxLog.ts` — `pedigree-domain` — Agricultural travel mileage and tax deduction calculator.
@@ -390,14 +394,22 @@ here so the inventory keeps matching the tree without rewriting the sections abo
 
 ### 8.3 `src/hooks/workspaceStore/` (new folder, `pedigree-domain`)
 
-Twenty-nine modules split out of `useWorkspaceStore.ts`: two pure policy modules (`photoCacheBudget`,
-`backupReminder`), the restore orchestrator, rev-keyed species selectors, the typed facades and
-React-free ports, three context slices (`syncConflictSlice`, `vaultSlice`, `syncStateSlice`) and
-twenty-two mutation sub-hooks (`useAnimalsCrud`, `usePhotoMutations`, `useBreeding`, `useSpeciesProfileActions`,
-`useReservationSale`, `useAlertDismissals`, `useCloudSyncActions`, `useOpfsVaultActions`, `useRollingBackupActions`,
-`useOpfsArchiveOffload`, `useSyncConflictResolution`, `useSyncConflictDismissal`, `usePhotoCache`,
-`useBackupReminderActions`, `useCareLogActions`, `useSpeciesOrdering`, `useSettingsActions`, `useSpeciesProfileWrites`, `useSpeciesBackupAndMigration`, `useEntityAdapters`, `useBreedingAndTasks`), plus the `storeNoticeActions` factories behind the frozen return literal.
-See `src/hooks/workspaceStore/README.md` for the map and the contract rules.
+Forty-nine modules split out of `useWorkspaceStore.ts`, which closes the series at 1,790 lines
+(IMP-332): two pure policy modules (`photoCacheBudget`, `backupReminder`), the restore orchestrator,
+rev-keyed species selectors, the typed facades and React-free ports, three context slices
+(`syncConflictSlice`, `vaultSlice`, `syncStateSlice`), the `storeNoticeActions` factories behind the
+frozen return literal, and thirty-six sub-hooks — the twenty-two from the first pass (`useAnimalsCrud`,
+`usePhotoMutations`, `useBreeding`, `useSpeciesProfileActions`, `useReservationSale`, `useAlertDismissals`,
+`useCloudSyncActions`, `useOpfsVaultActions`, `useRollingBackupActions`, `useOpfsArchiveOffload`,
+`useSyncConflictResolution`, `useSyncConflictDismissal`, `usePhotoCache`, `useBackupReminderActions`,
+`useCareLogActions`, `useSpeciesOrdering`, `useSettingsActions`, `useSpeciesProfileWrites`,
+`useSpeciesBackupAndMigration`, `useEntityAdapters`, `useBreedingAndTasks`) plus fourteen added since
+(`useShowAndFeedActions`, `useDiagnosticsMaintenance`, `useSpeciesSelection`, `useBackupExports`,
+`usePedigreeLookup`, `useCollectionActions`, `useBackupFileTransfers`, `useStorageStatus`,
+`useStartupHydration`, `useSnapshotReload`, `useIdleMaintenance`, `useWorkspaceShellEffects`,
+`useSyncActions`).
+See `src/hooks/workspaceStore/README.md` for the map, the boundary (state, ports, wiring and the
+200-key return stay in the store) and the contract rules.
 
 ### 8.4 `src/domain/` additions (`pedigree-domain`)
 
