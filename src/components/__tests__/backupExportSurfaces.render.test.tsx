@@ -282,6 +282,46 @@ describe('ImportExportHubScreen framework-module gating', () => {
     expect(screen.getByRole('tab', { name: /01 · System Backup/i })).toBeTruthy();
   });
 
+  it('keeps every native JSON, ZIP and SQLite door with all format modules off', () => {
+    for (const moduleId of [
+      'herdboss',
+      'csv-importer',
+      'evans-importer',
+      'csv-exporter',
+      'evans-export',
+      'pedigree-cards',
+      'binder-export',
+      'report-dto',
+      'ics-calendar',
+      'ocr-parser',
+    ]) {
+      HIDDEN_MODULES.add(moduleId);
+    }
+
+    renderHub({ initialSection: 'imports' });
+    expect(screen.getByRole('button', { name: /Merge \(\.JSON \/ \.ZIP\)/i })).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: /Restore \/ Replace \(\.JSON \/ \.ZIP\)/i })
+    ).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Load \.SQLITE File/i })).toBeTruthy();
+    // No external import surface survives its module.
+    expect(screen.queryByText(/External Platform Importer/i)).toBeNull();
+    expect(screen.queryByText(/Offline Paper & PDF Pedigree Scanner/i)).toBeNull();
+    cleanup();
+
+    renderHub({ initialSection: 'backup' });
+    expect(screen.getByRole('button', { name: /Complete Archive \+ Binders \(\.ZIP\)/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Timestamped Full Backup \(\.JSON\)/i })).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: /Database Only \(\.JSON, Skip Photos\)/i })
+    ).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Download Raw \.SQLITE DB/i })).toBeTruthy();
+    // With every format module off the hub still has its native workspaces and no exporter grid.
+    expect(screen.getByRole('tab', { name: /01 · System Backup/i })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: /02 · Imports/i })).toBeTruthy();
+    expect(screen.queryByRole('tab', { name: /03 · Exporters/i })).toBeNull();
+  });
+
   it('drops the peer-delta workspace and its sync tab when nothing syncs any more', () => {
     HIDDEN_MODULES.add('p2p-sync');
     HIDDEN_MODULES.add('cloud-sync');

@@ -25,13 +25,14 @@ import {
   JournalStarRating,
   normalizeJournalColorCategory,
   normalizeJournalStarRating,
+  normalizeRecordStamps,
   nowIsoUtc,
   todayDateIso,
 } from './models';
 import { MAX_SPECIES_MEMO_CHARS, sanitizeSpeciesMemo } from './speciesMemo';
 import { renderHtmlDocument } from '@engine/render/htmlDocument';
 
-export interface JournalFilterCriteria {
+interface JournalFilterCriteria {
   query?: string;
   colorCategory?: 'all' | JournalColorCategory;
   minStars?: JournalStarRating;
@@ -40,20 +41,20 @@ export interface JournalFilterCriteria {
   dateToIso?: string;
 }
 
-export interface JournalDateGroup {
+interface JournalDateGroup {
   dateIso: string;
   dateLabel: string;
   entries: JournalEntry[];
 }
 
-export interface JournalMonthGroup {
+interface JournalMonthGroup {
   monthKey: string; // YYYY-MM
   monthLabel: string;
   entryCount: number;
   dates: JournalDateGroup[];
 }
 
-export interface JournalStatsSummary {
+interface JournalStatsSummary {
   totalEntries: number;
   pinnedCount: number;
   ratedCount: number;
@@ -149,11 +150,7 @@ export function normalizeJournalEntry(raw: unknown): JournalEntry | null {
     tags: normalizeJournalTags(obj.tags),
     pinned: Boolean(obj.pinned),
     ...(linkedAnimalIds && linkedAnimalIds.length > 0 ? { linkedAnimalIds } : {}),
-    ...(typeof obj._rev === 'number' && Number.isFinite(obj._rev) && obj._rev >= 0
-      ? { _rev: Math.floor(obj._rev) }
-      : {}),
-    createdAt: typeof obj.createdAt === 'string' && obj.createdAt ? obj.createdAt : ts,
-    updatedAt: typeof obj.updatedAt === 'string' && obj.updatedAt ? obj.updatedAt : ts,
+    ...normalizeRecordStamps(obj, ts),
   };
 }
 

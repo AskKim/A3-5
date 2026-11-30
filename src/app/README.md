@@ -10,7 +10,8 @@ React bridge context. It owns wiring, not rules — biology stays in `@domain/*`
 | File | Owns |
 | --- | --- |
 | `appConfig.interface.ts` | Re-exports the sterilized `IAppConfiguration` contract and `isModuleEnabled` from `@engine/primitives/appConfig` (app metadata + module registrations), keeps `AppRuntimeServices`, and adds this app's `IPedigreeAppConfiguration` domain fields. |
-| `ModuleHider.ts` | The Module Hider: every framework module (one per import/export format family — herdboss, csv-importer, evans-importer, csv-exporter, evans-export, pedigree-cards, binder-export, report-dto — plus backup-vault, document-export, ics-calendar, ocr-parser, p2p-sync, cloud-sync, importExport, admin, prompts, suggestions) and content screen, all `status: 'active'` unless hidden here; `isAppRouteEnabled` gates routes, navigation, shortcuts and `?route=` deep links, and the import/export hub and Settings read it per capability so a hidden framework module loses its panels and buttons too, `MODULE_OWNERS` makes the prompts and suggestions screens follow `admin`, and `MODULE_HIDER_BEHAVIOUR` states what hiding does and does not do. |
+| `moduleHiderIds.ts` | The dependency-free leaf: every framework module id (one per import/export format family — herdboss, csv-importer, evans-importer, csv-exporter, evans-export, pedigree-cards, binder-export, report-dto — plus backup-vault, ics-calendar, ocr-parser, p2p-sync, cloud-sync, importExport, admin, prompts, suggestions), every content screen id, the `MODULE_STATUS` record that is the one-word hide switch, `HIDDEN_MODULE_IDS` for the build plugin, `MODULE_OWNERS` and the pure `isRouteVisibleWithHidden` rule. No imports, so Node build config can read it. |
+| `ModuleHider.ts` | The Module Hider the app reads: turns `MODULE_STATUS` into `APP_MODULES`, re-exports the ids, owners and status word, and adds `PEDIGREE_APP_CONFIG` plus `isAppRouteEnabled` (the one visibility check); `isAppRouteEnabled` gates routes, navigation, shortcuts and `?route=` deep links, and the import/export hub and Settings read it per capability so a hidden framework module loses its panels and buttons too, `MODULE_OWNERS` makes the prompts and suggestions screens follow `admin`, and `MODULE_HIDER_BEHAVIOUR` states what hiding does and does not do. |
 | `index.ts` | The `@app` entry surface, re-exporting the config, wiring, print/calendar adapters and the bridge context. |
 | `pedigreeAppWiring.ts` | The composition root itself: builds the storage adapter, the platform bridge and the feature modules, and hands them to the store. |
 | `pedigreeCalendarClient.ts` | Binds the `ics-calendar` feature to pedigree terms — breeding, kindling and weaning dates, species names. |
@@ -25,13 +26,21 @@ read what it needs without importing `src/storage` or `src/hooks/barnStore` inte
 
 ## The Module Hider
 
-`ModuleHider.ts` is the one place a module is taken off the screens. It is named for exactly what
-it does, because it **does not disable anything**:
+`moduleHiderIds.ts` holds the ids and the one status word per module — `active` or `hidden` — and
+`ModuleHider.ts` turns that into the registry the app reads. The leaf has no imports on purpose: the
+build plugin imports it from plain Node, where the app's aliases do not exist.
 
-- **Hides:** the route (so its lazy chunk is never requested), navigation and keyboard shortcuts,
-  dashboard cards and hub blocks, launcher buttons, and reminders that exist only to open it.
-- **Keeps:** the module's code in the build and its chunk in the precache list, its storage and data
-  paths, and the engines other screens already use. Hiding never deletes or migrates a record.
+Hiding is both a surface switch and a build switch:
+
+- **Hides:** at build time `scripts/vite-plugin-omit-hidden-screens.ts` stubs a hidden route's screen
+  module, so the next release build leaves it out of the bundle and the Workbox precache list — it
+  cannot be served, cached or held offline afterwards, and switching the module back on returns it
+  only with the next build (`npm run dev` still serves it: the plugin is build-only). At runtime it
+  removes the route (so its chunk is never requested), navigation and keyboard
+  shortcuts, dashboard cards and hub blocks, launcher buttons, and reminders that exist only to
+  open it.
+- **Keeps:** code another screen already uses (genetics inside breeding, the P2P protocol inside the
+  scheduler), storage and data paths, and every record. Hiding never deletes or migrates.
 
 `MODULE_HIDER_BEHAVIOUR` (in `adminModuleReference.ts`, so the prose ships with the lazy Admin route
 rather than the boot chunk) is the authoritative two-sided list, and the Admin screen renders it, so

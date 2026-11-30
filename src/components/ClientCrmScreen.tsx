@@ -79,7 +79,7 @@ import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLo
 import { downloadTextFile } from '../utils/webFileActions';
 import { PrintPreviewModal } from './PrintPreviewModal';
 
-export interface ClientCrmScreenProps {
+interface ClientCrmScreenProps {
   activeData: ActiveSpeciesData;
   settings: WorkspaceSettings;
   onBackToHub: () => void;

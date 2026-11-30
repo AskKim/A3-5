@@ -25,9 +25,9 @@ import {
 } from '@engine/primitives/genericSync';
 import { SyncConflictEntry, SyncOperation } from './syncOutbox';
 
-export const PEDIGREE_P2P_DELTA_KIND = 'pedigree-p2p-delta-v1' as const;
-export const PEDIGREE_P2P_ACK_KIND = 'pedigree-p2p-ack-v1' as const;
-export const PEDIGREE_P2P_SIGNAL_PREFIX = 'CP-LAN1:' as const;
+const PEDIGREE_P2P_DELTA_KIND = 'pedigree-p2p-delta-v1' as const;
+const PEDIGREE_P2P_ACK_KIND = 'pedigree-p2p-ack-v1' as const;
+const PEDIGREE_P2P_SIGNAL_PREFIX = 'CP-LAN1:' as const;
 
 export type P2pWireMessage =
   | {
@@ -46,7 +46,7 @@ export type P2pWireMessage =
       ackAtIso: string;
     };
 
-export type P2pSignalEnvelope = GenericP2pSignalEnvelope;
+type P2pSignalEnvelope = GenericP2pSignalEnvelope;
 
 export interface P2pReconciliationSummary {
   peerDeviceId: string;

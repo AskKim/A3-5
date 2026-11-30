@@ -26,7 +26,7 @@ export interface NativeExportBridge {
 }
 
 /** OPFS scratchpad hooks for staging large exports. */
-export interface WebFileOpfsTempHooks {
+interface WebFileOpfsTempHooks {
   isSupported(): boolean;
   markActive(fileName: string): void;
   unmarkActive(fileName: string): void;

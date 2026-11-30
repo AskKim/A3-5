@@ -23,7 +23,7 @@ export interface LastBackupMeta {
   fileName?: string;
 }
 
-export type BackupHealthLevel =
+type BackupHealthLevel =
   | 'up_to_date'
   | 'changes_pending'
   | 'overdue'

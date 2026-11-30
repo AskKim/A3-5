@@ -1,24 +1,26 @@
-# Memory Audit | 2026-11-30T14:44:22Z | Buffy (Codebuff)
+# Memory Audit | 2026-11-30T16:36:42Z | Buffy (Codebuff)
 
-Scope: `src/` (382 TS/TSX), `public/`, `src/sw.ts`, `android-wrapper/**/*.kt`. Static only — no dev server, browser or profiler. Grep-first on `useEffect`/`indexedDB`/`createObjectURL`/`addEventListener`/`setInterval`; bodies read only where a counter looked unpaired.
+Scope: `src/` (341 non-test files), `public/`, `src/sw.ts`, `android-wrapper/**/*.kt` (13 files). Static only — no dev server, browser or profiler. Rerun of the 16:01Z scan, taken over the tree after the SQLite rescue fix, so the report states what is left rather than what was already repaired.
 
 [CRIT]
-- `src/storage/opfsStorage.ts:1378-1396` — the corruption-recovery dump runs `getAll()` on every store in one transaction and retains all rows in a single `dumpedStores` object before repairing; on a photo-heavy database that is the largest allocation in the app, taken at the moment a low-RAM phone is already stressed, and an OOM here strands the data it is trying to rescue (stream one store at a time into the repair writer, or cursor in 200-row batches).
+- None. `src/storage/webSqliteAdapter.ts:790-812` now hands the rescue `storeBatches: this.streamSalvageStoreBatches()`, which yields `animals` and `species_profiles` through `queryObjectBatchesFromDb` in 200-row batches; both `SELECT *` calls that materialised the tables are gone, and the snapshot preference is unchanged.
 
 [WARN]
-- `src/storage/localSyncChannels.ts:562` — the sync outbox is read with `getAll()`, so peak memory scales with how long the device was offline (cursor + batch cap per sync pass).
-- `src/storage/localSyncChannels.ts:630` — conflicts are read with `getAll()` and trimmed to `maxEntries` only after the read, so the peak is the full table, not the cap (openCursor `'prev'` and delete past the cap, the pattern `crashLogger.ts:820` already uses).
-- `src/storage/localSyncChannels.ts:666` — the conflict review list is unbounded `getAll()` into a caller-held array (cap it, or page it).
-- `src/components/FeedLedgerScreen.tsx:717`, `src/components/ImportExportHubScreen.tsx:2730` — 2.2 s "copied" toast `setTimeout` with no `clearTimeout` on unmount, so a fast navigation leaves a timer holding the entry id and its closure (keep the id in a ref, clear it in an effect cleanup).
+- `src/storage/webSqliteAdapter.ts:1146` — without a `photoIds` filter, photo hydration still runs `SELECT id, data_url, thumbnail_data_url FROM animal_photos` and keeps every full data URL in one `Map`; peak is the whole photo table, not a page (pass ids, or hydrate in chunks and cap the retained set).
+- `src/domain/backupVault.ts:322-323,671-674,864-867` — serialize-then-hash: `JSON.stringify(snapshot)` then `sha256HexPure` over the string, sometimes with a byte-length pass too, holds two or three full copies of a photo-bearing snapshot (write through `openOpfsFileChunkWriter` and feed `createSha256Stream`, as the rescue dump now does).
+- `src/domain/supportBundle.ts:390` — `zipSync` builds the whole support bundle in memory on the calling thread; `backupArchive`/`portableVault` go through the archive worker, this path does not (confirm the caller is the worker, or stream it).
 
 [INFO]
-- `src/storage/crashLogger.ts:1356-1477` — six window/document listeners never removed, but `installGlobalCrashHandlers` is guarded by `handlersInstalled`: one install per session, intended to outlive React. Correct as-is.
-- `src/storage/storageProtection.ts:880-881` — the two connectivity listeners are deliberately outside the effect cleanup (`browserConnectivityHooksAttached` guard); the effect-owned pair at 884 is removed at 890.
-- `src/domain/breederShowcase.ts:754-758` — listeners sit inside the generated popup HTML template, so they die with that window.
-- `src/storage/pwaUpdateManager.ts:194,330,333` — `controllerchange`/`updatefound`/`statechange` handlers are once-per-install by design; the focus/visibility pair at 307-308 is removed at 310-311.
-- `src/storage/capturedIdeasStore.ts:155` — `getAll()` is bounded: the store is capped at `MAX_CAPTURED_IDEAS_COUNT` (500).
-- `src/storage/pedigreeOcrScanner.ts:201` — tesseract.js (~2 MB wasm) is loaded by dynamic import inside a bounded worker with `try/finally` termination: the right shape for low-RAM devices.
-- `src/hooks/useWorkspaceStore.ts:416` — 5 s heap watchdog clears the photo cache above 80% of `jsHeapSizeLimit`, with `clearInterval` on cleanup; the full-snapshot hydration at 369-2312 is the documented design and stays bounded by lightweight photos + `useVirtualWindow`.
-- `android-wrapper/.../*.kt` — every `postDelayed` in `BackNavigationBridge`, `FileAndExportBridge` and `DeveloperPanelDialog` has a matching `removeCallbacks`/`removeCallbacksAndMessages`; `addJavascriptInterface` is rejected by design (`MainActivity.kt:58`).
+- `src/storage/localSyncChannels.ts:448` — the outbox trim still reads the store to choose its victims, but it is bounded by `MAX_SYNC_OUTBOX_OPERATIONS` (5,000) and only deletes operations a delta file already carried; the read side is bounded by the same ceiling.
+- `src/storage/localSyncChannels.ts:577,650,690` — outbox read, conflict trim and conflict review list are cursor walks now: the outbox builds only the array its caller needs, the trim holds keys and timestamps instead of payloads, and the review list keeps the newest 200 while it is built.
+- `src/storage/opfsStorage.ts:1270` — the shim-only `getAll()` fallback added with IMP-312: never reached when `openCursor` exists, which every supported browser has.
+- `src/storage/crashLogger.ts:806` — cursor walk with delete-as-you-go; the correct bounded shape, unchanged.
+- `src/storage/capturedIdeasStore.ts:155` — bounded by `MAX_CAPTURED_IDEAS_COUNT` (500).
+- `src/components/FeedLedgerScreen.tsx:270` — the 2.2 s "copied" toast keeps its timer in a ref and clears it on unmount and on re-copy; the `ImportExportHubScreen.tsx:2745` timer is a 60 ms `scrollIntoView`, holds only a DOM id lookup that no-ops after unmount.
+- `src/storage/pedigreeOcrScanner.ts`, `feedTagOcr.ts` — tesseract.js dynamically imported inside a terminated worker.
+- `src/hooks/useWorkspaceStore.ts:353-2031` — full-snapshot hydration is the documented design, bounded by lightweight photos, `useVirtualWindow` and the 5 s heap watchdog; the 1,678-line span is a structure finding, filed by the spaghetti audit.
+- `android-wrapper/**/*.kt` — every `postDelayed` has a matching `removeCallbacks` (DeveloperPanelDialog 3/6, BackNavigationBridge 1/1, PrintBridge/FileAndExportBridge 0/1); `addJavascriptInterface` rejected by design.
 
-PASS: no leaked object URLs (20 `createObjectURL` vs 33 `revokeObjectURL` in `src/`; all three production sites revoke in `finally` — `canvasUtils.ts:106→117`, `webFileActions.ts:354→372`, `pedigreeBridge.ts:935→950`), no observer leaks (`useVirtualWindow.ts:224` disconnects at 257), `src/sw.ts` has no retained state, and `public/` totals 544 KiB with nothing unoptimized (largest: the 85 KiB social card; every icon ≤ 14 KiB).
+PASS: no leaked object URLs (6 `createObjectURL` vs 11 `revokeObjectURL`), no observer leaks, `src/sw.ts` has no retained state, `public/` adds nothing new, no new unbounded read was introduced by this round of fixes, and sql.js loading the whole SQLite file at boot is inherent to that library — no extra whole-file copy was found on top of it.
+
+SCOPE: 341 src files + 13 Kotlin scanned | largest src/domain/improvements/registry-part-05.ts 11466 (generated), largest hand-written src/components/SpeciesDashboardScreen.tsx 4836 | shared helpers checked: dumpIndexedDbDatabaseToOpfs, dumpRawRecordsToOpfsRecoveryBackup (both callers), queryObjectBatchesFromDb, saveOpfsVaultBackup, sha256HexPure, writeFileToOpfsDir, openOpfsFileChunkWriter, createSha256Stream | recovery paths checked: IndexedDB rescue, SQLite migration rescue, pre-upgrade snapshot, boot load, import parse, export zip, backup write

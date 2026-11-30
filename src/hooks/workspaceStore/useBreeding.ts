@@ -91,7 +91,7 @@ export interface BreedingDeps {
   setPendingCalendarSync: (payload: { tasks: WorkspaceTask[]; filenameHint: string }) => void;
 }
 
-export interface LogBreedingParams {
+interface LogBreedingParams {
   sire?: Animal;
   quickSireName?: string;
   dam?: Animal;
@@ -104,7 +104,7 @@ export interface LogBreedingParams {
   autoScheduleChores: boolean;
 }
 
-export interface BreedingOutcomePatch {
+interface BreedingOutcomePatch {
   status: BreedingRecord['status'];
   actualBirthDateIso: string;
   liveCount: number;

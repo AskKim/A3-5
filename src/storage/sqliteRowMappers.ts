@@ -95,7 +95,7 @@ const VALID_BREEDING_STATUSES: ReadonlySet<BreedingStatus> = new Set([
   'Missed',
 ]);
 
-export function normalizeSqliteBreedingStatus(raw: unknown): BreedingStatus {
+function normalizeSqliteBreedingStatus(raw: unknown): BreedingStatus {
   const s = typeof raw === 'string' ? raw : String(raw ?? '');
   return VALID_BREEDING_STATUSES.has(s as BreedingStatus)
     ? (s as BreedingStatus)
@@ -114,12 +114,12 @@ const VALID_TASK_CATEGORIES: ReadonlySet<TaskCategory> = new Set([
   'Other',
 ]);
 
-export function normalizeSqliteTaskCategory(raw: unknown): TaskCategory {
+function normalizeSqliteTaskCategory(raw: unknown): TaskCategory {
   const s = typeof raw === 'string' ? raw : String(raw ?? '');
   return VALID_TASK_CATEGORIES.has(s as TaskCategory) ? (s as TaskCategory) : 'Other';
 }
 
-export function normalizeSqliteTaskPriority(raw: unknown): TaskPriority {
+function normalizeSqliteTaskPriority(raw: unknown): TaskPriority {
   if (raw === 'High' || raw === 'Normal' || raw === 'Low') {
     return raw;
   }
@@ -137,7 +137,7 @@ const VALID_CARE_LOG_TYPES: ReadonlySet<CareLogType> = new Set([
   'Journal Note',
 ]);
 
-export function normalizeSqliteCareLogType(raw: unknown): CareLogType {
+function normalizeSqliteCareLogType(raw: unknown): CareLogType {
   const s = typeof raw === 'string' ? raw : String(raw ?? '');
   return VALID_CARE_LOG_TYPES.has(s as CareLogType)
     ? (s as CareLogType)
@@ -150,7 +150,7 @@ export type SafeParseSqliteJsonFn = <T>(
   contextLabel: string
 ) => T;
 
-export interface SqliteRowMapperContext {
+interface SqliteRowMapperContext {
   safeParseJson: SafeParseSqliteJsonFn;
   finiteNum: (raw: unknown, fallback: number) => number;
   finiteNonNeg: (raw: unknown, fallback?: number) => number;

@@ -105,9 +105,15 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
       {
         filePath: 'src/hooks/useWorkspaceStore.ts',
         requiredSubstrings: [
-          'isSyncOperationsRoute',
           'ensureMaxRevIndexInitialized',
         ],
+      },
+      {
+        // The route-scoped outbox hydration moved into the shell-effects slice (IMP-324).
+        filePath: 'src/hooks/workspaceStore/useWorkspaceShellEffects.ts',
+        requiredSubstrings: ['usesSyncOperationsRoute'],
+        rationale:
+          'The outbox is hydrated only on the routes that render it; the guard follows the predicate into the slice so the scope cannot be lost.',
       },
       {
         // The pre-restore inspection moved with its import path into the backup file slice (IMP-293).
@@ -1156,8 +1162,8 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         requiredSubstrings: ['groupWordBoxesIntoLines', 'extractStructuredFieldsFromOcr', 'createOcrParserFeatureModule'],
       },
       {
-        filePath: 'src/app/ModuleHider.ts',
-        requiredSubstrings: ['export const PEDIGREE_APP_CONFIG', 'document-export', 'backup-vault'],
+        filePath: 'src/app/moduleHiderIds.ts',
+        requiredSubstrings: ['evans-export', 'backup-vault'],
         forbiddenSubstrings: ['fflate', 'sql.js'],
       },
       {

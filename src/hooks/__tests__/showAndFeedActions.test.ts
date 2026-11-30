@@ -1,4 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
+// @vitest-environment jsdom
+import { cleanup, renderHook } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type {
   Animal,
   CageLocation,
@@ -11,16 +13,14 @@ import type {
 import type { SyncOperation } from '../../domain/syncOutbox';
 import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import {
-  deleteFeedAllocationAction,
-  deleteFeedBatchAction,
-  deleteShowAction,
-  logFeedAllocationAction,
-  runFeedTagBiosecurityAutoPurgeAction,
-  saveFeedBatchAction,
-  saveShowAction,
+  useShowAndFeedActions,
   type ShowFeedActionsDeps,
-  type ShowFeedAdapterPort,
 } from '../workspaceStore/useShowAndFeedActions';
+
+/** The record surface the hook expects; the port itself is module-private now. */
+type ShowFeedAdapterPort = NonNullable<ShowFeedActionsDeps['adapterRef']['current']>;
+
+afterEach(cleanup);
 import type { EntityCrudPorts } from '../workspaceStore/entityCrudController';
 
 const TS = '2026-03-01T12:00:00.000Z';
@@ -222,9 +222,11 @@ function createHarness(options: HarnessOptions = {}) {
     entityCrudPorts,
     adapterRef: { current: adapter },
   };
+  const view = renderHook(() => useShowAndFeedActions(deps));
 
   return {
     deps,
+    actions: view.result.current,
     snapshotRef,
     savedAnimals,
     savedCages,
@@ -254,7 +256,7 @@ describe('saveShowAction', () => {
       },
     });
 
-    const saved = await saveShowAction(h.deps, {
+    const saved = await h.actions.saveShow({
       species: 'Rabbit',
       name: '  Spring Show  ',
       location: 'Fairgrounds',
@@ -308,7 +310,7 @@ describe('saveShowAction', () => {
       },
     });
 
-    const saved = await saveShowAction(h.deps, {
+    const saved = await h.actions.saveShow({
       id: 'show-1',
       species: 'Rabbit',
       name: 'Spring Show',
@@ -338,7 +340,7 @@ describe('saveShowAction', () => {
   it('reports a refused show save', async () => {
     const h = createHarness({ fail: ['saveShow'] });
 
-    const saved = await saveShowAction(h.deps, {
+    const saved = await h.actions.saveShow({
       species: 'Rabbit',
       name: 'Spring Show',
       location: 'Fairgrounds',
@@ -370,7 +372,7 @@ describe('deleteShowAction', () => {
       },
     });
 
-    await deleteShowAction(h.deps, 'show-1');
+    await h.actions.deleteShow('show-1');
 
     expect(h.deletedShows).toEqual(['show-1']);
     expect(h.savedAnimals).toHaveLength(1);
@@ -389,7 +391,7 @@ describe('saveFeedBatchAction', () => {
   it('trims, defaults and clamps a new feed lot', async () => {
     const h = createHarness();
 
-    const saved = await saveFeedBatchAction(h.deps, {
+    const saved = await h.actions.saveFeedBatch({
       species: 'Rabbit',
       brand: '  Purina ',
       productName: ' Complete ',
@@ -432,7 +434,7 @@ describe('saveFeedBatchAction', () => {
       snapshot: { feedBatches: [makeFeedBatch('batch-1', { brand: 'Old', _rev: 4 })] },
     });
 
-    const saved = await saveFeedBatchAction(h.deps, {
+    const saved = await h.actions.saveFeedBatch({
       id: 'batch-1',
       species: 'Rabbit',
       brand: 'New',
@@ -464,7 +466,7 @@ describe('saveFeedBatchAction', () => {
   it('reports a refused feed-lot save', async () => {
     const h = createHarness({ fail: ['saveFeedBatch'] });
 
-    const saved = await saveFeedBatchAction(h.deps, {
+    const saved = await h.actions.saveFeedBatch({
       species: 'Rabbit',
       brand: 'Purina',
       productName: 'Complete',
@@ -502,7 +504,7 @@ describe('deleteFeedBatchAction', () => {
       },
     });
 
-    await deleteFeedBatchAction(h.deps, 'batch-1');
+    await h.actions.deleteFeedBatch('batch-1');
 
     expect(h.deletedBatches).toEqual(['batch-1']);
     expect(h.deletedAllocations).toEqual(['alloc-1']);
@@ -520,7 +522,7 @@ describe('logFeedAllocationAction', () => {
   it('refuses an allocation whose feed lot no longer exists', async () => {
     const h = createHarness();
 
-    const saved = await logFeedAllocationAction(h.deps, {
+    const saved = await h.actions.logFeedAllocation({
       species: 'Rabbit',
       feedBatchId: 'missing-batch',
       targetType: 'general',
@@ -553,9 +555,7 @@ describe('logFeedAllocationAction', () => {
       },
     });
 
-    const saved = await logFeedAllocationAction(
-      h.deps,
-      {
+    const saved = await h.actions.logFeedAllocation({
         species: 'Rabbit',
         feedBatchId: 'batch-1',
         targetType: 'cage',
@@ -602,9 +602,7 @@ describe('logFeedAllocationAction', () => {
       },
     });
 
-    const saved = await logFeedAllocationAction(
-      h.deps,
-      {
+    const saved = await h.actions.logFeedAllocation({
         id: 'alloc-1',
         species: 'Rabbit',
         feedBatchId: 'batch-1',
@@ -633,7 +631,7 @@ describe('deleteFeedAllocationAction', () => {
   it('ignores an allocation that is no longer in the snapshot', async () => {
     const h = createHarness();
 
-    await deleteFeedAllocationAction(h.deps, 'missing-allocation');
+    await h.actions.deleteFeedAllocation('missing-allocation');
 
     expect(h.deletedAllocations).toHaveLength(0);
     expect(h.recordOutboxOps).not.toHaveBeenCalled();
@@ -648,7 +646,7 @@ describe('deleteFeedAllocationAction', () => {
       },
     });
 
-    await deleteFeedAllocationAction(h.deps, 'alloc-1');
+    await h.actions.deleteFeedAllocation('alloc-1');
 
     expect(h.deletedAllocations).toEqual(['alloc-1']);
     expect(h.savedBatches[0]).toMatchObject({ id: 'batch-1', remainingQuantity: 20, _rev: 4 });
@@ -663,7 +661,7 @@ describe('deleteFeedAllocationAction', () => {
       },
     });
 
-    await deleteFeedAllocationAction(h.deps, 'alloc-1');
+    await h.actions.deleteFeedAllocation('alloc-1');
 
     expect(h.deletedAllocations).toEqual(['alloc-1']);
     expect(h.savedBatches).toHaveLength(0);
@@ -676,7 +674,7 @@ describe('runFeedTagBiosecurityAutoPurgeAction', () => {
     const h = createHarness();
     h.deps.snapshotRef.current = null;
 
-    await expect(runFeedTagBiosecurityAutoPurgeAction(h.deps)).resolves.toEqual({
+    await expect(h.actions.runFeedTagBiosecurityAutoPurge()).resolves.toEqual({
       purgedCount: 0,
       reclaimedBytes: 0,
     });
@@ -687,14 +685,14 @@ describe('runFeedTagBiosecurityAutoPurgeAction', () => {
     const h = createHarness({ snapshot: { feedBatches: [makeFeedBatch('batch-1')] } });
 
     await expect(
-      runFeedTagBiosecurityAutoPurgeAction(h.deps, { windowDays: 0 })
+      h.actions.runFeedTagBiosecurityAutoPurge({ windowDays: 0 })
     ).resolves.toEqual({ purgedCount: 0, reclaimedBytes: 0 });
     expect(h.notify).toHaveBeenCalledWith(
       'Biosecurity auto-purge is set to Manual Only (0 days).'
     );
 
     h.notify.mockClear();
-    await runFeedTagBiosecurityAutoPurgeAction(h.deps, { windowDays: 0, silent: true });
+    await h.actions.runFeedTagBiosecurityAutoPurge({ windowDays: 0, silent: true });
     expect(h.notify).not.toHaveBeenCalled();
   });
 
@@ -713,7 +711,7 @@ describe('runFeedTagBiosecurityAutoPurgeAction', () => {
     });
 
     await expect(
-      runFeedTagBiosecurityAutoPurgeAction(h.deps, { windowDays: 30, todayIso: '2026-03-01' })
+      h.actions.runFeedTagBiosecurityAutoPurge({ windowDays: 30, todayIso: '2026-03-01' })
     ).resolves.toEqual({ purgedCount: 0, reclaimedBytes: 0 });
     expect(h.notify).toHaveBeenCalledWith(
       'No indexed feed tag photos older than 30 days needed purging.'
@@ -736,7 +734,7 @@ describe('runFeedTagBiosecurityAutoPurgeAction', () => {
     });
 
     await expect(
-      runFeedTagBiosecurityAutoPurgeAction(h.deps, { windowDays: 30, todayIso: '2026-03-01' })
+      h.actions.runFeedTagBiosecurityAutoPurge({ windowDays: 30, todayIso: '2026-03-01' })
     ).resolves.toEqual({ purgedCount: 0, reclaimedBytes: 0 });
     expect(h.savedBatchLists).toHaveLength(0);
   });
@@ -758,7 +756,7 @@ describe('runFeedTagBiosecurityAutoPurgeAction', () => {
     });
 
     await expect(
-      runFeedTagBiosecurityAutoPurgeAction(h.deps, { windowDays: 30, todayIso: '2026-03-01' })
+      h.actions.runFeedTagBiosecurityAutoPurge({ windowDays: 30, todayIso: '2026-03-01' })
     ).resolves.toEqual({ purgedCount: 1, reclaimedBytes: 2048 });
 
     expect(h.savedBatchLists).toHaveLength(1);
@@ -796,7 +794,7 @@ describe('runFeedTagBiosecurityAutoPurgeAction', () => {
     });
 
     await expect(
-      runFeedTagBiosecurityAutoPurgeAction(h.deps, { windowDays: 30, todayIso: '2026-03-01' })
+      h.actions.runFeedTagBiosecurityAutoPurge({ windowDays: 30, todayIso: '2026-03-01' })
     ).resolves.toEqual({ purgedCount: 0, reclaimedBytes: 0 });
     expect(h.reportPersistenceFailure).toHaveBeenCalledWith(
       'purge expired feed tag photos',

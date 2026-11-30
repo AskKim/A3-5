@@ -104,7 +104,7 @@ export async function deleteRollingBackupAction(
   deps.notify('Removed local IndexedDB rolling snapshot.');
 }
 
-export interface RollingBackupActions {
+interface RollingBackupActions {
   restoreRollingBackupByKey: (key: string) => Promise<void>;
   deleteRollingIdbBackupByKey: (key: string) => Promise<void>;
 }

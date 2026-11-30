@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (257 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (276 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (323)
+## Logged Improvements (349)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -401,7 +401,8 @@ npm run lint && npm run build
 - `src/domain/backupVault.ts` must contain `CURRENT_BACKUP_SCHEMA_VERSION`, `migrateAndValidateBackupEnvelope`, `buildExportCanaryProbe`, `buildArchivedAnimalsBundle` — *Pure TypeScript OPFS vault envelopes, schema migration, canary verification, and pedigree-stub-safe archive bundling must remain intact.*
 - `src/storage/opfsStorage.ts` must contain `sweepOrphanedOpfsTmpOnBoot`, `saveOpfsVaultBackup`, `saveOpfsHerdArchive`, `detectReturningUserWipedStorage`, `dumpIndexedDbDatabaseToOpfs` — *OPFS `/tmp`, `/backups`, `/archives` persistence, boot sweeps, QuotaExceededError retries, wiped detection, and IDB rescue dumps must stay wired.*
 - `src/storage/webSqliteAdapter.ts` must contain `allowSeedFresh`, `detectReturningUserWipedStorage`, `markPriorUseSentinelFromSnapshot`, `pre_upgrade` — *SQLite adapter must pause sample seeding on wiped returning storage, create pre-upgrade snapshots, and update prior-use sentinels.*
-- `src/hooks/useWorkspaceStore.ts` must contain `wipedRecoveryContext`, `opfsVaultBackups`, `archivedHerdBundles`, `offloadAnimalsToOpfsArchive`, `runOpfsExportCanary` — *Barn store must orchestrate unified OPFS/IDB vault actions, archive offload/restore, idle canary checks, and wiped-storage recovery.*
+- `src/hooks/useWorkspaceStore.ts` must contain `wipedRecoveryContext`, `opfsVaultBackups`, `archivedHerdBundles`, `offloadAnimalsToOpfsArchive` — *Barn store must orchestrate unified OPFS/IDB vault actions, archive offload/restore, idle canary checks, and wiped-storage recovery.*
+- `src/hooks/workspaceStore/useIdleMaintenance.ts` must contain `runOpfsExportCanary`, `shouldRunExportCanary`, `saveOpfsVaultBackup` — *The idle backup and canary moved out of the store; the vault-orchestration guard follows the tokens to the module that now runs them.*
 - `src/components/UnifiedBackupVaultPanel.tsx` must contain `UnifiedBackupVaultPanel`, `onRestoreOpfsBackup`, `onRestoreRollingBackup` — *Settings UI must unify OPFS vault backups and IndexedDB rolling snapshots in one clean recovery panel.*
 - `src/components/ArchivedHerdsModal.tsx` must contain `ArchivedHerdsModal`, `autoOffloadRetiredToOpfs`, `onRestoreArchive` — *Archived Herds modal must support searching, downloading, deleting, and restoring offloaded Sold/Deceased bundles.*
 - `src/components/WipedStorageRecoveryModal.tsx` must contain `WipedStorageRecoveryModal`, `onRestoreLatestOpfs`, `onStartFresh` — *Blocking wiped-storage recovery dialog must offer latest OPFS restore, local file upload, and explicit two-step Start Fresh.*
@@ -450,7 +451,8 @@ npm run lint && npm run build
 - `src/storage/crashLogger.ts` must contain `EMERGENCY_SESSION_TRACE_KEY`, `emitAsyncErrorToast`, `handleUnhandledRejectionReason`, `notifyBackgroundTransition` — *Uncaught rejections and QuotaExceeded writes must fall back to bounded sessionStorage emergency traces and emit deduplicated non-blocking error toasts.*
 - `src/storage/localSyncChannels.ts` must contain `withSyncIdb`, `sync_checkpoints`, `BackgroundPausedError`, `resumePersistedDirectorySyncIfGranted` — *Folder Sync must close IDB handles deterministically on abort, checkpoint progress on hide, and support foreground resume.*
 - `src/utils/useAsyncSubmitLock.ts` must contain `createAsyncLockController`, `createAsyncKeyedLockController`, `useAsyncSubmitLock`, `useAsyncKeyedLock` — *Synchronous ref-based double-submit locks must gate same-frame double taps and always unlock in finally.*
-- `src/hooks/useWorkspaceStore.ts` must contain `enqueueStoreMutation`, `registerFreezeLifecycleListener`, `emitAsyncErrorToast` — *Store mutations must run sequentially without interleaving outbox/SQLite writes and surface storage errors without dropping typed form inputs.*
+- `src/hooks/useWorkspaceStore.ts` must contain `enqueueStoreMutation`, `emitAsyncErrorToast` — *Store mutations must run sequentially without interleaving outbox/SQLite writes and surface storage errors without dropping typed form inputs.*
+- `src/hooks/workspaceStore/useSnapshotReload.ts` must contain `registerFreezeLifecycleListener`, `subscribeCrossTabDbCommits` — *The freeze listener moved with the snapshot reload; the pause guard follows it so a later store trim cannot delete the background-pause path.*
 - `src/components/AsyncErrorToastHost.tsx` must contain `subscribeAsyncErrorToasts`, `subscribePausedBackgroundJobs`, `Tap to Resume` — *Global non-blocking toast stack must render auto-dismissing minor notices, sticky error alerts, and severity-only Tap to Resume controls.*
 - `src/components/AnimalEditorModal.tsx` must contain `useAsyncSubmitLock` — *Animal editor modal Save/Delete actions must prevent rapid double-tap duplicate animals.*
 - `src/components/BreedingScreen.tsx` must contain `breedingSubmitLock`, `outcomeSubmitLock` — *Breeding Log and Outcome forms must block rapid double-submits and hold entered fields on storage error.*
@@ -1188,7 +1190,8 @@ npm run lint && npm run build
 - `src/utils/webFileActions.ts` must contain `shouldBypassOpfsForIosGesture` — *Small (<512 KB) iOS standalone PWA shares must bypass OPFS /tmp staging to preserve tap gesture activation.*
 - `src/utils/useAccessibleDialog.ts` must contain `getOpenDialogCount`, `subscribeOpenDialogCount` — *Dialog count subscription replaces document.body MutationObserver in App.tsx.*
 - `src/App.tsx` must contain `subscribeOpenDialogCount`, `__PEDIGREE_MARK_BOOT_STABLE__`, `routeKey="calendar-sync-confirm"` — *Root shell must mark boot stable after store hydration, track dialogs via subscription, and guard CalendarSyncConfirmModal.*
-- `src/hooks/useWorkspaceStore.ts` must contain `isSyncOperationsRoute`, `ensureMaxRevIndexInitialized` — *Store must defer non-critical startup probes, scope syncOperations state to sync routes, and dynamic-import cold modules.*
+- `src/hooks/useWorkspaceStore.ts` must contain `ensureMaxRevIndexInitialized` — *Store must defer non-critical startup probes, scope syncOperations state to sync routes, and dynamic-import cold modules.*
+- `src/hooks/workspaceStore/useWorkspaceShellEffects.ts` must contain `usesSyncOperationsRoute` — *The outbox is hydrated only on the routes that render it; the guard follows the predicate into the slice so the scope cannot be lost.*
 - `src/hooks/workspaceStore/useBackupFileTransfers.ts` must contain `import('../../domain/archiveInspector')` — *The pre-restore inspection must stay a dynamic import on the path that calls it, so a settings screen never pays for the archive inspector.*
 - `src/components/AnimalPhotoGallery.tsx` must contain `hydratedUrlsRef`, `inFlightPhotoIdsRef` — *Photo gallery lazy hydration must guard duplicate requests via refs instead of self-retriggering effect deps.*
 
@@ -1514,7 +1517,7 @@ npm run lint && npm run build
 - `src/features/document-export/htmlPrintPackage.ts` must contain `buildPrintableHtmlDocument`, `dispatchPrintPackage`, `createDocumentExportFeatureModule` — *Printable HTML packager must dispatch through IPlatformBridge without domain coupling.*
 - `src/features/ics-calendar/icsBuilder.ts` must contain `buildGenericIcsCalendar`, `createIcsCalendarFeatureModule` — *RFC 5545 calendar builder must accept generic events without livestock domain coupling.*
 - `src/features/ocr-parser/ocrTextPipeline.ts` must contain `groupWordBoxesIntoLines`, `extractStructuredFieldsFromOcr`, `createOcrParserFeatureModule` — *OCR line/field extraction pipeline must remain schema-driven and domain-agnostic.*
-- `src/app/ModuleHider.ts` must contain `export const PEDIGREE_APP_CONFIG`, `document-export`, `backup-vault` — *PEDIGREE_APP_CONFIG must stay lightweight so useBarnStore startup does not pull ZIP or SQLite WASM engines.*
+- `src/app/moduleHiderIds.ts` must contain `evans-export`, `backup-vault` — *PEDIGREE_APP_CONFIG must stay lightweight so useBarnStore startup does not pull ZIP or SQLite WASM engines.*
   - Forbidden regression: `fflate`, `sql.js`
 - `src/app/pedigreeAppWiring.ts` must contain `exportAnimalCsvFromStorage`, `exportPedigreePortableVault`, `printPedigreeDocument`, `buildPedigreeTasksIcsFeed`, `extractPedigreeOcrSummary` — *@app/pedigreeAppWiring.ts is the sole composition layer connecting domain configs to @features/* and @engine/*.*
 - `android-wrapper/app/build.gradle.kts` must contain `minSdk = 26`, `pedigree.wrapper.appName`, `pedigree.wrapper.debugPrefsName`, `pedigree.wrapper.diagnosticsClipLabel`, `pedigree.wrapper.defaultExportFilename` — *Android wrapper must preserve minSdk = 26 and Gradle property parameterization.*
@@ -3503,7 +3506,7 @@ Changed:    `AGENTS.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVE
 Status:     active
 
 **Automated Invariants Checked:**
-- `AGENTS.md` must contain `## 7. Chat Title Status Line (Required)`, `STATUS: <topic> (<plan-or-handoff>)`, `≤ 45 characters` — *Without the heading, the length cap and the topic-then-plan shape, the line degrades back to long, stale, unlabelled prose that cannot be pasted into a chat title.*
+- `AGENTS.md` must contain `## 7. Chat Title Status Line (Required)`, `STATUS: <state of the work now>`, `One line, ≤ 45 characters in total` — *Without the heading, the length cap and the topic-then-plan shape, the line degrades back to long, stale, unlabelled prose that cannot be pasted into a chat title.*
 
 **Restoration Playbook if Overwritten:**
 1. The line belongs after `ALIGNED` and the `GEMINI.md` pending status, not before them: those two are asserted by the master prompt and by existing tests, while this line is a presentation convention.
@@ -4696,6 +4699,20 @@ Status:     active
 1. Do not widen the allowlist to silence a hit: a real database name, tag, host or fixture belongs on the canonical `pedigree` token, and prose that genuinely needs the phrase takes the `naming-gate: allow` marker, which shows up in review.
 2. The gate reads tracked files only, so an untracked draft is invisible to it; add the file to git to have CI check it.
 
+## 2026-11-29 — Cover the Diagnostics Repairs and Species Cleanup Writes
+Why:        The repair, reconnect and cache-purge buttons are what a breeder presses when the database looks wrong, and the sample-herd and wipe buttons are what they press when the data is wrong.…
+Changed:    `src/hooks/__tests__/diagnosticsAndCleanupWrites.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `vitest.config.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/__tests__/diagnosticsAndCleanupWrites.test.tsx` must contain `Database health repair complete (2 fix(es) applied safely with zero data loss).`, `Purged 0 browser cache(s) & 0 service worker(s) and reset DB connection (1 animals intact).`, `Could not restore factory defaults: disk full` — *The repair receipt is the only confirmation that fixes were applied without data loss, the purge receipt is the only statement of what survived a cache wipe, and the failed-reset…*
+- `vitest.config.ts` must contain `'src/hooks/**': { statements: `, `'src/engine/**': { statements: ` — *Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet. Deleting the block is what this catches.*
+
+**Restoration Playbook if Overwritten:**
+1. The memory adapter's `seed`/`read`/`writes` helpers are declared on its interface but never implemented by the proxy it returns; seed through `replaceSnapshot` and read the rendered snapshot after `act`, or the test dies on `is not a function`.
+2. Damage the health fixture after boot: the deferred startup auto-repair already fixes repairable issues, so the test seeds a damaged snapshot into the adapter and pulls it in with `resetDatabaseConnection` before calling the repair.
+3. The pre-recovery ZIP builder needs OPFS and a Worker, so it is mocked; the download is mocked too, and the failed-build test asserts the purge still ran without a retained backup.
+
 ## 2026-11-29 — Finish the Pre-Rename Cleanup and Strip It From Every Artifact
 Why:        The owner confirmed there is no pre-existing database, print or export anywhere, so nothing needs backward compatibility. That removed the last justification for the compatibility readers left in the tree and for the retired spelling still…
 Changed:    `src/domain/namingPolicy.ts`, `src/domain/__tests__/namingPolicy.test.ts`, `scripts/verify-naming.ts`, `src/storage/localSyncChannels.ts`, `src/engine/storage/resilientStorageAdapter.ts`, `docs/decisions/0003-retire-pre-rename-storage-names.md`, `CHANGELOG.md`
@@ -4712,20 +4729,6 @@ Status:     active
 1. Do not reintroduce a compatibility reader without a shipped release that actually wrote the old value; the premise is recorded in `docs/decisions/0003-retire-pre-rename-storage-names.md`.
 2. An exemption for a line of prose is the `naming-gate: allow` marker, never a new rule branch: the marker shows up in review and in `git grep`.
 
-## 2026-11-29 — Cover the Diagnostics Repairs and Species Cleanup Writes
-Why:        The repair, reconnect and cache-purge buttons are what a breeder presses when the database looks wrong, and the sample-herd and wipe buttons are what they press when the data is wrong.…
-Changed:    `src/hooks/__tests__/diagnosticsAndCleanupWrites.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `vitest.config.ts`, `IMPROVEMENTS.md`
-Status:     active
-
-**Automated Invariants Checked:**
-- `src/hooks/__tests__/diagnosticsAndCleanupWrites.test.tsx` must contain `Database health repair complete (2 fix(es) applied safely with zero data loss).`, `Purged 0 browser cache(s) & 0 service worker(s) and reset DB connection (1 animals intact).`, `Could not restore factory defaults: disk full` — *The repair receipt is the only confirmation that fixes were applied without data loss, the purge receipt is the only statement of what survived a cache wipe, and the failed-reset…*
-- `vitest.config.ts` must contain `'src/hooks/**': { statements: `, `'src/engine/**': { statements: ` — *Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet. Deleting the block is what this catches.*
-
-**Restoration Playbook if Overwritten:**
-1. The memory adapter's `seed`/`read`/`writes` helpers are declared on its interface but never implemented by the proxy it returns; seed through `replaceSnapshot` and read the rendered snapshot after `act`, or the test dies on `is not a function`.
-2. Damage the health fixture after boot: the deferred startup auto-repair already fixes repairable issues, so the test seeds a damaged snapshot into the adapter and pulls it in with `resetDatabaseConnection` before calling the repair.
-3. The pre-recovery ZIP builder needs OPFS and a Worker, so it is mocked; the download is mocked too, and the failed-build test asserts the purge still ran without a retained backup.
-
 ## 2026-11-29 — Chunk Budgets Get Measured Headroom for the Registry
 Why:        `verify:chunks` passed only because every budget sat exactly on its measured value: largest chunk 676 KiB against a 676 cap, precache 7,171 KiB against 7,171, boot 31 chunks / 1,189 KiB against the same.…
 Changed:    `scripts/chunk-budget.json`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `docs/code-spaghetti-audit.md`
@@ -4738,18 +4741,6 @@ Status:     active
 1. Only `largestChunkKiB` and `precacheKiB` were widened; `chunkCount`, `staticEdges` and the boot allowlist are unchanged. Re-measure with `npm run build && npm run verify:chunks -- --write-budget` only after reading the diff, and never let a boot chunk appear without an explicit decision.
 2. Ledger prose grows the data budget (`dataChunkKiB`), never `largestChunkKiB` or `precacheKiB` — those two now measure code only (IMP-273).
 3. If the registry data chunk grows past its allowance, prefer keeping ledger prose lean over widening; the 95% warning in `verify-chunk-graph.ts` is the reminder that a budget has drifted from what the build actually needs.
-
-## 2026-11-29 — Emit Each Registry Part as Its Own Lazy Data Chunk
-Why:        The data-chunk split stopped ledger prose from moving the code budgets, but the whole ledger still arrived in one chunk when diagnostics opened. The parts should load as their own chunks so no single file carries every entry and the data…
-Changed:    `vite.config.ts`, `scripts/chunk-budget.json`
-Status:     active
-
-**Automated Invariants Checked:**
-- `vite.config.ts` must contain `'improvement-registry-part-01'`, `'improvement-registry-part-05'` — *Without the per-part rules the parts collapse back into one chunk, which puts the whole ledger on a single file again.*
-
-**Restoration Playbook if Overwritten:**
-1. A sixth part needs a matching chunk rule with the same priority and the `improvement-registry-part-06` name, so the data-chunk prefix and precache ignore still cover it.
-2. Never move the facade or `ledgerContract` into a part chunk: that was the split that failed chunk init before.
 
 ## 2026-11-29 — Clip Long Prose in the Two Generated Ledgers
 Why:        `IMPROVEMENTS.md` reached 605 KiB of rendered prose for 238 entries and `PROMPT_CHANGES.md` 24 KiB for 21, most of it multi-sentence motivation and rationale repeated on every entry, which makes the log unreadable on the device it is read…
@@ -4947,19 +4938,17 @@ Status:     active
 2. The registry is cached on first use, not precached (IMP-243); never put it back into the precache to make these numbers move, and never count it as code again.
 3. Code caps stay at exact measured values; only the data allowance carries headroom, and it is the one to widen when prose genuinely grows.
 
-## 2026-11-30 — The Crash Log Stays Capped While the App Is Open
-Why:        The 500-entry and 3/7/14-day crash-log caps looked enforced, but only at boot and on a settings change, so an app left open for days kept appending to IndexedDB with nothing pruning it. A "bounded" log was bounded by the next restart.
-Changed:    `src/storage/crashLogger.ts`, `src/storage/__tests__/crashLoggerWritePruning.test.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+## 2026-11-29 — Emit Each Registry Part as Its Own Lazy Data Chunk
+Why:        The data-chunk split stopped ledger prose from moving the code budgets, but the whole ledger still arrived in one chunk when diagnostics opened. The parts should load as their own chunks so no single file carries every entry and the data…
+Changed:    `vite.config.ts`, `scripts/chunk-budget.json`
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/storage/crashLogger.ts` must contain `RETENTION_PRUNE_EVERY_N_WRITES`, `scheduleRetentionPrune()`, `retentionPruneInFlight` — *Without the write counter the prune runs only at boot and on a config change, so a long session grows past the cap again.*
-- `src/storage/__tests__/crashLoggerWritePruning.test.ts` must contain `prunes the IndexedDB store back to the 500-entry cap`, `drops entries older than the retention window without waiting for a restart` — *Both limits need a test that keeps logging inside one session — a boot-time prune passes a weaker test.*
+- `vite.config.ts` must contain `'improvement-registry-part-01'`, `'improvement-registry-part-05'` — *Without the per-part rules the parts collapse back into one chunk, which puts the whole ledger on a single file again.*
 
 **Restoration Playbook if Overwritten:**
-1. Every verbose-store write calls `scheduleRetentionPrune()`, which prunes once the counter reaches `RETENTION_PRUNE_EVERY_N_WRITES` (25) and no prune is already in flight.
-2. Keep the boot prune in `installGlobalCrashHandlers` and the config-change prune in `updateDiagnosticConfig`; the write counter supplements them, it does not replace them.
-3. The ring buffer already trims itself on every write; this counter is about the IndexedDB store, which is where a long session accumulates entries.
+1. A sixth part needs a matching chunk rule with the same priority and the `improvement-registry-part-06` name, so the data-chunk prefix and precache ignore still cover it.
+2. Never move the facade or `ledgerContract` into a part chunk: that was the split that failed chunk init before.
 
 ## 2026-11-30 — The Suggestions Backlog Protection Is Now a Checked Invariant
 Why:        The backlog was marked never-delete with a line-1 flag and a prose note, but nothing failed if a sync or cleanup pass dropped them; `verify:plans` only ever saw an empty backlog. The protection was a comment, not a check.
@@ -4973,6 +4962,20 @@ Status:     active
 1. Put `<!-- DO_NOT_REMOVE_WITHOUT_CONFIRMATION: true -->` back on line 1 of `docs/plans/suggestions-backlog.md`.
 2. Restore the **Protection Flag** note: this file is permanent project documentation, never a finished `handoff-*` / `plan-*` file to delete, and an empty list is its correct resting state.
 3. Removing completed items from the list below is still the only edit that empties it; never delete, move, rename or clear the file itself.
+
+## 2026-11-30 — The Crash Log Stays Capped While the App Is Open
+Why:        The 500-entry and 3/7/14-day crash-log caps looked enforced, but only at boot and on a settings change, so an app left open for days kept appending to IndexedDB with nothing pruning it. A "bounded" log was bounded by the next restart.
+Changed:    `src/storage/crashLogger.ts`, `src/storage/__tests__/crashLoggerWritePruning.test.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/crashLogger.ts` must contain `RETENTION_PRUNE_EVERY_N_WRITES`, `scheduleRetentionPrune()`, `retentionPruneInFlight` — *Without the write counter the prune runs only at boot and on a config change, so a long session grows past the cap again.*
+- `src/storage/__tests__/crashLoggerWritePruning.test.ts` must contain `prunes the IndexedDB store back to the 500-entry cap`, `drops entries older than the retention window without waiting for a restart` — *Both limits need a test that keeps logging inside one session — a boot-time prune passes a weaker test.*
+
+**Restoration Playbook if Overwritten:**
+1. Every verbose-store write calls `scheduleRetentionPrune()`, which prunes once the counter reaches `RETENTION_PRUNE_EVERY_N_WRITES` (25) and no prune is already in flight.
+2. Keep the boot prune in `installGlobalCrashHandlers` and the config-change prune in `updateDiagnosticConfig`; the write counter supplements them, it does not replace them.
+3. The ring buffer already trims itself on every write; this counter is about the IndexedDB store, which is where a long session accumulates entries.
 
 ## 2026-11-30 — Species Backups and Migration Leave the Store Function
 Why:        Downloading one species as a dated ZIP and moving animals to another species were the last two species-wide actions still inline in the 5,900-line store hook, so the only way to test either without a mounted React store was an end-to-end…
@@ -5238,7 +5241,7 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `src/app/adminModuleReference.ts` must contain `ADMIN_MODULE_REFERENCE`, `buildAdminModuleChart`, `Is this even a thing?` — *The Admin chart must keep deriving from the registry (`ADMIN_MODULE_REFERENCE` + `buildAdminModuleChart`) and keep the third hide outcome spelled as the release question it…*
-- `src/app/ModuleHider.ts` must contain `export type AppModuleId`, `'admin',` — *`AppModuleId` is what makes the chart impossible to leave incomplete, and `admin` must stay in the framework list so the page appears in its own hide list instead of being an…*
+- `src/app/moduleHiderIds.ts` must contain `export type AppModuleId`, `'admin',` — *`AppModuleId` is what makes the chart impossible to leave incomplete, and `admin` must stay in the framework list so the page appears in its own hide list instead of being an…*
 - `src/App.tsx` must contain `ROUTES.admin`, `AdminScreen` — *The admin route and its lazy screen are mounted from the shell; losing either leaves a Settings launcher that opens All Species.*
 
 **Restoration Playbook if Overwritten:**
@@ -5256,7 +5259,7 @@ Status:     active
 - `src/app/ModuleHider.ts` must contain `MODULE_HIDER_BEHAVIOUR`, `Hiding is a **surface** switch` — *The name and the contract are the point: hiding removes surfaces and never module code, and `MODULE_HIDER_BEHAVIOUR` is the copy the page and the README both render.*
 - `src/components/ModuleReferenceScreen.tsx` must contain `MODULE_HIDER_BEHAVIOUR`, `Hiding removes`, `Hiding leaves alone` — *The page must render the behaviour lists rather than restating them, or it will drift from the Module Hider it is describing.*
 - `src/app/README.md` must contain `## The Module Hider`, `**Hides:**`, `**Keeps:**` — *A folder README is where the next reader looks for the difference between hiding and disabling; both halves must stay named.*
-- `src/app/adminModuleReference.ts` must contain `MODULE_HIDER_BEHAVIOUR`, `chunk still ships` — *The contract is prose, so it lives with the other chart copy on the lazy Admin route; moving it back into `ModuleHider.ts` adds it to the boot chunk, which is what the split…*
+- `src/app/adminModuleReference.ts` must contain `MODULE_HIDER_BEHAVIOUR`, `neither served nor precached` — *The contract is prose, so it lives with the other chart copy on the lazy Admin route; moving it back into `ModuleHider.ts` adds it to the boot chunk, which is what the split…*
 
 **Restoration Playbook if Overwritten:**
 1. Keep the two-sided contract in `MODULE_HIDER_BEHAVIOUR`: if a later change starts dropping a hidden module's chunk from the build, the `keeps` list changes in that commit or the README becomes a lie.
@@ -5269,7 +5272,7 @@ Changed:    `src/app/ModuleHider.ts`, `src/app/adminModuleReference.ts`, `src/ap
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/app/ModuleHider.ts` must contain `MODULE_OWNERS`, `prompts: 'admin',`, `suggestions: 'admin',` — *The ownership map is the single switch: a reader must be able to see which cluster follows `admin` without reading the shell.*
+- `src/app/moduleHiderIds.ts` must contain `MODULE_OWNERS`, `prompts: 'admin',`, `suggestions: 'admin',` — *The ownership map is the single switch: a reader must be able to see which cluster follows `admin` without reading the shell.*
 - `src/app/adminModuleReference.ts` must contain `Follows Admin`, `Suggestion Backlog it owns` — *The chart is what a release review reads, so the owned rows must say they follow Admin instead of implying their own status is the whole answer.*
 - `src/components/AdminScreen.tsx` must contain `all three screens and their shortcuts together` — *The page states that the toolkit is one cluster; without that sentence a reader would expect hiding `prompts` alone to be the way to take it down.*
 
@@ -5431,7 +5434,7 @@ Changed:    `src/app/ModuleHider.ts`, `src/app/adminModuleReference.ts`, `src/ap
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/app/ModuleHider.ts` must contain `'herdboss'`, `'evans-importer'`, `'evans-export'` — *A coarse module re-added here would collapse the per-format switches again.*
+- `src/app/moduleHiderIds.ts` must contain `'herdboss'`, `'evans-importer'`, `'evans-export'` — *A coarse module re-added here would collapse the per-format switches again.*
 - `src/app/adminModuleReference.ts` must contain `id: 'herdboss'`, `id: 'report-dto'` — *The Admin chart is a Record over AppModuleId, so every format module must stay described with its real hide effect.*
 - `src/components/ImportExportHubScreen.tsx` must contain `const EXPORTER_MODULE_IDS`, `const IMPORTER_MODULE_FLAGS` — *Every format card and every importer entry must resolve its owning module through these lists.*
 - `src/domain/importers/registry.ts` must contain `EvansPedigreeImporter`, `UniversalPedigreeImporter` — *Two importers share one parser but stay separately registered, which is what lets each be hidden on its own.*
@@ -5465,7 +5468,7 @@ Changed:    `src/components/ModuleReferenceScreen.tsx`, `src/components/AdminScr
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/app/ModuleHider.ts` must contain `modules: 'admin'`, `'modules',` — *A page added to the owner cluster must follow the same switch, so it is registered and owned like the two screens beside it instead of being a fourth thing to hide by hand.*
+- `src/app/moduleHiderIds.ts` must contain `modules: 'admin'`, `'modules',` — *A page added to the owner cluster must follow the same switch, so it is registered and owned like the two screens beside it instead of being a fourth thing to hide by hand.*
 - `vite.config.ts` must contain `dataHealthCheck|animalConflicts` — *The cycle the ratchet named is fixed by grouping its members, not by an allowlist row, so the two files travel in one chunk and the edges between them disappear.*
 - `src/components/ModuleReferenceScreen.tsx` must contain `buildAdminModuleChart`, `aria-controls`, `scrollIntoView` — *The jump bar targets the two group sections by id and scrolls in place; filtering would shrink the summary line and make the halves impossible to compare.*
 - `src/components/AdminScreen.tsx` must contain `onOpenModules`, `Module reference` — *Admin is read as a tool list, so the chart belongs one door away, where it can be long without hiding the tools.*
@@ -5475,190 +5478,6 @@ Status:     active
 1. Admin stays a list of doors: a new operator surface is a card that opens an existing screen, never a table rendered in place.
 2. A page owned by the admin cluster is registered in `FRAMEWORK_MODULE_IDS` and listed in `MODULE_OWNERS` as `admin`, so one word still hides the whole toolkit.
 3. The module chart reads `buildAdminModuleChart()` only; the copy for a module lives in `@app/adminModuleReference`, where the compiler requires an entry per registered id.
-
-## 2026-11-30 — Shows, Feed Lots and the Biosecurity Purge Are Tested Where They Cascade
-Why:        A show result edits the animal that earned the legs, a feed allocation consumes the lot it was charged to and can top up the cage, and the biosecurity purge deletes tag photos while keeping the lot numbers.…
-Changed:    `src/hooks/__tests__/showAndFeedActions.test.ts`, `vitest.config.ts`, `scripts/chunk-budget.json`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
-Status:     active
-
-**Automated Invariants Checked:**
-- `src/hooks/__tests__/showAndFeedActions.test.ts` must contain `Selected feed batch no longer exists.`, `Biosecurity auto-purge is set to Manual Only (0 days).`, `Feed allocation removed and batch stock restored.` — *These are the refusals and receipts a breeder sees around feed stock; losing them would leave the abort, the manual-only window and the restore path untested.*
-- `vitest.config.ts` must contain `'src/hooks/**': { statements:`, `'src/storage/**': { statements:`, `'src/components/**': { statements:` — *Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet. Deleting the block is what this catches.*
-- `src/hooks/workspaceStore/useShowAndFeedActions.ts` must contain `export async function saveShowAction`, `purgeExpiredFeedTagPhotosPure` — *The suite drives these two entry points; a rename that leaves the tests pointing at nothing must fail the ledger gate rather than pass silently.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-315 owns the current ceiling, so the next ratchet edits one place rather than history.*
-
-**Restoration Playbook if Overwritten:**
-1. Outbox operations persist snake_case keys (`entity_type`, `entity_uuid`, `field_name`); assert on those, not on the camelCase names `createOutboxOperation` accepts.
-2. The biosecurity purge needs a photo payload, an indexed lot number and a capture date past the window; a fixture missing any of those exercises a skip branch instead of the purge.
-3. An allocation edit never re-deducts stock, and the cage top-up is gated on `syncLinkedCageFeed` plus a cage target; assert the batch and cage writes separately so a half-applied cascade is visible.
-4. Keep raising a floor only in the commit that adds the test which earned it, and leave an area's floor alone when nothing in that area moved.
-
-## 2026-11-30 — The Flat Collections Are Tested Where They Normalise and Tombstone
-Why:        Every breeder record outside the animal/litter core — money, clients, reservations, wool, mileage, journal, judges and CRM reminders — is saved through the same `saveEntityRecord` path with its own normaliser.…
-Changed:    `src/hooks/__tests__/collectionActions.test.tsx`, `vitest.config.ts`, `src/domain/improvements/registry-part-05.ts`, `scripts/chunk-budget.json`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
-Status:     active
-
-**Automated Invariants Checked:**
-- `src/hooks/__tests__/collectionActions.test.tsx` must contain `Saved waitlist entry #1 for Ada Lovelace.`, `Saved reservation SA-0004 (Ada Lovelace).`, `Added Master Task: Call about deposit` — *These receipts prove the normalisers, the agreement numbering and the CRM task name are still asserted, not just the row shape.*
-- `vitest.config.ts` must contain `'src/hooks/**': { statements:`, `'src/storage/**': { statements:`, `'src/components/**': { statements:` — *Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet.*
-- `src/hooks/workspaceStore/useCollectionActions.ts` must contain `export function useCollectionActions`, `createCrmReminderTask` — *The suite drives these entry points; a rename that leaves the tests pointing at nothing must fail the ledger gate rather than pass silently.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-316 owns the current ceiling, so the next ratchet edits one place rather than history.*
-
-**Restoration Playbook if Overwritten:**
-1. Assert the persisted row, not the draft: builders trim, default and clamp, so a fixture that already looks clean proves nothing. Keep the blank and invalid inputs in the test.
-2. Outbox operations persist snake_case keys (`entity_type`, `entity_uuid`, `field_name`) even though `createOutboxOperation` accepts camelCase.
-3. A reservation save only cascades to its waitlist entry for an Active/Matched row and a status other than Cancelled/Inquiry Hold; test both sides or the skip branch stays dark.
-4. Keep raising a floor only in the commit that adds the test which earned it, and leave an area floor alone when nothing in that area moved.
-
-## 2026-11-30 — Sync Orchestration Is Tested Where It Moves a Barn Between Devices
-Why:        LAN reconciliation, cloud app-folder sync, the verified pre-upgrade backup and the archive/restore actions are the paths a breeder trusts with the only copy of a herd.…
-Changed:    `src/hooks/__tests__/syncOrchestration.test.tsx`, `vitest.config.ts`, `src/domain/improvements/registry-part-05.ts`, `scripts/chunk-budget.json`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
-Status:     active
-
-**Automated Invariants Checked:**
-- `src/hooks/__tests__/syncOrchestration.test.tsx` must contain `LAN P2P merged 1 op(s) cleanly.`, `Verified Pre-Upgrade Safety Backup saved (1 animals`, `Deleted archive bundle from OPFS /archives.` — *These receipts prove the peer merge, the verified backup and the archive cleanup are still asserted instead of only their returned values.*
-- `vitest.config.ts` must contain `'src/hooks/**': { statements:`, `'src/storage/**': { statements:`, `'src/components/**': { statements:` — *Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet.*
-- `src/hooks/workspaceStore/useSyncActions.ts` must contain `export function useSyncActions`, `reconcileP2pOutboxOps` — *The suite drives these entry points; a rename that leaves the tests pointing at nothing must fail the ledger gate rather than pass silently.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-317 owns the current ceiling, so the next ratchet edits one place rather than history.*
-
-**Restoration Playbook if Overwritten:**
-1. Keep `mergeDeltaOperations` real in these tests: the applied counts and conflict rows are the guarantee, and stubbing the merge would only test the stub.
-2. The background cloud tick must never toast or report an error; if a test needs to observe the failure, observe the returned result, not the UI setters.
-3. `buildDeltaFilePayload` is snake_case (`device_id`) and filters to the exporting device, so a peer-authored op in the fixture proves the filter rather than padding the count.
-4. Keep raising a floor only in the commit that adds the test which earned it, and leave an area floor alone when nothing in that area moved.
-
-## 2026-11-30 — Every SQLite Collection Is Saved and Read Back, Not Just Mapped
-Why:        The browser SQLite file is the only copy of a breeder’s herd, and the adapter writes every table through its own SQL and row mapper. A column that stops being written, a batch writer that mislabels a row or a delete that leaves the row…
-Changed:    `src/storage/__tests__/webSqliteAdapterCollections.test.ts`, `vitest.config.ts`, `src/domain/improvements/registry-part-05.ts`, `scripts/chunk-budget.json`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
-Status:     active
-
-**Automated Invariants Checked:**
-- `src/storage/__tests__/webSqliteAdapterCollections.test.ts` must contain `round-trips animals, photos and both delete paths`, `inspectRawSqliteBytes`, `importRawSqliteBytes` — *The photo/delete round trip and the raw-byte export-inspect-import path are the two places a regression would silently lose herd data.*
-- `vitest.config.ts` must contain `'src/hooks/**': { statements:`, `'src/storage/**': { statements:`, `'src/components/**': { statements:` — *Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet.*
-- `src/storage/webSqliteAdapter.ts` must contain `export class WebSqliteAdapter`, `async importRawSqliteBytes` — *These are the class and the raw-import entry point the suite drives; a rename must fail the ledger gate rather than leave the tests pointing at nothing.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-318 owns the current ceiling, so the next ratchet edits one place rather than history.*
-
-**Restoration Playbook if Overwritten:**
-1. Keep the sql.js database real: the stubbed IndexedDB layer only holds the bytes, so the SQL, row mappers and snapshot readers are what the assertions exercise.
-2. Read the settings row before saving and reuse its id; a fresh id appends a second `workspace_settings` row and `LIMIT 1` keeps returning the original.
-3. Assert the row after a load, not the value passed to the writer — the mappers normalise dates, photo payloads and defaults on the way back out.
-4. Keep raising a floor only in the commit that adds the test which earned it, and leave an area floor alone when nothing in that area moved.
-
-## 2026-11-30 — A SQLite Backup Can Never Be Empty, and a Scanned Link Lands Right
-Why:        Two silent failures sit in the store. An export can serialise before the last writes land and hand back a database with no animals, which a breeder then trusts as their backup.…
-Changed:    `src/hooks/__tests__/sqliteRestoreAndBootRouting.test.tsx`, `src/hooks/__tests__/support/memoryStorageAdapter.ts`, `vitest.config.ts`, `src/domain/improvements/registry-part-05.ts`, `scripts/chunk-budget.json`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
-Status:     active
-
-**Automated Invariants Checked:**
-- `src/hooks/__tests__/sqliteRestoreAndBootRouting.test.tsx` must contain `swaps in the imported herd, clears backup markers`, `reloads from the adapter when another tab commits`, `opens the scanned animal profile from a QR deep link` — *These are the three silent failures: an untrusted backup, a restore that did not take, and a scan that landed on the wrong screen.*
-- `src/hooks/workspaceStore/useBackupFileTransfers.ts` must contain `const exportSqliteBytes = useCallback`, `const importSqliteBytes = useCallback` — *The suite drives these exact seams; a rename must fail the ledger gate instead of leaving the tests pointing at nothing.*
-- `src/hooks/useWorkspaceStore.ts` must contain `subscribeCrossTabDbCommits` — *The store still subscribes to cross-tab commits and the suite drives that subscription, so a rename must fail the ledger gate.*
-- `vitest.config.ts` must contain `'src/hooks/**': { statements:`, `'src/storage/**': { statements:` — *Shape tokens, not numbers: IMP-317 owns the current floors, so an older pin would break the next ratchet.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-319 owns the current ceiling, so the next ratchet edits one place rather than history.*
-
-**Restoration Playbook if Overwritten:**
-1. Keep the store mounting for real: only the raw byte boundary is stubbed, so the safety backup, settings clean-up and selection pruning run as shipped.
-2. Assert the message a breeder sees, not an internal flag — a silently swallowed restore failure is exactly the bug this slice exists to catch.
-3. Set the deep link with history.replaceState before mounting; the store reads location.search once during boot and then cleans the query away.
-4. Keep raising a floor only in the commit that adds the test which earned it, and leave an area floor alone when nothing in that area moved.
-
-## 2026-11-30 — Private Browsing Keeps Working Instead of Failing Every Save
-Why:        With IndexedDB blocked — Private Browsing, Lockdown Mode, a refused permission — the app must still open the herd and accept a record for this session.…
-Changed:    `src/storage/__tests__/webSqliteAdapterEphemeral.test.ts`, `vitest.config.ts`, `src/domain/improvements/registry-part-05.ts`, `scripts/chunk-budget.json`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
-Status:     active
-
-**Automated Invariants Checked:**
-- `src/storage/__tests__/webSqliteAdapterEphemeral.test.ts` must contain `boots the sample herd in memory and says the session is ephemeral`, `still exports a real SQLite file from memory`, `imports raw SQLite bytes into a second ephemeral tab` — *Mode detection, a usable export and a working restore are the three promises Private Browsing makes to a breeder.*
-- `src/storage/webSqliteAdapter.ts` must contain `isEphemeralMode()`, `ephemeralMode = true` — *The suite exists to pin the ephemeral branch; if the flag or its setter disappears the tests would silently exercise the disk path instead.*
-- `vitest.config.ts` must contain `'src/storage/**': { statements:`, `'src/hooks/**': { statements:` — *Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-320 owns the current ceiling, so the next ratchet edits one place rather than history.*
-
-**Restoration Playbook if Overwritten:**
-1. Stub `indexedDB` to undefined rather than deleting it: the adapter probes the global and jsdom keeps its own window reference.
-2. Assert the mode flag and the epoch together; the in-memory seed counts as the first write, so an epoch of 0 would mean the seed never happened.
-3. Keep the export assertion on the real `SQLit` header — a JSON fallback dressed up as a database is exactly the bug this guards.
-4. Keep raising a floor only in the commit that adds the test which earned it, and leave an area floor alone when nothing in that area moved.
-
-## 2026-11-30 — The Chat Title Names The Topic, Then The Plan
-Why:        The owner keeps the chat title in step from a phone, and a free-form `STATUS:` line made that a rewrite every turn: the topic of the work was buried inside a step description, and the plan file the chat was working through sat on the line…
-Changed:    `AGENTS.md`, `src/domain/improvements/registry-part-05.ts`, `scripts/chunk-budget.json`, `IMPROVEMENTS.md`
-Status:     active
-
-**Automated Invariants Checked:**
-- `AGENTS.md` must contain `STATUS: Coverage ratchet (handoff - coverage - ratchet)`, `Topic part ≤ 45 characters` — *The worked example and the topic budget are the rule; without them the title drifts back to free-form step prose or grows until the plan name is what the phone truncates.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-321 owns the current ceiling, so the next ratchet edits one place rather than history.*
-
-**Restoration Playbook if Overwritten:**
-1. Keep the plan name a fixed suffix: the topic carries the budget, so trimming `handoff - coverage - ratchet` to fit breaks the paste-ready title the owner relies on.
-2. Write the file name with its dashes spaced, not a prose description — `handoff - coverage - ratchet`, never `the coverage work`.
-
-## 2026-11-30 — A Wiped or Corrupted Herd Comes Back Instead of Vanishing
-Why:        The browser SQLite file is the only copy of a breeder’s herd, and the ways it can go wrong all look the same on screen: a missing blob, a corrupted header, another tab’s newer write, or the browser having wiped the site’s storage.…
-Changed:    `src/storage/__tests__/webSqliteAdapterRecovery.test.ts`, `vitest.config.ts`, `src/domain/improvements/registry-part-05.ts`, `scripts/chunk-budget.json`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
-Status:     active
-
-**Automated Invariants Checked:**
-- `src/storage/__tests__/webSqliteAdapterRecovery.test.ts` must contain `rebuilds a real SQLite file from the JSON mirror`, `pauses auto-seed on a corrupt file with no mirror`, `rebuildCleanDatabase drops the herd, reseeds` — *These are the three silent failures: a herd that never came back, a seed that overwrote the last copy, and a reset that left an unreadable file.*
-- `vitest.config.ts` must contain `'src/storage/**': { statements:` — *Shape token, not a number: this is the newest entry that raises a floor, so an older pin would break the next ratchet.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-322 owns the current ceiling, so the next ratchet edits one place rather than history.*
-
-**Restoration Playbook if Overwritten:**
-1. Seed the mirror or the corrupt bytes directly in the fake IndexedDB map: the adapter’s own mirror write is fire-and-forget and rate-limited, so a test that races it is flaky for the wrong reason.
-2. Assert the reason on `getWipedRecoveryContext()` and the exact bytes left on disk, not just the returned snapshot — a shell returned without the context hides the pause from the recovery UI.
-3. For an “empty” store, clear the species profiles too: the recovery branch is guarded on animals and species being empty together, so the default fixture never reaches it.
-4. Keep raising a floor only in the commit that adds the test which earned it, and leave an area floor alone when nothing in that area moved.
-
-## 2026-11-30 — The Silent Startup Repairs Reach The Disk
-Why:        After the first screen paints the store keeps working on the herd: it repairs a parent link that points at an animal that is gone, trims old resolved sync conflicts, asks the browser for a permanent storage lock and reloads the herd when…
-Changed:    `src/hooks/__tests__/deferredMaintenanceEffects.test.tsx`, `src/hooks/__tests__/sqliteRestoreAndBootRouting.test.tsx`, `vitest.config.ts`, `src/domain/improvements/registry-part-05.ts`, `scripts/chunk-budget.json`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
-Status:     active
-
-**Automated Invariants Checked:**
-- `src/hooks/__tests__/deferredMaintenanceEffects.test.tsx` must contain `repairs a parent link that points at a missing animal and persists the repair`, `prunes resolved sync conflicts past the window and keeps an open one`, `swaps in another tab’s herd and falls back to a species that still exists` — *These are the three silent failures: a repair that never reached the disk, a review log that never shrank, and a screen that stayed stale after another tab saved.*
-- `vitest.config.ts` must contain `'src/hooks/**': { statements:` — *Shape token, not a number: this is the newest entry that raises a floor, so an older pin would break the next ratchet.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *This is the newest measurement; the next slice that moves the registry prose updates these numbers here and turns them back into shape tokens.*
-
-**Restoration Playbook if Overwritten:**
-1. Seed the conflict rows into `fake-indexeddb` through `saveSyncConflictInIdb` before mounting: the deferred pass only runs after the first paint, so rows written after boot are never read by it.
-2. Assert the adapter’s stored snapshot for a repair, not the rendered one — the store repairs `snapshotRef` and the UI copy would still look right if the write had been skipped.
-3. Fire the captured cross-tab handlers inside `act` and wait for the snapshot swap: the reload is queued, so the handler returning is not the reload finishing.
-4. Keep raising a floor only in the commit that adds the test which earned it, and leave an area floor alone when nothing in that area moved.
-
-## 2026-11-30 — The Herd Survives a SQLite That Will Not Start
-Why:        Sometimes the SQLite engine itself will not start: a blocked WASM fetch, a truncated download, a machine too short of memory to compile the module.…
-Changed:    `src/storage/__tests__/webSqliteAdapterJsonFallback.test.ts`, `src/storage/__tests__/webSqliteAdapterCollections.test.ts`, `src/storage/webSqliteAdapter.ts`, `vitest.config.ts`, `src/domain/improvements/registry-part-05.ts`, `scripts/chunk-budget.json`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
-Status:     active
-
-**Automated Invariants Checked:**
-- `src/storage/__tests__/webSqliteAdapterJsonFallback.test.ts` must contain `sql.js refused to initialise in this session`, `Ephemeral In-Memory Store (Private/Restricted Mode)`, `keeps the original photo bytes when a later save only carries the thumbnail` — *The engine mock is what reaches the fallback at all, the engine name is what the About screen shows, and the photo merge is the one write that can silently destroy bytes the user…*
-- `src/storage/__tests__/webSqliteAdapterCollections.test.ts` must contain `pedigree graph queries`, `terminates on a parent cycle and clamps an oversized depth to eight generations`, `refuses to grow past the record cap` — *A pedigree walk that loops on corrupt parent links or grows without a cap freezes the tab; these three cases are the guards, so renaming them must fail the ledger gate.*
-- `src/storage/webSqliteAdapter.ts` must contain `else if (this.fallbackSnapshot) {`, `const MAX_RECORDS = 512;` — *Dropping the fallback branch turns every save in a session without SQLite into a no-op, and dropping the cap lets a wide pedigree request read the table forever.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *This entry pins the measured data-chunk ceiling; older entries carry the shape token, so the next ratchet edits one place rather than history.*
-- `vitest.config.ts` must contain `'src/storage/**': { statements:`, `thresholds: {` — *Shape tokens, not numbers: this entry owns the current floors, so the next ratchet edits one place rather than history.*
-
-**Restoration Playbook if Overwritten:**
-1. Mock the engine, not the browser: hiding IndexedDB still boots in-memory SQLite, so only a refusing sql.js reaches the JSON fallback.
-2. Assert what the user gets back (the photo bytes, the loaded snapshot, the pedigree answer), never an internal fallback field.
-3. Seed at least 513 animals for the record cap and 70 distinct parents for the chunking: the interesting branch only opens past those bounds.
-4. Keep raising a floor only in the commit that adds the test which earned it, and leave an area floor alone when nothing in that area moved.
-
-## 2026-11-30 — The Backup Sync Folder Answers Before It Writes
-Why:        The Backup Sync folder is the one place the app writes outside its own sandbox, and the status around it is easy to get wrong: a folder that was never picked, a permission the browser took back after a restart, and a write that failed all…
-Changed:    `src/storage/__tests__/localSyncChannelsFolderSync.test.ts`, `vitest.config.ts`, `src/domain/improvements/registry-part-05.ts`, `scripts/chunk-budget.json`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
-Status:     active
-
-**Automated Invariants Checked:**
-- `src/storage/__tests__/localSyncChannelsFolderSync.test.ts` must contain `reads only peer deltas and writes its own delta plus the master snapshot`, `stops scanning after the peer-file batch limit`, `skips encrypted peers without a passphrase and decrypts them when it matches` — *These three cases are the whole point of the folder channel: peer-only reads, a bounded scan, and encrypted deltas that stay locked without the passphrase.*
-- `src/storage/__tests__/localSyncChannelsFolderSync.test.ts` must contain `'pedigree-vault-archive:true'`, `Archive sync file handle does not support createWritable().` — *The archive subfolder is where expiring backups are offloaded, and the failed write is the one path that must never look like a successful push.*
-- `src/storage/__tests__/localSyncChannelsFolderSync.test.ts` must contain `resumes a persisted folder sync only while permission is granted`, `reason: 'permission_required', folderName: 'Farm Sync'` — *A resume that ignores a revoked permission would write into a folder the user has taken away; the reason and folder name are what the screen shows.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 949` — *This entry pins the measured data-chunk ceiling; older entries carry the shape token, so the next ratchet edits one place rather than history.*
-- `vitest.config.ts` must contain `'src/storage/**': { statements:`, `thresholds: {` — *Shape tokens, not numbers: this entry owns the current floors, so the next ratchet edits one place rather than history.*
-
-**Restoration Playbook if Overwritten:**
-1. Reach the handle paths through `setBackupSyncHandleForTest`: fake IndexedDB refuses to clone a handle that carries functions, so a stored one silently falls back to no record.
-2. Assert the user-visible outcome (files written, status fields, skip reasons) rather than internal flags, and drop the test override before checking what disconnect left behind.
-3. Build directory handles from plain objects with `kind`, `entries()` and `getFileHandle()`; that is the whole File System Access surface these paths touch.
-4. Keep the archive push and the flat-handle push as separate cases: a handle without `getDirectoryHandle` writes in place, which is a different file path from the archive subfolder.
 
 ## 2026-11-30 — Post-Alpha-3 Agent-Platform Ergonomics Handoff: Per-Entry Registry Files, Gate-Chain Parity, and Run-Sized Slices
 Why:        Put every follow-up into one handoff, size its checkpoints for whichever agent platform runs it, and stop the concurrent-chat merge treadmill at its cause before starting the work.
@@ -5718,3 +5537,589 @@ Status:     active
 1. A new gate belongs in the `verify` chain and in `ci.yml` in the same change — parity fails otherwise. A gate that needs `dist/` goes in `BUILD_ONLY` with its reason and stays out of the chain.
 2. Run `npm run verify:sweep-parity` after editing either list; it names the gate and the direction of the drift.
 3. `npm run verify:build` is the post-build pair (build, then the chunk graph); the Pages subpath build and site-identity stay in CI because they need `--base`.
+
+## 2026-11-30 — One normalizeRecordStamps Helper Replaces Five Copied Stamp Blocks
+Why:        The spaghetti audit found the same six-line `_rev` / `createdAt` / `updatedAt` coercion copied five times across journal, judge notebook and mileage normalisers, so a change to the stamp rule had five places to miss.
+Changed:    `src/domain/models.ts`, `src/domain/journal.ts`, `src/domain/judgeNotebook.ts`, `src/domain/mileageTaxLog.ts`, `src/domain/__tests__/recordStamps.test.ts`, `src/domain/improvements/entries/imp-314.ts`, `src/domain/improvements/entries/index.ts`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/models.ts` must contain `export function normalizeRecordStamps(`, `Number.isFinite(rev) && rev >= 0` — *One stamp rule: without the finite/non-negative guard a corrupt `_rev` reaches storage and sync ordering breaks.*
+- `src/domain/journal.ts` must contain `...normalizeRecordStamps(obj, ts)` — *The call site is the dedupe: a copied block coming back here means the rule has two owners again.*
+
+**Restoration Playbook if Overwritten:**
+1. A new record normaliser spreads `normalizeRecordStamps(obj, ts)`; it does not re-type the three stamp checks.
+2. A record type that needs a different revision rule (for example `_rev > 0`) keeps its own inline block and says why in a comment.
+3. This slice must stay behaviour-neutral: the normaliser suites are the check, not a manual read of the diff.
+
+## 2026-11-30 — Every Format Off Still Leaves the Native Backup Doors
+Why:        The owner ships builds with every import and export format switched off, so the one thing that must never disappear with them is the app’s own JSON, ZIP and SQLite backup and restore.…
+Changed:    `src/app/ModuleHider.ts`, `src/app/adminModuleReference.ts`, `src/app/README.md`, `src/components/__tests__/backupExportSurfaces.render.test.tsx`, `src/domain/__tests__/alpha3ModularWiring.test.ts`, `src/domain/improvements/registry-part-04.ts`, `src/domain/improvements/entries/imp-315.ts`, `src/domain/improvements/entries/index.ts`, `EXTRACTION_INVENTORY.md`, `docs/code-spaghetti-audit.md`, `scripts/chunk-budget.json`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/components/__tests__/backupExportSurfaces.render.test.tsx` must contain `keeps every native JSON, ZIP and SQLite door with all format modules off`, `HIDDEN_MODULES.add('report-dto')`, `Download Raw` — *This case is the only guard that a future format module cannot take the native disaster-recovery doors with it.*
+- `src/app/moduleHiderIds.ts` must contain `export const FRAMEWORK_MODULE_IDS` — *The id was retired as an app module; re-adding it without a surface brings the inert switch back.*
+  - Forbidden regression: `'document-export',`
+- `src/app/adminModuleReference.ts` must contain `id: 'herdboss'` — *The chart is a Record over AppModuleId, so a row cannot outlive its registration.*
+  - Forbidden regression: `id: 'document-export'`
+
+**Restoration Playbook if Overwritten:**
+1. Hide every format module in the test when adding one: the native backup doors must stay, and the assertion names each button rather than counting panels.
+2. A retired module id leaves the registry, the legacy feature list and the Admin chart together, and its old invariants are repointed at a live id instead of deleted.
+3. The @features/document-export engine is the print pack, not an app module; do not delete it to retire the id.
+
+## 2026-11-30 — Generated Registry Index & Regenerated Ledgers: The Append Collision Stops at the Last Shared Line
+Why:        Finish the per-entry write path: two chats still had to add their import and symbol to the one hand-maintained entries/index.ts, and every landing still hand-resolved the generated ledger, MODULES.md and the chunk budget.
+Changed:    `scripts/registry-entries.ts`, `scripts/install-git-hooks.mjs`, `scripts/post-git-merge.sh`, `.gitattributes`, `.githooks/post-merge`, `.githooks/post-rewrite`, `src/domain/improvements/entries/imp-317.ts`, `src/domain/improvements/entries/index.ts`, `src/domain/improvements/entries/README.md`, `src/domain/improvements/README.md`, `src/domain/improvementRegistry.ts`, `package.json`, `.github/workflows/ci.yml`, `AGENTS.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/registry-entries.ts` must contain `NEW_ENTRIES`, `ENTRIES_DIR`, `--fix-ids` — *The generator is what makes the index a build product: without it the import list is the shared append target the per-entry split was meant to remove.*
+- `src/domain/improvements/entries/index.ts` must contain `GENERATED by`, `NEW_ENTRIES` — *A hand-edited index is a shared file again, so the header must keep saying it is generated and the export must keep the name the registry spreads.*
+- `src/domain/improvementRegistry.ts` must contain `...NEW_ENTRIES` — *An entry the assembler never spreads is logged nowhere the ledger can see it; this spread is the join between the per-file modules and the public registry.*
+- `package.json` must contain `"verify:entries": "tsx scripts/registry-entries.ts --check"`, `"prepare": "node scripts/install-git-hooks.mjs"` — *`verify:entries` is the gate that catches a stale index or a duplicate id, and `prepare` is the only place that installs the merge driver in a fresh clone.*
+- `.gitattributes` must contain `merge=ours`, `MODULES.md` — *Without the attribute a render conflict is a hand merge again; with it the hook regenerates the file from the merged registry.*
+- `scripts/install-git-hooks.mjs` must contain `core.hooksPath`, `merge.ours.driver` — *`merge=ours` and the hooks are inert until a clone defines the driver and the hooks path, and a fresh clone has neither.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep a new entry in its own `src/domain/improvements/entries/imp-<NNN>.ts` module and regenerate the index with `npm run regen:entries`; never edit `entries/index.ts` or append to a `registry-part-0N.ts` file by hand.
+2. Keep `.gitattributes` `merge=ours` on `IMPROVEMENTS.md`, `PROMPT_CHANGES.md` and `MODULES.md`, `scripts/install-git-hooks.mjs` on `prepare`, and the `post-merge` / `post-rewrite` hooks calling `scripts/post-git-merge.sh`, so a render conflict is regenerated instead of resolved.
+3. Keep `verify:entries` in `npm run verify` and in `.github/workflows/ci.yml`: a stale index must fail rather than silently drop an entry from the ledger.
+
+## 2026-11-30 — The SQLite Migration Rescue Streams Its Tables Instead of SELECT * Into Memory
+Why:        The memory audit rerun found the same peak-allocation shape one engine over: when `applySchemaMigrations` throws, the SQLite path ran `SELECT * FROM animals` and `SELECT * FROM species_profiles` through `queryObjects`, so both tables were…
+Changed:    `src/storage/sqliteSnapshotReaders.ts`, `src/storage/webSqliteAdapter.ts`, `src/storage/__tests__/sqliteSnapshotReaders.test.ts`, `src/domain/improvements/entries/imp-315.ts`, `src/domain/improvements/entries/index.ts`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/webSqliteAdapter.ts` must contain `storeBatches: this.streamSalvageStoreBatches()`, `queryObjectBatchesFromDb(this.db` — *The rescue must stay streamed: a `SELECT *` back into `stores:` restores the CRIT the rerun reported.*
+- `src/storage/sqliteSnapshotReaders.ts` must contain `export function* queryObjectBatchesFromDb`, `stmt.free();` — *One statement per table, freed in `finally`: a leaked prepared statement pins the page cache for the rest of the session.*
+
+**Restoration Playbook if Overwritten:**
+1. A whole-table read on a recovery path uses `queryObjectBatchesFromDb`; `queryObjectsFromDb` stays for bounded lookups that genuinely need the array.
+2. Every caller of `dumpRawRecordsToOpfsRecoveryBackup` either passes a snapshot or `storeBatches` — the `stores:` argument is for callers that already hold rows, and no rescue path should.
+3. Keep the snapshot preference: a readable snapshot is the richer artifact, and the streamed raw dump is the fallback, not the first choice.
+
+## 2026-11-30 — Settings Says Which Build You Are Running
+Why:        The owner could not tell a freshly opened build from the old copy a service worker or a stale preview was still serving, and asked for a small version entry at the very top of Settings that admits when the site is out of date.
+Changed:    `src/components/AdminBuildStamp.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `vite.config.ts`, `src/components/README.md`, `src/components/__tests__/adminBuildStamp.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `vite.config.ts` must contain `function buildManifestPlugin`, `fileName: 'build.json'` — *The manifest emitter is the only source of the running build id; without it the stamp has nothing true to report.*
+- `src/components/AdminBuildStamp.tsx` must contain `RUNNING_BUILD_ENTRY`, `build.json`, `isAppRouteEnabled('admin')` — *The stamp reads the manifest at runtime and stays admin-gated, so an ordinary screen cannot turn a stale build into a user-visible claim.*
+- `src/components/SettingsAndSyncScreen.tsx` must contain `<AdminBuildStamp />` — *Settings is where support asks a person what build they are on, so the stamp has to be reachable from there.*
+
+**Restoration Playbook if Overwritten:**
+1. The running build is identified by the entry chunk file name, never by a value baked into the bundle: the same build must be able to tell itself apart from another build without a rebuild.
+2. `build.json` stays out of the precache glob. A cached answer would let the oldest copy on a device report itself as current, which is the one failure this entry exists to prevent.
+3. The stamp is an admin surface: gate it on `isAppRouteEnabled('admin')` like every other operator view, and make no claim when the manifest is unreachable.
+
+## 2026-11-30 — Snapshot Reload Earns Its Own Slice
+Why:        Q7 is splitting the 200-key workspace store into one module per behaviour. Snapshot reload was the largest block left inside the hook: two reload paths, a cross-tab subscription, the prior-use sentinel and the freeze/visible trim, all…
+Changed:    `src/hooks/workspaceStore/useSnapshotReload.ts`, `src/hooks/__tests__/snapshotReload.test.ts`, `src/hooks/useWorkspaceStore.ts`, `src/domain/improvements/registry-part-02.ts`, `src/hooks/workspaceStore/README.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/workspaceStore/useSnapshotReload.ts` must contain `export function useSnapshotReload`, `reloadFromAdapterSilently`, `reconcileReloadSelections` — *Both reload paths must stay in this module: the cross-tab and freeze-resume effects call the silent one, and the slice-core port is the full one.*
+- `src/hooks/useWorkspaceStore.ts` must contain `const { reloadFromAdapter, reloadFromAdapterSilently } = useSnapshotReload({`, `reloadFromAdapter,` — *The hook must be built before `sliceCorePorts`; a later call would hand the slices a stale reload and the memo would capture an undefined port.*
+- `src/hooks/__tests__/snapshotReload.test.ts` must contain `drops every selection whose record vanished in the reload` — *The reload is the only place a deleted record can empty the user selection; losing this case lets a deleted animal stay open on another device.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the silent reload reading snapshot, outbox and conflicts in one `Promise.all`, and keep `clearPhotoCache` and both ancestor caches cleared before the new snapshot is published.
+2. Keep the selection re-validation after the snapshot is set, and keep it functional-update based — it must re-read the previous id, not a value captured at render time.
+3. Never move `reloadFromAdapter` out of the slice-core port bundle: every mutating slice calls it to refresh after a write.
+
+## 2026-11-30 — Idle Backup and Export Canary Leave the Store
+Why:        The same Q7 pass needs the last self-contained background effect out of `useWorkspaceStore`: the idle monthly OPFS backup and the export canary scheduler, which reach nothing else in the hook except the snapshot, the in-flight guard, the…
+Changed:    `src/hooks/workspaceStore/useIdleMaintenance.ts`, `src/hooks/__tests__/idleMaintenance.test.ts`, `src/hooks/useWorkspaceStore.ts`, `src/domain/improvements/registry-part-02.ts`, `src/hooks/workspaceStore/README.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/workspaceStore/useIdleMaintenance.ts` must contain `export function useIdleMaintenance`, `assertForegroundOrPause('Monthly OPFS Backup')`, `shouldRunIdleMaintenance` — *The pause checks before the backup and before the canary are what keep this effect from writing while the app is backgrounded on a phone.*
+- `src/hooks/useWorkspaceStore.ts` must contain `useIdleMaintenance({`, `hasSnapshot: hasSnapshotReady` — *The store owns the snapshot gate and the in-flight ref; the effect must be called with them rather than reading module state.*
+- `src/hooks/__tests__/idleMaintenance.test.ts` must contain `never writes a backup while wiped storage is being recovered` — *Writing a monthly backup over a workspace that is being recovered from wiped storage is the one destructive outcome this gate exists to prevent.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the effect visibility-guarded on entry and after each phase: a hidden tab must not start or continue the backup.
+2. Keep `backgroundMaintenanceInFlightRef` as the single-flight guard shared with the store, and clear it in `finally` on every path.
+3. Never let the canary failure throw: a failed read-back sets `exportCanaryWarning` and continues.
+
+## 2026-11-30 — Reserve the Next Improvement Id Against Main Before Writing the Entry
+Why:        Five pushes in one evening were rejected, and every fetch-merge-rebuild round ended with the registry entry force-renumbered because two chats had picked the same next free id.…
+Changed:    `src/domain/improvementRegistry.ts`, `src/domain/__tests__/improvementRegistry.test.ts`, `src/domain/improvements/types.ts`, `scripts/improvement-id.ts`, `scripts/registry-entries.ts`, `src/domain/improvements/claims/README.md`, `src/domain/improvements/claims/IMP-322.json`, `src/domain/improvements/entries/imp-322.ts`, `src/domain/improvements/README.md`, `AGENTS.md`, `package.json`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/improvementRegistry.ts` must contain `export function nextFreeImprovementId(`, `Math.max(highest, Number(match[1]))` — *One arithmetic function keeps allocation and its test honest; a second copy in a script would drift the moment a claim or a ref source is added.*
+- `scripts/improvement-id.ts` must contain `case 'claim':`, `origin/main`, `randomUUID()` — *The claim command is the reservation itself, and it has to read main (or a fetch of it) and mint a token, or it reserves a number someone already took with no way to prove which…*
+- `scripts/registry-entries.ts` must contain `const CLAIMED_ID_FLOOR = 322;`, `...claimedNumbers(),`, `entry.claimToken !== token` — *Claims in the used set stop allocation from reusing a reservation, and the token comparison is the only thing that stops an author from writing an entry on a number another chat…*
+- `src/domain/improvements/README.md` must contain `Reserve the id first`, `claims/IMP-NNN.json`, `claimToken` — *The README is what an author reads before touching the registry; the reservation and the token have to be step one there, not a footnote.*
+
+**Restoration Playbook if Overwritten:**
+1. Reserve before writing: `npm run improvements:id -- claim`, push the claim file to main, then write `entries/imp-<NNN>.ts` with that `claimToken` and run `npm run regen:entries` plus `npm run regen:ledgers`.
+2. If a claim push is rejected, fetch main and rerun the claim; the rejection means another claim or entry landed first, and the tool picks the next free number from the refreshed base.
+3. When `verify:entries` reports a token mismatch, the id is someone else\u2019s reservation: claim a fresh id, rename the module, and keep the prose rather than overwriting the other entry.
+4. A merge queue is not the fix here: it needs an organisation-owned repository, and this repo is pushed directly; reserve-first, an immediate claim push and a token-checked entry are what remove the renumber.
+
+## 2026-11-30 — The Tool Signs Its Own Phase Exit
+Why:        The owner pointed out that freebuff is named in both the Phase A and Phase B brackets and is meant to pass through both in one run, yet every run restarted at the top of Phase A.…
+Changed:    `prompts/preflight/uni/scripts/preflight-log.mjs`, `prompts/preflight/uni/scripts/preflight-state.mjs`, `prompts/preflight/uni/scripts/sweep-status.mjs`, `prompts/preflight/uni/scripts/state-facts.mjs`, `prompts/preflight/uni/pf-launcher-uni.md`, `prompts/preflight/uni/templates/pf-launcher-uni-clean.md`, `src/domain/__tests__/preflightPhasePassthrough.test.ts`, `src/domain/improvements/entries/imp-323.ts`, `src/domain/improvements/entries/index.ts`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `prompts/preflight/uni/scripts/preflight-log.mjs` must contain `PHASE_A_EXIT`, `PHASE_B_EXIT`, `PHASE_REARMED`, `phaseStatus` — *The writer is the fix: without these the exit fields exist only as prose and the gate reads a state no runner wrote.*
+- `prompts/preflight/uni/scripts/sweep-status.mjs` must contain `phaseStatus`, `nextMissingStepId` — *Phase completeness and the next runnable step are answered in one place, so the writer, the reader and the release guard cannot disagree.*
+- `prompts/preflight/uni/scripts/state-facts.mjs` must contain `phaseAScopeHash`, `anchorSummary`, `retiredStepIds` — *Both scripts import these facts; a second copy is how the writer and reader drift apart again.*
+- `src/domain/__tests__/preflightPhasePassthrough.test.ts` must contain `PHASE_A_EXIT`, `PHASE_REARMED`, `sweep_incomplete` — *The pass-through claim is only real if a test drives the actual script and reads the state it wrote.*
+- `prompts/preflight/uni/pf-launcher-uni.md` must contain `Written by the tool` — *The launcher must stop asking a runner to hand-edit the state, or it reintroduces the gap the writer closed.*
+
+**Restoration Playbook if Overwritten:**
+1. A phase exit is written by the tool that logged the last step of that phase, never by a runner editing `docs/handoff-state.json` by hand.
+2. Completeness is answered once: `phaseStatus`/`sweepStatus` in `sweep-status.mjs`, with retired single-use steps excluded because their prompt lines are gone.
+3. The branch and version a run is filed under come from the run itself; a mismatch re-arms both phases rather than attributing new work to the old branch.
+4. A pass-through claim is covered by a test that drives the real script: a freebuff run that finishes Phase A must leave `ai_studio_status` completed and the cursor on the first runnable Phase B step.
+
+## 2026-11-30 — The Sync Stores Read by Cursor, and the Copy Toast Clears Its Timer
+Why:        The memory audit listed three `getAll()` reads in the sync layer: the outbox read, the conflict-log trim that read every payload before deciding what to delete, and the conflict review list handed to an operator screen.…
+Changed:    `src/storage/localSyncChannels.ts`, `src/components/FeedLedgerScreen.tsx`, `src/storage/__tests__/localSyncChannelsCaps.test.ts`
+Rejected:   Capping the outbox read instead of its write-side trim: a short read followed by a rewrite would drop pending operations a delta file never carried.
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/localSyncChannels.ts` must contain `const req = tx.objectStore(STORE_OUTBOX).openCursor();`, `const trimReq = store.openCursor();`, `MAX_SYNC_CONFLICT_REVIEW_ROWS` — *A `getAll()` back into any of the three reads restores the peak the memory audit reported.*
+- `src/components/FeedLedgerScreen.tsx` must contain `copiedPhoneTimerRef`, `clearTimeout(copiedPhoneTimerRef.current)` — *The copy toast must keep its timer in a ref and clear it, or a fast navigation leaves the entry id retained.*
+
+**Restoration Playbook if Overwritten:**
+1. Re-introduce `getAll()` only with a measured ceiling the caller can prove; the cursor shapes here are the bounded versions.
+2. Keep conflict retention at `MAX_SYNC_CONFLICT_ENTRIES` and the review read at the same cap so a legacy store cannot return more rows than the log is allowed to keep.
+
+## 2026-11-30 — Suite Isolation Trial Measured and Kept Off: 59s Faster, 16 Files Share Module State
+Why:        Take the two S3 items to a measured decision rather than a half-built change, and leave the numbers where the next run will look.
+Changed:    `vitest.config.ts`, `docs/plans/handoff-repo-ergonomics.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `vitest.config.ts` must contain `isolate: true`, `S3b trial measured` — *The trial result has to survive next to the setting, or the next agent re-runs the same 126-second experiment and ships 16 red files.*
+
+**Restoration Playbook if Overwritten:**
+1. To retry isolation: flip `isolate: false`, run the full suite, and expect 16 files to fail on shared state; triage them file by file before it can ship — the setting is a 59-second win, not a free one.
+2. To split registry prose: `summary`, `userIntent` and `restorePlaybook` are a third of the chunk, and the ledger renderer reads them synchronously — that render path is the thing to change first.
+
+## 2026-11-30 — Unused Exports Dropped From the Thirteen Modules That Held the Most
+Why:        The audit backlog claimed roughly 155 dead exports. That number was never measured, so the first job was to count them: an export whose name appears in no other module of `src/` or `scripts/`, and which no `export *` barrel re-exports, is…
+Changed:    `src/domain/cloudAppFolderSync.ts`, `src/domain/geneticsEngine.ts`, `src/domain/alerts.ts`, `src/domain/healthReference.ts`, `src/domain/native/pedigreeBridge.ts`, `src/domain/breedingCalendar.ts`, `src/domain/pedigreeAnalytics.ts`, `src/domain/developmentGuardrails.ts`, `src/domain/growthAnalytics.ts`, `src/domain/improvements/entries/imp-323.ts`, `src/domain/improvements/entries/index.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/cloudAppFolderSync.ts` must contain `const DEFAULT_CLOUD_ROLLING_RETENTION_COUNT` — *These constants are read only inside their module; re-exporting them puts a knob back on the API that nothing turns.*
+  - Forbidden regression: `export const DEFAULT_CLOUD_ROLLING_RETENTION_COUNT`, `export const CLOUD_DELTA_FILE_PREFIX`
+- `src/domain/geneticsEngine.ts` must contain `interface LocusDefinition` — *A local type explains the module; an exported one promises other layers may depend on it.*
+  - Forbidden regression: `export interface LocusDefinition`, `export interface InheritanceMode`
+
+**Restoration Playbook if Overwritten:**
+1. Re-run the measurement before trusting any dead-export count: parse exported identifiers, search every other file for the name, and subtract the names reachable through an `export *` barrel.
+2. Drop the `export` keyword and keep the declaration; deleting the code is a separate decision that needs its own evidence that the value is unused, not merely unexported.
+3. A name that becomes needed again is exported again in the change that needs it, not pre-emptively.
+
+## 2026-11-30 — Dead-Export Sweep Finished: Every Unreachable Name Is Module-Private
+Why:        The earlier slice only took the thirteen modules holding eight or more unreachable exports, which left 344 names in 141 modules still advertising themselves as shared API.…
+Changed:    `src/domain/backupVault.ts`, `src/domain/carrierGenetics.ts`, `src/domain/pairingMatrix.ts`, `src/domain/improvements/entries/imp-328.ts`, `src/domain/improvements/entries/README.md`, `IMPROVEMENTS.md`, `MODULES.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/pairingMatrix.ts` must contain `const TOP_BOTTLENECK_LIMIT` — *The limits are read inside the matrix builder only; exporting them invites a second source of truth for the same number.*
+  - Forbidden regression: `export const TOP_BOTTLENECK_LIMIT`
+- `src/domain/carrierGenetics.ts` must contain `const SPECIES_CARRIER_TRAIT_PRESETS` — *A preset table is data this module owns; a public name would let callers mutate the shape of the disclosure feature from outside.*
+  - Forbidden regression: `export const SPECIES_CARRIER_TRAIT_PRESETS`
+
+**Restoration Playbook if Overwritten:**
+1. Re-run the measurement before adding an `export`: a name is public API only when another module names it or a barrel re-exports it.
+2. Keep the declaration when removing the keyword; deleting the value needs separate evidence that nothing reads it.
+3. When a name really is needed outside again, export it in that change and add the consumer in the same commit so the measurement stays honest.
+
+## 2026-11-30 — Device Capability Engine Pinned by Tests
+Why:        The audit backlog named modules no test refers to. This one decides which device tier the app believes it is running on, and therefore how much data it keeps and which images it compresses, so a quiet mistake here shows up as a slow…
+Changed:    `src/engine/__tests__/deviceCapabilityProfile.test.ts`, `src/domain/improvements/entries/imp-329.ts`, `IMPROVEMENTS.md`, `MODULES.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/engine/__tests__/deviceCapabilityProfile.test.ts` must contain `classifyGenericDeviceCapability`, `evaluateGenericWorkloadForTier`, `utilizationPercent).toBe(999)` — *The three-tier table and the workload ceiling are the parts a refactor would quietly change; naming them keeps the test from shrinking to a smoke check.*
+
+**Restoration Playbook if Overwritten:**
+1. A behavioural rule worth keeping belongs in this file as an assertion on the exported function, not in a comment on the implementation.
+2. When a tier boundary moves, change the boundary and the assertion in one commit so the test documents the new rule rather than the old one.
+3. Keep the module pure: these tests call the functions directly, with no DOM or storage doubles.
+
+## 2026-11-30 — Hidden Modules Leave the Build, Not Just the Menu
+Why:        Hiding a module took its screens off the app but still shipped and precached its code; the owner asked for hidden modules to be left out at build time, so a hidden screen costs nothing and cannot be served offline.
+Changed:    `src/app/moduleHiderIds.ts`, `src/app/ModuleHider.ts`, `scripts/hidden-omission-plan.ts`, `scripts/vite-plugin-omit-hidden-screens.ts`, `scripts/verify-hidden-omission.ts`, `vite.config.ts`, `package.json`, `.github/workflows/ci.yml`, `src/app/adminModuleReference.ts`, `src/components/ModuleReferenceScreen.tsx`, `src/app/__tests__/hiddenOmissionPlan.test.ts`, `src/app/README.md`, `scripts/README.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/app/moduleHiderIds.ts` must contain `MODULE_STATUS`, `HIDDEN_MODULE_IDS` — *The leaf is the one place a module is switched off and the one list the build plugin reads; splitting the status word away from it puts hiding back in two places that can disagree.*
+- `scripts/vite-plugin-omit-hidden-screens.ts` must contain `apply: 'build'`, `hidden-omitted.json` — *Build-only keeps `npm run dev` honest about the code it still serves, and the emitted manifest is what lets the gate check a build instead of trusting the plugin.*
+- `scripts/verify-hidden-omission.ts` must contain `hiddenRouteIdsFor`, `precacheKiB` — *Ownership has to be applied on both sides or hiding admin ships its child screens, and a gate that only looks at file names would pass while the weight stayed cached.*
+- `vite.config.ts` must contain `omitHiddenScreensPlugin()`, `moduleHiderIds` — *An unregistered plugin never runs, and without the manual chunk group the leaf became a 31st boot chunk for ids the shell already loads.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep a module switch in `MODULE_STATUS` (`src/app/moduleHiderIds.ts`) and keep that file import-free: `vite.config.ts` and the plugin load it from Node, where `@engine/*` does not resolve.
+2. Keep the omission plugin build-only and keep `verify:hidden-omission` beside `verify:chunks`: a hidden screen that is stubbed but still served, or served but not stubbed, is the failure this pair exists to catch.
+3. Keep `MODULE_HIDER_BEHAVIOUR`, the chart legend, the `hideNote` suffix and both READMEs saying that hiding drops code at the next build, that `npm run dev` still serves it, and that an installed copy cannot re-enable a module the build left out.
+
+## 2026-11-30 — Claim Handoffs Per Chat and Score Quiet Holds Free
+Why:        After the merge-collision work, the owner asked which handoffs were free and got the honest but useless answer that the repo could only see markers: a plan with no `held_by:` might still be someone’s, and a hold left by a chat that walked…
+Changed:    `src/domain/planClaims.ts`, `src/domain/__tests__/planClaims.test.ts`, `scripts/plan-claim.ts`, `scripts/verify-plans.ts`, `docs/plans/claims/README.md`, `docs/plans/claims/handoff-component-decomposition.json`, `docs/plans/claims/handoff-merge-collisions.json`, `docs/plans/claims/handoff-opfs-storage.json`, `docs/plans/claims/handoff-repo-ergonomics.json`, `src/domain/improvements/claims/IMP-332.json`, `src/domain/improvements/entries/imp-332.ts`, `GEMINI.md`, `AGENTS.md`, `package.json`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/planClaims.ts` must contain `export const PLAN_HOLD_QUIET_HOURS = 8;`, `state: 'unclaimed'`, `state: 'orphan-claim'` — *The window and the two contradiction states are the whole rule; loosening any of them silently turns a stale marker back into a live hold.*
+- `scripts/verify-plans.ts` must contain `const claim = claims.get(planName) ?? null;`, `quiet.push({ file, label: hold[1], ageHours: verdict.ageHours });`, `[verify:plans] QUIET` — *Reading the claim beside the marker, and pushing a stale one into `quiet` instead of `held`, is what makes the count mean someone is on it rather than someone wrote a line.*
+- `scripts/plan-claim.ts` must contain `case 'touch':`, `setHeldBy(plan, mine)`, `heartbeatAt: now` — *The marker and the claim are written by one command and refreshed by one command, so the two cannot drift the way a hand-edited pair would.*
+- `GEMINI.md` must contain `plans:claim`, `quiet=<n>` — *An agent that never reads the claim command leaves unclaimed markers behind, which the gate then refuses — the protocol has to name the command, not just the key.*
+
+**Restoration Playbook if Overwritten:**
+1. Start on a handoff with `npm run plans:claim -- claim --plan handoff-<topic> --mine <label>`; it writes `held_by:` and the claim together.
+2. Run `touch --plan <topic>` on later runs. Eight hours without a heartbeat is quiet, which frees the plan for someone else by design.
+3. Finish, abandon or hand off with `release --plan <topic>`; `verify:plans` fails on a finished plan that still has a claim.
+4. Delete a claim by hand only beside a plan file you are deleting; the gate reports a claim naming no plan.
+
+## 2026-11-30 — The Store Split Ends Where the Contract Begins
+Why:        Batch 3 of the Q7 workspace-store split: close the series instead of queueing another round. What remained after the reload, idle and shell-effect extractions is state, wiring and the return literal — slicing further would move the…
+Changed:    `src/hooks/useWorkspaceStore.ts`, `src/hooks/workspaceStore/README.md`, `EXTRACTION_INVENTORY.md`, `src/domain/improvements/claims/IMP-333.json`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/workspaceStore/README.md` must contain `What stays in the store`, `Slicing stops at the contract` — *The boundary is the only thing that keeps this from being sliced again in six months: state, the port bundle, the wiring calls and the return literal stay, because moving any of…*
+- `src/hooks/useWorkspaceStore.ts` must contain `Public surface: the 200-key contract consumed through the store context`, `const sliceCorePorts = useMemo<SliceCorePorts>(` — *These two markers are the bottom of the store: the port bundle every slice is wired with and the return literal the contract freezes.…*
+
+**Restoration Playbook if Overwritten:**
+1. Add behaviour as a sub-hook in `src/hooks/workspaceStore/` and wire it in the store; do not grow the store body, and do not move `sliceCorePorts` into a slice — every slice depends on that bundle and its position in the hook.
+2. Keep the return literal and `storeContract.keys.json` frozen at 200 keys; a new key needs a facade decision and a contract changelog entry, not a patch to the test fixture.
+3. Keep the persistence primitives (`enqueueStoreMutation`, `nextEntityRev`, `recordOutboxOps`, `replaceSyncOperationsWithRetention`, the max-rev index) in the store: they are the ordering guarantee every slice write relies on.
+
+## 2026-11-30 — Close the Workspace Store Split at the Wiring Boundary
+Why:        The Q7 store split had one step left, and it was deliberately not another slice: with the snapshot reload and the shell effects already out, what remained was state, ports, wiring and the return literal.…
+Changed:    `src/hooks/workspaceStore/README.md`, `src/hooks/__tests__/storeSliceBoundary.test.ts`, `src/hooks/useWorkspaceStore.ts`, `docs/plans/handoff-workspace-store-slices.yaml`, `src/domain/improvements/claims/IMP-334.json`, `src/domain/improvements/entries/imp-334.ts`, `scripts/chunk-budget.json`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/__tests__/storeSliceBoundary.test.ts` must contain `const MAX_INLINE_LINES = 80;`, `const BOUNDARY_BLOCKS = new Set(['sliceCorePorts']);`, `expect(blocks.length).toBeGreaterThanOrEqual(20);` — *A ceiling with no named exception would force the port bundle out of the store, and a scan with no floor could pass by measuring nothing.*
+- `src/hooks/workspaceStore/README.md` must contain `The boundary (the split is closed)`, `No new body in the store.` — *The next author reads the map before adding a slice; the closure and the rule have to be on that page, not only in a test failure message.*
+
+**Restoration Playbook if Overwritten:**
+1. Check the closure with `npx vitest run src/hooks/__tests__/storeSliceBoundary.test.ts`; a failure names the block and its line range.
+2. New behaviour goes in a slice under `src/hooks/workspaceStore/` with tests beside it; the store may gain a wiring call and a key, never a body.
+3. When a key genuinely changes, update `storeContract.keys.json` and `docs/contracts/store-contract.md` together and run `npm run verify:contract`.
+4. Re-measure with `npm run build` then `npm run verify:chunks`; only `--write-budget` may move the ceilings, and the raise is stated in the commit that needs it.
+
+## 2026-11-30 — Hold a Parent Handoff and Its Secondary Plans Together
+Why:        Claims fixed the case where nobody had reserved a plan, but not the case where one chat splits a large project into a second handoff: the parent could be released or go quiet while its child was still open, so another chat could pick the…
+Changed:    `src/domain/planClaims.ts`, `src/domain/__tests__/planClaims.test.ts`, `scripts/plan-claim.ts`, `scripts/verify-plans.ts`, `docs/plans/claims/README.md`, `GEMINI.md`, `src/domain/improvements/claims/IMP-335.json`, `src/domain/improvements/entries/imp-335.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/planClaims.ts` must contain `export const PLAN_NAME`, `export function childClaimProblem(`, `one chat holds a parent and its secondary plans` — *The one rule that makes a split safe is that the parent stays held by the same chat; putting it in the same pure module as the quiet window keeps the CLI and the gate from…*
+- `scripts/plan-claim.ts` must contain `--parent`, `refreshed with its child`, `--with-children` — *Claiming, touching and releasing the pair are three different moments where the link can be lost; each one is handled by the command the agent already runs.*
+- `scripts/verify-plans.ts` must contain `childClaimProblem({`, `are in a parent cycle` — *A parent that reads free while its child is open is exactly the collision this closes, so the gate has to check the link on every run instead of trusting the claim command.*
+- `GEMINI.md` must contain `--parent handoff-<parent>`, `--with-children` — *An agent that splits a plan without the parent flag leaves a child whose parent reads free; the protocol has to name the flag where the split is described.*
+
+**Restoration Playbook if Overwritten:**
+1. When a project needs a second file, claim the child with `--parent handoff-parent`; the command claims or re-affirms the parent for the same label and prints both.
+2. Run `touch` on the child, not only on the parent: it refreshes both heartbeats, which is what keeps the pair live through a long child run.
+3. Release the child when it finishes; release a parent only with `--with-children`, which takes the pair down together.
+4. If `verify:plans` reports a child whose parent is quiet, touch the child rather than the parent — one command fixes both.
+
+## 2026-11-30 — OPFS Leaf Pinned by Fake-Handle Tests
+Why:        IMP-298 repointed every OPFS consumer at the engine leaf and left that module with no test at all, so the code that decides whether a large export survives a full disk was the least proven path in storage.…
+Changed:    `src/engine/storage/__tests__/opfsStream.test.ts`, `docs/plans/handoff-opfs-storage.yaml`, `src/domain/improvements/entries/imp-336.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/engine/storage/__tests__/opfsStream.test.ts` must contain `setOpfsRootResolverForTest`, `writeTempOpfsFileStreamed`, `name: 'QuotaExceededError'` — *A leaf test that stopped using the root resolver would have to reach for a real browser, and the quota case is the only proof that a full disk still returns the file.*
+
+**Restoration Playbook if Overwritten:**
+1. Drive the module through `setOpfsRootResolverForTest`; a case that needs a real OPFS handle is a device check and belongs in the platform handoff, not here.
+2. Reset in `afterEach` (resolver null plus `resetOpfsProbesForTests`) — the handle and temp-file registries are module state shared across cases.
+3. Assert the guard rather than the call: close-once, flush counting and the quota retry are the behaviours a regression shows up in.
+
+## 2026-11-30 — The Improvement Ledger Stays Append-Only: Rolling Churn Section Declined
+Why:        With the granularity floor landed, one option from that review was still open: a rolling section that would collapse the older `workflow-polish` and `ci-tooling` entries into a single re-written block, on the theory that meta entries are…
+Changed:    `prompts/master_system_prompt.md`, `src/domain/improvements/README.md`, `scripts/regen-ledgers.ts`, `scripts/verify-improvements.ts`, `src/domain/improvements/granularity.ts`, `IMPROVEMENTS.md`
+Rejected:   A rolling churn section for `workflow-polish` and `ci-tooling` in `IMPROVEMENTS.md` — older entries in those two categories collapsed into one block that is rewritten as new meta work lands. Declined on the repo's own terms: it rewrites the presentation of appended history, which the append-only rule forbids; it cannot be hand-kept, because `regen-ledgers.ts` renders the whole file and `verify:improvements` fails on any drift; and it does not reduce the measured cost — entries per commit and id collisions — which the granularity floor and `claims/` already address. The only compliant form is a deterministic block produced by the renderer, and nothing has asked for one.
+Status:     active
+
+**Automated Invariants Checked:**
+- `prompts/master_system_prompt.md` must contain `never hand-edit them`, `the ledger is append-only` — *Both halves of the ruling live in the canonical prompt: the ledger is a render, and the only place to fix granularity is the entry that has not been written yet.*
+- `src/domain/improvements/README.md` must contain `Append, never renumber`, `existing entries are never rewritten` — *The folder README is what a chat reads before logging; a rolling section is only impossible while that rule is still there to read.*
+- `scripts/regen-ledgers.ts` must contain `evaluateLedgerFreshness` — *Whole-file freshness is the mechanism that makes a hand-kept section fail instead of drifting silently, so the gate has to keep comparing the entire ledger.*
+- `src/domain/improvements/granularity.ts` must contain `auditGranularity`, `GRANULARITY_DEFAULTS` — *The advisory audit is the compliant answer to the same complaint; if it is ever removed, the declined option comes back with no cheaper alternative on the table.*
+- `scripts/verify-improvements.ts` must contain `auditGranularity`, `never fails the gate` — *The audit is printed by the verifier and must stay advisory — advice that can fail a landing is a gate, and a gate on history is the rolling section under another name.*
+
+**Restoration Playbook if Overwritten:**
+1. Do not reintroduce a rolling or per-category summary block by hand: `npm run verify` re-renders the ledger and reports every line that drifts.
+2. If a discoverability aid is ever genuinely needed, implement it in `scripts/regen-ledgers.ts` as a deterministic block so the same freshness check covers it, and say which request asked for it.
+3. Keep the granularity floor in place: entries per outcome plus `claims/` is the fix for growth and id collisions, not a change to how already-appended history is displayed.
+
+## 2026-11-30 — Land on Main Before Asking for the Next Handoff
+Why:        The close-out line kept ending with an offer to start another handoff, which read as if the run were finished while its work still had to be pushed and merged.…
+Changed:    `AGENTS.md`, `GEMINI.md`, `src/domain/improvements/claims/IMP-338.json`, `src/domain/improvements/entries/imp-338.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `AGENTS.md` must contain `Land the work before you ask for more`, `a local commit, an unpushed branch or a green local gate run is`, `Never offer, claim or start another handoff` — *The closing line is the only place the owner sees what the run needs; if it offers more work while commits are unlanded, the run looks finished when it is not.*
+- `GEMINI.md` must contain `Landing comes before the next claim`, `no new plan is claimed until it is landed` — *Claiming is how a new handoff starts, so the landing rule has to sit next to the claim rules rather than only in the turn-end formatting section.*
+
+**Restoration Playbook if Overwritten:**
+1. Finish the checks first, then push the run’s commits to `main` (or merge the branch) through the repo’s own process before writing the closing line.
+2. Fetch `origin/main` and confirm the commit or its merge is in history; if the push was rejected, fetch, merge, re-run the affected gates, and land the merge commit.
+3. Close with the landing step as `Need from you:` when it is not landed; offer the next handoff only once `origin/main` contains the work.
+
+## 2026-11-30 — Alpha 3 Notes Stop Claiming the Unbuilt QR Exchange
+Why:        The Alpha 3 changelog, store notes, in-app release notes, architecture guide and roadmap all said device-to-device QR exchange had shipped. Nothing in `src/` can scan or receive a QR code — only generate one — so a release built on those…
+Changed:    `CHANGELOG.md`, `public/version.json`, `fastlane/metadata/android/en-US/changelogs/2.txt`, `docs/ARCHITECTURE_GUIDE.md`, `README.md`, `ROADMAP.md`, `src/app/adminModuleReference.ts`, `src/engine/primitives/qrCodec.ts`, `src/domain/qrCode.ts`, `src/domain/milestones.ts`, `src/domain/__tests__/milestones.test.ts`, `docs/plans/handoff-platform-device-verification.yaml`, `docs/plans/handoff-structural-debt.yaml`, `docs/plans/handoff-engine-extraction.yaml`, `docs/plans/handoff-v3-pin-readiness.yaml`, `IMPROVEMENTS.md`, `MODULES.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/milestones.ts` must contain `targetRelease: '0.1.0-alpha.4'`, `human-level testing`, `'automated-tested-modules'` — *The retargeted QR item, the human-testing caveat and the tested-module list are the three things a later roadmap tidy-up would drop; naming them keeps the release list honest.*
+- `src/app/adminModuleReference.ts` must contain `'LAN device-to-device sync'`, `never transfers a herd` — *The chart is where a reader decides what hiding `p2p-sync` removes; without the LAN wording and the QR caveat the row reads as the unbuilt QR exchange and the label drifts back.*
+- `src/domain/__tests__/milestones.test.ts` must contain `human-level testing`, `'alpha-4'`, `'alpha-5'` — *The shelved versions are only preserved if a test reads them; without this the V4/V5 records can vanish in a refactor and nobody notices.*
+
+**Restoration Playbook if Overwritten:**
+1. A release note names only what a user can do in that build. If the receive path is missing, the feature is planned, whatever the roadmap says.
+2. When a module moves onto a release list because a suite drives it, say "automated-tested, human testing pending" in the same breath — otherwise the list reads as verified.
+3. Shelve work in the milestone registry instead of deleting it, so the intent survives the triage and V4 has somewhere to pick it up.
+
+## 2026-11-30 — Hidden-Module Releases Pass Their Gates and Report What Still Ships
+Why:        The next release hides six or seven modules, and the measured 7-id build failed `verify:chunks` on a boot chunk leaving the closure while the omission gate stayed silent about a hidden module that has no route.…
+Changed:    `scripts/verify-chunk-graph.ts`, `scripts/hidden-omission-plan.ts`, `scripts/verify-hidden-omission.ts`, `src/app/moduleHiderIds.ts`, `src/app/__tests__/hiddenOmissionPlan.test.ts`, `scripts/README.md`, `ROADMAP.md`, `artifacts/hidden-judge-lands-on-all-species.png`
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/verify-chunk-graph.ts` must contain `HIDDEN_MODULE_IDS.length > 0`, `budgetWarnings.push`, `boot allowlist` — *A hidden-module build legitimately boots fewer chunks, so removals must warn while anything is hidden; an addition must keep failing, and with nothing hidden the allowlist must…*
+- `scripts/verify-hidden-omission.ts` must contain `hiddenContentModulesWithoutRoute` — *A hidden content module with no route omits no screen; without the warning, a manifest listing six of seven hidden ids reads as a bug instead of the documented behaviour.*
+- `scripts/hidden-omission-plan.ts` must contain `CONTENT_IDS.has(id)` — *Only content modules can be screenless surprises — framework plumbing such as `ocr-parser` is expected to have no route, and warning about it would train the reader to ignore the…*
+
+**Restoration Playbook if Overwritten:**
+1. Treat the boot allowlist as a ceiling for removals only while `HIDDEN_MODULE_IDS` is non-empty; the all-active budget stays exact so an unexplained boot change still fails.
+2. Re-record `scripts/chunk-budget.json` with `npm run verify:chunks -- --write-budget` only after the hidden set for a release is settled, and never to silence an addition.
+3. Keep the screenless-content notice in `verify:hidden-omission`: removing shared domain code is a data-layer refactor, not something the omission plugin can do.
+
+## 2026-11-30 — Granularity Advice Compares Working Files, Not Ledger Bookkeeping
+Why:        An audit of the day the granularity floor landed showed the advisory naming pairs that had nothing to do with each other: IMP-276 (suggestions-backlog protection) "shares 50% of its files" with IMP-185 (the chat status line).…
+Changed:    `src/domain/improvements/granularity.ts`, `src/domain/__tests__/granularity.test.ts`, `src/domain/improvements/README.md`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Rejected:   Scoring by containment (`shared / smaller file list`): it held the store-split pair IMP-278 ~ IMP-270 at 0.60, but on 2026-11-30 it also flagged 22 pairs, including old entries with no shared outcome (IMP-283 ~ IMP-074 at 0.67, where IMP-074 is nine days older). Jaccard over working files at 0.5 keeps the clusters this audit cares about with far less noise, so the simpler metric was kept.
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/improvements/granularity.ts` must contain `IGNORED_OVERLAP_PATHS`, `isIgnoredOverlapPath`, `sharedWorkingFiles`, `minSharedFiles`, `overlapThreshold: 0.5` — *All five pieces are the fix: drop bookkeeping, keep working files, require two of them, and keep the half-the-work ratio.…*
+- `src/domain/improvements/README.md` must contain `working-file overlap`, `never fails a gate` — *The folder README is where a chat reads what the advisory measures; it has to say that bookkeeping is excluded and that the advice is still not a gate.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the ignored-path list about bookkeeping only: if a real source path is added there, every series built on that path stops being detected.
+2. Re-measure before moving the threshold: the 0.5 floor was kept because the real clusters sit at 0.50–0.67 of working files while the bookkeeping-only pairs sit at 0, and lowering it to 0.4 was measured too — 13 fold-in notes instead of 8, on unrelated older entries.
+3. Keep `minSharedFiles` at 2 or higher; a single shared file is an import, not a series.
+
+## 2026-11-30 — Boot Relock, Handoff Index, Generated Inventory Counts and Sweep Hygiene: the S4 Tools
+Why:        Remove the four manual steps the plan named, each of which had already produced a wrong number in the repo, and make their rules gates instead of prose.
+Changed:    `scripts/relock-boot.ts`, `scripts/handoff-list.ts`, `scripts/verify-inventory.ts`, `scripts/verify-sweep-hygiene.ts`, `scripts/README.md`, `package.json`, `.github/workflows/ci.yml`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `package.json` must contain `"relock:boot"`, `"handoff:list"`, `"verify:inventory"`, `"verify:sweep-hygiene"`, `npm run verify:inventory`, `npm run verify:sweep-hygiene` — *The two gates must stay in the chain they police, and the two tools are reached by the names the docs give; `verify:sweep-parity` refuses a chain gate CI never runs, so the ci.yml…*
+- `.github/workflows/ci.yml` must contain `npm run verify:inventory`, `npm run verify:sweep-hygiene` — *CI runs both gates, so a stale inventory count or a fixed /tmp path fails a pull request rather than a sweep nobody repeats.*
+- `scripts/verify-inventory.ts` must contain `buildModuleCatalog`, `Non-Test Files`, `--write` — *The counts come from the catalog that already feeds MODULES.md; a re-typed number is the drift this gate exists to catch.*
+- `scripts/relock-boot.ts` must contain `BOOT_ENTRY_LOCK_CHECKSUMS`, `--write` — *Read-only by default and opt-in to write, so a stale hash is reported with its replacement instead of being silently pinned.*
+- `scripts/verify-sweep-hygiene.ts` must contain `mkdtemp`, `engines.node` — *A named /tmp file is what made one sweep report another process result, and the Node range is what CI and the package must agree on.*
+
+**Restoration Playbook if Overwritten:**
+1. Ranked follow-ups this handoff handed off (in order of value per run): (1) LEGACY REGISTRY EMIGRATION — move the ~230 entries out of `registry-part-01..05` into `entries/`, one gate run per part, with a decision per entry about its inline rationales; wait until the per-entry write path has been stable for a release. (2) LAZY REGISTRY PROSE — prose is 338 KiB of 1,020 KiB of registry source (33%), so move `summary`, `userIntent` and `restorePlaybook` behind a lazily resolved per-id module, but change the synchronous ledger render first, because that is the blocker. (3) SUITE ISOLATION — `isolate: false` measured 126s against 185s with 16 of 228 files red on shared module state (fake-indexeddb, module singletons, timers); triage file by file before it ships. (4) PARSED STRUCTURAL GATES — convert the old substring-token guards to parsed assertions with a new `requiredCommands` invariant kind, writing the Pages and release wiring ones around the rule that those files are never edited. (5) INVENTORY NARRATIVE — the counts are generated now, but the classification sections are still hand-written; decide whether the narrative stays hand-maintained before generating more of it.
+2. Not started and deliberately not planned in detail: publishing the extracted package, the starter template, and the sql.js to sqlite-wasm OPFS swap. They live in `handoff-engine-extraction.yaml`; this plan only made pursuing them cheaper.
+3. After a sanctioned boot edit: `npm run relock:boot` to see the new hash, `npm run relock:boot -- --write` to pin it in both places, then `npm run build && npm run verify:chunks`.
+4. After moving or deleting a module: `npx tsx scripts/verify-inventory.ts --write` rewrites the counts, but the gate still fails until the section bullet is added or deleted — the list is what the count is counted from.
+5. When picking up a plan: `npm run handoff:list` for title, next action, last commit and blocker; `npm run plans:claim -- list` for who holds what and how stale the heartbeat is.
+
+## 2026-11-30 — Shows, Feed Lots and the Biosecurity Purge Are Tested Where They Cascade
+Why:        A show result edits the animal that earned the legs, a feed allocation consumes the lot it was charged to and can top up the cage, and the biosecurity purge deletes tag photos while keeping the lot numbers.…
+Changed:    `src/hooks/__tests__/showAndFeedActions.test.ts`, `vitest.config.ts`, `scripts/chunk-budget.json`, `src/domain/improvements/entries/imp-343.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/__tests__/showAndFeedActions.test.ts` must contain `Selected feed batch no longer exists.`, `Biosecurity auto-purge is set to Manual Only (0 days).`, `Feed allocation removed and batch stock restored.` — *These are the refusals and receipts a breeder sees around feed stock; losing them would leave the abort, the manual-only window and the restore path untested.*
+- `vitest.config.ts` must contain `'src/hooks/**': { statements:`, `'src/storage/**': { statements:`, `'src/components/**': { statements:` — *Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet. Deleting the block is what this catches.*
+- `src/hooks/workspaceStore/useShowAndFeedActions.ts` must contain `export async function saveShowAction`, `purgeExpiredFeedTagPhotosPure` — *The suite drives these two entry points; a rename that leaves the tests pointing at nothing must fail the ledger gate rather than pass silently.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-344 owns the current ceiling, so the next ratchet edits one place rather than history.*
+
+**Restoration Playbook if Overwritten:**
+1. Outbox operations persist snake_case keys (`entity_type`, `entity_uuid`, `field_name`); assert on those, not on the camelCase names `createOutboxOperation` accepts.
+2. The biosecurity purge needs a photo payload, an indexed lot number and a capture date past the window; a fixture missing any of those exercises a skip branch instead of the purge.
+3. An allocation edit never re-deducts stock, and the cage top-up is gated on `syncLinkedCageFeed` plus a cage target; assert the batch and cage writes separately so a half-applied cascade is visible.
+4. Keep raising a floor only in the commit that adds the test which earned it, and leave an area's floor alone when nothing in that area moved.
+
+## 2026-11-30 — The Flat Collections Are Tested Where They Normalise and Tombstone
+Why:        Every breeder record outside the animal/litter core — money, clients, reservations, wool, mileage, journal, judges and CRM reminders — is saved through the same `saveEntityRecord` path with its own normaliser.…
+Changed:    `src/hooks/__tests__/collectionActions.test.tsx`, `vitest.config.ts`, `src/domain/improvements/entries/imp-344.ts`, `scripts/chunk-budget.json`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/__tests__/collectionActions.test.tsx` must contain `Saved waitlist entry #1 for Ada Lovelace.`, `Saved reservation SA-0004 (Ada Lovelace).`, `Added Master Task: Call about deposit` — *These receipts prove the normalisers, the agreement numbering and the CRM task name are still asserted, not just the row shape.*
+- `vitest.config.ts` must contain `'src/hooks/**': { statements:`, `'src/storage/**': { statements:`, `'src/components/**': { statements:` — *Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet.*
+- `src/hooks/workspaceStore/useCollectionActions.ts` must contain `export function useCollectionActions`, `createCrmReminderTask` — *The suite drives these entry points; a rename that leaves the tests pointing at nothing must fail the ledger gate rather than pass silently.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-345 owns the current ceiling, so the next ratchet edits one place rather than history.*
+
+**Restoration Playbook if Overwritten:**
+1. Assert the persisted row, not the draft: builders trim, default and clamp, so a fixture that already looks clean proves nothing. Keep the blank and invalid inputs in the test.
+2. Outbox operations persist snake_case keys (`entity_type`, `entity_uuid`, `field_name`) even though `createOutboxOperation` accepts camelCase.
+3. A reservation save only cascades to its waitlist entry for an Active/Matched row and a status other than Cancelled/Inquiry Hold; test both sides or the skip branch stays dark.
+4. Keep raising a floor only in the commit that adds the test which earned it, and leave an area floor alone when nothing in that area moved.
+
+## 2026-11-30 — Sync Orchestration Is Tested Where It Moves a Barn Between Devices
+Why:        LAN reconciliation, cloud app-folder sync, the verified pre-upgrade backup and the archive/restore actions are the paths a breeder trusts with the only copy of a herd.…
+Changed:    `src/hooks/__tests__/syncOrchestration.test.tsx`, `vitest.config.ts`, `src/domain/improvements/entries/imp-345.ts`, `scripts/chunk-budget.json`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/__tests__/syncOrchestration.test.tsx` must contain `LAN P2P merged 1 op(s) cleanly.`, `Verified Pre-Upgrade Safety Backup saved (1 animals`, `Deleted archive bundle from OPFS /archives.` — *These receipts prove the peer merge, the verified backup and the archive cleanup are still asserted instead of only their returned values.*
+- `vitest.config.ts` must contain `'src/hooks/**': { statements:`, `'src/storage/**': { statements:`, `'src/components/**': { statements:` — *Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet.*
+- `src/hooks/workspaceStore/useSyncActions.ts` must contain `export function useSyncActions`, `reconcileP2pOutboxOps` — *The suite drives these entry points; a rename that leaves the tests pointing at nothing must fail the ledger gate rather than pass silently.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-346 owns the current ceiling, so the next ratchet edits one place rather than history.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep `mergeDeltaOperations` real in these tests: the applied counts and conflict rows are the guarantee, and stubbing the merge would only test the stub.
+2. The background cloud tick must never toast or report an error; if a test needs to observe the failure, observe the returned result, not the UI setters.
+3. `buildDeltaFilePayload` is snake_case (`device_id`) and filters to the exporting device, so a peer-authored op in the fixture proves the filter rather than padding the count.
+4. Keep raising a floor only in the commit that adds the test which earned it, and leave an area floor alone when nothing in that area moved.
+
+## 2026-11-30 — Every SQLite Collection Is Saved and Read Back, Not Just Mapped
+Why:        The browser SQLite file is the only copy of a breeder’s herd, and the adapter writes every table through its own SQL and row mapper. A column that stops being written, a batch writer that mislabels a row or a delete that leaves the row…
+Changed:    `src/storage/__tests__/webSqliteAdapterCollections.test.ts`, `vitest.config.ts`, `src/domain/improvements/entries/imp-346.ts`, `scripts/chunk-budget.json`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/__tests__/webSqliteAdapterCollections.test.ts` must contain `round-trips animals, photos and both delete paths`, `inspectRawSqliteBytes`, `importRawSqliteBytes` — *The photo/delete round trip and the raw-byte export-inspect-import path are the two places a regression would silently lose herd data.*
+- `vitest.config.ts` must contain `'src/hooks/**': { statements:`, `'src/storage/**': { statements:`, `'src/components/**': { statements:` — *Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet.*
+- `src/storage/webSqliteAdapter.ts` must contain `export class WebSqliteAdapter`, `async importRawSqliteBytes` — *These are the class and the raw-import entry point the suite drives; a rename must fail the ledger gate rather than leave the tests pointing at nothing.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-347 owns the current ceiling, so the next ratchet edits one place rather than history.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the sql.js database real: the stubbed IndexedDB layer only holds the bytes, so the SQL, row mappers and snapshot readers are what the assertions exercise.
+2. Read the settings row before saving and reuse its id; a fresh id appends a second `workspace_settings` row and `LIMIT 1` keeps returning the original.
+3. Assert the row after a load, not the value passed to the writer — the mappers normalise dates, photo payloads and defaults on the way back out.
+4. Keep raising a floor only in the commit that adds the test which earned it, and leave an area floor alone when nothing in that area moved.
+
+## 2026-11-30 — A SQLite Backup Can Never Be Empty, and a Scanned Link Lands Right
+Why:        Two silent failures sit in the store. An export can serialise before the last writes land and hand back a database with no animals, which a breeder then trusts as their backup.…
+Changed:    `src/hooks/__tests__/sqliteRestoreAndBootRouting.test.tsx`, `src/hooks/__tests__/support/memoryStorageAdapter.ts`, `vitest.config.ts`, `src/domain/improvements/entries/imp-347.ts`, `scripts/chunk-budget.json`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/__tests__/sqliteRestoreAndBootRouting.test.tsx` must contain `swaps in the imported herd, clears backup markers`, `reloads from the adapter when another tab commits`, `opens the scanned animal profile from a QR deep link` — *These are the three silent failures: an untrusted backup, a restore that did not take, and a scan that landed on the wrong screen.*
+- `src/hooks/workspaceStore/useBackupFileTransfers.ts` must contain `const exportSqliteBytes = useCallback`, `const importSqliteBytes = useCallback` — *The suite drives these exact seams; a rename must fail the ledger gate instead of leaving the tests pointing at nothing.*
+- `src/hooks/workspaceStore/useSnapshotReload.ts` must contain `subscribeCrossTabDbCommits` — *The store still subscribes to cross-tab commits and the suite drives that subscription, so a rename must fail the ledger gate.*
+- `vitest.config.ts` must contain `'src/hooks/**': { statements:`, `'src/storage/**': { statements:` — *Shape tokens, not numbers: IMP-346 owns the current floors, so an older pin would break the next ratchet.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-348 owns the current ceiling, so the next ratchet edits one place rather than history.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the store mounting for real: only the raw byte boundary is stubbed, so the safety backup, settings clean-up and selection pruning run as shipped.
+2. Assert the message a breeder sees, not an internal flag — a silently swallowed restore failure is exactly the bug this slice exists to catch.
+3. Set the deep link with history.replaceState before mounting; the store reads location.search once during boot and then cleans the query away.
+4. Keep raising a floor only in the commit that adds the test which earned it, and leave an area floor alone when nothing in that area moved.
+
+## 2026-11-30 — Private Browsing Keeps Working Instead of Failing Every Save
+Why:        With IndexedDB blocked — Private Browsing, Lockdown Mode, a refused permission — the app must still open the herd and accept a record for this session.…
+Changed:    `src/storage/__tests__/webSqliteAdapterEphemeral.test.ts`, `vitest.config.ts`, `src/domain/improvements/entries/imp-348.ts`, `scripts/chunk-budget.json`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/__tests__/webSqliteAdapterEphemeral.test.ts` must contain `boots the sample herd in memory and says the session is ephemeral`, `still exports a real SQLite file from memory`, `imports raw SQLite bytes into a second ephemeral tab` — *Mode detection, a usable export and a working restore are the three promises Private Browsing makes to a breeder.*
+- `src/storage/webSqliteAdapter.ts` must contain `isEphemeralMode()`, `ephemeralMode = true` — *The suite exists to pin the ephemeral branch; if the flag or its setter disappears the tests would silently exercise the disk path instead.*
+- `vitest.config.ts` must contain `'src/storage/**': { statements:`, `'src/hooks/**': { statements:` — *Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-349 owns the current ceiling, so the next ratchet edits one place rather than history.*
+
+**Restoration Playbook if Overwritten:**
+1. Stub `indexedDB` to undefined rather than deleting it: the adapter probes the global and jsdom keeps its own window reference.
+2. Assert the mode flag and the epoch together; the in-memory seed counts as the first write, so an epoch of 0 would mean the seed never happened.
+3. Keep the export assertion on the real `SQLit` header — a JSON fallback dressed up as a database is exactly the bug this guards.
+4. Keep raising a floor only in the commit that adds the test which earned it, and leave an area floor alone when nothing in that area moved.
+
+## 2026-11-30 — The Chat Title Names The Topic, Then The Plan
+Why:        The owner keeps the chat title in step from a phone, and a free-form `STATUS:` line made that a rewrite every turn: the topic of the work was buried inside a step description, and the plan file the chat was working through sat on the line…
+Changed:    `AGENTS.md`, `src/domain/improvements/entries/imp-349.ts`, `scripts/chunk-budget.json`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `AGENTS.md` must contain `STATUS: <state of the work now>`, `One line, ≤ 45 characters in total` — *The worked example and the topic budget are the rule; without them the title drifts back to free-form step prose or grows until the plan name is what the phone truncates.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-350 owns the current ceiling, so the next ratchet edits one place rather than history.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the plan name a fixed suffix: the topic carries the budget, so trimming `handoff - coverage - ratchet` to fit breaks the paste-ready title the owner relies on.
+2. Write the file name with its dashes spaced, not a prose description — `handoff - coverage - ratchet`, never `the coverage work`.
+
+## 2026-11-30 — A Wiped or Corrupted Herd Comes Back Instead of Vanishing
+Why:        The browser SQLite file is the only copy of a breeder’s herd, and the ways it can go wrong all look the same on screen: a missing blob, a corrupted header, another tab’s newer write, or the browser having wiped the site’s storage.…
+Changed:    `src/storage/__tests__/webSqliteAdapterRecovery.test.ts`, `vitest.config.ts`, `src/domain/improvements/entries/imp-350.ts`, `scripts/chunk-budget.json`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/__tests__/webSqliteAdapterRecovery.test.ts` must contain `rebuilds a real SQLite file from the JSON mirror`, `pauses auto-seed on a corrupt file with no mirror`, `rebuildCleanDatabase drops the herd, reseeds` — *These are the three silent failures: a herd that never came back, a seed that overwrote the last copy, and a reset that left an unreadable file.*
+- `vitest.config.ts` must contain `'src/storage/**': { statements:` — *Shape token, not a number: this is the newest entry that raises a floor, so an older pin would break the next ratchet.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-351 owns the current ceiling, so the next ratchet edits one place rather than history.*
+
+**Restoration Playbook if Overwritten:**
+1. Seed the mirror or the corrupt bytes directly in the fake IndexedDB map: the adapter’s own mirror write is fire-and-forget and rate-limited, so a test that races it is flaky for the wrong reason.
+2. Assert the reason on `getWipedRecoveryContext()` and the exact bytes left on disk, not just the returned snapshot — a shell returned without the context hides the pause from the recovery UI.
+3. For an “empty” store, clear the species profiles too: the recovery branch is guarded on animals and species being empty together, so the default fixture never reaches it.
+4. Keep raising a floor only in the commit that adds the test which earned it, and leave an area floor alone when nothing in that area moved.
+
+## 2026-11-30 — The Silent Startup Repairs Reach The Disk
+Why:        After the first screen paints the store keeps working on the herd: it repairs a parent link that points at an animal that is gone, trims old resolved sync conflicts, asks the browser for a permanent storage lock and reloads the herd when…
+Changed:    `src/hooks/__tests__/deferredMaintenanceEffects.test.tsx`, `src/hooks/__tests__/sqliteRestoreAndBootRouting.test.tsx`, `vitest.config.ts`, `src/domain/improvements/entries/imp-351.ts`, `scripts/chunk-budget.json`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/__tests__/deferredMaintenanceEffects.test.tsx` must contain `repairs a parent link that points at a missing animal and persists the repair`, `prunes resolved sync conflicts past the window and keeps an open one`, `swaps in another tab’s herd and falls back to a species that still exists` — *These are the three silent failures: a repair that never reached the disk, a review log that never shrank, and a screen that stayed stale after another tab saved.*
+- `vitest.config.ts` must contain `'src/hooks/**': { statements:` — *Shape token, not a number: this is the newest entry that raises a floor, so an older pin would break the next ratchet.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *This is the newest measurement; the next slice that moves the registry prose updates these numbers here and turns them back into shape tokens.*
+
+**Restoration Playbook if Overwritten:**
+1. Seed the conflict rows into `fake-indexeddb` through `saveSyncConflictInIdb` before mounting: the deferred pass only runs after the first paint, so rows written after boot are never read by it.
+2. Assert the adapter’s stored snapshot for a repair, not the rendered one — the store repairs `snapshotRef` and the UI copy would still look right if the write had been skipped.
+3. Fire the captured cross-tab handlers inside `act` and wait for the snapshot swap: the reload is queued, so the handler returning is not the reload finishing.
+4. Keep raising a floor only in the commit that adds the test which earned it, and leave an area floor alone when nothing in that area moved.
+
+## 2026-11-30 — The Herd Survives a SQLite That Will Not Start
+Why:        Sometimes the SQLite engine itself will not start: a blocked WASM fetch, a truncated download, a machine too short of memory to compile the module.…
+Changed:    `src/storage/__tests__/webSqliteAdapterJsonFallback.test.ts`, `src/storage/__tests__/webSqliteAdapterCollections.test.ts`, `src/storage/webSqliteAdapter.ts`, `vitest.config.ts`, `src/domain/improvements/entries/imp-352.ts`, `scripts/chunk-budget.json`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/__tests__/webSqliteAdapterJsonFallback.test.ts` must contain `sql.js refused to initialise in this session`, `Ephemeral In-Memory Store (Private/Restricted Mode)`, `keeps the original photo bytes when a later save only carries the thumbnail` — *The engine mock is what reaches the fallback at all, the engine name is what the About screen shows, and the photo merge is the one write that can silently destroy bytes the user…*
+- `src/storage/__tests__/webSqliteAdapterCollections.test.ts` must contain `pedigree graph queries`, `terminates on a parent cycle and clamps an oversized depth to eight generations`, `refuses to grow past the record cap` — *A pedigree walk that loops on corrupt parent links or grows without a cap freezes the tab; these three cases are the guards, so renaming them must fail the ledger gate.*
+- `src/storage/webSqliteAdapter.ts` must contain `else if (this.fallbackSnapshot) {`, `const MAX_RECORDS = 512;` — *Dropping the fallback branch turns every save in a session without SQLite into a no-op, and dropping the cap lets a wide pedigree request read the table forever.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *This entry pins the measured data-chunk ceiling; older entries carry the shape token, so the next ratchet edits one place rather than history.*
+- `vitest.config.ts` must contain `'src/storage/**': { statements:`, `thresholds: {` — *Shape tokens, not numbers: this entry owns the current floors, so the next ratchet edits one place rather than history.*
+
+**Restoration Playbook if Overwritten:**
+1. Mock the engine, not the browser: hiding IndexedDB still boots in-memory SQLite, so only a refusing sql.js reaches the JSON fallback.
+2. Assert what the user gets back (the photo bytes, the loaded snapshot, the pedigree answer), never an internal fallback field.
+3. Seed at least 513 animals for the record cap and 70 distinct parents for the chunking: the interesting branch only opens past those bounds.
+4. Keep raising a floor only in the commit that adds the test which earned it, and leave an area floor alone when nothing in that area moved.
+
+## 2026-11-30 — The Backup Sync Folder Answers Before It Writes
+Why:        The Backup Sync folder is the one place the app writes outside its own sandbox, and the status around it is easy to get wrong: a folder that was never picked, a permission the browser took back after a restart, and a write that failed all…
+Changed:    `src/storage/__tests__/localSyncChannelsFolderSync.test.ts`, `vitest.config.ts`, `src/domain/improvements/entries/imp-353.ts`, `scripts/chunk-budget.json`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/__tests__/localSyncChannelsFolderSync.test.ts` must contain `reads only peer deltas and writes its own delta plus the master snapshot`, `stops scanning after the peer-file batch limit`, `skips encrypted peers without a passphrase and decrypts them when it matches` — *These three cases are the whole point of the folder channel: peer-only reads, a bounded scan, and encrypted deltas that stay locked without the passphrase.*
+- `src/storage/__tests__/localSyncChannelsFolderSync.test.ts` must contain `'pedigree-vault-archive:true'`, `Archive sync file handle does not support createWritable().` — *The archive subfolder is where expiring backups are offloaded, and the failed write is the one path that must never look like a successful push.*
+- `src/storage/__tests__/localSyncChannelsFolderSync.test.ts` must contain `resumes a persisted folder sync only while permission is granted`, `reason: 'permission_required', folderName: 'Farm Sync'` — *A resume that ignores a revoked permission would write into a folder the user has taken away; the reason and folder name are what the screen shows.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 1035` — *This entry pins the measured data-chunk ceiling; older entries carry the shape token, so the next ratchet edits one place rather than history.*
+- `vitest.config.ts` must contain `'src/storage/**': { statements:`, `thresholds: {` — *Shape tokens, not numbers: this entry owns the current floors, so the next ratchet edits one place rather than history.*
+
+**Restoration Playbook if Overwritten:**
+1. Reach the handle paths through `setBackupSyncHandleForTest`: fake IndexedDB refuses to clone a handle that carries functions, so a stored one silently falls back to no record.
+2. Assert the user-visible outcome (files written, status fields, skip reasons) rather than internal flags, and drop the test override before checking what disconnect left behind.
+3. Build directory handles from plain objects with `kind`, `entries()` and `getFileHandle()`; that is the whole File System Access surface these paths touch.
+4. Keep the archive push and the flat-handle push as separate cases: a handle without `getDirectoryHandle` writes in place, which is a different file path from the archive subfolder.

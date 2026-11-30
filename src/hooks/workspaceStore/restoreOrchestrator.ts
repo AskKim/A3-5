@@ -57,11 +57,11 @@ export interface DestructiveRestoreDeps {
 }
 
 /** Minimum payload every restore source decodes: the snapshot to install. */
-export interface RestorePayload {
+interface RestorePayload {
   snapshot: WorkspaceSnapshot;
 }
 
-export interface DestructiveRestorePlan<P extends RestorePayload> {
+interface DestructiveRestorePlan<P extends RestorePayload> {
   /** Label used for failure reporting, e.g. `restore OPFS vault backup`. */
   action: string;
   /** Toast when the source could not produce a readable snapshot. */

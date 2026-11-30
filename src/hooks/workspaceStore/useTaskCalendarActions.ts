@@ -39,7 +39,7 @@ import { downloadOfflineIcsForTasksAction } from './useBreedingAndTasks';
 import type { SliceCorePorts } from './slicePorts';
 
 /** The task calls these actions need; the store's full `StorageAdapter` satisfies them. */
-export interface TaskCalendarAdapterPort {
+interface TaskCalendarAdapterPort {
   saveTask(task: WorkspaceTask): Promise<void>;
   saveTasksBatch(tasks: WorkspaceTask[]): Promise<void>;
   deleteTask(taskId: string): Promise<void>;
@@ -65,7 +65,7 @@ function appBaseUrl(): string {
     : '';
 }
 
-export function exportTasksToCalendarAction(
+function exportTasksToCalendarAction(
   deps: TaskCalendarActionsDeps,
   tasksToExport: WorkspaceTask[],
   filenameHint?: string
@@ -100,7 +100,7 @@ export function exportTasksToCalendarAction(
   return downloadOfflineIcsForTasksAction(deps, dated, filenameHint);
 }
 
-export async function connectGoogleCalendarAction(deps: TaskCalendarActionsDeps): Promise<boolean> {
+async function connectGoogleCalendarAction(deps: TaskCalendarActionsDeps): Promise<boolean> {
   deps.setGoogleSyncBusy(true);
   try {
     const { listWritableGoogleCalendars, signInGoogleCalendar } = await import(
@@ -122,7 +122,7 @@ export async function connectGoogleCalendarAction(deps: TaskCalendarActionsDeps)
   }
 }
 
-export async function disconnectGoogleCalendarAction(
+async function disconnectGoogleCalendarAction(
   deps: TaskCalendarActionsDeps
 ): Promise<void> {
   const { signOutGoogleCalendar } = await import('../../app/pedigreeCalendarClient');
@@ -133,7 +133,7 @@ export async function disconnectGoogleCalendarAction(
   deps.notify('Signed out of Google Calendar.');
 }
 
-export async function refreshGoogleCalendarsAction(
+async function refreshGoogleCalendarsAction(
   deps: TaskCalendarActionsDeps
 ): Promise<void> {
   const { getGoogleCalendarAccessToken, listWritableGoogleCalendars } = await import(
@@ -224,7 +224,7 @@ export async function confirmGoogleCalendarSyncAction(
   }
 }
 
-export function fallbackPendingCalendarSyncToIcsAction(deps: TaskCalendarActionsDeps): void {
+function fallbackPendingCalendarSyncToIcsAction(deps: TaskCalendarActionsDeps): void {
   if (!deps.pendingCalendarSync) return;
   const { tasks: queuedTasks, filenameHint } = deps.pendingCalendarSync;
   deps.setPendingCalendarSync(null);
@@ -233,11 +233,11 @@ export function fallbackPendingCalendarSyncToIcsAction(deps: TaskCalendarActions
   });
 }
 
-export function cancelPendingCalendarSyncAction(deps: TaskCalendarActionsDeps): void {
+function cancelPendingCalendarSyncAction(deps: TaskCalendarActionsDeps): void {
   deps.setPendingCalendarSync(null);
 }
 
-export async function copyTaskAppLinkAction(
+async function copyTaskAppLinkAction(
   deps: TaskCalendarActionsDeps,
   task: WorkspaceTask
 ): Promise<void> {
@@ -251,7 +251,7 @@ export async function copyTaskAppLinkAction(
   deps.notify(`App task link: ${link}`);
 }
 
-export async function toggleTaskCompletedAction(
+async function toggleTaskCompletedAction(
   deps: TaskCalendarActionsDeps,
   task: WorkspaceTask
 ): Promise<boolean> {
@@ -324,7 +324,7 @@ export async function rescheduleTaskAction(
   });
 }
 
-export async function applySmartTaskEscalationsAction(
+async function applySmartTaskEscalationsAction(
   deps: TaskCalendarActionsDeps,
   tasksToEscalate?: WorkspaceTask[]
 ): Promise<number> {
@@ -373,7 +373,7 @@ export async function applySmartTaskEscalationsAction(
   });
 }
 
-export async function deleteTaskAction(
+async function deleteTaskAction(
   deps: TaskCalendarActionsDeps,
   id: string
 ): Promise<void> {
@@ -389,7 +389,7 @@ export async function deleteTaskAction(
   );
 }
 
-export interface TaskCalendarActions {
+interface TaskCalendarActions {
   downloadOfflineIcsForTasks: (
     tasks: WorkspaceTask[],
     filenameHint?: string,

@@ -15,6 +15,10 @@ export default defineConfig({
     // The OPFS multi-vault restore test legitimately runs ~6s under a full parallel suite; the 5s
     // default turned a slow machine into a red build rather than a meaningful failure.
     testTimeout: 15000,
+    // S3b trial measured 2026-11-30: isolate:false runs 126s against 185s, but 16 files / 98 tests
+    // fail on shared module state (see handoff-repo-ergonomics.yaml), so it stays off until that
+    // triage is its own slice.
+    isolate: true,
     exclude: [...configDefaults.exclude, 'import/**', 'old/**', 'android-wrapper/**'],
     coverage: {
       provider: 'v8',
@@ -37,16 +41,17 @@ export default defineConfig({
         // Per-area floors stop one area's gains paying for another's gaps: components are the
         // thinnest shell (63.08% st) and domain the most mature (87.87% st), so a global average
         // alone would let new untested screens ride on tested domain code. Measured on the same
-        // 237-file run: domain 87.95/73.45/87.08/90.41, components 63.21/55.34/54.84/64.88,
-        // storage 71.68/62.71/72.88/73.59, hooks 81.01/66.47/74.98/82.88, engine
-        // 75.15/65.40/81.51/77.93. Every area floor sits at the measured value minus one point,
-        // rounded down: domain 86/72/86/89, components 62/54/53/63, storage 70/61/71/72, hooks
-        // 80/65/73/81, engine 74/64/80/76. The folder-sync suite raised storage and global lines.
-        'src/domain/**': { statements: 86, branches: 72, functions: 86, lines: 89 },
-        'src/components/**': { statements: 62, branches: 54, functions: 53, lines: 63 },
+        // 250-file run: domain 88.05/73.49/87.23/90.50, components 63.37/55.44/54.96/65.05,
+        // storage 71.77/62.72/72.85/73.71, hooks 81.25/66.55/75.91/83.07, engine
+        // 76.12/66.78/82.59/78.78. Every area floor sits at the measured value minus one point,
+        // rounded down: domain 87/72/86/89, components 62/54/53/64, storage 70/61/71/72, hooks
+        // 80/65/74/82, engine 75/65/81/77. The merged main tree earned the rises beyond the
+        // folder-sync slice (IMP-353).
+        'src/domain/**': { statements: 87, branches: 72, functions: 86, lines: 89 },
+        'src/components/**': { statements: 62, branches: 54, functions: 53, lines: 64 },
         'src/storage/**': { statements: 70, branches: 61, functions: 71, lines: 72 },
-        'src/hooks/**': { statements: 80, branches: 65, functions: 73, lines: 81 },
-        'src/engine/**': { statements: 74, branches: 64, functions: 80, lines: 76 },
+        'src/hooks/**': { statements: 80, branches: 65, functions: 74, lines: 82 },
+        'src/engine/**': { statements: 75, branches: 65, functions: 81, lines: 77 },
       },
     },
   },

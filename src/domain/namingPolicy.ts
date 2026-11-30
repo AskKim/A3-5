@@ -29,7 +29,7 @@ const REGISTRY_DIR = 'src/domain/improvements/';
 const FORBIDDEN_DECLARATION = /forbiddenSubstrings\s*:/;
 const MAX_LINE_TEXT = 160;
 
-export interface RetiredBrandHit {
+interface RetiredBrandHit {
   line: number;
   text: string;
 }

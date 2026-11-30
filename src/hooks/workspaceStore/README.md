@@ -8,6 +8,22 @@ The return shape is a contract. `src/hooks/__tests__/storeContract.keys.json` fr
 `docs/contracts/store-contract.md` records why it changes, and `npm run verify:contract` fails
 when the two disagree.
 
+## The boundary (the split is closed)
+
+The series ended on 2026-11-30 at 1,790 lines. What is left in `useWorkspaceStore.ts` is the layer, not
+work waiting to move: state and its setters, the ports every slice is handed, the wiring calls, and the
+200-key return literal. Three things stay inline on purpose:
+
+- the `sliceCorePorts` memo, because every wiring call spreads it and its position among the hooks is
+  part of the contract;
+- the per-slice wiring calls, because they are the assembly point, not logic;
+- the return literal, because it is the public shape.
+
+`src/hooks/__tests__/storeSliceBoundary.test.ts` enforces the rule: every `useEffect`, `useMemo` and
+`useCallback` body in the store is measured to its balanced close, and one over 80 lines fails with its
+line range (the longest remaining is 57). New behaviour goes in a slice file with its own tests; the
+store may gain a wiring call and a key, never a body.
+
 ## Map
 
 ### Policy (pure, testable, no React)
@@ -80,11 +96,37 @@ when the two disagree.
 | `useDiagnosticsMaintenance.ts` | Photo footprint and orphan/full-res pruning, photo re-optimization, the database health scan and repair, connection reset and cache recovery — each write behind a safety rolling backup, through a narrow adapter port. |
 | `useSpeciesSelection.ts` | The species-isolated view every screen consumes: the selector pass (empty on non-species routes), the herd conflict counts and the COI figure for the shown animal. The three builders are plain functions. |
 | `useBackupExports.ts` | Backup reminder status plus the two shared export paths: `hydrateSnapshotForExport` (write-queue wait, blank-target fallback, photo hydration) and `saveSafetyRollingBackup` (rolling, OPFS and native copies). The native bridge is optional. |
-| `usePedigreeLookup.ts` | The ancestor lookup for pedigree screens: adapter recursion, snapshot breadth-first fallback, the LRU of resolved parents and the OPFS archive fill (one read per key per session), plus the branch-ancestor check. |\n| `useCollectionActions.ts` | The record collections that share one shape — ledgers, processing logs, project books, contacts, waitlists, reservations, wool, mileage, journal, judges — plus JSON/ZIP backup import and the reservation sale hand-off. |
+| `usePedigreeLookup.ts` | The ancestor lookup for pedigree screens: adapter recursion, snapshot breadth-first fallback, the LRU of resolved parents and the OPFS archive fill (one read per key per session), plus the branch-ancestor check. |
+| `useCollectionActions.ts` | The record collections that share one shape — ledgers, processing logs, project books, contacts, waitlists, reservations, wool, mileage, journal, judges — plus JSON/ZIP backup import and the reservation sale hand-off. |
 | `useBackupFileTransfers.ts` | The four file entry points: platform import apply (merge plus conflict flags), SQLite export with the empty-database guard, pre-restore inspection and the import that writes a safety rolling backup before replacing the workspace. |
 | `useStorageStatus.ts` | The storage panel: status check, OPFS temp purge, the four vault/archive listings settled together, and the persistent-storage request with both of its answers reported. |
 | `useStartupHydration.ts` | Boot: the load with its rolling-backup and sample-snapshot recovery, the pure first-screen landing decision (scanned link, route hint, pinned species), and the deferred probes that must not block first paint. |
+| `useSnapshotReload.ts` | Reload: the full reload that is the slice-core `reloadFromAdapter` port, the silent reload for cross-tab commits and freeze resume, the prior-use sentinel, and the photo/ancestor trim on hide. Selection re-validation is pure (`retainIfPresent`, `reconcileActiveSpecies`, `reconcileReloadSelections`). |
+| `useIdleMaintenance.ts` | Background housekeeping: the monthly OPFS vault backup and the export canary, scheduled on idle, visibility-guarded and pausable. `shouldRunIdleMaintenance` names the four conditions that must all hold. |
+| `useWorkspaceShellEffects.ts` | Shell effects: the diagnostic-route log, the Google Calendar listener (only in `google_calendar` mode), route-gated sync-outbox hydration (`usesSyncOperationsRoute`), theme class and CSS variables, and the five-second status auto-clear. |
 | `useSyncActions.ts` | Everything that moves a workspace between devices or brings one back: the delta import and P2P outbox reconcile, cloud app-folder sync and its manual/retry controls, pre-upgrade backup, backup-folder connect, the archived herd bundles and the wiped-storage recovery. |
+
+## What stays in the store
+
+Slicing stops at the contract. `useWorkspaceStore.ts` is finite on purpose: after the last
+sub-hook was extracted it holds 1,790 lines and nothing else, in five groups.
+
+1. **Store shell** — refs, routing history, notice and selection state, and the memory-pressure
+   effect. The state lives here because the return literal exposes it.
+2. **Persistence primitives** — the max-rev index, `enqueueStoreMutation`, `nextEntityRev`,
+   `recordOutboxOps` with its retention bound, toasts and failure reporting, and the local
+   sync-state reset. Every slice's write depends on their ordering, so they are not a slice.
+3. **`sliceCorePorts`** — one memo, built once per render, that every slice is handed. It stays in
+   the store because passing it through a slice would make that slice the owner of the bundle's
+   order.
+4. **Wiring calls** — one `const { … } = useSomething({ …sliceCorePorts, … })` per slice, top to
+   bottom in dependency order. Adding a slice adds a call here and a row to the map above.
+5. **The return literal** — the 200-key contract. Frozen by
+   `src/hooks/__tests__/storeContract.keys.json` and `npm run verify:contract`.
+
+Judgement call for the next extraction: if the code you want to move owns state, sits in one of the
+five groups, or exists only to build the return object, it stays. If it is a policy, a write
+sequence, a listener or a memoised selector, it belongs in its own file.
 
 ## Rules
 
@@ -101,6 +143,8 @@ when the two disagree.
    `.ts` file like `photoCacheBudget.ts`.
 7. **`backupVault` stays on its dynamic import.** Making it static reintroduces the chunk cycle that
    `verify:chunks` catches.
+8. **No new body in the store.** A hook body or callback longer than 80 lines belongs in
+   `src/hooks/workspaceStore/`; `storeSliceBoundary.test.ts` fails on it, beside this README's own map.
 
 ## Verification
 
@@ -112,10 +156,12 @@ npm run verify                     # full set, including layers and chunks
 
 ## Adding a sub-hook
 
-1. Copy the shape of the smallest existing slice: a `@license` header that names the rule it protects,
+1. Check it against *What stays in the store* above: a policy, write sequence, listener or selector
+   qualifies; state, the port bundle, a wiring call or a return key does not.
+2. Copy the shape of the smallest existing slice: a `@license` header that names the rule it protects,
    a `deps` parameter for shared ports, plain action functions, and no direct state ownership.
-2. Wire it in `useWorkspaceStore.ts` and expose the same action names — the contract test will tell you if
+3. Wire it in `useWorkspaceStore.ts` and expose the same action names — the contract test will tell you if
    a key disappeared.
-3. Add a facade key to the owning `Pick` if it is a genuinely new key.
-4. Default the new behaviour on: add a test beside `src/hooks/__tests__/` covering the happy path and
+4. Add a facade key to the owning `Pick` if it is a genuinely new key.
+5. Default the new behaviour on: add a test beside `src/hooks/__tests__/` covering the happy path and
    one rejected write (the queue must survive it).

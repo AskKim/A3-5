@@ -33,7 +33,7 @@ export const STARTER_CSV_TEMPLATE_HEADERS = [
   'Notes',
 ] as const;
 
-export interface StarterCsvTemplateResult {
+interface StarterCsvTemplateResult {
   filename: string;
   content: string;
   headers: readonly string[];

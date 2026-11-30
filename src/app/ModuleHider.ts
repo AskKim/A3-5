@@ -31,6 +31,14 @@
 
 import type { AppModuleRegistration, ModuleCategory } from '@engine/primitives/appConfig';
 import { isModuleEnabled } from '@engine/primitives/appConfig';
+import {
+  CONTENT_MODULE_IDS,
+  FRAMEWORK_MODULE_IDS,
+  HIDDEN_MODULE_IDS,
+  MODULE_OWNERS,
+  MODULE_STATUS,
+  SHELL_ROUTE_IDS,
+} from './moduleHiderIds';
 import { createDefaultAppMetadata } from './appConfig.interface';
 import type {
   AppFeatureRegistration,
@@ -38,87 +46,40 @@ import type {
   IPedigreeAppConfiguration,
 } from './appConfig.interface';
 
-/**
- * Plumbing the shell ships: importers, exporters, sync transports and the export hub.
- *
- * Import and export formats are registered one logical family at a time, so a half-finished format
- * can be hidden without taking its neighbours with it. HerdBoss is deliberately a single module:
- * its importer and its transfer-table bundle are one round trip, so they switch together.
- */
-export const FRAMEWORK_MODULE_IDS = [
-  'herdboss',
-  'csv-importer',
-  'evans-importer',
-  'csv-exporter',
-  'evans-export',
-  'pedigree-cards',
-  'binder-export',
-  'report-dto',
-  'backup-vault',
-  'document-export',
-  'ics-calendar',
-  'ocr-parser',
-  'p2p-sync',
-  'cloud-sync',
-  'importExport',
-  'admin',
-  'prompts',
-  'suggestions',
-  'modules',
-] as const;
-
-/** Screens and feature packs the owner can switch off; each screen id matches its route id. */
-export const CONTENT_MODULE_IDS = [
-  'dashboard',
-  'herd',
-  'bench',
-  'breeding',
-  'pedigree',
-  'feed',
-  'economics',
-  'crm',
-  'reports',
-  'memo',
-  'journal',
-  'judge',
-  'genetics',
-  'healthReference',
-  'binder',
-] as const;
-
-/**
- * Every id the registry can hold — framework first, then content.
- *
- * `@app/adminModuleReference` keys its copy by this union, so a module added to either list above
- * fails the typecheck until its row in the Admin chart exists as well.
- */
-export type AppModuleId =
-  | (typeof FRAMEWORK_MODULE_IDS)[number]
-  | (typeof CONTENT_MODULE_IDS)[number];
+// The ids, their status word and the ownership map live in `./moduleHiderIds`, a leaf with no
+// imports: the build plugin reads the hide decision from a plain Node import, which cannot resolve
+// `@engine/*`. Re-exported here so every existing `@app/ModuleHider` consumer is unchanged.
+export {
+  CONTENT_MODULE_IDS,
+  FRAMEWORK_MODULE_IDS,
+  HIDDEN_MODULE_IDS,
+  MODULE_OWNERS,
+  MODULE_STATUS,
+} from './moduleHiderIds';
+export type { AppModuleId, AppModuleStatus } from './moduleHiderIds';
+import type { AppModuleId } from './moduleHiderIds';
 
 /** Module ids the pre-registry feature switches exposed; kept for backward compatibility. */
 const LEGACY_FEATURE_MODULE_IDS = [
   'csv-importer',
   'csv-exporter',
   'backup-vault',
-  'document-export',
   'ics-calendar',
   'ocr-parser',
 ] as const;
 
-function registerActiveModules(
-  ids: readonly string[],
-  category: ModuleCategory
-): AppModuleRegistration[] {
-  return ids.map((id) => Object.freeze({ id, category, status: 'active' as const }));
+function registerModules(ids: readonly string[], category: ModuleCategory): AppModuleRegistration[] {
+  return ids.map((id) =>
+    Object.freeze({ id, category, status: MODULE_STATUS[id as keyof typeof MODULE_STATUS] })
+  );
 }
 
 /**
- * Every module this app ships, framework first, all active by default.
+ * Every module this app ships, framework first, each with its status word from `MODULE_STATUS`.
  */
 export const APP_MODULES: readonly AppModuleRegistration[] = Object.freeze([
-  ...registerActiveModules(FRAMEWORK_MODULE_IDS, 'framework'),
-  ...registerActiveModules(CONTENT_MODULE_IDS, 'content'),
+  ...registerModules(FRAMEWORK_MODULE_IDS, 'framework'),
+  ...registerModules(CONTENT_MODULE_IDS, 'content'),
 ]);
 
 const APP_TERMINOLOGY: Readonly<Record<string, DomainTerminology>> = {
@@ -178,23 +139,6 @@ export const PEDIGREE_APP_CONFIG: IPedigreeAppConfiguration = Object.freeze({
   supportedSpecies: SUPPORTED_SPECIES,
   terminology: APP_TERMINOLOGY,
   features: DEFAULT_FEATURES,
-});
-
-/** Shell screens that are not optional modules: home plus the settings and developer surfaces. */
-const SHELL_ROUTE_IDS: readonly string[] = Object.freeze(['home', 'settings', 'development']);
-
-/**
- * Modules that follow another module's switch.
- *
- * The admin cluster is the owner's own toolkit — the Admin page, its Prompts Directory, its
- * Suggestion Backlog and its Module reference — and it leaves the app together. A child stays visible only while its owner
- * is, whatever its own `status` says, so one word in `FRAMEWORK_MODULE_IDS` removes all three
- * screens, their launchers and their shortcuts at once instead of leaving reachable orphans.
- */
-export const MODULE_OWNERS: Readonly<Partial<Record<AppModuleId, AppModuleId>>> = Object.freeze({
-  prompts: 'admin',
-  suggestions: 'admin',
-  modules: 'admin',
 });
 
 

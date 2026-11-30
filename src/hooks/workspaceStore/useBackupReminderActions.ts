@@ -76,7 +76,7 @@ export async function snoozeBackupReminderAction(
   }
 }
 
-export interface BackupReminderActions {
+interface BackupReminderActions {
   recordBackupExport: (format: BackupExportFormat, fileName?: string) => Promise<void>;
   snoozeBackupReminder: (hours?: number) => Promise<void>;
 }

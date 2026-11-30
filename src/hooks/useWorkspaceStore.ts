@@ -139,7 +139,6 @@ import { buildTaskAppDeepLink } from '../domain/calendarExport';
 import {
   BackupStatusEvaluation,
   evaluateBackupStatus,
-  hasNonTestingWorkspaceData,
   LastBackupMeta,
 } from '../domain/backupStatus';
 import type {
@@ -175,7 +174,6 @@ import {
   resolveEffectiveSpeciesProfileForBreeding,
 } from '../domain/taskMaster';
 import { sanitizeSpeciesMemo } from '../domain/speciesMemo';
-import { resolveThemeCssVariables } from '../domain/themePalette';
 import {
   allocateNextLogicalCounter,
   appendSyncConflictsToIdb,
@@ -186,12 +184,10 @@ import {
   configureBackupSyncFolder,
   disconnectBackupSyncFolder,
   getOrCreateLocalDeviceId,
-  loadAllSyncConflictsFromIdb,
   loadAllSyncOperationsFromIdb,
   reauthorizeBackupSyncFolder,
   replaceSyncOperationsInIdb,
   saveSyncConflictInIdb,
-  subscribeCrossTabDbCommits,
 } from '../storage/localSyncChannels';
 import {
   acknowledgeCloudCircuitBreakerWarning,
@@ -207,13 +203,11 @@ import {
   assertForegroundOrPause,
   BackgroundPausedError,
   clearPausedBackgroundJob,
-  registerFreezeLifecycleListener,
 } from '../storage/backgroundFreezeCoordinator';
 import {
   emitAsyncErrorToast,
   isMemoryLikeError,
   logDiagnosticEvent,
-  setCurrentDiagnosticRoute,
 } from '../storage/crashLogger';
 import { hydrateSnapshotWithPhotoDataUrls } from '../storage/photoHydration';
 import { StorageAdapter } from '../storage/storageAdapter';
@@ -238,16 +232,11 @@ import {
   isOpfsSupported,
   loadOpfsHerdArchive,
   loadOpfsVaultBackup,
-  markPriorUseSentinelFromSnapshot,
   OpfsPruneSyncWarning,
   readOpfsHerdArchiveBlob,
   readOpfsPruneSyncWarning,
   readOpfsVaultBackupBlob,
-  runOpfsExportCanary,
   saveOpfsHerdArchive,
-  saveOpfsVaultBackup,
-  shouldCreateMonthlyOpfsBackup,
-  shouldRunExportCanary,
   WipedStorageRecoveryContext,
 } from '../storage/opfsStorage';
 import { purgeStaleBrowserCaches } from '../storage/webSqliteAdapter';
@@ -287,6 +276,9 @@ import { useSpeciesSelection, type SpeciesBaseData } from './workspaceStore/useS
 import { useBackupExports } from './workspaceStore/useBackupExports';
 import { useBackupFileTransfers } from './workspaceStore/useBackupFileTransfers';
 import { useStorageStatus } from './workspaceStore/useStorageStatus';
+import { useSnapshotReload } from './workspaceStore/useSnapshotReload';
+import { useIdleMaintenance } from './workspaceStore/useIdleMaintenance';
+import { useWorkspaceShellEffects } from './workspaceStore/useWorkspaceShellEffects';
 import { useStartupHydration } from './workspaceStore/useStartupHydration';
 import { usePedigreeLookup } from './workspaceStore/usePedigreeLookup';
 import type { WorkspaceRoute } from './workspaceStore/workspaceRoutes';
@@ -338,7 +330,7 @@ export interface ActiveSpeciesData extends SpeciesBaseData {
 }
 
 
-export interface UseWorkspaceStoreOptions {
+interface UseWorkspaceStoreOptions {
   storageAdapter?: StorageAdapter;
   bridge?: IPlatformBridge;
 }
@@ -684,9 +676,19 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   // Startup: snapshot load, hydration and wiped-recovery detection
   // =============================================================================================
 
-  useEffect(() => {
-    setCurrentDiagnosticRoute(route);
-  }, [route]);
+  useWorkspaceShellEffects({
+    route,
+    isLoading,
+    snapshot,
+    statusMessage,
+    setStatusMessage,
+    setGoogleAuthConnected,
+    setGoogleUserEmail,
+    syncOperationsRef,
+    syncOperationsHydratedRef,
+    setSyncOperations,
+    loadSyncOperationsFromIdbAndIndex,
+  });
 
   // Sync WorkspaceRoute steps with browser history (without interfering with ?emergency_reset=true)
   useEffect(() => {
@@ -806,38 +808,6 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     }, 0);
   }, [activeBridge, route]);
 
-  // Monitor Google Calendar auth state only when direct Google Calendar mode is enabled
-  // =============================================================================================
-  // Calendar delivery mode
-  // =============================================================================================
-
-  const calendarDeliveryMode = snapshot?.settings.calendarSync?.deliveryMode;
-  useEffect(() => {
-    if (calendarDeliveryMode !== 'google_calendar') {
-      setGoogleAuthConnected(false);
-      setGoogleUserEmail(null);
-      return;
-    }
-    let cancelled = false;
-    let teardown: (() => void) | undefined;
-    void import('../app/pedigreeCalendarClient').then(({ initGoogleCalendarAuth }) => {
-      if (cancelled) return;
-      teardown = initGoogleCalendarAuth(
-        (user) => {
-          setGoogleAuthConnected(true);
-          setGoogleUserEmail(user.email || user.displayName || 'Google Account');
-        },
-        (user) => {
-          setGoogleAuthConnected(false);
-          setGoogleUserEmail(user?.email || null);
-        }
-      );
-    });
-    return () => {
-      cancelled = true;
-      teardown?.();
-    };
-  }, [calendarDeliveryMode]);
 
   // Initialize local SQLite / IndexedDB store for fast first paint; defer non-critical probes & auto-repair
   useStartupHydration({
@@ -867,55 +837,8 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   // Route guard and workspace navigation
   // =============================================================================================
 
-  const isSyncOperationsRoute = route === 'importExport' || route === 'dashboard';
-  useEffect(() => {
-    if (isLoading) return;
-    if (!isSyncOperationsRoute) {
-      syncOperationsHydratedRef.current = false;
-      syncOperationsRef.current = [];
-      setSyncOperations((prev) => (prev.length === 0 ? prev : []));
-      return;
-    }
-    let active = true;
-    syncOperationsHydratedRef.current = true;
-    void loadSyncOperationsFromIdbAndIndex()
-      .then((ops) => {
-        if (!active || !syncOperationsHydratedRef.current) return;
-        syncOperationsRef.current = ops;
-        setSyncOperations(ops);
-      })
-      .catch(() => {
-        // Non-fatal; outbox remains safely in IndexedDB
-      });
-    return () => {
-      active = false;
-    };
-  }, [isLoading, isSyncOperationsRoute, loadSyncOperationsFromIdbAndIndex]);
 
-  // Sync light/dark class and resolved warm/custom CSS variables on <html>
-  useEffect(() => {
-    if (!snapshot) return;
-    const root = document.documentElement;
-    if (snapshot.settings.themeMode === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
-    const vars = resolveThemeCssVariables(
-      snapshot.settings.themeMode,
-      snapshot.settings.customColors
-    );
-    for (const [prop, val] of Object.entries(vars)) {
-      root.style.setProperty(prop, val);
-    }
-  }, [snapshot]);
 
-  // Auto-clear transient status banner after 5s
-  useEffect(() => {
-    if (!statusMessage) return;
-    const timer = setTimeout(() => setStatusMessage(null), 5000);
-    return () => clearTimeout(timer);
-  }, [statusMessage]);
 
   /**
    * Switches the active livestock species and clears any cross-species animal selection
@@ -1001,15 +924,31 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   // Snapshot reload
   // =============================================================================================
 
-  const reloadFromAdapter = useCallback(async () => {
-    const fresh = await adapterRef.current!.loadSnapshot({ lightweightPhotos: true });
-    pedigreeAncestorCacheRef.current.clear();
-    loadedPedigreeArchiveKeysRef.current.clear();
-    snapshotRef.current = fresh;
-    setSnapshot(fresh);
-    void refreshStorageStatus();
-    void refreshVaultAndArchives();
-  }, [refreshStorageStatus, refreshVaultAndArchives]);
+  const { reloadFromAdapter, reloadFromAdapterSilently } = useSnapshotReload({
+    isLoading,
+    adapterRef,
+    snapshotRef,
+    photoCacheRef,
+    pedigreeAncestorCacheRef,
+    loadedPedigreeArchiveKeysRef,
+    syncOperationsRef,
+    syncConflictsRef,
+    syncOperationsHydratedRef,
+    snapshot,
+    wipedRecoveryContext,
+    setSnapshot,
+    setPedigreeGenerations,
+    setSyncOperations,
+    setSyncConflicts,
+    setSelectedAnimalId,
+    setPedigreeAnimalId,
+    setHighlightedTaskId,
+    setActiveSpeciesName,
+    rebuildMaxRevIndex,
+    refreshStorageStatus,
+    refreshVaultAndArchives,
+    enqueueStoreMutation,
+  });
 
   /**
    * Shared slice wiring: every `use*` slice takes these ten capabilities from one bundle, so a
@@ -1040,205 +979,23 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     ]
   );
 
-  const reloadFromAdapterSilently = useCallback(async () => {
-    const adapter = adapterRef.current;
-    if (!adapter) return;
-    const [fresh, freshOps, freshConflicts] = await Promise.all([
-      adapter.loadSnapshot({ lightweightPhotos: true }),
-      loadAllSyncOperationsFromIdb().catch(() => syncOperationsRef.current),
-      loadAllSyncConflictsFromIdb().catch(() => syncConflictsRef.current),
-    ]);
-    clearPhotoCache(photoCacheRef);
-    pedigreeAncestorCacheRef.current.clear();
-    loadedPedigreeArchiveKeysRef.current.clear();
-    snapshotRef.current = fresh;
-    setSnapshot(fresh);
-    setPedigreeGenerations(fresh.settings.defaultGenerations);
-    rebuildMaxRevIndex(freshOps);
-    if (syncOperationsHydratedRef.current) {
-      syncOperationsRef.current = freshOps;
-      setSyncOperations(freshOps);
-    }
-    syncConflictsRef.current = freshConflicts;
-    setSyncConflicts(freshConflicts);
-
-    const animalIds = new Set(fresh.animals.map((a) => a.id));
-    setSelectedAnimalId((prev) => (prev && !animalIds.has(prev) ? null : prev));
-    setPedigreeAnimalId((prev) => (prev && !animalIds.has(prev) ? null : prev));
-
-    const taskIds = new Set(fresh.tasks.map((t) => t.id));
-    setHighlightedTaskId((prev) => (prev && !taskIds.has(prev) ? null : prev));
-
-    setActiveSpeciesName((prev) => {
-      if (fresh.speciesProfiles.some((sp) => isSameSpecies(sp.name, prev))) {
-        return prev;
-      }
-      return fresh.speciesProfiles[0]?.name || fresh.settings.defaultSpecies || prev;
-    });
-
-    void refreshStorageStatus();
-    void refreshVaultAndArchives();
-  }, [rebuildMaxRevIndex, refreshStorageStatus, refreshVaultAndArchives]);
-
-  // Silently reload Tab B whenever another tab commits a new IndexedDB epoch
-  useEffect(() => {
-    if (isLoading) return;
-    return subscribeCrossTabDbCommits(() => {
-      void enqueueStoreMutation(() => reloadFromAdapterSilently());
-    });
-  }, [isLoading, enqueueStoreMutation, reloadFromAdapterSilently]);
-
-  // Keep prior-use sentinel synced with active non-wiped workspace data
-  useEffect(() => {
-    if (!snapshot || isLoading || wipedRecoveryContext?.detected) return;
-    markPriorUseSentinelFromSnapshot(snapshot);
-  }, [snapshot, isLoading, wipedRecoveryContext]);
-
-  // Trim cached full-res photos & ancestor caches on hide, and catch remote-tab writes when returning visible
-  useEffect(() => {
-    return registerFreezeLifecycleListener({
-      id: 'workspace-store-photo-cache-trim',
-      onHidden: () => {
-        clearPhotoCache(photoCacheRef);
-        pedigreeAncestorCacheRef.current.clear();
-        loadedPedigreeArchiveKeysRef.current.clear();
-      },
-      onVisible: () => {
-        if (isLoading) return;
-        const adapter = adapterRef.current;
-        if (!adapter?.syncFromPersistedStorageIfStale) return;
-        void enqueueStoreMutation(async () => {
-          const updated = await adapter.syncFromPersistedStorageIfStale!();
-          if (updated) {
-            await reloadFromAdapterSilently();
-          }
-        });
-      },
-    });
-  }, [isLoading, enqueueStoreMutation, reloadFromAdapterSilently]);
+  // Cross-tab reloads, the prior-use sentinel and the freeze/visible trim live in
+  // `useSnapshotReload`.
 
   const hasSnapshotReady = Boolean(snapshot);
   const wipedRecoveryDetected = Boolean(wipedRecoveryContext?.detected);
 
-  // Idle Monthly OPFS Auto-Backup & Export Canary (visibilityState-guarded, zero foreground contention)
-  useEffect(() => {
-    if (isLoading || !hasSnapshotReady || wipedRecoveryDetected || !isOpfsSupported()) {
-      return;
-    }
-
-    let cancelled = false;
-    let idleHandle: number | null = null;
-    let timeoutHandle: ReturnType<typeof setTimeout> | null = null;
-
-    const runBackgroundMaintenance = async () => {
-      if (cancelled || backgroundMaintenanceInFlightRef.current) return;
-      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
-      const currentSnapshot = snapshotRef.current;
-      if (!currentSnapshot) return;
-
-      backgroundMaintenanceInFlightRef.current = true;
-      try {
-        try {
-          if (currentSnapshot.animals.length > 0 && hasNonTestingWorkspaceData(currentSnapshot)) {
-            if (await shouldCreateMonthlyOpfsBackup()) {
-              assertForegroundOrPause('Monthly OPFS Backup');
-              const hydrated = await hydrateSnapshotForExport(currentSnapshot);
-              assertForegroundOrPause('Monthly OPFS Backup');
-              const saved = await saveOpfsVaultBackup(hydrated, {
-                kind: 'monthly',
-                note: 'Scheduled 30-day automatic backup',
-              });
-              void mirrorSnapshotToNativeVaultIfWrapped(hydrated, 'monthly');
-              if (saved && !cancelled) {
-                void refreshVaultAndArchives();
-              }
-            }
-          }
-        } catch (bgErr) {
-          if (bgErr instanceof BackgroundPausedError) {
-            return;
-          }
-          // Non-fatal background monthly backup check
-        }
-
-        if (cancelled) return;
-        if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
-
-        try {
-          if (shouldRunExportCanary()) {
-            assertForegroundOrPause('Export Canary');
-            const latestSnap = snapshotRef.current ?? currentSnapshot;
-            const res = await runOpfsExportCanary(latestSnap);
-            if (!res.ok && !cancelled) {
-              setExportCanaryWarning(
-                res.reason || 'Background export canary verification could not read back probe.'
-              );
-            }
-          }
-        } catch (canaryErr) {
-          if (canaryErr instanceof BackgroundPausedError) {
-            return;
-          }
-          // Non-fatal canary probe check
-        }
-      } finally {
-        backgroundMaintenanceInFlightRef.current = false;
-      }
-    };
-
-    const scheduleIdleRun = () => {
-      if (cancelled) return;
-      const win = typeof window !== 'undefined' ? (window as unknown as {
-        requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-        cancelIdleCallback?: (id: number) => void;
-      }) : null;
-      if (win && typeof win.requestIdleCallback === 'function') {
-        if (idleHandle !== null && typeof win.cancelIdleCallback === 'function') {
-          win.cancelIdleCallback(idleHandle);
-        }
-        idleHandle = win.requestIdleCallback(
-          () => {
-            idleHandle = null;
-            void runBackgroundMaintenance();
-          },
-          { timeout: 6000 }
-        );
-      } else {
-        if (timeoutHandle !== null) clearTimeout(timeoutHandle);
-        timeoutHandle = setTimeout(() => {
-          timeoutHandle = null;
-          void runBackgroundMaintenance();
-        }, 3500);
-      }
-    };
-
-    scheduleIdleRun();
-
-    const unregisterFreeze = registerFreezeLifecycleListener({
-      id: 'workspace-store-idle-maintenance',
-      onVisible: () => {
-        scheduleIdleRun();
-      },
-    });
-
-    return () => {
-      cancelled = true;
-      unregisterFreeze();
-      const win = typeof window !== 'undefined' ? (window as unknown as {
-        cancelIdleCallback?: (id: number) => void;
-      }) : null;
-      if (idleHandle !== null && win && typeof win.cancelIdleCallback === 'function') {
-        win.cancelIdleCallback(idleHandle);
-      }
-      if (timeoutHandle !== null) clearTimeout(timeoutHandle);
-    };
-  }, [
+  useIdleMaintenance({
     isLoading,
-    hasSnapshotReady,
+    hasSnapshot: hasSnapshotReady,
     wipedRecoveryDetected,
+    snapshotRef,
+    backgroundMaintenanceInFlightRef,
     hydrateSnapshotForExport,
+    mirrorSnapshotToNativeVaultIfWrapped,
     refreshVaultAndArchives,
-  ]);
+    setExportCanaryWarning,
+  });
 
   // =============================================================================================
   // Settings, landing pins and species toggles

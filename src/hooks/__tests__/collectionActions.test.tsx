@@ -43,9 +43,13 @@ import { BoundedPhotoDataCache } from '../../storage/photoHydration';
 import type { EntityCrudPorts } from '../workspaceStore/entityCrudController';
 import {
   useCollectionActions,
-  type CollectionActionsAdapterPort,
   type CollectionActionsDeps,
 } from '../workspaceStore/useCollectionActions';
+
+/** The adapter surface the hook expects; the port itself is module-private now. */
+type CollectionActionsAdapterPort = NonNullable<
+  Parameters<typeof useCollectionActions>[0]['adapterRef']['current']
+>;
 
 const TS = '2026-03-01T12:00:00.000Z';
 const TODAY = todayDateIso();
@@ -319,7 +323,7 @@ function createHarness(options: HarnessOptions = {}) {
   const saved: Array<{ method: string; row: unknown }> = [];
   const deleted: Array<{ method: string; id: string }> = [];
   const replaced: WorkspaceSnapshot[] = [];
-  const failing = new Set<string>(options.fail ?? []);
+  const failing = new Set<string>((options.fail ?? []).map(String));
 
   const maybeFail = (method: string) => {
     if (failing.has(method)) throw new Error(`${method} failed`);

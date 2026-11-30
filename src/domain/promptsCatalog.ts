@@ -46,7 +46,7 @@ export const PROMPTS_CATALOG_NON_PROMPT_SEGMENTS: readonly string[] = [
   'reports',
 ];
 
-export const PROMPTS_CATALOG_NON_PROMPT_SUFFIXES: readonly string[] = [
+const PROMPTS_CATALOG_NON_PROMPT_SUFFIXES: readonly string[] = [
   '-readme.md',
   '-wiring.md',
   '.schema.json.md',
@@ -63,7 +63,7 @@ export function isCataloguedPromptPath(rawPath: string): boolean {
   return !PROMPTS_CATALOG_NON_PROMPT_SUFFIXES.some((suffix) => lower.endsWith(suffix));
 }
 
-export type PromptStatus = 'active' | 'archived';
+type PromptStatus = 'active' | 'archived';
 
 export interface PromptCatalogEntry {
   filename: string;

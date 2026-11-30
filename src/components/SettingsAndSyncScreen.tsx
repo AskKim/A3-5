@@ -96,6 +96,7 @@ import {
   usePWAInstall,
 } from '../app/ports/storageProtection';
 import type { GoogleCalendarOption } from '../utils/googleCalendarClient';
+import { AdminBuildStamp } from './AdminBuildStamp';
 import { DeviceCapabilityCard } from './DeviceCapabilityCard';
 import { ImageCompressionNotice } from './ImageCompressionNotice';
 import type { ImportExportHubSection } from './ImportExportHubScreen';
@@ -109,7 +110,7 @@ import type {
 
 const ANDROID_APK_RELEASES_URL = 'https://github.com/AskKim/Pedigree/releases/latest';
 
-export type SettingsSubunitId =
+type SettingsSubunitId =
   | 'top_overview'
   | 'identity'
   | 'species_standards'
@@ -212,7 +213,7 @@ function detectSmartInstallEnvironment(
   return { kind: 'chromium', isAndroid };
 }
 
-export interface SettingsAndSyncScreenProps {
+interface SettingsAndSyncScreenProps {
   snapshot: WorkspaceSnapshot;
   activeSpeciesName: string;
   storageStatus: StorageProtectionStatus | null;
@@ -715,6 +716,7 @@ export function SettingsAndSyncScreen({
 
   return (
     <div className="space-y-6">
+      <AdminBuildStamp />
       {/* =========================================================================
           TOP UNIT (Open by Default): Title, Open All Control, Unified Launchers,
           Section Jump Navigation & Live Status Ribbon

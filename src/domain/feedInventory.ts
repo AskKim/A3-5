@@ -239,7 +239,7 @@ export function extractFeedTagDetailsFromOcrText(rawText: string): FeedTagOcrPar
   };
 }
 
-export interface FeedPurgeCandidate {
+interface FeedPurgeCandidate {
   batch: FeedBatch;
   capturedDateIso: string;
   daysSinceCapture: number;
@@ -389,13 +389,13 @@ export function reverseFeedAllocationFromBatch(
   };
 }
 
-export interface FeedUnitTotal {
+interface FeedUnitTotal {
   unit: string;
   remaining: number;
   total: number;
 }
 
-export interface FeedLotTraceSummary {
+interface FeedLotTraceSummary {
   lotKey: string;
   lotNumber: string;
   batches: FeedBatch[];
@@ -407,7 +407,7 @@ export interface FeedLotTraceSummary {
   hasRecallFlag: boolean;
 }
 
-export interface FeedInventorySummary {
+interface FeedInventorySummary {
   speciesName: string;
   totalBatches: number;
   activeBatches: number;

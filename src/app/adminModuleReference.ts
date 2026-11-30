@@ -10,8 +10,9 @@
  * The chart the Admin screen renders is the app's own module registry (`APP_MODULES` in
  * `./ModuleHider`) joined to this table of human copy. Nothing here decides visibility: the
  * Module Hider is `FRAMEWORK_MODULE_IDS` / `CONTENT_MODULE_IDS` in `./ModuleHider`, and a module
- * is hidden by flipping its registration to `status: 'hidden'`. This file only documents the
- * consequence, including `MODULE_HIDER_BEHAVIOUR` — the surface-versus-code contract.
+ * is hidden by flipping its registration to `status: 'hidden'` in `./moduleHiderIds`. This file
+ * only documents the consequence, including `MODULE_HIDER_BEHAVIOUR` — what hiding removes at
+ * runtime and what it removes from the next build.
  *
  * The behaviour contract lives here rather than in `ModuleHider.ts` on purpose (IMP-295): it is
  * prose, and `ModuleHider.ts` is in the boot chunk. Admin is a lazy route, so the words ship with
@@ -39,7 +40,7 @@ import type { AppModuleRegistration, ModuleCategory, ModuleStatus } from '@engin
  * - `untested` — the code ships and is reachable, but no suite drives it.
  * - `nothing` — no implementation behind the id at all; it exists only in the hide list.
  */
-export type ModuleEvidence = 'tested' | 'untested' | 'nothing';
+type ModuleEvidence = 'tested' | 'untested' | 'nothing';
 
 /**
  * What flipping a module to `hidden` actually does.
@@ -48,7 +49,7 @@ export type ModuleEvidence = 'tested' | 'untested' | 'nothing';
  * - `launcher` — the id has no route; specific launcher buttons check it and disappear.
  * - `none` — nothing reads the id, so hiding it changes nothing at runtime.
  */
-export type ModuleHideEffect = 'screen' | 'launcher' | 'none';
+type ModuleHideEffect = 'screen' | 'launcher' | 'none';
 
 /** One row of human copy for a registered module. */
 export interface ModuleReference {
@@ -93,7 +94,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Route id — hiding it removes the page, its Settings launcher, and the Prompts Directory and Suggestion Backlog it owns, plus the Module reference page it hosts.',
+      'Route id — hiding it removes the page, its Settings launcher, and the Prompts Directory and Suggestion Backlog it owns, plus the Module reference page it hosts. The change lands at the next build.',
   },
   prompts: {
     id: 'prompts',
@@ -104,7 +105,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Follows Admin: its own status is only half the answer — hiding Admin removes this screen, its card and its Admin card too.',
+      'Follows Admin: its own status is only half the answer — hiding Admin removes this screen, its card and its Admin card too. The change lands at the next build.',
   },
   modules: {
     id: 'modules',
@@ -115,7 +116,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Follows Admin: its own status is only half the answer — hiding Admin removes this page, its card and its Admin card too.',
+      'Follows Admin: its own status is only half the answer — hiding Admin removes this page, its card and its Admin card too. The change lands at the next build.',
   },
   suggestions: {
     id: 'suggestions',
@@ -126,7 +127,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Follows Admin: its own status is only half the answer — hiding Admin removes this screen, its card and its Admin card too.',
+      'Follows Admin: its own status is only half the answer — hiding Admin removes this screen, its card and its Admin card too. The change lands at the next build.',
   },
   'csv-importer': {
     id: 'csv-importer',
@@ -137,7 +138,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'Read by the Import / Export Hub: the Source Platform selector only offers the spreadsheet/JSON importer while this module is active, and the importer panel and OCR queue go when no importer module is left.',
+      'Read by the Import / Export Hub: the Source Platform selector only offers the spreadsheet/JSON importer while this module is active, and the importer panel and OCR queue go when no importer module is left. The change lands at the next build.',
   },
   'csv-exporter': {
     id: 'csv-exporter',
@@ -147,7 +148,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'Two exporter cards leave the hub: Herd Roster Spreadsheet and Breed Registry & Show Worksheets.',
+      'Two exporter cards leave the hub: Herd Roster Spreadsheet and Breed Registry & Show Worksheets. The change lands at the next build.',
   },
   'backup-vault': {
     id: 'backup-vault',
@@ -158,18 +159,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'The hub loses the local vault panel and its telemetry tile; the native JSON/ZIP/SQLite backup and restore stay, because that is the app\'s own disaster recovery.',
-  },
-  'document-export': {
-    id: 'document-export',
-    title: 'Document export',
-    summary:
-      'HTML/PDF documents: pedigree certificates, cage cards, herd sheets and the printable pack behind every print button.',
-    suite: 'src/domain/__tests__/pdfExporter.test.ts',
-    evidence: 'tested',
-    hideEffect: 'none',
-    hideNote:
-      'The print pack every screen uses is not behind this id — the hub\'s document cards each own their own module, so hiding this changes nothing at runtime.',
+      'The hub loses the local vault panel and its telemetry tile; the native JSON/ZIP/SQLite backup and restore stay, because that is the app\'s own disaster recovery. The change lands at the next build.',
   },
   'ics-calendar': {
     id: 'ics-calendar',
@@ -180,7 +170,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'The calendar card leaves the hub, the Calendar Integration subunit and its jump link leave Settings, and the .ICS hand-off buttons and their confirmation modal go with it.',
+      'The calendar card leaves the hub, the Calendar Integration subunit and its jump link leave Settings, and the .ICS hand-off buttons and their confirmation modal go with it. The change lands at the next build.',
   },
   'ocr-parser': {
     id: 'ocr-parser',
@@ -191,18 +181,18 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'The Offline Paper & PDF Pedigree Scanner leaves the importer it stages into; the importer itself stays while one of its own modules is active.',
+      'The Offline Paper & PDF Pedigree Scanner leaves the importer it stages into; the importer itself stays while one of its own modules is active. The change lands at the next build.',
   },
   'p2p-sync': {
     id: 'p2p-sync',
-    title: 'Device-to-device sync',
+    title: 'LAN device-to-device sync',
     summary:
-      'The WebRTC/LAN delta exchange: two devices on the same network swap changes through a pairing code, with no server.',
+      'The WebRTC/LAN delta exchange: two devices on the same network swap changes through a pairing code, with no server. This is not the printed QR code path — a QR code only opens a record, it never transfers a herd.',
     suite: 'src/domain/__tests__/p2pSyncProtocol.test.ts',
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'The hub loses its peer-delta workspace, encryption card and conflict review, and the All Species Gantt loses its LAN outbox trigger and drawer.',
+      'The hub loses its peer-delta workspace, encryption card and conflict review, and the All Species Gantt loses its LAN outbox trigger and drawer. The change lands at the next build.',
   },
   'cloud-sync': {
     id: 'cloud-sync',
@@ -213,7 +203,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'The hub loses its cloud app-folder panel, and Settings loses the cloud quota alert and the peer/cloud preview notice.',
+      'The hub loses its cloud app-folder panel, and Settings loses the cloud quota alert and the peer/cloud preview notice. The change lands at the next build.',
   },
   herdboss: {
     id: 'herdboss',
@@ -224,7 +214,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'Both directions leave together — the HerdBoss entry in the Source Platform selector and the HerdBoss Transfer Tables card.',
+      'Both directions leave together — the HerdBoss entry in the Source Platform selector and the HerdBoss Transfer Tables card. The change lands at the next build.',
   },
   'evans-importer': {
     id: 'evans-importer',
@@ -235,7 +225,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'The Evans entry leaves the Source Platform selector; the spreadsheet/JSON importer stays and refuses .HTM files rather than importing them through the wrong module.',
+      'The Evans entry leaves the Source Platform selector; the spreadsheet/JSON importer stays and refuses .HTM files rather than importing them through the wrong module. The change lands at the next build.',
   },
   'evans-export': {
     id: 'evans-export',
@@ -245,7 +235,8 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     suite: 'src/domain/__tests__/exportersRegistry.test.ts',
     evidence: 'tested',
     hideEffect: 'launcher',
-    hideNote: 'Only the Evans Pedigree Certificate card leaves the hub; the other document formats stay.',
+    hideNote:
+      'Only the Evans Pedigree Certificate card leaves the hub; the other document formats stay. The change lands at the next build.',
   },
   'pedigree-cards': {
     id: 'pedigree-cards',
@@ -255,7 +246,8 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     suite: 'src/domain/__tests__/exportersRegistry.test.ts',
     evidence: 'tested',
     hideEffect: 'launcher',
-    hideNote: 'The two shareable document cards leave the hub together; the certificate and binder stay.',
+    hideNote:
+      'The two shareable document cards leave the hub together; the certificate and binder stay. The change lands at the next build.',
   },
   'binder-export': {
     id: 'binder-export',
@@ -265,7 +257,8 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     suite: 'src/domain/__tests__/exportersRegistry.test.ts',
     evidence: 'tested',
     hideEffect: 'launcher',
-    hideNote: 'One card leaves the hub. The Binder content module and its print preview are separate and stay.',
+    hideNote:
+      'One card leaves the hub. The Binder content module and its print preview are separate and stay. The change lands at the next build.',
   },
   'report-dto': {
     id: 'report-dto',
@@ -275,7 +268,8 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     suite: 'src/domain/__tests__/exportersRegistry.test.ts',
     evidence: 'tested',
     hideEffect: 'launcher',
-    hideNote: 'One card leaves the hub. The Reports screen and its own report catalogue are a separate module.',
+    hideNote:
+      'One card leaves the hub. The Reports screen and its own report catalogue are a separate module. The change lands at the next build.',
   },
   importExport: {
     id: 'importExport',
@@ -285,7 +279,8 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     suite: 'src/components/__tests__/importExportHubBackupRestore.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',
-    hideNote: 'Route id — hiding it removes the hub screen, nav entry and shortcut.',
+    hideNote:
+      'Route id — hiding it removes the hub screen, nav entry and shortcut. The change lands at the next build.',
   },
 
   // ── Content: screens and feature packs ─────────────────────────────────────────────────
@@ -297,7 +292,8 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     suite: 'src/components/__tests__/speciesDashboardHub.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',
-    hideNote: 'Route id — hiding it removes the screen, its cards and its shortcuts.',
+    hideNote:
+      'Route id — hiding it removes the screen, its cards and its shortcuts. The change lands at the next build.',
   },
   herd: {
     id: 'herd',
@@ -307,7 +303,8 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     suite: 'src/components/__tests__/herdRegistry.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',
-    hideNote: 'Route id — hiding it removes the registry and every card that links to it.',
+    hideNote:
+      'Route id — hiding it removes the registry and every card that links to it. The change lands at the next build.',
   },
   bench: {
     id: 'bench',
@@ -317,7 +314,8 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     suite: 'src/components/__tests__/reportsJournalBench.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',
-    hideNote: 'Route id — hiding it removes the bench screen and its nav entry; the dashboard keeps no bench card.',
+    hideNote:
+      'Route id — hiding it removes the bench screen and its nav entry; the dashboard keeps no bench card. The change lands at the next build.',
   },
   breeding: {
     id: 'breeding',
@@ -327,7 +325,8 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     suite: 'src/components/__tests__/breedingScreen.deep.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',
-    hideNote: 'Route id — also removed from the dashboard quick actions.',
+    hideNote:
+      'Route id — also removed from the dashboard quick actions. The change lands at the next build.',
   },
   pedigree: {
     id: 'pedigree',
@@ -338,7 +337,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Route id — hiding it removes the ancestry explorer and its nav entry; no other screen embeds the tree.',
+      'Route id — hiding it removes the ancestry explorer and its nav entry; no other screen embeds the tree. The change lands at the next build.',
   },
   feed: {
     id: 'feed',
@@ -348,7 +347,8 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     suite: 'src/components/__tests__/feedLedger.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',
-    hideNote: 'Route id — also removed from the dashboard cards.',
+    hideNote:
+      'Route id — also removed from the dashboard cards. The change lands at the next build.',
   },
   economics: {
     id: 'economics',
@@ -358,7 +358,8 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     suite: 'src/components/__tests__/economicsLedger.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',
-    hideNote: 'Route id — also removed from the dashboard cards.',
+    hideNote:
+      'Route id — also removed from the dashboard cards. The change lands at the next build.',
   },
   crm: {
     id: 'crm',
@@ -368,7 +369,8 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     suite: 'src/components/__tests__/clientCrm.deep.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',
-    hideNote: 'Route id — also removed from the dashboard cards.',
+    hideNote:
+      'Route id — also removed from the dashboard cards. The change lands at the next build.',
   },
   reports: {
     id: 'reports',
@@ -379,7 +381,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Route id — hiding it removes the reports screen, its report catalogue and its nav entry.',
+      'Route id — hiding it removes the reports screen, its report catalogue and its nav entry. The change lands at the next build.',
   },
   memo: {
     id: 'memo',
@@ -390,7 +392,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Route id — hiding it removes the memo screen, its dashboard cards, and the home-panel reminder that opens it.',
+      'Route id — hiding it removes the memo screen, its dashboard cards, and the home-panel reminder that opens it. The change lands at the next build.',
   },
   journal: {
     id: 'journal',
@@ -399,7 +401,8 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     suite: 'src/components/__tests__/journalScreen.deep.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',
-    hideNote: 'Route id — also removed from the dashboard cards.',
+    hideNote:
+      'Route id — also removed from the dashboard cards. The change lands at the next build.',
   },
   judge: {
     id: 'judge',
@@ -420,7 +423,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'none',
     hideNote:
-      'No route and no launcher reads this id — the engine ships inside breeding and the bench, so hiding the module hides nothing.',
+      'No route and no launcher reads this id — the engine ships inside breeding and the bench, so hiding the module hides nothing. The change lands at the next build.',
   },
   healthReference: {
     id: 'healthReference',
@@ -431,7 +434,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'No route: it is a modal gated at three launchers (Settings, the animal page and the species dashboard).',
+      'No route: it is a modal gated at three launchers (Settings, the animal page and the species dashboard). The change lands at the next build.',
   },
   binder: {
     id: 'binder',
@@ -441,7 +444,8 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     suite: 'src/domain/__tests__/binder.test.ts',
     evidence: 'tested',
     hideEffect: 'launcher',
-    hideNote: 'No route: a print modal gated on the species dashboard hub block.',
+    hideNote:
+      'No route: a print modal gated on the species dashboard hub block. The change lands at the next build.',
   },
 };
 
@@ -463,27 +467,29 @@ export const MODULE_EVIDENCE_LABELS: Readonly<Record<ModuleEvidence, string>> = 
 /**
  * What hiding a module does, and what it deliberately leaves alone.
  *
- * The Admin chart renders both lists verbatim, so the answer to "is this just a hide, or does it
- * block the code?" lives in one place. Keep them honest: if a future change starts dropping a
- * hidden module's chunk from the build, `keeps` is the line that must change with it.
+ * The Admin chart renders both lists verbatim, so the answer to "does this also drop the code?"
+ * lives in one place. Hiding is both a surface switch and a build switch: the runtime gate removes
+ * the way in, and `scripts/vite-plugin-omit-hidden-screens.ts` stubs the screen's module so the
+ * release bundle and its precache never contain it.
  */
 export const MODULE_HIDER_BEHAVIOUR = Object.freeze({
   hides: Object.freeze([
+    'The build: the next release build leaves a hidden screen’s module out of the bundle, so its chunk is neither served nor precached. `npm run dev` still serves it — the plugin is build-only.',
     'The route: the screen never mounts, and its lazy chunk is never requested — the shell resolves a hidden route to All Species first.',
     'Navigation: desktop nav, mobile bar, footer hint and the keyboard shortcut, because they all read `isAppRouteEnabled`.',
     'Cards and hub blocks on the species dashboard, plus launcher buttons on Settings, the animal page and the home species panel.',
     'Reminders and prompts whose only job is to open that module — the memo pad alert is gated this way.',
   ]),
   keeps: Object.freeze([
-    'The module code: its chunk still ships in the build and in the precache list, so hiding is not a way to drop weight or remove code.',
+    'Code another screen already uses: genetics inside breeding, the P2P protocol inside the scheduler, the import/export formats behind the hub — only a route-backed screen is dropped.',
     'Storage, migrations and data paths: hiding never deletes, rewrites or migrates a record.',
-    'Engines another screen already uses — genetics inside breeding, the P2P protocol inside the scheduler keep working.',
+    'A hidden module you switch back on returns with the next build — the setting cannot bring code back that the build already left out.',
     'An id that nothing reads: the chart marks those “Is this even a thing?”, and hiding them changes nothing at runtime.',
   ]),
 });
 
 export const MODULE_CHART_LEGEND: readonly string[] = Object.freeze([
-  'Hides the screen — the id is a route id, so the page, its navigation entry, its shortcut and its lazy chunk all go away.',
+  'Hides the screen — the id is a route id, so the page, its navigation entry and its shortcut go away at once, and the next build leaves its module out of the bundle.',
   'Hides its launchers — the module has no route; the buttons that open it check the id and disappear.',
   'Is this even a thing? — the id is in the hide list but nothing reads it, so flipping it changes nothing at runtime.',
   'Tested as working — a suite in the repo drives that module; the chart names the file.',
@@ -523,7 +529,7 @@ export function buildAdminModuleChart(
 }
 
 /** Counts the chart shows in its summary line. */
-export interface AdminModuleChartSummary {
+interface AdminModuleChartSummary {
   readonly framework: number;
   readonly content: number;
   readonly hidden: number;
