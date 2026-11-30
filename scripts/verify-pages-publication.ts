@@ -47,7 +47,7 @@ const FORBIDDEN_WORKFLOW_TEXT: ReadonlyArray<readonly [RegExp, string]> = [
   [/\bnpx\b/, 'an npx command'],
   [/\b(?:yarn|pnpm) (?:install|run)\b/, 'a yarn/pnpm command'],
   [/node scripts\/verify-site-identity\.ts/, 'the site-identity gate through bare Node'],
-  [/^ {6}- main$/m, 'an automatic deploy on push to main (AI Studio codes there; nothing may publish from it)'],
+  [/^ {2}push:/m, 'an automatic push trigger (publishing is a manual press: not main, not release)'],
 ];
 
 const problems: string[] = [];

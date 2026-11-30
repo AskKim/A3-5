@@ -1009,7 +1009,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
       },
       {
         filePath: '.github/workflows/deploy-pages.yml',
-        requiredSubstrings: ['- release', 'workflow_dispatch', 'dist/robots.txt', 'dist/sitemap.xml'],
+        requiredSubstrings: ['workflow_dispatch', 'dist/robots.txt', 'dist/sitemap.xml'],
       },
       {
         filePath: 'package.json',
@@ -1019,7 +1019,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
     restorePlaybook: [
       'Preserve SEO meta tags, canonical link, Open Graph, and JSON-LD structured data in `index.html`, keeping the absolute URLs as `%SITE_URL%` tokens.',
       'Keep `public/robots.txt`, `public/sitemap.xml`, and `public/404.html` in place as `%SITE_URL%` / `%SITE_BASE%` templates; `scripts/siteIdentity.ts` fills them during the build.',
-      'Ensure `.github/workflows/deploy-pages.yml` triggers on `release` only — `main` is the development branch and a push to it must never publish — and verifies `dist/robots.txt` and `dist/sitemap.xml`.',
+      'Ensure `.github/workflows/deploy-pages.yml` has no `push` trigger — publishing is a `workflow_dispatch` press, since this copy becomes `release` and `main` is where AI Studio codes — and that it verifies `dist/robots.txt` and `dist/sitemap.xml`.',
       'Keep `"homepage"` in `package.json` as the one authored site URL and live links in `README.md`; every other URL is derived from it.',
     ],
   },
