@@ -2,15 +2,16 @@
 
 | Field | Value |
 | --- | --- |
-| Status | **In progress** — analysis only, no code changed |
+| Status | **Complete** — the Q1→Q7 queue and A1 landed (IMP-274…282); ratchet rows below hold the post-fix numbers |
 | First scan | 2026-11-29 |
-| Scope | `src/` only: 489 `.ts`/`.tsx` files, 246,440 lines (test files included) |
-| Companion plan | [`plans/handoff-spaghetti-audit.yaml`](./plans/handoff-spaghetti-audit.yaml) |
-| Owner decision | pending — nothing here is scheduled or approved |
+| Scope | `src/` only: 489 `.ts`/`.tsx` files, 246,440 lines, measured on `e576c46` before any fix |
+| Companion plan | none — the handoff was deleted in the run that finished Q7, per the AGENTS finished-plan rule |
+| Owner decision | approved 2026-11-29 — the full queue was executed in order |
 
-This file is the storage for every finding so far. It is a **measurement log, not a plan**: nothing in
-it has been fixed, and fixing anything needs the owner's pick first. The companion handoff tracks which
-scan rounds are done and what the next rounds should look at.
+This file is the storage for every finding so far. It began as a **measurement log, not a plan**; the
+owner then approved the queue below, and each fix re-measured its own ratchet row in the same change.
+Nothing here is still waiting on a decision: what remains open is the analysis backlog (the other chunk
+cycles, the branch-density and JSX-duplication scans) at the end of the file.
 
 ## How these numbers were produced
 
@@ -701,9 +702,9 @@ the callers were traced. The first fixes should come from rows 1–3.
 
 **Execution queue (owner-approved set):** Q1 CSV escape → Q2 route constants → Q3 `parseIsoUtcMs` →
 Q4 `useSpeciesReset` → Q5 the 24-catch audit → A1 storage capability contract → Q6 export shell →
-Q7 store split. Tracked in [`plans/handoff-spaghetti-audit.yaml`](./plans/handoff-spaghetti-audit.yaml);
-A1 landed as IMP-274 and Q6 as IMP-274, and the A1 handoff was deleted in the run that finished it, as
-the AGENTS rule requires. Q7 landed as IMP-274…282, so the execution queue is complete.
+Q7 store split. A1 landed as IMP-274 and Q6 as IMP-274; Q7 landed as IMP-274…282, so the execution
+queue is complete. Both handoffs were deleted in the runs that finished them, as the AGENTS
+finished-plan rule requires — this log is the record they left behind.
 
 ## Ratchet baseline (one number per finding — each fix must lower its own)
 
