@@ -1687,8 +1687,8 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'A concurrent edit must keep rejecting the save rather than silently overwrite a remote change; that check lives in the save action and nowhere else.',
       },
       {
-        filePath: 'src/hooks/useWorkspaceStore.ts',
-        requiredSubstrings: ["from './workspaceStore/useAnimalsCrud'"],
+        filePath: 'src/hooks/workspaceStore/useEntityAdapters.ts',
+        requiredSubstrings: ["from './useAnimalsCrud'"],
         forbiddenSubstrings: ['const saveAnimal = useCallback('],
         rationale:
           'Re-inlining save would separate the `_rev` bump from the outbox diff, which is how rows and sync operations drift apart.',
@@ -1869,8 +1869,8 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'Photo binaries must never enter the sync log, and the primary rule must stay one-per-animal — both are silent corruption when they drift.',
       },
       {
-        filePath: 'src/hooks/useWorkspaceStore.ts',
-        requiredSubstrings: ["from './workspaceStore/usePhotoMutations'"],
+        filePath: 'src/hooks/workspaceStore/useEntityAdapters.ts',
+        requiredSubstrings: ["from './usePhotoMutations'"],
         forbiddenSubstrings: ['const deleteAnimalPhoto = useCallback('],
         rationale:
           'Re-inlining delete would separate the primary-promotion step from the delete, leaving an animal with no cover photo.',
@@ -9065,10 +9065,10 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: [
-          '"largestChunkKiB": 351',
-          '"precacheKiB": 6425',
+          '"largestChunkKiB": 354',
+          '"precacheKiB": 6427',
           '"maxChunks": 31',
-          '"maxKiB": 1192',
+          '"maxKiB": 1195',
           '"dataChunkKiB": 830',
         ],
         rationale:
@@ -9861,6 +9861,57 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'Species export hydrates the rendered snapshot with its photos, builds the ZIP off-thread and downloads it; it must never write to the workspace.',
       'Migration is one queued task: safety snapshot, `migrateAnimalsToSpecies`, `replaceSnapshot`, snapshot-level outbox delta, then clear any selection that changed species, reload and toast.',
       'The ZIP builder and `speciesMigration` stay on dynamic imports; making either static changes the boot chunk graph.',
+    ],
+  },
+  {
+    id: 'IMP-279',
+    title: 'Entity Adapters and Their CRUD Calls Leave the Store Function',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The animal, photo and cage write paths were still wired by hand inside the 5,700-line store hook: three adapter facades, the two animal CRUD sub-hooks and the conflict-alert acknowledgements sat between the species migration block and the breeding block, so exercising the conflict handling meant mounting the whole store.',
+    summary:
+      'Q7 slice 6: `src/hooks/workspaceStore/useEntityAdapters.ts` takes the shared ports, the adapter ref and the render snapshot, builds `animalsCrudAdapter`, `photoMutationAdapter` and `entityCrudPorts`, calls `useAnimalsCrud` and `usePhotoMutations` and returns their eight actions, and owns the conflict-alert acknowledgements, cage save/delete and `assignAnimalToCage`. The three actions with logic of their own (`ignoreAnimalConflictsAction`, `restoreAnimalConflictAlertAction`, `assignAnimalToCageAction`) are plain functions over a narrow nine-method `EntityAdaptersStoragePort`, so `entityAdapters.test.ts` covers them 10/10 without a React renderer (merge an ignored kind and clear attention, keep it while a second kind is active, empty list and unknown animal no-ops, drop one kind and re-raise attention, clear all kinds, missing adapter reported, trimmed cage label with revision and outbox, cleared label, unchanged label short-circuit, offloaded animal refused). `useWorkspaceStore.ts` 5,943 → 5,721 lines and the function 5,511 → 5,290; key set unchanged (`verify:contract` PASS). Measured: 112 chunks / 640 static edges / 25 cycles, largest 354 KiB, precache 142 / 6,427 KiB, registry data 804 KiB against the 830 KiB allowance, boot 31 chunks / 1,195 KiB — `largestChunkKiB` 351 → 354, `precacheKiB` 6,425 → 6,427 and `boot.maxKiB` 1,192 → 1,195 are the measured cost of the slice module, which the store imports eagerly, not prose.',
+    files: [
+      'src/hooks/workspaceStore/useEntityAdapters.ts',
+      'src/hooks/useWorkspaceStore.ts',
+      'src/hooks/__tests__/entityAdapters.test.ts',
+      'src/hooks/__tests__/slicePorts.test.ts',
+      'src/hooks/workspaceStore/README.md',
+      'EXTRACTION_INVENTORY.md',
+      'MODULES.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+      'docs/code-spaghetti-audit.md',
+      'docs/plans/handoff-spaghetti-audit.yaml',
+    ],
+    invariants: [
+      {
+        filePath: 'src/hooks/workspaceStore/useEntityAdapters.ts',
+        requiredSubstrings: [
+          'export async function ignoreAnimalConflictsAction',
+          'export async function restoreAnimalConflictAlertAction',
+          'export async function assignAnimalToCageAction',
+        ],
+        forbiddenSubstrings: ["from '../../hooks/useWorkspaceStore'"],
+        rationale:
+          'The conflict and location writes must stay plain port-driven functions that never import the store they were split out of, or the test path and the store path drift apart again.',
+      },
+      {
+        filePath: 'src/hooks/useWorkspaceStore.ts',
+        requiredSubstrings: ['useEntityAdapters({'],
+        forbiddenSubstrings: ['const ignoreAnimalConflicts = useCallback('],
+        rationale:
+          'A second inline conflict handler would write the animal without the summary recomputation the slice owns.',
+      },
+    ],
+    restorePlaybook: [
+      'Conflict acknowledgements merge or drop kinds, recompute the conflict summary for the row, then write, record the outbox diff, reload and toast; never skip the summary or the reload.',
+      'The three adapter facades stay `useMemo` with only `adapterRef` in the dependency list: their identity must not move when the adapter instance is replaced on a reload.',
+      'Cage save/delete stay on `entityCrudController`; anything with cross-entity effects (feed batches, show legs) belongs in its own controller, not here.',
     ],
   },
 ];

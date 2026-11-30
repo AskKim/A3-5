@@ -70,7 +70,6 @@ import {
   normalizeCalendarSyncSettings,
   normalizeDefaultPedigreeGenerations,
   normalizeFeedPurgeWindowDays,
-  normalizeIgnoredConflicts,
   normalizeLedgerCategory,
   normalizeClientKind,
   normalizeLedgerEntryType,
@@ -325,8 +324,7 @@ import { useSyncConflictDismissal } from './workspaceStore/useSyncConflictDismis
 import { useSyncConflictResolution } from './workspaceStore/useSyncConflictResolution';
 import { useRollingBackupActions } from './workspaceStore/useRollingBackupActions';
 import { useOpfsArchiveOffload } from './workspaceStore/useOpfsArchiveOffload';
-import { useAnimalsCrud, type AnimalsCrudAdapter } from './workspaceStore/useAnimalsCrud';
-import { usePhotoMutations, type PhotoMutationAdapter } from './workspaceStore/usePhotoMutations';
+import { useEntityAdapters } from './workspaceStore/useEntityAdapters';
 import { useBreeding, type BreedingAdapter } from './workspaceStore/useBreeding';
 import {
   useSpeciesProfileActions,
@@ -2103,261 +2101,40 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
       setPedigreeAnimalId,
     });
 
-  // Stable adapter facade so the CRUD callbacks keep their identity across renders.
   // =============================================================================================
   // Entity adapters: animals, photos, cages and shared CRUD
   // =============================================================================================
 
-  const animalsCrudAdapter = useMemo<AnimalsCrudAdapter>(
-    () => ({
-      saveAnimal: (animal) => adapterRef.current!.saveAnimal(animal),
-      saveAnimalPhotosBatch: (photos) => adapterRef.current!.saveAnimalPhotosBatch(photos),
-      saveAnimalsBatch: (animals) => adapterRef.current!.saveAnimalsBatch(animals),
-      deleteAnimalsBatch: (ids) => adapterRef.current!.deleteAnimalsBatch(ids),
-      syncFromPersistedStorageIfStale: () =>
-        adapterRef.current?.syncFromPersistedStorageIfStale?.() ?? Promise.resolve(false),
-    }),
-    []
-  );
-
-  const { saveAnimal, archiveAnimals, deleteAnimalsBatch, deleteAnimal } = useAnimalsCrud({
+  const {
+    saveAnimal,
+    archiveAnimals,
+    deleteAnimalsBatch,
+    deleteAnimal,
+    addOptimizedAnimalPhotos,
+    setPrimaryAnimalPhoto,
+    updateAnimalPhotoCaption,
+    deleteAnimalPhoto,
+    entityCrudPorts,
+    saveCage,
+    deleteCage,
+    assignAnimalToCage,
+    ignoreAnimalConflicts,
+    restoreAnimalConflictAlert,
+  } = useEntityAdapters({
     ...sliceCorePorts,
-    fallbackSnapshot: snapshot,
-    adapter: animalsCrudAdapter,
+    adapterRef,
+    snapshot,
     reloadFromAdapterSilently,
     rememberPhoto: (photoId, dataUrl) => rememberPhoto(photoCacheRef, photoId, dataUrl),
     forgetPhoto: (photoId) => forgetPhoto(photoCacheRef, photoId),
     saveSafetyRollingBackup,
     selectedAnimalId,
     pedigreeAnimalId,
-    clearSelectedAnimal: () => setSelectedAnimalId(null),
-    clearPedigreeAnimal: () => setPedigreeAnimalId(null),
+    setSelectedAnimalId,
+    setPedigreeAnimalId,
     isOpfsSupported: () => isOpfsSupported(),
     getOffloadAnimals: () => offloadAnimalsRef.current,
   });
-  const ignoreAnimalConflicts = useCallback(
-    async (animalId: string, kinds: AnimalConflictKind[]) => {
-      if (kinds.length === 0) return;
-      return enqueueStoreMutation(async () => {
-        const currentSnapshot = snapshotRef.current;
-        if (!currentSnapshot) return;
-        const target = currentSnapshot.animals.find((a) => a.id === animalId);
-        if (!target) return;
-        const ts = getAdjustedNowIsoUtc();
-        const rev = nextEntityRev(target.id, target._rev);
-        const nextIgnored = normalizeIgnoredConflicts([
-          ...(target.ignoredConflicts || []),
-          ...kinds,
-        ]);
-        const summariesAfter = analyzeWorkspaceAnimalConflicts(
-          currentSnapshot.animals.map((a) =>
-            a.id === animalId ? { ...a, ignoredConflicts: nextIgnored } : a
-          )
-        );
-        const stillHasActive = Boolean(summariesAfter.get(animalId)?.hasActiveConflict);
-        const updated: Animal = {
-          ...target,
-          ignoredConflicts: nextIgnored,
-          needsAttention: stillHasActive ? target.needsAttention : false,
-          _rev: rev,
-          updatedAt: ts,
-        };
-        try {
-          await adapterRef.current!.saveAnimal(updated);
-          await recordOutboxOps(
-            diffEntityFieldsToOperations({
-              entityType: 'animal',
-              previous: target,
-              next: updated,
-              deviceId,
-              nextCounter: allocateNextLogicalCounter,
-              timestamp: ts,
-              recordRev: rev,
-            })
-          );
-          await reloadFromAdapter();
-          notify(
-            `Conflict alert ignored for ${target.name}. A soft warning remains visible until the underlying issue is resolved.`
-          );
-        } catch (err) {
-          reportPersistenceFailure(`ignore conflict for ${target.name}`, err);
-        }
-      });
-    },
-    [enqueueStoreMutation, deviceId, nextEntityRev, recordOutboxOps, reloadFromAdapter, notify, reportPersistenceFailure]
-  );
-
-  const restoreAnimalConflictAlert = useCallback(
-    async (animalId: string, kinds?: AnimalConflictKind[]) => {
-      return enqueueStoreMutation(async () => {
-        const currentSnapshot = snapshotRef.current;
-        if (!currentSnapshot) return;
-        const target = currentSnapshot.animals.find((a) => a.id === animalId);
-        if (!target) return;
-        const ts = getAdjustedNowIsoUtc();
-        const rev = nextEntityRev(target.id, target._rev);
-        const currentIgnored = normalizeIgnoredConflicts(target.ignoredConflicts);
-        const nextIgnored =
-          kinds && kinds.length > 0
-            ? currentIgnored.filter((k) => !kinds.includes(k))
-            : [];
-        const summariesAfter = analyzeWorkspaceAnimalConflicts(
-          currentSnapshot.animals.map((a) =>
-            a.id === animalId ? { ...a, ignoredConflicts: nextIgnored } : a
-          )
-        );
-        const hasActive = Boolean(summariesAfter.get(animalId)?.hasActiveConflict);
-        const updated: Animal = {
-          ...target,
-          ignoredConflicts: nextIgnored,
-          needsAttention: hasActive ? true : target.needsAttention,
-          _rev: rev,
-          updatedAt: ts,
-        };
-        try {
-          await adapterRef.current!.saveAnimal(updated);
-          await recordOutboxOps(
-            diffEntityFieldsToOperations({
-              entityType: 'animal',
-              previous: target,
-              next: updated,
-              deviceId,
-              nextCounter: allocateNextLogicalCounter,
-              timestamp: ts,
-              recordRev: rev,
-            })
-          );
-          await reloadFromAdapter();
-          notify(`Conflict alert re-enabled for ${target.name}.`);
-        } catch (err) {
-          reportPersistenceFailure(`restore conflict alert for ${target.name}`, err);
-        }
-      });
-    },
-    [enqueueStoreMutation, deviceId, nextEntityRev, recordOutboxOps, reloadFromAdapter, notify, reportPersistenceFailure]
-  );
-
-
-  // Stable adapter facade so the photo callbacks keep their identity across renders.
-  const photoMutationAdapter = useMemo<PhotoMutationAdapter>(
-    () => ({
-      saveAnimalPhotosBatch: (photos) => adapterRef.current!.saveAnimalPhotosBatch(photos),
-      saveAnimalPhoto: (photo) => adapterRef.current!.saveAnimalPhoto(photo),
-      deleteAnimalPhoto: (photoId) => adapterRef.current!.deleteAnimalPhoto(photoId),
-    }),
-    []
-  );
-
-  const {
-    addOptimizedAnimalPhotos,
-    setPrimaryAnimalPhoto,
-    updateAnimalPhotoCaption,
-    deleteAnimalPhoto,
-  } = usePhotoMutations({
-    ...sliceCorePorts,
-    adapter: photoMutationAdapter,
-    rememberPhoto: (photoId, dataUrl) => rememberPhoto(photoCacheRef, photoId, dataUrl),
-    forgetPhoto: (photoId) => forgetPhoto(photoCacheRef, photoId),
-  });
-  /**
-   * Shared entity write path: the collections below differ only in their builder, adapter method
-   * and copy, so the queue/revision/outbox/reload order lives in `entityCrudController`.
-   */
-  const entityCrudPorts = useMemo<EntityCrudPorts>(
-    () => ({ ...sliceCorePorts, fallbackSnapshot: () => snapshot, generateId: generateUuid }),
-    [sliceCorePorts, snapshot]
-  );
-
-  const saveCage = useCallback(
-    async (
-      cageDraft: Omit<CageLocation, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
-    ): Promise<boolean> => {
-      const saved = await saveEntityRecord(
-        entityCrudPorts,
-        {
-          entityType: 'cage',
-          readRows: (snap) => snap?.cages,
-          build: (draft, base) => ({ ...draft, ...base, label: draft.label.trim() }),
-          persist: (cage) => adapterRef.current!.saveCage(cage),
-          describe: (cage) => `Location ${cage.label} saved.`,
-          failureLabel: (cage) => `save location ${cage.label}`,
-        },
-        cageDraft
-      );
-      return saved !== null;
-    },
-    [entityCrudPorts]
-  );
-
-  const deleteCage = useCallback(
-    async (id: string) =>
-      deleteEntityRecord(
-        entityCrudPorts,
-        {
-          entityType: 'cage',
-          readRows: (snap) => snap?.cages,
-          remove: (cageId) => adapterRef.current!.deleteCage(cageId),
-          message: 'Cage/location removed.',
-          failureLabel: 'delete cage location',
-        },
-        id
-      ),
-    [entityCrudPorts]
-  );
-
-  const assignAnimalToCage = useCallback(
-    async (animalId: string, nextCageLabel: string): Promise<boolean> => {
-      return enqueueStoreMutation(async () => {
-        const currentSnapshot = snapshotRef.current ?? snapshot;
-        const target = currentSnapshot?.animals.find((a) => a.id === animalId);
-        if (!target || target.offloadedArchiveKey) return false;
-        const cleanLabel = nextCageLabel.trim();
-        if (target.cageLocation.trim() === cleanLabel) return true;
-        const ts = getAdjustedNowIsoUtc();
-        const rev = nextEntityRev(target.id, target._rev);
-        const updated: Animal = {
-          ...target,
-          cageLocation: cleanLabel,
-          _rev: rev,
-          updatedAt: ts,
-        };
-        try {
-          await adapterRef.current!.saveAnimal(updated);
-          await recordOutboxOps(
-            diffEntityFieldsToOperations({
-              entityType: 'animal',
-              previous: target,
-              next: updated,
-              deviceId,
-              nextCounter: allocateNextLogicalCounter,
-              timestamp: ts,
-              recordRev: rev,
-            })
-          );
-          await reloadFromAdapter();
-          notify(
-            cleanLabel
-              ? `Assigned ${target.name} to ${cleanLabel}.`
-              : `Removed ${target.name} from cage assignment.`
-          );
-          return true;
-        } catch (err) {
-          reportPersistenceFailure(`assign ${target.name} to cage`, err);
-          return false;
-        }
-      });
-    },
-    [
-      snapshot,
-      enqueueStoreMutation,
-      deviceId,
-      nextEntityRev,
-      recordOutboxOps,
-      reloadFromAdapter,
-      notify,
-      reportPersistenceFailure,
-    ]
-  );
 
   /**
    * Logs a new breeding or updates an existing breeding, and automatically runs the
