@@ -18,10 +18,25 @@ marker and the claim cannot disagree, and it carries a heartbeat.
 
 ```bash
 npm run plans:claim -- claim --plan handoff-<topic> --mine <label>   # start, or re-claim
+npm run plans:claim -- claim --plan handoff-child --mine <label> --parent handoff-parent
 npm run plans:claim -- touch --plan handoff-<topic>                  # heartbeat on later runs
 npm run plans:claim -- release --plan handoff-<topic>                # finish, abandon or hand off
+npm run plans:claim -- release --plan handoff-parent --with-children # release a pair at once
 npm run plans:claim -- list                                          # state and age per claim
 ```
+
+## Secondary handoffs keep both claims
+
+When a project is too large for one file, the chat splits off `handoff-child` and claims it with
+`--parent handoff-parent`. The parent is claimed (or re-affirmed) for the same label in the same
+command, because splitting is not handing the parent off — the work is still running, in a second
+file. From then on:
+
+- `touch` on the child refreshes the parent's heartbeat as well, so a long child run cannot make the
+  parent look abandoned.
+- `release` on a parent with live children is refused; `--with-children` releases the pair together.
+- A child without a live parent — unclaimed, held by another label, finished, quiet, or in a parent
+  cycle — fails `verify:plans`. A parent therefore cannot drift back to free while its child is open.
 
 ## What `verify:plans` does with them
 
