@@ -187,4 +187,50 @@ describe('src/domain/ isolation & supportBundle', () => {
     expect(logsJson.entries[0].message).toBe('entry 0');
     expect(logsJson.entries.some((e) => e.message === 'entry 249')).toBe(false);
   });
+
+  it('redacts contact details and paths before a log leaves the device', () => {
+    const summary: DiagnosticSummary = {
+      totalEntries: 1,
+      errorCount: 1,
+      memoryWarningCount: 0,
+      crashCount: 0,
+      oldestEntryIso: '2026-11-30T00:00:00.000Z',
+      newestEntryIso: '2026-11-30T00:00:00.000Z',
+      currentMemory: {
+        usedHeapBytes: null,
+        totalHeapBytes: null,
+        heapLimitBytes: null,
+        heapPercent: null,
+        deviceMemoryGb: null,
+      },
+      config: { verboseEnabled: true, retentionDays: 7, supportEmail: '' },
+      sessionId: 'sess-redact',
+      userAgent: 'vitest',
+      platformInfo: 'test',
+    };
+    const entries: DiagnosticLogEntry[] = [
+      {
+        id: 'log-redact',
+        timestampIso: '2026-11-30T00:00:00.000Z',
+        timestampMs: 1795003200000,
+        sessionId: 'sess-redact',
+        level: 'error',
+        category: 'storage',
+        route: 'settings',
+        message: 'Failed for breeder@example.com at /Users/kim/Pedigree/herd.db, call (555) 123-4567',
+        stack: 'at run (/home/kim/src/app.ts:12:3)',
+      },
+    ];
+
+    const text = buildErrorLogsJson(entries, summary);
+    expect(text).not.toContain('breeder@example.com');
+    expect(text).not.toContain('/Users/kim');
+    expect(text).not.toContain('/home/kim');
+    expect(text).not.toContain('555');
+    expect(text).toContain('[email redacted]');
+    expect(text).toContain('[path redacted]');
+    // Ids and timings are what make a bundle readable, so they are deliberately kept.
+    expect(text).toContain('log-redact');
+    expect(text).toContain('1795003200000');
+  });
 });
