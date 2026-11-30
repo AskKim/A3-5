@@ -22,6 +22,7 @@ import { formatGenotypeArray, parseGenotypeString } from './geneticsEngine';
 import {
   Animal,
   AnimalPhoto,
+  BACKUP_ENVELOPE_FORMAT_VERSION,
   AnimalReservation,
   WorkspaceSnapshot,
   JournalEntry,
@@ -552,7 +553,7 @@ function buildWorkspaceBackupEnvelopeContext(
   const headerPayload = {
     format: 'pedigree-backup',
     package: 'Pedigree',
-    version: 5,
+    version: BACKUP_ENVELOPE_FORMAT_VERSION,
     _schemaVersion: CURRENT_BACKUP_SCHEMA_VERSION,
     exportedAtIsoUtc,
     exportedAtLocal: new Date(exportedAtIsoUtc).toLocaleString('en-US'),

@@ -3261,8 +3261,10 @@ export function isAnimalNonAdult(
 
 /** JSON backup schema version written by current exports. */
 export const CURRENT_BACKUP_SCHEMA_VERSION = 6;
+/** Envelope `version` every backup writer stamps — the container format revision, not the schema. */
+export const BACKUP_ENVELOPE_FORMAT_VERSION = 5;
 /** Schema build tag stored in backups and checked by the upgrade gate. */
-export const APP_SCHEMA_BUILD_TAG = 'pedigree-v6';
+export const APP_SCHEMA_BUILD_TAG = `pedigree-v${CURRENT_BACKUP_SCHEMA_VERSION}`;
 
 /** Minimal settings used when storage cannot be read. */
 export function buildEmptyFallbackSettings(): WorkspaceSettings {
