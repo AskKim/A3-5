@@ -1,0 +1,20 @@
+goal: Break up the five HIGH structural findings from the 2026-11-30 spaghetti audit, smallest and safest first, with one shared helper for the copied record-stamp block.
+held_by: cfa7bae
+status:
+  - [DONE] src/domain/models.ts | normalizeRecordStamps() replaces the 5 copied _rev/createdAt/updatedAt blocks (journal.ts, judgeNotebook.ts x3, mileageTaxLog.ts) — IMP-313
+  - [TODO] src/components/SpeciesDashboardScreen.tsx | 4,835 lines / 61 useState — extract task board, reminders and breeding panels into children that own their state
+  - [TODO] src/components/AnimalEditorModal.tsx | 2,651 lines / 54 useState — split photo/vault/species sections, move form state into a reducer
+  - [TODO] src/components/HerdScreen.tsx | 3,638 lines / 44 useState / 9 useEffect | pull filter/sort/bulk-selection into hooks; continue the WeightTrendSvg/modal cut
+  - [TODO] src/hooks/useWorkspaceStore.ts | 105 imports / 30 domain modules / 18 useEffect — finish the useSyncActions/useCollectionActions split for the remaining domains
+  - [TODO] unused exports | 31 unused exported symbols from the audit — wire each one or delete it, starting with app/pedigreeAppWiring.ts and app/ports/*
+  - [TODO] android-wrapper MainActivity.kt | 915 lines / 38 imports — move intent and file routing into the existing bridge classes
+  - [TODO] MED items | ImportExportHubScreen vs DevelopmentScreen duplication, and the six >2,400-line screens — extract list/detail/toolbar thirds
+constraints:
+  - Report only what the audit listed; a finding not in prompts/preflight/uni/reports/spaghetti-audit.md is a separate request.
+  - Every slice keeps npm run verify, npm run build and npm run verify:chunks green, and logs one IMP entry in src/domain/improvements/entries/.
+  - Component and hook behaviour is unchanged by extraction; existing tests must pass untouched, and a slice that moves state ownership lands with the tests for the child that now owns it.
+  - Never touch the boot-locked files (src/App.tsx, src/main.tsx, index.html) without regenerating BOOT_ENTRY_LOCK_CHECKSUMS in the same commit.
+  - New domain helpers live in an existing module (models.ts) or a new one with its MODULES.md and EXTRACTION_INVENTORY.md lines, never appended to a 3,000-line screen.
+decisions: The copied stamp block becomes one models.ts helper before any component extraction, so the first commit in this handoff is a pure dedupe with no behaviour change.
+verified: tsc=pass | test=pass | build=pass
+next_action: Start SpeciesDashboardScreen.tsx (4,835 lines, 61 useState): list its 61 state cells, then extract the reminders panel into a child that owns its own state, keeping the render output and tests identical.

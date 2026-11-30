@@ -698,6 +698,88 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
     commitShaOrTag: '64db14b',
     status: 'active',
   },
+  {
+    id: 'PRM-014',
+    promptFile: 'prompts/preflight/uni/run/memory-audit.md',
+    title: 'Memory Audit — Every Caller, Both Engines, And The Bytes That Get Hashed',
+    category: 'architecture-audit',
+    lifecycle: 'active',
+    lastEdited: '2026-11-30',
+    intent:
+      'The first run found the real CRIT and still missed the same pattern one file away: the rescue dump was fixed for its IndexedDB caller while the SQLite migration caller kept passing whole `SELECT *` result sets, and nothing in the prompt asked who else calls a risky helper or whether the other storage engine has the same shape.',
+    changeSummary:
+      'The grep list now covers the allocation vocabulary the first run lacked — `JSON.stringify(`, `toString(\'base64\')`, `atob(`, `structuredClone(`, `queryObjects(`, `SELECT *`, `new .*Database(`, `zipSync`/`unzipSync`, `arrayBuffer()`, `readAsArrayBuffer`, `new Map(` — and the step must now answer two questions the pattern list cannot: who calls a shared dump/backup/sanitise helper (enumerated by name before it is cleared), and whether the same risk exists on the SQLite path as well as the IndexedDB path. Three rules were added: serialize-then-hash whole payloads hold two or three full copies and streaming writer plus incremental hash is the shape that is not a finding; recovery paths (migration failure, corruption rescue, pre-upgrade snapshot, boot load, import/export, backup writes) get a verdict even when the happy path is fine; a timer id kept only in a local is a leak of the closure it holds. Two settled shapes joined the known-intentional list so they are not re-reported: sql.js loading the whole SQLite file (inherent, but extra layers on top are findings) and the dump\'s 16 MB per-field cap. The output contract gained a required `SCOPE:` receipt, so a reader can see what was not inspected from the report alone.',
+    trackedFiles: [
+      'prompts/preflight/uni/run/memory-audit.md',
+      'prompts/preflight/uni/reports/memory-audit.md',
+      'prompts/preflight/uni/reports/_triage.md',
+      'src/domain/promptRegistry.ts',
+      'PROMPT_CHANGES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'prompts/preflight/uni/run/memory-audit.md',
+        requiredSubstrings: [
+          'who calls this helper',
+          'Serialize-then-hash whole payloads',
+          'SCOPE:',
+          'Both storage engines, and every recovery path',
+        ],
+        rationale:
+          'These four lines are the difference between the first run and the second: caller enumeration, the stringify/hash shape, the recovery-path rule and the coverage receipt.',
+      },
+    ],
+    restorePlaybook: [
+      'Keep the caller-enumeration rule: a helper cleared on one call site is not cleared, and the SQLite dump caller is the concrete case that proved it.',
+      'Keep sql.js whole-file loading on the known-intentional list; re-reporting an inherent library constraint buries the findings that can be fixed.',
+      'Keep the `SCOPE:` receipt in the output contract — without it a thin run looks identical to a thorough one.',
+    ],
+    decidedOn: '2026-11-30',
+    version: '2026-11-30b',
+    commitShaOrTag: 'f659da2',
+    status: 'active',
+  },
+  {
+    id: 'PRM-015',
+    promptFile: 'prompts/preflight/uni/run/spaghetti-audit.md',
+    title: 'Spaghetti Audit — Function Spans, Not Just File Sizes',
+    category: 'architecture-audit',
+    lifecycle: 'active',
+    lastEdited: '2026-11-30',
+    intent:
+      'The first run listed page-sized components and still walked past a 2,475-line `buildReportBody` switch and a 3,696-line `models.ts`, because the Tier-1 pass measured file sizes and `.tsx` hook counts and the known-intentional list called `models.ts` data rather than code.',
+    changeSummary:
+      'Tier 1 now measures the longest function spans (brace-matched, top 20 with file, name and line count) across every extension under `src/`, not only `.tsx` screens — a size-only pass cannot see one enormous function inside one large file. The bloat rule gained three named thresholds: any single function over 300 lines, any `switch`/dispatcher over 20 cases, and any file over 1,000 lines whatever its extension. `src/domain/models.ts` left the known-intentional list and is scanned like any other file: its record types are data, its `normalize*` family is logic and the place copied stamp blocks hide, and a finding must name the function. The generated-registry exemption now names the generated files (`registry-part-*.ts`, `entries/*`, `promptRegistry.ts`) instead of a folder. The output contract gained a required `SCOPE:` receipt carrying the top functions, the duplication families checked and the dead-export count.',
+    trackedFiles: [
+      'prompts/preflight/uni/run/spaghetti-audit.md',
+      'prompts/preflight/uni/reports/spaghetti-audit.md',
+      'prompts/preflight/uni/reports/_triage.md',
+      'src/domain/promptRegistry.ts',
+      'PROMPT_CHANGES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'prompts/preflight/uni/run/spaghetti-audit.md',
+        requiredSubstrings: [
+          'longest function spans',
+          'any single function over 300 lines',
+          'is code, not data',
+          'SCOPE:',
+        ],
+        rationale:
+          'The function-span metric and the models.ts correction are what the first run lacked; the receipt is what keeps the next run honest about its own scope.',
+      },
+    ],
+    restorePlaybook: [
+      'Measure function spans before drawing conclusions from file sizes; the 2,475-line switch lived in a file a size-only pass had already filed as one big module.',
+      'Keep `models.ts` in scope: exempting it as `data` is what hid the five copied stamp blocks from the first run.',
+      'Keep the `SCOPE:` receipt, including the dead-export count, so a future run cannot silently scan less and report the same confidence.',
+    ],
+    decidedOn: '2026-11-30',
+    version: '2026-11-30b',
+    commitShaOrTag: 'f659da2',
+    status: 'active',
+  },
 ];
 
 /**
