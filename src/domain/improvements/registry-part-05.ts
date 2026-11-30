@@ -11462,6 +11462,5 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'A page owned by the admin cluster is registered in `FRAMEWORK_MODULE_IDS` and listed in `MODULE_OWNERS` as `admin`, so one word still hides the whole toolkit.',
       'The module chart reads `buildAdminModuleChart()` only; the copy for a module lives in `@app/adminModuleReference`, where the compiler requires an entry per registered id.',
     ],
-  }
-
+  },
 ];

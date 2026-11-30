@@ -1157,7 +1157,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
       },
       {
         filePath: 'src/app/ModuleHider.ts',
-        requiredSubstrings: ['export const PEDIGREE_APP_CONFIG', 'document-export', 'backup-vault'],
+        requiredSubstrings: ['export const PEDIGREE_APP_CONFIG', 'evans-export', 'backup-vault'],
         forbiddenSubstrings: ['fflate', 'sql.js'],
       },
       {
