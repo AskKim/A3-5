@@ -16,6 +16,7 @@
     "verify:engine": "tsc -p tsconfig.engine.json --noEmit",
     "test": "vitest run",
     "verify:improvements": "tsx scripts/verify-improvements.ts",
+    "improvements:id": "tsx scripts/improvement-id.ts",
     "verify:entries": "tsx scripts/registry-entries.ts --check",
     "verify:prompts": "tsx scripts/verify-prompts.ts",
     "list:modules": "tsx scripts/list-modules.ts",
