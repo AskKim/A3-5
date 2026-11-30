@@ -7,7 +7,7 @@
   "dataChunks": [
     "improvement-registry"
   ],
-  "dataChunkKiB": 868,
+  "dataChunkKiB": 872,
   "dataPrecacheKiB": 0,
   "boot": {
     "maxChunks": 31,

@@ -151,7 +151,7 @@ import {
   ActiveSpeciesData,
   BreedingTaskCheckoffAction,
   WorkspaceRoute,
-} from '../hooks/useWorkspaceStore';
+} from '../hooks/workspaceStore/storeFacades';
 import { P2pReconciliationSummary } from '../domain/p2pSyncProtocol';
 import { SyncConflictEntry, SyncOperation } from '../domain/syncOutbox';
 import { BackupSyncStatus } from '../app/ports/localSyncChannels';

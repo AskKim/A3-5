@@ -20,7 +20,7 @@
  */
 import type { ComponentProps } from 'react';
 import type { WorkspaceSnapshot } from '../domain/models';
-import type { ActiveSpeciesData } from '../hooks/useWorkspaceStore';
+import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 import type { HerdScreen } from './HerdScreen';
 import type {
   WorkspaceStoreAnimalFacade,

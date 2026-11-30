@@ -10748,7 +10748,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'src/app/README.md',
       'src/app/adminModuleReference.ts',
       'src/app/index.ts',
-      'src/app/pedigreeAppConfig.ts',
+      'src/app/ModuleHider.ts',
       'src/app/pedigreeAppWiring.ts',
       'src/App.tsx',
       'src/components/AdminScreen.tsx',
@@ -11023,6 +11023,84 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     restorePlaybook: [
       'The status line stays one line: it is rendered on every reply, so a filename list belongs behind `--verbose`, never in the default output.',
       '`mine` is derived from `held_by` alone; a chat that works a plan without claiming it will read `none`, so claim on the first edit and drop the hold when the plan finishes or is handed off.',
+    ],
+  },
+  {
+    id: 'IMP-301',
+    title: 'Screens Reach the Store Only Through the Facades',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The store facades were advice, not a rule: a component could still import `useWorkspaceStore` for a type or a key no facade claimed, so the seam depended on reviewers noticing. The owner asked for it to be enforceable.',
+    summary:
+      '`storeFacades.ts` now also exports the shapes screens render (`ActiveSpeciesData`, `BreedingTaskCheckoffAction`, `WorkspaceRoute`), so naming a type no longer means importing the 2,500-line store module. Thirty component files (screens, panels, render suites) and both store-props builders were repointed at the facade door. `scripts/verify-facades.ts` is the rule itself: any file under `src/components/` outside `__tests__` that imports the store fails, and a `*StoreProps.ts` builder that reads no facade fails, wired into `npm run verify` as `verify:facades`. Suites keep the real store on purpose — they build one to render against.',
+    files: [
+      'src/hooks/workspaceStore/storeFacades.ts',
+      'scripts/verify-facades.ts',
+      'package.json',
+      'src/components/SpeciesDashboardScreen.tsx',
+      'src/components/speciesDashboardStoreProps.ts',
+      'src/components/herdScreenStoreProps.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'scripts/verify-facades.ts',
+        requiredSubstrings: ['STORE_IMPORT', 'workspaceStore/storeFacades', 'verify:facades'],
+      },
+      {
+        filePath: 'src/hooks/workspaceStore/storeFacades.ts',
+        requiredSubstrings: ['ActiveSpeciesData', 'WorkspaceRoute'],
+      },
+      {
+        filePath: 'package.json',
+        requiredSubstrings: ['verify:facades'],
+      },
+    ],
+    restorePlaybook: [
+      'A component takes its data from the facades; a shape it merely names is exported from the facade module too, never imported from the store.',
+      'A new screen adds a `*StoreProps.ts` builder that reads the facade Picks and returns `ComponentProps<typeof Screen>`, which is the only place the store key to prop mapping belongs.',
+      'Tests stay exempt: they build a real store to render against, which is the opposite direction from a component reaching into one.',
+    ],
+  },
+  {
+    id: 'IMP-302',
+    title: 'The Last App Config Compat Shim Is Gone',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      '`src/app/pedigreeAppConfig.ts` was a 22-line re-export of `@app/ModuleHider` kept for pre-registry importers; after the Module Hider rename it was the only remaining double name for the same registry.',
+    summary:
+      'Deletes the shim and points its three importers (`useWorkspaceStore`, `SettingsAndSyncScreen`, `alpha3ModularWiring.test`) at `@app/ModuleHider`, which exports the same `PEDIGREE_APP_CONFIG`, `APP_MODULES` and `isAppRouteEnabled`. The registry entries and rationale that tracked the shim now track the module that owns the registry, and the `src/app/README.md` row is gone so `verify:readmes` stays honest.',
+    files: [
+      'src/app/ModuleHider.ts',
+      'src/hooks/useWorkspaceStore.ts',
+      'src/components/SettingsAndSyncScreen.tsx',
+      'src/app/README.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/hooks/useWorkspaceStore.ts',
+        requiredSubstrings: ["'../app/ModuleHider'"],
+      },
+      {
+        filePath: 'src/app/README.md',
+        requiredSubstrings: ['ModuleHider.ts'],
+        forbiddenSubstrings: ['pedigreeAppConfig.ts'],
+      },
+    ],
+    restorePlaybook: [
+      'One name per registry: an importer reads `@app/ModuleHider`, and a compat re-export is not re-added to spare an import edit.',
+      'If an external consumer needs the old path, it needs a deprecation note and a removal date — not a silent second door.',
     ],
   },
 ];

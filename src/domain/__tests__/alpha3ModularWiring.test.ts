@@ -54,7 +54,7 @@ import {
   serializeAnimalProfiles,
   validateAnimalProfile,
 } from '@app';
-import { PEDIGREE_APP_CONFIG as LIGHT_APP_CONFIG } from '../../app/pedigreeAppConfig';
+import { PEDIGREE_APP_CONFIG as LIGHT_APP_CONFIG } from '../../app/ModuleHider';
 
 const ROOT_DIR = process.cwd();
 

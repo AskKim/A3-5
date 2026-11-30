@@ -1,6 +1,6 @@
 {
   "name": "pedigree",
-  "description": "The Free Pedigree Project — React + Vite + TypeScript offline-first PWA (the web app must always stay in React; android-wrapper/ is only a thin hybrid Kotlin WebView shell) | App Name: The Free Pedigree Project | Repo: pedigree | Package Name: pedigree",
+  "description": "The Free Pedigree Project \u2014 React + Vite + TypeScript offline-first PWA (the web app must always stay in React; android-wrapper/ is only a thin hybrid Kotlin WebView shell) | App Name: The Free Pedigree Project | Repo: pedigree | Package Name: pedigree",
   "license": "AGPL-3.0-or-later",
   "author": "AskKim <AskKim@users.noreply.github.com>",
   "homepage": "https://askkim.github.io/Pedigree/",
@@ -24,7 +24,7 @@
     "verify:extraction": "tsx scripts/rehearse-engine-extraction.ts",
     "verify:android": "tsx scripts/verify-android.ts",
     "verify:naming": "tsx scripts/verify-naming.ts",
-    "verify": "npm run lint && npm run verify:improvements && npm run verify:naming && npm run verify:prompts && npm run verify:modules && npm run verify:readmes && npm run verify:layers && npm run verify:engine && npm run verify:extraction && npm run verify:android && npm run verify:dual-audience && npm run verify:contract && npm run verify:plans && npm run verify:pages-publication && npm run verify:coverage",
+    "verify": "npm run lint && npm run verify:improvements && npm run verify:naming && npm run verify:prompts && npm run verify:modules && npm run verify:readmes && npm run verify:layers && npm run verify:engine && npm run verify:extraction && npm run verify:android && npm run verify:dual-audience && npm run verify:facades && npm run verify:contract && npm run verify:plans && npm run verify:pages-publication && npm run verify:coverage",
     "preflight": "node prompts/preflight/uni/scripts/preflight-run-context.mjs",
     "preflight:gen": "node prompts/preflight/uni/scripts/gen-preflight.mjs",
     "preflight:lint": "node prompts/preflight/uni/scripts/preflight-lint.mjs",
@@ -34,7 +34,8 @@
     "verify:pages-publication": "tsx scripts/verify-pages-publication.ts",
     "verify:coverage": "vitest run --coverage",
     "verify:site-identity": "tsx scripts/verify-site-identity.ts",
-    "regen:ledgers": "tsx scripts/regen-ledgers.ts --write"
+    "regen:ledgers": "tsx scripts/regen-ledgers.ts --write",
+    "verify:facades": "tsx scripts/verify-facades.ts"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
