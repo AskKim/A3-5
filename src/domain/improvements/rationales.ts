@@ -15,6 +15,16 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
+  'IMP-307#src/App.tsx#1':
+    'One route, one lazy import: the module page is a route of the shell like every other screen, so it is added to the route map rather than mounted from inside Admin.',
+  'IMP-307#vite.config.ts#1':
+    'The cycle the ratchet named is fixed by grouping its members, not by an allowlist row, so the two files travel in one chunk and the edges between them disappear.',
+  'IMP-307#src/app/ModuleHider.ts#1':
+    'A page added to the owner cluster must follow the same switch, so it is registered and owned like the two screens beside it instead of being a fourth thing to hide by hand.',
+  'IMP-307#src/components/ModuleReferenceScreen.tsx#1':
+    'The jump bar targets the two group sections by id and scrolls in place; filtering would shrink the summary line and make the halves impossible to compare.',
+  'IMP-307#src/components/AdminScreen.tsx#1':
+    'Admin is read as a tool list, so the chart belongs one door away, where it can be long without hiding the tools.',
   'IMP-305#scripts/verify-facades.ts#1':
     'The seam is only real if a component cannot walk around it, so the rule lives in a gate with no allowlist rather than in a reviewer\'s memory.',
   'IMP-305#src/hooks/workspaceStore/storeFacades.ts#1':
@@ -43,7 +53,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The page states that the toolkit is one cluster; without that sentence a reader would expect hiding `prompts` alone to be the way to take it down.',
   'IMP-295#src/app/ModuleHider.ts#1':
     'The name and the contract are the point: hiding removes surfaces and never module code, and `MODULE_HIDER_BEHAVIOUR` is the copy the page and the README both render.',
-  'IMP-295#src/components/AdminScreen.tsx#1':
+  'IMP-295#src/components/ModuleReferenceScreen.tsx#1':
     'The page must render the behaviour lists rather than restating them, or it will drift from the Module Hider it is describing.',
   'IMP-295#src/app/adminModuleReference.ts#1':
     'The contract is prose, so it lives with the other chart copy on the lazy Admin route; moving it back into `ModuleHider.ts` adds it to the boot chunk, which is what the split avoids.',
