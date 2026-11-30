@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (228 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (229 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (292)
+## Logged Improvements (293)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -269,7 +269,8 @@ npm run lint && npm run build
 - **Tracked Files:** `src/hooks/useWorkspaceStore.ts`, `src/storage/webSqliteAdapter.ts`, `src/utils/googleCalendarClient.ts`, `src/App.tsx`
 
 **Automated Invariants Checked:**
-- `src/hooks/useWorkspaceStore.ts` must contain `normalizeRufusLevel`, `Promise.allSettled`, `Corrective action:` — *Startup must import normalizeRufusLevel, isolate secondary boot promises, and log corrective recovery actions.*
+- `src/hooks/useWorkspaceStore.ts` must contain `normalizeRufusLevel`, `Corrective action:` — *Startup must import normalizeRufusLevel, isolate secondary boot promises, and log corrective recovery actions.*
+- `src/hooks/workspaceStore/useStorageStatus.ts` must contain `Promise.allSettled` — *Startup must keep settling independent storage reads together instead of failing the first paint on one of them.*
 - `src/storage/webSqliteAdapter.ts` must contain `safeParseJson`, `Corrective action:` — *Malformed SQLite row JSON must auto-recover cleanly and record a diagnostic log entry.*
 - `src/utils/googleCalendarClient.ts` must contain `initGoogleCalendarAuth`, `Corrective action:` — *Calendar auth hooks must initialize cleanly offline without external Firebase dependencies before React mounts.*
 - `src/App.tsx` must contain `Local Database Recovery Needed` — *Render a non-blocking recovery UI if snapshot loading fails instead of trapping users on a loading skeleton.*
@@ -5223,9 +5224,26 @@ Status:     active
   - Forbidden regression: `const exportSqliteBytes = useCallback(`
 - `src/hooks/workspaceStore/useBackupFileTransfers.ts` must contain `exportSqliteBytesAction`, `inspectSqliteRestoreBytesAction`, `importSqliteBytesAction`, `Pre-SQLite-import safety snapshot` — *The empty-export guard and the pre-import safety snapshot are the only things standing between a bad file and the herd; they live here with the tests that pin them.*
 - `src/hooks/__tests__/backupFileTransfers.test.ts` must contain `Blocked empty SQLite export`, `saveSafetyRollingBackup` — *The guard, the safety-backup ordering and the failure path are the parts a refactor can silently drop.*
-- `scripts/chunk-budget.json` must contain `"chunkCount": 113`, `"staticEdges": 646`, `"largestChunkKiB": 373`, `"precacheKiB": 6449`, `"maxKiB": 1216`, `"dataChunkKiB": 848` — *Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
+- `scripts/chunk-budget.json` must contain `"chunkCount"`, `"staticEdges"`, `"largestChunkKiB"`, `"precacheKiB"`, `"maxKiB"`, `"dataChunkKiB"` — *Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
 
 **Restoration Playbook if Overwritten:**
 1. The empty-export guard compares the serialized animal count with the live snapshot; dropping it ships a blank database over a full herd when a save is still in flight.
 2. A SQLite import replaces the workspace, so the safety rolling backup must be written before the adapter is asked to accept the bytes; a platform import is a merge and relies on the conflict resolver instead.
 3. `exportSqliteBytes` waits for the write queue first — that wait is the reason the empty-export guard rarely fires in practice, not an alternative to it.
+
+## 2026-11-30 — Storage Status Reads Are Their Own Slice
+Why:        Four storage calls sat in the persistence section of the store: the status check, the OPFS temp purge, the vault/archive listings and the persistent-storage request.…
+Changed:    `src/hooks/useWorkspaceStore.ts`, `src/hooks/workspaceStore/useStorageStatus.ts`, `src/hooks/__tests__/storageStatus.test.ts`, `src/hooks/workspaceStore/README.md`, `src/domain/improvements/registry-part-05.ts`, `scripts/chunk-budget.json`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/useWorkspaceStore.ts` must contain `useStorageStatus({`, `Persistence primitives` — *The store must delegate the four storage reads and keep the persistence section marker, or the listing logic grows back beside the mutation queue.*
+  - Forbidden regression: `const refreshVaultAndArchives = useCallback(`
+- `src/hooks/workspaceStore/useStorageStatus.ts` must contain `refreshVaultAndArchivesAction`, `Promise.allSettled`, `triggerPersistentStorageRequestAction` — *The all-settled listing and the two-answer storage request are the behaviour this slice owns; the tests pin the partial-failure case.*
+- `src/hooks/__tests__/storageStatus.test.ts` must contain `keeps the lists that loaded when another read fails`, `standard-storage fallback` — *A partial listing failure is the case a refactor silently turns into a blank panel.*
+- `scripts/chunk-budget.json` must contain `"chunkCount": 113`, `"staticEdges": 646`, `"largestChunkKiB": 374`, `"precacheKiB": 6450`, `"maxKiB": 1217`, `"dataChunkKiB": 850` — *Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the four vault reads in one `allSettled`: awaiting them as a `Promise.all` blanks every list when a browser lacks OPFS or a folder permission lapsed.
+2. The persistent-storage request is user-triggered and must report the refusal; silently keeping standard storage looks like a bug to the person who just tapped the button.
+3. Vault listings are derived state — the authoritative copies live in OPFS/IDB, so re-reading them after any backup write is cheaper than caching them.

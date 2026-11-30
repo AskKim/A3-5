@@ -10663,12 +10663,12 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: [
-          '"chunkCount": 113',
-          '"staticEdges": 646',
-          '"largestChunkKiB": 373',
-          '"precacheKiB": 6449',
-          '"maxKiB": 1216',
-          '"dataChunkKiB": 848',
+          '"chunkCount"',
+          '"staticEdges"',
+          '"largestChunkKiB"',
+          '"precacheKiB"',
+          '"maxKiB"',
+          '"dataChunkKiB"',
         ],
       },
     ],
@@ -10676,6 +10676,64 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'The empty-export guard compares the serialized animal count with the live snapshot; dropping it ships a blank database over a full herd when a save is still in flight.',
       'A SQLite import replaces the workspace, so the safety rolling backup must be written before the adapter is asked to accept the bytes; a platform import is a merge and relies on the conflict resolver instead.',
       '`exportSqliteBytes` waits for the write queue first — that wait is the reason the empty-export guard rarely fires in practice, not an alternative to it.',
+    ],
+  },
+  {
+    id: 'IMP-294',
+    title: 'Storage Status Reads Are Their Own Slice',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'Four storage calls sat in the persistence section of the store: the status check, the OPFS temp purge, the vault/archive listings and the persistent-storage request. They share one rule that was only visible by reading all four — a listing that fails must leave its previous list alone rather than blank the panel — and the four vault reads were awaited with allSettled in the middle of a hook that also owns the mutation queue.',
+    summary:
+      '`useStorageStatus.ts` owns `refreshStorageStatus`, `purgeOpfsTempWorkspace`, `refreshVaultAndArchives` and `triggerPersistentStorageRequest` as `…Action` functions over the store setters plus the `useStorageStatus` adapter. `refreshVaultAndArchivesAction` settles OPFS vault, rolling IDB, herd archive and sync-status reads together and writes only the fulfilled ones, which is pinned by a test that fails one of the four. `triggerPersistentStorageRequestAction` reports both outcomes, because a refused lock is a normal browser answer. `useWorkspaceStore.ts` 2,340 → 2,312 lines.',
+    files: [
+      'src/hooks/useWorkspaceStore.ts',
+      'src/hooks/workspaceStore/useStorageStatus.ts',
+      'src/hooks/__tests__/storageStatus.test.ts',
+      'src/hooks/workspaceStore/README.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'scripts/chunk-budget.json',
+      'MODULES.md',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/hooks/useWorkspaceStore.ts',
+        requiredSubstrings: ['useStorageStatus({', 'Persistence primitives'],
+        forbiddenSubstrings: ['const refreshVaultAndArchives = useCallback('],
+      },
+      {
+        filePath: 'src/hooks/workspaceStore/useStorageStatus.ts',
+        requiredSubstrings: [
+          'refreshVaultAndArchivesAction',
+          'Promise.allSettled',
+          'triggerPersistentStorageRequestAction',
+        ],
+      },
+      {
+        filePath: 'src/hooks/__tests__/storageStatus.test.ts',
+        requiredSubstrings: ['keeps the lists that loaded when another read fails', 'standard-storage fallback'],
+      },
+      {
+        filePath: 'scripts/chunk-budget.json',
+        requiredSubstrings: [
+          '"chunkCount": 113',
+          '"staticEdges": 646',
+          '"largestChunkKiB": 374',
+          '"precacheKiB": 6450',
+          '"maxKiB": 1217',
+          '"dataChunkKiB": 850',
+        ],
+      },
+    ],
+    restorePlaybook: [
+      'Keep the four vault reads in one `allSettled`: awaiting them as a `Promise.all` blanks every list when a browser lacks OPFS or a folder permission lapsed.',
+      'The persistent-storage request is user-triggered and must report the refusal; silently keeping standard storage looks like a bug to the person who just tapped the button.',
+      'Vault listings are derived state — the authoritative copies live in OPFS/IDB, so re-reading them after any backup write is cheaper than caching them.',
     ],
   },
 ];

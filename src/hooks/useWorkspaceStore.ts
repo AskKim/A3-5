@@ -188,7 +188,6 @@ import {
   configureBackupSyncFolder,
   disconnectBackupSyncFolder,
   getOrCreateLocalDeviceId,
-  getPersistedBackupSyncStatus,
   deleteSyncConflictsFromIdb,
   loadAllSyncConflictsFromIdb,
   loadAllSyncOperationsFromIdb,
@@ -231,7 +230,6 @@ import {
   repairWorkspaceDataHealth,
 } from '../domain/dataHealthCheck';
 import {
-  checkStorageStatus,
   deleteRollingSnapshotBackup,
   getAdjustedNowIsoUtc,
   getAdjustedNowMs,
@@ -253,8 +251,6 @@ import {
   deleteOpfsVaultBackup,
   flushOpfsBackupsToSyncFolder,
   isOpfsSupported,
-  listOpfsHerdArchives,
-  listOpfsVaultBackups,
   loadOpfsHerdArchive,
   loadOpfsVaultBackup,
   markPriorUseSentinelFromSnapshot,
@@ -270,7 +266,6 @@ import {
   sweepOrphanedOpfsTmpOnBoot,
   WipedStorageRecoveryContext,
 } from '../storage/opfsStorage';
-import { purgeOpfsTmp } from '../storage/opfsTempStream';
 import { purgeStaleBrowserCaches } from '../storage/webSqliteAdapter';
 import type { GoogleCalendarOption } from '../app/pedigreeCalendarClient';
 import {
@@ -307,6 +302,7 @@ import { useDiagnosticsMaintenance } from './workspaceStore/useDiagnosticsMainte
 import { useSpeciesSelection, type SpeciesBaseData } from './workspaceStore/useSpeciesSelection';
 import { useBackupExports } from './workspaceStore/useBackupExports';
 import { useBackupFileTransfers } from './workspaceStore/useBackupFileTransfers';
+import { useStorageStatus } from './workspaceStore/useStorageStatus';
 import { usePedigreeLookup } from './workspaceStore/usePedigreeLookup';
 import type { WorkspaceRoute } from './workspaceStore/workspaceRoutes';
 import { useCollectionActions } from './workspaceStore/useCollectionActions';
@@ -683,45 +679,21 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     clearWeatherForecastCache();
   }, []);
 
-  const refreshStorageStatus = useCallback(async () => {
-    const status = await checkStorageStatus();
-    setStorageStatus(status);
-    return status;
-  }, []);
+  const {
+    refreshStorageStatus,
+    purgeOpfsTempWorkspace,
+    refreshVaultAndArchives,
+    triggerPersistentStorageRequest,
+  } = useStorageStatus({
+    setStorageStatus,
+    setOpfsVaultBackups,
+    setRollingBackups,
+    setArchivedHerdBundles,
+    setBackupSyncStatus,
+    setPruneSyncWarning,
+    notify,
+  });
 
-  const purgeOpfsTempWorkspace = useCallback(async (): Promise<{
-    filesRemoved: number;
-    bytesFreed: number;
-  }> => {
-    const result = await purgeOpfsTmp();
-    await refreshStorageStatus();
-    return result;
-  }, [refreshStorageStatus]);
-
-  const refreshVaultAndArchives = useCallback(async () => {
-    const [opfsRes, rollingRes, archivesRes, syncRes] = await Promise.allSettled([
-      listOpfsVaultBackups(),
-      listRollingSnapshotBackups(),
-      listOpfsHerdArchives(),
-      getPersistedBackupSyncStatus(),
-    ]);
-    if (opfsRes.status === 'fulfilled') setOpfsVaultBackups(opfsRes.value);
-    if (rollingRes.status === 'fulfilled') setRollingBackups(rollingRes.value);
-    if (archivesRes.status === 'fulfilled') setArchivedHerdBundles(archivesRes.value);
-    if (syncRes.status === 'fulfilled') setBackupSyncStatus(syncRes.value);
-    setPruneSyncWarning(readOpfsPruneSyncWarning());
-  }, []);
-
-  const triggerPersistentStorageRequest = useCallback(async () => {
-    const status = await requestPersistentStorage();
-    setStorageStatus(status);
-    notify(
-      status.persisted
-        ? 'Persistent local storage lock granted by browser.'
-        : 'Browser kept standard storage mode. Install to Home Screen to elevate storage protection.'
-    );
-    return status;
-  }, [notify]);
 
   // Sync active route into diagnostic logger
   // =============================================================================================
