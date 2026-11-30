@@ -17,3 +17,4 @@ export * from './genericRegistries';
 export * from './deviceCapabilityProfile';
 export * from './pdfDocumentExtractor';
 export * from './boundedCache';
+export * from './appConfig';

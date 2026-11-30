@@ -31,15 +31,16 @@ The following startup/entry files are locked during NEON modularization to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (120 Non-Test Files: 31 in `src/engine/`, 89 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (121 Non-Test Files: 32 in `src/engine/`, 89 in `src/domain/`)
 
-### 1.1 Content-Agnostic Engine Modules (`extractable-engine` — 31 files in `src/engine/`; the two `src/domain/` compatibility shims were retired in IMP-142)
+### 1.1 Content-Agnostic Engine Modules (`extractable-engine` — 32 files in `src/engine/`; the two `src/domain/` compatibility shims were retired in IMP-142)
 - `src/engine/index.ts` — `extractable-engine` — Top-level modular engine entry barrel exposing strictly domain-free primitives, codecs, bridge, storage, and sync surfaces.
 - `src/engine/binaryEncoding.ts` — `extractable-engine` — Pure byte, UTF-8, and base64 encoding/decoding utilities.
 - `src/engine/codecs/index.ts` — `extractable-engine` — Pure codecs sub-module barrel (`binaryEncoding`, `qrCodec`, `pdfDocumentExtractor`, `archiveAndCsvUtils`).
 - `src/engine/sync/index.ts` — `extractable-engine` — Pure sync and integrity sub-module barrel (`genericSync`, `crypto`).
 - `src/engine/primitives/index.ts` — `extractable-engine` — Pure primitives barrel export.
 - `src/engine/primitives/boundedCache.ts` — `extractable-engine` — Bounded string LRU cache (`BoundedStringLruCache`) and safe object-URL revocation helper (`revokeBlobUrlSafe`).
+- `src/engine/primitives/appConfig.ts` — `extractable-engine` — Sterilized module registry contract (`ModuleCategory`, `ModuleStatus`, `AppModuleRegistration`, `AppMetadataConfig`, `IAppConfiguration`) plus `isModuleEnabled`/`getActiveModules` queries.
 - `src/engine/primitives/crypto.ts` — `extractable-engine` — Pure synchronous FNV-1a 64-bit hash, SHA-256 hex digest, generic AES-256-GCM/PBKDF2 envelope validation and WebCrypto encryption/decryption, JSON/ZIP extraction, and encrypted ZIP wrapper.
 - `src/engine/primitives/sanitization.ts` — `extractable-engine` — Payload size limits, prototype-safe key guards, text sanitization, SQLite header check, zip-slip/zip-bomb safe extraction, CSV formula escaping, HTML escaping, raster data URL check, CSS hex check, external HTTP URL validation, plain dictionary sanitizer, and slugifier.
 - `src/engine/primitives/themeColor.ts` — `extractable-engine` — Generic semantic palette mixing, relative luminance contrast math, and prefixed CSS custom property resolution.
@@ -191,11 +192,12 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 
 ---
 
-## 3. `src/app/` File-by-File Inventory (31 Non-Test Files — All `pedigree-domain`)
+## 3. `src/app/` File-by-File Inventory (32 Non-Test Files — All `pedigree-domain`)
 
 - `src/app/index.ts` — `pedigree-domain` — Application layer barrel export.
-- `src/app/appConfig.interface.ts` — `pedigree-domain` — Multi-species registry and terminology contracts.
-- `src/app/pedigreeAppConfig.ts` — `pedigree-domain` — Lightweight The Free Pedigree Project species/feature configuration.
+- `src/app/appConfig.interface.ts` — `pedigree-domain` — Re-exports the sterilized `IAppConfiguration` contract from `@engine/primitives/appConfig`, keeps `AppRuntimeServices`, and adds the `IPedigreeAppConfiguration` domain fields.
+- `src/app/appConfig.ts` — `pedigree-domain` — Module registry: framework and content module registrations (`status: 'active'`) plus this app's metadata, species and terminology configuration.
+- `src/app/pedigreeAppConfig.ts` — `pedigree-domain` — Compatibility facade re-exporting `PEDIGREE_APP_CONFIG` and metadata helpers from `appConfig.ts`.
 - `src/app/animalProfileSchema.ts` — `pedigree-domain` — Domain animal profile schema normalization and JSON serialization.
 - `src/app/animalCsvConfig.ts` — `pedigree-domain` — Pedigree animal CSV import/export schemas.
 - `src/app/pedigreeAppWiring.ts` — `pedigree-domain` — Sole composition layer connecting `@engine/*` primitives/storage/bridges and `@features/*` to The Free Pedigree Project domain workflows.

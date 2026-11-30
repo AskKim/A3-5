@@ -40,7 +40,7 @@ import {
   wrapGenericEncryptedZip,
 } from '@engine/primitives';
 import type { IFeatureModule } from '@features';
-import type { IAppConfiguration } from '@app';
+import type { IPedigreeAppConfiguration } from '@app';
 import {
   buildPedigreeRecordDeepLink,
   decodePedigreeP2pSignal,
@@ -195,7 +195,7 @@ describe('Alpha 3 Modular Scaffold & Three-Layer Architecture Contracts', () => 
   });
 
   it('validates IAppConfiguration application layer wiring interface', () => {
-    const appConfig: IAppConfiguration = {
+    const appConfig: IPedigreeAppConfiguration = {
       metadata: {
         appId: 'pedigree',
         appName: 'The Free Pedigree Project',
@@ -204,6 +204,10 @@ describe('Alpha 3 Modular Scaffold & Three-Layer Architecture Contracts', () => 
         copyrightNotice: 'Copyright (c) 2026',
         defaultLocale: 'en-US',
       },
+      modules: [
+        { id: 'csv-importer', category: 'framework', status: 'active' },
+        { id: 'breeding', category: 'content', status: 'active' },
+      ],
       activeSpeciesId: 'rabbit',
       supportedSpecies: ['rabbit', 'goat', 'sheep', 'cavy'],
       terminology: {
@@ -224,6 +228,7 @@ describe('Alpha 3 Modular Scaffold & Three-Layer Architecture Contracts', () => 
     };
 
     expect(appConfig.metadata.appVersion).toBe('0.1.0-alpha.3');
+    expect(appConfig.modules.map((module) => module.id)).toEqual(['csv-importer', 'breeding']);
     expect(appConfig.terminology.rabbit.sireLabel).toBe('Buck');
     expect(appConfig.features.length).toBe(2);
   });

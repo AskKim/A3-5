@@ -5,14 +5,14 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 307
-- **Reusable Framework (non-content-specific):** 65 (21.2%)
-  - Engine Foundation (`src/engine/`): 33
+- **Total Non-Test Source Modules:** 309
+- **Reusable Framework (non-content-specific):** 66 (21.4%)
+  - Engine Foundation (`src/engine/`): 34
   - Non-Content Features (`src/features/`): 20
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 242 (78.8%)
+- **Content-Specific Modules:** 243 (78.6%)
   - Domain Engines (`src/domain/`): 91
-  - App Composition & Configs (`src/app/`): 31
+  - App Composition & Configs (`src/app/`): 32
   - Storage Adapters & Workers (`src/storage/`): 30
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 32
@@ -32,9 +32,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 1. Reusable Framework / Non-Content-Specific Modules (65)
+## 1. Reusable Framework / Non-Content-Specific Modules (66)
 
-### Engine Foundation (`src/engine/`, `@engine/*`) (33)
+### Engine Foundation (`src/engine/`, `@engine/*`) (34)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -48,6 +48,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/engine/codecs/index.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/codecs/textFormats.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/index.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
+| `src/engine/primitives/appConfig.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/primitives/boundedCache.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/primitives/crypto.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/primitives/deviceCapabilityProfile.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
@@ -116,7 +117,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (242)
+## 2. Content-Specific Modules (243)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (91)
 
@@ -214,13 +215,14 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/upgradeGate.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/woolFiber.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 
-### Application Composition & Configs (`src/app/`, `@app/*`) (31)
+### Application Composition & Configs (`src/app/`, `@app/*`) (32)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
 | `src/app/animalCsvConfig.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/animalProfileSchema.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/appConfig.interface.ts` | Application-level species/domain configuration or dependency-injection wiring. |
+| `src/app/appConfig.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/index.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/pedigreeAppConfig.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/pedigreeAppWiring.ts` | Sole composition root wiring content-agnostic `@engine/*` + `@features/*` to The Free Pedigree Project domain modules. |
