@@ -29,14 +29,14 @@ import {
   WeightUnit,
 } from './models';
 
-export interface SeasonBucket {
+interface SeasonBucket {
   seasonKey: string;
   seasonName: 'Winter' | 'Spring' | 'Summer' | 'Fall';
   year: number;
   sortOrder: number;
 }
 
-export interface ResolvedLitterMilestone {
+interface ResolvedLitterMilestone {
   id: string;
   ageDays: number;
   dateIso?: string;
@@ -95,7 +95,7 @@ export interface ParentSurvivalPerformanceSummary {
   litters: LitterSurvivalMetrics[];
 }
 
-export interface SeasonalSurvivalSummary {
+interface SeasonalSurvivalSummary {
   seasonKey: string;
   seasonName: SeasonBucket['seasonName'];
   year: number;
@@ -114,7 +114,7 @@ export interface SeasonalSurvivalSummary {
   avgWeanGrams: number | null;
 }
 
-export interface LitterSurvivalEvaluationResult {
+interface LitterSurvivalEvaluationResult {
   speciesName: string;
   litters: LitterSurvivalMetrics[];
   damSummaries: ParentSurvivalPerformanceSummary[];
@@ -134,7 +134,7 @@ export interface LitterSurvivalEvaluationResult {
   };
 }
 
-export interface AnimalGrowthPoint {
+interface AnimalGrowthPoint {
   ageDays: number;
   dateIso: string;
   weightGrams: number;
@@ -143,7 +143,7 @@ export interface AnimalGrowthPoint {
   source: 'care_log' | 'profile_weight';
 }
 
-export interface AnimalGrowthSeries {
+interface AnimalGrowthSeries {
   animal: Animal;
   hasBirthDate: boolean;
   points: AnimalGrowthPoint[];
@@ -159,7 +159,7 @@ export interface AnimalGrowthSeries {
   targetDeltaPct: number | null;
 }
 
-export interface CohortBenchmarkPoint {
+interface CohortBenchmarkPoint {
   ageDays: number;
   meanWeightGrams: number;
   minWeightGrams: number;
@@ -167,7 +167,7 @@ export interface CohortBenchmarkPoint {
   sampleCount: number;
 }
 
-export interface ComparativeGrowthChartModel {
+interface ComparativeGrowthChartModel {
   series: AnimalGrowthSeries[];
   targetCurve: TargetWeightPoint[];
   cohortCurve: CohortBenchmarkPoint[];
