@@ -690,12 +690,14 @@ export default defineConfig(() => {
                 priority: 14,
               },
               {
-                // The facade, its types and `ledgerContract` stay together: splitting the facade
-                // itself produced a chunk pair that threw "not iterable" at init. The five part
-                // chunks hang off this one as ordinary static imports. Rationale prose stays in
-                // its own lazily-imported chunk on purpose.
+                // The facade, its types, `ledgerContract` and the per-entry modules in
+                // `improvements/entries/` stay together: splitting the facade itself produced a
+                // chunk pair that threw "not iterable" at init, and letting the entries fall out
+                // as an unmatched dependency cost a new chunk plus a precache entry for three
+                // small files (IMP-300). The five part chunks hang off this one as ordinary static
+                // imports. Rationale prose stays in its own lazily-imported chunk on purpose.
                 name: 'improvement-registry',
-                test: /[\\/]src[\\/]domain[\\/](improvementRegistry\.ts$|improvements[\\/]types\.ts$|ledgerContract\.ts$)/,
+                test: /[\\/]src[\\/]domain[\\/](improvementRegistry\.ts$|improvements[\\/]types\.ts$|improvements[\\/]entries[\\/]|ledgerContract\.ts$)/,
                 includeDependenciesRecursively: false,
                 priority: 10,
               },
