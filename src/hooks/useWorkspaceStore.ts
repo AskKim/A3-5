@@ -138,11 +138,7 @@ import {
 import { normalizeMileageLog } from '../domain/mileageTaxLog';
 import { normalizeWoolHarvest } from '../domain/woolFiber';
 import type { CrmFollowUpReminder } from '../domain/clientCrm';
-import {
-  buildIcsCalendarForTasks,
-  buildTaskAppDeepLink,
-  formatSystemTaskTitle,
-} from '../domain/calendarExport';
+import { buildTaskAppDeepLink } from '../domain/calendarExport';
 import {
   BackupStatusEvaluation,
   evaluateBackupStatus,
@@ -287,7 +283,6 @@ import {
   downloadBlobDirect,
   downloadTempOpfsExport,
   downloadTextFile,
-  shareTextFileOrDownload,
 } from '../utils/webFileActions';
 import {
   createPedigreeDomainStorageAdapter,
@@ -327,7 +322,7 @@ import { useSyncConflictResolution } from './workspaceStore/useSyncConflictResol
 import { useRollingBackupActions } from './workspaceStore/useRollingBackupActions';
 import { useOpfsArchiveOffload } from './workspaceStore/useOpfsArchiveOffload';
 import { useEntityAdapters } from './workspaceStore/useEntityAdapters';
-import { useBreeding, type BreedingAdapter } from './workspaceStore/useBreeding';
+import { useBreedingAndTasks } from './workspaceStore/useBreedingAndTasks';
 import {
   useSpeciesProfileActions,
   type SpeciesProfileAdapter,
@@ -2164,25 +2159,9 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     getOffloadAnimals: () => offloadAnimalsRef.current,
   });
 
-  /**
-   * Logs a new breeding or updates an existing breeding, and automatically runs the
-   * Master Task List engine to cascade species-appropriate workspace tasks on creation.
-   */
   // =============================================================================================
   // Breeding and tasks
   // =============================================================================================
-
-  const breedingAdapter = useMemo<BreedingAdapter>(
-    () => ({
-      saveAnimalsBatch: (animals) => adapterRef.current!.saveAnimalsBatch(animals),
-      saveBreeding: (breeding) => adapterRef.current!.saveBreeding(breeding),
-      saveTasksBatch: (tasks) => adapterRef.current!.saveTasksBatch(tasks),
-      saveTask: (task) => adapterRef.current!.saveTask(task),
-      deleteTasksBatch: (taskIds) => adapterRef.current!.deleteTasksBatch(taskIds),
-      deleteBreeding: (breedingId) => adapterRef.current!.deleteBreeding(breedingId),
-    }),
-    []
-  );
 
   const {
     logBreedingWithCascade,
@@ -2190,18 +2169,19 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     recalculateBreedingPostBirthTasks,
     completeBreedingTaskWithOutcome,
     deleteBreeding,
-  } = useBreeding({
+    saveTask,
+    downloadOfflineIcsForTasks,
+  } = useBreedingAndTasks({
     ...sliceCorePorts,
     snapshot,
     activeSpeciesName,
-    adapter: breedingAdapter,
+    adapterRef,
+    entityCrudPorts,
     isOnline: getEffectiveOnlineStatus,
     setPendingCalendarSync: (payload) => setPendingCalendarSync(payload),
   });
 
   const {
-    saveTask,
-    downloadOfflineIcsForTasks,
     exportTasksToCalendar,
     connectGoogleCalendar,
     disconnectGoogleCalendar,

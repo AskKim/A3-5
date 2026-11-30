@@ -1917,8 +1917,8 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'A breeding write that forgets to clear or shift its chores leaves the barn showing work for a litter that will never arrive.',
       },
       {
-        filePath: 'src/hooks/useWorkspaceStore.ts',
-        requiredSubstrings: ["from './workspaceStore/useBreeding'"],
+        filePath: 'src/hooks/workspaceStore/useBreedingAndTasks.ts',
+        requiredSubstrings: ["from './useBreeding'"],
         forbiddenSubstrings: ['const logBreedingWithCascade = useCallback('],
         rationale:
           'Re-inlining any one breeding callback would split the date coupling that this module exists to hold together.',
@@ -9065,10 +9065,10 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: [
-          '"largestChunkKiB": 360',
-          '"precacheKiB": 6433',
+          '"largestChunkKiB": 362',
+          '"precacheKiB": 6435',
           '"maxChunks": 31',
-          '"maxKiB": 1201',
+          '"maxKiB": 1203',
           '"dataChunkKiB": 830',
         ],
         rationale:
@@ -9916,7 +9916,57 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
   },
   {
     id: 'IMP-280',
-    title: 'Workspace Store Split: Species Purges and Task Calendar Slices',
+    title: 'Breeding Writes and the Task Save Leave the Store Function',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The breeding section of the store hook still wired the six-method breeding adapter by hand, called `useBreeding`, and carried the task save with its calendar hand-off, so the one place a new chore is offered to Google Calendar was only reachable through a mounted store.',
+    summary:
+      'Q7 slice 7: `src/hooks/workspaceStore/useBreedingAndTasks.ts` takes the shared ports, the render snapshot, the active species, the adapter ref and the entity CRUD ports, builds the `BreedingAdapter` facade, calls `useBreeding` and returns its five cascade actions plus `saveTask` and `downloadOfflineIcsForTasks`. `saveTaskAction` keeps the new-chore calendar hand-off inside `entityCrudController`\'s `afterSave` (Google Calendar when online and configured, otherwise the `.ICS` download with its offline fallback copy), and `downloadOfflineIcsForTasksAction` keeps the export path shared by the calendar screen and the task lists; both are plain functions over a six-method `BreedingStoragePort`, covered 7/7 by `breedingAndTasks.test.ts` (queued Google hand-off, `.ICS` download, existing chore untouched, disabled auto-add, missing snapshot, undated chores refused, event count and fallback prefix). `useWorkspaceStore.ts` 5,721 → 5,575 lines and the function 5,290 → 5,150; key set unchanged (`verify:contract` PASS). Measured: 112 chunks / 640 static edges / 25 cycles, largest 355 KiB, precache 142 / 6,428 KiB, registry data 808 KiB against the 830 KiB allowance, boot 31 chunks / 1,196 KiB — `largestChunkKiB` 354 → 355, `precacheKiB` 6,427 → 6,428 and `boot.maxKiB` 1,195 → 1,196 are the measured cost of the slice module, which the store imports eagerly, not prose.',
+    files: [
+      'src/hooks/workspaceStore/useBreedingAndTasks.ts',
+      'src/hooks/useWorkspaceStore.ts',
+      'src/hooks/__tests__/breedingAndTasks.test.ts',
+      'src/hooks/__tests__/slicePorts.test.ts',
+      'src/hooks/workspaceStore/README.md',
+      'EXTRACTION_INVENTORY.md',
+      'MODULES.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+      'docs/code-spaghetti-audit.md',
+      'docs/plans/handoff-spaghetti-audit.yaml',
+    ],
+    invariants: [
+      {
+        filePath: 'src/hooks/workspaceStore/useBreedingAndTasks.ts',
+        requiredSubstrings: [
+          'export async function saveTaskAction',
+          'afterSave: async ({ row: task, prev, snapshot: currentSnapshot })',
+          'export function downloadOfflineIcsForTasksAction',
+        ],
+        rationale:
+          'The calendar hand-off only exists on a new dated chore; loosening that condition would re-offer every saved chore to the calendar, and the export path must stay one shared function.',
+      },
+      {
+        filePath: 'src/hooks/useWorkspaceStore.ts',
+        requiredSubstrings: ['useBreedingAndTasks({'],
+        forbiddenSubstrings: ['const saveTask = useCallback('],
+        rationale:
+          'A second inline task save would drop the calendar hand-off or the queue/revision/outbox order the controller guarantees.',
+      },
+    ],
+    restorePlaybook: [
+      'A new chore with a due date is offered to the calendar only when `autoAddNewTasks` and `includeManualTasks` are both on: Google Calendar queues a confirmation when online, everything else downloads the `.ICS` with the offline fallback copy.',
+      'Breeding cascades stay in `useBreeding`; this slice only supplies the adapter facade, the species and the pending-calendar setter, so a cascade change belongs there, not here.',
+      '`downloadOfflineIcsForTasks` is shared with the calendar screen: keep it one function and keep its `cancelled` branch silent apart from the cancel notice.',
+    ],
+  },
+  {
+    id: 'IMP-281',
+    title: 'Workspace Store Split: Species Purges and Task Calendar Surface',
     category: 'workflow-polish',
     release: 'alpha-3',
     source: 'session',
@@ -9926,7 +9976,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'Q7 of the code-spaghetti audit left `useWorkspaceStore` as one 6,030-line function, and the coverage handoff still had three species-purge actions no test file named. Moving the seeding/purge/factory-reset group out gives those actions a testable seam without mounting the store.',
     summary:
       '`useSpeciesDataActions.ts` takes the whole-snapshot species group that stayed in the store after the backup/migration slice: per-species and all-species seeding, the three purges (all records, testing only, non-testing only), clear-keeping-species and factory reset, with a narrow `replaceSnapshot` port and shared cleanup for removed photos and selections. '+
-      '`useTaskCalendarActions.ts` takes chore save/toggle/reschedule/escalate/delete plus .ICS export and Google Calendar connect, refresh, confirm and fallback, with a three-method task adapter port. '+
+      '`useTaskCalendarActions.ts` takes the calendar half of the chore surface — .ICS export, Google Calendar connect, refresh, confirm and fallback, the app-link copy and the completion/reschedule/escalation/delete writes — with a three-method task adapter port. '+
       'The store keeps state, persistence and the frozen return literal. `speciesDataActions.test.ts` adds 7 cases for the three previously unnamed purges plus the all-species seed, including the refused-write path.',
     files: [
       'src/hooks/workspaceStore/useSpeciesDataActions.ts',
@@ -9955,7 +10005,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         filePath: 'src/hooks/workspaceStore/useTaskCalendarActions.ts',
         requiredSubstrings: ['confirmGoogleCalendarSyncAction', 'rescheduleTaskAction'],
         rationale:
-          'Splitting the tasks slice must not move calendar delivery back into the store.',
+          'Splitting the calendar surface must not move delivery back into the store.',
       },
     ],
     restorePlaybook: [
@@ -9965,5 +10015,4 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'After any slice, run `npm run verify:contract` plus the affected hook suites; the frozen return literal is never edited.',
     ],
   },
-
 ];

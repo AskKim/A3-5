@@ -5,17 +5,17 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 311
-- **Reusable Framework (non-content-specific):** 65 (20.9%)
+- **Total Non-Test Source Modules:** 312
+- **Reusable Framework (non-content-specific):** 65 (20.8%)
   - Engine Foundation (`src/engine/`): 33
   - Non-Content Features (`src/features/`): 20
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 246 (79.1%)
+- **Content-Specific Modules:** 247 (79.2%)
   - Domain Engines (`src/domain/`): 91
   - App Composition & Configs (`src/app/`): 31
   - Storage Adapters & Workers (`src/storage/`): 30
   - Native Bridge (`src/native/`): 1
-  - State Store Hook (`src/hooks/`): 36
+  - State Store Hook (`src/hooks/`): 37
   - UI Screens & Modals (`src/components/`): 53
   - Root Entry & Styles (`src/`): 4
 
@@ -116,7 +116,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (246)
+## 2. Content-Specific Modules (247)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (91)
 
@@ -291,7 +291,7 @@ npx tsx scripts/list-modules.ts --check
 | --- | --- |
 | `src/native/pedigreeBridge.ts` | Content-specific native Android/iOS WebView container bridge (`pedigreeNative`), consumed via `@engine/bridge` contracts. |
 
-### Content-Specific State Controller Hook (`src/hooks/`) (36)
+### Content-Specific State Controller Hook (`src/hooks/`) (37)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -312,6 +312,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/useAnimalsCrud.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useBackupReminderActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useBreeding.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/useBreedingAndTasks.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useCareLogActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useCloudSyncActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useEntityAdapters.ts` | Content-specific application state hook. |

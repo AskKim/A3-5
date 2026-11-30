@@ -73,6 +73,7 @@ when the two disagree.
 | `useSpeciesOrdering.ts` | Reorder species cards (one batch profile write) and the species-hub blocks; both move directions come from one pure `moveItemInOrder` helper instead of two copies. |
 | `useSpeciesBackupAndMigration.ts` | Download one species as a dated ZIP (the rendered snapshot, hydrated, built off-thread) and migrate selected animals or a whole species: safety snapshot, one snapshot replace, the whole outbox delta, selection cleanup. |
 | `useEntityAdapters.ts` | The animal, photo and cage write paths in one place: the three adapter facades (`animalsCrudAdapter`, `photoMutationAdapter`, `entityCrudPorts`), the `useAnimalsCrud`/`usePhotoMutations` calls, the two conflict-alert acknowledgements, cage save/delete and `assignAnimalToCage`. The three actions with logic of their own are plain port-driven functions, so tests need no React renderer. |
+| `useBreedingAndTasks.ts` | Log or update a breeding (with its chore cascade) and save a chore, including the calendar hand-off a new dated chore triggers: Google Calendar when online and configured, otherwise the `.ICS` download. The two functions with logic of their own are plain port-driven functions. |
 | `useCareLogActions.ts` | Log a care entry and cascade its weight/show-leg onto the animal, save a Barn Bench batch, delete an entry. Takes a four-method adapter port, so a test supplies plain functions instead of the 86-member `StorageAdapter`. |
 
 ## Rules

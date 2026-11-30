@@ -38,7 +38,7 @@ import {
   shareTextFileOrDownload,
 } from '../../utils/webFileActions';
 import type { GoogleCalendarOption } from '../../app/pedigreeCalendarClient';
-import { deleteEntityRecord, saveEntityRecord, type EntityCrudPorts } from './entityCrudController';
+import { deleteEntityRecord, type EntityCrudPorts } from './entityCrudController';
 import type { SliceCorePorts } from './slicePorts';
 
 /** The task calls these actions need; the store's full `StorageAdapter` satisfies them. */
@@ -66,58 +66,6 @@ function appBaseUrl(): string {
   return typeof window !== 'undefined'
     ? `${window.location.origin}${window.location.pathname}`
     : '';
-}
-
-export async function saveTaskAction(
-  deps: TaskCalendarActionsDeps,
-  taskDraft: Omit<WorkspaceTask, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
-): Promise<boolean> {
-  const { snapshot, setPendingCalendarSync, notify } = deps;
-  const saved = await saveEntityRecord(
-    deps.entityCrudPorts,
-    {
-      entityType: 'task',
-      readRows: (snap) => snap?.tasks,
-      build: (task, base) => ({ ...task, ...base, title: task.title.trim() }),
-      persist: (task) => deps.adapterRef.current!.saveTask(task),
-      describe: () => 'Chore saved.',
-      failureLabel: () => 'save chore',
-      afterSave: async ({ row: task, prev, snapshot: currentSnapshot }) => {
-        if (prev || !task.dueDateIso) return undefined;
-        const calConfig = normalizeCalendarSyncSettings(currentSnapshot?.settings.calendarSync);
-        if (!calConfig.autoAddNewTasks || !calConfig.includeManualTasks) return undefined;
-        const isOnline = getEffectiveOnlineStatus();
-        if (calConfig.deliveryMode === 'google_calendar' && isOnline) {
-          setPendingCalendarSync({
-            tasks: [task],
-            filenameHint: formatSystemTaskTitle(task, calConfig, currentSnapshot ?? undefined),
-          });
-          return 'Ready to add to Google Calendar.';
-        }
-        const ics = buildIcsCalendarForTasks(
-          [task],
-          calConfig,
-          currentSnapshot?.settings.workspaceName,
-          undefined,
-          {
-            animals: currentSnapshot?.animals,
-            breedings: currentSnapshot?.breedings,
-            speciesProfiles: currentSnapshot?.speciesProfiles,
-            appBaseUrl: appBaseUrl(),
-          }
-        );
-        if (!ics) return undefined;
-        await downloadTextFile(ics.filename, ics.icsContent, 'text/calendar');
-        return calConfig.deliveryMode === 'google_calendar' && !isOnline
-          ? 'Offline — downloaded .ICS fallback.'
-          : 'Exported to calendar (.ICS).';
-      },
-    },
-    taskDraft
-  );
-  void snapshot;
-  void notify;
-  return saved !== null;
 }
 
 export function downloadOfflineIcsForTasksAction(
@@ -512,9 +460,6 @@ export async function deleteTaskAction(
 }
 
 export interface TaskCalendarActions {
-  saveTask: (
-    draft: Omit<WorkspaceTask, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
-  ) => Promise<boolean>;
   downloadOfflineIcsForTasks: (
     tasks: WorkspaceTask[],
     filenameHint?: string,
@@ -542,11 +487,6 @@ export function useTaskCalendarActions(deps: TaskCalendarActionsDeps): TaskCalen
   // memo only recomputes when a capability (or the snapshot it reads) changes.
   const ports = useMemo<typeof deps>(() => deps, Object.values(deps));
 
-  const saveTask = useCallback(
-    (draft: Omit<WorkspaceTask, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }) =>
-      saveTaskAction(ports, draft),
-    [ports]
-  );
   const downloadOfflineIcsForTasks = useCallback(
     (
       tasks: WorkspaceTask[],
@@ -598,7 +538,6 @@ export function useTaskCalendarActions(deps: TaskCalendarActionsDeps): TaskCalen
   const deleteTask = useCallback((id: string) => deleteTaskAction(ports, id), [ports]);
 
   return {
-    saveTask,
     downloadOfflineIcsForTasks,
     exportTasksToCalendar,
     connectGoogleCalendar,
