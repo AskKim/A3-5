@@ -2311,6 +2311,23 @@ export function nowIsoUtc(): string {
 }
 
 /**
+ * Coerces the `_rev` / `createdAt` / `updatedAt` stamps every persisted record carries: a finite
+ * non-negative revision is floored, and a missing timestamp falls back to `fallbackIso`. Spread
+ * the result into a normalised record instead of copying these three lines into each normaliser.
+ */
+export function normalizeRecordStamps(
+  obj: Record<string, unknown>,
+  fallbackIso: string
+): { _rev?: number; createdAt: string; updatedAt: string } {
+  const rev = obj._rev;
+  return {
+    ...(typeof rev === 'number' && Number.isFinite(rev) && rev >= 0 ? { _rev: Math.floor(rev) } : {}),
+    createdAt: typeof obj.createdAt === 'string' && obj.createdAt ? obj.createdAt : fallbackIso,
+    updatedAt: typeof obj.updatedAt === 'string' && obj.updatedAt ? obj.updatedAt : fallbackIso,
+  };
+}
+
+/**
  * Returns today's local calendar date as `YYYY-MM-DD` using the clock-skew-adjusted time.
  */
 export function todayDateIso(): string {
