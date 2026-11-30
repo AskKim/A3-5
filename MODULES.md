@@ -5,13 +5,13 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 369
-- **Reusable Framework (non-content-specific):** 66 (17.9%)
-  - Engine Foundation (`src/engine/`): 34
+- **Total Non-Test Source Modules:** 371
+- **Reusable Framework (non-content-specific):** 67 (18.1%)
+  - Engine Foundation (`src/engine/`): 35
   - Non-Content Features (`src/features/`): 20
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 303 (82.1%)
-  - Domain Engines (`src/domain/`): 125
+- **Content-Specific Modules:** 304 (81.9%)
+  - Domain Engines (`src/domain/`): 126
   - App Composition & Configs (`src/app/`): 33
   - Storage Adapters & Workers (`src/storage/`): 30
   - Native Bridge (`src/native/`): 1
@@ -32,9 +32,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 1. Reusable Framework / Non-Content-Specific Modules (66)
+## 1. Reusable Framework / Non-Content-Specific Modules (67)
 
-### Engine Foundation (`src/engine/`, `@engine/*`) (34)
+### Engine Foundation (`src/engine/`, `@engine/*`) (35)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -55,6 +55,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/engine/primitives/genericRegistries.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/primitives/genericSync.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/primitives/index.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
+| `src/engine/primitives/jsonStream.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/primitives/pdfDocumentExtractor.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/primitives/qrCodec.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/primitives/sanitization.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
@@ -117,9 +118,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (303)
+## 2. Content-Specific Modules (304)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (125)
+### Domain Engines & Compatibility Facades (`src/domain/`) (126)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -197,6 +198,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/improvements/entries/imp-341.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-342.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-343.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/improvements/entries/imp-344.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/index.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/granularity.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/rationales.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |

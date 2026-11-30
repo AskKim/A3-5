@@ -11,6 +11,7 @@ import {
   buildExportCanaryProbe,
   buildVaultBackupEnvelope,
   computePedigreeReferencedIds,
+  createVaultBackupJsonStream,
   CURRENT_BACKUP_SCHEMA_VERSION,
   deserializeVaultBackupPayload,
   extractArchiveIndexMetadataOnly,
@@ -214,6 +215,26 @@ describe('backupVault envelopes, schema migration & root validation', () => {
     expect(restored.snapshot.settings.workspaceName).toBe('Cedar Ridge Workspace');
     expect(restored.snapshot.settings.autoOffloadRetiredToOpfs).toBe(true);
     expect(restored.snapshot.animals).toHaveLength(3);
+  });
+
+  it('streams the vault envelope as chunks that equal JSON.stringify and verify on load', () => {
+    const snap = makeRichSnapshot();
+    const stream = createVaultBackupJsonStream(snap, {
+      kind: 'manual',
+      createdAtIso: '2026-11-30T00:00:00.000Z',
+      note: 'Streamed write check',
+    });
+
+    const jsonText = [...stream.chunks()].join('');
+    expect(jsonText).toBe(JSON.stringify(stream.envelope));
+    expect(stream.byteSize).toBe(new TextEncoder().encode(jsonText).byteLength);
+
+    const restored = migrateAndValidateBackupEnvelope(jsonText, snap.settings);
+    expect(restored.checksumValid).toBe(true);
+    expect(restored.snapshot.animals).toHaveLength(snap.animals.length);
+
+    // The producer is re-runnable because an OPFS quota retry restarts the write.
+    expect([...stream.chunks()].join('')).toBe(jsonText);
   });
 
   it('rejects tampered vault envelopes and malformed root JSON', () => {
