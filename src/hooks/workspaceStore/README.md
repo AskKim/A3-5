@@ -82,6 +82,7 @@ when the two disagree.
 | `useBackupExports.ts` | Backup reminder status plus the two shared export paths: `hydrateSnapshotForExport` (write-queue wait, blank-target fallback, photo hydration) and `saveSafetyRollingBackup` (rolling, OPFS and native copies). The native bridge is optional. |
 | `usePedigreeLookup.ts` | The ancestor lookup for pedigree screens: adapter recursion, snapshot breadth-first fallback, the LRU of resolved parents and the OPFS archive fill (one read per key per session), plus the branch-ancestor check. |\n| `useCollectionActions.ts` | The record collections that share one shape — ledgers, processing logs, project books, contacts, waitlists, reservations, wool, mileage, journal, judges — plus JSON/ZIP backup import and the reservation sale hand-off. |
 | `useBackupFileTransfers.ts` | The four file entry points: platform import apply (merge plus conflict flags), SQLite export with the empty-database guard, pre-restore inspection and the import that writes a safety rolling backup before replacing the workspace. |
+| `useStorageStatus.ts` | The storage panel: status check, OPFS temp purge, the four vault/archive listings settled together, and the persistent-storage request with both of its answers reported. |
 | `useSyncActions.ts` | Everything that moves a workspace between devices or brings one back: the delta import and P2P outbox reconcile, cloud app-folder sync and its manual/retry controls, pre-upgrade backup, backup-folder connect, the archived herd bundles and the wiped-storage recovery. |
 
 ## Rules

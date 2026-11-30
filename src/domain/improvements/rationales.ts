@@ -15,6 +15,12 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
+  'IMP-298#src/storage/localSyncChannels.ts#1':
+    'The sync channel only closes and flushes handles; reaching those helpers through the app facade is what put pedigree domain code on its side of the chunk boundary.',
+  'IMP-298#src/storage/storageProtection.ts#1':
+    'A storage guard that asks one capability question must not pull the entry chunk in to answer it, so the probe comes from the engine leaf.',
+  'IMP-298#scripts/chunk-cycle-allowlist.json#1':
+    'A ratchet row is deleted by the change that removes its cycle; the two storage-sync rows lost theirs when the facade stopped being the only route to the leaf helpers.',
   'IMP-296#src/app/ModuleHider.ts#1':
     'The ownership map is the single switch: a reader must be able to see which cluster follows `admin` without reading the shell.',
   'IMP-296#src/app/adminModuleReference.ts#1':
@@ -1103,6 +1109,18 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The conflict resolver is cold code; the platform import keeps importing it lazily from the slice it lives in.',
   'IMP-126#src/hooks/workspaceStore/useBackupFileTransfers.ts#1':
     'A SQLite or platform import replaces the dataset wholesale, so the selector cache must be flushed on this path before the new snapshot renders.',
+  'IMP-298#src/hooks/useWorkspaceStore.ts#1':
+    'The store must delegate the four storage reads and keep the persistence section marker, or the listing logic grows back beside the mutation queue.',
+  'IMP-298#src/hooks/workspaceStore/useStorageStatus.ts#1':
+    'The all-settled listing and the two-answer storage request are the behaviour this slice owns; the tests pin the partial-failure case.',
+  'IMP-298#src/hooks/__tests__/storageStatus.test.ts#1':
+    'A partial listing failure is the case a refactor silently turns into a blank panel.',
+  'IMP-298#scripts/chunk-budget.json#1':
+    'Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.',
+  'IMP-012#src/hooks/workspaceStore/useStorageStatus.ts#1':
+    'Startup must keep settling independent storage reads together instead of failing the first paint on one of them.',
 };
+
+
 
 

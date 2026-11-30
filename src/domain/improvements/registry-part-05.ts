@@ -10888,4 +10888,108 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'Regenerate the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` whenever a route block changes, then re-run `npm run build` and `npm run verify:chunks`.',
     ],
   },
+  {
+    id: 'IMP-298',
+    title: 'The OPFS Leaf Helpers Skip the App Facade',
+    category: 'stability-pwa',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The structural-debt handoff names `opfsTempStream` as the single module behind most of the circular chunk edges, because every storage consumer that only wanted `isOpfsSupported` or the safe close/flush helpers imported the Pedigree facade, which imports `@domain/models`. Consumers should reach the engine leaf directly and keep only the temp-file API on the facade.',
+    summary:
+      '`safeAwaitOpfsClose`, `safeAwaitOpfsFlush` and `isOpfsSupported` are exported by `@engine/storage/opfsStream` already; `opfsTempStream.ts` only re-exported them while also importing `generateUuid` from `@domain/models` for its temp-file names. `localSyncChannels`, `storageProtection`, `capturedIdeasStore`, `offThreadWorkerClient` and `archiveAndImport.worker` now import those three helpers from the engine leaf and keep `getOpfsRoot` / `purgeOpfsTmp` / `writeFileToOpfsDir` / `markTempOpfsFileActive` / `writeTempOpfsFileStreamed` on the facade, so the facade no longer stands between storage and the entry chunk. This is the first slice of `docs/plans/handoff-structural-debt.yaml` row 2: 24 -> 22 allowlisted cycles, 644 -> 642 static edges, same 113 chunks and same boot 31 chunks / 1,216 KiB. The two rows that lost their cycle (`storage-sqlite <-> storage-sync`, `storage-sqlite <-> storage-sync <-> storageProtection`) are deleted from the ratchet rather than kept as accepted debt.',
+    files: [
+      'src/storage/localSyncChannels.ts',
+      'src/storage/storageProtection.ts',
+      'src/storage/capturedIdeasStore.ts',
+      'src/storage/offThreadWorkerClient.ts',
+      'src/storage/archiveAndImport.worker.ts',
+      'scripts/chunk-cycle-allowlist.json',
+      'scripts/chunk-budget.json',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/storage/localSyncChannels.ts',
+        requiredSubstrings: ["safeAwaitOpfsClose, safeAwaitOpfsFlush } from '@engine/storage/opfsStream'"],
+      },
+      {
+        filePath: 'src/storage/storageProtection.ts',
+        requiredSubstrings: ["import { isOpfsSupported } from '@engine/storage/opfsStream'"],
+      },
+      {
+        filePath: 'scripts/chunk-cycle-allowlist.json',
+        requiredSubstrings: ['"index <-> offThreadWorkerClient <-> storage-sqlite <-> storage-sync"'],
+        forbiddenSubstrings: ['"storage-sqlite <-> storage-sync"', '"storage-sqlite <-> storage-sync <-> storageProtection"'],
+      },
+    ],
+    restorePlaybook: [
+      'Leaf helpers live in `@engine/storage/opfsStream`; the app facade `src/storage/opfsTempStream.ts` is for the temp-file API that needs pedigree UUIDs, so a consumer that needs only capability or handle hygiene imports the engine directly.',
+      'A ratchet row is deleted in the same change that removes its cycle; never re-add one because a later edit made the facade look convenient again.',
+      'Boot is untouched by this slice: re-run `npm run build && npm run verify:chunks` after a repoint and compare 31 chunks / 1,216 KiB before touching `scripts/chunk-budget.json`.',
+    ],
+  },
+  {
+    id: 'IMP-299',
+    title: 'The Verify Sweep Runs the Suite Once, Locally and in CI',
+    category: 'ci-tooling',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      '`npm run verify` ran the whole vitest suite as `npm test` and then again inside `verify:coverage`, and `ci.yml` repeated the same pair, so every sweep spent about half its time executing the same files twice for one coverage number.',
+    summary:
+      '`verify:coverage` is `vitest run --coverage` — the same files under the same config, instrumented, with the per-area floors attached — so the bare pass bought nothing. `npm run verify` now runs `lint`, the invariant gates and then `verify:coverage` once, and `ci.yml` runs the coverage step alone. The merge-blocking property is unchanged because the coverage run is the test run: a failing test still fails the job. IMP-008 pinned the literal `npm test` token in `ci.yml`, and superseded entries are still evaluated, so its invariant is re-pinned to `npm run verify:coverage` rather than replaced; this entry forbids the duplicate from returning in either file.',
+    files: [
+      '.github/workflows/ci.yml',
+      'package.json',
+      'AGENTS.md',
+      'src/domain/improvements/registry-part-01.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'package.json',
+        requiredSubstrings: ['npm run lint && npm run verify:improvements', 'npm run verify:coverage'],
+        forbiddenSubstrings: ['npm run lint && npm test &&'],
+        rationale:
+          'One test execution per sweep: the coverage gate already runs every test file, so the verify chain must not call the bare test script again.',
+      },
+      {
+        filePath: '.github/workflows/ci.yml',
+        requiredSubstrings: ['npm run verify:coverage', 'npm run verify:improvements'],
+        forbiddenSubstrings: ['run: npm test'],
+        rationale:
+          'CI still has to run the suite and block a merge on a failing test; the coverage step does both in one execution.',
+      },
+      {
+        filePath: 'AGENTS.md',
+        requiredSubstrings: ['folded into the coverage step so it runs once'],
+        rationale:
+          'The documented shortcut has to describe what the sweep actually runs, or the next reader reintroduces the second run.',
+      },
+      {
+        filePath: 'scripts/chunk-budget.json',
+        requiredSubstrings: [
+          '"chunkCount"',
+          '"staticEdges"',
+          '"largestChunkKiB"',
+          '"precacheKiB"',
+          '"maxKiB"',
+          '"dataChunkKiB"',
+        ],
+        rationale:
+          'Every registry entry grows the data chunk, so the ceiling is re-measured here whenever an entry lands; the numbers stay shapes so the next entry does not break them.',
+      },
+    ],
+    restorePlaybook: [
+      'Keep one test execution per sweep. A plain suite run is `verify:coverage`; do not reintroduce a bare `npm test` beside it in either the verify chain or `ci.yml`.',
+      'A new gate belongs in the verify chain and as its own `ci.yml` step, but never as a second full suite run — the coverage gate already executes every test file.',
+    ],
+  },
 ];
