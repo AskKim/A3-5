@@ -4117,7 +4117,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/domain/improvementRegistry.ts',
-        requiredSubstrings: ["'src/App.tsx': '4f0daed1"],
+        requiredSubstrings: ["'src/App.tsx': 'bfda92f8"],
         rationale:
           'The boot-entry lock only protects the shell while its checksum matches the file; a shell edit that forgets to regenerate this line fails the boot-lock test.',
       },
@@ -10203,18 +10203,240 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: [
-          '"chunkCount": 112',
-          '"staticEdges": 641',
-          '"largestChunkKiB": 370',
-          '"precacheKiB": 6444',
-          '"maxKiB": 1212',
-          '"dataChunkKiB": 823',
+          '"chunkCount"',
+          '"staticEdges"',
+          '"largestChunkKiB"',
+          '"precacheKiB"',
+          '"maxKiB"',
+          '"dataChunkKiB"',
         ],
       },
     ],
     restorePlaybook: [
       'Keep the store delegating to `useDiagnosticsMaintenance`; if a maintenance action grows state of its own, add it to the slice and widen the port, not the store.',
       'Every action here must keep taking a safety rolling backup before a destructive write, and the photo modules must stay dynamically imported so the boot chunk graph does not grow.',
+    ],
+  },
+  {
+    id: 'IMP-286',
+    title: 'Species Selection Is a Derived, Tested Slice',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The species view every screen consumes was derived inline in `useWorkspaceStore` across two banner sections, so the isolation rules — which route counts as outside a species, which records belong to it, which animal gets a COI figure — could only be checked by mounting the store.',
+    summary:
+      '`useSpeciesSelection.ts` now owns the derivation: `buildSpeciesBaseData` runs the selector pass and the non-species short-circuit, `buildSpeciesConflictSummary` counts the herd badges and `buildSpeciesCoiMap` evaluates only the shown animal. `WorkspaceRoute` and `NON_SPECIES_ROUTES` move to a leaf `workspaceRoutes.ts` (re-exported by the store) so no slice imports the store back.',
+    files: [
+      'src/hooks/useWorkspaceStore.ts',
+      'src/hooks/workspaceStore/useSpeciesSelection.ts',
+      'src/hooks/workspaceStore/workspaceRoutes.ts',
+      'src/hooks/__tests__/speciesSelection.test.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/hooks/useWorkspaceStore.ts',
+        requiredSubstrings: ['useSpeciesSelection({', 'extends SpeciesBaseData', 'export type { WorkspaceRoute } from'],
+        forbiddenSubstrings: ['const isNonSpeciesRoute = NON_SPECIES_ROUTES.has(route);'],
+      },
+      {
+        filePath: 'src/hooks/workspaceStore/useSpeciesSelection.ts',
+        requiredSubstrings: [
+          'buildSpeciesBaseData',
+          'buildSpeciesConflictSummary',
+          'buildSpeciesCoiMap',
+          'NON_SPECIES_ROUTES',
+        ],
+      },
+      {
+        filePath: 'src/hooks/workspaceStore/workspaceRoutes.ts',
+        requiredSubstrings: ['export type WorkspaceRoute', 'export const NON_SPECIES_ROUTES'],
+      },
+      {
+        filePath: 'src/hooks/__tests__/speciesSelection.test.ts',
+        requiredSubstrings: ['buildSpeciesBaseData', 'buildSpeciesConflictSummary', 'buildSpeciesCoiMap'],
+      },
+      {
+        filePath: 'scripts/chunk-budget.json',
+        requiredSubstrings: [
+          '"chunkCount"',
+          '"staticEdges"',
+          '"largestChunkKiB"',
+          '"precacheKiB"',
+          '"maxKiB"',
+          '"dataChunkKiB"',
+        ],
+      },
+    ],
+    restorePlaybook: [
+      'Keep the three builders pure and port-free; if the store needs a new derived collection, add it to `SpeciesBaseData` and its selector here rather than in the store.',
+      'Never import `useWorkspaceStore` from a slice: shared route vocabulary belongs in `workspaceRoutes.ts`, because a slice-to-store import closes a cycle the layer gate rejects.',
+    ],
+  },
+  {
+    id: 'IMP-287',
+    title: 'Any Registered Module Can Be Hidden, Framework or Content',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The owner needs to ship a build with half-finished modules switched off while the code stays in place, so the hiding unit cannot reserve some ids — every registration, framework or content, route-backed or not, has to answer to `status: hidden` and lose its entry points.',
+    summary:
+      'Two places still escaped the registry. The pre-registry feature list (`features`) hardcoded `enabled: true` for the six `@features/*` ids, so hiding `csv-importer` or `backup-vault` left a second switch reporting the module on; it is now a view of `APP_MODULES`, reading each legacy id back through the registry, and an invariant test keeps the two answers equal. The import/export hub is a module too, but hiding it only unmounted its route: five banners and the shell\u2019s child screens still called `openImportExportHub`, which set a hidden route and bounced home, leaving dead buttons. `src/App.tsx` now derives `openHubDoor` (undefined while the hub module is hidden) and hands that single opener to the banner buttons, `AsyncErrorToastHost`, All Species, the species hub, Settings and Development; every consumer already renders no door when the opener is absent. The gating suite also sweeps every id in `APP_MODULES`, flips it to `hidden` in a real registration list and proves the real predicate answers false for that id only, so no future registration can be exempt by category.',
+    files: [
+      'src/app/appConfig.ts',
+      'src/App.tsx',
+      'src/components/__tests__/moduleGating.render.test.tsx',
+      'src/domain/improvementRegistry.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/app/appConfig.ts',
+        requiredSubstrings: [
+          'APP_MODULES.some(',
+          "module.status === 'active'",
+          'LEGACY_FEATURE_MODULE_IDS.map',
+        ],
+        rationale:
+          'The legacy switches must stay a render of the registry; a second hardcoded `enabled: true` is how a hidden module keeps answering on.',
+      },
+      {
+        filePath: 'src/App.tsx',
+        requiredSubstrings: [
+          'const openHubDoor = isAppRouteEnabled(ROUTES.importExport) ? openImportExportHub : undefined',
+          'onOpenImportExportHub={openHubDoor}',
+        ],
+        rationale:
+          'One derived opener is what removes every import/export door at once; calling the raw callback from a banner leaves a button that navigates nowhere.',
+      },
+      {
+        filePath: 'src/components/__tests__/moduleGating.render.test.tsx',
+        requiredSubstrings: ['isModuleEnabled(config, moduleId)', 'pre-registry feature switches'],
+        rationale:
+          'The sweep is the proof that hiding is category-blind; it fails the moment a registration is exempted or the two switches drift apart.',
+      },
+    ],
+    restorePlaybook: [
+      'Never add a `hideable` flag, an always-on list or a category exception: a module the owner cannot hide is a module that cannot ship half-finished.',
+      'Read every new module-owned launcher through `isAppRouteEnabled` or an opener derived from it, and pass `undefined` instead of a callback that no-ops.',
+      'Keep `features` derived from `APP_MODULES`; if a legacy caller needs a new switch, register the module instead of adding a fourth list.',
+      'Recompute the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` after any edit to the shell.',
+    ],
+  },
+  {
+    id: 'IMP-288',
+    title: 'Backup Hydration Is Its Own Tested Slice',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'Backup status, export hydration, the native-vault mirror and the pre-destructive safety snapshot sat in the store between the species derivation and the pedigree lookup. Every export and every destructive action depends on them, yet the blank-target and no-bridge fallbacks could only be checked through a mounted store.',
+    summary:
+      '`useBackupExports.ts` owns the derivation and the two functions the rest of the store depends on: `hydrateSnapshotForExport` (write-queue wait, blank-target fallback, photo hydration through the adapter or cache) and `saveSafetyRollingBackup` (rolling IDB, OPFS vault and native mirror settled together). The builders are plain port-driven functions; the native bridge is optional, so an absent bridge means not mirrored rather than a failed backup.',
+    files: [
+      'src/hooks/useWorkspaceStore.ts',
+      'src/hooks/workspaceStore/useBackupExports.ts',
+      'src/hooks/__tests__/backupExports.test.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/hooks/useWorkspaceStore.ts',
+        requiredSubstrings: ['useBackupExports({', 'Pedigree neighbourhood lookup'],
+        forbiddenSubstrings: ['const hydrateSnapshotForExport = useCallback('],
+      },
+      {
+        filePath: 'src/hooks/workspaceStore/useBackupExports.ts',
+        requiredSubstrings: [
+          'hydrateSnapshotForExportAction',
+          'saveSafetyRollingBackupAction',
+          'mirrorSnapshotToNativeVaultIfWrappedAction',
+        ],
+      },
+      {
+        filePath: 'src/hooks/__tests__/backupExports.test.ts',
+        requiredSubstrings: ['hydrateSnapshotForExportAction', 'saveSafetyRollingBackupAction'],
+      },
+      {
+        filePath: 'scripts/chunk-budget.json',
+        requiredSubstrings: [
+          '"chunkCount"',
+          '"staticEdges"',
+          '"largestChunkKiB"',
+          '"precacheKiB"',
+          '"maxKiB"',
+          '"dataChunkKiB"',
+        ],
+      },
+    ],
+    restorePlaybook: [
+      'Keep both backup writers in this slice: an export that skips `hydrateSnapshotForExport` loses full-res photos, and a destructive action that skips `saveSafetyRollingBackup` has no undo.',
+      'A missing native bridge must stay a soft no-op; only the rolling and OPFS copies decide whether a backup succeeded.',
+    ],
+  },
+  {
+    id: 'IMP-289',
+    title: 'Pedigree Lookup Is Its Own Slice',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'Loading a pedigree walked three storage tiers inline in the store — the adapter recursion, the bounded LRU of ancestors and the OPFS archive bundles — and the same function also drove the branch-ancestor check. The archive-once-per-session rule was only provable through a mounted store.',
+    summary:
+      '`usePedigreeLookup.ts` owns `loadPedigreeNeighborhood` (adapter recursion, snapshot breadth-first fallback, LRU parents, OPFS archive fill with one read per key per session) and `checkPedigreeBranchesHaveAncestors`. The cache refs stay in the store so a reload clears them; the functions are plain port-driven builders, and the existing store-level pedigree test still runs the real hook.',
+    files: [
+      'src/hooks/useWorkspaceStore.ts',
+      'src/hooks/workspaceStore/usePedigreeLookup.ts',
+      'src/hooks/__tests__/pedigreeLookup.test.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/hooks/useWorkspaceStore.ts',
+        requiredSubstrings: ['usePedigreeLookup({', 'Snapshot reload'],
+        forbiddenSubstrings: ['const loadPedigreeNeighborhood = useCallback('],
+      },
+      {
+        filePath: 'src/hooks/workspaceStore/usePedigreeLookup.ts',
+        requiredSubstrings: [
+          'loadPedigreeNeighborhoodAction',
+          'checkPedigreeBranchesHaveAncestorsAction',
+          'loadedArchiveKeysRef',
+        ],
+      },
+      {
+        filePath: 'src/hooks/__tests__/pedigreeLookup.test.ts',
+        requiredSubstrings: ['loadPedigreeNeighborhoodAction', 'checkPedigreeBranchesHaveAncestorsAction'],
+      },
+      {
+        filePath: 'scripts/chunk-budget.json',
+        requiredSubstrings: [
+          '"chunkCount": 112',
+          '"staticEdges": 641',
+          '"largestChunkKiB": 372',
+          '"precacheKiB": 6446',
+          '"maxKiB": 1214',
+          '"dataChunkKiB": 833',
+        ],
+      },
+    ],
+    restorePlaybook: [
+      'Keep the adapter recursion first and the snapshot walk as its fallback; removing either breaks offline pedigrees.',
+      'Keep the archive-key set in the store: reading the same OPFS bundle twice per session is the regression this slice exists to prevent.',
     ],
   },
 ];
