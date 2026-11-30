@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (251 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (252 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (318)
+## Logged Improvements (319)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -5619,11 +5619,28 @@ Changed:    `src/components/AdminBuildStamp.tsx`, `src/components/SettingsAndSyn
 Status:     active
 
 **Automated Invariants Checked:**
-- `vite.config.ts` must contain `function buildManifestPlugin`, `fileName: 'build.json'`
-- `src/components/AdminBuildStamp.tsx` must contain `RUNNING_BUILD_ENTRY`, `build.json`, `isAppRouteEnabled('admin')`
-- `src/components/SettingsAndSyncScreen.tsx` must contain `<AdminBuildStamp />`
+- `vite.config.ts` must contain `function buildManifestPlugin`, `fileName: 'build.json'` — *The manifest has to be written by the build that emitted the chunk, because only the build knows the hash the page will run.*
+- `src/components/AdminBuildStamp.tsx` must contain `RUNNING_BUILD_ENTRY`, `build.json`, `isAppRouteEnabled('admin')` — *The comparison against the running entry chunk is what makes a stale page admit it is stale; a version string alone cannot.*
+- `src/components/SettingsAndSyncScreen.tsx` must contain `<AdminBuildStamp />` — *The stamp is only useful where the owner looks first, and hiding the admin module has to hide it with the rest of the toolkit.*
 
 **Restoration Playbook if Overwritten:**
 1. The running build is identified by the entry chunk file name, never by a value baked into the bundle: the same build must be able to tell itself apart from another build without a rebuild.
 2. `build.json` stays out of the precache glob. A cached answer would let the oldest copy on a device report itself as current, which is the one failure this entry exists to prevent.
 3. The stamp is an admin surface: gate it on `isAppRouteEnabled('admin')` like every other operator view, and make no claim when the manifest is unreachable.
+
+## 2026-11-30 — Reserve the Next Improvement Id Against Main Before Writing the Entry
+Why:        Five pushes in one evening were rejected, and every fetch-merge-rebuild round ended with the registry entry force-renumbered because two chats had picked the same next free id.…
+Changed:    `src/domain/improvementRegistry.ts`, `src/domain/__tests__/improvementRegistry.test.ts`, `scripts/improvement-id.ts`, `scripts/registry-entries.ts`, `src/domain/improvements/claims/README.md`, `src/domain/improvements/claims/IMP-320.json`, `src/domain/improvements/entries/imp-320.ts`, `src/domain/improvements/README.md`, `AGENTS.md`, `package.json`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/improvementRegistry.ts` must contain `export function nextFreeImprovementId(`, `Math.max(highest, Number(match[1]))` — *One arithmetic function keeps allocation and its test honest; a second copy in a script would drift the moment a claim or a ref source is added.*
+- `scripts/improvement-id.ts` must contain `case 'claim':`, `origin/main`, `FETCH_HEAD` — *The claim command is the reservation itself, and it has to read main (or a fetch of it), not just the local tree, or it reserves a number someone already took.*
+- `scripts/registry-entries.ts` must contain `...claimedNumbers(),` — *Without claims in the used set, --fix-ids would happily renumber a colliding module onto a number another chat is about to write.*
+- `src/domain/improvements/README.md` must contain `Reserve the id first`, `claims/IMP-NNN.json` — *The README is what an author reads before touching the registry; the reservation has to be step one there, not a footnote.*
+
+**Restoration Playbook if Overwritten:**
+1. Reserve before writing: `npm run improvements:id -- claim`, push the claim file to main, then write `entries/imp-<NNN>.ts` and run `npm run regen:entries` plus `npm run regen:ledgers`.
+2. If a claim push is rejected, fetch main and rerun the claim; the rejection means another claim or entry landed first, and the tool picks the next free number from the refreshed base.
+3. Claims are not entries: never render them into `IMPROVEMENTS.md`, and prune one with `npm run improvements:id -- prune` once its entry exists.
+4. A merge queue is not the fix here: it needs an organisation-owned repository, and this repo is pushed directly; reserve-first plus an immediate push is what removes the renumber.
