@@ -814,7 +814,7 @@ npm run lint && npm run build
 - `src/domain/batchPrint.ts` must contain `includeQrCodes`, `supportsQrCode`, `buildAnimalProfileDeepLink` — *8-up batch cage cards must support scannable QR profile codes via includeQrCodes.*
 - `src/domain/syncAndExports.ts` must contain `ThermalCageCardOptions`, `buildAnimalProfileDeepLink`, `renderQrSvg` — *Single thermal cage cards must embed optional QR profile deep links and backup JSON must preserve extended CageLocation metadata.*
 - `src/storage/webSqliteAdapter.ts` must contain `feed_lot_name`, `maintenance_interval_days`, `last_maintenance_date_iso` — *SQLite cages table and idempotent migrations must persist housing type, feedlot inventory, and maintenance schedule columns.*
-- `src/hooks/useWorkspaceStore.ts` must contain `parseAppDeepLinkParams`, `highlightedCageId`, `setHighlightedCageId` — *Store startup deep-link handler must resolve scanned QR animalId and cageId routes cleanly.*
+- `src/hooks/workspaceStore/useStartupHydration.ts` must contain `parseAppDeepLinkParams`, `highlightedCageId`, `setHighlightedCageId` — *The scanned animal and cage ids are resolved once, at startup, from the QR deep link; the slice owns that branch now, so the token moved with it.*
 - `src/components/FacilityPenBoard.tsx` must contain `FacilityPenBoard`, `buildCageMaintenanceTaskDraft`, `onPrintCageCardsForAnimals` — *Visual Hutch-Row & Pasture Board must display grouped pens, feedlot controls, maintenance checkoffs, and QR cage card printing.*
 - `src/components/SpeciesDashboardScreen.tsx` must contain `FacilityPenBoard`, `facilityBoardModel`, `handlePrintCageCardsForAnimals`, `highlightedCageId` — *Species dashboard Cages & Pens block must mount FacilityPenBoard alongside compact list view, full-screen board modal, and QR card print preview.*
 
@@ -2516,7 +2516,7 @@ npm run lint && npm run build
 
 **Automated Invariants Checked:**
 - `src/domain/syncConflictExpiry.ts` must contain `export function planSyncConflictRetention`, `conflict.resolved === true` — *The resolved check is the safety property: expiring an open conflict destroys an undecided choice.*
-- `src/hooks/useWorkspaceStore.ts` must contain `planSyncConflictRetention`, `deleteSyncConflictsFromIdb` — *A planner nobody calls leaves the log growing forever — the state this entry replaces.*
+- `src/hooks/workspaceStore/useStartupHydration.ts` must contain `planSyncConflictRetention`, `deleteSyncConflictsFromIdb` — *A planner nobody calls leaves the log growing forever — the state this entry replaces.*
 
 **Restoration Playbook if Overwritten:**
 1. Only resolved conflicts expire; the window runs from `resolved_at`.
@@ -3419,7 +3419,7 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `src/domain/deepLinkRoutes.ts` must contain `DEEP_LINKABLE_ROUTE_NAMES`, `resolveDeepLinkableRouteName` — *One allowlist, one guard: a second list in the shell or in the manifest is how the two drift apart and a shortcut starts opening a screen that no longer exists.*
-- `src/hooks/useWorkspaceStore.ts` must contain `resolveDeepLinkableRouteName` — *If the boot branch stops consulting the guard, ?route= silently falls back to the pinned landing screen again — the exact bug this entry fixes.*
+- `src/hooks/workspaceStore/useStartupHydration.ts` must contain `resolveDeepLinkableRouteName` — *If the boot branch stops consulting the guard, ?route= silently falls back to the pinned landing screen again — the exact bug this entry fixes.*
 - `android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/MainActivity.kt` must contain `ACTION_OPEN_ROUTE`, `DEEP_LINKABLE_ROUTES` — *The shell must validate before it forwards: an unchecked route string reaches the WebView as a query the app may not understand.*
 
 **Restoration Playbook if Overwritten:**
