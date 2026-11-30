@@ -1,4 +1,5 @@
 goal: "Make the handoff/claim protocol do what its docs already promise — a quiet hold is adoptable, a hold has an owner, a reservation is made against origin/main, and 'landed' is a command — without growing a second protocol or a gate chain one run cannot verify."
+held_by: c9361e0
 target_release: "CP1 and CP2 before the v0.1.0-alpha.3 tag row in handoff-v3-pin-readiness runs; CP3 only if it also lands before that row; CP4 after the tag and never in the alpha.3 release line."
 slicing: "Four checkpoints, one per run, grouped by the file they touch and the failure they remove — not one per idea. Each row is the largest unit that still fits one run on the smallest common agent platform (five-minute shell commands, one context window); if a run cannot finish a row, record the remainder inside that row (what landed, what is left, the next command) and stop. Do not split a checkpoint into sub-steps to look busy."
 status:
