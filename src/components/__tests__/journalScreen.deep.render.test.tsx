@@ -14,7 +14,7 @@ import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { JournalScreen, type JournalScreenProps } from '../JournalScreen';
-import type { ActiveSpeciesData } from '../../hooks/useWorkspaceStore';
+import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type { Animal, JournalEntry } from '../../domain/models';
 import { makeAnimal, makeSettings, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 

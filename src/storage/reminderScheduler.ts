@@ -181,6 +181,27 @@ function capDelivered(keys: string[]): string[] {
 }
 
 /**
+ * Artwork for the notification itself and for the monochrome status-bar badge.
+ *
+ * Browsers resolve a relative path in `showNotification` against different bases (the document in
+ * some, the service worker scope in others), so both URLs are resolved once against
+ * `document.baseURI` — which also keeps them correct under the Pages subpath (`/Pedigree/`). A
+ * document without a base (or a test stub) simply gets no artwork.
+ */
+function notificationArtwork(): { icon?: string; badge?: string } {
+  try {
+    const base = typeof document === 'undefined' ? '' : document.baseURI;
+    if (!base) return {};
+    return {
+      icon: new URL('pedigree-192x192.png', base).href,
+      badge: new URL('notification-badge-72x72.png', base).href,
+    };
+  } catch {
+    return {};
+  }
+}
+
+/**
  * Shows every entry that is due (fire time at or before `nowIso`) and not yet delivered.
  *
  * Never throws: a browser without notifications, a denied permission, a frozen document or a
@@ -217,6 +238,7 @@ export async function deliverDueReminders(
   for (const entry of due) {
     try {
       await registration.showNotification(entry.title, {
+        ...notificationArtwork(),
         body: entry.detail,
         tag: entry.key,
         data: { key: entry.key, fireAtIso: entry.fireAtIso },

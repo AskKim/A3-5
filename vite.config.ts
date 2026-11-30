@@ -441,7 +441,12 @@ export default defineConfig(() => {
           // The diagnostics ledger is excluded on purpose: it is ~700 KiB of prose that only the
           // developer panel reads, and it is fetched and cached on first online open instead
           // (`src/sw.ts` routes it CacheFirst). Owner decision 2026-11-29, reversing IMP-088.
-          globIgnores: ['screenshots/**', '**/improvement-registry-*.js', '**/rationales-*.js'],
+          globIgnores: [
+            'screenshots/**',
+            'social-card.png',
+            '**/improvement-registry-*.js',
+            '**/rationales-*.js',
+          ],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         },
         includeAssets: [
@@ -552,6 +557,12 @@ export default defineConfig(() => {
               type: 'image/png',
             },
             {
+              src: 'pedigree-maskable-192x192.png',
+              sizes: '192x192',
+              type: 'image/png',
+              purpose: 'maskable',
+            },
+            {
               src: 'pedigree-maskable-512x512.png',
               sizes: '512x512',
               type: 'image/png',
@@ -643,8 +654,15 @@ export default defineConfig(() => {
                 // It is grouped here on purpose: two boot-resident exporters import it, so a
                 // standalone shared module would become a 32nd boot chunk (+1 KiB) for ~700 bytes
                 // of string building. Grouping keeps boot at 31 chunks / 1,190 KiB.
+                //
+                // `app/ModuleHider` (and the `appConfig.interface` it re-exports) is here for the
+                // same reason (IMP-285/IMP-286): the shell reads
+                // `isAppRouteEnabled` and the lazy Admin chart reads `APP_MODULES` from it, so two
+                // importers in different chunks made rolldown hoist the registry into its own chunk
+                // and count it as a 32nd boot chunk for bytes boot already loads. Grouping puts the
+                // registry in a chunk boot pays for anyway; hiding a module still costs nothing.
                 name: 'domain-foundations',
-                test: /[\\/]src[\\/]domain[\\/](models|sampleData|geneticsEngine|pedigreeCalculator|dataHealthCheck)\.ts$|[\\/]src[\\/]engine[\\/]render[\\/]htmlDocument\.ts$/,
+                test: /(?:^|[\\/])src[\\/]domain[\\/](models|sampleData|geneticsEngine|pedigreeCalculator|dataHealthCheck)\.ts$|(?:^|[\\/])src[\\/]engine[\\/]render[\\/]htmlDocument\.ts$|(?:^|[\\/])src[\\/]engine[\\/]primitives[\\/]appConfig\.ts$|(?:^|[\\/])src[\\/]app[\\/](?:ModuleHider|appConfig\.interface)\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 11,
               },

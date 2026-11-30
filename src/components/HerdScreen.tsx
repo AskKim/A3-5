@@ -66,7 +66,7 @@ import {
   getGeneticsSpecForSpecies,
   inferHiddenAlleles,
 } from '../domain/geneticsEngine';
-import { isAppRouteEnabled } from '@app/appConfig';
+import { isAppRouteEnabled } from '@app/ModuleHider';
 import { OptimizedImagePayload } from '../domain/imageOptimizationSpec';
 import {
   addDaysIso,
@@ -79,6 +79,7 @@ import {
   CareLogType,
   doesAnimalNeedAttention,
   formatCurrencyCents,
+  formatIsoDateForDisplay,
   formatReadableDate,
   formatSexForSpecies,
   formatWeight,
@@ -130,7 +131,7 @@ import {
   PedigreePrintOptions,
 } from '../domain/syncAndExports';
 import { ArchivedHerdIndexEntry } from '../domain/backupVault';
-import { ActiveSpeciesData } from '../hooks/useWorkspaceStore';
+import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 import { AnimalPhotoGallery } from './AnimalPhotoGallery';
 import { ColorGeneticsNotice } from './ColorGeneticsNotice';
 import { ColoredGenotypeDisplay } from './ColoredGenotypeDisplay';
@@ -1448,7 +1449,7 @@ export function HerdScreen({
                 <p className="text-[var(--workspace-muted)]">
                   Full-resolution photos and historical care logs were offloaded
                   {activeAnimal.offloadedAtIso
-                    ? ` on ${new Date(activeAnimal.offloadedAtIso).toLocaleDateString('en-US')}`
+                    ? ` on ${formatIsoDateForDisplay(activeAnimal.offloadedAtIso)}`
                     : ''}{' '}
                   while keeping lineage links intact for descendants.
                 </p>
