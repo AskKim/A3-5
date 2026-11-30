@@ -15,6 +15,8 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
+  'IMP-336#src/engine/storage/__tests__/opfsStream.test.ts#1':
+    'A leaf test that stopped using the root resolver would have to reach for a real browser, and the quota case is the only proof that a full disk still returns the file.',
   'IMP-335#src/domain/planClaims.ts#1':
     'One rule keeps a split safe — the parent stays held by the same chat — so it lives beside the quiet window instead of being re-invented by the CLI and the gate.',
   'IMP-335#scripts/plan-claim.ts#1':

@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (262 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (263 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (331)
+## Logged Improvements (333)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -5831,3 +5831,34 @@ Status:     active
 2. Run `touch` on the child, not only on the parent: it refreshes both heartbeats, which is what keeps the pair live through a long child run.
 3. Release the child when it finishes; release a parent only with `--with-children`, which takes the pair down together.
 4. If `verify:plans` reports a child whose parent is quiet, touch the child rather than the parent — one command fixes both.
+
+## 2026-11-30 — OPFS Leaf Pinned by Fake-Handle Tests
+Why:        IMP-298 repointed every OPFS consumer at the engine leaf and left that module with no test at all, so the code that decides whether a large export survives a full disk was the least proven path in storage.…
+Changed:    `src/engine/storage/__tests__/opfsStream.test.ts`, `docs/plans/handoff-opfs-storage.yaml`, `src/domain/improvements/entries/imp-336.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/engine/storage/__tests__/opfsStream.test.ts` must contain `setOpfsRootResolverForTest`, `writeTempOpfsFileStreamed`, `name: 'QuotaExceededError'` — *A leaf test that stopped using the root resolver would have to reach for a real browser, and the quota case is the only proof that a full disk still returns the file.*
+
+**Restoration Playbook if Overwritten:**
+1. Drive the module through `setOpfsRootResolverForTest`; a case that needs a real OPFS handle is a device check and belongs in the platform handoff, not here.
+2. Reset in `afterEach` (resolver null plus `resetOpfsProbesForTests`) — the handle and temp-file registries are module state shared across cases.
+3. Assert the guard rather than the call: close-once, flush counting and the quota retry are the behaviours a regression shows up in.
+
+## 2026-11-30 — The Improvement Ledger Stays Append-Only: Rolling Churn Section Declined
+Why:        With the granularity floor landed, one option from that review was still open: a rolling section that would collapse the older `workflow-polish` and `ci-tooling` entries into a single re-written block, on the theory that meta entries are…
+Changed:    `prompts/master_system_prompt.md`, `src/domain/improvements/README.md`, `scripts/regen-ledgers.ts`, `scripts/verify-improvements.ts`, `src/domain/improvements/granularity.ts`, `IMPROVEMENTS.md`
+Rejected:   A rolling churn section for `workflow-polish` and `ci-tooling` in `IMPROVEMENTS.md` — older entries in those two categories collapsed into one block that is rewritten as new meta work lands. Declined on the repo's own terms: it rewrites the presentation of appended history, which the append-only rule forbids; it cannot be hand-kept, because `regen-ledgers.ts` renders the whole file and `verify:improvements` fails on any drift; and it does not reduce the measured cost — entries per commit and id collisions — which the granularity floor and `claims/` already address. The only compliant form is a deterministic block produced by the renderer, and nothing has asked for one.
+Status:     active
+
+**Automated Invariants Checked:**
+- `prompts/master_system_prompt.md` must contain `never hand-edit them`, `the ledger is append-only` — *Both halves of the ruling live in the canonical prompt: the ledger is a render, and the only place to fix granularity is the entry that has not been written yet.*
+- `src/domain/improvements/README.md` must contain `Append, never renumber`, `existing entries are never rewritten` — *The folder README is what a chat reads before logging; a rolling section is only impossible while that rule is still there to read.*
+- `scripts/regen-ledgers.ts` must contain `evaluateLedgerFreshness` — *Whole-file freshness is the mechanism that makes a hand-kept section fail instead of drifting silently, so the gate has to keep comparing the entire ledger.*
+- `src/domain/improvements/granularity.ts` must contain `auditGranularity`, `GRANULARITY_DEFAULTS` — *The advisory audit is the compliant answer to the same complaint; if it is ever removed, the declined option comes back with no cheaper alternative on the table.*
+- `scripts/verify-improvements.ts` must contain `auditGranularity`, `never fails the gate` — *The audit is printed by the verifier and must stay advisory — advice that can fail a landing is a gate, and a gate on history is the rolling section under another name.*
+
+**Restoration Playbook if Overwritten:**
+1. Do not reintroduce a rolling or per-category summary block by hand: `npm run verify` re-renders the ledger and reports every line that drifts.
+2. If a discoverability aid is ever genuinely needed, implement it in `scripts/regen-ledgers.ts` as a deterministic block so the same freshness check covers it, and say which request asked for it.
+3. Keep the granularity floor in place: entries per outcome plus `claims/` is the fix for growth and id collisions, not a change to how already-appended history is displayed.

@@ -158,6 +158,12 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-331.ts` — `pedigree-domain` — Registry entry per file: hidden modules leave the build, not just the menu.
 - `src/domain/improvements/entries/imp-333.ts` — `pedigree-domain` — The store split ends at the contract: 1,790 lines, with the boundary stated in the slice README; one registry entry per file.
 - `src/domain/improvements/entries/imp-330.ts` — `pedigree-domain` — The device-capability engine pinned by tests: tiers, heap caps and workload ceilings.
+- `src/domain/improvements/entries/imp-332.ts` — `pedigree-domain` — Handoff claim files: one registry entry per chat-owned handoff, one file per registry entry.
+- `src/domain/improvements/entries/imp-334.ts` — `pedigree-domain` — Store-split close-out: the split ends at the contract, and one registry entry per file keeps the merge disjoint.
+- `src/domain/improvements/entries/imp-337.ts` — `pedigree-domain` — The ledger keeps one append-only shape: the rolling churn section is declined, with the rules that decided it pinned as invariants.
+- `src/domain/improvements/entries/imp-335.ts` — `pedigree-domain` — A parent handoff and its secondary plans are held as one claim, so a second chat cannot take the child work.
+- `src/domain/planClaims.ts` — `pedigree-domain` — Reads the per-chat handoff claims under `docs/plans/` so two runs cannot hold the same plan, and feeds `verify:plans`.
+- `src/domain/improvements/entries/imp-336.ts` — `pedigree-domain` — The OPFS leaf pinned by fake-handle tests; one registry entry per file.
 - `src/domain/judgeNotebook.ts` — `pedigree-domain` — Show judge comments and placement notebook engine.
 - `src/domain/ledgerContract.ts` — `pedigree-domain` — Append-only ledger header contract and new-entry shape validator shared by `IMPROVEMENTS.md` and `PROMPT_CHANGES.md`.
 - `src/domain/mileageTaxLog.ts` — `pedigree-domain` — Agricultural travel mileage and tax deduction calculator.
