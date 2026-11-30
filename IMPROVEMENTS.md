@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (253 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (255 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (320)
+## Logged Improvements (322)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -5606,9 +5606,9 @@ Changed:    `src/components/AdminBuildStamp.tsx`, `src/components/SettingsAndSyn
 Status:     active
 
 **Automated Invariants Checked:**
-- `vite.config.ts` must contain `function buildManifestPlugin`, `fileName: 'build.json'` — *The deployed build has to name its own entry chunk, and only the build knows the hash it emitted, so the manifest is written from the bundle rather than predicted.*
-- `src/components/AdminBuildStamp.tsx` must contain `RUNNING_BUILD_ENTRY`, `build.json`, `isAppRouteEnabled('admin')` — *Comparing the entry chunk the page is running with the one the server lists is the only check that survives a service worker, a CDN and an unknown host.*
-- `src/components/SettingsAndSyncScreen.tsx` must contain `<AdminBuildStamp />` — *Settings is where an owner looks when something feels off, so the build answer belongs at the top of it, above the preferences.*
+- `vite.config.ts` must contain `function buildManifestPlugin`, `fileName: 'build.json'` — *The manifest emitter is the only source of the running build id; without it the stamp has nothing true to report.*
+- `src/components/AdminBuildStamp.tsx` must contain `RUNNING_BUILD_ENTRY`, `build.json`, `isAppRouteEnabled('admin')` — *The stamp reads the manifest at runtime and stays admin-gated, so an ordinary screen cannot turn a stale build into a user-visible claim.*
+- `src/components/SettingsAndSyncScreen.tsx` must contain `<AdminBuildStamp />` — *Settings is where support asks a person what build they are on, so the stamp has to be reachable from there.*
 
 **Restoration Playbook if Overwritten:**
 1. The running build is identified by the entry chunk file name, never by a value baked into the bundle: the same build must be able to tell itself apart from another build without a rebuild.
@@ -5644,6 +5644,41 @@ Status:     active
 1. Keep the effect visibility-guarded on entry and after each phase: a hidden tab must not start or continue the backup.
 2. Keep `backgroundMaintenanceInFlightRef` as the single-flight guard shared with the store, and clear it in `finally` on every path.
 3. Never let the canary failure throw: a failed read-back sets `exportCanaryWarning` and continues.
+
+## 2026-11-30 — Reserve the Next Improvement Id Against Main Before Writing the Entry
+Why:        Five pushes in one evening were rejected, and every fetch-merge-rebuild round ended with the registry entry force-renumbered because two chats had picked the same next free id.…
+Changed:    `src/domain/improvementRegistry.ts`, `src/domain/__tests__/improvementRegistry.test.ts`, `src/domain/improvements/types.ts`, `scripts/improvement-id.ts`, `scripts/registry-entries.ts`, `src/domain/improvements/claims/README.md`, `src/domain/improvements/claims/IMP-322.json`, `src/domain/improvements/entries/imp-322.ts`, `src/domain/improvements/README.md`, `AGENTS.md`, `package.json`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/improvementRegistry.ts` must contain `export function nextFreeImprovementId(`, `Math.max(highest, Number(match[1]))` — *One arithmetic function keeps allocation and its test honest; a second copy in a script would drift the moment a claim or a ref source is added.*
+- `scripts/improvement-id.ts` must contain `case 'claim':`, `origin/main`, `randomUUID()` — *The claim command is the reservation itself, and it has to read main (or a fetch of it) and mint a token, or it reserves a number someone already took with no way to prove which…*
+- `scripts/registry-entries.ts` must contain `const CLAIMED_ID_FLOOR = 322;`, `...claimedNumbers(),`, `entry.claimToken !== token` — *Claims in the used set stop allocation from reusing a reservation, and the token comparison is the only thing that stops an author from writing an entry on a number another chat…*
+- `src/domain/improvements/README.md` must contain `Reserve the id first`, `claims/IMP-NNN.json`, `claimToken` — *The README is what an author reads before touching the registry; the reservation and the token have to be step one there, not a footnote.*
+
+**Restoration Playbook if Overwritten:**
+1. Reserve before writing: `npm run improvements:id -- claim`, push the claim file to main, then write `entries/imp-<NNN>.ts` with that `claimToken` and run `npm run regen:entries` plus `npm run regen:ledgers`.
+2. If a claim push is rejected, fetch main and rerun the claim; the rejection means another claim or entry landed first, and the tool picks the next free number from the refreshed base.
+3. When `verify:entries` reports a token mismatch, the id is someone else\u2019s reservation: claim a fresh id, rename the module, and keep the prose rather than overwriting the other entry.
+4. A merge queue is not the fix here: it needs an organisation-owned repository, and this repo is pushed directly; reserve-first, an immediate claim push and a token-checked entry are what remove the renumber.
+
+## 2026-11-30 — The Tool Signs Its Own Phase Exit
+Why:        The owner pointed out that freebuff is named in both the Phase A and Phase B brackets and is meant to pass through both in one run, yet every run restarted at the top of Phase A.…
+Changed:    `prompts/preflight/uni/scripts/preflight-log.mjs`, `prompts/preflight/uni/scripts/preflight-state.mjs`, `prompts/preflight/uni/scripts/sweep-status.mjs`, `prompts/preflight/uni/scripts/state-facts.mjs`, `prompts/preflight/uni/pf-launcher-uni.md`, `prompts/preflight/uni/templates/pf-launcher-uni-clean.md`, `src/domain/__tests__/preflightPhasePassthrough.test.ts`, `src/domain/improvements/entries/imp-323.ts`, `src/domain/improvements/entries/index.ts`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `prompts/preflight/uni/scripts/preflight-log.mjs` must contain `PHASE_A_EXIT`, `PHASE_B_EXIT`, `PHASE_REARMED`, `phaseStatus` — *The writer is the fix: without these the exit fields exist only as prose and the gate reads a state no runner wrote.*
+- `prompts/preflight/uni/scripts/sweep-status.mjs` must contain `phaseStatus`, `nextMissingStepId` — *Phase completeness and the next runnable step are answered in one place, so the writer, the reader and the release guard cannot disagree.*
+- `prompts/preflight/uni/scripts/state-facts.mjs` must contain `phaseAScopeHash`, `anchorSummary`, `retiredStepIds` — *Both scripts import these facts; a second copy is how the writer and reader drift apart again.*
+- `src/domain/__tests__/preflightPhasePassthrough.test.ts` must contain `PHASE_A_EXIT`, `PHASE_REARMED`, `sweep_incomplete` — *The pass-through claim is only real if a test drives the actual script and reads the state it wrote.*
+- `prompts/preflight/uni/pf-launcher-uni.md` must contain `Written by the tool` — *The launcher must stop asking a runner to hand-edit the state, or it reintroduces the gap the writer closed.*
+
+**Restoration Playbook if Overwritten:**
+1. A phase exit is written by the tool that logged the last step of that phase, never by a runner editing `docs/handoff-state.json` by hand.
+2. Completeness is answered once: `phaseStatus`/`sweepStatus` in `sweep-status.mjs`, with retired single-use steps excluded because their prompt lines are gone.
+3. The branch and version a run is filed under come from the run itself; a mismatch re-arms both phases rather than attributing new work to the old branch.
+4. A pass-through claim is covered by a test that drives the real script: a freebuff run that finishes Phase A must leave `ai_studio_status` completed and the cursor on the first runnable Phase B step.
 
 ## 2026-11-30 — The Sync Stores Read by Cursor, and the Copy Toast Clears Its Timer
 Why:        The memory audit listed three `getAll()` reads in the sync layer: the outbox read, the conflict-log trim that read every payload before deciding what to delete, and the conflict review list handed to an operator screen.…

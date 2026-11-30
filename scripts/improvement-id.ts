@@ -20,6 +20,7 @@
  */
 
 import { execFileSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { IMPROVEMENTS_REGISTRY, nextFreeImprovementId } from '../src/domain/improvementRegistry';
@@ -102,7 +103,7 @@ function readFlag(args: string[], name: string): string | undefined {
   return index >= 0 ? args[index + 1] : undefined;
 }
 
-function printClaimInstructions(id: string, path: string, baseRef: string | null): void {
+function printClaimInstructions(id: string, path: string, baseRef: string | null, token: string): void {
   console.log(`[improvement-id] Claimed ${id} in ${path}.`);
   console.log(
     baseRef
@@ -110,7 +111,7 @@ function printClaimInstructions(id: string, path: string, baseRef: string | null
       : '[improvement-id] No base ref was found; the claim reflects this worktree only.'
   );
   console.log('[improvement-id] If that push is rejected, fetch main and rerun `npm run improvements:id -- claim`.');
-  console.log(`[improvement-id] Use \`id: '${id}'\` in entries/${id.toLowerCase()}.ts.`);
+  console.log(`[improvement-id] Use \`id: '${id}'\` and \`claimToken: '${token}'\` in entries/${id.toLowerCase()}.ts.`);
 }
 
 function main(): void {
@@ -129,15 +130,16 @@ function main(): void {
       mkdirSync(join(ROOT, CLAIMS_DIR), { recursive: true });
       const branch = runGit(['rev-parse', '--abbrev-ref', 'HEAD'])?.trim() ?? 'unknown';
       const baseSha = baseRef ? runGit(['rev-parse', baseRef])?.trim() ?? null : null;
+      const token = randomUUID();
       writeFileSync(
         join(ROOT, path),
         `${JSON.stringify(
-          { id: nextId, branch, claimedAt: new Date().toISOString(), baseRef, baseSha },
+          { id: nextId, token, branch, claimedAt: new Date().toISOString(), baseRef, baseSha },
           null,
           2
         )}\n`
       );
-      printClaimInstructions(nextId, path, baseRef);
+      printClaimInstructions(nextId, path, baseRef, token);
       return;
     }
 

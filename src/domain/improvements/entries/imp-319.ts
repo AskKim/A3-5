@@ -33,14 +33,20 @@ export const IMP_319: ImprovementEntry = {
     {
       filePath: 'vite.config.ts',
       requiredSubstrings: ['function buildManifestPlugin', "fileName: 'build.json'"],
+      rationale:
+        'The manifest emitter is the only source of the running build id; without it the stamp has nothing true to report.',
     },
     {
       filePath: 'src/components/AdminBuildStamp.tsx',
       requiredSubstrings: ['RUNNING_BUILD_ENTRY', 'build.json', "isAppRouteEnabled('admin')"],
+      rationale:
+        'The stamp reads the manifest at runtime and stays admin-gated, so an ordinary screen cannot turn a stale build into a user-visible claim.',
     },
     {
       filePath: 'src/components/SettingsAndSyncScreen.tsx',
       requiredSubstrings: ['<AdminBuildStamp />'],
+      rationale:
+        'Settings is where support asks a person what build they are on, so the stamp has to be reachable from there.',
     },
   ],
   restorePlaybook: [
