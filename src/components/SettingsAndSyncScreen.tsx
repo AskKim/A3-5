@@ -96,6 +96,7 @@ import {
   usePWAInstall,
 } from '../app/ports/storageProtection';
 import type { GoogleCalendarOption } from '../utils/googleCalendarClient';
+import { AdminBuildStamp } from './AdminBuildStamp';
 import { DeviceCapabilityCard } from './DeviceCapabilityCard';
 import { ImageCompressionNotice } from './ImageCompressionNotice';
 import type { ImportExportHubSection } from './ImportExportHubScreen';
@@ -715,6 +716,7 @@ export function SettingsAndSyncScreen({
 
   return (
     <div className="space-y-6">
+      <AdminBuildStamp />
       {/* =========================================================================
           TOP UNIT (Open by Default): Title, Open All Control, Unified Launchers,
           Section Jump Navigation & Live Status Ribbon

@@ -27,10 +27,10 @@
 import { Animal, BiologicalSex, GenotypeAllelePair } from './models';
 
 /** How a locus is inherited. */
-export type InheritanceMode = 'autosomal' | 'x_linked' | 'incomplete_dominant' | 'codominant';
+type InheritanceMode = 'autosomal' | 'x_linked' | 'incomplete_dominant' | 'codominant';
 
 /** One coat-colour locus and the alleles it accepts. */
-export interface LocusDefinition {
+interface LocusDefinition {
   locus: string;
   name: string;
   alleles: string[]; // Ordered from most dominant to most recessive
@@ -39,7 +39,7 @@ export interface LocusDefinition {
 }
 
 /** One selectable option inside a variety preset. */
-export interface VarietyPresetOption {
+interface VarietyPresetOption {
   locus: string;
   suggestedAlleles: string;
   label: string;
@@ -82,7 +82,7 @@ export interface SpeciesGeneticsSpec {
 // ─── 1. RABBIT (ARBA Coat Color Genetics) ──────────────────────────────────────
 
 /** ARBA rabbit coat-colour loci. */
-export const RABBIT_COLOR_LOCI: LocusDefinition[] = [
+const RABBIT_COLOR_LOCI: LocusDefinition[] = [
   {
     locus: 'A',
     name: 'Agouti',
@@ -151,7 +151,7 @@ const WIDE_BAND_CONFIRM_OPTION: VarietyPresetOption = {
 };
 
 /** Rabbit variety presets and their allele patterns. */
-export const RABBIT_VARIETY_PRESET_DEFS: VarietyPresetDefinition[] = [
+const RABBIT_VARIETY_PRESET_DEFS: VarietyPresetDefinition[] = [
   {
     variety: 'Red',
     conservativeGenotype: 'A_ B_ C_ D_ ee __',
@@ -235,7 +235,7 @@ export const RABBIT_VARIETY_PRESET_DEFS: VarietyPresetDefinition[] = [
 /**
  * Backward-compatible flat map of conservative baseline presets (never assumes unverified `ww`).
  */
-export const RABBIT_VARIETY_GENOTYPE_PRESETS: Record<string, string> = Object.fromEntries(
+const RABBIT_VARIETY_GENOTYPE_PRESETS: Record<string, string> = Object.fromEntries(
   RABBIT_VARIETY_PRESET_DEFS.map((d) => [d.variety, d.conservativeGenotype])
 );
 
@@ -724,7 +724,7 @@ function classifyFerretPhenotype(loci: Record<string, string>): string {
 // ─── SPECIES REGISTRY ──────────────────────────────────────────────────────────
 
 /** Genetics specs for each built-in species. */
-export const SPECIES_GENETICS_SPECS: SpeciesGeneticsSpec[] = [
+const SPECIES_GENETICS_SPECS: SpeciesGeneticsSpec[] = [
   {
     speciesKey: 'rabbit',
     displayName: 'Rabbit',
@@ -1254,7 +1254,7 @@ export function parseGenotypeString(raw: string, speciesName?: string): Genotype
 }
 
 /** Explanation for one inferred allele. */
-export interface InferredGenotypeNote {
+interface InferredGenotypeNote {
   locus: string;
   before: string;
   after: string;
@@ -1262,7 +1262,7 @@ export interface InferredGenotypeNote {
 }
 
 /** Inferred genotype plus the notes that justify it. */
-export interface GenotypeInferenceResult {
+interface GenotypeInferenceResult {
   updatedPairs: GenotypeAllelePair[];
   formatted: string;
   notes: InferredGenotypeNote[];
@@ -1554,7 +1554,7 @@ export interface AnnotatedAllele {
 }
 
 /** One locus with provenance for both alleles. */
-export interface AnnotatedLocusPair {
+interface AnnotatedLocusPair {
   locus: string;
   locusName: string;
   allele1: AnnotatedAllele;
@@ -2114,7 +2114,7 @@ export function analyzeAlleleProvenance(
 }
 
 /** One genotype outcome at one locus. */
-export interface LocusOutcomeEntry {
+interface LocusOutcomeEntry {
   genotype: string;
   probabilityPercent: number;
   hasUnknownCarrier: boolean;
@@ -2122,7 +2122,7 @@ export interface LocusOutcomeEntry {
 }
 
 /** All outcomes at one locus, with probabilities. */
-export interface LocusPunnettOutcome {
+interface LocusPunnettOutcome {
   locus: string;
   locusName: string;
   inheritanceMode?: InheritanceMode;
@@ -2440,7 +2440,7 @@ export function simulatePairingGenetics(
 }
 
 /** Carrier note produced by the genotype sandbox. */
-export interface SingleGenotypeCarrierNote {
+interface SingleGenotypeCarrierNote {
   locus: string;
   locusName: string;
   allele: string;

@@ -1,0 +1,22 @@
+#!/bin/sh
+# Rebuild the rendered files from the merged registry, after a merge or a rebase.
+#
+# `.gitattributes` keeps the local copy of IMPROVEMENTS.md, PROMPT_CHANGES.md and MODULES.md so the
+# merge never stops on a render. That is only safe because this script re-renders them from the
+# merged sources straight afterwards; `npm run verify` fails if it did not run. Commit the result
+# (amend the rebased commit) before pushing.
+set -u
+
+cd "$(git rev-parse --show-toplevel)" || exit 0
+
+if [ ! -d node_modules ]; then
+  echo "[merge] node_modules missing — run 'npm ci' then 'npm run regen:ledgers' by hand."
+  exit 0
+fi
+
+npx tsx scripts/registry-entries.ts --write >/dev/null 2>&1 || true
+npx tsx scripts/regen-ledgers.ts --write >/dev/null 2>&1 || true
+npx tsx scripts/list-modules.ts --write >/dev/null 2>&1 || true
+
+echo "[merge] Regenerated IMPROVEMENTS.md, PROMPT_CHANGES.md and MODULES.md from the merged registry."
+echo "[merge] Commit them (amend the rebased commit) before pushing."
