@@ -165,6 +165,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/planClaims.ts` — `pedigree-domain` — Reads the per-chat handoff claims under `docs/plans/` so two runs cannot hold the same plan, and feeds `verify:plans`.
 - `src/domain/improvements/entries/imp-336.ts` — `pedigree-domain` — The OPFS leaf pinned by fake-handle tests; one registry entry per file.
 - `src/domain/improvements/entries/imp-338.ts` — `pedigree-domain` — Coverage entry restored after a merge; describe the module when it next changes.
+- `src/domain/improvements/entries/imp-339.ts` — `pedigree-domain` — Vault retention pinned at its boundary, with the declared-cap finding; one registry entry per file.
 - `src/domain/judgeNotebook.ts` — `pedigree-domain` — Show judge comments and placement notebook engine.
 - `src/domain/ledgerContract.ts` — `pedigree-domain` — Append-only ledger header contract and new-entry shape validator shared by `IMPROVEMENTS.md` and `PROMPT_CHANGES.md`.
 - `src/domain/mileageTaxLog.ts` — `pedigree-domain` — Agricultural travel mileage and tax deduction calculator.

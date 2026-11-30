@@ -15,6 +15,8 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
+  'IMP-339#src/storage/__tests__/opfsStorage.test.ts#1':
+    'These three strings are the boundary rule, the kind that was never exercised and the declared-constant finding; losing any of them turns the block back into a count check.',
   'IMP-338#AGENTS.md#1':
     'The closing line is the only place the owner sees what the run needs; if it offers more work while commits are unlanded, the run looks finished when it is not.',
   'IMP-338#GEMINI.md#1':
