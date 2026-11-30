@@ -1,6 +1,12 @@
 #!/usr/bin/env node
 // prompts/preflight/uni/scripts/human-ack.mjs — the owner-check queue
 //
+// PART 1 — FOR HUMANS: The release steps only a person can do no longer stop the preflight run.
+// Their checks become a tickable list in docs/HUMAN_ACK.md, and the release workflow you press by
+// hand prints whatever is still unticked and waits for you before it builds.
+// PART 2 — FOR AI / DEVELOPERS: the item extractor, renderer and open-item rule below; the CLI
+// (`--list`, `--check`, `--render`, `--verify`, `sign`) runs only when this file is executed.
+//
 // A step that declares `human_signoff` used to hold the resume cursor, so the release tail could
 // never finish and a run could never print COMPLETE. The signature was also in the wrong place:
 // publishing is a manual workflow_dispatch, so the gate belongs on that button, not on an agent
