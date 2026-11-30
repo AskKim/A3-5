@@ -98,6 +98,9 @@ jobs:
       - name: Verify no circular chunk imports in the production build
         run: npm run verify:chunks
 
+      - name: Verify hidden modules are absent from the build
+        run: npm run verify:hidden-omission
+
       - name: Verify GitHub Pages subpath build
         env:
           NODE_ENV: production

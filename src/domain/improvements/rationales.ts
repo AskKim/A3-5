@@ -15,7 +15,7 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
-  'IMP-331#src/engine/storage/__tests__/opfsStream.test.ts#1':
+  'IMP-333#src/engine/storage/__tests__/opfsStream.test.ts#1':
     'A leaf test that stopped using the root resolver would have to reach for a real browser, and the quota case is the only proof that a full disk still returns the file.',
   'IMP-330#src/engine/__tests__/deviceCapabilityProfile.test.ts#1':
     'The tier table and the workload ceiling are what a refactor would quietly change; naming them keeps the test from shrinking to a smoke check.',
@@ -1193,4 +1193,20 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The fold-in rule contradicts a naive reading of append-only, so the folder README has to say which entry may be extended and why.',
   'IMP-329#AGENTS.md#1':
     'The merge section is where a chat decides how to log its landing; without the same rule there, the id-claim workflow reads as one entry per slice.',
+  'IMP-331#src/app/moduleHiderIds.ts#1':
+    'The status word and the ids it applies to must live together, or the runtime gate and the build plugin can disagree about what is hidden.',
+  'IMP-331#scripts/vite-plugin-omit-hidden-screens.ts#1':
+    'A stub that also runs in dev would hide a working screen from the developer, and a build that emits no manifest cannot be checked after the fact.',
+  'IMP-331#scripts/verify-hidden-omission.ts#1':
+    'Ownership and weight are the two things a name-only check misses: admin’s children would ship, and a screen could be replaced by a stub while its bytes stayed cached.',
+  'IMP-331#vite.config.ts#1':
+    'The plugin has to be registered to run at all, and the chunk group keeps the new leaf from costing boot an extra chunk.',
+  'IMP-066#src/app/moduleHiderIds.ts#1':
+    'PEDIGREE_APP_CONFIG must stay lightweight so useBarnStore startup does not pull ZIP or SQLite WASM engines.',
+  'IMP-294#src/app/moduleHiderIds.ts#1':
+    '`AppModuleId` is what makes the chart impossible to leave incomplete, and `admin` must stay in the framework list so the page appears in its own hide list instead of being an invisible shell route.',
+  'IMP-296#src/app/moduleHiderIds.ts#1':
+    'The ownership map is the single switch: a reader must be able to see which cluster follows `admin` without reading the shell.',
+  'IMP-309#src/app/moduleHiderIds.ts#1':
+    'A page added to the owner cluster must follow the same switch, so it is registered and owned like the two screens beside it instead of being a fourth thing to hide by hand.',
 };

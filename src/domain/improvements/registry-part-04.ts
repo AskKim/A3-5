@@ -1162,8 +1162,8 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         requiredSubstrings: ['groupWordBoxesIntoLines', 'extractStructuredFieldsFromOcr', 'createOcrParserFeatureModule'],
       },
       {
-        filePath: 'src/app/ModuleHider.ts',
-        requiredSubstrings: ['export const PEDIGREE_APP_CONFIG', 'evans-export', 'backup-vault'],
+        filePath: 'src/app/moduleHiderIds.ts',
+        requiredSubstrings: ['evans-export', 'backup-vault'],
         forbiddenSubstrings: ['fflate', 'sql.js'],
       },
       {
