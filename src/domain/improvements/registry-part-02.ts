@@ -928,7 +928,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/hooks/useWorkspaceStore.ts',
+        filePath: 'src/hooks/workspaceStore/workspaceRoutes.ts',
         requiredSubstrings: ["| 'importExport'"],
       },
       {
@@ -1155,7 +1155,11 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
       },
       {
         filePath: 'src/hooks/useWorkspaceStore.ts',
-        requiredSubstrings: ["| 'bench'", 'commitBenchEntry'],
+        requiredSubstrings: ['commitBenchEntry'],
+      },
+      {
+        filePath: 'src/hooks/workspaceStore/workspaceRoutes.ts',
+        requiredSubstrings: ["| 'bench'"],
       },
       {
         // The commit plan itself lives with the care-log actions since IMP-274; the hook still

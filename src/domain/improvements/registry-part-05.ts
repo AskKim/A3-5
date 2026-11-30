@@ -9063,11 +9063,13 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: [
-          '"largestChunkKiB": 368',
-          '"precacheKiB": 6441',
-          '"maxChunks": 31',
-          '"maxKiB": 1209',
-          '"dataChunkKiB": 830',
+          '"chunkCount"',
+          '"staticEdges"',
+          '"largestChunkKiB"',
+          '"precacheKiB"',
+          '"maxChunks"',
+          '"maxKiB"',
+          '"dataChunkKiB"',
         ],
         rationale:
           'The boot ceilings must not move with the data allowance: a raise there would let a shared-sanitizer import pull `fflate` into the boot path silently, which is exactly the regression the Q1 attempt hit.',
@@ -10162,6 +10164,121 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
   },
   {
     id: 'IMP-285',
+    title: 'Storage Housekeeping Is Its Own Store Slice',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The photo-footprint, health-repair and database-reset actions are the most destructive code in `useWorkspaceStore`, each writing behind a safety backup, yet they sat inline in the god hook and only the diagnostics panel calls them. The Q7 split had already moved seven sections out, so these 297 lines were the largest remaining coherent block.',
+    summary:
+      'The eight maintenance actions move to `useDiagnosticsMaintenance.ts` behind a narrow `DiagnosticsMaintenanceStoragePort` (replaceSnapshot, saveAnimalPhotosBatch, the batch photo read, reset/initialize and clean rebuild). The store keeps the snapshot state and the write queue and drops from 3,299 to 3,002 lines. The photo-maintenance and image-optimizer modules stay dynamic imports, so the boot chunk graph is unchanged.',
+    files: [
+      'src/hooks/useWorkspaceStore.ts',
+      'src/hooks/workspaceStore/useDiagnosticsMaintenance.ts',
+      'src/hooks/__tests__/diagnosticsMaintenance.test.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/hooks/useWorkspaceStore.ts',
+        requiredSubstrings: ['useDiagnosticsMaintenance({', 'resetSelections: () => {'],
+        forbiddenSubstrings: ['const analyzePhotoStorageFootprint = useCallback('],
+      },
+      {
+        filePath: 'src/hooks/workspaceStore/useDiagnosticsMaintenance.ts',
+        requiredSubstrings: [
+          'export interface DiagnosticsMaintenanceStoragePort',
+          'purgeCorruptedCachesAndRecoverAction',
+          'rebuildCleanDatabase',
+          'saveSafetyRollingBackup',
+        ],
+      },
+      {
+        filePath: 'src/hooks/__tests__/diagnosticsMaintenance.test.ts',
+        requiredSubstrings: ['pruneOrphanAnimalPhotosAction', 'purgeCorruptedCachesAndRecoverAction'],
+      },
+      {
+        filePath: 'scripts/chunk-budget.json',
+        requiredSubstrings: [
+          '"chunkCount"',
+          '"staticEdges"',
+          '"largestChunkKiB"',
+          '"precacheKiB"',
+          '"maxKiB"',
+          '"dataChunkKiB"',
+        ],
+      },
+    ],
+    restorePlaybook: [
+      'Keep the store delegating to `useDiagnosticsMaintenance`; if a maintenance action grows state of its own, add it to the slice and widen the port, not the store.',
+      'Every action here must keep taking a safety rolling backup before a destructive write, and the photo modules must stay dynamically imported so the boot chunk graph does not grow.',
+    ],
+  },
+  {
+    id: 'IMP-286',
+    title: 'Species Selection Is a Derived, Tested Slice',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The species view every screen consumes was derived inline in `useWorkspaceStore` across two banner sections, so the isolation rules — which route counts as outside a species, which records belong to it, which animal gets a COI figure — could only be checked by mounting the store.',
+    summary:
+      '`useSpeciesSelection.ts` now owns the derivation: `buildSpeciesBaseData` runs the selector pass and the non-species short-circuit, `buildSpeciesConflictSummary` counts the herd badges and `buildSpeciesCoiMap` evaluates only the shown animal. `WorkspaceRoute` and `NON_SPECIES_ROUTES` move to a leaf `workspaceRoutes.ts` (re-exported by the store) so no slice imports the store back.',
+    files: [
+      'src/hooks/useWorkspaceStore.ts',
+      'src/hooks/workspaceStore/useSpeciesSelection.ts',
+      'src/hooks/workspaceStore/workspaceRoutes.ts',
+      'src/hooks/__tests__/speciesSelection.test.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/hooks/useWorkspaceStore.ts',
+        requiredSubstrings: ['useSpeciesSelection({', 'extends SpeciesBaseData', 'export type { WorkspaceRoute } from'],
+        forbiddenSubstrings: ['const isNonSpeciesRoute = NON_SPECIES_ROUTES.has(route);'],
+      },
+      {
+        filePath: 'src/hooks/workspaceStore/useSpeciesSelection.ts',
+        requiredSubstrings: [
+          'buildSpeciesBaseData',
+          'buildSpeciesConflictSummary',
+          'buildSpeciesCoiMap',
+          'NON_SPECIES_ROUTES',
+        ],
+      },
+      {
+        filePath: 'src/hooks/workspaceStore/workspaceRoutes.ts',
+        requiredSubstrings: ['export type WorkspaceRoute', 'export const NON_SPECIES_ROUTES'],
+      },
+      {
+        filePath: 'src/hooks/__tests__/speciesSelection.test.ts',
+        requiredSubstrings: ['buildSpeciesBaseData', 'buildSpeciesConflictSummary', 'buildSpeciesCoiMap'],
+      },
+      {
+        filePath: 'scripts/chunk-budget.json',
+        requiredSubstrings: [
+          '"chunkCount": 112',
+          '"staticEdges": 641',
+          '"largestChunkKiB": 370',
+          '"precacheKiB": 6444',
+          '"maxKiB": 1212',
+          '"dataChunkKiB": 826',
+        ],
+      },
+    ],
+    restorePlaybook: [
+      'Keep the three builders pure and port-free; if the store needs a new derived collection, add it to `SpeciesBaseData` and its selector here rather than in the store.',
+      'Never import `useWorkspaceStore` from a slice: shared route vocabulary belongs in `workspaceRoutes.ts`, because a slice-to-store import closes a cycle the layer gate rejects.',
+    ],
+  },
+  {
+    id: 'IMP-287',
     title: 'Any Registered Module Can Be Hidden, Framework or Content',
     category: 'workflow-polish',
     release: 'alpha-3',

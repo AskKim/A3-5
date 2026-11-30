@@ -1029,4 +1029,28 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The gate must keep requiring Bun, the Pages deploy action and a real manual dispatch trigger, or the guardrail can be emptied while still passing.',
   'IMP-284#.github/workflows/deploy-pages.yml#1':
     'The live Pages workflow must keep Bun and its site-identity step: an npm/Node switch is what broke Pages builds before.',
+  'IMP-017#src/hooks/workspaceStore/useDiagnosticsMaintenance.ts#1':
+    'The off-thread ZIP builder is reached through this slice now; keep the streaming export path wired or large backups fall back to blocking serialisation.',
+  'IMP-285#src/hooks/useWorkspaceStore.ts#1':
+    'The store must delegate maintenance to the slice and keep the reset-selection wiring, or a clean rebuild leaves a stale selected animal.',
+  'IMP-285#src/hooks/workspaceStore/useDiagnosticsMaintenance.ts#1':
+    'The destructive actions, their safety backup and the clean-rebuild path must stay in the slice; dropping the port would push adapter calls back inline.',
+  'IMP-285#src/hooks/__tests__/diagnosticsMaintenance.test.ts#1':
+    'The orphan-prune and cache-recovery paths are the only proof those destructive branches stay exercised.',
+  'IMP-285#scripts/chunk-budget.json#1':
+    'This is the newest measurement; the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.',
+  'IMP-286#src/hooks/useWorkspaceStore.ts#1':
+    'The store must delegate species derivation and keep the public route/type re-export, or screens importing WorkspaceRoute from the store break.',
+  'IMP-286#src/hooks/workspaceStore/useSpeciesSelection.ts#1':
+    'The three builders are the only place species isolation and the COI targeting rules live; inlining them back into the store removes the tests that pin them.',
+  'IMP-286#src/hooks/workspaceStore/workspaceRoutes.ts#1':
+    'Route vocabulary must stay a leaf module; importing it from the store would close the slice-to-store cycle again.',
+  'IMP-286#src/hooks/__tests__/speciesSelection.test.ts#1':
+    'These fixtures are the only proof that a non-species route returns empty collections and that a duplicate tattoo counts as an active conflict.',
+  'IMP-286#scripts/chunk-budget.json#1':
+    'Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.',
+  'IMP-030#src/hooks/workspaceStore/workspaceRoutes.ts#1':
+    'The route union moved to a leaf module; the import/export route token must travel with it so the hub stays reachable.',
+  'IMP-034#src/hooks/workspaceStore/workspaceRoutes.ts#1':
+    'The bench route moved to a leaf module; the token must stay in the union or the bench screen cannot be reached.',
 };
