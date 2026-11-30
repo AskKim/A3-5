@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (218 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (219 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (282)
+## Logged Improvements (283)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -5066,3 +5066,16 @@ Status:     active
 2. A module id doubles as its workspace route id, so `isAppRouteEnabled('bench')` and `moduleEnabled('bench')` answer the same question.
 3. A module with no route (the wiki library, the binder print modal) needs a launcher gate wherever it opens; the route guard cannot see it.
 4. Recompute the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` after any edit to the shell.
+
+## 2026-11-30 — The Pages Publication Pipeline Is a Gated Invariant, Not Prose
+Why:        In the home repository this code publishes the live Pages site on `release`, and `deploy-pages.yml` is Bun-only because an npm/Node switch broke Pages builds before.…
+Changed:    `scripts/verify-pages-publication.ts`, `package.json`, `.github/workflows/ci.yml`, `scripts/README.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/verify-pages-publication.ts` must contain `oven-sh/setup-bun@v2`, `actions/deploy-pages@v4`, `- release`
+- `.github/workflows/deploy-pages.yml` must contain `oven-sh/setup-bun@v2`, `bun install`, `bun scripts/verify-site-identity.ts`
+
+**Restoration Playbook if Overwritten:**
+1. Keep Bun and the three Pages actions in `deploy-pages.yml`; if Pages ever moves to Actions-only permanently, change the workflow and this gate together in a request that names them.
+2. Never modernise the Pages path to npm/Node - that switch is what broke Pages builds before.

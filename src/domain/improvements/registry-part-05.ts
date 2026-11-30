@@ -10132,4 +10132,39 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'Recompute the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` after any edit to the shell.',
     ],
   },
+  {
+    id: 'IMP-284',
+    title: 'The Pages Publication Pipeline Is a Gated Invariant, Not Prose',
+    category: 'stability-pwa',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'In the home repository this code publishes the live Pages site on `release`, and `deploy-pages.yml` is Bun-only because an npm/Node switch broke Pages builds before. The rule existed only as a comment in the workflow and as prose in `AGENTS.md`, so a tidy-up could drop the Bun step or swap the toolchain with every other gate still green.',
+    summary:
+      '`npm run verify:pages-publication` reads `.github/workflows/deploy-pages.yml` and fails when it loses `oven-sh/setup-bun@v2`, the Bun install/build/site-identity commands, `actions/configure-pages@v5`, `actions/upload-pages-artifact@v3`, `actions/deploy-pages@v4`, the `pages: write` permission or the `release` branch trigger; when `actions/setup-node`, npm/npx, yarn/pnpm or the site-identity gate through bare Node appears in their place; or when a `bun run <script>` names a script `package.json` no longer defines. It runs in the `npm run verify` umbrella and as its own `ci.yml` step, so a rename or cleanup that would break the live deploy fails before merge.',
+    files: [
+      'scripts/verify-pages-publication.ts',
+      'package.json',
+      '.github/workflows/ci.yml',
+      'scripts/README.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'scripts/verify-pages-publication.ts',
+        requiredSubstrings: ['oven-sh/setup-bun@v2', 'actions/deploy-pages@v4', '- release'],
+      },
+      {
+        filePath: '.github/workflows/deploy-pages.yml',
+        requiredSubstrings: ['oven-sh/setup-bun@v2', 'bun install', 'bun scripts/verify-site-identity.ts'],
+      },
+    ],
+    restorePlaybook: [
+      'Keep Bun and the three Pages actions in `deploy-pages.yml`; if Pages ever moves to Actions-only permanently, change the workflow and this gate together in a request that names them.',
+      'Never modernise the Pages path to npm/Node - that switch is what broke Pages builds before.',
+    ],
+  },
 ];
