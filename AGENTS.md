@@ -22,7 +22,7 @@ When initializing or importing this repository into AI Studio (boot-to-ready wit
   - Suppress multi-line migration checklists, bulleted stack summaries, and postmortems. On clean GitHub import / boot-to-ready, output **only**:
     `ALIGNED`
     `Ready: The Free Pedigree Project (port 3000).`
-  - On active coding tasks (non-import turns), follow `GEMINI.md` by emitting its status line right after `ALIGNED`, then the §7 `STATUS:` line: `PLANS: mine=<topic|none> held=<n> open=<n>` from `npm run verify:plans -- --mine <label>`, or `NO PENDING WORK` when `docs/plans/` holds no plan file at all. Plan names are on demand (`--verbose`), not in the line.
+  - On active coding tasks (non-import turns), follow `GEMINI.md` by emitting its status line right after `ALIGNED`, then the §7 `STATUS:` line: `PLANS: mine=<topic|none> held=<n> open=<n>` from `npm run verify:plans -- --mine <label>` (plus `quiet=<n>` when a claim's heartbeat has gone stale), or `NO PENDING WORK` when `docs/plans/` holds no plan file at all. Plan names are on demand (`--verbose`), not in the line.
 
 ---
 
@@ -134,6 +134,12 @@ Minimum tokens and minimum round trips are requirements here, not preferences. T
   instead of serial round trips.
 - **Scope the output:** Summarise tool output and quote only the lines that change a decision. No
   build logs, no unchanged code, no restating the prompt, no postmortems.
+- **Verification reporting — one line when it passes:** A green run is reported as one short
+  sentence ("All checks pass") and nothing else. Never enumerate the commands, test counts, exit
+  codes, timings or files behind a pass, on any agent or platform; that list is output on request
+  only. Name a check only when it failed, could not run, or was skipped, and quote just its failing
+  output. Full-sweep reports are the deliberate exception: their contract is one status row per
+  check, because the report is the deliverable.
 - **Scratch space:** Logs, drafts and throwaway scripts live in `/tmp`, never in the repo.
 - **Incremental docs:** Insert or replace only the affected section of a Markdown file. Do not
   regenerate whole documents by hand — including `MODULES.md`, the ledgers (`IMPROVEMENTS.md`,
@@ -201,7 +207,7 @@ which replaces the manual renumber a rebase used to require.
 The owner reads progress from the chat title on a phone, so every reply opens with one line that fits
 there — condensed, current, and paste-ready as the chat name.
 
-- **The opener is two lines:** `ALIGNED`, then `PLANS: mine=<topic|none> held=<n> open=<n>`, then
+- **The opener is two lines:** `ALIGNED`, then `PLANS: mine=<topic|none> held=<n> open=<n>` (`quiet=<n>` appended when a hold has gone stale), then
   `STATUS: <state of the work now>`. The `PLANS:` line answers whether this chat is on a plan and
   how many others are claimed; `STATUS:` is the working title — the owner reads it on a phone, so it
   names the plan or the patch in hand, never a finished step.
@@ -233,6 +239,17 @@ answer is never mistaken for a finished job.
 - **Fill the three jobs separately:** `STATUS:` (§7) names the current step at the top,
   `Need from you:` names the next owner action at the bottom, and the `PLANS:` line reports plan state —
   never merge or duplicate them.
+- **Land the work before you ask for more.** When the run produced commits, the closing line names the
+  landing step, never the next feature: `Need from you: push <sha> to main` or
+  `merge <branch> into main` — whatever this repo's own process actually needs. A handoff is finished
+  only when its commits are on `main`; a local commit, an unpushed branch or a green local gate run is
+  not a landing. Never offer, claim or start another handoff while this run's work is unlanded: ask
+  for the landing first, and only once `origin/main` contains the work does the line move on to what
+  comes next.
+- **Check the landing instead of assuming it.** `git fetch origin main` and confirm the run's commit (or
+  a merge containing it) is the tip or in `origin/main`'s history. A rejected push, a merge left
+  uncommitted, or a "pushed" branch that main does not contain is reported as unlanded — with the exact
+  next step — not as done.
 - **Omit it only where the other status lines are omitted** (§7, §0).
 
 ---
