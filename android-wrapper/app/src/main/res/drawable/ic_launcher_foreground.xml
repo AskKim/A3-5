@@ -4,14 +4,43 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Flipped vertically so the pedigree arms read two up (parents), one down (offspring),
-         matching public/icon.svg and every raster launcher icon. -->
+    <!-- House + pedigree mark mapped from public/icon.svg: the 512-unit artboard is scaled to a
+         50dp content width and centred on the 108dp canvas, so the roof corners stay inside the
+         66dp safe circle on a round mask. Two parents up, one offspring down. -->
     <group
-        android:pivotX="54"
-        android:pivotY="44.5"
-        android:scaleY="-1">
+        android:scaleX="0.147"
+        android:scaleY="0.147"
+        android:translateX="16.35"
+        android:translateY="17.68">
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="@color/pedigree_launcher_fg"
+            android:strokeWidth="24"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M98,232 L256,112 L414,232" />
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="@color/pedigree_launcher_fg"
+            android:strokeWidth="24"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M134,206 L134,382 L378,382 L378,206" />
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#D39F4F"
+            android:strokeWidth="20"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M196,222 L256,262 M316,222 L256,262 M256,262 L256,326" />
+        <path
+            android:fillColor="#D39F4F"
+            android:pathData="M174,222 a22,22 0 1,0 44,0 a22,22 0 1,0 -44,0 z" />
+        <path
+            android:fillColor="#D39F4F"
+            android:pathData="M294,222 a22,22 0 1,0 44,0 a22,22 0 1,0 -44,0 z" />
         <path
             android:fillColor="@color/pedigree_launcher_fg"
-            android:pathData="M54,28c-3.87,0 -7,3.13 -7,7c0,2.76 1.6,5.15 3.92,6.29v10.22l-13.9,13.9c-0.78,-0.26 -1.62,-0.41 -2.49,-0.41c-4.42,0 -8,3.58 -8,8s3.58,8 8,8s8,-3.58 8,-8c0,-0.87 -0.15,-1.71 -0.41,-2.49L54,58.63l11.88,11.88c-0.26,0.78 -0.41,1.62 -0.41,2.49c0,4.42 3.58,8 8,8s8,-3.58 8,-8s-3.58,-8 -8,-8c-0.87,0 -1.71,0.15 -2.49,0.41l-13.9,-13.9V41.29C59.4,40.15 61,37.76 61,35C61,31.13 57.87,28 54,28z" />
+            android:pathData="M232,326 a24,24 0 1,0 48,0 a24,24 0 1,0 -48,0 z" />
     </group>
 </vector>
