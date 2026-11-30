@@ -10428,9 +10428,9 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           '"chunkCount": 113',
           '"staticEdges": 646',
           '"largestChunkKiB": 372',
-          '"precacheKiB": 6448',
+          '"precacheKiB": 6451',
           '"maxKiB": 1215',
-          '"dataChunkKiB": 841',
+          '"dataChunkKiB": 845',
         ],
       },
     ],
@@ -10560,6 +10560,68 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'Map a new external exporter to its owning module in `EXPORTER_MODULE_IDS`; an unmapped card falls back to `importExport` and survives its module being hidden.',
       'Keep native JSON/ZIP/SQLite backup and restore ungated: hiding a format module must never remove the owner\u2019s disaster recovery.',
       'Recompute the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` after any edit to the shell.',
+    ],
+  },
+  {
+    id: 'IMP-292',
+    title: 'Import and Export Formats Are Separate Modules',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The owner hides half-finished formats one at a time. A single document-export or csv-exporter switch took five unrelated formats with it, so a broken Evans import could only be shelved by hiding every spreadsheet and JSON import too.',
+    summary:
+      'The import and export surfaces now carry one framework module per logical format family instead of three coarse groups. HerdBoss is one module on purpose (`herdboss`), because its importer and its transfer-table bundle are the same round trip; Evans charts are their own importer (`evans-importer`) and their own export (`evans-export`); pedigree cards (`pedigree-cards`), the printable binder (`binder-export`) and the normalized report DTO (`report-dto`) each leave alone. `csv-exporter` keeps the two spreadsheet formats and `ics-calendar` the calendar feed. `EXPORTER_MODULE_IDS` maps every card to its module, and a new `IMPORTER_MODULE_FLAGS` list filters the Source Platform selector, so hiding HerdBoss leaves the Evans and spreadsheet entries selectable and vice versa. The universal importer became two registered descriptors over one shared parser: `UniversalPedigreeImporter` reads spreadsheets and JSON only and `EvansPedigreeImporter` reads Evans `.HTM` charts only, each warning when handed the other family, so a hidden format cannot be imported through its sibling. The hub renders the external importer while any of the three importer modules is active, and the OCR scanner with the queue it stages into. The hub test flips every id and asserts only that family leaves. Measured after the split: `precacheKiB` 6,448 → 6,451 and `dataChunkKiB` 841 → 845 for the new module ids and this entry; chunks (113), static edges (646), largest chunk (372 KiB), precache entries (143) and the boot ceilings (32 / 1,215 KiB) did not move.',
+    files: [
+      'src/app/appConfig.ts',
+      'src/app/README.md',
+      'src/components/ImportExportHubScreen.tsx',
+      'src/components/ExternalImporterPanel.tsx',
+      'src/domain/importers/registry.ts',
+      'src/domain/importers/universalPedigreeImporter.ts',
+      'src/domain/__tests__/resilienceAndUniversalImport.test.ts',
+      'src/components/__tests__/backupExportSurfaces.render.test.tsx',
+      'docs/code-spaghetti-audit.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'MODULES.md',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/app/appConfig.ts',
+        requiredSubstrings: ["'herdboss'", "'evans-importer'", "'evans-export'"],
+        rationale:
+          'A coarse module re-added here would collapse the per-format switches again.',
+      },
+      {
+        filePath: 'src/components/ImportExportHubScreen.tsx',
+        requiredSubstrings: ['const EXPORTER_MODULE_IDS', 'const IMPORTER_MODULE_FLAGS'],
+        rationale:
+          'Every format card and every importer entry must resolve its owning module through these lists.',
+      },
+      {
+        filePath: 'src/domain/importers/registry.ts',
+        requiredSubstrings: ['EvansPedigreeImporter', 'UniversalPedigreeImporter'],
+        rationale:
+          'Two importers share one parser but stay separately registered, which is what lets each be hidden on its own.',
+      },
+      {
+        filePath: 'src/components/__tests__/backupExportSurfaces.render.test.tsx',
+        requiredSubstrings: [
+          "HIDDEN_MODULES.add('herdboss')",
+          "HIDDEN_MODULES.add('evans-importer')",
+        ],
+        rationale:
+          'The test is what proves a per-format flip reaches the hub and the importer selector.',
+      },
+    ],
+    restorePlaybook: [
+      'Keep HerdBoss one module: its importer and transfer bundle are a single round trip.',
+      'Give each new format its own module id and map it in `EXPORTER_MODULE_IDS` or `IMPORTER_MODULE_FLAGS`; do not add a second coarse group.',
+      'The shared pedigree parser takes a scope argument. Add a format branch behind that scope, not a runtime module lookup in `src/domain/`.',
+      'Render the external importer while any importer module is active, and keep the OCR scanner tied to the queue it stages into.',
     ],
   },
 ];

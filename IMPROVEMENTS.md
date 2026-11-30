@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (226 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (227 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (290)
+## Logged Improvements (291)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -5157,7 +5157,7 @@ Status:     active
   - Forbidden regression: `const loadPedigreeNeighborhood = useCallback(`
 - `src/hooks/workspaceStore/usePedigreeLookup.ts` must contain `loadPedigreeNeighborhoodAction`, `checkPedigreeBranchesHaveAncestorsAction`, `loadedArchiveKeysRef` — *The three-tier lookup and the once-per-session archive rule live here; inlining them back removes the tests that pin the fallbacks.*
 - `src/hooks/__tests__/pedigreeLookup.test.ts` must contain `loadPedigreeNeighborhoodAction`, `checkPedigreeBranchesHaveAncestorsAction` — *The depth clamp, SQL delegation and in-memory parent fallback are the parts a refactor can silently change.*
-- `scripts/chunk-budget.json` must contain `"chunkCount": 113`, `"staticEdges": 646`, `"largestChunkKiB": 372`, `"precacheKiB": 6448`, `"maxKiB": 1215`, `"dataChunkKiB": 841` — *Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
+- `scripts/chunk-budget.json` must contain `"chunkCount": 113`, `"staticEdges": 646`, `"largestChunkKiB": 372`, `"precacheKiB": 6451`, `"maxKiB": 1215`, `"dataChunkKiB": 845` — *Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep the adapter recursion first and the snapshot walk as its fallback; removing either breaks offline pedigrees.
@@ -5194,3 +5194,20 @@ Status:     active
 2. Map a new external exporter to its owning module in `EXPORTER_MODULE_IDS`; an unmapped card falls back to `importExport` and survives its module being hidden.
 3. Keep native JSON/ZIP/SQLite backup and restore ungated: hiding a format module must never remove the owner’s disaster recovery.
 4. Recompute the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` after any edit to the shell.
+
+## 2026-11-30 — Import and Export Formats Are Separate Modules
+Why:        The owner hides half-finished formats one at a time. A single document-export or csv-exporter switch took five unrelated formats with it, so a broken Evans import could only be shelved by hiding every spreadsheet and JSON import too.
+Changed:    `src/app/appConfig.ts`, `src/app/README.md`, `src/components/ImportExportHubScreen.tsx`, `src/components/ExternalImporterPanel.tsx`, `src/domain/importers/registry.ts`, `src/domain/importers/universalPedigreeImporter.ts`, `src/domain/__tests__/resilienceAndUniversalImport.test.ts`, `src/components/__tests__/backupExportSurfaces.render.test.tsx`, `docs/code-spaghetti-audit.md`, `src/domain/improvements/registry-part-05.ts`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/app/appConfig.ts` must contain `'herdboss'`, `'evans-importer'`, `'evans-export'` — *A coarse module re-added here would collapse the per-format switches again.*
+- `src/components/ImportExportHubScreen.tsx` must contain `const EXPORTER_MODULE_IDS`, `const IMPORTER_MODULE_FLAGS` — *Every format card and every importer entry must resolve its owning module through these lists.*
+- `src/domain/importers/registry.ts` must contain `EvansPedigreeImporter`, `UniversalPedigreeImporter` — *Two importers share one parser but stay separately registered, which is what lets each be hidden on its own.*
+- `src/components/__tests__/backupExportSurfaces.render.test.tsx` must contain `HIDDEN_MODULES.add('herdboss')`, `HIDDEN_MODULES.add('evans-importer')` — *The test is what proves a per-format flip reaches the hub and the importer selector.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep HerdBoss one module: its importer and transfer bundle are a single round trip.
+2. Give each new format its own module id and map it in `EXPORTER_MODULE_IDS` or `IMPORTER_MODULE_FLAGS`; do not add a second coarse group.
+3. The shared pedigree parser takes a scope argument. Add a format branch behind that scope, not a runtime module lookup in `src/domain/`.
+4. Render the external importer while any importer module is active, and keep the OCR scanner tied to the queue it stages into.
