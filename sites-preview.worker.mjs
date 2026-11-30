@@ -1,5 +1,1 @@
-export default {
-  async fetch(request, env) {
-    return env.ASSETS.fetch(request);
-  },
-};
+export default { fetch: (request, env) => env.ASSETS.fetch(request) };

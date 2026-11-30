@@ -1,0 +1,1 @@
+import{n as e,r as t}from"./webImageOptimizer-C-mtIPST.js";var n={optimizeImageFile:e,optimizeStagedImporterPhotos:t};function r(){return n}export{r as t};
