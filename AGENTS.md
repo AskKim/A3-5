@@ -346,13 +346,16 @@ branch or dev copy you happen to be in:
   be deployed by `actions/configure-pages` + `deploy-pages`: report that setting instead of changing
   the workflow.
 - **Pages publication runs on Bun and cannot be removed or damaged.** In the home repo this code is
-  what serves the live site: a push to `release` publishes GitHub Pages from that branch, and the
-  Pages workflow builds it. `deploy-pages.yml` is deliberately **Bun-only** — `oven-sh/setup-bun@v2`,
-  `bun install`, `bun run test` / `verify:*` / `lint` / `build`, `bun scripts/verify-site-identity.ts`
-  — because switching that path to npm/Node broke Pages builds before. Never remove, replace,
-  downgrade or "modernise" Bun there, and never delete or retarget `configure-pages`,
-  `upload-pages-artifact`, `deploy-pages` or the `release` trigger, even in a dev copy where the
-  workflow's guard skips cleanly.
+  what serves the live site: the `deploy-pages.yml` workflow builds and publishes GitHub Pages from
+  the `release` branch. Publishing is **manual only** — `workflow_dispatch` — because AI Studio can
+  only code on `main`, so an automatic trigger could publish half-finished work, and `release` is
+  deliberately kept a version and a half behind `main` while testing. Do not add an automatic push
+  trigger (never `main`, not `release` either) without a request that says so. `deploy-pages.yml` is
+  deliberately **Bun-only** — `oven-sh/setup-bun@v2`, `bun install`, `bun run test` / `verify:*` /
+  `lint` / `build`, `bun scripts/verify-site-identity.ts` — because switching that path to npm/Node
+  broke Pages builds before. Never remove, replace, downgrade or "modernise" Bun there, and never
+  delete or retarget `configure-pages`, `upload-pages-artifact` or `deploy-pages`, even in a dev copy
+  where the workflow's guard skips cleanly.
 - **An explicit request is required.** Change any of the above only when the current request names it
   ("update release", "change the Pages source", "edit deploy-pages.yml"). Working in a dev copy is
   never permission to clean up the live path, and a failing live-side check is reported, not fixed

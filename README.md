@@ -114,7 +114,7 @@ and the decision records ([docs/decisions/](./docs/decisions/)).
 All automated checks, builds, website deployments, Android APKs, and codebase exports run in GitHub's **Actions** tab (no local setup needed). See the step-by-step beginner's guide in [.github/WORKFLOWS_GUIDE.md](./.github/WORKFLOWS_GUIDE.md).
 
 - **CI (`ci.yml`)** *(Automatic on push/PR)* — Runs unit tests, improvement checks, layer/engine/extraction gates, TypeScript checks, and production/Pages builds.
-- **Deploy to GitHub Pages (`deploy-pages.yml`)** *(Push to `main` or `release`, or manual)* — Verifies tests/layers/types via Bun and publishes the live PWA website.
+- **Deploy to GitHub Pages (`deploy-pages.yml`)** *(Manual only)* — Builds and publishes with Bun after tests/layers/types pass. Publishing is a deliberate press: the automatic trigger is off because AI Studio codes on `main`, and `release` is deliberately kept behind while testing.
 - **Build Android APK (`build-android-apk.yml`)** *(Push/PR to `main` or manual)* — Verifies the PWA and packages it into downloadable Debug & Release `.apk` files.
 - **Export Codebase to Markdown (`export_repo_to_md.yml`)** *(Manual)* — Splits the repo into <= 100 KB parts, converts each to Markdown, and saves two flat ZIPs inside a dated folder under `export/`.
 - **Extract Android Wrapper (`unzip.yml`)** *(Manual)* — Unpacks a root `.zip` into `android-wrapper/` and cleans up the archive.

@@ -30,7 +30,14 @@ const REQUIRED_WORKFLOW_TEXT: ReadonlyArray<readonly [string, string]> = [
   ['actions/upload-pages-artifact@v3', 'the Pages artifact upload'],
   ['actions/deploy-pages@v4', 'the Pages deploy action'],
   ['pages: write', 'the pages: write permission'],
-  ['- release', 'the release branch trigger'],
+];
+
+/**
+ * Trigger keys are checked as YAML keys, not as words: `workflow_dispatch` also appears in the
+ * workflow's own comment explaining why publishing is manual, and a comment cannot dispatch a run.
+ */
+const REQUIRED_WORKFLOW_PATTERNS: ReadonlyArray<readonly [RegExp, string]> = [
+  [/^ {2}workflow_dispatch:/m, 'the manual dispatch trigger (publishing is a deliberate press)'],
 ];
 
 /** Replacing Bun with another toolchain is the documented way this breaks Pages. */
@@ -40,6 +47,7 @@ const FORBIDDEN_WORKFLOW_TEXT: ReadonlyArray<readonly [RegExp, string]> = [
   [/\bnpx\b/, 'an npx command'],
   [/\b(?:yarn|pnpm) (?:install|run)\b/, 'a yarn/pnpm command'],
   [/node scripts\/verify-site-identity\.ts/, 'the site-identity gate through bare Node'],
+  [/^ {6}- main$/m, 'an automatic deploy on push to main (AI Studio codes there; nothing may publish from it)'],
 ];
 
 const problems: string[] = [];
@@ -52,6 +60,10 @@ if (!fs.existsSync(workflowFile)) {
 
   for (const [needle, description] of REQUIRED_WORKFLOW_TEXT) {
     if (!workflow.includes(needle)) problems.push(`${WORKFLOW_PATH} lost ${description} (\`${needle}\`)`);
+  }
+
+  for (const [pattern, description] of REQUIRED_WORKFLOW_PATTERNS) {
+    if (!pattern.test(workflow)) problems.push(`${WORKFLOW_PATH} lost ${description}`);
   }
 
   for (const [pattern, description] of FORBIDDEN_WORKFLOW_TEXT) {

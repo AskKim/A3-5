@@ -5073,7 +5073,7 @@ Changed:    `scripts/verify-pages-publication.ts`, `package.json`, `.github/work
 Status:     active
 
 **Automated Invariants Checked:**
-- `scripts/verify-pages-publication.ts` must contain `oven-sh/setup-bun@v2`, `actions/deploy-pages@v4`, `- release`
+- `scripts/verify-pages-publication.ts` must contain `oven-sh/setup-bun@v2`, `actions/deploy-pages@v4`, `workflow_dispatch`
 - `.github/workflows/deploy-pages.yml` must contain `oven-sh/setup-bun@v2`, `bun install`, `bun scripts/verify-site-identity.ts`
 
 **Restoration Playbook if Overwritten:**

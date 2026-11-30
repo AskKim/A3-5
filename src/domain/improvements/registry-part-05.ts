@@ -10143,7 +10143,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'In the home repository this code publishes the live Pages site on `release`, and `deploy-pages.yml` is Bun-only because an npm/Node switch broke Pages builds before. The rule existed only as a comment in the workflow and as prose in `AGENTS.md`, so a tidy-up could drop the Bun step or swap the toolchain with every other gate still green.',
     summary:
-      '`npm run verify:pages-publication` reads `.github/workflows/deploy-pages.yml` and fails when it loses `oven-sh/setup-bun@v2`, the Bun install/build/site-identity commands, `actions/configure-pages@v5`, `actions/upload-pages-artifact@v3`, `actions/deploy-pages@v4`, the `pages: write` permission or the `release` branch trigger; when `actions/setup-node`, npm/npx, yarn/pnpm or the site-identity gate through bare Node appears in their place; or when a `bun run <script>` names a script `package.json` no longer defines. It runs in the `npm run verify` umbrella and as its own `ci.yml` step, so a rename or cleanup that would break the live deploy fails before merge.',
+      '`npm run verify:pages-publication` reads `.github/workflows/deploy-pages.yml` and fails when it loses `oven-sh/setup-bun@v2`, the Bun install/build/site-identity commands, `actions/configure-pages@v5`, `actions/upload-pages-artifact@v3`, `actions/deploy-pages@v4`, the `pages: write` permission or the manual `workflow_dispatch` trigger; when an automatic push to `main` appears (AI Studio codes there), or `actions/setup-node`, npm/npx, yarn/pnpm or the site-identity gate through bare Node replaces Bun; or when a `bun run <script>` names a script `package.json` no longer defines. It runs in the `npm run verify` umbrella and as its own `ci.yml` step, so a rename or cleanup that would break the live deploy fails before merge.',
     files: [
       'scripts/verify-pages-publication.ts',
       'package.json',
@@ -10155,7 +10155,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     invariants: [
       {
         filePath: 'scripts/verify-pages-publication.ts',
-        requiredSubstrings: ['oven-sh/setup-bun@v2', 'actions/deploy-pages@v4', '- release'],
+        requiredSubstrings: ['oven-sh/setup-bun@v2', 'actions/deploy-pages@v4', 'workflow_dispatch'],
       },
       {
         filePath: '.github/workflows/deploy-pages.yml',
