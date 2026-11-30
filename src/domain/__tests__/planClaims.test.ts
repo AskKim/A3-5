@@ -10,10 +10,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   PLAN_HOLD_QUIET_HOURS,
+  childClaimProblem,
   parsePlanClaim,
   planHoldAgeHours,
   planHoldState,
 } from '../planClaims';
+import type { PlanClaim } from '../planClaims';
 
 const NOW = Date.parse('2026-11-30T18:00:00Z');
 const claimOf = (overrides: Record<string, unknown> = {}): Record<string, unknown> => ({
@@ -41,6 +43,14 @@ describe('parsePlanClaim', () => {
     expect(planHoldAgeHours(claim, NOW)).toBe(9);
   });
 
+  it('keeps a parent link and refuses a plan that names itself as its parent', () => {
+    const withParent = parsePlanClaim(claimOf({ parent: 'handoff-parent' }), 'handoff-x');
+    if (typeof withParent === 'string') throw new Error(withParent);
+    expect(withParent.parent).toBe('handoff-parent');
+    expect(parsePlanClaim(claimOf({ parent: 'handoff-x' }), 'handoff-x')).toContain('its parent');
+    expect(parsePlanClaim(claimOf({ parent: 'not a plan' }), 'handoff-x')).toContain('plan name');
+  });
+
   it('refuses a claim copied onto another plan, a bad label and a bad timestamp', () => {
     expect(parsePlanClaim(claimOf({ plan: 'handoff-y' }), 'handoff-x')).toContain('names plan');
     expect(parsePlanClaim(claimOf({ label: 'C9361E0' }), 'handoff-x')).toContain('kebab slug');
@@ -48,6 +58,66 @@ describe('parsePlanClaim', () => {
       'heartbeatAt'
     );
     expect(parsePlanClaim(null, 'handoff-x')).toContain('not a JSON object');
+  });
+});
+
+describe('childClaimProblem', () => {
+  const child = (parent: string): PlanClaim => {
+    const claim = parsePlanClaim(claimOf({ parent }), 'handoff-x');
+    if (typeof claim === 'string') throw new Error(claim);
+    return claim;
+  };
+  const parentClaim = (label: string): PlanClaim => {
+    const claim = parsePlanClaim(claimOf({ plan: 'handoff-parent', label }), 'handoff-parent');
+    if (typeof claim === 'string') throw new Error(claim);
+    return claim;
+  };
+
+  it('accepts a secondary plan while the same chat still holds its parent', () => {
+    expect(
+      childClaimProblem({
+        child: child('handoff-parent'),
+        parentClaim: parentClaim('c9361e0'),
+        parentHasOpenSteps: true,
+        parentQuiet: false,
+      })
+    ).toBeNull();
+  });
+
+  it('refuses a parent that is unclaimed, held elsewhere, finished or quiet', () => {
+    const childPlan = child('handoff-parent');
+    expect(
+      childClaimProblem({
+        child: childPlan,
+        parentClaim: null,
+        parentHasOpenSteps: true,
+        parentQuiet: false,
+      })
+    ).toContain('not claimed');
+    expect(
+      childClaimProblem({
+        child: childPlan,
+        parentClaim: parentClaim('c112233'),
+        parentHasOpenSteps: true,
+        parentQuiet: false,
+      })
+    ).toContain('held by c112233');
+    expect(
+      childClaimProblem({
+        child: childPlan,
+        parentClaim: parentClaim('c9361e0'),
+        parentHasOpenSteps: false,
+        parentQuiet: false,
+      })
+    ).toContain('no open steps');
+    expect(
+      childClaimProblem({
+        child: childPlan,
+        parentClaim: parentClaim('c9361e0'),
+        parentHasOpenSteps: true,
+        parentQuiet: true,
+      })
+    ).toContain('gone quiet');
   });
 });
 

@@ -10,6 +10,10 @@
  * claim older than `PLAN_HOLD_QUIET_HOURS` reads as quiet: `verify:plans` counts it out of `held=`
  * and reports it, which returns the plan to the free list without anyone having to remember.
  *
+ * A large project that splits off a secondary handoff holds both: the child claim carries `parent`,
+ * and `childClaimProblem` is the rule that a child may only exist while the same chat still holds a
+ * live parent — otherwise the parent reads free while its work is still running in the child.
+ *
  * Pure (no fs, no clock): `scripts/plan-claim.ts` writes the files and `scripts/verify-plans.ts`
  * reads them, and both classify with the same functions tested in `__tests__/planClaims.test.ts`.
  */
@@ -21,6 +25,8 @@ export const PLAN_HOLD_QUIET_HOURS = 8;
 export const PLAN_HOLD_LABEL = /^[a-z0-9][a-z0-9-]{1,23}$/;
 
 const UTC_TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/;
+/** Plan file name without `.yaml`, e.g. `handoff-store-slices`. */
+export const PLAN_NAME = /^(?:handoff|plan)(?:-[a-z0-9-]+)?$/;
 
 export interface PlanClaim {
   /** Plan file name without `.yaml`, e.g. `handoff-workspace-store-slices`. */
@@ -30,6 +36,8 @@ export interface PlanClaim {
   claimedAt: string;
   heartbeatAt: string;
   branch?: string;
+  /** The handoff this plan was split out of; the same chat must hold parent and child together. */
+  parent?: string;
 }
 
 export type PlanHoldState = 'free' | 'held' | 'quiet' | 'unclaimed' | 'orphan-claim' | 'mismatch';
@@ -60,12 +68,19 @@ export function parsePlanClaim(raw: unknown, expectedPlan: string): PlanClaim | 
   if (typeof heartbeatAt !== 'string' || !UTC_TIMESTAMP.test(heartbeatAt)) {
     return 'claim heartbeatAt is not a UTC ISO timestamp';
   }
+  if (claim.parent !== undefined) {
+    if (typeof claim.parent !== 'string' || !PLAN_NAME.test(claim.parent)) {
+      return 'claim parent is not a plan name (handoff-<topic> or plan-<topic>)';
+    }
+    if (claim.parent === expectedPlan) return 'claim names itself as its parent';
+  }
   return {
     plan: expectedPlan,
     label: claim.label,
     claimedAt: claim.claimedAt,
     heartbeatAt,
     ...(claim.branch ? { branch: claim.branch } : {}),
+    ...(claim.parent ? { parent: claim.parent } : {}),
   };
 }
 
@@ -83,6 +98,38 @@ export function planHoldAgeHours(claim: PlanClaim, now: number): number {
  * - `orphan-claim` — a claim whose plan has no marker; the gate asks which is stale.
  * - `mismatch` — the claim and the marker name different labels.
  */
+export interface ChildClaimCheck {
+  child: PlanClaim;
+  parentClaim: PlanClaim | null;
+  parentHasOpenSteps: boolean;
+  parentQuiet: boolean;
+}
+
+/**
+ * Why a child handoff's claim is not allowed, or null when parent and child are held together.
+ *
+ * The rule exists because splitting a large project is not a hand-off of the parent: the chat is
+ * still doing the parent's work, just in a second file. If the parent were released, another chat
+ * could pick up the same project and collide with the child.
+ */
+export function childClaimProblem(check: ChildClaimCheck): string | null {
+  const parent = check.child.parent;
+  if (!parent) return null;
+  if (!check.parentClaim) {
+    return `names ${parent} as its parent, but that plan is not claimed — claim the parent too`;
+  }
+  if (check.parentClaim.label !== check.child.label) {
+    return `names ${parent} as its parent, but ${parent} is held by ${check.parentClaim.label} — one chat holds a parent and its secondary plans`;
+  }
+  if (!check.parentHasOpenSteps) {
+    return `names ${parent} as its parent, but ${parent} has no open steps left — release it or clear the finished file`;
+  }
+  if (check.parentQuiet) {
+    return `names ${parent} as its parent, but that hold has gone quiet — touch the child, which refreshes the parent`;
+  }
+  return null;
+}
+
 export function planHoldState(
   marker: string | undefined,
   claim: PlanClaim | null,
