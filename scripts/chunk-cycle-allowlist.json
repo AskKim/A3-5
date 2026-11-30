@@ -1,6 +1,4 @@
 [
-  "animalConflicts <-> domain-foundations",
-  "animalConflicts <-> domain-foundations <-> index",
   "capturedIdeasStore <-> domain-foundations <-> index <-> offThreadWorkerClient <-> pedigreeAppWiring <-> storage-sqlite",
   "capturedIdeasStore <-> offThreadWorkerClient <-> pedigreeAppWiring <-> storage-sqlite",
   "capturedIdeasStore <-> pedigreeAppWiring <-> storage-sqlite",
@@ -21,7 +19,5 @@
   "offThreadWorkerClient <-> storage-sqlite",
   "offThreadWorkerClient <-> storage-sqlite <-> storage-sync",
   "offThreadWorkerClient <-> storage-sqlite <-> storage-sync <-> storageProtection",
-  "pedigreeAppWiring <-> storage-sqlite",
-  "storage-sqlite <-> storage-sync",
-  "storage-sqlite <-> storage-sync <-> storageProtection"
+  "pedigreeAppWiring <-> storage-sqlite"
 ]

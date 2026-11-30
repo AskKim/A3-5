@@ -19,6 +19,7 @@ import {
   resetTrackedProbeResourcesForTests,
   withCrossTabLock,
 } from '../index';
+import { createSha256Stream, sha256HexPure } from '../primitives/crypto';
 
 describe('@engine storage & crypto modules (non-default fixtures)', () => {
   afterEach(() => {
@@ -190,5 +191,38 @@ describe('@engine storage & crypto modules (non-default fixtures)', () => {
     await Promise.resolve();
 
     expect(resumed).toEqual(['job-minor']);
+  });
+});
+
+describe('incremental SHA-256 stream', () => {
+  it('matches the one-shot digest across chunk boundaries', () => {
+    for (const length of [0, 1, 55, 56, 63, 64, 65, 127, 128, 1000, 100_000]) {
+      const bytes = new Uint8Array(length);
+      for (let i = 0; i < length; i += 1) bytes[i] = (i * 31 + 7) % 256;
+      const stream = createSha256Stream();
+      const chunkSizes = [1, 7, 64, 333];
+      let offset = 0;
+      let chunkIndex = 0;
+      while (offset < bytes.length) {
+        const size = chunkSizes[chunkIndex % chunkSizes.length];
+        chunkIndex += 1;
+        stream.update(bytes.subarray(offset, offset + size));
+        offset += size;
+      }
+      expect(stream.digestHex()).toBe(sha256HexPure(bytes));
+    }
+  });
+
+  it('hashes streamed utf-8 text identically to the string helper', () => {
+    const text = JSON.stringify({
+      label: 'é—üp ½',
+      rows: Array.from({ length: 500 }, (_, i) => ({ i, note: `row ${i}` })),
+    });
+    const bytes = new TextEncoder().encode(text);
+    const stream = createSha256Stream();
+    for (let offset = 0; offset < bytes.length; offset += 97) {
+      stream.update(bytes.subarray(offset, offset + 97));
+    }
+    expect(stream.digestHex()).toBe(sha256HexPure(text));
   });
 });

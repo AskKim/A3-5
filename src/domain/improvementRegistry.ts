@@ -25,6 +25,7 @@ import {
   isRealCalendarDate,
   LEDGER_PROSE_LIMITS,
 } from './ledgerContract';
+import { NEW_ENTRIES } from './improvements/entries';
 import { REGISTRY_PART_01 } from './improvements/registry-part-01';
 import { REGISTRY_PART_02 } from './improvements/registry-part-02';
 import { REGISTRY_PART_03 } from './improvements/registry-part-03';
@@ -88,6 +89,7 @@ export const IMPROVEMENTS_REGISTRY: ImprovementEntry[] = [
   ...REGISTRY_PART_03,
   ...REGISTRY_PART_04,
   ...REGISTRY_PART_05,
+  ...NEW_ENTRIES,
 ];
 
 /**
@@ -281,8 +283,8 @@ export function findImprovementIdViolations(
  */
 export const BOOT_ENTRY_LOCK_CHECKSUMS: Readonly<Record<string, string>> = {
   'src/main.tsx': 'b77239b90e2ab0ca96469ccd8692531d17fddc73267cc9aab3a3638a49a663dc',
-  'src/App.tsx': '4f0daed12b1907d9b2aecddc184bd4ab82fe54b6cad071739323819aa18ab908',
-  'index.html': 'c629850b39dcfa1cd5056bacdf97330a9fb1487afe2463b39e24ae4774f9b3db',
+  'src/App.tsx': 'ba9fb778c2d249a017660efcf55e2e1ed48cbd600ea6f67fd35a314c0dc530e5',
+  'index.html': 'c3d435e03d822b6bf2e2a647468e69f657f7d00102ec16fca46d6d406ad6b40a',
 };
 
 /**

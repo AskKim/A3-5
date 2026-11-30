@@ -94,7 +94,11 @@ interface GanttHandlers {
 }
 
 function renderGantt(
-  overrides: Partial<GanttHandlers> & { tasks?: WorkspaceTask[]; syncConflicts?: SyncConflictEntry[] } = {}
+  overrides: Partial<GanttHandlers> & {
+    tasks?: WorkspaceTask[];
+    syncConflicts?: SyncConflictEntry[];
+    p2pSyncEnabled?: boolean;
+  } = {}
 ) {
   const handlers: GanttHandlers = {
     onRescheduleTask: overrides.onRescheduleTask ?? vi.fn(async () => true),
@@ -118,6 +122,7 @@ function renderGantt(
       syncConflicts={overrides.syncConflicts ?? []}
       backupSyncStatus={null}
       masterBackupJson="{}"
+      p2pSyncEnabled={overrides.p2pSyncEnabled}
       onToggleTask={handlers.onToggleTask}
       onRescheduleTask={handlers.onRescheduleTask}
       onApplySmartEscalations={handlers.onApplySmartEscalations}
@@ -148,6 +153,15 @@ afterEach(() => {
 });
 
 describe('SchedulerGantt', () => {
+  it('hides the LAN P2P outbox trigger when the sync module is off', () => {
+    renderGantt({ p2pSyncEnabled: false });
+    expect(screen.queryByRole('button', { name: /LAN P2P Outbox/i })).toBeNull();
+    cleanup();
+
+    renderGantt();
+    expect(screen.getByRole('button', { name: /LAN P2P Outbox/i })).toBeTruthy();
+  });
+
   it('shows the empty-state copy when no chore matches the filter', () => {
     renderGantt({ tasks: [] });
     expect(

@@ -61,7 +61,7 @@ import {
   resolveSpeciesWeightUnit,
   todayDateIso,
 } from '../domain/models';
-import { ActiveSpeciesData } from '../hooks/useWorkspaceStore';
+import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { useSpeciesReset } from '../utils/useSpeciesReset';
 
@@ -751,7 +751,7 @@ export function BenchScreen({
                   </div>
                   {parsedWeightGrams > 0 && (
                     <div className="text-[11px] text-[var(--workspace-sage)] font-medium">
-                      Will save: {formatWeight(parsedWeightGrams, weightUnit)} ({parsedWeightGrams.toLocaleString()} g)
+                      Will save: {formatWeight(parsedWeightGrams, weightUnit)} ({parsedWeightGrams.toLocaleString('en-US')} g)
                     </div>
                   )}
                 </div>

@@ -56,31 +56,33 @@ function rotr(value: number, bits: number): number {
   return (value >>> bits) | (value << (32 - bits));
 }
 
+export interface Sha256Stream {
+  update(chunk: Uint8Array): void;
+  digestHex(): string;
+}
+
+const SHA256_INITIAL_STATE = new Uint32Array([
+  0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+  0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19,
+]);
+
 /**
- * Synchronous, dependency-free pure TypeScript SHA-256 hex digest.
+ * Incremental, dependency-free pure TypeScript SHA-256, so content that is too large to hold
+ * in memory can be hashed chunk by chunk while it streams. `sha256HexPure` is this stream in
+ * one call.
  */
-export function sha256HexPure(input: Uint8Array | string): string {
-  const bytes = typeof input === 'string' ? utf8StringToBytes(input) : input;
-  const bitLenHi = Math.floor((bytes.length * 8) / 0x100000000);
-  const bitLenLo = (bytes.length * 8) >>> 0;
-
-  const paddedLen = Math.ceil((bytes.length + 9) / 64) * 64;
-  const padded = new Uint8Array(paddedLen);
-  padded.set(bytes, 0);
-  padded[bytes.length] = 0x80;
-  const view = new DataView(padded.buffer);
-  view.setUint32(paddedLen - 8, bitLenHi, false);
-  view.setUint32(paddedLen - 4, bitLenLo, false);
-
-  const h = new Uint32Array([
-    0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
-    0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19,
-  ]);
+export function createSha256Stream(): Sha256Stream {
+  const state = new Uint32Array(SHA256_INITIAL_STATE);
+  const block = new Uint8Array(64);
+  const blockView = new DataView(block.buffer);
   const w = new Uint32Array(64);
+  let blockLen = 0;
+  let totalBytes = 0;
+  let finalized = false;
 
-  for (let offset = 0; offset < paddedLen; offset += 64) {
+  const compress = () => {
     for (let i = 0; i < 16; i += 1) {
-      w[i] = view.getUint32(offset + i * 4, false);
+      w[i] = blockView.getUint32(i * 4, false);
     }
     for (let i = 16; i < 64; i += 1) {
       const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
@@ -88,7 +90,7 @@ export function sha256HexPure(input: Uint8Array | string): string {
       w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
     }
 
-    let [a, b, c, d, e, f, g, hh] = h;
+    let [a, b, c, d, e, f, g, hh] = state;
     for (let i = 0; i < 64; i += 1) {
       const s1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
       const ch = (e & f) ^ (~e & g);
@@ -107,22 +109,78 @@ export function sha256HexPure(input: Uint8Array | string): string {
       a = (temp1 + temp2) >>> 0;
     }
 
-    h[0] = (h[0] + a) >>> 0;
-    h[1] = (h[1] + b) >>> 0;
-    h[2] = (h[2] + c) >>> 0;
-    h[3] = (h[3] + d) >>> 0;
-    h[4] = (h[4] + e) >>> 0;
-    h[5] = (h[5] + f) >>> 0;
-    h[6] = (h[6] + g) >>> 0;
-    h[7] = (h[7] + hh) >>> 0;
-  }
+    state[0] = (state[0] + a) >>> 0;
+    state[1] = (state[1] + b) >>> 0;
+    state[2] = (state[2] + c) >>> 0;
+    state[3] = (state[3] + d) >>> 0;
+    state[4] = (state[4] + e) >>> 0;
+    state[5] = (state[5] + f) >>> 0;
+    state[6] = (state[6] + g) >>> 0;
+    state[7] = (state[7] + hh) >>> 0;
+  };
 
-  let hex = '';
-  for (let i = 0; i < h.length; i += 1) {
-    hex += h[i].toString(16).padStart(8, '0');
-  }
-  return hex;
+  return {
+    update(chunk: Uint8Array): void {
+      if (finalized) throw new Error('SHA-256 stream already finalized');
+      if (!chunk || chunk.length === 0) return;
+      totalBytes += chunk.length;
+      let offset = 0;
+      if (blockLen > 0) {
+        const take = Math.min(64 - blockLen, chunk.length);
+        block.set(chunk.subarray(0, take), blockLen);
+        blockLen += take;
+        offset = take;
+        if (blockLen === 64) {
+          compress();
+          blockLen = 0;
+        }
+      }
+      while (offset + 64 <= chunk.length) {
+        block.set(chunk.subarray(offset, offset + 64));
+        compress();
+        offset += 64;
+      }
+      const remaining = chunk.length - offset;
+      if (remaining > 0 && blockLen === 0) {
+        block.set(chunk.subarray(offset));
+        blockLen = remaining;
+      }
+    },
+    digestHex(): string {
+      finalized = true;
+      const bitLenHi = Math.floor((totalBytes * 8) / 0x100000000);
+      const bitLenLo = (totalBytes * 8) >>> 0;
+
+      block[blockLen] = 0x80;
+      blockLen += 1;
+      if (blockLen > 56) {
+        block.fill(0, blockLen);
+        compress();
+        blockLen = 0;
+      }
+      block.fill(0, blockLen, 56);
+      blockView.setUint32(56, bitLenHi, false);
+      blockView.setUint32(60, bitLenLo, false);
+      compress();
+
+      let hex = '';
+      for (let i = 0; i < state.length; i += 1) {
+        hex += state[i].toString(16).padStart(8, '0');
+      }
+      return hex;
+    },
+  };
 }
+
+/**
+ * Synchronous, dependency-free pure TypeScript SHA-256 hex digest.
+ */
+export function sha256HexPure(input: Uint8Array | string): string {
+  const stream = createSha256Stream();
+  stream.update(typeof input === 'string' ? utf8StringToBytes(input) : input);
+  return stream.digestHex();
+}
+
 
 export interface GenericEncryptedEnvelope {
   format: string;
@@ -177,7 +235,7 @@ export function wrapGenericEncryptedZip(options: {
   const readme = [
     title,
     `Created: ${options.envelope.createdAtIso}`,
-    `Cipher: ${options.envelope.cipher} (${options.envelope.kdf}, ${options.envelope.iterations.toLocaleString()} iterations)`,
+    `Cipher: ${options.envelope.cipher} (${options.envelope.kdf}, ${options.envelope.iterations.toLocaleString('en-US')} iterations)`,
     fileNameLabel ? `Original File: ${fileNameLabel}` : '',
     '',
     restoreHint,

@@ -25,6 +25,18 @@ const downloadTextFileMock = vi.fn(
   async (_fileName: string, _content: string, _mimeType?: string) => undefined
 );
 
+/** Framework modules this file flips to `hidden`; the real predicate handles every other id. */
+const { HIDDEN_MODULES } = vi.hoisted(() => ({ HIDDEN_MODULES: new Set<string>() }));
+
+vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
+  return {
+    ...actual,
+    isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) =>
+      HIDDEN_MODULES.has(id) ? false : actual.isModuleEnabled(config, id),
+  };
+});
+
 vi.mock('../../utils/webFileActions', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../utils/webFileActions')>();
   return {
@@ -53,6 +65,7 @@ vi.mock('../../storage/crashLogger', async (importOriginal) => {
 afterEach(() => {
   // Unmount before jsdom teardown so deferred React work cannot run without a window.
   cleanup();
+  HIDDEN_MODULES.clear();
   downloadTextFileMock.mockClear();
   readEmergencyTraceSpy.mockClear();
   vi.restoreAllMocks();
@@ -186,6 +199,174 @@ describe('ImportExportHubScreen backup & export workspaces', () => {
   it('reports the active species and engine it is exporting from', () => {
     renderHub();
     expect(screen.getAllByText(/SQLite WASM \+ IndexedDB/).length).toBeGreaterThan(0);
+  });
+});
+
+describe('ImportExportHubScreen framework-module gating', () => {
+  it('drops one exporter family at a time and keeps its neighbours', () => {
+    HIDDEN_MODULES.add('csv-exporter');
+    renderHub();
+    expect(screen.queryAllByRole('heading', { name: /Herd Roster Spreadsheet/i })).toHaveLength(0);
+    expect(
+      screen.queryAllByRole('heading', { name: /Breed Registry & Show Worksheets/i })
+    ).toHaveLength(0);
+    expect(screen.getAllByRole('heading', { name: /Evans Pedigree Certificate/i }).length).toBe(1);
+    cleanup();
+
+    HIDDEN_MODULES.clear();
+    HIDDEN_MODULES.add('evans-export');
+    renderHub();
+    expect(screen.queryAllByRole('heading', { name: /Evans Pedigree Certificate/i })).toHaveLength(0);
+    expect(screen.getAllByRole('heading', { name: /Herd Roster Spreadsheet/i }).length).toBe(1);
+    cleanup();
+
+    HIDDEN_MODULES.clear();
+    HIDDEN_MODULES.add('pedigree-cards');
+    renderHub();
+    expect(screen.queryAllByRole('heading', { name: /Shareable Pedigree Card/i })).toHaveLength(0);
+    expect(screen.queryAllByRole('heading', { name: /Breeder Showcase/i })).toHaveLength(0);
+    expect(screen.getAllByRole('heading', { name: /Printable Binder/i }).length).toBe(1);
+    cleanup();
+
+    HIDDEN_MODULES.clear();
+    HIDDEN_MODULES.add('binder-export');
+    renderHub();
+    expect(screen.queryAllByRole('heading', { name: /Printable Binder/i })).toHaveLength(0);
+    expect(screen.getAllByRole('heading', { name: /Shareable Pedigree Card/i }).length).toBe(1);
+    cleanup();
+
+    HIDDEN_MODULES.clear();
+    HIDDEN_MODULES.add('report-dto');
+    renderHub();
+    expect(
+      screen.queryAllByRole('heading', { name: /Normalized Species Report DTO/i })
+    ).toHaveLength(0);
+    expect(screen.getAllByRole('heading', { name: /Printable Binder/i }).length).toBe(1);
+    cleanup();
+
+    HIDDEN_MODULES.clear();
+    HIDDEN_MODULES.add('herdboss');
+    renderHub();
+    expect(
+      screen.queryAllByRole('heading', { name: /HerdBoss Transfer Tables/i })
+    ).toHaveLength(0);
+    expect(screen.getAllByRole('heading', { name: /Herd Roster Spreadsheet/i }).length).toBe(1);
+    cleanup();
+
+    HIDDEN_MODULES.clear();
+    HIDDEN_MODULES.add('ics-calendar');
+    renderHub();
+    expect(
+      screen.queryAllByRole('heading', { name: /Chores & Breeding Calendar/i })
+    ).toHaveLength(0);
+    expect(screen.getAllByRole('heading', { name: /Normalized Species Report DTO/i }).length).toBe(1);
+  });
+
+  it('removes the whole exporters workspace once no export format module is active', () => {
+    for (const moduleId of [
+      'csv-exporter',
+      'evans-export',
+      'pedigree-cards',
+      'binder-export',
+      'report-dto',
+      'ics-calendar',
+      'herdboss',
+    ]) {
+      HIDDEN_MODULES.add(moduleId);
+    }
+    renderHub();
+
+    expect(screen.queryByRole('tab', { name: /03 · Exporters/i })).toBeNull();
+    expect(screen.queryByRole('heading', { name: /Exporters \(Non-Native Formats\)/i })).toBeNull();
+    // The other workspaces are untouched, so the hub still has somewhere to land.
+    expect(screen.getByRole('tab', { name: /01 · System Backup/i })).toBeTruthy();
+  });
+
+  it('drops the peer-delta workspace and its sync tab when nothing syncs any more', () => {
+    HIDDEN_MODULES.add('p2p-sync');
+    HIDDEN_MODULES.add('cloud-sync');
+    renderHub({ initialSection: 'sync' });
+
+    expect(screen.queryByRole('tab', { name: /Sync \/ Multi-Device/i })).toBeNull();
+    expect(screen.queryByText(/Merge Peer Delta Files/i)).toBeNull();
+    expect(screen.queryByText(/Share \/ Export Device Delta/i)).toBeNull();
+  });
+
+  it('keeps the cloud side when only peer sync is hidden', () => {
+    HIDDEN_MODULES.add('p2p-sync');
+    renderHub({ initialSection: 'sync' });
+
+    expect(screen.getByRole('tab', { name: /Sync \/ Multi-Device/i })).toBeTruthy();
+    expect(screen.queryByText(/Merge Peer Delta Files/i)).toBeNull();
+  });
+
+  it('drops the backup vault panel and its telemetry tile with `backup-vault`', () => {
+    HIDDEN_MODULES.add('backup-vault');
+    renderHub({ initialSection: 'backup' });
+
+    expect(screen.queryByText(/Unified Local Backup Vault/i)).toBeNull();
+    expect(screen.queryByText(/^Local Backup Vault$/i)).toBeNull();
+    // The native Timestamped Full Backup export is the app's own disaster recovery, not a module.
+    expect(screen.getAllByText(/Timestamped Full Backup/i).length).toBeGreaterThan(0);
+  });
+
+  it('drops the OCR scanner and external importer panels with their modules', () => {
+    HIDDEN_MODULES.add('ocr-parser');
+    renderHub({ initialSection: 'imports' });
+    expect(screen.queryByText(/Offline Paper & PDF Pedigree Scanner/i)).toBeNull();
+    expect(screen.getAllByText(/External Platform Importer/i).length).toBeGreaterThan(0);
+    cleanup();
+
+    HIDDEN_MODULES.clear();
+    for (const moduleId of ['csv-importer', 'herdboss', 'evans-importer']) {
+      HIDDEN_MODULES.add(moduleId);
+    }
+    renderHub({ initialSection: 'imports' });
+    expect(screen.queryByText(/External Platform Importer/i)).toBeNull();
+    // OCR stages into the importer queue, so it leaves with the importers it feeds.
+    expect(screen.queryByText(/Offline Paper & PDF Pedigree Scanner/i)).toBeNull();
+  });
+
+  it('offers one external importer per active module, HerdBoss and Evans apart from spreadsheets', () => {
+    HIDDEN_MODULES.add('herdboss');
+    renderHub({ initialSection: 'imports' });
+    expect(
+      within(screen.getByRole('combobox', { name: /Source Platform/i })).queryByRole('option', {
+        name: /HerdBoss/i,
+      })
+    ).toBeNull();
+    expect(
+      within(screen.getByRole('combobox', { name: /Source Platform/i })).getAllByRole('option', {
+        name: /Evans Software Pedigree/i,
+      }).length
+    ).toBe(1);
+    cleanup();
+
+    HIDDEN_MODULES.clear();
+    HIDDEN_MODULES.add('evans-importer');
+    renderHub({ initialSection: 'imports' });
+    expect(
+      within(screen.getByRole('combobox', { name: /Source Platform/i })).queryByRole('option', {
+        name: /Evans Software Pedigree/i,
+      })
+    ).toBeNull();
+    expect(
+      within(screen.getByRole('combobox', { name: /Source Platform/i })).getAllByRole('option', {
+        name: /HerdBoss/i,
+      }).length
+    ).toBe(1);
+    cleanup();
+
+    HIDDEN_MODULES.clear();
+    HIDDEN_MODULES.add('csv-importer');
+    renderHub({ initialSection: 'imports' });
+    expect(
+      within(screen.getByRole('combobox', { name: /Source Platform/i })).queryByRole('option', {
+        name: /Spreadsheet & JSON/i,
+      })
+    ).toBeNull();
+    // HerdBoss import keeps working without the spreadsheet importer module.
+    expect(screen.getAllByText(/External Platform Importer/i).length).toBeGreaterThan(0);
   });
 });
 

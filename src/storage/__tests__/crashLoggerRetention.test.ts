@@ -14,12 +14,17 @@
  * the session trace instead. The retention prune is checked with a moved clock rather than by
  * rewriting timestamps, so it exercises the same cutoff the app uses.
  *
- * Not covered here: the 500-entry IndexedDB cap inside `pruneExpiredDiagnosticLogs` — that needs a
- * full fake IndexedDB and is left to the storage harness rather than asserted by a stub.
+ * The IndexedDB half of the prune — the `timestampMs` index cursor that deletes expired rows and
+ * then holds the 500-entry cap from the newest end — is asserted against `fake-indexeddb`, stubbed
+ * only inside its own test so the localStorage-only cases above keep the storage they were written
+ * for. Seeding the store directly keeps the assertion on the prune itself rather than on the
+ * write path that filled it.
  */
 
+import { IDBKeyRange as FakeIdbKeyRange, indexedDB as fakeIndexedDb } from 'fake-indexeddb';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
+  clearAllDiagnosticLogs,
   listDiagnosticLogs,
   logDiagnosticEvent,
   pruneExpiredDiagnosticLogs,
@@ -28,6 +33,8 @@ import {
 
 const RING_KEY = 'pedigree_crash_ring_v1';
 const EMERGENCY_KEY = 'pedigree_emergency_trace_v1';
+const LOG_IDB_NAME = 'pedigree_diagnostics_v1';
+const LOG_STORE_NAME = 'diagnostic_logs';
 
 class MemoryStorage implements Storage {
   readonly entries = new Map<string, string>();
@@ -62,6 +69,41 @@ class MemoryStorage implements Storage {
 function readRing(storage: Storage): DiagnosticLogEntry[] {
   const raw = storage.getItem(RING_KEY);
   return raw ? (JSON.parse(raw) as DiagnosticLogEntry[]) : [];
+}
+
+/** Opens the verbose diagnostics store against the factory stubbed by the calling test. */
+function openDiagnosticLogsDb(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(LOG_IDB_NAME, 1);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains(LOG_STORE_NAME)) {
+        const store = db.createObjectStore(LOG_STORE_NAME, { keyPath: 'id' });
+        store.createIndex('timestampMs', 'timestampMs', { unique: false });
+      }
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+function seedStoredEntries(db: IDBDatabase, entries: DiagnosticLogEntry[]): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(LOG_STORE_NAME, 'readwrite');
+    const store = tx.objectStore(LOG_STORE_NAME);
+    for (const entry of entries) store.put(entry);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+function readStoredEntries(db: IDBDatabase): Promise<DiagnosticLogEntry[]> {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(LOG_STORE_NAME, 'readonly');
+    const request = tx.objectStore(LOG_STORE_NAME).getAll();
+    request.onsuccess = () => resolve(request.result as DiagnosticLogEntry[]);
+    request.onerror = () => reject(request.error);
+  });
 }
 
 describe('crashLogger ring buffer retention', () => {
@@ -179,5 +221,67 @@ describe('crashLogger ring buffer retention', () => {
     expect(readRing(storage).map((entry) => entry.message)).toEqual(['fresh entry']);
     const listed = await listDiagnosticLogs();
     expect(listed.map((entry) => entry.message)).toEqual(['fresh entry']);
+  });
+
+  it('keeps verbose debug samples out of the persisted ring and caps them in memory', async () => {
+    const storage = new MemoryStorage();
+    vi.stubGlobal('localStorage', storage);
+    await clearAllDiagnosticLogs();
+
+    for (let index = 0; index < 35; index += 1) {
+      logDiagnosticEvent({ level: 'debug', category: 'memory', message: `sample ${index}` });
+    }
+
+    // No ring write at all: the verbose heartbeat must not take a persisted error slot.
+    expect(storage.getItem(RING_KEY)).toBeNull();
+
+    const listed = await listDiagnosticLogs();
+    expect(listed).toHaveLength(30);
+    const messages = listed.map((entry) => entry.message);
+    expect(messages).toContain('sample 34');
+    expect(messages).not.toContain('sample 4');
+  });
+
+  it('prunes expired IndexedDB rows and holds the 500-entry cap from the newest end', async () => {
+    vi.stubGlobal('indexedDB', fakeIndexedDb);
+    vi.stubGlobal('IDBKeyRange', FakeIdbKeyRange);
+    const storage = new MemoryStorage();
+    vi.stubGlobal('localStorage', storage);
+
+    const now = Date.now();
+    const makeEntry = (id: string, timestampMs: number): DiagnosticLogEntry => ({
+      id,
+      timestampIso: new Date(timestampMs).toISOString(),
+      timestampMs,
+      sessionId: 'sess-idb-prune',
+      level: 'error',
+      category: 'runtime',
+      route: 'home',
+      message: id,
+    });
+    // Three rows past the seven-day window, then 505 inside it: together they overshoot the cap.
+    const expired = Array.from({ length: 3 }, (_, index) =>
+      makeEntry(`expired-${index}`, now - 8 * 86_400_000 + index)
+    );
+    const fresh = Array.from({ length: 505 }, (_, index) =>
+      makeEntry(`fresh-${index}`, now - 1_000 + index)
+    );
+
+    const db = await openDiagnosticLogsDb();
+    await seedStoredEntries(db, [...expired, ...fresh]);
+    expect(await readStoredEntries(db)).toHaveLength(508);
+
+    await pruneExpiredDiagnosticLogs();
+
+    const survivors = await readStoredEntries(db);
+    db.close();
+
+    const ids = new Set(survivors.map((entry) => entry.id));
+    // The cursor deletes the expired head first, then counts the remainder from the newest end.
+    expect(survivors).toHaveLength(500);
+    expect([...ids].filter((id) => id.startsWith('expired-'))).toEqual([]);
+    expect(ids.has('fresh-4')).toBe(false);
+    expect(ids.has('fresh-5')).toBe(true);
+    expect(ids.has('fresh-504')).toBe(true);
   });
 });

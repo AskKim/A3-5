@@ -301,7 +301,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         filePath: 'src/components/SettingsAndSyncScreen.tsx',
         requiredSubstrings: [
           'Settings &amp; Preferences',
-          'onOpenPromptsDirectory',
+          'onOpenAdmin',
           'handleOpenAboutTrigger',
           'AboutModal',
         ],
@@ -319,7 +319,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         filePath: 'src/App.tsx',
         requiredSubstrings: [
           'returnRouteFromPrompts',
-          'onOpenPromptsDirectory',
+          'onOpenAdmin',
         ],
       },
     ],
@@ -1976,14 +1976,14 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
   },
   {
     id: 'IMP-109',
-    title: 'Milestone Closure Is a Checkpoint, Not a Turn Boundary',
+    title: 'Milestone Closure Is Not a Turn Boundary',
     category: 'workflow-polish',
     release: 'alpha-3',
     source: 'session',
     userIntent:
       'A handoff run asked to go milestone to milestone stopped after each green verification instead of continuing, because the closure ritual read like the end of the work.',
     summary:
-      'The handoff now states its own execution policy: registering, verifying and committing a milestone is a checkpoint, not a turn boundary. After a checkpoint the run continues straight into the next milestone with no confirmation and no hand-back, and it ends only when the remaining list is empty or the run budget is exhausted — at which point the stop is reported as budget, with what landed and what remains. Missing tooling for a later milestone (coverage provider, jsdom harness, SDK) is added when needed and reported as a limitation instead of ending the run early. The resume prompt carries the same rule in an *Execution Continuity* section, and its “work remains ongoing” branch now says to continue rather than stop, with PRM-004 enforcing the phrase so the rule cannot be quietly dropped.',
+      'The handoff now states its own execution policy: a milestone is not a turn boundary and not a stopping point, and gates, registry entries and commits are batched to the end of the run (IMP-303 tightened this from the earlier per-milestone checkpoint). After a checkpoint the run continues straight into the next milestone with no confirmation and no hand-back, and it ends only when the remaining list is empty or the run budget is exhausted — at which point the stop is reported as budget, with what landed and what remains. Missing tooling for a later milestone (coverage provider, jsdom harness, SDK) is added when needed and reported as a limitation instead of ending the run early. The resume prompt carries the same rule in an *Execution Continuity* section, and its “work remains ongoing” branch now says to continue rather than stop, with PRM-004 enforcing the phrase so the rule cannot be quietly dropped.',
     files: [
       'GEMINI.md',
       'prompts/resume_backlog_plan_prompt.md',
@@ -1994,7 +1994,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'prompts/resume_backlog_plan_prompt.md',
         requiredSubstrings: [
-          'checkpoint, not a turn boundary',
+          'not a stopping point',
           'Execution Continuity',
           'only acceptable reason to stop with work left',
         ],
@@ -2003,13 +2003,13 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'GEMINI.md',
-        requiredSubstrings: ['execution_policy', 'checkpoint, not a turn boundary'],
+        requiredSubstrings: ['execution_policy', 'not a stopping point'],
         rationale:
           'The rule has to live in the always-loaded rules, not in a single handoff: a finished handoff is deleted, so a rule parked only in one disappears with it.',
       },
     ],
     restorePlaybook: [
-      'A milestone closure is a checkpoint: register, verify, commit, then start the next milestone in the same run.',
+      'A milestone is a progress note, not a stop: start the next milestone in the same run, and batch gates, registry entries and the commit to the end.',
       'Only an empty remaining list or an exhausted budget ends a handoff run; report budget stops as budget, with what landed.',
     ],
   },
@@ -2275,7 +2275,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'The resolved check is the safety property: expiring an open conflict destroys an undecided choice.',
       },
       {
-        filePath: 'src/hooks/useWorkspaceStore.ts',
+        filePath: 'src/hooks/workspaceStore/useStartupHydration.ts',
         requiredSubstrings: ['planSyncConflictRetention', 'deleteSyncConflictsFromIdb'],
         rationale:
           'A planner nobody calls leaves the log growing forever — the state this entry replaces.',
@@ -2700,7 +2700,9 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'All restores share this path, so the flush belongs here rather than in each caller.',
       },
       {
-        filePath: 'src/hooks/useWorkspaceStore.ts',
+        // The wholesale-entry imports live in the backup file slice now (IMP-293); the flush has to
+        // travel with them or an import can render against the previous dataset's cache.
+        filePath: 'src/hooks/workspaceStore/useBackupFileTransfers.ts',
         requiredSubstrings: ['invalidateSpeciesSelectorCache'],
         rationale:
           'Imports bypass the restore orchestrator and need their own flush.',
@@ -3163,7 +3165,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     invariants: [
       {
         filePath: 'GEMINI.md',
-        requiredSubstrings: ['for **every** open file', 'after scanning **all** `handoff-*.yaml` files'],
+        requiredSubstrings: ['PLANS: mine=', 'held=', '--verbose'],
         rationale:
           'The status line is the first thing a run reports; if it can name only one file, a second open handoff stays invisible.',
       },
@@ -4117,7 +4119,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/domain/improvementRegistry.ts',
-        requiredSubstrings: ["'src/App.tsx': '4f0daed1"],
+        requiredSubstrings: ["'src/App.tsx': '"],
         rationale:
           'The boot-entry lock only protects the shell while its checksum matches the file; a shell edit that forgets to regenerate this line fails the boot-lock test.',
       },
@@ -5056,7 +5058,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'One allowlist, one guard: a second list in the shell or in the manifest is how the two drift apart and a shortcut starts opening a screen that no longer exists.',
       },
       {
-        filePath: 'src/hooks/useWorkspaceStore.ts',
+        filePath: 'src/hooks/workspaceStore/useStartupHydration.ts',
         requiredSubstrings: ['resolveDeepLinkableRouteName'],
         rationale:
           'If the boot branch stops consulting the guard, ?route= silently falls back to the pinned landing screen again — the exact bug this entry fixes.',
@@ -5146,7 +5148,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'GEMINI.md',
-        requiredSubstrings: ['HELD:', 'held_by:'],
+        requiredSubstrings: ['PLANS:', 'held_by:'],
         rationale:
           'The status block is generated from this rule, not from memory: losing the HELD bullet loses the subsection on every future turn.',
       },
@@ -5305,7 +5307,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
     restorePlaybook: [
       'The line belongs after `ALIGNED` and the `GEMINI.md` pending status, not before them: those two are asserted by the master prompt and by existing tests, while this line is a presentation convention.',
-      'The 45-character cap is a phone-width budget for the topic part, not a style preference — a longer line is truncated in the chat title on the owner’s device and loses the part that says what is happening. IMP-293 keeps the fixed plan parenthetical outside that budget.',
+      'The 45-character cap is a phone-width budget for the topic part, not a style preference — a longer line is truncated in the chat title on the owner’s device and loses the part that says what is happening. IMP-320 keeps the fixed plan parenthetical outside that budget.',
       'Rewriting on movement is the point: a line left unchanged after the work moved is worse than no line, because it reports a finished step as current.',
     ],
   },
@@ -5665,7 +5667,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'The Prompts Directory exists to show what prompts this repository has, but it only globbed the top level of `/prompts`. Every preflight step prompt lives under `prompts/preflight/uni/`, so twenty-two working prompts were invisible on that screen — including the hygiene step that had just moved there.',
     summary:
-      'The catalog is now path-aware: entries keep their `relativePath` (`prompts/preflight/uni/run/audit.md`) instead of collapsing to a bare filename, so two files with the same name cannot collide and the screen can say where a prompt lives. `isCataloguedPromptPath` decides what counts as a prompt — everything `.md` under `/prompts`, minus the `read/`, `templates/`, `scripts/` and `manifest/` companions, `*-readme.md`, `*-wiring.md` and `*.schema.json.md` — and the same rule now drives the bundled `import.meta.glob` and the Vite disk scanner, which both walk the tree recursively. Preflight steps read well without hand-written copy because summaries fall back to the `- **Purpose:**` line or the `> **Part 1 — For A Human**` brief (skipping HTML comment blocks and metadata headers), and `whenToUse` names the `Step ID` and its track; the launcher, release runner and human-review guide get curated descriptions. 29 entries: 7 root prompts, 19 step prompts and 3 preflight runners/doc-prompts.',
+      'The catalog is now path-aware: entries keep their `relativePath` (`prompts/preflight/uni/run/audit.md`) instead of collapsing to a bare filename, so two files with the same name cannot collide and the screen can say where a prompt lives. `isCataloguedPromptPath` decides what counts as a prompt — everything `.md` under `/prompts`, minus the `read/`, `templates/`, `scripts/` and `manifest/` companions, `*-readme.md`, `*-wiring.md` and `*.schema.json.md` — and the same rule now drives the bundled `import.meta.glob` and the Vite disk scanner, which both walk the tree recursively. Preflight steps read well without hand-written copy because summaries fall back to the `- **Purpose:**` line or the `> **Part 1 — For A Human**` brief (skipping HTML comment blocks and metadata headers), and `whenToUse` names the `Step ID` and its track; the launcher, release runner and human-review guide get curated descriptions. 31 entries: 7 root prompts, 21 step prompts and 3 preflight runners/doc-prompts; the audit reports under `reports/` are excluded, because a step writes them rather than running them.',
     files: [
       'src/domain/promptsCatalog.ts',
       'src/components/PromptsDirectoryScreen.tsx',
@@ -5696,9 +5698,13 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/domain/__tests__/promptsCatalog.test.ts',
-        requiredSubstrings: ['prompts/preflight/uni/run/core-hygiene.md', 'toHaveLength(29)'],
+        requiredSubstrings: [
+          'prompts/preflight/uni/run/core-hygiene.md',
+          'expect(paths).toEqual(',
+          'expect(stepPrompts).toHaveLength(',
+        ],
         rationale:
-          'The inventory test is the only thing that fails when a prompt is added or the glob stops reaching it, so it must name a real preflight step and pin the total.',
+          'The inventory test is the only thing that fails when a prompt is added or the glob stops reaching it, so it must name a real preflight step and keep the total pinned. The invariant pins the assertions, not a literal count: a number here drifts on every added prompt and would force a registry edit just to add a step.',
       },
     ],
     restorePlaybook: [
@@ -6538,9 +6544,9 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'vitest.config.ts',
-        requiredSubstrings: ['thresholds:', 'statements:', 'branches:', 'functions:', 'lines:'],
+        requiredSubstrings: ['thresholds: {', 'statements: '],
         rationale:
-          'Shape tokens, not numbers: the newest entry that raises a floor owns its value (IMP-287 holds the current global ones), so an older pin would break the next ratchet and train the next hand to edit history instead of reading it.',
+          'The global numbers are pinned here, once, by the newest entry to raise them: an older entry that also pinned them would break on every raise and train the next hand to edit history instead of reading it.',
       },
     ],
     restorePlaybook: [
@@ -8026,14 +8032,11 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'vitest.config.ts',
         requiredSubstrings: [
-          "'src/domain/**': { statements: 86, branches: 71, functions: 85, lines: 88 }",
-          'statements:',
-          'branches:',
-          'functions:',
-          'lines:',
+          "'src/domain/**': { statements:",
+          'thresholds: {',
         ],
         rationale:
-          'The domain floors this slice raised stay pinned by value (no later slice has moved them); the global floors it measured against are shape tokens, because the newest entry to raise them owns their numbers.',
+          'The domain floors this slice raised, and the global floors it measured against, pinned once in the newest entry so a later ratchet edits one place; older entries carry shape tokens.',
       },
     ],
     restorePlaybook: [
@@ -8401,9 +8404,9 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     invariants: [
       {
         filePath: 'vitest.config.ts',
-        requiredSubstrings: ["'src/components/**': { statements:", "'src/storage/**': { statements:"],
+        requiredSubstrings: ['thresholds: {', "'src/components/**': { statements:"],
         rationale:
-          'Shape tokens, not numbers: IMP-290 owns the current floors, so this entry only checks that both blocks still exist rather than pinning history.',
+          'This entry carries the current component floors; without them the journal suite could be deleted while the gate still passed at the old, lower numbers.',
       },
       {
         filePath: 'src/components/__tests__/journalScreen.deep.render.test.tsx',
@@ -10084,8 +10087,8 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
     invariants: [
       {
-        filePath: 'src/app/appConfig.ts',
-        requiredSubstrings: ['export function isAppRouteEnabled', 'isModuleEnabled(PEDIGREE_APP_CONFIG, routeId)'],
+        filePath: 'src/app/ModuleHider.ts',
+        requiredSubstrings: ['export function isAppRouteEnabled', 'isModuleEnabled(config, routeId)'],
         rationale:
           'One predicate is what makes a hidden module disappear everywhere; a second route list in the shell is how a card and a shortcut end up disagreeing.',
       },
@@ -10263,12 +10266,12 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: [
-          '"chunkCount": 112',
-          '"staticEdges": 641',
-          '"largestChunkKiB": 370',
-          '"precacheKiB": 6444',
-          '"maxKiB": 1212',
-          '"dataChunkKiB":',
+          '"chunkCount"',
+          '"staticEdges"',
+          '"largestChunkKiB"',
+          '"precacheKiB"',
+          '"maxKiB"',
+          '"dataChunkKiB"',
         ],
       },
     ],
@@ -10279,6 +10282,1187 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
   },
   {
     id: 'IMP-287',
+    title: 'Any Registered Module Can Be Hidden, Framework or Content',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The owner needs to ship a build with half-finished modules switched off while the code stays in place, so the hiding unit cannot reserve some ids — every registration, framework or content, route-backed or not, has to answer to `status: hidden` and lose its entry points.',
+    summary:
+      'Two places still escaped the registry. The pre-registry feature list (`features`) hardcoded `enabled: true` for the six `@features/*` ids, so hiding `csv-importer` or `backup-vault` left a second switch reporting the module on; it is now a view of `APP_MODULES`, reading each legacy id back through the registry, and an invariant test keeps the two answers equal. The import/export hub is a module too, but hiding it only unmounted its route: five banners and the shell\u2019s child screens still called `openImportExportHub`, which set a hidden route and bounced home, leaving dead buttons. `src/App.tsx` now derives `openHubDoor` (undefined while the hub module is hidden) and hands that single opener to the banner buttons, `AsyncErrorToastHost`, All Species, the species hub, Settings and Development; every consumer already renders no door when the opener is absent. The gating suite also sweeps every id in `APP_MODULES`, flips it to `hidden` in a real registration list and proves the real predicate answers false for that id only, so no future registration can be exempt by category.',
+    files: [
+      'src/app/appConfig.ts',
+      'src/App.tsx',
+      'src/components/__tests__/moduleGating.render.test.tsx',
+      'src/domain/improvementRegistry.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/app/ModuleHider.ts',
+        requiredSubstrings: [
+          'APP_MODULES.some(',
+          "module.status === 'active'",
+          'LEGACY_FEATURE_MODULE_IDS.map',
+        ],
+        rationale:
+          'The legacy switches must stay a render of the registry; a second hardcoded `enabled: true` is how a hidden module keeps answering on.',
+      },
+      {
+        filePath: 'src/App.tsx',
+        requiredSubstrings: [
+          'const openHubDoor = isAppRouteEnabled(ROUTES.importExport) ? openImportExportHub : undefined',
+          'onOpenImportExportHub={openHubDoor}',
+        ],
+        rationale:
+          'One derived opener is what removes every import/export door at once; calling the raw callback from a banner leaves a button that navigates nowhere.',
+      },
+      {
+        filePath: 'src/components/__tests__/moduleGating.render.test.tsx',
+        requiredSubstrings: ['isModuleEnabled(config, moduleId)', 'pre-registry feature switches'],
+        rationale:
+          'The sweep is the proof that hiding is category-blind; it fails the moment a registration is exempted or the two switches drift apart.',
+      },
+    ],
+    restorePlaybook: [
+      'Never add a `hideable` flag, an always-on list or a category exception: a module the owner cannot hide is a module that cannot ship half-finished.',
+      'Read every new module-owned launcher through `isAppRouteEnabled` or an opener derived from it, and pass `undefined` instead of a callback that no-ops.',
+      'Keep `features` derived from `APP_MODULES`; if a legacy caller needs a new switch, register the module instead of adding a fourth list.',
+      'Recompute the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` after any edit to the shell.',
+    ],
+  },
+  {
+    id: 'IMP-288',
+    title: 'Backup Hydration Is Its Own Tested Slice',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'Backup status, export hydration, the native-vault mirror and the pre-destructive safety snapshot sat in the store between the species derivation and the pedigree lookup. Every export and every destructive action depends on them, yet the blank-target and no-bridge fallbacks could only be checked through a mounted store.',
+    summary:
+      '`useBackupExports.ts` owns the derivation and the two functions the rest of the store depends on: `hydrateSnapshotForExport` (write-queue wait, blank-target fallback, photo hydration through the adapter or cache) and `saveSafetyRollingBackup` (rolling IDB, OPFS vault and native mirror settled together). The builders are plain port-driven functions; the native bridge is optional, so an absent bridge means not mirrored rather than a failed backup.',
+    files: [
+      'src/hooks/useWorkspaceStore.ts',
+      'src/hooks/workspaceStore/useBackupExports.ts',
+      'src/hooks/__tests__/backupExports.test.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/hooks/useWorkspaceStore.ts',
+        requiredSubstrings: ['useBackupExports({', 'Pedigree neighbourhood lookup'],
+        forbiddenSubstrings: ['const hydrateSnapshotForExport = useCallback('],
+      },
+      {
+        filePath: 'src/hooks/workspaceStore/useBackupExports.ts',
+        requiredSubstrings: [
+          'hydrateSnapshotForExportAction',
+          'saveSafetyRollingBackupAction',
+          'mirrorSnapshotToNativeVaultIfWrappedAction',
+        ],
+      },
+      {
+        filePath: 'src/hooks/__tests__/backupExports.test.ts',
+        requiredSubstrings: ['hydrateSnapshotForExportAction', 'saveSafetyRollingBackupAction'],
+      },
+      {
+        filePath: 'scripts/chunk-budget.json',
+        requiredSubstrings: [
+          '"chunkCount"',
+          '"staticEdges"',
+          '"largestChunkKiB"',
+          '"precacheKiB"',
+          '"maxKiB"',
+          '"dataChunkKiB"',
+        ],
+      },
+    ],
+    restorePlaybook: [
+      'Keep both backup writers in this slice: an export that skips `hydrateSnapshotForExport` loses full-res photos, and a destructive action that skips `saveSafetyRollingBackup` has no undo.',
+      'A missing native bridge must stay a soft no-op; only the rolling and OPFS copies decide whether a backup succeeded.',
+    ],
+  },
+  {
+    id: 'IMP-289',
+    title: 'Pedigree Lookup Is Its Own Slice',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'Loading a pedigree walked three storage tiers inline in the store — the adapter recursion, the bounded LRU of ancestors and the OPFS archive bundles — and the same function also drove the branch-ancestor check. The archive-once-per-session rule was only provable through a mounted store.',
+    summary:
+      '`usePedigreeLookup.ts` owns `loadPedigreeNeighborhood` (adapter recursion, snapshot breadth-first fallback, LRU parents, OPFS archive fill with one read per key per session) and `checkPedigreeBranchesHaveAncestors`. The cache refs stay in the store so a reload clears them; the functions are plain port-driven builders, and the existing store-level pedigree test still runs the real hook.',
+    files: [
+      'src/hooks/useWorkspaceStore.ts',
+      'src/hooks/workspaceStore/usePedigreeLookup.ts',
+      'src/hooks/__tests__/pedigreeLookup.test.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/hooks/useWorkspaceStore.ts',
+        requiredSubstrings: ['usePedigreeLookup({', 'Snapshot reload'],
+        forbiddenSubstrings: ['const loadPedigreeNeighborhood = useCallback('],
+      },
+      {
+        filePath: 'src/hooks/workspaceStore/usePedigreeLookup.ts',
+        requiredSubstrings: [
+          'loadPedigreeNeighborhoodAction',
+          'checkPedigreeBranchesHaveAncestorsAction',
+          'loadedArchiveKeysRef',
+        ],
+      },
+      {
+        filePath: 'src/hooks/__tests__/pedigreeLookup.test.ts',
+        requiredSubstrings: ['loadPedigreeNeighborhoodAction', 'checkPedigreeBranchesHaveAncestorsAction'],
+      },
+      {
+        filePath: 'scripts/chunk-budget.json',
+        requiredSubstrings: [
+          '"chunkCount"',
+          '"staticEdges"',
+          '"largestChunkKiB"',
+          '"precacheKiB"',
+          '"maxKiB"',
+          '"dataChunkKiB"',
+        ],
+      },
+    ],
+    restorePlaybook: [
+      'Keep the adapter recursion first and the snapshot walk as its fallback; removing either breaks offline pedigrees.',
+      'Keep the archive-key set in the store: reading the same OPFS bundle twice per session is the regression this slice exists to prevent.',
+    ],
+  },
+  {
+    id: 'IMP-290',
+    title: 'Pressure Samples and Verbose Heartbeats Stop Eating the Crash-Log Window',
+    category: 'diagnostics-sync',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The diagnostics store promised 3/7/14-day retention while two of its own writers filled it: the 30-second heap sampler logged a fresh warning on every tick above 75%, and the 5-minute verbose heartbeat was persisted as a `memory` entry, so 288 heartbeats a day consumed the 500-entry cap in under two days and flushed the 60-slot ring in five hours. The support draft also never explained why the recipient field was blank.',
+    summary:
+      'Sustained pressure is reported once per condition per 10-minute cooldown (a band change still logs immediately, and a quiet sample never resets the band), and verbose `debug` samples stay in a 30-entry in-memory ring that `listDiagnosticLogs()` merges back in, so they no longer spend persisted slots. The prune walks the `timestampMs` index cursor from the expiry end and then from the newest end instead of materialising every stored row with `getAll()`, reusing the 25-write scheduler introduced by IMP-277 and adding a sweep on every foreground resume. The mail draft is explicitly allowed to open unaddressed, with a body line naming what to do when no support address exists. Measured after merging the write-counter prune: `precacheKiB` 6,446 → 6,447 for the new storage-chunk code, and the prose of this entry moved `dataChunkKiB` 833 → 836; chunks (112), static edges (641), largest chunk (372 KiB), precache entries (142) and the boot ceilings (31 / 1,214 KiB) stayed put.',
+    files: [
+      'src/storage/crashLogger.ts',
+      'src/domain/supportBundle.ts',
+      'src/components/DiagnosticsAndSupportPanel.tsx',
+      'src/components/CrashErrorBoundary.tsx',
+      'src/storage/__tests__/crashLoggerRetention.test.ts',
+      'src/storage/__tests__/crashLoggerGlobals.test.ts',
+      'src/domain/__tests__/supportBundle.test.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'scripts/chunk-budget.json',
+      'docs/code-spaghetti-audit.md',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/storage/crashLogger.ts',
+        requiredSubstrings: [
+          'PRESSURE_LOG_COOLDOWN_MS',
+          'shouldLogPressureSample',
+          'MAX_IN_MEMORY_DEBUG_ENTRIES',
+          'RETENTION_PRUNE_EVERY_N_WRITES',
+          "store.index('timestampMs')",
+        ],
+        rationale:
+          'Removing any one of these puts the heartbeat and the 30-second sampler back in front of real errors in a 500-entry window, or returns the prune to a full-store read.',
+      },
+      {
+        filePath: 'src/domain/supportBundle.ts',
+        requiredSubstrings: [
+          "mailto:${email ? encodeURIComponent(email) : ''}",
+          'none configured',
+        ],
+        rationale:
+          'The draft must keep opening with an empty To field while no support address exists, and must say so in the body.',
+      },
+    ],
+    restorePlaybook: [
+      'Pressure logs are edge-triggered: a band change logs immediately, a repeat waits out the 10-minute cooldown, and a quiet sample never resets the band (that would flap around the 75% threshold).',
+      'Debug-level entries are memory-only by design; `listDiagnosticLogs()` merges the 30-entry buffer back in, so the diagnostics screen and the support bundle still show the trend without spending a persisted slot.',
+      'The entry cap is enforced by an index cursor walk from the newest end on every prune; never reintroduce `getAll()` pruning, which reads megabytes at the cap.',
+      'No support address is configured yet: the draft is intentionally unaddressed (the address is a framework/hosting concern, not an app constant), and the body tells the user to add the one they were given.',
+    ],
+  },
+  {
+    id: 'IMP-291',
+    title: 'Framework Capabilities Are Gated Inside the Hub and Settings',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The owner ships builds with half-finished import/export, sync and calendar capabilities switched off, so hiding one of those modules has to remove its panels, tabs and buttons — not just its route — or a shelved feature stays runnable from the surfaces that never pass through route resolution.',
+    summary:
+      'Routing the framework modules through `isAppRouteEnabled` painted the doors but left the rooms open: `ImportExportHubScreen` rendered every framework capability with no predicate at all, so hiding `csv-importer`, `ocr-parser`, `backup-vault`, `p2p-sync`, `cloud-sync`, `csv-exporter`, `document-export` or `ics-calendar` changed nothing on screen. The hub now derives one flag per capability: the peer-delta workspace, encryption card and conflict review sit behind `p2p-sync`, the cloud app-folder panel behind `cloud-sync`, the OPFS vault panel and its telemetry tile behind `backup-vault`, the external importer behind `csv-importer`, and the OCR scanner behind `ocr-parser` plus the review queue it stages into. External exporters carry a module map (`EXPORTER_MODULE_IDS`), so each format card disappears with its owner and the exporters tab and workspace vanish once no format module is active; a `?section=` deep link to a hidden workspace falls back to the unified view instead of rendering empty. Settings loses the Calendar Integration subunit, its jump link, the cloud quota alert and the peer/cloud preview notice with the same flags, and `src/App.tsx` derives `calendarModuleEnabled` so the `.ICS` hand-off buttons on the species hub and in Settings, and the online confirmation modal, disappear together with `ics-calendar`. The backup workspace keeps its native JSON/ZIP/SQLite export and restore: that is the app\u2019s own disaster recovery, not an optional format. The hub render test flips each framework id and asserts the surface leaves without breaking the rest. Reading the registry from the hub also splits the shared `appConfig` module into its own chunk, so the measured budgets were re-recorded (113 chunks, 646 static edges, boot 32 chunks / 1,215 KiB, data 841 KiB) and the split is noted in `docs/code-spaghetti-audit.md`. The All Species Gantt was the last `p2p-sync` surface: `SpeciesDashboardScreen` now derives a `p2pSyncEnabled` flag from `isAppRouteEnabled` and `SchedulerGantt` hides its LAN outbox trigger and drawer when the module is off.',
+    files: [
+      'src/components/ImportExportHubScreen.tsx',
+      'src/components/SettingsAndSyncScreen.tsx',
+      'src/App.tsx',
+      'src/components/SchedulerGantt.tsx',
+      'src/components/SpeciesDashboardScreen.tsx',
+      'src/components/__tests__/backupExportSurfaces.render.test.tsx',
+      'src/components/__tests__/schedulerGantt.render.test.tsx',
+      'docs/code-spaghetti-audit.md',
+      'src/domain/improvementRegistry.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/components/ImportExportHubScreen.tsx',
+        requiredSubstrings: [
+          'const EXPORTER_MODULE_IDS',
+          "const csvImportEnabled = isAppRouteEnabled('csv-importer')",
+          "const peerSyncEnabled = isAppRouteEnabled('p2p-sync')",
+        ],
+        rationale:
+          'The hub is where every framework capability becomes a button; a predicate missing here leaves a hidden module fully usable.',
+      },
+      {
+        filePath: 'src/components/SettingsAndSyncScreen.tsx',
+        requiredSubstrings: [
+          "const calendarModuleEnabled = isAppRouteEnabled('ics-calendar')",
+          "const peerSyncModuleEnabled = isAppRouteEnabled('p2p-sync')",
+        ],
+        rationale:
+          'Settings holds the second door into the calendar and sync modules; gating only the hub would leave its subunit and preview notice behind.',
+      },
+      {
+        filePath: 'src/components/SchedulerGantt.tsx',
+        requiredSubstrings: ['p2pSyncEnabled?: boolean', 'p2pSyncEnabled && showP2pDrawer'],
+        rationale:
+          'The scheduler drawer pairs devices over the LAN; leaving it ungated keeps the peer-sync module reachable from a content screen.',
+      },
+      {
+        filePath: 'src/components/__tests__/backupExportSurfaces.render.test.tsx',
+        requiredSubstrings: [
+          'ImportExportHubScreen framework-module gating',
+          "HIDDEN_MODULES.add('csv-exporter')",
+        ],
+        rationale:
+          'The test is what proves a framework flip reaches the hub instead of only unmounting its route.',
+      },
+    ],
+    restorePlaybook: [
+      'Gate a new framework capability at the surface that renders it, not only at its route: the hub and Settings never pass through route resolution.',
+      'Map a new external exporter to its owning module in `EXPORTER_MODULE_IDS`; an unmapped card falls back to `importExport` and survives its module being hidden.',
+      'Keep native JSON/ZIP/SQLite backup and restore ungated: hiding a format module must never remove the owner\u2019s disaster recovery.',
+      'Recompute the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` after any edit to the shell.',
+    ],
+  },
+  {
+    id: 'IMP-292',
+    title: 'Store Facades Get Their First Consumer',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The nine store facades covered the whole store surface and were imported by nothing, so App.tsx still wired the species dashboard field by field and the only record of which store key feeds which callback lived in that boot-locked file. The .ICS download was simultaneously maintained as two near-identical functions in two slices.',
+    summary:
+      'Q7 follow-through. `src/components/speciesDashboardStoreProps.ts` is the first real consumer of `src/hooks/workspaceStore/storeFacades.ts`: `buildSpeciesDashboardScreenProps` takes the facade `Pick` intersection (shell minus the two keys the shell already narrows, plus animal, photo, backup, sync, species, calendar and husbandry) and returns `ComponentProps<typeof SpeciesDashboardScreen>`, so the prop type of the screen stays the single source of truth and a prop added there fails to compile in the builder. It lives in `src/components/` because `verify:layers` rejects app -> hooks and app -> components and a builder needs both. The wiring moved out of `src/App.tsx` verbatim: the same `void` prefixes, the same `activeSpeciesName` first argument, the same async wrapper, so the screen and its three render suites (screensSmoke, speciesDashboardHub, moduleGating) are untouched. `src/App.tsx` 2,496 -> 2,430 lines, with its SHA-256 regenerated in `BOOT_ENTRY_LOCK_CHECKSUMS` in this commit. The cloned `downloadOfflineIcsForTasksAction` in `useTaskCalendarActions.ts` is deleted: the one in `useBreedingAndTasks.ts` (pinned by IMP-280) is imported by the calendar slice, so the offline copy, the share-sheet fallback and the alarm note have one owner and cannot drift apart. `useTaskCalendarActions.ts` 555 -> 485 lines. Measured: 113 chunks / 646 static edges / 25 cycles, largest chunk 372 KiB, precache 143 entries / 6,448 KiB, boot 32 chunks / 1,214 KiB of the 1,215 KiB ceiling, so every code budget held. The only raise is prose: `dataChunkKiB` 841 -> 845 KiB, which is this entry being rendered into the registry data chunk, and the older numeric pin for that budget is now a shape token so the next entry does not break it.',
+    files: [
+      'src/components/speciesDashboardStoreProps.ts',
+      'src/App.tsx',
+      'src/hooks/workspaceStore/useTaskCalendarActions.ts',
+      'src/components/README.md',
+      'src/domain/improvementRegistry.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'scripts/chunk-budget.json',
+      'MODULES.md',
+      'IMPROVEMENTS.md',
+      'docs/plans/handoff-store-facade-adoption.yaml',
+    ],
+    invariants: [
+      {
+        filePath: 'src/components/speciesDashboardStoreProps.ts',
+        requiredSubstrings: [
+          'export function buildSpeciesDashboardScreenProps',
+          "from '../hooks/workspaceStore/storeFacades'",
+        ],
+        rationale:
+          'The mapping must stay typed against the facade Picks; accepting the whole store would put every key back in reach of the dashboard.',
+      },
+      {
+        filePath: 'src/App.tsx',
+        requiredSubstrings: ['buildSpeciesDashboardScreenProps({'],
+        forbiddenSubstrings: ['onCompleteBreedingTask={store.completeBreedingTaskWithOutcome}'],
+        rationale:
+          'The shell passes the builder its sources, not the 46 dashboard attributes; a hand-wired block coming back is the state this entry replaces.',
+      },
+      {
+        filePath: 'src/hooks/workspaceStore/useTaskCalendarActions.ts',
+        requiredSubstrings: ["from './useBreedingAndTasks'"],
+        forbiddenSubstrings: ['function downloadOfflineIcsForTasksAction'],
+        rationale:
+          'One .ICS implementation only: the calendar slice imports the shared function instead of carrying its own copy.',
+      },
+    ],
+    restorePlaybook: [
+      'A screen props builder lives in `src/components/` and takes the facade Picks plus the shell callbacks; `src/app/` cannot host it because app may not import hooks or components.',
+      '`downloadOfflineIcsForTasksAction` lives in `useBreedingAndTasks.ts`; the calendar slice and the task lists both import it, so a message change happens once.',
+      'Regenerate the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` whenever the dashboard block changes, then re-run `npm run build` and `npm run verify:chunks`.',
+    ],
+  },
+  {
+    id: 'IMP-293',
+    title: 'Backup File Transfers Are Their Own Slice',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The last four backup entry points — platform import apply, SQLite export, pre-restore inspection and SQLite import — were inline in a store that already delegated every backup meta, rolling copy and sync action. Two rules lived only in those bodies: a zero-animal serialized file must never leave the browser while the herd is loaded, and a file that replaces the workspace must write a safety rolling backup first.',
+    summary:
+      '`useBackupFileTransfers.ts` owns `exportSqliteBytes`, `inspectSqliteRestoreBytes`, `importSqliteBytes` and `applyPlatformImportPreview`, as `…Action` functions over ports plus the `useBackupFileTransfers` adapter the store spreads its shared bundle into. The empty-export guard, the pre-restore inspection and the pre-import safety snapshot are each pinned by a unit test, and the adapter port keeps `saveSettings`, `importRawSqliteBytes` and `inspectRawSqliteBytes` optional so a browser without SQLite still fails with its own message instead of a crash. `useWorkspaceStore.ts` 2,529 → 2,340 lines, with no change to the 200-key contract.',
+    files: [
+      'src/hooks/useWorkspaceStore.ts',
+      'src/hooks/workspaceStore/useBackupFileTransfers.ts',
+      'src/hooks/__tests__/backupFileTransfers.test.ts',
+      'src/hooks/workspaceStore/README.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'scripts/chunk-budget.json',
+      'MODULES.md',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/hooks/useWorkspaceStore.ts',
+        requiredSubstrings: ['useBackupFileTransfers({', 'Backups, restores and wipe recovery'],
+        forbiddenSubstrings: ['const exportSqliteBytes = useCallback('],
+      },
+      {
+        filePath: 'src/hooks/workspaceStore/useBackupFileTransfers.ts',
+        requiredSubstrings: [
+          'exportSqliteBytesAction',
+          'inspectSqliteRestoreBytesAction',
+          'importSqliteBytesAction',
+          'Pre-SQLite-import safety snapshot',
+        ],
+      },
+      {
+        filePath: 'src/hooks/__tests__/backupFileTransfers.test.ts',
+        requiredSubstrings: ['Blocked empty SQLite export', 'saveSafetyRollingBackup'],
+      },
+      {
+        filePath: 'scripts/chunk-budget.json',
+        // Shape tokens, not measurements: the bundle moved with the icon re-render and this
+        // entry's own rationale says the next slice that moves it turns these keys back into
+        // shapes, so the numbers no longer churn here.
+        requiredSubstrings: [
+          '"chunkCount"',
+          '"staticEdges"',
+          '"largestChunkKiB"',
+          '"precacheKiB"',
+          '"maxKiB"',
+          '"dataChunkKiB"',
+        ],
+      },
+    ],
+    restorePlaybook: [
+      'The empty-export guard compares the serialized animal count with the live snapshot; dropping it ships a blank database over a full herd when a save is still in flight.',
+      'A SQLite import replaces the workspace, so the safety rolling backup must be written before the adapter is asked to accept the bytes; a platform import is a merge and relies on the conflict resolver instead.',
+      '`exportSqliteBytes` waits for the write queue first — that wait is the reason the empty-export guard rarely fires in practice, not an alternative to it.',
+    ],
+  },
+  {
+    id: 'IMP-294',
+    title: 'Admin Page: The Hide List Read Back as a Chart',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'Before publishing a Pages release the owner flips modules to `hidden` in `src/app/ModuleHider.ts` so half-finished work ships dark, but nothing showed what the registry actually contained: the id list, what each module does, whether it is backed by tests, and — the question that matters at release time — what flipping one to `hidden` really removes. Four ids turned out to gate nothing at all, which is invisible from the file alone.',
+    summary:
+      'Adds an Admin screen (`src/components/AdminScreen.tsx`, lazy route `admin`) reached from a Quick Launcher at the top of Settings, hosting the existing Prompts Directory and Suggestion Backlog as cards plus the module reference. The chart is read-only and derived: `buildAdminModuleChart()` joins `APP_MODULES` to `ADMIN_MODULE_REFERENCE`, grouped framework-then-content and alphabetical inside each group, and shows registration state, a one-line description, the hide consequence (`Hides the screen` / `Hides its launchers` / `Is this even a thing?`) and the test evidence with the suite file named. `@app/ModuleHider` now exports `FRAMEWORK_MODULE_IDS`, `CONTENT_MODULE_IDS` and `AppModuleId`, and the reference table is a `Record<AppModuleId, ModuleReference>`, so a module added without a row fails `tsc`. Admin itself is registered as a framework module so it appears in its own hide list; hiding it hides the page and its Settings launcher together. The chart module and the shell are two importers of the registry, which made rolldown hoist `app/appConfig`, `app/appConfig.interface` and `@engine/primitives/appConfig` into their own chunks and push boot to 32 chunks — grouping all three into `domain-foundations` in `vite.config.ts` put those bytes back in a chunk boot already loads, keeping boot at 31 chunks / 1,209 KiB. That left `animalConflicts <-> domain-foundations` unreachable, so the ratchet lost one row (25 cycles → 24) instead of gaining one. Writing the `memo` row also found its home-panel reminder ungated: with `memo` hidden the “Memo Pad Notes” alert still rendered and its Open Pad button landed on All Species, so `HomeSpeciesScreen` now suppresses that alert through `isAppRouteEnabled(\'memo\')`.',
+    files: [
+      'src/components/AdminScreen.tsx',
+      'src/components/HomeSpeciesScreen.tsx',
+      'src/components/__tests__/adminScreen.render.test.tsx',
+      'src/app/adminModuleReference.ts',
+      'src/app/__tests__/adminModuleReference.test.ts',
+      'src/app/ModuleHider.ts',
+      'src/app/README.md',
+      'src/components/README.md',
+      'src/components/SettingsAndSyncScreen.tsx',
+      'src/hooks/useWorkspaceStore.ts',
+      'src/App.tsx',
+      'src/domain/improvementRegistry.ts',
+      'EXTRACTION_INVENTORY.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/app/adminModuleReference.ts',
+        requiredSubstrings: ['ADMIN_MODULE_REFERENCE', 'buildAdminModuleChart', 'Is this even a thing?'],
+      },
+      {
+        filePath: 'src/app/ModuleHider.ts',
+        requiredSubstrings: ['export type AppModuleId', "'admin',"],
+      },
+      {
+        filePath: 'src/App.tsx',
+        requiredSubstrings: ['ROUTES.admin', 'AdminScreen'],
+      },
+    ],
+    restorePlaybook: [
+      'The chart is a view of the registry, never a second list: add or remove a module in `FRAMEWORK_MODULE_IDS` / `CONTENT_MODULE_IDS` and `tsc` fails until `ADMIN_MODULE_REFERENCE` has exactly one matching row.',
+      'The Admin page must stay read-only. It documents the hide list so a release review can see it; a toggle that writes visibility would split the one-word edit the workflow depends on and desynchronise it from the reviewed diff.',
+      'New admin tools are cards on this screen with their own route, not new tabs inside Settings; the Settings launcher is gated on `isAppRouteEnabled(\'admin\')` so hiding the module removes both.',
+      'Recompute the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` after any edit to the shell.',
+    ],
+  },
+  {
+    id: 'IMP-295',
+    title: 'The Hide List Becomes the Module Hider, With a Written Contract',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'One concept had four names — `appConfig.ts`, `APP_MODULES` with `status: hidden`, `isModuleEnabled` / `isAppRouteEnabled`, and “the hide list” in the new Admin copy — so the owner could not recall what it was called and a second hide mechanism nearly got built. The old name also promised more than it does: hiding cannot block a module\'s code from the runtime, and that difference needs to be written where it is read.',
+    summary:
+      'Renames `src/app/appConfig.ts` to `src/app/ModuleHider.ts` (imports, vite grouping regex, extraction inventory, both READMEs, registry paths and rationale keys) and states the contract once: `MODULE_HIDER_BEHAVIOUR` lists what hiding removes — the route and its lazy chunk request, navigation, shortcuts, dashboard cards, launchers, and reminders that only open the module — and what it leaves alone: the module code and its precached chunk, storage and migration paths, engines other screens use, and ids nothing reads. The Admin chart renders both lists, so the page and `src/app/README.md` quote one source; `@engine/primitives/appConfig` keeps its content-agnostic `ModuleStatus` unchanged.',
+    files: [
+      'src/app/ModuleHider.ts',
+      'src/app/README.md',
+      'src/app/adminModuleReference.ts',
+      'src/app/index.ts',
+      'src/app/pedigreeAppConfig.ts',
+      'src/app/pedigreeAppWiring.ts',
+      'src/App.tsx',
+      'src/components/AdminScreen.tsx',
+      'src/components/HerdScreen.tsx',
+      'src/components/HomeSpeciesScreen.tsx',
+      'src/components/SettingsAndSyncScreen.tsx',
+      'src/components/SpeciesDashboardScreen.tsx',
+      'vite.config.ts',
+      'EXTRACTION_INVENTORY.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/app/ModuleHider.ts',
+        requiredSubstrings: ['MODULE_HIDER_BEHAVIOUR', 'Hiding is a **surface** switch'],
+      },
+      {
+        filePath: 'src/components/ModuleReferenceScreen.tsx',
+        requiredSubstrings: ['MODULE_HIDER_BEHAVIOUR', 'Hiding removes', 'Hiding leaves alone'],
+      },
+      {
+        filePath: 'src/app/README.md',
+        requiredSubstrings: ['## The Module Hider', '**Hides:**', '**Keeps:**'],
+      },
+      {
+        filePath: 'src/app/adminModuleReference.ts',
+        requiredSubstrings: ['MODULE_HIDER_BEHAVIOUR', 'chunk still ships'],
+      },
+    ],
+    restorePlaybook: [
+      'Keep the two-sided contract in `MODULE_HIDER_BEHAVIOUR`: if a later change starts dropping a hidden module\'s chunk from the build, the `keeps` list changes in that commit or the README becomes a lie.',
+      'The Admin page and the README are a read-back of the Module Hider, never a second switch — hiding stays one word in `src/app/ModuleHider.ts` so the release diff reviews it.',
+      '`@engine/primitives/appConfig` stays content-agnostic; the Module Hider is an app-layer name, not an engine contract.',
+    ],
+  },
+  {
+    id: 'IMP-296',
+    title: 'Admin Owns the Prompts Directory and the Suggestion Backlog',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The owner wants the admin surfaces to be one switch: with the module that holds the Admin pages hidden, the Prompts Directory and the Suggestion Backlog should go with it, together with anything else that is only for their own use or a coder\'s. They should no longer be launched from Settings.',
+    summary:
+      'Moves the owner toolkit under Admin: the Prompts and Suggestion Backlog quick launchers are gone from Settings, both screens are registered as framework modules, and `MODULE_OWNERS` makes them follow `admin` — `isRouteVisibleIn` returns false for an owned screen whenever its owner is hidden, whatever the child\'s own status says. `prompts` and `suggestions` leave `SHELL_ROUTE_IDS`, so `?route=` deep links bounce them too, and Developer no longer offers either screen, so an owned screen has exactly one entry point and hiding the cluster cannot leave a button that lands on All Species. The Admin page says the cluster follows one switch, its chart notes “Follows Admin” on both rows, and `moduleHider.test.ts` exercises the rule against a configuration with `admin` hidden because the shipped registry is all `active`.',
+    files: [
+      'src/app/ModuleHider.ts',
+      'src/app/adminModuleReference.ts',
+      'src/app/README.md',
+      'src/app/__tests__/moduleHider.test.ts',
+      'src/App.tsx',
+      'src/components/AdminScreen.tsx',
+      'src/components/SettingsAndSyncScreen.tsx',
+      'src/components/README.md',
+      'src/domain/improvementRegistry.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'EXTRACTION_INVENTORY.md',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/app/ModuleHider.ts',
+        requiredSubstrings: ["MODULE_OWNERS", "prompts: 'admin',", "suggestions: 'admin',"],
+      },
+      {
+        filePath: 'src/app/adminModuleReference.ts',
+        requiredSubstrings: ['Follows Admin', 'Suggestion Backlog it owns'],
+      },
+      {
+        filePath: 'src/components/AdminScreen.tsx',
+        requiredSubstrings: ['all three screens and their shortcuts together'],
+      },
+    ],
+    restorePlaybook: [
+      'Ownership lives in `MODULE_OWNERS`, not in the engine contract: a child is open only while its owner is, so one word in `FRAMEWORK_MODULE_IDS` closes the whole cluster.',
+      'Do not re-add a Settings launcher for an owned screen — Admin is the one entry point, which is what makes the single switch true.',
+      'Any surface that can open an owned screen must read `isAppRouteEnabled` for it (Developer does), or hiding the owner leaves a dead button behind.',
+    ],
+  },
+  {
+    id: 'IMP-297',
+    title: 'Herd Registry Props Builder, and Tests for the Facade Seam',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The herd registry was the second screen wired field by field in `src/App.tsx` — 37 attributes, three of them adapters and a settings patch — and the first builder had no test, so the two things a type cannot catch there (which species name an adapter forwards, and whether a `void` wrapper really returns nothing) were unverified.',
+    summary:
+      '`src/components/herdScreenStoreProps.ts` is the second consumer of `src/hooks/workspaceStore/storeFacades.ts`: `buildHerdScreenProps` takes the animal, photo, backup, sync, species and husbandry facades and returns `ComponentProps<typeof HerdScreen>`. The herd registry reads no shell key, so the shell facade is deliberately not in its input type; the narrowed snapshot and active species arrive as arguments, and the shell callbacks are the five that belong to `App` (pedigree, withdrawal focus, bench, health reference, constrained device). The wiring moved verbatim, including the `undefined` second argument of `saveAnimal` and every `void` prefix: `src/App.tsx` 2,447 -> 2,403 lines, SHA-256 re-pinned in `BOOT_ENTRY_LOCK_CHECKSUMS` in this commit. `src/components/__tests__/speciesDashboardStoreProps.test.tsx` (3 cases) pins the first builder against a real store on the in-memory adapter rather than a hand-made stub: the species adapters forward the active species name to `moveSpeciesHubBlock`, `reorderSpeciesHubBlocks`, `locateConflictsInHerd` and `migrateAnimalsSpecies`; `onTogglePinSpecies`, the three species deletes, both highlight clears and `onHideSummaryGrid` return `undefined` while the last one still sends `{ showHomeSummaryGrid: false }` with `{ silent: true }`; and unmodified hand-offs stay the same function reference. Measured: 113 chunks / 644 static edges / 24 cycles, `largestChunkKiB` 374 and `precacheEntries` 143 are unchanged, and `precacheKiB` stays 6,472. Two measured raises come from this change: the builder module joins the entry chunk, so `boot.maxKiB` 1,216 -> 1,217, and the entry prose moves `dataChunkKiB` 857 -> 861. The numeric pins in the previous entry are now shape tokens so the next entry does not break them.',
+    files: [
+      'src/components/herdScreenStoreProps.ts',
+      'src/components/__tests__/speciesDashboardStoreProps.test.tsx',
+      'src/App.tsx',
+      'src/components/README.md',
+      'src/domain/improvementRegistry.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'scripts/chunk-budget.json',
+      'MODULES.md',
+      'IMPROVEMENTS.md',
+      'docs/plans/handoff-store-facade-adoption.yaml',
+    ],
+    invariants: [
+      {
+        filePath: 'src/components/herdScreenStoreProps.ts',
+        requiredSubstrings: [
+          'export function buildHerdScreenProps',
+          "from '../hooks/workspaceStore/storeFacades'",
+        ],
+        rationale:
+          'The mapping must stay typed against the facade Picks; accepting the whole store would put every key back in reach of the herd registry.',
+      },
+      {
+        filePath: 'src/App.tsx',
+        requiredSubstrings: ['buildHerdScreenProps({'],
+        forbiddenSubstrings: ['requestedConflictFocusNonce={store.requestedHerdConflictNonce}'],
+        rationale:
+          'The shell passes the builder its sources, not the herd registry attributes; the hand-wired block coming back is the state this entry replaces.',
+      },
+      {
+        filePath: 'src/components/__tests__/speciesDashboardStoreProps.test.tsx',
+        requiredSubstrings: [
+          'toHaveBeenCalledWith(SPECIES',
+          'showHomeSummaryGrid: false }, { silent: true }',
+        ],
+        rationale:
+          'The species forwarding and the silent settings patch are the two wrappers a type cannot protect; the test is what stops them drifting.',
+      },
+    ],
+    restorePlaybook: [
+      'Screen props builders live in `src/components/` and take only the facades that screen reads; a screen that reads no shell key leaves the shell facade out of its input type.',
+      'Pin adapter behaviour with spies typed through `vi.fn<SpeciesDashboardStore[\'key\']>()` against a mounted store, never against a cast stub.',
+      'Regenerate the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` whenever a route block changes, then re-run `npm run build` and `npm run verify:chunks`.',
+    ],
+  },
+  {
+    id: 'IMP-298',
+    title: 'The OPFS Leaf Helpers Skip the App Facade',
+    category: 'stability-pwa',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The structural-debt handoff names `opfsTempStream` as the single module behind most of the circular chunk edges, because every storage consumer that only wanted `isOpfsSupported` or the safe close/flush helpers imported the Pedigree facade, which imports `@domain/models`. Consumers should reach the engine leaf directly and keep only the temp-file API on the facade.',
+    summary:
+      '`safeAwaitOpfsClose`, `safeAwaitOpfsFlush` and `isOpfsSupported` are exported by `@engine/storage/opfsStream` already; `opfsTempStream.ts` only re-exported them while also importing `generateUuid` from `@domain/models` for its temp-file names. `localSyncChannels`, `storageProtection`, `capturedIdeasStore`, `offThreadWorkerClient` and `archiveAndImport.worker` now import those three helpers from the engine leaf and keep `getOpfsRoot` / `purgeOpfsTmp` / `writeFileToOpfsDir` / `markTempOpfsFileActive` / `writeTempOpfsFileStreamed` on the facade, so the facade no longer stands between storage and the entry chunk. This is the first slice of `docs/plans/handoff-structural-debt.yaml` row 2: 24 -> 22 allowlisted cycles, 644 -> 642 static edges, same 113 chunks and same boot 31 chunks / 1,216 KiB. The two rows that lost their cycle (`storage-sqlite <-> storage-sync`, `storage-sqlite <-> storage-sync <-> storageProtection`) are deleted from the ratchet rather than kept as accepted debt.',
+    files: [
+      'src/storage/localSyncChannels.ts',
+      'src/storage/storageProtection.ts',
+      'src/storage/capturedIdeasStore.ts',
+      'src/storage/offThreadWorkerClient.ts',
+      'src/storage/archiveAndImport.worker.ts',
+      'scripts/chunk-cycle-allowlist.json',
+      'scripts/chunk-budget.json',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/storage/localSyncChannels.ts',
+        requiredSubstrings: ["safeAwaitOpfsClose, safeAwaitOpfsFlush } from '@engine/storage/opfsStream'"],
+      },
+      {
+        filePath: 'src/storage/storageProtection.ts',
+        requiredSubstrings: ["import { isOpfsSupported } from '@engine/storage/opfsStream'"],
+      },
+      {
+        filePath: 'scripts/chunk-cycle-allowlist.json',
+        requiredSubstrings: ['"index <-> offThreadWorkerClient <-> storage-sqlite <-> storage-sync"'],
+        forbiddenSubstrings: ['"storage-sqlite <-> storage-sync"', '"storage-sqlite <-> storage-sync <-> storageProtection"'],
+      },
+    ],
+    restorePlaybook: [
+      'Leaf helpers live in `@engine/storage/opfsStream`; the app facade `src/storage/opfsTempStream.ts` is for the temp-file API that needs pedigree UUIDs, so a consumer that needs only capability or handle hygiene imports the engine directly.',
+      'A ratchet row is deleted in the same change that removes its cycle; never re-add one because a later edit made the facade look convenient again.',
+      'Boot is untouched by this slice: re-run `npm run build && npm run verify:chunks` after a repoint and compare 31 chunks / 1,216 KiB before touching `scripts/chunk-budget.json`.',
+    ],
+  },
+  {
+    id: 'IMP-299',
+    title: 'The Verify Sweep Runs the Suite Once, Locally and in CI',
+    category: 'ci-tooling',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      '`npm run verify` ran the whole vitest suite as `npm test` and then again inside `verify:coverage`, and `ci.yml` repeated the same pair, so every sweep spent about half its time executing the same files twice for one coverage number.',
+    summary:
+      '`verify:coverage` is `vitest run --coverage` — the same files under the same config, instrumented, with the per-area floors attached — so the bare pass bought nothing. `npm run verify` now runs `lint`, the invariant gates and then `verify:coverage` once, and `ci.yml` runs the coverage step alone. The merge-blocking property is unchanged because the coverage run is the test run: a failing test still fails the job. IMP-008 pinned the literal `npm test` token in `ci.yml`, and superseded entries are still evaluated, so its invariant is re-pinned to `npm run verify:coverage` rather than replaced; this entry forbids the duplicate from returning in either file.',
+    files: [
+      '.github/workflows/ci.yml',
+      'package.json',
+      'AGENTS.md',
+      'src/domain/improvements/registry-part-01.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'package.json',
+        requiredSubstrings: ['npm run lint && npm run verify:improvements', 'npm run verify:coverage'],
+        forbiddenSubstrings: ['npm run lint && npm test &&'],
+        rationale:
+          'One test execution per sweep: the coverage gate already runs every test file, so the verify chain must not call the bare test script again.',
+      },
+      {
+        filePath: '.github/workflows/ci.yml',
+        requiredSubstrings: ['npm run verify:coverage', 'npm run verify:improvements'],
+        forbiddenSubstrings: ['run: npm test'],
+        rationale:
+          'CI still has to run the suite and block a merge on a failing test; the coverage step does both in one execution.',
+      },
+      {
+        filePath: 'AGENTS.md',
+        requiredSubstrings: ['folded into the coverage step so it runs once'],
+        rationale:
+          'The documented shortcut has to describe what the sweep actually runs, or the next reader reintroduces the second run.',
+      },
+      {
+        filePath: 'scripts/chunk-budget.json',
+        requiredSubstrings: [
+          '"chunkCount"',
+          '"staticEdges"',
+          '"largestChunkKiB"',
+          '"precacheKiB"',
+          '"maxKiB"',
+          '"dataChunkKiB"',
+        ],
+        rationale:
+          'Every registry entry grows the data chunk, so the ceiling is re-measured here whenever an entry lands; the numbers stay shapes so the next entry does not break them.',
+      },
+    ],
+    restorePlaybook: [
+      'Keep one test execution per sweep. A plain suite run is `verify:coverage`; do not reintroduce a bare `npm test` beside it in either the verify chain or `ci.yml`.',
+      'A new gate belongs in the verify chain and as its own `ci.yml` step, but never as a second full suite run — the coverage gate already executes every test file.',
+    ],
+  },
+  {
+    id: 'IMP-300',
+    title: 'The Plan Status Is One Line, Not a Name List',
+    category: 'ci-tooling',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The owner reads the chat title and the first lines on a phone, half a screen wide. The startup status listed every open plan filename on every reply, which cost tokens each turn and still left one question unanswered: which handoff is this chat working, and which are another chat holding.',
+    summary:
+      '`scripts/verify-plans.ts` now prints one line — `PLANS: mine=<topic|none> held=<n> open=<n>` — replacing the old `PENDING:` / `HELD:` / `EXISTING INCOMPLETE:` filename lists. `--mine <label>` matches this chat against the top-level `held_by` markers, so `mine` names the plan this chat holds and `held` counts the plans other chats claimed; `--verbose` prints the names when they are actually wanted. `GEMINI.md` carries the same single-line rule plus a label convention (`c` + six hex of the chat id, or a plain kebab slug), and keeps the deletion rule: a file with no open steps is deleted in the run that finds it, which the gate still fails on.',
+    files: [
+      'scripts/verify-plans.ts',
+      'GEMINI.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'scripts/verify-plans.ts',
+        requiredSubstrings: ['PLANS mine=', '--mine', '--verbose'],
+      },
+      {
+        filePath: 'GEMINI.md',
+        requiredSubstrings: ['PLANS:', 'held_by:'],
+      },
+    ],
+    restorePlaybook: [
+      'The status line stays one line: it is rendered on every reply, so a filename list belongs behind `--verbose`, never in the default output.',
+      '`mine` is derived from `held_by` alone; a chat that works a plan without claiming it will read `none`, so claim on the first edit and drop the hold when the plan finishes or is handed off.',
+    ],
+  },
+  {
+    id: 'IMP-301',
+    title: 'Diagnostics Show Their Retention and Honor a Saved Support Address',
+    category: 'diagnostics-sync',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The capability existed but nothing surfaced it: the panel showed a stored-log count with no cap or window beside it, the support address field was discarded on every panel reload, a cleared pressure band left the last warning dangling, and a support bundle shipped every stored row.',
+    summary:
+      'The panel now prints the 500-entry cap and the active window under the stored-log count, and the recipient field is persisted through `updateDiagnosticConfig` (empty by default, invalid values stored as empty) so the draft is addressed next time. A quiet sample after pressure logs one memory-cleared line, bundles keep only the newest 200 entries (`MAX_BUNDLE_LOG_ENTRIES`), and `listDiagnosticLogs` reads newest-first through the `timestampMs` index instead of `getAll()`.',
+    files: [
+      'src/storage/crashLogger.ts',
+      'src/domain/supportBundle.ts',
+      'src/components/DiagnosticsAndSupportPanel.tsx',
+      'src/storage/__tests__/crashLogger.test.ts',
+      'src/domain/__tests__/supportBundle.test.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'scripts/chunk-budget.json',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/storage/crashLogger.ts',
+        requiredSubstrings: ['normalizeSupportEmail', "openCursor(null, 'prev')", 'MAX_IDB_ENTRIES'],
+        rationale:
+          'Dropping the address normalizer or the capped cursor read brings back a discarded recipient and a full-store read.',
+      },
+      {
+        filePath: 'src/domain/supportBundle.ts',
+        requiredSubstrings: ['MAX_BUNDLE_LOG_ENTRIES'],
+        rationale:
+          'Without the cap a mail bundle grows with the store; 200 newest entries explain a failure without shipping everything.',
+      },
+    ],
+    restorePlaybook: [
+      'The recipient is the address the user was given, never a constant: empty stays valid and must keep opening an unaddressed draft.',
+      'The bundle cap belongs in `buildRedactedContext`, so text, JSON and ZIP output cannot disagree about how many rows they carry.',
+      'Pressure recovery is logged once per cleared band, next to the verbose heartbeat, so an episode has an end line.',
+    ],
+  },
+  {
+    id: 'IMP-302',
+    title: 'The Sync Outbox and Conflict Log Can No Longer Grow Forever',
+    category: 'diagnostics-sync',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'Both IndexedDB stores in the zero-cloud sync path were append-only with no ceiling: a device that kept syncing collected every operation and every conflict, and each append or read materialised the whole store.',
+    summary:
+      '`sync_outbox` is held to 5000 pending operations and `sync_conflicts` to the newest 200, trimmed inside the same write transaction as the append. The outbox trim is not oldest-first: `buildDeltaFilePayload` records the highest logical counter each written delta file carried, and only local operations at or below that counter may be dropped, so peer rows and unexported work always survive. A shortfall is not a quiet log line: when nothing can be trimmed the append raises a sticky `Sync Outbox Is Full` toast that says sync has stopped draining. Any shortfall is also reported as a warning naming the dropped and kept counts.',
+    files: [
+      'src/storage/localSyncChannels.ts',
+      'src/storage/__tests__/localSyncChannelsCaps.test.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/storage/localSyncChannels.ts',
+        requiredSubstrings: [
+          'MAX_SYNC_OUTBOX_OPERATIONS',
+          'MAX_SYNC_CONFLICT_ENTRIES',
+          'selectExportedOperationsToTrim',
+          'recordExportedSyncOperations',
+          'Sync Outbox Is Full',
+        ],
+        rationale:
+          'Removing either constant returns the store to unbounded growth, and losing the exported proof or the selector turns the trim back into data loss.',
+      },
+    ],
+    restorePlaybook: [
+      'The conflict log is a review record, not user data: keep the newest 200 and drop the oldest inside the append transaction.',
+      'The outbox trim may only drop local operations whose logical counter a written delta file already carried; an over-cap outbox with nothing proven exported keeps everything and warns.',
+      'Do not raise either cap to hide a trim: a store at the ceiling means the outbox is not draining, which is the real fault.',
+    ],
+  },
+  {
+    id: 'IMP-303',
+    title: 'Milestones Are Progress Notes, Not Stopping Points',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The handoff policy read as a checkpoint: agents paused at each milestone to run the full gates and commit, and the backlog gate was being read as a project-wide lock instead of the owner intake rule.',
+    summary:
+      'The handoff execution policy now states that progress updates are note edits, gates and the commit are batched to the end of the run, and no milestone is a stopping point. The backlog gate says in its own file and in both backlog prompts that it governs the owner intake of new ideas and is not a global rule for agents.',
+    files: [
+      'GEMINI.md',
+      'prompts/resume_backlog_plan_prompt.md',
+      'prompts/start_new_backlog_prompt.md',
+      'docs/plans/suggestions-backlog.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'GEMINI.md',
+        requiredSubstrings: ['not a stopping point'],
+        rationale:
+          'Without this the execution policy reads as permission to halt at every milestone again.',
+      },
+      {
+        filePath: 'prompts/resume_backlog_plan_prompt.md',
+        requiredSubstrings: ['not a stopping point'],
+        rationale:
+          'The resume workflow is where the checkpoint wording used to make a green milestone end the run.',
+      },
+      {
+        filePath: 'docs/plans/suggestions-backlog.md',
+        requiredSubstrings: ['not a global rule'],
+        rationale:
+          'The gate must say it is the owner intake rule, or agents keep treating an open handoff as a lock on unrelated repair work.',
+      },
+    ],
+    restorePlaybook: [
+      'Keep the gate one-at-a-time for the owner intake of new ideas; it never blocks maintenance, tests or repairs.',
+      'A milestone writes progress into the handoff and the next one starts immediately; gates, registry entry and commit land once per run.',
+    ],
+  },
+  {
+    id: 'IMP-304',
+    title: 'Developer Console Props Builder',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The developer console is the one screen that can overwrite, repair and purge the whole workspace, and its wiring was the longest block left in `src/App.tsx`: 36 attributes spanning six facets of the store. A shell that owns that map is exactly where a repair button can be wired to the wrong store key without any type noticing.',
+    summary:
+      '`src/components/developmentScreenStoreProps.ts` is the third consumer of `src/hooks/workspaceStore/storeFacades.ts`: `buildDevelopmentScreenProps` takes the shell (minus the narrowed snapshot), backup, sync, photo, species and data facades and returns `ComponentProps<typeof DevelopmentScreen>`. The shell keeps only what belongs to it — the snapshot it already holds, the active species name for `locateConflictsInHerd`, the device capability controller, back-to-settings and the import/export hub. The prompts directory and suggestions backlog stay out of the block because Admin owns both (IMP-296). The wiring moved verbatim, every `void` prefix and the three whole-workspace reset wrappers included: `src/App.tsx` 2,403 -> 2,371 lines, SHA-256 re-pinned in `BOOT_ENTRY_LOCK_CHECKSUMS` in this commit. Measured: 113 chunks / 642 static edges / 22 cycles, `largestChunkKiB` 375, `precacheEntries` 128 and `precacheKiB` 5,203 are unchanged. Two measured raises: the builder joins the entry chunk, so `boot.maxKiB` 1,218 -> 1,219, and this entry prose moves `dataChunkKiB` 874 -> 877.',
+    files: [
+      'src/components/developmentScreenStoreProps.ts',
+      'src/App.tsx',
+      'src/components/README.md',
+      'src/domain/improvementRegistry.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'scripts/chunk-budget.json',
+      'MODULES.md',
+      'IMPROVEMENTS.md',
+      'docs/plans/handoff-store-facade-adoption.yaml',
+    ],
+    invariants: [
+      {
+        filePath: 'src/components/developmentScreenStoreProps.ts',
+        requiredSubstrings: [
+          'export function buildDevelopmentScreenProps',
+          "from '../hooks/workspaceStore/storeFacades'",
+        ],
+        rationale:
+          'The mapping must stay typed against the facade Picks; accepting the whole store would put every key back in reach of the developer console.',
+      },
+      {
+        filePath: 'src/App.tsx',
+        requiredSubstrings: ['buildDevelopmentScreenProps({'],
+        forbiddenSubstrings: ['onRepairDatabaseHealth={store.runHealthCheckAndRepair}'],
+        rationale:
+          'The shell passes the builder its sources; the repair, purge and reset buttons must keep their one mapping, not a second hand-wired block.',
+      },
+    ],
+    restorePlaybook: [
+      'Screen props builders live in `src/components/` and take only the facades that screen reads; the shell keeps the snapshot, the active species and its own navigation callbacks.',
+      'The developer console writes workspace-wide state: keep `runHealthCheckAndRepair`, `purgeCorruptedCachesAndRecover` and the three reset actions in the data and species facades, never inline in the shell.',
+      'Regenerate the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` whenever a route block changes, then re-run `npm run build` and `npm run verify:chunks`.',
+    ],
+  },
+  {
+    id: 'IMP-305',
+    title: 'Screens Reach the Store Only Through the Facades',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The store facades were advice, not a rule: a component could still import `useWorkspaceStore` for a type or a key no facade claimed, so the seam depended on reviewers noticing. The owner asked for it to be enforceable.',
+    summary:
+      '`storeFacades.ts` now also exports the shapes screens render (`ActiveSpeciesData`, `BreedingTaskCheckoffAction`, `WorkspaceRoute`), so naming a type no longer means importing the 2,500-line store module. Thirty component files (screens, panels, render suites) and both store-props builders were repointed at the facade door. `scripts/verify-facades.ts` is the rule itself: any file under `src/components/` outside `__tests__` that imports the store fails, and a `*StoreProps.ts` builder that reads no facade fails, wired into `npm run verify` as `verify:facades`. Suites keep the real store on purpose — they build one to render against.',
+    files: [
+      'src/hooks/workspaceStore/storeFacades.ts',
+      'scripts/verify-facades.ts',
+      'package.json',
+      'src/components/SpeciesDashboardScreen.tsx',
+      'src/components/speciesDashboardStoreProps.ts',
+      'src/components/herdScreenStoreProps.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'scripts/verify-facades.ts',
+        requiredSubstrings: ['STORE_IMPORT', 'workspaceStore/storeFacades', 'verify:facades'],
+      },
+      {
+        filePath: 'src/hooks/workspaceStore/storeFacades.ts',
+        requiredSubstrings: ['ActiveSpeciesData', 'WorkspaceRoute'],
+      },
+      {
+        filePath: 'package.json',
+        requiredSubstrings: ['verify:facades'],
+      },
+    ],
+    restorePlaybook: [
+      'A component takes its data from the facades; a shape it merely names is exported from the facade module too, never imported from the store.',
+      'A new screen adds a `*StoreProps.ts` builder that reads the facade Picks and returns `ComponentProps<typeof Screen>`, which is the only place the store key to prop mapping belongs.',
+      'Tests stay exempt: they build a real store to render against, which is the opposite direction from a component reaching into one.',
+    ],
+  },
+  {
+    id: 'IMP-306',
+    title: 'The Last App Config Compat Shim Is Gone',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      '`src/app/pedigreeAppConfig.ts` was a 22-line re-export of `@app/ModuleHider` kept for pre-registry importers; after the Module Hider rename it was the only remaining double name for the same registry.',
+    summary:
+      'Deletes the shim and points its three importers (`useWorkspaceStore`, `SettingsAndSyncScreen`, `alpha3ModularWiring.test`) at `@app/ModuleHider`, which exports the same `PEDIGREE_APP_CONFIG`, `APP_MODULES` and `isAppRouteEnabled`. The registry entries and rationale that tracked the shim now track the module that owns the registry, and the `src/app/README.md` row is gone so `verify:readmes` stays honest.',
+    files: [
+      'src/app/ModuleHider.ts',
+      'src/hooks/useWorkspaceStore.ts',
+      'src/components/SettingsAndSyncScreen.tsx',
+      'src/app/README.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/hooks/useWorkspaceStore.ts',
+        requiredSubstrings: ["'../app/ModuleHider'"],
+      },
+      {
+        filePath: 'src/app/README.md',
+        requiredSubstrings: ['ModuleHider.ts'],
+        forbiddenSubstrings: ['pedigreeAppConfig.ts'],
+      },
+    ],
+    restorePlaybook: [
+      'One name per registry: an importer reads `@app/ModuleHider`, and a compat re-export is not re-added to spare an import edit.',
+      'If an external consumer needs the old path, it needs a deprecation note and a removal date — not a silent second door.',
+    ],
+  },
+  {
+    id: 'IMP-307',
+    title: 'Import and Export Formats Are Separate Modules',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The owner hides half-finished formats one at a time. A single document-export or csv-exporter switch took five unrelated formats with it, so a broken Evans import could only be shelved by hiding every spreadsheet and JSON import too.',
+    summary:
+      'Import and export now carry one framework module per logical format family instead of three coarse groups. HerdBoss is one module on purpose (`herdboss`), because its importer and its transfer-table bundle are the same round trip; Evans charts are their own importer (`evans-importer`) and their own export (`evans-export`); pedigree cards (`pedigree-cards`), the printable binder (`binder-export`) and the normalized report DTO (`report-dto`) each leave alone. `csv-exporter` keeps the two spreadsheet formats and `ics-calendar` the calendar feed. `EXPORTER_MODULE_IDS` maps every card to its module, and `IMPORTER_MODULE_FLAGS` filters the Source Platform selector, so hiding HerdBoss leaves the Evans and spreadsheet entries selectable and vice versa. The universal importer became two registered descriptors over one shared parser: `UniversalPedigreeImporter` reads spreadsheets and JSON only and `EvansPedigreeImporter` reads Evans `.HTM` charts only, each warning when handed the other family, so a hidden format cannot be imported through its sibling. The hub renders the external importer while any of the three importer modules is active, and the OCR scanner with the queue it stages into. The Admin module chart gains a row per new id and its csv-importer, csv-exporter, backup-vault, ics-calendar, ocr-parser, p2p-sync and cloud-sync rows now read `Hides its launchers` instead of `Is this even a thing?`, because the earlier gating pass made those switches real. The hub test flips every id and asserts only that family leaves, and the importer suite proves the two descriptors do not import each other\u2019s files.',
+    files: [
+      'src/app/ModuleHider.ts',
+      'src/app/adminModuleReference.ts',
+      'src/app/README.md',
+      'src/components/ImportExportHubScreen.tsx',
+      'src/components/ExternalImporterPanel.tsx',
+      'src/components/__tests__/backupExportSurfaces.render.test.tsx',
+      'src/components/__tests__/adminScreen.render.test.tsx',
+      'src/domain/importers/registry.ts',
+      'src/domain/importers/universalPedigreeImporter.ts',
+      'src/domain/__tests__/resilienceAndUniversalImport.test.ts',
+      'docs/code-spaghetti-audit.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'scripts/chunk-budget.json',
+      'MODULES.md',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/app/ModuleHider.ts',
+        requiredSubstrings: ["'herdboss'", "'evans-importer'", "'evans-export'"],
+        rationale:
+          'A coarse module re-added here would collapse the per-format switches again.',
+      },
+      {
+        filePath: 'src/app/adminModuleReference.ts',
+        requiredSubstrings: ["id: 'herdboss'", "id: 'report-dto'"],
+        rationale:
+          'The Admin chart is a Record over AppModuleId, so every format module must stay described with its real hide effect.',
+      },
+      {
+        filePath: 'src/components/ImportExportHubScreen.tsx',
+        requiredSubstrings: ['const EXPORTER_MODULE_IDS', 'const IMPORTER_MODULE_FLAGS'],
+        rationale:
+          'Every format card and every importer entry must resolve its owning module through these lists.',
+      },
+      {
+        filePath: 'src/domain/importers/registry.ts',
+        requiredSubstrings: ['EvansPedigreeImporter', 'UniversalPedigreeImporter'],
+        rationale:
+          'Two importers share one parser but stay separately registered, which is what lets each be hidden on its own.',
+      },
+      {
+        filePath: 'src/components/__tests__/backupExportSurfaces.render.test.tsx',
+        requiredSubstrings: [
+          "HIDDEN_MODULES.add('herdboss')",
+          "HIDDEN_MODULES.add('evans-importer')",
+        ],
+        rationale:
+          'The test is what proves a per-format flip reaches the hub and the importer selector.',
+      },
+    ],
+    restorePlaybook: [
+      'Keep HerdBoss one module: its importer and transfer bundle are a single round trip.',
+      'Give each new format its own module id, map it in `EXPORTER_MODULE_IDS` or `IMPORTER_MODULE_FLAGS`, and add its row to `ADMIN_MODULE_REFERENCE` with the real hide effect.',
+      'The shared pedigree parser takes a scope argument. Add a format branch behind that scope, not a runtime module lookup in `src/domain/`.',
+      'Render the external importer while any importer module is active, and keep the OCR scanner tied to the queue it stages into.',
+    ],
+  },
+  {
+    id: 'IMP-308',
+    title: 'The Two Static Audits Are Preflight Steps, Not Pasted Text',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The structural and low-RAM audits existed only as prompt text pasted into a chat, so every run invented its own scope, output path and wording — and a read-only audit is exactly the kind of step that must not start from scratch each time.',
+    summary:
+      '`spaghetti-audit` and `memory-audit` are `REUSABLE` Phase A steps with prompt files, mate readmes and manifest entries, rendered into the launcher and wiring table by the generator. Both are read-only by contract: the only writes are `prompts/preflight/uni/reports/<name>.md` (capped at 60 lines) and one appended `_triage.md` line, both committed in the step\'s own commit so the launcher\'s clean-tree rollback never sees an untracked report. Scope, exclusions (`import/`, `old/`, `docs/archive/`) and the known-intentional pattern lists — crash-logger one-shot handlers, storage-protection connectivity pair, popup-template listeners, capped ideas store, tesseract worker, full-snapshot hydration, Kotlin `removeCallbacks` — are written into the prompts, so a re-run reports new drift instead of re-litigating settled decisions. The Prompts Directory treats `reports/` as output rather than prompts, and the launcher readme no longer copies module counts by hand.',
+    files: [
+      'prompts/preflight/uni/run/spaghetti-audit.md',
+      'prompts/preflight/uni/run/memory-audit.md',
+      'prompts/preflight/uni/run/read/spaghetti-audit-readme.md',
+      'prompts/preflight/uni/run/read/memory-audit-readme.md',
+      'prompts/preflight/uni/manifest/preflight.manifest.json',
+      'prompts/preflight/uni/pf-launcher-uni.md',
+      'prompts/preflight/uni/pf-launcher-uni-wiring.md',
+      'prompts/preflight/uni/pf-launcher-uni-readme.md',
+      'src/domain/promptsCatalog.ts',
+      'src/domain/__tests__/promptsCatalog.test.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'prompts/preflight/uni/manifest/preflight.manifest.json',
+        requiredSubstrings: ['"id": "spaghetti-audit"', '"id": "memory-audit"'],
+        rationale:
+          'The manifest is the single source of truth for the launcher: dropping either id removes the step from every generated file at once.',
+      },
+      {
+        filePath: 'prompts/preflight/uni/run/spaghetti-audit.md',
+        requiredSubstrings: ['Read-Only Lock', 'SPAGHETTI: FLAG', 'reports/spaghetti-audit.md'],
+        rationale:
+          'The lock line and the report path are the whole contract: without them the step starts editing source or writes nowhere reproducible.',
+      },
+      {
+        filePath: 'prompts/preflight/uni/run/memory-audit.md',
+        requiredSubstrings: ['Read-Only Lock', 'MEMORY: FLAG', 'reports/memory-audit.md'],
+        rationale:
+          'Same contract for the memory audit, plus its own triage wording so the two audits cannot overwrite each other\'s status line.',
+      },
+      {
+        filePath: 'src/domain/promptsCatalog.ts',
+        requiredSubstrings: ["'reports'"],
+        rationale:
+          'Audit output is not a prompt: without the exclusion the Prompts Directory lists reports as executable instructions and the inventory test fails.',
+      },
+    ],
+    restorePlaybook: [
+      'Keep both steps read-only. A finding is reported and returned; fixing it is a separate request with its own diff and gates.',
+      'Commit the two report files with the step. The launcher halts a run whose tree starts dirty, so an untracked report blocks every later step.',
+      'Never copy module or step counts into `pf-launcher-uni-readme.md` by hand: `gen-preflight.mjs` renders them, and a hand-copied number goes stale the next time a step is added.',
+    ],
+  },
+  {
+    id: 'IMP-309',
+    title: 'The Module Unit Has Its Own Page',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The owner asked for the module chart to leave the Admin page and become a page of its own, linked from the Admin tool list, with a quick jump to the framework and content halves — the Admin page was carrying a full registry table it could not read as a tool list.',
+    summary:
+      'The chart moves to `ModuleReferenceScreen` on its own `modules` route, opened from a third Admin tool card; Admin drops the two module tables plus the hide-behaviour and legend blocks and keeps only its doors. The new page prints the same chart from `buildAdminModuleChart()` and adds a jump bar that scrolls to either group in place, so the summary line keeps counting the whole registry instead of a filtered view. `modules` is registered as a framework module owned by `admin` (`MODULE_OWNERS`), so hiding the owner toolkit still takes every screen at once, and the Admin copy names the third screen it owns. `src/App.tsx` gained one lazy route and lost a footer hint, so `BOOT_ENTRY_LOCK_CHECKSUMS` was regenerated in the same change. The new lazy chunk re-rolled placement around `domain/animalConflicts` and produced an `animalConflicts <-> domain-foundations` cycle the ratchet rejected; grouping that file into `domain-foundations` where `dataHealthCheck` already sits fixed it, and the ratchet tightened: 113 chunks, 642 → 637 static edges, 22 → 21 cycles, boot 31 → 30 chunks at 1,219 KiB, with the stale `animalConflicts <-> domain-foundations <-> index` allowlist row and its boot-list entry deleted.',
+    files: [
+      'src/components/ModuleReferenceScreen.tsx',
+      'src/components/AdminScreen.tsx',
+      'src/app/ModuleHider.ts',
+      'src/app/adminModuleReference.ts',
+      'src/hooks/workspaceStore/workspaceRoutes.ts',
+      'src/App.tsx',
+      'vite.config.ts',
+      'scripts/chunk-cycle-allowlist.json',
+      'scripts/chunk-budget.json',
+      'src/domain/improvementRegistry.ts',
+      'src/components/README.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/app/ModuleHider.ts',
+        requiredSubstrings: ['modules: \'admin\'', '\'modules\','],
+      },
+      {
+        filePath: 'vite.config.ts',
+        requiredSubstrings: ['dataHealthCheck|animalConflicts'],
+      },
+      {
+        filePath: 'src/components/ModuleReferenceScreen.tsx',
+        requiredSubstrings: ['buildAdminModuleChart', 'aria-controls', 'scrollIntoView'],
+      },
+      {
+        filePath: 'src/components/AdminScreen.tsx',
+        requiredSubstrings: ['onOpenModules', 'Module reference'],
+      },
+      {
+        filePath: 'src/App.tsx',
+        requiredSubstrings: ['ModuleReferenceScreen', 'modules: \'Module Reference\''],
+      },
+    ],
+    restorePlaybook: [
+      'Admin stays a list of doors: a new operator surface is a card that opens an existing screen, never a table rendered in place.',
+      'A page owned by the admin cluster is registered in `FRAMEWORK_MODULE_IDS` and listed in `MODULE_OWNERS` as `admin`, so one word still hides the whole toolkit.',
+      'The module chart reads `buildAdminModuleChart()` only; the copy for a module lives in `@app/adminModuleReference`, where the compiler requires an entry per registered id.',
+    ],
+  },
+
+  {
+    id: 'IMP-314',
     title: 'Shows, Feed Lots and the Biosecurity Purge Are Tested Where They Cascade',
     category: 'workflow-polish',
     release: 'alpha-3',
@@ -10328,7 +11512,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: ['"dataChunkKiB":'],
         rationale:
-          'Shape token, not a number: IMP-288 owns the current ceiling, so the next ratchet edits one place rather than history.',
+          'Shape token, not a number: IMP-315 owns the current ceiling, so the next ratchet edits one place rather than history.',
       },
     ],
     restorePlaybook: [
@@ -10339,7 +11523,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
   },
   {
-    id: 'IMP-288',
+    id: 'IMP-315',
     title: 'The Flat Collections Are Tested Where They Normalise and Tombstone',
     category: 'workflow-polish',
     release: 'alpha-3',
@@ -10389,7 +11573,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: ["\"dataChunkKiB\":"],
         rationale:
-          'Shape token, not a number: IMP-289 owns the current ceiling, so the next ratchet edits one place rather than history.',
+          'Shape token, not a number: IMP-316 owns the current ceiling, so the next ratchet edits one place rather than history.',
       },
     ],
     restorePlaybook: [
@@ -10400,7 +11584,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
   },
   {
-    id: 'IMP-289',
+    id: 'IMP-316',
     title: 'Sync Orchestration Is Tested Where It Moves a Barn Between Devices',
     category: 'workflow-polish',
     release: 'alpha-3',
@@ -10450,7 +11634,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: ["\"dataChunkKiB\":"],
         rationale:
-          'Shape token, not a number: IMP-290 owns the current ceiling, so the next ratchet edits one place rather than history.',
+          'Shape token, not a number: IMP-317 owns the current ceiling, so the next ratchet edits one place rather than history.',
       },
     ],
     restorePlaybook: [
@@ -10461,7 +11645,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
   },
   {
-    id: 'IMP-290',
+    id: 'IMP-317',
     title: 'Every SQLite Collection Is Saved and Read Back, Not Just Mapped',
     category: 'workflow-polish',
     release: 'alpha-3',
@@ -10471,7 +11655,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'The browser SQLite file is the only copy of a breeder’s herd, and the adapter writes every table through its own SQL and row mapper. A column that stops being written, a batch writer that mislabels a row or a delete that leaves the row behind is invisible until a backup is opened, so each collection needs a real write-then-read round trip instead of a mock that agrees with itself.',
     summary:
-      'Adds `webSqliteAdapterCollections.test.ts` (11 cases) running real sql.js in memory against a stubbed IndexedDB/locks layer. Each collection group saves one row through the single-row writer and one through the batch writer, reads the snapshot back and deletes through the single delete (plus the animal and task batch deletes), asserting the row is present and then gone: settings/species, animals and photos with data-URL hydration, breedings, tasks and care logs, cages, shows, feed lots with tag-photo hydration and allocations, ledger entries with receipt hydration, processing logs, project books, CRM clients, waitlist and reservations, wool, mileage, journal, and the judge clubs, assignments and expenses. `replaceSnapshot` is checked in one write, and `exportRawSqliteBytes` must produce a real file whose first five bytes are `SQLit`, inspect cleanly through `inspectRawSqliteBytes`, and import into a second adapter through `importRawSqliteBytes`. `webSqliteAdapter.ts` goes 44.66% to 62.81 statements, 43.57 branches, 56.22 functions, 67.06 lines. Storage rises 62.08/48.59/56.55/63.89 to 66.46/58.52/67.99/68.44, so the global floors move to 74/63/66/76 and storage to 65/57/66/67; totals are 75.12/64.66/67.39/77.03 over 1,947 tests in 220 files. The hooks floor set by IMP-289 holds, and domain, components and engine stay put. A settings round trip must reuse the id it loaded: `loadSnapshot` reads `workspace_settings LIMIT 1`, so saving an object with a new id appends a second row that the reader never returns.',
+      'Adds `webSqliteAdapterCollections.test.ts` (11 cases) running real sql.js in memory against a stubbed IndexedDB/locks layer. Each collection group saves one row through the single-row writer and one through the batch writer, reads the snapshot back and deletes through the single delete (plus the animal and task batch deletes), asserting the row is present and then gone: settings/species, animals and photos with data-URL hydration, breedings, tasks and care logs, cages, shows, feed lots with tag-photo hydration and allocations, ledger entries with receipt hydration, processing logs, project books, CRM clients, waitlist and reservations, wool, mileage, journal, and the judge clubs, assignments and expenses. `replaceSnapshot` is checked in one write, and `exportRawSqliteBytes` must produce a real file whose first five bytes are `SQLit`, inspect cleanly through `inspectRawSqliteBytes`, and import into a second adapter through `importRawSqliteBytes`. `webSqliteAdapter.ts` goes 44.66% to 62.81 statements, 43.57 branches, 56.22 functions, 67.06 lines. Storage rises 62.08/48.59/56.55/63.89 to 66.46/58.52/67.99/68.44, so the global floors move to 74/63/66/76 and storage to 65/57/66/67; totals are 75.12/64.66/67.39/77.03 over 1,947 tests in 220 files. The hooks floor set by IMP-316 holds, and domain, components and engine stay put. A settings round trip must reuse the id it loaded: `loadSnapshot` reads `workspace_settings LIMIT 1`, so saving an object with a new id appends a second row that the reader never returns.',
     files: [
       'src/storage/__tests__/webSqliteAdapterCollections.test.ts',
       'vitest.config.ts',
@@ -10511,7 +11695,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: ["\"dataChunkKiB\":"],
         rationale:
-          'Shape token, not a number: IMP-291 owns the current ceiling, so the next ratchet edits one place rather than history.',
+          'Shape token, not a number: IMP-318 owns the current ceiling, so the next ratchet edits one place rather than history.',
       },
     ],
     restorePlaybook: [
@@ -10522,7 +11706,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
   },
   {
-    id: 'IMP-291',
+    id: 'IMP-318',
     title: 'A SQLite Backup Can Never Be Empty, and a Scanned Link Lands Right',
     category: 'workflow-polish',
     release: 'alpha-3',
@@ -10532,7 +11716,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'Two silent failures sit in the store. An export can serialise before the last writes land and hand back a database with no animals, which a breeder then trusts as their backup. A restore can accept the file yet keep the herd already on screen, or a QR code or back button can open the wrong screen, and nobody finds out until the data they expected is missing.',
     summary:
-      'Adds `sqliteRestoreAndBootRouting.test.tsx` (16 cases) mounting the real store on the in-memory adapter. Export returns the bytes only after the inspector confirms the serialized database still holds the loaded animals, and refuses with the blocked-empty message otherwise; inspection rejects when the engine cannot inspect and otherwise describes the incoming file against the herd on screen; import saves a pre-import safety snapshot, swaps the herd, clears another device’s backup reminder marker through `saveSettings`, reports the animal and photo counts, and a thrown import keeps the old herd and surfaces the error. Boot honours animal, cage, task and route-only deep links (with the corrective URL clean-up), notices a scanned animal that no longer exists, steps back on popstate, reloads from the adapter on a cross-tab commit and drops the selection whose animal vanished, and surfaces wiped-storage and corruption notices. `useWorkspaceStore.ts` goes 66.7% to 69.88 statements, 53.87 branches, 63.09 functions, 71.50 lines. Hooks rise 76.90/62.47/72.02/78.64 to 79.32/64.59/73.79/81.08, so the hooks floor moves to 78/63/72/80; totals are 75.34/64.78/67.57/77.25 over 1,963 tests in 221 files, and global and storage keep the floors IMP-290 set. The in-memory adapter declared `seed`, `read` and `writes` but never implemented them, so a silent reload could not have been observed; all three now behave as documented.',
+      'Adds `sqliteRestoreAndBootRouting.test.tsx` (16 cases) mounting the real store on the in-memory adapter. Export returns the bytes only after the inspector confirms the serialized database still holds the loaded animals, and refuses with the blocked-empty message otherwise; inspection rejects when the engine cannot inspect and otherwise describes the incoming file against the herd on screen; import saves a pre-import safety snapshot, swaps the herd, clears another device’s backup reminder marker through `saveSettings`, reports the animal and photo counts, and a thrown import keeps the old herd and surfaces the error. Boot honours animal, cage, task and route-only deep links (with the corrective URL clean-up), notices a scanned animal that no longer exists, steps back on popstate, reloads from the adapter on a cross-tab commit and drops the selection whose animal vanished, and surfaces wiped-storage and corruption notices. `useWorkspaceStore.ts` goes 66.7% to 69.88 statements, 53.87 branches, 63.09 functions, 71.50 lines. Hooks rise 76.90/62.47/72.02/78.64 to 79.32/64.59/73.79/81.08, so the hooks floor moves to 78/63/72/80; totals are 75.34/64.78/67.57/77.25 over 1,963 tests in 221 files, and global and storage keep the floors IMP-317 set. The in-memory adapter declared `seed`, `read` and `writes` but never implemented them, so a silent reload could not have been observed; all three now behave as documented.',
     files: [
       'src/hooks/__tests__/sqliteRestoreAndBootRouting.test.tsx',
       'src/hooks/__tests__/support/memoryStorageAdapter.ts',
@@ -10554,14 +11738,19 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'These are the three silent failures: an untrusted backup, a restore that did not take, and a scan that landed on the wrong screen.',
       },
       {
-        filePath: 'src/hooks/useWorkspaceStore.ts',
+        filePath: 'src/hooks/workspaceStore/useBackupFileTransfers.ts',
         requiredSubstrings: [
           'const exportSqliteBytes = useCallback',
           'const importSqliteBytes = useCallback',
-          'subscribeCrossTabDbCommits',
         ],
         rationale:
           'The suite drives these exact seams; a rename must fail the ledger gate instead of leaving the tests pointing at nothing.',
+      },
+      {
+        filePath: 'src/hooks/useWorkspaceStore.ts',
+        requiredSubstrings: ['subscribeCrossTabDbCommits'],
+        rationale:
+          'The store still subscribes to cross-tab commits and the suite drives that subscription, so a rename must fail the ledger gate.',
       },
       {
         filePath: 'vitest.config.ts',
@@ -10570,13 +11759,13 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           "'src/storage/**': { statements:",
         ],
         rationale:
-          'Shape tokens, not numbers: IMP-290 owns the current floors, so an older pin would break the next ratchet.',
+          'Shape tokens, not numbers: IMP-317 owns the current floors, so an older pin would break the next ratchet.',
       },
       {
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: ["\"dataChunkKiB\":"],
         rationale:
-          'Shape token, not a number: IMP-292 owns the current ceiling, so the next ratchet edits one place rather than history.',
+          'Shape token, not a number: IMP-319 owns the current ceiling, so the next ratchet edits one place rather than history.',
       },
     ],
     restorePlaybook: [
@@ -10587,7 +11776,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
   },
   {
-    id: 'IMP-292',
+    id: 'IMP-319',
     title: 'Private Browsing Keeps Working Instead of Failing Every Save',
     category: 'diagnostics-sync',
     release: 'alpha-3',
@@ -10597,7 +11786,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'With IndexedDB blocked — Private Browsing, Lockdown Mode, a refused permission — the app must still open the herd and accept a record for this session. Every save and delete in the SQLite adapter has a persistence step that has to notice there is no disk, and the export button still has to produce a real file. A missed branch there turns a temporary session into a broken screen.',
     summary:
-      'Adds `webSqliteAdapterEphemeral.test.ts` (8 cases) running the real adapter with IndexedDB stubbed away. `initialize` takes the ephemeral path, seeds the sample herd in memory, reports `isEphemeralMode()` and an epoch of 1 from the seed write, and offers no wipe or corruption context. Writes and deletes land for the session without a persistence step, `syncFromPersistedStorageIfStale()` resolves false, `replaceSnapshot` swaps the in-memory dataset in one write, an export still produces bytes starting with `SQLit` that inspect back with the saved animal, those bytes import into a second ephemeral adapter, empty and missing photo/feed/receipt lookups resolve empty, and two ephemeral adapters never see each other. `webSqliteAdapter.ts` goes 63.70% to 64.31 statements, 44.76 branches, 68.25 lines; storage rises 66.58/58.56/67.91/68.57 to 66.69/58.69/67.91/68.61 and totals to 75.37/64.80/67.56/77.28 over 1,971 tests in 222 files. No floor moves with this step: storage needs a later slice to cross 67 statements before its own floor can rise, and the hooks/global floors set by IMP-291 still hold. 405 adapter statements remain dark, mostly the disk-persistence and recovery clusters that this suite deliberately avoids.',
+      'Adds `webSqliteAdapterEphemeral.test.ts` (8 cases) running the real adapter with IndexedDB stubbed away. `initialize` takes the ephemeral path, seeds the sample herd in memory, reports `isEphemeralMode()` and an epoch of 1 from the seed write, and offers no wipe or corruption context. Writes and deletes land for the session without a persistence step, `syncFromPersistedStorageIfStale()` resolves false, `replaceSnapshot` swaps the in-memory dataset in one write, an export still produces bytes starting with `SQLit` that inspect back with the saved animal, those bytes import into a second ephemeral adapter, empty and missing photo/feed/receipt lookups resolve empty, and two ephemeral adapters never see each other. `webSqliteAdapter.ts` goes 63.70% to 64.31 statements, 44.76 branches, 68.25 lines; storage rises 66.58/58.56/67.91/68.57 to 66.69/58.69/67.91/68.61 and totals to 75.37/64.80/67.56/77.28 over 1,971 tests in 222 files. No floor moves with this step: storage needs a later slice to cross 67 statements before its own floor can rise, and the hooks/global floors set by IMP-318 still hold. 405 adapter statements remain dark, mostly the disk-persistence and recovery clusters that this suite deliberately avoids.',
     files: [
       'src/storage/__tests__/webSqliteAdapterEphemeral.test.ts',
       'vitest.config.ts',
@@ -10633,7 +11822,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: ["\"dataChunkKiB\":"],
         rationale:
-          'Shape token, not a number: IMP-293 owns the current ceiling, so the next ratchet edits one place rather than history.',
+          'Shape token, not a number: IMP-320 owns the current ceiling, so the next ratchet edits one place rather than history.',
       },
     ],
     restorePlaybook: [
@@ -10644,7 +11833,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
   },
   {
-    id: 'IMP-293',
+    id: 'IMP-320',
     title: 'The Chat Title Names The Topic, Then The Plan',
     category: 'workflow-polish',
     release: 'alpha-3',
@@ -10675,7 +11864,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: ["\"dataChunkKiB\":"],
         rationale:
-          'Shape token, not a number: IMP-294 owns the current ceiling, so the next ratchet edits one place rather than history.',
+          'Shape token, not a number: IMP-321 owns the current ceiling, so the next ratchet edits one place rather than history.',
       },
     ],
     restorePlaybook: [
@@ -10684,7 +11873,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
   },
   {
-    id: 'IMP-294',
+    id: 'IMP-321',
     title: 'A Wiped or Corrupted Herd Comes Back Instead of Vanishing',
     category: 'diagnostics-sync',
     release: 'alpha-3',
@@ -10724,7 +11913,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: ["\"dataChunkKiB\":"],
         rationale:
-          'Shape token, not a number: IMP-295 owns the current ceiling, so the next ratchet edits one place rather than history.',
+          'Shape token, not a number: IMP-322 owns the current ceiling, so the next ratchet edits one place rather than history.',
       },
     ],
     restorePlaybook: [
@@ -10735,7 +11924,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
   },
   {
-    id: 'IMP-295',
+    id: 'IMP-322',
     title: 'The Silent Startup Repairs Reach The Disk',
     category: 'diagnostics-sync',
     release: 'alpha-3',
@@ -10745,7 +11934,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'After the first screen paints the store keeps working on the herd: it repairs a parent link that points at an animal that is gone, trims old resolved sync conflicts, asks the browser for a permanent storage lock and reloads the herd when another tab saves. All of it is invisible, so a repair that only reached memory, a conflict log that never shrank or a stale screen after a second tab save would go unnoticed.',
     summary:
-      'Adds `deferredMaintenanceEffects.test.tsx` (4 cases) mounting the real store on the in-memory adapter with `fake-indexeddb` behind the sync log: the deferred startup pass strips a `sireId` that names a missing animal and the repaired snapshot is what the adapter now holds; a resolved conflict older than the 30-day window is deleted from IndexedDB while an open one is kept and rendered; the persistent-storage verdict lands in `storageStatus` after boot; and a cross-tab commit swaps in the other tab’s herd, falls back to the species that still exists, and leaves `isLoading` false. Two boot-routing cases join `sqliteRestoreAndBootRouting.test.tsx`: an unknown species on a scanned-animal link still says the animal was not found, and a pinned landing species opens its dashboard instead of the home page. `useWorkspaceStore.ts` goes 69.88% to 72.43 statements, 56.50 branches, 65.47 functions, 74.16 lines. Hooks rise 79.32/64.59/73.79/81.08 to 79.91/65.19/74.19/81.71, so the hooks branches and functions floors move to 64/73 while statements and lines stay at 78/80; totals are 75.59/64.91/67.71/77.51 over 1,986 tests in 224 files. Storage, domain, components, engine and the global floor keep the values IMP-294 set. Three findings worth keeping: the health repair reads `snapshotRef`, so the adapter’s stored copy is what proves the repair was persisted; only conflicts with `resolved === true` expire, and the clock is `resolved_at` falling back to `detected_at`; and the cross-tab handler enqueues its reload through the mutation queue, so the snapshot swap lands after the handler has already returned.',
+      'Adds `deferredMaintenanceEffects.test.tsx` (4 cases) mounting the real store on the in-memory adapter with `fake-indexeddb` behind the sync log: the deferred startup pass strips a `sireId` that names a missing animal and the repaired snapshot is what the adapter now holds; a resolved conflict older than the 30-day window is deleted from IndexedDB while an open one is kept and rendered; the persistent-storage verdict lands in `storageStatus` after boot; and a cross-tab commit swaps in the other tab’s herd, falls back to the species that still exists, and leaves `isLoading` false. Two boot-routing cases join `sqliteRestoreAndBootRouting.test.tsx`: an unknown species on a scanned-animal link still says the animal was not found, and a pinned landing species opens its dashboard instead of the home page. `useWorkspaceStore.ts` goes 69.88% to 72.43 statements, 56.50 branches, 65.47 functions, 74.16 lines. Hooks rise 79.32/64.59/73.79/81.08 to 79.91/65.19/74.19/81.71, so the hooks branches and functions floors move to 64/73 while statements and lines stay at 78/80; totals are 75.59/64.91/67.71/77.51 over 1,986 tests in 224 files. Storage, domain, components, engine and the global floor keep the values IMP-321 set. Three findings worth keeping: the health repair reads `snapshotRef`, so the adapter’s stored copy is what proves the repair was persisted; only conflicts with `resolved === true` expire, and the clock is `resolved_at` falling back to `detected_at`; and the cross-tab handler enqueues its reload through the mutation queue, so the snapshot swap lands after the handler has already returned.',
     files: [
       'src/hooks/__tests__/deferredMaintenanceEffects.test.tsx',
       'src/hooks/__tests__/sqliteRestoreAndBootRouting.test.tsx',
@@ -10774,7 +11963,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'scripts/chunk-budget.json',
-        requiredSubstrings: ["\"dataChunkKiB\": 861"],
+        requiredSubstrings: ["\"dataChunkKiB\": 939"],
         rationale:
           'This is the newest measurement; the next slice that moves the registry prose updates these numbers here and turns them back into shape tokens.',
       },

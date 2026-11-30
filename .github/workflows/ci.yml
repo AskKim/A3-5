@@ -42,10 +42,8 @@ jobs:
             npm install --legacy-peer-deps --no-audit --no-fund
           fi
 
-      - name: Run domain unit tests
-        run: npm test
-
-      - name: Enforce the coverage floor
+      # One execution, not two: verify:coverage runs the whole suite and enforces the floors.
+      - name: Run domain unit tests and enforce the coverage floor
         run: npm run verify:coverage
 
       - name: Verify App Improvements Registry
@@ -69,11 +67,16 @@ jobs:
       - name: Verify the Pages build keeps Bun and the release trigger
         run: npm run verify:pages-publication
 
-      - name: Verify module catalog, Android wrapper and store contract
+      - name: Verify module catalog, Android wrapper, contract and versions
         run: |
           npm run verify:modules
           npm run verify:android
           npm run verify:contract
+          npm run verify:versions
+          npm run verify:facades
+
+      - name: Verify the local sweep and CI run the same gates
+        run: npm run verify:sweep-parity
 
       - name: Verify layer boundaries and engine typecheck
         run: |

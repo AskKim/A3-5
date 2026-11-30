@@ -115,4 +115,122 @@ describe('src/domain/ isolation & supportBundle', () => {
     });
     expect(mailto).toContain('mailto:support%40example.com');
   });
+
+  it('opens an unaddressed draft while no support address is configured', () => {
+    const summary: DiagnosticSummary = {
+      totalEntries: 0,
+      errorCount: 0,
+      memoryWarningCount: 0,
+      crashCount: 0,
+      oldestEntryIso: null,
+      newestEntryIso: null,
+      currentMemory: {
+        usedHeapBytes: null,
+        totalHeapBytes: null,
+        heapLimitBytes: null,
+        heapPercent: null,
+        deviceMemoryGb: null,
+      },
+      config: { verboseEnabled: true, retentionDays: 7, supportEmail: '' },
+      sessionId: 'sess-test',
+      userAgent: 'vitest',
+      platformInfo: 'test',
+    };
+
+    const mailto = buildSupportMailtoHref({
+      recipientEmail: '',
+      filename: 'pedigree-error-logs-2026-11-30.zip',
+      summary,
+      includedData: false,
+      includedPhotos: false,
+    });
+
+    expect(mailto.startsWith('mailto:?subject=')).toBe(true);
+    expect(decodeURIComponent(mailto)).toContain('add the support address you were given');
+  });
+
+  it('ships only the newest bundle-sized slice of a long log', () => {
+    const summary: DiagnosticSummary = {
+      totalEntries: 250,
+      errorCount: 250,
+      memoryWarningCount: 0,
+      crashCount: 0,
+      oldestEntryIso: '2026-11-01T00:00:00.000Z',
+      newestEntryIso: '2026-11-30T00:00:00.000Z',
+      currentMemory: {
+        usedHeapBytes: null,
+        totalHeapBytes: null,
+        heapLimitBytes: null,
+        heapPercent: null,
+        deviceMemoryGb: null,
+      },
+      config: { verboseEnabled: true, retentionDays: 14, supportEmail: '' },
+      sessionId: 'sess-cap',
+      userAgent: 'vitest',
+      platformInfo: 'test',
+    };
+    const entries: DiagnosticLogEntry[] = Array.from({ length: 250 }, (_, i) => ({
+      id: `log-${i}`,
+      timestampIso: '2026-11-30T00:00:00.000Z',
+      timestampMs: 1795003200000 - i,
+      sessionId: 'sess-cap',
+      level: 'error' as const,
+      category: 'storage' as const,
+      route: 'settings',
+      message: `entry ${i}`,
+    }));
+
+    const logsJson = JSON.parse(buildErrorLogsJson(entries, summary)) as {
+      entries: DiagnosticLogEntry[];
+    };
+    expect(logsJson.entries).toHaveLength(200);
+    expect(logsJson.entries[0].message).toBe('entry 0');
+    expect(logsJson.entries.some((e) => e.message === 'entry 249')).toBe(false);
+  });
+
+  it('redacts contact details and paths before a log leaves the device', () => {
+    const summary: DiagnosticSummary = {
+      totalEntries: 1,
+      errorCount: 1,
+      memoryWarningCount: 0,
+      crashCount: 0,
+      oldestEntryIso: '2026-11-30T00:00:00.000Z',
+      newestEntryIso: '2026-11-30T00:00:00.000Z',
+      currentMemory: {
+        usedHeapBytes: null,
+        totalHeapBytes: null,
+        heapLimitBytes: null,
+        heapPercent: null,
+        deviceMemoryGb: null,
+      },
+      config: { verboseEnabled: true, retentionDays: 7, supportEmail: '' },
+      sessionId: 'sess-redact',
+      userAgent: 'vitest',
+      platformInfo: 'test',
+    };
+    const entries: DiagnosticLogEntry[] = [
+      {
+        id: 'log-redact',
+        timestampIso: '2026-11-30T00:00:00.000Z',
+        timestampMs: 1795003200000,
+        sessionId: 'sess-redact',
+        level: 'error',
+        category: 'storage',
+        route: 'settings',
+        message: 'Failed for breeder@example.com at /Users/kim/Pedigree/herd.db, call (555) 123-4567',
+        stack: 'at run (/home/kim/src/app.ts:12:3)',
+      },
+    ];
+
+    const text = buildErrorLogsJson(entries, summary);
+    expect(text).not.toContain('breeder@example.com');
+    expect(text).not.toContain('/Users/kim');
+    expect(text).not.toContain('/home/kim');
+    expect(text).not.toContain('555');
+    expect(text).toContain('[email redacted]');
+    expect(text).toContain('[path redacted]');
+    // Ids and timings are what make a bundle readable, so they are deliberately kept.
+    expect(text).toContain('log-redact');
+    expect(text).toContain('1795003200000');
+  });
 });

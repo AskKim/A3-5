@@ -102,6 +102,8 @@ interface ExternalImporterPanelProps {
     preview: PlatformImportPreview;
   } | null;
   onClearExternalOcrPreview?: () => void;
+  /** Platform importer ids whose modules are active; omitted means every registered importer. */
+  availablePlatformIds?: readonly string[];
   onCommitImport: (
     preview: PlatformImportPreview,
     optimizedPhotos: AnimalPhoto[],
@@ -115,12 +117,15 @@ export function ExternalImporterPanel({
   deviceCapabilityAssessment,
   externalOcrPreview = null,
   onClearExternalOcrPreview,
+  availablePlatformIds,
   onCommitImport,
 }: ExternalImporterPanelProps) {
   const baseId = useId();
-  const [selectedPlatformId, setSelectedPlatformId] = useState<string>(
-    PLATFORM_IMPORTERS[0].id
-  );
+  const platformImporters = availablePlatformIds
+    ? PLATFORM_IMPORTERS.filter((entry) => availablePlatformIds.includes(entry.id))
+    : PLATFORM_IMPORTERS;
+  const fallbackPlatformId = platformImporters[0]?.id ?? PLATFORM_IMPORTERS[0].id;
+  const [selectedPlatformId, setSelectedPlatformId] = useState<string>(fallbackPlatformId);
   const [fallbackSpecies, setFallbackSpecies] = useState<string>(
     activeSpeciesName || snapshot.settings.defaultSpecies || 'Rabbit'
   );
@@ -160,7 +165,11 @@ export function ExternalImporterPanel({
   const speciesInputRef = useRef<HTMLInputElement | null>(null);
   const speciesOptionRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
-  const importer = getPlatformImporterById(selectedPlatformId);
+  // A hidden platform leaves the selector without a stale value: the first visible one takes over.
+  const activePlatformId = platformImporters.some((entry) => entry.id === selectedPlatformId)
+    ? selectedPlatformId
+    : fallbackPlatformId;
+  const importer = getPlatformImporterById(activePlatformId);
 
   useEffect(() => {
     if (snapshot.settings.imageOptimizationPreset) {
@@ -673,14 +682,14 @@ export function ExternalImporterPanel({
           </label>
           <select
             id={`${baseId}-platform`}
-            value={selectedPlatformId}
+            value={activePlatformId}
             onChange={(e) => {
               setSelectedPlatformId(e.target.value);
               setCsvColumnMapping({});
             }}
             className="w-full min-h-[40px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-semibold"
           >
-            {PLATFORM_IMPORTERS.map((imp) => (
+            {platformImporters.map((imp) => (
               <option key={imp.id} value={imp.id}>
                 {imp.name}
               </option>
@@ -993,7 +1002,8 @@ export function ExternalImporterPanel({
             className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/60 text-xs flex flex-wrap items-center justify-between gap-2"
           >
             <span className="text-[var(--workspace-ink)]">{templateNotice}</span>
-            {selectedPlatformId !== 'universal-pedigree' && (
+            {activePlatformId !== 'universal-pedigree' &&
+              platformImporters.some((entry) => entry.id === 'universal-pedigree') && (
               <button
                 type="button"
                 onClick={() => {

@@ -157,6 +157,7 @@ import {
 import { useSyncConflictSlice } from '../hooks/workspaceStore/syncConflictSlice';
 import { useSyncStateSlice } from '../hooks/workspaceStore/syncStateSlice';
 import { useVaultSlice } from '../hooks/workspaceStore/vaultSlice';
+import { isAppRouteEnabled } from '@app/ModuleHider';
 import { ArchivedHerdsModal } from './ArchivedHerdsModal';
 import { CloudAppFolderSyncPanel } from './CloudAppFolderSyncPanel';
 import { ExternalImporterPanel } from './ExternalImporterPanel';
@@ -165,6 +166,33 @@ import { UnifiedBackupVaultPanel } from './UnifiedBackupVaultPanel';
 
 /** Shared lock key for the bulk conflict-resolve buttons (never a real conflict id). */
 const BULK_RESOLVE_LOCK_KEY = '__bulk_conflict_resolve__';
+
+/**
+ * The module that owns each external exporter. One module per logical format family, so hiding a
+ * half-finished format drops only its card instead of the whole document group.
+ */
+const EXPORTER_MODULE_IDS: Readonly<Record<string, string>> = Object.freeze({
+  'clean-csv': 'csv-exporter',
+  'registry-worksheet-csv': 'csv-exporter',
+  'herdboss-transfer-bundle': 'herdboss',
+  'evans-htm': 'evans-export',
+  'shareable-pedigree-card': 'pedigree-cards',
+  'breeder-showcase-html': 'pedigree-cards',
+  'binder-htm': 'binder-export',
+  'pdf-report-dto-json': 'report-dto',
+  'calendar-ics': 'ics-calendar',
+});
+
+/**
+ * Registered external importers, in the order the panel offers them. HerdBoss imports and exports
+ * the same transfer tables, so both directions sit behind its one module; Evans `.HTM` charts are
+ * their own importer because the spreadsheet/JSON importer ships without them.
+ */
+const IMPORTER_MODULE_FLAGS: ReadonlyArray<{ importerId: string; moduleId: string }> = Object.freeze([
+  { importerId: 'herdboss', moduleId: 'herdboss' },
+  { importerId: 'evans-pedigree', moduleId: 'evans-importer' },
+  { importerId: 'universal-pedigree', moduleId: 'csv-importer' },
+]);
 
 export type ImportExportHubSection = 'all' | 'sync' | 'backup' | 'imports' | 'exporters';
 
@@ -1278,10 +1306,48 @@ export function ImportExportHubScreen({
     });
   };
 
-  const showSyncSection = sectionView === 'all' || sectionView === 'sync';
-  const showBackupSection = sectionView === 'all' || sectionView === 'backup';
-  const showImportsSection = sectionView === 'all' || sectionView === 'imports';
-  const showExportersSection = sectionView === 'all' || sectionView === 'exporters';
+  // Framework capabilities are modules too, so hiding one drops its panel here instead of leaving a
+  // surface that runs code the owner switched off. The native JSON / ZIP / SQLite backup, restore and
+  // peer-delta core is the app's own disaster recovery and stays even when an external format module
+  // is hidden; what goes is the capability's own section tab, panel and format cards.
+  const csvImportEnabled = isAppRouteEnabled('csv-importer');
+  const platformImporterIds = IMPORTER_MODULE_FLAGS.filter((entry) =>
+    isAppRouteEnabled(entry.moduleId)
+  ).map((entry) => entry.importerId);
+  const importerPanelEnabled = platformImporterIds.length > 0;
+  // The scanner stages paper pedigrees into the external importer's review queue, so it needs the
+  // queue it feeds as well as its own module.
+  const ocrScannerEnabled = isAppRouteEnabled('ocr-parser') && importerPanelEnabled;
+  const backupVaultEnabled = isAppRouteEnabled('backup-vault');
+  const peerSyncEnabled = isAppRouteEnabled('p2p-sync');
+  const cloudSyncEnabled = isAppRouteEnabled('cloud-sync');
+  const syncEnabled = peerSyncEnabled || cloudSyncEnabled;
+  const exporters = BUILTIN_NON_NATIVE_EXPORTERS.filter((exporter) =>
+    isAppRouteEnabled(EXPORTER_MODULE_IDS[exporter.id] ?? 'importExport')
+  );
+  const exportersEnabled = exporters.length > 0;
+  const hubSections = [
+    { id: 'all', label: 'All Sections', hint: 'Full unified view' },
+    ...(syncEnabled
+      ? [{ id: 'sync', label: 'Sync / Multi-Device', hint: 'Workers & family' }]
+      : []),
+    { id: 'backup', label: '01 · System Backup', hint: 'Files & local vault' },
+    { id: 'imports', label: '02 · Imports', hint: 'Native first, then external' },
+    ...(exportersEnabled
+      ? [{ id: 'exporters', label: '03 · Exporters', hint: 'Open non-native formats' }]
+      : []),
+  ] as Array<{ id: ImportExportHubSection; label: string; hint: string }>;
+  // A deep link or Settings jump can name a section whose module is now hidden: fall back to the
+  // unified view rather than rendering an empty workspace.
+  const activeSection: ImportExportHubSection = hubSections.some((tab) => tab.id === sectionView)
+    ? sectionView
+    : 'all';
+
+  const showSyncSection = syncEnabled && (activeSection === 'all' || activeSection === 'sync');
+  const showBackupSection = activeSection === 'all' || activeSection === 'backup';
+  const showImportsSection = activeSection === 'all' || activeSection === 'imports';
+  const showExportersSection =
+    exportersEnabled && (activeSection === 'all' || activeSection === 'exporters');
 
   return (
     <div className="space-y-6">
@@ -1345,6 +1411,7 @@ export function ImportExportHubScreen({
               Preserved in .ZIP &amp; full .JSON
             </div>
           </div>
+          {backupVaultEnabled && (
           <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
             <div className="text-[11px] text-[var(--workspace-muted)]">Local Backup Vault</div>
             <div className="font-mono font-semibold tabular-nums mt-0.5 truncate">
@@ -1356,6 +1423,7 @@ export function ImportExportHubScreen({
                 : 'IndexedDB rolling mode'}
             </div>
           </div>
+          )}
           <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
             <div className="text-[11px] text-[var(--workspace-muted)]">Backup Status</div>
             <div
@@ -1383,15 +1451,7 @@ export function ImportExportHubScreen({
           aria-label="Import and Export Hub Sections"
           className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 pt-1"
         >
-          {(
-            [
-              { id: 'all', label: 'All Sections', hint: 'Full unified view' },
-              { id: 'sync', label: 'Sync / Multi-Device', hint: 'Workers & family' },
-              { id: 'backup', label: '01 · System Backup', hint: 'Files & local vault' },
-              { id: 'imports', label: '02 · Imports', hint: 'Native first, then external' },
-              { id: 'exporters', label: '03 · Exporters', hint: 'Open non-native formats' },
-            ] as Array<{ id: ImportExportHubSection; label: string; hint: string }>
-          ).map((tab) => {
+          {hubSections.map((tab) => {
             const active = sectionView === tab.id;
             return (
               <button
@@ -1484,7 +1544,7 @@ export function ImportExportHubScreen({
             </div>
           )}
 
-          {cryptoSupported && (
+          {peerSyncEnabled && cryptoSupported && (
             <div className="p-3.5 sm:p-4 rounded-xl bg-[var(--workspace-surface)]/90 border border-[var(--workspace-border)] space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <label
@@ -1544,6 +1604,7 @@ export function ImportExportHubScreen({
             </div>
           )}
 
+          {peerSyncEnabled && (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <input
               ref={deltaImportRef}
@@ -1658,8 +1719,9 @@ export function ImportExportHubScreen({
               </span>
             </button>
           </div>
+          )}
 
-          {(!dirPickerSupported || !webShareSupported) && (
+          {peerSyncEnabled && (!dirPickerSupported || !webShareSupported) && (
             <div className="space-y-1 text-xs leading-relaxed text-[var(--workspace-muted)]">
               {!dirPickerSupported && (
                 <p id={`${baseId}-dirpicker-reason`}>
@@ -1684,7 +1746,7 @@ export function ImportExportHubScreen({
             </div>
           )}
 
-          {syncConflictsProp.length > 0 && (
+          {peerSyncEnabled && syncConflictsProp.length > 0 && (
             <div className="border-t border-[var(--workspace-sage)]/25 pt-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="text-xs sm:text-sm font-semibold text-[var(--workspace-ink)]">
@@ -1792,7 +1854,8 @@ export function ImportExportHubScreen({
               </div>
             </div>
           )}
-          {cloudSyncState &&
+          {cloudSyncEnabled &&
+            cloudSyncState &&
             onUpdateCloudSyncSettings &&
             onConnectCloudSyncToken &&
             onDisconnectCloudSync &&
@@ -2162,6 +2225,7 @@ export function ImportExportHubScreen({
           </div>
 
           {/* Unified OPFS Backup Vault + IndexedDB Rolling Fallback + Off-App Sync Folder */}
+          {backupVaultEnabled && (
           <UnifiedBackupVaultPanel
             opfsSupported={opfsSupported}
             opfsBackups={opfsVaultBackups}
@@ -2195,6 +2259,7 @@ export function ImportExportHubScreen({
             onSyncVaultToSyncNow={onSyncVaultToSyncNow}
             onDismissPruneWarning={onDismissPruneWarning}
           />
+          )}
         </section>
       )}
 
@@ -2219,7 +2284,7 @@ export function ImportExportHubScreen({
                 </h2>
                 <p className="text-xs text-[var(--workspace-muted)] leading-relaxed">
                   Restore or merge native Pedigree backup files first, or import records
-                  from external platforms like HerdBoss and Evans .HTM below.
+                  from the external platforms below.
                 </p>
               </div>
               <Upload className="w-5 h-5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
@@ -2662,12 +2727,14 @@ export function ImportExportHubScreen({
           </div>
 
           {/* Part 2B: External Format Importers & Paper OCR Scanner */}
+          {(ocrScannerEnabled || importerPanelEnabled) && (
           <div className="space-y-4">
             <div className="px-1">
               <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[var(--workspace-terracotta)]">
                 2B · Paper / PDF Pedigree Scanner &amp; External Format Importers
               </div>
             </div>
+            {ocrScannerEnabled && (
             <PedigreeOcrScannerPanel
               snapshot={snapshot}
               activeSpeciesName={activeSpeciesName}
@@ -2683,15 +2750,20 @@ export function ImportExportHubScreen({
                 }
               }}
             />
+            )}
+            {importerPanelEnabled && (
             <ExternalImporterPanel
               snapshot={snapshot}
               activeSpeciesName={activeSpeciesName}
               deviceCapabilityAssessment={deviceCapability?.assessment}
               externalOcrPreview={stagedOcrPreview}
               onClearExternalOcrPreview={() => setStagedOcrPreview(null)}
+              availablePlatformIds={platformImporterIds}
               onCommitImport={onApplyPlatformImport}
             />
+            )}
           </div>
+          )}
         </section>
       )}
 
@@ -2812,7 +2884,7 @@ export function ImportExportHubScreen({
 
           {/* Active Non-Native Exporters Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {BUILTIN_NON_NATIVE_EXPORTERS.map((exp) => {
+            {exporters.map((exp) => {
               const Icon = getExporterCategoryIcon(exp.category);
               const isBusy = exporterActionLock.isKeyLocked(exp.id);
               const isSingleAnimal = exp.scopeMode === 'single_animal';
@@ -2941,7 +3013,7 @@ export function ImportExportHubScreen({
                 </p>
               </div>
               <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
-                {BUILTIN_NON_NATIVE_EXPORTERS.length} active
+                {exporters.length} active
                 {PLANNED_EXTERNAL_SCHEMA_TARGETS.length > 0
                   ? ` · ${PLANNED_EXTERNAL_SCHEMA_TARGETS.length} reserved schemas`
                   : ' · All built-in schemas ready'}

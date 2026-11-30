@@ -70,10 +70,39 @@ describe('IMP-053 release readiness — version sync, calendar math, worker free
     expect(parsedVersion?.appVersion).toBe(pkg.version);
     expect(CURRENT_APP_VERSION).toBe(pkg.version);
     expect(pkg.version).toBe('0.1.0-alpha.3');
+    // The app-config default stays a literal so its chunk needs no @domain edge; this pins it
+    // to package.json without making a domain test import app code.
+    const appConfigSource = fs.readFileSync(
+      path.join(ROOT_DIR, 'src/app/appConfig.interface.ts'),
+      'utf8'
+    );
+    expect(appConfigSource).toContain(`appVersion: overrides?.appVersion ?? '${pkg.version}'`);
     expect(fastlaneChangelog).toContain(`v${pkg.version}`);
     expect(fastlaneChangelog.length).toBeLessThanOrEqual(500);
     expect((parsedVersion?.releaseNotes || '').length).toBeGreaterThan(20);
     expect((parsedVersion?.releaseNotes || '').length).toBeLessThanOrEqual(280);
+  });
+
+  it('resolves the preflight workflow version from package.json instead of hardcoding the release', () => {
+    const workflowSrc = fs.readFileSync(
+      path.join(ROOT_DIR, '.github/workflows/preflight.yml'),
+      'utf8'
+    );
+    expect(workflowSrc).not.toMatch(/0\.1\.0-alpha/);
+    expect(workflowSrc).toContain("require('./package.json').version");
+    expect(workflowSrc).toContain('steps.target_version.outputs.version');
+  });
+
+  it('renders the app version from the canonical constant instead of a typed literal', () => {
+    const surfaces: ReadonlyArray<[string, string]> = [
+      ['src/components/AboutModal.tsx', 'CURRENT_APP_VERSION'],
+      ['src/components/SettingsAndSyncScreen.tsx', 'PEDIGREE_APP_CONFIG.metadata.appVersion'],
+    ];
+    for (const [relativePath, requiredToken] of surfaces) {
+      const source = fs.readFileSync(path.join(ROOT_DIR, relativePath), 'utf8');
+      expect(source, relativePath).not.toMatch(/0\.1\.0-alpha/);
+      expect(source, relativePath).toContain(requiredToken);
+    }
   });
 
   it('decodes Excel serial dates cleanly via Date.UTC calendar arithmetic across leap years', () => {

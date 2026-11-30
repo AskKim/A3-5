@@ -218,6 +218,12 @@ function redactAppState(appState: CompactAppStateSummary | null): CompactAppStat
   };
 }
 
+/**
+ * Newest entries a support bundle carries. The stored log is capped at 500 rows; a bundle sent by
+ * mail should not ship all of them, so it keeps the most recent slice that explains a failure.
+ */
+export const MAX_BUNDLE_LOG_ENTRIES = 200;
+
 /** Everything the two diagnostics members are allowed to contain, redacted once. */
 function buildRedactedContext(
   entries: DiagnosticLogEntry[],
@@ -229,7 +235,7 @@ function buildRedactedContext(
   appState: CompactAppStateSummary | null;
 } {
   return {
-    entries: entries.map(redactDiagnosticEntry),
+    entries: entries.slice(0, MAX_BUNDLE_LOG_ENTRIES).map(redactDiagnosticEntry),
     summary: {
       ...summary,
       userAgent: redactSensitiveText(summary.userAgent),
@@ -399,6 +405,8 @@ export function buildSupportMailtoHref(params: {
   includedPhotos: boolean;
 }): string {
   const { recipientEmail, filename, summary, includedData, includedPhotos } = params;
+  // No support address is configured (see `DEFAULT_SUPPORT_EMAIL`): an empty recipient is the
+  // normal case, and `mailto:?subject=…` still opens a draft the user can address themselves.
   const email = (recipientEmail || '').trim();
   const subject = `[Pedigree] Bug Report & Diagnostic Bundle (${
     summary.errorCount
@@ -410,6 +418,11 @@ export function buildSupportMailtoHref(params: {
     '',
     'I am sending a bug report & diagnostic export from Pedigree.',
     `Attached / Downloaded File: ${filename}`,
+    ...(email
+      ? []
+      : [
+          'Recipient: (none configured — add the support address you were given here, or send this file yourself.)',
+        ]),
     '',
     '--- Device & Diagnostic Summary ---',
     `Platform / Screen: ${summary.platformInfo}`,

@@ -53,7 +53,7 @@ import {
 } from '../domain/healthReference';
 import { formatByteSizePure } from '../domain/imageOptimizationSpec';
 import { validateUploadFileSize } from '../domain/inputSanitization';
-import { APP_LOCALE } from '../domain/models';
+import { APP_LOCALE, formatIsoDateForDisplay } from '../domain/models';
 import { usePlatformBridge } from '@app/PlatformBridgeContext';
 import type { SyncFileHandleLike } from '../app/ports/localSyncChannels';
 import { useConnectivityStatus } from '../app/ports/storageProtection';
@@ -1054,7 +1054,7 @@ export function HealthReferencePanel({
                   </span>
                   {status.meta.pdfCount !== null ? ` · ${status.meta.pdfCount} PDF(s)` : ''}
                   {status.meta.lastScannedAtIso
-                    ? ` · Scanned ${new Date(status.meta.lastScannedAtIso).toLocaleDateString()}`
+                    ? ` · Scanned ${formatIsoDateForDisplay(status.meta.lastScannedAtIso)}`
                     : ''}
                 </div>
               )}
@@ -1236,7 +1236,7 @@ export function HealthReferencePanel({
                             {entry.relativePath !== entry.name ? `${entry.relativePath} · ` : ''}
                             {formatByteSizePure(entry.sizeBytes)}
                             {entry.lastModifiedMs > 0
-                              ? ` · ${new Date(entry.lastModifiedMs).toLocaleDateString()}`
+                              ? ` · ${new Date(entry.lastModifiedMs).toLocaleDateString('en-US')}`
                               : ''}
                           </div>
                         </div>

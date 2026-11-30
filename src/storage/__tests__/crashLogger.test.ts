@@ -76,11 +76,19 @@ describe('diagnostic config', () => {
     expect(getDiagnosticConfig()).toEqual({ verboseEnabled: false, retentionDays: 7, supportEmail: '' });
   });
 
-  it('persists a patch and rejects an unsupported retention window', () => {
-    const saved = updateDiagnosticConfig({ verboseEnabled: false, retentionDays: 3, supportEmail: 'someone@example.com' });
+  it('persists a patch, keeps a usable support address and rejects bad values', () => {
+    const saved = updateDiagnosticConfig({
+      verboseEnabled: false,
+      retentionDays: 3,
+      supportEmail: ' someone@example.com ',
+    });
 
-    expect(saved).toEqual({ verboseEnabled: false, retentionDays: 3, supportEmail: '' });
+    expect(saved).toEqual({ verboseEnabled: false, retentionDays: 3, supportEmail: 'someone@example.com' });
     expect(getDiagnosticConfig()).toEqual(saved);
+
+    // A value that is not an address is stored as empty, so the draft stays unaddressed.
+    expect(updateDiagnosticConfig({ supportEmail: 'not an address' }).supportEmail).toBe('');
+    expect(updateDiagnosticConfig({ supportEmail: '' }).supportEmail).toBe('');
 
     // The type only allows 3/7/14; an out-of-range stored value is what exercises the clamp above.
     expect(updateDiagnosticConfig({ retentionDays: 14 }).retentionDays).toBe(14);

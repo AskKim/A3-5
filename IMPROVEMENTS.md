@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (230 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (255 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (294)
+## Logged Improvements (321)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -196,7 +196,7 @@ npm run lint && npm run build
   - Forbidden regression: `process.env.VITE_BASE_PATH`, `process.env.DISABLE_HMR`
 - `.env.example` must contain `# No required environment variables.` — *Omitting `VITE_BASE_PATH` and `DISABLE_HMR` from `.env.example` prevents AI Studio from prompting for unconfigured env vars.*
   - Forbidden regression: `VITE_BASE_PATH`, `DISABLE_HMR`
-- `.github/workflows/ci.yml` must contain `npm test`, `npm run verify:improvements`, `npm run lint`, `npm run build` — *CI must block merges if tests, improvement invariants, TypeScript, or builds break.*
+- `.github/workflows/ci.yml` must contain `npm run verify:coverage`, `npm run verify:improvements`, `npm run lint`, `npm run build` — *CI must block merges if tests, improvement invariants, TypeScript, or builds break.*
 - `package.json` must contain `"test": "vitest run"`, `"verify:improvements": "tsx scripts/verify-improvements.ts"` — *Standard npm scripts power local & CI verification.*
 - `.github/workflows/deploy-pages.yml` must contain `oven-sh/setup-bun`, `bun run build --base=` — *GitHub Pages deployment strictly requires Bun and passes dynamic --base on CLI.*
 - `vite.config.ts` must contain `scope: './'`, `start_url: './'`, `id: './'` — *Relative PWA manifest fields ensure installability on both root (/) and GitHub Pages subpaths (/Pedigree/).*
@@ -205,7 +205,7 @@ npm run lint && npm run build
 1. Keep `const basePath = '/'`, `hmr: false`, and `watch: null` hardcoded in `vite.config.ts` without reading `process.env.VITE_BASE_PATH` or `process.env.DISABLE_HMR`.
 2. Keep relative `id`, `scope`, and `start_url` (`./`) in `VitePWA` manifest and keep `.github/workflows/deploy-pages.yml` strictly on Bun passing `--base=...` via CLI.
 3. Do not add `VITE_BASE_PATH` or `DISABLE_HMR` to `.env.example`.
-4. Ensure `package.json` defines `"test"` and `"verify:improvements"`, and `.github/workflows/ci.yml` executes both.
+4. Ensure `package.json` defines `"test"` and `"verify:improvements"`, and `.github/workflows/ci.yml` runs `npm run verify:coverage` (the whole suite inside the coverage gate) beside `verify:improvements`.
 
 ### IMP-009: Crash Error Boundary, Persistent Crash Log & DB Health Self-Repair
 
@@ -269,7 +269,8 @@ npm run lint && npm run build
 - **Tracked Files:** `src/hooks/useWorkspaceStore.ts`, `src/storage/webSqliteAdapter.ts`, `src/utils/googleCalendarClient.ts`, `src/App.tsx`
 
 **Automated Invariants Checked:**
-- `src/hooks/useWorkspaceStore.ts` must contain `normalizeRufusLevel`, `Promise.allSettled`, `Corrective action:` — *Startup must import normalizeRufusLevel, isolate secondary boot promises, and log corrective recovery actions.*
+- `src/hooks/useWorkspaceStore.ts` must contain `normalizeRufusLevel`, `Corrective action:` — *Startup must import normalizeRufusLevel, isolate secondary boot promises, and log corrective recovery actions.*
+- `src/hooks/workspaceStore/useStorageStatus.ts` must contain `Promise.allSettled` — *Startup must keep settling independent storage reads together instead of failing the first paint on one of them.*
 - `src/storage/webSqliteAdapter.ts` must contain `safeParseJson`, `Corrective action:` — *Malformed SQLite row JSON must auto-recover cleanly and record a diagnostic log entry.*
 - `src/utils/googleCalendarClient.ts` must contain `initGoogleCalendarAuth`, `Corrective action:` — *Calendar auth hooks must initialize cleanly offline without external Firebase dependencies before React mounts.*
 - `src/App.tsx` must contain `Local Database Recovery Needed` — *Render a non-blocking recovery UI if snapshot loading fails instead of trapping users on a loading skeleton.*
@@ -813,7 +814,7 @@ npm run lint && npm run build
 - `src/domain/batchPrint.ts` must contain `includeQrCodes`, `supportsQrCode`, `buildAnimalProfileDeepLink` — *8-up batch cage cards must support scannable QR profile codes via includeQrCodes.*
 - `src/domain/syncAndExports.ts` must contain `ThermalCageCardOptions`, `buildAnimalProfileDeepLink`, `renderQrSvg` — *Single thermal cage cards must embed optional QR profile deep links and backup JSON must preserve extended CageLocation metadata.*
 - `src/storage/webSqliteAdapter.ts` must contain `feed_lot_name`, `maintenance_interval_days`, `last_maintenance_date_iso` — *SQLite cages table and idempotent migrations must persist housing type, feedlot inventory, and maintenance schedule columns.*
-- `src/hooks/useWorkspaceStore.ts` must contain `parseAppDeepLinkParams`, `highlightedCageId`, `setHighlightedCageId` — *Store startup deep-link handler must resolve scanned QR animalId and cageId routes cleanly.*
+- `src/hooks/workspaceStore/useStartupHydration.ts` must contain `parseAppDeepLinkParams`, `highlightedCageId`, `setHighlightedCageId` — *The scanned animal and cage ids are resolved once, at startup, from the QR deep link; the slice owns that branch now, so the token moved with it.*
 - `src/components/FacilityPenBoard.tsx` must contain `FacilityPenBoard`, `buildCageMaintenanceTaskDraft`, `onPrintCageCardsForAnimals` — *Visual Hutch-Row & Pasture Board must display grouped pens, feedlot controls, maintenance checkoffs, and QR cage card printing.*
 - `src/components/SpeciesDashboardScreen.tsx` must contain `FacilityPenBoard`, `facilityBoardModel`, `handlePrintCageCardsForAnimals`, `highlightedCageId` — *Species dashboard Cages & Pens block must mount FacilityPenBoard alongside compact list view, full-screen board modal, and QR card print preview.*
 
@@ -1187,7 +1188,8 @@ npm run lint && npm run build
 - `src/utils/webFileActions.ts` must contain `shouldBypassOpfsForIosGesture` — *Small (<512 KB) iOS standalone PWA shares must bypass OPFS /tmp staging to preserve tap gesture activation.*
 - `src/utils/useAccessibleDialog.ts` must contain `getOpenDialogCount`, `subscribeOpenDialogCount` — *Dialog count subscription replaces document.body MutationObserver in App.tsx.*
 - `src/App.tsx` must contain `subscribeOpenDialogCount`, `__PEDIGREE_MARK_BOOT_STABLE__`, `routeKey="calendar-sync-confirm"` — *Root shell must mark boot stable after store hydration, track dialogs via subscription, and guard CalendarSyncConfirmModal.*
-- `src/hooks/useWorkspaceStore.ts` must contain `isSyncOperationsRoute`, `ensureMaxRevIndexInitialized`, `import('../domain/archiveInspector')` — *Store must defer non-critical startup probes, scope syncOperations state to sync routes, and dynamic-import cold modules.*
+- `src/hooks/useWorkspaceStore.ts` must contain `isSyncOperationsRoute`, `ensureMaxRevIndexInitialized` — *Store must defer non-critical startup probes, scope syncOperations state to sync routes, and dynamic-import cold modules.*
+- `src/hooks/workspaceStore/useBackupFileTransfers.ts` must contain `import('../../domain/archiveInspector')` — *The pre-restore inspection must stay a dynamic import on the path that calls it, so a settings screen never pays for the archive inspector.*
 - `src/components/AnimalPhotoGallery.tsx` must contain `hydratedUrlsRef`, `inFlightPhotoIdsRef` — *Photo gallery lazy hydration must guard duplicate requests via refs instead of self-retriggering effect deps.*
 
 **Restoration Playbook if Overwritten:**
@@ -1207,7 +1209,7 @@ npm run lint && npm run build
 **Automated Invariants Checked:**
 - `tsconfig.json` must contain `"noImplicitAny": true`, `"strictFunctionTypes": true`, `"useUnknownInCatchVariables": true`, `"noFallthroughCasesInSwitch": true` — *Targeted strict TypeScript checks must remain enabled to catch implicit-any and untyped catch regressions before release.*
 - `src/engine/codecs/archiveAndCsvUtils.ts` must contain `Date.UTC(1899, 11, 30 + serial)` — *Excel serial date decoding must use explicit Date.UTC calendar offset math instead of raw millisecond addition.*
-- `src/hooks/useWorkspaceStore.ts` must contain `import('../domain/importers/conflictResolver')` — *Cold domain modules must remain dynamically imported inside async store handlers to keep the initial entry bundle lean.*
+- `src/hooks/workspaceStore/useBackupFileTransfers.ts` must contain `import('../../domain/importers/conflictResolver')` — *The conflict resolver is cold code; the platform import keeps importing it lazily from the slice it lives in.*
 - `src/hooks/workspaceStore/useCollectionActions.ts` must contain `import('../../domain/economicsLedger')`, `import('../../domain/clientCrm')` — *The ledger and CRM modules must stay dynamic imports wherever their caller lives, or the cold-start split this entry protects is lost.*
 - `src/hooks/workspaceStore/useSyncActions.ts` must contain `import('../../domain/p2pSyncProtocol')` — *The P2P protocol module must stay a dynamic import wherever its caller lives, or the cold-start split this entry protects is lost.*
 - `src/hooks/workspaceStore/useShowAndFeedActions.ts` must contain `import('../../domain/feedInventory')` — *The feed inventory module must stay a dynamic import wherever its caller lives, or the cold-start split this entry protects is lost.*
@@ -1498,7 +1500,7 @@ npm run lint && npm run build
 - **Origin:** Session Improvement
 - **User Goal:** Execute the modular architecture plan with strict three-layer boundaries, iOS/desktop/Android storage and print bridges, decoupled feature packages, and zero boot or Alpha 2 baseline regressions.
 - **Summary:** Establishes `@engine/primitives/*` pure sanitization and crypto utilities; upgrades `@engine/bridge/*` with request-ID-correlated iOS `WKWebView` SQLite storage replies + timeouts (`ios-wrapper/BRIDGE_CONTRACT.md`), runtime Electron/Tauri `desktopBridgeAdapter.ts` delegation, and Android WebView two-frame…
-- **Tracked Files:** `src/engine/primitives/index.ts`, `src/engine/primitives/sanitization.ts`, `src/engine/primitives/crypto.ts`, `src/engine/bridge/platformBridge.ts`, `src/engine/bridge/desktopBridgeAdapter.ts`, `src/engine/storage/resilientStorageAdapter.ts`, `src/engine/storage/nativeBridgeStorageAdapter.ts`, `src/features/csv-exporter/csvExporter.ts`, `src/features/backup-vault/portableVault.ts`, `src/features/document-export/htmlPrintPackage.ts`, `src/features/ics-calendar/icsBuilder.ts`, `src/features/ocr-parser/ocrTextPipeline.ts`, `src/app/pedigreeAppConfig.ts`, `src/app/pedigreeAppWiring.ts`, `src/hooks/useWorkspaceStore.ts`, `android-wrapper/app/build.gradle.kts`, `android-wrapper/settings.gradle.kts`, `ios-wrapper/BRIDGE_CONTRACT.md`
+- **Tracked Files:** `src/engine/primitives/index.ts`, `src/engine/primitives/sanitization.ts`, `src/engine/primitives/crypto.ts`, `src/engine/bridge/platformBridge.ts`, `src/engine/bridge/desktopBridgeAdapter.ts`, `src/engine/storage/resilientStorageAdapter.ts`, `src/engine/storage/nativeBridgeStorageAdapter.ts`, `src/features/csv-exporter/csvExporter.ts`, `src/features/backup-vault/portableVault.ts`, `src/features/document-export/htmlPrintPackage.ts`, `src/features/ics-calendar/icsBuilder.ts`, `src/features/ocr-parser/ocrTextPipeline.ts`, `src/app/ModuleHider.ts`, `src/app/pedigreeAppWiring.ts`, `src/hooks/useWorkspaceStore.ts`, `android-wrapper/app/build.gradle.kts`, `android-wrapper/settings.gradle.kts`, `ios-wrapper/BRIDGE_CONTRACT.md`
 
 **Automated Invariants Checked:**
 - `src/engine/primitives/sanitization.ts` must contain `isSafeObjectKey`, `sanitizeCsvFormulaCell`, `escapeSafeHtml` — *Shared pure sanitization helpers must live in @engine/primitives without DOM/Node or domain dependencies.*
@@ -1512,7 +1514,7 @@ npm run lint && npm run build
 - `src/features/document-export/htmlPrintPackage.ts` must contain `buildPrintableHtmlDocument`, `dispatchPrintPackage`, `createDocumentExportFeatureModule` — *Printable HTML packager must dispatch through IPlatformBridge without domain coupling.*
 - `src/features/ics-calendar/icsBuilder.ts` must contain `buildGenericIcsCalendar`, `createIcsCalendarFeatureModule` — *RFC 5545 calendar builder must accept generic events without livestock domain coupling.*
 - `src/features/ocr-parser/ocrTextPipeline.ts` must contain `groupWordBoxesIntoLines`, `extractStructuredFieldsFromOcr`, `createOcrParserFeatureModule` — *OCR line/field extraction pipeline must remain schema-driven and domain-agnostic.*
-- `src/app/pedigreeAppConfig.ts` must contain `export const PEDIGREE_APP_CONFIG`, `document-export`, `backup-vault` — *PEDIGREE_APP_CONFIG must stay lightweight so useBarnStore startup does not pull ZIP or SQLite WASM engines.*
+- `src/app/ModuleHider.ts` must contain `export const PEDIGREE_APP_CONFIG`, `document-export`, `backup-vault` — *PEDIGREE_APP_CONFIG must stay lightweight so useBarnStore startup does not pull ZIP or SQLite WASM engines.*
   - Forbidden regression: `fflate`, `sql.js`
 - `src/app/pedigreeAppWiring.ts` must contain `exportAnimalCsvFromStorage`, `exportPedigreePortableVault`, `printPedigreeDocument`, `buildPedigreeTasksIcsFeed`, `extractPedigreeOcrSummary` — *@app/pedigreeAppWiring.ts is the sole composition layer connecting domain configs to @features/* and @engine/*.*
 - `android-wrapper/app/build.gradle.kts` must contain `minSdk = 26`, `pedigree.wrapper.appName`, `pedigree.wrapper.debugPrefsName`, `pedigree.wrapper.diagnosticsClipLabel`, `pedigree.wrapper.defaultExportFilename` — *Android wrapper must preserve minSdk = 26 and Gradle property parameterization.*
@@ -1682,9 +1684,9 @@ npm run lint && npm run build
 - **Tracked Files:** `src/components/SettingsAndSyncScreen.tsx`, `src/components/AboutModal.tsx`, `src/App.tsx`
 
 **Automated Invariants Checked:**
-- `src/components/SettingsAndSyncScreen.tsx` must contain `Settings &amp; Preferences`, `onOpenPromptsDirectory`, `handleOpenAboutTrigger`, `AboutModal` — *SettingsAndSyncScreen must include title header, quick jump links for prompts, about, developer, and help.*
+- `src/components/SettingsAndSyncScreen.tsx` must contain `Settings &amp; Preferences`, `onOpenAdmin`, `handleOpenAboutTrigger`, `AboutModal` — *SettingsAndSyncScreen must include the title header, quick links for about, developer and help, and the About prompts link gated on that owned module.*
 - `src/components/AboutModal.tsx` must contain `The Free Pedigree Project`, `100% On-Device`, `Zero Telemetry`, `AGPL-3.0` — *AboutModal must present app details, offline architecture, and AGPL-3.0 license.*
-- `src/App.tsx` must contain `returnRouteFromPrompts`, `onOpenPromptsDirectory` — *App.tsx must wire onOpenPromptsDirectory and track return routing for PromptsDirectoryScreen.*
+- `src/App.tsx` must contain `returnRouteFromPrompts`, `onOpenAdmin` — *App.tsx must wire the Admin entry point and still track return routing for PromptsDirectoryScreen, which now opens from Admin.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep Settings header title, quick navigation links (Prompts, About, Developer, Help), and 8 modular subunits in `src/components/SettingsAndSyncScreen.tsx`.
@@ -2368,21 +2370,21 @@ npm run lint && npm run build
 1. Unmountable callers build deps with `createStorePorts({ deviceId, snapshotRef })` rather than hand-rolling a queue and rev counter.
 2. One storage-backed sync counter; never a second in-memory counter.
 
-### IMP-109: Milestone Closure Is a Checkpoint, Not a Turn Boundary
+### IMP-109: Milestone Closure Is Not a Turn Boundary
 
 - **Release Milestone:** Alpha 3 (`alpha-3`)
 - **Category:** Workflow & UI Polish (`workflow-polish`)
 - **Origin:** Session Improvement
 - **User Goal:** A handoff run asked to go milestone to milestone stopped after each green verification instead of continuing, because the closure ritual read like the end of the work.
-- **Summary:** The handoff now states its own execution policy: registering, verifying and committing a milestone is a checkpoint, not a turn boundary. After a checkpoint the run continues straight into the next milestone with no confirmation and no hand-back, and it ends only when the remaining list is empty or the run budget is…
+- **Summary:** The handoff now states its own execution policy: a milestone is not a turn boundary and not a stopping point, and gates, registry entries and commits are batched to the end of the run (IMP-303 tightened this from the earlier per-milestone checkpoint).…
 - **Tracked Files:** `GEMINI.md`, `prompts/resume_backlog_plan_prompt.md`, `src/domain/promptRegistry.ts`, `src/domain/promptsCatalog.ts`
 
 **Automated Invariants Checked:**
-- `prompts/resume_backlog_plan_prompt.md` must contain `checkpoint, not a turn boundary`, `Execution Continuity`, `only acceptable reason to stop with work left` — *Without the continuity rule the resume workflow hands back after every verified milestone — the exact behaviour this entry exists to prevent.*
-- `GEMINI.md` must contain `execution_policy`, `checkpoint, not a turn boundary` — *The rule has to live in the always-loaded rules, not in a single handoff: a finished handoff is deleted, so a rule parked only in one disappears with it.*
+- `prompts/resume_backlog_plan_prompt.md` must contain `not a stopping point`, `Execution Continuity`, `only acceptable reason to stop with work left` — *Without the continuity rule the resume workflow hands back after every verified milestone — the exact behaviour this entry exists to prevent.*
+- `GEMINI.md` must contain `execution_policy`, `not a stopping point` — *The rule has to live in the always-loaded rules, not in a single handoff: a finished handoff is deleted, so a rule parked only in one disappears with it.*
 
 **Restoration Playbook if Overwritten:**
-1. A milestone closure is a checkpoint: register, verify, commit, then start the next milestone in the same run.
+1. A milestone is a progress note, not a stop: start the next milestone in the same run, and batch gates, registry entries and the commit to the end.
 2. Only an empty remaining list or an exhausted budget ends a handoff run; report budget stops as budget, with what landed.
 
 ### IMP-110: Sync Outbox Retention (Age Window Plus Hard Cap)
@@ -2514,7 +2516,7 @@ npm run lint && npm run build
 
 **Automated Invariants Checked:**
 - `src/domain/syncConflictExpiry.ts` must contain `export function planSyncConflictRetention`, `conflict.resolved === true` — *The resolved check is the safety property: expiring an open conflict destroys an undecided choice.*
-- `src/hooks/useWorkspaceStore.ts` must contain `planSyncConflictRetention`, `deleteSyncConflictsFromIdb` — *A planner nobody calls leaves the log growing forever — the state this entry replaces.*
+- `src/hooks/workspaceStore/useStartupHydration.ts` must contain `planSyncConflictRetention`, `deleteSyncConflictsFromIdb` — *A planner nobody calls leaves the log growing forever — the state this entry replaces.*
 
 **Restoration Playbook if Overwritten:**
 1. Only resolved conflicts expire; the window runs from `resolved_at`.
@@ -2669,7 +2671,7 @@ Status:     active
 **Automated Invariants Checked:**
 - `src/hooks/workspaceStore/speciesSelectors.ts` must contain `invalidateSpeciesSelectorCache`, `datasetEpoch` — *The generation is the only guard between a restore and a stale list; losing it silently reintroduces the hazard.*
 - `src/hooks/workspaceStore/restoreOrchestrator.ts` must contain `invalidateSpeciesSelectorCache` — *All restores share this path, so the flush belongs here rather than in each caller.*
-- `src/hooks/useWorkspaceStore.ts` must contain `invalidateSpeciesSelectorCache` — *Imports bypass the restore orchestrator and need their own flush.*
+- `src/hooks/workspaceStore/useBackupFileTransfers.ts` must contain `invalidateSpeciesSelectorCache` — *Imports bypass the restore orchestrator and need their own flush.*
 
 **Restoration Playbook if Overwritten:**
 1. Call `invalidateSpeciesSelectorCache()` in any new path that replaces the snapshot wholesale, before the replacement can render.
@@ -2813,7 +2815,7 @@ Changed:    `prompts/resume_backlog_plan_prompt.md`, `prompts/start_new_backlog_
 Status:     active
 
 **Automated Invariants Checked:**
-- `GEMINI.md` must contain `for **every** open file`, `after scanning **all** `handoff-*.yaml` files` — *The status line is the first thing a run reports; if it can name only one file, a second open handoff stays invisible.*
+- `GEMINI.md` must contain `PLANS: mine=`, `held=`, `--verbose` — *The status line is the first thing a run reports; if it can name only one file, a second open handoff stays invisible.*
 - `prompts/resume_backlog_plan_prompt.md` must contain `re-scan `docs/plans/handoff-*.yaml` after every closure`, `List **every** open `handoff-*.yaml`` — *The resume path decides when a run is finished, so the all-files scan and the re-scan rule have to live there.*
 - `prompts/start_new_backlog_prompt.md` must contain `scan every `handoff-*.yaml`, not just the first`, `a finished file is not a finished directory` — *The backlog gate is the other place that can start unrelated work while a handoff is still open.*
 
@@ -3115,7 +3117,7 @@ Status:     active
 **Automated Invariants Checked:**
 - `src/App.tsx` must contain `HomeSpeciesScreen = lazyNamedRoute`, `RouteLoadingFallback label={ROUTE_LABELS.home}` — *A static home import puts the largest remaining screen back in the entry chunk; the route must keep its lazy declaration and its own skeleton fallback.*
   - Forbidden regression: `import { HomeSpeciesScreen } from './components/HomeSpeciesScreen';`
-- `src/domain/improvementRegistry.ts` must contain `'src/App.tsx': '4f0daed1` — *The boot-entry lock only protects the shell while its checksum matches the file; a shell edit that forgets to regenerate this line fails the boot-lock test.*
+- `src/domain/improvementRegistry.ts` must contain `'src/App.tsx': '` — *The boot-entry lock only protects the shell while its checksum matches the file; a shell edit that forgets to regenerate this line fails the boot-lock test.*
 
 **Restoration Playbook if Overwritten:**
 1. Declare a view with `lazyNamedRoute` and render it inside `RouteErrorBoundary` + `Suspense`, never with a static import in `src/App.tsx`.
@@ -3417,7 +3419,7 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `src/domain/deepLinkRoutes.ts` must contain `DEEP_LINKABLE_ROUTE_NAMES`, `resolveDeepLinkableRouteName` — *One allowlist, one guard: a second list in the shell or in the manifest is how the two drift apart and a shortcut starts opening a screen that no longer exists.*
-- `src/hooks/useWorkspaceStore.ts` must contain `resolveDeepLinkableRouteName` — *If the boot branch stops consulting the guard, ?route= silently falls back to the pinned landing screen again — the exact bug this entry fixes.*
+- `src/hooks/workspaceStore/useStartupHydration.ts` must contain `resolveDeepLinkableRouteName` — *If the boot branch stops consulting the guard, ?route= silently falls back to the pinned landing screen again — the exact bug this entry fixes.*
 - `android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/MainActivity.kt` must contain `ACTION_OPEN_ROUTE`, `DEEP_LINKABLE_ROUTES` — *The shell must validate before it forwards: an unchecked route string reaches the WebView as a query the app may not understand.*
 
 **Restoration Playbook if Overwritten:**
@@ -3446,7 +3448,7 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `scripts/verify-plans.ts` must contain `HELD_BY`, `held_by` — *The hold marker is only worth trusting if a malformed one fails a gate; otherwise a typo silently returns a claimed plan to PENDING.*
-- `GEMINI.md` must contain `HELD:`, `held_by:` — *The status block is generated from this rule, not from memory: losing the HELD bullet loses the subsection on every future turn.*
+- `GEMINI.md` must contain `PLANS:`, `held_by:` — *The status block is generated from this rule, not from memory: losing the HELD bullet loses the subsection on every future turn.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep the HELD line conditional — printing an empty HELD: on every turn defeats its purpose.
@@ -3505,7 +3507,7 @@ Status:     active
 
 **Restoration Playbook if Overwritten:**
 1. The line belongs after `ALIGNED` and the `GEMINI.md` pending status, not before them: those two are asserted by the master prompt and by existing tests, while this line is a presentation convention.
-2. The 45-character cap is a phone-width budget for the topic part, not a style preference — a longer line is truncated in the chat title on the owner’s device and loses the part that says what is happening. IMP-293 keeps the fixed plan parenthetical outside that budget.
+2. The 45-character cap is a phone-width budget for the topic part, not a style preference — a longer line is truncated in the chat title on the owner’s device and loses the part that says what is happening. IMP-320 keeps the fixed plan parenthetical outside that budget.
 3. Rewriting on movement is the point: a line left unchanged after the work moved is worse than no line, because it reports a finished step as current.
 
 ## 2026-11-28 — Close Every Reply With The Next Owner Action
@@ -3627,7 +3629,7 @@ Status:     active
 - `src/domain/promptsCatalog.ts` must contain `isCataloguedPromptPath`, `PROMPTS_CATALOG_NON_PROMPT_SEGMENTS` — *One exported predicate decides what the directory lists; if a second, drifting copy of that rule appears, the screen and the disk scanner can disagree about the same folder.*
 - `src/components/PromptsDirectoryScreen.tsx` must contain `import.meta.glob('/prompts/**/*.md'` — *The recursive glob is what puts the preflight prompts on the screen; narrowing it back to `/prompts/*` silently hides twenty-two of them again.*
 - `vite.config.ts` must contain `collectPromptFiles` — *The disk scanner feeds the Force Refresh path and the shipped `prompts-manifest.json`; a non-recursive scan would make Refresh claim files disappeared.*
-- `src/domain/__tests__/promptsCatalog.test.ts` must contain `prompts/preflight/uni/run/core-hygiene.md`, `toHaveLength(29)` — *The inventory test is the only thing that fails when a prompt is added or the glob stops reaching it, so it must name a real preflight step and pin the total.*
+- `src/domain/__tests__/promptsCatalog.test.ts` must contain `prompts/preflight/uni/run/core-hygiene.md`, `expect(paths).toEqual(`, `expect(stepPrompts).toHaveLength(` — *The inventory test is the only thing that fails when a prompt is added or the glob stops reaching it, so it must name a real preflight step and keep the total pinned.…*
 
 **Restoration Playbook if Overwritten:**
 1. Keep the glob recursive and keep `isCataloguedPromptPath` as the single selection rule. Widening or narrowing one without the other is how the screen and the disk scan start disagreeing.
@@ -3910,7 +3912,7 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `vitest.config.ts` must contain `src/domain/**`, `src/components/**`, `src/storage/**`, `src/hooks/**`, `src/engine/**` — *Losing an area glob turns its share of the suite back into global average, which is exactly how one area’s gains pay for another’s gaps.*
-- `vitest.config.ts` must contain `thresholds:`, `statements:`, `branches:`, `functions:`, `lines:` — *Shape tokens, not numbers: the newest entry that raises a floor owns its value (IMP-287 holds the current global ones), so an older pin would break the next ratchet and train the…*
+- `vitest.config.ts` must contain `thresholds: {`, `statements: ` — *The global numbers are pinned here, once, by the newest entry to raise them: an older entry that also pinned them would break on every raise and train the next hand to edit…*
 
 **Restoration Playbook if Overwritten:**
 1. Measure from a full `npm run verify:coverage`, never from a filtered run: a single area looks far better than the suite it belongs to, and the floors are suite-wide.
@@ -4380,7 +4382,7 @@ Status:     active
 **Automated Invariants Checked:**
 - `src/domain/__tests__/herdBossPhotoStaging.test.ts` must contain `exports/PD1/front.jpg`, `exports/TP2/front.jpg`, `deferredMediaSampleNames`, `companion HerdBoss Photos .ZIP` — *The two folder paths are the regression for the shared-photo defect; the deferred-sample list and the missing-archive warning are the counters that stop a lost photo from being…*
 - `src/domain/importers/herdBossImporter.ts` must contain `claimedByOtherAnimal` — *Removing this guard silently restores one image being staged onto two animals as their primary photo, which no other test notices.*
-- `vitest.config.ts` must contain `'src/domain/**': { statements: 86, branches: 71, functions: 85, lines: 88 }`, `statements:`, `branches:`, `functions:`, `lines:` — *The domain floors this slice raised stay pinned by value (no later slice has moved them); the global floors it measured against are shape tokens, because the newest entry to raise…*
+- `vitest.config.ts` must contain `'src/domain/**': { statements:`, `thresholds: {` — *The domain floors this slice raised, and the global floors it measured against, pinned once in the newest entry so a later ratchet edits one place;…*
 
 **Restoration Playbook if Overwritten:**
 1. Probe the importer before asserting: a lone photo becomes primary even when the folder match did not ask for it, and deferred sample names list non-image attachments before orphan images because attachments are collected during the archive walk.
@@ -4518,7 +4520,7 @@ Changed:    `vitest.config.ts`, `scripts/chunk-budget.json`, `src/components/__t
 Status:     active
 
 **Automated Invariants Checked:**
-- `vitest.config.ts` must contain `'src/components/**': { statements:`, `'src/storage/**': { statements:` — *Shape tokens, not numbers: IMP-290 owns the current floors, so this entry only checks that both blocks still exist rather than pinning history.*
+- `vitest.config.ts` must contain `thresholds: {`, `'src/components/**': { statements:` — *This entry carries the current component floors; without them the journal suite could be deleted while the gate still passed at the old, lower numbers.*
 - `src/components/__tests__/journalScreen.deep.render.test.tsx` must contain `Create Journal Entry`, `Reset All Filters`, `Confirm` — *Creating an entry, resetting a dead-end filter and confirming a delete are the three paths here that write or destroy stored data;…*
 
 **Restoration Playbook if Overwritten:**
@@ -5056,7 +5058,7 @@ Changed:    `src/app/appConfig.ts`, `src/app/README.md`, `src/engine/primitives/
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/app/appConfig.ts` must contain `export function isAppRouteEnabled`, `isModuleEnabled(PEDIGREE_APP_CONFIG, routeId)` — *One predicate is what makes a hidden module disappear everywhere; a second route list in the shell is how a card and a shortcut end up disagreeing.*
+- `src/app/ModuleHider.ts` must contain `export function isAppRouteEnabled`, `isModuleEnabled(config, routeId)` — *One predicate is what makes a hidden module disappear everywhere; a second route list in the shell is how a card and a shortcut end up disagreeing.*
 - `src/App.tsx` must contain `isAppRouteEnabled(store.route) ? store.route : ROUTES.home`, `isAppRouteEnabled(entry.route)` — *The guarded `route` is what stops a hidden screen rendering (and fetching its chunk); without it the store route wins the first render.*
 - `src/components/SpeciesDashboardScreen.tsx` must contain `isAppRouteEnabled(moduleId)`, `HUB_BLOCK_MODULE_IDS` — *Cards and hub blocks are the loudest surface: a hidden module that still shows a card sends the owner to a screen the app will bounce back from.*
 - `src/components/HerdScreen.tsx` must contain `isAppRouteEnabled('healthReference')` — *The animal page is the second place a vet asks for a care guide; a hidden library must not leave a launcher that opens nothing.*
@@ -5109,11 +5111,370 @@ Status:     active
 - `src/hooks/workspaceStore/useSpeciesSelection.ts` must contain `buildSpeciesBaseData`, `buildSpeciesConflictSummary`, `buildSpeciesCoiMap`, `NON_SPECIES_ROUTES` — *The three builders are the only place species isolation and the COI targeting rules live; inlining them back into the store removes the tests that pin them.*
 - `src/hooks/workspaceStore/workspaceRoutes.ts` must contain `export type WorkspaceRoute`, `export const NON_SPECIES_ROUTES` — *Route vocabulary must stay a leaf module; importing it from the store would close the slice-to-store cycle again.*
 - `src/hooks/__tests__/speciesSelection.test.ts` must contain `buildSpeciesBaseData`, `buildSpeciesConflictSummary`, `buildSpeciesCoiMap` — *These fixtures are the only proof that a non-species route returns empty collections and that a duplicate tattoo counts as an active conflict.*
-- `scripts/chunk-budget.json` must contain `"chunkCount": 112`, `"staticEdges": 641`, `"largestChunkKiB": 370`, `"precacheKiB": 6444`, `"maxKiB": 1212`, `"dataChunkKiB":` — *Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
+- `scripts/chunk-budget.json` must contain `"chunkCount"`, `"staticEdges"`, `"largestChunkKiB"`, `"precacheKiB"`, `"maxKiB"`, `"dataChunkKiB"` — *Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep the three builders pure and port-free; if the store needs a new derived collection, add it to `SpeciesBaseData` and its selector here rather than in the store.
 2. Never import `useWorkspaceStore` from a slice: shared route vocabulary belongs in `workspaceRoutes.ts`, because a slice-to-store import closes a cycle the layer gate rejects.
+
+## 2026-11-30 — Any Registered Module Can Be Hidden, Framework or Content
+Why:        The owner needs to ship a build with half-finished modules switched off while the code stays in place, so the hiding unit cannot reserve some ids — every registration, framework or content, route-backed or not, has to answer to `status:…
+Changed:    `src/app/appConfig.ts`, `src/App.tsx`, `src/components/__tests__/moduleGating.render.test.tsx`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/app/ModuleHider.ts` must contain `APP_MODULES.some(`, `module.status === 'active'`, `LEGACY_FEATURE_MODULE_IDS.map` — *The legacy switches must stay a render of the registry; a second hardcoded `enabled: true` is how a hidden module keeps answering on.*
+- `src/App.tsx` must contain `const openHubDoor = isAppRouteEnabled(ROUTES.importExport) ? openImportExportHub : undefined`, `onOpenImportExportHub={openHubDoor}` — *One derived opener is what removes every import/export door at once; calling the raw callback from a banner leaves a button that navigates nowhere.*
+- `src/components/__tests__/moduleGating.render.test.tsx` must contain `isModuleEnabled(config, moduleId)`, `pre-registry feature switches` — *The sweep is the proof that hiding is category-blind; it fails the moment a registration is exempted or the two switches drift apart.*
+
+**Restoration Playbook if Overwritten:**
+1. Never add a `hideable` flag, an always-on list or a category exception: a module the owner cannot hide is a module that cannot ship half-finished.
+2. Read every new module-owned launcher through `isAppRouteEnabled` or an opener derived from it, and pass `undefined` instead of a callback that no-ops.
+3. Keep `features` derived from `APP_MODULES`; if a legacy caller needs a new switch, register the module instead of adding a fourth list.
+4. Recompute the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` after any edit to the shell.
+
+## 2026-11-30 — Backup Hydration Is Its Own Tested Slice
+Why:        Backup status, export hydration, the native-vault mirror and the pre-destructive safety snapshot sat in the store between the species derivation and the pedigree lookup.…
+Changed:    `src/hooks/useWorkspaceStore.ts`, `src/hooks/workspaceStore/useBackupExports.ts`, `src/hooks/__tests__/backupExports.test.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/useWorkspaceStore.ts` must contain `useBackupExports({`, `Pedigree neighbourhood lookup` — *The store must delegate backup hydration and keep the pedigree section boundary, or two copies of the export path drift.*
+  - Forbidden regression: `const hydrateSnapshotForExport = useCallback(`
+- `src/hooks/workspaceStore/useBackupExports.ts` must contain `hydrateSnapshotForExportAction`, `saveSafetyRollingBackupAction`, `mirrorSnapshotToNativeVaultIfWrappedAction` — *These three functions are the only export/safety path; inlining them back removes the blank-target and no-bridge tests that pin the fallbacks.*
+- `src/hooks/__tests__/backupExports.test.ts` must contain `hydrateSnapshotForExportAction`, `saveSafetyRollingBackupAction` — *The blank-target fallback and the three-copy safety write are the parts most likely to be broken by an innocent refactor.*
+- `scripts/chunk-budget.json` must contain `"chunkCount"`, `"staticEdges"`, `"largestChunkKiB"`, `"precacheKiB"`, `"maxKiB"`, `"dataChunkKiB"` — *Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep both backup writers in this slice: an export that skips `hydrateSnapshotForExport` loses full-res photos, and a destructive action that skips `saveSafetyRollingBackup` has no undo.
+2. A missing native bridge must stay a soft no-op; only the rolling and OPFS copies decide whether a backup succeeded.
+
+## 2026-11-30 — Pedigree Lookup Is Its Own Slice
+Why:        Loading a pedigree walked three storage tiers inline in the store — the adapter recursion, the bounded LRU of ancestors and the OPFS archive bundles — and the same function also drove the branch-ancestor check.…
+Changed:    `src/hooks/useWorkspaceStore.ts`, `src/hooks/workspaceStore/usePedigreeLookup.ts`, `src/hooks/__tests__/pedigreeLookup.test.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/useWorkspaceStore.ts` must contain `usePedigreeLookup({`, `Snapshot reload` — *The store must delegate pedigree lookup and keep the reload boundary, or two ancestor-cache owners drift apart.*
+  - Forbidden regression: `const loadPedigreeNeighborhood = useCallback(`
+- `src/hooks/workspaceStore/usePedigreeLookup.ts` must contain `loadPedigreeNeighborhoodAction`, `checkPedigreeBranchesHaveAncestorsAction`, `loadedArchiveKeysRef` — *The three-tier lookup and the once-per-session archive rule live here; inlining them back removes the tests that pin the fallbacks.*
+- `src/hooks/__tests__/pedigreeLookup.test.ts` must contain `loadPedigreeNeighborhoodAction`, `checkPedigreeBranchesHaveAncestorsAction` — *The depth clamp, SQL delegation and in-memory parent fallback are the parts a refactor can silently change.*
+- `scripts/chunk-budget.json` must contain `"chunkCount"`, `"staticEdges"`, `"largestChunkKiB"`, `"precacheKiB"`, `"maxKiB"`, `"dataChunkKiB"` — *Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the adapter recursion first and the snapshot walk as its fallback; removing either breaks offline pedigrees.
+2. Keep the archive-key set in the store: reading the same OPFS bundle twice per session is the regression this slice exists to prevent.
+
+## 2026-11-30 — Pressure Samples and Verbose Heartbeats Stop Eating the Crash-Log Window
+Why:        The diagnostics store promised 3/7/14-day retention while two of its own writers filled it: the 30-second heap sampler logged a fresh warning on every tick above 75%, and the 5-minute verbose heartbeat was persisted as a `memory` entry, so…
+Changed:    `src/storage/crashLogger.ts`, `src/domain/supportBundle.ts`, `src/components/DiagnosticsAndSupportPanel.tsx`, `src/components/CrashErrorBoundary.tsx`, `src/storage/__tests__/crashLoggerRetention.test.ts`, `src/storage/__tests__/crashLoggerGlobals.test.ts`, `src/domain/__tests__/supportBundle.test.ts`, `src/domain/improvements/registry-part-05.ts`, `scripts/chunk-budget.json`, `docs/code-spaghetti-audit.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/crashLogger.ts` must contain `PRESSURE_LOG_COOLDOWN_MS`, `shouldLogPressureSample`, `MAX_IN_MEMORY_DEBUG_ENTRIES`, `RETENTION_PRUNE_EVERY_N_WRITES`, `store.index('timestampMs')` — *Removing any one of these puts the heartbeat and the 30-second sampler back in front of real errors in a 500-entry window, or returns the prune to a full-store read.*
+- `src/domain/supportBundle.ts` must contain `mailto:${email ? encodeURIComponent(email) : ''}`, `none configured` — *The draft must keep opening with an empty To field while no support address exists, and must say so in the body.*
+
+**Restoration Playbook if Overwritten:**
+1. Pressure logs are edge-triggered: a band change logs immediately, a repeat waits out the 10-minute cooldown, and a quiet sample never resets the band (that would flap around the 75% threshold).
+2. Debug-level entries are memory-only by design; `listDiagnosticLogs()` merges the 30-entry buffer back in, so the diagnostics screen and the support bundle still show the trend without spending a persisted slot.
+3. The entry cap is enforced by an index cursor walk from the newest end on every prune; never reintroduce `getAll()` pruning, which reads megabytes at the cap.
+4. No support address is configured yet: the draft is intentionally unaddressed (the address is a framework/hosting concern, not an app constant), and the body tells the user to add the one they were given.
+
+## 2026-11-30 — Framework Capabilities Are Gated Inside the Hub and Settings
+Why:        The owner ships builds with half-finished import/export, sync and calendar capabilities switched off, so hiding one of those modules has to remove its panels, tabs and buttons — not just its route — or a shelved feature stays runnable from…
+Changed:    `src/components/ImportExportHubScreen.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/App.tsx`, `src/components/SchedulerGantt.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `src/components/__tests__/backupExportSurfaces.render.test.tsx`, `src/components/__tests__/schedulerGantt.render.test.tsx`, `docs/code-spaghetti-audit.md`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/components/ImportExportHubScreen.tsx` must contain `const EXPORTER_MODULE_IDS`, `const csvImportEnabled = isAppRouteEnabled('csv-importer')`, `const peerSyncEnabled = isAppRouteEnabled('p2p-sync')` — *The hub is where every framework capability becomes a button; a predicate missing here leaves a hidden module fully usable.*
+- `src/components/SettingsAndSyncScreen.tsx` must contain `const calendarModuleEnabled = isAppRouteEnabled('ics-calendar')`, `const peerSyncModuleEnabled = isAppRouteEnabled('p2p-sync')` — *Settings holds the second door into the calendar and sync modules; gating only the hub would leave its subunit and preview notice behind.*
+- `src/components/SchedulerGantt.tsx` must contain `p2pSyncEnabled?: boolean`, `p2pSyncEnabled && showP2pDrawer` — *The scheduler drawer pairs devices over the LAN; leaving it ungated keeps the peer-sync module reachable from a content screen.*
+- `src/components/__tests__/backupExportSurfaces.render.test.tsx` must contain `ImportExportHubScreen framework-module gating`, `HIDDEN_MODULES.add('csv-exporter')` — *The test is what proves a framework flip reaches the hub instead of only unmounting its route.*
+
+**Restoration Playbook if Overwritten:**
+1. Gate a new framework capability at the surface that renders it, not only at its route: the hub and Settings never pass through route resolution.
+2. Map a new external exporter to its owning module in `EXPORTER_MODULE_IDS`; an unmapped card falls back to `importExport` and survives its module being hidden.
+3. Keep native JSON/ZIP/SQLite backup and restore ungated: hiding a format module must never remove the owner’s disaster recovery.
+4. Recompute the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` after any edit to the shell.
+
+## 2026-11-30 — Store Facades Get Their First Consumer
+Why:        The nine store facades covered the whole store surface and were imported by nothing, so App.tsx still wired the species dashboard field by field and the only record of which store key feeds which callback lived in that boot-locked file.…
+Changed:    `src/components/speciesDashboardStoreProps.ts`, `src/App.tsx`, `src/hooks/workspaceStore/useTaskCalendarActions.ts`, `src/components/README.md`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/registry-part-05.ts`, `scripts/chunk-budget.json`, `MODULES.md`, `IMPROVEMENTS.md`, `docs/plans/handoff-store-facade-adoption.yaml`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/components/speciesDashboardStoreProps.ts` must contain `export function buildSpeciesDashboardScreenProps`, `from '../hooks/workspaceStore/storeFacades'` — *The mapping must stay typed against the facade Picks; accepting the whole store would put every key back in reach of the dashboard.*
+- `src/App.tsx` must contain `buildSpeciesDashboardScreenProps({` — *The shell passes the builder its sources, not the 46 dashboard attributes; a hand-wired block coming back is the state this entry replaces.*
+  - Forbidden regression: `onCompleteBreedingTask={store.completeBreedingTaskWithOutcome}`
+- `src/hooks/workspaceStore/useTaskCalendarActions.ts` must contain `from './useBreedingAndTasks'` — *One .ICS implementation only: the calendar slice imports the shared function instead of carrying its own copy.*
+  - Forbidden regression: `function downloadOfflineIcsForTasksAction`
+
+**Restoration Playbook if Overwritten:**
+1. A screen props builder lives in `src/components/` and takes the facade Picks plus the shell callbacks; `src/app/` cannot host it because app may not import hooks or components.
+2. `downloadOfflineIcsForTasksAction` lives in `useBreedingAndTasks.ts`; the calendar slice and the task lists both import it, so a message change happens once.
+3. Regenerate the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` whenever the dashboard block changes, then re-run `npm run build` and `npm run verify:chunks`.
+
+## 2026-11-30 — Backup File Transfers Are Their Own Slice
+Why:        The last four backup entry points — platform import apply, SQLite export, pre-restore inspection and SQLite import — were inline in a store that already delegated every backup meta, rolling copy and sync action.…
+Changed:    `src/hooks/useWorkspaceStore.ts`, `src/hooks/workspaceStore/useBackupFileTransfers.ts`, `src/hooks/__tests__/backupFileTransfers.test.ts`, `src/hooks/workspaceStore/README.md`, `src/domain/improvements/registry-part-05.ts`, `scripts/chunk-budget.json`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/useWorkspaceStore.ts` must contain `useBackupFileTransfers({`, `Backups, restores and wipe recovery` — *The store must delegate the four file entry points and keep the backups section marker, or the import and export paths grow back inline.*
+  - Forbidden regression: `const exportSqliteBytes = useCallback(`
+- `src/hooks/workspaceStore/useBackupFileTransfers.ts` must contain `exportSqliteBytesAction`, `inspectSqliteRestoreBytesAction`, `importSqliteBytesAction`, `Pre-SQLite-import safety snapshot` — *The empty-export guard and the pre-import safety snapshot are the only things standing between a bad file and the herd; they live here with the tests that pin them.*
+- `src/hooks/__tests__/backupFileTransfers.test.ts` must contain `Blocked empty SQLite export`, `saveSafetyRollingBackup` — *The guard, the safety-backup ordering and the failure path are the parts a refactor can silently drop.*
+- `scripts/chunk-budget.json` must contain `"chunkCount"`, `"staticEdges"`, `"largestChunkKiB"`, `"precacheKiB"`, `"maxKiB"`, `"dataChunkKiB"` — *Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
+
+**Restoration Playbook if Overwritten:**
+1. The empty-export guard compares the serialized animal count with the live snapshot; dropping it ships a blank database over a full herd when a save is still in flight.
+2. A SQLite import replaces the workspace, so the safety rolling backup must be written before the adapter is asked to accept the bytes; a platform import is a merge and relies on the conflict resolver instead.
+3. `exportSqliteBytes` waits for the write queue first — that wait is the reason the empty-export guard rarely fires in practice, not an alternative to it.
+
+## 2026-11-30 — Admin Page: The Hide List Read Back as a Chart
+Why:        Before publishing a Pages release the owner flips modules to `hidden` in `src/app/ModuleHider.ts` so half-finished work ships dark, but nothing showed what the registry actually contained: the id list, what each module does, whether it is…
+Changed:    `src/components/AdminScreen.tsx`, `src/components/HomeSpeciesScreen.tsx`, `src/components/__tests__/adminScreen.render.test.tsx`, `src/app/adminModuleReference.ts`, `src/app/__tests__/adminModuleReference.test.ts`, `src/app/ModuleHider.ts`, `src/app/README.md`, `src/components/README.md`, `src/components/SettingsAndSyncScreen.tsx`, `src/hooks/useWorkspaceStore.ts`, `src/App.tsx`, `src/domain/improvementRegistry.ts`, `EXTRACTION_INVENTORY.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/app/adminModuleReference.ts` must contain `ADMIN_MODULE_REFERENCE`, `buildAdminModuleChart`, `Is this even a thing?` — *The Admin chart must keep deriving from the registry (`ADMIN_MODULE_REFERENCE` + `buildAdminModuleChart`) and keep the third hide outcome spelled as the release question it…*
+- `src/app/ModuleHider.ts` must contain `export type AppModuleId`, `'admin',` — *`AppModuleId` is what makes the chart impossible to leave incomplete, and `admin` must stay in the framework list so the page appears in its own hide list instead of being an…*
+- `src/App.tsx` must contain `ROUTES.admin`, `AdminScreen` — *The admin route and its lazy screen are mounted from the shell; losing either leaves a Settings launcher that opens All Species.*
+
+**Restoration Playbook if Overwritten:**
+1. The chart is a view of the registry, never a second list: add or remove a module in `FRAMEWORK_MODULE_IDS` / `CONTENT_MODULE_IDS` and `tsc` fails until `ADMIN_MODULE_REFERENCE` has exactly one matching row.
+2. The Admin page must stay read-only. It documents the hide list so a release review can see it; a toggle that writes visibility would split the one-word edit the workflow depends on and desynchronise it from the reviewed diff.
+3. New admin tools are cards on this screen with their own route, not new tabs inside Settings; the Settings launcher is gated on `isAppRouteEnabled('admin')` so hiding the module removes both.
+4. Recompute the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` after any edit to the shell.
+
+## 2026-11-30 — The Hide List Becomes the Module Hider, With a Written Contract
+Why:        One concept had four names — `appConfig.ts`, `APP_MODULES` with `status: hidden`, `isModuleEnabled` / `isAppRouteEnabled`, and “the hide list” in the new Admin copy — so the owner could not recall what it was called and a second hide…
+Changed:    `src/app/ModuleHider.ts`, `src/app/README.md`, `src/app/adminModuleReference.ts`, `src/app/index.ts`, `src/app/pedigreeAppConfig.ts`, `src/app/pedigreeAppWiring.ts`, `src/App.tsx`, `src/components/AdminScreen.tsx`, `src/components/HerdScreen.tsx`, `src/components/HomeSpeciesScreen.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `vite.config.ts`, `EXTRACTION_INVENTORY.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/app/ModuleHider.ts` must contain `MODULE_HIDER_BEHAVIOUR`, `Hiding is a **surface** switch` — *The name and the contract are the point: hiding removes surfaces and never module code, and `MODULE_HIDER_BEHAVIOUR` is the copy the page and the README both render.*
+- `src/components/ModuleReferenceScreen.tsx` must contain `MODULE_HIDER_BEHAVIOUR`, `Hiding removes`, `Hiding leaves alone` — *The page must render the behaviour lists rather than restating them, or it will drift from the Module Hider it is describing.*
+- `src/app/README.md` must contain `## The Module Hider`, `**Hides:**`, `**Keeps:**` — *A folder README is where the next reader looks for the difference between hiding and disabling; both halves must stay named.*
+- `src/app/adminModuleReference.ts` must contain `MODULE_HIDER_BEHAVIOUR`, `chunk still ships` — *The contract is prose, so it lives with the other chart copy on the lazy Admin route; moving it back into `ModuleHider.ts` adds it to the boot chunk, which is what the split…*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the two-sided contract in `MODULE_HIDER_BEHAVIOUR`: if a later change starts dropping a hidden module's chunk from the build, the `keeps` list changes in that commit or the README becomes a lie.
+2. The Admin page and the README are a read-back of the Module Hider, never a second switch — hiding stays one word in `src/app/ModuleHider.ts` so the release diff reviews it.
+3. `@engine/primitives/appConfig` stays content-agnostic; the Module Hider is an app-layer name, not an engine contract.
+
+## 2026-11-30 — Admin Owns the Prompts Directory and the Suggestion Backlog
+Why:        The owner wants the admin surfaces to be one switch: with the module that holds the Admin pages hidden, the Prompts Directory and the Suggestion Backlog should go with it, together with anything else that is only for their own use or a…
+Changed:    `src/app/ModuleHider.ts`, `src/app/adminModuleReference.ts`, `src/app/README.md`, `src/app/__tests__/moduleHider.test.ts`, `src/App.tsx`, `src/components/AdminScreen.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/components/README.md`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/registry-part-05.ts`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/app/ModuleHider.ts` must contain `MODULE_OWNERS`, `prompts: 'admin',`, `suggestions: 'admin',` — *The ownership map is the single switch: a reader must be able to see which cluster follows `admin` without reading the shell.*
+- `src/app/adminModuleReference.ts` must contain `Follows Admin`, `Suggestion Backlog it owns` — *The chart is what a release review reads, so the owned rows must say they follow Admin instead of implying their own status is the whole answer.*
+- `src/components/AdminScreen.tsx` must contain `all three screens and their shortcuts together` — *The page states that the toolkit is one cluster; without that sentence a reader would expect hiding `prompts` alone to be the way to take it down.*
+
+**Restoration Playbook if Overwritten:**
+1. Ownership lives in `MODULE_OWNERS`, not in the engine contract: a child is open only while its owner is, so one word in `FRAMEWORK_MODULE_IDS` closes the whole cluster.
+2. Do not re-add a Settings launcher for an owned screen — Admin is the one entry point, which is what makes the single switch true.
+3. Any surface that can open an owned screen must read `isAppRouteEnabled` for it (Developer does), or hiding the owner leaves a dead button behind.
+
+## 2026-11-30 — Herd Registry Props Builder, and Tests for the Facade Seam
+Why:        The herd registry was the second screen wired field by field in `src/App.tsx` — 37 attributes, three of them adapters and a settings patch — and the first builder had no test, so the two things a type cannot catch there (which species name…
+Changed:    `src/components/herdScreenStoreProps.ts`, `src/components/__tests__/speciesDashboardStoreProps.test.tsx`, `src/App.tsx`, `src/components/README.md`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/registry-part-05.ts`, `scripts/chunk-budget.json`, `MODULES.md`, `IMPROVEMENTS.md`, `docs/plans/handoff-store-facade-adoption.yaml`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/components/herdScreenStoreProps.ts` must contain `export function buildHerdScreenProps`, `from '../hooks/workspaceStore/storeFacades'` — *The mapping must stay typed against the facade Picks; accepting the whole store would put every key back in reach of the herd registry.*
+- `src/App.tsx` must contain `buildHerdScreenProps({` — *The shell passes the builder its sources, not the herd registry attributes; the hand-wired block coming back is the state this entry replaces.*
+  - Forbidden regression: `requestedConflictFocusNonce={store.requestedHerdConflictNonce}`
+- `src/components/__tests__/speciesDashboardStoreProps.test.tsx` must contain `toHaveBeenCalledWith(SPECIES`, `showHomeSummaryGrid: false }, { silent: true }` — *The species forwarding and the silent settings patch are the two wrappers a type cannot protect; the test is what stops them drifting.*
+
+**Restoration Playbook if Overwritten:**
+1. Screen props builders live in `src/components/` and take only the facades that screen reads; a screen that reads no shell key leaves the shell facade out of its input type.
+2. Pin adapter behaviour with spies typed through `vi.fn<SpeciesDashboardStore['key']>()` against a mounted store, never against a cast stub.
+3. Regenerate the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` whenever a route block changes, then re-run `npm run build` and `npm run verify:chunks`.
+
+## 2026-11-30 — The OPFS Leaf Helpers Skip the App Facade
+Why:        The structural-debt handoff names `opfsTempStream` as the single module behind most of the circular chunk edges, because every storage consumer that only wanted `isOpfsSupported` or the safe close/flush helpers imported the Pedigree…
+Changed:    `src/storage/localSyncChannels.ts`, `src/storage/storageProtection.ts`, `src/storage/capturedIdeasStore.ts`, `src/storage/offThreadWorkerClient.ts`, `src/storage/archiveAndImport.worker.ts`, `scripts/chunk-cycle-allowlist.json`, `scripts/chunk-budget.json`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/localSyncChannels.ts` must contain `safeAwaitOpfsClose, safeAwaitOpfsFlush } from '@engine/storage/opfsStream'` — *The sync channel only closes and flushes handles; reaching those helpers through the app facade is what put pedigree domain code on its side of the chunk boundary.*
+- `src/storage/storageProtection.ts` must contain `import { isOpfsSupported } from '@engine/storage/opfsStream'` — *A storage guard that asks one capability question must not pull the entry chunk in to answer it, so the probe comes from the engine leaf.*
+- `scripts/chunk-cycle-allowlist.json` must contain `"index <-> offThreadWorkerClient <-> storage-sqlite <-> storage-sync"` — *A ratchet row is deleted by the change that removes its cycle; the two storage-sync rows lost theirs when the facade stopped being the only route to the leaf helpers.*
+  - Forbidden regression: `"storage-sqlite <-> storage-sync"`, `"storage-sqlite <-> storage-sync <-> storageProtection"`
+
+**Restoration Playbook if Overwritten:**
+1. Leaf helpers live in `@engine/storage/opfsStream`; the app facade `src/storage/opfsTempStream.ts` is for the temp-file API that needs pedigree UUIDs, so a consumer that needs only capability or handle hygiene imports the engine directly.
+2. A ratchet row is deleted in the same change that removes its cycle; never re-add one because a later edit made the facade look convenient again.
+3. Boot is untouched by this slice: re-run `npm run build && npm run verify:chunks` after a repoint and compare 31 chunks / 1,216 KiB before touching `scripts/chunk-budget.json`.
+
+## 2026-11-30 — The Verify Sweep Runs the Suite Once, Locally and in CI
+Why:        `npm run verify` ran the whole vitest suite as `npm test` and then again inside `verify:coverage`, and `ci.yml` repeated the same pair, so every sweep spent about half its time executing the same files twice for one coverage number.
+Changed:    `.github/workflows/ci.yml`, `package.json`, `AGENTS.md`, `src/domain/improvements/registry-part-01.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `package.json` must contain `npm run lint && npm run verify:improvements`, `npm run verify:coverage` — *One test execution per sweep: the coverage gate already runs every test file, so the verify chain must not call the bare test script again.*
+  - Forbidden regression: `npm run lint && npm test &&`
+- `.github/workflows/ci.yml` must contain `npm run verify:coverage`, `npm run verify:improvements` — *CI still has to run the suite and block a merge on a failing test; the coverage step does both in one execution.*
+  - Forbidden regression: `run: npm test`
+- `AGENTS.md` must contain `folded into the coverage step so it runs once` — *The documented shortcut has to describe what the sweep actually runs, or the next reader reintroduces the second run.*
+- `scripts/chunk-budget.json` must contain `"chunkCount"`, `"staticEdges"`, `"largestChunkKiB"`, `"precacheKiB"`, `"maxKiB"`, `"dataChunkKiB"` — *Every registry entry grows the data chunk, so the ceiling is re-measured here whenever an entry lands; the numbers stay shapes so the next entry does not break them.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep one test execution per sweep. A plain suite run is `verify:coverage`; do not reintroduce a bare `npm test` beside it in either the verify chain or `ci.yml`.
+2. A new gate belongs in the verify chain and as its own `ci.yml` step, but never as a second full suite run — the coverage gate already executes every test file.
+
+## 2026-11-30 — The Plan Status Is One Line, Not a Name List
+Why:        The owner reads the chat title and the first lines on a phone, half a screen wide. The startup status listed every open plan filename on every reply, which cost tokens each turn and still left one question unanswered: which handoff is this…
+Changed:    `scripts/verify-plans.ts`, `GEMINI.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/verify-plans.ts` must contain `PLANS mine=`, `--mine`, `--verbose` — *The default output is rendered on every reply, so it carries counts and this chat's topic only; the names live behind --verbose where the tokens are worth spending.*
+- `GEMINI.md` must contain `PLANS:`, `held_by:` — *The startup line is generated from the gate rather than remembered, so the protocol and the script cannot disagree about what is open or held.*
+
+**Restoration Playbook if Overwritten:**
+1. The status line stays one line: it is rendered on every reply, so a filename list belongs behind `--verbose`, never in the default output.
+2. `mine` is derived from `held_by` alone; a chat that works a plan without claiming it will read `none`, so claim on the first edit and drop the hold when the plan finishes or is handed off.
+
+## 2026-11-30 — Diagnostics Show Their Retention and Honor a Saved Support Address
+Why:        The capability existed but nothing surfaced it: the panel showed a stored-log count with no cap or window beside it, the support address field was discarded on every panel reload, a cleared pressure band left the last warning dangling, and…
+Changed:    `src/storage/crashLogger.ts`, `src/domain/supportBundle.ts`, `src/components/DiagnosticsAndSupportPanel.tsx`, `src/storage/__tests__/crashLogger.test.ts`, `src/domain/__tests__/supportBundle.test.ts`, `src/domain/improvements/registry-part-05.ts`, `scripts/chunk-budget.json`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/crashLogger.ts` must contain `normalizeSupportEmail`, `openCursor(null, 'prev')`, `MAX_IDB_ENTRIES` — *Dropping the address normalizer or the capped cursor read brings back a discarded recipient and a full-store read.*
+- `src/domain/supportBundle.ts` must contain `MAX_BUNDLE_LOG_ENTRIES` — *Without the cap a mail bundle grows with the store; 200 newest entries explain a failure without shipping everything.*
+
+**Restoration Playbook if Overwritten:**
+1. The recipient is the address the user was given, never a constant: empty stays valid and must keep opening an unaddressed draft.
+2. The bundle cap belongs in `buildRedactedContext`, so text, JSON and ZIP output cannot disagree about how many rows they carry.
+3. Pressure recovery is logged once per cleared band, next to the verbose heartbeat, so an episode has an end line.
+
+## 2026-11-30 — The Sync Outbox and Conflict Log Can No Longer Grow Forever
+Why:        Both IndexedDB stores in the zero-cloud sync path were append-only with no ceiling: a device that kept syncing collected every operation and every conflict, and each append or read materialised the whole store.
+Changed:    `src/storage/localSyncChannels.ts`, `src/storage/__tests__/localSyncChannelsCaps.test.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/localSyncChannels.ts` must contain `MAX_SYNC_OUTBOX_OPERATIONS`, `MAX_SYNC_CONFLICT_ENTRIES`, `selectExportedOperationsToTrim`, `recordExportedSyncOperations`, `Sync Outbox Is Full` — *Removing either constant returns the store to unbounded growth, and losing the exported proof or the selector turns the trim back into data loss.*
+
+**Restoration Playbook if Overwritten:**
+1. The conflict log is a review record, not user data: keep the newest 200 and drop the oldest inside the append transaction.
+2. The outbox trim may only drop local operations whose logical counter a written delta file already carried; an over-cap outbox with nothing proven exported keeps everything and warns.
+3. Do not raise either cap to hide a trim: a store at the ceiling means the outbox is not draining, which is the real fault.
+
+## 2026-11-30 — Milestones Are Progress Notes, Not Stopping Points
+Why:        The handoff policy read as a checkpoint: agents paused at each milestone to run the full gates and commit, and the backlog gate was being read as a project-wide lock instead of the owner intake rule.
+Changed:    `GEMINI.md`, `prompts/resume_backlog_plan_prompt.md`, `prompts/start_new_backlog_prompt.md`, `docs/plans/suggestions-backlog.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `GEMINI.md` must contain `not a stopping point` — *Without this the execution policy reads as permission to halt at every milestone again.*
+- `prompts/resume_backlog_plan_prompt.md` must contain `not a stopping point` — *The resume workflow is where the checkpoint wording used to make a green milestone end the run.*
+- `docs/plans/suggestions-backlog.md` must contain `not a global rule` — *The gate must say it is the owner intake rule, or agents keep treating an open handoff as a lock on unrelated repair work.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the gate one-at-a-time for the owner intake of new ideas; it never blocks maintenance, tests or repairs.
+2. A milestone writes progress into the handoff and the next one starts immediately; gates, registry entry and commit land once per run.
+
+## 2026-11-30 — Developer Console Props Builder
+Why:        The developer console is the one screen that can overwrite, repair and purge the whole workspace, and its wiring was the longest block left in `src/App.tsx`: 36 attributes spanning six facets of the store.…
+Changed:    `src/components/developmentScreenStoreProps.ts`, `src/App.tsx`, `src/components/README.md`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/registry-part-05.ts`, `scripts/chunk-budget.json`, `MODULES.md`, `IMPROVEMENTS.md`, `docs/plans/handoff-store-facade-adoption.yaml`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/components/developmentScreenStoreProps.ts` must contain `export function buildDevelopmentScreenProps`, `from '../hooks/workspaceStore/storeFacades'` — *The mapping must stay typed against the facade Picks; accepting the whole store would put every key back in reach of the developer console.*
+- `src/App.tsx` must contain `buildDevelopmentScreenProps({` — *The shell passes the builder its sources; the repair, purge and reset buttons must keep their one mapping, not a second hand-wired block.*
+  - Forbidden regression: `onRepairDatabaseHealth={store.runHealthCheckAndRepair}`
+
+**Restoration Playbook if Overwritten:**
+1. Screen props builders live in `src/components/` and take only the facades that screen reads; the shell keeps the snapshot, the active species and its own navigation callbacks.
+2. The developer console writes workspace-wide state: keep `runHealthCheckAndRepair`, `purgeCorruptedCachesAndRecover` and the three reset actions in the data and species facades, never inline in the shell.
+3. Regenerate the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` whenever a route block changes, then re-run `npm run build` and `npm run verify:chunks`.
+
+## 2026-11-30 — Screens Reach the Store Only Through the Facades
+Why:        The store facades were advice, not a rule: a component could still import `useWorkspaceStore` for a type or a key no facade claimed, so the seam depended on reviewers noticing. The owner asked for it to be enforceable.
+Changed:    `src/hooks/workspaceStore/storeFacades.ts`, `scripts/verify-facades.ts`, `package.json`, `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboardStoreProps.ts`, `src/components/herdScreenStoreProps.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/verify-facades.ts` must contain `STORE_IMPORT`, `workspaceStore/storeFacades`, `verify:facades` — *The seam is only real if a component cannot walk around it, so the rule lives in a gate with no allowlist rather than in a reviewer's memory.*
+- `src/hooks/workspaceStore/storeFacades.ts` must contain `ActiveSpeciesData`, `WorkspaceRoute` — *A screen that only names a shape should not import the store module to do it; exporting the shapes here keeps the facade the single door.*
+- `package.json` must contain `verify:facades` — *A gate outside the verify chain is a suggestion, so verify:facades is chained next to the other boundary checks.*
+
+**Restoration Playbook if Overwritten:**
+1. A component takes its data from the facades; a shape it merely names is exported from the facade module too, never imported from the store.
+2. A new screen adds a `*StoreProps.ts` builder that reads the facade Picks and returns `ComponentProps<typeof Screen>`, which is the only place the store key to prop mapping belongs.
+3. Tests stay exempt: they build a real store to render against, which is the opposite direction from a component reaching into one.
+
+## 2026-11-30 — The Last App Config Compat Shim Is Gone
+Why:        `src/app/pedigreeAppConfig.ts` was a 22-line re-export of `@app/ModuleHider` kept for pre-registry importers; after the Module Hider rename it was the only remaining double name for the same registry.
+Changed:    `src/app/ModuleHider.ts`, `src/hooks/useWorkspaceStore.ts`, `src/components/SettingsAndSyncScreen.tsx`, `src/app/README.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/useWorkspaceStore.ts` must contain `'../app/ModuleHider'` — *One name per registry: the store reads the module that owns the registrations rather than a compat re-export of it.*
+- `src/app/README.md` must contain `ModuleHider.ts` — *The folder README names every module in it; a retired shim that stays documented is a shim the next reader will import.*
+  - Forbidden regression: `pedigreeAppConfig.ts`
+
+**Restoration Playbook if Overwritten:**
+1. One name per registry: an importer reads `@app/ModuleHider`, and a compat re-export is not re-added to spare an import edit.
+2. If an external consumer needs the old path, it needs a deprecation note and a removal date — not a silent second door.
+
+## 2026-11-30 — Import and Export Formats Are Separate Modules
+Why:        The owner hides half-finished formats one at a time. A single document-export or csv-exporter switch took five unrelated formats with it, so a broken Evans import could only be shelved by hiding every spreadsheet and JSON import too.
+Changed:    `src/app/ModuleHider.ts`, `src/app/adminModuleReference.ts`, `src/app/README.md`, `src/components/ImportExportHubScreen.tsx`, `src/components/ExternalImporterPanel.tsx`, `src/components/__tests__/backupExportSurfaces.render.test.tsx`, `src/components/__tests__/adminScreen.render.test.tsx`, `src/domain/importers/registry.ts`, `src/domain/importers/universalPedigreeImporter.ts`, `src/domain/__tests__/resilienceAndUniversalImport.test.ts`, `docs/code-spaghetti-audit.md`, `src/domain/improvements/registry-part-05.ts`, `scripts/chunk-budget.json`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/app/ModuleHider.ts` must contain `'herdboss'`, `'evans-importer'`, `'evans-export'` — *A coarse module re-added here would collapse the per-format switches again.*
+- `src/app/adminModuleReference.ts` must contain `id: 'herdboss'`, `id: 'report-dto'` — *The Admin chart is a Record over AppModuleId, so every format module must stay described with its real hide effect.*
+- `src/components/ImportExportHubScreen.tsx` must contain `const EXPORTER_MODULE_IDS`, `const IMPORTER_MODULE_FLAGS` — *Every format card and every importer entry must resolve its owning module through these lists.*
+- `src/domain/importers/registry.ts` must contain `EvansPedigreeImporter`, `UniversalPedigreeImporter` — *Two importers share one parser but stay separately registered, which is what lets each be hidden on its own.*
+- `src/components/__tests__/backupExportSurfaces.render.test.tsx` must contain `HIDDEN_MODULES.add('herdboss')`, `HIDDEN_MODULES.add('evans-importer')` — *The test is what proves a per-format flip reaches the hub and the importer selector.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep HerdBoss one module: its importer and transfer bundle are a single round trip.
+2. Give each new format its own module id, map it in `EXPORTER_MODULE_IDS` or `IMPORTER_MODULE_FLAGS`, and add its row to `ADMIN_MODULE_REFERENCE` with the real hide effect.
+3. The shared pedigree parser takes a scope argument. Add a format branch behind that scope, not a runtime module lookup in `src/domain/`.
+4. Render the external importer while any importer module is active, and keep the OCR scanner tied to the queue it stages into.
+
+## 2026-11-30 — The Two Static Audits Are Preflight Steps, Not Pasted Text
+Why:        The structural and low-RAM audits existed only as prompt text pasted into a chat, so every run invented its own scope, output path and wording — and a read-only audit is exactly the kind of step that must not start from scratch each time.
+Changed:    `prompts/preflight/uni/run/spaghetti-audit.md`, `prompts/preflight/uni/run/memory-audit.md`, `prompts/preflight/uni/run/read/spaghetti-audit-readme.md`, `prompts/preflight/uni/run/read/memory-audit-readme.md`, `prompts/preflight/uni/manifest/preflight.manifest.json`, `prompts/preflight/uni/pf-launcher-uni.md`, `prompts/preflight/uni/pf-launcher-uni-wiring.md`, `prompts/preflight/uni/pf-launcher-uni-readme.md`, `src/domain/promptsCatalog.ts`, `src/domain/__tests__/promptsCatalog.test.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `prompts/preflight/uni/manifest/preflight.manifest.json` must contain `"id": "spaghetti-audit"`, `"id": "memory-audit"` — *The manifest is the single source of truth for the launcher: dropping either id removes the step from every generated file at once.*
+- `prompts/preflight/uni/run/spaghetti-audit.md` must contain `Read-Only Lock`, `SPAGHETTI: FLAG`, `reports/spaghetti-audit.md` — *The lock line and the report path are the whole contract: without them the step starts editing source or writes nowhere reproducible.*
+- `prompts/preflight/uni/run/memory-audit.md` must contain `Read-Only Lock`, `MEMORY: FLAG`, `reports/memory-audit.md` — *Same contract for the memory audit, plus its own triage wording so the two audits cannot overwrite each other's status line.*
+- `src/domain/promptsCatalog.ts` must contain `'reports'` — *Audit output is not a prompt: without the exclusion the Prompts Directory lists reports as executable instructions and the inventory test fails.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep both steps read-only. A finding is reported and returned; fixing it is a separate request with its own diff and gates.
+2. Commit the two report files with the step. The launcher halts a run whose tree starts dirty, so an untracked report blocks every later step.
+3. Never copy module or step counts into `pf-launcher-uni-readme.md` by hand: `gen-preflight.mjs` renders them, and a hand-copied number goes stale the next time a step is added.
+
+## 2026-11-30 — The Module Unit Has Its Own Page
+Why:        The owner asked for the module chart to leave the Admin page and become a page of its own, linked from the Admin tool list, with a quick jump to the framework and content halves — the Admin page was carrying a full registry table it could…
+Changed:    `src/components/ModuleReferenceScreen.tsx`, `src/components/AdminScreen.tsx`, `src/app/ModuleHider.ts`, `src/app/adminModuleReference.ts`, `src/hooks/workspaceStore/workspaceRoutes.ts`, `src/App.tsx`, `vite.config.ts`, `scripts/chunk-cycle-allowlist.json`, `scripts/chunk-budget.json`, `src/domain/improvementRegistry.ts`, `src/components/README.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/app/ModuleHider.ts` must contain `modules: 'admin'`, `'modules',` — *A page added to the owner cluster must follow the same switch, so it is registered and owned like the two screens beside it instead of being a fourth thing to hide by hand.*
+- `vite.config.ts` must contain `dataHealthCheck|animalConflicts` — *The cycle the ratchet named is fixed by grouping its members, not by an allowlist row, so the two files travel in one chunk and the edges between them disappear.*
+- `src/components/ModuleReferenceScreen.tsx` must contain `buildAdminModuleChart`, `aria-controls`, `scrollIntoView` — *The jump bar targets the two group sections by id and scrolls in place; filtering would shrink the summary line and make the halves impossible to compare.*
+- `src/components/AdminScreen.tsx` must contain `onOpenModules`, `Module reference` — *Admin is read as a tool list, so the chart belongs one door away, where it can be long without hiding the tools.*
+- `src/App.tsx` must contain `ModuleReferenceScreen`, `modules: 'Module Reference'` — *One route, one lazy import: the module page is a route of the shell like every other screen, so it is added to the route map rather than mounted from inside Admin.*
+
+**Restoration Playbook if Overwritten:**
+1. Admin stays a list of doors: a new operator surface is a card that opens an existing screen, never a table rendered in place.
+2. A page owned by the admin cluster is registered in `FRAMEWORK_MODULE_IDS` and listed in `MODULE_OWNERS` as `admin`, so one word still hides the whole toolkit.
+3. The module chart reads `buildAdminModuleChart()` only; the copy for a module lives in `@app/adminModuleReference`, where the compiler requires an entry per registered id.
 
 ## 2026-11-30 — Shows, Feed Lots and the Biosecurity Purge Are Tested Where They Cascade
 Why:        A show result edits the animal that earned the legs, a feed allocation consumes the lot it was charged to and can top up the cage, and the biosecurity purge deletes tag photos while keeping the lot numbers.…
@@ -5124,7 +5485,7 @@ Status:     active
 - `src/hooks/__tests__/showAndFeedActions.test.ts` must contain `Selected feed batch no longer exists.`, `Biosecurity auto-purge is set to Manual Only (0 days).`, `Feed allocation removed and batch stock restored.` — *These are the refusals and receipts a breeder sees around feed stock; losing them would leave the abort, the manual-only window and the restore path untested.*
 - `vitest.config.ts` must contain `'src/hooks/**': { statements:`, `'src/storage/**': { statements:`, `'src/components/**': { statements:` — *Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet. Deleting the block is what this catches.*
 - `src/hooks/workspaceStore/useShowAndFeedActions.ts` must contain `export async function saveShowAction`, `purgeExpiredFeedTagPhotosPure` — *The suite drives these two entry points; a rename that leaves the tests pointing at nothing must fail the ledger gate rather than pass silently.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-288 owns the current ceiling, so the next ratchet edits one place rather than history.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-315 owns the current ceiling, so the next ratchet edits one place rather than history.*
 
 **Restoration Playbook if Overwritten:**
 1. Outbox operations persist snake_case keys (`entity_type`, `entity_uuid`, `field_name`); assert on those, not on the camelCase names `createOutboxOperation` accepts.
@@ -5141,7 +5502,7 @@ Status:     active
 - `src/hooks/__tests__/collectionActions.test.tsx` must contain `Saved waitlist entry #1 for Ada Lovelace.`, `Saved reservation SA-0004 (Ada Lovelace).`, `Added Master Task: Call about deposit` — *These receipts prove the normalisers, the agreement numbering and the CRM task name are still asserted, not just the row shape.*
 - `vitest.config.ts` must contain `'src/hooks/**': { statements:`, `'src/storage/**': { statements:`, `'src/components/**': { statements:` — *Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet.*
 - `src/hooks/workspaceStore/useCollectionActions.ts` must contain `export function useCollectionActions`, `createCrmReminderTask` — *The suite drives these entry points; a rename that leaves the tests pointing at nothing must fail the ledger gate rather than pass silently.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-289 owns the current ceiling, so the next ratchet edits one place rather than history.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-316 owns the current ceiling, so the next ratchet edits one place rather than history.*
 
 **Restoration Playbook if Overwritten:**
 1. Assert the persisted row, not the draft: builders trim, default and clamp, so a fixture that already looks clean proves nothing. Keep the blank and invalid inputs in the test.
@@ -5158,7 +5519,7 @@ Status:     active
 - `src/hooks/__tests__/syncOrchestration.test.tsx` must contain `LAN P2P merged 1 op(s) cleanly.`, `Verified Pre-Upgrade Safety Backup saved (1 animals`, `Deleted archive bundle from OPFS /archives.` — *These receipts prove the peer merge, the verified backup and the archive cleanup are still asserted instead of only their returned values.*
 - `vitest.config.ts` must contain `'src/hooks/**': { statements:`, `'src/storage/**': { statements:`, `'src/components/**': { statements:` — *Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet.*
 - `src/hooks/workspaceStore/useSyncActions.ts` must contain `export function useSyncActions`, `reconcileP2pOutboxOps` — *The suite drives these entry points; a rename that leaves the tests pointing at nothing must fail the ledger gate rather than pass silently.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-290 owns the current ceiling, so the next ratchet edits one place rather than history.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-317 owns the current ceiling, so the next ratchet edits one place rather than history.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep `mergeDeltaOperations` real in these tests: the applied counts and conflict rows are the guarantee, and stubbing the merge would only test the stub.
@@ -5175,7 +5536,7 @@ Status:     active
 - `src/storage/__tests__/webSqliteAdapterCollections.test.ts` must contain `round-trips animals, photos and both delete paths`, `inspectRawSqliteBytes`, `importRawSqliteBytes` — *The photo/delete round trip and the raw-byte export-inspect-import path are the two places a regression would silently lose herd data.*
 - `vitest.config.ts` must contain `'src/hooks/**': { statements:`, `'src/storage/**': { statements:`, `'src/components/**': { statements:` — *Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet.*
 - `src/storage/webSqliteAdapter.ts` must contain `export class WebSqliteAdapter`, `async importRawSqliteBytes` — *These are the class and the raw-import entry point the suite drives; a rename must fail the ledger gate rather than leave the tests pointing at nothing.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-291 owns the current ceiling, so the next ratchet edits one place rather than history.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-318 owns the current ceiling, so the next ratchet edits one place rather than history.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep the sql.js database real: the stubbed IndexedDB layer only holds the bytes, so the SQL, row mappers and snapshot readers are what the assertions exercise.
@@ -5190,9 +5551,10 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `src/hooks/__tests__/sqliteRestoreAndBootRouting.test.tsx` must contain `swaps in the imported herd, clears backup markers`, `reloads from the adapter when another tab commits`, `opens the scanned animal profile from a QR deep link` — *These are the three silent failures: an untrusted backup, a restore that did not take, and a scan that landed on the wrong screen.*
-- `src/hooks/useWorkspaceStore.ts` must contain `const exportSqliteBytes = useCallback`, `const importSqliteBytes = useCallback`, `subscribeCrossTabDbCommits` — *The suite drives these exact seams; a rename must fail the ledger gate instead of leaving the tests pointing at nothing.*
-- `vitest.config.ts` must contain `'src/hooks/**': { statements:`, `'src/storage/**': { statements:` — *Shape tokens, not numbers: IMP-290 owns the current floors, so an older pin would break the next ratchet.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-292 owns the current ceiling, so the next ratchet edits one place rather than history.*
+- `src/hooks/workspaceStore/useBackupFileTransfers.ts` must contain `const exportSqliteBytes = useCallback`, `const importSqliteBytes = useCallback` — *The suite drives these exact seams; a rename must fail the ledger gate instead of leaving the tests pointing at nothing.*
+- `src/hooks/useWorkspaceStore.ts` must contain `subscribeCrossTabDbCommits` — *The store still subscribes to cross-tab commits and the suite drives that subscription, so a rename must fail the ledger gate.*
+- `vitest.config.ts` must contain `'src/hooks/**': { statements:`, `'src/storage/**': { statements:` — *Shape tokens, not numbers: IMP-317 owns the current floors, so an older pin would break the next ratchet.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-319 owns the current ceiling, so the next ratchet edits one place rather than history.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep the store mounting for real: only the raw byte boundary is stubbed, so the safety backup, settings clean-up and selection pruning run as shipped.
@@ -5209,7 +5571,7 @@ Status:     active
 - `src/storage/__tests__/webSqliteAdapterEphemeral.test.ts` must contain `boots the sample herd in memory and says the session is ephemeral`, `still exports a real SQLite file from memory`, `imports raw SQLite bytes into a second ephemeral tab` — *Mode detection, a usable export and a working restore are the three promises Private Browsing makes to a breeder.*
 - `src/storage/webSqliteAdapter.ts` must contain `isEphemeralMode()`, `ephemeralMode = true` — *The suite exists to pin the ephemeral branch; if the flag or its setter disappears the tests would silently exercise the disk path instead.*
 - `vitest.config.ts` must contain `'src/storage/**': { statements:`, `'src/hooks/**': { statements:` — *Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-293 owns the current ceiling, so the next ratchet edits one place rather than history.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-320 owns the current ceiling, so the next ratchet edits one place rather than history.*
 
 **Restoration Playbook if Overwritten:**
 1. Stub `indexedDB` to undefined rather than deleting it: the adapter probes the global and jsdom keeps its own window reference.
@@ -5224,7 +5586,7 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `AGENTS.md` must contain `STATUS: Coverage ratchet (handoff - coverage - ratchet)`, `Topic part ≤ 45 characters` — *The worked example and the topic budget are the rule; without them the title drifts back to free-form step prose or grows until the plan name is what the phone truncates.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-294 owns the current ceiling, so the next ratchet edits one place rather than history.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-321 owns the current ceiling, so the next ratchet edits one place rather than history.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep the plan name a fixed suffix: the topic carries the budget, so trimming `handoff - coverage - ratchet` to fit breaks the paste-ready title the owner relies on.
@@ -5238,7 +5600,7 @@ Status:     active
 **Automated Invariants Checked:**
 - `src/storage/__tests__/webSqliteAdapterRecovery.test.ts` must contain `rebuilds a real SQLite file from the JSON mirror`, `pauses auto-seed on a corrupt file with no mirror`, `rebuildCleanDatabase drops the herd, reseeds` — *These are the three silent failures: a herd that never came back, a seed that overwrote the last copy, and a reset that left an unreadable file.*
 - `vitest.config.ts` must contain `'src/storage/**': { statements:` — *Shape token, not a number: this is the newest entry that raises a floor, so an older pin would break the next ratchet.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-295 owns the current ceiling, so the next ratchet edits one place rather than history.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-322 owns the current ceiling, so the next ratchet edits one place rather than history.*
 
 **Restoration Playbook if Overwritten:**
 1. Seed the mirror or the corrupt bytes directly in the fake IndexedDB map: the adapter’s own mirror write is fire-and-forget and rate-limited, so a test that races it is flaky for the wrong reason.
@@ -5254,10 +5616,69 @@ Status:     active
 **Automated Invariants Checked:**
 - `src/hooks/__tests__/deferredMaintenanceEffects.test.tsx` must contain `repairs a parent link that points at a missing animal and persists the repair`, `prunes resolved sync conflicts past the window and keeps an open one`, `swaps in another tab’s herd and falls back to a species that still exists` — *These are the three silent failures: a repair that never reached the disk, a review log that never shrank, and a screen that stayed stale after another tab saved.*
 - `vitest.config.ts` must contain `'src/hooks/**': { statements:` — *Shape token, not a number: this is the newest entry that raises a floor, so an older pin would break the next ratchet.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 861` — *This is the newest measurement; the next slice that moves the registry prose updates these numbers here and turns them back into shape tokens.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 939` — *This is the newest measurement; the next slice that moves the registry prose updates these numbers here and turns them back into shape tokens.*
 
 **Restoration Playbook if Overwritten:**
 1. Seed the conflict rows into `fake-indexeddb` through `saveSyncConflictInIdb` before mounting: the deferred pass only runs after the first paint, so rows written after boot are never read by it.
 2. Assert the adapter’s stored snapshot for a repair, not the rendered one — the store repairs `snapshotRef` and the UI copy would still look right if the write had been skipped.
 3. Fire the captured cross-tab handlers inside `act` and wait for the snapshot swap: the reload is queued, so the handler returning is not the reload finishing.
 4. Keep raising a floor only in the commit that adds the test which earned it, and leave an area floor alone when nothing in that area moved.
+
+## 2026-11-30 — Post-Alpha-3 Agent-Platform Ergonomics Handoff: Per-Entry Registry Files, Gate-Chain Parity, and Run-Sized Slices
+Why:        Put every follow-up into one handoff, size its checkpoints for whichever agent platform runs it, and stop the concurrent-chat merge treadmill at its cause before starting the work.
+Changed:    `docs/plans/handoff-repo-ergonomics.yaml`, `src/domain/improvements/entries/index.ts`, `src/domain/improvements/entries/index.ts`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/README.md`, `AGENTS.md`, `IMPROVEMENTS.md`, `MODULES.md`, `scripts/chunk-budget.json`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/improvements/entries/index.ts` must contain `NEW_ENTRIES`, `IMP_310` — *The per-entry write path is the fix. Losing the export or the entry list puts new work back on the shared file.*
+- `src/domain/improvementRegistry.ts` must contain `NEW_ENTRIES` — *The facade must spread the per-entry modules after the legacy parts, or a new entry never reaches the ledger.*
+- `src/domain/improvements/README.md` must contain `entries/index.ts` — *The documented append target has to name the per-entry file, or the next reader recreates the conflict on registry-part-05.ts.*
+- `AGENTS.md` must contain `fewest steps that still fit a single run` — *The slice rule is the portable part of the handoff: every agent platform reads AGENTS.md, and none of them reads a plan file it was not told to open.*
+
+**Restoration Playbook if Overwritten:**
+1. A new entry is a new file: create `src/domain/improvements/entries/imp-<id>.ts` exporting one `ImprovementEntry` named `IMP_<id>`, add it to `entries/index.ts`, then run `npm run regen:ledgers`. Never append to `registry-part-01..05` again.
+2. Size a handoff by runs, not by tasks: one checkpoint per slice, each slice finishable inside one agent run with its gates. If a slice cannot finish, write the remainder into its own row instead of adding a checkpoint.
+3. Re-measure `scripts/chunk-budget.json` after any entry lands; the data chunk moves with registry prose and the ceiling is never guessed.
+
+## 2026-11-30 — Report Body Switch Split into 28 Named Report Builders
+Why:        The audit backlog flagged `buildReportBody` as a single 2,475-line function, and it was one: a 28-case switch whose cases ran 48 to 128 lines each, so every reader and every diff had to page through all 28 report templates to see one.
+Changed:    `src/domain/reportGenerators.ts`, `scripts/chunk-budget.json`, `src/domain/improvements/entries/imp-311.ts`, `src/domain/improvements/entries/index.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/reportGenerators.ts` must contain `interface ReportBodyHelpers {`, `return birthCalendarMarksReport(ctx, helpers);`, `case 'crm-reservations-deposits-report':` — *A case body pasted back into the switch is the state this entry replaces; the builder call is what keeps one report template readable on its own.*
+  - Forbidden regression: `case 'birth-calendar-marks': {`
+
+**Restoration Playbook if Overwritten:**
+1. Report templates live beside the dispatcher in `src/domain/reportGenerators.ts`; a new template is one `case` key plus one builder, never an inline body.
+2. Shared filtering goes through `ReportBodyHelpers`; a builder that needs a new shared closure adds it to the interface and to the single construction site in `buildReportBody`.
+3. Verify a mechanical move by comparing bodies against `git show HEAD:<path>` rather than by eye, then re-run `npm run lint`, the report suites and `npm run build && npm run verify:chunks`.
+
+## 2026-11-30 — The Rescue Dump Streams Rows Instead of Holding Every Store
+Why:        The memory audit found the corruption-recovery dump taking the single largest allocation in the app at the worst possible moment: a low-RAM phone already failing a migration, where an out-of-memory here strands the very data the dump…
+Changed:    `src/storage/opfsStorage.ts`, `src/engine/storage/opfsStream.ts`, `src/engine/primitives/crypto.ts`, `src/storage/__tests__/opfsStorage.test.ts`, `src/engine/__tests__/storageAndCrypto.test.ts`, `scripts/chunk-budget.json`, `src/domain/improvements/entries/imp-312.ts`, `src/domain/improvements/entries/index.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/opfsStorage.ts` must contain `storeBatches: readObjectStoresInBatches(`, `RAW_DUMP_CURSOR_BATCH = 200` — *The rescue must stay batched: reading every store with getAll() again restores the critical allocation the memory audit reported.*
+- `src/engine/primitives/crypto.ts` must contain `export function createSha256Stream`, `return stream.digestHex();` — *One SHA-256 implementation: the digest recorded in the dump metadata must be produced by the same function the vault verifier uses.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the IndexedDB rescue on `storeBatches`. The exported `stores` argument remains for callers that already hold rows in memory, but a new caller must stream.
+2. Change the header and the trailer together if the dump format moves: the writer emits `{"…","stores":{` first and `}}` last, with commas only between stores and between batches of the same store.
+3. A dump that fails mid-write must abort the writer and remove the partial file, never leave a truncated `.json` that looks like a backup.
+
+## 2026-11-30 — Sweep/CI Parity Gate, verify:build Aggregate, and the Two Gates CI Never Ran
+Why:        Make the sweep and CI prove the same thing, without pinning another string that a rename or a comment can satisfy.
+Changed:    `scripts/verify-sweep-parity.ts`, `package.json`, `.github/workflows/ci.yml`, `docs/plans/handoff-repo-ergonomics.yaml`, `IMPROVEMENTS.md`, `MODULES.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `package.json` must contain `"verify:sweep-parity"`, `"verify:build"`, `npm run verify:sweep-parity` — *The parity gate has to be in the chain it polices, and `verify:build` is the aggregate the post-build checks are reached through.*
+- `.github/workflows/ci.yml` must contain `npm run verify:sweep-parity`, `npm run verify:versions`, `npm run verify:facades` — *CI runs the parity gate itself, and the two gates it silently skipped now run there; deleting either line puts the hole back.*
+- `scripts/verify-sweep-parity.ts` must contain `BUILD_ONLY`, `npm test`, `workflowCommands` — *The build-only allowlist is the only sanctioned exception, the bare-suite rule is the duplicate this plan was cut to prevent, and the YAML reader is what makes it a command-list…*
+
+**Restoration Playbook if Overwritten:**
+1. A new gate belongs in the `verify` chain and in `ci.yml` in the same change — parity fails otherwise. A gate that needs `dist/` goes in `BUILD_ONLY` with its reason and stays out of the chain.
+2. Run `npm run verify:sweep-parity` after editing either list; it names the gate and the direction of the drift.
+3. `npm run verify:build` is the post-build pair (build, then the chunk graph); the Pages subpath build and site-identity stay in CI because they need `--base`.

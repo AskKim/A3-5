@@ -24,6 +24,7 @@ import {
   X,
 } from 'lucide-react';
 import React from 'react';
+import { CURRENT_APP_VERSION } from '../domain/upgradeGate';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { usePlatformBridge } from '@app/PlatformBridgeContext';
 
@@ -84,7 +85,7 @@ export function AboutModal({
                   The Free Pedigree Project
                 </h2>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] border border-[var(--workspace-sage)]/40">
-                  v0.1.0-alpha.3
+                  v{CURRENT_APP_VERSION}
                 </span>
               </div>
               <p className="text-xs text-[var(--workspace-muted)] mt-0.5">

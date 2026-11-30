@@ -231,6 +231,30 @@ describe('memory sampling', () => {
     expect((await messages()).some((m) => m.startsWith('Sudden JS heap spike'))).toBe(true);
   });
 
+  it('reports a sustained pressure band once per cooldown instead of every tick', async () => {
+    stubStorage(0, 0);
+    stubHeap(800_000_000);
+
+    const highPressure = async (): Promise<number> =>
+      (await messages()).filter((m) => m.startsWith('High JS heap memory usage')).length;
+
+    document.dispatchEvent(new Event('resume'));
+    await flush();
+    const firstCount = await highPressure();
+    expect(firstCount).toBeGreaterThan(0);
+
+    // Same band, same clock: the repeat is dropped rather than written again.
+    document.dispatchEvent(new Event('resume'));
+    await flush();
+    expect(await highPressure()).toBe(firstCount);
+
+    // Past the cooldown the sustained condition is reported again.
+    clockOffsetMs += 11 * 60_000;
+    document.dispatchEvent(new Event('resume'));
+    await flush();
+    expect(await highPressure()).toBe(firstCount + 1);
+  });
+
   it('falls back to a verbose snapshot when every pressure guard is quiet', async () => {
     stubHeap(100_000_000);
     stubStorage(10, 1000);

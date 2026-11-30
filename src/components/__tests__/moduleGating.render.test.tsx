@@ -15,13 +15,20 @@
  * assertion is that the hidden screen was never requested at all, not merely that it looked absent.
  */
 
+import { readFileSync } from 'node:fs';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { APP_MODULES, PEDIGREE_APP_CONFIG } from '../../app/ModuleHider';
+import { isModuleEnabled } from '../../engine/primitives/appConfig';
+import {
+  DEEP_LINKABLE_ROUTE_NAMES,
+  resolveDeepLinkableRouteName,
+} from '../../domain/deepLinkRoutes';
 import App from '../../App';
 import { HerdScreen } from '../HerdScreen';
 import { SettingsAndSyncScreen } from '../SettingsAndSyncScreen';
 import { SpeciesDashboardScreen } from '../SpeciesDashboardScreen';
-import type { ActiveSpeciesData } from '../../hooks/useWorkspaceStore';
+import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import type { BackupStatusEvaluation } from '../../domain/backupStatus';
 import type { StorageProtectionStatus } from '../../storage/storageProtection';
@@ -30,7 +37,7 @@ import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 const { HIDDEN_MODULES, mocks } = vi.hoisted(() => ({
   /** Modules this file treats as flipped to `hidden`; each case adds what it needs. */
   HIDDEN_MODULES: new Set<string>(['breeding']),
-  mocks: { setRoute: vi.fn() },
+  mocks: { route: 'breeding', setRoute: vi.fn() },
 }));
 
 const HIDDEN_MODULE_ID = 'breeding';
@@ -114,8 +121,8 @@ vi.mock('../../hooks/useWorkspaceStore', async (importOriginal) => {
     snapshot,
     activeSpeciesName: speciesProfile.name,
     activeSpeciesData,
-    // The route a shortcut or deep link would have set before `breeding` was hidden.
-    route: 'breeding',
+    // The route a shortcut or deep link would have set before its module was hidden.
+    route: mocks.route,
     setRoute: mocks.setRoute,
     pendingCalendarSync: null,
     wipedRecoveryContext: null,
@@ -342,6 +349,7 @@ Object.defineProperty(Element.prototype, 'scrollIntoView', {
 beforeEach(() => {
   HIDDEN_MODULES.clear();
   HIDDEN_MODULES.add(HIDDEN_MODULE_ID);
+  mocks.route = HIDDEN_MODULE_ID;
 });
 
 afterEach(() => {
@@ -375,6 +383,20 @@ describe('module gating in the shell', () => {
     const dialog = screen.getByRole('dialog');
     expect(within(dialog).queryByText(/breeding/i)).toBeNull();
     expect(within(dialog).getByText('Bench')).toBeTruthy();
+  });
+
+  it('withdraws every import/export door, including the shortcut-help row', () => {
+    HIDDEN_MODULES.add('importExport');
+    render(<App />);
+
+    expect(screen.queryByRole('button', { name: 'Import / Export Hub' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /keyboard shortcuts help/i }));
+    expect(within(screen.getByRole('dialog')).queryByText(/Import \/ Export Hub/)).toBeNull();
+    cleanup();
+
+    HIDDEN_MODULES.delete('importExport');
+    render(<App />);
+    expect(screen.getAllByRole('button', { name: 'Import / Export Hub' }).length).toBeGreaterThan(0);
   });
 
   it('ignores the hidden module key while its neighbour still navigates', () => {
@@ -462,5 +484,114 @@ describe('module gating — wiki / local library', () => {
     HIDDEN_MODULES.delete(HEALTH_MODULE_ID);
     renderSettings();
     expect(screen.getByText('Health Library')).toBeTruthy();
+  });
+});
+
+/**
+ * Every route the shell knows is read from `src/App.tsx` rather than restated here: the sweep only
+ * means something if a screen added to the route map without a module registration fails loudly.
+ */
+const SHELL_ROUTE_IDS = ['home', 'settings', 'development', 'prompts', 'suggestions'];
+
+/** Content modules whose launcher is a modal rather than a route; each is gated at its opener. */
+const NON_ROUTE_MODULE_IDS = ['genetics', 'healthReference', 'binder'];
+
+function readWorkspaceRoutes(): string[] {
+  // Vitest runs from the repo root, so the route map is read from the source the shell ships.
+  const source = readFileSync('src/App.tsx', 'utf8');
+  const block =
+    /const ROUTES = \{([\s\S]*?)\} as const satisfies Record<WorkspaceRoute, WorkspaceRoute>;/.exec(
+      source
+    );
+  if (!block) {
+    throw new Error('Workspace route map not found in src/App.tsx');
+  }
+  return [...block[1].matchAll(/^\s{2}([A-Za-z]+):/gm)].map((match) => match[1]);
+}
+
+const WORKSPACE_ROUTE_IDS = readWorkspaceRoutes();
+const MODULE_ROUTE_IDS = WORKSPACE_ROUTE_IDS.filter((id) => !SHELL_ROUTE_IDS.includes(id));
+
+describe('module registry gating coverage', () => {
+  it('registers every non-shell route so the module can be hidden at all', () => {
+    const registered = new Set(APP_MODULES.map((module) => module.id));
+    expect(MODULE_ROUTE_IDS.length).toBeGreaterThan(0);
+    expect(MODULE_ROUTE_IDS.filter((id) => !registered.has(id))).toEqual([]);
+  });
+
+  it('leaves only the declared non-route modules without a screen', () => {
+    const contentIds = APP_MODULES.filter((module) => module.category === 'content').map(
+      (module) => module.id
+    );
+    expect(
+      contentIds.filter(
+        (id) => !WORKSPACE_ROUTE_IDS.includes(id) && !NON_ROUTE_MODULE_IDS.includes(id)
+      )
+    ).toEqual([]);
+  });
+
+  it.each(MODULE_ROUTE_IDS)(
+    'mounts %s as All Species and rewinds the stored route when it is hidden',
+    (moduleId) => {
+      HIDDEN_MODULES.add(moduleId);
+      mocks.route = moduleId;
+
+      render(<App />);
+
+      expect(screen.getAllByTestId('route-stub')).toHaveLength(1);
+      expect(screen.getByTestId('route-stub').dataset.label).toBe('All Species');
+      expect(mocks.setRoute).toHaveBeenCalledWith('home');
+      expect(mocks.setRoute).not.toHaveBeenCalledWith(moduleId);
+    }
+  );
+
+  it('rejects a deep link into any hidden route module', () => {
+    for (const routeId of MODULE_ROUTE_IDS) {
+      if (!(DEEP_LINKABLE_ROUTE_NAMES as readonly string[]).includes(routeId)) continue;
+      expect(resolveDeepLinkableRouteName(routeId)).toBe(routeId);
+      expect(resolveDeepLinkableRouteName(routeId, (candidate) => candidate !== routeId)).toBeNull();
+    }
+  });
+
+  it('accepts `hidden` for every registered id, framework and content alike', () => {
+    // The flip is applied to a real registration list and read through the real predicate, so this
+    // is the contract itself: no id is reserved, and hiding one leaves every other registration on.
+    for (const { id: moduleId } of APP_MODULES) {
+      HIDDEN_MODULES.clear();
+      const config = {
+        ...PEDIGREE_APP_CONFIG,
+        modules: APP_MODULES.map((module) =>
+          module.id === moduleId ? { ...module, status: 'hidden' as const } : module
+        ),
+      };
+      expect(isModuleEnabled(config, moduleId)).toBe(false);
+      expect(
+        APP_MODULES.filter((module) => module.id !== moduleId && isModuleEnabled(config, module.id))
+      ).toHaveLength(APP_MODULES.length - 1);
+    }
+  });
+
+  it('reports the same on/off state through the pre-registry feature switches', () => {
+    expect(PEDIGREE_APP_CONFIG.features.length).toBeGreaterThan(0);
+    for (const feature of PEDIGREE_APP_CONFIG.features) {
+      expect(feature.enabled).toBe(isModuleEnabled(PEDIGREE_APP_CONFIG, feature.featureId));
+    }
+  });
+
+  it('removes every binder door — header button and both hub cards — when the binder is hidden', () => {
+    HIDDEN_MODULES.add('binder');
+    renderHub();
+    expect(
+      screen.queryByRole('button', { name: `Printable ${speciesProfile.name} Binder` })
+    ).toBeNull();
+    expect(screen.queryAllByRole('button', { name: /^printable binder/i })).toHaveLength(0);
+    cleanup();
+
+    HIDDEN_MODULES.delete('binder');
+    renderHub();
+    expect(
+      screen.getByRole('button', { name: `Printable ${speciesProfile.name} Binder` })
+    ).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: /^printable binder/i }).length).toBeGreaterThan(0);
   });
 });

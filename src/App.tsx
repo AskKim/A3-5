@@ -42,9 +42,12 @@ import {
   X,
 } from 'lucide-react';
 import { ComponentProps, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { isAppRouteEnabled } from '@app/appConfig';
+import { isAppRouteEnabled } from '@app/ModuleHider';
 import { getDefaultPedigreeBridge } from '@app/pedigreeAppWiring';
 import { PlatformBridgeProvider } from '@app/PlatformBridgeContext';
+import { buildSpeciesDashboardScreenProps } from './components/speciesDashboardStoreProps';
+import { buildHerdScreenProps } from './components/herdScreenStoreProps';
+import { buildDevelopmentScreenProps } from './components/developmentScreenStoreProps';
 import type { IPlatformBridge } from '@engine/bridge';
 import { AsyncErrorToastHost } from './components/AsyncErrorToastHost';
 import { DevelopmentErrorBoundary } from './components/DevelopmentErrorBoundary';
@@ -149,6 +152,14 @@ const SuggestionsBacklogScreen = lazyNamedRoute<
   'Suggestion Backlog'
 );
 
+const AdminScreen = lazyNamedRoute<
+  ComponentProps<typeof import('./components/AdminScreen')['AdminScreen']>
+>(() => import('./components/AdminScreen'), 'AdminScreen', 'Admin');
+
+const ModuleReferenceScreen = lazyNamedRoute<
+  ComponentProps<typeof import('./components/ModuleReferenceScreen')['ModuleReferenceScreen']>
+>(() => import('./components/ModuleReferenceScreen'), 'ModuleReferenceScreen', 'Module Reference');
+
 const CalendarSyncConfirmModal = lazyNamedRoute<
   ComponentProps<typeof import('./components/CalendarIntegrationModals')['CalendarSyncConfirmModal']>
 >(
@@ -200,6 +211,8 @@ const ROUTE_LABELS: Record<WorkspaceRoute, string> = {
   development: 'Development',
   prompts: 'Prompts Directory',
   suggestions: 'Suggestion Backlog',
+  admin: 'Admin',
+  modules: 'Module Reference',
 };
 
 /**
@@ -226,6 +239,8 @@ const ROUTES = {
   development: 'development',
   prompts: 'prompts',
   suggestions: 'suggestions',
+  admin: 'admin',
+  modules: 'modules',
 } as const satisfies Record<WorkspaceRoute, WorkspaceRoute>;
 
 export interface AppProps {
@@ -258,7 +273,9 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
   const hasOpenModal = openDomModalCount > 0;
   const [importExportInitialSection, setImportExportInitialSection] =
     useState<ImportExportHubSection>('all');
-  const [returnRouteFromPrompts, setReturnRouteFromPrompts] = useState<'settings' | 'development'>(
+  const [returnRouteFromPrompts, setReturnRouteFromPrompts] = useState<
+    'settings' | 'development' | 'admin'
+  >(
     ROUTES.development
   );
   const [healthReferenceSection, setHealthReferenceSection] = useState<
@@ -315,6 +332,14 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
     },
     [store]
   );
+  // The hub is a module like any other: when it is hidden its opener is withdrawn rather than left
+  // as a door that bounces back to All Species. Every consumer already reads a missing opener as
+  // "no door", so one undefined removes the banner buttons, the hub cards and the child screens'
+  // links together.
+  const openHubDoor = isAppRouteEnabled(ROUTES.importExport) ? openImportExportHub : undefined;
+  // The calendar module owns both the .ICS hand-off and the online confirmation modal: one flag
+  // removes the Settings subunit, the species-page task button and the modal together.
+  const calendarModuleEnabled = isAppRouteEnabled('ics-calendar');
 
   const shortcutToastTimerRef = useRef<number | null>(null);
   const herdPickerModalRef = useAccessibleDialog({
@@ -637,7 +662,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         </div>
         <AsyncErrorToastHost
           onOpenDiagnostics={() => store.setRoute(ROUTES.development)}
-          onOpenBackups={() => openImportExportHub('backup')}
+          onOpenBackups={openHubDoor ? () => openHubDoor('backup') : undefined}
           isOnSettingsRoute={store.route === ROUTES.development}
           isOnBackupsRoute={store.route === ROUTES.importExport}
         />
@@ -653,6 +678,12 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
   const route: WorkspaceRoute = isAppRouteEnabled(store.route) ? store.route : ROUTES.home;
   const setRoute = (next: WorkspaceRoute) =>
     setStoredRoute(isAppRouteEnabled(next) ? next : ROUTES.home);
+  // Modules with no route of their own are gated at their opener: `undefined` here removes every
+  // launcher at once (species hub, animal page, Settings, reminder banner) and keeps the lazy modal
+  // unmounted, so a screen never has to re-ask whether the library is available.
+  const openHealthReference = isAppRouteEnabled('healthReference')
+    ? (section?: 'all' | 'wikis' | 'pdfs') => setHealthReferenceSection(section || 'all')
+    : undefined;
   const isActivePinned = isSameSpecies(
     snapshot.settings.pinnedLandingSpecies,
     activeSpeciesName
@@ -1116,7 +1147,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2 max-w-full">
-              {route !== ROUTES.importExport && (
+              {openHubDoor && route !== ROUTES.importExport && (
                 <button
                   type="button"
                   onClick={() => openImportExportHub('backup')}
@@ -1164,7 +1195,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2 max-w-full">
-              {route !== ROUTES.importExport && (
+              {openHubDoor && route !== ROUTES.importExport && (
                 <button
                   type="button"
                   onClick={() => openImportExportHub('sync')}
@@ -1187,6 +1218,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         {/* Proactive Unbacked-Edits Reminder Banner (IMP-001) */}
         {store.backupStatus &&
           store.backupStatus.showDismissibleBanner &&
+          openHubDoor &&
           route !== ROUTES.importExport && (
           <div
             role="status"
@@ -1344,7 +1376,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-2 max-w-full">
-                {route !== ROUTES.importExport && (
+                {openHubDoor && route !== ROUTES.importExport && (
                   <button
                     type="button"
                     onClick={() => openImportExportHub('backup')}
@@ -1378,7 +1410,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               <span className="break-words">{store.errorMessage}</span>
             </div>
             <div className="flex flex-wrap items-center gap-2 max-w-full">
-              {route !== ROUTES.importExport && (
+              {openHubDoor && route !== ROUTES.importExport && (
                 <button
                   type="button"
                   onClick={() => openImportExportHub('backup')}
@@ -1552,9 +1584,13 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             onToggleTaskCompleted={(task) => {
               void store.toggleTaskCompleted(task);
             }}
-            onExportTasksToCalendar={(tasks, hint) => {
-              store.exportTasksToCalendar(tasks, hint);
-            }}
+            onExportTasksToCalendar={
+              calendarModuleEnabled
+                ? (tasks, hint) => {
+                    store.exportTasksToCalendar(tasks, hint);
+                  }
+                : undefined
+            }
             onNavigateToAddSpecies={() => {
               store.setOpenAddSpeciesInSettings(true);
               setRoute(ROUTES.settings);
@@ -1564,7 +1600,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               void store.updateSettings(patch);
             }}
             onOpenSettings={() => setRoute(ROUTES.settings)}
-            onOpenImportExportHub={openImportExportHub}
+            onOpenImportExportHub={openHubDoor}
           />
           </Suspense>
         )}
@@ -1578,148 +1614,40 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             <Suspense fallback={<RouteLoadingFallback label={ROUTE_LABELS[route]} />}>
               {route === ROUTES.dashboard && (
                 <SpeciesDashboardScreen
-                  snapshot={snapshot}
-                  activeData={activeSpeciesData}
-                  settings={snapshot.settings}
-                  isPinned={isActivePinned}
-            existingSpeciesNames={snapshot.speciesProfiles.map((sp) => sp.name)}
-            onNavigate={setRoute}
-            onOpenAnimal={(animalId) => {
-              store.setSelectedAnimalId(animalId);
-              setRoute(ROUTES.herd);
-            }}
-            onToggleTask={store.toggleTaskCompleted}
-            onCompleteBreedingTask={store.completeBreedingTaskWithOutcome}
-            onRecalculatePostBirthTasks={store.recalculateBreedingPostBirthTasks}
-            onSaveTask={store.saveTask}
-            onDeleteTask={store.deleteTask}
-            onSaveCage={store.saveCage}
-            onDeleteCage={store.deleteCage}
-            onAssignAnimalToCage={store.assignAnimalToCage}
-            onSaveShow={store.saveShow}
-            onDeleteShow={store.deleteShow}
-            onSeedSpeciesSample={store.seedSpeciesSampleData}
-            onTogglePinSpecies={(speciesName) => {
-              void store.togglePinSpeciesLanding(speciesName);
-            }}
-            onSaveSpecies={(profile) => store.saveSpeciesProfile(profile)}
-            onDeleteSpecies={(profile) => {
-              void store.deleteSpeciesProfile(profile);
-            }}
-            onDeleteSpeciesTestingData={(speciesName) => {
-              void store.deleteSpeciesTestingData(speciesName);
-            }}
-            onDeleteSpeciesNonTestingData={(speciesName) => {
-              void store.deleteSpeciesNonTestingData(speciesName);
-            }}
-            onDeleteAllSpeciesRecords={(speciesName) => {
-              void store.deleteAllSpeciesRecords(speciesName);
-            }}
-            onDownloadTimestampedSpeciesBackup={store.exportTimestampedSpeciesBackup}
-            onMigrateAnimalsSpecies={async (ids, targetSpecies, options) => {
-              await store.migrateAnimalsSpecies(ids, targetSpecies, options);
-            }}
-            onMoveHubBlock={(blockId, dir) => {
-              void store.moveSpeciesHubBlock(activeSpeciesName, blockId, dir);
-            }}
-            onReorderHubBlocks={(orderedIds) => {
-              void store.reorderSpeciesHubBlocks(activeSpeciesName, orderedIds);
-            }}
-            onExportTaskToCalendar={(task) => {
-              store.exportTasksToCalendar(
-                [task],
-                formatSystemTaskTitle(task, snapshot.settings.calendarSync, snapshot)
-              );
-            }}
-            onCopyTaskAppLink={(task) => {
-              void store.copyTaskAppLink(task);
-            }}
-            highlightedTaskId={store.highlightedTaskId}
-            onClearHighlightedTask={() => store.setHighlightedTaskId(null)}
-            highlightedCageId={store.highlightedCageId}
-            onClearHighlightedCage={() => store.setHighlightedCageId(null)}
-            onHideSummaryGrid={() => {
-              void store.updateSettings(
-                { showHomeSummaryGrid: false },
-                { silent: true }
-              );
-            }}
-            onLocateConflicts={() => store.locateConflictsInHerd(activeSpeciesName)}
-            onOpenSettings={() => setRoute(ROUTES.settings)}
-            onOpenImportExportHub={openImportExportHub}
-            onHydrateSnapshotForExport={store.hydrateSnapshotForExport}
-            deviceId={store.deviceId}
-            syncOperations={store.syncOperations}
-            backupSyncStatus={store.backupSyncStatus}
-            onRescheduleTask={store.rescheduleTask}
-            onApplySmartEscalations={store.applySmartTaskEscalations}
-            onReconcileOutboxOps={store.reconcileP2pOutboxOps}
-            onBuildLocalDeltaJson={store.buildLocalDeltaJsonPayload}
-            onOpenHealthReference={(section) => setHealthReferenceSection(section || 'all')}
-          />
+                  {...buildSpeciesDashboardScreenProps({
+                    store,
+                    snapshot,
+                    activeSpeciesData,
+                    activeSpeciesName,
+                    isPinned: isActivePinned,
+                    navigate: setRoute,
+                    openAnimal: (animalId) => {
+                      store.setSelectedAnimalId(animalId);
+                      setRoute(ROUTES.herd);
+                    },
+                    openSettings: () => setRoute(ROUTES.settings),
+                    openImportExportHub: openHubDoor,
+                    openHealthReference,
+                  })}
+                />
         )}
 
         {route === ROUTES.herd && (
           <HerdScreen
-            snapshot={snapshot}
-            activeData={activeSpeciesData}
-            allAnimals={snapshot.animals}
-            speciesProfiles={snapshot.speciesProfiles}
-            settings={snapshot.settings}
-            selectedAnimalId={store.selectedAnimalId}
-            onSelectAnimal={store.setSelectedAnimalId}
-            onOpenPedigreeForAnimal={(id) => {
-              store.setPedigreeAnimalId(id);
-              setRoute(ROUTES.pedigree);
-            }}
-            onSaveAnimal={(draft, pendingPhotos) =>
-              store.saveAnimal(draft, undefined, pendingPhotos)
-            }
-            onAddAnimalPhotos={store.addOptimizedAnimalPhotos}
-            onSetPrimaryAnimalPhoto={store.setPrimaryAnimalPhoto}
-            onUpdateAnimalPhotoCaption={store.updateAnimalPhotoCaption}
-            onDeleteAnimalPhoto={store.deleteAnimalPhoto}
-            onDeleteAnimal={(animal) => {
-              void store.deleteAnimal(animal);
-            }}
-            onArchiveAnimals={(ids, archived) => store.archiveAnimals(ids, archived)}
-            onDeleteAnimalsBatch={(ids) => {
-              void store.deleteAnimalsBatch(ids);
-            }}
-            onMigrateAnimalsSpecies={async (ids, targetSpecies, options) => {
-              await store.migrateAnimalsSpecies(ids, targetSpecies, options);
-            }}
-            onToggleIncludePhotoOnPedigree={(include) => {
-              void store.updateSettings({ includePhotoOnPedigree: include }, { silent: true });
-            }}
-            onAddCareLog={(draft) => store.addCareLog(draft)}
-            onDeleteCareLog={(id) => {
-              void store.deleteCareLog(id);
-            }}
-            onIgnoreConflicts={(animalId, kinds) => {
-              void store.ignoreAnimalConflicts(animalId, kinds);
-            }}
-            onRestoreConflictAlert={(animalId, kinds) => {
-              void store.restoreAnimalConflictAlert(animalId, kinds);
-            }}
-            requestedConflictFocusNonce={store.requestedHerdConflictNonce}
-            requestedWithdrawalFocusNonce={requestedHerdWithdrawalNonce}
-            onConsumeWithdrawalFocus={() => setRequestedHerdWithdrawalNonce(0)}
-            onLoadFullPhoto={store.loadAnimalPhotoDataUrl}
-            onLoadFullPhotosBatch={store.loadAnimalPhotoDataUrlsBatch}
-            onOffloadAnimalsToOpfsArchive={store.offloadAnimalsToOpfsArchive}
-            onRestoreArchivedHerdBundle={store.restoreArchivedHerdBundle}
-            onDownloadArchivedHerdBundle={store.downloadArchivedHerdBundle}
-            onDeleteArchivedHerdBundle={store.deleteArchivedHerdBundle}
-            onOpenBench={() => setRoute(ROUTES.bench)}
-            onCompareGrowthForAnimals={store.openGrowthCompareForAnimals}
-            onUpdateSettings={(patch, options) => {
-              void store.updateSettings(patch, options);
-            }}
-            onSaveWoolHarvest={store.saveWoolHarvest}
-            onDeleteWoolHarvest={store.deleteWoolHarvest}
-            onOpenHealthReference={(section) => setHealthReferenceSection(section || 'all')}
-            isConstrainedDevice={deviceCapability.assessment.shouldApplyLowMemoryHandling}
+            {...buildHerdScreenProps({
+              store,
+              snapshot,
+              activeSpeciesData,
+              openPedigree: (id) => {
+                store.setPedigreeAnimalId(id);
+                setRoute(ROUTES.pedigree);
+              },
+              requestedWithdrawalFocusNonce: requestedHerdWithdrawalNonce,
+              consumeWithdrawalFocus: () => setRequestedHerdWithdrawalNonce(0),
+              openBench: () => setRoute(ROUTES.bench),
+              isConstrainedDevice: deviceCapability.assessment.shouldApplyLowMemoryHandling,
+              openHealthReference,
+            })}
           />
         )}
 
@@ -2001,7 +1929,9 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               void store.deleteSpeciesProfile(profile);
             }}
             onDownloadTimestampedSpeciesBackup={store.exportTimestampedSpeciesBackup}
-            onExportTasksToCalendar={store.exportTasksToCalendar}
+            onExportTasksToCalendar={
+              calendarModuleEnabled ? store.exportTasksToCalendar : undefined
+            }
             googleAuthConnected={store.googleAuthConnected}
             googleUserEmail={store.googleUserEmail}
             googleCalendars={store.googleCalendars}
@@ -2014,13 +1944,10 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             opfsSupported={store.opfsSupported}
             opfsVaultBackups={store.opfsVaultBackups}
             rollingBackups={store.rollingBackups}
-            onOpenImportExportHub={openImportExportHub}
+            onOpenImportExportHub={openHubDoor}
             onOpenDevelopment={() => setRoute(ROUTES.development)}
-            onOpenPromptsDirectory={() => {
-              setReturnRouteFromPrompts(ROUTES.settings);
-              setRoute(ROUTES.prompts);
-            }}
-            onOpenHealthReference={(section) => setHealthReferenceSection(section || 'all')}
+            onOpenAdmin={() => setRoute(ROUTES.admin)}
+            onOpenHealthReference={openHealthReference}
             onOpenHelpDocs={() => setShowHelpDocs(true)}
             cloudSyncState={store.cloudSyncState}
             cloudSyncBusy={store.cloudSyncBusy}
@@ -2033,53 +1960,17 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             onExitToSettings={() => setRoute(ROUTES.settings)}
             onExitToHome={() => setRoute(ROUTES.home)}
           >
+            {/* Admin owns the prompts and backlog screens (IMP-296), so Developer no longer offers
+                them: an owned screen has one entry point, which is what makes one switch enough. */}
             <DevelopmentScreen
-              snapshot={snapshot}
-              engineName={store.engineName}
-              storageStatus={store.storageStatus}
-              opfsSupported={store.opfsSupported}
-              opfsVaultBackups={store.opfsVaultBackups}
-              deviceCapability={deviceCapability}
-              deviceId={store.deviceId}
-              rollingBackups={store.rollingBackups}
-              syncOperations={store.syncOperations}
-              syncConflicts={store.syncConflicts}
-              backupSyncStatus={store.backupSyncStatus}
-              cloudSyncState={store.cloudSyncState}
-              onSyncVaultToSyncFolderNow={store.syncVaultBackupsToSyncNow}
-              onBackToSettings={() => setRoute(ROUTES.settings)}
-              onOpenImportExportHub={openImportExportHub}
-              onOpenPromptsDirectory={() => {
-                setReturnRouteFromPrompts(ROUTES.development);
-                setRoute(ROUTES.prompts);
-              }}
-              onOpenSuggestionsBacklog={() => setRoute(ROUTES.suggestions)}
-              onRefreshStorageStatus={store.refreshStorageStatus}
-              onRequestPersistentStorage={store.triggerPersistentStorageRequest}
-              onPurgeOpfsTmp={store.purgeOpfsTempWorkspace}
-              onClearLocalSyncAndReminderState={store.clearLocalSyncAndBackupReminderState}
-              recordBackupExport={store.recordBackupExport}
-              onAnalyzePhotoFootprint={store.analyzePhotoStorageFootprint}
-              onPruneOrphanPhotos={store.pruneOrphanAnimalPhotos}
-              onReoptimizeOversizedPhotos={store.reoptimizeOversizedAnimalPhotos}
-              onPruneFullResPhotoPayloads={store.pruneFullResPhotoPayloadsKeepingThumbnails}
-              onScanDatabaseHealth={store.scanDatabaseHealth}
-              onRepairDatabaseHealth={store.runHealthCheckAndRepair}
-              onResetDatabaseConnection={store.resetDatabaseConnection}
-              onPurgeCorruptedCaches={store.purgeCorruptedCachesAndRecover}
-              onLocateConflicts={() => store.locateConflictsInHerd(activeSpeciesName)}
-              onHydrateSnapshotForExport={store.hydrateSnapshotForExport}
-              onSaveManualOpfsVaultBackup={store.saveManualOpfsVaultBackup}
-              onCreateVerifiedPreUpgradeBackup={store.createAndVerifyPreUpgradeBackup}
-              onSeedAllSpecies={() => {
-                void store.seedAllPredefinedSpecies();
-              }}
-              onClearAllRecords={() => {
-                void store.clearAllRecordsKeepSpecies();
-              }}
-              onRestoreFactoryDefaults={() => {
-                void store.restoreFactoryDefaults();
-              }}
+              {...buildDevelopmentScreenProps({
+                store,
+                snapshot,
+                activeSpeciesName,
+                deviceCapability,
+                openSettings: () => setRoute(ROUTES.settings),
+                openImportExportHub: openHubDoor,
+              })}
             />
           </DevelopmentErrorBoundary>
         )}
@@ -2099,6 +1990,30 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             <SuggestionsBacklogScreen onBackToDevelopment={() => setRoute(ROUTES.development)} />
           </DevelopmentErrorBoundary>
         )}
+        {route === ROUTES.admin && (
+          <DevelopmentErrorBoundary
+            onExitToSettings={() => setRoute(ROUTES.settings)}
+            onExitToHome={() => setRoute(ROUTES.home)}
+          >
+            <AdminScreen
+              onBackToSettings={() => setRoute(ROUTES.settings)}
+              onOpenPrompts={() => {
+                setReturnRouteFromPrompts(ROUTES.admin);
+                setRoute(ROUTES.prompts);
+              }}
+              onOpenSuggestions={() => setRoute(ROUTES.suggestions)}
+              onOpenModules={() => setRoute(ROUTES.modules)}
+            />
+          </DevelopmentErrorBoundary>
+        )}
+        {route === ROUTES.modules && (
+          <DevelopmentErrorBoundary
+            onExitToSettings={() => setRoute(ROUTES.settings)}
+            onExitToHome={() => setRoute(ROUTES.home)}
+          >
+            <ModuleReferenceScreen onBackToAdmin={() => setRoute(ROUTES.admin)} />
+          </DevelopmentErrorBoundary>
+        )}
             </Suspense>
           </RouteErrorBoundary>
         )}
@@ -2108,7 +2023,8 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
           route !== ROUTES.importExport &&
           route !== ROUTES.development &&
           route !== ROUTES.prompts &&
-          route !== ROUTES.suggestions && (
+          route !== ROUTES.suggestions &&
+          route !== ROUTES.modules && (
           <footer className="hidden md:flex items-center justify-between gap-4 pt-3 pb-1 border-t border-[var(--workspace-border)]/60 text-[11px] text-[var(--workspace-muted)]">
             <span>
               Shortcuts:{' '}
@@ -2145,7 +2061,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
       </main>
 
       {/* Online Google Calendar Confirmation + Automatic Offline .ICS Fallback */}
-      {store.pendingCalendarSync && (
+      {calendarModuleEnabled && store.pendingCalendarSync && (
         <RouteErrorBoundary
           routeKey="calendar-sync-confirm"
           routeLabel="Calendar Sync"
@@ -2223,7 +2139,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
       )}
 
       {/* Lazy-Loaded Curated Health Reference Wikis & Local Veterinary PDF Folder Modal */}
-      {healthReferenceSection !== null && isAppRouteEnabled('healthReference') && (
+      {openHealthReference && healthReferenceSection !== null && (
         <RouteErrorBoundary
           routeKey={`health-reference:${activeSpeciesName}`}
           routeLabel="Health Reference Library"
@@ -2418,7 +2334,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
 
       <AsyncErrorToastHost
         onOpenDiagnostics={() => setRoute(ROUTES.development)}
-        onOpenBackups={() => openImportExportHub('backup')}
+        onOpenBackups={openHubDoor ? () => openHubDoor('backup') : undefined}
         isOnSettingsRoute={route === ROUTES.development}
         isOnBackupsRoute={route === ROUTES.importExport}
       />

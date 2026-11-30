@@ -1,0 +1,64 @@
+// @vitest-environment jsdom
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * The Admin page is a list of doors, so the suite checks the doors: every tool card opens the
+ * screen that owns the work, and the back button returns to Settings. The module chart has its own
+ * suite (`moduleReferenceScreen.render.test.tsx`).
+ */
+
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { AdminScreen } from '../AdminScreen';
+
+afterEach(cleanup);
+
+function renderAdmin() {
+  const props = {
+    onBackToSettings: vi.fn(),
+    onOpenPrompts: vi.fn(),
+    onOpenSuggestions: vi.fn(),
+    onOpenModules: vi.fn(),
+  };
+  render(<AdminScreen {...props} />);
+  return props;
+}
+
+describe('AdminScreen', () => {
+  it('renders the page title and every admin tool launcher', () => {
+    renderAdmin();
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Admin' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Prompts directory/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Suggestion backlog/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Module reference/i })).toBeTruthy();
+  });
+
+  it('opens each existing screen from its card', () => {
+    const props = renderAdmin();
+
+    fireEvent.click(screen.getByRole('button', { name: /Prompts directory/i }));
+    expect(props.onOpenPrompts).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole('button', { name: /Suggestion backlog/i }));
+    expect(props.onOpenSuggestions).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole('button', { name: /Module reference/i }));
+    expect(props.onOpenModules).toHaveBeenCalledTimes(1);
+  });
+
+  it('returns to Settings from the back button', () => {
+    const props = renderAdmin();
+
+    fireEvent.click(screen.getByRole('button', { name: /Back to Settings/i }));
+    expect(props.onBackToSettings).toHaveBeenCalledTimes(1);
+  });
+
+  it('no longer charts modules itself, so the page stays a tool list', () => {
+    renderAdmin();
+
+    expect(screen.queryByRole('table')).toBeNull();
+    expect(screen.queryByRole('heading', { name: /Framework modules/i })).toBeNull();
+  });
+});

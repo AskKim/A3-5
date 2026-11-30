@@ -38,7 +38,9 @@ import {
   isSampleTestingId,
   nowIsoUtc,
 } from '../domain/models';
-import { sha256HexPure } from '@engine/primitives/crypto';
+import { utf8StringToBytes } from '@engine/binaryEncoding';
+import { createSha256Stream, sha256HexPure } from '@engine/primitives/crypto';
+import { openOpfsFileChunkWriter } from '@engine/storage/opfsStream';
 import { logDiagnosticEvent } from './crashLogger';
 import { detectCurrentDeviceCapability } from './deviceCapabilityDetector';
 import { pushBackupPayloadToSyncFolder } from './localSyncChannels';
@@ -1211,6 +1213,20 @@ function sanitizeDumpBinaryField(val: unknown): unknown {
   return val;
 }
 
+function sanitizeDumpRow(row: unknown): unknown {
+  if (row instanceof ArrayBuffer || ArrayBuffer.isView(row)) {
+    return sanitizeDumpBinaryField(row);
+  }
+  if (row && typeof row === 'object' && !Array.isArray(row)) {
+    const nextRow: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(row as Record<string, unknown>)) {
+      nextRow[k] = sanitizeDumpBinaryField(v);
+    }
+    return nextRow;
+  }
+  return row;
+}
+
 function sanitizeRawStoresForDump(
   stores: Record<string, unknown[]> | undefined
 ): Record<string, unknown[]> {
@@ -1218,21 +1234,173 @@ function sanitizeRawStoresForDump(
   const cleaned: Record<string, unknown[]> = {};
   for (const [storeName, rows] of Object.entries(stores)) {
     if (!Array.isArray(rows)) continue;
-    cleaned[storeName] = rows.map((row) => {
-      if (row instanceof ArrayBuffer || ArrayBuffer.isView(row)) {
-        return sanitizeDumpBinaryField(row);
-      }
-      if (row && typeof row === 'object' && !Array.isArray(row)) {
-        const nextRow: Record<string, unknown> = {};
-        for (const [k, v] of Object.entries(row as Record<string, unknown>)) {
-          nextRow[k] = sanitizeDumpBinaryField(v);
-        }
-        return nextRow;
-      }
-      return row;
-    });
+    cleaned[storeName] = rows.map((row) => sanitizeDumpRow(row));
   }
   return cleaned;
+}
+
+export interface RawStoreBatch {
+  storeName: string;
+  rows: unknown[];
+}
+
+const RAW_DUMP_CURSOR_BATCH = 200;
+
+function captureSalvagedSnapshotRow(
+  row: unknown,
+  captured: { snapshot: WorkspaceSnapshot | null }
+): void {
+  if (captured.snapshot || !row || typeof row !== 'object') return;
+  if (
+    Array.isArray((row as WorkspaceSnapshot).animals) &&
+    Array.isArray((row as WorkspaceSnapshot).speciesProfiles)
+  ) {
+    captured.snapshot = row as WorkspaceSnapshot;
+    return;
+  }
+  const nested = (row as { snapshot?: WorkspaceSnapshot }).snapshot;
+  if (nested && Array.isArray(nested.animals)) {
+    captured.snapshot = nested;
+  }
+}
+
+function readWholeStore(store: IDBObjectStore): Promise<unknown[]> {
+  return new Promise((resolve) => {
+    try {
+      const request = store.getAll();
+      request.onsuccess = () =>
+        resolve(Array.isArray(request.result) ? request.result : []);
+      request.onerror = () => resolve([]);
+    } catch {
+      resolve([]);
+    }
+  });
+}
+
+/**
+ * Streams one object store at a time in `RAW_DUMP_CURSOR_BATCH`-row batches, so the largest
+ * allocation is one batch rather than every row of every store at once.
+ */
+async function* readObjectStoreInBatches(
+  db: IDBDatabase,
+  storeName: string
+): AsyncGenerator<unknown[], void, void> {
+  let tx: IDBTransaction;
+  try {
+    tx = db.transaction([storeName], 'readonly');
+  } catch {
+    return;
+  }
+  const untrackTx = trackActiveIdbTransaction(tx);
+  try {
+    const store = tx.objectStore(storeName);
+    if (typeof store.openCursor !== 'function') {
+      // Exotic/partial IndexedDB shims: fall back to the one-shot read rather than losing the rescue.
+      const rows = await readWholeStore(store);
+      if (rows.length > 0) yield rows;
+      return;
+    }
+    const request = store.openCursor();
+    let deliver: ((cursor: IDBCursorWithValue | null) => void) | null = null;
+    request.onsuccess = () => {
+      const cursor = request.result ?? null;
+      const resolve = deliver;
+      deliver = null;
+      resolve?.(cursor);
+    };
+    request.onerror = () => {
+      const resolve = deliver;
+      deliver = null;
+      resolve?.(null);
+    };
+    const nextCursor = () =>
+      new Promise<IDBCursorWithValue | null>((resolve) => {
+        deliver = resolve;
+      });
+
+    let cursor = await nextCursor();
+    while (cursor) {
+      const rows: unknown[] = [];
+      while (cursor && rows.length < RAW_DUMP_CURSOR_BATCH) {
+        rows.push(cursor.value);
+        cursor.advance(1);
+        cursor = await nextCursor();
+      }
+      if (rows.length > 0) yield rows;
+    }
+  } finally {
+    untrackTx();
+  }
+}
+
+function readObjectStoresInBatches(
+  db: IDBDatabase,
+  storeNames: string[],
+  captured: { snapshot: WorkspaceSnapshot | null }
+): AsyncIterable<RawStoreBatch> {
+  return (async function* () {
+    for (const storeName of storeNames) {
+      for await (const rows of readObjectStoreInBatches(db, storeName)) {
+        for (const row of rows) captureSalvagedSnapshotRow(row, captured);
+        yield { storeName, rows };
+      }
+    }
+  })();
+}
+
+/**
+ * Writes the recovery dump as a single JSON document without ever materialising it: the header
+ * goes out first, then each store's rows batch by batch, and the SHA-256/byte size are computed
+ * from the same chunks as they stream to disk.
+ */
+async function streamRawStoresDumpToOpfs(
+  backupsDir: OpfsDirectoryHandle,
+  fileName: string,
+  header: Record<string, unknown>,
+  storeBatches: AsyncIterable<RawStoreBatch>
+): Promise<{ byteSize: number; checksumSha256: string }> {
+  const writer = await openOpfsFileChunkWriter(backupsDir, fileName);
+  const hash = createSha256Stream();
+  let byteSize = 0;
+  let wroteStore = false;
+  let wroteRowInStore = false;
+  let openStore: string | null = null;
+
+  const writeChunk = async (text: string) => {
+    if (text.length === 0) return;
+    await writer.write(text);
+    byteSize += measureUtf8ByteLength(text);
+    hash.update(utf8StringToBytes(text));
+  };
+
+  try {
+    await writeChunk(`${JSON.stringify(header).slice(0, -1)},"stores":{`);
+    for await (const batch of storeBatches) {
+      if (batch.storeName !== openStore) {
+        if (openStore !== null) await writeChunk(']');
+        if (wroteStore) await writeChunk(',');
+        await writeChunk(`${JSON.stringify(batch.storeName)}:[`);
+        openStore = batch.storeName;
+        wroteStore = true;
+        wroteRowInStore = false;
+      }
+      if (batch.rows.length > 0) {
+        const rowsText = batch.rows
+          .map((row) => JSON.stringify(sanitizeDumpRow(row)) ?? 'null')
+          .join(',');
+        await writeChunk(`${wroteRowInStore ? ',' : ''}${rowsText}`);
+        wroteRowInStore = true;
+      }
+    }
+    if (openStore !== null) await writeChunk(']');
+    await writeChunk('}}');
+    await writer.close();
+    return { byteSize, checksumSha256: hash.digestHex() };
+  } catch (err) {
+    await writer.abort();
+    await removeOpfsEntrySafe(backupsDir, fileName);
+    throw err;
+  }
 }
 
 /**
@@ -1244,6 +1412,7 @@ export async function dumpRawRecordsToOpfsRecoveryBackup(params: {
   reason: string;
   stores?: Record<string, unknown[]>;
   salvagedSnapshot?: WorkspaceSnapshot | null;
+  storeBatches?: AsyncIterable<RawStoreBatch>;
 }): Promise<VaultBackupMetadata | null> {
   if (params.salvagedSnapshot) {
     try {
@@ -1263,7 +1432,7 @@ export async function dumpRawRecordsToOpfsRecoveryBackup(params: {
     const createdAtIso = nowIsoUtc();
     const stamp = compactStamp(createdAtIso);
     const fileName = `recovery-pre-reset-${stamp}-${generateUuid().slice(0, 6)}.json`;
-    const payload = {
+    const header = {
       format: 'pedigree-raw-recovery-dump',
       _schemaVersion: CURRENT_BACKUP_SCHEMA_VERSION,
       vaultKind: 'recovery_dump' as VaultBackupKind,
@@ -1271,12 +1440,29 @@ export async function dumpRawRecordsToOpfsRecoveryBackup(params: {
       reason: params.reason,
       createdAtIso,
       createdByAppVersion: APP_SCHEMA_BUILD_TAG,
-      stores: sanitizeRawStoresForDump(params.stores),
     };
-    const jsonText = JSON.stringify(payload);
+    let byteSize = 0;
+    let checksumSha256 = '';
 
     try {
-      await writeFileToOpfsDir(backupsDir, fileName, jsonText);
+      if (params.storeBatches) {
+        const streamed = await streamRawStoresDumpToOpfs(
+          backupsDir,
+          fileName,
+          header,
+          params.storeBatches
+        );
+        byteSize = streamed.byteSize;
+        checksumSha256 = streamed.checksumSha256;
+      } else {
+        const jsonText = JSON.stringify({
+          ...header,
+          stores: sanitizeRawStoresForDump(params.stores),
+        });
+        await writeFileToOpfsDir(backupsDir, fileName, jsonText);
+        byteSize = measureUtf8ByteLength(jsonText);
+        checksumSha256 = sha256HexPure(jsonText);
+      }
       const meta: VaultBackupMetadata = {
         key: fileName,
         fileName,
@@ -1288,8 +1474,8 @@ export async function dumpRawRecordsToOpfsRecoveryBackup(params: {
         animalCount: 0,
         photoCount: 0,
         speciesCount: 0,
-        byteSize: measureUtf8ByteLength(jsonText),
-        checksumSha256: sha256HexPure(jsonText),
+        byteSize,
+        checksumSha256,
         source: 'opfs',
         note: `Raw IndexedDB dump (${params.sourceDbName}): ${params.reason}`,
         compressed: false,
@@ -1372,76 +1558,25 @@ export async function dumpIndexedDbDatabaseToOpfs(
 
     untrackDb = trackActiveIdbConnection(rescuedDb);
     const storeNames = Array.from(rescuedDb.objectStoreNames);
-    const dumpedStores: Record<string, unknown[]> = {};
-    let salvagedSnapshot: WorkspaceSnapshot | null = null;
+    const captured: { snapshot: WorkspaceSnapshot | null } = { snapshot: null };
 
-    if (storeNames.length > 0) {
-      await new Promise<void>((resolve) => {
-        try {
-          const tx = rescuedDb!.transaction(storeNames, 'readonly');
-          const untrackTx = trackActiveIdbTransaction(tx);
-          let pending = storeNames.length;
-          for (const storeName of storeNames) {
-            const store = tx.objectStore(storeName);
-            const getAllReq = store.getAll();
-            getAllReq.onsuccess = () => {
-              const rows = Array.isArray(getAllReq.result) ? getAllReq.result : [];
-              dumpedStores[storeName] = rows;
-              for (const row of rows) {
-                if (
-                  row &&
-                  typeof row === 'object' &&
-                  Array.isArray((row as WorkspaceSnapshot).animals) &&
-                  Array.isArray((row as WorkspaceSnapshot).speciesProfiles)
-                ) {
-                  salvagedSnapshot = row as WorkspaceSnapshot;
-                } else if (
-                  row &&
-                  typeof row === 'object' &&
-                  (row as { snapshot?: WorkspaceSnapshot }).snapshot &&
-                  Array.isArray((row as { snapshot: WorkspaceSnapshot }).snapshot.animals)
-                ) {
-                  salvagedSnapshot = (row as { snapshot: WorkspaceSnapshot }).snapshot;
-                }
-              }
-              pending--;
-              if (pending === 0) {
-                untrackTx();
-                resolve();
-              }
-            };
-            getAllReq.onerror = () => {
-              pending--;
-              if (pending === 0) {
-                untrackTx();
-                resolve();
-              }
-            };
-          }
-          tx.oncomplete = () => {
-            untrackTx();
-            resolve();
-          };
-          tx.onerror = () => {
-            untrackTx();
-            resolve();
-          };
-          tx.onabort = () => {
-            untrackTx();
-            resolve();
-          };
-        } catch {
-          resolve();
-        }
-      });
-    }
-
-    return await dumpRawRecordsToOpfsRecoveryBackup({
+    const rawDumpMeta = await dumpRawRecordsToOpfsRecoveryBackup({
       sourceDbName: dbName,
       reason,
-      stores: dumpedStores,
-      salvagedSnapshot,
+      storeBatches: readObjectStoresInBatches(rescuedDb, storeNames, captured),
     });
+
+    if (captured.snapshot) {
+      try {
+        return await saveOpfsVaultBackup(captured.snapshot, {
+          kind: 'recovery_dump',
+          note: `Auto-dumped before reset (${dbName}): ${reason}`,
+        });
+      } catch {
+        // The streamed raw-store dump above still protects the reset
+      }
+    }
+    return rawDumpMeta;
   } catch (err) {
     logDiagnosticEvent({
       level: 'warn',
