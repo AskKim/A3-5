@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (247 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (248 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (313)
+## Logged Improvements (314)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -5548,3 +5548,17 @@ Status:     active
 1. A new record normaliser spreads `normalizeRecordStamps(obj, ts)`; it does not re-type the three stamp checks.
 2. A record type that needs a different revision rule (for example `_rev > 0`) keeps its own inline block and says why in a comment.
 3. This slice must stay behaviour-neutral: the normaliser suites are the check, not a manual read of the diff.
+
+## 2026-11-30 — The SQLite Migration Rescue Streams Its Tables Instead of SELECT * Into Memory
+Why:        The memory audit rerun found the same peak-allocation shape one engine over: when `applySchemaMigrations` throws, the SQLite path ran `SELECT * FROM animals` and `SELECT * FROM species_profiles` through `queryObjects`, so both tables were…
+Changed:    `src/storage/sqliteSnapshotReaders.ts`, `src/storage/webSqliteAdapter.ts`, `src/storage/__tests__/sqliteSnapshotReaders.test.ts`, `src/domain/improvements/entries/imp-315.ts`, `src/domain/improvements/entries/index.ts`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/webSqliteAdapter.ts` must contain `storeBatches: this.streamSalvageStoreBatches()`, `queryObjectBatchesFromDb(this.db` — *The rescue must stay streamed: a `SELECT *` back into `stores:` restores the CRIT the rerun reported.*
+- `src/storage/sqliteSnapshotReaders.ts` must contain `export function* queryObjectBatchesFromDb`, `stmt.free();` — *One statement per table, freed in `finally`: a leaked prepared statement pins the page cache for the rest of the session.*
+
+**Restoration Playbook if Overwritten:**
+1. A whole-table read on a recovery path uses `queryObjectBatchesFromDb`; `queryObjectsFromDb` stays for bounded lookups that genuinely need the array.
+2. Every caller of `dumpRawRecordsToOpfsRecoveryBackup` either passes a snapshot or `storeBatches` — the `stores:` argument is for callers that already hold rows, and no rescue path should.
+3. Keep the snapshot preference: a readable snapshot is the richer artifact, and the streamed raw dump is the fallback, not the first choice.

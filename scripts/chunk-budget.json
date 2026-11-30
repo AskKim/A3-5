@@ -7,11 +7,11 @@
   "dataChunks": [
     "improvement-registry"
   ],
-  "dataChunkKiB": 905,
+  "dataChunkKiB": 908,
   "dataPrecacheKiB": 0,
   "boot": {
     "maxChunks": 30,
-    "maxKiB": 1223,
+    "maxKiB": 1224,
     "chunks": [
       "capturedIdeasStore",
       "crypto",
