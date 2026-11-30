@@ -36,7 +36,8 @@ import {
   type SupportBundleBuildParams,
 } from '../domain/supportBundle';
 import type { SpeciesBackupReason } from '../domain/syncAndExports';
-import { isOpfsSupported, writeTempOpfsFileStreamed } from './opfsTempStream';
+import { isOpfsSupported } from '@engine/storage/opfsStream';
+import { writeTempOpfsFileStreamed } from './opfsTempStream';
 
 export interface OpfsTempZipBuildResult {
   opfsTempFileName: string | null;

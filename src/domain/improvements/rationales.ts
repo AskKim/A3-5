@@ -15,6 +15,12 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
+  'IMP-297#src/storage/localSyncChannels.ts#1':
+    'The sync channel only closes and flushes handles; reaching those helpers through the app facade is what put pedigree domain code on its side of the chunk boundary.',
+  'IMP-297#src/storage/storageProtection.ts#1':
+    'A storage guard that asks one capability question must not pull the entry chunk in to answer it, so the probe comes from the engine leaf.',
+  'IMP-297#scripts/chunk-cycle-allowlist.json#1':
+    'A ratchet row is deleted by the change that removes its cycle; the two storage-sync rows lost theirs when the facade stopped being the only route to the leaf helpers.',
   'IMP-296#src/app/ModuleHider.ts#1':
     'The ownership map is the single switch: a reader must be able to see which cluster follows `admin` without reading the shell.',
   'IMP-296#src/app/adminModuleReference.ts#1':
