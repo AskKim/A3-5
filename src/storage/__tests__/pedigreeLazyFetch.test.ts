@@ -320,6 +320,17 @@ describe('WebSqliteAdapter lazy pedigree neighborhood & branch existence probes'
     // Lazy on-demand hydration fetches full-res payloads
     expect(await adapter.loadFeedBatchTagPhotoDataUrl('fb-sqlite-1')).toBe(tagFullUrl);
     expect(await adapter.loadLedgerEntryReceiptPhotoDataUrl('le-sqlite-1')).toBe(receiptFullUrl);
+    expect(await adapter.loadFeedBatchTagPhotoDataUrlsBatch(['fb-sqlite-1'])).toEqual({
+      'fb-sqlite-1': tagFullUrl,
+    });
+    expect(await adapter.loadLedgerEntryReceiptPhotoDataUrlsBatch(['le-sqlite-1'])).toEqual({
+      'le-sqlite-1': receiptFullUrl,
+    });
+
+    // An id-less batch call never hydrates a whole photo table into one map.
+    expect(await adapter.loadFeedBatchTagPhotoDataUrlsBatch()).toEqual({});
+    expect(await adapter.loadLedgerEntryReceiptPhotoDataUrlsBatch()).toEqual({});
+    expect(await adapter.loadAnimalPhotoDataUrlsBatch()).toEqual({});
 
     // Editing a dehydrated record preserves stored full-res photo when thumbnail remains
     await adapter.saveFeedBatch({

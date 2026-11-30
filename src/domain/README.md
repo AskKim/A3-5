@@ -120,7 +120,8 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 ## Subfolders
 
 - [`improvements/`](improvements/README.md) — the registry entries, their types and rationale prose.
-- `importers/` — universal/CSV/PDF/OCR pedigree importers and their format detection.
+- [`importers/`](importers/README.md) — universal/CSV/PDF/OCR pedigree importers, conflict resolution and their registry.
+- [`exporters/`](exporters/README.md) — the export-format registry and the contract every exporter follows.
 
 ## Verification
 

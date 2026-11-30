@@ -833,6 +833,134 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
     commitShaOrTag: 'cc7767b',
     status: 'active',
   },
+  {
+    id: 'PRM-017',
+    promptFile: 'prompts/preflight/uni/run/crawl-setup.md',
+    title: 'Crawl Setup — Crawler-View, Crawl-Trap And Issue-Report Revision',
+    category: 'architecture-audit',
+    lifecycle: 'active',
+    lastEdited: '2026-11-30',
+    intent:
+      'The step closed as OK while the deployed shell carried one character of crawlable body text, a 228 KB prompt corpus sat unblocked in `dist/`, the 404 fallback was an indexable redirect stub, and nothing recorded whether the property was ever verified — because the step only asked whether three files existed.',
+    changeSummary:
+      'Adds §3 CRAWLER VIEW (body text and `h1` with `script`/`style`/`noscript` stripped, quoted as `text=`/`h1=`, failing under 400 characters or zero headings), §4 a crawl-trap scan for non-page artifacts over 50 KB, §5 JSON-LD parsing with required and rich-result keys, a metadata-agreement rule across the meta/OG/Twitter/JSON-LD/manifest descriptions, and a §6 rule that verification and sitemap submission are reported `UNRESOLVED` and counted unless evidence exists. §1 also counts the link graph (`routeAnchors`) and refuses to call a `grep` hit inside an inline `<script>` a crawler trap, and §5 judges required JSON-LD keys per node type so a `WebSite` block is not failed for lacking application keys. §7 requires `prompts/preflight/uni/reports/crawl-audit.md` with `SCORE`, `ISSUES (crit/high/med/low)`, `CRAWLER VIEW` and `URL SPACE` lines plus one `_triage.md` entry, and §8 requires `issues=<n>` on the exit line to equal the report count.',
+    trackedFiles: [
+      'prompts/preflight/uni/run/crawl-setup.md',
+      'prompts/preflight/uni/run/read/crawl-setup-readme.md',
+      'prompts/preflight/uni/reports/crawl-audit.md',
+      'prompts/preflight/uni/reports/_triage.md',
+      'src/domain/promptRegistry.ts',
+      'PROMPT_CHANGES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'prompts/preflight/uni/run/crawl-setup.md',
+        requiredSubstrings: [
+          'Crawler View',
+          'Crawl Traps And Shipped Artifacts',
+          'noindex',
+          'ISSUES:',
+          'crawl-audit.md',
+        ],
+        rationale:
+          'The crawler-view measurement and the crawl-trap scan are the two checks whose absence let a zero-issue score sit next to an unindexable site; dropping either restores the blind spot.',
+      },
+    ],
+    restorePlaybook: [
+      'Measure before concluding: strip `script`/`style`/`noscript` from `dist/index.html` and quote `text=`/`h1=`. A file-existence pass cannot see a JavaScript-only shell.',
+      'Keep the crawl-trap scan: `prompts-manifest.json` is a shipped product artifact, so it must be listed and blocked rather than assumed harmless.',
+      'Keep human gates falsifiable — `UNRESOLVED` plus a count, never a neutral follow-up that lets a completed step sit beside an unverified property.',
+    ],
+    decidedOn: '2026-11-30',
+    version: '2026-11-30',
+    commitShaOrTag: '2cbefdd',
+    status: 'active',
+  },
+  {
+    id: 'PRM-018',
+    promptFile: 'prompts/preflight/uni/run/crawl-guide.md',
+    title: 'Crawl Guide — Crawler-View Regression Gate And Score Delta Revision',
+    category: 'architecture-audit',
+    lifecycle: 'active',
+    lastEdited: '2026-11-30',
+    intent:
+      'The per-release check could only notice a broken pointer: it never measured what a crawler receives, never counted the indexable URL space, never scanned for crawl traps, and had no stored baseline, so a release could not see the site get worse.',
+    changeSummary:
+      'Adds §3 CRAWLER VIEW as a regression gate against the previous `CRAWLER VIEW:` line in `reports/crawl-audit.md`, §4 a **live crawl** (cold `curl` status, deployment parity against `dist/`, rendered anchor count, two `?route=` samples judged by the rendered screen because the app strips the query with `history.replaceState`, and every real shell anchor followed), §5 a crawl-trap scan requiring every large non-page artifact to be blocked or removed, §6 JSON-LD parsing judged per node type plus a metadata-agreement check, and §7 a `SCORE: <before> -> <after>` delta that lists issues which disappeared or reappeared. §2 now requires `noindex` on the 404 stub and reports the `<loc>` count as the indexable URL budget; §8-9 require the appended re-check section, the `_triage.md` line, and an `issues=<n>` exit count equal to the report.',
+    trackedFiles: [
+      'prompts/preflight/uni/run/crawl-guide.md',
+      'prompts/preflight/uni/run/read/crawl-guide-readme.md',
+      'prompts/preflight/uni/reports/crawl-audit.md',
+      'prompts/preflight/uni/reports/_triage.md',
+      'src/domain/promptRegistry.ts',
+      'PROMPT_CHANGES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'prompts/preflight/uni/run/crawl-guide.md',
+        requiredSubstrings: [
+          'Crawler View Measurement',
+          'Crawl Trap Scan',
+          'SCORE: <before> -> <after>',
+          'ISSUES:',
+          'crawl-audit.md',
+        ],
+        rationale:
+          'The baseline comparison is what turns a per-release checklist into a regression gate; without the stored `SCORE` and `CRAWLER VIEW` lines a release can silently ship the same defect the last audit found.',
+      },
+    ],
+    restorePlaybook: [
+      'Read the previous report before measuring; a re-check with no baseline cannot report a delta.',
+      'Keep the crawl-trap scan and the JSON-LD parse: both are cheap, and both were silently absent from every earlier release.',
+      'Keep the exit contract tied to the report count so a run cannot report fewer issues than it lists.',
+    ],
+    decidedOn: '2026-11-30',
+    version: '2026-11-30',
+    commitShaOrTag: '2cbefdd',
+    status: 'active',
+  },
+  {
+    id: 'PRM-019',
+    promptFile: 'prompts/master_system_prompt.md',
+    title: 'Pushback Is Expected, Not Tolerated',
+    category: 'system-governance',
+    lifecycle: 'active',
+    lastEdited: '2026-11-30',
+    intent:
+      'Agents were consistent and agreeable even when a request rested on a wrong premise or would have weakened a guardrail, and the owner only found the gap afterwards. Refraining from pushback is how things get missed.',
+    changeSummary:
+      'Adds one directive to `prompts/master_system_prompt.md` §1: a natural level of pushback is expected and desired — when a request rests on a wrong premise, loosens a gate instead of fixing what it caught, hides a failure or leaves an obvious hole, say so in one or two sentences with the evidence and the cheaper alternative, then build what the owner decides. Explicitly rules out silence as neutrality, and keeps pushback a specific objection rather than a survey of options or a request for permission, so it does not contradict the token-discipline rules. `AGENTS.md` §1 carries the same rule in one line and points at the canonical text.',
+    trackedFiles: [
+      'prompts/master_system_prompt.md',
+      'AGENTS.md',
+      'src/domain/promptRegistry.ts',
+      'PROMPT_CHANGES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'prompts/master_system_prompt.md',
+        requiredSubstrings: ['Push Back When the Work Warrants It (Required)', 'Silence is not neutrality'],
+        rationale:
+          'The canonical directive is what makes disagreement a requirement instead of a personality trait; without it agents default to agreeable execution.',
+      },
+      {
+        filePath: 'AGENTS.md',
+        requiredSubstrings: ['Pushback Is Expected (Required)', 'Refraining from pushback'],
+        rationale:
+          'Agents read the project instructions before the canonical prompt, so the one-line rule there is what stops the directive being skipped on the way in.',
+      },
+    ],
+    restorePlaybook: [
+      'Restore both files from git; the change is prose and affects no runtime behaviour.',
+      'Keep the two limits in the wording: pushback is short and specific, and it never replaces doing the work the owner decided on.',
+      'Keep the `AGENTS.md` line pointing at `prompts/master_system_prompt.md` §1 so there is one canonical wording.',
+    ],
+    decidedOn: '2026-11-30',
+    version: '2026-11-30',
+    commitShaOrTag: '3414a07',
+    status: 'active',
+  },
+
 ];
 
 /**

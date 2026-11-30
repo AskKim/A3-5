@@ -1,5 +1,8 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: AGPL-3.0-or-later
+//
+// PART 1 — FOR HUMANS: Asks GitHub to build the Android app and reports how it went, because this machine cannot build it.
+// PART 2 — FOR AI / DEVELOPERS:
 /**
  * Triggers the real Android APK build on GitHub and waits for the result.
  *

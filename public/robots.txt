@@ -1,5 +1,12 @@
 User-agent: *
 Allow: /
 
+# Large non-page artifacts are not content: they waste crawl budget if a crawler treats
+# them as pages. %SITE_BASE% resolves from package.json#homepage via scripts/siteIdentity.ts.
+Disallow: %SITE_BASE%prompts-manifest.json
+# Build metadata is not content either; both files are small, but neither should be indexed.
+Disallow: %SITE_BASE%build.json
+Disallow: %SITE_BASE%hidden-omitted.json
+
 # %SITE_URL% is resolved at build time from package.json#homepage (see scripts/siteIdentity.ts).
 Sitemap: %SITE_URL%sitemap.xml

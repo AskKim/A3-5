@@ -2,6 +2,9 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
+ * PART 1 — FOR HUMANS: Requires a written reason whenever the saved workspace's public key set changes.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
  * Contract-change gate.
  *
  * `storeContract.test.ts` freezes the store's key set, but it only knows the snapshot, not why it

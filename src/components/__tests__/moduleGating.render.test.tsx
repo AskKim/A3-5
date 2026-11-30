@@ -370,9 +370,11 @@ describe('module gating in the shell', () => {
   it('drops the hidden module from navigation, shortcuts, help and footer hints', () => {
     render(<App />);
 
+    // Primary navigation renders real anchors (`?route=` hrefs) so the app has a crawlable link
+    // graph; the hidden-module assertion is unchanged, only the role it is queried by.
     const primaryNav = screen.getByRole('navigation', { name: 'Primary Navigation' });
-    expect(within(primaryNav).queryByRole('button', { name: /breeding/i })).toBeNull();
-    expect(within(primaryNav).getByRole('button', { name: 'Herd' })).toBeTruthy();
+    expect(within(primaryNav).queryByRole('link', { name: /breeding/i })).toBeNull();
+    expect(within(primaryNav).getByRole('link', { name: 'Herd' })).toBeTruthy();
 
     const footer = document.querySelector('footer');
     expect(footer).not.toBeNull();

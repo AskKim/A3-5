@@ -49,12 +49,25 @@ describe('milestones — application release deliverables', () => {
     expect(getMilestonesForRelease('non-existent')).toBeNull();
   });
 
-  it('shelves QR, structural debt and extraction as V4 candidates and polish as a V5 possibility', () => {
+  it('shelves QR, structural debt, extraction and the registry follow-ups as V4 candidates and polish as a V5 possibility', () => {
     const alpha4 = APP_MILESTONES['alpha-4'];
     expect(alpha4.status).toBe('planned');
     expect(alpha4.items.map((item) => item.id)).toEqual(
-      expect.arrayContaining(['structural-chunk-debt', 'standalone-engine-extraction'])
+      expect.arrayContaining([
+        'structural-chunk-debt',
+        'standalone-engine-extraction',
+        'claim-safety',
+        'handoff-landing-check',
+      ])
     );
+    // Both follow-ups keep their next-cycle framing and name the mechanism they change.
+    const claimSafety = alpha4.items.find((item) => item.id === 'claim-safety');
+    const landingCheck = alpha4.items.find((item) => item.id === 'handoff-landing-check');
+    expect(claimSafety?.targetRelease).toBe('0.1.0-alpha.4');
+    expect(claimSafety?.description).toContain('token');
+    expect(landingCheck?.targetRelease).toBe('0.1.0-alpha.4');
+    expect(landingCheck?.description).toContain('origin/main');
+    expect(alpha4.summary).toContain('claim safety');
     // The QR item lives once, in the Alpha 3 record, retargeted rather than duplicated.
     expect(alpha4.items.map((item) => item.id)).not.toContain('qr-device-to-device-sync');
     expect(alpha4.summary).toContain('QR exchange');

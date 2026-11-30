@@ -9,6 +9,7 @@
  */
 
 export * from './crypto';
+export * from './jsonStream';
 export * from './sanitization';
 export * from './themeColor';
 export * from './qrCodec';

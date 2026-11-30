@@ -2,11 +2,16 @@
 <!--
   The Free Pedigree Project - GitHub Pages SPA Fallback
   Ensures direct routes and deep links reload cleanly on GitHub Pages.
+
+  PART 1 — FOR HUMANS: Sends a visitor who opened a deep link back to the app's real address.
+  PART 2 — FOR AI / DEVELOPERS: Static SPA fallback template: the site base is resolved at build time by scripts/siteIdentity.ts; script redirect, meta refresh and fallback link must agree.
 -->
 <html lang="en-US">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- A redirect stub is not a page: keep it out of the index so a mistyped URL cannot be indexed as thin content. -->
+    <meta name="robots" content="noindex" />
     <title>Redirecting to The Free Pedigree Project...</title>
     <script>
       (function () {

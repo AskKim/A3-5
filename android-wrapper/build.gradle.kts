@@ -1,3 +1,9 @@
+/*
+ * PART 1 — FOR HUMANS: The top-level Android build settings shared by the wrapper's modules.
+ * PART 2 — FOR AI / DEVELOPERS:
+ * Root Gradle build script: plugin versions, repository policy and shared Kotlin/AGP settings.
+ */
+
 // Top-level build file for Pedigree Android Wrapper
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //

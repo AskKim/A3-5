@@ -2,6 +2,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
+ * PART 1 — FOR HUMANS: Keeps the one-file-per-entry registry honest: rewrites `entries/index.ts` and
+ * its README, and refuses a reused id or a missing claim.
+ * PART 2 — FOR AI / DEVELOPERS: `npm run regen:entries` / `npm run verify:entries` / `--fix-ids`.
+ *
  * Generated entry index for the registry (`npm run regen:entries` / `npm run verify:entries`).
  *
  * `src/domain/improvements/entries/` is one module per entry, but `entries/index.ts` used to be

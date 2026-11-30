@@ -1,4 +1,8 @@
 #!/usr/bin/env node
+//
+// PART 1 — FOR HUMANS: Answers one question in one place: is the full sweep finished?
+// PART 2 — FOR AI / DEVELOPERS:
+//
 // prompts/preflight/uni/scripts/sweep-status.mjs — the one definition of "the sweep is finished"
 //
 // Three places need this answer: the release guard in preflight-log.mjs, the `--require-sweep`

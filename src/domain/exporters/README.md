@@ -1,0 +1,26 @@
+# `src/domain/exporters/` — Export Formats
+
+The mirror of `../importers/`: every way records leave the app as a file someone else can open — CSV
+spreadsheets, printable binders, report JSON, `.ics` calendars and future external platform schemas.
+Pure TypeScript, no DOM and no storage.
+
+## Modules
+
+| File | Owns |
+| --- | --- |
+| `exporterTypes.ts` | The rules every export format has to follow. |
+| `registry.ts` | The list of available export formats, so a new one can be added without changing the screens. |
+
+## Rules
+
+- **Registry, not screens.** A new format registers in `registry.ts`; `src/components` reads the list
+  and never hard-codes a format name.
+- **Escaping belongs to the codec.** CSV cells are escaped by `@engine/codecs/csvCells`, HTML by
+  `src/domain/inputSanitization.ts` — an exporter never writes its own escaping.
+- **Descriptions are data.** A format's label, extension and MIME type live in its registry entry, so
+  the UI, the importer and the tests agree on one definition.
+
+## Verification
+
+`npm run verify:layers` (no upward or storage imports) and `npm run verify:readmes` (this file names
+every module). Export round-trips are covered by the suites under `src/domain/__tests__/`.

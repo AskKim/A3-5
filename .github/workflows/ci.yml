@@ -64,6 +64,9 @@ jobs:
       - name: Verify folder READMEs name their modules
         run: npm run verify:readmes
 
+      - name: Audit documentation drift
+        run: npm run audit:docs -- --check
+
       - name: Verify no finished handoff or plan files linger
         run: npm run verify:plans
 
@@ -73,6 +76,7 @@ jobs:
       - name: Verify module catalog, Android wrapper, contract and versions
         run: |
           npm run verify:modules
+          npm run verify:inventory
           npm run verify:android
           npm run verify:contract
           npm run verify:versions
@@ -80,6 +84,9 @@ jobs:
 
       - name: Verify the local sweep and CI run the same gates
         run: npm run verify:sweep-parity
+
+      - name: Verify sweep hygiene (no fixed /tmp paths, Node version parity)
+        run: npm run verify:sweep-hygiene
 
       - name: Verify layer boundaries and engine typecheck
         run: |

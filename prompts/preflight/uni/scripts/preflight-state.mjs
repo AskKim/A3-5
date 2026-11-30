@@ -1,4 +1,8 @@
 #!/usr/bin/env node
+//
+// PART 1 — FOR HUMANS: Reads and hashes the preflight state so the launcher can tell what is stale.
+// PART 2 — FOR AI / DEVELOPERS:
+//
 // prompts/preflight/uni/scripts/preflight-state.mjs — Schema v2 state evaluator, freshness check & Phase A-scope hashing
 // Last Updated: 2026-11-28T08:30:00-08:00
 //
