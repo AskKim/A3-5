@@ -2,52 +2,54 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: A fix entry, in its own file: one helper now owns the revision/timestamp
- * checks that five record normalisers used to copy line for line.
- * PART 2 — FOR AI / DEVELOPERS: IMP-313. Registered through `./index.ts`; do not move it into a
- * `registry-part-0N.ts` file.
+ * PART 1 — FOR HUMANS: A fix entry, in its own file.
+ * PART 2 — FOR AI / DEVELOPERS: IMP-313 (S2 of handoff-repo-ergonomics). Registered through
+ * `./index.ts`.
  */
 import type { ImprovementEntry } from '../types';
 
 export const IMP_313: ImprovementEntry = {
   id: 'IMP-313',
-  title: 'One normalizeRecordStamps Helper Replaces Five Copied Stamp Blocks',
-  category: 'workflow-polish',
-  release: 'alpha-3',
+  title: 'Sweep/CI Parity Gate, verify:build Aggregate, and the Two Gates CI Never Ran',
+  category: 'ci-tooling',
+  release: 'post-alpha.3',
   source: 'session',
-  decidedOn: '2026-11-30',
-  status: 'active',
-  userIntent:
-    'The spaghetti audit found the same six-line `_rev` / `createdAt` / `updatedAt` coercion copied five times across journal, judge notebook and mileage normalisers, so a change to the stamp rule had five places to miss.',
   summary:
-    '`normalizeRecordStamps(obj, fallbackIso)` in `src/domain/models.ts` now owns the rule — a finite non-negative `_rev` is floored, a missing or empty `createdAt`/`updatedAt` falls back to the caller\'s `ts` — and the five normalisers spread it: `normalizeJournalEntry`, `normalizeJudgeClubContact`, `normalizeJudgeAssignment` and the two other judge normalisers, plus `normalizeMileageLog`. The emitted record shape is identical, so this is a pure dedupe with no data migration: 25 lines removed, one rule left. `woolFiber.ts` keeps its own `_rev > 0` variant, which is a different rule and was deliberately left alone.',
+    'Adds `scripts/verify-sweep-parity.ts`: it parses the `verify` chain from `package.json` and every `run:` body in `.github/workflows/ci.yml` as command lists, then fails on a gate CI never runs, a gate that runs only in CI, a repeated gate, or a bare `npm test` beside `verify:coverage`; `build`, `verify:chunks` and `verify:site-identity` are declared build-only with the reason each needs `dist/`. The gate immediately found two real holes — `verify:versions` and `verify:facades` were in the local chain and in no CI step — which now run in the module-catalog CI step. Also adds `npm run verify:build` (build then the chunk graph) so the two post-build commands stop being remembered separately.',
+  userIntent:
+    'Make the sweep and CI prove the same thing, without pinning another string that a rename or a comment can satisfy.',
   files: [
-    'src/domain/models.ts',
-    'src/domain/journal.ts',
-    'src/domain/judgeNotebook.ts',
-    'src/domain/mileageTaxLog.ts',
-    'src/domain/improvements/entries/imp-313.ts',
-    'src/domain/improvements/entries/index.ts',
-    'EXTRACTION_INVENTORY.md',
+    'scripts/verify-sweep-parity.ts',
+    'package.json',
+    '.github/workflows/ci.yml',
+    'docs/plans/handoff-repo-ergonomics.yaml',
     'IMPROVEMENTS.md',
+    'MODULES.md',
   ],
   invariants: [
     {
-      filePath: 'src/domain/models.ts',
-      requiredSubstrings: ['export function normalizeRecordStamps(', 'Number.isFinite(rev) && rev >= 0'],
+      filePath: 'package.json',
+      requiredSubstrings: ['"verify:sweep-parity"', '"verify:build"', 'npm run verify:sweep-parity'],
       rationale:
-        'One stamp rule: without the finite/non-negative guard a corrupt `_rev` reaches storage and sync ordering breaks.',
+        'The parity gate has to be in the chain it polices, and `verify:build` is the aggregate the post-build checks are reached through.',
     },
     {
-      filePath: 'src/domain/journal.ts',
-      requiredSubstrings: ['...normalizeRecordStamps(obj, ts)'],
+      filePath: '.github/workflows/ci.yml',
+      requiredSubstrings: ['npm run verify:sweep-parity', 'npm run verify:versions', 'npm run verify:facades'],
       rationale:
-        'The call site is the dedupe: a copied block coming back here means the rule has two owners again.',
+        'CI runs the parity gate itself, and the two gates it silently skipped now run there; deleting either line puts the hole back.',
+    },
+    {
+      filePath: 'scripts/verify-sweep-parity.ts',
+      requiredSubstrings: ['BUILD_ONLY', 'npm test', 'workflowCommands'],
+      rationale:
+        'The build-only allowlist is the only sanctioned exception, the bare-suite rule is the duplicate this plan was cut to prevent, and the YAML reader is what makes it a command-list comparison rather than a substring pin.',
     },
   ],
   restorePlaybook: [
-    'A new record normaliser spreads `normalizeRecordStamps(obj, ts)`; it does not re-type the three stamp checks.',
-    'A record type that needs a different revision rule (for example `_rev > 0`) keeps its own inline block and says why in a comment.',
-    'This slice must stay behaviour-neutral: the migration and normaliser suites are the check, not a manual read of the diff.',
+    'A new gate belongs in the `verify` chain and in `ci.yml` in the same change — parity fails otherwise. A gate that needs `dist/` goes in `BUILD_ONLY` with its reason and stays out of the chain.',
+    'Run `npm run verify:sweep-parity` after editing either list; it names the gate and the direction of the drift.',
+    '`npm run verify:build` is the post-build pair (build, then the chunk graph); the Pages subpath build and site-identity stay in CI because they need `--base`.',
   ],
+  decidedOn: '2026-11-30',
 };
