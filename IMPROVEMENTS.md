@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (246 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (247 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (311)
+## Logged Improvements (312)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -5519,3 +5519,17 @@ Status:     active
 1. Keep the IndexedDB rescue on `storeBatches`. The exported `stores` argument remains for callers that already hold rows in memory, but a new caller must stream.
 2. Change the header and the trailer together if the dump format moves: the writer emits `{"…","stores":{` first and `}}` last, with commas only between stores and between batches of the same store.
 3. A dump that fails mid-write must abort the writer and remove the partial file, never leave a truncated `.json` that looks like a backup.
+
+## 2026-11-30 — One normalizeRecordStamps Helper Replaces Five Copied Stamp Blocks
+Why:        The spaghetti audit found the same six-line `_rev` / `createdAt` / `updatedAt` coercion copied five times across journal, judge notebook and mileage normalisers, so a change to the stamp rule had five places to miss.
+Changed:    `src/domain/models.ts`, `src/domain/journal.ts`, `src/domain/judgeNotebook.ts`, `src/domain/mileageTaxLog.ts`, `src/domain/improvements/entries/imp-313.ts`, `src/domain/improvements/entries/index.ts`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/models.ts` must contain `export function normalizeRecordStamps(`, `Number.isFinite(rev) && rev >= 0` — *One stamp rule: without the finite/non-negative guard a corrupt `_rev` reaches storage and sync ordering breaks.*
+- `src/domain/journal.ts` must contain `...normalizeRecordStamps(obj, ts)` — *The call site is the dedupe: a copied block coming back here means the rule has two owners again.*
+
+**Restoration Playbook if Overwritten:**
+1. A new record normaliser spreads `normalizeRecordStamps(obj, ts)`; it does not re-type the three stamp checks.
+2. A record type that needs a different revision rule (for example `_rev > 0`) keeps its own inline block and says why in a comment.
+3. This slice must stay behaviour-neutral: the migration and normaliser suites are the check, not a manual read of the diff.

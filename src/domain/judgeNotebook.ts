@@ -32,6 +32,7 @@ import {
   normalizeJudgeBidStatus,
   normalizeJudgeContractStatus,
   normalizeJudgeExpenseCategory,
+  normalizeRecordStamps,
   nowIsoUtc,
   todayDateIso,
 } from './models';
@@ -66,11 +67,7 @@ export function normalizeJudgeClubContact(raw: unknown): JudgeClubContact | null
     cityState: sanitizeSingleLineText(obj.cityState || '', 140),
     venueName: sanitizeSingleLineText(obj.venueName || '', 160),
     notes: sanitizePlainText(obj.notes || '', 2000),
-    ...(typeof obj._rev === 'number' && Number.isFinite(obj._rev) && obj._rev >= 0
-      ? { _rev: Math.floor(obj._rev) }
-      : {}),
-    createdAt: typeof obj.createdAt === 'string' && obj.createdAt ? obj.createdAt : ts,
-    updatedAt: typeof obj.updatedAt === 'string' && obj.updatedAt ? obj.updatedAt : ts,
+    ...normalizeRecordStamps(obj, ts),
   };
 }
 
@@ -133,11 +130,7 @@ export function normalizeJudgeAssignment(raw: unknown): JudgeAssignment | null {
     feePaidDateIso: cleanDateIso(obj.feePaidDateIso, ''),
     contractTermsSummary: sanitizePlainText(obj.contractTermsSummary || '', 3000),
     notes: sanitizePlainText(obj.notes || '', 3000),
-    ...(typeof obj._rev === 'number' && Number.isFinite(obj._rev) && obj._rev >= 0
-      ? { _rev: Math.floor(obj._rev) }
-      : {}),
-    createdAt: typeof obj.createdAt === 'string' && obj.createdAt ? obj.createdAt : ts,
-    updatedAt: typeof obj.updatedAt === 'string' && obj.updatedAt ? obj.updatedAt : ts,
+    ...normalizeRecordStamps(obj, ts),
   };
 }
 
@@ -169,11 +162,7 @@ export function normalizeJudgeExpense(raw: unknown): JudgeExpense | null {
     reimbursedDateIso: cleanDateIso(obj.reimbursedDateIso, ''),
     taxDeductible: obj.taxDeductible !== false,
     notes: sanitizePlainText(obj.notes || '', 2000),
-    ...(typeof obj._rev === 'number' && Number.isFinite(obj._rev) && obj._rev >= 0
-      ? { _rev: Math.floor(obj._rev) }
-      : {}),
-    createdAt: typeof obj.createdAt === 'string' && obj.createdAt ? obj.createdAt : ts,
-    updatedAt: typeof obj.updatedAt === 'string' && obj.updatedAt ? obj.updatedAt : ts,
+    ...normalizeRecordStamps(obj, ts),
   };
 }
 
