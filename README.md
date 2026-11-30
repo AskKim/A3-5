@@ -39,7 +39,7 @@ The Free Pedigree Project is a digital pedigree book, breeding planner, and herd
 ### How Does Your Data Move?
 1. **Saving Records:** When you add an animal, record a breeding date, or log a chore, the data is saved into your device's built-in local database.
 2. **Backing Up:** You can create a complete backup with 1 click. You can save the backup file onto a USB drive, email it to yourself, or store it in your personal cloud folder.
-3. **Sharing Between Breeders:** You can export standard pedigree certificates and print cage cards; each card carries a QR code that jumps straight to that animal's record in the app. Sending a whole pedigree phone-to-phone by QR is planned, not built yet.
+3. **Sharing Between Breeders:** You can export standard pedigree certificates and print cage cards; each card carries a QR code that jumps straight to that animal's record in the app. Sending a whole pedigree phone-to-phone by QR is planned for `v0.1.0-alpha.4`, not built yet.
 4. **Protected on the Device:** The Android app mirrors verified snapshots into its own private folder, so records survive a WebView upgrade or a browser storage eviction. In a plain browser tab, also keep a backup: browsers may clear site storage.
 
 ### Simple Folder Guide
