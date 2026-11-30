@@ -74,8 +74,8 @@ repository or branch split (§3).
 
 ## 3. Branching Strategy & Repository Boundaries
 
-### 3.1 Core Pedigree Dedicated Branch
-- **Dedicated Branch in `ask-kim/pedigree`:** Core Pedigree development will reside on its dedicated branch inside the `ask-kim/pedigree` repository for the foreseeable future.
+### 3.1 Dedicated Development Branch
+- **Dedicated Branch in `ask-kim/pedigree`:** development resides on its dedicated branch inside the `ask-kim/pedigree` repository for the foreseeable future.
 - All active Alpha 3 feature development, stabilization, and test maintenance take place within this dedicated branch.
 - **Preserve Boot-Entry Lock:** Boot and entry initialization files (`src/main.tsx`, `src/App.tsx`, `index.html`) are protected by `BOOT_ENTRY_LOCK_CHECKSUMS` in `src/domain/improvementRegistry.ts`; do not alter active boot/entry initialization unless explicitly requested and safe.
 
@@ -87,7 +87,7 @@ repository or branch split (§3).
 
 ## 4. Future Framework Extraction Strategy
 
-- **Defer Standalone `engine` Creation Until Full Modularity:** Standalone creation/extraction of `engine` (`/engine`) is deferred until full modularity is achieved across the codebase, ensuring `engine` is equally modular from inception, needs no later rewrite, and avoids naming collision with the upcoming Core Pedigree release.
+- **Defer Standalone `engine` Creation Until Full Modularity:** Standalone creation/extraction of `engine` (`/engine`) is deferred until full modularity is achieved across the codebase, ensuring `engine` is equally modular from inception, needs no later rewrite, and avoids a naming collision with the app's own release line.
 - **Deferred by owner (2026-11-28):** The standalone `engine` package stays unbuilt until a project actually needs it. The readiness proof is not lost with the deferral — `verify:extraction` keeps compiling `src/engine`, `src/features` and `src/utils` with `domain`/`app`/`storage`/`hooks`/`components` absent, and `verify:layers` keeps the import direction one-way (allowlist `[]`, component→storage coupling `0/0`), so the extraction can be picked up later from a proven tree instead of being re-proven.
 - **Extraction Prior to Transfer:** Before any future transfer of `ask-kim/pedigree` to another maintainer, organization, or team, all shared, content-agnostic framework code will be cleanly extracted into independent packages or repositories.
 - **Zero Downstream Dependency on `/pedigree`:** Other applications must never depend on the `ask-kim/pedigree` repository directly. The extracted framework will provide independent storage adapters, offline synchronization, platform bridge contracts, and PWA packaging utilities.
