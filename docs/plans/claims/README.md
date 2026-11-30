@@ -19,11 +19,26 @@ marker and the claim cannot disagree, and it carries a heartbeat.
 ```bash
 npm run plans:claim -- claim --plan handoff-<topic> --mine <label>   # start, or re-claim
 npm run plans:claim -- claim --plan handoff-child --mine <label> --parent handoff-parent
-npm run plans:claim -- touch --plan handoff-<topic>                  # heartbeat on later runs
-npm run plans:claim -- release --plan handoff-<topic>                # finish, abandon or hand off
-npm run plans:claim -- release --plan handoff-parent --with-children # release a pair at once
+npm run plans:claim -- touch --plan handoff-<topic> --mine <label>   # heartbeat on later runs
+npm run plans:claim -- release --plan handoff-<topic> --mine <label> --reason finished
+npm run plans:claim -- release --plan handoff-parent --mine <label> --with-children
 npm run plans:claim -- list                                          # state and age per claim
 ```
+
+`--reason` takes `finished`, `abandoned` or `handed-off` and is printed with the release so the
+deletion commit can say why the handoff ended; the reason is not stored in a shared file.
+
+## A quiet hold belongs to whoever claims it next
+
+`claim` refreshes `origin/main` first (`--no-fetch` skips it) and compares the base-branch claim
+with the local one, newest heartbeat first. A **live** hold by another chat is refused, naming the
+holder and its age; a hold past the 8-hour window is **adopted** — the new label takes the claim,
+`claimedAt` becomes the adoption time, and the command says whose hold it replaced. Without that, a
+plan `verify:plans` scores free could not actually be claimed.
+
+`touch` and `release` only act on a hold whose label matches `--mine`; `--force` is the only override
+and says out loud that it is breaking another chat's hold. A local `release` prints that it is not a
+landing: the plan's deletion and the claim's removal count only once they are on `main`.
 
 ## Secondary handoffs keep both claims
 
@@ -48,7 +63,8 @@ file. From then on:
   the point of the file: a hold left behind by a chat that stopped answering stops hiding the plan,
   without anyone having to guess whether that chat is still there.
 - `touch` on later runs is what keeps a live hold live. A claim written once and never touched goes
-  quiet after the window; that is intentional.
+  quiet after the window; that is intentional. A live hold inside the final two hours of the window
+  appears on its own `EXPIRING …` line, so a long run can refresh it before it lapses.
 
 The heartbeat is a fact about the claim file, not proof of what another chat is doing right now.
 `held=` means "claimed, and the claim is current"; the transcript of another chat stays unreadable.
