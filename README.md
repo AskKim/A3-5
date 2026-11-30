@@ -5,14 +5,23 @@
 [![CI](https://github.com/AskKim/Pedigree/actions/workflows/ci.yml/badge.svg)](https://github.com/AskKim/Pedigree/actions/workflows/ci.yml)
 [![License: AGPL-3.0](https://img.shields.io/badge/License-AGPLv3-blue.svg)](./LICENSE)
 
-- **Live Web App (GitHub Pages):** [https://askkim.github.io/Pedigree/](https://askkim.github.io/Pedigree/)
-- **Project Name:** The Free Pedigree Project
-- **App Name:** The Free Pedigree Project
-- **Repository:** [`AskKim/Pedigree`](https://github.com/AskKim/Pedigree) (GitHub paths stay `AskKim/Pedigree`)
-- **Package Name:** `pedigree` (lowercase package identifier for `package.json` and the eventual `.apk` / bundle ID segment, e.g., `<reverse-domain>.pedigree`)
-- **License:** GNU AGPLv3 (`AGPL-3.0-or-later`) — see [LICENSE](./LICENSE)
+**A free, offline record book for livestock breeders.** Animals, pedigrees, breedings, chores, weights
+and sales in one place — no account, no subscription, no internet connection, and your records stay on
+your own device.
 
-**The Free Pedigree Project** is an open-source, offline-first livestock registry, cage-side breeding & chore manager, coat color genetics lab, and recursive Wright Coefficient of Inbreeding (COI) pedigree engine—initially tailored for ARBA **New Zealand Red** rabbitry workflows and built out across multi-species livestock. Launch the live web app directly in any browser at [https://askkim.github.io/Pedigree/](https://askkim.github.io/Pedigree/).
+The Free Pedigree Project is an open-source herd-management app for small breeders, homesteaders and
+4-H/FFA projects. It began with ARBA **New Zealand Red** rabbits and now covers 11 built-in species
+plus your own. Open [askkim.github.io/Pedigree](https://askkim.github.io/Pedigree/) in any browser, or
+install it to a phone or tablet home screen.
+
+| At a glance | |
+| --- | --- |
+| Live app | [askkim.github.io/Pedigree](https://askkim.github.io/Pedigree/) |
+| Runs on | any modern browser; an Android APK through the release workflow; the iPhone/iPad and desktop folders are blueprints, not released apps |
+| Cost and accounts | free, no login, no subscription |
+| Your data | stored on your device, exportable at any time |
+| Licence | GNU AGPLv3 — see [LICENSE](./LICENSE) |
+| Package and repo | `pedigree` · [`AskKim/Pedigree`](https://github.com/AskKim/Pedigree) |
 
 ---
 
@@ -29,7 +38,7 @@ The Free Pedigree Project is a digital pedigree book, breeding planner, and herd
 ### How Does Your Data Move?
 1. **Saving Records:** When you add an animal, record a breeding date, or log a chore, the data is saved into your device's built-in local database.
 2. **Backing Up:** You can create a complete backup with 1 click. You can save the backup file onto a USB drive, email it to yourself, or store it in your personal cloud folder.
-3. **Sharing Between Breeders:** You can export standard pedigree certificates or beam an animal's entire lineage directly to another phone using a quick QR code scan.
+3. **Sharing Between Breeders:** You can export standard pedigree certificates and print cage cards; each card carries a QR code that jumps straight to that animal's record in the app. Sending a whole pedigree phone-to-phone by QR is planned, not built yet.
 4. **Permanent Safe Storage:** On phones and tablets, the app stores data in protected folders that survive system cleanups and browser updates.
 
 ### Simple Folder Guide
