@@ -56,6 +56,26 @@ function formatBuiltAt(value: unknown): string | null {
   )}:${pad(date.getMinutes())}`;
 }
 
+/**
+ * Drops the copies a reload would otherwise keep serving, then reloads the page.
+ *
+ * A plain `location.reload()` is not enough for an out-of-date PWA: the installed service worker
+ * answers the navigation from its precache, so the browser reloads straight back into the build it
+ * was told to leave. Unregistering the worker and deleting its caches makes the next load fetch the
+ * deployed `index.html` and its entry chunk from the network.
+ */
+export async function reloadFromNetwork(): Promise<void> {
+  try {
+    const registrations = (await navigator.serviceWorker?.getRegistrations?.()) ?? [];
+    await Promise.all(registrations.map((registration) => registration.unregister()));
+    const cacheNames = (await globalThis.caches?.keys?.()) ?? [];
+    await Promise.all(cacheNames.map((name) => globalThis.caches.delete(name)));
+  } catch {
+    // Storage may be unavailable (private mode, denied permission): reload anyway.
+  }
+  window.location.reload();
+}
+
 const SHELL_CLASS =
   'flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border px-3 py-1.5 text-[11px] font-mono tabular-nums';
 
@@ -120,7 +140,7 @@ export function AdminBuildStamp() {
         </span>
         <button
           type="button"
-          onClick={() => window.location.reload()}
+          onClick={() => void reloadFromNetwork()}
           className="min-h-[28px] px-2.5 py-0.5 rounded-lg border border-[var(--workspace-terracotta)] bg-[var(--workspace-surface)] text-[11px] font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1"
         >
           <RefreshCw className="w-3 h-3 shrink-0" aria-hidden="true" />
