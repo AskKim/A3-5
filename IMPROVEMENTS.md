@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (322)
+## Logged Improvements (323)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -5694,3 +5694,16 @@ Status:     active
 **Restoration Playbook if Overwritten:**
 1. Re-introduce `getAll()` only with a measured ceiling the caller can prove; the cursor shapes here are the bounded versions.
 2. Keep conflict retention at `MAX_SYNC_CONFLICT_ENTRIES` and the review read at the same cap so a legacy store cannot return more rows than the log is allowed to keep.
+
+## 2026-11-30 — Suite Isolation Trial Measured and Kept Off: 59s Faster, 16 Files Share Module State
+Why:        Take the two S3 items to a measured decision rather than a half-built change, and leave the numbers where the next run will look.
+Changed:    `vitest.config.ts`, `docs/plans/handoff-repo-ergonomics.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `vitest.config.ts` must contain `isolate: true`, `S3b trial measured` — *The trial result has to survive next to the setting, or the next agent re-runs the same 126-second experiment and ships 16 red files.*
+- `docs/plans/handoff-repo-ergonomics.yaml` must contain `126s`, `16 of 228 files`, `338 KiB` — *The numbers are the decision: they are what makes the isolation triage and the prose split separately sized handoffs instead of guesses.*
+
+**Restoration Playbook if Overwritten:**
+1. To retry isolation: flip `isolate: false`, run the full suite, and expect 16 files to fail on shared state; triage them file by file before it can ship — the setting is a 59-second win, not a free one.
+2. To split registry prose: `summary`, `userIntent` and `restorePlaybook` are a third of the chunk, and the ledger renderer reads them synchronously — that render path is the thing to change first.
