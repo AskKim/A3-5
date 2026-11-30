@@ -33,14 +33,17 @@ export const PROMPTS_MOVED_DOCUMENTATION_NOTE =
  * `/prompts` holds prompt files at its root and, since the preflight work landed,
  * a whole step library under `prompts/preflight/uni/`. Every prompt in the tree is
  * catalogued; these companions are skipped so a single preflight step is not
- * listed three times (its prompt, its readme and its pristine template) and a
- * JSON schema document is not offered as executable instructions.
+ * listed three times (its prompt, its readme and its pristine template), a JSON
+ * schema document is not offered as executable instructions, and the audit
+ * reports under `reports/` are output rather than prompts.
  */
 export const PROMPTS_CATALOG_NON_PROMPT_SEGMENTS: readonly string[] = [
   'read',
   'templates',
   'scripts',
   'manifest',
+  // Audit output written by the audit steps; never instructions anyone runs.
+  'reports',
 ];
 
 export const PROMPTS_CATALOG_NON_PROMPT_SUFFIXES: readonly string[] = [

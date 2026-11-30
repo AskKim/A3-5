@@ -15,6 +15,8 @@
 | ci-setup | preflight | `run/ci-setup.md` | FIRST_TIME | A | ai-studio → freebuff |
 | a11y-check | preflight | `run/a11y-check.md` | REUSABLE | A | ai-studio → freebuff |
 | modularity-check | preflight | `run/modularity-check.md` | REUSABLE | A | ai-studio → freebuff |
+| spaghetti-audit | preflight | `run/spaghetti-audit.md` | REUSABLE | A | ai-studio → freebuff |
+| memory-audit | preflight | `run/memory-audit.md` | REUSABLE | A | ai-studio → freebuff |
 | reusability-check | preflight | `run/reusability-check.md` | REUSABLE | A | ai-studio → freebuff |
 | core-hygiene | preflight | `run/core-hygiene.md` | REUSABLE | A | ai-studio → freebuff |
 | release-check-p1 | release | `run/release-check.md` | REUSABLE | A | ai-studio → freebuff |
