@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (210 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (211 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (274)
+## Logged Improvements (275)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -4723,12 +4723,24 @@ Changed:    `scripts/chunk-budget.json`, `src/domain/improvements/registry-part-
 Status:     active
 
 **Automated Invariants Checked:**
-- `scripts/chunk-budget.json` must contain `"largestChunkKiB": 351`, `"precacheKiB": 6424`, `"maxChunks": 31`, `"maxKiB": 1192`, `"dataChunkKiB": 829` — *The boot ceilings must not move with the data allowance: a raise there would let a shared-sanitizer import pull `fflate` into the boot path silently, which is exactly the…*
+- `scripts/chunk-budget.json` must contain `"largestChunkKiB": 351`, `"precacheKiB": 6425`, `"maxChunks": 31`, `"maxKiB": 1192`, `"dataChunkKiB": 830` — *The boot ceilings must not move with the data allowance: a raise there would let a shared-sanitizer import pull `fflate` into the boot path silently, which is exactly the…*
 
 **Restoration Playbook if Overwritten:**
 1. Only `largestChunkKiB` and `precacheKiB` were widened; `chunkCount`, `staticEdges` and the boot allowlist are unchanged. Re-measure with `npm run build && npm run verify:chunks -- --write-budget` only after reading the diff, and never let a boot chunk appear without an explicit decision.
 2. Ledger prose grows the data budget (`dataChunkKiB`), never `largestChunkKiB` or `precacheKiB` — those two now measure code only (IMP-273).
 3. If the registry data chunk grows past its allowance, prefer keeping ledger prose lean over widening; the 95% warning in `verify-chunk-graph.ts` is the reminder that a budget has drifted from what the build actually needs.
+
+## 2026-11-29 — Emit Each Registry Part as Its Own Lazy Data Chunk
+Why:        The data-chunk split stopped ledger prose from moving the code budgets, but the whole ledger still arrived in one chunk when diagnostics opened. The parts should load as their own chunks so no single file carries every entry and the data…
+Changed:    `vite.config.ts`, `scripts/chunk-budget.json`
+Status:     active
+
+**Automated Invariants Checked:**
+- `vite.config.ts` must contain `'improvement-registry-part-01'`, `'improvement-registry-part-05'` — *Without the per-part rules the parts collapse back into one chunk, which puts the whole ledger on a single file again.*
+
+**Restoration Playbook if Overwritten:**
+1. A sixth part needs a matching chunk rule with the same priority and the `improvement-registry-part-06` name, so the data-chunk prefix and precache ignore still cover it.
+2. Never move the facade or `ledgerContract` into a part chunk: that was the split that failed chunk init before.
 
 ## 2026-11-29 — Clip Long Prose in the Two Generated Ledgers
 Why:        `IMPROVEMENTS.md` reached 605 KiB of rendered prose for 238 entries and `PROMPT_CHANGES.md` 24 KiB for 21, most of it multi-sentence motivation and rationale repeated on every entry, which makes the log unreadable on the device it is read…

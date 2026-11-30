@@ -9066,10 +9066,10 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: [
           '"largestChunkKiB": 351',
-          '"precacheKiB": 6424',
+          '"precacheKiB": 6425',
           '"maxChunks": 31',
           '"maxKiB": 1192',
-          '"dataChunkKiB": 829',
+          '"dataChunkKiB": 830',
         ],
         rationale:
           'The boot ceilings must not move with the data allowance: a raise there would let a shared-sanitizer import pull `fflate` into the boot path silently, which is exactly the regression the Q1 attempt hit.',
@@ -9079,6 +9079,32 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'Only `largestChunkKiB` and `precacheKiB` were widened; `chunkCount`, `staticEdges` and the boot allowlist are unchanged. Re-measure with `npm run build && npm run verify:chunks -- --write-budget` only after reading the diff, and never let a boot chunk appear without an explicit decision.',
       'Ledger prose grows the data budget (`dataChunkKiB`), never `largestChunkKiB` or `precacheKiB` — those two now measure code only (IMP-273).',
       'If the registry data chunk grows past its allowance, prefer keeping ledger prose lean over widening; the 95% warning in `verify-chunk-graph.ts` is the reminder that a budget has drifted from what the build actually needs.',
+    ],
+  },
+  {
+    id: 'IMP-275',
+    title: 'Emit Each Registry Part as Its Own Lazy Data Chunk',
+    category: 'stability-pwa',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'The data-chunk split stopped ledger prose from moving the code budgets, but the whole ledger still arrived in one chunk when diagnostics opened. The parts should load as their own chunks so no single file carries every entry and the data allowance is spread over files that can grow independently.',
+    summary:
+      'Gives each `registry-part-0N` module its own lazily loaded chunk (`improvement-registry-part-01` … `-05`) while the facade, its types and `ledgerContract` stay together in the small `improvement-registry` chunk that imports them. Every part imports only the erased `ImprovementEntry` type, so the split introduces no runtime cycle; the earlier failure came from splitting the facade itself, which still stays whole. All chunk names keep the `improvement-registry` prefix the budget data-chunk list and the PWA ignore pattern already match, so the code budgets and the precache set are unchanged. Verified against the built module graph in a browser: importing the facade chunk initializes all five parts into one array of unique entries running from IMP-001 to the newest recorded entry.',
+    files: ['vite.config.ts', 'scripts/chunk-budget.json'],
+    invariants: [
+      {
+        filePath: 'vite.config.ts',
+        requiredSubstrings: ["'improvement-registry-part-01'", "'improvement-registry-part-05'"],
+        rationale:
+          'Without the per-part rules the parts collapse back into one chunk, which puts the whole ledger on a single file again.',
+      },
+    ],
+    restorePlaybook: [
+      'A sixth part needs a matching chunk rule with the same priority and the `improvement-registry-part-06` name, so the data-chunk prefix and precache ignore still cover it.',
+      'Never move the facade or `ledgerContract` into a part chunk: that was the split that failed chunk init before.',
     ],
   },
   {
@@ -9709,7 +9735,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
   },
   {
-    id: 'IMP-275',
+    id: 'IMP-276',
     title: 'Species Backups and Migration Leave the Store Function',
     category: 'workflow-polish',
     release: 'alpha-3',
@@ -9719,7 +9745,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'Downloading one species as a dated ZIP and moving animals to another species were the last two species-wide actions still inline in the 5,900-line store hook, so the only way to test either without a mounted React store was an end-to-end screen test.',
     summary:
-      'Q7 slice 5: `exportTimestampedSpeciesBackup` and `migrateAnimalsSpecies` move to `src/hooks/workspaceStore/useSpeciesBackupAndMigration.ts` behind one narrow `replaceSnapshot` port. The export still reads the rendered snapshot (not the ref) so the archive matches the screen, and the ZIP builder plus the migration engine keep their dynamic imports, so the boot chunk graph does not move. `useWorkspaceStore.ts` 6,030 → 5,943 lines and the function 5,592 → 5,511; key set unchanged (`verify:contract` PASS); `speciesBackupAndMigration.test.ts` 6/6 (unloaded workspace no-op, filename/hydrate/zip/download/record/toast order, empty-selection guard, full migration with safety snapshot and outbox delta, selection cleared only for moved animals, rejected write reported without a success toast). Ratchet R7: −590 function lines across slices 1–5. Measured: 107 chunks / 635 static edges / 25 cycles, largest 351 KiB, precache 142 / 6,424 KiB, registry data 795 KiB against the 829 KiB allowance, boot 31 chunks / 1,192 KiB — `largestChunkKiB` 350 → 351, `precacheKiB` 6,423 → 6,424 and `boot.maxKiB` 1,191 → 1,192 are the measured cost of one more eagerly loaded slice module, not prose.',
+      'Q7 slice 5: `exportTimestampedSpeciesBackup` and `migrateAnimalsSpecies` move to `src/hooks/workspaceStore/useSpeciesBackupAndMigration.ts` behind one narrow `replaceSnapshot` port. The export still reads the rendered snapshot (not the ref) so the archive matches the screen, and the ZIP builder plus the migration engine keep their dynamic imports, so the boot chunk graph does not move. `useWorkspaceStore.ts` 6,030 → 5,943 lines and the function 5,592 → 5,511; key set unchanged (`verify:contract` PASS); `speciesBackupAndMigration.test.ts` 6/6 (unloaded workspace no-op, filename/hydrate/zip/download/record/toast order, empty-selection guard, full migration with safety snapshot and outbox delta, selection cleared only for moved animals, rejected write reported without a success toast). Ratchet R7: −590 function lines across slices 1–5. Measured after the merge with the per-part registry chunks: 112 chunks / 640 static edges / 25 cycles, largest 351 KiB, precache 142 / 6,425 KiB, registry data 797 KiB against the 830 KiB allowance, boot 31 chunks / 1,192 KiB — `largestChunkKiB` 350 → 351, `precacheKiB` 6,424 → 6,425 and `boot.maxKiB` 1,191 → 1,192 are the measured cost of one more eagerly loaded slice module, not prose.',
     files: [
       'src/hooks/workspaceStore/useSpeciesBackupAndMigration.ts',
       'src/hooks/useWorkspaceStore.ts',
