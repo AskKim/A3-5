@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (254 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (255 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (321)
+## Logged Improvements (322)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -1190,7 +1190,8 @@ npm run lint && npm run build
 - `src/utils/webFileActions.ts` must contain `shouldBypassOpfsForIosGesture` — *Small (<512 KB) iOS standalone PWA shares must bypass OPFS /tmp staging to preserve tap gesture activation.*
 - `src/utils/useAccessibleDialog.ts` must contain `getOpenDialogCount`, `subscribeOpenDialogCount` — *Dialog count subscription replaces document.body MutationObserver in App.tsx.*
 - `src/App.tsx` must contain `subscribeOpenDialogCount`, `__PEDIGREE_MARK_BOOT_STABLE__`, `routeKey="calendar-sync-confirm"` — *Root shell must mark boot stable after store hydration, track dialogs via subscription, and guard CalendarSyncConfirmModal.*
-- `src/hooks/useWorkspaceStore.ts` must contain `isSyncOperationsRoute`, `ensureMaxRevIndexInitialized` — *Store must defer non-critical startup probes, scope syncOperations state to sync routes, and dynamic-import cold modules.*
+- `src/hooks/useWorkspaceStore.ts` must contain `ensureMaxRevIndexInitialized` — *Store must defer non-critical startup probes, scope syncOperations state to sync routes, and dynamic-import cold modules.*
+- `src/hooks/workspaceStore/useWorkspaceShellEffects.ts` must contain `usesSyncOperationsRoute` — *The outbox is hydrated only on the routes that render it; the guard follows the predicate into the slice so the scope cannot be lost.*
 - `src/hooks/workspaceStore/useBackupFileTransfers.ts` must contain `import('../../domain/archiveInspector')` — *The pre-restore inspection must stay a dynamic import on the path that calls it, so a settings screen never pays for the archive inspector.*
 - `src/components/AnimalPhotoGallery.tsx` must contain `hydratedUrlsRef`, `inFlightPhotoIdsRef` — *Photo gallery lazy hydration must guard duplicate requests via refs instead of self-retriggering effect deps.*
 
@@ -5679,3 +5680,18 @@ Status:     active
 2. Completeness is answered once: `phaseStatus`/`sweepStatus` in `sweep-status.mjs`, with retired single-use steps excluded because their prompt lines are gone.
 3. The branch and version a run is filed under come from the run itself; a mismatch re-arms both phases rather than attributing new work to the old branch.
 4. A pass-through claim is covered by a test that drives the real script: a freebuff run that finishes Phase A must leave `ai_studio_status` completed and the cursor on the first runnable Phase B step.
+
+## 2026-11-30 — The Shell Effects Leave the Store Together
+Why:        Batch 2 of the Q7 workspace-store split: the effects left after the reload and idle extractions were each a dozen lines, so the useful unit is all five together — one hook, one gate run, one commit.
+Changed:    `src/hooks/workspaceStore/useWorkspaceShellEffects.ts`, `src/hooks/__tests__/workspaceShellEffects.test.tsx`, `src/hooks/useWorkspaceStore.ts`, `src/hooks/workspaceStore/README.md`, `src/domain/improvements/claims/IMP-324.json`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/workspaceStore/useWorkspaceShellEffects.ts` must contain `export function shouldTrackGoogleCalendar`, `export function usesSyncOperationsRoute`, `useWorkspaceShellEffects` — *The two predicates are the whole policy of this file; inlining them back into the effects is how the calendar client gets loaded in ICS mode or the outbox stays resident on the…*
+- `src/hooks/__tests__/workspaceShellEffects.test.tsx` must contain `never imports the calendar client in ics mode`, `releases a loaded outbox on a route that does not render it` — *These two cases are the only guard against the two regressions the extraction can cause; the rest of the file is arithmetic.*
+- `src/hooks/useWorkspaceStore.ts` must contain `useWorkspaceShellEffects({` — *The store must hand the hook its setters and refs; a second copy of any of these effects in the store would fight the hook for the same document and route state.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the calendar client on a dynamic import inside the effect: a static import puts the Google client in the boot bundle for users who never enable it.
+2. Keep the outbox release path setting `syncOperationsHydratedRef.current = false` before clearing state, so a late load cannot repopulate a route that no longer shows it.
+3. Keep the theme effect writing both the `dark` class and the resolved variables; the CSS reads the variables and only the class switches the palette.
