@@ -86,7 +86,7 @@ import { downloadTextFile } from '../utils/webFileActions';
 import { MileageTaxPanel } from './MileageTaxPanel';
 import { PrintPreviewModal } from './PrintPreviewModal';
 
-export interface EconomicsLedgerScreenProps {
+interface EconomicsLedgerScreenProps {
   activeData: ActiveSpeciesData;
   settings: WorkspaceSettings;
   onBackToHub: () => void;

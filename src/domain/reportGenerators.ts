@@ -82,7 +82,7 @@ export const REPORT_AUDIENCE_FILTERS: ReadonlyArray<{
   { value: 'Non-Adult Female', label: 'Non-Adult Female' },
 ];
 
-export interface ReportGenerationOptions {
+interface ReportGenerationOptions {
   filter?: ReportAudienceFilter;
   dateFromIso?: string;
   dateToIso?: string;
@@ -90,26 +90,26 @@ export interface ReportGenerationOptions {
   subjectAnimalId?: string;
 }
 
-export interface ReportColumn {
+interface ReportColumn {
   key: string;
   label: string;
   align?: 'left' | 'right';
 }
 
-export interface ReportRow {
+interface ReportRow {
   id: string;
   cells: Record<string, string | number>;
   animalId?: string;
   highlightTone?: 'normal' | 'warning' | 'danger' | 'success';
 }
 
-export interface ReportSummaryMetric {
+interface ReportSummaryMetric {
   label: string;
   value: string;
   tone?: 'neutral' | 'positive' | 'warning' | 'danger';
 }
 
-export interface GeneratedReport {
+interface GeneratedReport {
   reportId: string;
   title: string;
   category: string;

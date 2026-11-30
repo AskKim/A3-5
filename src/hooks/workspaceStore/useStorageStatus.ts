@@ -33,7 +33,7 @@ import {
   type StorageProtectionStatus,
 } from '../../storage/storageProtection';
 
-export interface StorageStatusDeps {
+interface StorageStatusDeps {
   setStorageStatus: Dispatch<SetStateAction<StorageProtectionStatus | null>>;
   setOpfsVaultBackups: Dispatch<SetStateAction<VaultBackupMetadata[]>>;
   setRollingBackups: Dispatch<SetStateAction<RollingBackupMeta[]>>;
@@ -43,7 +43,7 @@ export interface StorageStatusDeps {
   notify: (message: string) => void;
 }
 
-export interface StorageStatus {
+interface StorageStatus {
   refreshStorageStatus: () => Promise<StorageProtectionStatus>;
   purgeOpfsTempWorkspace: () => Promise<{ filesRemoved: number; bytesFreed: number }>;
   refreshVaultAndArchives: () => Promise<void>;

@@ -96,18 +96,21 @@ describe('adminModuleReference — the chart is the registry, described', () => 
     expect(summary.inert).toBe(rows.filter((row) => row.hideEffect === 'none').length);
   });
 
-  it('states both sides of the Module Hider contract, so hiding cannot be read as disabling', () => {
+  it('states both sides of the Module Hider contract now that hiding is also a build switch', () => {
     expect(MODULE_HIDER_BEHAVIOUR.hides.length).toBeGreaterThanOrEqual(3);
     expect(MODULE_HIDER_BEHAVIOUR.keeps.length).toBeGreaterThanOrEqual(3);
 
     const hides = MODULE_HIDER_BEHAVIOUR.hides.join(' ');
     const keeps = MODULE_HIDER_BEHAVIOUR.keeps.join(' ');
 
+    expect(hides).toMatch(/build/i);
+    expect(hides).toMatch(/bundle|precache/i);
     expect(hides).toMatch(/route/i);
     expect(hides).toMatch(/navigation|shortcut/i);
-    expect(keeps).toMatch(/chunk/i);
+    // The old promise ("its chunk still ships") is the one this reversal removes.
+    expect(keeps).not.toMatch(/chunk still ships/i);
     expect(keeps).toMatch(/storage|data paths|record/i);
-    expect(keeps).toMatch(/nothing/i);
+    expect(keeps).toMatch(/another screen|already uses/i);
   });
 
   it('explains all three hide outcomes in the legend the screen prints', () => {

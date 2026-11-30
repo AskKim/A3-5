@@ -22,7 +22,7 @@ import type { Animal, WorkspaceSnapshot } from '../../domain/models';
 import { isOpfsSupported, loadOpfsHerdArchive } from '../../storage/opfsStorage';
 
 /** The two recursive reads a pedigree screen needs; the full `StorageAdapter` satisfies them. */
-export interface PedigreeLookupStoragePort {
+interface PedigreeLookupStoragePort {
   queryPedigreeNeighborhood?(rootIds: string[], maxDepth: number): Promise<Animal[]>;
   queryPedigreeBranchAncestorsExist?(animalIds: string[]): Promise<Record<string, boolean>>;
 }
@@ -38,7 +38,7 @@ export interface PedigreeLookupDeps {
 
 const ANCESTOR_CACHE_LIMIT = 256;
 
-export interface PedigreeLookup {
+interface PedigreeLookup {
   loadPedigreeNeighborhood: (rootIds: string[], maxDepth: number) => Promise<Animal[]>;
   checkPedigreeBranchesHaveAncestors: (animalIds: string[]) => Promise<Record<string, boolean>>;
 }

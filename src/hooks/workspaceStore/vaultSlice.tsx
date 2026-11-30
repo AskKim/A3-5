@@ -17,13 +17,13 @@ import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import type { ArchivedHerdIndexEntry, VaultBackupMetadata } from '../../domain/backupVault';
 import type { RollingBackupMeta } from '../../storage/storageProtection';
 
-export type PreUpgradeBackupResult = {
+type PreUpgradeBackupResult = {
   verified: boolean;
   fileName: string;
   checksumSha256: string;
 } | null;
 
-export interface VaultSliceValue {
+interface VaultSliceValue {
   opfsSupported: boolean;
   opfsVaultBackups: VaultBackupMetadata[];
   rollingBackups: RollingBackupMeta[];
@@ -41,7 +41,7 @@ export interface VaultSliceValue {
 
 const VaultSliceContext = createContext<VaultSliceValue | null>(null);
 
-export type VaultSliceProviderProps = Omit<
+type VaultSliceProviderProps = Omit<
   VaultSliceValue,
   'vaultBackupCount' | 'rollingBackupCount' | 'archivedBundleCount'
 > & { children: ReactNode };

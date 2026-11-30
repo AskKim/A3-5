@@ -32,7 +32,7 @@ import {
 } from '../domain/woolFiber';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 
-export interface WoolHarvestPanelProps {
+interface WoolHarvestPanelProps {
   speciesProfile: SpeciesProfile;
   animalId: string;
   animalWoolHarvests: WoolHarvest[];

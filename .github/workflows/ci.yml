@@ -73,6 +73,7 @@ jobs:
       - name: Verify module catalog, Android wrapper, contract and versions
         run: |
           npm run verify:modules
+          npm run verify:inventory
           npm run verify:android
           npm run verify:contract
           npm run verify:versions
@@ -80,6 +81,9 @@ jobs:
 
       - name: Verify the local sweep and CI run the same gates
         run: npm run verify:sweep-parity
+
+      - name: Verify sweep hygiene (no fixed /tmp paths, Node version parity)
+        run: npm run verify:sweep-hygiene
 
       - name: Verify layer boundaries and engine typecheck
         run: |
@@ -97,6 +101,9 @@ jobs:
 
       - name: Verify no circular chunk imports in the production build
         run: npm run verify:chunks
+
+      - name: Verify hidden modules are absent from the build
+        run: npm run verify:hidden-omission
 
       - name: Verify GitHub Pages subpath build
         env:

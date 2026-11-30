@@ -62,7 +62,7 @@ export interface BreedingAndTasksDeps extends SliceCorePorts {
   setPendingCalendarSync: (payload: { tasks: WorkspaceTask[]; filenameHint: string }) => void;
 }
 
-export interface TaskCalendarExportOptions {
+interface TaskCalendarExportOptions {
   useExternalShare?: boolean;
   fallbackPrefix?: string;
 }

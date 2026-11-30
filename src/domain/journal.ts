@@ -32,7 +32,7 @@ import {
 import { MAX_SPECIES_MEMO_CHARS, sanitizeSpeciesMemo } from './speciesMemo';
 import { renderHtmlDocument } from '@engine/render/htmlDocument';
 
-export interface JournalFilterCriteria {
+interface JournalFilterCriteria {
   query?: string;
   colorCategory?: 'all' | JournalColorCategory;
   minStars?: JournalStarRating;
@@ -41,20 +41,20 @@ export interface JournalFilterCriteria {
   dateToIso?: string;
 }
 
-export interface JournalDateGroup {
+interface JournalDateGroup {
   dateIso: string;
   dateLabel: string;
   entries: JournalEntry[];
 }
 
-export interface JournalMonthGroup {
+interface JournalMonthGroup {
   monthKey: string; // YYYY-MM
   monthLabel: string;
   entryCount: number;
   dates: JournalDateGroup[];
 }
 
-export interface JournalStatsSummary {
+interface JournalStatsSummary {
   totalEntries: number;
   pinnedCount: number;
   ratedCount: number;

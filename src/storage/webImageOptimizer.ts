@@ -75,7 +75,7 @@ export function probeOffscreenCanvas2dSupport(): boolean {
 }
 
 /** True when the device is on a constrained canvas tier. */
-export function isConstrainedCanvasTier(): boolean {
+function isConstrainedCanvasTier(): boolean {
   return detectCurrentDeviceCapability().shouldApplyLowMemoryHandling;
 }
 
@@ -422,7 +422,7 @@ export async function optimizeImageFile(
 /**
  * Optimizes raw `Uint8Array` image bytes extracted from any External Platform Importer (e.g. HerdBoss `.ZIP`).
  */
-export async function optimizeImageBytes(
+async function optimizeImageBytes(
   bytes: Uint8Array,
   originalFileName: string,
   mimeHint = 'image/jpeg',

@@ -67,9 +67,9 @@ import {
 } from '../utils/webFileActions';
 import { ColorGeneticsNotice } from './ColorGeneticsNotice';
 
-export type PrintPreviewFileActionKind = 'download' | 'share' | 'pdf';
+type PrintPreviewFileActionKind = 'download' | 'share' | 'pdf';
 
-export interface PrintPreviewFileError {
+interface PrintPreviewFileError {
   action: PrintPreviewFileActionKind;
   title: string;
   detail: string;

@@ -28,7 +28,7 @@ export interface ReminderDeliveryEntry {
   fireAtIso: string;
 }
 
-export interface ReminderSnoozeEntry {
+interface ReminderSnoozeEntry {
   key: string;
   untilIso: string;
 }
