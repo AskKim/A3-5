@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (222 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (223 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (286)
+## Logged Improvements (287)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -5124,10 +5124,27 @@ Status:     active
 - `src/hooks/__tests__/showAndFeedActions.test.ts` must contain `Selected feed batch no longer exists.`, `Biosecurity auto-purge is set to Manual Only (0 days).`, `Feed allocation removed and batch stock restored.` — *These are the refusals and receipts a breeder sees around feed stock; losing them would leave the abort, the manual-only window and the restore path untested.*
 - `vitest.config.ts` must contain `'src/hooks/**': { statements:`, `'src/storage/**': { statements:`, `'src/components/**': { statements:` — *Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet. Deleting the block is what this catches.*
 - `src/hooks/workspaceStore/useShowAndFeedActions.ts` must contain `export async function saveShowAction`, `purgeExpiredFeedTagPhotosPure` — *The suite drives these two entry points; a rename that leaves the tests pointing at nothing must fail the ledger gate rather than pass silently.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 831` — *The newest entry that moves the prose ceiling owns its number; IMP-286 keeps the field as a shape token so the next ratchet edits one place, not history.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-288 owns the current ceiling, so the next ratchet edits one place rather than history.*
 
 **Restoration Playbook if Overwritten:**
 1. Outbox operations persist snake_case keys (`entity_type`, `entity_uuid`, `field_name`); assert on those, not on the camelCase names `createOutboxOperation` accepts.
 2. The biosecurity purge needs a photo payload, an indexed lot number and a capture date past the window; a fixture missing any of those exercises a skip branch instead of the purge.
 3. An allocation edit never re-deducts stock, and the cage top-up is gated on `syncLinkedCageFeed` plus a cage target; assert the batch and cage writes separately so a half-applied cascade is visible.
 4. Keep raising a floor only in the commit that adds the test which earned it, and leave an area's floor alone when nothing in that area moved.
+
+## 2026-11-30 — The Flat Collections Are Tested Where They Normalise and Tombstone
+Why:        Every breeder record outside the animal/litter core — money, clients, reservations, wool, mileage, journal, judges and CRM reminders — is saved through the same `saveEntityRecord` path with its own normaliser.…
+Changed:    `src/hooks/__tests__/collectionActions.test.tsx`, `vitest.config.ts`, `src/domain/improvements/registry-part-05.ts`, `scripts/chunk-budget.json`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/__tests__/collectionActions.test.tsx` must contain `Saved waitlist entry #1 for Ada Lovelace.`, `Saved reservation SA-0004 (Ada Lovelace).`, `Added Master Task: Call about deposit` — *These receipts prove the normalisers, the agreement numbering and the CRM task name are still asserted, not just the row shape.*
+- `vitest.config.ts` must contain `'src/hooks/**': { statements:`, `'src/storage/**': { statements:`, `'src/components/**': { statements:` — *Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet.*
+- `src/hooks/workspaceStore/useCollectionActions.ts` must contain `export function useCollectionActions`, `createCrmReminderTask` — *The suite drives these entry points; a rename that leaves the tests pointing at nothing must fail the ledger gate rather than pass silently.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 836` — *This is the newest measurement; the next slice that moves the registry prose updates these numbers here and turns them back into shape tokens.*
+
+**Restoration Playbook if Overwritten:**
+1. Assert the persisted row, not the draft: builders trim, default and clamp, so a fixture that already looks clean proves nothing. Keep the blank and invalid inputs in the test.
+2. Outbox operations persist snake_case keys (`entity_type`, `entity_uuid`, `field_name`) even though `createOutboxOperation` accepts camelCase.
+3. A reservation save only cascades to its waitlist entry for an Active/Matched row and a status other than Cancelled/Inquiry Hold; test both sides or the skip branch stays dark.
+4. Keep raising a floor only in the commit that adds the test which earned it, and leave an area floor alone when nothing in that area moved.
