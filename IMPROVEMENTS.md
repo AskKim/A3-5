@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (233 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (234 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (297)
+## Logged Improvements (298)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -196,7 +196,7 @@ npm run lint && npm run build
   - Forbidden regression: `process.env.VITE_BASE_PATH`, `process.env.DISABLE_HMR`
 - `.env.example` must contain `# No required environment variables.` — *Omitting `VITE_BASE_PATH` and `DISABLE_HMR` from `.env.example` prevents AI Studio from prompting for unconfigured env vars.*
   - Forbidden regression: `VITE_BASE_PATH`, `DISABLE_HMR`
-- `.github/workflows/ci.yml` must contain `npm test`, `npm run verify:improvements`, `npm run lint`, `npm run build` — *CI must block merges if tests, improvement invariants, TypeScript, or builds break.*
+- `.github/workflows/ci.yml` must contain `npm run verify:coverage`, `npm run verify:improvements`, `npm run lint`, `npm run build` — *CI must block merges if tests, improvement invariants, TypeScript, or builds break.*
 - `package.json` must contain `"test": "vitest run"`, `"verify:improvements": "tsx scripts/verify-improvements.ts"` — *Standard npm scripts power local & CI verification.*
 - `.github/workflows/deploy-pages.yml` must contain `oven-sh/setup-bun`, `bun run build --base=` — *GitHub Pages deployment strictly requires Bun and passes dynamic --base on CLI.*
 - `vite.config.ts` must contain `scope: './'`, `start_url: './'`, `id: './'` — *Relative PWA manifest fields ensure installability on both root (/) and GitHub Pages subpaths (/Pedigree/).*
@@ -205,7 +205,7 @@ npm run lint && npm run build
 1. Keep `const basePath = '/'`, `hmr: false`, and `watch: null` hardcoded in `vite.config.ts` without reading `process.env.VITE_BASE_PATH` or `process.env.DISABLE_HMR`.
 2. Keep relative `id`, `scope`, and `start_url` (`./`) in `VitePWA` manifest and keep `.github/workflows/deploy-pages.yml` strictly on Bun passing `--base=...` via CLI.
 3. Do not add `VITE_BASE_PATH` or `DISABLE_HMR` to `.env.example`.
-4. Ensure `package.json` defines `"test"` and `"verify:improvements"`, and `.github/workflows/ci.yml` executes both.
+4. Ensure `package.json` defines `"test"` and `"verify:improvements"`, and `.github/workflows/ci.yml` runs `npm run verify:coverage` (the whole suite inside the coverage gate) beside `verify:improvements`.
 
 ### IMP-009: Crash Error Boundary, Persistent Crash Log & DB Health Self-Repair
 
@@ -5294,19 +5294,35 @@ Status:     active
 2. Pin adapter behaviour with spies typed through `vi.fn<SpeciesDashboardStore['key']>()` against a mounted store, never against a cast stub.
 3. Regenerate the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` whenever a route block changes, then re-run `npm run build` and `npm run verify:chunks`.
 
-## 2026-11-30 — Storage Status Reads Are Their Own Slice
-Why:        Four storage calls sat in the persistence section of the store: the status check, the OPFS temp purge, the vault/archive listings and the persistent-storage request.…
-Changed:    `src/hooks/useWorkspaceStore.ts`, `src/hooks/workspaceStore/useStorageStatus.ts`, `src/hooks/__tests__/storageStatus.test.ts`, `src/hooks/workspaceStore/README.md`, `src/domain/improvements/registry-part-05.ts`, `scripts/chunk-budget.json`, `MODULES.md`, `IMPROVEMENTS.md`
+## 2026-11-30 — The OPFS Leaf Helpers Skip the App Facade
+Why:        The structural-debt handoff names `opfsTempStream` as the single module behind most of the circular chunk edges, because every storage consumer that only wanted `isOpfsSupported` or the safe close/flush helpers imported the Pedigree…
+Changed:    `src/storage/localSyncChannels.ts`, `src/storage/storageProtection.ts`, `src/storage/capturedIdeasStore.ts`, `src/storage/offThreadWorkerClient.ts`, `src/storage/archiveAndImport.worker.ts`, `scripts/chunk-cycle-allowlist.json`, `scripts/chunk-budget.json`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/hooks/useWorkspaceStore.ts` must contain `useStorageStatus({`, `Persistence primitives` — *The store must delegate the four storage reads and keep the persistence section marker, or the listing logic grows back beside the mutation queue.*
-  - Forbidden regression: `const refreshVaultAndArchives = useCallback(`
-- `src/hooks/workspaceStore/useStorageStatus.ts` must contain `refreshVaultAndArchivesAction`, `Promise.allSettled`, `triggerPersistentStorageRequestAction` — *The all-settled listing and the two-answer storage request are the behaviour this slice owns; the tests pin the partial-failure case.*
-- `src/hooks/__tests__/storageStatus.test.ts` must contain `keeps the lists that loaded when another read fails`, `standard-storage fallback` — *A partial listing failure is the case a refactor silently turns into a blank panel.*
-- `scripts/chunk-budget.json` must contain `"chunkCount": 113`, `"staticEdges": 644`, `"largestChunkKiB": 375`, `"precacheKiB": 5270`, `"maxKiB": 1217`, `"dataChunkKiB": 863` — *Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
+- `src/storage/localSyncChannels.ts` must contain `safeAwaitOpfsClose, safeAwaitOpfsFlush } from '@engine/storage/opfsStream'` — *The sync channel only closes and flushes handles; reaching those helpers through the app facade is what put pedigree domain code on its side of the chunk boundary.*
+- `src/storage/storageProtection.ts` must contain `import { isOpfsSupported } from '@engine/storage/opfsStream'` — *A storage guard that asks one capability question must not pull the entry chunk in to answer it, so the probe comes from the engine leaf.*
+- `scripts/chunk-cycle-allowlist.json` must contain `"index <-> offThreadWorkerClient <-> storage-sqlite <-> storage-sync"` — *A ratchet row is deleted by the change that removes its cycle; the two storage-sync rows lost theirs when the facade stopped being the only route to the leaf helpers.*
+  - Forbidden regression: `"storage-sqlite <-> storage-sync"`, `"storage-sqlite <-> storage-sync <-> storageProtection"`
 
 **Restoration Playbook if Overwritten:**
-1. Keep the four vault reads in one `allSettled`: awaiting them as a `Promise.all` blanks every list when a browser lacks OPFS or a folder permission lapsed.
-2. The persistent-storage request is user-triggered and must report the refusal; silently keeping standard storage looks like a bug to the person who just tapped the button.
-3. Vault listings are derived state — the authoritative copies live in OPFS/IDB, so re-reading them after any backup write is cheaper than caching them.
+1. Leaf helpers live in `@engine/storage/opfsStream`; the app facade `src/storage/opfsTempStream.ts` is for the temp-file API that needs pedigree UUIDs, so a consumer that needs only capability or handle hygiene imports the engine directly.
+2. A ratchet row is deleted in the same change that removes its cycle; never re-add one because a later edit made the facade look convenient again.
+3. Boot is untouched by this slice: re-run `npm run build && npm run verify:chunks` after a repoint and compare 31 chunks / 1,216 KiB before touching `scripts/chunk-budget.json`.
+
+## 2026-11-30 — The Verify Sweep Runs the Suite Once, Locally and in CI
+Why:        `npm run verify` ran the whole vitest suite as `npm test` and then again inside `verify:coverage`, and `ci.yml` repeated the same pair, so every sweep spent about half its time executing the same files twice for one coverage number.
+Changed:    `.github/workflows/ci.yml`, `package.json`, `AGENTS.md`, `src/domain/improvements/registry-part-01.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `package.json` must contain `npm run lint && npm run verify:improvements`, `npm run verify:coverage` — *One test execution per sweep: the coverage gate already runs every test file, so the verify chain must not call the bare test script again.*
+  - Forbidden regression: `npm run lint && npm test &&`
+- `.github/workflows/ci.yml` must contain `npm run verify:coverage`, `npm run verify:improvements` — *CI still has to run the suite and block a merge on a failing test; the coverage step does both in one execution.*
+  - Forbidden regression: `run: npm test`
+- `AGENTS.md` must contain `folded into the coverage step so it runs once` — *The documented shortcut has to describe what the sweep actually runs, or the next reader reintroduces the second run.*
+- `scripts/chunk-budget.json` must contain `"chunkCount"`, `"staticEdges"`, `"largestChunkKiB"`, `"precacheKiB"`, `"maxKiB"`, `"dataChunkKiB"` — *Every registry entry grows the data chunk, so the ceiling is re-measured here whenever an entry lands; the numbers stay shapes so the next entry does not break them.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep one test execution per sweep. A plain suite run is `verify:coverage`; do not reintroduce a bare `npm test` beside it in either the verify chain or `ci.yml`.
+2. A new gate belongs in the verify chain and as its own `ci.yml` step, but never as a second full suite run — the coverage gate already executes every test file.

@@ -45,7 +45,7 @@ import {
   registerFreezeLifecycleListener,
 } from './backgroundFreezeCoordinator';
 import { logDiagnosticEvent } from './crashLogger';
-import { safeAwaitOpfsClose, safeAwaitOpfsFlush } from './opfsTempStream';
+import { safeAwaitOpfsClose, safeAwaitOpfsFlush } from '@engine/storage/opfsStream';
 import {
   decryptTextWithPassphrase,
   encryptTextWithPassphrase,

@@ -25,9 +25,9 @@ import {
   sanitizeIdeaInput,
 } from '../domain/suggestionsBacklog';
 import { logDiagnosticEvent } from './crashLogger';
+import { isOpfsSupported } from '@engine/storage/opfsStream';
 import {
   getOpfsRoot,
-  isOpfsSupported,
   purgeOpfsTmp,
   writeFileToOpfsDir,
 } from './opfsTempStream';
