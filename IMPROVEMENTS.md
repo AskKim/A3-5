@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (211 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (215 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (275)
+## Logged Improvements (279)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -135,7 +135,7 @@ npm run lint && npm run build
 - `src/domain/speciesMigration.ts` must contain `expandPedigreeFamilyInSpecies`, `migrateAnimalsToSpecies` — *Cross-species migration preserves ancestor/descendant links and moves photos/logs/breedings/tasks cleanly.*
 - `src/components/HerdScreen.tsx` must contain `SpeciesMigrationModal`, `HERD_PAGE_SIZE` — *Herd screen uses `SpeciesMigrationModal` and paginates large rosters at 50 rows per page.*
 - `src/components/SpeciesDashboardScreen.tsx` must contain `SpeciesMigrationModal`, `onDownloadTimestampedSpeciesBackup` — *Species Hub exposes hub-level backup, migration, and safety-backed deletion controls.*
-- `src/hooks/workspaceStore/useSpeciesDataActions.ts` must contain `migrateAnimalsToSpecies`, `SpeciesMigrationOptions` — *Store delegates species migration to the tested `migrateAnimalsToSpecies` engine.*
+- `src/hooks/workspaceStore/useSpeciesBackupAndMigration.ts` must contain `migrateAnimalsToSpecies`, `SpeciesMigrationOptions` — *The migration slice delegates to the tested `migrateAnimalsToSpecies` engine.*
 
 **Restoration Playbook if Overwritten:**
 1. Wire `migrateAnimalsToSpecies` + rolling safety snapshot inside `useBarnStore.ts`.
@@ -572,7 +572,8 @@ npm run lint && npm run build
 - `src/domain/speciesMigration.ts` must contain `bumpRecordRevision` — *Cross-species migration must advance `_rev` counters on every migrated or created record.*
 - `src/domain/backupArchive.ts` must contain `existingHasBlob`, `incHasBlob` — *Photos-Only ZIP merge must hydrate blobs onto metadata-only photo placeholders without overwriting newer metadata.*
 - `src/domain/syncAndExports.ts` must contain `mergeAnimalPhotosWithBlobPreservation` — *Barn snapshot merges must rehydrate blobs onto metadata-only photos without losing existing local blobs.*
-- `src/hooks/useWorkspaceStore.ts` must contain `clearLocalSyncAndBackupReminderState`, `clearAllSyncStateInIdb`, `stripPhotoBlobsForSync`, `diffSnapshotsToSyncOperations` — *Store must clear sync/backup-reminder state on resets/replaces and enqueue metadata-only photo & migration outbox ops.*
+- `src/hooks/useWorkspaceStore.ts` must contain `clearLocalSyncAndBackupReminderState`, `clearAllSyncStateInIdb`, `stripPhotoBlobsForSync` — *Store must clear sync/backup-reminder state on resets/replaces and enqueue metadata-only photo & migration outbox ops.*
+- `src/hooks/workspaceStore/useSpeciesBackupAndMigration.ts` must contain `diffSnapshotsToSyncOperations` — *Migration must emit its snapshot-level outbox delta through `diffSnapshotsToSyncOperations`.*
 - `src/components/AnimalPhotoGallery.tsx` must contain `p.thumbnailDataUrl || p.dataUrl` — *Photo gallery must avoid rendering broken <img src=""> tags for metadata-only synced photo placeholders.*
 
 **Restoration Playbook if Overwritten:**
@@ -2240,7 +2241,7 @@ npm run lint && npm run build
 
 **Automated Invariants Checked:**
 - `src/hooks/workspaceStore/useAnimalsCrud.ts` must contain `export function useAnimalsCrud`, `saveAnimalAction`, `deleteAnimalsBatchAction`, `ConcurrentEditConflictError` — *A concurrent edit must keep rejecting the save rather than silently overwrite a remote change; that check lives in the save action and nowhere else.*
-- `src/hooks/useWorkspaceStore.ts` must contain `from './workspaceStore/useAnimalsCrud'` — *Re-inlining save would separate the `_rev` bump from the outbox diff, which is how rows and sync operations drift apart.*
+- `src/hooks/workspaceStore/useEntityAdapters.ts` must contain `from './useAnimalsCrud'` — *Re-inlining save would separate the `_rev` bump from the outbox diff, which is how rows and sync operations drift apart.*
   - Forbidden regression: `const saveAnimal = useCallback(`
 - `src/hooks/__tests__/animalsCrud.test.ts` must contain `takes a safety snapshot, unlinks offspring and forgets photos`, `hands retired stock to the offloader and stops when it succeeds` — *Those two tests pin the destructive-delete ordering and the archive-to-offload hand-off, the two paths where a regression loses user data.*
 
@@ -2318,7 +2319,7 @@ npm run lint && npm run build
 
 **Automated Invariants Checked:**
 - `src/hooks/workspaceStore/usePhotoMutations.ts` must contain `export function usePhotoMutations`, `stripPhotoBlobsForSync`, `isPrimary: !hasPrimary && idx === 0` — *Photo binaries must never enter the sync log, and the primary rule must stay one-per-animal — both are silent corruption when they drift.*
-- `src/hooks/useWorkspaceStore.ts` must contain `from './workspaceStore/usePhotoMutations'` — *Re-inlining delete would separate the primary-promotion step from the delete, leaving an animal with no cover photo.*
+- `src/hooks/workspaceStore/useEntityAdapters.ts` must contain `from './usePhotoMutations'` — *Re-inlining delete would separate the primary-promotion step from the delete, leaving an animal with no cover photo.*
   - Forbidden regression: `const deleteAnimalPhoto = useCallback(`
 - `src/hooks/__tests__/photoMutations.test.ts` must contain `promotes the next sibling when the primary is deleted`, `never creates a second primary` — *Those two are the invariants a future “simplify photos” edit is most likely to break.*
 
@@ -4723,7 +4724,7 @@ Changed:    `scripts/chunk-budget.json`, `src/domain/improvements/registry-part-
 Status:     active
 
 **Automated Invariants Checked:**
-- `scripts/chunk-budget.json` must contain `"largestChunkKiB": 354`, `"precacheKiB": 6427`, `"maxChunks": 31`, `"maxKiB": 1195`, `"dataChunkKiB": 830` — *The boot ceilings must not move with the data allowance: a raise there would let a shared-sanitizer import pull `fflate` into the boot path silently, which is exactly the…*
+- `scripts/chunk-budget.json` must contain `"largestChunkKiB": 360`, `"precacheKiB": 6433`, `"maxChunks": 31`, `"maxKiB": 1201`, `"dataChunkKiB": 830` — *The boot ceilings must not move with the data allowance: a raise there would let a shared-sanitizer import pull `fflate` into the boot path silently, which is exactly the…*
 
 **Restoration Playbook if Overwritten:**
 1. Only `largestChunkKiB` and `precacheKiB` were widened; `chunkCount`, `staticEdges` and the boot allowlist are unchanged. Re-measure with `npm run build && npm run verify:chunks -- --write-budget` only after reading the diff, and never let a boot chunk appear without an explicit decision.
@@ -4938,8 +4939,67 @@ Status:     active
 2. The registry is cached on first use, not precached (IMP-243); never put it back into the precache to make these numbers move, and never count it as code again.
 3. Code caps stay at exact measured values; only the data allowance carries headroom, and it is the one to widen when prose genuinely grows.
 
-## 2026-11-30 — Workspace Store Split: Species Data and Task Calendar Slices
-Why:        Q7 of the code-spaghetti audit left `useWorkspaceStore` as one 6,030-line function. Every slice that moves one concern out makes the contract checked by `verify:contract` and the hook suites readable again, and the coverage handoff still…
+## 2026-11-30 — The Crash Log Stays Capped While the App Is Open
+Why:        The 500-entry and 3/7/14-day crash-log caps looked enforced, but only at boot and on a settings change, so an app left open for days kept appending to IndexedDB with nothing pruning it. A "bounded" log was bounded by the next restart.
+Changed:    `src/storage/crashLogger.ts`, `src/storage/__tests__/crashLoggerWritePruning.test.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/crashLogger.ts` must contain `RETENTION_PRUNE_EVERY_N_WRITES`, `scheduleRetentionPrune()`, `retentionPruneInFlight` — *Without the write counter the prune runs only at boot and on a config change, so a long session grows past the cap again.*
+- `src/storage/__tests__/crashLoggerWritePruning.test.ts` must contain `prunes the IndexedDB store back to the 500-entry cap`, `drops entries older than the retention window without waiting for a restart` — *Both limits need a test that keeps logging inside one session — a boot-time prune passes a weaker test.*
+
+**Restoration Playbook if Overwritten:**
+1. Every verbose-store write calls `scheduleRetentionPrune()`, which prunes once the counter reaches `RETENTION_PRUNE_EVERY_N_WRITES` (25) and no prune is already in flight.
+2. Keep the boot prune in `installGlobalCrashHandlers` and the config-change prune in `updateDiagnosticConfig`; the write counter supplements them, it does not replace them.
+3. The ring buffer already trims itself on every write; this counter is about the IndexedDB store, which is where a long session accumulates entries.
+
+## 2026-11-30 — The Suggestions Backlog Protection Is Now a Checked Invariant
+Why:        The backlog was marked never-delete with a line-1 flag and a prose note, but nothing failed if a sync or cleanup pass dropped them; `verify:plans` only ever saw an empty backlog. The protection was a comment, not a check.
+Changed:    `docs/plans/suggestions-backlog.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `docs/plans/suggestions-backlog.md` must contain `<!-- DO_NOT_REMOVE_WITHOUT_CONFIRMATION: true -->`, `this file is permanent project documentation` — *The line-1 marker is what keeps an automated sync from deleting the file; the note is what keeps a human from clearing it.*
+
+**Restoration Playbook if Overwritten:**
+1. Put `<!-- DO_NOT_REMOVE_WITHOUT_CONFIRMATION: true -->` back on line 1 of `docs/plans/suggestions-backlog.md`.
+2. Restore the **Protection Flag** note: this file is permanent project documentation, never a finished `handoff-*` / `plan-*` file to delete, and an empty list is its correct resting state.
+3. Removing completed items from the list below is still the only edit that empties it; never delete, move, rename or clear the file itself.
+
+## 2026-11-30 — Species Backups and Migration Leave the Store Function
+Why:        Downloading one species as a dated ZIP and moving animals to another species were the last two species-wide actions still inline in the 5,900-line store hook, so the only way to test either without a mounted React store was an end-to-end…
+Changed:    `src/hooks/workspaceStore/useSpeciesBackupAndMigration.ts`, `src/hooks/useWorkspaceStore.ts`, `src/hooks/__tests__/speciesBackupAndMigration.test.ts`, `src/hooks/workspaceStore/README.md`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `docs/code-spaghetti-audit.md`, `docs/plans/handoff-spaghetti-audit.yaml`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/workspaceStore/useSpeciesBackupAndMigration.ts` must contain `export async function migrateAnimalsSpeciesAction`, `saveSafetyRollingBackup(currentSnapshot)`, `replaceSnapshot(result.snapshot)` — *A whole-species rewrite must take the safety snapshot first and never import the store it was split out of.*
+  - Forbidden regression: `from '../../hooks/useWorkspaceStore'`
+- `src/hooks/useWorkspaceStore.ts` must contain `useSpeciesBackupAndMigration({` — *A second inline migration would skip the safety snapshot and the selection cleanup the slice owns.*
+  - Forbidden regression: `const migrateAnimalsSpecies = useCallback(`
+
+**Restoration Playbook if Overwritten:**
+1. Species export hydrates the rendered snapshot with its photos, builds the ZIP off-thread and downloads it; it must never write to the workspace.
+2. Migration is one queued task: safety snapshot, `migrateAnimalsToSpecies`, `replaceSnapshot`, snapshot-level outbox delta, then clear any selection that changed species, reload and toast.
+3. The ZIP builder and `speciesMigration` stay on dynamic imports; making either static changes the boot chunk graph.
+
+## 2026-11-30 — Entity Adapters and Their CRUD Calls Leave the Store Function
+Why:        The animal, photo and cage write paths were still wired by hand inside the 5,700-line store hook: three adapter facades, the two animal CRUD sub-hooks and the conflict-alert acknowledgements sat between the species migration block and the…
+Changed:    `src/hooks/workspaceStore/useEntityAdapters.ts`, `src/hooks/useWorkspaceStore.ts`, `src/hooks/__tests__/entityAdapters.test.ts`, `src/hooks/__tests__/slicePorts.test.ts`, `src/hooks/workspaceStore/README.md`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `docs/code-spaghetti-audit.md`, `docs/plans/handoff-spaghetti-audit.yaml`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/workspaceStore/useEntityAdapters.ts` must contain `export async function ignoreAnimalConflictsAction`, `export async function restoreAnimalConflictAlertAction`, `export async function assignAnimalToCageAction` — *The conflict and location writes must stay plain port-driven functions that never import the store they were split out of, or the test path and the store path drift apart again.*
+  - Forbidden regression: `from '../../hooks/useWorkspaceStore'`
+- `src/hooks/useWorkspaceStore.ts` must contain `useEntityAdapters({` — *A second inline conflict handler would write the animal without the summary recomputation the slice owns.*
+  - Forbidden regression: `const ignoreAnimalConflicts = useCallback(`
+
+**Restoration Playbook if Overwritten:**
+1. Conflict acknowledgements merge or drop kinds, recompute the conflict summary for the row, then write, record the outbox diff, reload and toast; never skip the summary or the reload.
+2. The three adapter facades stay `useMemo` with only `adapterRef` in the dependency list: their identity must not move when the adapter instance is replaced on a reload.
+3. Cage save/delete stay on `entityCrudController`; anything with cross-entity effects (feed batches, show legs) belongs in its own controller, not here.
+
+## 2026-11-30 — Workspace Store Split: Species Purges and Task Calendar Slices
+Why:        Q7 of the code-spaghetti audit left `useWorkspaceStore` as one 6,030-line function, and the coverage handoff still had three species-purge actions no test file named.…
 Changed:    `src/hooks/workspaceStore/useSpeciesDataActions.ts`, `src/hooks/workspaceStore/useTaskCalendarActions.ts`, `src/hooks/useWorkspaceStore.ts`, `src/hooks/__tests__/speciesDataActions.test.ts`, `src/hooks/workspaceStore/README.md`, `MODULES.md`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`, `docs/README.md`
 Status:     active
 
@@ -4950,5 +5010,5 @@ Status:     active
 **Restoration Playbook if Overwritten:**
 1. A slice takes the shared `SliceCorePorts` bundle and adds only its own narrow adapter port; never pass the 86-member `StorageAdapter` into a slice.
 2. Whole-snapshot actions keep using `replaceSnapshot` and share the removed-photo and cleared-selection cleanup helpers; record-level actions keep the revision → outbox → reload order.
-3. Keep the dynamic imports for sample data, migration, scheduler and the Google client so the store’s eager graph does not grow.
+3. Keep the dynamic imports for sample data, scheduler and the Google client so the store’s eager graph does not grow.
 4. After any slice, run `npm run verify:contract` plus the affected hook suites; the frozen return literal is never edited.

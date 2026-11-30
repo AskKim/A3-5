@@ -617,8 +617,11 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
           'clearLocalSyncAndBackupReminderState',
           'clearAllSyncStateInIdb',
           'stripPhotoBlobsForSync',
-          'diffSnapshotsToSyncOperations',
         ],
+      },
+      {
+        filePath: 'src/hooks/workspaceStore/useSpeciesBackupAndMigration.ts',
+        requiredSubstrings: ['diffSnapshotsToSyncOperations'],
       },
       {
         filePath: 'src/components/AnimalPhotoGallery.tsx',

@@ -58,7 +58,7 @@ when the two disagree.
 | `useReservationSale.ts` | Complete a reservation sale: ledger, animal, waitlist and reservation in one slot. |
 | `storeNoticeActions.ts` | Clear/dismiss banner state and locate herd conflicts; the closures behind the return literal. |
 | `useAlertDismissals.ts` | Ignore task ids, clear one species' alert group, dismiss the species memo. |
-| `useSpeciesDataActions.ts` | Whole-snapshot species actions: seeding, the three purges, clear-keeping-species, factory reset, species backup ZIP and migration. |
+| `useSpeciesDataActions.ts` | Whole-snapshot species actions that are not backup or migration: seeding, the three purges, clear-keeping-species and factory reset. |
 | `useTaskCalendarActions.ts` | Chore writes, .ICS export and Google Calendar connect/sync/fallback. |
 | `useCloudSyncActions.ts` | Cloud app-folder settings patch, token adoption, disconnect, PKCE start. |
 | `useOpfsVaultActions.ts` | Save, describe, download, delete, restore-by-key. |
@@ -71,6 +71,8 @@ when the two disagree.
 | `useSpeciesProfileWrites.ts` | Target-weight curve, memo pad and species removal: rev bump, adapter write, outbox diff, reload, toast; removal adds the records/last-species guards, a safety snapshot, and clears the pin and the active species. |
 | `useSettingsActions.ts` | `updateSettingsInternal` / `updateSettings` / `togglePinSpeciesLanding`: merge the patch, bump the rev, persist, record the outbox diff, and update both the snapshot ref and the rendered tree. |
 | `useSpeciesOrdering.ts` | Reorder species cards (one batch profile write) and the species-hub blocks; both move directions come from one pure `moveItemInOrder` helper instead of two copies. |
+| `useSpeciesBackupAndMigration.ts` | Download one species as a dated ZIP (the rendered snapshot, hydrated, built off-thread) and migrate selected animals or a whole species: safety snapshot, one snapshot replace, the whole outbox delta, selection cleanup. |
+| `useEntityAdapters.ts` | The animal, photo and cage write paths in one place: the three adapter facades (`animalsCrudAdapter`, `photoMutationAdapter`, `entityCrudPorts`), the `useAnimalsCrud`/`usePhotoMutations` calls, the two conflict-alert acknowledgements, cage save/delete and `assignAnimalToCage`. The three actions with logic of their own are plain port-driven functions, so tests need no React renderer. |
 | `useCareLogActions.ts` | Log a care entry and cascade its weight/show-leg onto the animal, save a Barn Bench batch, delete an entry. Takes a four-method adapter port, so a test supplies plain functions instead of the 86-member `StorageAdapter`. |
 
 ## Rules

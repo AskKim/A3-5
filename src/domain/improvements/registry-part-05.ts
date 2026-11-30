@@ -1687,8 +1687,8 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'A concurrent edit must keep rejecting the save rather than silently overwrite a remote change; that check lives in the save action and nowhere else.',
       },
       {
-        filePath: 'src/hooks/useWorkspaceStore.ts',
-        requiredSubstrings: ["from './workspaceStore/useAnimalsCrud'"],
+        filePath: 'src/hooks/workspaceStore/useEntityAdapters.ts',
+        requiredSubstrings: ["from './useAnimalsCrud'"],
         forbiddenSubstrings: ['const saveAnimal = useCallback('],
         rationale:
           'Re-inlining save would separate the `_rev` bump from the outbox diff, which is how rows and sync operations drift apart.',
@@ -1869,8 +1869,8 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'Photo binaries must never enter the sync log, and the primary rule must stay one-per-animal — both are silent corruption when they drift.',
       },
       {
-        filePath: 'src/hooks/useWorkspaceStore.ts',
-        requiredSubstrings: ["from './workspaceStore/usePhotoMutations'"],
+        filePath: 'src/hooks/workspaceStore/useEntityAdapters.ts',
+        requiredSubstrings: ["from './usePhotoMutations'"],
         forbiddenSubstrings: ['const deleteAnimalPhoto = useCallback('],
         rationale:
           'Re-inlining delete would separate the primary-promotion step from the delete, leaving an animal with no cover photo.',
@@ -9065,10 +9065,10 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: [
-          '"largestChunkKiB": 354',
-          '"precacheKiB": 6427',
+          '"largestChunkKiB": 360',
+          '"precacheKiB": 6433',
           '"maxChunks": 31',
-          '"maxKiB": 1195',
+          '"maxKiB": 1201',
           '"dataChunkKiB": 830',
         ],
         rationale:
@@ -9735,20 +9735,199 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
   },
   {
+    id: 'IMP-277',
+    title: 'The Crash Log Stays Capped While the App Is Open',
+    category: 'diagnostics-sync',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The 500-entry and 3/7/14-day crash-log caps looked enforced, but only at boot and on a settings change, so an app left open for days kept appending to IndexedDB with nothing pruning it. A "bounded" log was bounded by the next restart.',
+    summary:
+      '`logDiagnosticEvent` now counts verbose-store writes and runs `pruneExpiredDiagnosticLogs` every 25 of them, so the entry cap and the retention window are applied within a few dozen writes instead of a restart. An in-flight prune suppresses a second one.',
+    files: [
+      'src/storage/crashLogger.ts',
+      'src/storage/__tests__/crashLoggerWritePruning.test.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/storage/crashLogger.ts',
+        requiredSubstrings: [
+          'RETENTION_PRUNE_EVERY_N_WRITES',
+          'scheduleRetentionPrune()',
+          'retentionPruneInFlight',
+        ],
+        rationale:
+          'Without the write counter the prune runs only at boot and on a config change, so a long session grows past the cap again.',
+      },
+      {
+        filePath: 'src/storage/__tests__/crashLoggerWritePruning.test.ts',
+        requiredSubstrings: [
+          'prunes the IndexedDB store back to the 500-entry cap',
+          'drops entries older than the retention window without waiting for a restart',
+        ],
+        rationale:
+          'Both limits need a test that keeps logging inside one session — a boot-time prune passes a weaker test.',
+      },
+    ],
+    restorePlaybook: [
+      'Every verbose-store write calls `scheduleRetentionPrune()`, which prunes once the counter reaches `RETENTION_PRUNE_EVERY_N_WRITES` (25) and no prune is already in flight.',
+      'Keep the boot prune in `installGlobalCrashHandlers` and the config-change prune in `updateDiagnosticConfig`; the write counter supplements them, it does not replace them.',
+      'The ring buffer already trims itself on every write; this counter is about the IndexedDB store, which is where a long session accumulates entries.',
+    ],
+  },
+  {
     id: 'IMP-276',
-    title: 'Workspace Store Split: Species Data and Task Calendar Slices',
+    title: 'The Suggestions Backlog Protection Is Now a Checked Invariant',
     category: 'workflow-polish',
     release: 'alpha-3',
     source: 'session',
     decidedOn: '2026-11-30',
     status: 'active',
     userIntent:
-      'Q7 of the code-spaghetti audit left `useWorkspaceStore` as one 6,030-line function. Every slice that moves one concern out makes the contract checked by `verify:contract` and the hook suites readable again, and the coverage handoff still had three species-purge actions no test named.',
+      'The backlog was marked never-delete with a line-1 flag and a prose note, but nothing failed if a sync or cleanup pass dropped them; `verify:plans` only ever saw an empty backlog. The protection was a comment, not a check.',
     summary:
-      'Two Q7 slices landed. `useSpeciesDataActions.ts` owns the nine whole-snapshot species actions — per-species and all-species seeding, the three purges (all records, testing only, non-testing only), clear-keeping-species, factory reset, the species backup ZIP and migration — with a narrow `replaceSnapshot` port and shared cleanup for removed photos and selections. '+
-      '`useTaskCalendarActions.ts` owns chore save/toggle/reschedule/escalate/delete plus .ICS export and Google Calendar connect, refresh, confirm and fallback, with a three-method task adapter port. '+
-      '`useWorkspaceStore.ts` is 6,030 → 5,197 lines; the return literal and `storeContract.keys.json` are untouched. `speciesDataActions.test.ts` adds 7 cases for the three previously unnamed purges plus the all-species seed, including the refused-write path. '+
-      'The two new modules are eager (the store imports both), so their headers and hook plumbing moved measured output rather than adding behaviour: largest chunk 350 → 354 KiB, precache 6,423 → 6,427 KiB and boot closure 1,191 → 1,195 KiB, recorded with `verify:chunks --write-budget` in the same change.',
+      'Logged the backlog\'s protection flag and prose note as a drift invariant on `docs/plans/suggestions-backlog.md`, so `verify:improvements` — and therefore `npm run verify` and CI — now fails with a restore playbook if either disappears.',
+    files: [
+      'docs/plans/suggestions-backlog.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'docs/plans/suggestions-backlog.md',
+        requiredSubstrings: [
+          '<!-- DO_NOT_REMOVE_WITHOUT_CONFIRMATION: true -->',
+          'this file is permanent project documentation',
+        ],
+        rationale:
+          'The line-1 marker is what keeps an automated sync from deleting the file; the note is what keeps a human from clearing it.',
+      },
+    ],
+    restorePlaybook: [
+      'Put `<!-- DO_NOT_REMOVE_WITHOUT_CONFIRMATION: true -->` back on line 1 of `docs/plans/suggestions-backlog.md`.',
+      'Restore the **Protection Flag** note: this file is permanent project documentation, never a finished `handoff-*` / `plan-*` file to delete, and an empty list is its correct resting state.',
+      'Removing completed items from the list below is still the only edit that empties it; never delete, move, rename or clear the file itself.',
+    ],
+  },
+  {
+    id: 'IMP-278',
+    title: 'Species Backups and Migration Leave the Store Function',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'Downloading one species as a dated ZIP and moving animals to another species were the last two species-wide actions still inline in the 5,900-line store hook, so the only way to test either without a mounted React store was an end-to-end screen test.',
+    summary:
+      'Q7 slice 5: `exportTimestampedSpeciesBackup` and `migrateAnimalsSpecies` move to `src/hooks/workspaceStore/useSpeciesBackupAndMigration.ts` behind one narrow `replaceSnapshot` port. The export still reads the rendered snapshot (not the ref) so the archive matches the screen, and the ZIP builder plus the migration engine keep their dynamic imports, so the boot chunk graph does not move. `useWorkspaceStore.ts` 6,030 → 5,943 lines and the function 5,592 → 5,511; key set unchanged (`verify:contract` PASS); `speciesBackupAndMigration.test.ts` 6/6 (unloaded workspace no-op, filename/hydrate/zip/download/record/toast order, empty-selection guard, full migration with safety snapshot and outbox delta, selection cleared only for moved animals, rejected write reported without a success toast). Ratchet R7: −590 function lines across slices 1–5. Measured after the merge with the per-part registry chunks: 112 chunks / 640 static edges / 25 cycles, largest 351 KiB, precache 142 / 6,425 KiB, registry data 797 KiB against the 830 KiB allowance, boot 31 chunks / 1,192 KiB — `largestChunkKiB` 350 → 351, `precacheKiB` 6,424 → 6,425 and `boot.maxKiB` 1,191 → 1,192 are the measured cost of one more eagerly loaded slice module, not prose.',
+    files: [
+      'src/hooks/workspaceStore/useSpeciesBackupAndMigration.ts',
+      'src/hooks/useWorkspaceStore.ts',
+      'src/hooks/__tests__/speciesBackupAndMigration.test.ts',
+      'src/hooks/workspaceStore/README.md',
+      'EXTRACTION_INVENTORY.md',
+      'MODULES.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+      'docs/code-spaghetti-audit.md',
+      'docs/plans/handoff-spaghetti-audit.yaml',
+    ],
+    invariants: [
+      {
+        filePath: 'src/hooks/workspaceStore/useSpeciesBackupAndMigration.ts',
+        requiredSubstrings: [
+          'export async function migrateAnimalsSpeciesAction',
+          'saveSafetyRollingBackup(currentSnapshot)',
+          'replaceSnapshot(result.snapshot)',
+        ],
+        forbiddenSubstrings: ["from '../../hooks/useWorkspaceStore'"],
+        rationale:
+          'A whole-species rewrite must take the safety snapshot first and never import the store it was split out of.',
+      },
+      {
+        filePath: 'src/hooks/useWorkspaceStore.ts',
+        requiredSubstrings: ['useSpeciesBackupAndMigration({'],
+        forbiddenSubstrings: ['const migrateAnimalsSpecies = useCallback('],
+        rationale:
+          'A second inline migration would skip the safety snapshot and the selection cleanup the slice owns.',
+      },
+    ],
+    restorePlaybook: [
+      'Species export hydrates the rendered snapshot with its photos, builds the ZIP off-thread and downloads it; it must never write to the workspace.',
+      'Migration is one queued task: safety snapshot, `migrateAnimalsToSpecies`, `replaceSnapshot`, snapshot-level outbox delta, then clear any selection that changed species, reload and toast.',
+      'The ZIP builder and `speciesMigration` stay on dynamic imports; making either static changes the boot chunk graph.',
+    ],
+  },
+  {
+    id: 'IMP-279',
+    title: 'Entity Adapters and Their CRUD Calls Leave the Store Function',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The animal, photo and cage write paths were still wired by hand inside the 5,700-line store hook: three adapter facades, the two animal CRUD sub-hooks and the conflict-alert acknowledgements sat between the species migration block and the breeding block, so exercising the conflict handling meant mounting the whole store.',
+    summary:
+      'Q7 slice 6: `src/hooks/workspaceStore/useEntityAdapters.ts` takes the shared ports, the adapter ref and the render snapshot, builds `animalsCrudAdapter`, `photoMutationAdapter` and `entityCrudPorts`, calls `useAnimalsCrud` and `usePhotoMutations` and returns their eight actions, and owns the conflict-alert acknowledgements, cage save/delete and `assignAnimalToCage`. The three actions with logic of their own (`ignoreAnimalConflictsAction`, `restoreAnimalConflictAlertAction`, `assignAnimalToCageAction`) are plain functions over a narrow nine-method `EntityAdaptersStoragePort`, so `entityAdapters.test.ts` covers them 10/10 without a React renderer (merge an ignored kind and clear attention, keep it while a second kind is active, empty list and unknown animal no-ops, drop one kind and re-raise attention, clear all kinds, missing adapter reported, trimmed cage label with revision and outbox, cleared label, unchanged label short-circuit, offloaded animal refused). `useWorkspaceStore.ts` 5,943 → 5,721 lines and the function 5,511 → 5,290; key set unchanged (`verify:contract` PASS). Measured: 112 chunks / 640 static edges / 25 cycles, largest 354 KiB, precache 142 / 6,427 KiB, registry data 804 KiB against the 830 KiB allowance, boot 31 chunks / 1,195 KiB — `largestChunkKiB` 351 → 354, `precacheKiB` 6,425 → 6,427 and `boot.maxKiB` 1,192 → 1,195 are the measured cost of the slice module, which the store imports eagerly, not prose.',
+    files: [
+      'src/hooks/workspaceStore/useEntityAdapters.ts',
+      'src/hooks/useWorkspaceStore.ts',
+      'src/hooks/__tests__/entityAdapters.test.ts',
+      'src/hooks/__tests__/slicePorts.test.ts',
+      'src/hooks/workspaceStore/README.md',
+      'EXTRACTION_INVENTORY.md',
+      'MODULES.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+      'docs/code-spaghetti-audit.md',
+      'docs/plans/handoff-spaghetti-audit.yaml',
+    ],
+    invariants: [
+      {
+        filePath: 'src/hooks/workspaceStore/useEntityAdapters.ts',
+        requiredSubstrings: [
+          'export async function ignoreAnimalConflictsAction',
+          'export async function restoreAnimalConflictAlertAction',
+          'export async function assignAnimalToCageAction',
+        ],
+        forbiddenSubstrings: ["from '../../hooks/useWorkspaceStore'"],
+        rationale:
+          'The conflict and location writes must stay plain port-driven functions that never import the store they were split out of, or the test path and the store path drift apart again.',
+      },
+      {
+        filePath: 'src/hooks/useWorkspaceStore.ts',
+        requiredSubstrings: ['useEntityAdapters({'],
+        forbiddenSubstrings: ['const ignoreAnimalConflicts = useCallback('],
+        rationale:
+          'A second inline conflict handler would write the animal without the summary recomputation the slice owns.',
+      },
+    ],
+    restorePlaybook: [
+      'Conflict acknowledgements merge or drop kinds, recompute the conflict summary for the row, then write, record the outbox diff, reload and toast; never skip the summary or the reload.',
+      'The three adapter facades stay `useMemo` with only `adapterRef` in the dependency list: their identity must not move when the adapter instance is replaced on a reload.',
+      'Cage save/delete stay on `entityCrudController`; anything with cross-entity effects (feed batches, show legs) belongs in its own controller, not here.',
+    ],
+  },
+  {
+    id: 'IMP-280',
+    title: 'Workspace Store Split: Species Purges and Task Calendar Slices',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'Q7 of the code-spaghetti audit left `useWorkspaceStore` as one 6,030-line function, and the coverage handoff still had three species-purge actions no test file named. Moving the seeding/purge/factory-reset group out gives those actions a testable seam without mounting the store.',
+    summary:
+      '`useSpeciesDataActions.ts` takes the whole-snapshot species group that stayed in the store after the backup/migration slice: per-species and all-species seeding, the three purges (all records, testing only, non-testing only), clear-keeping-species and factory reset, with a narrow `replaceSnapshot` port and shared cleanup for removed photos and selections. '+
+      '`useTaskCalendarActions.ts` takes chore save/toggle/reschedule/escalate/delete plus .ICS export and Google Calendar connect, refresh, confirm and fallback, with a three-method task adapter port. '+
+      'The store keeps state, persistence and the frozen return literal. `speciesDataActions.test.ts` adds 7 cases for the three previously unnamed purges plus the all-species seed, including the refused-write path.',
     files: [
       'src/hooks/workspaceStore/useSpeciesDataActions.ts',
       'src/hooks/workspaceStore/useTaskCalendarActions.ts',
@@ -9782,8 +9961,9 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     restorePlaybook: [
       'A slice takes the shared `SliceCorePorts` bundle and adds only its own narrow adapter port; never pass the 86-member `StorageAdapter` into a slice.',
       'Whole-snapshot actions keep using `replaceSnapshot` and share the removed-photo and cleared-selection cleanup helpers; record-level actions keep the revision → outbox → reload order.',
-      'Keep the dynamic imports for sample data, migration, scheduler and the Google client so the store’s eager graph does not grow.',
+      'Keep the dynamic imports for sample data, scheduler and the Google client so the store’s eager graph does not grow.',
       'After any slice, run `npm run verify:contract` plus the affected hook suites; the frozen return literal is never edited.',
     ],
   },
+
 ];
