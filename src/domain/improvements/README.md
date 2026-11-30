@@ -18,7 +18,7 @@ invariants, exports markdown/JSON, and owns `BOOT_ENTRY_LOCK_CHECKSUMS`.
 
 ## Logging a change
 
-1. Take the next free id from the remote (not the local tree), add `entries/imp-<NNN>.ts` exporting `IMP_<NNN>`, then run `npm run regen:entries` (part of `regen:ledgers`). Never edit `entries/index.ts` and never append to a legacy part. `npm run verify:entries` fails on a duplicate or out-of-order id; `npx tsx scripts/registry-entries.ts --fix-ids` renumbers and renames a colliding module.
+1. Reserve the id first: `npm run improvements:id -- claim` reads the local registry, `origin/main` (or the last fetch) and the existing claims, then writes `claims/IMP-NNN.json`. Push that claim file to `main` before writing the entry — a claim that lands first cannot be renumbered by the merge that follows, and `--fix-ids` will never hand its number to another module. If the claim push is rejected, fetch and rerun it. Then add `entries/imp-<NNN>.ts` exporting `IMP_<NNN>` and run `npm run regen:entries` (part of `regen:ledgers`). Never edit `entries/index.ts` and never append to a legacy part. `npm run verify:entries` fails on a duplicate or out-of-order id; `npx tsx scripts/registry-entries.ts --fix-ids` renumbers and renames a colliding module.
 2. Required fields: `id`, `title`, `category`, `source`, `summary`, `userIntent`, `files`,
    `invariants`, `restorePlaybook`.
 3. Ledger fields (what makes a new entry render in the documented shape):
