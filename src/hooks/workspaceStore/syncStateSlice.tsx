@@ -28,7 +28,7 @@ export function selectPendingOperationCount(syncOperations: SyncOperation[]): nu
   return syncOperations.length;
 }
 
-export interface SyncStateSliceValue {
+interface SyncStateSliceValue {
   backupStatus: BackupStatusEvaluation | null;
   syncOperations: SyncOperation[];
   /** Memoised length the sync panel would otherwise recompute on every render. */
@@ -54,7 +54,7 @@ export interface SyncStateSliceValue {
 
 const SyncStateSliceContext = createContext<SyncStateSliceValue | null>(null);
 
-export type SyncStateSliceProviderProps = Omit<SyncStateSliceValue, 'pendingOperationCount'> & {
+type SyncStateSliceProviderProps = Omit<SyncStateSliceValue, 'pendingOperationCount'> & {
   children: ReactNode;
 };
 

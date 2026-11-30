@@ -50,15 +50,15 @@ import {
 import { buildAnimalProfileDeepLink, renderQrSvg } from './qrCode';
 import { renderHtmlDocument } from '@engine/render/htmlDocument';
 
-export type BatchPrintLayout =
+type BatchPrintLayout =
   | 'cage_cards'
   | 'stacked_pedigrees'
   | 'mini_pedigree_4up'
   | 'photo_cards_4x6';
 
-export type PhotoCardPaperMode = 'letter_2up' | 'photo_4x6';
+type PhotoCardPaperMode = 'letter_2up' | 'photo_4x6';
 
-export interface BatchPrintLayoutSpec {
+interface BatchPrintLayoutSpec {
   id: BatchPrintLayout;
   label: string;
   shortLabel: string;

@@ -76,7 +76,7 @@ import { useSpeciesReset } from '../utils/useSpeciesReset';
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { copyTextWithFallback, downloadTextFile } from '../utils/webFileActions';
 
-export interface FeedLedgerScreenProps {
+interface FeedLedgerScreenProps {
   snapshot: WorkspaceSnapshot;
   activeData: ActiveSpeciesData;
   settings: WorkspaceSettings;

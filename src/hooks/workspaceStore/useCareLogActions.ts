@@ -38,7 +38,7 @@ export interface CareLogAdapterPort {
 }
 
 /** The outcome a Bench save reports back to its screen. */
-export interface BenchCommitResult {
+interface BenchCommitResult {
   ok: boolean;
   animalId: string;
   summary: string[];
@@ -230,7 +230,7 @@ export async function deleteCareLogAction(deps: CareLogActionDeps, id: string): 
   });
 }
 
-export interface CareLogActions {
+interface CareLogActions {
   addCareLog: (draft: Omit<CareLog, 'id' | 'createdAt' | 'updatedAt'>) => Promise<boolean>;
   commitBenchEntry: (draft: BenchBatchEntryDraft) => Promise<BenchCommitResult>;
   deleteCareLog: (id: string) => Promise<void>;

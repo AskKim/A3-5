@@ -19,7 +19,7 @@ import type {
   CsvTargetFieldKey,
 } from './importerTypes';
 
-export interface CsvTargetFieldOption {
+interface CsvTargetFieldOption {
   key: CsvTargetFieldKey;
   label: string;
   group: 'identity' | 'pedigree' | 'details';
@@ -277,7 +277,7 @@ export function makeCsvColumnOverrideKey(entryPath: string, header: string): str
   return `${entryPath}::${header}`;
 }
 
-export function autoMatchCsvHeader(header: string): CsvTargetFieldKey | '' {
+function autoMatchCsvHeader(header: string): CsvTargetFieldKey | '' {
   const nk = normalizeColumnKey(header);
   if (!nk) return '';
   return ALIAS_TO_FIELD_MAP.get(nk)?.field || '';

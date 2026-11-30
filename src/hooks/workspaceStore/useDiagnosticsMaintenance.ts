@@ -195,7 +195,7 @@ export async function reoptimizeOversizedAnimalPhotosAction(
 }
 
 /** Drop full-resolution payloads while keeping the lightweight thumbnail each row needs. */
-export async function pruneFullResPhotoPayloadsKeepingThumbnailsAction(
+async function pruneFullResPhotoPayloadsKeepingThumbnailsAction(
   deps: DiagnosticsMaintenanceDeps
 ): Promise<{ prunedCount: number; reclaimedBytes: number }> {
   return deps.enqueueStoreMutation(async () => {
@@ -365,7 +365,7 @@ export async function purgeCorruptedCachesAndRecoverAction(
   });
 }
 
-export interface DiagnosticsMaintenance {
+interface DiagnosticsMaintenance {
   analyzePhotoStorageFootprint: (
     presetId?: ImageOptimizationPresetId
   ) => Promise<PhotoStorageFootprintReport | null>;

@@ -110,7 +110,7 @@ import type {
 
 const ANDROID_APK_RELEASES_URL = 'https://github.com/AskKim/Pedigree/releases/latest';
 
-export type SettingsSubunitId =
+type SettingsSubunitId =
   | 'top_overview'
   | 'identity'
   | 'species_standards'
@@ -213,7 +213,7 @@ function detectSmartInstallEnvironment(
   return { kind: 'chromium', isAndroid };
 }
 
-export interface SettingsAndSyncScreenProps {
+interface SettingsAndSyncScreenProps {
   snapshot: WorkspaceSnapshot;
   activeSpeciesName: string;
   storageStatus: StorageProtectionStatus | null;

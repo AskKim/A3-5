@@ -22,7 +22,7 @@ import { bumpRecordRevision } from '../../domain/syncOutbox';
 import { allocateNextLogicalCounter } from '../../storage/localSyncChannels';
 
 /** Optional overrides for the ports bundle; every field has a safe default. */
-export interface StorePortsConfig {
+interface StorePortsConfig {
   deviceId: string;
   snapshotRef?: { current: WorkspaceSnapshot | null };
   nowIsoUtc?: () => string;
@@ -33,7 +33,7 @@ export interface StorePortsConfig {
 }
 
 /** The shared bundle the mutation slices and non-component callers run against. */
-export interface StorePorts {
+interface StorePorts {
   snapshotRef: { current: WorkspaceSnapshot | null };
   deviceId: string;
   nowIsoUtc: () => string;

@@ -93,7 +93,7 @@ interface ActivePdfPreview {
   blob: Blob;
 }
 
-export interface HealthReferencePanelProps {
+interface HealthReferencePanelProps {
   speciesName: string;
   initialSection?: 'all' | 'wikis' | 'pdfs';
   onStatusNotice?: (msg: string) => void;
@@ -1378,7 +1378,7 @@ export function HealthReferencePanel({
   );
 }
 
-export interface HealthReferenceModalProps {
+interface HealthReferenceModalProps {
   speciesName: string;
   initialSection?: 'all' | 'wikis' | 'pdfs';
   onStatusNotice?: (msg: string) => void;

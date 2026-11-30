@@ -151,7 +151,7 @@ import { downloadTextChunks } from '../utils/webFileActions';
 import { DiagnosticsAndSupportPanel } from './DiagnosticsAndSupportPanel';
 import type { ImportExportHubSection } from './ImportExportHubScreen';
 
-export interface DevelopmentScreenProps {
+interface DevelopmentScreenProps {
   snapshot: WorkspaceSnapshot;
   engineName: string;
   storageStatus: StorageProtectionStatus | null;

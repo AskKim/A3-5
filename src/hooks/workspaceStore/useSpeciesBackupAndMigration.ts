@@ -29,7 +29,7 @@ import { getAdjustedNowIsoUtc } from '../../storage/storageProtection';
 import { downloadTempOpfsExport } from '../../utils/webFileActions';
 
 /** The one persistence call migration needs; the store's full `StorageAdapter` satisfies it. */
-export interface SpeciesBackupAndMigrationAdapterPort {
+interface SpeciesBackupAndMigrationAdapterPort {
   replaceSnapshot(snapshot: WorkspaceSnapshot): Promise<void>;
 }
 
@@ -153,7 +153,7 @@ export async function migrateAnimalsSpeciesAction(
   });
 }
 
-export interface SpeciesBackupAndMigrationActions {
+interface SpeciesBackupAndMigrationActions {
   exportTimestampedSpeciesBackup: (
     speciesName: string,
     reason?: SpeciesBackupReason

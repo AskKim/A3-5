@@ -119,7 +119,7 @@ export interface SpeciesBaseData {
   totalRecordCount: number;
 }
 
-export interface SpeciesConflictSummary {
+interface SpeciesConflictSummary {
   map: Map<string, AnimalConflictSummary>;
   conflictedAnimalCount: number;
   activeConflictAnimalCount: number;
@@ -302,7 +302,7 @@ export function buildSpeciesCoiMap(
   return map;
 }
 
-export interface SpeciesSelectionDeps {
+interface SpeciesSelectionDeps {
   snapshot: WorkspaceSnapshot | null;
   activeSpeciesName: string;
   route: WorkspaceRoute;
@@ -310,7 +310,7 @@ export interface SpeciesSelectionDeps {
   selectedAnimalId: string | null;
 }
 
-export interface SpeciesSelection {
+interface SpeciesSelection {
   isNonSpeciesRoute: boolean;
   baseSpeciesData: SpeciesBaseData | null;
   conflictsBySpeciesAnimalId: SpeciesConflictSummary;

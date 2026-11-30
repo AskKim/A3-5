@@ -19,7 +19,7 @@ export type FeedDirectoryCategory =
   | 'regulatory'
   | 'community_watch';
 
-export interface FeedManufacturerContact {
+interface FeedManufacturerContact {
   id: string;
   name: string;
   parentCompany: string;

@@ -265,12 +265,12 @@ export function resetIncomingFilePort(): void {
 
 const IncomingFilePortContext = createContext<IncomingFilePort | null>(null);
 
-export function useIncomingFilePort(): IncomingFilePort {
+function useIncomingFilePort(): IncomingFilePort {
   const injected = useContext(IncomingFilePortContext);
   return injected ?? getIncomingFilePort();
 }
 
-export function IncomingFilePortProvider({
+function IncomingFilePortProvider({
   value,
   children,
 }: {

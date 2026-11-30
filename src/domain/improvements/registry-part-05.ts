@@ -10720,7 +10720,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         requiredSubstrings: ['ADMIN_MODULE_REFERENCE', 'buildAdminModuleChart', 'Is this even a thing?'],
       },
       {
-        filePath: 'src/app/ModuleHider.ts',
+        filePath: 'src/app/moduleHiderIds.ts',
         requiredSubstrings: ['export type AppModuleId', "'admin',"],
       },
       {
@@ -10780,7 +10780,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/app/adminModuleReference.ts',
-        requiredSubstrings: ['MODULE_HIDER_BEHAVIOUR', 'chunk still ships'],
+        requiredSubstrings: ['MODULE_HIDER_BEHAVIOUR', 'neither served nor precached'],
       },
     ],
     restorePlaybook: [
@@ -10817,7 +10817,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
     invariants: [
       {
-        filePath: 'src/app/ModuleHider.ts',
+        filePath: 'src/app/moduleHiderIds.ts',
         requiredSubstrings: ["MODULE_OWNERS", "prompts: 'admin',", "suggestions: 'admin',"],
       },
       {
@@ -11310,7 +11310,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
     invariants: [
       {
-        filePath: 'src/app/ModuleHider.ts',
+        filePath: 'src/app/moduleHiderIds.ts',
         requiredSubstrings: ["'herdboss'", "'evans-importer'", "'evans-export'"],
         rationale:
           'A coarse module re-added here would collapse the per-format switches again.',
@@ -11437,7 +11437,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
     invariants: [
       {
-        filePath: 'src/app/ModuleHider.ts',
+        filePath: 'src/app/moduleHiderIds.ts',
         requiredSubstrings: ['modules: \'admin\'', '\'modules\','],
       },
       {

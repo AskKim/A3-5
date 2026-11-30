@@ -22,7 +22,7 @@ import type { SyncEntityType, SyncOperation } from '../../domain/syncOutbox';
 import { createOutboxOperation, diffEntityFieldsToOperations } from '../../domain/syncOutbox';
 
 /** Minimum shape every synced collection row shares. */
-export interface SyncableRow {
+interface SyncableRow {
   id: string;
   _rev?: number;
   createdAt: string;

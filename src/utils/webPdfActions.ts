@@ -17,13 +17,13 @@ import { sanitizeSafeRasterImageDataUrl } from '@engine/primitives';
 import { clampCanvasDimensions, releaseCanvas } from './canvasUtils';
 import { downloadBinaryFile } from './webFileActions';
 
-export interface PdfRasterImageData {
+interface PdfRasterImageData {
   bytes: Uint8Array;
   width: number;
   height: number;
 }
 
-export type PdfDocumentBuilder<TParams> = (params: TParams) => Uint8Array;
+type PdfDocumentBuilder<TParams> = (params: TParams) => Uint8Array;
 
 function base64DataUrlToBytes(dataUrl: string): Uint8Array | null {
   const commaIdx = dataUrl.indexOf(',');

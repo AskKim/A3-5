@@ -27,7 +27,7 @@ import {
   type LedgerEntryStatus,
 } from './ledgerContract';
 
-export type PromptChangeCategory =
+type PromptChangeCategory =
   | 'system-governance'
   | 'backlog-workflow'
   | 'diagnostics-debug'
@@ -35,9 +35,9 @@ export type PromptChangeCategory =
   | 'hygiene-privacy'
   | 'historical-archive';
 
-export type PromptLifecycleState = 'active' | 'archived';
+type PromptLifecycleState = 'active' | 'archived';
 
-export interface PromptInvariant {
+interface PromptInvariant {
   /** Workspace-relative POSIX path, e.g. `prompts/master_system_prompt.md` */
   filePath: string;
   /** Critical directives, flags, or sections that must remain present in this prompt file */
@@ -78,7 +78,7 @@ export interface PromptChangeEntry {
   rejected?: string;
 }
 
-export interface PromptLedgerOptInViolation {
+interface PromptLedgerOptInViolation {
   entryId: string;
   title: string;
   issue: string;
@@ -210,7 +210,7 @@ export function findLedgerPinViolations(
   return violations;
 }
 
-export interface PromptDriftViolation {
+interface PromptDriftViolation {
   entryId: string;
   title: string;
   filePath: string;
@@ -218,7 +218,7 @@ export interface PromptDriftViolation {
   restorePlaybook: string[];
 }
 
-export interface PromptDriftReport {
+interface PromptDriftReport {
   checkedAtIso: string;
   totalEntries: number;
   totalFilesChecked: number;
@@ -227,7 +227,7 @@ export interface PromptDriftReport {
   ok: boolean;
 }
 
-export const PROMPT_CATEGORY_LABELS: Record<PromptChangeCategory, string> = {
+const PROMPT_CATEGORY_LABELS: Record<PromptChangeCategory, string> = {
   'system-governance': 'Master Governance & Rules',
   'backlog-workflow': 'Backlog & Handoff Workflows',
   'diagnostics-debug': 'Crash Diagnostics & Repair',
@@ -778,6 +778,59 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
     decidedOn: '2026-11-30',
     version: '2026-11-30b',
     commitShaOrTag: 'f659da2',
+    status: 'active',
+  },
+  {
+    id: 'PRM-016',
+    promptFile: 'prompts/master_system_prompt.md',
+    title: 'One Close-Out Rule — The Landing, Not `Complete:`',
+    category: 'system-governance',
+    lifecycle: 'active',
+    lastEdited: '2026-11-30',
+    intent:
+      'The master prompt ended every run with `Complete: [Task Name]` while `AGENTS.md` §8 required the landing close-out, so a platform reading only the master prompt could report a task finished with its commits still unpushed. Two backlog prompts repeated the same instruction, so the conflict was in three files, not one.',
+    changeSummary:
+      'The Zero Postmortems rule is now Zero Postmortems, One Close-Out Rule: every platform closes with the `STATUS:` line from `AGENTS.md` §7 and the last line `Need from you:` from §8, which names the landing step (push or merge to `main`) when the run produced commits. `Complete: [Task Name]` is explicitly forbidden because it reports a step as finished while its commits may still be unlanded; `EXISTING INCOMPLETE:` and the no-repeat of `NO PENDING WORK` are unchanged. `resume_backlog_plan_prompt.md` and `start_new_backlog_prompt.md` drop their "end your response per the master prompt (`Complete: [Task Name]`)" line for the same landing close-out, so the three prompts and `GEMINI.md` now give one answer. The archived `master_system_prompt_old_v4.md` keeps its historical wording on purpose.',
+    trackedFiles: [
+      'prompts/master_system_prompt.md',
+      'prompts/resume_backlog_plan_prompt.md',
+      'prompts/start_new_backlog_prompt.md',
+      'src/domain/promptRegistry.ts',
+      'PROMPT_CHANGES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'prompts/master_system_prompt.md',
+        requiredSubstrings: [
+          'One Close-Out Rule',
+          'Never end a run with `Complete: [Task Name]`',
+          'the landing step',
+        ],
+        forbiddenSubstrings: ['End tasks with *only* `Complete: [Task Name]`'],
+        rationale:
+          'The forbidden line is the conflict itself; the required ones are the single rule every platform now reads instead.',
+      },
+      {
+        filePath: 'prompts/resume_backlog_plan_prompt.md',
+        requiredSubstrings: ['never `Complete: [Task Name]`'],
+        rationale:
+          'The resume workflow ended runs with the legacy line, so it has to name the landing close-out or it reintroduces the split.',
+      },
+      {
+        filePath: 'prompts/start_new_backlog_prompt.md',
+        requiredSubstrings: ['never `Complete: [Task Name]`'],
+        rationale:
+          'Same close-out, same failure mode: a new backlog item that ends with the legacy line looks finished before it is landed.',
+      },
+    ],
+    restorePlaybook: [
+      'Restore the Zero Postmortems, One Close-Out Rule paragraph in `prompts/master_system_prompt.md`; it must point at `AGENTS.md` §7 for `STATUS:` and §8 for `Need from you:`, and forbid `Complete: [Task Name]`.',
+      'Restore the landing close-out sentence in both backlog prompts instead of the `Complete: [Task Name]` redirect; `AGENTS.md` §8 owns the rule.',
+      'Do not "restore" the legacy line into the archived `master_system_prompt_old_v4.md`; its wording is a historical snapshot.',
+    ],
+    decidedOn: '2026-11-30',
+    version: '2026-11-30c',
+    commitShaOrTag: 'cc7767b',
     status: 'active',
   },
 ];

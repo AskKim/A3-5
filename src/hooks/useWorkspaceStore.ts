@@ -330,7 +330,7 @@ export interface ActiveSpeciesData extends SpeciesBaseData {
 }
 
 
-export interface UseWorkspaceStoreOptions {
+interface UseWorkspaceStoreOptions {
   storageAdapter?: StorageAdapter;
   bridge?: IPlatformBridge;
 }

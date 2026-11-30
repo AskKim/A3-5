@@ -19,7 +19,7 @@ const DEFAULT_CHUNK_RELOAD_SESSION_KEY = 'app_chunk_reload_ts';
 const DEFAULT_PENDING_BOOT_SESSION_KEY = 'app_pending_boot_ts';
 const DEFAULT_CHUNK_RELOAD_COOLDOWN_MS = 15_000;
 
-export interface LazyRouteDiagnosticEntry {
+interface LazyRouteDiagnosticEntry {
   level: 'info' | 'warn' | 'error';
   category: 'runtime';
   message: string;

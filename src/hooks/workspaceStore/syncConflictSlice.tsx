@@ -20,7 +20,7 @@ import type { SyncConflictEntry } from '../../domain/syncOutbox';
 
 export type SyncConflictSide = 'winning' | 'losing';
 
-export interface SyncConflictSliceValue {
+interface SyncConflictSliceValue {
   /** Every conflict in the review log, resolved or not. */
   syncConflicts: readonly SyncConflictEntry[];
   /** Derived list, memoised on the conflict array. */
@@ -41,7 +41,7 @@ export function selectOpenConflicts(
 
 const SyncConflictSliceContext = createContext<SyncConflictSliceValue | null>(null);
 
-export interface SyncConflictSliceProviderProps {
+interface SyncConflictSliceProviderProps {
   syncConflicts: readonly SyncConflictEntry[];
   resolveSyncConflict: SyncConflictSliceValue['resolveSyncConflict'];
   dismissSyncConflict: SyncConflictSliceValue['dismissSyncConflict'];

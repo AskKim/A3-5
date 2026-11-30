@@ -49,7 +49,7 @@ import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLo
 import { downloadTextFile } from '../utils/webFileActions';
 import { PrintPreviewModal } from './PrintPreviewModal';
 
-export interface MileageTaxPanelProps {
+interface MileageTaxPanelProps {
   activeData: ActiveSpeciesData;
   settings: WorkspaceSettings;
   onSaveMileageLog: (

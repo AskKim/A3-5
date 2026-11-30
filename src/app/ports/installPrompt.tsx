@@ -28,7 +28,7 @@ export interface InstallPromptPort {
 const InstallPromptContext = createContext<InstallPromptPort | null>(null);
 
 /** The browser implementation: the PWA install prompt plus live connectivity. */
-export function useBrowserInstallPrompt(): InstallPromptPort {
+function useBrowserInstallPrompt(): InstallPromptPort {
   const { canPromptInstall, isInstalled, isIos, promptInstall } = usePWAInstall();
   const isOnline = useOnlineStatus();
   return useMemo(

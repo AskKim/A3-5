@@ -11,7 +11,6 @@ Earlier alpha releases predate this file; `IMPROVEMENTS.md` carries the full eng
 
 ### Added
 
-- Device-to-device QR exchange, so a herd can move to a second device without a file transfer.
 - Per-species printable exports: pedigree certificates and herd sheets render with each species' own
   terminology instead of the default livestock wording.
 - All-day calendar entries, so a breeding, kindling or weaning date no longer shifts by timezone.
@@ -28,3 +27,9 @@ Earlier alpha releases predate this file; `IMPROVEMENTS.md` carries the full eng
 - Alpha 3 modularity pass: the content-agnostic engine and the reusable feature modules are now
   cleanly separated from the pedigree domain, and layer, cycle, extraction and Android gates fail the
   build if that boundary drifts.
+
+### Not in this release
+
+- Device-to-device QR exchange is not shipped. Alpha 3 prints QR codes on certificates and cage cards
+  (they open an animal's record in the app), but nothing scans one or receives a herd; the feature is
+  planned for `v0.1.0-alpha.4` (see `ROADMAP.md`).

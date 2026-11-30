@@ -27,13 +27,13 @@ export type ExporterCategory =
   | 'report_dto'
   | 'external_schema';
 
-export type ExporterScopeMode =
+type ExporterScopeMode =
   | 'all_or_species'
   | 'species_required'
   | 'single_animal'
   | 'open_tasks';
 
-export type ExporterReadinessStatus = GenericExporterReadinessStatus;
+type ExporterReadinessStatus = GenericExporterReadinessStatus;
 
 export interface ExporterExecutionContext {
   snapshot: WorkspaceSnapshot;
