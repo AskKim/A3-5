@@ -3167,7 +3167,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         filePath: 'GEMINI.md',
         requiredSubstrings: ['PLANS: mine=', 'held=', '--verbose'],
         rationale:
-          'The status line is the first thing a run reports; it is one line, so it carries counts for every plan and puts the names behind --verbose, and a second open or held handoff still shows up in those counts.',
+          'The status line is the first thing a run reports; if it can name only one file, a second open handoff stays invisible.',
       },
       {
         filePath: 'prompts/resume_backlog_plan_prompt.md',
@@ -10934,6 +10934,66 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
   },
   {
     id: 'IMP-299',
+    title: 'The Verify Sweep Runs the Suite Once, Locally and in CI',
+    category: 'ci-tooling',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      '`npm run verify` ran the whole vitest suite as `npm test` and then again inside `verify:coverage`, and `ci.yml` repeated the same pair, so every sweep spent about half its time executing the same files twice for one coverage number.',
+    summary:
+      '`verify:coverage` is `vitest run --coverage` — the same files under the same config, instrumented, with the per-area floors attached — so the bare pass bought nothing. `npm run verify` now runs `lint`, the invariant gates and then `verify:coverage` once, and `ci.yml` runs the coverage step alone. The merge-blocking property is unchanged because the coverage run is the test run: a failing test still fails the job. IMP-008 pinned the literal `npm test` token in `ci.yml`, and superseded entries are still evaluated, so its invariant is re-pinned to `npm run verify:coverage` rather than replaced; this entry forbids the duplicate from returning in either file.',
+    files: [
+      '.github/workflows/ci.yml',
+      'package.json',
+      'AGENTS.md',
+      'src/domain/improvements/registry-part-01.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'package.json',
+        requiredSubstrings: ['npm run lint && npm run verify:improvements', 'npm run verify:coverage'],
+        forbiddenSubstrings: ['npm run lint && npm test &&'],
+        rationale:
+          'One test execution per sweep: the coverage gate already runs every test file, so the verify chain must not call the bare test script again.',
+      },
+      {
+        filePath: '.github/workflows/ci.yml',
+        requiredSubstrings: ['npm run verify:coverage', 'npm run verify:improvements'],
+        forbiddenSubstrings: ['run: npm test'],
+        rationale:
+          'CI still has to run the suite and block a merge on a failing test; the coverage step does both in one execution.',
+      },
+      {
+        filePath: 'AGENTS.md',
+        requiredSubstrings: ['folded into the coverage step so it runs once'],
+        rationale:
+          'The documented shortcut has to describe what the sweep actually runs, or the next reader reintroduces the second run.',
+      },
+      {
+        filePath: 'scripts/chunk-budget.json',
+        requiredSubstrings: [
+          '"chunkCount"',
+          '"staticEdges"',
+          '"largestChunkKiB"',
+          '"precacheKiB"',
+          '"maxKiB"',
+          '"dataChunkKiB"',
+        ],
+        rationale:
+          'Every registry entry grows the data chunk, so the ceiling is re-measured here whenever an entry lands; the numbers stay shapes so the next entry does not break them.',
+      },
+    ],
+    restorePlaybook: [
+      'Keep one test execution per sweep. A plain suite run is `verify:coverage`; do not reintroduce a bare `npm test` beside it in either the verify chain or `ci.yml`.',
+      'A new gate belongs in the verify chain and as its own `ci.yml` step, but never as a second full suite run — the coverage gate already executes every test file.',
+    ],
+  },
+  {
+    id: 'IMP-300',
     title: 'The Plan Status Is One Line, Not a Name List',
     category: 'ci-tooling',
     release: 'alpha-3',
