@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (232 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (233 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (296)
+## Logged Improvements (297)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -5223,7 +5223,7 @@ Status:     active
   - Forbidden regression: `const exportSqliteBytes = useCallback(`
 - `src/hooks/workspaceStore/useBackupFileTransfers.ts` must contain `exportSqliteBytesAction`, `inspectSqliteRestoreBytesAction`, `importSqliteBytesAction`, `Pre-SQLite-import safety snapshot` — *The empty-export guard and the pre-import safety snapshot are the only things standing between a bad file and the herd; they live here with the tests that pin them.*
 - `src/hooks/__tests__/backupFileTransfers.test.ts` must contain `Blocked empty SQLite export`, `saveSafetyRollingBackup` — *The guard, the safety-backup ordering and the failure path are the parts a refactor can silently drop.*
-- `scripts/chunk-budget.json` must contain `"chunkCount": 113`, `"staticEdges": 642`, `"largestChunkKiB": 374`, `"precacheKiB": 6472`, `"maxKiB": 1216`, `"dataChunkKiB": 860` — *Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
+- `scripts/chunk-budget.json` must contain `"chunkCount"`, `"staticEdges"`, `"largestChunkKiB"`, `"precacheKiB"`, `"maxKiB"`, `"dataChunkKiB"` — *Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
 
 **Restoration Playbook if Overwritten:**
 1. The empty-export guard compares the serialized animal count with the live snapshot; dropping it ships a blank database over a full herd when a save is still in flight.
@@ -5276,6 +5276,22 @@ Status:     active
 1. Ownership lives in `MODULE_OWNERS`, not in the engine contract: a child is open only while its owner is, so one word in `FRAMEWORK_MODULE_IDS` closes the whole cluster.
 2. Do not re-add a Settings launcher for an owned screen — Admin is the one entry point, which is what makes the single switch true.
 3. Any surface that can open an owned screen must read `isAppRouteEnabled` for it (Developer does), or hiding the owner leaves a dead button behind.
+
+## 2026-11-30 — Herd Registry Props Builder, and Tests for the Facade Seam
+Why:        The herd registry was the second screen wired field by field in `src/App.tsx` — 37 attributes, three of them adapters and a settings patch — and the first builder had no test, so the two things a type cannot catch there (which species name…
+Changed:    `src/components/herdScreenStoreProps.ts`, `src/components/__tests__/speciesDashboardStoreProps.test.tsx`, `src/App.tsx`, `src/components/README.md`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/registry-part-05.ts`, `scripts/chunk-budget.json`, `MODULES.md`, `IMPROVEMENTS.md`, `docs/plans/handoff-store-facade-adoption.yaml`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/components/herdScreenStoreProps.ts` must contain `export function buildHerdScreenProps`, `from '../hooks/workspaceStore/storeFacades'` — *The mapping must stay typed against the facade Picks; accepting the whole store would put every key back in reach of the herd registry.*
+- `src/App.tsx` must contain `buildHerdScreenProps({` — *The shell passes the builder its sources, not the herd registry attributes; the hand-wired block coming back is the state this entry replaces.*
+  - Forbidden regression: `requestedConflictFocusNonce={store.requestedHerdConflictNonce}`
+- `src/components/__tests__/speciesDashboardStoreProps.test.tsx` must contain `toHaveBeenCalledWith(SPECIES`, `showHomeSummaryGrid: false }, { silent: true }` — *The species forwarding and the silent settings patch are the two wrappers a type cannot protect; the test is what stops them drifting.*
+
+**Restoration Playbook if Overwritten:**
+1. Screen props builders live in `src/components/` and take only the facades that screen reads; a screen that reads no shell key leaves the shell facade out of its input type.
+2. Pin adapter behaviour with spies typed through `vi.fn<SpeciesDashboardStore['key']>()` against a mounted store, never against a cast stub.
+3. Regenerate the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` whenever a route block changes, then re-run `npm run build` and `npm run verify:chunks`.
 
 ## 2026-11-30 — The OPFS Leaf Helpers Skip the App Facade
 Why:        The structural-debt handoff names `opfsTempStream` as the single module behind most of the circular chunk edges, because every storage consumer that only wanted `isOpfsSupported` or the safe close/flush helpers imported the Pedigree…
