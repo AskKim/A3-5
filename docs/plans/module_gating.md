@@ -1,4 +1,4 @@
-# Hydrogen — Module Gating Wiring
+# Module Gating Wiring
 
 **Scope:** make `isModuleEnabled(APP_CONFIG, id)` the single visibility source of truth for screens,
 routes, shortcuts and dashboard cards.
@@ -33,7 +33,7 @@ routes, shortcuts and dashboard cards.
    `isAppRouteEnabled('healthReference')`.
 4. [DONE] Re-pinned the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS`, logged IMP-283 in
    `src/domain/improvements/registry-part-05.ts`, regenerated the ledgers with `npm run regen:ledgers`,
-   and deleted the finished `docs/plans/flash_module_scaffold.md`.
+   and deleted the finished module-scaffold plan.
 5. [DONE] Rechecked the whole system: `src/components/__tests__/moduleGating.render.test.tsx` flips
    `breeding` to hidden and asserts its nav item, shortcut key, help row, footer hint, quick-action
    card and hub block are gone while its neighbour `bench` still works and the route lands on All

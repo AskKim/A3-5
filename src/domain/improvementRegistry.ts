@@ -276,7 +276,7 @@ export function findImprovementIdViolations(
 }
 
 /**
- * Immutable SHA-256 baseline checksums for boot/entry files locked during NEON Phases 1–2
+ * Immutable SHA-256 baseline checksums for boot/entry files locked during the modularity baseline pass
  * to prevent accidental boot/initialization regressions during modular extraction.
  */
 export const BOOT_ENTRY_LOCK_CHECKSUMS: Readonly<Record<string, string>> = {

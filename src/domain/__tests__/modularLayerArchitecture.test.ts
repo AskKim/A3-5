@@ -348,7 +348,7 @@ const PURE_ZERO_DOM_CORE_FILES: readonly string[] = Array.from(
 
 const PURE_EXTRACTABLE_UI_UTILS: readonly string[] = walkNonTestTsFiles('src/utils');
 
-describe('NEON Phases 1–2: Boot-Entry Lock, Inventory Coverage & Shared Primitive Boundaries', () => {
+describe('Modularity baseline: Boot-Entry Lock, Inventory Coverage & Shared Primitive Boundaries', () => {
   it('enforces immutable boot-entry SHA-256 lock checksums for src/main.tsx, src/App.tsx, and index.html', () => {
     const lockedEntries = Object.entries(BOOT_ENTRY_LOCK_CHECKSUMS);
     expect(lockedEntries.length).toBeGreaterThanOrEqual(3);
@@ -367,7 +367,7 @@ describe('NEON Phases 1–2: Boot-Entry Lock, Inventory Coverage & Shared Primit
 
   it('verifies 100% non-test file coverage in EXTRACTION_INVENTORY.md across core, features, app, storage, and utils', () => {
     const inventoryText = fs.readFileSync(path.join(ROOT_DIR, 'EXTRACTION_INVENTORY.md'), 'utf8');
-    expect(inventoryText).toContain('FLASH_HYGIENE_PLAN.md');
+    expect(inventoryText).toContain('temporary root plan');
 
     const trackedDirs = ['src/engine', 'src/domain', 'src/features', 'src/app', 'src/storage', 'src/utils'];
     const allFiles = trackedDirs.flatMap((dir) => walkNonTestTsFiles(dir));

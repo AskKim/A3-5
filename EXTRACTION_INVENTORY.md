@@ -1,21 +1,21 @@
 # Extraction Inventory: Framework vs. Domain Modularity
 
 **Date:** 2026-11-24 (delta appended 2026-11-28)  
-**Target Architecture:** Alpha 3 Three-Layer Modularity (`@engine/*`, `@features/*`, `@app/*`) — NEON Phases 1 & 2 Baseline  
+**Target Architecture:** Alpha 3 Three-Layer Modularity (`@engine/*`, `@features/*`, `@app/*`) — baseline lock  
 **Status:** 100% non-test file classification across `src/domain/`, `src/features/`, `src/app/`, `src/storage/`, and `src/utils/`; boot-entry lock verified; zero domain terms in shared/reusable modules; zero component→storage runtime edges; `src/engine`, `src/features` and `src/utils` name no domain/app/storage/hooks/components code in sources or tests, so they are extraction-ready. Standalone `engine` (`/engine`) package creation itself is an owner scope decision (ROADMAP §2 places it out of scope for v0.1.0-alpha.3).
 
 ---
 
-## 0. NEON Phase 1 Audit & Plan Reconciliation
+## 0. Phase 1 Audit & Plan Reconciliation
 
 ### 0.1 Temporary Plan Cleanup Note
-- Completed temporary root plan files (`FLASH_HYGIENE_PLAN.md`, `HYDROGEN_MODULAR_PLAN.md`, `NEON_MODULAR_PLAN.md`) were removed after all hygiene, decoupling, wrapper contract, and isolated core verification gates passed.
+- Completed temporary root plan files (the hygiene, modularity and module-scaffold plans) were removed after all hygiene, decoupling, wrapper contract, and isolated core verification gates passed.
 
 ### 0.2 Boot-Entry Lock Baseline (Read-Only Checksums)
-The following startup/entry files are locked during NEON modularization to preserve active Hydrogen boot testing and ES2018 boot stability:
+The following startup/entry files are locked during the modularity pass to preserve active boot testing and ES2018 boot stability:
 - `src/main.tsx` — SHA-256: `b77239b90e2ab0ca96469ccd8692531d17fddc73267cc9aab3a3638a49a663dc`
-- `src/App.tsx` — SHA-256: `10d2d3cef97434ded29408504ae095ca01d1bbba981a059866406954728db5fb`
-- `index.html` — SHA-256: `2ac08f65d0471f000bde064d5edecc433a540e814790b602f99af1a578c13454`
+- `src/App.tsx` — SHA-256: `4f0daed12b1907d9b2aecddc184bd4ab82fe54b6cad071739323819aa18ab908`
+- `index.html` — SHA-256: `189064b22d02b64e2e282f74221c352a44f5555d7de5145d2f7ed4003e5728f4`
 
 ### 0.3 Build & Test Configuration Parity Audit (Read-Only Verified)
 - `tsconfig.json`: `"target": "ES2018"`, `"lib": ["ES2018", ...]`, `"exclude": ["dist", "import"]`, path aliases `@engine/*`, `@features/*`, `@app/*` active.

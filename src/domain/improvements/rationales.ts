@@ -844,7 +844,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-066#ios-wrapper/BRIDGE_CONTRACT.md#1':
     'iOS WKWebView SQLite storage bridge protocol must remain documented for native Apple shell implementations.',
   'IMP-067#EXTRACTION_INVENTORY.md#1':
-    'Extraction inventory must document FLASH_HYGIENE_PLAN.md absorption and classify 100% of non-test source files.',
+    'Extraction inventory must record that the temporary root plans were absorbed and classify 100% of non-test source files.',
   'IMP-067#src/domain/improvementRegistry.ts#1':
     'Boot-entry SHA-256 lock checksums must remain registered to protect active boot stability.',
   'IMP-067#src/engine/primitives/index.ts#1':
