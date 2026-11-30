@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (333)
+## Logged Improvements (334)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -5862,3 +5862,18 @@ Status:     active
 1. Do not reintroduce a rolling or per-category summary block by hand: `npm run verify` re-renders the ledger and reports every line that drifts.
 2. If a discoverability aid is ever genuinely needed, implement it in `scripts/regen-ledgers.ts` as a deterministic block so the same freshness check covers it, and say which request asked for it.
 3. Keep the granularity floor in place: entries per outcome plus `claims/` is the fix for growth and id collisions, not a change to how already-appended history is displayed.
+
+## 2026-11-30 — Granularity Advice Compares Working Files, Not Ledger Bookkeeping
+Why:        An audit of the day the granularity floor landed showed the advisory naming pairs that had nothing to do with each other: IMP-276 (suggestions-backlog protection) "shares 50% of its files" with IMP-185 (the chat status line).…
+Changed:    `src/domain/improvements/granularity.ts`, `src/domain/__tests__/granularity.test.ts`, `src/domain/improvements/README.md`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Rejected:   Scoring by containment (`shared / smaller file list`): it held the store-split pair IMP-278 ~ IMP-270 at 0.60, but on 2026-11-30 it also flagged 22 pairs, including old entries with no shared outcome (IMP-283 ~ IMP-074 at 0.67, where IMP-074 is nine days older). Jaccard over working files at 0.5 keeps the clusters this audit cares about with far less noise, so the simpler metric was kept.
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/improvements/granularity.ts` must contain `IGNORED_OVERLAP_PATHS`, `isIgnoredOverlapPath`, `sharedWorkingFiles`, `minSharedFiles`, `overlapThreshold: 0.5` — *All five pieces are the fix: drop bookkeeping, keep working files, require two of them, and keep the half-the-work ratio.…*
+- `src/domain/improvements/README.md` must contain `working-file overlap`, `never fails a gate` — *The folder README is where a chat reads what the advisory measures; it has to say that bookkeeping is excluded and that the advice is still not a gate.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the ignored-path list about bookkeeping only: if a real source path is added there, every series built on that path stops being detected.
+2. Re-measure before moving the threshold: the 0.5 floor was kept because the real clusters sit at 0.50–0.67 of working files while the bookkeeping-only pairs sit at 0, and lowering it to 0.4 was measured too — 13 fold-in notes instead of 8, on unrelated older entries.
+3. Keep `minSharedFiles` at 2 or higher; a single shared file is an import, not a series.
