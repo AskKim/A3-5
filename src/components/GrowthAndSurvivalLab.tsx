@@ -54,6 +54,7 @@ import {
 } from '../domain/models';
 import { ActiveSpeciesData } from '../hooks/useWorkspaceStore';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
+import { useSpeciesReset } from '../utils/useSpeciesReset';
 
 interface GrowthAndSurvivalLabProps {
   activeData: ActiveSpeciesData;
@@ -170,7 +171,7 @@ export function GrowthAndSurvivalLab({
   const [selectedAnimalIds, setSelectedAnimalIds] = useState<string[]>(defaultAnimalIds);
 
   // Re-initialize cleanly when switching species
-  useEffect(() => {
+  useSpeciesReset(speciesProfile.name, () => {
     setSelectedAnimalIds(defaultAnimalIds);
     setAnimalSearch('');
     setAnimalSexFilter('all');
@@ -179,7 +180,7 @@ export function GrowthAndSurvivalLab({
     setExpandedParentKey(null);
     setInspectedSeason(null);
     setEditingTargetCurve(false);
-  }, [speciesProfile.name]); // eslint-disable-line react-hooks/exhaustive-deps
+  });
 
   // Consume external pre-selection (e.g. from HerdScreen "Compare Rate of Gain")
   useEffect(() => {

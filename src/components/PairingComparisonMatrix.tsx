@@ -24,6 +24,7 @@ import {
   X,
 } from 'lucide-react';
 import React, { useEffect, useId, useMemo, useState } from 'react';
+import { useSpeciesReset } from '../utils/useSpeciesReset';
 import { Animal, isAnimalArchived, SpeciesProfile } from '../domain/models';
 import {
   buildPairingComparisonMatrix,
@@ -72,7 +73,7 @@ export function PairingComparisonMatrix({
   const candidatePool = anchorRole === 'dam' ? males : females;
 
   // Reset cleanly on species change
-  useEffect(() => {
+  useSpeciesReset(speciesProfile.name, () => {
     setCandidateSearch('');
     setHideDangerRisks(false);
     setMaxCoiFilter('all');
@@ -89,7 +90,7 @@ export function PairingComparisonMatrix({
         DEFAULT_MATRIX_INITIAL_SELECTION
       )
     );
-  }, [speciesProfile.name]); // eslint-disable-line react-hooks/exhaustive-deps
+  });
 
   // Keep anchor valid whenever pool changes (role switch, archive toggle, herd edit)
   useEffect(() => {

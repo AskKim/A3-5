@@ -2,6 +2,7 @@
 # Agents: read this before starting work; append an entry when you finish.
 # One entry per KEPT version; experiments go in SCRATCH.
 # Format updated 2026-11-28. Entries below predate Status/Rejected; do not backfill them.
+# Long prose is clipped here (`LEDGER_PROSE_LIMITS`); the registry and the recovery JSON keep it whole.
 # New entries are generated from the registry — add the entry, then run `npm run regen:ledgers` —
 # and land at the bottom, after the last existing entry, in this shape:
 #
@@ -47,7 +48,7 @@ npm run verify
 - **Category:** Master Governance & Rules (`system-governance`)
 - **Last Edited:** 2026-11-28
 - **Intent:** Maintain one canonical, compact rulebook governing alignment checks, React PWA lock, three-layer boundaries, strict TypeScript, and mandatory improvement logging.
-- **Change Summary:** Evolved from v1/v2/v4 into the unified `prompts/master_system_prompt.md` aligned with `GEMINI.md` and `AGENTS.md`: adds `DO_NOT_REMOVE_WITHOUT_CONFIRMATION`, `ALIGNED` + single-line pending status output rules, three-layer isolation (`@engine/*`, `@features/*`, `@domain/*`, `@app/*`), plan cleanup, and mandatory `improvementRegistry.ts` logging. The logging mandate now covers `src/domain/promptRegistry.ts` and `PROMPT_CHANGES.md` alongside the app registry, and states that both ledgers are generated (`npm run regen:ledgers`, never hand-edited) and gated by `verify:improvements` / `verify:prompts`.
+- **Change Summary:** Evolved from v1/v2/v4 into the unified `prompts/master_system_prompt.md` aligned with `GEMINI.md` and `AGENTS.md`: adds `DO_NOT_REMOVE_WITHOUT_CONFIRMATION`, `ALIGNED` + single-line pending status output rules, three-layer isolation (`@engine/*`, `@features/*`, `@domain/*`, `@app/*`), plan cleanup, and mandatory…
 - **Tracked Files:** `prompts/master_system_prompt.md`, `GEMINI.md`, `AGENTS.md`
 
 **Protected Invariants:**
@@ -98,7 +99,7 @@ npm run verify
 - **Category:** Backlog & Handoff Workflows (`backlog-workflow`)
 - **Last Edited:** 2026-11-28
 - **Intent:** Resume in-progress multi-step implementation plans or open handoffs safely after loading master governance.
-- **Change Summary:** Loads `prompts/master_system_prompt.md`, continues pending milestones in `docs/plans/`, resumes an open `handoff-*.yaml` when no active plan exists, and treats a milestone closure as a checkpoint, not a turn boundary, so one run continues milestone-to-milestone until the list is empty or the budget runs out. Runs full verification and removes finished temporary plan files.
+- **Change Summary:** Loads `prompts/master_system_prompt.md`, continues pending milestones in `docs/plans/`, resumes an open `handoff-*.yaml` when no active plan exists, and treats a milestone closure as a checkpoint, not a turn boundary, so one run continues milestone-to-milestone until the list is empty or the budget runs out.…
 - **Tracked Files:** `prompts/resume_backlog_plan_prompt.md`
 
 **Protected Invariants:**
@@ -131,7 +132,7 @@ npm run verify
 - **Category:** Modularity & Reusability Audits (`architecture-audit`)
 - **Last Edited:** 2026-11-28
 - **Intent:** Provide a concise, project-agnostic modularity evaluation and remediation prompt covering layer direction, shared types, sibling isolation, cycles, and inventory sync.
-- **Change Summary:** Added protected reusable `modularity-check.md` and refined Phase 2–4 to enforce comment/string-safe scanning, `hooks/` & `components/` coverage, shared type placement out of UI components, all-layer cycle detection, gate-honesty reporting (no silent skips), and final `Estimated Modularity` percentage reporting; relocated from `/prompts/` into `prompts/preflight/uni/run/` and wired as a `[REUSABLE]` Phase B preflight step.
+- **Change Summary:** Added protected reusable `modularity-check.md` and refined Phase 2–4 to enforce comment/string-safe scanning, `hooks/` & `components/` coverage, shared type placement out of UI components, all-layer cycle detection, gate-honesty reporting (no silent skips), and final `Estimated Modularity` percentage reporting;…
 - **Tracked Files:** `prompts/preflight/uni/run/modularity-check.md`, `prompts/preflight/uni/manifest/preflight.manifest.json`, `prompts/preflight/uni/pf-launcher-uni.md`
 
 **Protected Invariants:**
@@ -147,7 +148,7 @@ npm run verify
 - **Category:** Modularity & Reusability Audits (`architecture-audit`)
 - **Last Edited:** 2026-11-28
 - **Intent:** Provide a concise, project-agnostic reusability evaluation and refactoring prompt covering domain leakage, duplicated micro-utilities, rigid signatures, singleton teardown, and lifecycle hygiene.
-- **Change Summary:** Added protected reusable `reusability-check.md` and hardened Phase 2–4 to require micro-utility consolidation onto an existing canonical owner without transitive heavy dependency leaks, singleton `reset*` hooks, non-default test fixtures proving reusability, measurable duplication counts, and final `Estimated Reusability` percentage reporting; relocated from `/prompts/` into `prompts/preflight/uni/run/` and wired as a `[REUSABLE]` Phase B preflight step.
+- **Change Summary:** Added protected reusable `reusability-check.md` and hardened Phase 2–4 to require micro-utility consolidation onto an existing canonical owner without transitive heavy dependency leaks, singleton `reset*` hooks, non-default test fixtures proving reusability, measurable duplication counts, and final `Estimated…
 - **Tracked Files:** `prompts/preflight/uni/run/reusability-check.md`, `prompts/preflight/uni/manifest/preflight.manifest.json`, `prompts/preflight/uni/pf-launcher-uni.md`
 
 **Protected Invariants:**
@@ -189,7 +190,7 @@ Status:     active
 ## resume_backlog_plan_prompt 2026-11-28 — Resume Backlog Plan Prompt — All-Handoff Scan Revision
 Prompt:     prompts/resume_backlog_plan_prompt.md @ 170a49d
 Why:        A run ended with `NO PENDING WORK` after closing one handoff, while `docs/plans/handoff-modularity-reusability.yaml` still had seven open steps: the run-end rule only looked at the handoff it was reading.
-Changed:    The run now ends only when **every** open handoff and plan in `docs/plans/` is empty. Closing a `handoff-*.yaml` is explicitly not completion: the step-2 check lists every open `handoff-*.yaml` before picking one, names the single-file read as the failure mode, and re-scans the directory after each closure to continue the next open handoff.
+Changed:    The run now ends only when **every** open handoff and plan in `docs/plans/` is empty. Closing a `handoff-*.yaml` is explicitly not completion: the step-2 check lists every open `handoff-*.yaml` before picking one, names the single-file read as the failure mode, and re-scans the directory after each closure to continue…
 Status:     active
 
 **Protected Invariants:**
@@ -213,12 +214,12 @@ Status:     active
 
 ## pf-launcher-uni 2026-11-28 — Preflight Launcher — Single Manifest, Generated Step Lists, Two Step Types
 Prompt:     prompts/preflight/uni/pf-launcher-uni.md @ cd72d34
-Why:        The preflight launcher had grown four hand-maintained copies of one step list (its own lines, a byte-identical second manifest, the wiring table and a module roster) plus a third step type that nothing enforced, so the copies disagreed and had to be re-synced by hand.
-Changed:    `prompts/preflight/uni/manifest/preflight.manifest.json` is now the only place a step is declared. `scripts/gen-preflight.mjs` renders the launcher step blocks (preserving retired `AGENT_SKIP_LINE` lines by `step_id`), the module summary, `pf-launcher-uni-wiring.md` and the pristine template, and `--check` plus `preflight-lint.mjs` fail on drift. Steps are sorted by the minimum environment they need: Phase A (10 steps) is file read/edit only, Phase B (8 steps) needs git, a shell, a build, CI or the device, and each step carries an ordered runner bracket such as `[ai-studio | freebuff]` or `[antigravity | freebuff]` where first listed is preferred. `modularity-check`, `reusability-check`, `ci-setup` and `attribution-audit` moved to Phase A with their gate tails deferred to `ci-guide`; `ai-baseline` and `crawl-guide` moved to Phase B because they run `npm` and the subpath build. The duplicate root manifest, the two Google Drive export scripts and the third step type are gone, `freebuff` is now a legal ledger platform, and `preflight-state.mjs` takes the resume phase from the manifest instead of a second hardcoded list.
+Why:        The preflight launcher had grown four hand-maintained copies of one step list (its own lines, a byte-identical second manifest, the wiring table and a module roster) plus a third step type that nothing enforced, so the copies disagreed and…
+Changed:    `prompts/preflight/uni/manifest/preflight.manifest.json` is now the only place a step is declared. `scripts/gen-preflight.mjs` renders the launcher step blocks (preserving retired `AGENT_SKIP_LINE` lines by `step_id`), the module summary, `pf-launcher-uni-wiring.md` and the pristine template, and `--check` plus…
 Status:     active
 
 **Protected Invariants:**
-- `prompts/preflight/uni/pf-launcher-uni.md` must contain `AGENT_SKIP_LINE`, `=== CONSTRAINTS ===`, `<!-- PHASE_A_STEPS_START -->`, `<!-- PHASE_B_STEPS_START -->`, `prompts/preflight/uni/manifest/preflight.manifest.json` — *The launcher is generated around its two step blocks, so those markers and the pointer to the single manifest have to survive every regeneration; losing them would quietly stop the retirement machinery and let the launcher and manifest disagree again.*
+- `prompts/preflight/uni/pf-launcher-uni.md` must contain `AGENT_SKIP_LINE`, `=== CONSTRAINTS ===`, `<!-- PHASE_A_STEPS_START -->`, `<!-- PHASE_B_STEPS_START -->`, `prompts/preflight/uni/manifest/preflight.manifest.json` — *The launcher is generated around its two step blocks, so those markers and the pointer to the single manifest have to survive every regeneration;…*
 
 **Recovery Playbook if Broken or Overwritten:**
 1. Restore the launcher from the pristine template (`node prompts/preflight/uni/scripts/preflight-reset.mjs --full`), then re-render it with `npm run preflight:gen -- --write`.
@@ -226,12 +227,12 @@ Status:     active
 
 ## pf-release-uni 2026-11-28 — Preflight Release Runner — Release Tail Split From The Sweep
 Prompt:     prompts/preflight/uni/pf-release-uni.md @ 64db14b
-Why:        The sweep is run for any piece of work, but it ended in a version bump, an AGPL audit, the release checklist and a sign-off only a person can give, so every ordinary run stopped at work that did not apply to it - and one of those steps was once filed complete without its human-assisted smoke test ever running.
-Changed:    Steps now carry a `track`: `preflight` (13 steps, 7 Phase A and 6 Phase B) renders into `pf-launcher-uni.md` and always reaches the end, while `release` (5 steps: `release-check-p1`, `attribution-audit`, `ver-update`, `release-check-p2`, `release-plan`) renders into the new `pf-release-uni.md` from the same manifest. The generator rejects `human_signoff` on a preflight step, and `preflight-log.mjs` records `awaiting_human` instead of `completed` for a gated step unless `--human-signoff "<who/how>"` is passed. A release step is additionally refused outright (`RELEASE_BLOCKED`) unless every sweep step has a `completed` entry for the same branch and version, so a release can never be filed on top of an unfinished or failed sweep. That rule lives once in `sweep-status.mjs`, shared by the guard and by the `preflight-state.mjs --require-sweep` self-check the runner tells a person to run (exit 1 with `sweep_incomplete` and the missing ids), and both paths are covered by `npm test`.
+Why:        The sweep is run for any piece of work, but it ended in a version bump, an AGPL audit, the release checklist and a sign-off only a person can give, so every ordinary run stopped at work that did not apply to it - and one of those steps was…
+Changed:    Steps now carry a `track`: `preflight` (13 steps, 7 Phase A and 6 Phase B) renders into `pf-launcher-uni.md` and always reaches the end, while `release` (5 steps: `release-check-p1`, `attribution-audit`, `ver-update`, `release-check-p2`, `release-plan`) renders into the new `pf-release-uni.md` from the same manifest.…
 Status:     active
 
 **Protected Invariants:**
-- `prompts/preflight/uni/pf-release-uni.md` must contain `# PreFlight Release Runner`, `## Precondition: A Finished Sweep`, `RELEASE_BLOCKED`, `HUMAN GATE`, `--human-signoff` — *The release runner is generated, so the precondition and the human-gate contract live on its face; losing either would let a release run without a finished sweep or let a gate be closed by the runner that did the machine work.*
+- `prompts/preflight/uni/pf-release-uni.md` must contain `# PreFlight Release Runner`, `## Precondition: A Finished Sweep`, `RELEASE_BLOCKED`, `HUMAN GATE`, `--human-signoff` — *The release runner is generated, so the precondition and the human-gate contract live on its face; losing either would let a release run without a finished sweep or let a gate be…*
 
 **Recovery Playbook if Broken or Overwritten:**
 1. Re-render both runners with `npm run preflight:gen -- --write`; never hand-edit `pf-launcher-uni.md` or `pf-release-uni.md`.

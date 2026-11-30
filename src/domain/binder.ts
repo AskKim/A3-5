@@ -67,6 +67,7 @@ import {
   mixHex,
   relativeLuminance,
 } from './themePalette';
+import { renderHtmlDocument } from '@engine/render/htmlDocument';
 
 export type BinderColorMode = 'color' | 'ink_saver';
 
@@ -1452,14 +1453,9 @@ export function generateSpeciesBinderHtml(
         </section>`
       : '';
 
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="color-scheme" content="light only" />
-${palette.mode === 'color' ? '<meta name="workspace-preserve-accent-ink" content="true" />' : ''}
-<title>${escapeHtml(workspaceTitle)} - ${escapeHtml(sp.name)} Binder</title>
-<style>
+  return renderHtmlDocument({
+    title: `${escapeHtml(workspaceTitle)} - ${escapeHtml(sp.name)} Binder`,
+    styles: `
   @page { size: letter portrait; margin: 12mm; }
   :root, html, body {
     color-scheme: light only;
@@ -1802,12 +1798,15 @@ ${palette.mode === 'color' ? '<meta name="workspace-preserve-accent-ink" content
            }`
     }
   }
-</style>
-</head>
-<body>
+`,
+    body: `
   ${coverPageHtml}
   ${speciesOverviewHtml}
   ${animalDossiersHtml || emptyDossierFallback}
-</body>
-</html>`;
+`,
+    metaTags: [
+      `<meta name="color-scheme" content="light only" />`,
+      `${palette.mode === 'color' ? '<meta name="workspace-preserve-accent-ink" content="true" />' : ''}`,
+    ],
+  });
 }

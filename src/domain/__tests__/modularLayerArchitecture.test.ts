@@ -63,6 +63,8 @@ describe('Alpha 3 Modular Scaffold & Three-Layer Architecture Contracts', () => 
       isPersistent: false,
       supportsBinary: true,
       supportsTransactions: true,
+      supportsFlush: false,
+      supportsClose: false,
       supportsQuerying: false,
       supportsStreaming: false,
     };

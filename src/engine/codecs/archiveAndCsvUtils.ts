@@ -140,7 +140,7 @@ export function decodeTextBytes(bytes: Uint8Array): string {
     try {
       return stripBom(new TextDecoder('utf-16le', { fatal: false }).decode(bytes.subarray(2)));
     } catch {
-      // Fall through
+      // UTF-16LE decoder rejected these bytes: try the next BOM branch, then plain UTF-8 below
     }
   }
 

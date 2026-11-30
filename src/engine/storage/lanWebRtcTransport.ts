@@ -187,7 +187,7 @@ export function createGenericLanWebRtcSession<TMessage = unknown>(
             return;
           }
         } catch {
-          // Fall through to normal handler
+          // Not a chunk frame we can reassemble: hand the raw text to the normal handler instead of dropping the message
         }
       }
       options.onTextMessage(text);

@@ -28,6 +28,7 @@ import {
   ShowEvent,
   todayDateIso,
 } from './models';
+import { renderHtmlDocument } from '@engine/render/htmlDocument';
 
 export const MILEAGE_RATE_PRESETS: ReadonlyArray<{
   label: string;
@@ -430,12 +431,9 @@ export function generateAnnualMileageTaxHtml(params: {
     )
     .join('\n');
 
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8" />
-<title>${escapeSafeHtml(params.workspaceName)} — ${escapeSafeHtml(params.yearLabel)} Mileage &amp; Tax Report</title>
-<style>
+  return renderHtmlDocument({
+    title: `${escapeSafeHtml(params.workspaceName)} — ${escapeSafeHtml(params.yearLabel)} Mileage &amp; Tax Report`,
+    styles: `
   body { font-family: Georgia, "Times New Roman", serif; color: #1c1917; margin: 28px; line-height: 1.45; }
   h1 { font-size: 22px; margin: 0 0 4px 0; }
   h2 { font-size: 15px; margin: 20px 0 8px 0; border-bottom: 1px solid #d6d3d1; padding-bottom: 4px; }
@@ -450,9 +448,8 @@ export function generateAnnualMileageTaxHtml(params: {
   td.num, th.num { text-align: right; font-family: monospace; }
   .note { font-size: 11px; color: #57534e; margin-top: 18px; border-top: 1px dashed #d6d3d1; padding-top: 10px; }
   @media print { body { margin: 14mm; } }
-</style>
-</head>
-<body>
+`,
+    body: `
   <h1>${escapeSafeHtml(params.workspaceName || 'Workspace')} — Annual Mileage &amp; Tax Deduction Log</h1>
   <div class="meta">
     Tax Period: <strong>${escapeSafeHtml(params.yearLabel)}</strong> ·
@@ -519,6 +516,7 @@ export function generateAnnualMileageTaxHtml(params: {
     Prepared for farm/breeder bookkeeping (e.g., IRS Schedule F / Schedule C standard mileage documentation).
     Verify applicable annual IRS standard mileage rates and tax eligibility with your tax professional.
   </p>
-</body>
-</html>`;
+`,
+    charset: 'utf-8',
+  });
 }

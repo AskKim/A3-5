@@ -12,14 +12,22 @@
  * (a ratchet, same idea as `layer-allowlist.json`): new cycles fail, and entries that no longer
  * occur must be removed. Keys use chunk base names, so a content hash change does not churn them.
  *
- * The same run pins four hard budgets in `scripts/chunk-budget.json`, measured from the build in
- * front of it: total chunk count, total static edges, the largest single chunk, the precache set
- * (`dist/sw.js`, entries and on-disk bytes), and the boot closure — everything reachable through
- * static imports from the entry chunk — as an explicit allowlist plus a byte ceiling. Growth past a
- * budget fails; a boot chunk that appears or disappears without the list being updated fails; a
- * budget left far behind the build warns so it gets tightened. Re-measure deliberately with
- * `npm run verify:chunks -- --write-budget` after reading the diff, and test an alternative budget
- * with `--budget <path>`.
+ * The same run pins hard budgets in `scripts/chunk-budget.json`, measured from the build in front of
+ * it: total chunk count, total static edges, the largest single chunk, the precache set (`dist/sw.js`,
+ * entries and on-disk bytes), and the boot closure — everything reachable through static imports from
+ * the entry chunk — as an explicit allowlist plus a byte ceiling. Growth past a budget fails; a boot
+ * chunk that appears or disappears without the list being updated fails; a budget left far behind the
+ * build warns so it gets tightened. Re-measure deliberately with `npm run verify:chunks
+ * -- --write-budget` after reading the diff, and test an alternative budget with `--budget <path>`.
+ *
+ * DATA CHUNKS (`dataChunks` in the budget): the improvement registry carries every ledger entry's
+ * prose, so it grows by a few KiB with each recorded fix and is fetched only when the diagnostics
+ * panel opens. Counting it as code made the largest-chunk and precache ceilings track ledger prose:
+ * every entry needed a measured raise, which turned two guardrails into a rubber stamp. Chunks named
+ * there (base names, hash stripped) are excluded from `largestChunkKiB` and `precacheKiB` and get
+ * their own ceilings instead — `dataChunkKiB` and `dataPrecacheKiB` — so prose growth is still
+ * bounded and visible, but a code regression is what those two budgets now report. They stay
+ * precached on purpose: dropping them broke first-offline-open (IMP-088).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -156,33 +164,32 @@ interface ChunkBudget {
   chunkCount: number;
   staticEdges: number;
   largestChunkKiB: number;
-  ledgerChunkKiB: number;
   precacheEntries: number;
   precacheKiB: number;
+  /** Base names (hash stripped) of chunks whose bytes are data, not code; see the header. */
+  dataChunks?: string[];
+  dataChunkKiB?: number;
+  dataPrecacheKiB?: number;
   boot: { maxChunks: number; maxKiB: number; chunks: string[] };
 }
+
+const readBudget = (): ChunkBudget | null =>
+  fs.existsSync(BUDGET) ? (JSON.parse(fs.readFileSync(BUDGET, 'utf8')) as ChunkBudget) : null;
+const budgetBefore = readBudget();
+const dataChunkNames = budgetBefore?.dataChunks ?? [];
+const isDataChunk = (file: string): boolean =>
+  dataChunkNames.some((name) => baseName(file).startsWith(name));
 
 const toKiB = (bytes: number) => Math.ceil(bytes / 1024);
 
 const sizes = new Map<string, number>();
 for (const file of files) sizes.set(file, fs.statSync(path.join(ASSETS, file)).size);
-/**
- * The improvement-ledger parts are lazy, never precached and never in the boot closure: they are
- * content data that grows with every registry entry, so measuring them as "the largest chunk" made
- * a prose entry raise the app's bundle cap. They get their own ceiling instead, with headroom, so
- * one more entry does not need a budget bump; the app's own largest chunk stays the signal.
- */
-const LEDGER_CHUNK_PREFIX = 'improvement-registry-part-';
-const bySizeDesc = ([a, aSize]: [string, number], [b, bSize]: [string, number]) =>
-  bSize - aSize || a.localeCompare(b);
-const appChunks = [...sizes.entries()].filter(
-  ([file]) => !baseName(file).startsWith(LEDGER_CHUNK_PREFIX)
-);
-const ledgerChunks = [...sizes.entries()].filter(([file]) =>
-  baseName(file).startsWith(LEDGER_CHUNK_PREFIX)
-);
-const largest = [...appChunks].sort(bySizeDesc)[0] ?? ['none', 0];
-const largestLedger = [...ledgerChunks].sort(bySizeDesc)[0] ?? ['none', 0];
+const dataBytes = [...sizes.entries()]
+  .filter(([file]) => isDataChunk(file))
+  .reduce((sum, [, bytes]) => sum + bytes, 0);
+const largest = [...sizes.entries()]
+  .filter(([file]) => !isDataChunk(file))
+  .sort((a, b) => b[1] - a[1])[0] ?? ['none', 0];
 
 /** Everything the entry chunk pulls in statically: the bytes paid before the first paint. */
 const entry = files.find((file) => baseName(file) === 'index');
@@ -240,23 +247,28 @@ function resolvePrecacheSize(url: string): number | null {
 }
 
 const precacheMissing: string[] = [];
+const precacheUrlName = (url: string) => path.basename(url);
 let precacheBytes = 0;
+let dataPrecacheBytes = 0;
 for (const url of precacheUrls) {
   const size = resolvePrecacheSize(url);
   if (size === null) {
     precacheMissing.push(url);
     continue;
   }
-  precacheBytes += size;
+  if (isDataChunk(precacheUrlName(url))) dataPrecacheBytes += size;
+  else precacheBytes += size;
 }
 
 const measured: ChunkBudget = {
   chunkCount: files.length,
   staticEdges: edgeCount,
   largestChunkKiB: toKiB(largest[1]),
-  ledgerChunkKiB: toKiB(largestLedger[1]),
   precacheEntries: precacheUrls.length,
   precacheKiB: toKiB(precacheBytes),
+  dataChunks: dataChunkNames,
+  dataChunkKiB: toKiB(dataBytes),
+  dataPrecacheKiB: toKiB(dataPrecacheBytes),
   boot: { maxChunks: bootChunks.length, maxKiB: toKiB(bootBytes), chunks: bootChunks },
 };
 
@@ -298,19 +310,24 @@ if (!fs.existsSync(BUDGET)) {
   ceiling('chunk count', measured.chunkCount, budget.chunkCount, '');
   ceiling('static edges', measured.staticEdges, budget.staticEdges, '');
   ceiling(
-    `largest app chunk (${largest[0]})`,
+    `largest chunk (${largest[0]})`,
     measured.largestChunkKiB,
     budget.largestChunkKiB,
     'KiB'
   );
-  ceiling(
-    `largest ledger chunk (${largestLedger[0]})`,
-    measured.ledgerChunkKiB,
-    budget.ledgerChunkKiB,
-    'KiB'
-  );
   ceiling('precache entries', measured.precacheEntries, budget.precacheEntries, '');
   ceiling('precache size', measured.precacheKiB, budget.precacheKiB, 'KiB');
+  ceiling('data chunk size', measured.dataChunkKiB ?? 0, budget.dataChunkKiB ?? 0, 'KiB');
+  // A data chunk that is precached gets its own cache ceiling; one cached on first use (the
+  // registry, since IMP-243) has nothing to cap here and must not carry a stale budget.
+  if ((measured.dataPrecacheKiB ?? 0) > 0) {
+    ceiling('data precache size', measured.dataPrecacheKiB ?? 0, budget.dataPrecacheKiB ?? 0, 'KiB');
+  }
+  if (dataChunkNames.length === 0) {
+    budgetFailures.push(
+      'no data chunks declared — the registry prose chunk would count as code and every ledger entry would need a budget raise'
+    );
+  }
   ceiling('boot closure chunks', measured.boot.maxChunks, budget.boot.maxChunks, '');
   ceiling('boot closure size', measured.boot.maxKiB, budget.boot.maxKiB, 'KiB');
 
@@ -337,8 +354,10 @@ if (!fs.existsSync(BUDGET)) {
 
 console.log(
   `[verify:chunks] budget — ${measured.chunkCount} chunks, ${measured.staticEdges} static edges, ` +
-    `largest ${measured.largestChunkKiB} KiB (${largest[0]}), precache ${measured.precacheEntries} entries / ` +
-    `${measured.precacheKiB} KiB, boot ${measured.boot.maxChunks} chunks / ${measured.boot.maxKiB} KiB`
+    `largest code chunk ${measured.largestChunkKiB} KiB (${largest[0]}), precache ${measured.precacheEntries} entries / ` +
+    `${measured.precacheKiB} KiB, data ${dataChunkNames.join(', ') || 'none'} ` +
+    `${measured.dataChunkKiB ?? 0} KiB / ${measured.dataPrecacheKiB ?? 0} KiB precached, ` +
+    `boot ${measured.boot.maxChunks} chunks / ${measured.boot.maxKiB} KiB`
 );
 for (const warning of budgetWarnings) console.warn(`[verify:chunks] WARNING — ${warning}`);
 
@@ -347,6 +366,9 @@ if (budgetFailures.length > 0) {
   for (const failure of budgetFailures) console.error(`  - ${failure}`);
   console.error(
     '[verify:chunks] Budgets are measured, not aspirational: justify a raise in the commit that does it (`--write-budget`), otherwise lazy-load or split the chunk.'
+  );
+  console.error(
+    '[verify:chunks] Data (prose) growth belongs in dataChunkKiB / dataPrecacheKiB, not in the code budgets.'
   );
 }
 

@@ -2337,6 +2337,32 @@ export function addDaysIso(baseDateIso: string, daysOffset: number): string {
 }
 
 /**
+ * Parses a strict `YYYY-MM-DD` calendar date as UTC-midnight epoch milliseconds.
+ *
+ * Surrounding whitespace is ignored (the input shape the two analytics copies already accepted);
+ * anything that is not one real calendar date — a wrong shape, a padded month, `2025-02-29` —
+ * returns `null` instead of `NaN`, so callers can drop the record rather than compare against a
+ * bogus timestamp. One copy lives here because growth analytics, pedigree analytics and the report
+ * generators all already import this module; the three local copies had drifted (the report one
+ * skipped `.trim()`).
+ */
+export function parseIsoUtcMs(iso: string | undefined): number | null {
+  if (!iso) return null;
+  const trimmed = iso.trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return null;
+  const [yStr, mStr, dStr] = trimmed.split('-');
+  const year = Number(yStr);
+  const month = Number(mStr);
+  const day = Number(dStr);
+  const ms = Date.UTC(year, month - 1, day);
+  const dt = new Date(ms);
+  if (dt.getUTCFullYear() !== year || dt.getUTCMonth() !== month - 1 || dt.getUTCDate() !== day) {
+    return null;
+  }
+  return Number.isFinite(ms) ? ms : null;
+}
+
+/**
  * Converts epoch milliseconds (from legacy v3/v4 JSON backups) to `YYYY-MM-DD`.
  */
 export function millisToDateIso(millis: number): string {

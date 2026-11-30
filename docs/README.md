@@ -30,6 +30,12 @@ for everything behind it.
 - [`decisions/0002-platform-depth-gates.md`](./decisions/0002-platform-depth-gates.md) — what each
   depth gate fails on, and the two rules that keep its ceilings honest.
 
+### Working audits
+
+- [`code-spaghetti-audit.md`](./code-spaghetti-audit.md) — in-progress, evidence-backed map of the
+  existing structural tangles in `src/` (measurements, duplicate sites, corrections, clean list).
+  Read-only analysis; no fix is scheduled until the owner picks one.
+
 ### Plans and handoffs
 
 - [`plans/suggestions-backlog.md`](./plans/suggestions-backlog.md) — the owner's scratch pad of

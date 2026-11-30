@@ -5,17 +5,17 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 300
-- **Reusable Framework (non-content-specific):** 62 (20.7%)
-  - Engine Foundation (`src/engine/`): 31
+- **Total Non-Test Source Modules:** 307
+- **Reusable Framework (non-content-specific):** 65 (21.2%)
+  - Engine Foundation (`src/engine/`): 33
   - Non-Content Features (`src/features/`): 20
-  - Reusable Utilities (`src/utils/`): 11
-- **Content-Specific Modules:** 238 (79.3%)
+  - Reusable Utilities (`src/utils/`): 12
+- **Content-Specific Modules:** 242 (78.8%)
   - Domain Engines (`src/domain/`): 91
   - App Composition & Configs (`src/app/`): 31
   - Storage Adapters & Workers (`src/storage/`): 30
   - Native Bridge (`src/native/`): 1
-  - State Store Hook (`src/hooks/`): 28
+  - State Store Hook (`src/hooks/`): 32
   - UI Screens & Modals (`src/components/`): 53
   - Root Entry & Styles (`src/`): 4
 
@@ -32,9 +32,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 1. Reusable Framework / Non-Content-Specific Modules (62)
+## 1. Reusable Framework / Non-Content-Specific Modules (65)
 
-### Engine Foundation (`src/engine/`, `@engine/*`) (31)
+### Engine Foundation (`src/engine/`, `@engine/*`) (33)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -44,6 +44,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/engine/bridge/platformBridge.interface.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/bridge/platformBridge.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/codecs/archiveAndCsvUtils.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
+| `src/engine/codecs/csvCells.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/codecs/index.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/codecs/textFormats.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/index.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
@@ -57,6 +58,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/engine/primitives/qrCodec.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/primitives/sanitization.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/primitives/themeColor.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
+| `src/engine/render/htmlDocument.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/storage/browserProbes.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/storage/browserStorageAdapters.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/storage/crossTabSync.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
@@ -95,7 +97,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/features/reminders/index.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/reminders/reminderSchedule.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 
-### Reusable Content-Free UI & Runtime Utilities (`src/utils/`) (11)
+### Reusable Content-Free UI & Runtime Utilities (`src/utils/`) (12)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -107,13 +109,14 @@ npx tsx scripts/list-modules.ts --check
 | `src/utils/perfTiming.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/useAccessibleDialog.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/useAsyncSubmitLock.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
+| `src/utils/useSpeciesReset.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/useVirtualWindow.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/webFileActions.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/webPdfActions.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 
 ---
 
-## 2. Content-Specific Modules (238)
+## 2. Content-Specific Modules (242)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (91)
 
@@ -288,7 +291,7 @@ npx tsx scripts/list-modules.ts --check
 | --- | --- |
 | `src/native/pedigreeBridge.ts` | Content-specific native Android/iOS WebView container bridge (`pedigreeNative`), consumed via `@engine/bridge` contracts. |
 
-### Content-Specific State Controller Hook (`src/hooks/`) (28)
+### Content-Specific State Controller Hook (`src/hooks/`) (32)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -309,6 +312,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/useAnimalsCrud.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useBackupReminderActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useBreeding.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/useCareLogActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useCloudSyncActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useOpfsArchiveOffload.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useOpfsVaultActions.ts` | Content-specific application state hook. |
@@ -316,7 +320,10 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/usePhotoMutations.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useReservationSale.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useRollingBackupActions.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/useSettingsActions.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/useSpeciesOrdering.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useSpeciesProfileActions.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/useSpeciesProfileWrites.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useSyncConflictDismissal.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useSyncConflictResolution.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |

@@ -183,7 +183,7 @@ async function renderToOffscreenWorkerDataUrl(
           return { dataUrl: await blobToDataUrl(webpBlob), mimeType: 'image/webp' };
         }
       } catch {
-        // Fall through to JPEG OffscreenCanvas encode
+        // WebP encode rejected or unavailable: JPEG is the documented fallback format, so continue instead of failing the upload
       }
 
       jpegCanvas = new OffscreenCanvas(safeDims.width, safeDims.height);
@@ -246,7 +246,7 @@ async function blobToDataUrl(blob: Blob): Promise<string> {
         reader.readAsDataURL(blob);
       });
     } catch {
-      // Fall through to ArrayBuffer + base64 conversion when FileReader is blocked (e.g. Lockdown Mode)
+      // FileReader blocked (e.g. Lockdown Mode): read the same bytes via ArrayBuffer below, which rejects upward if it also fails
     }
   }
 

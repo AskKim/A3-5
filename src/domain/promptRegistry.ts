@@ -19,7 +19,13 @@
  */
 
 import { nowIsoUtc } from './models';
-import { formatLedgerHeader, isRealCalendarDate, type LedgerEntryStatus } from './ledgerContract';
+import {
+  clipLedgerProse,
+  formatLedgerHeader,
+  isRealCalendarDate,
+  LEDGER_PROSE_LIMITS,
+  type LedgerEntryStatus,
+} from './ledgerContract';
 
 export type PromptChangeCategory =
   | 'system-governance'
@@ -822,8 +828,8 @@ export function formatPromptChangelogMarkdown(
       const status = entry.status ?? 'active';
       lines.push(`## ${promptName} ${entry.version} — ${entry.title}`);
       lines.push(`Prompt:     ${entry.promptFile} @ ${entry.commitShaOrTag}`);
-      lines.push(`Why:        ${entry.intent}`);
-      lines.push(`Changed:    ${entry.changeSummary}`);
+      lines.push(`Why:        ${clipLedgerProse(entry.intent, LEDGER_PROSE_LIMITS.why)}`);
+      lines.push(`Changed:    ${clipLedgerProse(entry.changeSummary, LEDGER_PROSE_LIMITS.summary)}`);
       if (entry.rejected) {
         lines.push(`Rejected:   ${entry.rejected}`);
       }
@@ -841,7 +847,12 @@ export function formatPromptChangelogMarkdown(
       lines.push('**Protected Invariants:**');
       for (const inv of entry.invariants) {
         const reqList = inv.requiredSubstrings.map((s) => `\`${s}\``).join(', ');
-        lines.push(`- \`${inv.filePath}\` must contain ${reqList} — *${inv.rationale}*`);
+        lines.push(
+          `- \`${inv.filePath}\` must contain ${reqList} — *${clipLedgerProse(
+            inv.rationale,
+            LEDGER_PROSE_LIMITS.rationale
+          )}*`
+        );
         if (inv.forbiddenSubstrings && inv.forbiddenSubstrings.length > 0) {
           const forbList = inv.forbiddenSubstrings.map((s) => `\`${s}\``).join(', ');
           lines.push(`  - Forbidden regression: ${forbList}`);
@@ -863,8 +874,10 @@ export function formatPromptChangelogMarkdown(
     lines.push(`- **Lifecycle:** \`${entry.lifecycle}\``);
     lines.push(`- **Category:** ${catLabel} (\`${entry.category}\`)`);
     lines.push(`- **Last Edited:** ${entry.lastEdited}`);
-    lines.push(`- **Intent:** ${entry.intent}`);
-    lines.push(`- **Change Summary:** ${entry.changeSummary}`);
+    lines.push(`- **Intent:** ${clipLedgerProse(entry.intent, LEDGER_PROSE_LIMITS.why)}`);
+    lines.push(
+      `- **Change Summary:** ${clipLedgerProse(entry.changeSummary, LEDGER_PROSE_LIMITS.summary)}`
+    );
     lines.push(`- **Tracked Files:** ${entry.trackedFiles.map((f) => `\`${f}\``).join(', ')}`);
     lines.push('');
     lines.push('**Protected Invariants:**');

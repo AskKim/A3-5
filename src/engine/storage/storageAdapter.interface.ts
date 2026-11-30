@@ -38,8 +38,12 @@ export interface StorageCapabilities {
   isPersistent: boolean;
   /** Whether the adapter natively supports Uint8Array or binary blobs without base64 overhead */
   supportsBinary: boolean;
-  /** Whether transactional batch writes (atomic rollback) are supported */
+  /** Whether atomic `batch` / `beginTransaction` writes are supported (both members follow this flag) */
   supportsTransactions: boolean;
+  /** Whether `flush()` is implemented; false means there is no write-ahead buffer to drain */
+  supportsFlush: boolean;
+  /** Whether `close()` is implemented; false means nothing stays open to release */
+  supportsClose: boolean;
   /** Whether structured or index-based querying is supported */
   supportsQuerying: boolean;
   /** Whether file or blob streaming is available */
@@ -103,15 +107,55 @@ export interface IStorageAdapter {
   /** Reports approximate storage consumption and remaining quota */
   getQuotaInfo(): Promise<StorageQuotaInfo>;
 
-  /** Executes an atomic batch of put/delete operations */
+  /** Executes an atomic batch of put/delete operations — gate on `hasStorageOperation(adapter, 'batch')` */
   batch?(operations: StorageBatchOperation[]): Promise<void>;
 
-  /** Begins an explicit atomic transaction if supported by the driver */
+  /** Begins an explicit atomic transaction — gate on `hasStorageOperation(adapter, 'beginTransaction')` */
   beginTransaction?(): Promise<StorageTransaction>;
 
-  /** Flushes any buffered or in-memory write-ahead logs to durable storage */
+  /** Flushes buffered write-ahead logs — gate on `hasStorageOperation(adapter, 'flush')` */
   flush?(): Promise<void>;
 
-  /** Gracefully tears down connections and releases file/driver locks */
+  /** Tears down connections and driver locks — gate on `hasStorageOperation(adapter, 'close')` */
   close?(): Promise<void>;
+}
+
+/** Optional adapter member a caller can reach for; each is gated by a `StorageCapabilities` flag. */
+export type StorageOperation = 'batch' | 'beginTransaction' | 'flush' | 'close';
+
+const STORAGE_OPERATION_CAPABILITY: Record<
+  StorageOperation,
+  'supportsTransactions' | 'supportsFlush' | 'supportsClose'
+> = {
+  batch: 'supportsTransactions',
+  beginTransaction: 'supportsTransactions',
+  flush: 'supportsFlush',
+  close: 'supportsClose',
+};
+
+/**
+ * True only when the backend both declares the capability and implements the member, so a caller
+ * never reaches a missing optional method. Use this instead of probing `adapter.flush` directly:
+ * the capability flag is the contract, and the method check keeps a half-wired adapter safe.
+ */
+export function hasStorageOperation(adapter: IStorageAdapter, operation: StorageOperation): boolean {
+  return (
+    adapter.capabilities[STORAGE_OPERATION_CAPABILITY[operation]] === true &&
+    typeof adapter[operation] === 'function'
+  );
+}
+
+/**
+ * Throws instead of silently doing nothing when a caller needs an operation this backend lacks.
+ * Use it where skipping the write would be a correctness bug, not a graceful degradation.
+ */
+export function assertStorageOperation(
+  adapter: IStorageAdapter,
+  operation: StorageOperation
+): void {
+  if (!hasStorageOperation(adapter, operation)) {
+    throw new Error(
+      `Storage adapter ${adapter.name} (${adapter.capabilities.driver}) does not support ${operation}`
+    );
+  }
 }

@@ -42,6 +42,7 @@ import {
 } from 'lucide-react';
 import React, { ComponentProps, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { lazyNamedRoute, RouteErrorBoundary, RouteLoadingFallback } from '../utils/lazyRoute';
+import { useSpeciesReset } from '../utils/useSpeciesReset';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { useVirtualWindow } from '../utils/useVirtualWindow';
@@ -306,7 +307,7 @@ export function HerdScreen({
     animalIds: string[];
   } | null>(null);
 
-  useEffect(() => {
+  useSpeciesReset(speciesProfile.name, () => {
     setCheckedIds([]);
     setConfirmBatchDelete(false);
     setMigrationModalState(null);
@@ -315,7 +316,7 @@ export function HerdScreen({
     setBatchPhotoHydrating(false);
     setCarrierFilterMode('all');
     setCarrierTraitQuery('');
-  }, [speciesProfile.name]);
+  });
 
   useEffect(() => {
     if (requestedConflictFocusNonce && requestedConflictFocusNonce > 0) {

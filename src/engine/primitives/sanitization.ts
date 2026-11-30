@@ -12,6 +12,9 @@
  */
 
 import { unzipSync } from 'fflate';
+import { sanitizePlainText } from '../codecs/csvCells';
+
+export { sanitizeCsvFormulaCell, sanitizePlainText } from '../codecs/csvCells';
 
 export const MAX_PHOTO_UPLOAD_BYTES = 50 * 1024 * 1024;
 export const MAX_PHOTO_BATCH_COUNT = 50;
@@ -65,49 +68,6 @@ export function stripControlChars(input: string, preserveNewlines = false): stri
     return value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '');
   }
   return value.replace(/[\u0000-\u001F\u007F]/g, ' ');
-}
-
-/**
- * Strips NUL bytes, unsafe C0/C1 control characters (preserving `\t`, `\n`, `\r`),
- * bidirectional overrides, and unpaired UTF-16 surrogates, while keeping valid emojis.
- */
-export function sanitizePlainText(value: unknown, maxLen = 20_000): string {
-  if (value === null || value === undefined) return '';
-  const raw = String(value);
-  let out = '';
-
-  for (let i = 0; i < raw.length && out.length < maxLen; i++) {
-    const code = raw.charCodeAt(i);
-
-    if (code >= 0xd800 && code <= 0xdbff) {
-      if (i + 1 < raw.length) {
-        const low = raw.charCodeAt(i + 1);
-        if (low >= 0xdc00 && low <= 0xdfff) {
-          if (out.length + 2 > maxLen) break;
-          out += raw[i] + raw[i + 1];
-          i++;
-        }
-      }
-      continue;
-    }
-    if (code >= 0xdc00 && code <= 0xdfff) {
-      continue;
-    }
-
-    if (code < 0x20 && code !== 0x09 && code !== 0x0a && code !== 0x0d) {
-      continue;
-    }
-    if (code === 0x7f || (code >= 0x80 && code <= 0x9f)) {
-      continue;
-    }
-    if ((code >= 0x202a && code <= 0x202e) || (code >= 0x2066 && code <= 0x2069)) {
-      continue;
-    }
-
-    out += raw[i];
-  }
-
-  return out;
 }
 
 export function sanitizeSingleLineText(value: unknown, maxLen = 500): string {
@@ -267,35 +227,6 @@ export function safeUnzipArchive(
   }
 
   return sanitizedMap;
-}
-
-/**
- * Neutralizes spreadsheet formula injection prefixes (`=`, `+`, `-`, `@`, `\t`, `\r`)
- * per OWASP CSV Injection guidelines while preserving purely negative numbers (`-12.5`).
- */
-export function sanitizeCsvFormulaCell(rawText: string): string {
-  const value = String(rawText ?? '');
-  if (!value) return '';
-  if (/^\s*-\d+(?:\.\d+)?\s*$/.test(value)) {
-    return value;
-  }
-  const firstChar = value[0];
-  const trimmedFirst = value.replace(/^\s+/, '')[0];
-  if (
-    firstChar === '=' ||
-    firstChar === '+' ||
-    firstChar === '-' ||
-    firstChar === '@' ||
-    firstChar === '\t' ||
-    firstChar === '\r' ||
-    trimmedFirst === '=' ||
-    trimmedFirst === '+' ||
-    trimmedFirst === '-' ||
-    trimmedFirst === '@'
-  ) {
-    return `'${value}`;
-  }
-  return value;
 }
 
 export function escapeSafeHtml(input: unknown): string {

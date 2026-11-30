@@ -166,12 +166,18 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         requiredSubstrings: [
           "import('../domain/economicsLedger')",
           "import('../domain/clientCrm')",
-          "import('../domain/bench')",
           "import('../domain/scheduler')",
           "import('../domain/p2pSyncProtocol')",
           "import('../domain/feedInventory')",
           "import('../domain/importers/conflictResolver')",
         ],
+      },
+      {
+        // `bench` moved into the care-log slice with IMP-274; it must stay a dynamic import there.
+        filePath: 'src/hooks/workspaceStore/useCareLogActions.ts',
+        requiredSubstrings: ["import('../../domain/bench')"],
+        rationale:
+          'The bench module must stay a dynamic import wherever its caller lives, or the cold-start split this entry protects is lost.',
       },
       {
         filePath: 'src/storage/offThreadWorkerClient.ts',
@@ -580,7 +586,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
       },
       {
         filePath: 'src/App.tsx',
-        requiredSubstrings: ['JournalScreen', "route === 'journal'"],
+        requiredSubstrings: ['JournalScreen', 'route === ROUTES.journal'],
       },
     ],
     restorePlaybook: [
@@ -675,7 +681,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
       },
       {
         filePath: 'src/App.tsx',
-        requiredSubstrings: ['JudgeNotebookScreen', "route === 'judge'"],
+        requiredSubstrings: ['JudgeNotebookScreen', 'route === ROUTES.judge'],
       },
     ],
     restorePlaybook: [

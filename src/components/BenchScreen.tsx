@@ -63,6 +63,7 @@ import {
 } from '../domain/models';
 import { ActiveSpeciesData } from '../hooks/useWorkspaceStore';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
+import { useSpeciesReset } from '../utils/useSpeciesReset';
 
 interface BenchScreenProps {
   activeData: ActiveSpeciesData;
@@ -131,14 +132,14 @@ export function BenchScreen({
   const [confirmOverCapacity, setConfirmOverCapacity] = useState<boolean>(false);
 
   // Reset species-specific session filters when switching active species
-  useEffect(() => {
+  useSpeciesReset(speciesProfile.name, () => {
     setSectionFilter(BENCH_SECTION_ALL);
     setStatusFilter('housing');
     setSearchQuery('');
     setActiveAnimalId(null);
     setLoggedSessionMap({});
     setLastSavedBanner(null);
-  }, [speciesProfile.name]);
+  });
 
   const sections = useMemo(
     () => extractSpeciesCageSections(cages, speciesProfile.name),

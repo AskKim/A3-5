@@ -23,6 +23,7 @@ import {
   CareLog,
   isAnimalArchived,
   isSameSpecies,
+  parseIsoUtcMs,
 } from './models';
 import {
   buildSpeciesHerdMap,
@@ -609,16 +610,6 @@ export function analyzeSpeciesFounderLoss(
       ledger.find((entry) => entry.meanActiveContributionPercent > 0) ?? null,
     founderLedger: ledger,
   };
-}
-
-function parseIsoUtcMs(iso: string | undefined): number | null {
-  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso.trim())) return null;
-  const [y, m, d] = iso.trim().split('-').map(Number);
-  const dt = new Date(Date.UTC(y, m - 1, d));
-  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) {
-    return null;
-  }
-  return dt.getTime();
 }
 
 function computeLinearRegression(
