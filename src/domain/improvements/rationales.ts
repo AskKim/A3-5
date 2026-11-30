@@ -1069,4 +1069,20 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The depth clamp, SQL delegation and in-memory parent fallback are the parts a refactor can silently change.',
   'IMP-289#scripts/chunk-budget.json#1':
     'Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.',
+  'IMP-293#src/hooks/useWorkspaceStore.ts#1':
+    'The store must delegate the four file entry points and keep the backups section marker, or the import and export paths grow back inline.',
+  'IMP-293#src/hooks/workspaceStore/useBackupFileTransfers.ts#1':
+    'The empty-export guard and the pre-import safety snapshot are the only things standing between a bad file and the herd; they live here with the tests that pin them.',
+  'IMP-293#src/hooks/__tests__/backupFileTransfers.test.ts#1':
+    'The guard, the safety-backup ordering and the failure path are the parts a refactor can silently drop.',
+  'IMP-293#scripts/chunk-budget.json#1':
+    'Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.',
+  'IMP-052#src/hooks/workspaceStore/useBackupFileTransfers.ts#1':
+    'The pre-restore inspection must stay a dynamic import on the path that calls it, so a settings screen never pays for the archive inspector.',
+  'IMP-053#src/hooks/workspaceStore/useBackupFileTransfers.ts#1':
+    'The conflict resolver is cold code; the platform import keeps importing it lazily from the slice it lives in.',
+  'IMP-126#src/hooks/workspaceStore/useBackupFileTransfers.ts#1':
+    'A SQLite or platform import replaces the dataset wholesale, so the selector cache must be flushed on this path before the new snapshot renders.',
 };
+
+
