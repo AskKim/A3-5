@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (265 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (266 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (338)
+## Logged Improvements (340)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -5702,7 +5702,6 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `vitest.config.ts` must contain `isolate: true`, `S3b trial measured` — *The trial result has to survive next to the setting, or the next agent re-runs the same 126-second experiment and ships 16 red files.*
-- `docs/plans/handoff-repo-ergonomics.yaml` must contain `126s`, `16 of 228 files`, `338 KiB` — *The numbers are the decision: they are what makes the isolation triage and the prose split separately sized handoffs instead of guesses.*
 
 **Restoration Playbook if Overwritten:**
 1. To retry isolation: flip `isolate: false`, run the full suite, and expect 16 files to fail on shared state; triage them file by file before it can ship — the setting is a 59-second win, not a free one.
@@ -5894,7 +5893,7 @@ Status:     active
 
 ## 2026-11-30 — Hidden-Module Releases Pass Their Gates and Report What Still Ships
 Why:        The next release hides six or seven modules, and the measured 7-id build failed `verify:chunks` on a boot chunk leaving the closure while the omission gate stayed silent about a hidden module that has no route.…
-Changed:    `scripts/verify-chunk-graph.ts`, `scripts/hidden-omission-plan.ts`, `scripts/verify-hidden-omission.ts`, `src/app/moduleHiderIds.ts`, `src/app/__tests__/hiddenOmissionPlan.test.ts`, `scripts/README.md`
+Changed:    `scripts/verify-chunk-graph.ts`, `scripts/hidden-omission-plan.ts`, `scripts/verify-hidden-omission.ts`, `src/app/moduleHiderIds.ts`, `src/app/__tests__/hiddenOmissionPlan.test.ts`, `scripts/README.md`, `ROADMAP.md`, `artifacts/hidden-judge-lands-on-all-species.png`
 Status:     active
 
 **Automated Invariants Checked:**
@@ -5921,6 +5920,41 @@ Status:     active
 1. Keep the ignored-path list about bookkeeping only: if a real source path is added there, every series built on that path stops being detected.
 2. Re-measure before moving the threshold: the 0.5 floor was kept because the real clusters sit at 0.50–0.67 of working files while the bookkeeping-only pairs sit at 0, and lowering it to 0.4 was measured too — 13 fold-in notes instead of 8, on unrelated older entries.
 3. Keep `minSharedFiles` at 2 or higher; a single shared file is an import, not a series.
+
+## 2026-11-30 — Boot Relock, Handoff Index, Generated Inventory Counts and Sweep Hygiene: the S4 Tools
+Why:        Remove the four manual steps the plan named, each of which had already produced a wrong number in the repo, and make their rules gates instead of prose.
+Changed:    `scripts/relock-boot.ts`, `scripts/handoff-list.ts`, `scripts/verify-inventory.ts`, `scripts/verify-sweep-hygiene.ts`, `scripts/README.md`, `package.json`, `.github/workflows/ci.yml`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `package.json` must contain `"relock:boot"`, `"handoff:list"`, `"verify:inventory"`, `"verify:sweep-hygiene"`, `npm run verify:inventory`, `npm run verify:sweep-hygiene` — *The two gates must stay in the chain they police, and the two tools are reached by the names the docs give; `verify:sweep-parity` refuses a chain gate CI never runs, so the ci.yml…*
+- `.github/workflows/ci.yml` must contain `npm run verify:inventory`, `npm run verify:sweep-hygiene` — *CI runs both gates, so a stale inventory count or a fixed /tmp path fails a pull request rather than a sweep nobody repeats.*
+- `scripts/verify-inventory.ts` must contain `buildModuleCatalog`, `Non-Test Files`, `--write` — *The counts come from the catalog that already feeds MODULES.md; a re-typed number is the drift this gate exists to catch.*
+- `scripts/relock-boot.ts` must contain `BOOT_ENTRY_LOCK_CHECKSUMS`, `--write` — *Read-only by default and opt-in to write, so a stale hash is reported with its replacement instead of being silently pinned.*
+- `scripts/verify-sweep-hygiene.ts` must contain `mkdtemp`, `engines.node` — *A named /tmp file is what made one sweep report another process result, and the Node range is what CI and the package must agree on.*
+
+**Restoration Playbook if Overwritten:**
+1. Ranked follow-ups this handoff handed off (in order of value per run): (1) LEGACY REGISTRY EMIGRATION — move the ~230 entries out of `registry-part-01..05` into `entries/`, one gate run per part, with a decision per entry about its inline rationales; wait until the per-entry write path has been stable for a release. (2) LAZY REGISTRY PROSE — prose is 338 KiB of 1,020 KiB of registry source (33%), so move `summary`, `userIntent` and `restorePlaybook` behind a lazily resolved per-id module, but change the synchronous ledger render first, because that is the blocker. (3) SUITE ISOLATION — `isolate: false` measured 126s against 185s with 16 of 228 files red on shared module state (fake-indexeddb, module singletons, timers); triage file by file before it ships. (4) PARSED STRUCTURAL GATES — convert the old substring-token guards to parsed assertions with a new `requiredCommands` invariant kind, writing the Pages and release wiring ones around the rule that those files are never edited. (5) INVENTORY NARRATIVE — the counts are generated now, but the classification sections are still hand-written; decide whether the narrative stays hand-maintained before generating more of it.
+2. Not started and deliberately not planned in detail: publishing the extracted package, the starter template, and the sql.js to sqlite-wasm OPFS swap. They live in `handoff-engine-extraction.yaml`; this plan only made pursuing them cheaper.
+3. After a sanctioned boot edit: `npm run relock:boot` to see the new hash, `npm run relock:boot -- --write` to pin it in both places, then `npm run build && npm run verify:chunks`.
+4. After moving or deleting a module: `npx tsx scripts/verify-inventory.ts --write` rewrites the counts, but the gate still fails until the section bullet is added or deleted — the list is what the count is counted from.
+5. When picking up a plan: `npm run handoff:list` for title, next action, last commit and blocker; `npm run plans:claim -- list` for who holds what and how stale the heartbeat is.
+
+## 2026-11-30 — Photo Hydration Needs Ids, and the Vault Backup Streams Instead of Stringifying Twice
+Why:        The memory audit's last snapshot WARNs: an id-less photo hydration read every full-resolution data URL in one map, and the vault path held two or three serialized copies of a photo-bearing snapshot (stringify, then hash over a fresh UTF-8…
+Changed:    `src/engine/primitives/jsonStream.ts`, `src/engine/primitives/crypto.ts`, `src/engine/storage/opfsStream.ts`, `src/storage/opfsTempStream.ts`, `src/storage/opfsStorage.ts`, `src/storage/webSqliteAdapter.ts`, `src/storage/storageAdapter.ts`, `src/domain/backupVault.ts`, `src/engine/__tests__/jsonStream.test.ts`, `src/domain/__tests__/backupVault.test.ts`, `src/storage/__tests__/pedigreeLazyFetch.test.ts`
+Rejected:   Capping the id-less photo reads to a page: a partially hydrated map silently looks complete to the caller, so the unbounded mode was removed instead of bounded.
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/webSqliteAdapter.ts` must contain `if (!photoIds || photoIds.length === 0) return out;`, `if (!batchIds || batchIds.length === 0) return out;`, `if (!entryIds || entryIds.length === 0) return out;` — *An id-less call that reaches the table again restores the whole-photo-table hydration peak the audit reported.*
+- `src/domain/backupVault.ts` must contain `createVaultBackupJsonStream`, `iterateJsonTextChunks`, `sha256HexTextStream` — *The streamed envelope is only bounded while it iterates the snapshot in chunks; stringifying it first brings back the copies.*
+- `src/engine/primitives/jsonStream.ts` must contain `export function* iterateJsonTextChunks` — *The streamed document must concatenate to `JSON.stringify(value)` byte for byte, or stored checksums stop matching on load.*
+
+**Restoration Playbook if Overwritten:**
+1. Never re-add a no-id branch to the batch photo readers: page ids in from the screen and let each read take chunks of 200.
+2. Keep the streaming vault write on `writeChunksToOpfsDir`; it re-runs the chunk producer on a QuotaExceededError retry, so the producer must stay re-callable.
+3. Validate `iterateJsonTextChunks` against `JSON.stringify` (including `undefined` members and Dates) before trusting a new streamed payload with a checksum.
 
 ## 2026-11-30 — V4 List Schedules Claim Safety And A Handoff Landing Check
 Why:        A review of this project’s follow-ups found two that should be done immediately after the Alpha 3 tag: registry claim safety (prune deletes a claim by number, so a live reservation below the newest id can vanish;…
