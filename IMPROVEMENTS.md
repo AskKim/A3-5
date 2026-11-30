@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (209 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (211 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (273)
+## Logged Improvements (275)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -4924,3 +4924,30 @@ Status:     active
 1. Data chunks are named by base name (hash stripped) in `dataChunks`; a chunk listed there is excluded from `largestChunkKiB` and `precacheKiB` and measured by `dataChunkKiB` (plus `dataPrecacheKiB` when it is precached) instead.
 2. The registry is cached on first use, not precached (IMP-243); never put it back into the precache to make these numbers move, and never count it as code again.
 3. Code caps stay at exact measured values; only the data allowance carries headroom, and it is the one to widen when prose genuinely grows.
+
+## 2026-11-30 — The Crash Log Stays Capped While the App Is Open
+Why:        The 500-entry and 3/7/14-day crash-log caps looked enforced, but only at boot and on a settings change, so an app left open for days kept appending to IndexedDB with nothing pruning it. A "bounded" log was bounded by the next restart.
+Changed:    `src/storage/crashLogger.ts`, `src/storage/__tests__/crashLoggerWritePruning.test.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/crashLogger.ts` must contain `RETENTION_PRUNE_EVERY_N_WRITES`, `scheduleRetentionPrune()`, `retentionPruneInFlight` — *Without the write counter the prune runs only at boot and on a config change, so a long session grows past the cap again.*
+- `src/storage/__tests__/crashLoggerWritePruning.test.ts` must contain `prunes the IndexedDB store back to the 500-entry cap`, `drops entries older than the retention window without waiting for a restart` — *Both limits need a test that keeps logging inside one session — a boot-time prune passes a weaker test.*
+
+**Restoration Playbook if Overwritten:**
+1. Every verbose-store write calls `scheduleRetentionPrune()`, which prunes once the counter reaches `RETENTION_PRUNE_EVERY_N_WRITES` (25) and no prune is already in flight.
+2. Keep the boot prune in `installGlobalCrashHandlers` and the config-change prune in `updateDiagnosticConfig`; the write counter supplements them, it does not replace them.
+3. The ring buffer already trims itself on every write; this counter is about the IndexedDB store, which is where a long session accumulates entries.
+
+## 2026-11-30 — The Suggestions Backlog Protection Is Now a Checked Invariant
+Why:        The backlog was marked never-delete with a line-1 flag and a prose note, but nothing failed if a sync or cleanup pass dropped them; `verify:plans` only ever saw an empty backlog. The protection was a comment, not a check.
+Changed:    `docs/plans/suggestions-backlog.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `docs/plans/suggestions-backlog.md` must contain `<!-- DO_NOT_REMOVE_WITHOUT_CONFIRMATION: true -->`, `this file is permanent project documentation` — *The line-1 marker is what keeps an automated sync from deleting the file; the note is what keeps a human from clearing it.*
+
+**Restoration Playbook if Overwritten:**
+1. Put `<!-- DO_NOT_REMOVE_WITHOUT_CONFIRMATION: true -->` back on line 1 of `docs/plans/suggestions-backlog.md`.
+2. Restore the **Protection Flag** note: this file is permanent project documentation, never a finished `handoff-*` / `plan-*` file to delete, and an empty list is its correct resting state.
+3. Removing completed items from the list below is still the only edit that empties it; never delete, move, rename or clear the file itself.
