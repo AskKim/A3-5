@@ -2699,7 +2699,7 @@ export function getSpeciesIdentifierLabels(speciesName?: string): {
 export function formatWeight(weightGrams: number, unit: WeightUnit): string {
   if (!weightGrams || weightGrams <= 0) return 'Unweighed';
   if (unit === 'grams') {
-    return `${Math.round(weightGrams).toLocaleString()} g`;
+    return `${Math.round(weightGrams).toLocaleString('en-US')} g`;
   }
   if (unit === 'kg') {
     return `${(weightGrams / 1000).toFixed(2)} kg`;
