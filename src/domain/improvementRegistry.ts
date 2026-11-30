@@ -25,6 +25,7 @@ import {
   isRealCalendarDate,
   LEDGER_PROSE_LIMITS,
 } from './ledgerContract';
+import { NEW_ENTRIES } from './improvements/entries';
 import { REGISTRY_PART_01 } from './improvements/registry-part-01';
 import { REGISTRY_PART_02 } from './improvements/registry-part-02';
 import { REGISTRY_PART_03 } from './improvements/registry-part-03';
@@ -88,6 +89,7 @@ export const IMPROVEMENTS_REGISTRY: ImprovementEntry[] = [
   ...REGISTRY_PART_03,
   ...REGISTRY_PART_04,
   ...REGISTRY_PART_05,
+  ...NEW_ENTRIES,
 ];
 
 /**
