@@ -7,11 +7,11 @@
   "dataChunks": [
     "improvement-registry"
   ],
-  "dataChunkKiB": 874,
+  "dataChunkKiB": 877,
   "dataPrecacheKiB": 0,
   "boot": {
     "maxChunks": 31,
-    "maxKiB": 1218,
+    "maxKiB": 1219,
     "chunks": [
       "animalConflicts",
       "capturedIdeasStore",
