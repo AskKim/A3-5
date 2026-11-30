@@ -10,6 +10,7 @@ import {
 } from '../../domain/backupVault';
 import { getTierStoragePolicy } from '../../domain/deviceCapability';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+import { sha256HexPure } from '@engine/primitives/crypto';
 import { createInMemoryOpfsMock } from './support/inMemoryOpfs';
 import {
   getPersistedBackupSyncStatus,
@@ -276,6 +277,47 @@ describe('opfsStorage Backup Vault retention, monthly scheduling & recovery dump
 
     const backupsDir = mock.rootNode.dirs.get('backups');
     expect(backupsDir?.files.has(meta!.fileName)).toBe(true);
+  });
+
+  it('streams batched raw store rows into one valid recovery dump', async () => {
+    const mock = createInMemoryOpfsMock();
+    setOpfsRootResolverForTest(async () => mock.rootHandle);
+
+    const makeRows = (prefix: string, count: number) =>
+      Array.from({ length: count }, (_, i) => ({
+        id: `${prefix}-${i}`,
+        ballast: `${prefix}-${'x'.repeat(40)}`,
+        blob: new Uint8Array([i % 256]),
+      }));
+
+    const storeBatches = (async function* () {
+      for (let batch = 0; batch < 3; batch += 1) {
+        yield { storeName: 'animals', rows: makeRows(`a${batch}`, 75) };
+      }
+      yield { storeName: 'photos', rows: makeRows('p', 10) };
+      yield { storeName: 'empty_store', rows: [] };
+    })();
+
+    const meta = await dumpRawRecordsToOpfsRecoveryBackup({
+      sourceDbName: 'pedigree-workspace-db',
+      reason: 'Simulated batched VersionError rescue',
+      storeBatches,
+    });
+    expect(meta).not.toBeNull();
+
+    const blobRes = await readOpfsVaultBackupBlob(meta!.key);
+    const dumpText = await blobRes!.blob.text();
+    const parsed = JSON.parse(dumpText);
+
+    expect(parsed.format).toBe('pedigree-raw-recovery-dump');
+    expect(parsed.stores.animals).toHaveLength(225);
+    expect(parsed.stores.animals[224].id).toBe('a2-74');
+    expect(parsed.stores.animals[0].blob.__binaryType).toBe('Uint8Array');
+    expect(parsed.stores.animals[0].blob.base64).toBe('AA==');
+    expect(parsed.stores.photos).toHaveLength(10);
+    expect(parsed.stores.empty_store).toEqual([]);
+    expect(meta!.checksumSha256).toBe(sha256HexPure(dumpText));
+    expect(meta!.byteSize).toBe(new Blob([dumpText]).size);
   });
 });
 

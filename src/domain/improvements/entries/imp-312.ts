@@ -2,8 +2,8 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The audit backlog said about 155 exports were dead. The real count was higher, so
- * the thirteen modules holding the most of them stopped exporting what nothing outside them named.
+ * PART 1 — FOR HUMANS: A fix entry, in its own file: the corruption-recovery dump no longer holds
+ * every object store in memory before it can write its rescue file.
  * PART 2 — FOR AI / DEVELOPERS: IMP-312. Registered through `./index.ts`; do not move it into a
  * `registry-part-0N.ts` file.
  */
@@ -11,52 +11,44 @@ import type { ImprovementEntry } from '../types';
 
 export const IMP_312: ImprovementEntry = {
   id: 'IMP-312',
-  title: 'Unused Exports Dropped From the Thirteen Modules That Held the Most',
-  category: 'workflow-polish',
+  title: 'The Rescue Dump Streams Rows Instead of Holding Every Store',
+  category: 'backup-safety',
   release: 'alpha-3',
   source: 'session',
   decidedOn: '2026-11-30',
   status: 'active',
   userIntent:
-    'The audit backlog claimed roughly 155 dead exports. That number was never measured, so the first job was to count them: an export whose name appears in no other module of `src/` or `scripts/`, and which no `export *` barrel re-exports, is dead weight on a public surface that nothing can keep honest.',
+    'The memory audit found the corruption-recovery dump taking the single largest allocation in the app at the worst possible moment: a low-RAM phone already failing a migration, where an out-of-memory here strands the very data the dump exists to rescue.',
   summary:
-    'Re-measured instead of trusting the claim, then fixed the worst of it in one slice. A script parsed every non-test module under `src/`, collected each top-level exported identifier, and searched every other file in `src/`, `scripts/` and `vite.config.ts` for that name; it also resolved the `export *` barrel closure so a name reachable only through a barrel was not counted. The result was 2,732 exports across 298 modules, of which 587 had no reference anywhere else; 112 of those sat behind one of the 70 star-exported modules, leaving 475 names in 152 modules that were genuinely unreachable from outside. This entry covers the thirteen modules holding eight or more of them — `cloudAppFolderSync`, `geneticsEngine`, `useTaskCalendarActions`, `alerts`, `healthReference`, `pedigreeBridge`, `breedingCalendar`, `pedigreeAnalytics`, `useShowAndFeedActions`, `opfsStorage`, `pedigreeAppWiring`, `developmentGuardrails`, `growthAnalytics` — where 131 of their 133 names lost the `export` keyword and kept the declaration, so the code and its behaviour are untouched. The other 344 names, plus the 57 modules no test names at all, stay measured and unclaimed rather than quietly deleted.',
+    '`dumpIndexedDbDatabaseToOpfs` no longer reads every store with `getAll()` into one `dumpedStores` object. It streams one store at a time through a cursor in `RAW_DUMP_CURSOR_BATCH` (200) row batches into the new `storeBatches` path of `dumpRawRecordsToOpfsRecoveryBackup`, which writes the single JSON document incrementally to OPFS through `openOpfsFileChunkWriter` and hashes the same chunks with `createSha256Stream`, so the recorded byte size and SHA-256 describe exactly the bytes that reached disk. Peak heap is one batch plus the browser write buffer instead of every photo row at once. `sha256HexPure` is now that stream in one call, leaving a single SHA-256 implementation for both the dump metadata and the vault verifier. A surviving workspace snapshot is still preferred as the restorable artifact; a partial write is aborted and removed; and a shim without `openCursor` falls back to the one-shot read. A late merge had already claimed IMP-310 and moved new entries into `entries/`, so the entry lives at the next free id in its own file; measured on the merged tree, `precacheKiB` 5,249 -> 5,251 and `dataChunkKiB` 898 -> 901 (+2 KiB each) with the boot closure unchanged at 30 chunks.',
   files: [
-    'src/domain/cloudAppFolderSync.ts',
-    'src/domain/geneticsEngine.ts',
-    'src/domain/alerts.ts',
-    'src/domain/healthReference.ts',
-    'src/domain/native/pedigreeBridge.ts',
-    'src/domain/breedingCalendar.ts',
-    'src/domain/pedigreeAnalytics.ts',
-    'src/domain/developmentGuardrails.ts',
-    'src/domain/growthAnalytics.ts',
+    'src/storage/opfsStorage.ts',
+    'src/engine/storage/opfsStream.ts',
+    'src/engine/primitives/crypto.ts',
+    'src/storage/__tests__/opfsStorage.test.ts',
+    'src/engine/__tests__/storageAndCrypto.test.ts',
+    'scripts/chunk-budget.json',
     'src/domain/improvements/entries/imp-312.ts',
     'src/domain/improvements/entries/index.ts',
     'IMPROVEMENTS.md',
   ],
   invariants: [
     {
-      filePath: 'src/domain/cloudAppFolderSync.ts',
-      requiredSubstrings: ['const DEFAULT_CLOUD_ROLLING_RETENTION_COUNT'],
-      forbiddenSubstrings: [
-        'export const DEFAULT_CLOUD_ROLLING_RETENTION_COUNT',
-        'export const CLOUD_DELTA_FILE_PREFIX',
-      ],
+      filePath: 'src/storage/opfsStorage.ts',
+      requiredSubstrings: ['storeBatches: readObjectStoresInBatches(', 'RAW_DUMP_CURSOR_BATCH = 200'],
       rationale:
-        'These constants are read only inside their module; re-exporting them puts a knob back on the API that nothing turns.',
+        'The rescue must stay batched: reading every store with getAll() again restores the critical allocation the memory audit reported.',
     },
     {
-      filePath: 'src/domain/geneticsEngine.ts',
-      requiredSubstrings: ['interface LocusDefinition'],
-      forbiddenSubstrings: ['export interface LocusDefinition', 'export interface InheritanceMode'],
+      filePath: 'src/engine/primitives/crypto.ts',
+      requiredSubstrings: ['export function createSha256Stream', 'return stream.digestHex();'],
       rationale:
-        'A local type explains the module; an exported one promises other layers may depend on it.',
+        'One SHA-256 implementation: the digest recorded in the dump metadata must be produced by the same function the vault verifier uses.',
     },
   ],
   restorePlaybook: [
-    'Re-run the measurement before trusting any dead-export count: parse exported identifiers, search every other file for the name, and subtract the names reachable through an `export *` barrel.',
-    'Drop the `export` keyword and keep the declaration; deleting the code is a separate decision that needs its own evidence that the value is unused, not merely unexported.',
-    'A name that becomes needed again is exported again in the change that needs it, not pre-emptively.',
+    'Keep the IndexedDB rescue on `storeBatches`. The exported `stores` argument remains for callers that already hold rows in memory, but a new caller must stream.',
+    'Change the header and the trailer together if the dump format moves: the writer emits `{"…","stores":{` first and `}}` last, with commas only between stores and between batches of the same store.',
+    'A dump that fails mid-write must abort the writer and remove the partial file, never leave a truncated `.json` that looks like a backup.',
   ],
 };
