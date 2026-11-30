@@ -169,6 +169,8 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-339.ts` — `pedigree-domain` — Alpha 3 notes stop claiming the unbuilt QR exchange; the tested-module list and the V4/V5 shelves are recorded.
 - `src/domain/improvements/entries/imp-338.ts` — `pedigree-domain` — Coverage entry restored after a merge; describe the module when it next changes.
 - `src/domain/improvements/entries/imp-339.ts` — `pedigree-domain` — Vault retention pinned at its boundary, with the declared-cap finding; one registry entry per file.
+- `src/domain/improvements/entries/imp-342.ts` — `pedigree-domain` — The Admin operator documents: the pre-release sweep and the agent rules, read in place.
+- `src/domain/improvements/entries/imp-343.ts` — `pedigree-domain` — `MarkdownLite` renders those pages instead of their source; one registry entry per file.
 - `src/domain/judgeNotebook.ts` — `pedigree-domain` — Show judge comments and placement notebook engine.
 - `src/domain/ledgerContract.ts` — `pedigree-domain` — Append-only ledger header contract and new-entry shape validator shared by `IMPROVEMENTS.md` and `PROMPT_CHANGES.md`.
 - `src/domain/mileageTaxLog.ts` — `pedigree-domain` — Agricultural travel mileage and tax deduction calculator.
