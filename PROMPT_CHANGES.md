@@ -24,7 +24,7 @@ by `npm run verify:prompts`. Whenever a prompt in `/prompts/` is added, refined,
 accidentally overwritten, run the verifier to pinpoint any lost directives or protection flags
 and follow the restoration playbook below.
 
-- **Active Prompt Trackers:** 14
+- **Active Prompt Trackers:** 15
 - **Archived Snapshot Trackers:** 1
 
 ## Quick Verification Commands
@@ -39,7 +39,7 @@ npm run verify
 
 ---
 
-## Logged Prompt Revisions (15)
+## Logged Prompt Revisions (16)
 
 ### PRM-001: Active Master System Prompt Governance, Alignment & Registry Mandates
 
@@ -266,3 +266,20 @@ Status:     active
 1. Measure function spans before drawing conclusions from file sizes; the 2,475-line switch lived in a file a size-only pass had already filed as one big module.
 2. Keep `models.ts` in scope: exempting it as `data` is what hid the five copied stamp blocks from the first run.
 3. Keep the `SCOPE:` receipt, including the dead-export count, so a future run cannot silently scan less and report the same confidence.
+
+## master_system_prompt 2026-11-30c — One Close-Out Rule — The Landing, Not `Complete:`
+Prompt:     prompts/master_system_prompt.md @ cc7767b
+Why:        The master prompt ended every run with `Complete: [Task Name]` while `AGENTS.md` §8 required the landing close-out, so a platform reading only the master prompt could report a task finished with its commits still unpushed.…
+Changed:    The Zero Postmortems rule is now Zero Postmortems, One Close-Out Rule: every platform closes with the `STATUS:` line from `AGENTS.md` §7 and the last line `Need from you:` from §8, which names the landing step (push or merge to `main`) when the run produced commits.…
+Status:     active
+
+**Protected Invariants:**
+- `prompts/master_system_prompt.md` must contain `One Close-Out Rule`, `Never end a run with `Complete: [Task Name]``, `the landing step` — *The forbidden line is the conflict itself; the required ones are the single rule every platform now reads instead.*
+  - Forbidden regression: `End tasks with *only* `Complete: [Task Name]``
+- `prompts/resume_backlog_plan_prompt.md` must contain `never `Complete: [Task Name]`` — *The resume workflow ended runs with the legacy line, so it has to name the landing close-out or it reintroduces the split.*
+- `prompts/start_new_backlog_prompt.md` must contain `never `Complete: [Task Name]`` — *Same close-out, same failure mode: a new backlog item that ends with the legacy line looks finished before it is landed.*
+
+**Recovery Playbook if Broken or Overwritten:**
+1. Restore the Zero Postmortems, One Close-Out Rule paragraph in `prompts/master_system_prompt.md`; it must point at `AGENTS.md` §7 for `STATUS:` and §8 for `Need from you:`, and forbid `Complete: [Task Name]`.
+2. Restore the landing close-out sentence in both backlog prompts instead of the `Complete: [Task Name]` redirect; `AGENTS.md` §8 owns the rule.
+3. Do not "restore" the legacy line into the archived `master_system_prompt_old_v4.md`; its wording is a historical snapshot.

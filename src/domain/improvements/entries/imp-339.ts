@@ -2,47 +2,63 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The backup vault's retention rule is now pinned at its boundary, and the cap
- * constants that the code never reads are documented as describing the largest tier rather than the
- * live policy.
- * PART 2 — FOR AI / DEVELOPERS: IMP-339. Registered through the generated `./index.ts`.
+ * PART 1 — FOR HUMANS: The Alpha 3 notes claimed a feature that was never built. This fixes the
+ * notes, shelves the feature at V4, and writes down which modules are actually covered by tests.
+ * PART 2 — FOR AI / DEVELOPERS: IMP-339, claimed after IMP-331, 333, 336 and 337 were taken on
+ * `main` by concurrent chats. Registered through the generated `./index.ts`.
  */
 import type { ImprovementEntry } from '../types';
 
 export const IMP_339: ImprovementEntry = {
   id: 'IMP-339',
-  claimToken: 'ac1b5a58-af6b-4810-8665-83ac06226489',
-  title: 'OPFS Vault Retention Pinned at Its Boundary',
-  category: 'stability-pwa',
+  claimToken: 'd58a49aa-8637-4f97-a3c7-d3b29a0938aa',
+  title: 'Alpha 3 Notes Stop Claiming the Unbuilt QR Exchange',
+  category: 'workflow-polish',
   release: 'alpha-3',
   source: 'session',
   decidedOn: '2026-11-30',
   status: 'active',
   userIntent:
-    'The vault already had cap tests for monthly, pre-upgrade and recovery dumps, but nothing pinned the boundary itself (exactly at the cap, one past it), nothing exercised the pre_reset kind, and the exported MAX_* constants looked authoritative while enforcement actually read the device-tier policy. The owner asked for the OPFS handoff to close the store row rather than assume the existing coverage was enough.',
+    'The Alpha 3 changelog, store notes, in-app release notes, architecture guide and roadmap all said device-to-device QR exchange had shipped. Nothing in `src/` can scan or receive a QR code — only generate one — so a release built on those notes would have promised a second phone a herd it could never receive. The owner asked for the claim to move to V4 everywhere and for the module list to say plainly which modules are test-covered but still unproven by a person.',
   summary:
-    'Extended `src/storage/__tests__/opfsStorage.test.ts` with four cases in a retention-decisions block. One walks the manual cap with a monotonic clock: exactly at the cap every file survives, and one more arrival prunes precisely the oldest while keeping the newcomer. One drives the pre_reset kind past its cap and shows the policy cap is what applies. One fills manual to its cap and then overflows monthly, proving each kind prunes against its own cap. The last asserts the exported MAX_MONTHLY/PRE_UPGRADE/PRE_RESET/MANUAL/RECOVERY_DUMP constants equal the largest tier policy, which is the finding this row records: the constants describe tier 3, while `resolveEffectiveStoragePolicy` is what the enforcement path reads, so lowering a constant alone would change nothing. The quota-tight threshold named in the plan is not in this module — it lives in `crashLogger` at 85 percent — so nothing was duplicated for it. No production file changed; rows 4 and 5 of `docs/plans/handoff-opfs-storage.yaml` are closed in the same change.',
+    'Removes the shipped-QR claim from `CHANGELOG.md` (now a "Not in this release" note), `public/version.json` `releaseNotes`, `fastlane/metadata/android/en-US/changelogs/2.txt`, `docs/ARCHITECTURE_GUIDE.md` Part 1 §2.4, `README.md` and `ROADMAP.md`, each pointing at `v0.1.0-alpha.4`. `src/domain/milestones.ts` moves Alpha 3 to `in_progress`, marks modularity and the dependency sweep `completed`, retargets `qr-device-to-device-sync` to `0.1.0-alpha.4`, adds an `automated-tested-modules` item naming the 18 framework and 15 content modules `src/app/adminModuleReference.ts` marks `tested` with the caveat that none has passed human-level testing, and adds `alpha-4` (QR exchange, structural chunk debt, standalone engine extraction) plus `alpha-5` possibilities (splash polish, optional biometric lock). The same pass moves those two Android rows to `deferred:` in `handoff-platform-device-verification.yaml` and tags structural debt and engine extraction with their target release. The QR module itself is untouched: documentation and registries only.',
   files: [
-    'src/storage/__tests__/opfsStorage.test.ts',
-    'docs/plans/handoff-opfs-storage.yaml',
-    'src/domain/improvements/entries/imp-339.ts',
+    'CHANGELOG.md',
+    'public/version.json',
+    'fastlane/metadata/android/en-US/changelogs/2.txt',
+    'docs/ARCHITECTURE_GUIDE.md',
+    'README.md',
+    'ROADMAP.md',
+    'src/domain/milestones.ts',
+    'src/domain/__tests__/milestones.test.ts',
+    'docs/plans/handoff-platform-device-verification.yaml',
+    'docs/plans/handoff-structural-debt.yaml',
+    'docs/plans/handoff-engine-extraction.yaml',
+    'docs/plans/handoff-v3-pin-readiness.yaml',
     'IMPROVEMENTS.md',
+    'MODULES.md',
   ],
   invariants: [
     {
-      filePath: 'src/storage/__tests__/opfsStorage.test.ts',
+      filePath: 'src/domain/milestones.ts',
       requiredSubstrings: [
-        'retention decisions',
-        'policy.preResetCap',
-        'MAX_PRE_RESET_OPFS_BACKUPS',
+        "targetRelease: '0.1.0-alpha.4'",
+        'human-level testing',
+        "'automated-tested-modules'",
       ],
       rationale:
-        'These three strings are the boundary rule, the kind that was never exercised and the declared-constant finding; losing any of them turns the block back into a count check.',
+        'The retargeted QR item, the human-testing caveat and the tested-module list are the three things a later roadmap tidy-up would drop; naming them keeps the release list honest.',
+    },
+    {
+      filePath: 'src/domain/__tests__/milestones.test.ts',
+      requiredSubstrings: ['human-level testing', "'alpha-4'", "'alpha-5'"],
+      rationale:
+        'The shelved versions are only preserved if a test reads them; without this the V4/V5 records can vanish in a refactor and nobody notices.',
     },
   ],
   restorePlaybook: [
-    'Save through `saveOpfsVaultBackup` with `policyOverride` so the case states its caps instead of inheriting whatever device tier the test host is detected as.',
-    'Mock `Date.now` to walk the clock forward; the vault orders strictly by `createdAtIso`, so identical timestamps make the "oldest is pruned" assertion meaningless.',
-    'If the MAX_* constants ever become the enforcement source, replace the tier-equality case with real assertions on the enforcement path.',
+    'A release note names only what a user can do in that build. If the receive path is missing, the feature is planned, whatever the roadmap says.',
+    'When a module moves onto a release list because a suite drives it, say "automated-tested, human testing pending" in the same breath — otherwise the list reads as verified.',
+    'Shelve work in the milestone registry instead of deleting it, so the intent survives the triage and V4 has somewhere to pick it up.',
   ],
 };
