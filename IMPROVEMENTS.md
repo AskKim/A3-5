@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (228 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (229 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (292)
+## Logged Improvements (293)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -5224,8 +5224,24 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `AGENTS.md` must contain `STATUS: Coverage ratchet (handoff - coverage - ratchet)`, `Topic part ≤ 45 characters` — *The worked example and the topic budget are the rule; without them the title drifts back to free-form step prose or grows until the plan name is what the phone truncates.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 853` — *This is the newest measurement; the next slice that moves the registry prose updates these numbers here and turns them back into shape tokens.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-294 owns the current ceiling, so the next ratchet edits one place rather than history.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep the plan name a fixed suffix: the topic carries the budget, so trimming `handoff - coverage - ratchet` to fit breaks the paste-ready title the owner relies on.
 2. Write the file name with its dashes spaced, not a prose description — `handoff - coverage - ratchet`, never `the coverage work`.
+
+## 2026-11-30 — A Wiped or Corrupted Herd Comes Back Instead of Vanishing
+Why:        The browser SQLite file is the only copy of a breeder’s herd, and the ways it can go wrong all look the same on screen: a missing blob, a corrupted header, another tab’s newer write, or the browser having wiped the site’s storage.…
+Changed:    `src/storage/__tests__/webSqliteAdapterRecovery.test.ts`, `vitest.config.ts`, `src/domain/improvements/registry-part-05.ts`, `scripts/chunk-budget.json`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/__tests__/webSqliteAdapterRecovery.test.ts` must contain `rebuilds a real SQLite file from the JSON mirror`, `pauses auto-seed on a corrupt file with no mirror`, `rebuildCleanDatabase drops the herd, reseeds` — *These are the three silent failures: a herd that never came back, a seed that overwrote the last copy, and a reset that left an unreadable file.*
+- `vitest.config.ts` must contain `'src/storage/**': { statements:` — *Shape token, not a number: this is the newest entry that raises a floor, so an older pin would break the next ratchet.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 857` — *This is the newest measurement; the next slice that moves the registry prose updates these numbers here and turns them back into shape tokens.*
+
+**Restoration Playbook if Overwritten:**
+1. Seed the mirror or the corrupt bytes directly in the fake IndexedDB map: the adapter’s own mirror write is fire-and-forget and rate-limited, so a test that races it is flaky for the wrong reason.
+2. Assert the reason on `getWipedRecoveryContext()` and the exact bytes left on disk, not just the returned snapshot — a shell returned without the context hides the pause from the recovery UI.
+3. For an “empty” store, clear the species profiles too: the recovery branch is guarded on animals and species being empty together, so the default fixture never reaches it.
+4. Keep raising a floor only in the commit that adds the test which earned it, and leave an area floor alone when nothing in that area moved.
