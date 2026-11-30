@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (226 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (227 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (290)
+## Logged Improvements (291)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -5192,10 +5192,27 @@ Status:     active
 - `src/hooks/__tests__/sqliteRestoreAndBootRouting.test.tsx` must contain `swaps in the imported herd, clears backup markers`, `reloads from the adapter when another tab commits`, `opens the scanned animal profile from a QR deep link` — *These are the three silent failures: an untrusted backup, a restore that did not take, and a scan that landed on the wrong screen.*
 - `src/hooks/useWorkspaceStore.ts` must contain `const exportSqliteBytes = useCallback`, `const importSqliteBytes = useCallback`, `subscribeCrossTabDbCommits` — *The suite drives these exact seams; a rename must fail the ledger gate instead of leaving the tests pointing at nothing.*
 - `vitest.config.ts` must contain `'src/hooks/**': { statements:`, `'src/storage/**': { statements:` — *Shape tokens, not numbers: IMP-290 owns the current floors, so an older pin would break the next ratchet.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 848` — *This is the newest measurement; the next slice that moves the registry prose updates these numbers here and turns them back into shape tokens.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-292 owns the current ceiling, so the next ratchet edits one place rather than history.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep the store mounting for real: only the raw byte boundary is stubbed, so the safety backup, settings clean-up and selection pruning run as shipped.
 2. Assert the message a breeder sees, not an internal flag — a silently swallowed restore failure is exactly the bug this slice exists to catch.
 3. Set the deep link with history.replaceState before mounting; the store reads location.search once during boot and then cleans the query away.
+4. Keep raising a floor only in the commit that adds the test which earned it, and leave an area floor alone when nothing in that area moved.
+
+## 2026-11-30 — Private Browsing Keeps Working Instead of Failing Every Save
+Why:        With IndexedDB blocked — Private Browsing, Lockdown Mode, a refused permission — the app must still open the herd and accept a record for this session.…
+Changed:    `src/storage/__tests__/webSqliteAdapterEphemeral.test.ts`, `vitest.config.ts`, `src/domain/improvements/registry-part-05.ts`, `scripts/chunk-budget.json`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/__tests__/webSqliteAdapterEphemeral.test.ts` must contain `boots the sample herd in memory and says the session is ephemeral`, `still exports a real SQLite file from memory`, `imports raw SQLite bytes into a second ephemeral tab` — *Mode detection, a usable export and a working restore are the three promises Private Browsing makes to a breeder.*
+- `src/storage/webSqliteAdapter.ts` must contain `isEphemeralMode()`, `ephemeralMode = true` — *The suite exists to pin the ephemeral branch; if the flag or its setter disappears the tests would silently exercise the disk path instead.*
+- `vitest.config.ts` must contain `'src/storage/**': { statements:`, `'src/hooks/**': { statements:` — *Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 852` — *This is the newest measurement; the next slice that moves the registry prose updates these numbers here and turns them back into shape tokens.*
+
+**Restoration Playbook if Overwritten:**
+1. Stub `indexedDB` to undefined rather than deleting it: the adapter probes the global and jsdom keeps its own window reference.
+2. Assert the mode flag and the epoch together; the in-memory seed counts as the first write, so an epoch of 0 would mean the seed never happened.
+3. Keep the export assertion on the real `SQLit` header — a JSON fallback dressed up as a database is exactly the bug this guards.
 4. Keep raising a floor only in the commit that adds the test which earned it, and leave an area floor alone when nothing in that area moved.

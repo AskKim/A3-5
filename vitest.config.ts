@@ -23,9 +23,9 @@ export default defineConfig({
       reporter: ['text-summary', 'json-summary'],
       include: ['src/**/*.{ts,tsx}'],
       exclude: ['src/**/__tests__/**', 'src/**/*.d.ts'],
-      // Ratchet, re-measured 2026-11-30 from the full 221-file run over all of src/** (unimported
-      // files count, so a new file cannot float in untested): st 75.34, br 64.78, fn 67.57,
-      // ln 77.25. Each floor is the measured value minus one point, rounded down: close enough
+      // Ratchet, re-measured 2026-11-30 from the full 222-file run over all of src/** (unimported
+      // files count, so a new file cannot float in untested): st 75.37, br 64.80, fn 67.56,
+      // ln 77.28. Each floor is the measured value minus one point, rounded down: close enough
       // that a regression fails on the next run, with enough room that the one-function wobble
       // between two runs of the same suite does not turn the gate red on its own.
       thresholds: {
@@ -36,12 +36,13 @@ export default defineConfig({
         // Per-area floors stop one area's gains paying for another's gaps: components are the
         // thinnest shell (63.08% st) and domain the most mature (87.87% st), so a global average
         // alone would let new untested screens ride on tested domain code. Measured on the same
-        // 221-file run: domain 87.87/73.40/86.90/90.34, components 63.08/54.92/54.67/64.79,
-        // storage 66.46/58.52/67.99/68.44, hooks 79.32/64.59/73.79/81.08, engine
-        // 75.04/65.22/81.42/77.75. Hooks earned whole points again in this ratchet (the SQLite
-        // restore seam and boot routing), so their floor moves; global already sits at 74/63/66/76
-        // after IMP-290 and this step did not earn another, and domain, components and engine keep
-        // theirs because nothing there moved.
+        // 222-file run: domain 87.87/73.40/86.90/90.34, components 63.08/54.92/54.67/64.79,
+        // storage 66.69/58.69/67.91/68.61, hooks 79.34/64.63/73.79/81.08, engine
+        // 75.04/65.22/81.42/77.75. Hooks earned whole points in this ratchet (the SQLite restore
+        // seam and boot routing), so their floor moved to 78/63/72/80; the ephemeral-mode slice
+        // (IMP-292) lifted storage by a third of a point without earning another whole point, so
+        // storage keeps 65/57/66/67 until a later slice crosses it, and domain, components and
+        // engine keep theirs because nothing there moved.
         'src/domain/**': { statements: 86, branches: 71, functions: 85, lines: 88 },
         'src/components/**': { statements: 62, branches: 53, functions: 53, lines: 63 },
         'src/storage/**': { statements: 65, branches: 57, functions: 66, lines: 67 },
