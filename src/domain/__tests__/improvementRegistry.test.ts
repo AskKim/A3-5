@@ -15,6 +15,7 @@ import {
   findImprovementLedgerOptInViolations,
   findImprovementIdViolations,
   findImprovementLedgerPinViolations,
+  nextFreeImprovementId,
   LEGACY_IMPROVEMENT_ENTRY_IDS,
 } from '../improvementRegistry';
 import { INVARIANT_RATIONALES } from '../improvements/rationales';
@@ -228,6 +229,14 @@ describe('improvementRegistry — anti-wipeout tracking & drift verification', (
     const reused = findImprovementIdViolations(withIds(['IMP-001', 'IMP-001']));
     expect(reused).toHaveLength(1);
     expect(reused[0].issue).toContain('reuses an id');
+  });
+
+  it('allocates the next id above every id it can see, claims included', () => {
+    expect(nextFreeImprovementId([])).toBe('IMP-001');
+    expect(nextFreeImprovementId(['IMP-315', 'IMP-001'])).toBe('IMP-316');
+    // A claim without an entry still holds its number, and junk is ignored rather than trusted.
+    expect(nextFreeImprovementId(['IMP-042', 'IMP-099', 'IMP-100', 'not-an-id'])).toBe('IMP-101');
+    expect(nextFreeImprovementId(['IMP-999'])).toBe('IMP-1000');
   });
 
   it('rejects a new improvement that never opts into the ledger contract', () => {

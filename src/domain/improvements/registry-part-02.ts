@@ -72,8 +72,13 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
           'opfsVaultBackups',
           'archivedHerdBundles',
           'offloadAnimalsToOpfsArchive',
-          'runOpfsExportCanary',
         ],
+      },
+      {
+        filePath: 'src/hooks/workspaceStore/useIdleMaintenance.ts',
+        requiredSubstrings: ['runOpfsExportCanary', 'shouldRunExportCanary', 'saveOpfsVaultBackup'],
+        rationale:
+          'The idle backup and canary moved out of the store; the vault-orchestration guard follows the tokens to the module that now runs them.',
       },
       {
         filePath: 'src/components/UnifiedBackupVaultPanel.tsx',
@@ -248,11 +253,13 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
       },
       {
         filePath: 'src/hooks/useWorkspaceStore.ts',
-        requiredSubstrings: [
-          'enqueueStoreMutation',
-          'registerFreezeLifecycleListener',
-          'emitAsyncErrorToast',
-        ],
+        requiredSubstrings: ['enqueueStoreMutation', 'emitAsyncErrorToast'],
+      },
+      {
+        filePath: 'src/hooks/workspaceStore/useSnapshotReload.ts',
+        requiredSubstrings: ['registerFreezeLifecycleListener', 'subscribeCrossTabDbCommits'],
+        rationale:
+          'The freeze listener moved with the snapshot reload; the pause guard follows it so a later store trim cannot delete the background-pause path.',
       },
       {
         filePath: 'src/components/AsyncErrorToastHost.tsx',

@@ -2,52 +2,64 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The dead-export sweep is finished — every name nothing outside its module used
- * has stopped claiming to be public API.
- * PART 2 — FOR AI / DEVELOPERS: IMP-320. Registered through the generated `./index.ts`.
+ * PART 1 — FOR HUMANS: One file now owns keeping the open barn in step with the database — the full
+ * reload, the quiet reload when another tab saves, and the photo/ancestor trim when the tab is hidden.
+ * PART 2 — FOR AI / DEVELOPERS: IMP-320. Registered through `./index.ts`; do not move it into a
+ * `registry-part-0N.ts` file.
  */
 import type { ImprovementEntry } from '../types';
 
 export const IMP_320: ImprovementEntry = {
   id: 'IMP-320',
-  title: 'Dead-Export Sweep Finished: Every Unreachable Name Is Module-Private',
+  title: 'Snapshot Reload Earns Its Own Slice',
   category: 'workflow-polish',
   release: 'alpha-3',
   source: 'session',
   decidedOn: '2026-11-30',
   status: 'active',
   userIntent:
-    'The earlier slice only took the thirteen modules holding eight or more unreachable exports, which left 344 names in 141 modules still advertising themselves as shared API. Finish the measurement rather than leaving a curated third of it done.',
+    'Q7 is splitting the 200-key workspace store into one module per behaviour. Snapshot reload was the largest block left inside the hook: two reload paths, a cross-tab subscription, the prior-use sentinel and the freeze/visible trim, all interleaved with the slice port bundle they feed.',
   summary:
-    'Re-measured on the merged trunk and then finished the sweep. Of 2,732 exports in 298 modules, 587 names appear in no other file; 114 of those sit behind one of the 70 `export *` modules and stay exported because a barrel makes them reachable. The remaining 344 in 141 modules lost the `export` keyword only — 335 keyword removals landed (nine names shared a declaration line with another and went with it), and a follow-up scan confirms no name on the list is exported any more. `tsc --noEmit` is clean, so every removal was a declaration nothing imported; no value was deleted and no behaviour changed. The 57 modules that no test names at all remain untouched and still measured.',
+    'Moves the reload pair and its three effects into `src/hooks/workspaceStore/useSnapshotReload.ts`. `reloadFromAdapter` stays the slice-core `reloadFromAdapter` port, so the hook is built before `sliceCorePorts` and the returned callback is passed into it; `reloadFromAdapterSilently` is returned as well because `useEntityAdapters` takes it as a port. The selection re-validation is now three pure helpers (`retainIfPresent`, `reconcileActiveSpecies`, `reconcileReloadSelections`) instead of closures inside a setters block, so the rule that a deleted animal, chore or species must not stay selected is testable without rendering the hook. `useWorkspaceStore.ts` drops to 1,860 lines together with the idle slice (2,033 before the pair); the moved code is unchanged line for line, and the two older invariants that pinned `registerFreezeLifecycleListener` in the store are re-pointed at the slice file rather than dropped.',
   files: [
-    'src/domain/backupVault.ts',
-    'src/domain/carrierGenetics.ts',
-    'src/domain/pairingMatrix.ts',
-    'src/domain/improvements/entries/imp-320.ts',
-    'src/domain/improvements/entries/README.md',
-    'IMPROVEMENTS.md',
+    'src/hooks/workspaceStore/useSnapshotReload.ts',
+    'src/hooks/__tests__/snapshotReload.test.ts',
+    'src/hooks/useWorkspaceStore.ts',
+    'src/domain/improvements/registry-part-02.ts',
+    'src/hooks/workspaceStore/README.md',
     'MODULES.md',
+    'IMPROVEMENTS.md',
   ],
   invariants: [
     {
-      filePath: 'src/domain/pairingMatrix.ts',
-      requiredSubstrings: ['const TOP_BOTTLENECK_LIMIT'],
-      forbiddenSubstrings: ['export const TOP_BOTTLENECK_LIMIT'],
+      filePath: 'src/hooks/workspaceStore/useSnapshotReload.ts',
+      requiredSubstrings: [
+        'export function useSnapshotReload',
+        'reloadFromAdapterSilently',
+        'reconcileReloadSelections',
+      ],
       rationale:
-        'The limits are read inside the matrix builder only; exporting them invites a second source of truth for the same number.',
+        'Both reload paths must stay in this module: the cross-tab and freeze-resume effects call the silent one, and the slice-core port is the full one.',
     },
     {
-      filePath: 'src/domain/carrierGenetics.ts',
-      requiredSubstrings: ['const SPECIES_CARRIER_TRAIT_PRESETS'],
-      forbiddenSubstrings: ['export const SPECIES_CARRIER_TRAIT_PRESETS'],
+      filePath: 'src/hooks/useWorkspaceStore.ts',
+      requiredSubstrings: [
+        'const { reloadFromAdapter, reloadFromAdapterSilently } = useSnapshotReload({',
+        'reloadFromAdapter,',
+      ],
       rationale:
-        'A preset table is data this module owns; a public name would let callers mutate the shape of the disclosure feature from outside.',
+        'The hook must be built before `sliceCorePorts`; a later call would hand the slices a stale reload and the memo would capture an undefined port.',
+    },
+    {
+      filePath: 'src/hooks/__tests__/snapshotReload.test.ts',
+      requiredSubstrings: ['drops every selection whose record vanished in the reload'],
+      rationale:
+        'The reload is the only place a deleted record can empty the user selection; losing this case lets a deleted animal stay open on another device.',
     },
   ],
   restorePlaybook: [
-    'Re-run the measurement before adding an `export`: a name is public API only when another module names it or a barrel re-exports it.',
-    'Keep the declaration when removing the keyword; deleting the value needs separate evidence that nothing reads it.',
-    'When a name really is needed outside again, export it in that change and add the consumer in the same commit so the measurement stays honest.',
+    'Keep the silent reload reading snapshot, outbox and conflicts in one `Promise.all`, and keep `clearPhotoCache` and both ancestor caches cleared before the new snapshot is published.',
+    'Keep the selection re-validation after the snapshot is set, and keep it functional-update based — it must re-read the previous id, not a value captured at render time.',
+    'Never move `reloadFromAdapter` out of the slice-core port bundle: every mutating slice calls it to refresh after a write.',
   ],
 };

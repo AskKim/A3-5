@@ -15,6 +15,7 @@ import {
   RUNNING_BUILD_ENTRY,
   buildReference,
   reloadFromNetwork,
+  runningBuildEntry,
 } from '../AdminBuildStamp';
 
 const adminEnabled = vi.fn((): boolean => true);
@@ -126,5 +127,33 @@ describe('AdminBuildStamp', () => {
     await reloadFromNetwork();
 
     expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it('takes the running build from the document entry script, not from this component’s chunk', () => {
+    const script = document.createElement('script');
+    script.type = 'module';
+    script.src = '/assets/index-ABCDEF12.js';
+    document.head.appendChild(script);
+    try {
+      expect(runningBuildEntry()).toBe('index-ABCDEF12.js');
+    } finally {
+      script.remove();
+    }
+    expect(runningBuildEntry()).toBe(RUNNING_BUILD_ENTRY);
+  });
+
+  it('reads current against the document entry even when this chunk has another hash', async () => {
+    const script = document.createElement('script');
+    script.type = 'module';
+    script.src = '/assets/index-DEPLOYED99.js';
+    document.head.appendChild(script);
+    stubBuildJson({ entry: 'assets/index-DEPLOYED99.js', builtAt: '2026-11-30T16:24:00.000Z' });
+
+    render(<AdminBuildStamp />);
+
+    const stamp = await screen.findByRole('status', { name: 'Build version' });
+    expect(stamp.textContent).toContain('up to date');
+    expect(stamp.textContent).toContain('DEPLOYED99');
+    script.remove();
   });
 });
