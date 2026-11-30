@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (342)
+## Logged Improvements (343)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -5998,3 +5998,17 @@ Status:     active
 1. Keep adoption tied to `PLAN_HOLD_QUIET_HOURS`: if the window changes, adoption and the gate move together or a plan becomes free-but-unclaimable again.
 2. Keep `--force` the only override for another chat’s hold, and keep it printing whose hold it breaks; silently relaxing the label check brings back the accidental release.
 3. Leave the release reason in the printed line and the commit message. Storing it in a shared file would recreate the merge treadmill the per-plan claims removed.
+
+## 2026-11-30 — The Claim-Protocol Remainder Moves To The V4 List
+Why:        Two checkpoints were still open in `handoff-claim-protocol` when the Alpha 3 pin reached its tag row: CP3 (a command that proves a commit is on `origin/main`) and CP4 (parent-chain, duplicate-topic, instruction invariants and the archived…
+Changed:    `src/domain/milestones.ts`, `src/domain/__tests__/milestones.test.ts`, `docs/plans/handoff-claim-protocol.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/milestones.ts` must contain `claim-relationships`, `handoff-landing-check`, `verify:landed` — *The item id is where CP4 is scheduled, and `verify:landed` is where CP3 lives; dropping either deletes work that no longer exists in any plan file.*
+- `src/domain/__tests__/milestones.test.ts` must contain `claim-relationships`, `verify:landed` — *A deleted plan is only safe to delete while a test reads the list that inherited its rows; without this the remainder can vanish in a refactor unnoticed.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep both remainders at `0.1.0-alpha.4`: neither changes anything a user sees, and the Alpha 3 line had already been pinned.
+2. Keep each row specific — a command that checks `origin/main` ancestry, a parent chain the gate can follow — because a vague roadmap row cannot be scheduled or verified.
+3. When either lands, follow `supersededBy` rather than deleting the item; this list is the only record of why the handoff was retired rather than finished.
