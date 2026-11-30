@@ -173,8 +173,8 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-345.ts` — `pedigree-domain` — The V4 list schedules claim safety and a handoff landing check instead of leaving them as advice.
 - `src/domain/improvements/entries/imp-346.ts` — `pedigree-domain` — A quiet hold is adoptable and a live hold has an owner: claims read `origin/main`, touch/release prove the label.
 - `src/domain/improvements/entries/imp-348.ts` — `pedigree-domain` — Crawl-surface repair: static first paint, a real nav link graph, JSON-LD enrichment, and the robots/sitemap/404 cleanup that took the crawl audit from 42 to 74.
-- `src/domain/improvements/entries/imp-349.ts` — `pedigree-domain` — The Admin operator documents: the pre-release sweep and the agent rules, read in place.
-- `src/domain/improvements/entries/imp-350.ts` — `pedigree-domain` — `MarkdownLite` renders those pages instead of their source; one registry entry per file.
+- `src/domain/improvements/entries/imp-357.ts` — `pedigree-domain` — The Admin operator documents: the pre-release sweep and the agent rules, read in place.
+- `src/domain/improvements/entries/imp-358.ts` — `pedigree-domain` — `MarkdownLite` renders those pages instead of their source; one registry entry per file.
 - `src/domain/judgeNotebook.ts` — `pedigree-domain` — Show judge comments and placement notebook engine.
 - `src/domain/ledgerContract.ts` — `pedigree-domain` — Append-only ledger header contract and new-entry shape validator shared by `IMPROVEMENTS.md` and `PROMPT_CHANGES.md`.
 - `src/domain/mileageTaxLog.ts` — `pedigree-domain` — Agricultural travel mileage and tax deduction calculator.

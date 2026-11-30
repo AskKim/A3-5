@@ -5,14 +5,14 @@
  * PART 1 — FOR HUMANS: The pages opened from Admin showed their own punctuation — `#`, `**`, pipe
  * tables — so they read as files, not pages. A small renderer now formats them, and a test holds the
  * once-fatal inline-regex shape.
- * PART 2 — FOR AI / DEVELOPERS: IMP-350. Registered through the generated `./index.ts`; do not move
+ * PART 2 — FOR AI / DEVELOPERS: IMP-358. Registered through the generated `./index.ts`; do not move
  * this entry into a `registry-part-0N.ts` file.
  */
 
 import type { ImprovementEntry } from '../types';
 
-export const IMP_350: ImprovementEntry = {
-  id: 'IMP-350',
+export const IMP_358: ImprovementEntry = {
+  id: 'IMP-358',
   claimToken: '1eb3d89b-e0fb-4c48-9034-dcb10c046e8b',
   title: '`MarkdownLite` Renders The Operator Pages Instead Of Their Source',
   category: 'species-ux',
