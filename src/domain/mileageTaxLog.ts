@@ -42,7 +42,7 @@ export const MILEAGE_RATE_PRESETS: ReadonlyArray<{
   { label: '4-H / Charitable Volunteer ($0.14/mi)', rateCentsPerMile: 14, note: 'Charitable organization travel' },
 ];
 
-export interface MileageDeductionBreakdown {
+interface MileageDeductionBreakdown {
   miles: number;
   rateCentsPerMile: number;
   mileageAllowanceCents: number;
@@ -51,7 +51,7 @@ export interface MileageDeductionBreakdown {
   deductibleCents: number;
 }
 
-export interface MileagePurposeBreakdown {
+interface MileagePurposeBreakdown {
   purpose: MileageTripPurpose;
   tripCount: number;
   totalMiles: number;
@@ -59,14 +59,14 @@ export interface MileagePurposeBreakdown {
   deductibleCents: number;
 }
 
-export interface MileageMonthBreakdown {
+interface MileageMonthBreakdown {
   monthKey: string;
   tripCount: number;
   totalMiles: number;
   deductibleCents: number;
 }
 
-export interface AnnualMileageTaxSummary {
+interface AnnualMileageTaxSummary {
   yearLabel: string;
   totalTrips: number;
   deductibleTrips: number;

@@ -27,7 +27,7 @@ import { diffEntityFieldsToOperations, type SyncOperation } from '../../domain/s
 import { getAdjustedNowIsoUtc } from '../../storage/storageProtection';
 
 /** The one persistence call these actions need; the store's full `StorageAdapter` satisfies it. */
-export interface SettingsAdapterPort {
+interface SettingsAdapterPort {
   saveSettings(settings: WorkspaceSettings): Promise<void>;
 }
 
@@ -121,7 +121,7 @@ export async function togglePinSpeciesLandingAction(
   });
 }
 
-export interface SettingsActions {
+interface SettingsActions {
   /** Settings patch that other actions may call while already holding the write queue. */
   updateSettingsInternal: (
     patch: Partial<WorkspaceSettings>,

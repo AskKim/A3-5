@@ -34,7 +34,7 @@ import {
  * Curated per-species suggested recessive & hidden genetic carrier traits for quick
  * typeable multi-select autocomplete while allowing unrestricted custom breeder entries.
  */
-export const SPECIES_CARRIER_TRAIT_PRESETS: Record<string, readonly string[]> = {
+const SPECIES_CARRIER_TRAIT_PRESETS: Record<string, readonly string[]> = {
   rabbit: [
     'REW / Ruby-Eyed White (cc)',
     'BEW / Vienna (vv)',
@@ -189,7 +189,7 @@ export function formatClearedProofBadge(record: ClearedCarrierRecord): string {
 }
 
 /** Long label for a cleared-carrier proof. */
-export function getClearedProofLongLabel(record: ClearedCarrierRecord): string {
+function getClearedProofLongLabel(record: ClearedCarrierRecord): string {
   const base = CLEARED_CARRIER_PROOF_LABELS[record.proofType] || 'Verified Clear';
   if (record.proofType === 'test_bred' && record.testBreedingCount && record.testBreedingCount > 0) {
     return `${base} (${record.testBreedingCount} test mating${record.testBreedingCount === 1 ? '' : 's'})`;
@@ -199,7 +199,7 @@ export function getClearedProofLongLabel(record: ClearedCarrierRecord): string {
 
 
 /** Carrier disclosure split into its display parts. */
-export interface CarrierDisclosureParts {
+interface CarrierDisclosureParts {
   confirmed: string[];
   suspected: string[];
   cleared: ClearedCarrierRecord[];
@@ -525,7 +525,7 @@ function matchesTraitOrRule(traitA: string, traitB: string, speciesKey?: string)
 // ─── Independent Sire/Dam Branch Firewall Traversal ────────────────────────────
 
 /** Ancestor that can transmit a carrier trait. */
-export interface LineageSourceAncestor {
+interface LineageSourceAncestor {
   id: string;
   name: string;
   tattoo: string;
@@ -535,14 +535,14 @@ export interface LineageSourceAncestor {
 }
 
 /** A lineage path that could pass a trait down. */
-export interface LineagePotentialCarrierEntry {
+interface LineagePotentialCarrierEntry {
   trait: string;
   viaBranches: Array<'Sire' | 'Dam'>;
   sourceAncestors: LineageSourceAncestor[];
 }
 
 /** A lineage branch known not to carry the trait. */
-export interface BlockedLineageBranchEntry {
+interface BlockedLineageBranchEntry {
   trait: string;
   branch: 'Sire' | 'Dam';
   clearedById: string;
@@ -971,7 +971,7 @@ function shortenTraitForTightCell(label: string): string {
 }
 
 /** Options for the compact carrier disclosure line. */
-export interface CompactCarrierFormatOptions {
+interface CompactCarrierFormatOptions {
   /** Use ultra-short prefix (`Conf:` / `Susp:` vs `Confirmed:` / `Suspected:`) and trim long labels. */
   ultraCompact?: boolean;
   /** Cap how many items render inline before `+N` summary (default: show all). */

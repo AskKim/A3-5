@@ -32,7 +32,7 @@ import {
 } from './models';
 
 /** Legs needed for a Grand Champion certificate. */
-export const GC_LEG_TARGET = 3;
+const GC_LEG_TARGET = 3;
 /** Attachment cap per show result. */
 export const MAX_SHOW_ELEG_ATTACHMENTS_PER_RESULT = 6;
 
@@ -106,7 +106,7 @@ export function sanitizeShowELegAttachment(raw: unknown): ShowELegAttachment | n
 }
 
 /** True when a result carries any placement, award or leg. */
-export function hasMeaningfulShowResult(result: ShowAnimalResult): boolean {
+function hasMeaningfulShowResult(result: ShowAnimalResult): boolean {
   return Boolean(
     result.classPlacement.trim() ||
       result.awards.length > 0 ||
@@ -227,7 +227,7 @@ export function computeShowLegDeltas(
 }
 
 /** One show appearance in an animal's history. */
-export interface AnimalShowHistoryEntry {
+interface AnimalShowHistoryEntry {
   showId: string;
   showName: string;
   eventDateIso: string;
@@ -246,7 +246,7 @@ export interface AnimalELegVaultItem extends ShowELegAttachment {
 }
 
 /** Grand Champion progress toward the leg target. */
-export interface GrandChampionProgress {
+interface GrandChampionProgress {
   isGrandChampion: boolean;
   grandChampionNumber: string;
   legsEarned: number;
@@ -259,7 +259,7 @@ export interface GrandChampionProgress {
 }
 
 /** Aggregated show record for one animal. */
-export interface AnimalShowSummary {
+interface AnimalShowSummary {
   showsEntered: number;
   placementsRecorded: number;
   totalShowEventLegs: number;
@@ -276,7 +276,7 @@ export interface AnimalShowSummary {
 }
 
 /** Formats award counts as one readable line. */
-export function formatAwardCountsText(awardCounts: Record<ShowAwardCode, number>): string {
+function formatAwardCountsText(awardCounts: Record<ShowAwardCode, number>): string {
   const parts: string[] = [];
   for (const code of AWARD_DISPLAY_ORDER) {
     const count = awardCounts[code] || 0;

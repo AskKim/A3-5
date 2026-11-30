@@ -67,14 +67,14 @@ export function clampCanvasDimensions(
   };
 }
 
-export interface DecodedCanvasSource {
+interface DecodedCanvasSource {
   source: CanvasImageSource;
   width: number;
   height: number;
   cleanup: () => void;
 }
 
-export interface DecodeBlobCanvasOptions {
+interface DecodeBlobCanvasOptions {
   buildError?: () => Error;
 }
 
@@ -136,7 +136,7 @@ export async function decodeBlobToCanvasSource(
   });
 }
 
-export interface ContrastGrayscaleCanvasOptions {
+interface ContrastGrayscaleCanvasOptions {
   maxDimensionPx: number;
   maxAreaPixels?: number;
   contrast?: number;

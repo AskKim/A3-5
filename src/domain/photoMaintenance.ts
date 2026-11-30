@@ -20,9 +20,9 @@ import {
 import { AnimalPhoto, WorkspaceSnapshot, nowIsoUtc } from './models';
 
 export const OVERSIZED_PHOTO_BYTES_THRESHOLD = 450 * 1024; // 450 KB stored photo threshold
-export const FULL_RES_PRUNABLE_MIN_BYTES = 20 * 1024; // >20 KB full payload worth pruning down to thumbnail
+const FULL_RES_PRUNABLE_MIN_BYTES = 20 * 1024; // >20 KB full payload worth pruning down to thumbnail
 
-export interface SpeciesPhotoFootprint {
+interface SpeciesPhotoFootprint {
   species: string;
   photoCount: number;
   storedBytes: number;

@@ -121,7 +121,7 @@ export function createOutboxOperation(params: {
 /**
  * Deterministic total ordering of operations across multiple offline devices.
  */
-export function compareSyncOperations(a: SyncOperation, b: SyncOperation): number {
+function compareSyncOperations(a: SyncOperation, b: SyncOperation): number {
   return compareGenericSyncOperations(a, b);
 }
 
@@ -304,7 +304,7 @@ export function diffSnapshotsToSyncOperations(params: {
 }
 
 /** Outcome of merging a peer delta: applied, skipped and conflicts. */
-export interface DeltaMergeResult {
+interface DeltaMergeResult {
   nextSnapshot: WorkspaceSnapshot;
   mergedOperations: SyncOperation[];
   newConflicts: SyncConflictEntry[];

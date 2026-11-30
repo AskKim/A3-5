@@ -77,7 +77,7 @@ import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLo
 import { downloadTextFile } from '../utils/webFileActions';
 import { PrintPreviewModal } from './PrintPreviewModal';
 
-export interface JudgeNotebookScreenProps {
+interface JudgeNotebookScreenProps {
   activeData: ActiveSpeciesData;
   settings: WorkspaceSettings;
   onBackToHub: () => void;

@@ -68,7 +68,7 @@ export interface SpeciesMigrationOptions {
   sourceSpeciesName?: string;
 }
 
-export interface PedigreeFamilyExpansion {
+interface PedigreeFamilyExpansion {
   directIds: string[];
   ancestorIds: string[];
   descendantIds: string[];
@@ -198,7 +198,7 @@ export function expandPedigreeFamilyInSpecies(
  * then predefined presets (including common aliases like "Pig" -> "Swine / Pig"), or creates
  * a clean custom `SpeciesProfile` if brand-new.
  */
-export function resolveOrCreateTargetSpeciesProfile(
+function resolveOrCreateTargetSpeciesProfile(
   targetSpeciesInput: string,
   existingProfiles: SpeciesProfile[],
   ts: string

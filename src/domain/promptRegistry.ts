@@ -27,7 +27,7 @@ import {
   type LedgerEntryStatus,
 } from './ledgerContract';
 
-export type PromptChangeCategory =
+type PromptChangeCategory =
   | 'system-governance'
   | 'backlog-workflow'
   | 'diagnostics-debug'
@@ -35,9 +35,9 @@ export type PromptChangeCategory =
   | 'hygiene-privacy'
   | 'historical-archive';
 
-export type PromptLifecycleState = 'active' | 'archived';
+type PromptLifecycleState = 'active' | 'archived';
 
-export interface PromptInvariant {
+interface PromptInvariant {
   /** Workspace-relative POSIX path, e.g. `prompts/master_system_prompt.md` */
   filePath: string;
   /** Critical directives, flags, or sections that must remain present in this prompt file */
@@ -78,7 +78,7 @@ export interface PromptChangeEntry {
   rejected?: string;
 }
 
-export interface PromptLedgerOptInViolation {
+interface PromptLedgerOptInViolation {
   entryId: string;
   title: string;
   issue: string;
@@ -210,7 +210,7 @@ export function findLedgerPinViolations(
   return violations;
 }
 
-export interface PromptDriftViolation {
+interface PromptDriftViolation {
   entryId: string;
   title: string;
   filePath: string;
@@ -218,7 +218,7 @@ export interface PromptDriftViolation {
   restorePlaybook: string[];
 }
 
-export interface PromptDriftReport {
+interface PromptDriftReport {
   checkedAtIso: string;
   totalEntries: number;
   totalFilesChecked: number;
@@ -227,7 +227,7 @@ export interface PromptDriftReport {
   ok: boolean;
 }
 
-export const PROMPT_CATEGORY_LABELS: Record<PromptChangeCategory, string> = {
+const PROMPT_CATEGORY_LABELS: Record<PromptChangeCategory, string> = {
   'system-governance': 'Master Governance & Rules',
   'backlog-workflow': 'Backlog & Handoff Workflows',
   'diagnostics-debug': 'Crash Diagnostics & Repair',

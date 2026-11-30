@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (254 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (257 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (322)
+## Logged Improvements (326)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -1190,7 +1190,8 @@ npm run lint && npm run build
 - `src/utils/webFileActions.ts` must contain `shouldBypassOpfsForIosGesture` — *Small (<512 KB) iOS standalone PWA shares must bypass OPFS /tmp staging to preserve tap gesture activation.*
 - `src/utils/useAccessibleDialog.ts` must contain `getOpenDialogCount`, `subscribeOpenDialogCount` — *Dialog count subscription replaces document.body MutationObserver in App.tsx.*
 - `src/App.tsx` must contain `subscribeOpenDialogCount`, `__PEDIGREE_MARK_BOOT_STABLE__`, `routeKey="calendar-sync-confirm"` — *Root shell must mark boot stable after store hydration, track dialogs via subscription, and guard CalendarSyncConfirmModal.*
-- `src/hooks/useWorkspaceStore.ts` must contain `isSyncOperationsRoute`, `ensureMaxRevIndexInitialized` — *Store must defer non-critical startup probes, scope syncOperations state to sync routes, and dynamic-import cold modules.*
+- `src/hooks/useWorkspaceStore.ts` must contain `ensureMaxRevIndexInitialized` — *Store must defer non-critical startup probes, scope syncOperations state to sync routes, and dynamic-import cold modules.*
+- `src/hooks/workspaceStore/useWorkspaceShellEffects.ts` must contain `usesSyncOperationsRoute` — *The outbox is hydrated only on the routes that render it; the guard follows the predicate into the slice so the scope cannot be lost.*
 - `src/hooks/workspaceStore/useBackupFileTransfers.ts` must contain `import('../../domain/archiveInspector')` — *The pre-restore inspection must stay a dynamic import on the path that calls it, so a settings screen never pays for the archive inspector.*
 - `src/components/AnimalPhotoGallery.tsx` must contain `hydratedUrlsRef`, `inFlightPhotoIdsRef` — *Photo gallery lazy hydration must guard duplicate requests via refs instead of self-retriggering effect deps.*
 
@@ -5679,6 +5680,65 @@ Status:     active
 2. Completeness is answered once: `phaseStatus`/`sweepStatus` in `sweep-status.mjs`, with retired single-use steps excluded because their prompt lines are gone.
 3. The branch and version a run is filed under come from the run itself; a mismatch re-arms both phases rather than attributing new work to the old branch.
 4. A pass-through claim is covered by a test that drives the real script: a freebuff run that finishes Phase A must leave `ai_studio_status` completed and the cursor on the first runnable Phase B step.
+
+## 2026-11-30 — The Sync Stores Read by Cursor, and the Copy Toast Clears Its Timer
+Why:        The memory audit listed three `getAll()` reads in the sync layer: the outbox read, the conflict-log trim that read every payload before deciding what to delete, and the conflict review list handed to an operator screen.…
+Changed:    `src/storage/localSyncChannels.ts`, `src/components/FeedLedgerScreen.tsx`, `src/storage/__tests__/localSyncChannelsCaps.test.ts`
+Rejected:   Capping the outbox read instead of its write-side trim: a short read followed by a rewrite would drop pending operations a delta file never carried.
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/localSyncChannels.ts` must contain `const req = tx.objectStore(STORE_OUTBOX).openCursor();`, `const trimReq = store.openCursor();`, `MAX_SYNC_CONFLICT_REVIEW_ROWS` — *A `getAll()` back into any of the three reads restores the peak the memory audit reported.*
+- `src/components/FeedLedgerScreen.tsx` must contain `copiedPhoneTimerRef`, `clearTimeout(copiedPhoneTimerRef.current)` — *The copy toast must keep its timer in a ref and clear it, or a fast navigation leaves the entry id retained.*
+
+**Restoration Playbook if Overwritten:**
+1. Re-introduce `getAll()` only with a measured ceiling the caller can prove; the cursor shapes here are the bounded versions.
+2. Keep conflict retention at `MAX_SYNC_CONFLICT_ENTRIES` and the review read at the same cap so a legacy store cannot return more rows than the log is allowed to keep.
+
+## 2026-11-30 — Suite Isolation Trial Measured and Kept Off: 59s Faster, 16 Files Share Module State
+Why:        Take the two S3 items to a measured decision rather than a half-built change, and leave the numbers where the next run will look.
+Changed:    `vitest.config.ts`, `docs/plans/handoff-repo-ergonomics.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `vitest.config.ts` must contain `isolate: true`, `S3b trial measured` — *The trial result has to survive next to the setting, or the next agent re-runs the same 126-second experiment and ships 16 red files.*
+- `docs/plans/handoff-repo-ergonomics.yaml` must contain `126s`, `16 of 228 files`, `338 KiB` — *The numbers are the decision: they are what makes the isolation triage and the prose split separately sized handoffs instead of guesses.*
+
+**Restoration Playbook if Overwritten:**
+1. To retry isolation: flip `isolate: false`, run the full suite, and expect 16 files to fail on shared state; triage them file by file before it can ship — the setting is a 59-second win, not a free one.
+2. To split registry prose: `summary`, `userIntent` and `restorePlaybook` are a third of the chunk, and the ledger renderer reads them synchronously — that render path is the thing to change first.
+
+## 2026-11-30 — Unused Exports Dropped From the Thirteen Modules That Held the Most
+Why:        The audit backlog claimed roughly 155 dead exports. That number was never measured, so the first job was to count them: an export whose name appears in no other module of `src/` or `scripts/`, and which no `export *` barrel re-exports, is…
+Changed:    `src/domain/cloudAppFolderSync.ts`, `src/domain/geneticsEngine.ts`, `src/domain/alerts.ts`, `src/domain/healthReference.ts`, `src/domain/native/pedigreeBridge.ts`, `src/domain/breedingCalendar.ts`, `src/domain/pedigreeAnalytics.ts`, `src/domain/developmentGuardrails.ts`, `src/domain/growthAnalytics.ts`, `src/domain/improvements/entries/imp-323.ts`, `src/domain/improvements/entries/index.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/cloudAppFolderSync.ts` must contain `const DEFAULT_CLOUD_ROLLING_RETENTION_COUNT` — *These constants are read only inside their module; re-exporting them puts a knob back on the API that nothing turns.*
+  - Forbidden regression: `export const DEFAULT_CLOUD_ROLLING_RETENTION_COUNT`, `export const CLOUD_DELTA_FILE_PREFIX`
+- `src/domain/geneticsEngine.ts` must contain `interface LocusDefinition` — *A local type explains the module; an exported one promises other layers may depend on it.*
+  - Forbidden regression: `export interface LocusDefinition`, `export interface InheritanceMode`
+
+**Restoration Playbook if Overwritten:**
+1. Re-run the measurement before trusting any dead-export count: parse exported identifiers, search every other file for the name, and subtract the names reachable through an `export *` barrel.
+2. Drop the `export` keyword and keep the declaration; deleting the code is a separate decision that needs its own evidence that the value is unused, not merely unexported.
+3. A name that becomes needed again is exported again in the change that needs it, not pre-emptively.
+
+## 2026-11-30 — Dead-Export Sweep Finished: Every Unreachable Name Is Module-Private
+Why:        The earlier slice only took the thirteen modules holding eight or more unreachable exports, which left 344 names in 141 modules still advertising themselves as shared API.…
+Changed:    `src/domain/backupVault.ts`, `src/domain/carrierGenetics.ts`, `src/domain/pairingMatrix.ts`, `src/domain/improvements/entries/imp-328.ts`, `src/domain/improvements/entries/README.md`, `IMPROVEMENTS.md`, `MODULES.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/pairingMatrix.ts` must contain `const TOP_BOTTLENECK_LIMIT` — *The limits are read inside the matrix builder only; exporting them invites a second source of truth for the same number.*
+  - Forbidden regression: `export const TOP_BOTTLENECK_LIMIT`
+- `src/domain/carrierGenetics.ts` must contain `const SPECIES_CARRIER_TRAIT_PRESETS` — *A preset table is data this module owns; a public name would let callers mutate the shape of the disclosure feature from outside.*
+  - Forbidden regression: `export const SPECIES_CARRIER_TRAIT_PRESETS`
+
+**Restoration Playbook if Overwritten:**
+1. Re-run the measurement before adding an `export`: a name is public API only when another module names it or a barrel re-exports it.
+2. Keep the declaration when removing the keyword; deleting the value needs separate evidence that nothing reads it.
+3. When a name really is needed outside again, export it in that change and add the consumer in the same commit so the measurement stays honest.
 
 ## 2026-11-30 — Improvement Logging Counts Outcomes, Not Refactor Steps
 Why:        The ledger was inflating faster than the product changed: 317 entries, 196 of them dated in three days, five of them slices of one store split. The rule said to log "every significant change" with no floor on granularity, so every parallel…

@@ -76,7 +76,7 @@ import { useSpeciesReset } from '../utils/useSpeciesReset';
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { copyTextWithFallback, downloadTextFile } from '../utils/webFileActions';
 
-export interface FeedLedgerScreenProps {
+interface FeedLedgerScreenProps {
   snapshot: WorkspaceSnapshot;
   activeData: ActiveSpeciesData;
   settings: WorkspaceSettings;
@@ -268,6 +268,14 @@ export function FeedLedgerScreen({
   const [dirCategory, setDirCategory] = useState<FeedDirectoryCategory | 'all'>('all');
   const [dirSpeciesOnly, setDirSpeciesOnly] = useState(true);
   const [copiedPhoneId, setCopiedPhoneId] = useState<string | null>(null);
+  const copiedPhoneTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (copiedPhoneTimerRef.current !== null) clearTimeout(copiedPhoneTimerRef.current);
+    },
+    []
+  );
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const batchBrandInputRef = useRef<HTMLInputElement | null>(null);
@@ -714,7 +722,9 @@ export function FeedLedgerScreen({
   const handleCopyPhone = async (entryId: string, phone: string) => {
     await copyTextWithFallback(phone);
     setCopiedPhoneId(entryId);
-    setTimeout(() => {
+    if (copiedPhoneTimerRef.current !== null) clearTimeout(copiedPhoneTimerRef.current);
+    copiedPhoneTimerRef.current = setTimeout(() => {
+      copiedPhoneTimerRef.current = null;
       setCopiedPhoneId((curr) => (curr === entryId ? null : curr));
     }, 2200);
   };

@@ -35,7 +35,7 @@ export function markSyncConflictResolved(
   );
 }
 
-export interface SyncConflictDismissalDeps {
+interface SyncConflictDismissalDeps {
   syncConflicts: readonly SyncConflictEntry[];
   setSyncConflicts: Dispatch<SetStateAction<SyncConflictEntry[]>>;
   saveConflict: (conflict: SyncConflictEntry) => Promise<unknown>;
@@ -61,7 +61,7 @@ export async function dismissSyncConflictAction(
   deps.setSyncConflicts((prev) => markSyncConflictResolved(prev, resolvedConflict));
 }
 
-export interface SyncConflictDismissal {
+interface SyncConflictDismissal {
   dismissSyncConflict: (conflictId: string) => Promise<void>;
 }
 

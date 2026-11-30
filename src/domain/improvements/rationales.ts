@@ -15,6 +15,14 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
+  'IMP-327#src/domain/cloudAppFolderSync.ts#1':
+    'These constants are read only inside their module; re-exporting them puts a knob back on the API that nothing turns.',
+  'IMP-327#src/domain/geneticsEngine.ts#1':
+    'A local type explains the module; an exported one promises other layers may depend on it.',
+  'IMP-328#src/domain/pairingMatrix.ts#1':
+    'The limits are read inside the matrix builder only; exporting them invites a second source of truth for the same number.',
+  'IMP-328#src/domain/carrierGenetics.ts#1':
+    'A preset table is data this module owns; a public name would let callers mutate the shape of the disclosure feature from outside.',
   'IMP-319#vite.config.ts#1':
     'The deployed build has to name its own entry chunk, and only the build knows the hash it emitted, so the manifest is written from the bundle rather than predicted.',
   'IMP-319#src/components/AdminBuildStamp.tsx#1':
@@ -1171,14 +1179,14 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Conflict retention runs during the deferred startup probes; keeping the planner and the delete call together is what stops resolved rows accumulating forever.',
   'IMP-179#src/hooks/workspaceStore/useStartupHydration.ts#1':
     'The ?route= guard is consulted by the startup landing decision, so the boot branch now lives in the startup slice.',
-  'IMP-324#src/domain/improvements/granularity.ts#1':
+  'IMP-329#src/domain/improvements/granularity.ts#1':
     'The advisory is only worth having if it is pure and deterministic: one exported audit, thresholds in one place, and no filesystem or clock so the tests and the CLI cannot drift.',
-  'IMP-324#scripts/verify-improvements.ts#1':
+  'IMP-329#scripts/verify-improvements.ts#1':
     'The advice exists to shape the next entry, not to block a landing, so the verifier prints it and must keep saying that it is advisory.',
-  'IMP-324#prompts/master_system_prompt.md#1':
+  'IMP-329#prompts/master_system_prompt.md#1':
     'Agents follow the canonical prompt; the granularity floor has to be there, next to the logging mandate, or the next chat keeps numbering steps.',
-  'IMP-324#src/domain/improvements/README.md#1':
+  'IMP-329#src/domain/improvements/README.md#1':
     'The fold-in rule contradicts a naive reading of append-only, so the folder README has to say which entry may be extended and why.',
-  'IMP-324#AGENTS.md#1':
+  'IMP-329#AGENTS.md#1':
     'The merge section is where a chat decides how to log its landing; without the same rule there, the id-claim workflow reads as one entry per slice.',
 };

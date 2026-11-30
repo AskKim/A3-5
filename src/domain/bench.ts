@@ -39,7 +39,7 @@ export const BENCH_SECTION_UNASSIGNED = '__UNASSIGNED__';
  */
 export const BENCH_BCS_PRESETS: readonly number[] = [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
 
-export interface BenchRowItem {
+interface BenchRowItem {
   animal: Animal;
   cage: CageLocation | null;
   cageLabel: string;
@@ -50,7 +50,7 @@ export interface BenchRowItem {
   latestNailTrimDateIso: string;
 }
 
-export interface BenchFilterOptions {
+interface BenchFilterOptions {
   speciesName: string;
   sectionFilter?: string;
   statusFilter?: BenchStatusFilter;
@@ -74,7 +74,7 @@ export interface BenchBatchEntryDraft {
   notes?: string;
 }
 
-export interface BenchCommitPlan {
+interface BenchCommitPlan {
   careLogs: CareLog[];
   updatedAnimal: Animal | null;
   summaryParts: string[];

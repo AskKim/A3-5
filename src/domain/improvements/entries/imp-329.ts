@@ -6,16 +6,16 @@
  * store split, 43 entries in a single day — and nothing in the repo said when a change is an entry or
  * only a slice of one. The rule now says outcomes, not steps; `verify:improvements` names the
  * same-series candidates for the current day as advice, and still never fails on them.
- * PART 2 — FOR AI / DEVELOPERS: IMP-324. Registered through `./index.ts`, which is generated; do not
+ * PART 2 — FOR AI / DEVELOPERS: IMP-329. Registered through `./index.ts`, which is generated; do not
  * move it back into a `registry-part-0N.ts` file. The audit is pure and advisory: it reads the
  * registry, prints, and exits with the same status it would have had.
  */
 
 import type { ImprovementEntry } from '../types';
 
-export const IMP_324: ImprovementEntry = {
-  id: 'IMP-324',
-  claimToken: '09916a88-78ff-4963-8ac8-1d084bfe2271',
+export const IMP_329: ImprovementEntry = {
+  id: 'IMP-329',
+  claimToken: 'b1bd4177-76b4-4b32-971b-3251dd5157fb',
   title: 'Improvement Logging Counts Outcomes, Not Refactor Steps',
   category: 'workflow-polish',
   release: 'post-alpha.3',

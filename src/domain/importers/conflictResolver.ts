@@ -61,7 +61,7 @@ export type AnimalConflictFieldKey =
 
 export type FieldResolutionChoice = 'existing' | 'incoming' | 'combine';
 
-export interface AnimalFieldContradiction {
+interface AnimalFieldContradiction {
   field: AnimalConflictFieldKey;
   label: string;
   existingDisplay: string;

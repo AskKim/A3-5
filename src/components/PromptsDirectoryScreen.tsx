@@ -53,7 +53,7 @@ function buildBundledSnapshot(): PromptsCatalogManifest {
   return buildPromptsCatalogManifest(BUNDLED_PROMPT_FILES, new Date().toISOString(), true);
 }
 
-export interface PromptsDirectoryScreenProps {
+interface PromptsDirectoryScreenProps {
   onBackToDevelopment: () => void;
 }
 

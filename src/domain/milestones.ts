@@ -15,7 +15,7 @@
  * 100% pure TypeScript with zero browser DOM (`window`, `document`) or Node imports.
  */
 
-export interface MilestoneItem {
+interface MilestoneItem {
   id: string;
   title: string;
   description: string;
@@ -24,7 +24,7 @@ export interface MilestoneItem {
   details?: string[];
 }
 
-export interface ReleaseMilestone {
+interface ReleaseMilestone {
   version: string;
   label: string;
   summary: string;

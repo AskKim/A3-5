@@ -22,7 +22,7 @@
  */
 import type { SyncOperation } from './syncOutbox';
 
-export interface SyncRetentionPolicy {
+interface SyncRetentionPolicy {
   /** Hard ceiling on retained operations. */
   maxOperations: number;
   /** Age at which an operation may be dropped even below the ceiling. */
@@ -34,7 +34,7 @@ export const DEFAULT_SYNC_RETENTION_POLICY: SyncRetentionPolicy = {
   retentionDays: 120,
 };
 
-export interface SyncRetentionPlan {
+interface SyncRetentionPlan {
   retained: SyncOperation[];
   dropped: SyncOperation[];
 }

@@ -49,7 +49,7 @@ export type {
   ScheduledReminder,
 };
 
-export interface RunDueRemindersParams {
+interface RunDueRemindersParams {
   nowIso: string;
   settings: ReminderScheduleSettings;
   tasks?: readonly ReminderTaskInput[];
@@ -115,13 +115,13 @@ export function resetRemindersPort(): void {
 const RemindersPortContext = createContext<RemindersPort | null>(null);
 
 /** Reads the port: an injected provider wins, otherwise the browser implementation is used. */
-export function useRemindersPort(): RemindersPort {
+function useRemindersPort(): RemindersPort {
   const injected = useContext(RemindersPortContext);
   return injected ?? getRemindersPort();
 }
 
 /** Injects a different reminders capability (tests, alternate host shells). */
-export function RemindersPortProvider({
+function RemindersPortProvider({
   value,
   children,
 }: {

@@ -231,8 +231,8 @@ answer is never mistaken for a finished job.
 - **Several items:** list the blocking one and mark the rest optional in the same line; never make
   the owner read back through the reply to guess what matters.
 - **Fill the three jobs separately:** `STATUS:` (§7) names the current step at the top,
-  `Need from you:` names the next owner action at the bottom, and the `GEMINI.md` `PENDING:` / `HELD:`
-  line reports plan state — never merge or duplicate them.
+  `Need from you:` names the next owner action at the bottom, and the `PLANS:` line reports plan state —
+  never merge or duplicate them.
 - **Omit it only where the other status lines are omitted** (§7, §0).
 
 ---
