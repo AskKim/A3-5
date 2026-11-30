@@ -15,13 +15,13 @@
  * They never throw: a recorder failure must not break the operation it is measuring.
  */
 
-export interface PerfTimingSample {
+interface PerfTimingSample {
   label: string;
   durationMs: number;
   atIso: string;
 }
 
-export interface PerfTimingRecorder {
+interface PerfTimingRecorder {
   /** Wrap an async operation; the duration is recorded whether it resolves or rejects. */
   time: <T>(label: string, operation: () => Promise<T>) => Promise<T>;
   record: (label: string, durationMs: number) => void;
@@ -34,7 +34,7 @@ const now = (): number =>
     ? performance.now()
     : Date.now();
 
-export interface PerfTimingRecorderOptions {
+interface PerfTimingRecorderOptions {
   /** Ring size: only the most recent samples are kept. */
   limit?: number;
   clock?: () => number;

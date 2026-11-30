@@ -30,7 +30,7 @@ import { usePlatformBridge } from '@app/PlatformBridgeContext';
 
 const RELEASES_URL = 'https://github.com/AskKim/Pedigree/releases';
 
-export interface AboutModalProps {
+interface AboutModalProps {
   isOpen: boolean;
   onClose: () => void;
   onOpenHelpDocs?: () => void;

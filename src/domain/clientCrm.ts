@@ -39,7 +39,7 @@ import {
   WaitlistEntry,
 } from './models';
 
-export interface ReservationFinancialEvaluation {
+interface ReservationFinancialEvaluation {
   totalPriceCents: number;
   depositRequiredCents: number;
   depositPaidCents: number;
@@ -52,7 +52,7 @@ export interface ReservationFinancialEvaluation {
   suggestedStatus: ReservationStatus;
 }
 
-export type CrmReminderKind =
+type CrmReminderKind =
   | 'deposit_overdue'
   | 'deposit_due_soon'
   | 'hold_expiring'
@@ -60,7 +60,7 @@ export type CrmReminderKind =
   | 'pickup_upcoming'
   | 'waitlist_follow_up';
 
-export type CrmReminderUrgency = 'overdue' | 'due_soon' | 'upcoming';
+type CrmReminderUrgency = 'overdue' | 'due_soon' | 'upcoming';
 
 export interface CrmFollowUpReminder {
   id: string;
@@ -81,7 +81,7 @@ export interface CrmFollowUpReminder {
   suggestedTaskPriority: TaskPriority;
 }
 
-export interface CrmDashboardSummary {
+interface CrmDashboardSummary {
   totalClients: number;
   activeWaitlistCount: number;
   matchedWaitlistCount: number;
@@ -711,7 +711,7 @@ export function formatReservationsCsv(
   return UTF8_BOM + lines.join('\r\n');
 }
 
-export interface SalesAgreementHtmlInput {
+interface SalesAgreementHtmlInput {
   reservation: AnimalReservation;
   client?: ClientContact | null;
   animal?: Animal | null;

@@ -40,7 +40,7 @@ import { clearPhotoCache, forgetPhoto } from './usePhotoCache';
 type PhotoCacheRef = Parameters<typeof forgetPhoto>[0];
 
 /** The persistence call these actions need; the store's full `StorageAdapter` satisfies it. */
-export interface SpeciesDataAdapterPort {
+interface SpeciesDataAdapterPort {
   replaceSnapshot(snapshot: WorkspaceSnapshot): Promise<void>;
 }
 
@@ -178,7 +178,7 @@ export async function migrateAnimalsSpeciesAction(
 }
 
 /** Loads the six-generation testing dataset for one species. */
-export async function seedSpeciesSampleDataAction(
+async function seedSpeciesSampleDataAction(
   deps: SpeciesDataActionsDeps,
   speciesName: string
 ): Promise<void> {
@@ -379,7 +379,7 @@ export async function deleteAllSpeciesRecordsAction(
 }
 
 /** Clears every animal, photo, breeding and chore record while keeping the species profiles. */
-export async function clearAllRecordsKeepSpeciesAction(
+async function clearAllRecordsKeepSpeciesAction(
   deps: SpeciesDataActionsDeps
 ): Promise<void> {
   return deps.enqueueStoreMutation(async () => {
@@ -431,7 +431,7 @@ export async function clearAllRecordsKeepSpeciesAction(
 }
 
 /** Restores the factory workspace: default palettes, settings and the nine starter herds. */
-export async function restoreFactoryDefaultsAction(deps: SpeciesDataActionsDeps): Promise<void> {
+async function restoreFactoryDefaultsAction(deps: SpeciesDataActionsDeps): Promise<void> {
   return deps.enqueueStoreMutation(async () => {
     const currentSnapshot = deps.snapshotRef.current;
     try {
@@ -456,7 +456,7 @@ export async function restoreFactoryDefaultsAction(deps: SpeciesDataActionsDeps)
   });
 }
 
-export interface SpeciesDataActions {
+interface SpeciesDataActions {
   exportTimestampedSpeciesBackup: (
     speciesName: string,
     reason?: SpeciesBackupReason

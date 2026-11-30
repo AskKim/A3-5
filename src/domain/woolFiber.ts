@@ -27,9 +27,9 @@ import {
 export const IAGARB_MAX_POINTS = 100;
 export const IAGARB_REGISTRATION_MIN_POINTS = 80;
 export const IAGARB_MIN_90_DAY_WOOL_GRAMS = 325;
-export const IAGARB_STANDARD_SHEARING_CYCLE_DAYS = 90;
+const IAGARB_STANDARD_SHEARING_CYCLE_DAYS = 90;
 
-export interface IagarbJudgingPositionSpec {
+interface IagarbJudgingPositionSpec {
   key: keyof Pick<
     IagarbScorecard,
     | 'weightPts'
@@ -159,7 +159,7 @@ export function normalizeIagarbScorecard(raw: unknown): IagarbScorecard | undefi
   };
 }
 
-export interface IagarbEligibilityResult {
+interface IagarbEligibilityResult {
   pointsTotal: number;
   meetsPointsThreshold: boolean;
   yield90DayGrams: number | null;

@@ -19,6 +19,7 @@ import {
   formatImprovementsMarkdown,
   IMPROVEMENTS_REGISTRY,
 } from '../src/domain/improvementRegistry';
+import { auditGranularity } from '../src/domain/improvements/granularity';
 import { INVARIANT_RATIONALES } from '../src/domain/improvements/rationales';
 import { evaluateLedgerContract, evaluateLedgerFreshness } from '../src/domain/ledgerContract';
 
@@ -78,6 +79,29 @@ async function main() {
           ledgerMarkdown,
           formatImprovementsMarkdown(undefined, INVARIANT_RATIONALES)
         );
+
+  const granularity = auditGranularity(IMPROVEMENTS_REGISTRY, {
+    today: new Date().toISOString().slice(0, 10),
+  });
+  if (granularity.todayCount === 0) {
+    console.log('[verify:improvements] Granularity: no entries are dated today, so there is nothing to fold.');
+  } else if (granularity.warnings.length === 0) {
+    console.log(
+      `[verify:improvements] Granularity: ${granularity.todayCount} entr${
+        granularity.todayCount === 1 ? 'y' : 'ies'
+      } dated ${granularity.today}, none a slice of an entry already logged.`
+    );
+  } else {
+    console.log(
+      `[verify:improvements] Granularity (advisory — never fails the gate): ${granularity.todayCount} entries dated ${granularity.today}.`
+    );
+    for (const warning of granularity.warnings) {
+      console.log(`  - [${warning.entryId}] ${warning.title}: ${warning.issue}`);
+    }
+    if (granularity.omitted > 0) {
+      console.log(`  …and ${granularity.omitted} more of the same kind.`);
+    }
+  }
 
   if (
     report.ok &&

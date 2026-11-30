@@ -22,7 +22,7 @@ import {
 import { WorkspaceTask, CalendarSyncSettings, formatReadableDate } from '../domain/models';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 
-export function SignInWithGoogleButton({
+function SignInWithGoogleButton({
   onClick,
   disabled,
   label = 'Sign in with Google',

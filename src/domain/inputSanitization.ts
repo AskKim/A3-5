@@ -145,7 +145,7 @@ const VALID_SYNC_ENTITY_TYPES = new Set<SyncEntityType>([
 ]);
 
 /** Per-entity allowlist of fields the sync merge may touch. */
-export const ALLOWED_SYNC_FIELDS_BY_ENTITY: Record<SyncEntityType, ReadonlySet<string>> = {
+const ALLOWED_SYNC_FIELDS_BY_ENTITY: Record<SyncEntityType, ReadonlySet<string>> = {
   animal: new Set([
     'tattoo',
     'name',

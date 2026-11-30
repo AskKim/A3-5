@@ -2,71 +2,71 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: A switched-off module now leaves the build, not just the menu — its screen is
- * not shipped and not precached.
- * PART 2 — FOR AI / DEVELOPERS: IMP-322. Registered through `./index.ts`, which is generated; do
- * not move it back into a `registry-part-0N.ts` file.
+ * PART 1 — FOR HUMANS: A fix entry, in its own file: the registry reserves its next id against
+ * main before the entry is written, and the gate refuses an entry that ignores a live claim.
+ * PART 2 — FOR AI / DEVELOPERS: IMP-322, allocated from `claims/IMP-322.json` (claimToken below).
+ * Registered through the generated `./index.ts`; do not move it into a `registry-part-0N.ts` file.
  */
-
 import type { ImprovementEntry } from '../types';
 
 export const IMP_322: ImprovementEntry = {
   id: 'IMP-322',
-  title: 'Hidden Modules Leave the Build, Not Just the Menu',
+  claimToken: '27f88381-a95c-4daa-938d-ba64381e9168',
+  title: 'Reserve the Next Improvement Id Against Main Before Writing the Entry',
   category: 'ci-tooling',
-  release: 'post-alpha.3',
+  release: 'alpha-3',
   source: 'session',
   decidedOn: '2026-11-30',
   status: 'active',
   userIntent:
-    'Hiding a module took its screens off the app but still shipped and precached its code; the owner asked for hidden modules to be left out at build time, so a hidden screen costs nothing and cannot be served offline.',
+    'Five pushes in one evening were rejected, and every fetch-merge-rebuild round ended with the registry entry force-renumbered because two chats had picked the same next free id. The owner asked for the id to be reserved against main before anything is written, and for a judgement on whether a merge queue or tighter branch discipline would stop the rebuild rounds themselves.',
   summary:
-    'Reverses the surface-only half of the Module Hider. `src/app/moduleHiderIds.ts` is a dependency-free leaf holding the id lists, the one-word `MODULE_STATUS` switch, `HIDDEN_MODULE_IDS`, the ownership map and the shared visibility rule, and `ModuleHider.ts` now builds its registrations from it, so a Node build config can read the hide decision without the app aliases. `scripts/hidden-omission-plan.ts` parses `src/App.tsx` once (route table, `lazyNamedRoute` consts and the route-to-screen JSX) into route id to module plus export, applies ownership, and throws when a hidden route has no parseable screen instead of shipping it. `scripts/vite-plugin-omit-hidden-screens.ts` (`apply: build`) resolves each omitted screen to a virtual stub exporting a component that returns null and emits `dist/hidden-omitted.json`; with nothing hidden the plan is empty and the bundle is unchanged. `scripts/verify-hidden-omission.ts` (`verify:hidden-omission`, beside `verify:chunks` in `verify:build` and CI) fails when the manifest disagrees with `MODULE_STATUS`, an omitted screen still has a chunk or a precache URL, or the precache weight does not drop. `MODULE_HIDER_BEHAVIOUR`, the chart legend, every `hideNote`, the Module reference page and both READMEs state the reversal, including that `npm run dev` still serves the code and that a module hidden at build time returns only with the next build. Measured in a scratch flip: hiding `judge` left no `JudgeNotebookScreen` chunk, precache fell from 5,262 KiB to 5,174 KiB and both gates passed; `App.tsx` was not edited, so `BOOT_ENTRY_LOCK_CHECKSUMS` is untouched.',
+    'Allocation is now a step of its own. `nextFreeImprovementId` (pure, in `src/domain/improvementRegistry.ts`) picks the id above every number it can see; `npm run improvements:id -- claim` gathers those numbers from the local registry, `origin/main` (or the last fetch) and the claim files, writes `src/domain/improvements/claims/IMP-NNN.json` with a token, and prints the id and token to use. A claim was pushed to main as its own commit before its entry existed, which is the order the owner asked for. Because a claim alone only advises, the gate now enforces it: from id 322 on, `npm run verify:entries` refuses a per-file entry with no claim, or with a `claimToken` that is not the claim\\u2019s, so a chat cannot write an entry against a number another chat reserved. `--fix-ids` counts claims as used and never allocates a reserved number. Claims are data, not entries: them rendering nowhere keeps `IMPROVEMENTS.md` a render of entries only. The reservation costs one push and one cheap retry when main has moved, instead of a full gates-and-rebuild renumber. The evening\\u2019s failures also showed why enforcement was needed: a claim for 320 landed on main first and another branch, which had merged that claim, still wrote its own entry on 320, then main took 321, so this entry landed on the next number with a token the gate can check. On the merge-queue question: GitHub offers merge queues only to organisation-owned public repositories, or organisation-owned private repositories on Enterprise Cloud, so this personal-account repository pushed directly from chats cannot use one \\u2014 and a queue re-tests queued pull requests, it does not shorten a chat\\u2019s own fetch-merge-rebuild loop. The applicable discipline is the one now encoded: claim first, push the claim immediately, then run the gates once on the merged tree and push inside the same window.',
   files: [
-    'src/app/moduleHiderIds.ts',
-    'src/app/ModuleHider.ts',
-    'scripts/hidden-omission-plan.ts',
-    'scripts/vite-plugin-omit-hidden-screens.ts',
-    'scripts/verify-hidden-omission.ts',
-    'vite.config.ts',
+    'src/domain/improvementRegistry.ts',
+    'src/domain/__tests__/improvementRegistry.test.ts',
+    'src/domain/improvements/types.ts',
+    'scripts/improvement-id.ts',
+    'scripts/registry-entries.ts',
+    'src/domain/improvements/claims/README.md',
+    'src/domain/improvements/claims/IMP-322.json',
+    'src/domain/improvements/entries/imp-322.ts',
+    'src/domain/improvements/README.md',
+    'AGENTS.md',
     'package.json',
-    '.github/workflows/ci.yml',
-    'src/app/adminModuleReference.ts',
-    'src/components/ModuleReferenceScreen.tsx',
-    'src/app/__tests__/hiddenOmissionPlan.test.ts',
-    'src/app/README.md',
-    'scripts/README.md',
     'EXTRACTION_INVENTORY.md',
+    'IMPROVEMENTS.md',
   ],
   invariants: [
     {
-      filePath: 'src/app/moduleHiderIds.ts',
-      requiredSubstrings: ['MODULE_STATUS', 'HIDDEN_MODULE_IDS'],
+      filePath: 'src/domain/improvementRegistry.ts',
+      requiredSubstrings: ['export function nextFreeImprovementId(', 'Math.max(highest, Number(match[1]))'],
       rationale:
-        'The leaf is the one place a module is switched off and the one list the build plugin reads; splitting the status word away from it puts hiding back in two places that can disagree.',
+        'One arithmetic function keeps allocation and its test honest; a second copy in a script would drift the moment a claim or a ref source is added.',
     },
     {
-      filePath: 'scripts/vite-plugin-omit-hidden-screens.ts',
-      requiredSubstrings: ["apply: 'build'", 'hidden-omitted.json'],
+      filePath: 'scripts/improvement-id.ts',
+      requiredSubstrings: ["case 'claim':", 'origin/main', 'randomUUID()'],
       rationale:
-        'Build-only keeps `npm run dev` honest about the code it still serves, and the emitted manifest is what lets the gate check a build instead of trusting the plugin.',
+        'The claim command is the reservation itself, and it has to read main (or a fetch of it) and mint a token, or it reserves a number someone already took with no way to prove which claim an entry belongs to.',
     },
     {
-      filePath: 'scripts/verify-hidden-omission.ts',
-      requiredSubstrings: ['hiddenRouteIdsFor', 'precacheKiB'],
+      filePath: 'scripts/registry-entries.ts',
+      requiredSubstrings: ['const CLAIMED_ID_FLOOR = 322;', '...claimedNumbers(),', 'entry.claimToken !== token'],
       rationale:
-        'Ownership has to be applied on both sides or hiding admin ships its child screens, and a gate that only looks at file names would pass while the weight stayed cached.',
+        'Claims in the used set stop allocation from reusing a reservation, and the token comparison is the only thing that stops an author from writing an entry on a number another chat reserved.',
     },
     {
-      filePath: 'vite.config.ts',
-      requiredSubstrings: ['omitHiddenScreensPlugin()', 'moduleHiderIds'],
+      filePath: 'src/domain/improvements/README.md',
+      requiredSubstrings: ['Reserve the id first', 'claims/IMP-NNN.json', 'claimToken'],
       rationale:
-        'An unregistered plugin never runs, and without the manual chunk group the leaf became a 31st boot chunk for ids the shell already loads.',
+        'The README is what an author reads before touching the registry; the reservation and the token have to be step one there, not a footnote.',
     },
   ],
   restorePlaybook: [
-    'Keep a module switch in `MODULE_STATUS` (`src/app/moduleHiderIds.ts`) and keep that file import-free: `vite.config.ts` and the plugin load it from Node, where `@engine/*` does not resolve.',
-    'Keep the omission plugin build-only and keep `verify:hidden-omission` beside `verify:chunks`: a hidden screen that is stubbed but still served, or served but not stubbed, is the failure this pair exists to catch.',
-    'Keep `MODULE_HIDER_BEHAVIOUR`, the chart legend, the `hideNote` suffix and both READMEs saying that hiding drops code at the next build, that `npm run dev` still serves it, and that an installed copy cannot re-enable a module the build left out.',
+    'Reserve before writing: `npm run improvements:id -- claim`, push the claim file to main, then write `entries/imp-<NNN>.ts` with that `claimToken` and run `npm run regen:entries` plus `npm run regen:ledgers`.',
+    'If a claim push is rejected, fetch main and rerun the claim; the rejection means another claim or entry landed first, and the tool picks the next free number from the refreshed base.',
+    'When `verify:entries` reports a token mismatch, the id is someone else\\u2019s reservation: claim a fresh id, rename the module, and keep the prose rather than overwriting the other entry.',
+    'A merge queue is not the fix here: it needs an organisation-owned repository, and this repo is pushed directly; reserve-first, an immediate claim push and a token-checked entry are what remove the renumber.',
   ],
 };

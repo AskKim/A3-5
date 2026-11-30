@@ -17,7 +17,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 /** Synchronous lock with a React busy flag. */
-export interface AsyncLockController {
+interface AsyncLockController {
   isLocked: () => boolean;
   isDisposed: () => boolean;
   run: <T>(fn: () => Promise<T> | T) => Promise<{ skipped: boolean; value?: T }>;
@@ -82,7 +82,7 @@ export function createAsyncLockController(options?: {
 }
 
 /** Per-key lock for inline row actions. */
-export interface AsyncKeyedLockController {
+interface AsyncKeyedLockController {
   isLocked: (key: string) => boolean;
   isDisposed: () => boolean;
   getLockedKeys: () => string[];

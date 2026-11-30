@@ -15,17 +15,35 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
+  'IMP-330#src/engine/__tests__/deviceCapabilityProfile.test.ts#1':
+    'The tier table and the workload ceiling are what a refactor would quietly change; naming them keeps the test from shrinking to a smoke check.',
+  'IMP-327#src/domain/cloudAppFolderSync.ts#1':
+    'These constants are read only inside their module; re-exporting them puts a knob back on the API that nothing turns.',
+  'IMP-327#src/domain/geneticsEngine.ts#1':
+    'A local type explains the module; an exported one promises other layers may depend on it.',
+  'IMP-328#src/domain/pairingMatrix.ts#1':
+    'The limits are read inside the matrix builder only; exporting them invites a second source of truth for the same number.',
+  'IMP-328#src/domain/carrierGenetics.ts#1':
+    'A preset table is data this module owns; a public name would let callers mutate the shape of the disclosure feature from outside.',
   'IMP-319#vite.config.ts#1':
     'The deployed build has to name its own entry chunk, and only the build knows the hash it emitted, so the manifest is written from the bundle rather than predicted.',
   'IMP-319#src/components/AdminBuildStamp.tsx#1':
     'Comparing the entry chunk the page is running with the one the server lists is the only check that survives a service worker, a CDN and an unknown host.',
   'IMP-319#src/components/SettingsAndSyncScreen.tsx#1':
     'Settings is where an owner looks when something feels off, so the build answer belongs at the top of it, above the preferences.',
+  'IMP-322#src/domain/improvementRegistry.ts#1':
+    'One arithmetic function keeps allocation and its test honest; a second copy in a script would drift the moment a claim or a ref source is added.',
+  'IMP-322#scripts/improvement-id.ts#1':
+    'The claim command is the reservation itself, and it has to read main (or a fetch of it), not just the local tree, or it reserves a number someone already took.',
+  'IMP-322#scripts/registry-entries.ts#1':
+    'Without claims in the used set, --fix-ids would happily renumber a colliding module onto a number another chat is about to write.',
+  'IMP-322#src/domain/improvements/README.md#1':
+    'The README is what an author reads before touching the registry; the reservation has to be step one there, not a footnote.',
   'IMP-309#src/App.tsx#1':
     'One route, one lazy import: the module page is a route of the shell like every other screen, so it is added to the route map rather than mounted from inside Admin.',
   'IMP-309#vite.config.ts#1':
     'The cycle the ratchet named is fixed by grouping its members, not by an allowlist row, so the two files travel in one chunk and the edges between them disappear.',
-  'IMP-309#src/app/moduleHiderIds.ts#1':
+  'IMP-309#src/app/ModuleHider.ts#1':
     'A page added to the owner cluster must follow the same switch, so it is registered and owned like the two screens beside it instead of being a fourth thing to hide by hand.',
   'IMP-309#src/components/ModuleReferenceScreen.tsx#1':
     'The jump bar targets the two group sections by id and scrolls in place; filtering would shrink the summary line and make the halves impossible to compare.',
@@ -51,7 +69,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'A storage guard that asks one capability question must not pull the entry chunk in to answer it, so the probe comes from the engine leaf.',
   'IMP-298#scripts/chunk-cycle-allowlist.json#1':
     'A ratchet row is deleted by the change that removes its cycle; the two storage-sync rows lost theirs when the facade stopped being the only route to the leaf helpers.',
-  'IMP-296#src/app/moduleHiderIds.ts#1':
+  'IMP-296#src/app/ModuleHider.ts#1':
     'The ownership map is the single switch: a reader must be able to see which cluster follows `admin` without reading the shell.',
   'IMP-296#src/app/adminModuleReference.ts#1':
     'The chart is what a release review reads, so the owned rows must say they follow Admin instead of implying their own status is the whole answer.',
@@ -67,7 +85,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'A folder README is where the next reader looks for the difference between hiding and disabling; both halves must stay named.',
   'IMP-294#src/app/adminModuleReference.ts#1':
     'The Admin chart must keep deriving from the registry (`ADMIN_MODULE_REFERENCE` + `buildAdminModuleChart`) and keep the third hide outcome spelled as the release question it answers; replacing it with a hand-maintained list is the drift this screen exists to prevent.',
-  'IMP-294#src/app/moduleHiderIds.ts#1':
+  'IMP-294#src/app/ModuleHider.ts#1':
     '`AppModuleId` is what makes the chart impossible to leave incomplete, and `admin` must stay in the framework list so the page appears in its own hide list instead of being an invisible shell route.',
   'IMP-294#src/App.tsx#1':
     'The admin route and its lazy screen are mounted from the shell; losing either leaves a Settings launcher that opens All Species.',
@@ -891,7 +909,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'RFC 5545 calendar builder must accept generic events without livestock domain coupling.',
   'IMP-066#src/features/ocr-parser/ocrTextPipeline.ts#1':
     'OCR line/field extraction pipeline must remain schema-driven and domain-agnostic.',
-  'IMP-066#src/app/moduleHiderIds.ts#1':
+  'IMP-066#src/app/ModuleHider.ts#1':
     'PEDIGREE_APP_CONFIG must stay lightweight so useBarnStore startup does not pull ZIP or SQLite WASM engines.',
   'IMP-066#src/app/pedigreeAppWiring.ts#1':
     '@app/pedigreeAppWiring.ts is the sole composition layer connecting domain configs to @features/* and @engine/*.',
@@ -1163,12 +1181,30 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Conflict retention runs during the deferred startup probes; keeping the planner and the delete call together is what stops resolved rows accumulating forever.',
   'IMP-179#src/hooks/workspaceStore/useStartupHydration.ts#1':
     'The ?route= guard is consulted by the startup landing decision, so the boot branch now lives in the startup slice.',
-  'IMP-322#src/app/moduleHiderIds.ts#1':
+  'IMP-329#src/domain/improvements/granularity.ts#1':
+    'The advisory is only worth having if it is pure and deterministic: one exported audit, thresholds in one place, and no filesystem or clock so the tests and the CLI cannot drift.',
+  'IMP-329#scripts/verify-improvements.ts#1':
+    'The advice exists to shape the next entry, not to block a landing, so the verifier prints it and must keep saying that it is advisory.',
+  'IMP-329#prompts/master_system_prompt.md#1':
+    'Agents follow the canonical prompt; the granularity floor has to be there, next to the logging mandate, or the next chat keeps numbering steps.',
+  'IMP-329#src/domain/improvements/README.md#1':
+    'The fold-in rule contradicts a naive reading of append-only, so the folder README has to say which entry may be extended and why.',
+  'IMP-329#AGENTS.md#1':
+    'The merge section is where a chat decides how to log its landing; without the same rule there, the id-claim workflow reads as one entry per slice.',
+  'IMP-331#src/app/moduleHiderIds.ts#1':
     'The status word and the ids it applies to must live together, or the runtime gate and the build plugin can disagree about what is hidden.',
-  'IMP-322#scripts/vite-plugin-omit-hidden-screens.ts#1':
+  'IMP-331#scripts/vite-plugin-omit-hidden-screens.ts#1':
     'A stub that also runs in dev would hide a working screen from the developer, and a build that emits no manifest cannot be checked after the fact.',
-  'IMP-322#scripts/verify-hidden-omission.ts#1':
+  'IMP-331#scripts/verify-hidden-omission.ts#1':
     'Ownership and weight are the two things a name-only check misses: admin’s children would ship, and a screen could be replaced by a stub while its bytes stayed cached.',
-  'IMP-322#vite.config.ts#1':
+  'IMP-331#vite.config.ts#1':
     'The plugin has to be registered to run at all, and the chunk group keeps the new leaf from costing boot an extra chunk.',
+  'IMP-066#src/app/moduleHiderIds.ts#1':
+    'PEDIGREE_APP_CONFIG must stay lightweight so useBarnStore startup does not pull ZIP or SQLite WASM engines.',
+  'IMP-294#src/app/moduleHiderIds.ts#1':
+    '`AppModuleId` is what makes the chart impossible to leave incomplete, and `admin` must stay in the framework list so the page appears in its own hide list instead of being an invisible shell route.',
+  'IMP-296#src/app/moduleHiderIds.ts#1':
+    'The ownership map is the single switch: a reader must be able to see which cluster follows `admin` without reading the shell.',
+  'IMP-309#src/app/moduleHiderIds.ts#1':
+    'A page added to the owner cluster must follow the same switch, so it is registered and owned like the two screens beside it instead of being a fourth thing to hide by hand.',
 };

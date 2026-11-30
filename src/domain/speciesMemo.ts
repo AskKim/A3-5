@@ -22,7 +22,7 @@
 
 export const MAX_SPECIES_MEMO_CHARS = 50_000;
 
-export interface MemoEmojiItem {
+interface MemoEmojiItem {
   emoji: string;
   label: string;
 }
@@ -115,7 +115,7 @@ export type MemoFormatAction =
   | { type: 'date'; dateLabel: string }
   | { type: 'emoji'; emoji: string };
 
-export interface MemoFormatResult {
+interface MemoFormatResult {
   nextText: string;
   nextSelectionStart: number;
   nextSelectionEnd: number;
@@ -254,7 +254,7 @@ export type MemoInlineToken =
 /**
  * Parses inline `**bold**` and `*italic*` runs purely into plain-text tokens (never HTML).
  */
-export function parseMemoInlineTokens(line: string): MemoInlineToken[] {
+function parseMemoInlineTokens(line: string): MemoInlineToken[] {
   const tokens: MemoInlineToken[] = [];
   const pattern = /(\*\*[^*\n]+?\*\*|\*[^*\n]+?\*)/g;
   let lastIdx = 0;
@@ -281,7 +281,7 @@ export function parseMemoInlineTokens(line: string): MemoInlineToken[] {
   return tokens.length > 0 ? tokens : [{ type: 'text', text: '' }];
 }
 
-export type MemoLineBlock =
+type MemoLineBlock =
   | { type: 'blank'; lineIndex: number }
   | { type: 'heading'; lineIndex: number; tokens: MemoInlineToken[] }
   | { type: 'checklist'; lineIndex: number; checked: boolean; tokens: MemoInlineToken[] }

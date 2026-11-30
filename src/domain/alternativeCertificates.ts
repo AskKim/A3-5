@@ -36,7 +36,7 @@ import {
 import { PedigreeColorPresetId, resolvePedigreePrintTheme } from './pedigreePrintStyles';
 import { renderHtmlDocument } from '@engine/render/htmlDocument';
 
-export interface PetBirthCertificateOptions {
+interface PetBirthCertificateOptions {
   /** Optional companion family / adopter name printed on the certificate. */
   companionFamilyName?: string;
   /** Optional keepsake message (falls back to a gentle companion blessing). */
@@ -199,7 +199,7 @@ export function generatePetBirthCertificateHtml(
   });
 }
 
-export interface BreedingCertificateOptions {
+interface BreedingCertificateOptions {
   breederContactLine?: string;
   showBreederLogo?: boolean;
   breederLogoDataUrl?: string;

@@ -29,7 +29,7 @@ export interface StatusManifest {
   advisoryMessage?: string;
 }
 
-export type UpgradeGateStatus =
+type UpgradeGateStatus =
   | 'allowed'
   | 'blocked_revoked'
   | 'blocked_paused'

@@ -29,12 +29,12 @@ import {
   nowIsoUtc,
 } from './models';
 
-export interface DuplicateTattooPeer {
+interface DuplicateTattooPeer {
   peer: Animal;
   sameSex: boolean;
 }
 
-export interface ParentSexMismatchDetail {
+interface ParentSexMismatchDetail {
   role: 'sire' | 'dam';
   expectedSex: 'Male' | 'Female';
   parent: Animal;
@@ -63,7 +63,7 @@ export interface LitterOffspringDraft {
   sex: BiologicalSex;
 }
 
-export interface LitterTattooConflictDetail {
+interface LitterTattooConflictDetail {
   rowIndex: number;
   tattoo: string;
   sex: BiologicalSex;
@@ -80,7 +80,7 @@ export interface ImportConflictFlagResult {
   alertMessage: string | null;
 }
 
-export function normalizeTattooKey(raw: string | undefined | null): string {
+function normalizeTattooKey(raw: string | undefined | null): string {
   return (raw || '').trim().toLowerCase();
 }
 
@@ -496,7 +496,7 @@ function isFieldEqual(a: unknown, b: unknown): boolean {
   return false;
 }
 
-export interface ConcurrentAnimalMergeResult {
+interface ConcurrentAnimalMergeResult {
   status: 'no_conflict' | 'merged' | 'conflict';
   mergedAnimal: Animal;
   mergedRemoteFields: AnimalConcurrentConflictField[];

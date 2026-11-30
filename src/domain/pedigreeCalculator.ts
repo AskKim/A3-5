@@ -23,7 +23,7 @@
 import { Animal, BiologicalSex, isSameSpecies, SpeciesProfile } from './models';
 
 /** Breeding-risk band derived from a COI percentage. */
-export type CoiRiskCode = 'OUTCROSS' | 'LOW' | 'MODERATE' | 'LINEBRED' | 'HIGH' | 'CYCLE';
+type CoiRiskCode = 'OUTCROSS' | 'LOW' | 'MODERATE' | 'LINEBRED' | 'HIGH' | 'CYCLE';
 
 /** Band code, label and guidance for a COI percentage. */
 export interface CoiRiskDescriptor {
@@ -102,7 +102,7 @@ export function describeCoiRisk(percent: number): CoiRiskDescriptor {
 }
 
 /** Risk descriptor used when a pedigree cycle blocks calculation. */
-export function describeCycleCoiRisk(): CoiRiskDescriptor {
+function describeCycleCoiRisk(): CoiRiskDescriptor {
   return {
     code: 'CYCLE',
     label: 'Cycle Detected (Invalid Lineage)',
@@ -426,7 +426,7 @@ function computeCommonAncestorContributions(
 }
 
 /** Species-scoped COI evaluator bound to one herd map. */
-export interface SpeciesCoiEvaluator {
+interface SpeciesCoiEvaluator {
   calculatePairingCoi: (
     sireId: string,
     damId: string,
@@ -698,7 +698,7 @@ export function buildPedigreeSlots(
 }
 
 /** Branch summary used by the 3-generation viewport. */
-export interface PedigreeGen3BranchSummary {
+interface PedigreeGen3BranchSummary {
   branchIndex: number; // 0..7 corresponding to generation 3 slotIndex
   slotKey: string; // "3:<branchIndex>"
   isExpanded: boolean;
@@ -708,7 +708,7 @@ export interface PedigreeGen3BranchSummary {
 }
 
 /** Visible branch window plus its offset for panning. */
-export interface PedigreeBranchViewportResult {
+interface PedigreeBranchViewportResult {
   visibleSlots: PedigreeSlot[];
   branchSummaries: Map<string, PedigreeGen3BranchSummary>;
   totalSlotsCount: number;

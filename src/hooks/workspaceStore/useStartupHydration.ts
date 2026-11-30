@@ -55,7 +55,7 @@ import type { StorageAdapter } from '../../storage/storageAdapter';
 import type { WorkspaceRoute } from './workspaceRoutes';
 
 /** The screen the first render opens on, and the selection it starts with. */
-export interface StartupLanding {
+interface StartupLanding {
   activeSpeciesName: string;
   route: WorkspaceRoute;
   selectedAnimalId: string | null;
@@ -64,7 +64,7 @@ export interface StartupLanding {
   statusMessage: string | null;
 }
 
-export interface StartupHydrationDeps {
+interface StartupHydrationDeps {
   adapterRef: MutableRefObject<StorageAdapter | null>;
   snapshotRef: MutableRefObject<WorkspaceSnapshot | null>;
   setSnapshot: Dispatch<SetStateAction<WorkspaceSnapshot | null>>;
@@ -86,7 +86,7 @@ export interface StartupHydrationDeps {
   enqueueStoreMutation: <T>(task: () => Promise<T>) => Promise<T>;
 }
 
-export type StartupLoadResult =
+type StartupLoadResult =
   | {
       kind: 'loaded';
       snapshot: WorkspaceSnapshot;
@@ -272,7 +272,7 @@ export async function loadStartupWorkspace(
  * outbox revision index and health auto-repair. Health repair is serialized through the write queue
  * and re-reads the snapshot, so a user edit made in the meantime is never overwritten.
  */
-export async function runDeferredStartupProbes(
+async function runDeferredStartupProbes(
   adapter: StorageAdapter,
   deps: Pick<
     StartupHydrationDeps,

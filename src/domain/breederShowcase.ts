@@ -66,7 +66,7 @@ import { renderHtmlDocument } from '@engine/render/htmlDocument';
 
 export type BreederShowcaseLayoutMode = 'showcase_and_sheet' | 'stock_sheet_only';
 
-export interface BreederShowcaseOptions {
+interface BreederShowcaseOptions {
   /** Optional species filter; omit or pass empty string for all species. */
   speciesName?: string;
   /** Optional explicit animal ID subset (still filtered by `isAnimalAvailableForSale`). */
@@ -97,7 +97,7 @@ export interface BreederShowcaseOptions {
   subtitle?: string;
 }
 
-export interface BreederShowcaseResult {
+interface BreederShowcaseResult {
   html: string;
   filename: string;
   animalCount: number;

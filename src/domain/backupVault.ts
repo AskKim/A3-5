@@ -92,7 +92,7 @@ export interface VaultBackupMetadata {
 }
 
 /** Versioned wrapper around a backup payload and its metadata. */
-export interface VaultBackupEnvelope {
+interface VaultBackupEnvelope {
   format: 'pedigree-vault-backup';
   package: 'Pedigree';
   version: typeof BACKUP_ENVELOPE_FORMAT_VERSION;
@@ -117,7 +117,7 @@ export interface MigratedBackupResult {
 }
 
 /** Marker written into an export to prove a real round trip. */
-export interface ExportCanaryProbe {
+interface ExportCanaryProbe {
   format: 'pedigree-canary-v1';
   _schemaVersion: number;
   createdAtIso: string;
@@ -130,13 +130,13 @@ export interface ExportCanaryProbe {
 }
 
 /** Whether the export canary survived the round trip. */
-export interface ExportCanaryVerificationResult {
+interface ExportCanaryVerificationResult {
   ok: boolean;
   reason?: string;
 }
 
 /** Summary row describing one archived animal. */
-export interface ArchivedAnimalSummary {
+interface ArchivedAnimalSummary {
   id: string;
   name: string;
   tattoo: string;
@@ -180,7 +180,7 @@ export interface UnpackedArchivedHerdBundle {
 }
 
 /** Archive bundle plus the metadata written with it. */
-export interface BuiltArchivedBundleResult {
+interface BuiltArchivedBundleResult {
   archiveKey: string;
   fileName: string;
   zipBytes: Uint8Array;
@@ -372,7 +372,7 @@ export function serializeVaultBackupEnvelope(
 }
 
 /** Whether a pre-upgrade backup matches its checksum. */
-export interface PreUpgradeBackupVerificationResult {
+interface PreUpgradeBackupVerificationResult {
   ok: boolean;
   checksumSha256: string;
   schemaVersion: number;
@@ -453,7 +453,7 @@ export function verifyPreUpgradeJsonBackup(
 }
 
 /** Entry name of the JSON payload inside a vault ZIP. */
-export const VAULT_ZIP_ENTRY_NAME = 'vault-backup.json';
+const VAULT_ZIP_ENTRY_NAME = 'vault-backup.json';
 
 /** True when bytes start with the ZIP magic header. */
 export function isZipMagicBytes(bytes: Uint8Array): boolean {

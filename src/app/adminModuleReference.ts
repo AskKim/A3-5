@@ -40,7 +40,7 @@ import type { AppModuleRegistration, ModuleCategory, ModuleStatus } from '@engin
  * - `untested` — the code ships and is reachable, but no suite drives it.
  * - `nothing` — no implementation behind the id at all; it exists only in the hide list.
  */
-export type ModuleEvidence = 'tested' | 'untested' | 'nothing';
+type ModuleEvidence = 'tested' | 'untested' | 'nothing';
 
 /**
  * What flipping a module to `hidden` actually does.
@@ -49,7 +49,7 @@ export type ModuleEvidence = 'tested' | 'untested' | 'nothing';
  * - `launcher` — the id has no route; specific launcher buttons check it and disappear.
  * - `none` — nothing reads the id, so hiding it changes nothing at runtime.
  */
-export type ModuleHideEffect = 'screen' | 'launcher' | 'none';
+type ModuleHideEffect = 'screen' | 'launcher' | 'none';
 
 /** One row of human copy for a registered module. */
 export interface ModuleReference {
@@ -529,7 +529,7 @@ export function buildAdminModuleChart(
 }
 
 /** Counts the chart shows in its summary line. */
-export interface AdminModuleChartSummary {
+interface AdminModuleChartSummary {
   readonly framework: number;
   readonly content: number;
   readonly hidden: number;

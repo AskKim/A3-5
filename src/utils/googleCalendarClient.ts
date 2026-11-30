@@ -11,7 +11,7 @@
  * - Callers fall back cleanly to offline `.ics` generation and web calendar links.
  */
 
-export interface GoogleCalendarClientHooks {
+interface GoogleCalendarClientHooks {
   onDiagnosticEvent?: (entry: {
     level: 'info' | 'warn' | 'error';
     category: 'runtime' | 'storage' | 'memory';
@@ -43,15 +43,15 @@ export interface GoogleCalendarUser {
   displayName?: string | null;
 }
 
-export interface CalendarTaskRecord {
+interface CalendarTaskRecord {
   dueDateIso?: string;
 }
 
-export interface GenericGoogleCalendarEventPayload {
+interface GenericGoogleCalendarEventPayload {
   id?: string;
 }
 
-export type CalendarEventPayloadBuilder<TTask extends CalendarTaskRecord, TConfig> = (
+type CalendarEventPayloadBuilder<TTask extends CalendarTaskRecord, TConfig> = (
   task: TTask,
   config: TConfig,
   calendarLabel: string,

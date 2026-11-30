@@ -19,12 +19,12 @@ export const MIN_CAPTURED_IDEA_LENGTH = 3;
 export const MAX_CAPTURED_IDEA_LENGTH = 1000;
 export const MAX_CAPTURED_IDEAS_COUNT = 500;
 
-export interface BacklogSubBullet {
+interface BacklogSubBullet {
   lead: string | null;
   text: string;
 }
 
-export interface BacklogItem {
+interface BacklogItem {
   number: number;
   title: string;
   codeTag: string | null;
@@ -53,7 +53,7 @@ export interface CapturedIdeaEntry {
   createdAtIso: string;
 }
 
-export type SanitizeIdeaResult =
+type SanitizeIdeaResult =
   | {
       ok: true;
       sanitizedText: string;
