@@ -16,5 +16,6 @@
  */
 import type { ImprovementEntry } from '../types';
 import { IMP_310 } from './imp-310';
+import { IMP_313 } from './imp-313';
 
-export const NEW_ENTRIES: ImprovementEntry[] = [IMP_310];
+export const NEW_ENTRIES: ImprovementEntry[] = [IMP_310, IMP_313];
