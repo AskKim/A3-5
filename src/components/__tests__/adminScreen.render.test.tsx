@@ -80,7 +80,7 @@ describe('AdminScreen', () => {
     expect(csvRow).toBeTruthy();
     const row = within(csvRow as HTMLElement);
 
-    expect(row.getByText('Is this even a thing?')).toBeTruthy();
+    expect(row.getByText('Hides its launchers')).toBeTruthy();
     expect(row.getByText('Tested as working')).toBeTruthy();
     expect(row.getByText('Active')).toBeTruthy();
   });
