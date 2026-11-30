@@ -352,7 +352,7 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
     intent:
       'Resume in-progress multi-step implementation plans or open handoffs safely after loading master governance.',
     changeSummary:
-      'Loads `prompts/master_system_prompt.md`, continues pending milestones in `docs/plans/`, resumes an open `handoff-*.yaml` when no active plan exists, and treats a milestone closure as a checkpoint, not a turn boundary, so one run continues milestone-to-milestone until the list is empty or the budget runs out. Runs full verification and removes finished temporary plan files.',
+      'Loads `prompts/master_system_prompt.md`, continues pending milestones in `docs/plans/`, resumes an open `handoff-*.yaml` when no active plan exists, and treats a milestone as a progress note rather than a stopping point, so one run continues milestone-to-milestone until the list is empty or the budget runs out; gates and the commit are batched to the end of the run. Removes finished temporary plan files.',
     trackedFiles: ['prompts/resume_backlog_plan_prompt.md'],
     invariants: [
       {
@@ -361,10 +361,10 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
           '<!-- DO_NOT_REMOVE_WITHOUT_CONFIRMATION: true -->',
           'prompts/master_system_prompt.md',
           'handoff-*.yaml',
-          'checkpoint, not a turn boundary',
+          'not a stopping point',
         ],
         rationale:
-          'Resume prompt must stay protected, load `prompts/master_system_prompt.md` first, treat an open handoff as work to continue rather than work to replace, and keep the continuity rule that stops a green checkpoint from ending the run.',
+          'Resume prompt must stay protected, load `prompts/master_system_prompt.md` first, treat an open handoff as work to continue rather than work to replace, and keep the continuity rule that stops a green milestone from ending the run.',
       },
     ],
     restorePlaybook: [
@@ -559,7 +559,7 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
           '<!-- DO_NOT_REMOVE_WITHOUT_CONFIRMATION: true -->',
           'prompts/master_system_prompt.md',
           'handoff-*.yaml',
-          'checkpoint, not a turn boundary',
+          'not a stopping point',
           're-scan `docs/plans/handoff-*.yaml` after every closure',
           'List **every** open `handoff-*.yaml`',
         ],

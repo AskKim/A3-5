@@ -41,6 +41,17 @@ function read(relPath: string): string | null {
   }
 }
 
+/** Reads width/height from a PNG's IHDR chunk, without pulling in an image library. */
+function pngSize(absPath: string): { width: number; height: number } | null {
+  try {
+    const buffer = fs.readFileSync(absPath);
+    if (buffer.length < 24 || buffer.toString('latin1', 12, 16) !== 'IHDR') return null;
+    return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) };
+  } catch {
+    return null;
+  }
+}
+
 function check(label: string, probe: () => string | null): void {
   const failure = probe();
   if (failure) failures.push(`${label} — ${failure}`);
@@ -111,6 +122,42 @@ check('Release version is aligned across manifests', () => {
   const versions = { pkgVersion, versionJson, propsVersion, gradleVersion };
   const unique = new Set(Object.values(versions).filter((value) => typeof value === 'string' && value.length > 0));
   if (unique.size !== 1) return `mismatched versions ${JSON.stringify(versions)}`;
+  return null;
+});
+
+check('Google Play listing art matches the sizes Play accepts', () => {
+  const images = 'fastlane/metadata/android/en-US/images';
+  const icon = pngSize(path.join(ROOT, images, 'icon.png'));
+  if (icon === null) return `missing or unreadable ${images}/icon.png`;
+  if (icon.width !== 512 || icon.height !== 512) {
+    return `${images}/icon.png is ${icon.width}x${icon.height}; Play wants 512x512`;
+  }
+  const feature = pngSize(path.join(ROOT, images, 'featureGraphic.png'));
+  if (feature === null) return `missing or unreadable ${images}/featureGraphic.png`;
+  if (feature.width !== 1024 || feature.height !== 500) {
+    return `${images}/featureGraphic.png is ${feature.width}x${feature.height}; Play wants 1024x500`;
+  }
+  const shotsDir = path.join(ROOT, images, 'phoneScreenshots');
+  const shots = fs.existsSync(shotsDir)
+    ? fs
+        .readdirSync(shotsDir)
+        .filter((name) => name.toLowerCase().endsWith('.png'))
+        .sort()
+    : [];
+  if (shots.length < 1 || shots.length > 8) {
+    return `${images}/phoneScreenshots holds ${shots.length} PNG(s); Play wants 1-8`;
+  }
+  for (const name of shots) {
+    const size = pngSize(path.join(shotsDir, name));
+    if (size === null) return `${images}/phoneScreenshots/${name} is not a readable PNG`;
+    const [shortEdge, longEdge] = [Math.min(size.width, size.height), Math.max(size.width, size.height)];
+    if (shortEdge < 320 || longEdge > 3840) {
+      return `${name} is ${size.width}x${size.height}; Play wants each edge between 320 and 3840`;
+    }
+    if (longEdge > shortEdge * 2) {
+      return `${name} is ${size.width}x${size.height}; Play wants no edge longer than twice the other`;
+    }
+  }
   return null;
 });
 

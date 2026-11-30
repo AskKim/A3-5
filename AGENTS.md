@@ -114,7 +114,7 @@ The application must execute reliably across diverse host environments:
 - **No Type Escapes:** Never silence TypeScript compiler errors with `as any`, `@ts-ignore`, or `@ts-expect-error`. Resolve root types cleanly.
 - **Automated Invariant Verification:** Every file modification must preserve existing invariants verified by `npm run verify:improvements`, `npm run verify:naming` and layer checks (`npm run verify:layers`, `npm run verify:engine`, `npm run verify:extraction`).
 - **Verification Reporting (One Verdict Line):** end a finished turn with `Verified: PASS` or `Verified: FAIL — <the check that failed>` — never the gate list, command lines, test counts, timings or run order; a number appears only when it changes a decision, such as a moved bundle budget. The rule lives in `prompts/master_system_prompt.md` §1 and binds every agent.
-- **Pre-Completion Build Verification:** Run `npm run verify` (which executes `tsc --noEmit`, `npm test`, the coverage floor, and `verify:improvements`, `verify:prompts`, `verify:modules`, `verify:readmes`, `audit:docs`, `verify:layers`, `verify:engine`, `verify:extraction`, `verify:android`, `verify:contract`, `verify:plans`) plus `npm run build` before declaring tasks complete. Run `npm run verify:chunks` on the build output whenever imports changed; it is deliberately outside `verify` because it needs `dist/`.
+- **Pre-Completion Build Verification:** Run `npm run verify` (which executes `tsc --noEmit`, the coverage floor over the full suite, and `verify:improvements`, `verify:prompts`, `verify:modules`, `verify:readmes`, `audit:docs`, `verify:layers`, `verify:engine`, `verify:extraction`, `verify:android`, `verify:versions`, `verify:dual-audience`, `verify:facades`, `verify:contract`, `verify:plans`) plus `npm run build` before declaring tasks complete. Run `npm run verify:chunks` on the build output whenever imports changed; it is deliberately outside `verify` because it needs `dist/`.
 
 ---
 
@@ -239,7 +239,7 @@ lockfile is stale or a dependency change is intentional.
 | 3 | Typecheck (engine/features/utils) | `npm run verify:engine` |
 | 4 | Tests | `npm test` (`vitest run`, full suite) |
 | 5 | Invariant gates | `npm run verify:improvements`, `verify:prompts`, `verify:modules`, `verify:layers`, `verify:extraction`, `verify:android`, `verify:dual-audience`, `verify:plans` |
-| 6 | Aggregate shortcut | `npm run verify` — equals steps 2–5; use it **instead of** them, never in addition |
+| 6 | Aggregate shortcut | `npm run verify` — equals steps 2–5, with step 4's suite folded into the coverage step so it runs once; use it **instead of** them, never in addition |
 | 7 | Preflight | `npm run preflight:lint`; `node prompts/preflight/uni/scripts/preflight-run-context.mjs --branch "$(git rev-parse --abbrev-ref HEAD)" --version "$(node -p "require('./package.json').version")" --dry-run` |
 | 8 | Release metadata | `package.json` version = `public/version.json` `appVersion` = `CURRENT_APP_VERSION` in `src/domain/upgradeGate.ts` = `versionName` in `android-wrapper/app/build.gradle.kts` |
 | 9 | Build (root) | `npm run build` |

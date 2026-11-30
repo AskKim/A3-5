@@ -156,6 +156,8 @@ describe('reminder delivery', () => {
     expect(first.delivered).toEqual(['due-1', 'due-2']);
     expect(showNotification).toHaveBeenCalledTimes(2);
     expect(showNotification).toHaveBeenCalledWith('Title due-1', {
+      icon: new URL('pedigree-192x192.png', document.baseURI).href,
+      badge: new URL('notification-badge-72x72.png', document.baseURI).href,
       body: '',
       tag: 'due-1',
       data: { key: 'due-1', fireAtIso: '2026-03-01T09:00:00.000Z' },

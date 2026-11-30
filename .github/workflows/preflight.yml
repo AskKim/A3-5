@@ -15,9 +15,9 @@ on:
         required: false
         default: ""
       version:
-        description: "Target version tag"
+        description: "Target version tag (blank = package.json version)"
         required: false
-        default: "0.1.0-alpha.3"
+        default: ""
       dry_run:
         description: "Run launcher in dry‑run mode"
         required: false
@@ -59,8 +59,18 @@ jobs:
       - name: Validate preflight manifest
         run: node prompts/preflight/uni/scripts/gen-preflight.mjs
 
+      - name: Resolve target version
+        id: target_version
+        shell: bash
+        run: |
+          version="${{ github.event.inputs.version }}"
+          if [ -z "$version" ]; then
+            version="$(node -p "require('./package.json').version")"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
       - name: Run Preflight Context Check
         env:
           TARGET_BRANCH: ${{ github.event.inputs.branch || github.ref_name }}
-          TARGET_VERSION: ${{ github.event.inputs.version || '0.1.0-alpha.3' }}
+          TARGET_VERSION: ${{ steps.target_version.outputs.version }}
         run: node prompts/preflight/uni/scripts/preflight-run-context.mjs --branch "$TARGET_BRANCH" --version "$TARGET_VERSION" --dry-run

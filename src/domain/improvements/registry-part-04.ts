@@ -107,8 +107,12 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         requiredSubstrings: [
           'isSyncOperationsRoute',
           'ensureMaxRevIndexInitialized',
-          "import('../domain/archiveInspector')",
         ],
+      },
+      {
+        // The pre-restore inspection moved with its import path into the backup file slice (IMP-293).
+        filePath: 'src/hooks/workspaceStore/useBackupFileTransfers.ts',
+        requiredSubstrings: ["import('../../domain/archiveInspector')"],
       },
       {
         filePath: 'src/components/AnimalPhotoGallery.tsx',
@@ -162,8 +166,10 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         requiredSubstrings: ['Date.UTC(1899, 11, 30 + serial)'],
       },
       {
-        filePath: 'src/hooks/useWorkspaceStore.ts',
-        requiredSubstrings: ["import('../domain/importers/conflictResolver')"],
+        // The conflict resolver stays a cold dynamic import; the platform import path now lives in
+        // the backup file slice (IMP-293).
+        filePath: 'src/hooks/workspaceStore/useBackupFileTransfers.ts',
+        requiredSubstrings: ["import('../../domain/importers/conflictResolver')"],
       },
       {
         // The ledger and CRM modules moved into the collection slice with IMP-282.
@@ -1093,7 +1099,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
       'src/features/document-export/htmlPrintPackage.ts',
       'src/features/ics-calendar/icsBuilder.ts',
       'src/features/ocr-parser/ocrTextPipeline.ts',
-      'src/app/pedigreeAppConfig.ts',
+      'src/app/ModuleHider.ts',
       'src/app/pedigreeAppWiring.ts',
       'src/hooks/useWorkspaceStore.ts',
       'android-wrapper/app/build.gradle.kts',
@@ -1150,7 +1156,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         requiredSubstrings: ['groupWordBoxesIntoLines', 'extractStructuredFieldsFromOcr', 'createOcrParserFeatureModule'],
       },
       {
-        filePath: 'src/app/pedigreeAppConfig.ts',
+        filePath: 'src/app/ModuleHider.ts',
         requiredSubstrings: ['export const PEDIGREE_APP_CONFIG', 'document-export', 'backup-vault'],
         forbiddenSubstrings: ['fflate', 'sql.js'],
       },

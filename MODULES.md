@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 323
-- **Reusable Framework (non-content-specific):** 66 (20.4%)
+- **Total Non-Test Source Modules:** 328
+- **Reusable Framework (non-content-specific):** 66 (20.1%)
   - Engine Foundation (`src/engine/`): 34
   - Non-Content Features (`src/features/`): 20
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 257 (79.6%)
+- **Content-Specific Modules:** 262 (79.9%)
   - Domain Engines (`src/domain/`): 91
   - App Composition & Configs (`src/app/`): 32
   - Storage Adapters & Workers (`src/storage/`): 30
   - Native Bridge (`src/native/`): 1
-  - State Store Hook (`src/hooks/`): 45
-  - UI Screens & Modals (`src/components/`): 54
+  - State Store Hook (`src/hooks/`): 47
+  - UI Screens & Modals (`src/components/`): 57
   - Root Entry & Styles (`src/`): 4
 
 ```bash
@@ -117,7 +117,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (257)
+## 2. Content-Specific Modules (262)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (91)
 
@@ -219,12 +219,12 @@ npx tsx scripts/list-modules.ts --check
 
 | Module Path | Purpose / Notes |
 | --- | --- |
+| `src/app/adminModuleReference.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/animalCsvConfig.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/animalProfileSchema.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/appConfig.interface.ts` | Application-level species/domain configuration or dependency-injection wiring. |
-| `src/app/appConfig.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/index.ts` | Application-level species/domain configuration or dependency-injection wiring. |
-| `src/app/pedigreeAppConfig.ts` | Application-level species/domain configuration or dependency-injection wiring. |
+| `src/app/ModuleHider.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/pedigreeAppWiring.ts` | Sole composition root wiring content-agnostic `@engine/*` + `@features/*` to The Free Pedigree Project domain modules. |
 | `src/app/pedigreeCalendarClient.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/pedigreePdfActions.ts` | Application-level species/domain configuration or dependency-injection wiring. |
@@ -293,7 +293,7 @@ npx tsx scripts/list-modules.ts --check
 | --- | --- |
 | `src/native/pedigreeBridge.ts` | Content-specific native Android/iOS WebView container bridge (`pedigreeNative`), consumed via `@engine/bridge` contracts. |
 
-### Content-Specific State Controller Hook (`src/hooks/`) (45)
+### Content-Specific State Controller Hook (`src/hooks/`) (47)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -313,6 +313,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/useAlertDismissals.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useAnimalsCrud.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useBackupExports.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/useBackupFileTransfers.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useBackupReminderActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useBreeding.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useBreedingAndTasks.ts` | Content-specific application state hook. |
@@ -336,6 +337,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/useSpeciesProfileActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useSpeciesProfileWrites.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useSpeciesSelection.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/useStorageStatus.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useSyncActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useSyncConflictDismissal.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useSyncConflictResolution.ts` | Content-specific application state hook. |
@@ -343,11 +345,12 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (54)
+### Content-Specific UI Screens & Modals (`src/components/`) (57)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
 | `src/components/AboutModal.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/AdminScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/AnimalEditorModal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/AnimalPhotoGallery.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ArchivedHerdsModal.tsx` | Content-specific React screen, panel, or modal component. |
@@ -365,6 +368,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/CrashErrorBoundary.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/DevelopmentErrorBoundary.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/DevelopmentScreen.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/developmentScreenStoreProps.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/DeviceCapabilityCard.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/DiagnosticsAndSupportPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/EconomicsLedgerScreen.tsx` | Content-specific React screen, panel, or modal component. |
@@ -376,6 +380,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/HealthReferencePanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/HelpDocumentationModal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/HerdScreen.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/herdScreenStoreProps.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/HomeSpeciesScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ImageCompressionNotice.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ImportExportHubScreen.tsx` | Content-specific React screen, panel, or modal component. |

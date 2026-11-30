@@ -15,6 +15,46 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
+  'IMP-305#scripts/verify-facades.ts#1':
+    'The seam is only real if a component cannot walk around it, so the rule lives in a gate with no allowlist rather than in a reviewer\'s memory.',
+  'IMP-305#src/hooks/workspaceStore/storeFacades.ts#1':
+    'A screen that only names a shape should not import the store module to do it; exporting the shapes here keeps the facade the single door.',
+  'IMP-305#package.json#1':
+    'A gate outside the verify chain is a suggestion, so verify:facades is chained next to the other boundary checks.',
+  'IMP-306#src/hooks/useWorkspaceStore.ts#1':
+    'One name per registry: the store reads the module that owns the registrations rather than a compat re-export of it.',
+  'IMP-306#src/app/README.md#1':
+    'The folder README names every module in it; a retired shim that stays documented is a shim the next reader will import.',
+  'IMP-300#scripts/verify-plans.ts#1':
+    'The default output is rendered on every reply, so it carries counts and this chat\'s topic only; the names live behind --verbose where the tokens are worth spending.',
+  'IMP-300#GEMINI.md#1':
+    'The startup line is generated from the gate rather than remembered, so the protocol and the script cannot disagree about what is open or held.',
+  'IMP-298#src/storage/localSyncChannels.ts#1':
+    'The sync channel only closes and flushes handles; reaching those helpers through the app facade is what put pedigree domain code on its side of the chunk boundary.',
+  'IMP-298#src/storage/storageProtection.ts#1':
+    'A storage guard that asks one capability question must not pull the entry chunk in to answer it, so the probe comes from the engine leaf.',
+  'IMP-298#scripts/chunk-cycle-allowlist.json#1':
+    'A ratchet row is deleted by the change that removes its cycle; the two storage-sync rows lost theirs when the facade stopped being the only route to the leaf helpers.',
+  'IMP-296#src/app/ModuleHider.ts#1':
+    'The ownership map is the single switch: a reader must be able to see which cluster follows `admin` without reading the shell.',
+  'IMP-296#src/app/adminModuleReference.ts#1':
+    'The chart is what a release review reads, so the owned rows must say they follow Admin instead of implying their own status is the whole answer.',
+  'IMP-296#src/components/AdminScreen.tsx#1':
+    'The page states that the toolkit is one cluster; without that sentence a reader would expect hiding `prompts` alone to be the way to take it down.',
+  'IMP-295#src/app/ModuleHider.ts#1':
+    'The name and the contract are the point: hiding removes surfaces and never module code, and `MODULE_HIDER_BEHAVIOUR` is the copy the page and the README both render.',
+  'IMP-295#src/components/AdminScreen.tsx#1':
+    'The page must render the behaviour lists rather than restating them, or it will drift from the Module Hider it is describing.',
+  'IMP-295#src/app/adminModuleReference.ts#1':
+    'The contract is prose, so it lives with the other chart copy on the lazy Admin route; moving it back into `ModuleHider.ts` adds it to the boot chunk, which is what the split avoids.',
+  'IMP-295#src/app/README.md#1':
+    'A folder README is where the next reader looks for the difference between hiding and disabling; both halves must stay named.',
+  'IMP-294#src/app/adminModuleReference.ts#1':
+    'The Admin chart must keep deriving from the registry (`ADMIN_MODULE_REFERENCE` + `buildAdminModuleChart`) and keep the third hide outcome spelled as the release question it answers; replacing it with a hand-maintained list is the drift this screen exists to prevent.',
+  'IMP-294#src/app/ModuleHider.ts#1':
+    '`AppModuleId` is what makes the chart impossible to leave incomplete, and `admin` must stay in the framework list so the page appears in its own hide list instead of being an invisible shell route.',
+  'IMP-294#src/App.tsx#1':
+    'The admin route and its lazy screen are mounted from the shell; losing either leaves a Settings launcher that opens All Species.',
   'IMP-001#src/domain/backupStatus.ts#1':
     'Backup freshness evaluator and human-readable timestamp formatters must stay intact.',
   'IMP-001#src/domain/syncAndExports.ts#1':
@@ -835,7 +875,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'RFC 5545 calendar builder must accept generic events without livestock domain coupling.',
   'IMP-066#src/features/ocr-parser/ocrTextPipeline.ts#1':
     'OCR line/field extraction pipeline must remain schema-driven and domain-agnostic.',
-  'IMP-066#src/app/pedigreeAppConfig.ts#1':
+  'IMP-066#src/app/ModuleHider.ts#1':
     'PEDIGREE_APP_CONFIG must stay lightweight so useBarnStore startup does not pull ZIP or SQLite WASM engines.',
   'IMP-066#src/app/pedigreeAppWiring.ts#1':
     '@app/pedigreeAppWiring.ts is the sole composition layer connecting domain configs to @features/* and @engine/*.',
@@ -904,11 +944,11 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-073#.github/workflows/build-android-apk.yml#1':
     'Android APK workflow must enforce layer boundary and engine extraction gates.',
   'IMP-074#src/components/SettingsAndSyncScreen.tsx#1':
-    'SettingsAndSyncScreen must include title header, quick jump links for prompts, about, developer, and help.',
+    'SettingsAndSyncScreen must include the title header, quick links for about, developer and help, and the About prompts link gated on that owned module.',
   'IMP-074#src/components/AboutModal.tsx#1':
     'AboutModal must present app details, offline architecture, and AGPL-3.0 license.',
   'IMP-074#src/App.tsx#1':
-    'App.tsx must wire onOpenPromptsDirectory and track return routing for PromptsDirectoryScreen.',
+    'App.tsx must wire the Admin entry point and still track return routing for PromptsDirectoryScreen, which now opens from Admin.',
   'IMP-075#package.json#1':
     'Unused autoprefixer must not be re-introduced under Tailwind CSS v4 (@tailwindcss/vite).',
   'IMP-075#tsconfig.json#1':
@@ -1069,4 +1109,32 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The depth clamp, SQL delegation and in-memory parent fallback are the parts a refactor can silently change.',
   'IMP-289#scripts/chunk-budget.json#1':
     'Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.',
+  'IMP-293#src/hooks/useWorkspaceStore.ts#1':
+    'The store must delegate the four file entry points and keep the backups section marker, or the import and export paths grow back inline.',
+  'IMP-293#src/hooks/workspaceStore/useBackupFileTransfers.ts#1':
+    'The empty-export guard and the pre-import safety snapshot are the only things standing between a bad file and the herd; they live here with the tests that pin them.',
+  'IMP-293#src/hooks/__tests__/backupFileTransfers.test.ts#1':
+    'The guard, the safety-backup ordering and the failure path are the parts a refactor can silently drop.',
+  'IMP-293#scripts/chunk-budget.json#1':
+    'Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.',
+  'IMP-052#src/hooks/workspaceStore/useBackupFileTransfers.ts#1':
+    'The pre-restore inspection must stay a dynamic import on the path that calls it, so a settings screen never pays for the archive inspector.',
+  'IMP-053#src/hooks/workspaceStore/useBackupFileTransfers.ts#1':
+    'The conflict resolver is cold code; the platform import keeps importing it lazily from the slice it lives in.',
+  'IMP-126#src/hooks/workspaceStore/useBackupFileTransfers.ts#1':
+    'A SQLite or platform import replaces the dataset wholesale, so the selector cache must be flushed on this path before the new snapshot renders.',
+  'IMP-298#src/hooks/useWorkspaceStore.ts#1':
+    'The store must delegate the four storage reads and keep the persistence section marker, or the listing logic grows back beside the mutation queue.',
+  'IMP-298#src/hooks/workspaceStore/useStorageStatus.ts#1':
+    'The all-settled listing and the two-answer storage request are the behaviour this slice owns; the tests pin the partial-failure case.',
+  'IMP-298#src/hooks/__tests__/storageStatus.test.ts#1':
+    'A partial listing failure is the case a refactor silently turns into a blank panel.',
+  'IMP-298#scripts/chunk-budget.json#1':
+    'Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.',
+  'IMP-012#src/hooks/workspaceStore/useStorageStatus.ts#1':
+    'Startup must keep settling independent storage reads together instead of failing the first paint on one of them.',
 };
+
+
+
+

@@ -33,9 +33,19 @@ const HELD_LABEL = /^[a-z0-9][a-z0-9-]{1,23}$/;
 const STEP_ROW = /^\s*-\s*\[(?:DONE|WIP|TODO)\]\s*(.+)$/;
 const STEP_LABEL = (row: string) => row.split(' | ')[0].trim();
 
+const args = process.argv.slice(2);
+const flagValue = (flag: string): string | undefined => {
+  const index = args.indexOf(flag);
+  return index === -1 ? undefined : args[index + 1];
+};
+const MINE_LABEL = flagValue('--mine');
+const VERBOSE = args.includes('--verbose');
+const slug = (file: string) =>
+  file.replace(/^handoff-/, '').replace(/^plan-/, '').replace(/\.yaml$/, '');
+
 const problems: string[] = [];
 const open: string[] = [];
-const held: string[] = [];
+const held: { file: string; label: string }[] = [];
 
 if (!fs.existsSync(PLANS_DIR)) {
   problems.push('missing directory: docs/plans');
@@ -80,7 +90,7 @@ if (!fs.existsSync(PLANS_DIR)) {
       );
       continue;
     }
-    held.push(`${file} (${hold[1]})`);
+    held.push({ file, label: hold[1] });
   }
 }
 
@@ -90,8 +100,12 @@ if (problems.length > 0) {
   process.exit(1);
 }
 
-console.log(
-  open.length > 0
-    ? `[verify:plans] PASS — ${open.length} open plan file(s)${held.length > 0 ? `, held: ${held.join(', ')}` : ''}: ${open.join(', ')}.`
-    : '[verify:plans] PASS — docs/plans holds no handoff or plan files.'
-);
+// One line, because this runs on every verify: widening it back into a filename list costs tokens
+// on every turn and tells the owner nothing they cannot ask for with --verbose.
+if (open.length === 0) {
+  console.log('[verify:plans] PASS — no open plan files.');
+} else {
+  const mineFile = MINE_LABEL ? held.find((entry) => entry.label === MINE_LABEL) : undefined;
+  const line = `[verify:plans] PLANS mine=${mineFile ? slug(mineFile.file) : 'none'} held=${held.length} open=${open.length}`;
+  console.log(VERBOSE ? `${line} :: ${open.map(slug).join(', ')}` : line);
+}

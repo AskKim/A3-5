@@ -18,7 +18,7 @@
 import { readFileSync } from 'node:fs';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { APP_MODULES, PEDIGREE_APP_CONFIG } from '../../app/appConfig';
+import { APP_MODULES, PEDIGREE_APP_CONFIG } from '../../app/ModuleHider';
 import { isModuleEnabled } from '../../engine/primitives/appConfig';
 import {
   DEEP_LINKABLE_ROUTE_NAMES,
@@ -28,7 +28,7 @@ import App from '../../App';
 import { HerdScreen } from '../HerdScreen';
 import { SettingsAndSyncScreen } from '../SettingsAndSyncScreen';
 import { SpeciesDashboardScreen } from '../SpeciesDashboardScreen';
-import type { ActiveSpeciesData } from '../../hooks/useWorkspaceStore';
+import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import type { BackupStatusEvaluation } from '../../domain/backupStatus';
 import type { StorageProtectionStatus } from '../../storage/storageProtection';
