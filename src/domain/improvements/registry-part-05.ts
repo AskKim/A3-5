@@ -1976,14 +1976,14 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
   },
   {
     id: 'IMP-109',
-    title: 'Milestone Closure Is a Checkpoint, Not a Turn Boundary',
+    title: 'Milestone Closure Is Not a Turn Boundary',
     category: 'workflow-polish',
     release: 'alpha-3',
     source: 'session',
     userIntent:
       'A handoff run asked to go milestone to milestone stopped after each green verification instead of continuing, because the closure ritual read like the end of the work.',
     summary:
-      'The handoff now states its own execution policy: registering, verifying and committing a milestone is a checkpoint, not a turn boundary. After a checkpoint the run continues straight into the next milestone with no confirmation and no hand-back, and it ends only when the remaining list is empty or the run budget is exhausted — at which point the stop is reported as budget, with what landed and what remains. Missing tooling for a later milestone (coverage provider, jsdom harness, SDK) is added when needed and reported as a limitation instead of ending the run early. The resume prompt carries the same rule in an *Execution Continuity* section, and its “work remains ongoing” branch now says to continue rather than stop, with PRM-004 enforcing the phrase so the rule cannot be quietly dropped.',
+      'The handoff now states its own execution policy: a milestone is not a turn boundary and not a stopping point, and gates, registry entries and commits are batched to the end of the run (IMP-303 tightened this from the earlier per-milestone checkpoint). After a checkpoint the run continues straight into the next milestone with no confirmation and no hand-back, and it ends only when the remaining list is empty or the run budget is exhausted — at which point the stop is reported as budget, with what landed and what remains. Missing tooling for a later milestone (coverage provider, jsdom harness, SDK) is added when needed and reported as a limitation instead of ending the run early. The resume prompt carries the same rule in an *Execution Continuity* section, and its “work remains ongoing” branch now says to continue rather than stop, with PRM-004 enforcing the phrase so the rule cannot be quietly dropped.',
     files: [
       'GEMINI.md',
       'prompts/resume_backlog_plan_prompt.md',
@@ -1994,7 +1994,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'prompts/resume_backlog_plan_prompt.md',
         requiredSubstrings: [
-          'checkpoint, not a turn boundary',
+          'not a stopping point',
           'Execution Continuity',
           'only acceptable reason to stop with work left',
         ],
@@ -2003,13 +2003,13 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'GEMINI.md',
-        requiredSubstrings: ['execution_policy', 'checkpoint, not a turn boundary'],
+        requiredSubstrings: ['execution_policy', 'not a stopping point'],
         rationale:
           'The rule has to live in the always-loaded rules, not in a single handoff: a finished handoff is deleted, so a rule parked only in one disappears with it.',
       },
     ],
     restorePlaybook: [
-      'A milestone closure is a checkpoint: register, verify, commit, then start the next milestone in the same run.',
+      'A milestone is a progress note, not a stop: start the next milestone in the same run, and batch gates, registry entries and the commit to the end.',
       'Only an empty remaining list or an exhausted budget ends a handoff run; report budget stops as budget, with what landed.',
     ],
   },
@@ -10748,7 +10748,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'src/app/README.md',
       'src/app/adminModuleReference.ts',
       'src/app/index.ts',
-      'src/app/ModuleHider.ts',
+      'src/app/pedigreeAppConfig.ts',
       'src/app/pedigreeAppWiring.ts',
       'src/App.tsx',
       'src/components/AdminScreen.tsx',
@@ -11027,6 +11027,171 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
   },
   {
     id: 'IMP-301',
+    title: 'Diagnostics Show Their Retention and Honor a Saved Support Address',
+    category: 'diagnostics-sync',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The capability existed but nothing surfaced it: the panel showed a stored-log count with no cap or window beside it, the support address field was discarded on every panel reload, a cleared pressure band left the last warning dangling, and a support bundle shipped every stored row.',
+    summary:
+      'The panel now prints the 500-entry cap and the active window under the stored-log count, and the recipient field is persisted through `updateDiagnosticConfig` (empty by default, invalid values stored as empty) so the draft is addressed next time. A quiet sample after pressure logs one memory-cleared line, bundles keep only the newest 200 entries (`MAX_BUNDLE_LOG_ENTRIES`), and `listDiagnosticLogs` reads newest-first through the `timestampMs` index instead of `getAll()`.',
+    files: [
+      'src/storage/crashLogger.ts',
+      'src/domain/supportBundle.ts',
+      'src/components/DiagnosticsAndSupportPanel.tsx',
+      'src/storage/__tests__/crashLogger.test.ts',
+      'src/domain/__tests__/supportBundle.test.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'scripts/chunk-budget.json',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/storage/crashLogger.ts',
+        requiredSubstrings: ['normalizeSupportEmail', "openCursor(null, 'prev')", 'MAX_IDB_ENTRIES'],
+        rationale:
+          'Dropping the address normalizer or the capped cursor read brings back a discarded recipient and a full-store read.',
+      },
+      {
+        filePath: 'src/domain/supportBundle.ts',
+        requiredSubstrings: ['MAX_BUNDLE_LOG_ENTRIES'],
+        rationale:
+          'Without the cap a mail bundle grows with the store; 200 newest entries explain a failure without shipping everything.',
+      },
+    ],
+    restorePlaybook: [
+      'The recipient is the address the user was given, never a constant: empty stays valid and must keep opening an unaddressed draft.',
+      'The bundle cap belongs in `buildRedactedContext`, so text, JSON and ZIP output cannot disagree about how many rows they carry.',
+      'Pressure recovery is logged once per cleared band, next to the verbose heartbeat, so an episode has an end line.',
+    ],
+  },
+  {
+    id: 'IMP-302',
+    title: 'The Sync Outbox and Conflict Log Can No Longer Grow Forever',
+    category: 'diagnostics-sync',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'Both IndexedDB stores in the zero-cloud sync path were append-only with no ceiling: a device that kept syncing collected every operation and every conflict, and each append or read materialised the whole store.',
+    summary:
+      '`sync_outbox` is held to 5000 pending operations and `sync_conflicts` to the newest 200, trimmed inside the same write transaction as the append. A trim of the outbox logs a warning that names how many operations were dropped; normal sessions never reach either ceiling.',
+    files: [
+      'src/storage/localSyncChannels.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/storage/localSyncChannels.ts',
+        requiredSubstrings: ['MAX_SYNC_OUTBOX_OPERATIONS', 'MAX_SYNC_CONFLICT_ENTRIES'],
+        rationale:
+          'Removing either constant returns the store to unbounded growth, and the outbox cap must keep reporting its trim.',
+      },
+    ],
+    restorePlaybook: [
+      'The conflict log is a review record, not user data: keep the newest 200 and drop the oldest inside the append transaction.',
+      'The outbox cap is a guard beyond any normal session; when it trims, the diagnostic warning names the count so the loss is visible.',
+      'Do not raise either cap to hide a trim: a store at the ceiling means the outbox is not draining, which is the real fault.',
+    ],
+  },
+  {
+    id: 'IMP-303',
+    title: 'Milestones Are Progress Notes, Not Stopping Points',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The handoff policy read as a checkpoint: agents paused at each milestone to run the full gates and commit, and the backlog gate was being read as a project-wide lock instead of the owner intake rule.',
+    summary:
+      'The handoff execution policy now states that progress updates are note edits, gates and the commit are batched to the end of the run, and no milestone is a stopping point. The backlog gate says in its own file and in both backlog prompts that it governs the owner intake of new ideas and is not a global rule for agents.',
+    files: [
+      'GEMINI.md',
+      'prompts/resume_backlog_plan_prompt.md',
+      'prompts/start_new_backlog_prompt.md',
+      'docs/plans/suggestions-backlog.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'GEMINI.md',
+        requiredSubstrings: ['not a stopping point'],
+        rationale:
+          'Without this the execution policy reads as permission to halt at every milestone again.',
+      },
+      {
+        filePath: 'prompts/resume_backlog_plan_prompt.md',
+        requiredSubstrings: ['not a stopping point'],
+        rationale:
+          'The resume workflow is where the checkpoint wording used to make a green milestone end the run.',
+      },
+      {
+        filePath: 'docs/plans/suggestions-backlog.md',
+        requiredSubstrings: ['not a global rule'],
+        rationale:
+          'The gate must say it is the owner intake rule, or agents keep treating an open handoff as a lock on unrelated repair work.',
+      },
+    ],
+    restorePlaybook: [
+      'Keep the gate one-at-a-time for the owner intake of new ideas; it never blocks maintenance, tests or repairs.',
+      'A milestone writes progress into the handoff and the next one starts immediately; gates, registry entry and commit land once per run.',
+    ],
+  },
+  {
+    id: 'IMP-304',
+    title: 'Developer Console Props Builder',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The developer console is the one screen that can overwrite, repair and purge the whole workspace, and its wiring was the longest block left in `src/App.tsx`: 36 attributes spanning six facets of the store. A shell that owns that map is exactly where a repair button can be wired to the wrong store key without any type noticing.',
+    summary:
+      '`src/components/developmentScreenStoreProps.ts` is the third consumer of `src/hooks/workspaceStore/storeFacades.ts`: `buildDevelopmentScreenProps` takes the shell (minus the narrowed snapshot), backup, sync, photo, species and data facades and returns `ComponentProps<typeof DevelopmentScreen>`. The shell keeps only what belongs to it — the snapshot it already holds, the active species name for `locateConflictsInHerd`, the device capability controller, back-to-settings and the import/export hub. The prompts directory and suggestions backlog stay out of the block because Admin owns both (IMP-296). The wiring moved verbatim, every `void` prefix and the three whole-workspace reset wrappers included: `src/App.tsx` 2,403 -> 2,371 lines, SHA-256 re-pinned in `BOOT_ENTRY_LOCK_CHECKSUMS` in this commit. Measured: 113 chunks / 642 static edges / 22 cycles, `largestChunkKiB` 375, `precacheEntries` 128 and `precacheKiB` 5,203 are unchanged. Two measured raises: the builder joins the entry chunk, so `boot.maxKiB` 1,218 -> 1,219, and this entry prose moves `dataChunkKiB` 874 -> 877.',
+    files: [
+      'src/components/developmentScreenStoreProps.ts',
+      'src/App.tsx',
+      'src/components/README.md',
+      'src/domain/improvementRegistry.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'scripts/chunk-budget.json',
+      'MODULES.md',
+      'IMPROVEMENTS.md',
+      'docs/plans/handoff-store-facade-adoption.yaml',
+    ],
+    invariants: [
+      {
+        filePath: 'src/components/developmentScreenStoreProps.ts',
+        requiredSubstrings: [
+          'export function buildDevelopmentScreenProps',
+          "from '../hooks/workspaceStore/storeFacades'",
+        ],
+        rationale:
+          'The mapping must stay typed against the facade Picks; accepting the whole store would put every key back in reach of the developer console.',
+      },
+      {
+        filePath: 'src/App.tsx',
+        requiredSubstrings: ['buildDevelopmentScreenProps({'],
+        forbiddenSubstrings: ['onRepairDatabaseHealth={store.runHealthCheckAndRepair}'],
+        rationale:
+          'The shell passes the builder its sources; the repair, purge and reset buttons must keep their one mapping, not a second hand-wired block.',
+      },
+    ],
+    restorePlaybook: [
+      'Screen props builders live in `src/components/` and take only the facades that screen reads; the shell keeps the snapshot, the active species and its own navigation callbacks.',
+      'The developer console writes workspace-wide state: keep `runHealthCheckAndRepair`, `purgeCorruptedCachesAndRecover` and the three reset actions in the data and species facades, never inline in the shell.',
+      'Regenerate the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` whenever a route block changes, then re-run `npm run build` and `npm run verify:chunks`.',
+    ],
+  },
+  {
+    id: 'IMP-305',
     title: 'Screens Reach the Store Only Through the Facades',
     category: 'workflow-polish',
     release: 'alpha-3',
@@ -11068,7 +11233,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
   },
   {
-    id: 'IMP-302',
+    id: 'IMP-306',
     title: 'The Last App Config Compat Shim Is Gone',
     category: 'workflow-polish',
     release: 'alpha-3',

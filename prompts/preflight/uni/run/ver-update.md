@@ -23,6 +23,7 @@
 - `releaseReadiness.test.ts` hardcodes the current version string and the Fastlane changelog filename. Update both in the same commit as the version bump, or the suite fails.
 - Android `versionCode` must strictly increase for every shipped APK and must equal the Fastlane changelog filename number. Bumping it means adding a new `changelogs/<n>.txt`, not overwriting the old one.
 - `public/status.json` stays `allowUpdates: true` with `revokedVersions: []` unless this release deliberately blocks an older build.
+- `npm run -s verify:versions` is the machine form of this step: after the bump it must exit 0 in the same tree. It fails on any of the five strings, the `schemaVersion`/`CURRENT_BACKUP_SCHEMA_VERSION` pair, `minDirectUpgradeSchema` above the schema, the `versionCode`↔changelog pair, stale `releaseReadiness` pins, out-of-range `releaseNotes`, or a `status.json` that revokes this build.
 
 # 3\. Changelog And Roadmap
 
@@ -33,3 +34,4 @@
 # 4\. Exit Contract
 
 - Emit `OK [ver-update] files=<count>` with the five recorded version values, or `STEP_BLOCKED [ver-update]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.`
+- `OK` requires `npm run -s verify:versions` to pass in the same tree; quote its one-line summary as the proof.

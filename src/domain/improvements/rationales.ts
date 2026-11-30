@@ -15,15 +15,15 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
-  'IMP-301#scripts/verify-facades.ts#1':
+  'IMP-305#scripts/verify-facades.ts#1':
     'The seam is only real if a component cannot walk around it, so the rule lives in a gate with no allowlist rather than in a reviewer\'s memory.',
-  'IMP-301#src/hooks/workspaceStore/storeFacades.ts#1':
+  'IMP-305#src/hooks/workspaceStore/storeFacades.ts#1':
     'A screen that only names a shape should not import the store module to do it; exporting the shapes here keeps the facade the single door.',
-  'IMP-301#package.json#1':
+  'IMP-305#package.json#1':
     'A gate outside the verify chain is a suggestion, so verify:facades is chained next to the other boundary checks.',
-  'IMP-302#src/hooks/useWorkspaceStore.ts#1':
+  'IMP-306#src/hooks/useWorkspaceStore.ts#1':
     'One name per registry: the store reads the module that owns the registrations rather than a compat re-export of it.',
-  'IMP-302#src/app/README.md#1':
+  'IMP-306#src/app/README.md#1':
     'The folder README names every module in it; a retired shim that stays documented is a shim the next reader will import.',
   'IMP-300#scripts/verify-plans.ts#1':
     'The default output is rendered on every reply, so it carries counts and this chat\'s topic only; the names live behind --verbose where the tokens are worth spending.',

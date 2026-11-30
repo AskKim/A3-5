@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 327
-- **Reusable Framework (non-content-specific):** 66 (20.2%)
+- **Total Non-Test Source Modules:** 328
+- **Reusable Framework (non-content-specific):** 66 (20.1%)
   - Engine Foundation (`src/engine/`): 34
   - Non-Content Features (`src/features/`): 20
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 261 (79.8%)
+- **Content-Specific Modules:** 262 (79.9%)
   - Domain Engines (`src/domain/`): 91
   - App Composition & Configs (`src/app/`): 32
   - Storage Adapters & Workers (`src/storage/`): 30
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 47
-  - UI Screens & Modals (`src/components/`): 56
+  - UI Screens & Modals (`src/components/`): 57
   - Root Entry & Styles (`src/`): 4
 
 ```bash
@@ -117,7 +117,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (261)
+## 2. Content-Specific Modules (262)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (91)
 
@@ -345,7 +345,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (56)
+### Content-Specific UI Screens & Modals (`src/components/`) (57)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -368,6 +368,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/CrashErrorBoundary.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/DevelopmentErrorBoundary.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/DevelopmentScreen.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/developmentScreenStoreProps.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/DeviceCapabilityCard.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/DiagnosticsAndSupportPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/EconomicsLedgerScreen.tsx` | Content-specific React screen, panel, or modal component. |

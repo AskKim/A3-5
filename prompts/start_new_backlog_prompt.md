@@ -15,6 +15,7 @@
    - **If any open handoff is found (scan every `handoff-*.yaml`, not just the first):** Do **not** start a new backlog item and do **not** overwrite the handoff. Continue the first open handoff's `next_action` until every step is `[DONE]`, then re-scan `docs/plans/` and continue the next open one — a finished file is not a finished directory, and a second open handoff reported as complete is how pending work gets lost.
    - **If an active plan file is found:** Do **not** overwrite it. Stop this workflow immediately and read/execute `prompts/resume_backlog_plan_prompt.md` instead.
    - **Only when neither exists** — no active plan and no open step in **any** `handoff-*.yaml` — may a new backlog entry be started. The backlog is a deliberate one-at-a-time scratch pad, not a queue to drain in parallel.
+   - **Scope (not a global rule):** this precheck guards *picking a new backlog entry* in this workflow only. It is the owner's own intake discipline, and it is **not** a project-wide permission gate: an agent asked to fix, repair, test, document or maintain an existing feature does not wait for this backlog to empty or for every handoff to close before starting. Open handoffs and active plans are records of in-flight work, not a lock on unrelated tasks — read them to avoid clobbering that work, never as "nothing may start until these are done".
 
 2. **Load & Internalize Master System Prompt**
    - Read `prompts/master_system_prompt.md` completely and internalize all execution, architecture, type safety, and coding invariants before taking any action.
