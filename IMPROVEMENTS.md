@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (265 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (266 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (340)
+## Logged Improvements (341)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -5939,6 +5939,22 @@ Status:     active
 3. After a sanctioned boot edit: `npm run relock:boot` to see the new hash, `npm run relock:boot -- --write` to pin it in both places, then `npm run build && npm run verify:chunks`.
 4. After moving or deleting a module: `npx tsx scripts/verify-inventory.ts --write` rewrites the counts, but the gate still fails until the section bullet is added or deleted — the list is what the count is counted from.
 5. When picking up a plan: `npm run handoff:list` for title, next action, last commit and blocker; `npm run plans:claim -- list` for who holds what and how stale the heartbeat is.
+
+## 2026-11-30 — Photo Hydration Needs Ids, and the Vault Backup Streams Instead of Stringifying Twice
+Why:        The memory audit's last snapshot WARNs: an id-less photo hydration read every full-resolution data URL in one map, and the vault path held two or three serialized copies of a photo-bearing snapshot (stringify, then hash over a fresh UTF-8…
+Changed:    `src/engine/primitives/jsonStream.ts`, `src/engine/primitives/crypto.ts`, `src/engine/storage/opfsStream.ts`, `src/storage/opfsTempStream.ts`, `src/storage/opfsStorage.ts`, `src/storage/webSqliteAdapter.ts`, `src/storage/storageAdapter.ts`, `src/domain/backupVault.ts`, `src/engine/__tests__/jsonStream.test.ts`, `src/domain/__tests__/backupVault.test.ts`, `src/storage/__tests__/pedigreeLazyFetch.test.ts`
+Rejected:   Capping the id-less photo reads to a page: a partially hydrated map silently looks complete to the caller, so the unbounded mode was removed instead of bounded.
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/webSqliteAdapter.ts` must contain `if (!photoIds || photoIds.length === 0) return out;`, `if (!batchIds || batchIds.length === 0) return out;`, `if (!entryIds || entryIds.length === 0) return out;` — *An id-less call that reaches the table again restores the whole-photo-table hydration peak the audit reported.*
+- `src/domain/backupVault.ts` must contain `createVaultBackupJsonStream`, `iterateJsonTextChunks`, `sha256HexTextStream` — *The streamed envelope is only bounded while it iterates the snapshot in chunks; stringifying it first brings back the copies.*
+- `src/engine/primitives/jsonStream.ts` must contain `export function* iterateJsonTextChunks` — *The streamed document must concatenate to `JSON.stringify(value)` byte for byte, or stored checksums stop matching on load.*
+
+**Restoration Playbook if Overwritten:**
+1. Never re-add a no-id branch to the batch photo readers: page ids in from the screen and let each read take chunks of 200.
+2. Keep the streaming vault write on `writeChunksToOpfsDir`; it re-runs the chunk producer on a QuotaExceededError retry, so the producer must stay re-callable.
+3. Validate `iterateJsonTextChunks` against `JSON.stringify` (including `undefined` members and Dates) before trusting a new streamed payload with a checksum.
 
 ## 2026-11-30 — The Operator Documents Are Readable Inside Admin
 Why:        The pre-release sweep existed only as a Google Doc and the agent rules only as a prompt file, so checking either meant leaving the app; the owner asked for the converted document to be reachable from Admin and to vanish with the Admin…
