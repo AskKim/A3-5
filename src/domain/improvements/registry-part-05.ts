@@ -10662,6 +10662,9 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'scripts/chunk-budget.json',
+        // Shape tokens, not measurements: the bundle moved with the icon re-render and this
+        // entry's own rationale says the next slice that moves it turns these keys back into
+        // shapes, so the numbers no longer churn here.
         requiredSubstrings: [
           '"chunkCount"',
           '"staticEdges"',

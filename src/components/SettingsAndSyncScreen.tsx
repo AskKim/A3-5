@@ -86,6 +86,7 @@ import {
 } from '../domain/themePalette';
 import { sanitizeSafeRasterImageDataUrl } from '../domain/inputSanitization';
 import { isAppRouteEnabled } from '@app/ModuleHider';
+import { PEDIGREE_APP_CONFIG } from '@app/pedigreeAppConfig';
 import { usePlatformBridge } from '@app/PlatformBridgeContext';
 import type { DeviceCapabilityController } from '../app/ports/deviceCapabilityDetector';
 import { getImageOptimizerPort } from '../app/ports/imageOptimizer';
@@ -725,7 +726,7 @@ export function SettingsAndSyncScreen({
               <Settings className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
               <span>Workspace Configuration &amp; Master Preferences</span>
               <span aria-hidden="true">·</span>
-              <span className="font-semibold text-[var(--workspace-ink)]">v0.1.0-alpha.3</span>
+              <span className="font-semibold text-[var(--workspace-ink)]">v{PEDIGREE_APP_CONFIG.metadata.appVersion}</span>
               <span aria-hidden="true">·</span>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] border border-[var(--workspace-sage)]/35">
                 100% Offline-First
