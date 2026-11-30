@@ -148,4 +148,43 @@ describe('src/domain/ isolation & supportBundle', () => {
     expect(mailto.startsWith('mailto:?subject=')).toBe(true);
     expect(decodeURIComponent(mailto)).toContain('add the support address you were given');
   });
+
+  it('ships only the newest bundle-sized slice of a long log', () => {
+    const summary: DiagnosticSummary = {
+      totalEntries: 250,
+      errorCount: 250,
+      memoryWarningCount: 0,
+      crashCount: 0,
+      oldestEntryIso: '2026-11-01T00:00:00.000Z',
+      newestEntryIso: '2026-11-30T00:00:00.000Z',
+      currentMemory: {
+        usedHeapBytes: null,
+        totalHeapBytes: null,
+        heapLimitBytes: null,
+        heapPercent: null,
+        deviceMemoryGb: null,
+      },
+      config: { verboseEnabled: true, retentionDays: 14, supportEmail: '' },
+      sessionId: 'sess-cap',
+      userAgent: 'vitest',
+      platformInfo: 'test',
+    };
+    const entries: DiagnosticLogEntry[] = Array.from({ length: 250 }, (_, i) => ({
+      id: `log-${i}`,
+      timestampIso: '2026-11-30T00:00:00.000Z',
+      timestampMs: 1795003200000 - i,
+      sessionId: 'sess-cap',
+      level: 'error' as const,
+      category: 'storage' as const,
+      route: 'settings',
+      message: `entry ${i}`,
+    }));
+
+    const logsJson = JSON.parse(buildErrorLogsJson(entries, summary)) as {
+      entries: DiagnosticLogEntry[];
+    };
+    expect(logsJson.entries).toHaveLength(200);
+    expect(logsJson.entries[0].message).toBe('entry 0');
+    expect(logsJson.entries.some((e) => e.message === 'entry 249')).toBe(false);
+  });
 });
