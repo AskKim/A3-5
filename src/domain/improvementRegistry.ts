@@ -83,6 +83,13 @@ export const IMPROVEMENT_CATEGORY_LABELS: Record<ImprovementCategory, string> = 
   'workflow-polish': 'Workflow & UI Polish',
 };
 
+const improvementIdNumber = (entry: ImprovementEntry): number => Number(entry.id.replace(/^IMP-/, ''));
+
+/**
+ * Assembled in id order rather than append order: a per-entry module can hold an id that a frozen
+ * part claimed later, and the ledger's headings must still ascend. Sorting makes the render
+ * independent of which file an entry landed in.
+ */
 export const IMPROVEMENTS_REGISTRY: ImprovementEntry[] = [
   ...REGISTRY_PART_01,
   ...REGISTRY_PART_02,
@@ -90,7 +97,7 @@ export const IMPROVEMENTS_REGISTRY: ImprovementEntry[] = [
   ...REGISTRY_PART_04,
   ...REGISTRY_PART_05,
   ...NEW_ENTRIES,
-];
+].sort((left, right) => improvementIdNumber(left) - improvementIdNumber(right));
 
 /**
  * Improvements that predate the ledger contract and keep the legacy `### IMP-0NN:` shape
