@@ -1,4 +1,9 @@
 #!/usr/bin/env bash
+# PART 1 — FOR HUMANS: The same one-pass Google Drive export as `export_all.sh`, with the file list
+# written as explicit key/value pairs.
+# PART 2 — FOR AI / DEVELOPERS: Duplicate of `export_all.sh`; the only difference is
+# `declare -A x=([id]=name)` versus alternating words. Keep the maps identical when either is edited —
+# a re-export writes into this tree and would silently overwrite the prompt files it names.
 set -euo pipefail
 # Resolve the target from this script's own location so any clone works.
 BASE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"

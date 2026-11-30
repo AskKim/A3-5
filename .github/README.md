@@ -2,7 +2,8 @@
 
 Everything GitHub runs or reads for this repo. The workflow list, their triggers and how they relate to
 the local gates are documented once, in
-[`../docs/WORKFLOW_DEPLOYMENT.md`](../docs/WORKFLOW_DEPLOYMENT.md) — this file only says what lives here.
+[`../docs/WORKFLOW_DEPLOYMENT.md`](../docs/WORKFLOW_DEPLOYMENT.md); the click-by-click walkthrough is
+[`WORKFLOWS_GUIDE.md`](./WORKFLOWS_GUIDE.md). This file only says what lives here.
 
 | Path | Contains |
 | --- | --- |
@@ -10,6 +11,7 @@ the local gates are documented once, in
 | `workflows/deploy-pages.yml` | The live Pages publication path (Bun-only, manual `workflow_dispatch`, `release` only). |
 | `workflows/release.yml`, `build-android-apk.yml`, `security-audit.yml` | Release, APK and audit pipelines. |
 | `workflows/reusable-*.yml` | Shared building blocks the workflows above call. |
+| `WORKFLOWS_GUIDE.md` | Plain-English walkthrough of the Actions tab: which button runs what, and how to read a finished run. |
 | `instructions/android-wrapper.instructions.md` | Path-scoped assistant rules for `android-wrapper/**`. |
 | `instructions/engine-and-features.instructions.md` | Path-scoped assistant rules for `src/engine/**`, `src/features/**`, `src/utils/**`. |
 

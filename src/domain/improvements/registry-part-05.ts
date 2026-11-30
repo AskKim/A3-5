@@ -10430,7 +10430,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           '"largestChunkKiB": 372',
           '"precacheKiB": 6450',
           '"maxKiB": 1214',
-          '"dataChunkKiB": ',
+          '"dataChunkKiB": 849',
         ],
       },
     ],

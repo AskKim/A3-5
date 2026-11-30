@@ -1,4 +1,9 @@
 #!/usr/bin/env bash
+# PART 1 — FOR HUMANS: Pulls the preflight prompt files from Google Drive into this folder in one pass,
+# so the launcher's prompts can be re-exported instead of copied by hand.
+# PART 2 — FOR AI / DEVELOPERS: Runs `gdrive readonly export` once per entry; each Google Drive file id
+# maps to a repo-relative path beneath this folder. `export_all_fixed.sh` carries the same map with
+# explicit `[id]=name` array syntax — two copies of one export, so change both or settle on one first.
 set -euo pipefail
 # Resolve the target from this script's own location so any clone works.
 BASE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"

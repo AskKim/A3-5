@@ -56,6 +56,8 @@ for everything behind it.
   to the frozen `release` presentation branch.
 - [`WORKFLOW_DEPLOYMENT.md`](./WORKFLOW_DEPLOYMENT.md) — every GitHub Actions workflow, its trigger
   and which local gate it mirrors.
+- [`../.github/WORKFLOWS_GUIDE.md`](../.github/WORKFLOWS_GUIDE.md) — the same workflows as a
+  beginner's click-by-click guide.
 - [`FULL_SWEEP_SKILL.md`](./FULL_SWEEP_SKILL.md) — the portable audit routine mirrored by
   `AGENTS.md` §"Full sweep".
 
