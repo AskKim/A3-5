@@ -90,9 +90,9 @@ if (!fs.existsSync(workflowFile)) {
 if (problems.length > 0) {
   for (const problem of problems) console.error(`[verify:pages-publication] ${problem}`);
   console.error(
-    '[verify:pages-publication] The Pages build is production: keep Bun, its Pages actions and the release trigger.'
+    '[verify:pages-publication] The Pages build is production: keep Bun, its Pages actions and the manual publish press.'
   );
   process.exit(1);
 }
 
-console.log('[verify:pages-publication] Pages workflow keeps Bun, its Pages actions and the release trigger.');
+console.log('[verify:pages-publication] Pages workflow keeps Bun, its Pages actions and the manual publish press.');
