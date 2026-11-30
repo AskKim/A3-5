@@ -2,61 +2,50 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The audit backlog said about 155 exports were dead. The real count was higher, so
- * the thirteen modules holding the most of them stopped exporting what nothing outside them named.
- * PART 2 — FOR AI / DEVELOPERS: IMP-318. Registered through `./index.ts`; do not move it into a
- * `registry-part-0N.ts` file.
+ * PART 1 — FOR HUMANS: The Settings version line, moved out of the frozen part file it had been
+ * appended to, because the entries gate requires every per-file entry to sort after the parts.
+ * PART 2 — FOR AI / DEVELOPERS: IMP-318. Registered through the generated `./index.ts`.
  */
 import type { ImprovementEntry } from '../types';
 
 export const IMP_318: ImprovementEntry = {
   id: 'IMP-318',
-  title: 'Unused Exports Dropped From the Thirteen Modules That Held the Most',
+  title: 'Settings Says Which Build You Are Running',
   category: 'workflow-polish',
   release: 'alpha-3',
   source: 'session',
   decidedOn: '2026-11-30',
   status: 'active',
   userIntent:
-    'The audit backlog claimed roughly 155 dead exports. That number was never measured, so the first job was to count them: an export whose name appears in no other module of `src/` or `scripts/`, and which no `export *` barrel re-exports, is dead weight on a public surface that nothing can keep honest.',
+    'The owner could not tell a freshly opened build from the old copy a service worker or a stale preview was still serving, and asked for a small version entry at the very top of Settings that admits when the site is out of date.',
   summary:
-    'Re-measured instead of trusting the claim, then fixed the worst of it in one slice. A script parsed every non-test module under `src/`, collected each top-level exported identifier, and searched every other file in `src/`, `scripts/` and `vite.config.ts` for that name; it also resolved the `export *` barrel closure so a name reachable only through a barrel was not counted. The result was 2,732 exports across 298 modules, of which 587 had no reference anywhere else; 112 of those sat behind one of the 70 star-exported modules, leaving 475 names in 152 modules that were genuinely unreachable from outside. This entry covers the thirteen modules holding eight or more of them — `cloudAppFolderSync`, `geneticsEngine`, `useTaskCalendarActions`, `alerts`, `healthReference`, `pedigreeBridge`, `breedingCalendar`, `pedigreeAnalytics`, `useShowAndFeedActions`, `opfsStorage`, `pedigreeAppWiring`, `developmentGuardrails`, `growthAnalytics` — where 131 of their 133 names lost the `export` keyword and kept the declaration, so the code and its behaviour are untouched. The other 344 names, plus the 57 modules no test names at all, stay measured and unclaimed rather than quietly deleted.',
+    '`AdminBuildStamp` sits above the Settings header and belongs to the `admin` module, so hiding that module hides the stamp with the rest of the toolkit. It prints the app version, the running build reference and the build time, then compares `import.meta.url` — the entry chunk the page is actually executing — against `/build.json`, a file the new `buildManifestPlugin()` in `vite.config.ts` writes on every production build with the entry chunk it emitted. A different entry means the page is an old copy: the stamp says so and offers a Reload. `build.json` is outside the Workbox precache glob on purpose, so the answer cannot come from the installed worker cache and a stale page cannot claim to be current. With no manifest (dev server, or an offline copy that cannot ask) the stamp prints the version and makes no claim.',
   files: [
-    'src/domain/cloudAppFolderSync.ts',
-    'src/domain/geneticsEngine.ts',
-    'src/domain/alerts.ts',
-    'src/domain/healthReference.ts',
-    'src/domain/native/pedigreeBridge.ts',
-    'src/domain/breedingCalendar.ts',
-    'src/domain/pedigreeAnalytics.ts',
-    'src/domain/developmentGuardrails.ts',
-    'src/domain/growthAnalytics.ts',
-    'src/domain/improvements/entries/imp-318.ts',
-    'src/domain/improvements/entries/index.ts',
+    'src/components/AdminBuildStamp.tsx',
+    'src/components/SettingsAndSyncScreen.tsx',
+    'vite.config.ts',
+    'src/components/README.md',
+    'src/components/__tests__/adminBuildStamp.render.test.tsx',
+    'src/domain/improvements/registry-part-05.ts',
     'IMPROVEMENTS.md',
   ],
   invariants: [
     {
-      filePath: 'src/domain/cloudAppFolderSync.ts',
-      requiredSubstrings: ['const DEFAULT_CLOUD_ROLLING_RETENTION_COUNT'],
-      forbiddenSubstrings: [
-        'export const DEFAULT_CLOUD_ROLLING_RETENTION_COUNT',
-        'export const CLOUD_DELTA_FILE_PREFIX',
-      ],
-      rationale:
-        'These constants are read only inside their module; re-exporting them puts a knob back on the API that nothing turns.',
+      filePath: 'vite.config.ts',
+      requiredSubstrings: ['function buildManifestPlugin', "fileName: 'build.json'"],
     },
     {
-      filePath: 'src/domain/geneticsEngine.ts',
-      requiredSubstrings: ['interface LocusDefinition'],
-      forbiddenSubstrings: ['export interface LocusDefinition', 'export interface InheritanceMode'],
-      rationale:
-        'A local type explains the module; an exported one promises other layers may depend on it.',
+      filePath: 'src/components/AdminBuildStamp.tsx',
+      requiredSubstrings: ['RUNNING_BUILD_ENTRY', 'build.json', "isAppRouteEnabled('admin')"],
+    },
+    {
+      filePath: 'src/components/SettingsAndSyncScreen.tsx',
+      requiredSubstrings: ['<AdminBuildStamp />'],
     },
   ],
   restorePlaybook: [
-    'Re-run the measurement before trusting any dead-export count: parse exported identifiers, search every other file for the name, and subtract the names reachable through an `export *` barrel.',
-    'Drop the `export` keyword and keep the declaration; deleting the code is a separate decision that needs its own evidence that the value is unused, not merely unexported.',
-    'A name that becomes needed again is exported again in the change that needs it, not pre-emptively.',
+    'The running build is identified by the entry chunk file name, never by a value baked into the bundle: the same build must be able to tell itself apart from another build without a rebuild.',
+    '`build.json` stays out of the precache glob. A cached answer would let the oldest copy on a device report itself as current, which is the one failure this entry exists to prevent.',
+    'The stamp is an admin surface: gate it on `isAppRouteEnabled(\'admin\')` like every other operator view, and make no claim when the manifest is unreachable.',
   ],
 };
