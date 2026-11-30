@@ -53,12 +53,11 @@ describe('milestones — application release deliverables', () => {
     const alpha4 = APP_MILESTONES['alpha-4'];
     expect(alpha4.status).toBe('planned');
     expect(alpha4.items.map((item) => item.id)).toEqual(
-      expect.arrayContaining([
-        'qr-device-to-device-sync-v4',
-        'structural-chunk-debt',
-        'standalone-engine-extraction',
-      ])
+      expect.arrayContaining(['structural-chunk-debt', 'standalone-engine-extraction'])
     );
+    // The QR item lives once, in the Alpha 3 record, retargeted rather than duplicated.
+    expect(alpha4.items.map((item) => item.id)).not.toContain('qr-device-to-device-sync');
+    expect(alpha4.summary).toContain('QR exchange');
 
     const alpha5 = APP_MILESTONES['alpha-5'];
     expect(alpha5.status).toBe('planned');

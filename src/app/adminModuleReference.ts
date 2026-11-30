@@ -185,9 +185,9 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
   },
   'p2p-sync': {
     id: 'p2p-sync',
-    title: 'Device-to-device sync',
+    title: 'LAN device-to-device sync',
     summary:
-      'The WebRTC/LAN delta exchange: two devices on the same network swap changes through a pairing code, with no server.',
+      'The WebRTC/LAN delta exchange: two devices on the same network swap changes through a pairing code, with no server. This is not the printed QR code path — a QR code only opens a record, it never transfers a herd.',
     suite: 'src/domain/__tests__/p2pSyncProtocol.test.ts',
     evidence: 'tested',
     hideEffect: 'launcher',

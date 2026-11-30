@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Creates QR codes and reads the links inside them, for moving a record between phones with no internet.
+ * PART 1 — FOR HUMANS: Creates QR codes and reads the links inside them, so a printed card can open a record with no internet. It does not transfer records between phones — that feature is not built.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Pure Content-Agnostic ISO/IEC 18004 QR Code Generator & Query Deep-Link Codec
