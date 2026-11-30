@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (263 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (264 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (333)
+## Logged Improvements (334)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -5862,3 +5862,17 @@ Status:     active
 1. Do not reintroduce a rolling or per-category summary block by hand: `npm run verify` re-renders the ledger and reports every line that drifts.
 2. If a discoverability aid is ever genuinely needed, implement it in `scripts/regen-ledgers.ts` as a deterministic block so the same freshness check covers it, and say which request asked for it.
 3. Keep the granularity floor in place: entries per outcome plus `claims/` is the fix for growth and id collisions, not a change to how already-appended history is displayed.
+
+## 2026-11-30 — Land on Main Before Asking for the Next Handoff
+Why:        The close-out line kept ending with an offer to start another handoff, which read as if the run were finished while its work still had to be pushed and merged.…
+Changed:    `AGENTS.md`, `GEMINI.md`, `src/domain/improvements/claims/IMP-338.json`, `src/domain/improvements/entries/imp-338.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `AGENTS.md` must contain `Land the work before you ask for more`, `a local commit, an unpushed branch or a green local gate run is`, `Never offer, claim or start another handoff` — *The closing line is the only place the owner sees what the run needs; if it offers more work while commits are unlanded, the run looks finished when it is not.*
+- `GEMINI.md` must contain `Landing comes before the next claim`, `no new plan is claimed until it is landed` — *Claiming is how a new handoff starts, so the landing rule has to sit next to the claim rules rather than only in the turn-end formatting section.*
+
+**Restoration Playbook if Overwritten:**
+1. Finish the checks first, then push the run’s commits to `main` (or merge the branch) through the repo’s own process before writing the closing line.
+2. Fetch `origin/main` and confirm the commit or its merge is in history; if the push was rejected, fetch, merge, re-run the affected gates, and land the merge commit.
+3. Close with the landing step as `Need from you:` when it is not landed; offer the next handoff only once `origin/main` contains the work.
