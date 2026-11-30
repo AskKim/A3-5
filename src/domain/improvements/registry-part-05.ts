@@ -1983,7 +1983,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'A handoff run asked to go milestone to milestone stopped after each green verification instead of continuing, because the closure ritual read like the end of the work.',
     summary:
-      'The handoff now states its own execution policy: a milestone is not a turn boundary and not a stopping point, and gates, registry entries and commits are batched to the end of the run (IMP-301 tightened this from the earlier per-milestone checkpoint). After a checkpoint the run continues straight into the next milestone with no confirmation and no hand-back, and it ends only when the remaining list is empty or the run budget is exhausted — at which point the stop is reported as budget, with what landed and what remains. Missing tooling for a later milestone (coverage provider, jsdom harness, SDK) is added when needed and reported as a limitation instead of ending the run early. The resume prompt carries the same rule in an *Execution Continuity* section, and its “work remains ongoing” branch now says to continue rather than stop, with PRM-004 enforcing the phrase so the rule cannot be quietly dropped.',
+      'The handoff now states its own execution policy: a milestone is not a turn boundary and not a stopping point, and gates, registry entries and commits are batched to the end of the run (IMP-302 tightened this from the earlier per-milestone checkpoint). After a checkpoint the run continues straight into the next milestone with no confirmation and no hand-back, and it ends only when the remaining list is empty or the run budget is exhausted — at which point the stop is reported as budget, with what landed and what remains. Missing tooling for a later milestone (coverage provider, jsdom harness, SDK) is added when needed and reported as a limitation instead of ending the run early. The resume prompt carries the same rule in an *Execution Continuity* section, and its “work remains ongoing” branch now says to continue rather than stop, with PRM-004 enforcing the phrase so the rule cannot be quietly dropped.',
     files: [
       'GEMINI.md',
       'prompts/resume_backlog_plan_prompt.md',
@@ -10934,6 +10934,66 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
   },
   {
     id: 'IMP-299',
+    title: 'The Verify Sweep Runs the Suite Once, Locally and in CI',
+    category: 'ci-tooling',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      '`npm run verify` ran the whole vitest suite as `npm test` and then again inside `verify:coverage`, and `ci.yml` repeated the same pair, so every sweep spent about half its time executing the same files twice for one coverage number.',
+    summary:
+      '`verify:coverage` is `vitest run --coverage` — the same files under the same config, instrumented, with the per-area floors attached — so the bare pass bought nothing. `npm run verify` now runs `lint`, the invariant gates and then `verify:coverage` once, and `ci.yml` runs the coverage step alone. The merge-blocking property is unchanged because the coverage run is the test run: a failing test still fails the job. IMP-008 pinned the literal `npm test` token in `ci.yml`, and superseded entries are still evaluated, so its invariant is re-pinned to `npm run verify:coverage` rather than replaced; this entry forbids the duplicate from returning in either file.',
+    files: [
+      '.github/workflows/ci.yml',
+      'package.json',
+      'AGENTS.md',
+      'src/domain/improvements/registry-part-01.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'package.json',
+        requiredSubstrings: ['npm run lint && npm run verify:improvements', 'npm run verify:coverage'],
+        forbiddenSubstrings: ['npm run lint && npm test &&'],
+        rationale:
+          'One test execution per sweep: the coverage gate already runs every test file, so the verify chain must not call the bare test script again.',
+      },
+      {
+        filePath: '.github/workflows/ci.yml',
+        requiredSubstrings: ['npm run verify:coverage', 'npm run verify:improvements'],
+        forbiddenSubstrings: ['run: npm test'],
+        rationale:
+          'CI still has to run the suite and block a merge on a failing test; the coverage step does both in one execution.',
+      },
+      {
+        filePath: 'AGENTS.md',
+        requiredSubstrings: ['folded into the coverage step so it runs once'],
+        rationale:
+          'The documented shortcut has to describe what the sweep actually runs, or the next reader reintroduces the second run.',
+      },
+      {
+        filePath: 'scripts/chunk-budget.json',
+        requiredSubstrings: [
+          '"chunkCount"',
+          '"staticEdges"',
+          '"largestChunkKiB"',
+          '"precacheKiB"',
+          '"maxKiB"',
+          '"dataChunkKiB"',
+        ],
+        rationale:
+          'Every registry entry grows the data chunk, so the ceiling is re-measured here whenever an entry lands; the numbers stay shapes so the next entry does not break them.',
+      },
+    ],
+    restorePlaybook: [
+      'Keep one test execution per sweep. A plain suite run is `verify:coverage`; do not reintroduce a bare `npm test` beside it in either the verify chain or `ci.yml`.',
+      'A new gate belongs in the verify chain and as its own `ci.yml` step, but never as a second full suite run — the coverage gate already executes every test file.',
+    ],
+  },
+  {
+    id: 'IMP-300',
     title: 'Diagnostics Show Their Retention and Honor a Saved Support Address',
     category: 'diagnostics-sync',
     release: 'alpha-3',
@@ -10975,7 +11035,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
   },
   {
-    id: 'IMP-300',
+    id: 'IMP-301',
     title: 'The Sync Outbox and Conflict Log Can No Longer Grow Forever',
     category: 'diagnostics-sync',
     release: 'alpha-3',
@@ -11006,7 +11066,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
   },
   {
-    id: 'IMP-301',
+    id: 'IMP-302',
     title: 'Milestones Are Progress Notes, Not Stopping Points',
     category: 'workflow-polish',
     release: 'alpha-3',

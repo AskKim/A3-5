@@ -244,12 +244,12 @@ touched a code ceiling: the pressure cooldown, the memory-only sample buffer and
 prune added 1 KiB to a precached storage chunk, so `precacheKiB` moved 6,446 → 6,447 — the entry was
 renumbered when main merged it.
 
-**IMP-299** (diagnostics visibility, saved recipient, bundle cap, capped list read) and **IMP-300**
-(sync outbox/conflict ceilings) then cost three ceilings again, because `crashLogger` is a boot chunk
-and `localSyncChannels` a precached storage chunk. Measured after merging main's IMP-288…298:
-`precacheKiB` 5,269 → 5,272 (the precache shrank on main when the shell chunk split), `boot.maxKiB`
-1,216 → 1,218, and the three new ledger entries moved `dataChunkKiB` 864 → 869. `chunkCount` (113),
-`staticEdges` (642), largest chunk (374 KiB) and precache entries (143) did not move.
+**IMP-300** (diagnostics visibility, saved recipient, bundle cap, capped list read) and **IMP-301**
+(sync outbox/conflict ceilings) cost three ceilings again, because `crashLogger` is a boot chunk
+and `localSyncChannels` a precached storage chunk. Measured after merging main's IMP-288…299:
+`precacheKiB` 5,269 → 5,272, `boot.maxKiB` 1,216 → 1,218, and the new ledger entries moved
+`dataChunkKiB` 867 → 872. `chunkCount` (113), `staticEdges` (642), largest chunk (374 KiB) and
+precache entries (143) did not move.
 
 ### 2.6 Dead code: 139 of 1,672 runtime exports referenced nowhere
 Searched across all repo `.ts/.tsx/.js/.mjs/.cjs/.json` (src, scripts, configs) — not just `src/`.
