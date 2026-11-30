@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (337)
+## Logged Improvements (338)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -5921,3 +5921,18 @@ Status:     active
 1. Keep the ignored-path list about bookkeeping only: if a real source path is added there, every series built on that path stops being detected.
 2. Re-measure before moving the threshold: the 0.5 floor was kept because the real clusters sit at 0.50–0.67 of working files while the bookkeeping-only pairs sit at 0, and lowering it to 0.4 was measured too — 13 fold-in notes instead of 8, on unrelated older entries.
 3. Keep `minSharedFiles` at 2 or higher; a single shared file is an import, not a series.
+
+## 2026-11-30 — V4 List Schedules Claim Safety And A Handoff Landing Check
+Why:        A review of this project’s follow-ups found two that should be done immediately after the Alpha 3 tag: registry claim safety (prune deletes a claim by number, so a live reservation below the newest id can vanish;…
+Changed:    `src/domain/milestones.ts`, `src/domain/__tests__/milestones.test.ts`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Rejected:   Adding either item to the Alpha 3 tag: the pin is one row from done, its constraints forbid new work, and its numbers must come from gates run on the tag commit — so landing tooling now would invalidate the verified tree to ship something no user can see. A new planning document was rejected too: the milestone registry is already where the V3 triage shelved work, and a second list would drift from it.
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/milestones.ts` must contain `claim-safety`, `handoff-landing-check`, `0.1.0-alpha.4` — *The two items and their target release are the whole change: dropping either id removes scheduled work, and a target other than Alpha 4 would silently promote tooling into the…*
+- `src/domain/__tests__/milestones.test.ts` must contain `claim-safety`, `handoff-landing-check` — *The V4 record is only preserved if a test reads it; without this the two items can vanish in a refactor and nobody notices until the friction returns.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep both items at `0.1.0-alpha.4`: the Alpha 3 pin is release-copy truth and verification only, and neither item changes anything a user sees.
+2. Keep the descriptions specific — claim pruning by token and a command that checks conflict markers, renders and `origin/main` — because a vague roadmap row ("improve the registry") cannot be scheduled or verified.
+3. When either lands, follow `supersededBy` rather than deleting the row: the V4 record is how the next cycle remembers why the tooling moved.
