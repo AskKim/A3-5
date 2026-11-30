@@ -119,7 +119,7 @@ async function readBlobArrayBufferSafe(blob: Blob): Promise<ArrayBuffer> {
     try {
       return await Promise.resolve(candidate.call(blob));
     } catch {
-      // Fall through cleanly
+      // Blob accessor rejected (odd blob or blocked API): fall through to the FileReader path, which rejects upward if it also fails
     }
   }
   if (typeof FileReader === 'function') {
@@ -149,7 +149,7 @@ async function readBlobTextSafe(blob: Blob): Promise<string> {
     try {
       return await Promise.resolve(candidate.call(blob));
     } catch {
-      // Fall through cleanly
+      // Blob accessor rejected (odd blob or blocked API): fall through to the FileReader path, which rejects upward if it also fails
     }
   }
   if (typeof FileReader === 'function') {

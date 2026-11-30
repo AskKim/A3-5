@@ -61,6 +61,7 @@ import {
 } from '../domain/taskMaster';
 import { ActiveSpeciesData } from '../hooks/useWorkspaceStore';
 import { lazyNamedRoute, RouteErrorBoundary, RouteLoadingFallback } from '../utils/lazyRoute';
+import { useSpeciesReset } from '../utils/useSpeciesReset';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { useVirtualWindow } from '../utils/useVirtualWindow';
@@ -213,14 +214,14 @@ export function BreedingScreen({
     }
   }, [males, females, sireId, damId]);
 
-  useEffect(() => {
+  useSpeciesReset(speciesProfile.name, () => {
     setQuickAddSire(males.length === 0);
     setQuickSireName('');
     setQuickAddDam(females.length === 0);
     setQuickDamName('');
     setLedgerQuery('');
     setLedgerStatusFilter('all');
-  }, [speciesProfile.name]); // eslint-disable-line react-hooks/exhaustive-deps
+  });
 
   const filteredBreedings = useMemo(() => {
     const q = ledgerQuery.trim().toLowerCase();

@@ -672,7 +672,7 @@ export async function copyTextWithFallback(
       await navigator.clipboard.writeText(text);
       return 'clipboard';
     } catch {
-      // Fall through to legacy textarea copy attempt
+      // Clipboard permission denied or unavailable: the textarea copy below is the documented legacy path
     }
   }
 

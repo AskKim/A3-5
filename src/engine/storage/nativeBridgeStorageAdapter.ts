@@ -59,6 +59,8 @@ export class NativeBridgeStorageAdapter implements IStorageAdapter {
     isPersistent: true,
     supportsBinary: true,
     supportsTransactions: false,
+    supportsFlush: false,
+    supportsClose: false,
     supportsQuerying: false,
     supportsStreaming: false,
   };

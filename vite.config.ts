@@ -623,11 +623,12 @@ export default defineConfig(() => {
                 priority: 14,
               },
               {
-                // `crossTabSync` travels with the sync adapters: the module that used to pull it
-                // into their chunk was deleted in IMP-257, and letting it stand alone rebuilt a
-                // chunk cycle through offThreadWorkerClient, storage-sqlite and storage-sync.
+                // The engine cross-tab lock belongs with the sync channels: removing the IndexedDB
+                // migration hop (IMP-257) left `@engine/storage/crossTabSync` in its own chunk and
+                // rebuilt a crossTabSync <-> offThreadWorkerClient <-> storage-sqlite <-> storage-sync
+                // cycle that the frozen ratchet refuses as new.
                 name: 'storage-sync',
-                test: /[\\/]src[\\/](storage[\\/](localSyncChannels|cloudAppFolderSync|passphraseCrypto)|engine[\\/]storage[\\/]crossTabSync)\.ts$/,
+                test: /[\\/]src[\\/](?:storage[\\/](?:localSyncChannels|cloudAppFolderSync|passphraseCrypto)|engine[\\/]storage[\\/]crossTabSync)\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 13,
               },
@@ -638,19 +639,56 @@ export default defineConfig(() => {
                 priority: 12,
               },
               {
+                // `engine/render/htmlDocument` is the shared page shell for the 21 export builders.
+                // It is grouped here on purpose: two boot-resident exporters import it, so a
+                // standalone shared module would become a 32nd boot chunk (+1 KiB) for ~700 bytes
+                // of string building. Grouping keeps boot at 31 chunks / 1,190 KiB.
                 name: 'domain-foundations',
-                test: /[\\/]src[\\/]domain[\\/](models|sampleData|geneticsEngine|pedigreeCalculator|dataHealthCheck)\.ts$/,
+                test: /[\\/]src[\\/]domain[\\/](models|sampleData|geneticsEngine|pedigreeCalculator|dataHealthCheck)\.ts$|[\\/]src[\\/]engine[\\/]render[\\/]htmlDocument\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 11,
               },
               {
-                // The facade and its entry parts MUST share one chunk: splitting them produced a
-                // circular chunk pair (parts <- facade <- parts) that threw "not iterable" at init.
-                // `ledgerContract` belongs here too: it is the facade's dependency, and leaving it
-                // outside split the facade into a second chunk and rebuilt the same cycle.
-                // Rationale prose stays in its own lazily-imported chunk on purpose.
+                // Every entry part is its own lazily-loaded chunk: the ledger's prose grows with
+                // each registry entry, and one shared chunk put all of that growth on the largest
+                // chunk, forcing a budget raise per entry. Parts import only `types`, which is
+                // erased, so a part chunk cannot form a runtime cycle.
+                name: 'improvement-registry-part-01',
+                test: /[\\/]src[\\/]domain[\\/]improvements[\\/]registry-part-01\.ts$/,
+                includeDependenciesRecursively: false,
+                priority: 14,
+              },
+              {
+                name: 'improvement-registry-part-02',
+                test: /[\\/]src[\\/]domain[\\/]improvements[\\/]registry-part-02\.ts$/,
+                includeDependenciesRecursively: false,
+                priority: 14,
+              },
+              {
+                name: 'improvement-registry-part-03',
+                test: /[\\/]src[\\/]domain[\\/]improvements[\\/]registry-part-03\.ts$/,
+                includeDependenciesRecursively: false,
+                priority: 14,
+              },
+              {
+                name: 'improvement-registry-part-04',
+                test: /[\\/]src[\\/]domain[\\/]improvements[\\/]registry-part-04\.ts$/,
+                includeDependenciesRecursively: false,
+                priority: 14,
+              },
+              {
+                name: 'improvement-registry-part-05',
+                test: /[\\/]src[\\/]domain[\\/]improvements[\\/]registry-part-05\.ts$/,
+                includeDependenciesRecursively: false,
+                priority: 14,
+              },
+              {
+                // The facade, its types and `ledgerContract` stay together: splitting the facade
+                // itself produced a chunk pair that threw "not iterable" at init. The five part
+                // chunks hang off this one as ordinary static imports. Rationale prose stays in
+                // its own lazily-imported chunk on purpose.
                 name: 'improvement-registry',
-                test: /[\\/]src[\\/]domain[\\/](improvementRegistry\.ts$|improvements[\\/](types|registry-part-\d+)\.ts$|ledgerContract\.ts$)/,
+                test: /[\\/]src[\\/]domain[\\/](improvementRegistry\.ts$|improvements[\\/]types\.ts$|ledgerContract\.ts$)/,
                 includeDependenciesRecursively: false,
                 priority: 10,
               },

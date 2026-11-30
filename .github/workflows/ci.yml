@@ -51,6 +51,9 @@ jobs:
       - name: Verify App Improvements Registry
         run: npm run verify:improvements
 
+      - name: Verify no retired pre-rename brand spelling returns
+        run: npm run verify:naming
+
       - name: Verify Prompt Registry & Changelog
         run: npm run verify:prompts
 
@@ -59,9 +62,6 @@ jobs:
 
       - name: Verify folder READMEs name their modules
         run: npm run verify:readmes
-
-      - name: Verify the pre-rename brand never returns
-        run: npm run verify:brand
 
       - name: Verify no finished handoff or plan files linger
         run: npm run verify:plans

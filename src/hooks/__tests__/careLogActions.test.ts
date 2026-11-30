@@ -1,0 +1,140 @@
+import { describe, expect, it, vi } from 'vitest';
+import type { Animal, CareLog } from '../../domain/models';
+import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
+import {
+  addCareLogAction,
+  deleteCareLogAction,
+  type CareLogActionDeps,
+  type CareLogAdapterPort,
+} from '../workspaceStore/useCareLogActions';
+
+interface HarnessOptions {
+  weightGrams?: number;
+  showLegEarned?: boolean;
+  failSave?: boolean;
+}
+
+function createHarness(options: HarnessOptions = {}) {
+  const animal = makeAnimal('animal-1', { weightGrams: 2000, legsCount: 1, _rev: 1 });
+  const snapshot = makeEmptySnapshot({ animals: [animal], careLogs: [] });
+  const savedLogs: CareLog[] = [];
+  const savedAnimals: Animal[] = [];
+  const deleted: string[] = [];
+  const adapter: CareLogAdapterPort = {
+    saveCareLog: async (log) => {
+      if (options.failSave) throw new Error('disk full');
+      savedLogs.push(log);
+    },
+    saveAnimal: async (next) => {
+      savedAnimals.push(next);
+    },
+    deleteCareLog: async (id) => {
+      deleted.push(id);
+    },
+  };
+  const recordOutboxOps = vi.fn(async () => {});
+  const reloadFromAdapter = vi.fn(async () => {});
+  const notify = vi.fn();
+  const reportPersistenceFailure = vi.fn();
+  let counter = 0;
+  const deps: CareLogActionDeps = {
+    enqueueStoreMutation: async (task) => task(),
+    snapshotRef: { current: snapshot },
+    snapshot,
+    adapterRef: { current: adapter },
+    deviceId: 'device-test',
+    nextEntityRev: (_entityUuid, currentRev) => (currentRev ?? 0) + 1,
+    allocateNextLogicalCounter: () => {
+      counter += 1;
+      return counter;
+    },
+    recordOutboxOps,
+    reloadFromAdapter,
+    notify,
+    reportPersistenceFailure,
+  };
+  const draft: Omit<CareLog, 'id' | 'createdAt' | 'updatedAt'> = {
+    species: 'Rabbit',
+    animalId: 'animal-1',
+    dateIso: '2026-11-29',
+    type: 'Weight Check',
+    title: 'Weekly weigh-in',
+    weightGrams: options.weightGrams ?? 0,
+    showLegEarned: options.showLegEarned ?? false,
+    notes: '',
+  };
+  return {
+    deps,
+    draft,
+    animal,
+    savedLogs,
+    savedAnimals,
+    deleted,
+    recordOutboxOps,
+    reloadFromAdapter,
+    notify,
+    reportPersistenceFailure,
+  };
+}
+
+describe('addCareLogAction', () => {
+  it('persists the entry, cascades weight and legs onto the animal, and reports success', async () => {
+    const h = createHarness({ weightGrams: 2450, showLegEarned: true });
+
+    await expect(addCareLogAction(h.deps, h.draft)).resolves.toBe(true);
+
+    expect(h.savedLogs).toHaveLength(1);
+    expect(h.savedLogs[0]).toMatchObject({ animalId: 'animal-1', weightGrams: 2450, _rev: 1 });
+    expect(h.savedAnimals).toHaveLength(1);
+    expect(h.savedAnimals[0]).toMatchObject({ weightGrams: 2450, legsCount: 2, _rev: 2 });
+    expect(h.recordOutboxOps).toHaveBeenCalledTimes(1);
+    expect(h.reloadFromAdapter).toHaveBeenCalledTimes(1);
+    expect(h.notify).toHaveBeenCalledWith('Weight Check logged.');
+    expect(h.reportPersistenceFailure).not.toHaveBeenCalled();
+  });
+
+  it('does not touch the animal when the entry carries no weight and no show leg', async () => {
+    const h = createHarness({ weightGrams: 0, showLegEarned: false });
+
+    await expect(addCareLogAction(h.deps, h.draft)).resolves.toBe(true);
+
+    expect(h.savedLogs).toHaveLength(1);
+    expect(h.savedAnimals).toHaveLength(0);
+    expect(h.recordOutboxOps).toHaveBeenCalledTimes(1);
+  });
+
+  it('survives a rejected write without throwing and reports it', async () => {
+    const h = createHarness({ failSave: true });
+
+    await expect(addCareLogAction(h.deps, h.draft)).resolves.toBe(false);
+
+    expect(h.reportPersistenceFailure).toHaveBeenCalledWith(
+      expect.stringContaining('entry'),
+      expect.any(Error)
+    );
+    expect(h.reloadFromAdapter).not.toHaveBeenCalled();
+    expect(h.notify).not.toHaveBeenCalled();
+  });
+
+  it('returns false without writing when the snapshot is unavailable', async () => {
+    const h = createHarness();
+    const deps: CareLogActionDeps = { ...h.deps, snapshotRef: { current: null }, snapshot: null };
+
+    await expect(addCareLogAction(deps, h.draft)).resolves.toBe(false);
+
+    expect(h.savedLogs).toHaveLength(0);
+  });
+});
+
+describe('deleteCareLogAction', () => {
+  it('deletes the row and records the delete operation', async () => {
+    const h = createHarness();
+
+    await deleteCareLogAction(h.deps, 'log-9');
+
+    expect(h.deleted).toEqual(['log-9']);
+    expect(h.recordOutboxOps).toHaveBeenCalledTimes(1);
+    expect(h.reloadFromAdapter).toHaveBeenCalledTimes(1);
+    expect(h.reportPersistenceFailure).not.toHaveBeenCalled();
+  });
+});

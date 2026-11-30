@@ -285,8 +285,8 @@ describe('Mobile Background Freeze Coordinator, Emergency Session Trace & Async 
     let syncCloseCount = 0;
     vi.stubGlobal('indexedDB', {
       open(dbName: string, version?: number) {
-        // The IndexedDB rename migration probes the database without a version; only count real
-        // versioned opens so these assertions still describe the sync operation itself.
+        // Anything probing the database without a version is not the sync operation; only count
+        // versioned opens so these assertions describe the sync operation itself.
         const isSyncDb = dbName === 'pedigree_sync_v1' && version !== undefined;
         if (isSyncDb) syncOpenCount++;
         const req: any = { result: null, error: null };
@@ -372,8 +372,8 @@ describe('Mobile Background Freeze Coordinator, Emergency Session Trace & Async 
     let syncCloseCount = 0;
     vi.stubGlobal('indexedDB', {
       open(dbName: string, version?: number) {
-        // The IndexedDB rename migration probes the database without a version; only count real
-        // versioned opens so these assertions still describe the sync operation itself.
+        // Anything probing the database without a version is not the sync operation; only count
+        // versioned opens so these assertions describe the sync operation itself.
         const isSyncDb = dbName === 'pedigree_sync_v1' && version !== undefined;
         if (isSyncDb) syncOpenCount++;
         const req: any = { result: null, error: null };

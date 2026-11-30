@@ -12,6 +12,7 @@
 
 import initSqlJs, { type Database, type SqlJsStatic } from 'sql.js';
 import { bytesToUtf8String, utf8StringToBytes } from '../binaryEncoding';
+import { hasStorageOperation } from './storageAdapter.interface';
 import type {
   IStorageAdapter,
   StorageBatchOperation,
@@ -53,6 +54,8 @@ export class SqliteWasmStorageAdapter implements IStorageAdapter {
     isPersistent: true,
     supportsBinary: true,
     supportsTransactions: true,
+    supportsFlush: true,
+    supportsClose: true,
     supportsQuerying: true,
     supportsStreaming: false,
   };
@@ -311,8 +314,8 @@ export class SqliteWasmStorageAdapter implements IStorageAdapter {
     if (this.db) {
       await this.persistDatabase(this.db);
     }
-    if (this.backingAdapter.flush) {
-      await this.backingAdapter.flush();
+    if (hasStorageOperation(this.backingAdapter, 'flush')) {
+      await this.backingAdapter.flush?.();
     }
   }
 
@@ -322,8 +325,8 @@ export class SqliteWasmStorageAdapter implements IStorageAdapter {
       this.db.close();
       this.db = null;
     }
-    if (this.backingAdapter.close) {
-      await this.backingAdapter.close();
+    if (hasStorageOperation(this.backingAdapter, 'close')) {
+      await this.backingAdapter.close?.();
     }
   }
 

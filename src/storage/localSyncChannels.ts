@@ -66,10 +66,8 @@ const STORE_CONFLICTS = 'sync_conflicts';
 const STORE_HANDLES = 'sync_handles';
 const STORE_CHECKPOINTS = 'sync_checkpoints';
 const BACKUP_SYNC_HANDLE_KEY = 'backup_sync_folder';
-const LEGACY_BACKUP_SINK_HANDLE_KEY = 'backup_sink_folder';
 const BACKUP_SYNC_ARCHIVE_SUBDIR = 'pedigree-vault-archive';
 const BACKUP_SYNC_META_LS_KEY = 'pedigree.backupSyncMeta.v1';
-const LEGACY_BACKUP_SINK_META_LS_KEY = 'pedigree.backupSinkMeta.v1';
 const DEVICE_ID_LS_KEY = 'pedigree_device_id_v1';
 const LOGICAL_COUNTER_LS_KEY = 'pedigree_logical_counter_v1';
 const SYNC_IDB_TIMEOUT_MS = 7000;
@@ -807,19 +805,7 @@ function readLocalSyncMeta(): StoredSyncMeta | null {
   try {
     const ls = getSafeLocalStorage();
     if (!ls) return null;
-    let raw = ls.getItem(BACKUP_SYNC_META_LS_KEY);
-    if (!raw) {
-      const legacyRaw = ls.getItem(LEGACY_BACKUP_SINK_META_LS_KEY);
-      if (legacyRaw) {
-        raw = legacyRaw;
-        try {
-          ls.setItem(BACKUP_SYNC_META_LS_KEY, legacyRaw);
-          ls.removeItem(LEGACY_BACKUP_SINK_META_LS_KEY);
-        } catch {
-          // Ignore migration write failure
-        }
-      }
-    }
+    const raw = ls.getItem(BACKUP_SYNC_META_LS_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<StoredSyncMeta>;
     if (!parsed || typeof parsed.folderName !== 'string') return null;
@@ -841,10 +827,8 @@ function writeLocalSyncMeta(meta: StoredSyncMeta | null): void {
     if (!ls) return;
     if (!meta) {
       ls.removeItem(BACKUP_SYNC_META_LS_KEY);
-      ls.removeItem(LEGACY_BACKUP_SINK_META_LS_KEY);
     } else {
       ls.setItem(BACKUP_SYNC_META_LS_KEY, JSON.stringify(meta));
-      ls.removeItem(LEGACY_BACKUP_SINK_META_LS_KEY);
     }
   } catch {
     // Non-fatal
@@ -877,7 +861,6 @@ async function saveBackupSyncHandleToIdb(
             configuredAtIso,
           };
           store.put(rec);
-          store.delete(LEGACY_BACKUP_SINK_HANDLE_KEY);
           tx.oncomplete = () => {
             untrackTx();
             resolve();
@@ -917,22 +900,8 @@ async function loadBackupSyncHandleRecord(): Promise<StoredHandleRecord | null> 
           const req = store.get(BACKUP_SYNC_HANDLE_KEY);
           req.onsuccess = () => {
             const res = req.result as StoredHandleRecord | undefined;
-            if (res?.handle) {
-              untrackTx();
-              resolve(res);
-              return;
-            }
-            // Backwards-compatible lookup for legacy `backup_sink_folder` records
-            const legacyReq = store.get(LEGACY_BACKUP_SINK_HANDLE_KEY);
-            legacyReq.onsuccess = () => {
-              const legacyRes = legacyReq.result as StoredHandleRecord | undefined;
-              untrackTx();
-              resolve(legacyRes?.handle ? legacyRes : null);
-            };
-            legacyReq.onerror = () => {
-              untrackTx();
-              resolve(null);
-            };
+            untrackTx();
+            resolve(res?.handle ? res : null);
           };
           req.onerror = () => {
             untrackTx();
@@ -1163,7 +1132,6 @@ export async function disconnectBackupSyncFolder(): Promise<BackupSyncStatus> {
             const untrackTx = trackActiveIdbTransaction(tx);
             const store = tx.objectStore(STORE_HANDLES);
             store.delete(BACKUP_SYNC_HANDLE_KEY);
-            store.delete(LEGACY_BACKUP_SINK_HANDLE_KEY);
             tx.oncomplete = () => {
               untrackTx();
               resolve();

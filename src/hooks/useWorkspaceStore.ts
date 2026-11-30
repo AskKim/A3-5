@@ -27,7 +27,6 @@ import {
   mergeConcurrentAnimalEdit,
 } from '../domain/animalConflicts';
 import type { PreRestoreArchiveInspection } from '../domain/archiveInspector';
-import type { BenchBatchEntryDraft } from '../domain/bench';
 import type { P2pReconciliationSummary } from '../domain/p2pSyncProtocol';
 import type { PhotoStorageFootprintReport } from '../domain/photoMaintenance';
 import {
@@ -71,7 +70,6 @@ import {
   normalizeCalendarSyncSettings,
   normalizeDefaultPedigreeGenerations,
   normalizeFeedPurgeWindowDays,
-  normalizeIgnoredConflicts,
   normalizeLedgerCategory,
   normalizeClientKind,
   normalizeLedgerEntryType,
@@ -140,11 +138,7 @@ import {
 import { normalizeMileageLog } from '../domain/mileageTaxLog';
 import { normalizeWoolHarvest } from '../domain/woolFiber';
 import type { CrmFollowUpReminder } from '../domain/clientCrm';
-import {
-  buildIcsCalendarForTasks,
-  buildTaskAppDeepLink,
-  formatSystemTaskTitle,
-} from '../domain/calendarExport';
+import { buildTaskAppDeepLink } from '../domain/calendarExport';
 import {
   BackupStatusEvaluation,
   evaluateBackupStatus,
@@ -171,16 +165,10 @@ import {
 } from '../domain/showResults';
 import type { ConflictSelectionMap } from '../domain/importers/conflictResolver';
 import { PlatformImportPreview } from '../domain/importers/importerTypes';
-import type { SpeciesBackupReason } from '../domain/syncAndExports';
-import type {
-  SpeciesMigrationOptions,
-  SpeciesMigrationResult,
-} from '../domain/speciesMigration';
 import {
   bumpRecordRevision,
   createOutboxOperation,
   diffEntityFieldsToOperations,
-  diffSnapshotsToSyncOperations,
   mergeDeltaOperations,
   stripPhotoBlobsForSync,
   SyncConflictEntry,
@@ -295,7 +283,6 @@ import {
   downloadBlobDirect,
   downloadTempOpfsExport,
   downloadTextFile,
-  shareTextFileOrDownload,
 } from '../utils/webFileActions';
 import {
   createPedigreeDomainStorageAdapter,
@@ -315,6 +302,13 @@ import {
   readStoredSnoozedUntilMs,
   resolveEffectiveSnoozedUntilMs,
 } from './workspaceStore/backupReminder';
+import { useCareLogActions } from './workspaceStore/useCareLogActions';
+import { useSpeciesOrdering } from './workspaceStore/useSpeciesOrdering';
+import { useSettingsActions } from './workspaceStore/useSettingsActions';
+import { useSpeciesDataActions } from './workspaceStore/useSpeciesDataActions';
+import { useTaskCalendarActions } from './workspaceStore/useTaskCalendarActions';
+import { useSpeciesProfileWrites } from './workspaceStore/useSpeciesProfileWrites';
+import { useSpeciesBackupAndMigration } from './workspaceStore/useSpeciesBackupAndMigration';
 import { useAlertDismissals } from './workspaceStore/useAlertDismissals';
 import { useReservationSale } from './workspaceStore/useReservationSale';
 import {
@@ -327,9 +321,8 @@ import { useSyncConflictDismissal } from './workspaceStore/useSyncConflictDismis
 import { useSyncConflictResolution } from './workspaceStore/useSyncConflictResolution';
 import { useRollingBackupActions } from './workspaceStore/useRollingBackupActions';
 import { useOpfsArchiveOffload } from './workspaceStore/useOpfsArchiveOffload';
-import { useAnimalsCrud, type AnimalsCrudAdapter } from './workspaceStore/useAnimalsCrud';
-import { usePhotoMutations, type PhotoMutationAdapter } from './workspaceStore/usePhotoMutations';
-import { useBreeding, type BreedingAdapter } from './workspaceStore/useBreeding';
+import { useEntityAdapters } from './workspaceStore/useEntityAdapters';
+import { useBreedingAndTasks } from './workspaceStore/useBreedingAndTasks';
 import {
   useSpeciesProfileActions,
   type SpeciesProfileAdapter,
@@ -2028,51 +2021,13 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   // Settings, landing pins and species toggles
   // =============================================================================================
 
-  const updateSettingsInternal = useCallback(
-    async (patch: Partial<WorkspaceSettings>, options?: { silent?: boolean }) => {
-      const currentSnapshot = snapshotRef.current;
-      if (!currentSnapshot) return;
-      try {
-        const ts = getAdjustedNowIsoUtc();
-        const rev = nextEntityRev(currentSnapshot.settings.id, currentSnapshot.settings._rev);
-        const updated: WorkspaceSettings = {
-          ...currentSnapshot.settings,
-          ...patch,
-          _rev: rev,
-          updatedAt: ts,
-        };
-        await adapterRef.current!.saveSettings(updated);
-        const ops = diffEntityFieldsToOperations({
-          entityType: 'settings',
-          previous: currentSnapshot.settings,
-          next: updated,
-          deviceId,
-          nextCounter: allocateNextLogicalCounter,
-          timestamp: ts,
-          recordRev: rev,
-        });
-        await recordOutboxOps(ops);
-        if (patch.defaultGenerations) {
-          setPedigreeGenerations(patch.defaultGenerations);
-        }
-        snapshotRef.current = { ...currentSnapshot, settings: updated };
-        setSnapshot((prev) => (prev ? { ...prev, settings: updated } : prev));
-        if (!options?.silent) {
-          notify('Workspace preferences saved locally.');
-        }
-      } catch (err) {
-        reportPersistenceFailure('save workspace preferences', err);
-      }
-    },
-    [deviceId, nextEntityRev, recordOutboxOps, notify, reportPersistenceFailure]
-  );
-
-  const updateSettings = useCallback(
-    async (patch: Partial<WorkspaceSettings>, options?: { silent?: boolean }) => {
-      return enqueueStoreMutation(() => updateSettingsInternal(patch, options));
-    },
-    [enqueueStoreMutation, updateSettingsInternal]
-  );
+  const { updateSettingsInternal, updateSettings, togglePinSpeciesLanding } =
+    useSettingsActions({
+      ...sliceCorePorts,
+      setSnapshot,
+      adapterRef,
+      setPedigreeGenerations,
+    });
 
   const { ignoreTaskAlertsPermanently, clearTaskAlertGroup, dismissSpeciesMemoAlert } =
     useAlertDismissals({
@@ -2087,26 +2042,6 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     setLocalSnoozedUntilMs,
   });
 
-  const togglePinSpeciesLanding = useCallback(
-    async (speciesName: string) => {
-      return enqueueStoreMutation(async () => {
-        const currentSnapshot = snapshotRef.current;
-        if (!currentSnapshot) return;
-        const currentlyPinned = isSameSpecies(
-          currentSnapshot.settings.pinnedLandingSpecies,
-          speciesName
-        );
-        const nextPinned = currentlyPinned ? '' : speciesName;
-        await updateSettingsInternal({ pinnedLandingSpecies: nextPinned }, { silent: true });
-        notify(
-          nextPinned
-            ? `Pinned ${speciesName} hub as your startup landing page.`
-            : 'Unpinned startup species — app will open on All-Species Home.'
-        );
-      });
-    },
-    [enqueueStoreMutation, updateSettingsInternal, notify]
-  );
 
   const { saveSpeciesProfile } = useSpeciesProfileActions({
     enqueueStoreMutation,
@@ -2124,666 +2059,109 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     setActiveSpeciesName,
   });
 
-  const updateSpeciesTargetWeightCurve = useCallback(
-    async (speciesId: string, curve: TargetWeightPoint[]): Promise<boolean> => {
-      return enqueueStoreMutation(async () => {
-        const currentSnapshot = snapshotRef.current;
-        const existing = currentSnapshot?.speciesProfiles.find((sp) => sp.id === speciesId);
-        if (!existing) return false;
-        const ts = getAdjustedNowIsoUtc();
-        const rev = nextEntityRev(existing.id, existing._rev);
-        const cleanCurve = normalizeTargetWeightCurve(curve);
-        const updated: SpeciesProfile = {
-          ...existing,
-          targetWeightCurve: cleanCurve,
-          _rev: rev,
-          updatedAt: ts,
-        };
-        try {
-          await adapterRef.current!.saveSpeciesProfile(updated);
-          await recordOutboxOps(
-            diffEntityFieldsToOperations({
-              entityType: 'species',
-              previous: existing,
-              next: updated,
-              deviceId,
-              nextCounter: allocateNextLogicalCounter,
-              timestamp: ts,
-              recordRev: rev,
-            })
-          );
-          await reloadFromAdapter();
-          notify(
-            cleanCurve.length > 0
-              ? `Saved ${cleanCurve.length} target weight goal point${cleanCurve.length === 1 ? '' : 's'} for ${existing.name}.`
-              : `Cleared target weight curve for ${existing.name}.`
-          );
-          return true;
-        } catch (err) {
-          reportPersistenceFailure(`update ${existing.name} target weight curve`, err);
-          return false;
-        }
-      });
-    },
-    [
-      deviceId,
-      enqueueStoreMutation,
-      nextEntityRev,
-      recordOutboxOps,
-      reloadFromAdapter,
-      notify,
-      reportPersistenceFailure,
-    ]
-  );
 
-  const saveSpeciesMemo = useCallback(
-    async (speciesId: string, rawMemoText: unknown, options?: { silent?: boolean }) => {
-      return enqueueStoreMutation(async () => {
-        const currentSnapshot = snapshotRef.current;
-        if (!currentSnapshot) return;
-        const existing = currentSnapshot.speciesProfiles.find((sp) => sp.id === speciesId);
-        if (!existing) return;
-        const cleanMemo = sanitizeSpeciesMemo(rawMemoText);
-        if ((existing.memoText ?? '') === cleanMemo) return;
-        const ts = getAdjustedNowIsoUtc();
-        const rev = nextEntityRev(existing.id, existing._rev);
-        const updated: SpeciesProfile = {
-          ...existing,
-          memoText: cleanMemo,
-          memoUpdatedAt: ts,
-          _rev: rev,
-          updatedAt: ts,
-        };
-        try {
-          await adapterRef.current!.saveSpeciesProfile(updated);
-          await recordOutboxOps(
-            diffEntityFieldsToOperations({
-              entityType: 'species',
-              previous: existing,
-              next: updated,
-              deviceId,
-              nextCounter: allocateNextLogicalCounter,
-              timestamp: ts,
-              recordRev: rev,
-            })
-          );
-          await reloadFromAdapter();
-          if (!options?.silent) {
-            notify(`${existing.name} memo pad saved.`);
-          }
-        } catch (err) {
-          reportPersistenceFailure(`save ${existing.name} memo pad`, err);
-        }
-      });
-    },
-    [enqueueStoreMutation, deviceId, nextEntityRev, recordOutboxOps, reloadFromAdapter, notify, reportPersistenceFailure]
-  );
 
-  const reorderSpeciesCardsInternal = useCallback(
-    async (orderedIds: string[]) => {
-      const currentSnapshot = snapshotRef.current;
-      if (!currentSnapshot) return;
-      try {
-        const byId = new Map(currentSnapshot.speciesProfiles.map((sp) => [sp.id, sp]));
-        const ordered: SpeciesProfile[] = [];
-        const seen = new Set<string>();
-        const ts = getAdjustedNowIsoUtc();
-
-        for (const id of orderedIds) {
-          const sp = byId.get(id);
-          if (sp && !seen.has(id)) {
-            seen.add(id);
-            ordered.push({ ...sp, sortOrder: ordered.length, updatedAt: ts });
-          }
-        }
-        for (const sp of currentSnapshot.speciesProfiles) {
-          if (!seen.has(sp.id)) {
-            ordered.push({ ...sp, sortOrder: ordered.length, updatedAt: ts });
-          }
-        }
-
-        await adapterRef.current!.saveSpeciesProfilesBatch(ordered);
-        await reloadFromAdapter();
-      } catch (err) {
-        reportPersistenceFailure('reorder species cards', err);
-      }
-    },
-    [reloadFromAdapter, reportPersistenceFailure]
-  );
-
-  const reorderSpeciesCards = useCallback(
-    async (orderedIds: string[]) => {
-      return enqueueStoreMutation(() => reorderSpeciesCardsInternal(orderedIds));
-    },
-    [enqueueStoreMutation, reorderSpeciesCardsInternal]
-  );
-
-  const moveSpeciesCard = useCallback(
-    async (speciesId: string, direction: 'up' | 'down' | 'top') => {
-      return enqueueStoreMutation(async () => {
-        const currentSnapshot = snapshotRef.current;
-        if (!currentSnapshot) return;
-        const ids = currentSnapshot.speciesProfiles.map((sp) => sp.id);
-        const fromIdx = ids.indexOf(speciesId);
-        if (fromIdx === -1) return;
-
-        let toIdx = fromIdx;
-        if (direction === 'top') toIdx = 0;
-        else if (direction === 'up') toIdx = Math.max(0, fromIdx - 1);
-        else if (direction === 'down') toIdx = Math.min(ids.length - 1, fromIdx + 1);
-
-        if (toIdx === fromIdx) return;
-
-        const nextIds = [...ids];
-        const [moved] = nextIds.splice(fromIdx, 1);
-        nextIds.splice(toIdx, 0, moved);
-        await reorderSpeciesCardsInternal(nextIds);
-      });
-    },
-    [enqueueStoreMutation, reorderSpeciesCardsInternal]
-  );
-
-  const reorderSpeciesHubBlocks = useCallback(
-    async (speciesName: string, orderedBlockIds: SpeciesHubBlockId[]) => {
-      return enqueueStoreMutation(async () => {
-        const currentSnapshot = snapshotRef.current;
-        if (!currentSnapshot) return;
-        const key = speciesName.trim().toLowerCase();
-        const normalized = normalizeSpeciesHubBlockOrder(orderedBlockIds);
-        const prevMap = currentSnapshot.settings.speciesHubBlockOrder || {};
-        await updateSettingsInternal(
-          {
-            speciesHubBlockOrder: {
-              ...prevMap,
-              [key]: normalized,
-            },
-          },
-          { silent: true }
-        );
-      });
-    },
-    [enqueueStoreMutation, updateSettingsInternal]
-  );
-
-  const moveSpeciesHubBlock = useCallback(
-    async (
-      speciesName: string,
-      blockId: SpeciesHubBlockId,
-      direction: 'up' | 'down' | 'top'
-    ) => {
-      return enqueueStoreMutation(async () => {
-        const currentSnapshot = snapshotRef.current;
-        if (!currentSnapshot) return;
-        const key = speciesName.trim().toLowerCase();
-        const ids = normalizeSpeciesHubBlockOrder(
-          currentSnapshot.settings.speciesHubBlockOrder?.[key]
-        );
-        const fromIdx = ids.indexOf(blockId);
-        if (fromIdx === -1) return;
-
-        let toIdx = fromIdx;
-        if (direction === 'top') toIdx = 0;
-        else if (direction === 'up') toIdx = Math.max(0, fromIdx - 1);
-        else if (direction === 'down') toIdx = Math.min(ids.length - 1, fromIdx + 1);
-
-        if (toIdx === fromIdx) return;
-
-        const nextIds = [...ids];
-        const [moved] = nextIds.splice(fromIdx, 1);
-        nextIds.splice(toIdx, 0, moved);
-        const prevMap = currentSnapshot.settings.speciesHubBlockOrder || {};
-        await updateSettingsInternal(
-          {
-            speciesHubBlockOrder: {
-              ...prevMap,
-              [key]: normalizeSpeciesHubBlockOrder(nextIds),
-            },
-          },
-          { silent: true }
-        );
-      });
-    },
-    [enqueueStoreMutation, updateSettingsInternal]
-  );
-
-  const deleteSpeciesProfile = useCallback(
-    async (profile: SpeciesProfile) => {
-      return enqueueStoreMutation(async () => {
-        const currentSnapshot = snapshotRef.current;
-        try {
-          if (currentSnapshot) {
-            const remainingRecords = countAllSpeciesRecords(currentSnapshot, profile.name);
-            if (remainingRecords > 0) {
-              notify(
-                `Only empty species can be fully removed (${profile.name} still has ${remainingRecords} record${remainingRecords === 1 ? '' : 's'}).`
-              );
-              return;
-            }
-            if (currentSnapshot.speciesProfiles.length <= 1) {
-              notify('At least one species must remain in your workspace.');
-              return;
-            }
-            await saveSafetyRollingBackup(currentSnapshot);
-          }
-          const ts = getAdjustedNowIsoUtc();
-          await adapterRef.current!.deleteSpeciesProfile(profile.id);
-          await recordOutboxOps([
-            createOutboxOperation({
-              entityType: 'species',
-              entityUuid: profile.id,
-              deviceId,
-              logicalCounter: allocateNextLogicalCounter(),
-              fieldName: '__delete__',
-              newValue: true,
-              timestamp: ts,
-              recordRev: nextEntityRev(profile.id, profile._rev),
-            }),
-          ]);
-          if (currentSnapshot && isSameSpecies(currentSnapshot.settings.pinnedLandingSpecies, profile.name)) {
-            await updateSettingsInternal({ pinnedLandingSpecies: '' }, { silent: true });
-          }
-          await reloadFromAdapter();
-          if (isSameSpecies(activeSpeciesName, profile.name)) {
-            const fallbackName =
-              currentSnapshot?.speciesProfiles.find((p) => p.id !== profile.id)?.name || 'Rabbit';
-            setActiveSpeciesName(fallbackName);
-            setRoute('home');
-          }
-          notify(`${profile.name} removed from configured species.`);
-        } catch (err) {
-          reportPersistenceFailure(`remove ${profile.name} species`, err);
-        }
-      });
-    },
-    [
-      enqueueStoreMutation,
-      activeSpeciesName,
-      deviceId,
-      nextEntityRev,
-      recordOutboxOps,
+  const { updateSpeciesTargetWeightCurve, saveSpeciesMemo, deleteSpeciesProfile } =
+    useSpeciesProfileWrites({
+      ...sliceCorePorts,
+      adapterRef,
       saveSafetyRollingBackup,
       updateSettingsInternal,
-      reloadFromAdapter,
-      notify,
-      reportPersistenceFailure,
-    ]
-  );
+      activeSpeciesName,
+      setActiveSpeciesName,
+      goHome: () => setRoute('home'),
+    });
+
+  const { reorderSpeciesCards, moveSpeciesCard, reorderSpeciesHubBlocks, moveSpeciesHubBlock } =
+    useSpeciesOrdering({
+      ...sliceCorePorts,
+      adapterRef,
+      updateSettingsInternal,
+    });
+
 
   // =============================================================================================
   // Species backups and species migration
   // =============================================================================================
 
-  const exportTimestampedSpeciesBackup = useCallback(
-    async (speciesName: string, reason: SpeciesBackupReason = 'manual') => {
-      if (!snapshot) return;
-      const { buildSpeciesZipBackupFileName } = await import('../domain/syncAndExports');
-      const filename = buildSpeciesZipBackupFileName(
-        snapshot.settings.workspaceName,
-        speciesName,
-        reason
-      );
-      const hydrated = await hydrateSnapshotForExport(snapshot, speciesName);
-      const { buildCompleteBackupZipToOpfsTmpOffThread } = await import(
-        '../storage/offThreadWorkerClient'
-      );
-      const archive = await buildCompleteBackupZipToOpfsTmpOffThread(hydrated, speciesName, {
-        backupScope: 'species',
-        backupReason: reason,
-        targetSpecies: speciesName,
-      });
-      await downloadTempOpfsExport(filename, archive, 'application/zip');
-      void recordBackupExport('zip', filename);
-      notify(
-        `Saved ${speciesName} backup archive: ${filename} (${archive.animalCount} animals, ${archive.photoCount} photos, Printable Binder included)`
-      );
-    },
-    [snapshot, hydrateSnapshotForExport, recordBackupExport, notify]
-  );
+  const { exportTimestampedSpeciesBackup, migrateAnimalsSpecies } =
+    useSpeciesBackupAndMigration({
+      ...sliceCorePorts,
+      adapterRef,
+      snapshot,
+      hydrateSnapshotForExport,
+      recordBackupExport,
+      saveSafetyRollingBackup,
+      selectedAnimalId,
+      pedigreeAnimalId,
+      setSelectedAnimalId,
+      setPedigreeAnimalId,
+    });
 
-  // Stable adapter facade so the CRUD callbacks keep their identity across renders.
+  const {
+    seedSpeciesSampleData,
+    seedAllPredefinedSpecies,
+    deleteSpeciesTestingData,
+    deleteSpeciesNonTestingData,
+    deleteAllSpeciesRecords,
+    clearAllRecordsKeepSpecies,
+    restoreFactoryDefaults,
+  } = useSpeciesDataActions({
+    ...sliceCorePorts,
+    adapterRef,
+    snapshot,
+    hydrateSnapshotForExport,
+    recordBackupExport,
+    saveSafetyRollingBackup,
+    photoCacheRef,
+    selectedAnimalId,
+    pedigreeAnimalId,
+    setSelectedAnimalId,
+    setPedigreeAnimalId,
+    clearLocalSyncAndBackupReminderState,
+    setPedigreeGenerations,
+    setActiveSpeciesName,
+    setRoute,
+  });
+
   // =============================================================================================
   // Entity adapters: animals, photos, cages and shared CRUD
   // =============================================================================================
 
-  const animalsCrudAdapter = useMemo<AnimalsCrudAdapter>(
-    () => ({
-      saveAnimal: (animal) => adapterRef.current!.saveAnimal(animal),
-      saveAnimalPhotosBatch: (photos) => adapterRef.current!.saveAnimalPhotosBatch(photos),
-      saveAnimalsBatch: (animals) => adapterRef.current!.saveAnimalsBatch(animals),
-      deleteAnimalsBatch: (ids) => adapterRef.current!.deleteAnimalsBatch(ids),
-      syncFromPersistedStorageIfStale: () =>
-        adapterRef.current?.syncFromPersistedStorageIfStale?.() ?? Promise.resolve(false),
-    }),
-    []
-  );
-
-  const { saveAnimal, archiveAnimals, deleteAnimalsBatch, deleteAnimal } = useAnimalsCrud({
+  const {
+    saveAnimal,
+    archiveAnimals,
+    deleteAnimalsBatch,
+    deleteAnimal,
+    addOptimizedAnimalPhotos,
+    setPrimaryAnimalPhoto,
+    updateAnimalPhotoCaption,
+    deleteAnimalPhoto,
+    entityCrudPorts,
+    saveCage,
+    deleteCage,
+    assignAnimalToCage,
+    ignoreAnimalConflicts,
+    restoreAnimalConflictAlert,
+  } = useEntityAdapters({
     ...sliceCorePorts,
-    fallbackSnapshot: snapshot,
-    adapter: animalsCrudAdapter,
+    adapterRef,
+    snapshot,
     reloadFromAdapterSilently,
     rememberPhoto: (photoId, dataUrl) => rememberPhoto(photoCacheRef, photoId, dataUrl),
     forgetPhoto: (photoId) => forgetPhoto(photoCacheRef, photoId),
     saveSafetyRollingBackup,
     selectedAnimalId,
     pedigreeAnimalId,
-    clearSelectedAnimal: () => setSelectedAnimalId(null),
-    clearPedigreeAnimal: () => setPedigreeAnimalId(null),
+    setSelectedAnimalId,
+    setPedigreeAnimalId,
     isOpfsSupported: () => isOpfsSupported(),
     getOffloadAnimals: () => offloadAnimalsRef.current,
   });
-  const ignoreAnimalConflicts = useCallback(
-    async (animalId: string, kinds: AnimalConflictKind[]) => {
-      if (kinds.length === 0) return;
-      return enqueueStoreMutation(async () => {
-        const currentSnapshot = snapshotRef.current;
-        if (!currentSnapshot) return;
-        const target = currentSnapshot.animals.find((a) => a.id === animalId);
-        if (!target) return;
-        const ts = getAdjustedNowIsoUtc();
-        const rev = nextEntityRev(target.id, target._rev);
-        const nextIgnored = normalizeIgnoredConflicts([
-          ...(target.ignoredConflicts || []),
-          ...kinds,
-        ]);
-        const summariesAfter = analyzeWorkspaceAnimalConflicts(
-          currentSnapshot.animals.map((a) =>
-            a.id === animalId ? { ...a, ignoredConflicts: nextIgnored } : a
-          )
-        );
-        const stillHasActive = Boolean(summariesAfter.get(animalId)?.hasActiveConflict);
-        const updated: Animal = {
-          ...target,
-          ignoredConflicts: nextIgnored,
-          needsAttention: stillHasActive ? target.needsAttention : false,
-          _rev: rev,
-          updatedAt: ts,
-        };
-        try {
-          await adapterRef.current!.saveAnimal(updated);
-          await recordOutboxOps(
-            diffEntityFieldsToOperations({
-              entityType: 'animal',
-              previous: target,
-              next: updated,
-              deviceId,
-              nextCounter: allocateNextLogicalCounter,
-              timestamp: ts,
-              recordRev: rev,
-            })
-          );
-          await reloadFromAdapter();
-          notify(
-            `Conflict alert ignored for ${target.name}. A soft warning remains visible until the underlying issue is resolved.`
-          );
-        } catch (err) {
-          reportPersistenceFailure(`ignore conflict for ${target.name}`, err);
-        }
-      });
-    },
-    [enqueueStoreMutation, deviceId, nextEntityRev, recordOutboxOps, reloadFromAdapter, notify, reportPersistenceFailure]
-  );
 
-  const restoreAnimalConflictAlert = useCallback(
-    async (animalId: string, kinds?: AnimalConflictKind[]) => {
-      return enqueueStoreMutation(async () => {
-        const currentSnapshot = snapshotRef.current;
-        if (!currentSnapshot) return;
-        const target = currentSnapshot.animals.find((a) => a.id === animalId);
-        if (!target) return;
-        const ts = getAdjustedNowIsoUtc();
-        const rev = nextEntityRev(target.id, target._rev);
-        const currentIgnored = normalizeIgnoredConflicts(target.ignoredConflicts);
-        const nextIgnored =
-          kinds && kinds.length > 0
-            ? currentIgnored.filter((k) => !kinds.includes(k))
-            : [];
-        const summariesAfter = analyzeWorkspaceAnimalConflicts(
-          currentSnapshot.animals.map((a) =>
-            a.id === animalId ? { ...a, ignoredConflicts: nextIgnored } : a
-          )
-        );
-        const hasActive = Boolean(summariesAfter.get(animalId)?.hasActiveConflict);
-        const updated: Animal = {
-          ...target,
-          ignoredConflicts: nextIgnored,
-          needsAttention: hasActive ? true : target.needsAttention,
-          _rev: rev,
-          updatedAt: ts,
-        };
-        try {
-          await adapterRef.current!.saveAnimal(updated);
-          await recordOutboxOps(
-            diffEntityFieldsToOperations({
-              entityType: 'animal',
-              previous: target,
-              next: updated,
-              deviceId,
-              nextCounter: allocateNextLogicalCounter,
-              timestamp: ts,
-              recordRev: rev,
-            })
-          );
-          await reloadFromAdapter();
-          notify(`Conflict alert re-enabled for ${target.name}.`);
-        } catch (err) {
-          reportPersistenceFailure(`restore conflict alert for ${target.name}`, err);
-        }
-      });
-    },
-    [enqueueStoreMutation, deviceId, nextEntityRev, recordOutboxOps, reloadFromAdapter, notify, reportPersistenceFailure]
-  );
-
-  /**
-   * Migrates one or more selected animals (or an entire species) via the pure `migrateAnimalsToSpecies`
-   * engine, preserving linked family lines, photos, care logs, breedings, tasks, cages, and shows.
-   */
-  const migrateAnimalsSpecies = useCallback(
-    async (
-      animalIds: string[],
-      targetSpeciesName: string,
-      options?: SpeciesMigrationOptions
-    ): Promise<SpeciesMigrationResult | null> => {
-      if (!options?.migrateEntireSpecies && animalIds.length === 0) return null;
-      return enqueueStoreMutation(async () => {
-        const currentSnapshot = snapshotRef.current;
-        if (!currentSnapshot) return null;
-
-        try {
-          await saveSafetyRollingBackup(currentSnapshot);
-          const { migrateAnimalsToSpecies } = await import('../domain/speciesMigration');
-          const result = migrateAnimalsToSpecies(
-            currentSnapshot,
-            animalIds,
-            targetSpeciesName,
-            options
-          );
-          await adapterRef.current!.replaceSnapshot(result.snapshot);
-          const migrationOps = diffSnapshotsToSyncOperations({
-            previous: currentSnapshot,
-            next: result.snapshot,
-            deviceId,
-            nextCounter: allocateNextLogicalCounter,
-            timestamp: getAdjustedNowIsoUtc(),
-          });
-          await recordOutboxOps(migrationOps);
-
-          const prevSpeciesById = new Map(currentSnapshot.animals.map((a) => [a.id, a.species]));
-          const movedSet = new Set(
-            result.snapshot.animals
-              .filter((a) => {
-                const prevSpecies = prevSpeciesById.get(a.id);
-                return prevSpecies !== undefined && !isSameSpecies(prevSpecies, a.species);
-              })
-              .map((a) => a.id)
-          );
-          if (selectedAnimalId && movedSet.has(selectedAnimalId)) setSelectedAnimalId(null);
-          if (pedigreeAnimalId && movedSet.has(pedigreeAnimalId)) setPedigreeAnimalId(null);
-
-          await reloadFromAdapter();
-          notify(
-            `Moved ${result.animalsMigrated} animal${result.animalsMigrated === 1 ? '' : 's'} to ${result.targetSpecies}.`
-          );
-          return result;
-        } catch (err) {
-          reportPersistenceFailure(`migrate stock to ${targetSpeciesName}`, err);
-          return null;
-        }
-      });
-    },
-    [
-      enqueueStoreMutation,
-      saveSafetyRollingBackup,
-      deviceId,
-      recordOutboxOps,
-      selectedAnimalId,
-      pedigreeAnimalId,
-      reloadFromAdapter,
-      notify,
-      reportPersistenceFailure,
-    ]
-  );
-
-  // Stable adapter facade so the photo callbacks keep their identity across renders.
-  const photoMutationAdapter = useMemo<PhotoMutationAdapter>(
-    () => ({
-      saveAnimalPhotosBatch: (photos) => adapterRef.current!.saveAnimalPhotosBatch(photos),
-      saveAnimalPhoto: (photo) => adapterRef.current!.saveAnimalPhoto(photo),
-      deleteAnimalPhoto: (photoId) => adapterRef.current!.deleteAnimalPhoto(photoId),
-    }),
-    []
-  );
-
-  const {
-    addOptimizedAnimalPhotos,
-    setPrimaryAnimalPhoto,
-    updateAnimalPhotoCaption,
-    deleteAnimalPhoto,
-  } = usePhotoMutations({
-    ...sliceCorePorts,
-    adapter: photoMutationAdapter,
-    rememberPhoto: (photoId, dataUrl) => rememberPhoto(photoCacheRef, photoId, dataUrl),
-    forgetPhoto: (photoId) => forgetPhoto(photoCacheRef, photoId),
-  });
-  /**
-   * Shared entity write path: the collections below differ only in their builder, adapter method
-   * and copy, so the queue/revision/outbox/reload order lives in `entityCrudController`.
-   */
-  const entityCrudPorts = useMemo<EntityCrudPorts>(
-    () => ({ ...sliceCorePorts, fallbackSnapshot: () => snapshot, generateId: generateUuid }),
-    [sliceCorePorts, snapshot]
-  );
-
-  const saveCage = useCallback(
-    async (
-      cageDraft: Omit<CageLocation, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
-    ): Promise<boolean> => {
-      const saved = await saveEntityRecord(
-        entityCrudPorts,
-        {
-          entityType: 'cage',
-          readRows: (snap) => snap?.cages,
-          build: (draft, base) => ({ ...draft, ...base, label: draft.label.trim() }),
-          persist: (cage) => adapterRef.current!.saveCage(cage),
-          describe: (cage) => `Location ${cage.label} saved.`,
-          failureLabel: (cage) => `save location ${cage.label}`,
-        },
-        cageDraft
-      );
-      return saved !== null;
-    },
-    [entityCrudPorts]
-  );
-
-  const deleteCage = useCallback(
-    async (id: string) =>
-      deleteEntityRecord(
-        entityCrudPorts,
-        {
-          entityType: 'cage',
-          readRows: (snap) => snap?.cages,
-          remove: (cageId) => adapterRef.current!.deleteCage(cageId),
-          message: 'Cage/location removed.',
-          failureLabel: 'delete cage location',
-        },
-        id
-      ),
-    [entityCrudPorts]
-  );
-
-  const assignAnimalToCage = useCallback(
-    async (animalId: string, nextCageLabel: string): Promise<boolean> => {
-      return enqueueStoreMutation(async () => {
-        const currentSnapshot = snapshotRef.current ?? snapshot;
-        const target = currentSnapshot?.animals.find((a) => a.id === animalId);
-        if (!target || target.offloadedArchiveKey) return false;
-        const cleanLabel = nextCageLabel.trim();
-        if (target.cageLocation.trim() === cleanLabel) return true;
-        const ts = getAdjustedNowIsoUtc();
-        const rev = nextEntityRev(target.id, target._rev);
-        const updated: Animal = {
-          ...target,
-          cageLocation: cleanLabel,
-          _rev: rev,
-          updatedAt: ts,
-        };
-        try {
-          await adapterRef.current!.saveAnimal(updated);
-          await recordOutboxOps(
-            diffEntityFieldsToOperations({
-              entityType: 'animal',
-              previous: target,
-              next: updated,
-              deviceId,
-              nextCounter: allocateNextLogicalCounter,
-              timestamp: ts,
-              recordRev: rev,
-            })
-          );
-          await reloadFromAdapter();
-          notify(
-            cleanLabel
-              ? `Assigned ${target.name} to ${cleanLabel}.`
-              : `Removed ${target.name} from cage assignment.`
-          );
-          return true;
-        } catch (err) {
-          reportPersistenceFailure(`assign ${target.name} to cage`, err);
-          return false;
-        }
-      });
-    },
-    [
-      snapshot,
-      enqueueStoreMutation,
-      deviceId,
-      nextEntityRev,
-      recordOutboxOps,
-      reloadFromAdapter,
-      notify,
-      reportPersistenceFailure,
-    ]
-  );
-
-  /**
-   * Logs a new breeding or updates an existing breeding, and automatically runs the
-   * Master Task List engine to cascade species-appropriate workspace tasks on creation.
-   */
   // =============================================================================================
   // Breeding and tasks
   // =============================================================================================
-
-  const breedingAdapter = useMemo<BreedingAdapter>(
-    () => ({
-      saveAnimalsBatch: (animals) => adapterRef.current!.saveAnimalsBatch(animals),
-      saveBreeding: (breeding) => adapterRef.current!.saveBreeding(breeding),
-      saveTasksBatch: (tasks) => adapterRef.current!.saveTasksBatch(tasks),
-      saveTask: (task) => adapterRef.current!.saveTask(task),
-      deleteTasksBatch: (taskIds) => adapterRef.current!.deleteTasksBatch(taskIds),
-      deleteBreeding: (breedingId) => adapterRef.current!.deleteBreeding(breedingId),
-    }),
-    []
-  );
 
   const {
     logBreedingWithCascade,
@@ -2791,688 +2169,54 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     recalculateBreedingPostBirthTasks,
     completeBreedingTaskWithOutcome,
     deleteBreeding,
-  } = useBreeding({
+    saveTask,
+    downloadOfflineIcsForTasks,
+  } = useBreedingAndTasks({
     ...sliceCorePorts,
     snapshot,
     activeSpeciesName,
-    adapter: breedingAdapter,
+    adapterRef,
+    entityCrudPorts,
     isOnline: getEffectiveOnlineStatus,
     setPendingCalendarSync: (payload) => setPendingCalendarSync(payload),
   });
 
-  const saveTask = useCallback(
-    async (
-      taskDraft: Omit<WorkspaceTask, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
-    ): Promise<boolean> => {
-      const saved = await saveEntityRecord(
-        entityCrudPorts,
-        {
-          entityType: 'task',
-          readRows: (snap) => snap?.tasks,
-          build: (task, base) => ({ ...task, ...base, title: task.title.trim() }),
-          persist: (task) => adapterRef.current!.saveTask(task),
-          describe: () => 'Chore saved.',
-          failureLabel: () => 'save chore',
-          afterSave: async ({ row: task, prev, snapshot: currentSnapshot }) => {
-            if (prev || !task.dueDateIso) return undefined;
-            const calConfig = normalizeCalendarSyncSettings(currentSnapshot?.settings.calendarSync);
-            if (!calConfig.autoAddNewTasks || !calConfig.includeManualTasks) return undefined;
-            const isOnline = getEffectiveOnlineStatus();
-            if (calConfig.deliveryMode === 'google_calendar' && isOnline) {
-              setPendingCalendarSync({
-                tasks: [task],
-                filenameHint: formatSystemTaskTitle(task, calConfig, currentSnapshot ?? undefined),
-              });
-              return 'Ready to add to Google Calendar.';
-            }
-            const appBaseUrl =
-              typeof window !== 'undefined'
-                ? `${window.location.origin}${window.location.pathname}`
-                : '';
-            const ics = buildIcsCalendarForTasks(
-              [task],
-              calConfig,
-              currentSnapshot?.settings.workspaceName,
-              undefined,
-              {
-                animals: currentSnapshot?.animals,
-                breedings: currentSnapshot?.breedings,
-                speciesProfiles: currentSnapshot?.speciesProfiles,
-                appBaseUrl,
-              }
-            );
-            if (!ics) return undefined;
-            await downloadTextFile(ics.filename, ics.icsContent, 'text/calendar');
-            return calConfig.deliveryMode === 'google_calendar' && !isOnline
-              ? 'Offline — downloaded .ICS fallback.'
-              : 'Exported to calendar (.ICS).';
-          },
-        },
-        taskDraft
-      );
-      return saved !== null;
-    },
-    [entityCrudPorts]
-  );
-
-  const downloadOfflineIcsForTasks = useCallback(
-    (
-      tasksToExport: WorkspaceTask[],
-      filenameHint?: string,
-      options?: { useExternalShare?: boolean; fallbackPrefix?: string }
-    ) => {
-      if (!snapshot) return 0;
-      const calConfig = normalizeCalendarSyncSettings(snapshot.settings.calendarSync);
-      const appBaseUrl =
-        typeof window !== 'undefined'
-          ? `${window.location.origin}${window.location.pathname}`
-          : '';
-      const ics = buildIcsCalendarForTasks(
-        tasksToExport,
-        calConfig,
-        snapshot.settings.workspaceName,
-        filenameHint,
-        {
-          animals: snapshot.animals,
-          breedings: snapshot.breedings,
-          speciesProfiles: snapshot.speciesProfiles,
-          appBaseUrl,
-        }
-      );
-      if (!ics) {
-        notify('Selected chore(s) have no due date to add to calendar.');
-        return 0;
-      }
-
-      if (options?.useExternalShare) {
-        void shareTextFileOrDownload({
-          filename: ics.filename,
-          content: ics.icsContent,
-          mimeType: 'text/calendar',
-          title: filenameHint || `${snapshot.settings.workspaceName} Chores`,
-          text: 'Import chore into your calendar app',
-        })
-          .then((outcome) => {
-            if (outcome === 'cancelled') {
-              notify('Calendar share cancelled.');
-              return;
-            }
-            notify(
-              outcome === 'shared'
-                ? `Opened external calendar handoff for ${ics.eventCount} event${
-                    ics.eventCount === 1 ? '' : 's'
-                  }.`
-                : `Saved ${ics.eventCount} event${
-                    ics.eventCount === 1 ? '' : 's'
-                  } (.ICS) — open file to add to Outlook, Apple, or system calendar.`
-            );
-          })
-          .catch((err) => {
-            reportPersistenceFailure('share .ICS calendar file', err);
-          });
-        return ics.eventCount;
-      }
-
-      void downloadTextFile(ics.filename, ics.icsContent, 'text/calendar').catch((err) => {
-        reportPersistenceFailure('download .ICS calendar file', err);
-      });
-      const prefix = options?.fallbackPrefix ? `${options.fallbackPrefix} ` : '';
-      notify(
-        `${prefix}Downloaded ${ics.eventCount} calendar event${
-          ics.eventCount === 1 ? '' : 's'
-        } (.ICS)${calConfig.alarmEnabled ? ' with alarm' : ''}.`
-      );
-      return ics.eventCount;
-    },
-    [snapshot, notify, reportPersistenceFailure]
-  );
-
-  // =============================================================================================
-  // Calendar export, Google sync and CRM reminders
-  // =============================================================================================
-
-  const exportTasksToCalendar = useCallback(
-    (tasksToExport: WorkspaceTask[], filenameHint?: string) => {
-      if (!snapshot) return 0;
-      const dated = tasksToExport.filter((t) => /^\d{4}-\d{2}-\d{2}$/.test(t.dueDateIso || ''));
-      if (dated.length === 0) {
-        notify('Selected chore(s) have no due date to add to calendar.');
-        return 0;
-      }
-
-      const calConfig = normalizeCalendarSyncSettings(snapshot.settings.calendarSync);
-      const isOnline = getEffectiveOnlineStatus();
-
-      if (calConfig.deliveryMode === 'google_calendar') {
-        if (!isOnline) {
-          return downloadOfflineIcsForTasks(dated, filenameHint, {
-            fallbackPrefix: 'Device is offline —',
-          });
-        }
-        setPendingCalendarSync({ tasks: dated, filenameHint });
-        return dated.length;
-      }
-
-      if (calConfig.deliveryMode === 'external_app_or_ics') {
-        return downloadOfflineIcsForTasks(dated, filenameHint, {
-          useExternalShare: true,
-        });
-      }
-
-      return downloadOfflineIcsForTasks(dated, filenameHint);
-    },
-    [snapshot, downloadOfflineIcsForTasks, notify]
-  );
-
-  const connectGoogleCalendar = useCallback(async (): Promise<boolean> => {
-    setGoogleSyncBusy(true);
-    try {
-      const { listWritableGoogleCalendars, signInGoogleCalendar } = await import(
-        '../app/pedigreeCalendarClient'
-      );
-      const { user, accessToken } = await signInGoogleCalendar();
-      setGoogleAuthConnected(true);
-      setGoogleUserEmail(user.email || user.displayName || 'Google Account');
-      const cals = await listWritableGoogleCalendars(accessToken);
-      setGoogleCalendars(cals);
-      notify(`Connected Google Calendar${user.email ? ` (${user.email})` : ''}.`);
-      return true;
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Google Calendar sign-in cancelled.';
-      setErrorMessage(`Could not connect Google Calendar: ${msg}`);
-      return false;
-    } finally {
-      setGoogleSyncBusy(false);
-    }
-  }, [notify]);
-
-  const disconnectGoogleCalendar = useCallback(async () => {
-    const { signOutGoogleCalendar } = await import('../app/pedigreeCalendarClient');
-    await signOutGoogleCalendar();
-    setGoogleAuthConnected(false);
-    setGoogleUserEmail(null);
-    setGoogleCalendars([]);
-    notify('Signed out of Google Calendar.');
-  }, [notify]);
-
-  const refreshGoogleCalendars = useCallback(async () => {
-    const { getGoogleCalendarAccessToken, listWritableGoogleCalendars } = await import(
-      '../app/pedigreeCalendarClient'
-    );
-    const token = getGoogleCalendarAccessToken();
-    if (!token) {
-      setGoogleAuthConnected(false);
-      return;
-    }
-    setGoogleSyncBusy(true);
-    try {
-      const cals = await listWritableGoogleCalendars(token);
-      setGoogleCalendars(cals);
-    } catch {
-      setGoogleAuthConnected(false);
-    } finally {
-      setGoogleSyncBusy(false);
-    }
-  }, []);
-
-  const confirmGoogleCalendarSync = useCallback(async () => {
-    if (!snapshot || !pendingCalendarSync) return;
-    const { tasks: queuedTasks, filenameHint } = pendingCalendarSync;
-    const calConfig = normalizeCalendarSyncSettings(snapshot.settings.calendarSync);
-    const { getGoogleCalendarAccessToken, pushTasksToGoogleCalendar } = await import(
-      '../app/pedigreeCalendarClient'
-    );
-    const token = getGoogleCalendarAccessToken();
-    const isOnline = getEffectiveOnlineStatus();
-
-    if (!isOnline || !token) {
-      setPendingCalendarSync(null);
-      downloadOfflineIcsForTasks(queuedTasks, filenameHint, {
-        fallbackPrefix: !isOnline
-          ? 'Device is offline —'
-          : 'Google session unavailable —',
-      });
-      return;
-    }
-
-    setGoogleSyncBusy(true);
-    try {
-      const appBaseUrl =
-        typeof window !== 'undefined'
-          ? `${window.location.origin}${window.location.pathname}`
-          : '';
-      const result = await pushTasksToGoogleCalendar({
-        accessToken: token,
-        calendarId: calConfig.googleCalendarId || 'primary',
-        tasks: queuedTasks,
-        config: calConfig,
-        workspaceName: snapshot.settings.workspaceName,
-        context: {
-          animals: snapshot.animals,
-          breedings: snapshot.breedings,
-          speciesProfiles: snapshot.speciesProfiles,
-          appBaseUrl,
-        },
-      });
-
-      if (result.authExpired) {
-        setGoogleAuthConnected(false);
-      }
-
-      if (result.createdCount > 0 && result.failedCount === 0) {
-        setPendingCalendarSync(null);
-        notify(
-          `Added ${result.createdCount} event${
-            result.createdCount === 1 ? '' : 's'
-          } to ${calConfig.googleCalendarName || 'Google Calendar'}.`
-        );
-        return;
-      }
-
-      // Automatic fallback to offline .ICS if Google Calendar couldn't save all events
-      setPendingCalendarSync(null);
-      downloadOfflineIcsForTasks(queuedTasks, filenameHint, {
-        fallbackPrefix:
-          result.createdCount > 0
-            ? `Added ${result.createdCount} to Google Calendar; saved offline .ICS fallback for remaining`
-            : 'Could not reach Google Calendar —',
-      });
-    } catch {
-      setPendingCalendarSync(null);
-      downloadOfflineIcsForTasks(queuedTasks, filenameHint, {
-        fallbackPrefix: 'Could not reach Google Calendar —',
-      });
-    } finally {
-      setGoogleSyncBusy(false);
-    }
-  }, [snapshot, pendingCalendarSync, downloadOfflineIcsForTasks, notify]);
-
-  const fallbackPendingCalendarSyncToIcs = useCallback(() => {
-    if (!pendingCalendarSync) return;
-    const { tasks: queuedTasks, filenameHint } = pendingCalendarSync;
-    setPendingCalendarSync(null);
-    downloadOfflineIcsForTasks(queuedTasks, filenameHint, {
-      useExternalShare: true,
-    });
-  }, [pendingCalendarSync, downloadOfflineIcsForTasks]);
-
-  const cancelPendingCalendarSync = useCallback(() => {
-    setPendingCalendarSync(null);
-  }, []);
-
-  const copyTaskAppLink = useCallback(
-    async (task: WorkspaceTask) => {
-      const appBaseUrl =
-        typeof window !== 'undefined'
-          ? `${window.location.origin}${window.location.pathname}`
-          : '';
-      const link = buildTaskAppDeepLink(appBaseUrl, task);
-      if (!link) return;
-      const mode = await copyTextWithFallback(link);
-      if (mode !== 'unsupported') {
-        notify('Copied direct app task link to clipboard.');
-        return;
-      }
-      notify(`App task link: ${link}`);
-    },
-    [notify]
-  );
-
-  const toggleTaskCompleted = useCallback(
-    async (task: WorkspaceTask): Promise<boolean> => {
-      return enqueueStoreMutation(async () => {
-        const ts = getAdjustedNowIsoUtc();
-        const rev = nextEntityRev(task.id, task._rev);
-        const updated: WorkspaceTask = {
-          ...task,
-          completed: !task.completed,
-          _rev: rev,
-          updatedAt: ts,
-        };
-        try {
-          await adapterRef.current!.saveTask(updated);
-          await recordOutboxOps(
-            diffEntityFieldsToOperations({
-              entityType: 'task',
-              previous: task,
-              next: updated,
-              deviceId,
-              nextCounter: allocateNextLogicalCounter,
-              timestamp: ts,
-              recordRev: rev,
-            })
-          );
-          await reloadFromAdapter();
-          return true;
-        } catch (err) {
-          reportPersistenceFailure('update task completion', err);
-          return false;
-        }
-      });
-    },
-    [
-      deviceId,
-      nextEntityRev,
-      enqueueStoreMutation,
-      recordOutboxOps,
-      reloadFromAdapter,
-      reportPersistenceFailure,
-    ]
-  );
-
-  const rescheduleTask = useCallback(
-    async (
-      task: WorkspaceTask,
-      nextDates: { startDateIso?: string; dueDateIso: string }
-    ): Promise<boolean> => {
-      return enqueueStoreMutation(async () => {
-        const ts = getAdjustedNowIsoUtc();
-        const rev = nextEntityRev(task.id, task._rev);
-        const cleanStart = nextDates.startDateIso?.trim() || '';
-        const updated: WorkspaceTask = {
-          ...task,
-          ...(cleanStart ? { startDateIso: cleanStart } : { startDateIso: '' }),
-          dueDateIso: nextDates.dueDateIso.trim() || task.dueDateIso,
-          _rev: rev,
-          updatedAt: ts,
-        };
-        try {
-          await adapterRef.current!.saveTask(updated);
-          await recordOutboxOps(
-            diffEntityFieldsToOperations({
-              entityType: 'task',
-              previous: task,
-              next: updated,
-              deviceId,
-              nextCounter: allocateNextLogicalCounter,
-              timestamp: ts,
-              recordRev: rev,
-            })
-          );
-          await reloadFromAdapter();
-          return true;
-        } catch (err) {
-          reportPersistenceFailure('reschedule chore', err);
-          return false;
-        }
-      });
-    },
-    [
-      deviceId,
-      nextEntityRev,
-      enqueueStoreMutation,
-      recordOutboxOps,
-      reloadFromAdapter,
-      reportPersistenceFailure,
-    ]
-  );
-
-  const applySmartTaskEscalations = useCallback(
-    async (tasksToEscalate?: WorkspaceTask[]): Promise<number> => {
-      return enqueueStoreMutation(async () => {
-        const currentSnapshot = snapshotRef.current ?? snapshot;
-        if (!currentSnapshot) return 0;
-        const sourceTasks = tasksToEscalate ?? currentSnapshot.tasks;
-        const ts = getAdjustedNowIsoUtc();
-        const { buildPriorityEscalationUpdates } = await import('../domain/scheduler');
-        const rawUpdates = buildPriorityEscalationUpdates(sourceTasks, todayDateIso(), ts);
-        if (rawUpdates.length === 0) return 0;
-
-        const prevById = new Map(currentSnapshot.tasks.map((t) => [t.id, t]));
-        const revAligned: WorkspaceTask[] = [];
-        const ops: SyncOperation[] = [];
-        for (const u of rawUpdates) {
-          const prev = prevById.get(u.id);
-          const rev = nextEntityRev(u.id, prev?._rev ?? u._rev);
-          const nextTask: WorkspaceTask = { ...u, _rev: rev, updatedAt: ts };
-          revAligned.push(nextTask);
-          ops.push(
-            ...diffEntityFieldsToOperations({
-              entityType: 'task',
-              previous: prev,
-              next: nextTask,
-              deviceId,
-              nextCounter: allocateNextLogicalCounter,
-              timestamp: ts,
-              recordRev: rev,
-            })
-          );
-        }
-
-        try {
-          await adapterRef.current!.saveTasksBatch(revAligned);
-          await recordOutboxOps(ops);
-          await reloadFromAdapter();
-          notify(
-            `Escalated ${revAligned.length} time-critical chore${revAligned.length === 1 ? '' : 's'}.`
-          );
-          return revAligned.length;
-        } catch (err) {
-          reportPersistenceFailure('escalate chores', err);
-          return 0;
-        }
-      });
-    },
-    [
-      snapshot,
-      deviceId,
-      nextEntityRev,
-      enqueueStoreMutation,
-      recordOutboxOps,
-      reloadFromAdapter,
-      notify,
-      reportPersistenceFailure,
-    ]
-  );
-
-  const deleteTask = useCallback(
-    async (id: string) =>
-      deleteEntityRecord(
-        entityCrudPorts,
-        {
-          entityType: 'task',
-          readRows: (snap) => snap?.tasks,
-          remove: (taskId) => adapterRef.current!.deleteTask(taskId),
-          failureLabel: 'delete task',
-        },
-        id
-      ),
-    [entityCrudPorts]
-  );
+  const {
+    exportTasksToCalendar,
+    connectGoogleCalendar,
+    disconnectGoogleCalendar,
+    refreshGoogleCalendars,
+    confirmGoogleCalendarSync,
+    fallbackPendingCalendarSyncToIcs,
+    cancelPendingCalendarSync,
+    copyTaskAppLink,
+    toggleTaskCompleted,
+    rescheduleTask,
+    applySmartTaskEscalations,
+    deleteTask,
+  } = useTaskCalendarActions({
+    ...sliceCorePorts,
+    entityCrudPorts,
+    adapterRef,
+    snapshot,
+    pendingCalendarSync,
+    setPendingCalendarSync,
+    setGoogleSyncBusy,
+    setGoogleAuthConnected,
+    setGoogleUserEmail,
+    setGoogleCalendars,
+    setErrorMessage,
+  });
 
   // =============================================================================================
   // Care logs
   // =============================================================================================
 
-  const addCareLog = useCallback(
-    async (draft: Omit<CareLog, 'id' | 'createdAt' | 'updatedAt'>): Promise<boolean> => {
-      return enqueueStoreMutation(async () => {
-        const currentSnapshot = snapshotRef.current ?? snapshot;
-        if (!currentSnapshot) return false;
-        const ts = getAdjustedNowIsoUtc();
-        const log: CareLog = {
-          ...draft,
-          id: generateUuid(),
-          _rev: 1,
-          createdAt: ts,
-          updatedAt: ts,
-        };
-        try {
-          await adapterRef.current!.saveCareLog(log);
-          const ops: SyncOperation[] = diffEntityFieldsToOperations({
-            entityType: 'careLog',
-            previous: undefined,
-            next: log,
-            deviceId,
-            nextCounter: allocateNextLogicalCounter,
-            timestamp: ts,
-            recordRev: 1,
-          });
-
-          const animal = currentSnapshot.animals.find((a) => a.id === draft.animalId);
-          if (animal && (draft.weightGrams > 0 || draft.showLegEarned)) {
-            const animalRev = nextEntityRev(animal.id, animal._rev);
-            const nextAnimal: Animal = {
-              ...animal,
-              weightGrams: draft.weightGrams > 0 ? draft.weightGrams : animal.weightGrams,
-              legsCount: draft.showLegEarned ? animal.legsCount + 1 : animal.legsCount,
-              _rev: animalRev,
-              updatedAt: ts,
-            };
-            await adapterRef.current!.saveAnimal(nextAnimal);
-            ops.push(
-              ...diffEntityFieldsToOperations({
-                entityType: 'animal',
-                previous: animal,
-                next: nextAnimal,
-                deviceId,
-                nextCounter: allocateNextLogicalCounter,
-                timestamp: ts,
-                recordRev: animalRev,
-              })
-            );
-          }
-
-          await recordOutboxOps(ops);
-          await reloadFromAdapter();
-          notify(`${draft.type} logged.`);
-          return true;
-        } catch (err) {
-          reportPersistenceFailure(`save ${draft.type} entry`, err);
-          return false;
-        }
-      });
-    },
-    [
-      snapshot,
-      deviceId,
-      nextEntityRev,
-      enqueueStoreMutation,
-      recordOutboxOps,
-      reloadFromAdapter,
-      notify,
-      reportPersistenceFailure,
-    ]
-  );
-
-  const commitBenchEntry = useCallback(
-    async (
-      draft: BenchBatchEntryDraft
-    ): Promise<{ ok: boolean; animalId: string; summary: string[] }> => {
-      return enqueueStoreMutation(async () => {
-        const currentSnapshot = snapshotRef.current ?? snapshot;
-        if (!currentSnapshot) {
-          return { ok: false, animalId: draft.animalId, summary: [] };
-        }
-        const animal = currentSnapshot.animals.find((a) => a.id === draft.animalId);
-        if (!animal || animal.offloadedArchiveKey) {
-          return { ok: false, animalId: draft.animalId, summary: [] };
-        }
-
-        const ts = getAdjustedNowIsoUtc();
-        const { buildBenchCommitPlan } = await import('../domain/bench');
-        const plan = buildBenchCommitPlan(animal, draft, ts);
-        if (!plan.hasChanges) {
-          return { ok: false, animalId: animal.id, summary: [] };
-        }
-
-        try {
-          const ops: SyncOperation[] = [];
-          const adapter = adapterRef.current!;
-
-          if (plan.careLogs.length > 0) {
-            if (adapter.saveCareLogsBatch) {
-              await adapter.saveCareLogsBatch(plan.careLogs);
-            } else {
-              for (const log of plan.careLogs) {
-                await adapter.saveCareLog(log);
-              }
-            }
-            for (const log of plan.careLogs) {
-              ops.push(
-                ...diffEntityFieldsToOperations({
-                  entityType: 'careLog',
-                  previous: undefined,
-                  next: log,
-                  deviceId,
-                  nextCounter: allocateNextLogicalCounter,
-                  timestamp: ts,
-                  recordRev: log._rev ?? 1,
-                })
-              );
-            }
-          }
-
-          if (plan.updatedAnimal) {
-            const animalRev = nextEntityRev(animal.id, animal._rev);
-            const nextAnimal: Animal = {
-              ...plan.updatedAnimal,
-              _rev: animalRev,
-            };
-            await adapter.saveAnimal(nextAnimal);
-            ops.push(
-              ...diffEntityFieldsToOperations({
-                entityType: 'animal',
-                previous: animal,
-                next: nextAnimal,
-                deviceId,
-                nextCounter: allocateNextLogicalCounter,
-                timestamp: ts,
-                recordRev: animalRev,
-              })
-            );
-          }
-
-          await recordOutboxOps(ops);
-          await reloadFromAdapter();
-          notify(`${animal.name}: ${plan.summaryParts.join(' · ')} saved.`);
-          return { ok: true, animalId: animal.id, summary: plan.summaryParts };
-        } catch (err) {
-          reportPersistenceFailure(`save Bench entry for ${animal.name}`, err);
-          return { ok: false, animalId: animal.id, summary: [] };
-        }
-      });
-    },
-    [
-      snapshot,
-      deviceId,
-      nextEntityRev,
-      enqueueStoreMutation,
-      recordOutboxOps,
-      reloadFromAdapter,
-      notify,
-      reportPersistenceFailure,
-    ]
-  );
-
-  const deleteCareLog = useCallback(
-    async (id: string) => {
-      return enqueueStoreMutation(async () => {
-        const currentSnapshot = snapshotRef.current;
-        const target = currentSnapshot?.careLogs.find((l) => l.id === id);
-        const ts = getAdjustedNowIsoUtc();
-        try {
-          await adapterRef.current!.deleteCareLog(id);
-          await recordOutboxOps([
-            createOutboxOperation({
-              entityType: 'careLog',
-              entityUuid: id,
-              deviceId,
-              logicalCounter: allocateNextLogicalCounter(),
-              fieldName: '__delete__',
-              newValue: true,
-              timestamp: ts,
-              recordRev: nextEntityRev(id, target?._rev),
-            }),
-          ]);
-          await reloadFromAdapter();
-        } catch (err) {
-          reportPersistenceFailure('delete care log entry', err);
-        }
-      });
-    },
-    [enqueueStoreMutation, deviceId, nextEntityRev, recordOutboxOps, reloadFromAdapter, reportPersistenceFailure]
-  );
+  const { addCareLog, commitBenchEntry, deleteCareLog } = useCareLogActions({
+    ...sliceCorePorts,
+    adapterRef,
+    snapshot,
+  });
 
   /** Show results drive each entered animal's leg counter; save and delete share this cascade. */
   // =============================================================================================
@@ -4708,323 +3452,8 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     ]
   );
 
-  const seedSpeciesSampleData = useCallback(
-    async (speciesName: string) => {
-      return enqueueStoreMutation(async () => {
-        const currentSnapshot = snapshotRef.current;
-        if (!currentSnapshot) return;
-        const existingProfile = currentSnapshot.speciesProfiles.find((sp) =>
-          isSameSpecies(sp.name, speciesName)
-        );
-        const { buildSampleDataForSpecies } = await import('../domain/sampleData');
-        const bundle = buildSampleDataForSpecies(speciesName, existingProfile);
-        if (!bundle) {
-          notify(`No predefined testing dataset found for ${speciesName}.`);
-          return;
-        }
-        try {
-          const spKey = speciesName.trim().toLowerCase();
-          const seedTaskIds = new Set(bundle.tasks.map((t) => t.id));
-          const nextIgnored = (currentSnapshot.settings.ignoredTaskIds || []).filter(
-            (id) => !seedTaskIds.has(id)
-          );
-          const nextDismissed = { ...(currentSnapshot.settings.dismissedTaskGroupKeys || {}) };
-          delete nextDismissed[spKey];
-          const refreshedSettings: WorkspaceSettings = {
-            ...currentSnapshot.settings,
-            ignoredTaskIds: nextIgnored,
-            dismissedTaskGroupKeys: nextDismissed,
-            updatedAt: getAdjustedNowIsoUtc(),
-          };
-          const { mergeWorkspaceSnapshots } = await import('../domain/syncAndExports');
-          const report = mergeWorkspaceSnapshots(
-            { ...currentSnapshot, settings: refreshedSettings },
-            {
-              settings: refreshedSettings,
-              speciesProfiles: [bundle.speciesProfile],
-              animals: bundle.animals,
-              animalPhotos: [],
-              cages: bundle.cages,
-              breedings: bundle.breedings,
-              tasks: bundle.tasks,
-              careLogs: bundle.careLogs,
-              shows: bundle.shows,
-              feedBatches: [],
-              feedAllocations: [],
-              ledgerEntries: [],
-              processingLogs: [],
-              youthProjectBooks: [],
-              clientContacts: [],
-              waitlistEntries: [],
-              animalReservations: [],
-              woolHarvests: [],
-              mileageLogs: [],
-              journalEntries: [],
-              judgeClubs: [],
-              judgeAssignments: [],
-              judgeExpenses: [],
-            }
-          );
-          await adapterRef.current!.replaceSnapshot(report.snapshot);
-          await reloadFromAdapter();
-          notify(`Loaded 6-generation testing dataset for ${speciesName}.`);
-        } catch (err) {
-          reportPersistenceFailure(`load ${speciesName} testing dataset`, err);
-        }
-      });
-    },
-    [enqueueStoreMutation, reloadFromAdapter, notify, reportPersistenceFailure]
-  );
-
-  const seedAllPredefinedSpecies = useCallback(async () => {
-    return enqueueStoreMutation(async () => {
-      const currentSnapshot = snapshotRef.current;
-      try {
-        const cleanedSettings: Partial<WorkspaceSettings> | undefined = currentSnapshot?.settings
-          ? {
-              ...currentSnapshot.settings,
-              ignoredTaskIds: (currentSnapshot.settings.ignoredTaskIds || []).filter(
-                (id) => !isSampleTestingId(id)
-              ),
-              dismissedTaskGroupKeys: {},
-            }
-          : undefined;
-        const { buildFullPredefinedSampleSnapshot } = await import('../domain/sampleData');
-        const full = buildFullPredefinedSampleSnapshot(cleanedSettings);
-        const memoBySpeciesKey = new Map(
-          (currentSnapshot?.speciesProfiles || []).map((sp) => [
-            sp.name.trim().toLowerCase(),
-            {
-              memoText: sanitizeSpeciesMemo(sp.memoText ?? ''),
-              memoUpdatedAt: sp.memoUpdatedAt || '',
-            },
-          ])
-        );
-        full.speciesProfiles = full.speciesProfiles.map((sp) => {
-          const prevMemo = memoBySpeciesKey.get(sp.name.trim().toLowerCase());
-          return prevMemo && prevMemo.memoText
-            ? { ...sp, memoText: prevMemo.memoText, memoUpdatedAt: prevMemo.memoUpdatedAt }
-            : sp;
-        });
-        await adapterRef.current!.replaceSnapshot(full);
-        await reloadFromAdapter();
-        notify(
-          `Loaded 6-generation testing herds across all ${PREDEFINED_SPECIES_PRESETS.length} predefined species.`
-        );
-      } catch (err) {
-        reportPersistenceFailure('load predefined testing herds', err);
-      }
-    });
-  }, [enqueueStoreMutation, reloadFromAdapter, notify, reportPersistenceFailure]);
-
-  const deleteSpeciesTestingData = useCallback(
-    async (speciesName: string) => {
-      return enqueueStoreMutation(async () => {
-        const currentSnapshot = snapshotRef.current;
-        if (!currentSnapshot) return;
-        const { purgeSpeciesTestingDataPure } = await import('../domain/sampleData');
-        const { nextSnapshot, removedAnimals, removedTotalRecords, removedAnimalIds } =
-          purgeSpeciesTestingDataPure(currentSnapshot, speciesName);
-        if (removedTotalRecords === 0) {
-          notify(`No testing records found in ${speciesName}.`);
-          return;
-        }
-        try {
-          await saveSafetyRollingBackup(currentSnapshot);
-          await adapterRef.current!.replaceSnapshot(nextSnapshot);
-          const keptPhotoIds = new Set((nextSnapshot.animalPhotos ?? []).map((p) => p.id));
-          for (const photo of currentSnapshot.animalPhotos ?? []) {
-            if (!keptPhotoIds.has(photo.id)) {
-              forgetPhoto(photoCacheRef, photo.id);
-            }
-          }
-          if (selectedAnimalId && removedAnimalIds.has(selectedAnimalId)) {
-            setSelectedAnimalId(null);
-          }
-          if (pedigreeAnimalId && removedAnimalIds.has(pedigreeAnimalId)) {
-            setPedigreeAnimalId(null);
-          }
-          await reloadFromAdapter();
-          notify(
-            `Deleted ${speciesName} testing data (${removedAnimals} sample animals, ${removedTotalRecords} total testing records).`
-          );
-        } catch (err) {
-          reportPersistenceFailure(`delete ${speciesName} testing data`, err);
-        }
-      });
-    },
-    [enqueueStoreMutation, selectedAnimalId, pedigreeAnimalId, saveSafetyRollingBackup, reloadFromAdapter, notify, reportPersistenceFailure]
-  );
-
-  const deleteSpeciesNonTestingData = useCallback(
-    async (speciesName: string) => {
-      return enqueueStoreMutation(async () => {
-        const currentSnapshot = snapshotRef.current;
-        if (!currentSnapshot) return;
-        const { purgeSpeciesNonTestingDataPure } = await import('../domain/sampleData');
-        const { nextSnapshot, removedAnimals, removedTotalRecords, removedAnimalIds } =
-          purgeSpeciesNonTestingDataPure(currentSnapshot, speciesName);
-        if (removedTotalRecords === 0) {
-          notify(`No non-testing records found in ${speciesName}.`);
-          return;
-        }
-        try {
-          await saveSafetyRollingBackup(currentSnapshot);
-          await adapterRef.current!.replaceSnapshot(nextSnapshot);
-          const keptPhotoIds = new Set((nextSnapshot.animalPhotos ?? []).map((p) => p.id));
-          for (const photo of currentSnapshot.animalPhotos ?? []) {
-            if (!keptPhotoIds.has(photo.id)) {
-              forgetPhoto(photoCacheRef, photo.id);
-            }
-          }
-          if (selectedAnimalId && removedAnimalIds.has(selectedAnimalId)) {
-            setSelectedAnimalId(null);
-          }
-          if (pedigreeAnimalId && removedAnimalIds.has(pedigreeAnimalId)) {
-            setPedigreeAnimalId(null);
-          }
-          await reloadFromAdapter();
-          notify(
-            `Removed ${speciesName} non-testing data (${removedAnimals} animals, ${removedTotalRecords} total records).`
-          );
-        } catch (err) {
-          reportPersistenceFailure(`remove ${speciesName} non-testing data`, err);
-        }
-      });
-    },
-    [enqueueStoreMutation, selectedAnimalId, pedigreeAnimalId, saveSafetyRollingBackup, reloadFromAdapter, notify, reportPersistenceFailure]
-  );
-
-  const deleteAllSpeciesRecords = useCallback(
-    async (speciesName: string) => {
-      return enqueueStoreMutation(async () => {
-        const currentSnapshot = snapshotRef.current;
-        if (!currentSnapshot) return;
-        const { purgeAllSpeciesRecordsPure } = await import('../domain/sampleData');
-        const { nextSnapshot, removedAnimals, removedTotalRecords, removedAnimalIds } =
-          purgeAllSpeciesRecordsPure(currentSnapshot, speciesName);
-        if (removedTotalRecords === 0) {
-          notify(`${speciesName} already has zero records.`);
-          return;
-        }
-        try {
-          await saveSafetyRollingBackup(currentSnapshot);
-          await adapterRef.current!.replaceSnapshot(nextSnapshot);
-          const keptPhotoIds = new Set((nextSnapshot.animalPhotos ?? []).map((p) => p.id));
-          for (const photo of currentSnapshot.animalPhotos ?? []) {
-            if (!keptPhotoIds.has(photo.id)) {
-              forgetPhoto(photoCacheRef, photo.id);
-            }
-          }
-          if (selectedAnimalId && removedAnimalIds.has(selectedAnimalId)) {
-            setSelectedAnimalId(null);
-          }
-          if (pedigreeAnimalId && removedAnimalIds.has(pedigreeAnimalId)) {
-            setPedigreeAnimalId(null);
-          }
-          await reloadFromAdapter();
-          notify(
-            `Deleted all ${speciesName} records (${removedAnimals} animals, ${removedTotalRecords} total records) while keeping ${speciesName} configured.`
-          );
-        } catch (err) {
-          reportPersistenceFailure(`delete all ${speciesName} records`, err);
-        }
-      });
-    },
-    [enqueueStoreMutation, selectedAnimalId, pedigreeAnimalId, saveSafetyRollingBackup, reloadFromAdapter, notify, reportPersistenceFailure]
-  );
-
-  const clearAllRecordsKeepSpecies = useCallback(async () => {
-    return enqueueStoreMutation(async () => {
-      const currentSnapshot = snapshotRef.current;
-      if (!currentSnapshot) return;
-      try {
-        await saveSafetyRollingBackup(currentSnapshot);
-        const empty: WorkspaceSnapshot = {
-          settings: {
-            ...currentSnapshot.settings,
-            lastBackupMeta: undefined,
-            backupReminderSnoozedUntilMs: undefined,
-            updatedAt: getAdjustedNowIsoUtc(),
-          },
-          speciesProfiles: currentSnapshot.speciesProfiles,
-          animals: [],
-          animalPhotos: [],
-          cages: [],
-          breedings: [],
-          tasks: [],
-          careLogs: [],
-          shows: [],
-          feedBatches: [],
-          feedAllocations: [],
-          ledgerEntries: [],
-          processingLogs: [],
-          youthProjectBooks: [],
-          clientContacts: [],
-          waitlistEntries: [],
-          animalReservations: [],
-          woolHarvests: [],
-          mileageLogs: [],
-          journalEntries: [],
-          judgeClubs: [],
-          judgeAssignments: [],
-          judgeExpenses: [],
-        };
-        await adapterRef.current!.replaceSnapshot(empty);
-        clearPhotoCache(photoCacheRef);
-        await clearLocalSyncAndBackupReminderState();
-        setSelectedAnimalId(null);
-        setPedigreeAnimalId(null);
-        await reloadFromAdapter();
-        notify('Deleted all animal, photo, breeding, and chore data across all species.');
-      } catch (err) {
-        reportPersistenceFailure('clear all animal data', err);
-      }
-    });
-  }, [
-    enqueueStoreMutation,
-    saveSafetyRollingBackup,
-    clearLocalSyncAndBackupReminderState,
-    reloadFromAdapter,
-    notify,
-    reportPersistenceFailure,
-  ]);
-
-  // =============================================================================================
   // Factory reset and backup import
   // =============================================================================================
-
-  const restoreFactoryDefaults = useCallback(async () => {
-    return enqueueStoreMutation(async () => {
-      const currentSnapshot = snapshotRef.current;
-      try {
-        if (currentSnapshot) {
-          await saveSafetyRollingBackup(currentSnapshot);
-        }
-        const { buildFullPredefinedSampleSnapshot } = await import('../domain/sampleData');
-        const factorySnapshot = buildFullPredefinedSampleSnapshot();
-        await adapterRef.current!.replaceSnapshot(factorySnapshot);
-        clearPhotoCache(photoCacheRef);
-        await clearLocalSyncAndBackupReminderState();
-        setSelectedAnimalId(null);
-        setPedigreeAnimalId(null);
-        setPedigreeGenerations(factorySnapshot.settings.defaultGenerations);
-        setActiveSpeciesName(factorySnapshot.settings.defaultSpecies || 'Rabbit');
-        setRoute('home');
-        await reloadFromAdapter();
-        notify('Restored app to factory settings, theme palette, and 9 starter species herds.');
-      } catch (err) {
-        reportPersistenceFailure('restore factory defaults', err);
-      }
-    });
-  }, [
-    enqueueStoreMutation,
-    saveSafetyRollingBackup,
-    clearLocalSyncAndBackupReminderState,
-    reloadFromAdapter,
-    notify,
-    reportPersistenceFailure,
-  ]);
 
   const backupImportPorts = useMemo<BackupImportPorts>(
     () => ({

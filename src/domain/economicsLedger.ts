@@ -38,6 +38,7 @@ import {
   WeightUnit,
   YouthProjectBook,
 } from './models';
+import { renderHtmlDocument } from '@engine/render/htmlDocument';
 
 export interface AnimalProfitMarginRow {
   animal: Animal;
@@ -937,13 +938,9 @@ export function generateYouthProjectReportHtml(params: {
           .join('')
       : `<tr><td colspan="6" class="empty">No project-linked ledger transactions recorded.</td></tr>`;
 
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>${escapeSafeHtml(project.organization)} Project Book — ${escapeSafeHtml(project.projectTitle)}</title>
-<style>
+  return renderHtmlDocument({
+    title: `${escapeSafeHtml(project.organization)} Project Book — ${escapeSafeHtml(project.projectTitle)}`,
+    styles: `
   @page { size: letter portrait; margin: 0.55in; }
   * { box-sizing: border-box; }
   body { font-family: Georgia, "Times New Roman", serif; color: #1f241f; background: #fff; margin: 0; padding: 20px; font-size: 12px; line-height: 1.45; }
@@ -968,9 +965,8 @@ export function generateYouthProjectReportHtml(params: {
   .sigs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin-top: 28px; font-family: system-ui, sans-serif; font-size: 10px; color: #4a534b; }
   .sig-line { border-top: 1px solid #364137; padding-top: 4px; margin-top: 26px; }
   @media print { body { padding: 0; } }
-</style>
-</head>
-<body>
+`,
+    body: `
   <div class="sheet">
     <div class="header">
       <div>
@@ -1038,6 +1034,10 @@ export function generateYouthProjectReportHtml(params: {
       <div class="sig-line">Leader / FFA Advisor Signature &amp; Date</div>
     </div>
   </div>
-</body>
-</html>`;
+`,
+    metaTags: [
+      `<meta name="viewport" content="width=device-width, initial-scale=1" />`,
+    ],
+    charset: 'utf-8',
+  });
 }

@@ -236,6 +236,7 @@ export async function checkStorageStatus(): Promise<StorageProtectionStatus> {
   };
 }
 
+
 function openRollingIdb(): Promise<IDBDatabase> {
   return openRollingIdbNamed(ROLLING_IDB_NAME);
 }

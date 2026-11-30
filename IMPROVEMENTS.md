@@ -1,6 +1,7 @@
 # append-only, oldest first. Never rewrite past entries.
 # Agents: read this before starting work; append an entry when you finish.
 # Format updated 2026-11-28. Entries below predate Status/Rejected; do not backfill them.
+# Long prose is clipped here (`LEDGER_PROSE_LIMITS`); the registry and the recovery JSON keep it whole.
 # New entries are generated from the registry — add the entry, then run `npm run regen:ledgers` —
 # and land at the bottom, after the last existing entry, in this shape:
 #
@@ -23,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (193 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (216 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -40,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (257)
+## Logged Improvements (280)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -76,7 +77,7 @@ npm run lint && npm run build
 **Automated Invariants Checked:**
 - `src/domain/syncAndExports.ts` must contain `SpeciesBackupReason`, `buildSpeciesSafetyBackupFileName`, `exportSpeciesBackupJson` — *Pre-removal species JSON exports require distinct timestamped filenames and reason metadata.*
 - `src/domain/sampleData.ts` must contain `countSpeciesNonTestingRecords`, `purgeSpeciesNonTestingDataPure` — *Non-testing purge must isolate user records cleanly without deleting starter sample rows.*
-- `src/hooks/useWorkspaceStore.ts` must contain `deleteSpeciesNonTestingData`, `purgeSpeciesNonTestingDataPure` — *Store must persist non-testing purges via batch operations and clear stale caches.*
+- `src/hooks/workspaceStore/useSpeciesDataActions.ts` must contain `deleteSpeciesNonTestingData`, `purgeSpeciesNonTestingDataPure` — *Store must persist non-testing purges via batch operations and clear stale caches.*
 - `src/components/SpeciesDashboardScreen.tsx` must contain `countSpeciesNonTestingRecords`, `pre-remove-non-testing`, `pre-remove-species` — *Species hub safety controls must offer 1-click timestamped safety backups before destructive wipes.*
 
 **Restoration Playbook if Overwritten:**
@@ -134,7 +135,7 @@ npm run lint && npm run build
 - `src/domain/speciesMigration.ts` must contain `expandPedigreeFamilyInSpecies`, `migrateAnimalsToSpecies` — *Cross-species migration preserves ancestor/descendant links and moves photos/logs/breedings/tasks cleanly.*
 - `src/components/HerdScreen.tsx` must contain `SpeciesMigrationModal`, `HERD_PAGE_SIZE` — *Herd screen uses `SpeciesMigrationModal` and paginates large rosters at 50 rows per page.*
 - `src/components/SpeciesDashboardScreen.tsx` must contain `SpeciesMigrationModal`, `onDownloadTimestampedSpeciesBackup` — *Species Hub exposes hub-level backup, migration, and safety-backed deletion controls.*
-- `src/hooks/useWorkspaceStore.ts` must contain `migrateAnimalsToSpecies`, `SpeciesMigrationOptions` — *Store delegates species migration to the tested `migrateAnimalsToSpecies` engine.*
+- `src/hooks/workspaceStore/useSpeciesBackupAndMigration.ts` must contain `migrateAnimalsToSpecies`, `SpeciesMigrationOptions` — *The migration slice delegates to the tested `migrateAnimalsToSpecies` engine.*
 
 **Restoration Playbook if Overwritten:**
 1. Wire `migrateAnimalsToSpecies` + rolling safety snapshot inside `useBarnStore.ts`.
@@ -165,7 +166,7 @@ npm run lint && npm run build
 - **Category:** Stability & Mobile PWA (`stability-pwa`)
 - **Origin:** Session Improvement
 - **User Goal:** Fix repeated Chrome Android tab crashes before/during app startup and keep pedigree/bulk operations fast under tight mobile RAM.
-- **Summary:** Eliminates Chrome Android Aw Snap renderer crashes by disabling Workbox SW in dev + adding self-unregistering `/dev-sw.js` middleware, scoping eager COI computation off home/settings boot, guarding `PedigreeIndex.inbreeding` recursion cycles, batching SQLite/IndexedDB mutations, and code-splitting secondary routes with `React.lazy`.
+- **Summary:** Eliminates Chrome Android Aw Snap renderer crashes by disabling Workbox SW in dev + adding self-unregistering `/dev-sw.js` middleware, scoping eager COI computation off home/settings boot, guarding `PedigreeIndex.inbreeding` recursion cycles, batching SQLite/IndexedDB mutations, and code-splitting secondary routes…
 - **Tracked Files:** `vite.config.ts`, `src/main.tsx`, `src/domain/pedigreeCalculator.ts`, `src/storage/webSqliteAdapter.ts`, `src/hooks/useWorkspaceStore.ts`
 
 **Automated Invariants Checked:**
@@ -264,7 +265,7 @@ npm run lint && npm run build
 - **Category:** Stability & Mobile PWA (`stability-pwa`)
 - **Origin:** Session Improvement
 - **User Goal:** Auto-fix any initial loading or crash errors on startup and log every corrective action for debugging.
-- **Summary:** Prevents initial-load crashes and infinite loading hangs by keeping calendar auth initialization offline-safe (Firebase removed), wrapping SQLite JSON parsing in safe recovery helpers, isolating secondary startup promises with Promise.allSettled, running automatic startup health self-repair, falling back to rolling/starter snapshots on fatal DB load errors, and logging every corrective action via logDiagnosticEvent.
+- **Summary:** Prevents initial-load crashes and infinite loading hangs by keeping calendar auth initialization offline-safe (Firebase removed), wrapping SQLite JSON parsing in safe recovery helpers, isolating secondary startup promises with Promise.allSettled, running automatic startup health self-repair, falling back to…
 - **Tracked Files:** `src/hooks/useWorkspaceStore.ts`, `src/storage/webSqliteAdapter.ts`, `src/utils/googleCalendarClient.ts`, `src/App.tsx`
 
 **Automated Invariants Checked:**
@@ -305,7 +306,7 @@ npm run lint && npm run build
 - **Category:** Species & Herd UX (`species-ux`)
 - **Origin:** Session Improvement
 - **User Goal:** Catch duplicate within-species IDs and parent sex mismatches, discourage accidental duplicate tattoos with an explicit override, never hard-block imports on conflicts, and let breeders locate or ignore soft warnings.
-- **Summary:** Enforces same-species duplicate tattoo/ID checks and parent sex checks in DB health scans, discourages same-sex duplicate tattoo reuse during animal & litter creation unless the user types "override", allows non-blocking imports while flagging conflicted pedigrees/profiles, and supports Conflicts First sorting/filtering plus persistent soft-warning ignore controls.
+- **Summary:** Enforces same-species duplicate tattoo/ID checks and parent sex checks in DB health scans, discourages same-sex duplicate tattoo reuse during animal & litter creation unless the user types "override", allows non-blocking imports while flagging conflicted pedigrees/profiles, and supports Conflicts First…
 - **Tracked Files:** `src/domain/animalConflicts.ts`, `src/domain/dataHealthCheck.ts`, `src/components/AnimalEditorModal.tsx`, `src/components/BreedingScreen.tsx`, `src/components/HerdScreen.tsx`, `src/hooks/useWorkspaceStore.ts`, `src/App.tsx`, `src/domain/__tests__/animalConflictsAndHealth.test.ts`
 
 **Automated Invariants Checked:**
@@ -367,7 +368,7 @@ npm run lint && npm run build
 - **Category:** Stability & Mobile PWA (`stability-pwa`)
 - **Origin:** Session Improvement
 - **User Goal:** Eliminate heavy base64 photo retention and UI-thread freezes during large `.ZIP` backups and external pedigree imports on mobile devices.
-- **Summary:** Keeps only lightweight thumbnails in reactive snapshot RAM, lazily hydrates full-resolution photo `dataUrl`s via a bounded LRU cache (`BoundedPhotoDataCache`) and SQLite fetchers on gallery/lightbox/pedigree-print/binder/export demand while guarding writes against wiping stored `data_url` rows, and moves `.ZIP` compression/extraction and external archive parsing into a dedicated Web Worker with async fallback.
+- **Summary:** Keeps only lightweight thumbnails in reactive snapshot RAM, lazily hydrates full-resolution photo `dataUrl`s via a bounded LRU cache (`BoundedPhotoDataCache`) and SQLite fetchers on gallery/lightbox/pedigree-print/binder/export demand while guarding writes against wiping stored `data_url` rows, and moves `.ZIP`…
 - **Tracked Files:** `src/storage/photoHydration.ts`, `src/storage/webSqliteAdapter.ts`, `src/storage/archiveAndImport.worker.ts`, `src/storage/offThreadWorkerClient.ts`, `src/hooks/useWorkspaceStore.ts`, `src/components/AnimalPhotoGallery.tsx`, `src/components/ExternalImporterPanel.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/storage/__tests__/photoHydrationAndWorker.test.ts`
 
 **Automated Invariants Checked:**
@@ -390,8 +391,8 @@ npm run lint && npm run build
 - **Release Milestone:** Alpha 2 (`alpha-2`)
 - **Category:** Backups & Safety (`backup-safety`)
 - **Origin:** Session Improvement
-- **User Goal:** Isolate temporary exports in OPFS /tmp, unify automated + manual backup vaults in OPFS /backups with IDB fallback, offload Sold/Deceased stock to OPFS /archives while preserving ancestor pedigree stubs, pause on wiped browser storage with restore recovery, and dump raw stores before resetting failed IndexedDB migrations.
-- **Summary:** Adds pure TS schema v6 envelopes, SHA-256 verification, legacy migration, and .archive.zip bundling in `backupVault.ts`; manages OPFS `/tmp`, `/backups` (retention 6 monthly / 3 pre-upgrade / 8 pre-reset), `/archives`, boot orphan sweeps, QuotaExceededError recovery, idle Export Canary, prior-use sentinel, and IndexedDB rescue dumps in `opfsStorage.ts`; and mounts UnifiedBackupVaultPanel, ArchivedHerdsModal, WipedStorageRecoveryModal, and 1-click Save to Vault banner.
+- **User Goal:** Isolate temporary exports in OPFS /tmp, unify automated + manual backup vaults in OPFS /backups with IDB fallback, offload Sold/Deceased stock to OPFS /archives while preserving ancestor pedigree stubs, pause on wiped browser storage with…
+- **Summary:** Adds pure TS schema v6 envelopes, SHA-256 verification, legacy migration, and .archive.zip bundling in `backupVault.ts`; manages OPFS `/tmp`, `/backups` (retention 6 monthly / 3 pre-upgrade / 8 pre-reset), `/archives`, boot orphan sweeps, QuotaExceededError recovery, idle Export Canary, prior-use sentinel, and…
 - **Tracked Files:** `src/domain/backupVault.ts`, `src/storage/opfsStorage.ts`, `src/storage/webSqliteAdapter.ts`, `src/hooks/useWorkspaceStore.ts`, `src/components/UnifiedBackupVaultPanel.tsx`, `src/components/ArchivedHerdsModal.tsx`, `src/components/WipedStorageRecoveryModal.tsx`, `src/App.tsx`, `src/domain/__tests__/backupVault.test.ts`, `src/storage/__tests__/opfsStorage.test.ts`
 
 **Automated Invariants Checked:**
@@ -415,7 +416,7 @@ npm run lint && npm run build
 - **Category:** Stability & Mobile PWA (`stability-pwa`)
 - **Origin:** Session Improvement
 - **User Goal:** Support 2018+ browsers gracefully without polyfill bloat, break reload/crash loops cleanly, defer PWA updates while editing, offer low-memory DB-only exports, and keep unavailable controls visible with explanation text.
-- **Summary:** Downlevels TS/Vite build to ES2018 (2018+ devices: Chrome 68+/Safari 12+/Firefox 63+/Edge 79+) with minimal zero-bloat shims, runs an ES5 pre-flight + 3-in-60s crash-loop circuit breaker & ?emergency_reset=true hatch in index.html, switches SW updates to a manual prompt gate with controllerchange handshake and open-modal deferral, offers lightweight Database-Only .JSON backups on Tier 1/2, windows large report/care-log lists, and keeps unsupported optional controls visible with clear disabled reasons.
+- **Summary:** Downlevels TS/Vite build to ES2018 (2018+ devices: Chrome 68+/Safari 12+/Firefox 63+/Edge 79+) with minimal zero-bloat shims, runs an ES5 pre-flight + 3-in-60s crash-loop circuit breaker & ?emergency_reset=true hatch in index.html, switches SW updates to a manual prompt gate with controllerchange handshake and…
 - **Tracked Files:** `tsconfig.json`, `vite.config.ts`, `index.html`, `src/main.tsx`, `src/utils/es2018Shims.ts`, `src/storage/pwaUpdateManager.ts`, `src/domain/deviceCapability.ts`, `src/storage/deviceCapabilityDetector.ts`, `src/utils/webFileActions.ts`, `src/components/UnifiedBackupVaultPanel.tsx`, `src/components/ImportExportHubScreen.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/components/PrintPreviewModal.tsx`, `src/App.tsx`
 
 **Automated Invariants Checked:**
@@ -439,7 +440,7 @@ npm run lint && npm run build
 - **Category:** Stability & Mobile PWA (`stability-pwa`)
 - **Origin:** Session Improvement
 - **User Goal:** Prevent mid-batch IndexedDB corruption on iOS/Android background freeze, stop rapid-tap duplicate submits while holding unsaved form notes on write failures, and surface gentle non-blocking recovery toasts for uncaught async errors.
-- **Summary:** Cooperatively pauses & checkpoints active Folder Sync / idle vault tasks on mobile background freeze (`visibilityState === "hidden"`), auto-resumes clean pauses on foreground return while keeping severity/permission faults sticky, adds bounded `sessionStorage` emergency crash traces (`pedigree_emergency_trace_v1`) + deduplicated `AsyncErrorToastHost` notifications for uncaught rejections/persistence errors, serializes `useBarnStore` mutations via a FIFO write queue (`enqueueStoreMutation`), and enforces synchronous `ref` + React submit locks (`useAsyncSubmitLock`, `useAsyncKeyedLock`) across primary forms, sync actions, and inline toggles.
+- **Summary:** Cooperatively pauses & checkpoints active Folder Sync / idle vault tasks on mobile background freeze (`visibilityState === "hidden"`), auto-resumes clean pauses on foreground return while keeping severity/permission faults sticky, adds bounded `sessionStorage` emergency crash traces (`pedigree_emergency_trace_v1`) +…
 - **Tracked Files:** `src/storage/backgroundFreezeCoordinator.ts`, `src/storage/crashLogger.ts`, `src/storage/localSyncChannels.ts`, `src/utils/useAsyncSubmitLock.ts`, `src/hooks/useWorkspaceStore.ts`, `src/components/AsyncErrorToastHost.tsx`, `src/components/AnimalEditorModal.tsx`, `src/components/BreedingScreen.tsx`, `src/components/HerdScreen.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `src/components/SpeciesEditorModal.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/components/DiagnosticsAndSupportPanel.tsx`, `src/App.tsx`, `src/utils/__tests__/asyncSubmitLock.test.ts`, `src/storage/__tests__/backgroundFreezeAndToast.test.ts`
 
 **Automated Invariants Checked:**
@@ -466,7 +467,7 @@ npm run lint && npm run build
 - **Category:** Stability & Mobile PWA (`stability-pwa`)
 - **Origin:** Session Improvement
 - **User Goal:** Restore and strengthen keyboard shortcuts, tab stops, ARIA combobox navigation, and focus indicators while cleaning up minor export and DOM observer inefficiencies.
-- **Summary:** Adds full WAI-ARIA keyboard navigation (`stepEnabledComboboxIndex`, `aria-activedescendant`, `ArrowDown`/`ArrowUp`/`Home`/`End`/`Enter`/`Escape`, `scrollIntoView`, and blur boundary closing) across `CarrierTraitCombobox`, `SearchableParentPicker`, and `ExternalImporterPanel`; adds `O` (Reports) and `S` (Import & Settings) global shortcuts with IME/widget guards and synchronized help panels; restores visible focus rings and pedigree focus scrolling; coalesces `App.tsx` modal `MutationObserver` via `requestAnimationFrame`; and aligns `buildPdfReadyBarnSnapshot` carrier disclosures.
+- **Summary:** Adds full WAI-ARIA keyboard navigation (`stepEnabledComboboxIndex`, `aria-activedescendant`, `ArrowDown`/`ArrowUp`/`Home`/`End`/`Enter`/`Escape`, `scrollIntoView`, and blur boundary closing) across `CarrierTraitCombobox`, `SearchableParentPicker`, and `ExternalImporterPanel`;…
 - **Tracked Files:** `src/utils/comboboxNav.ts`, `src/utils/__tests__/comboboxNav.test.ts`, `src/components/CarrierTraitCombobox.tsx`, `src/components/SearchableParentPicker.tsx`, `src/components/ExternalImporterPanel.tsx`, `src/App.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/components/HomeSpeciesScreen.tsx`, `src/components/AnimalPhotoGallery.tsx`, `src/components/PedigreeScreen.tsx`, `src/components/HerdScreen.tsx`, `src/components/SpeciesMemoScreen.tsx`, `src/domain/syncAndExports.ts`
 
 **Automated Invariants Checked:**
@@ -474,7 +475,7 @@ npm run lint && npm run build
 - `src/components/CarrierTraitCombobox.tsx` must contain `aria-activedescendant`, `stepEnabledComboboxIndex` — *Carrier trait combobox must expose aria-activedescendant and full keyboard navigation.*
 - `src/components/SearchableParentPicker.tsx` must contain `aria-activedescendant`, `stepEnabledComboboxIndex` — *Searchable parent picker must expose aria-activedescendant and full keyboard navigation.*
 - `src/components/ExternalImporterPanel.tsx` must contain `aria-activedescendant`, `stepEnabledComboboxIndex`, `speciesOptionRefs` — *Default species combobox must support keyboard traversal and close on focus blur.*
-- `src/App.tsx` must contain `subscribeOpenDialogCount`, `o: { route: 'reports', label: 'Reports' }`, `i: { route: 'importExport', label: 'Import / Export Hub' }`, `s: { route: 'settings', label: 'Settings' }`, `e.isComposing` — *Root shell tracks open dialogs via subscribeOpenDialogCount (superseding rAF MutationObserver in IMP-052) and guards O/I/S/H/D/R/B/P/? shortcuts cleanly.*
+- `src/App.tsx` must contain `subscribeOpenDialogCount`, `o: { route: ROUTES.reports, label: 'Reports' }`, `i: { route: ROUTES.importExport, label: 'Import / Export Hub' }`, `s: { route: ROUTES.settings, label: 'Settings' }`, `e.isComposing` — *Root shell tracks open dialogs via subscribeOpenDialogCount (superseding rAF MutationObserver in IMP-052) and guards O/I/S/H/D/R/B/P/? shortcuts cleanly.*
 - `src/domain/syncAndExports.ts` must contain `includeCleared: true,
           includeLineage: true` — *PDF snapshot DTO exports must include cleared and ancestral lineage carrier disclosures.*
 
@@ -489,7 +490,7 @@ npm run lint && npm run build
 - **Category:** Stability & Mobile PWA (`stability-pwa`)
 - **Origin:** Session Improvement
 - **User Goal:** Keep pedigree SVG/DOM light on mobile devices, prevent unwanted or revoked app-shell reloads during active barn sessions, separate app offline holding from device Airplane Mode, and require verified backups on multi-version schema jumps.
-- **Summary:** Bounds collapsed 4–6 generation pedigree chart DOM to Gen 0–3 (15 slots max) via lazy per-branch Gen 4+ expansion (`buildPedigreeBranchViewport`) while preserving full-depth `.HTM`/Binder printouts; decouples PWA updates from raw `navigator.onLine` using `auto`/`notify`/`pinned` policy governance, a Manual App Offline toggle, and a timed `AbortController` captive-portal connectivity probe; and serves uncached `version.json`/`status.json` manifests with pre-upgrade SHA-256 backup verification and Safe-Harbor reset gates.
+- **Summary:** Bounds collapsed 4–6 generation pedigree chart DOM to Gen 0–3 (15 slots max) via lazy per-branch Gen 4+ expansion (`buildPedigreeBranchViewport`) while preserving full-depth `.HTM`/Binder printouts;…
 - **Tracked Files:** `src/domain/pedigreeCalculator.ts`, `src/domain/upgradeGate.ts`, `src/domain/backupVault.ts`, `src/components/PedigreeScreen.tsx`, `src/storage/pwaUpdateManager.ts`, `src/storage/storageProtection.ts`, `src/hooks/useWorkspaceStore.ts`, `src/components/SettingsAndSyncScreen.tsx`, `src/App.tsx`, `public/version.json`, `public/status.json`, `vite.config.ts`, `src/domain/__tests__/upgradeGate.test.ts`, `src/domain/__tests__/pedigreeCalculator.test.ts`, `src/storage/__tests__/es2018AndPwaUpdate.test.ts`
 
 **Automated Invariants Checked:**
@@ -513,8 +514,8 @@ npm run lint && npm run build
 - **Release Milestone:** Alpha 2 (`alpha-2`)
 - **Category:** Backups & Safety (`backup-safety`)
 - **Origin:** Session Improvement
-- **User Goal:** Prevent runaway photo quota growth, inspect backups for species/conflicts before committing restores, protect multi-device sync order against wrong or rewound clocks, avoid duplicate Google Calendar events, and offer opt-in passphrase encryption for shared archives/sync folders.
-- **Summary:** Adds a Diagnostics Photo Storage & Orphan Attachment Pruner (`photoMaintenance.ts`, `reoptimizeAnimalPhotoRecord`), an off-thread Pre-Restore Archive Inspector dry-run for `.ZIP`/`.JSON`/`.SQLITE` (`archiveInspector.ts`, `inspectRawSqliteBytes`), persistent HTTP `Date` clock-skew compensation (`recordServerDateHeaderSkew`, `getAdjustedNowIsoUtc`) with a non-blocking drift banner, per-record monotonic `_rev` counters (`compareSameEntitySyncOperations`, `bumpRecordRevision`) paired with deterministic `[a-v0-9]` Google Calendar IDs + `409` `PUT` updates, and optional PBKDF2-SHA256 + AES-256-GCM passphrase encryption for shared backups and SyncThing deltas (`encryptedExport.ts`, `passphraseCrypto.ts`) while keeping plain 1-click exports as the default.
+- **User Goal:** Prevent runaway photo quota growth, inspect backups for species/conflicts before committing restores, protect multi-device sync order against wrong or rewound clocks, avoid duplicate Google Calendar events, and offer opt-in passphrase…
+- **Summary:** Adds a Diagnostics Photo Storage & Orphan Attachment Pruner (`photoMaintenance.ts`, `reoptimizeAnimalPhotoRecord`), an off-thread Pre-Restore Archive Inspector dry-run for `.ZIP`/`.JSON`/`.SQLITE` (`archiveInspector.ts`, `inspectRawSqliteBytes`), persistent HTTP `Date` clock-skew compensation…
 - **Tracked Files:** `src/domain/photoMaintenance.ts`, `src/domain/archiveInspector.ts`, `src/domain/encryptedExport.ts`, `src/domain/syncOutbox.ts`, `src/domain/calendarExport.ts`, `src/domain/models.ts`, `src/domain/inputSanitization.ts`, `src/storage/passphraseCrypto.ts`, `src/storage/storageProtection.ts`, `src/storage/localSyncChannels.ts`, `src/storage/offThreadWorkerClient.ts`, `src/storage/archiveAndImport.worker.ts`, `src/storage/webImageOptimizer.ts`, `src/storage/webSqliteAdapter.ts`, `src/utils/googleCalendarClient.ts`, `src/hooks/useWorkspaceStore.ts`, `src/components/DiagnosticsAndSupportPanel.tsx`, `src/components/ImportExportHubScreen.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/App.tsx`, `src/domain/__tests__/stageBResilience.test.ts`, `src/storage/__tests__/passphraseAndClockSkew.test.ts`
 
 **Automated Invariants Checked:**
@@ -541,7 +542,7 @@ npm run lint && npm run build
 - **Category:** Home & Alerts (`alerts-home`)
 - **Origin:** Session Improvement
 - **User Goal:** Surface active care-log withdrawal periods on Herd cards and Home alerts and trigger soft confirmation warnings before marking an animal under active withdrawal for sale, meat/cull processing, or show exhibition.
-- **Summary:** Surfaces active CareLog medication withdrawal periods (`withdrawalClearDateIso` / `dateIso + withdrawalDays`, cleared on the clear date itself) via an O(L) withdrawal map across Home species cards (session-closable), Herd roster rows, single-animal profiles, and Withdrawal filter/sort controls, and triggers non-blocking soft confirmation warnings before saving Sold/Culled dispositions or Show entries whose event date overlaps withdrawal.
+- **Summary:** Surfaces active CareLog medication withdrawal periods (`withdrawalClearDateIso` / `dateIso + withdrawalDays`, cleared on the clear date itself) via an O(L) withdrawal map across Home species cards (session-closable), Herd roster rows, single-animal profiles, and Withdrawal filter/sort controls, and triggers…
 - **Tracked Files:** `src/domain/alerts.ts`, `src/domain/__tests__/alerts.test.ts`, `src/components/HomeSpeciesScreen.tsx`, `src/components/HerdScreen.tsx`, `src/components/AnimalEditorModal.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `src/App.tsx`
 
 **Automated Invariants Checked:**
@@ -563,7 +564,7 @@ npm run lint && npm run build
 - **Category:** Diagnostics & Sync (`diagnostics-sync`)
 - **Origin:** Session Improvement
 - **User Goal:** Align Folder/Delta Sync outbox mutations for photo actions and cross-species migrations while guaranteeing stale P2P sync queues, conflict logs, and backup reminders never leak across factory resets or full Replace restores.
-- **Summary:** Queues metadata-only photo operations (stripping image blobs so large photos travel exclusively via .ZIP backups) and full cross-species migration snapshot diffs with bumped `_rev` counters into the delta outbox, hydrates missing blobs onto metadata-only photo placeholders during .ZIP/.JSON merges without clobbering newer edits, guards UI galleries against empty image URLs, and wipes `sync_outbox`, `sync_conflicts`, `sync_checkpoints`, plus backup reminder keys (`pedigree.lastBackupMeta.v1`, `pedigree.backupReminderSnoozedUntil.v1`) on factory resets and full Replace restores.
+- **Summary:** Queues metadata-only photo operations (stripping image blobs so large photos travel exclusively via .ZIP backups) and full cross-species migration snapshot diffs with bumped `_rev` counters into the delta outbox, hydrates missing blobs onto metadata-only photo placeholders during .ZIP/.JSON merges without clobbering…
 - **Tracked Files:** `src/domain/syncOutbox.ts`, `src/domain/speciesMigration.ts`, `src/domain/backupArchive.ts`, `src/domain/syncAndExports.ts`, `src/hooks/useWorkspaceStore.ts`, `src/components/AnimalPhotoGallery.tsx`, `src/components/HerdScreen.tsx`, `src/domain/__tests__/stageBResilience.test.ts`, `src/storage/__tests__/crossTabLockAndReload.test.ts`
 
 **Automated Invariants Checked:**
@@ -571,7 +572,8 @@ npm run lint && npm run build
 - `src/domain/speciesMigration.ts` must contain `bumpRecordRevision` — *Cross-species migration must advance `_rev` counters on every migrated or created record.*
 - `src/domain/backupArchive.ts` must contain `existingHasBlob`, `incHasBlob` — *Photos-Only ZIP merge must hydrate blobs onto metadata-only photo placeholders without overwriting newer metadata.*
 - `src/domain/syncAndExports.ts` must contain `mergeAnimalPhotosWithBlobPreservation` — *Barn snapshot merges must rehydrate blobs onto metadata-only photos without losing existing local blobs.*
-- `src/hooks/useWorkspaceStore.ts` must contain `clearLocalSyncAndBackupReminderState`, `clearAllSyncStateInIdb`, `stripPhotoBlobsForSync`, `diffSnapshotsToSyncOperations` — *Store must clear sync/backup-reminder state on resets/replaces and enqueue metadata-only photo & migration outbox ops.*
+- `src/hooks/useWorkspaceStore.ts` must contain `clearLocalSyncAndBackupReminderState`, `clearAllSyncStateInIdb`, `stripPhotoBlobsForSync` — *Store must clear sync/backup-reminder state on resets/replaces and enqueue metadata-only photo & migration outbox ops.*
+- `src/hooks/workspaceStore/useSpeciesBackupAndMigration.ts` must contain `diffSnapshotsToSyncOperations` — *Migration must emit its snapshot-level outbox delta through `diffSnapshotsToSyncOperations`.*
 - `src/components/AnimalPhotoGallery.tsx` must contain `p.thumbnailDataUrl || p.dataUrl` — *Photo gallery must avoid rendering broken <img src=""> tags for metadata-only synced photo placeholders.*
 
 **Restoration Playbook if Overwritten:**
@@ -585,7 +587,7 @@ npm run lint && npm run build
 - **Category:** Backups & Safety (`backup-safety`)
 - **Origin:** Session Improvement
 - **User Goal:** Enforce clock-skew compensation consistently across upgrade checks and Settings timestamps while eliminating the <16ms double-tap race on heavy archive and backup exports.
-- **Summary:** Aligns upgrade-gate HTTP Date skew capture (`recordServerDateHeaderSkew`), core `nowEpochMs()` fallback defaults, and Settings folder/background pause timestamps (`getAdjustedNowMs()`) when device clocks drift, and guards all 4 backup/archive exports (`handleDownloadTimestampedFullBackup`, `handleDownloadDatabaseOnlyBackup`, `handleDownloadCompleteZip`, `handleDownloadPhotosOnlyZip`) plus heavy-ZIP caution and reset backup buttons with synchronous `archiveExportLock` (`useAsyncSubmitLock`).
+- **Summary:** Aligns upgrade-gate HTTP Date skew capture (`recordServerDateHeaderSkew`), core `nowEpochMs()` fallback defaults, and Settings folder/background pause timestamps (`getAdjustedNowMs()`) when device clocks drift, and guards all 4 backup/archive exports (`handleDownloadTimestampedFullBackup`,…
 - **Tracked Files:** `src/domain/upgradeGate.ts`, `src/storage/pwaUpdateManager.ts`, `src/components/ImportExportHubScreen.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/storage/__tests__/passphraseAndClockSkew.test.ts`
 
 **Automated Invariants Checked:**
@@ -604,7 +606,7 @@ npm run lint && npm run build
 - **Category:** Stability & Mobile PWA (`stability-pwa`)
 - **Origin:** Session Improvement
 - **User Goal:** Reduce mobile RAM and DOM overhead by fetching Gen 4+ / archived pedigree ancestors lazily from SQLite/OPFS and virtualizing large Breeding, Herd, and Reports lists.
-- **Summary:** Keeps initial interactive pedigree charts bounded to Gen 0–3 while probing and lazily fetching Gen 4+ and OPFS `/archives` offloaded ancestors on branch expand or pre-print hydration via cycle-safe SQLite BFS (`queryPedigreeNeighborhood`, `queryPedigreeBranchAncestorsExist`) and a 256-entry LRU ancestor cache (`pedigreeAncestorCacheRef`); and replaces unbounded/static-slice lists in `BreedingScreen`, `HerdScreen`, and `ReportsScreen` with a zero-dependency ES2018 scroll window virtualizer (`useVirtualWindow`).
+- **Summary:** Keeps initial interactive pedigree charts bounded to Gen 0–3 while probing and lazily fetching Gen 4+ and OPFS `/archives` offloaded ancestors on branch expand or pre-print hydration via cycle-safe SQLite BFS (`queryPedigreeNeighborhood`, `queryPedigreeBranchAncestorsExist`) and a 256-entry LRU ancestor cache…
 - **Tracked Files:** `src/utils/useVirtualWindow.ts`, `src/utils/__tests__/virtualWindow.test.ts`, `src/storage/storageAdapter.ts`, `src/storage/webSqliteAdapter.ts`, `src/storage/__tests__/pedigreeLazyFetch.test.ts`, `src/domain/pedigreeCalculator.ts`, `src/domain/__tests__/pedigreeCalculator.test.ts`, `src/hooks/useWorkspaceStore.ts`, `src/App.tsx`, `src/components/PedigreeScreen.tsx`, `src/components/BreedingScreen.tsx`, `src/components/HerdScreen.tsx`, `src/components/ReportsScreen.tsx`
 
 **Automated Invariants Checked:**
@@ -628,7 +630,7 @@ npm run lint && npm run build
 - **Category:** Species & Herd UX (`species-ux`)
 - **Origin:** Session Improvement
 - **User Goal:** Compare current animal occupants against CageLocation.capacity (e.g., 3/2 over capacity), allow one-click occupant assignment from housing cards, and warn before exceeding capacity.
-- **Summary:** Compares active, junior, and unarchived/non-offloaded retired occupants per species against `CageLocation.capacity` via pure single-pass evaluators (`evaluateCageOccupancy`, `evaluateSpeciesCagesOccupancy`, `evaluateCageAssignmentCapacityWarning`), surfaces over-capacity welfare alerts on `HomeSpeciesScreen` and `SpeciesDashboardScreen` and in printed Binder housing tables (`binder.ts`), adds inline cage capacity/section editing and 1-click quick occupant assignment/unassignment (`assignAnimalToCage`) on Cages & Pens cards, and displays soft confirmation warnings in both Quick Assign and `AnimalEditorModal` before exceeding capacity.
+- **Summary:** Compares active, junior, and unarchived/non-offloaded retired occupants per species against `CageLocation.capacity` via pure single-pass evaluators (`evaluateCageOccupancy`, `evaluateSpeciesCagesOccupancy`, `evaluateCageAssignmentCapacityWarning`), surfaces over-capacity welfare alerts on `HomeSpeciesScreen` and…
 - **Tracked Files:** `src/domain/alerts.ts`, `src/domain/binder.ts`, `src/domain/__tests__/alerts.test.ts`, `src/hooks/useWorkspaceStore.ts`, `src/App.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `src/components/AnimalEditorModal.tsx`, `src/components/HomeSpeciesScreen.tsx`
 
 **Automated Invariants Checked:**
@@ -649,8 +651,8 @@ npm run lint && npm run build
 - **Release Milestone:** Alpha 2 (`alpha-2`)
 - **Category:** Species & Herd UX (`species-ux`)
 - **Origin:** Session Improvement
-- **User Goal:** Recalculate post-birth tasks to the actual birth date when births arrive early or late, support one-click Palpation/Birth Check checkoffs with automatic Missed task cleanup, and allow optional per-breed gestation/weaning/milestone overrides.
-- **Summary:** Adds BreedScheduleOverride support (with case-insensitive dam-first, sire-fallback resolution via resolveEffectiveSpeciesProfileForBreeding and SQLite/sync/JSON preservation), adds pure post-birth task evaluation & recalculation (evaluateStalePostBirthTasksForBreeding, recalculatePostBirthTasksForBreeding) plus pending Missed cleanup (getPendingBreedingCleanupTasks) in taskMaster.ts, exposes recalculateBreedingPostBirthTasks & completeBreedingTaskWithOutcome in useBarnStore.ts, and adds UI controls in SpeciesEditorModal, BreedingScreen, and SpeciesDashboardScreen.
+- **User Goal:** Recalculate post-birth tasks to the actual birth date when births arrive early or late, support one-click Palpation/Birth Check checkoffs with automatic Missed task cleanup, and allow optional per-breed gestation/weaning/milestone…
+- **Summary:** Adds BreedScheduleOverride support (with case-insensitive dam-first, sire-fallback resolution via resolveEffectiveSpeciesProfileForBreeding and SQLite/sync/JSON preservation), adds pure post-birth task evaluation & recalculation (evaluateStalePostBirthTasksForBreeding, recalculatePostBirthTasksForBreeding) plus…
 - **Tracked Files:** `src/domain/models.ts`, `src/domain/taskMaster.ts`, `src/domain/__tests__/taskMaster.test.ts`, `src/storage/webSqliteAdapter.ts`, `src/domain/syncAndExports.ts`, `src/domain/syncOutbox.ts`, `src/hooks/useWorkspaceStore.ts`, `src/App.tsx`, `src/components/SpeciesEditorModal.tsx`, `src/components/BreedingScreen.tsx`, `src/components/SpeciesDashboardScreen.tsx`
 
 **Automated Invariants Checked:**
@@ -673,7 +675,7 @@ npm run lint && npm run build
 - **Category:** Backups & Safety (`backup-safety`)
 - **Origin:** Session Improvement
 - **User Goal:** Consolidate all backup, native restore, multi-worker sync, external importer, and non-native exporter tools into a clean 3-section Import/Export Hub page integrated into navigation and Settings.
-- **Summary:** Adds a pure TypeScript extensible non-native exporter registry (`exporterTypes.ts`, `registry.ts`) supporting `.CSV`, Evans `.HTM`, Printable Binder `.HTM`, Normalized Report DTO `.JSON`, and `.ICS` calendar tasks plus future external schema slots; introduces `ImportExportHubScreen` structured cleanly into System Backup, Imports (Native System Imports first followed by External Format Importers), and Exporters; wires `'importExport'` into `useBarnStore.ts`, `App.tsx` (desktop/mobile nav + `I` shortcut + backup banner routing), `SpeciesDashboardScreen.tsx`, `HomeSpeciesScreen.tsx`, and `SettingsAndSyncScreen.tsx`.
+- **Summary:** Adds a pure TypeScript extensible non-native exporter registry (`exporterTypes.ts`, `registry.ts`) supporting `.CSV`, Evans `.HTM`, Printable Binder `.HTM`, Normalized Report DTO `.JSON`, and `.ICS` calendar tasks plus future external schema slots;…
 - **Tracked Files:** `src/domain/exporters/exporterTypes.ts`, `src/domain/exporters/registry.ts`, `src/domain/__tests__/exportersRegistry.test.ts`, `src/components/ImportExportHubScreen.tsx`, `src/hooks/useWorkspaceStore.ts`, `src/App.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `src/components/HomeSpeciesScreen.tsx`
 
 **Automated Invariants Checked:**
@@ -714,8 +716,8 @@ npm run lint && npm run build
 - **Release Milestone:** Alpha 2 (`alpha-2`)
 - **Category:** Backups & Safety (`backup-safety`)
 - **Origin:** Session Improvement
-- **User Goal:** Route all printable/shareable exports (including <512 KB .HTM pedigrees and cage cards) through OPFS /tmp with immediate post-use cleanup, and stream large .ZIP and .JSON backup chunks incrementally into OPFS /tmp without materializing monolithic JS heap buffers.
-- **Summary:** Adds worker-safe `opfsTempStream.ts` (`writeTempOpfsFileStreamed`) and chunked `writeTempOpfsFile`; stages all `downloadTextFile`, `downloadBinaryFile`, `shareTextFileOrDownload`, and `shareBinaryFileOrDownload` exports through OPFS `/tmp` with immediate cleanup in `webFileActions.ts`; streams `.JSON` backup chunks via `generateBarnBackupJsonChunks` (`syncAndExports.ts`); streams `.ZIP` archives one photo and one binder at a time via `streamCompleteBackupZipArchive` & `streamPhotosOnlyZipArchive` (`backupArchive.ts`); and wires worker/UI/store callers cleanly.
+- **User Goal:** Route all printable/shareable exports (including <512 KB .HTM pedigrees and cage cards) through OPFS /tmp with immediate post-use cleanup, and stream large .ZIP and .JSON backup chunks incrementally into OPFS /tmp without materializing…
+- **Summary:** Adds worker-safe `opfsTempStream.ts` (`writeTempOpfsFileStreamed`) and chunked `writeTempOpfsFile`; stages all `downloadTextFile`, `downloadBinaryFile`, `shareTextFileOrDownload`, and `shareBinaryFileOrDownload` exports through OPFS `/tmp` with immediate cleanup in `webFileActions.ts`;…
 - **Tracked Files:** `src/storage/opfsTempStream.ts`, `src/storage/opfsStorage.ts`, `src/domain/syncAndExports.ts`, `src/domain/backupArchive.ts`, `src/utils/webFileActions.ts`, `src/storage/archiveAndImport.worker.ts`, `src/storage/offThreadWorkerClient.ts`, `src/components/ImportExportHubScreen.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/hooks/useWorkspaceStore.ts`, `src/storage/__tests__/opfsStorage.test.ts`, `src/storage/__tests__/photoHydrationAndWorker.test.ts`, `src/domain/__tests__/syncAndExports.test.ts`
 
 **Automated Invariants Checked:**
@@ -735,8 +737,8 @@ npm run lint && npm run build
 - **Release Milestone:** Alpha 2 (`alpha-2`)
 - **Category:** Diagnostics & Sync (`diagnostics-sync`)
 - **Origin:** Session Improvement
-- **User Goal:** Relocate advanced, non-routine operational controls out of Settings into a dedicated lazy-loaded "The Development" developer screen with a permanent non-closeable Tier/Memory Hierarchy block, isolated error boundary, OPFS/IDB quota pre-flight checks, strict input sanitization, and multi-step destructive safeguards.
-- **Summary:** Introduces lazy-loaded `DevelopmentScreen` wrapped in an isolated `DevelopmentErrorBoundary`; relocates Storage Protection, Connectivity Governor, App Update Policy & Release Gate, `DiagnosticsAndSupportPanel`, and Destructive Reset Lab controls out of `SettingsAndSyncScreen` while preserving original `DeviceCapabilityCard` & Home hierarchy banners intact; embeds a permanent, non-closeable copy of the 5-tier Device Tier & Memory Hierarchy guidelines (`data-permanent-tier-hierarchy="true"`); and enforces pure TS validation/sanitization & OPFS/IDB quota pre-flight checks (`developmentGuardrails.ts`, `verifyStorageQuotaForDiagnosticAction`) plus multi-step armed phrase safeguards.
+- **User Goal:** Relocate advanced, non-routine operational controls out of Settings into a dedicated lazy-loaded "The Development" developer screen with a permanent non-closeable Tier/Memory Hierarchy block, isolated error boundary, OPFS/IDB quota…
+- **Summary:** Introduces lazy-loaded `DevelopmentScreen` wrapped in an isolated `DevelopmentErrorBoundary`; relocates Storage Protection, Connectivity Governor, App Update Policy & Release Gate, `DiagnosticsAndSupportPanel`, and Destructive Reset Lab controls out of `SettingsAndSyncScreen` while preserving original…
 - **Tracked Files:** `src/domain/developmentGuardrails.ts`, `src/domain/__tests__/developmentGuardrails.test.ts`, `src/storage/storageProtection.ts`, `src/components/DevelopmentErrorBoundary.tsx`, `src/components/DevelopmentScreen.tsx`, `src/components/DiagnosticsAndSupportPanel.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/hooks/useWorkspaceStore.ts`, `src/App.tsx`
 
 **Automated Invariants Checked:**
@@ -745,7 +747,7 @@ npm run lint && npm run build
 - `src/components/DevelopmentErrorBoundary.tsx` must contain `DevelopmentErrorBoundary`, `recordReactCrash` — *Developer & Troubleshooting screen must stay isolated in a dedicated Error Boundary so faulty diagnostics cannot crash herd/breeding views.*
 - `src/components/DevelopmentScreen.tsx` must contain `DevelopmentScreen`, `data-permanent-tier-hierarchy="true"`, `DEVICE_CAPABILITY_TIER_LIST`, `destructiveArmed` — *The Development screen must include a permanent non-closeable Tier/Memory Hierarchy block and multi-step armed safeguards for destructive actions.*
 - `src/components/SettingsAndSyncScreen.tsx` must contain `onOpenDevelopment`, `DeviceCapabilityCard` — *Settings must link cleanly to The Development while keeping routine barn preferences and original DeviceCapabilityCard intact.*
-- `src/App.tsx` must contain `DevelopmentScreen`, `DevelopmentErrorBoundary`, `route === 'development'` — *Root shell must lazy-load DevelopmentScreen inside Suspense + DevelopmentErrorBoundary.*
+- `src/App.tsx` must contain `DevelopmentScreen`, `DevelopmentErrorBoundary`, `route === ROUTES.development` — *Root shell must lazy-load DevelopmentScreen inside Suspense + DevelopmentErrorBoundary.*
 
 **Restoration Playbook if Overwritten:**
 1. Restore `src/domain/developmentGuardrails.ts` and `verifyStorageQuotaForDiagnosticAction` in `src/storage/storageProtection.ts`.
@@ -758,15 +760,16 @@ npm run lint && npm run build
 - **Category:** Species & Herd UX (`species-ux`)
 - **Origin:** Session Improvement
 - **User Goal:** Let breeders walk down a cage row logging weights, body condition scores, nail trims, or cage moves rapidly with auto-advance and minimal modal switching.
-- **Summary:** Adds a tap-friendly, strictly species-isolated Barn Bench sequential chore sheet filtered by barn row/section, herd status, and search text; supports rapid cage-by-cage logging of weights (in species unit), 1-tap BCS presets, nail trims, cage moves with live capacity warnings, and notes with auto-advance, transactional batch care-log writes (`saveCareLogsBatch`), and field-level sync outbox recording.
+- **Summary:** Adds a tap-friendly, strictly species-isolated Barn Bench sequential chore sheet filtered by barn row/section, herd status, and search text; supports rapid cage-by-cage logging of weights (in species unit), 1-tap BCS presets, nail trims, cage moves with live capacity warnings, and notes with auto-advance,…
 - **Tracked Files:** `src/domain/bench.ts`, `src/domain/__tests__/bench.test.ts`, `src/storage/storageAdapter.ts`, `src/storage/webSqliteAdapter.ts`, `src/hooks/useWorkspaceStore.ts`, `src/components/BenchScreen.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `src/components/HerdScreen.tsx`, `src/App.tsx`
 
 **Automated Invariants Checked:**
 - `src/domain/bench.ts` must contain `extractSpeciesCageSections`, `buildBenchQueue`, `buildBenchCommitPlan`, `findNextBenchIndex`, `BENCH_BCS_PRESETS` — *Pure TS Barn Bench queue builder, commit planner, and auto-advance selector must remain DOM-free and species-isolated.*
 - `src/storage/webSqliteAdapter.ts` must contain `saveCareLogsBatch` — *Transactional batch CareLog persistence prevents multi-flush overhead when logging combined bench entries.*
-- `src/hooks/useWorkspaceStore.ts` must contain `| 'bench'`, `commitBenchEntry`, `buildBenchCommitPlan` — *Store must expose the bench route and queued atomic commitBenchEntry action with outbox sync ops.*
+- `src/hooks/useWorkspaceStore.ts` must contain `| 'bench'`, `commitBenchEntry` — *Store must expose the bench route and queued atomic commitBenchEntry action with outbox sync ops.*
+- `src/hooks/workspaceStore/useCareLogActions.ts` must contain `buildBenchCommitPlan` — *The Barn Bench commit plan is built beside the care-log write it feeds; this token proves the queue still goes through the shared planner.*
 - `src/components/BenchScreen.tsx` must contain `BenchScreen`, `evaluateCageAssignmentCapacityWarning`, `useAsyncSubmitLock`, `findNextBenchIndex` — *Barn Bench screen must guard async commits against double-taps, check cage capacity on moves, and auto-advance cleanly.*
-- `src/App.tsx` must contain `BenchScreen`, `route === 'bench'`, `k: { route: 'bench'` — *Root shell must lazy-load BenchScreen under route === bench with keyboard shortcut K.*
+- `src/App.tsx` must contain `BenchScreen`, `route === ROUTES.bench`, `k: { route: ROUTES.bench` — *Root shell must lazy-load BenchScreen under route === bench with keyboard shortcut K.*
 
 **Restoration Playbook if Overwritten:**
 1. Restore `src/domain/bench.ts` and `src/domain/__tests__/bench.test.ts`.
@@ -779,7 +782,7 @@ npm run lint && npm run build
 - **Category:** Species & Herd UX (`species-ux`)
 - **Origin:** Session Improvement
 - **User Goal:** Print cage cards, 4-up mini pedigrees, 4x6 photo cards, or stacked pedigrees for multiple selected animals in one pass for shows, auctions, or transport.
-- **Summary:** Allows breeders to multi-select animals in `HerdScreen` and generate a single printable `.HTM` / Print-to-PDF sheet across four formats: 8-up kennel/cage cards, 1/4-page (4-up) mini 3-gen pedigree sheets, 3-generation 4x6 photo cards (2-up Letter or direct 4x6 paper), and stacked formal 3–6G pedigrees, backed by pure TS HTML generation (`batchPrint.ts`), bounded on-demand batch photo hydration (`loadAnimalPhotoDataUrlsBatch`), and live layout/option controls in `PrintPreviewModal`.
+- **Summary:** Allows breeders to multi-select animals in `HerdScreen` and generate a single printable `.HTM` / Print-to-PDF sheet across four formats: 8-up kennel/cage cards, 1/4-page (4-up) mini 3-gen pedigree sheets, 3-generation 4x6 photo cards (2-up Letter or direct 4x6 paper), and stacked formal 3–6G pedigrees, backed by pure…
 - **Tracked Files:** `src/domain/batchPrint.ts`, `src/domain/__tests__/batchPrint.test.ts`, `src/hooks/useWorkspaceStore.ts`, `src/App.tsx`, `src/components/PrintPreviewModal.tsx`, `src/components/HerdScreen.tsx`
 
 **Automated Invariants Checked:**
@@ -798,8 +801,8 @@ npm run lint && npm run build
 - **Release Milestone:** Alpha 2 (`alpha-2`)
 - **Category:** Species & Herd UX (`species-ux`)
 - **Origin:** Session Improvement
-- **User Goal:** Embed scannable QR codes on printable cage cards that open the animal profile route directly in the PWA, and provide a visual Hutch-by-Hutch / Cage Row & Pasture Board grouping pens by barn section with linked feedlot inventories and recurring maintenance reminders.
-- **Summary:** Adds a zero-dependency pure TS ISO/IEC 18004 QR code encoder and single-path SVG renderer (`qrCode.ts`), embeds toggleable scannable QR profile deep links into both thermal single cage cards (`generateThermalCageCardHtml`) and 8-up batch cage cards (`batchPrint.ts`), parses `?route=herd&animalId=...` and `?route=dashboard&cageId=...` on startup in `useBarnStore.ts`, extends `CageLocation` and SQLite/JSON serialization with housing unit type, feedlot inventory, and recurring maintenance schedules, and adds the pure `facilityBoard.ts` engine plus interactive `FacilityPenBoard` inside `SpeciesDashboardScreen` (with compact list toggle, full-screen board modal, quick stock adjustments, 1-click maintenance logging/task scheduling, and pen/row QR card printing).
+- **User Goal:** Embed scannable QR codes on printable cage cards that open the animal profile route directly in the PWA, and provide a visual Hutch-by-Hutch / Cage Row & Pasture Board grouping pens by barn section with linked feedlot inventories and…
+- **Summary:** Adds a zero-dependency pure TS ISO/IEC 18004 QR code encoder and single-path SVG renderer (`qrCode.ts`), embeds toggleable scannable QR profile deep links into both thermal single cage cards (`generateThermalCageCardHtml`) and 8-up batch cage cards (`batchPrint.ts`), parses `?route=herd&animalId=...` and…
 - **Tracked Files:** `src/domain/qrCode.ts`, `src/domain/facilityBoard.ts`, `src/domain/models.ts`, `src/domain/batchPrint.ts`, `src/domain/syncAndExports.ts`, `src/domain/__tests__/qrCode.test.ts`, `src/domain/__tests__/facilityBoard.test.ts`, `src/domain/__tests__/batchPrint.test.ts`, `src/storage/webSqliteAdapter.ts`, `src/hooks/useWorkspaceStore.ts`, `src/components/FacilityPenBoard.tsx`, `src/components/PrintPreviewModal.tsx`, `src/components/HerdScreen.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `src/App.tsx`
 
 **Automated Invariants Checked:**
@@ -824,7 +827,7 @@ npm run lint && npm run build
 - **Category:** Species & Herd UX (`species-ux`)
 - **Origin:** Session Improvement
 - **User Goal:** Compare one dam against multiple candidate sires (or vice versa) in a single Breeding Lab table showing COI %, shared bottleneck ancestors, carrier risk flags, and predicted coat varieties side by side.
-- **Summary:** Adds a pure TypeScript multi-candidate pairing matrix engine (`pairingMatrix.ts`) and interactive `PairingComparisonMatrix` table inside `BreedingScreen` so breeders can compare one Dam against multiple candidate Sires (or one Sire against multiple candidate Dams) side by side for projected Wright COI %, shared bottleneck ancestors, carrier and genetic health/lethal risk flags, and predicted coat varieties, with 1-click loading into the Cage-Side Pairing Logger.
+- **Summary:** Adds a pure TypeScript multi-candidate pairing matrix engine (`pairingMatrix.ts`) and interactive `PairingComparisonMatrix` table inside `BreedingScreen` so breeders can compare one Dam against multiple candidate Sires (or one Sire against multiple candidate Dams) side by side for projected Wright COI %, shared…
 - **Tracked Files:** `src/domain/pairingMatrix.ts`, `src/domain/__tests__/pairingMatrix.test.ts`, `src/components/PairingComparisonMatrix.tsx`, `src/components/BreedingScreen.tsx`
 
 **Automated Invariants Checked:**
@@ -842,8 +845,8 @@ npm run lint && npm run build
 - **Release Milestone:** Alpha 2 (`alpha-2`)
 - **Category:** Species & Herd UX (`species-ux`)
 - **Origin:** Session Improvement
-- **User Goal:** Color-code alleles by inheritance provenance (sire vs. dam vs. offspring vs. manual), dim unique non-convergent ancestors on pedigree trees to highlight linebred convergence, and flag Gen 0–3 pedigree nodes in red when missing ARBA registration fields would block registration.
-- **Summary:** Adds a pure TypeScript allele provenance classifier (`analyzeAlleleProvenance` in `geneticsEngine.ts`) and pedigree convergence + ARBA 3-generation registration evaluator (`pedigreeAnalysis.ts`), a reusable color-coded genotype renderer (`ColoredGenotypeDisplay.tsx`), Dim Unique convergence spotlighting and red ARBA registration deficiency overlays on `PedigreeScreen`, and provenance displays with legend across `HerdScreen` and `BreedingScreen`.
+- **User Goal:** Color-code alleles by inheritance provenance (sire vs. dam vs. offspring vs. manual), dim unique non-convergent ancestors on pedigree trees to highlight linebred convergence, and flag Gen 0–3 pedigree nodes in red when missing ARBA…
+- **Summary:** Adds a pure TypeScript allele provenance classifier (`analyzeAlleleProvenance` in `geneticsEngine.ts`) and pedigree convergence + ARBA 3-generation registration evaluator (`pedigreeAnalysis.ts`), a reusable color-coded genotype renderer (`ColoredGenotypeDisplay.tsx`), Dim Unique convergence spotlighting and red ARBA…
 - **Tracked Files:** `src/domain/geneticsEngine.ts`, `src/domain/pedigreeAnalysis.ts`, `src/domain/__tests__/pedigreeAnalysis.test.ts`, `src/components/ColoredGenotypeDisplay.tsx`, `src/components/PedigreeScreen.tsx`, `src/components/HerdScreen.tsx`, `src/components/BreedingScreen.tsx`
 
 **Automated Invariants Checked:**
@@ -865,7 +868,7 @@ npm run lint && npm run build
 - **Category:** Species & Herd UX (`species-ux`)
 - **Origin:** Session Improvement
 - **User Goal:** Allow breeders to switch ARBA pedigrees between Landscape and Portrait 8.5"x11", attach a rabbitry/barn logo in the header, toggle ARBA lbs.oz decimal dot weights, and download a .PDF file directly 100% offline.
-- **Summary:** Adds Landscape/Portrait 8.5"x11" print orientation, optional barn/rabbitry raster logo header upload (`BarnSettings.breederLogoDataUrl`), ARBA `lbs.oz` dot weight notation (`formatWeightArbaLbsOzDot`, e.g., `10.04`), and a zero-dependency pure TypeScript 100% offline PDF 1.4 binary generator (`buildPedigreePdfBytes` in `pdfExporter.ts` + `webPdfActions.ts`) with direct Download .PDF in `PrintPreviewModal`.
+- **Summary:** Adds Landscape/Portrait 8.5"x11" print orientation, optional barn/rabbitry raster logo header upload (`BarnSettings.breederLogoDataUrl`), ARBA `lbs.oz` dot weight notation (`formatWeightArbaLbsOzDot`, e.g., `10.04`), and a zero-dependency pure TypeScript 100% offline PDF 1.4 binary generator (`buildPedigreePdfBytes`…
 - **Tracked Files:** `src/domain/models.ts`, `src/domain/syncAndExports.ts`, `src/domain/pdfExporter.ts`, `src/domain/__tests__/pdfExporter.test.ts`, `src/utils/webPdfActions.ts`, `src/storage/webSqliteAdapter.ts`, `src/components/SettingsAndSyncScreen.tsx`, `src/components/PrintPreviewModal.tsx`, `src/components/PedigreeScreen.tsx`, `src/components/HerdScreen.tsx`
 
 **Automated Invariants Checked:**
@@ -885,7 +888,7 @@ npm run lint && npm run build
 - **Category:** Species & Herd UX (`species-ux`)
 - **Origin:** Session Improvement
 - **User Goal:** Let breeders view and export up to 8 generations on demand, customize pedigree print borders, colors, and layouts safely on crisp white paper, and export lightweight standalone shareable pedigree HTML cards.
-- **Summary:** Extends pedigree traversal, SQLite neighborhood loading, Evans .HTM output, and pure-TS offline PDF 1.4 export (auto-paginating 7-gen into 2 sheets and 8-gen into 4 grandparent quadrants) up to 8 generations on demand while keeping startup defaults capped at 3–6G; adds white-paper-locked color/border/layout print presets (`pedigreePrintStyles.ts`) and lightweight standalone mobile `.HTML` shareable pedigree cards (`shareablePedigreeCard.ts`).
+- **Summary:** Extends pedigree traversal, SQLite neighborhood loading, Evans .HTM output, and pure-TS offline PDF 1.4 export (auto-paginating 7-gen into 2 sheets and 8-gen into 4 grandparent quadrants) up to 8 generations on demand while keeping startup defaults capped at 3–6G;…
 - **Tracked Files:** `src/domain/models.ts`, `src/domain/pedigreeCalculator.ts`, `src/domain/pedigreePrintStyles.ts`, `src/domain/shareablePedigreeCard.ts`, `src/domain/syncAndExports.ts`, `src/domain/pdfExporter.ts`, `src/domain/exporters/exporterTypes.ts`, `src/domain/exporters/registry.ts`, `src/storage/webSqliteAdapter.ts`, `src/hooks/useWorkspaceStore.ts`, `src/components/PrintPreviewModal.tsx`, `src/components/PedigreeScreen.tsx`, `src/components/HerdScreen.tsx`, `src/components/ImportExportHubScreen.tsx`
 
 **Automated Invariants Checked:**
@@ -907,7 +910,7 @@ npm run lint && npm run build
 - **Category:** Species & Herd UX (`species-ux`)
 - **Origin:** Session Improvement
 - **User Goal:** Capture structured show results, judge feedback, legs, and E-Leg certificate photos per entered animal so GC progress and show wins automatically enrich pedigrees, Binder, and breeder reports.
-- **Summary:** Expands ShowEvent entries with per-animal class placements, sanctionable awards (BOB, BOS, BIS, GCH, BOV, BOSV, RIS), judge names and notes, earned legs/points, E-Leg certificate numbers, and compressed raster E-Leg photo attachments (showResults.ts), synchronizing Animal.legsCount deltas and feeding Grand Championship progress and show honors into Male/Female reports, Binder, Evans .HTM, Shareable Cards, Offline PDF pedigrees, and Herd/Pedigree/Species screens.
+- **Summary:** Expands ShowEvent entries with per-animal class placements, sanctionable awards (BOB, BOS, BIS, GCH, BOV, BOSV, RIS), judge names and notes, earned legs/points, E-Leg certificate numbers, and compressed raster E-Leg photo attachments (showResults.ts), synchronizing Animal.legsCount deltas and feeding Grand…
 - **Tracked Files:** `src/domain/models.ts`, `src/domain/showResults.ts`, `src/domain/__tests__/showResults.test.ts`, `src/storage/webSqliteAdapter.ts`, `src/hooks/useWorkspaceStore.ts`, `src/domain/reportGenerators.ts`, `src/domain/binder.ts`, `src/domain/syncAndExports.ts`, `src/domain/pdfExporter.ts`, `src/domain/shareablePedigreeCard.ts`, `src/domain/exporters/registry.ts`, `src/domain/speciesMigration.ts`, `src/domain/syncOutbox.ts`, `src/components/SpeciesDashboardScreen.tsx`, `src/components/PedigreeScreen.tsx`, `src/components/HerdScreen.tsx`
 
 **Automated Invariants Checked:**
@@ -935,7 +938,7 @@ npm run lint && npm run build
 - **Category:** Species & Herd UX (`species-ux`)
 - **Origin:** Session Improvement
 - **User Goal:** Let breeders experiment with hypothetical loci combinations and What-If crosses inside Breeding Lab and see predicted coat varieties, hidden carriers, and alerts without creating temporary animal records first.
-- **Summary:** Adds pure TS single-genotype phenotype, hidden recessive carrier, and single-animal health/lethal alert evaluation (`evaluateSingleGenotypeSandbox`, `buildSandboxHypotheticalAnimal` in `geneticsEngine.ts`) plus the ephemeral interactive `CoatExplorerSandbox` playground inside `BreedingScreen` supporting Single Genotype and What-If Pairing Cross modes, variety presets with optional modifier checks, read-only herd/logger seeding, and interactive locus allele editing without creating temporary animal records.
+- **Summary:** Adds pure TS single-genotype phenotype, hidden recessive carrier, and single-animal health/lethal alert evaluation (`evaluateSingleGenotypeSandbox`, `buildSandboxHypotheticalAnimal` in `geneticsEngine.ts`) plus the ephemeral interactive `CoatExplorerSandbox` playground inside `BreedingScreen` supporting Single…
 - **Tracked Files:** `src/domain/geneticsEngine.ts`, `src/domain/__tests__/geneticsEngine.test.ts`, `src/components/CoatExplorerSandbox.tsx`, `src/components/BreedingScreen.tsx`
 
 **Automated Invariants Checked:**
@@ -954,7 +957,7 @@ npm run lint && npm run build
 - **Category:** Species & Herd UX (`species-ux`)
 - **Origin:** Session Improvement
 - **User Goal:** Track kit/offspring survival rate per dam and sire, chart litter weight-gain milestones across seasons, and compare multi-animal Rate of Gain curves on an age-in-days axis with native target/goal overlays.
-- **Summary:** Adds pure TS age-in-days Rate of Gain (ADG), Barn Cohort Benchmark, interpolated user-defined goal weight curves, meteorological seasonal bucketing, and dam/sire litter survival & milestone analytics (`growthAnalytics.ts`) backed by `SpeciesProfile.targetWeightCurve` and `BreedingRecord.litterWeightMilestones` across SQLite, JSON, store hooks, `GrowthAndSurvivalLab`, `BreedingScreen` Outcome milestone editor, `HerdScreen` compare actions, and the `litter-survival-performance-report`.
+- **Summary:** Adds pure TS age-in-days Rate of Gain (ADG), Barn Cohort Benchmark, interpolated user-defined goal weight curves, meteorological seasonal bucketing, and dam/sire litter survival & milestone analytics (`growthAnalytics.ts`) backed by `SpeciesProfile.targetWeightCurve` and `BreedingRecord.litterWeightMilestones` across…
 - **Tracked Files:** `src/domain/models.ts`, `src/domain/growthAnalytics.ts`, `src/domain/__tests__/growthAnalytics.test.ts`, `src/domain/syncAndExports.ts`, `src/domain/reportCatalog.ts`, `src/domain/reportGenerators.ts`, `src/storage/webSqliteAdapter.ts`, `src/hooks/useWorkspaceStore.ts`, `src/components/GrowthAndSurvivalLab.tsx`, `src/components/BreedingScreen.tsx`, `src/components/HerdScreen.tsx`, `src/App.tsx`
 
 **Automated Invariants Checked:**
@@ -976,8 +979,8 @@ npm run lint && npm run build
 - **Release Milestone:** Alpha 2 (`alpha-2`)
 - **Category:** Species & Herd UX (`species-ux`)
 - **Origin:** Session Improvement
-- **User Goal:** Track purchased feed lots, allocate intake to pens and litters, scan feed tag stamps before deep compression with manual fallback, auto-purge heavy raw tag images after lot indexing, and keep an offline feed manufacturer recall & hotline directory.
-- **Summary:** Adds strictly species-isolated `FeedBatch` & `FeedAllocation` tracking across SQLite schema v3 (`feed_batches`, `feed_allocations`), JSON/ZIP backups, data health repair, and `useBarnStore`, paired with pre-compression local OCR (`captureFeedTagWithPreCompressionOcr` + `extractFeedTagDetailsFromOcrText`) to index mill lot numbers and plant codes with manual override, configurable 30/60/90-day biosecurity auto-purge of stored tag images (`purgeExpiredFeedTagPhotosPure`), lot traceability across cages/litters/animals (`traceFeedLotToCagesAndLitters`), and an offline manufacturer emergency directory (`FEED_MANUFACTURER_DIRECTORY`).
+- **User Goal:** Track purchased feed lots, allocate intake to pens and litters, scan feed tag stamps before deep compression with manual fallback, auto-purge heavy raw tag images after lot indexing, and keep an offline feed manufacturer recall & hotline…
+- **Summary:** Adds strictly species-isolated `FeedBatch` & `FeedAllocation` tracking across SQLite schema v3 (`feed_batches`, `feed_allocations`), JSON/ZIP backups, data health repair, and `useBarnStore`, paired with pre-compression local OCR (`captureFeedTagWithPreCompressionOcr` + `extractFeedTagDetailsFromOcrText`) to index mill…
 - **Tracked Files:** `src/domain/models.ts`, `src/domain/feedInventory.ts`, `src/domain/feedManufacturerDirectory.ts`, `src/domain/__tests__/feedInventory.test.ts`, `src/storage/feedTagOcr.ts`, `src/storage/webSqliteAdapter.ts`, `src/hooks/useWorkspaceStore.ts`, `src/components/FeedLedgerScreen.tsx`, `src/components/FacilityPenBoard.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `src/App.tsx`
 
 **Automated Invariants Checked:**
@@ -988,7 +991,7 @@ npm run lint && npm run build
 - `src/storage/webSqliteAdapter.ts` must contain `feed_batches`, `feed_allocations`, `saveFeedBatchesBatch` — *SQLite persistence schema and adapter methods must store and hydrate feed batches and intake allocations.*
 - `src/hooks/useWorkspaceStore.ts` must contain `saveFeedBatch`, `logFeedAllocation`, `runFeedTagBiosecurityAutoPurge` — *Store must expose species-isolated feed ledger mutations, cage stock sync, and idle biosecurity auto-purge.*
 - `src/components/FeedLedgerScreen.tsx` must contain `FeedLedgerScreen`, `captureFeedTagWithPreCompressionOcr`, `FEED_MANUFACTURER_DIRECTORY` — *FeedLedgerScreen must provide purchase/OCR scanning, intake allocations, lot traceability, and offline manufacturer contacts.*
-- `src/App.tsx` must contain `FeedLedgerScreen`, `route === 'feed'` — *Root router must lazy-load and mount FeedLedgerScreen on route feed.*
+- `src/App.tsx` must contain `FeedLedgerScreen`, `route === ROUTES.feed` — *Root router must lazy-load and mount FeedLedgerScreen on route feed.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep `FeedBatch`, `FeedAllocation`, `FEED_PURGE_WINDOW_OPTIONS`, and `normalizeFeedPurgeWindowDays` in `src/domain/models.ts` plus SQLite tables in `src/storage/webSqliteAdapter.ts`.
@@ -1000,8 +1003,8 @@ npm run lint && npm run build
 - **Release Milestone:** Alpha 2 (`alpha-2`)
 - **Category:** Species & Herd UX (`species-ux`)
 - **Origin:** Session Improvement
-- **User Goal:** Allow breeders to snap a photo or upload JPG/PNG/WebP/PDF scans of paper pedigrees completely offline, review/correct extracted ancestor names, ear tattoos, weights, and ARBA registration numbers across 3 generations, and stage them straight into the Import Review Queue with duplicate/conflict resolution.
-- **Summary:** Adds 100% offline client-side paper pedigree scanning and PDF extraction via `pdfScanExtractor.ts` (searchable `/FlateDecode` `BT...ET` text vectors with coordinates and embedded `/DCTDecode` scanned JPEG pages) plus `pedigreeOcrParser.ts` (2D bounding-box 3-col/4-col pedigree tree reconstruction and text heuristics into an editable 15-slot 3-generation draft queue backed by `PlatformImportPreview`), wired with `pedigreeOcrScanner.ts` (native Chromium `TextDetector` + lazy bounded `tesseract.js` worker with `offline_manual` fallback) into `PedigreeOcrScannerPanel.tsx` and `ExternalImporterPanel.tsx`.
+- **User Goal:** Allow breeders to snap a photo or upload JPG/PNG/WebP/PDF scans of paper pedigrees completely offline, review/correct extracted ancestor names, ear tattoos, weights, and ARBA registration numbers across 3 generations, and stage them…
+- **Summary:** Adds 100% offline client-side paper pedigree scanning and PDF extraction via `pdfScanExtractor.ts` (searchable `/FlateDecode` `BT...ET` text vectors with coordinates and embedded `/DCTDecode` scanned JPEG pages) plus `pedigreeOcrParser.ts` (2D bounding-box 3-col/4-col pedigree tree reconstruction and text heuristics…
 - **Tracked Files:** `src/domain/importers/pdfScanExtractor.ts`, `src/domain/importers/pedigreeOcrParser.ts`, `src/domain/__tests__/pedigreeOcrParser.test.ts`, `src/storage/pedigreeOcrScanner.ts`, `src/components/PedigreeOcrScannerPanel.tsx`, `src/components/ExternalImporterPanel.tsx`, `src/components/ImportExportHubScreen.tsx`
 
 **Automated Invariants Checked:**
@@ -1023,7 +1026,7 @@ npm run lint && npm run build
 - **Category:** Species & Herd UX (`species-ux`)
 - **Origin:** Session Improvement
 - **User Goal:** Provide offline barn bookkeeping with receipt photos, automated animal/litter P&L margins, meat/pelt carcass yield and pelt grading logs, and printable 4-H/FFA youth livestock project completion books.
-- **Summary:** Adds species-isolated general barn income/expense tracking (`LedgerEntry`) with compressed receipt photo attachments (`optimizeImageFile`) and feed-lot deduplication; automated per-animal and per-litter net profit/loss margins (`computeAnimalProfitMargins`, `computeLitterProfitMargins`); meat & pelt processing logs (`ProcessingLog`) tracking butcher schedules, harvest dates, live-to-dressed carcass dress-out %, and pelt grades; 4-H/FFA Youth Project Record Books (`YouthProjectBook`) with ration feed logs, inventory changes, and printable `.HTM`/PDF completion reports (`generateYouthProjectReportHtml`); SQLite v4 persistence, sync outbox deltas, 3 new report presets, and `EconomicsLedgerScreen.tsx` accessible from Species Dashboard & `E` shortcut.
+- **Summary:** Adds species-isolated general barn income/expense tracking (`LedgerEntry`) with compressed receipt photo attachments (`optimizeImageFile`) and feed-lot deduplication; automated per-animal and per-litter net profit/loss margins (`computeAnimalProfitMargins`, `computeLitterProfitMargins`);…
 - **Tracked Files:** `src/domain/models.ts`, `src/domain/economicsLedger.ts`, `src/domain/__tests__/economicsLedger.test.ts`, `src/domain/reportCatalog.ts`, `src/domain/reportGenerators.ts`, `src/domain/syncOutbox.ts`, `src/storage/webSqliteAdapter.ts`, `src/hooks/useWorkspaceStore.ts`, `src/components/EconomicsLedgerScreen.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `src/App.tsx`
 
 **Automated Invariants Checked:**
@@ -1032,7 +1035,7 @@ npm run lint && npm run build
 - `src/storage/webSqliteAdapter.ts` must contain `ledger_entries`, `processing_logs`, `youth_project_books`, `saveLedgerEntry`, `saveProcessingLog`, `saveYouthProjectBook` — *SQLite persistence schema v4 and adapter CRUD methods must store and hydrate ledger entries, processing logs, and youth project books.*
 - `src/hooks/useWorkspaceStore.ts` must contain `saveLedgerEntry`, `saveProcessingLog`, `saveYouthProjectBook` — *Store must expose species-isolated economics, processing, and 4-H/FFA project mutations with delta outbox sync.*
 - `src/components/EconomicsLedgerScreen.tsx` must contain `EconomicsLedgerScreen`, `generateYouthProjectReportHtml`, `evaluateSpeciesEconomicsSummary` — *EconomicsLedgerScreen must provide general ledger + receipt photos, meat/pelt yields, and 4-H/FFA project record books.*
-- `src/App.tsx` must contain `EconomicsLedgerScreen`, `route === 'economics'` — *Root router must lazy-load and mount EconomicsLedgerScreen on route economics.*
+- `src/App.tsx` must contain `EconomicsLedgerScreen`, `route === ROUTES.economics` — *Root router must lazy-load and mount EconomicsLedgerScreen on route economics.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep `LedgerEntry`, `ProcessingLog`, and `YouthProjectBook` interfaces and normalizers in `src/domain/models.ts` plus SQLite v4 tables in `src/storage/webSqliteAdapter.ts`.
@@ -1044,8 +1047,8 @@ npm run lint && npm run build
 - **Release Milestone:** Alpha 2 (`alpha-2`)
 - **Category:** Stability & Mobile PWA (`stability-pwa`)
 - **Origin:** Session Improvement
-- **User Goal:** Realign the entire codebase after build-crash drift, keep the PWA locked to React + Vite + TypeScript, complete half-done exporters and migration/inspector coverage, and make pedigree/binder print & share work seamlessly on desktop, mobile web, and the Android WebView APK.
-- **Summary:** Enforces the React PWA preservation rule in `AGENTS.md` and `prompts/master_system_prompt.md`; aligns PWA/Android versions to `0.1.0-alpha.2`; migrates `feedBatches` and `feedAllocations` during cross-species moves; surfaces v3/v4 feed, ledger, processing, and 4-H/FFA counts in `archiveInspector.ts`; implements `herdboss-transfer-bundle` (.ZIP) and `registry-worksheet-csv` (.CSV) as ready exporters; and fixes `@media print` extraction, accent-ink preservation, native wrapper Share .HTM enablement, and Android `PrintBridge.kt` offscreen HTML + landscape/portrait printing while removing the stale `PedigreePrintNotice` banner.
+- **User Goal:** Realign the entire codebase after build-crash drift, keep the PWA locked to React + Vite + TypeScript, complete half-done exporters and migration/inspector coverage, and make pedigree/binder print & share work seamlessly on desktop, mobile…
+- **Summary:** Enforces the React PWA preservation rule in `AGENTS.md` and `prompts/master_system_prompt.md`; aligns PWA/Android versions to `0.1.0-alpha.2`; migrates `feedBatches` and `feedAllocations` during cross-species moves; surfaces v3/v4 feed, ledger, processing, and 4-H/FFA counts in `archiveInspector.ts`;…
 - **Tracked Files:** `AGENTS.md`, `.env.example`, `package.json`, `public/version.json`, `src/domain/upgradeGate.ts`, `src/domain/speciesMigration.ts`, `src/domain/archiveInspector.ts`, `src/domain/exporters/exporterTypes.ts`, `src/domain/exporters/registry.ts`, `src/native/pedigreeBridge.ts`, `src/components/PrintPreviewModal.tsx`, `src/components/ImportExportHubScreen.tsx`, `src/index.css`, `android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/MainActivity.kt`, `android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/PrintBridge.kt`, `.github/structure.txt`
 
 **Automated Invariants Checked:**
@@ -1069,7 +1072,7 @@ npm run lint && npm run build
 - **Category:** CI & Tooling (`ci-tooling`)
 - **Origin:** Session Improvement
 - **User Goal:** Prevent AI Studio, GitHub import triage, or contributors from misinterpreting the hybrid Kotlin Android WebView wrapper (`android-wrapper/`) as a signal to rewrite the core React PWA into Kotlin.
-- **Summary:** Documents and enforces across `AGENTS.md`, `README.md`, `ARCHITECTURE.md`, `metadata.json`, `package.json`, `index.html`, `.github/structure.txt`, `.github/workflows/build-android-apk.yml`, and `android-wrapper/` (`README.md`, Gradle build files, `MainActivity.kt`) that the core PWA (`/src/`) MUST always stay React + Vite + TypeScript while `android-wrapper/` is strictly a thin hybrid WebView shell.
+- **Summary:** Documents and enforces across `AGENTS.md`, `README.md`, `ARCHITECTURE.md`, `metadata.json`, `package.json`, `index.html`, `.github/structure.txt`, `.github/workflows/build-android-apk.yml`, and `android-wrapper/` (`README.md`, Gradle build files, `MainActivity.kt`) that the core PWA (`/src/`) MUST always stay React +…
 - **Tracked Files:** `AGENTS.md`, `README.md`, `ARCHITECTURE.md`, `metadata.json`, `package.json`, `index.html`, `android-wrapper/README.md`, `android-wrapper/build.gradle.kts`, `android-wrapper/settings.gradle.kts`, `android-wrapper/app/build.gradle.kts`, `android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/MainActivity.kt`, `.github/structure.txt`, `.github/workflows/build-android-apk.yml`
 
 **Automated Invariants Checked:**
@@ -1092,7 +1095,7 @@ npm run lint && npm run build
 - **Category:** Species & Herd UX (`species-ux`)
 - **Origin:** Session Improvement
 - **User Goal:** Track buyer contacts, waitlist queues, animal/litter reservations, deposit due reminders, and printable sales agreements offline without cloud dependencies.
-- **Summary:** Adds species-isolated local-first breeder CRM tracking buyer contacts (`ClientContact`), ranked waitlist inquiries (`WaitlistEntry`) with live unreserved animal/pairing match scoring (`findWaitlistMatches`), animal/litter-pick reservations (`AnimalReservation`) with sequential agreement numbering and deposit/balance progress (`evaluateReservationFinancials`), automated overdue/due/upcoming follow-up reminders (`evaluateCrmFollowUpReminders`) with 1-click Master Task creation, XSS-safe printable Sales Agreements with optional breeder logo and active withdrawal disclosures (`generateSalesAgreementHtml`), SQLite v5 persistence, sync outbox deltas, 2 CRM report presets, and `ClientCrmScreen.tsx` accessible from Species Dashboard & `C` shortcut.
+- **Summary:** Adds species-isolated local-first breeder CRM tracking buyer contacts (`ClientContact`), ranked waitlist inquiries (`WaitlistEntry`) with live unreserved animal/pairing match scoring (`findWaitlistMatches`), animal/litter-pick reservations (`AnimalReservation`) with sequential agreement numbering and deposit/balance…
 - **Tracked Files:** `src/domain/models.ts`, `src/domain/clientCrm.ts`, `src/domain/__tests__/clientCrm.test.ts`, `src/domain/reportCatalog.ts`, `src/domain/reportGenerators.ts`, `src/domain/syncOutbox.ts`, `src/storage/webSqliteAdapter.ts`, `src/hooks/useWorkspaceStore.ts`, `src/components/ClientCrmScreen.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `src/App.tsx`
 
 **Automated Invariants Checked:**
@@ -1101,7 +1104,7 @@ npm run lint && npm run build
 - `src/storage/webSqliteAdapter.ts` must contain `client_contacts`, `waitlist_entries`, `animal_reservations`, `saveClientContact`, `saveWaitlistEntry`, `saveAnimalReservation` — *SQLite schema v5 and adapter CRUD methods must store and hydrate CRM contacts, waitlist entries, and reservations.*
 - `src/hooks/useWorkspaceStore.ts` must contain `saveClientContact`, `saveWaitlistEntry`, `saveAnimalReservation`, `completeReservationSale`, `createCrmReminderTask` — *Store must expose species-isolated CRM mutations, atomic sale completion, and reminder task creation with delta outbox sync.*
 - `src/components/ClientCrmScreen.tsx` must contain `ClientCrmScreen`, `generateSalesAgreementHtml`, `evaluateCrmFollowUpReminders`, `findWaitlistMatches` — *ClientCrmScreen must render reminders, reservation/deposit tracking, ranked waitlist matching, client directory, and printable sales agreements.*
-- `src/App.tsx` must contain `ClientCrmScreen`, `route === 'crm'` — *Root router must lazy-load and mount ClientCrmScreen on route crm.*
+- `src/App.tsx` must contain `ClientCrmScreen`, `route === ROUTES.crm` — *Root router must lazy-load and mount ClientCrmScreen on route crm.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep `ClientContact`, `WaitlistEntry`, and `AnimalReservation` interfaces and normalizers in `src/domain/models.ts` plus SQLite v5 tables in `src/storage/webSqliteAdapter.ts`.
@@ -1114,7 +1117,7 @@ npm run lint && npm run build
 - **Category:** Species & Herd UX (`species-ux`)
 - **Origin:** Session Improvement
 - **User Goal:** Support alternative companion birth/breeding certificates, printable/emailable show documents directly from show rosters, family portrait & IAGARB Angora pedigree templates, and wool/fiber harvest logging.
-- **Summary:** Adds privacy-scoped Pet-Sale Birth Certificates (omitting breeder contact info & pricing), official Breeding/Service Certificates, ARBA-style Show Entry Forms (`mailto:` + plain-text copy + Open/Youth/fees) & 4-up/1-up Show Remark Cards from ShowEvent rosters, Gen 0–2 multi-photo Family Portrait and IAGARB German Angora pedigree layouts, and SQLite v6 `wool_harvests` tracking via lazy-loaded `WoolHarvestPanel` with 7-position 100-pt IAGARB scoring and 90-day 325g shearing yield calculations.
+- **Summary:** Adds privacy-scoped Pet-Sale Birth Certificates (omitting breeder contact info & pricing), official Breeding/Service Certificates, ARBA-style Show Entry Forms (`mailto:` + plain-text copy + Open/Youth/fees) & 4-up/1-up Show Remark Cards from ShowEvent rosters, Gen 0–2 multi-photo Family Portrait and IAGARB German…
 - **Tracked Files:** `src/domain/models.ts`, `src/domain/woolFiber.ts`, `src/domain/alternativeCertificates.ts`, `src/domain/showDocuments.ts`, `src/domain/pedigreePrintStyles.ts`, `src/domain/syncAndExports.ts`, `src/domain/pdfExporter.ts`, `src/storage/webSqliteAdapter.ts`, `src/hooks/useWorkspaceStore.ts`, `src/components/PrintPreviewModal.tsx`, `src/components/WoolHarvestPanel.tsx`, `src/components/HerdScreen.tsx`, `src/components/PedigreeScreen.tsx`, `src/components/BreedingScreen.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `src/App.tsx`, `src/domain/__tests__/woolFiber.test.ts`, `src/domain/__tests__/alternativeCertificates.test.ts`, `src/domain/__tests__/showDocuments.test.ts`
 
 **Automated Invariants Checked:**
@@ -1141,7 +1144,7 @@ npm run lint && npm run build
 - **Category:** Species & Herd UX (`species-ux`)
 - **Origin:** Session Improvement
 - **User Goal:** Provide heritability trends, founder-loss analytics, drag-and-drop chore scheduling with smart escalation, and serverless LAN P2P outbox sync.
-- **Summary:** Wires pure TypeScript path-summed founder & ancestor genetic contributions (`0.5^depth`), Lacy effective founders (`fe`), Lost/Endangered/Active founder bottleneck ledger, and mid-parent OLS heritability (`h²`) cohort trends (`pedigreeAnalytics.ts`) via lazy-loaded `FounderAndHeritabilityPanel` into both `PedigreeScreen.tsx` and `BreedingScreen.tsx`; wires pure UTC multi-day Gantt timeline, smart critical priority escalation (`scheduler.ts`), SQLite `barn_tasks.start_date_iso` persistence, `useBarnStore` task rescheduling/escalation/reconciliation mutations, and zero-server WebRTC DataChannel & folder delta reconciliation (`p2pSyncProtocol.ts`, `p2pLanChannel.ts`) via lazy-loaded `SchedulerGantt` inside `SpeciesDashboardScreen.tsx`.
+- **Summary:** Wires pure TypeScript path-summed founder & ancestor genetic contributions (`0.5^depth`), Lacy effective founders (`fe`), Lost/Endangered/Active founder bottleneck ledger, and mid-parent OLS heritability (`h²`) cohort trends (`pedigreeAnalytics.ts`) via lazy-loaded `FounderAndHeritabilityPanel` into both…
 - **Tracked Files:** `src/domain/models.ts`, `src/domain/pedigreeAnalytics.ts`, `src/domain/scheduler.ts`, `src/domain/p2pSyncProtocol.ts`, `src/storage/p2pLanChannel.ts`, `src/storage/webSqliteAdapter.ts`, `src/hooks/useWorkspaceStore.ts`, `src/components/FounderAndHeritabilityPanel.tsx`, `src/components/SchedulerGantt.tsx`, `src/components/PedigreeScreen.tsx`, `src/components/BreedingScreen.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `src/App.tsx`, `src/domain/__tests__/pedigreeAnalytics.test.ts`, `src/domain/__tests__/scheduler.test.ts`, `src/domain/__tests__/p2pSyncProtocol.test.ts`
 
 **Automated Invariants Checked:**
@@ -1168,7 +1171,7 @@ npm run lint && npm run build
 - **Category:** Stability & Mobile PWA (`stability-pwa`)
 - **Origin:** Session Improvement
 - **User Goal:** Harden post-import booting stability, first-paint loading speed, bundle footprint, and mobile memory management without breaking offline-first guarantees.
-- **Summary:** Restores `.env.example` (IMP-008), archives 3.6 MB AI Studio dumps out of `public/` into `docs/archive/aistudio-exports/`, enforces `NODE_ENV=production` in Android APK CI, removes explicit `: any` annotations (fixing a silent `AFTER_BRED` backup-parser bug), makes `index.html` preflight treat missing `indexedDB` as advisory so Safari Lockdown / Private Mode can enter Ephemeral Mode, loads Google Fonts asynchronously, arms boot-stability completion only after React store hydration (`!store.isLoading`), upgrades SQLite migrations to version-gated atomic `BEGIN`/`COMMIT`/`ROLLBACK` transactions with `PRAGMA table_info` checks and `{ lightweightPhotos: true }` pre-upgrade backups, bypasses OPFS `/tmp` staging for `<512 KB` iOS standalone PWA shares to preserve user activation, extracts pure `src/engine/binaryEncoding.ts` + eliminates all 3 Vite `[INEFFECTIVE_DYNAMIC_IMPORT]` warnings + configures vendor/icon Rolldown code-splitting, defers non-critical startup probes/auto-repair off first paint, scopes `syncOperations` React state to sync-consuming routes, replaces `document.body` `MutationObserver` with `subscribeOpenDialogCount`, stabilizes `AnimalPhotoGallery` lazy hydration, and dehydrates Tier 3 mirror photos.
+- **Summary:** Restores `.env.example` (IMP-008), archives 3.6 MB AI Studio dumps out of `public/` into `docs/archive/aistudio-exports/`, enforces `NODE_ENV=production` in Android APK CI, removes explicit `: any` annotations (fixing a silent `AFTER_BRED` backup-parser bug), makes `index.html` preflight treat missing `indexedDB` as…
 - **Tracked Files:** `.env.example`, `.github/workflows/build-android-apk.yml`, `index.html`, `vite.config.ts`, `src/main.tsx`, `src/App.tsx`, `src/engine/binaryEncoding.ts`, `src/domain/deviceCapability.ts`, `src/domain/syncAndExports.ts`, `src/storage/storageProbes.ts`, `src/storage/opfsStorage.ts`, `src/storage/webSqliteAdapter.ts`, `src/hooks/useWorkspaceStore.ts`, `src/utils/webFileActions.ts`, `src/utils/useAccessibleDialog.ts`, `src/components/AnimalPhotoGallery.tsx`, `src/components/CrashErrorBoundary.tsx`, `src/components/DevelopmentErrorBoundary.tsx`, `src/storage/__tests__/postImportHardening.test.ts`
 
 **Automated Invariants Checked:**
@@ -1195,14 +1198,16 @@ npm run lint && npm run build
 - **Release Milestone:** Alpha 2 (`alpha-2`)
 - **Category:** Stability & Mobile PWA (`stability-pwa`)
 - **Origin:** Session Improvement
-- **User Goal:** Prepare The Free Pedigree Project cleanly for its v0.1.0-alpha.2 GitHub release tag with zero new features—optimizing cold-start payload, compiler strictness, mobile worker memory cleanup, unified PWA+Android APK release packaging, plan deletion on wrap-up, and mandatory improvement logging for significant changes.
-- **Summary:** Enables 7 targeted strict TypeScript compiler checks in `tsconfig.json` (`alwaysStrict`, `noImplicitAny`, `noImplicitThis`, `strictBindCallApply`, `strictFunctionTypes`, `useUnknownInCatchVariables`, `noFallthroughCasesInSwitch`), converts Excel serial date parsing in `src/engine/codecs/archiveAndCsvUtils.ts` to calendar-safe `Date.UTC(1899, 11, 30 + serial)`, splits 7 cold domain modules (`bench`, `scheduler`, `p2pSyncProtocol`, `clientCrm`, `economicsLedger`, `feedInventory`, `importers/conflictResolver`) out of the initial entry bundle in `src/hooks/useBarnStore.ts`, hooks `src/storage/offThreadWorkerClient.ts` into `registerFreezeLifecycleListener` to terminate idle Web Workers immediately on mobile background hide/`pagehide`, upgrades `.github/workflows/release.yml` to verify cross-file version alignment (`0.1.0-alpha.2`), verify root + subpath builds, and attach both PWA `.zip` + `.sha256` and Android WebView `.apk` + `.sha256` artifacts to GitHub Releases, syncs `public/version.json`, Fastlane changelog, and release guides, updates `prompts/master_system_prompt.md` (and backlog/crash prompts) to delete wrapped-up plans and log every significant boot/load/memory change in `IMPROVEMENTS.md`, and removes completed crash-era plan files from `docs/archive/`.
+- **User Goal:** Prepare The Free Pedigree Project cleanly for its v0.1.0-alpha.2 GitHub release tag with zero new features—optimizing cold-start payload, compiler strictness, mobile worker memory cleanup, unified PWA+Android APK release packaging, plan…
+- **Summary:** Enables 7 targeted strict TypeScript compiler checks in `tsconfig.json` (`alwaysStrict`, `noImplicitAny`, `noImplicitThis`, `strictBindCallApply`, `strictFunctionTypes`, `useUnknownInCatchVariables`, `noFallthroughCasesInSwitch`), converts Excel serial date parsing in `src/engine/codecs/archiveAndCsvUtils.ts` to…
 - **Tracked Files:** `tsconfig.json`, `src/engine/codecs/archiveAndCsvUtils.ts`, `src/hooks/useWorkspaceStore.ts`, `src/storage/offThreadWorkerClient.ts`, `.github/workflows/release.yml`, `public/version.json`, `fastlane/metadata/android/en-US/changelogs/1.txt`, `docs/HOW_TO_CREATE_A_RELEASE.md`, `.github/WORKFLOWS_GUIDE.md`, `README.md`, `prompts/master_system_prompt.md`, `prompts/start_new_backlog_prompt.md`, `prompts/resume_backlog_plan_prompt.md`, `prompts/fix_error_log_prompt.md`, `src/domain/__tests__/releaseReadiness.test.ts`
 
 **Automated Invariants Checked:**
 - `tsconfig.json` must contain `"noImplicitAny": true`, `"strictFunctionTypes": true`, `"useUnknownInCatchVariables": true`, `"noFallthroughCasesInSwitch": true` — *Targeted strict TypeScript checks must remain enabled to catch implicit-any and untyped catch regressions before release.*
 - `src/engine/codecs/archiveAndCsvUtils.ts` must contain `Date.UTC(1899, 11, 30 + serial)` — *Excel serial date decoding must use explicit Date.UTC calendar offset math instead of raw millisecond addition.*
-- `src/hooks/useWorkspaceStore.ts` must contain `import('../domain/economicsLedger')`, `import('../domain/clientCrm')`, `import('../domain/bench')`, `import('../domain/scheduler')`, `import('../domain/p2pSyncProtocol')`, `import('../domain/feedInventory')`, `import('../domain/importers/conflictResolver')` — *Cold domain modules must remain dynamically imported inside async store handlers to keep the initial entry bundle lean.*
+- `src/hooks/useWorkspaceStore.ts` must contain `import('../domain/economicsLedger')`, `import('../domain/clientCrm')`, `import('../domain/p2pSyncProtocol')`, `import('../domain/feedInventory')`, `import('../domain/importers/conflictResolver')` — *Cold domain modules must remain dynamically imported inside async store handlers to keep the initial entry bundle lean.*
+- `src/hooks/workspaceStore/useTaskCalendarActions.ts` must contain `import('../../domain/scheduler')` — *The scheduler module must stay a dynamic import wherever its caller lives, or the cold-start split this entry protects is lost.*
+- `src/hooks/workspaceStore/useCareLogActions.ts` must contain `import('../../domain/bench')` — *The bench module must stay a dynamic import wherever its caller lives, or the cold-start split this entry protects is lost.*
 - `src/storage/offThreadWorkerClient.ts` must contain `terminateIdleArchiveWorker`, `archive-worker-freeze-trim`, `registerFreezeLifecycleListener` — *Idle archive/import Web Workers must terminate promptly on background hide/pagehide to release mobile RAM.*
 - `.github/workflows/release.yml` must contain `Verify cross-file version alignment`, `release-android-apk:`, `publish-github-release:`, `release-pwa-dist` — *GitHub tag releases must verify version sync and package + attach both the PWA ZIP and Android WebView APKs with SHA-256 checksums.*
 - `prompts/master_system_prompt.md` must contain `Plan Lifecycle (Delete on Wrap-Up)`, `Mandatory Improvement Logging (`IMPROVEMENTS.md` & `src/domain/improvementRegistry.ts`)` — *Master System Prompt must enforce deleting wrapped-up plan files and logging every significant boot/load/memory change in IMPROVEMENTS.md.*
@@ -1218,7 +1223,7 @@ npm run lint && npm run build
 - **Category:** Species & Herd UX (`species-ux`)
 - **Origin:** Session Improvement
 - **User Goal:** Let breeders mark eligible livestock For Sale with asking price and buyer notes, configure public contact details in Barn Settings, and export a self-contained static HTML storefront & printable buyer stock sheet without any server.
-- **Summary:** Adds `forSale`, `askingPriceCents`, and `saleNotes` fields plus `isAnimalAvailableForSale()` on `Animal`, optional public contact/tagline fields on `BarnSettings` (`breederEmail`, `breederPhone`, `breederLocation`, `breederWebsite`, `showcaseTagline`), `sanitizeSafeExternalHttpUrl()` + sync field allowlists in `inputSanitization.ts`, JSON v6 backup round-trip in `syncAndExports.ts`, atomic SQLite schema v7 migration (`for_sale`, `asking_price_cents`, `sale_notes` + `extra_settings_json`) in `webSqliteAdapter.ts`, pure TypeScript `src/domain/breederShowcase.ts` static HTML catalog + printable stock sheet generator (photos, 2-gen pedigrees, COI%, show/wool/carrier disclosures, reservation hold badges, medication withdrawal holds, QR badge, zero-dependency progressive search/filter, and XSS/SVG-safe sanitization), registers `breeder-showcase-html` in `src/domain/exporters/registry.ts`, adds For-Sale listing controls in `AnimalEditorModal.tsx`, breeder contact inputs in `SettingsAndSyncScreen.tsx`, `For Sale` herd filter + preview toggles in `HerdScreen.tsx`, and showcase photo hydration in `ImportExportHubScreen.tsx`.
+- **Summary:** Adds `forSale`, `askingPriceCents`, and `saleNotes` fields plus `isAnimalAvailableForSale()` on `Animal`, optional public contact/tagline fields on `BarnSettings` (`breederEmail`, `breederPhone`, `breederLocation`, `breederWebsite`, `showcaseTagline`), `sanitizeSafeExternalHttpUrl()` + sync field allowlists in…
 - **Tracked Files:** `src/domain/models.ts`, `src/domain/inputSanitization.ts`, `src/domain/breederShowcase.ts`, `src/domain/exporters/registry.ts`, `src/domain/syncAndExports.ts`, `src/storage/webSqliteAdapter.ts`, `src/components/AnimalEditorModal.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/components/HerdScreen.tsx`, `src/components/ImportExportHubScreen.tsx`, `src/domain/__tests__/breederShowcase.test.ts`
 
 **Automated Invariants Checked:**
@@ -1244,7 +1249,7 @@ npm run lint && npm run build
 - **Category:** Species & Herd UX (`species-ux`)
 - **Origin:** Session Improvement
 - **User Goal:** Provide curated online links to external rabbit and livestock health wikis alongside a simple local device folder pointer for personal offline veterinary PDFs, paired with periodic reminders to back up external document folders.
-- **Summary:** Adds a pure TypeScript curated health wiki index and reminder engine (`src/domain/healthReference.ts`) covering all 11 predefined species plus custom species substring resolution with strict `https://` URL sanitization (`sanitizeSafeExternalHttpUrl`); adds generic named directory-handle helpers in `src/storage/localSyncChannels.ts` reusing the existing `sync_handles` IDB store without bumping schema version; creates `src/storage/vetDocsFolder.ts` for read-only folder handle persistence, bounded depth/entry PDF scanning (`MAX_VET_PDF_SCAN_DEPTH = 2`, `MAX_VET_PDF_ENTRIES = 250`), path-note persistence, and configurable backup reminder cadence (`14/30/60/90` days + `7d` snooze); integrates full wipe/reset cleanup in `src/hooks/useBarnStore.ts`; builds lazy-loaded `HealthReferencePanel` & `HealthReferenceModal` with offline notice, disabled-with-explanation fallback on unsupported browsers (`IMP-019`), direct file-picker fallback, single-PDF `<iframe>` preview + `URL.revokeObjectURL` lifecycle cleanup; and wires periodic reminder banners and launchers into `App.tsx`, `SpeciesDashboardScreen.tsx`, `HerdScreen.tsx`, and `SettingsAndSyncScreen.tsx`.
+- **Summary:** Adds a pure TypeScript curated health wiki index and reminder engine (`src/domain/healthReference.ts`) covering all 11 predefined species plus custom species substring resolution with strict `https://` URL sanitization (`sanitizeSafeExternalHttpUrl`);…
 - **Tracked Files:** `src/domain/healthReference.ts`, `src/storage/localSyncChannels.ts`, `src/storage/vetDocsFolder.ts`, `src/hooks/useWorkspaceStore.ts`, `src/components/HealthReferencePanel.tsx`, `src/App.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `src/components/HerdScreen.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/domain/__tests__/healthReference.test.ts`, `src/storage/__tests__/vetDocsFolder.test.ts`
 
 **Automated Invariants Checked:**
@@ -1269,7 +1274,7 @@ npm run lint && npm run build
 - **Category:** Species & Herd UX (`species-ux`)
 - **Origin:** Session Improvement
 - **User Goal:** Maintain a restricted sources list for health wiki article connections starting with House Rabbit Society.
-- **Summary:** Removes House Rabbit Society (`rabbit.org`) from curated health wiki links and introduces a pure TypeScript restricted wiki sources engine (`DEFAULT_RESTRICTED_WIKI_SOURCES`, `findMatchingRestrictedWikiSource`, `isHealthWikiSourceRestricted`, `filterAllowedHealthWikiReferences`, `normalizeRestrictedWikiSources`) in `src/domain/healthReference.ts`; persists user-added custom restricted sources in `localStorage` via `src/storage/vetDocsFolder.ts` while keeping built-in restrictions locked; enforces click-time blocking and exposes a collapsible Restricted Wiki Sources manager inside `src/components/HealthReferencePanel.tsx`.
+- **Summary:** Removes House Rabbit Society (`rabbit.org`) from curated health wiki links and introduces a pure TypeScript restricted wiki sources engine (`DEFAULT_RESTRICTED_WIKI_SOURCES`, `findMatchingRestrictedWikiSource`, `isHealthWikiSourceRestricted`, `filterAllowedHealthWikiReferences`, `normalizeRestrictedWikiSources`) in…
 - **Tracked Files:** `src/domain/healthReference.ts`, `src/storage/vetDocsFolder.ts`, `src/components/HealthReferencePanel.tsx`, `src/domain/__tests__/healthReference.test.ts`, `src/storage/__tests__/vetDocsFolder.test.ts`
 
 **Automated Invariants Checked:**
@@ -1288,8 +1293,8 @@ npm run lint && npm run build
 - **Release Milestone:** Alpha 2 (`alpha-2`)
 - **Category:** Species & Herd UX (`species-ux`)
 - **Origin:** Session Improvement
-- **User Goal:** Create a preferred sources list for health wiki links (Merck Veterinary Manual, USDA & equivalent federal agencies in all countries, and state/federal/land-grant universities in all countries), define the app locale as English USA (en-US), and require English wiki sources via an extensible multi-language array.
-- **Summary:** Defines `APP_LOCALE = 'en-US'` (`APP_LOCALE_METADATA`, `normalizeBcp47LanguageTag`, `extractBaseLanguageCode`) in `src/domain/models.ts` and updates `index.html` + `vite.config.ts` PWA manifest to `en-US`; adds `DEFAULT_PREFERRED_WIKI_SOURCES` (`Merck Veterinary Manual`, global federal ag/vet agencies, and global state/federal/land-grant universities), `DEFAULT_ALLOWED_WIKI_LANGUAGES = ['en']`, `doesWikiLanguageMatchAllowed`, `normalizeAllowedWikiLanguages`, `findMatchingPreferredWikiSource`, and `sortHealthWikiReferencesWithPreferred` in `src/domain/healthReference.ts`; persists custom preferred sources and multi-language arrays in `src/storage/vetDocsFolder.ts`; and renders preferred source prioritization and management inside `src/components/HealthReferencePanel.tsx`.
+- **User Goal:** Create a preferred sources list for health wiki links (Merck Veterinary Manual, USDA & equivalent federal agencies in all countries, and state/federal/land-grant universities in all countries), define the app locale as English USA (en-US),…
+- **Summary:** Defines `APP_LOCALE = 'en-US'` (`APP_LOCALE_METADATA`, `normalizeBcp47LanguageTag`, `extractBaseLanguageCode`) in `src/domain/models.ts` and updates `index.html` + `vite.config.ts` PWA manifest to `en-US`;…
 - **Tracked Files:** `src/domain/models.ts`, `index.html`, `vite.config.ts`, `src/domain/healthReference.ts`, `src/storage/vetDocsFolder.ts`, `src/components/HealthReferencePanel.tsx`, `src/domain/__tests__/healthReference.test.ts`, `src/storage/__tests__/vetDocsFolder.test.ts`
 
 **Automated Invariants Checked:**
@@ -1310,8 +1315,8 @@ npm run lint && npm run build
 - **Release Milestone:** Alpha 2 (`alpha-2`)
 - **Category:** Species & Herd UX (`species-ux`)
 - **Origin:** Session Improvement
-- **User Goal:** Add offline moon-phase and holiday markers plus an optional online 7-day weather forecast strip to the Breeding Calendar, track IRS-deductible farm/show mileage with annual tax reports, and add a date-organized Personal Barn Journal with rich text notes, color categories, star ratings, and full-text search.
-- **Summary:** Introduces pure TypeScript `src/domain/breedingCalendar.ts` (synodic moon-phase engine, Gregorian Easter & US/seasonal holiday calculator, monthly calendar grid builder, WMO code mapping) paired with strictly opt-in Open-Meteo client `src/storage/weatherForecast.ts` and `src/components/BreedingCalendarPanel.tsx` inside `BreedingScreen.tsx`; creates `src/domain/mileageTaxLog.ts` (IRS standard mileage presets, integer-cent deduction calculations, formula-safe CSV and XSS-safe annual tax HTML) with `src/components/MileageTaxPanel.tsx` inside `EconomicsLedgerScreen.tsx`; builds `src/domain/journal.ts` (rich-text AST notes via `parseMemoBlocks`, color categories, 0–5 star ratings, pinning, `#tag` hygiene, multi-token full-text search, Markdown/CSV/Print exports) and `src/components/JournalScreen.tsx` at route `journal`; and persists `mileage_logs`, `journal_entries`, and `weatherForecast` settings across SQLite schema v8 (`webSqliteAdapter.ts`), JSON v5/ZIP exports, sample-data purging, cross-species migration, and delta sync outbox (`IMP-025`).
+- **User Goal:** Add offline moon-phase and holiday markers plus an optional online 7-day weather forecast strip to the Breeding Calendar, track IRS-deductible farm/show mileage with annual tax reports, and add a date-organized Personal Barn Journal with…
+- **Summary:** Introduces pure TypeScript `src/domain/breedingCalendar.ts` (synodic moon-phase engine, Gregorian Easter & US/seasonal holiday calculator, monthly calendar grid builder, WMO code mapping) paired with strictly opt-in Open-Meteo client `src/storage/weatherForecast.ts` and `src/components/BreedingCalendarPanel.tsx`…
 - **Tracked Files:** `src/domain/models.ts`, `src/domain/breedingCalendar.ts`, `src/domain/mileageTaxLog.ts`, `src/domain/journal.ts`, `src/storage/weatherForecast.ts`, `src/storage/webSqliteAdapter.ts`, `src/hooks/useWorkspaceStore.ts`, `src/components/BreedingCalendarPanel.tsx`, `src/components/MileageTaxPanel.tsx`, `src/components/JournalScreen.tsx`, `src/components/BreedingScreen.tsx`, `src/components/EconomicsLedgerScreen.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `src/App.tsx`, `src/domain/__tests__/breedingCalendar.test.ts`, `src/domain/__tests__/mileageTaxLog.test.ts`, `src/domain/__tests__/journal.test.ts`
 
 **Automated Invariants Checked:**
@@ -1321,7 +1326,7 @@ npm run lint && npm run build
 - `src/domain/journal.ts` must contain `normalizeJournalEntry`, `filterAndSearchJournalEntries`, `groupJournalEntriesByMonthAndDate`, `exportJournalMarkdown`, `generateJournalHtml` — *Personal Barn Journal search, grouping, tag normalization, and exports must remain DOM-free and AST-sanitized.*
 - `src/storage/webSqliteAdapter.ts` must contain `SQLITE_SCHEMA_VERSION`, `mileage_logs`, `journal_entries` — *SQLite schema must create and migrate mileage_logs and journal_entries tables atomically.*
 - `src/hooks/useWorkspaceStore.ts` must contain `saveMileageLog`, `deleteMileageLog`, `saveJournalEntry`, `deleteJournalEntry` — *Store must expose persisted CRUD mutators for mileage logs and journal entries.*
-- `src/App.tsx` must contain `JournalScreen`, `route === 'journal'` — *App router must lazy-load and mount JournalScreen at route journal.*
+- `src/App.tsx` must contain `JournalScreen`, `route === ROUTES.journal` — *App router must lazy-load and mount JournalScreen at route journal.*
 
 **Restoration Playbook if Overwritten:**
 1. Restore types (`MileageLog`, `JournalEntry`, `WeatherForecastSettings`) in `src/domain/models.ts` plus pure engines `breedingCalendar.ts`, `mileageTaxLog.ts`, and `journal.ts`.
@@ -1334,7 +1339,7 @@ npm run lint && npm run build
 - **Category:** Species & Herd UX (`species-ux`)
 - **Origin:** Session Improvement
 - **User Goal:** Add an optional module for show judges to manage assigned show dates, club contacts, travel mileage, judging expenses, bid statuses, and judging contracts.
-- **Summary:** Introduces optional show-judge models (`enableJudgeNotebook`, `JudgeClubContact`, `JudgeAssignment`, `JudgeExpense`) in `src/domain/models.ts`; implements pure TypeScript DOM-free engine `src/domain/judgeNotebook.ts` (normalizers, draft factories, double-booking date conflict detection, `MileageLog`-integrated financials & reimbursements, annual summary, formula-safe CSV exports, and XSS-escaped printable HTML Judging Agreements & Annual Summary Reports); persists `judge_clubs`, `judge_assignments`, and `judge_expenses` tables across SQLite schema v9 (`webSqliteAdapter.ts`), JSON/ZIP backups, delta sync outbox, sample-data purging, species migration, and health repair; exposes store CRUD actions in `src/hooks/useBarnStore.ts`; and renders opt-in `src/components/JudgeNotebookScreen.tsx` at route `judge` (`G` shortcut) with dashboard and Settings toggles.
+- **Summary:** Introduces optional show-judge models (`enableJudgeNotebook`, `JudgeClubContact`, `JudgeAssignment`, `JudgeExpense`) in `src/domain/models.ts`; implements pure TypeScript DOM-free engine `src/domain/judgeNotebook.ts` (normalizers, draft factories, double-booking date conflict detection, `MileageLog`-integrated…
 - **Tracked Files:** `src/domain/models.ts`, `src/domain/judgeNotebook.ts`, `src/storage/storageAdapter.ts`, `src/storage/webSqliteAdapter.ts`, `src/domain/syncOutbox.ts`, `src/domain/inputSanitization.ts`, `src/domain/syncAndExports.ts`, `src/domain/backupArchive.ts`, `src/domain/backupStatus.ts`, `src/domain/backupVault.ts`, `src/domain/sampleData.ts`, `src/domain/speciesMigration.ts`, `src/domain/dataHealthCheck.ts`, `src/hooks/useWorkspaceStore.ts`, `src/components/JudgeNotebookScreen.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `src/App.tsx`, `src/domain/__tests__/judgeNotebook.test.ts`
 
 **Automated Invariants Checked:**
@@ -1344,7 +1349,7 @@ npm run lint && npm run build
 - `src/storage/sqliteSnapshotReaders.ts` must contain `enableJudgeNotebook` — *Snapshot reads must hydrate enableJudgeNotebook from barn_settings, since the settings row is now mapped in the snapshot readers.*
 - `src/hooks/useWorkspaceStore.ts` must contain `saveJudgeClub`, `deleteJudgeClub`, `saveJudgeAssignment`, `deleteJudgeAssignment`, `saveJudgeExpense`, `deleteJudgeExpense` — *Store must expose outbox-tracked CRUD mutators for Judge clubs, assignments, and expenses.*
 - `src/components/JudgeNotebookScreen.tsx` must contain `JudgeNotebookScreen`, `detectJudgeDateConflicts`, `generateJudgeContractHtml`, `PrintPreviewModal` — *JudgeNotebookScreen must provide the opt-in gate, conflict alerts, financial tabs, and printable contract preview.*
-- `src/App.tsx` must contain `JudgeNotebookScreen`, `route === 'judge'` — *App router must lazy-load and mount JudgeNotebookScreen at route 'judge'.*
+- `src/App.tsx` must contain `JudgeNotebookScreen`, `route === ROUTES.judge` — *App router must lazy-load and mount JudgeNotebookScreen at route 'judge'.*
 
 **Restoration Playbook if Overwritten:**
 1. Restore Judge types and `enableJudgeNotebook` in `src/domain/models.ts` plus pure engine `src/domain/judgeNotebook.ts`.
@@ -1357,7 +1362,7 @@ npm run lint && npm run build
 - **Category:** Diagnostics & Sync (`diagnostics-sync`)
 - **Origin:** Session Improvement
 - **User Goal:** Support strictly optional app-folder cloud delta sync with tight-storage incremental chunking and an immediate 403/507 quota circuit breaker that protects local IndexedDB writes.
-- **Summary:** Adds strictly opt-in personal cloud sync (`enabled: false` by default, zero Firebase, zero `.env` secrets) targeting isolated Google Drive `appDataFolder` and OneDrive `special/approot` directories using memory-only OAuth tokens and PKCE; plans incremental delta chunks that automatically downshift to tight-storage chunking (`25 ops / 48 KiB`) when storage usage or device tier is constrained; and intercepts HTTP 403/507 quota responses with an immediate persistent circuit breaker that pauses automated cloud syncs, prunes oldest rolling cloud backups, surfaces persistent banners in `App.tsx` and Sync panels, and never blocks or rolls back local IndexedDB writes.
+- **Summary:** Adds strictly opt-in personal cloud sync (`enabled: false` by default, zero Firebase, zero `.env` secrets) targeting isolated Google Drive `appDataFolder` and OneDrive `special/approot` directories using memory-only OAuth tokens and PKCE;…
 - **Tracked Files:** `src/domain/cloudAppFolderSync.ts`, `src/storage/cloudAppFolderSync.ts`, `src/hooks/useWorkspaceStore.ts`, `src/components/CloudAppFolderSyncPanel.tsx`, `src/components/ImportExportHubScreen.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/App.tsx`, `src/domain/__tests__/cloudAppFolderSync.test.ts`, `src/storage/__tests__/cloudAppFolderSync.test.ts`
 
 **Automated Invariants Checked:**
@@ -1378,7 +1383,7 @@ npm run lint && npm run build
 - **Category:** Diagnostics & Sync (`diagnostics-sync`)
 - **Origin:** Session Improvement
 - **User Goal:** Optimize the developer page, identify and surface unadded useful internal tools, organize the workspace into clean tabbed and collapsible subunits with a header Open All toggle to improve UI/UX.
-- **Summary:** Reorganizes "The Development" (`DevelopmentScreen.tsx`) with an always-open title header containing an "Open All Sections / Collapse All Sections" toggle, 4 segmented workspace tabs (`Storage & OPFS`, `Runtime & Sync`, `Logs & Support`, `Maintenance & Resets`), and 15 individually collapsible subunits (`createDefaultSubunitOpenMap(false)` — including the host telemetry bar, the permanent non-closeable 5-tier comparison matrix `data-permanent-tier-hierarchy="true"`, and modular `DiagnosticsAndSupportPanel` `visibleSections` + `collapsible` cards). Surfaces previously unexposed storage and runtime utilities: read-only OPFS `/tmp`/`/backups`/`/archives` inspector (`inspectOpfsNamespaces`), OPFS canary & orphan sweep controls, Prior-Use Sentinel & prune sync warning status, 20-collection `computeSnapshotCollectionFootprint`, 14-signal browser compatibility matrix, idle Archive Worker heap reclaim, live IDB/BroadcastChannel/WebLocks/OPFS handle counters (`getTrackedActiveResourceCounts`, `getActiveOpfsHandleCount`), Freeze Queue controls, clock skew causality & release manifest diff, Sync Outbox/Cloud breaker status, and Native Bridge event log.
+- **Summary:** Reorganizes "The Development" (`DevelopmentScreen.tsx`) with an always-open title header containing an "Open All Sections / Collapse All Sections" toggle, 4 segmented workspace tabs (`Storage & OPFS`, `Runtime & Sync`, `Logs & Support`, `Maintenance & Resets`), and 15 individually collapsible subunits…
 - **Tracked Files:** `src/domain/developmentGuardrails.ts`, `src/domain/__tests__/developmentGuardrails.test.ts`, `src/storage/storageProbes.ts`, `src/storage/opfsTempStream.ts`, `src/storage/opfsStorage.ts`, `src/components/DiagnosticsAndSupportPanel.tsx`, `src/components/DevelopmentScreen.tsx`, `src/App.tsx`
 
 **Automated Invariants Checked:**
@@ -1386,7 +1391,7 @@ npm run lint && npm run build
 - `src/storage/storageProbes.ts` must contain `getTrackedActiveResourceCounts` — *Storage probes must expose live IDB connection/transaction, BroadcastChannel, and Web Lock resource counts for runtime inspection.*
 - `src/storage/opfsStorage.ts` must contain `inspectOpfsNamespaces`, `getActiveOpfsHandleCount`, `getActiveTempFiles` — *OPFS storage adapter must expose read-only namespace inspection across /tmp, /backups, and /archives alongside live OPFS handle counters.*
 - `src/components/DiagnosticsAndSupportPanel.tsx` must contain `visibleSections`, `collapsible` — *DiagnosticsAndSupportPanel must support section filtering (`all`, `logs-and-support`, `maintenance`) and optional collapsible outer wrapping without breaking standalone rendering.*
-- `src/components/DevelopmentScreen.tsx` must contain `DEVELOPER_CONSOLE_TABS`, `DEVELOPER_CONSOLE_SUBUNIT_IDS`, `createDefaultSubunitOpenMap`, `Open All Sections`, `inspectOpfsNamespaces`, `computeSnapshotCollectionFootprint`, `detectCurrentBrowserCompatibility`, `getTrackedActiveResourceCounts` — *DevelopmentScreen must keep the title header open with an Open All Sections toggle, make all 15 subunits collapsible, and surface OPFS inspection, snapshot footprint, browser compatibility matrix, and live handle telemetry.*
+- `src/components/DevelopmentScreen.tsx` must contain `DEVELOPER_CONSOLE_TABS`, `DEVELOPER_CONSOLE_SUBUNIT_IDS`, `createDefaultSubunitOpenMap`, `Open All Sections`, `inspectOpfsNamespaces`, `computeSnapshotCollectionFootprint`, `detectCurrentBrowserCompatibility`, `getTrackedActiveResourceCounts` — *DevelopmentScreen must keep the title header open with an Open All Sections toggle, make all 15 subunits collapsible, and surface OPFS inspection, snapshot footprint, browser…*
 - `src/App.tsx` must contain `syncOperations={store.syncOperations}`, `backupSyncStatus={store.backupSyncStatus}` — *App shell must pass live sync outbox operations and backup sync folder status into DevelopmentScreen.*
 
 **Restoration Playbook if Overwritten:**
@@ -1400,7 +1405,7 @@ npm run lint && npm run build
 - **Category:** Stability & Mobile PWA (`stability-pwa`)
 - **Origin:** Session Improvement
 - **User Goal:** Prepare The Free Pedigree Project from Alpha to release with zero new features by fixing highest-risk CI, storage, security, and cold-start bundle bottlenecks while guaranteeing bootability.
-- **Summary:** Restores clean `.env.example` (IMP-008/IMP-052); scopes `NODE_ENV: production` strictly to the Vite build step in `.github/workflows/build-android-apk.yml` so `npm install` never skips `devDependencies` (`vitest`, `tsx`, `typescript`, `vite-plugin-pwa`); adds `status.json` to Android `PedigreeAssetPathHandler.kt` `Cache-Control: no-cache`; implements `executeIdbWriteWithQuotaRecovery` in `src/storage/webSqliteAdapter.ts` to purge OPFS `/tmp` and non-essential fallback caches and retry once on `QuotaExceededError`; hardens `#barn-print-stage` in `src/components/PrintPreviewModal.tsx` with `sanitizePrintStageHtml` + DOM node/attribute scrubbing; decouples `src/domain/backupVault.ts` from `backupArchive.ts` via direct `./binaryEncoding` imports (eliminating Vite `[INEFFECTIVE_DYNAMIC_IMPORT]` warnings); converts cold imports (`geneticsEngine`, `syncAndExports`, `weatherForecast`) in `src/hooks/useBarnStore.ts` and `improvementRegistry` (~206 kB) in `src/components/DiagnosticsAndSupportPanel.tsx` to on-demand dynamic imports; and refines Rolldown `codeSplitting` groups with `includeDependenciesRecursively: false` in `vite.config.ts`, cutting `index-*.js` from 645 kB to 350 kB (-45.8%) and `DevelopmentScreen` from 339 kB to 136 kB (-59.9%) with zero Vite >500 kB chunk warnings.
+- **Summary:** Restores clean `.env.example` (IMP-008/IMP-052); scopes `NODE_ENV: production` strictly to the Vite build step in `.github/workflows/build-android-apk.yml` so `npm install` never skips `devDependencies` (`vitest`, `tsx`, `typescript`, `vite-plugin-pwa`);…
 - **Tracked Files:** `.env.example`, `.github/workflows/build-android-apk.yml`, `android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/PedigreeAssetPathHandler.kt`, `src/storage/webSqliteAdapter.ts`, `src/components/PrintPreviewModal.tsx`, `src/domain/backupVault.ts`, `src/hooks/useWorkspaceStore.ts`, `src/components/DiagnosticsAndSupportPanel.tsx`, `vite.config.ts`, `src/utils/__tests__/printPreviewHelpers.test.ts`, `src/domain/__tests__/releaseReadiness.test.ts`
 
 **Automated Invariants Checked:**
@@ -1423,11 +1428,11 @@ npm run lint && npm run build
 - **Category:** Stability & Mobile PWA (`stability-pwa`)
 - **Origin:** Session Improvement
 - **User Goal:** Fix mobile Chrome Preview iframe Aw Snap crashes on startup by eliminating excessive dev-mode JS parse memory and inline source map bloat.
-- **Summary:** Adds dev-only `devInlineSourcemapStripPlugin` (stripping ~9.5 MB of base64 inline sourcemaps from served JS/CSS responses) and `devLucideDirectImportPlugin` + `optimizeDeps.exclude: ['lucide-react']` (rewriting `lucide-react` barrel imports to direct per-icon ESM files and eliminating the 3.72 MB monolithic icon bundle and 504 dep re-optimization errors) in `vite.config.ts`, while deferring `syncAndExports` imports in `CrashErrorBoundary.tsx` and `DevelopmentErrorBoundary.tsx` to click handlers—cutting dev boot payload from 13.52 MB to 3.05 MB (-77.4%) with zero production build changes.
+- **Summary:** Adds dev-only `devInlineSourcemapStripPlugin` (stripping ~9.5 MB of base64 inline sourcemaps from served JS/CSS responses) and `devLucideDirectImportPlugin` + `optimizeDeps.exclude: ['lucide-react']` (rewriting `lucide-react` barrel imports to direct per-icon ESM files and eliminating the 3.72 MB monolithic icon…
 - **Tracked Files:** `vite.config.ts`, `src/components/CrashErrorBoundary.tsx`, `src/components/DevelopmentErrorBoundary.tsx`
 
 **Automated Invariants Checked:**
-- `vite.config.ts` must contain `devInlineSourcemapStripPlugin`, `devLucideDirectImportPlugin`, `exclude: ['lucide-react']` — *Dev preview must strip multi-megabyte base64 inline sourcemaps and resolve lucide-react icons directly without pre-bundling all 1,600+ icons so mobile Chrome preview iframes do not OOM.*
+- `vite.config.ts` must contain `devInlineSourcemapStripPlugin`, `devLucideDirectImportPlugin`, `exclude: ['lucide-react']` — *Dev preview must strip multi-megabyte base64 inline sourcemaps and resolve lucide-react icons directly without pre-bundling all 1,600+ icons so mobile Chrome preview iframes do…*
 - `src/components/CrashErrorBoundary.tsx` must contain `import('../domain/syncAndExports')` — *CrashErrorBoundary mounts at root and must load formatTimestampedBackupSlug dynamically on click rather than eagerly pulling syncAndExports into startup.*
   - Forbidden regression: `from '../domain/syncAndExports'`
 - `src/components/DevelopmentErrorBoundary.tsx` must contain `import('../domain/syncAndExports')` — *DevelopmentErrorBoundary mounts in App.tsx and must load formatTimestampedBackupSlug dynamically on click rather than eagerly pulling syncAndExports into startup.*
@@ -1443,7 +1448,7 @@ npm run lint && npm run build
 - **Category:** CI & Tooling (`ci-tooling`)
 - **Origin:** Session Improvement
 - **User Goal:** Optimize all GitHub Pages for utility, setup, social preview cards, and search engine discoverability.
-- **Summary:** Enhances GitHub Pages delivery and SEO discovery: configures GitHub repository description, homepage URL, and 16 topics; optimizes index.html with keyword-rich meta tags, canonical link, Open Graph preview tags, Twitter summary card, and Schema.org WebApplication structured data resolved from `%SITE_URL%` tokens instead of a hardcoded path; creates public/robots.txt, public/sitemap.xml, and public/404.html SPA router fallback templates; updates deploy-pages.yml to trigger on the release branch (originally both main and release, narrowed on 2026-11-29 so development on main cannot publish) while verifying robots.txt, sitemap.xml, and 404.html in distribution; and adds GitHub Pages status badges and direct web app launch links to README.md and package.json.
+- **Summary:** Enhances GitHub Pages delivery and SEO discovery: configures GitHub repository description, homepage URL, and 16 topics; optimizes index.html with keyword-rich meta tags, canonical link, Open Graph preview tags, Twitter summary card, and Schema.org WebApplication structured data resolved from `%SITE_URL%` tokens…
 - **Tracked Files:** `index.html`, `public/robots.txt`, `public/sitemap.xml`, `public/404.html`, `.github/workflows/deploy-pages.yml`, `README.md`, `package.json`
 
 **Automated Invariants Checked:**
@@ -1466,7 +1471,7 @@ npm run lint && npm run build
 - **Category:** Stability & Mobile PWA (`stability-pwa`)
 - **Origin:** Session Improvement
 - **User Goal:** Eliminate transient first-load boot errors after updates or dev restarts that only disappear on manual refresh.
-- **Summary:** Hardens startup resilience across 4 layers: (1) updates `stripDevSourceMapTrailer` and `devInlineSourcemapStripPlugin` in `vite.config.ts` to strip only true EOF `sourceMappingURL` trailers and guard `Content-Length` against encoded/chunked headers; (2) splits genuine ES2018 syntax/parse incompatibility from transient module fetch / HTTP 504 `Outdated Optimize Dep` errors in `index.html`, adding capture-phase `<script>` and `unhandledrejection` pre-boot listeners with a 15-second cooldown-guarded reload that clears `pedigree_pending_boot_ts` so recovery never trips crash-loop protection; (3) upgrades `src/main.tsx` dev-mode cleanup to trigger a single guarded reload whenever a stale Service Worker controller was active; and (4) adds `isRecoverableChunkError` + `attemptOneTimeChunkReload` to `src/utils/lazyRoute.tsx` so stale dynamic imports and `RouteErrorBoundary` Retry Screen reload cleanly instead of reusing memoized rejected ES module promises.
+- **Summary:** Hardens startup resilience across 4 layers: (1) updates `stripDevSourceMapTrailer` and `devInlineSourcemapStripPlugin` in `vite.config.ts` to strip only true EOF `sourceMappingURL` trailers and guard `Content-Length` against encoded/chunked headers;…
 - **Tracked Files:** `vite.config.ts`, `index.html`, `src/main.tsx`, `src/utils/lazyRoute.tsx`, `src/utils/__tests__/lazyRoute.test.ts`
 
 **Automated Invariants Checked:**
@@ -1487,7 +1492,7 @@ npm run lint && npm run build
 - **Category:** Stability & Mobile PWA (`stability-pwa`)
 - **Origin:** Session Improvement
 - **User Goal:** Execute the Hydrogen modular architecture plan with strict three-layer boundaries, iOS/desktop/Android storage and print bridges, decoupled feature packages, and zero boot or Alpha 2 baseline regressions.
-- **Summary:** Establishes `@engine/primitives/*` pure sanitization and crypto utilities; upgrades `@engine/bridge/*` with request-ID-correlated iOS `WKWebView` SQLite storage replies + timeouts (`ios-wrapper/BRIDGE_CONTRACT.md`), runtime Electron/Tauri `desktopBridgeAdapter.ts` delegation, and Android WebView two-frame `ArrayBuffer`/print parity; enforces strict `requiresIosStorageBridge` anti-eviction routing in `resilientStorageAdapter.ts` and `NativeBridgeStorageAdapter`; parameterizes `android-wrapper/` names, shortcuts, prefs, clipboard labels, and export filenames via Gradle `pedigree.wrapper.*` properties while keeping `minSdk = 26`; extracts 5 new domain-agnostic feature modules (`@features/csv-exporter`, `@features/backup-vault`, `@features/document-export`, `@features/ics-calendar`, `@features/ocr-parser`) alongside `@features/csv-importer`; and wires lightweight `PEDIGREE_APP_CONFIG` + end-to-end repositories and workflows through `@app/pedigreeAppWiring.ts` and `useBarnStore.ts` while deferring standalone `core` extraction until transfer readiness.
+- **Summary:** Establishes `@engine/primitives/*` pure sanitization and crypto utilities; upgrades `@engine/bridge/*` with request-ID-correlated iOS `WKWebView` SQLite storage replies + timeouts (`ios-wrapper/BRIDGE_CONTRACT.md`), runtime Electron/Tauri `desktopBridgeAdapter.ts` delegation, and Android WebView two-frame…
 - **Tracked Files:** `HYDROGEN_MODULAR_PLAN.md`, `src/engine/primitives/index.ts`, `src/engine/primitives/sanitization.ts`, `src/engine/primitives/crypto.ts`, `src/engine/bridge/platformBridge.ts`, `src/engine/bridge/desktopBridgeAdapter.ts`, `src/engine/storage/resilientStorageAdapter.ts`, `src/engine/storage/nativeBridgeStorageAdapter.ts`, `src/features/csv-exporter/csvExporter.ts`, `src/features/backup-vault/portableVault.ts`, `src/features/document-export/htmlPrintPackage.ts`, `src/features/ics-calendar/icsBuilder.ts`, `src/features/ocr-parser/ocrTextPipeline.ts`, `src/app/pedigreeAppConfig.ts`, `src/app/pedigreeAppWiring.ts`, `src/hooks/useWorkspaceStore.ts`, `android-wrapper/app/build.gradle.kts`, `android-wrapper/settings.gradle.kts`, `ios-wrapper/BRIDGE_CONTRACT.md`
 
 **Automated Invariants Checked:**
@@ -1520,7 +1525,7 @@ npm run lint && npm run build
 - **Category:** Stability & Mobile PWA (`stability-pwa`)
 - **Origin:** Session Improvement
 - **User Goal:** Lock boot/entry stability, classify 100% of shared vs domain modules, and extract pure content-agnostic primitives from remaining shared src/domain and src/utils modules without breaking Alpha 2 exports.
-- **Summary:** Establishes immutable boot-entry SHA-256 lock checksums (`BOOT_ENTRY_LOCK_CHECKSUMS`) for `src/main.tsx`, `src/App.tsx`, and `index.html`; classifies 100% of non-test modules across `src/domain/`, `src/features/`, `src/app/`, `src/storage/`, and `src/utils/` in `EXTRACTION_INVENTORY.md` (recording `FLASH_HYGIENE_PLAN.md` absorption and ES2018/`import/` config parity); extracts pure content-agnostic primitives (`themeColor.ts`, `qrCodec.ts`, `genericSync.ts`, `genericRegistries.ts`, `deviceCapabilityProfile.ts`, `pdfDocumentExtractor.ts`, plus expanded `crypto.ts` and `sanitization.ts`) behind thin Alpha 2 compatibility facades; decouples `archiveAndCsvUtils.ts` and reusable `src/utils/*` (`es2018Shims.ts`, `useVirtualWindow.ts`, `lazyRoute.tsx`); wires domain factories in `@app/pedigreeAppWiring.ts`; and enforces automated zero-domain-term, import-direction, and boot-lock tests while deferring standalone `core` extraction until Phase 7.
+- **Summary:** Establishes immutable boot-entry SHA-256 lock checksums (`BOOT_ENTRY_LOCK_CHECKSUMS`) for `src/main.tsx`, `src/App.tsx`, and `index.html`; classifies 100% of non-test modules across `src/domain/`, `src/features/`, `src/app/`, `src/storage/`, and `src/utils/` in `EXTRACTION_INVENTORY.md` (recording…
 - **Tracked Files:** `EXTRACTION_INVENTORY.md`, `ROADMAP.md`, `src/domain/improvementRegistry.ts`, `src/engine/primitives/index.ts`, `src/engine/primitives/crypto.ts`, `src/engine/primitives/sanitization.ts`, `src/engine/primitives/themeColor.ts`, `src/engine/primitives/qrCodec.ts`, `src/engine/primitives/genericSync.ts`, `src/engine/primitives/genericRegistries.ts`, `src/engine/primitives/deviceCapabilityProfile.ts`, `src/engine/primitives/pdfDocumentExtractor.ts`, `src/engine/codecs/archiveAndCsvUtils.ts`, `src/domain/importers/pdfScanExtractor.ts`, `src/app/pedigreeAppWiring.ts`, `src/utils/es2018Shims.ts`, `src/utils/useVirtualWindow.ts`, `src/utils/lazyRoute.tsx`, `src/domain/__tests__/modularLayerArchitecture.test.ts`
 
 **Automated Invariants Checked:**
@@ -1546,7 +1551,7 @@ npm run lint && npm run build
 - **Category:** CI & Tooling (`ci-tooling`)
 - **Origin:** Session Improvement
 - **User Goal:** Speed up AI Studio startup when importing from GitHub, keep prompts/master_system_prompt.md mandatory, and reduce initial screen output.
-- **Summary:** Adds Section 0 (AI Studio GitHub Import Fast-Boot & Compact Output) to `AGENTS.md` so GitHub imports always read `prompts/master_system_prompt.md`, declare pre-configured AI Studio runtime facts (Node/npm, `0.0.0.0:3000`, `hmr: false`, browser `sql.js`, zero env vars), skip non-boot docs and full `npm test`/`tsc --noEmit`/`verify:improvements` runs on import-only boot, and limit clean startup output to `ALIGNED` + `Ready: The Free Pedigree Project (port 3000).`; sets `audit=false` and `fund=false` in `.npmrc`; removes lazy `tesseract.js` from eager Vite `optimizeDeps.include` and sets `reportCompressedSize: false` in `vite.config.ts`; and keeps `releaseReadiness.test.ts` tolerant of gitignored `Screenshot_*` attachments in `public/assets/aistudio/`.
+- **Summary:** Adds Section 0 (AI Studio GitHub Import Fast-Boot & Compact Output) to `AGENTS.md` so GitHub imports always read `prompts/master_system_prompt.md`, declare pre-configured AI Studio runtime facts (Node/npm, `0.0.0.0:3000`, `hmr: false`, browser `sql.js`, zero env vars), skip non-boot docs and full `npm test`/`tsc…
 - **Tracked Files:** `AGENTS.md`, `.npmrc`, `vite.config.ts`, `src/domain/__tests__/releaseReadiness.test.ts`
 
 **Automated Invariants Checked:**
@@ -1565,8 +1570,8 @@ npm run lint && npm run build
 - **Release Milestone:** Alpha 3 (`alpha-3`)
 - **Category:** Stability & Mobile PWA (`stability-pwa`)
 - **Origin:** Session Improvement
-- **User Goal:** Close all remaining modularity gaps after Phase 1 DI rollout: decouple src/utils/*, remove all concrete pedigreeBridge imports from components/utils/storage, route iOS WKWebView SQLite persistence through NativeBridgeStorageAdapter, fix double back-handler registration, and harden automated layer tests.
-- **Summary:** Decouples `src/utils/lazyRoute.tsx` (`app_chunk_reload_ts`, `--ui-*` CSS aliases in `src/index.css`, injectable diagnostic hooks), `src/utils/webFileActions.ts` (`configureWebFileBridge`), `src/utils/webPdfActions.ts` -> `src/app/pedigreePdfActions.ts`, and `src/utils/googleCalendarClient.ts` -> `src/app/pedigreeCalendarClient.ts` so 100% of `src/utils/` is domain-free; adds `PlatformBridgeContext` (`usePlatformBridge()`) and extends `IPlatformBridge` with optional diagnostic/dev-panel/container hooks, migrating `PrintPreviewModal`, `HealthReferencePanel`, `SettingsAndSyncScreen`, `DiagnosticsAndSupportPanel`, `DevelopmentScreen`, and `storageProtection.ts` off concrete `pedigreeBridge`; fixes duplicate back-handler registration in `createPedigreeBridgePlatformAdapter`; adds an optional `backingStore?: IStorageAdapter` seam to `WebSqliteAdapter` wired via `createPedigreeDomainStorageAdapter` in `pedigreeAppWiring.ts` so iOS `WKWebView` routes SQLite persistence through `NativeBridgeStorageAdapter`; decouples `CrashErrorBoundary` from direct `WebSqliteAdapter` construction; and upgrades `modularLayerArchitecture.test.ts` with dynamic core/utils scanning, relative cross-feature import detection, and zero concrete `pedigreeBridge` enforcement.
+- **User Goal:** Close all remaining modularity gaps after Phase 1 DI rollout: decouple src/utils/*, remove all concrete pedigreeBridge imports from components/utils/storage, route iOS WKWebView SQLite persistence through NativeBridgeStorageAdapter, fix…
+- **Summary:** Decouples `src/utils/lazyRoute.tsx` (`app_chunk_reload_ts`, `--ui-*` CSS aliases in `src/index.css`, injectable diagnostic hooks), `src/utils/webFileActions.ts` (`configureWebFileBridge`), `src/utils/webPdfActions.ts` -> `src/app/pedigreePdfActions.ts`, and `src/utils/googleCalendarClient.ts` ->…
 - **Tracked Files:** `src/index.css`, `src/utils/lazyRoute.tsx`, `src/utils/webFileActions.ts`, `src/utils/webPdfActions.ts`, `src/utils/googleCalendarClient.ts`, `src/app/PlatformBridgeContext.tsx`, `src/app/pedigreePdfActions.ts`, `src/app/pedigreeCalendarClient.ts`, `src/app/pedigreeAppWiring.ts`, `src/engine/bridge/platformBridge.interface.ts`, `src/native/pedigreeBridge.ts`, `src/storage/storageProtection.ts`, `src/storage/webSqliteAdapter.ts`, `src/hooks/useWorkspaceStore.ts`, `src/App.tsx`, `src/components/CrashErrorBoundary.tsx`, `src/components/HealthReferencePanel.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/components/PrintPreviewModal.tsx`, `src/components/DiagnosticsAndSupportPanel.tsx`, `src/components/DevelopmentScreen.tsx`, `src/domain/__tests__/modularLayerArchitecture.test.ts`, `EXTRACTION_INVENTORY.md`
 
 **Automated Invariants Checked:**
@@ -1587,7 +1592,7 @@ npm run lint && npm run build
 - **Category:** Stability & Mobile PWA (`stability-pwa`)
 - **Origin:** Session Improvement
 - **User Goal:** Review the completed Alpha 3 modularity rollout, fix missed runtime bugs and boundary leaks, eliminate circular dependencies, harden core storage/bridge adapters, and add an isolated core build profile.
-- **Summary:** Fixes a critical `WebSqliteAdapter` persistence bug where `persistToDiskLocked` and `findRecoveredBackupSnapshot` short-circuited on `!getSafeIndexedDb()` before checking `this.backingStore` (verified with an end-to-end no-IDB SQLite WASM round-trip test over `NativeBridgeStorageAdapter`); syncs injected bridges in `PlatformBridgeProvider`; decouples `src/utils/webFileActions.ts`, `src/utils/googleCalendarClient.ts`, and `src/utils/webPdfActions.ts` (`src/utils/canvasUtils.ts`) from all `src/storage/*` imports and breaks all 3 circular dependencies (`opfsStorage <-> localSyncChannels <-> webFileActions`, `inputSanitization <-> syncOutbox <-> showResults`); adds forbidden-import checks for `src/utils/*` and a DFS zero-cycle test in `modularLayerArchitecture.test.ts`; wires Electron `onBackPressed` in `PlatformBridge`, adds `VersionError`/`QuotaExceededError` hooks to `IndexedDbStorageAdapter`, adds `wasmUrl` to `SqliteWasmStorageAdapter`, and adds SHA-256 + FNV-1a verification to `PortableStorageBundle`; adds `configureCapturedIdeasBackingStore` for iOS anti-eviction; adds modular `core` barrels (`src/engine/index.ts`, `src/engine/codecs/index.ts`, `src/engine/sync/index.ts`) and `tsconfig.engine.json` (`npm run verify:engine`), fixing an ES2019 `.trimStart()` leak in `sanitization.ts`; removes remaining `as any` casts in tests and temporary root plan files; and completes `apple-wrapper/` and `desktop-wrapper/` bridge/storage/installer contracts.
+- **Summary:** Fixes a critical `WebSqliteAdapter` persistence bug where `persistToDiskLocked` and `findRecoveredBackupSnapshot` short-circuited on `!getSafeIndexedDb()` before checking `this.backingStore` (verified with an end-to-end no-IDB SQLite WASM round-trip test over `NativeBridgeStorageAdapter`);…
 - **Tracked Files:** `src/storage/webSqliteAdapter.ts`, `src/storage/__tests__/nativeBackingStore.test.ts`, `src/app/PlatformBridgeContext.tsx`, `src/utils/canvasUtils.ts`, `src/utils/webPdfActions.ts`, `src/utils/googleCalendarClient.ts`, `src/utils/webFileActions.ts`, `src/utils/es2018Shims.ts`, `src/app/pedigreeAppWiring.ts`, `src/domain/inputSanitization.ts`, `src/domain/syncOutbox.ts`, `src/engine/primitives/sanitization.ts`, `src/engine/bridge/desktopBridgeAdapter.ts`, `src/engine/bridge/platformBridge.ts`, `src/engine/storage/browserStorageAdapters.ts`, `src/engine/storage/sqliteWasmStorageAdapter.ts`, `src/engine/storage/resilientStorageAdapter.ts`, `src/storage/capturedIdeasStore.ts`, `src/storage/photoHydration.ts`, `src/engine/index.ts`, `src/engine/codecs/index.ts`, `src/engine/sync/index.ts`, `tsconfig.engine.json`, `package.json`, `apple-wrapper/BRIDGE_CONTRACT.md`, `apple-wrapper/WKWebViewSQLiteContract.md`, `desktop-wrapper/BRIDGE_CONTRACT.md`, `desktop-wrapper/INSTALLER_TARGETS.md`, `src/domain/__tests__/modularLayerArchitecture.test.ts`, `EXTRACTION_INVENTORY.md`
 
 **Automated Invariants Checked:**
@@ -1609,7 +1614,7 @@ npm run lint && npm run build
 - **Category:** Stability & Mobile PWA (`stability-pwa`)
 - **Origin:** Session Improvement
 - **User Goal:** Review the modularity rollout, fix gaps after the `@core` → `@engine` migration, avoid the term "core" (reserved for the Core Pedigree brand), and add automated enforcement.
-- **Summary:** Moves `binaryEncoding` and `archiveAndCsvUtils` into `src/engine` (shims remain in `src/domain`); renames `src/core/` to `src/domain/` (`@domain`) with the `App.tsx` boot-lock checksum updated; adds `npm run verify:layers` (`scripts/audit-layers.ts`, shrinking-allowlist ratchet) in CI alongside `verify:engine`; globs `tsconfig.engine.json`; moves engine-only tests to `src/engine/__tests__`; and shares CSV/ICS encoders via `@engine/codecs/textFormats`.
+- **Summary:** Moves `binaryEncoding` and `archiveAndCsvUtils` into `src/engine` (shims remain in `src/domain`); renames `src/core/` to `src/domain/` (`@domain`) with the `App.tsx` boot-lock checksum updated; adds `npm run verify:layers` (`scripts/audit-layers.ts`, shrinking-allowlist ratchet) in CI alongside `verify:engine`;…
 - **Tracked Files:** `src/engine/binaryEncoding.ts`, `src/engine/codecs/archiveAndCsvUtils.ts`, `src/engine/codecs/textFormats.ts`, `scripts/audit-layers.ts`, `scripts/layer-allowlist.json`, `tsconfig.engine.json`, `package.json`, `.github/workflows/ci.yml`, `EXTRACTION_INVENTORY.md`
 
 **Automated Invariants Checked:**
@@ -1630,7 +1635,7 @@ npm run lint && npm run build
 - **Category:** Stability & Mobile PWA (`stability-pwa`)
 - **Origin:** Session Improvement
 - **User Goal:** Add an automated temp-directory extraction rehearsal proving @engine, @features, and src/utils compile standalone without domain/app/storage files, and add direct engine codec unit tests.
-- **Summary:** Adds `scripts/rehearse-engine-extraction.ts` (`npm run verify:extraction`) which copies `src/engine`, `src/features`, `src/utils`, `tsconfig.json`, and `tsconfig.engine.json` into an isolated temp directory and runs `tsc -p tsconfig.engine.json --noEmit` with zero `src/domain`, `src/app`, `src/storage`, `src/hooks`, or `src/components` files present; wires `verify:extraction` into `.github/workflows/ci.yml`; and adds `src/engine/__tests__/textFormats.test.ts` covering CSV cell escaping, `.map(escapeCsvCell)` safety, and RFC-5545 ICS formatting.
+- **Summary:** Adds `scripts/rehearse-engine-extraction.ts` (`npm run verify:extraction`) which copies `src/engine`, `src/features`, `src/utils`, `tsconfig.json`, and `tsconfig.engine.json` into an isolated temp directory and runs `tsc -p tsconfig.engine.json --noEmit` with zero `src/domain`, `src/app`, `src/storage`, `src/hooks`,…
 - **Tracked Files:** `scripts/rehearse-engine-extraction.ts`, `package.json`, `.github/workflows/ci.yml`, `src/engine/__tests__/textFormats.test.ts`
 
 **Automated Invariants Checked:**
@@ -1648,7 +1653,7 @@ npm run lint && npm run build
 - **Category:** Stability & Mobile PWA (`stability-pwa`)
 - **Origin:** Session Improvement
 - **User Goal:** Improve modularity and workflows, verify boot and loading, optimize memory management, and reduce token use.
-- **Summary:** Consolidates duplicated image-blob decoding, ObjectURL/bitmap teardown, and contrast-grayscale OCR canvas preprocessing into `src/utils/canvasUtils.ts` (`decodeBlobToCanvasSource`, `buildContrastGrayscaleCanvas`, `releaseCanvas`) across `pedigreeOcrScanner.ts`, `feedTagOcr.ts`, and `webImageOptimizer.ts`; wraps `queryObjectsFromDb` prepared-statement stepping in `try/finally { stmt.free(); }` in `src/storage/webSqliteAdapter.ts`; adds npm download caching, concurrency cancellation, and `verify:layers`/`verify:engine`/`verify:extraction` gates across `.github/workflows/ci.yml`, `deploy-pages.yml`, `build-android-apk.yml`, and `guardrails.yml`; and excludes `.vite`, `.idea`, `.vscode`, `import`, `upload`, and `.map` artifacts in `export_repo_to_md.yml`.
+- **Summary:** Consolidates duplicated image-blob decoding, ObjectURL/bitmap teardown, and contrast-grayscale OCR canvas preprocessing into `src/utils/canvasUtils.ts` (`decodeBlobToCanvasSource`, `buildContrastGrayscaleCanvas`, `releaseCanvas`) across `pedigreeOcrScanner.ts`, `feedTagOcr.ts`, and `webImageOptimizer.ts`;…
 - **Tracked Files:** `src/utils/canvasUtils.ts`, `src/storage/pedigreeOcrScanner.ts`, `src/storage/feedTagOcr.ts`, `src/storage/webImageOptimizer.ts`, `src/storage/webSqliteAdapter.ts`, `.github/workflows/ci.yml`, `.github/workflows/deploy-pages.yml`, `.github/workflows/build-android-apk.yml`, `.github/workflows/guardrails.yml`, `.github/workflows/export_repo_to_md.yml`
 
 **Automated Invariants Checked:**
@@ -1668,7 +1673,7 @@ npm run lint && npm run build
 - **Category:** Workflow & UI Polish (`workflow-polish`)
 - **Origin:** Session Improvement
 - **User Goal:** Improve the UI/UX of the settings page by condensing logically related items into shared subunits in logical order, adding title text, and providing links to prompts, about, developer, and help pages.
-- **Summary:** Reorganizes `SettingsAndSyncScreen.tsx` into 8 clean, logically ordered subunits beneath a prominent page header and quick-jump navigation bar linking to Prompts (`onOpenPromptsDirectory`), About (`AboutModal.tsx`), Developer (`onOpenDevelopment`), and Help & Husbandry Guides (`onOpenHelpDocs`); groups Farm Identity, Species Setup, Measurement Units, Appearance Studio, Calendar Alarms, Storage & Image Compression, Backup & Installation, and System Resources; and coordinates return routing from `PromptsDirectoryScreen` in `src/App.tsx`.
+- **Summary:** Reorganizes `SettingsAndSyncScreen.tsx` into 8 clean, logically ordered subunits beneath a prominent page header and quick-jump navigation bar linking to Prompts (`onOpenPromptsDirectory`), About (`AboutModal.tsx`), Developer (`onOpenDevelopment`), and Help & Husbandry Guides (`onOpenHelpDocs`);…
 - **Tracked Files:** `src/components/SettingsAndSyncScreen.tsx`, `src/components/AboutModal.tsx`, `src/App.tsx`
 
 **Automated Invariants Checked:**
@@ -1687,7 +1692,7 @@ npm run lint && npm run build
 - **Category:** CI & Tooling (`ci-tooling`)
 - **Origin:** Session Improvement
 - **User Goal:** Remove unused/deprecated dependencies, replace outdated runtime/API calls and legacy syntax, and clean up unsupported or obsolete configurations across the app without feature loss.
-- **Summary:** Removes unused `autoprefixer` (and its unused transitive PostCSS helpers) since Tailwind CSS v4 (`@tailwindcss/vite`) handles prefixing natively via Lightning CSS; moves `@types/sql.js` from `dependencies` to `devDependencies` (`^1.16.1`) with strict peer-dependency resolution verified; strips obsolete `experimentalDecorators`, `useDefineForClassFields`, and `allowJs` from `tsconfig.json`; uses `node:path` in `vite.config.ts`; adds standard `<meta name="mobile-web-app-capable" content="yes" />` alongside iOS meta tags in `index.html`; replaces deprecated Annex B `escape()`/`unescape()` fallbacks in `src/engine/binaryEncoding.ts` with pure RFC 3629 UTF-8 encode/decode loops (covered by `binaryEncoding.test.ts`); prefers `navigator.userAgentData?.platform` before `navigator.platform` in `src/storage/storageProtection.ts`; migrates `PWAInstallButton.tsx` off legacy `React.FC`; and updates `bg-gradient-to-br` to Tailwind v4 `bg-linear-to-br` in `ImportExportHubScreen.tsx`.
+- **Summary:** Removes unused `autoprefixer` (and its unused transitive PostCSS helpers) since Tailwind CSS v4 (`@tailwindcss/vite`) handles prefixing natively via Lightning CSS; moves `@types/sql.js` from `dependencies` to `devDependencies` (`^1.16.1`) with strict peer-dependency resolution verified;…
 - **Tracked Files:** `package.json`, `tsconfig.json`, `vite.config.ts`, `index.html`, `src/engine/binaryEncoding.ts`, `src/domain/__tests__/binaryEncoding.test.ts`, `src/storage/storageProtection.ts`, `src/components/PWAInstallButton.tsx`, `src/components/ImportExportHubScreen.tsx`
 
 **Automated Invariants Checked:**
@@ -1714,7 +1719,7 @@ npm run lint && npm run build
 - **Category:** Stability & Mobile PWA (`stability-pwa`)
 - **Origin:** Session Improvement
 - **User Goal:** Improve performance and runtime compatibility in older ES2018-era browsers while preserving memory management, strict modularity, and graceful degradation when APIs or CSS features are unavailable.
-- **Summary:** Extends zero-dependency `src/utils/es2018Shims.ts` with non-enumerable, frozen-host-safe shims for `queueMicrotask`, `Object.hasOwn`, `String.prototype.replaceAll`, `Array.prototype.at`, and `String.prototype.at` (covered in `es2018AndPwaUpdate.test.ts`); guards `AbortController` and timeout cleanup in `src/storage/weatherForecast.ts` so older browsers without `AbortController` degrade gracefully; adds `flex-basis` and `@supports not (height: 1dvh)` viewport fallbacks plus `html.pedigree-low-power` / `prefers-reduced-transparency` / `prefers-reduced-motion` GPU compositing reductions in `src/index.css` wired via `useDeviceCapability` with unmount cleanup in `src/storage/deviceCapabilityDetector.ts` (preserving boot-locked `src/App.tsx`); and adds `loading="lazy" decoding="async"` to list/gallery thumbnails in `HerdScreen.tsx`, `SpeciesDashboardScreen.tsx`, `FeedLedgerScreen.tsx`, and `AnimalPhotoGallery.tsx`.
+- **Summary:** Extends zero-dependency `src/utils/es2018Shims.ts` with non-enumerable, frozen-host-safe shims for `queueMicrotask`, `Object.hasOwn`, `String.prototype.replaceAll`, `Array.prototype.at`, and `String.prototype.at` (covered in `es2018AndPwaUpdate.test.ts`);…
 - **Tracked Files:** `src/utils/es2018Shims.ts`, `src/storage/weatherForecast.ts`, `src/storage/deviceCapabilityDetector.ts`, `src/index.css`, `src/components/HerdScreen.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `src/components/FeedLedgerScreen.tsx`, `src/components/AnimalPhotoGallery.tsx`, `src/storage/__tests__/es2018AndPwaUpdate.test.ts`
 
 **Automated Invariants Checked:**
@@ -1735,11 +1740,11 @@ npm run lint && npm run build
 - **Category:** Workflow & UI Polish (`workflow-polish`)
 - **Origin:** Session Improvement
 - **User Goal:** Merge overlapping items into unified units/subsections, simplify Settings navigation, make every subunit collapsible with all subunits collapsed by default except the top unit closest to the title, and add an Open All button near the title.
-- **Summary:** Consolidates duplicated Quick Launchers (Backup Hub, Health Library, Help Guides, Developer, About, Prompts) into a single unified bar inside the Top Unit of `SettingsAndSyncScreen.tsx`, merges `Species & Workspace Setup` with `Units, Currency & Pedigree Standards`, and merges `Backup, Sync & Installation` with `Keyboard Navigation Shortcuts`; adds a "Jump to Settings Section" navigation strip that auto-expands and scrolls to each subunit; makes all subunits (including the Top Overview subunit) collapsible via `subunitOpen` state (`top_overview: true` by default, all 6 configuration subunits `false` by default); and adds an `Open All` / `Collapse All` button directly beside the title.
+- **Summary:** Consolidates duplicated Quick Launchers (Backup Hub, Health Library, Help Guides, Developer, About, Prompts) into a single unified bar inside the Top Unit of `SettingsAndSyncScreen.tsx`, merges `Species & Workspace Setup` with `Units, Currency & Pedigree Standards`, and merges `Backup, Sync & Installation` with…
 - **Tracked Files:** `src/components/SettingsAndSyncScreen.tsx`
 
 **Automated Invariants Checked:**
-- `src/components/SettingsAndSyncScreen.tsx` must contain `createDefaultSubunitOpenMap`, `handleToggleOpenAll`, `Open All`, `Collapse All`, `jumpToSection`, `Species, Workspace &amp; Pedigree Standards`, `Backup, Sync, Install &amp; Shortcuts` — *SettingsAndSyncScreen must provide consolidated subunits, section jump navigation, collapsible subunits defaulting to collapsed except top_overview, and an Open All control near the title.*
+- `src/components/SettingsAndSyncScreen.tsx` must contain `createDefaultSubunitOpenMap`, `handleToggleOpenAll`, `Open All`, `Collapse All`, `jumpToSection`, `Species, Workspace &amp; Pedigree Standards`, `Backup, Sync, Install &amp; Shortcuts` — *SettingsAndSyncScreen must provide consolidated subunits, section jump navigation, collapsible subunits defaulting to collapsed except top_overview, and an Open All control near…*
 
 **Restoration Playbook if Overwritten:**
 1. Keep `createDefaultSubunitOpenMap()` with `top_overview: true` and all 6 settings subunits `false` by default in `src/components/SettingsAndSyncScreen.tsx`.
@@ -1752,7 +1757,7 @@ npm run lint && npm run build
 - **Category:** CI & Tooling (`ci-tooling`)
 - **Origin:** Session Improvement
 - **User Goal:** Optimize repository rules, prompt workflows, and preflight tooling for broad compatibility across coding platforms and models, and change the no-pending notice to NO PENDING WORK.
-- **Summary:** Updates `GEMINI.md` Startup Check notice from `NO PENDING PLANS OR HANDOFFS` to `NO PENDING WORK` with explicit cross-model/read-only applicability; reconciles `AGENTS.md`, `ROADMAP.md`, and `prompts/master_system_prompt.md` around model-agnostic `BOOT_ENTRY_LOCK_CHECKSUMS`, full three-layer boundaries (`engine/`, `features/`, `domain/`, `app/`), and CLI fallbacks; expands `CLAUDE.md`, `.cursor/rules/project.mdc`, `.windsurfrules`, and `.github/copilot-instructions.md` with inline non-negotiable guardrails and adds `.clinerules`, `.roorules`, `.aider.conf.yml`, and path-scoped `.cursor/rules/*` + `.github/instructions/*` synced in `.github/structure.txt`; fixes stale `src/core/` and AI Studio-only references in `/prompts/`; repairs invalid JSON, stray characters, JS syntax errors, missing `preflight-run-context.mjs`, and `.github/workflows/preflight.yml` in `prompts/preflight/uni/`; and adds a unified `npm run verify` script plus `tsconfig.json` excludes.
+- **Summary:** Updates `GEMINI.md` Startup Check notice from `NO PENDING PLANS OR HANDOFFS` to `NO PENDING WORK` with explicit cross-model/read-only applicability; reconciles `AGENTS.md`, `ROADMAP.md`, and `prompts/master_system_prompt.md` around model-agnostic `BOOT_ENTRY_LOCK_CHECKSUMS`, full three-layer boundaries (`engine/`,…
 - **Tracked Files:** `GEMINI.md`, `AGENTS.md`, `ROADMAP.md`, `prompts/master_system_prompt.md`, `CLAUDE.md`, `.cursor/rules/project.mdc`, `.windsurfrules`, `.github/copilot-instructions.md`, `.clinerules`, `.roorules`, `.aider.conf.yml`, `.github/structure.txt`, `prompts/start_new_backlog_prompt.md`, `prompts/resume_backlog_plan_prompt.md`, `prompts/fix_error_log_prompt.md`, `prompts/preflight/uni/preflight.config.json`, `prompts/preflight/uni/handoff-state.schema.json`, `prompts/preflight/uni/manifest/preflight.manifest.json`, `prompts/preflight/uni/scripts/preflight-lint.mjs`, `prompts/preflight/uni/scripts/preflight-log.mjs`, `prompts/preflight/uni/scripts/gen-preflight.mjs`, `prompts/preflight/uni/scripts/preflight-run-context.mjs`, `prompts/preflight/uni/pf-launcher-uni.md`, `.github/workflows/preflight.yml`, `package.json`, `tsconfig.json`
 
 **Automated Invariants Checked:**
@@ -1774,7 +1779,7 @@ npm run lint && npm run build
 - **Category:** CI & Tooling (`ci-tooling`)
 - **Origin:** Session Improvement
 - **User Goal:** Provide project-agnostic reusable modularity and reusability evaluation/remediation prompts in /prompts/, improve both prompts, and apply two passes of modularity and reusability improvements across the codebase.
-- **Summary:** Adds reusable, protected `modularity-check.md` (`Modularity Check`) and `reusability-check.md` (`Reusability Check`), later relocated from `/prompts/` into `prompts/preflight/uni/run/` as `[REUSABLE]` preflight steps with mate readmes; expands `scripts/audit-layers.ts` to audit `hooks/` and `components/`, block `node:*` imports in browser source with comment/string-literal-safe import parsing, and verifies zero upward leaks by moving `PendingGoogleCalendarSync` from `CalendarIntegrationModals.tsx` to `src/domain/calendarExport.ts`; consolidates duplicated slugifiers, `escapeRegExp`, `escapeHtml`, `dataUrlToBinary`, and `fnv1a32Base36` onto `@engine/primitives/sanitization`, `@engine/binaryEncoding`, and `@engine/primitives/crypto`; exports `resetLazyRouteDefaults`, `resetWebFileConfiguration`, and `resetGoogleCalendarClientConfiguration` singleton reset hooks; and expands cycle/bridge test coverage in `modularLayerArchitecture.test.ts` with accurate `@engine/*` alias resolution.
+- **Summary:** Adds reusable, protected `modularity-check.md` (`Modularity Check`) and `reusability-check.md` (`Reusability Check`), later relocated from `/prompts/` into `prompts/preflight/uni/run/` as `[REUSABLE]` preflight steps with mate readmes;…
 - **Tracked Files:** `prompts/preflight/uni/run/modularity-check.md`, `prompts/preflight/uni/run/reusability-check.md`, `src/domain/promptsCatalog.ts`, `scripts/audit-layers.ts`, `src/engine/primitives/sanitization.ts`, `src/engine/primitives/crypto.ts`, `src/domain/calendarExport.ts`, `src/hooks/useWorkspaceStore.ts`, `src/utils/webPdfActions.ts`, `src/utils/lazyRoute.tsx`, `src/utils/webFileActions.ts`, `src/utils/googleCalendarClient.ts`, `src/domain/__tests__/modularLayerArchitecture.test.ts`
 
 **Automated Invariants Checked:**
@@ -1798,7 +1803,7 @@ npm run lint && npm run build
 - **Category:** Stability & Mobile PWA (`stability-pwa`)
 - **Origin:** Session Improvement
 - **User Goal:** Diagnose and eliminate extreme dev/first-load latency and shrink the initial boot bundle and startup SQLite/IndexedDB waterfall.
-- **Summary:** Fixes `devLucideDirectImportPlugin()` in `vite.config.ts` to read `lucide-react/dist/esm/lucide-react.mjs` (instead of missing `.js`), eliminating a 2,100+ HTTP module waterfall during Vite dev startup; relocates `CURRENT_BACKUP_SCHEMA_VERSION`, `APP_SCHEMA_BUILD_TAG`, `buildEmptyFallbackSettings`, `buildEmptyShellSnapshot`, `isSampleTestingId`, species testing record counters, and `reconcileCarrierTraitLists` into `src/domain/models.ts` (with backwards-compatible facade re-exports in `backupVault.ts`, `sampleData.ts`, and `carrierGenetics.ts`); switches `journal.ts`, `judgeNotebook.ts`, `mileageTaxLog.ts`, `calendarExport.ts`, `icsBuilder.ts`, `capturedIdeasStore.ts`, `pwaUpdateManager.ts`, `upgradeGate.ts`, `archiveInspector.ts`, `backupStatus.ts`, `storageProtection.ts`, `opfsStorage.ts`, `pedigreeAppWiring.ts`, and `useBarnStore.ts` to lightweight `@engine/*`/`models` imports and dynamic `import(...)` on heavy feature paths (`backupVault`, `syncAndExports`, `binder`, `geneticsEngine`, `sampleData`, `pdfDocumentExtractor`); and parallelizes `initSqlJs(...)` WASM compilation with IndexedDB reads in `webSqliteAdapter.ts`.
+- **Summary:** Fixes `devLucideDirectImportPlugin()` in `vite.config.ts` to read `lucide-react/dist/esm/lucide-react.mjs` (instead of missing `.js`), eliminating a 2,100+ HTTP module waterfall during Vite dev startup;…
 - **Tracked Files:** `vite.config.ts`, `src/domain/models.ts`, `src/domain/backupVault.ts`, `src/domain/sampleData.ts`, `src/domain/carrierGenetics.ts`, `src/domain/calendarExport.ts`, `src/domain/journal.ts`, `src/domain/judgeNotebook.ts`, `src/domain/mileageTaxLog.ts`, `src/domain/backupStatus.ts`, `src/domain/upgradeGate.ts`, `src/domain/archiveInspector.ts`, `src/features/ics-calendar/icsBuilder.ts`, `src/storage/pwaUpdateManager.ts`, `src/storage/capturedIdeasStore.ts`, `src/storage/storageProtection.ts`, `src/storage/opfsStorage.ts`, `src/storage/webSqliteAdapter.ts`, `src/app/pedigreeAppWiring.ts`, `src/hooks/useWorkspaceStore.ts`
 
 **Automated Invariants Checked:**
@@ -1819,8 +1824,8 @@ npm run lint && npm run build
 - **Release Milestone:** Alpha 3 (`alpha-3`)
 - **Category:** CI & Tooling (`ci-tooling`)
 - **Origin:** Session Improvement
-- **User Goal:** Audit core files for content-specific names (preserving domain modules like useBarnStore.ts), track prompt changes with recovery invariants, add an optimized core-naming + PII audit prompt, and provide a live Core/Non-Content vs Content-Specific module listing system.
-- **Summary:** Confirms `src/hooks/useBarnStore.ts` is content-specific and verifies zero content-specific filenames across `src/engine/`, `src/features/`, and `src/utils/`; adds protected reusable `prompts/preflight/uni/run/core-hygiene.md` (registered in `src/domain/promptsCatalog.ts`) to audit & fix content-specific core names and human/contact PII; introduces `src/domain/promptRegistry.ts` + `PROMPT_CHANGES.md` + `scripts/verify-prompts.ts` (`npm run verify:prompts`) mirroring `improvementRegistry.ts` for `/prompts/*` recovery; and introduces `src/domain/moduleCatalog.ts` + `MODULES.md` + `scripts/list-modules.ts` (`npm run list:modules`, `npm run verify:modules`) wired into `npm run verify`.
+- **User Goal:** Audit core files for content-specific names (preserving domain modules like useBarnStore.ts), track prompt changes with recovery invariants, add an optimized core-naming + PII audit prompt, and provide a live Core/Non-Content vs…
+- **Summary:** Confirms `src/hooks/useBarnStore.ts` is content-specific and verifies zero content-specific filenames across `src/engine/`, `src/features/`, and `src/utils/`; adds protected reusable `prompts/preflight/uni/run/core-hygiene.md` (registered in `src/domain/promptsCatalog.ts`) to audit & fix content-specific core names…
 - **Tracked Files:** `prompts/preflight/uni/run/core-hygiene.md`, `PROMPT_CHANGES.md`, `MODULES.md`, `package.json`, `src/domain/promptsCatalog.ts`, `src/domain/promptRegistry.ts`, `src/domain/moduleCatalog.ts`, `scripts/verify-prompts.ts`, `scripts/list-modules.ts`, `src/domain/__tests__/promptsCatalog.test.ts`, `src/domain/__tests__/promptRegistry.test.ts`, `src/domain/__tests__/moduleCatalog.test.ts`
 
 **Automated Invariants Checked:**
@@ -1839,8 +1844,8 @@ npm run lint && npm run build
 - **Release Milestone:** Alpha 3 (`alpha-3`)
 - **Category:** CI & Tooling (`ci-tooling`)
 - **Origin:** Session Improvement
-- **User Goal:** Define one comprehensive full-sweep verification routine and clear every issue it surfaced: stale MODULES.md, missing EXTRACTION_INVENTORY coverage for the split SQLite row mapper/writer modules, and untyped performance.memory access in useBarnStore.
-- **Summary:** Records the three-phase full-sweep contract in `AGENTS.md` (repo gates, Git/CI environment, live browser runtime checks ending in a report artifact); resynchronizes `MODULES.md` with `src/` via `scripts/list-modules.ts --write`; classifies `src/storage/sqliteRowMappers.ts` and `src/storage/sqliteRowWriters.ts` as `pedigree-domain` in `EXTRACTION_INVENTORY.md` so the 100% coverage invariant passes; replaces both `as any` casts in `useBarnStore.ts` with a typed Chromium `performance.memory` interface; and commits `package-lock.json` so installs resolve deterministically.
+- **User Goal:** Define one comprehensive full-sweep verification routine and clear every issue it surfaced: stale MODULES.md, missing EXTRACTION_INVENTORY coverage for the split SQLite row mapper/writer modules, and untyped performance.memory access in…
+- **Summary:** Records the three-phase full-sweep contract in `AGENTS.md` (repo gates, Git/CI environment, live browser runtime checks ending in a report artifact); resynchronizes `MODULES.md` with `src/` via `scripts/list-modules.ts --write`;…
 - **Tracked Files:** `AGENTS.md`, `MODULES.md`, `EXTRACTION_INVENTORY.md`, `src/hooks/useWorkspaceStore.ts`, `package-lock.json`, `IMPROVEMENTS.md`
 
 **Automated Invariants Checked:**
@@ -1861,7 +1866,7 @@ npm run lint && npm run build
 - **Category:** CI & Tooling (`ci-tooling`)
 - **Origin:** Session Improvement
 - **User Goal:** Fix the Android wrapper issues that do not require a multi-gigabyte SDK install, document what the full build needs, and make the GitHub APK build callable from a local agent.
-- **Summary:** Completes the half-installed Gradle wrapper (adds `gradlew`, `gradlew.bat` and `gradle-wrapper.jar` pinned to 8.13, matching CI), recreates the tracked `assets/www/.gitkeep` asset root, adds `android-wrapper/scripts/stage-web-assets.sh` plus `syncWebAssets`/`verifyWebAssets` Gradle tasks so a bare assemble fails fast instead of packaging an empty shell, adds `scripts/verify-android.ts` (`npm run verify:android`, 16 static checks: wrapper completeness, Gradle/CI pin agreement, four-way release version alignment, manifest security flags, SDK levels, staging guards, dependency policy and native bridge-name agreement) wired into `npm run verify`, adds `scripts/android-build-remote.mjs` to dispatch `.github/workflows/build-android-apk.yml` through the GitHub API with a dry-run and explicit token error, and documents the JDK 17 + Android SDK (~3-4 GB) requirement in `android-wrapper/README.md`.
+- **Summary:** Completes the half-installed Gradle wrapper (adds `gradlew`, `gradlew.bat` and `gradle-wrapper.jar` pinned to 8.13, matching CI), recreates the tracked `assets/www/.gitkeep` asset root, adds `android-wrapper/scripts/stage-web-assets.sh` plus `syncWebAssets`/`verifyWebAssets` Gradle tasks so a bare assemble fails fast…
 - **Tracked Files:** `android-wrapper/gradlew`, `android-wrapper/gradlew.bat`, `android-wrapper/gradle/wrapper/gradle-wrapper.jar`, `android-wrapper/app/src/main/assets/www/.gitkeep`, `android-wrapper/scripts/stage-web-assets.sh`, `android-wrapper/app/build.gradle.kts`, `android-wrapper/README.md`, `scripts/verify-android.ts`, `scripts/android-build-remote.mjs`, `package.json`, `IMPROVEMENTS.md`
 
 **Automated Invariants Checked:**
@@ -1882,7 +1887,7 @@ npm run lint && npm run build
 - **Category:** CI & Tooling (`ci-tooling`)
 - **Origin:** Session Improvement
 - **User Goal:** Find out why the preflight workflow had never passed and make it actually run, now that CI results are readable from the public API.
-- **Summary:** Preflight.yml had failed on all seven pushes since the repository first commit, producing zero jobs and no check-runs — GitHub rendering the workflow name as the file path, which is what it does for a definition it rejects. The `workflow_dispatch` `branch` input used `${{ github.ref_name }}` as its default, an expression GitHub does not evaluate in that position. The default is now empty and the step-level `github.event.inputs.branch || github.ref_name` fallback supplies the branch; the workflow runs all eight steps green for the first time. A forbidden-substring invariant prevents an expression default from returning.
+- **Summary:** Preflight.yml had failed on all seven pushes since the repository first commit, producing zero jobs and no check-runs — GitHub rendering the workflow name as the file path, which is what it does for a definition it rejects.…
 - **Tracked Files:** `.github/workflows/preflight.yml`, `IMPROVEMENTS.md`
 
 **Automated Invariants Checked:**
@@ -1900,7 +1905,7 @@ npm run lint && npm run build
 - **Category:** CI & Tooling (`ci-tooling`)
 - **Origin:** Session Improvement
 - **User Goal:** Stop a deploy workflow from reporting failures for conditions it cannot control, and make the dependency audit actually re-run when the npm lockfile changes.
-- **Summary:** deploy-pages.yml failed on every push because `actions/configure-pages` cannot configure a site that is served from a branch, or one that does not exist in this copy of the repository. A `guard` job now asks the Pages API (with the workflow token) for the site and its `build_type`: deployment proceeds only when Pages reports `workflow`; otherwise the run ends green with a step-summary notice naming the exact Settings change, and an unreadable response falls through to the real deploy rather than blocking it. Branch triggers, Bun tooling and the SEO artifact assertions are otherwise untouched (the trigger itself was later narrowed to `release` only). Separately, security-audit.yml watched `bun.lock`, a file this npm project does not have, so dependency changes never triggered the audit; it now watches `package-lock.json`.
+- **Summary:** deploy-pages.yml failed on every push because `actions/configure-pages` cannot configure a site that is served from a branch, or one that does not exist in this copy of the repository. A `guard` job now asks the Pages API (with the workflow token) for the site and its `build_type`: deployment proceeds only when Pages…
 - **Tracked Files:** `.github/workflows/deploy-pages.yml`, `.github/workflows/security-audit.yml`, `IMPROVEMENTS.md`
 
 **Automated Invariants Checked:**
@@ -1919,7 +1924,7 @@ npm run lint && npm run build
 - **Category:** CI & Tooling (`ci-tooling`)
 - **Origin:** Session Improvement
 - **User Goal:** Make the improvement registry reviewable and stop shipping explanatory prose that only the markdown/JSON export ever reads.
-- **Summary:** Splits the 85 entries out of a 6,428-line improvementRegistry.ts into five part modules (IMP-001–017 through IMP-069–085) assembled by the unchanged public surface, with shared types in improvements/types.ts so parts never import the registry that owns them. The 484 invariant rationale strings move to improvements/rationales.ts keyed entryId#filePath#ordinal and are resolved by resolveEntryRationales only for markdown export, recovery JSON and verifier messages, which the diagnostics panel loads on demand. The registry chunk drops from 287 KB to 225 KB raw (76 KB to 58.5 KB gzipped) and IMPROVEMENTS.md regenerates byte-identically; a test asserts every invariant still resolves to non-empty prose.
+- **Summary:** Splits the 85 entries out of a 6,428-line improvementRegistry.ts into five part modules (IMP-001–017 through IMP-069–085) assembled by the unchanged public surface, with shared types in improvements/types.ts so parts never import the registry that owns them.…
 - **Tracked Files:** `src/domain/improvementRegistry.ts`, `src/domain/improvements/types.ts`, `src/domain/improvements/rationales.ts`, `scripts/audit-layers.ts`
 
 **Automated Invariants Checked:**
@@ -1939,7 +1944,7 @@ npm run lint && npm run build
 - **Category:** CI & Tooling (`ci-tooling`)
 - **Origin:** Session Improvement
 - **User Goal:** Stop a bundling split that works in dev from shipping a production build that throws on first use.
-- **Summary:** Adds `npm run verify:chunks` (scripts/verify-chunk-graph.ts), which walks the static import edges of every emitted chunk in dist/assets and fails when two chunks import each other. Cycles that already exist in the graph are frozen in scripts/chunk-cycle-allowlist.json — a ratchet keyed by hash-stripped chunk names, so content-hash churn does not create phantom entries — and stale entries must be removed. CI runs it after the production build. This is the gate that would have caught the registry split, whose parts chunk and facade chunk imported each other and left the parts undefined at init while dev hid the problem completely.
+- **Summary:** Adds `npm run verify:chunks` (scripts/verify-chunk-graph.ts), which walks the static import edges of every emitted chunk in dist/assets and fails when two chunks import each other. Cycles that already exist in the graph are frozen in scripts/chunk-cycle-allowlist.json — a ratchet keyed by hash-stripped chunk names, so…
 - **Tracked Files:** `scripts/verify-chunk-graph.ts`, `scripts/chunk-cycle-allowlist.json`, `package.json`, `.github/workflows/ci.yml`
 
 **Automated Invariants Checked:**
@@ -1959,7 +1964,7 @@ npm run lint && npm run build
 - **Category:** Stability & Mobile PWA (`stability-pwa`)
 - **Origin:** Session Improvement
 - **User Goal:** Keep every reachable feature working on a first run with no network, without paying for it with a panel that only fails offline.
-- **Summary:** Excluding the lazily-imported improvement registry (`improvement-registry-*.js`) and its rationale prose (`rationales-*.js`) from the Workbox precache was measured and rejected: it trimmed install weight from 113 files / 4.64 MB to 111 / 4.35 MB, but it also meant a device that opened the developer diagnostics panel for the first time while offline got a load error there. In an offline-first app every reachable screen must work with no network, so both chunks stay in `globPatterns` and the exclusion/runtime-cache pair was removed. If install weight ever needs to shrink again, shrink the registry data itself — never the offline capability.
+- **Summary:** Excluding the lazily-imported improvement registry (`improvement-registry-*.js`) and its rationale prose (`rationales-*.js`) from the Workbox precache was measured and rejected: it trimmed install weight from 113 files / 4.64 MB to 111 / 4.35 MB, but it also meant a device that opened the developer diagnostics panel…
 - **Tracked Files:** `vite.config.ts`
 
 **Automated Invariants Checked:**
@@ -1976,7 +1981,7 @@ npm run lint && npm run build
 - **Category:** CI & Tooling (`ci-tooling`)
 - **Origin:** Session Improvement
 - **User Goal:** Make it impossible to lose or rename a store action while `useBarnStore` is split up, without a DOM test harness the project does not have.
-- **Summary:** The store returns 200 keys through a single context value consumed by every screen, and the repo has no jsdom/testing-library renderer, so no runtime test could catch a dropped action. `storeContract.test.ts` parses the hook's returned object literal straight from source and compares its keys against `storeContract.keys.json`. Adding a key is a normal snapshot update; removing or renaming one fails by name until the snapshot and consumers move in the same commit. The parser rejects spread and computed keys so the contract cannot be silently bypassed, and a `MIN_EXPECTED_KEYS` floor stops a parser regression from passing by finding nothing. Proven against a real edit: deleting `deviceId` from the literal fails the test naming `deviceId`. `export type WorkspaceStore = ReturnType<typeof useWorkspaceStore>` gives the same guarantee at the type level.
+- **Summary:** The store returns 200 keys through a single context value consumed by every screen, and the repo has no jsdom/testing-library renderer, so no runtime test could catch a dropped action. `storeContract.test.ts` parses the hook's returned object literal straight from source and compares its keys against…
 - **Tracked Files:** `src/hooks/useWorkspaceStore.ts`, `src/hooks/__tests__/storeContract.test.ts`, `src/hooks/__tests__/storeContract.keys.json`
 
 **Automated Invariants Checked:**
@@ -1995,7 +2000,7 @@ npm run lint && npm run build
 - **Category:** CI & Tooling (`ci-tooling`)
 - **Origin:** Session Improvement
 - **User Goal:** Start shrinking the 9.5k-line store without changing behaviour, one provably pure slice at a time.
-- **Summary:** First slice of the `useBarnStore` decomposition: `getPhotoCacheBudgetForTier` moved to `src/hooks/barnStore/photoCacheBudget.ts` with a `PhotoCacheBudget` type and its first direct unit tests (tier floors, caps, monotonicity, non-finite probes). The hook keeps all state and wiring and simply imports the policy. Extraction was made behaviour-neutral on purpose: a non-finite tier still falls through to the largest budget because that is what the inline version did, and the test now pins that as intentional rather than letting a refactor quietly change cache sizing. The `src/hooks/barnStore/*` folder is the destination for later slices; `MODULES.md` was regenerated for the new module.
+- **Summary:** First slice of the `useBarnStore` decomposition: `getPhotoCacheBudgetForTier` moved to `src/hooks/barnStore/photoCacheBudget.ts` with a `PhotoCacheBudget` type and its first direct unit tests (tier floors, caps, monotonicity, non-finite probes). The hook keeps all state and wiring and simply imports the policy.…
 - **Tracked Files:** `src/hooks/workspaceStore/photoCacheBudget.ts`, `src/hooks/__tests__/photoCacheBudget.test.ts`, `src/hooks/useWorkspaceStore.ts`, `MODULES.md`
 
 **Automated Invariants Checked:**
@@ -2014,7 +2019,7 @@ npm run lint && npm run build
 - **Category:** Backups & Safety (`backup-safety`)
 - **Origin:** Session Improvement
 - **User Goal:** Keep the reminder logic testable and out of the monolith, without changing when or how the app nags about backups.
-- **Summary:** Second barn-store slice: the reminder persistence and snooze policy moved to `src/hooks/barnStore/backupReminder.ts`. Four inline `localStorage` blocks in the hook (state initialisers, reset, export recording, snooze) became named helpers with an injected `ReminderStorage` seam, so they are now unit-tested with fakes and a throwing storage. Behaviour is unchanged: unparsable values still read as "not snoozed", snapshot settings still win over the local mirror via `??` (an explicit stored `0` is respected, not treated as absent), snooze deadlines still use the skew-adjusted clock, and blocked storage still degrades to a no-op. The 200-key contract snapshot did not change.
+- **Summary:** Second barn-store slice: the reminder persistence and snooze policy moved to `src/hooks/barnStore/backupReminder.ts`. Four inline `localStorage` blocks in the hook (state initialisers, reset, export recording, snooze) became named helpers with an injected `ReminderStorage` seam, so they are now unit-tested with fakes…
 - **Tracked Files:** `src/hooks/workspaceStore/backupReminder.ts`, `src/hooks/__tests__/backupReminder.test.ts`, `src/hooks/useWorkspaceStore.ts`, `MODULES.md`
 
 **Automated Invariants Checked:**
@@ -2034,7 +2039,7 @@ npm run lint && npm run build
 - **Category:** Backups & Safety (`backup-safety`)
 - **Origin:** Session Improvement
 - **User Goal:** Make the store actually smaller by moving the reminder actions out, not just their inline expressions.
-- **Summary:** Third barn-store slice: `recordBackupExport` and `snoozeBackupReminder` now live in `src/hooks/barnStore/useBackupReminderActions.ts`, which takes exactly the wiring it needs — `enqueueStoreMutation`, `updateSettingsInternal`, `snapshotRef`, and the two local setters. Their bodies are plain exported functions (`recordBackupExportAction`, `snoozeBackupReminderAction`) so the real logic is unit-tested without a renderer; `useBackupReminderActions` only adds `useCallback` identity with the same dependency list the inline versions had. Behaviour is unchanged: export metadata still uses the adjusted UTC clock, the snooze is cleared on export, a 24-hour default is kept, settings writes stay wrapped in the write queue and marked silent, and nothing is written to settings before a snapshot exists. `useBarnStore.ts` dropped from 9,530 to 9,498 lines and the 200-key contract snapshot is untouched.
+- **Summary:** Third barn-store slice: `recordBackupExport` and `snoozeBackupReminder` now live in `src/hooks/barnStore/useBackupReminderActions.ts`, which takes exactly the wiring it needs — `enqueueStoreMutation`, `updateSettingsInternal`, `snapshotRef`, and the two local setters.…
 - **Tracked Files:** `src/hooks/workspaceStore/useBackupReminderActions.ts`, `src/hooks/__tests__/backupReminderActions.test.ts`, `src/hooks/useWorkspaceStore.ts`, `MODULES.md`
 
 **Automated Invariants Checked:**
@@ -2054,7 +2059,7 @@ npm run lint && npm run build
 - **Category:** Stability & Mobile PWA (`stability-pwa`)
 - **Origin:** Session Improvement
 - **User Goal:** Get the photo cache and its four loaders out of the monolith while keeping the memory behaviour and lookup order identical.
-- **Summary:** Fourth barn-store slice: `src/hooks/barnStore/usePhotoCache.ts` now creates the bounded LRU (sized from the device capability tier) and owns the four loaders for animal photos, animal photo batches, feed-batch tags and ledger receipts. The sub-hook takes only `adapterRef`, `snapshotRef` and the live `snapshot`, and returns the cache ref plus the loaders, so the thirty-odd imperative `photoCacheRef` touch points elsewhere in the store keep working unchanged. Lookup order is unchanged and now testable: cache, snapshot data URL, storage adapter, snapshot thumbnail, with the batch loader deduping, capping at 60 ids and falling back to thumbnails when the adapter throws. Every remaining set/delete/clear in the store now goes through `rememberPhoto`, `forgetPhoto` and `clearPhotoCache` — 25 call sites, with only the read passed to `hydrateSnapshotWithPhotoDataUrls` still touching the ref directly. `useBarnStore.ts` dropped from 9,498 to 9,386 lines; the memory-pressure effect moved two statements down but still clears the same cache every five seconds above 80% heap. The 200-key contract snapshot is untouched.
+- **Summary:** Fourth barn-store slice: `src/hooks/barnStore/usePhotoCache.ts` now creates the bounded LRU (sized from the device capability tier) and owns the four loaders for animal photos, animal photo batches, feed-batch tags and ledger receipts.…
 - **Tracked Files:** `src/hooks/workspaceStore/usePhotoCache.ts`, `src/hooks/__tests__/photoCache.test.ts`, `src/hooks/useWorkspaceStore.ts`, `MODULES.md`
 
 **Automated Invariants Checked:**
@@ -2074,7 +2079,7 @@ npm run lint && npm run build
 - **Category:** Home & Alerts (`alerts-home`)
 - **Origin:** Session Improvement
 - **User Goal:** Shrink the barn store again with the smallest remaining cluster, without changing when an ignored task or dismissed memo alert returns.
-- **Summary:** Fifth barn-store slice: `src/hooks/barnStore/useAlertDismissals.ts` now owns the three settings-only dismissal actions (permanent task-alert ignore, clearing one species overdue-alert group, dismissing a species memo alert). The sub-hook takes `enqueueStoreMutation`, `updateSettingsInternal`, `snapshotRef` and `notify`; the store keeps revisions, the outbox and the settings writer. The map merges are plain exported functions (`mergeIgnoredTaskIds`, `buildDismissedTaskGroupKeys`, `buildDismissedMemoAlertSignatures`) with a shared `normalizeAlertSpeciesKey`, so the persistence decisions are pinned by tests instead of hidden in callbacks: blank or empty-array signatures record nothing, other species are preserved, task ids dedupe against existing entries, and only the task-ignore and group-clear paths toast. Toast strings, silent writes, empty-input early returns and the no-snapshot guard are unchanged. `useBarnStore.ts` dropped from 9,391 to 9,347 lines and the 200-key contract snapshot is untouched.
+- **Summary:** Fifth barn-store slice: `src/hooks/barnStore/useAlertDismissals.ts` now owns the three settings-only dismissal actions (permanent task-alert ignore, clearing one species overdue-alert group, dismissing a species memo alert).…
 - **Tracked Files:** `src/hooks/workspaceStore/useAlertDismissals.ts`, `src/hooks/__tests__/alertDismissals.test.ts`, `src/hooks/useWorkspaceStore.ts`, `docs/plans/handoff-modularity-reusability.yaml`, `MODULES.md`
 
 **Automated Invariants Checked:**
@@ -2094,7 +2099,7 @@ npm run lint && npm run build
 - **Category:** Diagnostics & Sync (`diagnostics-sync`)
 - **Origin:** Session Improvement
 - **User Goal:** Move the cloud app-folder settings and sign-in controls out of the store so the OAuth hand-off and its toasts are readable and testable in one place.
-- **Summary:** Sixth barn-store slice: `src/hooks/barnStore/useCloudSyncActions.ts` owns the four cloud-sync controls — persist a settings patch, adopt a hand-entered access token, disconnect, and start the OAuth PKCE redirect. Each mirrors the client-state module result into React state, so the slice takes `setCloudSyncState` and `notify`; the client-state module is reached through `CLOUD_SYNC_CLIENT_PORT`, which tests replace with fakes and production leaves unset. Behaviour is unchanged: a rejected token keeps the previously persisted `enabled` flag, persists `provider` anyway and stays silent; an accepted one forces `enabled: true` and toasts the provider label; disconnect always toasts and clears either one provider or all of them; PKCE persists `provider`, `customOAuthClientId` and `enabled` before the redirect and lets a redirect failure reject to the caller. The store keeps the sync run, background schedule and busy flag. `useBarnStore.ts` dropped from 9,347 to 9,302 lines; the 200-key contract snapshot is untouched.
+- **Summary:** Sixth barn-store slice: `src/hooks/barnStore/useCloudSyncActions.ts` owns the four cloud-sync controls — persist a settings patch, adopt a hand-entered access token, disconnect, and start the OAuth PKCE redirect.…
 - **Tracked Files:** `src/hooks/workspaceStore/useCloudSyncActions.ts`, `src/hooks/__tests__/cloudSyncActions.test.ts`, `src/hooks/useWorkspaceStore.ts`, `docs/plans/handoff-modularity-reusability.yaml`, `MODULES.md`
 
 **Automated Invariants Checked:**
@@ -2114,11 +2119,11 @@ npm run lint && npm run build
 - **Category:** Backups & Safety (`backup-safety`)
 - **Origin:** Session Improvement
 - **User Goal:** Keep the vault restore path — the one operation that overwrites a live barn — in a small, tested module instead of a 9k-line hook.
-- **Summary:** Seventh barn-store slice: `src/hooks/barnStore/useOpfsVaultActions.ts` owns the four vault operations — save a manual snapshot, describe a backup by key or file name, download it, delete it, and restore it by key. The restore keeps the exact order that makes it safe to interrupt (safety snapshot → photo-cache clear → snapshot replace → sync-state clear → species reset → reload) and still runs inside `enqueueStoreMutation`; the wiped-recovery path calls the unqueued variant so it never waits on a lock it already holds. Save still mirrors to the native vault and still falls back to the rolling IndexedDB vault when OPFS is missing, with the same toasts. Storage primitives are an injectable `OPFS_VAULT_STORAGE_PORT`, so tests drive every branch without OPFS or IndexedDB. `useBarnStore.ts` dropped from 9,302 to 9,199 lines; the 200-key contract snapshot is untouched.
+- **Summary:** Seventh barn-store slice: `src/hooks/barnStore/useOpfsVaultActions.ts` owns the four vault operations — save a manual snapshot, describe a backup by key or file name, download it, delete it, and restore it by key.…
 - **Tracked Files:** `src/hooks/workspaceStore/useOpfsVaultActions.ts`, `src/hooks/__tests__/opfsVaultActions.test.ts`, `src/hooks/useWorkspaceStore.ts`, `docs/plans/handoff-modularity-reusability.yaml`, `MODULES.md`
 
 **Automated Invariants Checked:**
-- `src/hooks/workspaceStore/useOpfsVaultActions.ts` must contain `export function useOpfsVaultActions`, `OPFS_VAULT_STORAGE_PORT`, `describeOpfsVaultBackup`, `restoreOpfsVaultBackupUnqueued` — *The injected storage port is what lets the restore path be tested without a real OPFS; the unqueued restore is what keeps the wiped-recovery path from deadlocking on the mutation lock.*
+- `src/hooks/workspaceStore/useOpfsVaultActions.ts` must contain `export function useOpfsVaultActions`, `OPFS_VAULT_STORAGE_PORT`, `describeOpfsVaultBackup`, `restoreOpfsVaultBackupUnqueued` — *The injected storage port is what lets the restore path be tested without a real OPFS; the unqueued restore is what keeps the wiped-recovery path from deadlocking on the mutation…*
 - `src/hooks/useWorkspaceStore.ts` must contain `from './workspaceStore/useOpfsVaultActions'` — *Re-inlining restore would separate the safety snapshot from the replace, which is the one ordering that prevents a failed restore from destroying the only copy of a barn.*
   - Forbidden regression: `const restoreOpfsVaultBackupInternal = useCallback(`
 - `src/hooks/__tests__/opfsVaultActions.test.ts` must contain `runs inside the mutation queue in safety order`, `skips the safety snapshot after a wiped-storage recovery` — *Those two tests are the guard rails for the restore: the order of side effects, and the deliberate exception after storage was wiped (there is nothing left to back up).*
@@ -2134,7 +2139,7 @@ npm run lint && npm run build
 - **Category:** Diagnostics & Sync (`diagnostics-sync`)
 - **Origin:** Session Improvement
 - **User Goal:** Make the two ways a sync conflict is cleared share one definition of “resolved”, so dismissing and resolving can never disagree about what the settled record looks like.
-- **Summary:** Eighth barn-store slice: `src/hooks/barnStore/useSyncConflictDismissal.ts` owns dismissing a sync conflict — find it, mark a resolved copy, persist it, replace it in the React list — and exports the two pure helpers (`buildResolvedSyncConflict`, `markSyncConflictResolved`) that `resolveSyncConflict` now also uses instead of rebuilding the same `{ ...conflict, resolved: true }` mapping inline. Behaviour is unchanged: an unknown conflict id stays a silent no-op with no IndexedDB write, dismissal applies no delta operation and toasts nothing (the toast belongs to resolve), and a failed write propagates without touching the list. The store keeps `syncConflicts` state, `resolveSyncConflict` and the sync runs. `useBarnStore.ts` dropped from 9,199 to 9,195 lines; the 200-key contract snapshot is untouched.
+- **Summary:** Eighth barn-store slice: `src/hooks/barnStore/useSyncConflictDismissal.ts` owns dismissing a sync conflict — find it, mark a resolved copy, persist it, replace it in the React list — and exports the two pure helpers (`buildResolvedSyncConflict`, `markSyncConflictResolved`) that `resolveSyncConflict` now also uses…
 - **Tracked Files:** `src/hooks/workspaceStore/useSyncConflictDismissal.ts`, `src/hooks/__tests__/syncConflictDismissal.test.ts`, `src/hooks/useWorkspaceStore.ts`, `docs/plans/handoff-modularity-reusability.yaml`, `MODULES.md`
 
 **Automated Invariants Checked:**
@@ -2154,7 +2159,7 @@ npm run lint && npm run build
 - **Category:** Diagnostics & Sync (`diagnostics-sync`)
 - **Origin:** Session Improvement
 - **User Goal:** Make “apply the winning/losing value” a single reviewed path, since it is the only conflict action that rewrites both the barn snapshot and the operation log.
-- **Summary:** Ninth barn-store slice: `src/hooks/barnStore/useSyncConflictResolution.ts` owns resolving a sync conflict — build the outbox operation for the chosen side, merge it into the snapshot and op log, reindex revisions, mark the conflict resolved, reload and toast. It runs inside `enqueueStoreMutation`, loads the op log only when it is not hydrated yet (and then deliberately leaves React state alone), and shares the resolved-marking helpers with dismissal. The pure sync engine is a port (`SYNC_RESOLUTION_ENGINE`), so tests assert the exact operation parameters without running a real merge. Behaviour is unchanged, including swallowing failures into `reportPersistenceFailure` and skipping unknown ids or an unloaded snapshot. The 200-key contract snapshot is untouched.
+- **Summary:** Ninth barn-store slice: `src/hooks/barnStore/useSyncConflictResolution.ts` owns resolving a sync conflict — build the outbox operation for the chosen side, merge it into the snapshot and op log, reindex revisions, mark the conflict resolved, reload and toast.…
 - **Tracked Files:** `src/hooks/workspaceStore/useSyncConflictResolution.ts`, `src/hooks/__tests__/syncConflictResolution.test.ts`, `src/hooks/useWorkspaceStore.ts`
 
 **Automated Invariants Checked:**
@@ -2174,7 +2179,7 @@ npm run lint && npm run build
 - **Category:** Backups & Safety (`backup-safety`)
 - **Origin:** Session Improvement
 - **User Goal:** Give the always-available rolling vault the same tested restore ordering as the OPFS vault, instead of a second hand-copied sequence.
-- **Summary:** Tenth barn-store slice: `src/hooks/barnStore/useRollingBackupActions.ts` owns restoring and deleting rolling IndexedDB snapshots. Restore keeps the safety order (safety snapshot → photo-cache clear → replace with bookkeeping stripped → sync/reminder clear → reload → toast) inside `enqueueStoreMutation`, and intentionally differs from the OPFS restore in one way: it does not switch the active species, because the rolling snapshot came from this same app instance and the current selection is still valid. Both restore paths now share `stripRestoredBackupBookkeeping`. Storage primitives are an injectable `ROLLING_BACKUP_STORAGE_PORT`. The 200-key contract snapshot is untouched.
+- **Summary:** Tenth barn-store slice: `src/hooks/barnStore/useRollingBackupActions.ts` owns restoring and deleting rolling IndexedDB snapshots. Restore keeps the safety order (safety snapshot → photo-cache clear → replace with bookkeeping stripped → sync/reminder clear → reload → toast) inside `enqueueStoreMutation`, and…
 - **Tracked Files:** `src/hooks/workspaceStore/useRollingBackupActions.ts`, `src/hooks/__tests__/rollingBackupActions.test.ts`, `src/hooks/useWorkspaceStore.ts`
 
 **Automated Invariants Checked:**
@@ -2194,7 +2199,7 @@ npm run lint && npm run build
 - **Category:** Backups & Safety (`backup-safety`)
 - **Origin:** Session Improvement
 - **User Goal:** Keep the archive offload — the operation that removes animals from the live barn — in a tested module that always reads the authoritative snapshot.
-- **Summary:** Eleventh and final planned barn-store slice: `src/hooks/barnStore/useOpfsArchiveOffload.ts` owns moving animals out of the active database into a zipped OPFS archive bundle: read the adapter snapshot (never React state, so a post-save offload cannot archive a stale barn), hydrate photos, build the bundle, save it, replace the snapshot with the stubs-only one, clear photo cache, drop selections pointing at animals that left, reload and toast. Empty selections, unsupported OPFS, nothing-eligible and build failures all keep their original silent-or-toast behaviour. `backupVault` stays a dynamic import so its chunk is unchanged; tests inject the builder instead of running the ZIP pipeline. The unqueued variant is exposed for callers that already hold `enqueueStoreMutation`. `useBarnStore.ts` dropped from 9,130 to 9,075 lines; the 200-key contract snapshot is untouched.
+- **Summary:** Eleventh and final planned barn-store slice: `src/hooks/barnStore/useOpfsArchiveOffload.ts` owns moving animals out of the active database into a zipped OPFS archive bundle: read the adapter snapshot (never React state, so a post-save offload cannot archive a stale barn), hydrate photos, build the bundle, save it,…
 - **Tracked Files:** `src/hooks/workspaceStore/useOpfsArchiveOffload.ts`, `src/hooks/__tests__/opfsArchiveOffload.test.ts`, `src/hooks/useWorkspaceStore.ts`
 
 **Automated Invariants Checked:**
@@ -2214,7 +2219,7 @@ npm run lint && npm run build
 - **Category:** Workflow & UI Polish (`workflow-polish`)
 - **Origin:** Session Improvement
 - **User Goal:** Let a screen import only the part of the store it needs, without changing the flat return object that the 200-key contract pins.
-- **Summary:** Adds `src/hooks/barnStore/storeFacades.ts`: nine `Pick<BarnStore, ...>` facades (shell, animal, photo, backup, sync, species, calendar, husbandry, data) plus identity selectors, so consumers can name the slice they use and a domain-crossing call becomes visible in review. Nothing is added to the store object: the runtime surface, key order and `storeContract.keys.json` are unchanged. `WorkspaceStoreFacadeCoverage` is a compile-time `AssertNever<Exclude<keyof BarnStore, WorkspaceStoreFacadeKeys>>`, so a new store key that no facade claims fails the typecheck instead of drifting. Typecheck and the 3-test contract gate pass unchanged.
+- **Summary:** Adds `src/hooks/barnStore/storeFacades.ts`: nine `Pick<BarnStore, ...>` facades (shell, animal, photo, backup, sync, species, calendar, husbandry, data) plus identity selectors, so consumers can name the slice they use and a domain-crossing call becomes visible in review.…
 - **Tracked Files:** `src/hooks/workspaceStore/storeFacades.ts`, `src/hooks/__tests__/storeContract.keys.json`
 
 **Automated Invariants Checked:**
@@ -2231,12 +2236,12 @@ npm run lint && npm run build
 - **Category:** Workflow & UI Polish (`workflow-polish`)
 - **Origin:** Session Improvement
 - **User Goal:** Keep the four actions that write or remove animal rows together, so the revision and outbox rules are written once instead of four times.
-- **Summary:** Extracts `saveAnimal`, `archiveAnimals`, `deleteAnimalsBatch` and `deleteAnimal` into `src/hooks/barnStore/useAnimalsCrud.ts` (~348 lines out of the store). Behaviour is unchanged: saves still reconcile carriers, parse genotypes lazily, merge concurrent edits and refuse with `ConcurrentEditConflictError`; archives still auto-offload retired stock when OPFS is available; deletes still write a safety snapshot first, unlink offspring sire/dam references before removing rows, forget cached photos, clear stale selections and emit a `__delete__` outbox operation per animal. The store passes a stable adapter facade memoised once, so the returned callbacks keep their identity across renders. `useBarnStore.ts` 9,075 → 8,727 lines; 12 new unit tests; the 200-key contract snapshot is untouched.
+- **Summary:** Extracts `saveAnimal`, `archiveAnimals`, `deleteAnimalsBatch` and `deleteAnimal` into `src/hooks/barnStore/useAnimalsCrud.ts` (~348 lines out of the store). Behaviour is unchanged: saves still reconcile carriers, parse genotypes lazily, merge concurrent edits and refuse with `ConcurrentEditConflictError`;…
 - **Tracked Files:** `src/hooks/workspaceStore/useAnimalsCrud.ts`, `src/hooks/__tests__/animalsCrud.test.ts`, `src/hooks/useWorkspaceStore.ts`
 
 **Automated Invariants Checked:**
 - `src/hooks/workspaceStore/useAnimalsCrud.ts` must contain `export function useAnimalsCrud`, `saveAnimalAction`, `deleteAnimalsBatchAction`, `ConcurrentEditConflictError` — *A concurrent edit must keep rejecting the save rather than silently overwrite a remote change; that check lives in the save action and nowhere else.*
-- `src/hooks/useWorkspaceStore.ts` must contain `from './workspaceStore/useAnimalsCrud'` — *Re-inlining save would separate the `_rev` bump from the outbox diff, which is how rows and sync operations drift apart.*
+- `src/hooks/workspaceStore/useEntityAdapters.ts` must contain `from './useAnimalsCrud'` — *Re-inlining save would separate the `_rev` bump from the outbox diff, which is how rows and sync operations drift apart.*
   - Forbidden regression: `const saveAnimal = useCallback(`
 - `src/hooks/__tests__/animalsCrud.test.ts` must contain `takes a safety snapshot, unlinks offspring and forgets photos`, `hands retired stock to the offloader and stops when it succeeds` — *Those two tests pin the destructive-delete ordering and the archive-to-offload hand-off, the two paths where a regression loses user data.*
 
@@ -2251,7 +2256,7 @@ npm run lint && npm run build
 - **Category:** Backups & Safety (`backup-safety`)
 - **Origin:** Session Improvement
 - **User Goal:** Make it impossible for a restore path to skip the safety snapshot or reorder the steps that protect a live barn.
-- **Summary:** Adds `src/hooks/barnStore/restoreOrchestrator.ts` and points both the OPFS vault and rolling IndexedDB restores at it. The orchestrator owns the order once — load and refuse, safety snapshot (skipped after a wiped recovery or with an empty barn), photo-cache clear, replace with backup bookkeeping stripped, sync-state clear, recovery-context clear, source hook, verification, reload, toast. It also adds the step every path lacked: after the replace it re-reads the committed snapshot and compares animal and photo counts with the file; on a mismatch it puts the safety snapshot back, toasts what was expected versus found, and fails the restore instead of leaving a half-loaded barn. `stripRestoredBackupBookkeeping` now lives with the orchestrator, so the two slices no longer import each other. Recorded as ADR `docs/decisions/0001-destructive-restore.md`; 9 orchestrator tests cover ordering, both safety-snapshot skips, verification match, rollback and write failure.
+- **Summary:** Adds `src/hooks/barnStore/restoreOrchestrator.ts` and points both the OPFS vault and rolling IndexedDB restores at it. The orchestrator owns the order once — load and refuse, safety snapshot (skipped after a wiped recovery or with an empty barn), photo-cache clear, replace with backup bookkeeping stripped, sync-state…
 - **Tracked Files:** `src/hooks/workspaceStore/restoreOrchestrator.ts`, `src/hooks/__tests__/restoreOrchestrator.test.ts`, `src/hooks/workspaceStore/useOpfsVaultActions.ts`, `src/hooks/workspaceStore/useRollingBackupActions.ts`, `docs/decisions/0001-destructive-restore.md`
 
 **Automated Invariants Checked:**
@@ -2271,7 +2276,7 @@ npm run lint && npm run build
 - **Category:** CI & Tooling (`ci-tooling`)
 - **Origin:** Session Improvement
 - **User Goal:** Close the small, concrete gaps the full sweep found instead of leaving them as report findings.
-- **Summary:** Three sweep fixes. (1) Quota-failure coverage: new tests drive `QuotaExceededError` through animal save, batch delete and archive offload, asserting the failure is reported and that no success toast or reload happens. (2) Accessibility: the hidden backup file input in `WipedStorageRecoveryModal` now has `aria-label="Choose a backup file to recover from"`, so strict audits and automation see a named control. (3) Dev-server exposure: `vite.config.ts` no longer uses `allowedHosts: true`; localhost is allowed by default and preview hostnames come from `__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS` for the process that needs them, so the blanket any-Host acceptance is gone.
+- **Summary:** Three sweep fixes. (1) Quota-failure coverage: new tests drive `QuotaExceededError` through animal save, batch delete and archive offload, asserting the failure is reported and that no success toast or reload happens.…
 - **Tracked Files:** `src/hooks/__tests__/animalsCrud.test.ts`, `src/hooks/__tests__/opfsArchiveOffload.test.ts`, `src/components/WipedStorageRecoveryModal.tsx`, `vite.config.ts`
 
 **Automated Invariants Checked:**
@@ -2291,7 +2296,7 @@ npm run lint && npm run build
 - **Category:** Workflow & UI Polish (`workflow-polish`)
 - **Origin:** Session Improvement
 - **User Goal:** Stop a new backlog item from starting while an unfinished handoff still owns the work — the gate only looked for plans and silently ignored handoffs.
-- **Summary:** Both backlog prompts now treat an open `handoff-*.yaml` as work in progress. `start_new_backlog_prompt.md` prechecks for active plans *and* handoffs whose `status:` still contains `[WIP]`/`[TODO]`, and refuses to pick a new entry until the handoff is finished; `resume_backlog_plan_prompt.md` now continues an open handoff when no active plan exists, instead of jumping straight to a new backlog item. `docs/plans/suggestions-backlog.md` records the gate in its header note and states plainly that the file is the owner’s scratch pad, worked one entry at a time and deliberately kept near-empty between releases. PRM-003/PRM-004 gained `handoff-*.yaml` invariants so the check cannot be dropped again.
+- **Summary:** Both backlog prompts now treat an open `handoff-*.yaml` as work in progress. `start_new_backlog_prompt.md` prechecks for active plans *and* handoffs whose `status:` still contains `[WIP]`/`[TODO]`, and refuses to pick a new entry until the handoff is finished;…
 - **Tracked Files:** `prompts/start_new_backlog_prompt.md`, `prompts/resume_backlog_plan_prompt.md`, `docs/plans/suggestions-backlog.md`, `src/domain/promptRegistry.ts`, `src/domain/promptsCatalog.ts`
 
 **Automated Invariants Checked:**
@@ -2309,12 +2314,12 @@ npm run lint && npm run build
 - **Category:** Workflow & UI Polish (`workflow-polish`)
 - **Origin:** Session Improvement
 - **User Goal:** Keep the four photo writes together, because the easy mistakes are all photo-specific: two primaries, wrong sort order, or binary payloads leaking into the sync log.
-- **Summary:** Milestone 1 continuation: `src/hooks/barnStore/usePhotoMutations.ts` now owns adding optimized photos, changing the primary cover, retitling and deleting. Behaviour is unchanged — appends after existing `sortOrder`, only the first photo becomes primary when none exists, every sibling gets a `_rev` bump when the cover changes, sync operations are metadata-only (`stripPhotoBlobsForSync`, `ignoreFields` on `dataUrl`/`thumbnailDataUrl`), and deleting the primary promotes the next sibling by sort order. Captions stay silent on success; deleting toasts `Photo removed.`. The store passes a memoised adapter facade, so the callbacks keep their identity across renders. `useBarnStore.ts` 8,731 → 8,531 lines; 11 new unit tests; the 200-key contract snapshot is untouched.
+- **Summary:** Milestone 1 continuation: `src/hooks/barnStore/usePhotoMutations.ts` now owns adding optimized photos, changing the primary cover, retitling and deleting. Behaviour is unchanged — appends after existing `sortOrder`, only the first photo becomes primary when none exists, every sibling gets a `_rev` bump when the cover…
 - **Tracked Files:** `src/hooks/workspaceStore/usePhotoMutations.ts`, `src/hooks/__tests__/photoMutations.test.ts`, `src/hooks/useWorkspaceStore.ts`
 
 **Automated Invariants Checked:**
 - `src/hooks/workspaceStore/usePhotoMutations.ts` must contain `export function usePhotoMutations`, `stripPhotoBlobsForSync`, `isPrimary: !hasPrimary && idx === 0` — *Photo binaries must never enter the sync log, and the primary rule must stay one-per-animal — both are silent corruption when they drift.*
-- `src/hooks/useWorkspaceStore.ts` must contain `from './workspaceStore/usePhotoMutations'` — *Re-inlining delete would separate the primary-promotion step from the delete, leaving an animal with no cover photo.*
+- `src/hooks/workspaceStore/useEntityAdapters.ts` must contain `from './usePhotoMutations'` — *Re-inlining delete would separate the primary-promotion step from the delete, leaving an animal with no cover photo.*
   - Forbidden regression: `const deleteAnimalPhoto = useCallback(`
 - `src/hooks/__tests__/photoMutations.test.ts` must contain `promotes the next sibling when the primary is deleted`, `never creates a second primary` — *Those two are the invariants a future “simplify photos” edit is most likely to break.*
 
@@ -2328,12 +2333,12 @@ npm run lint && npm run build
 - **Category:** Workflow & UI Polish (`workflow-polish`)
 - **Origin:** Session Improvement
 - **User Goal:** Keep the rule that a breeding record and its post-birth chores agree about dates in one place, instead of five callbacks that each half-implement it.
-- **Summary:** Milestone 1 continued: `src/hooks/barnStore/useBreeding.ts` owns log, outcome, recalculation, chore check-off and delete. `BreedingTaskCheckoffAction` moved with them and is re-exported from the store, so callers are unchanged. The date coupling now lives in one module: logging cascades chores from the gestation profile, marking Missed clears pending cleanup chores, recording a birth shifts post-birth chores to the actual date (excluding the chore just completed), and deleting removes the linked chores in the same operation batch. The store passes a memoised adapter facade plus the calendar/online probes. `useBarnStore.ts` 8,531 → 7,718 lines; 13 new unit tests; 200-key contract snapshot untouched.
+- **Summary:** Milestone 1 continued: `src/hooks/barnStore/useBreeding.ts` owns log, outcome, recalculation, chore check-off and delete. `BreedingTaskCheckoffAction` moved with them and is re-exported from the store, so callers are unchanged.…
 - **Tracked Files:** `src/hooks/workspaceStore/useBreeding.ts`, `src/hooks/__tests__/breeding.test.ts`, `src/hooks/useWorkspaceStore.ts`
 
 **Automated Invariants Checked:**
 - `src/hooks/workspaceStore/useBreeding.ts` must contain `export function useBreeding`, `getPendingBreedingCleanupTasks`, `recalculatePostBirthTasksForBreeding` — *A breeding write that forgets to clear or shift its chores leaves the barn showing work for a litter that will never arrive.*
-- `src/hooks/useWorkspaceStore.ts` must contain `from './workspaceStore/useBreeding'` — *Re-inlining any one breeding callback would split the date coupling that this module exists to hold together.*
+- `src/hooks/workspaceStore/useBreedingAndTasks.ts` must contain `from './useBreeding'` — *Re-inlining any one breeding callback would split the date coupling that this module exists to hold together.*
   - Forbidden regression: `const logBreedingWithCascade = useCallback(`
 - `src/hooks/__tests__/breeding.test.ts` must contain `clears pending chores when the breeding is marked missed`, `refuses to run before a birth date is recorded` — *These two guard the cleanup and the precondition that keeps a wrong-date recalculation from silently moving chores.*
 
@@ -2347,7 +2352,7 @@ npm run lint && npm run build
 - **Category:** Workflow & UI Polish (`workflow-polish`)
 - **Origin:** Session Improvement
 - **User Goal:** Let backup import, reconciliation and tests drive the same mutation slices as the UI, without mounting a React component to get a write queue and revision allocator.
-- **Summary:** Milestone 1 complete: `src/hooks/barnStore/storePorts.ts` builds the shared deps bundle for the extracted slices — serial write queue that survives a rejected mutation, per-entity revision allocation that never goes backwards even when handed a stale rev, the persisted logical sync counter, a caller-owned snapshot ref and no-op defaults for the UI-only callbacks. Together with the exported action functions this makes the store logic reusable outside React.
+- **Summary:** Milestone 1 complete: `src/hooks/barnStore/storePorts.ts` builds the shared deps bundle for the extracted slices — serial write queue that survives a rejected mutation, per-entity revision allocation that never goes backwards even when handed a stale rev, the persisted logical sync counter, a caller-owned snapshot ref…
 - **Tracked Files:** `src/hooks/workspaceStore/storePorts.ts`, `src/hooks/__tests__/storePorts.test.ts`
 
 **Automated Invariants Checked:**
@@ -2364,7 +2369,7 @@ npm run lint && npm run build
 - **Category:** Workflow & UI Polish (`workflow-polish`)
 - **Origin:** Session Improvement
 - **User Goal:** A handoff run asked to go milestone to milestone stopped after each green verification instead of continuing, because the closure ritual read like the end of the work.
-- **Summary:** The handoff now states its own execution policy: registering, verifying and committing a milestone is a checkpoint, not a turn boundary. After a checkpoint the run continues straight into the next milestone with no confirmation and no hand-back, and it ends only when the remaining list is empty or the run budget is exhausted — at which point the stop is reported as budget, with what landed and what remains. Missing tooling for a later milestone (coverage provider, jsdom harness, SDK) is added when needed and reported as a limitation instead of ending the run early. The resume prompt carries the same rule in an *Execution Continuity* section, and its “work remains ongoing” branch now says to continue rather than stop, with PRM-004 enforcing the phrase so the rule cannot be quietly dropped.
+- **Summary:** The handoff now states its own execution policy: registering, verifying and committing a milestone is a checkpoint, not a turn boundary. After a checkpoint the run continues straight into the next milestone with no confirmation and no hand-back, and it ends only when the remaining list is empty or the run budget is…
 - **Tracked Files:** `GEMINI.md`, `prompts/resume_backlog_plan_prompt.md`, `src/domain/promptRegistry.ts`, `src/domain/promptsCatalog.ts`
 
 **Automated Invariants Checked:**
@@ -2381,12 +2386,12 @@ npm run lint && npm run build
 - **Category:** Workflow & UI Polish (`workflow-polish`)
 - **Origin:** Session Improvement
 - **User Goal:** Stop the sync operation log from growing for the life of the install, which made every full rewrite pay for the entire history.
-- **Summary:** Milestone 3, first half: `src/domain/syncRetention.ts` decides what a bounded outbox keeps, and the store applies it in `replaceSyncOperationsWithRetention` on every full rewrite — the path all merges and conflict resolutions already go through. Retention stays out of the storage layer deliberately: importing the policy there pulled the domain module into the storage chunk and created a new chunk cycle. The policy is age-first and conservative: an operation is only expired once it is older than the retention window (120 days) because peers have had many chances to pull it, the hard ceiling (20,000) is a pathological-growth backstop that drops only the oldest, ordering is timestamp-then-logical-counter so a clock tie cannot invert age, and an unparseable timestamp is treated as recent rather than ancient. The common case — a log inside both limits — returns the operations untouched, so ordering cannot be perturbed. Pruning is reported as a storage diagnostic event rather than happening silently.
+- **Summary:** Milestone 3, first half: `src/domain/syncRetention.ts` decides what a bounded outbox keeps, and the store applies it in `replaceSyncOperationsWithRetention` on every full rewrite — the path all merges and conflict resolutions already go through.…
 - **Tracked Files:** `src/domain/syncRetention.ts`, `src/hooks/useWorkspaceStore.ts`, `EXTRACTION_INVENTORY.md`, `src/hooks/__tests__/syncRetention.test.ts`
 
 **Automated Invariants Checked:**
 - `src/domain/syncRetention.ts` must contain `export function planSyncOperationRetention`, `DEFAULT_SYNC_RETENTION_POLICY` — *Retention is a policy decision, not a storage detail; it has to stay a pure, testable function.*
-- `src/hooks/useWorkspaceStore.ts` must contain `planSyncOperationRetention`, `replaceSyncOperationsWithRetention` — *Without the prune on the rewrite path the outbox silently returns to unbounded growth, which is exactly the regression this entry exists to prevent — and the policy must stay in the store, not the storage chunk.*
+- `src/hooks/useWorkspaceStore.ts` must contain `planSyncOperationRetention`, `replaceSyncOperationsWithRetention` — *Without the prune on the rewrite path the outbox silently returns to unbounded growth, which is exactly the regression this entry exists to prevent — and the policy must stay in…*
 
 **Restoration Playbook if Overwritten:**
 1. Expire by age before cap, never the reverse: a young operation is never dropped merely because the log is large.
@@ -2398,7 +2403,7 @@ npm run lint && npm run build
 - **Category:** Workflow & UI Polish (`workflow-polish`)
 - **Origin:** Session Improvement
 - **User Goal:** Clearing a review queue of conflicts meant clicking through each one, and each click rewrote the snapshot and the whole operation log — twenty conflicts, twenty full merges.
-- **Summary:** Milestone 3, second half: `resolveAllSyncConflictsAction` builds one operation per open conflict, merges them together, writes the snapshot and op log once, then marks each conflict resolved. Returns how many were resolved; `resolveSyncConflict` keeps its per-item path. The slice still returns only `resolveSyncConflict` to the store, so the 200-key contract is untouched, and the batched action sits on the same deps seam (`engine`, hydrated-ref fast path) as the single resolver. Four tests cover the single merge, the chosen side, the nothing-open case and a failed merge.
+- **Summary:** Milestone 3, second half: `resolveAllSyncConflictsAction` builds one operation per open conflict, merges them together, writes the snapshot and op log once, then marks each conflict resolved. Returns how many were resolved; `resolveSyncConflict` keeps its per-item path.…
 - **Tracked Files:** `src/hooks/workspaceStore/useSyncConflictResolution.ts`, `src/hooks/__tests__/syncConflictBulkResolve.test.ts`
 
 **Automated Invariants Checked:**
@@ -2415,7 +2420,7 @@ npm run lint && npm run build
 - **Category:** Workflow & UI Polish (`workflow-polish`)
 - **Origin:** Session Improvement
 - **User Goal:** Hand-picked merge fixtures prove one path each; nothing checked the properties multi-device sync actually depends on across many different divergences.
-- **Summary:** Milestone 4: `src/domain/__tests__/mergeDeltaProperties.test.ts` drives real `diffSnapshotsToSyncOperations` output through the merge engine across five seeds, asserting that merge order does not change the resulting operation set, that operation ids never duplicate, that replaying the same delta is idempotent, that local operations keep their order with unseen remote operations appended, and that repeated replay does not grow the log. The generator is a small LCG, so a failure names the seed and reproduces exactly — no new dependency and no randomised CI failures.
+- **Summary:** Milestone 4: `src/domain/__tests__/mergeDeltaProperties.test.ts` drives real `diffSnapshotsToSyncOperations` output through the merge engine across five seeds, asserting that merge order does not change the resulting operation set, that operation ids never duplicate, that replaying the same delta is idempotent, that…
 - **Tracked Files:** `src/domain/__tests__/mergeDeltaProperties.test.ts`
 
 **Automated Invariants Checked:**
@@ -2431,7 +2436,7 @@ npm run lint && npm run build
 - **Category:** Workflow & UI Polish (`workflow-polish`)
 - **Origin:** Session Improvement
 - **User Goal:** The batched resolver existed but nothing could call it — the review UI only had per-conflict buttons, so the whole queue still meant clicking each row.
-- **Summary:** The Field Collision Review Log header now carries **Keep all applied** and **Use all alternate** whenever more than one conflict is open. They share the row lock under a dedicated key (never a real conflict id), so a bulk run and a row click cannot overlap. The first attempt added a 201st store key and wired it through `src/App.tsx`, and the boot-entry checksum gate rejected the edit — `App.tsx` is checksum-locked, correctly. Instead the existing `resolveSyncConflict` now accepts either one id or a list: a list routes to the batched merge, so the key set stays at 200, no facade claim was needed, and no locked file was touched. The changelog records the widened signature anyway.
+- **Summary:** The Field Collision Review Log header now carries **Keep all applied** and **Use all alternate** whenever more than one conflict is open. They share the row lock under a dedicated key (never a real conflict id), so a bulk run and a row click cannot overlap.…
 - **Tracked Files:** `src/components/ImportExportHubScreen.tsx`, `src/hooks/workspaceStore/useSyncConflictResolution.ts`, `docs/contracts/barn-store-contract.md`
 
 **Automated Invariants Checked:**
@@ -2448,7 +2453,7 @@ npm run lint && npm run build
 - **Category:** Workflow & UI Polish (`workflow-polish`)
 - **Origin:** Session Improvement
 - **User Goal:** The contract test froze the key set but said nothing about why it changed, so a snapshot edit could land with no explanation beyond the diff.
-- **Summary:** Milestone 6, first half: `npm run verify:contract` compares `storeContract.keys.json` against `docs/contracts/store-contract.md`. The doc must declare the current key count and the snapshot’s SHA-256, and carry at least one dated changelog entry; any silent snapshot edit fails with a message naming the mismatch and telling you to add the line and update both. Added to `npm run verify`, so it runs with the rest of the gates. The changelog starts with the 200-key freeze and the 201st key added for bulk conflict resolution.
+- **Summary:** Milestone 6, first half: `npm run verify:contract` compares `storeContract.keys.json` against `docs/contracts/store-contract.md`. The doc must declare the current key count and the snapshot’s SHA-256, and carry at least one dated changelog entry;…
 - **Tracked Files:** `scripts/verify-contract-changelog.ts`, `docs/contracts/store-contract.md`, `package.json`
 
 **Automated Invariants Checked:**
@@ -2465,7 +2470,7 @@ npm run lint && npm run build
 - **Category:** Workflow & UI Polish (`workflow-polish`)
 - **Origin:** Session Improvement
 - **User Goal:** Test count is not coverage: the suite could grow while whole modules stayed untested, and nothing in the pipeline would notice.
-- **Summary:** Milestone 6 complete: `@vitest/coverage-v8` is installed at the vitest version, `vitest.config.ts` measures `src/**` (tests excluded) and enforces floors of 47% statements, 39% branches, 33% functions and 48% lines, and `npm run verify:coverage` joins `npm run verify`. Measuring over all of `src/**` matters: the first run without an explicit include only counted files a test happened to import and reported 71.88 / 59.73 / 69.09 / 74.07, while the honest figure over every source file is 48.01 / 40.31 / 34.35 / 49.23 — untested modules were simply absent. Floors sit a point under the honest numbers as a ratchet.
+- **Summary:** Milestone 6 complete: `@vitest/coverage-v8` is installed at the vitest version, `vitest.config.ts` measures `src/**` (tests excluded) and enforces floors of 47% statements, 39% branches, 33% functions and 48% lines, and `npm run verify:coverage` joins `npm run verify`.…
 - **Tracked Files:** `vitest.config.ts`, `package.json`
 
 **Automated Invariants Checked:**
@@ -2482,7 +2487,7 @@ npm run lint && npm run build
 - **Category:** Workflow & UI Polish (`workflow-polish`)
 - **Origin:** Session Improvement
 - **User Goal:** Slow restores were reported as “it feels slow”, with no number to compare across barn sizes or releases.
-- **Summary:** Milestone 5, third item: `src/utils/perfTiming.ts` provides a bounded recorder that times an async operation, records whether it resolves or rejects, rounds to hundredths and never throws into the caller. `runDestructiveRestore` is wrapped in `restore:destructive`, so every OPFS, rolling and archive restore lands a comparable duration in the process-wide `appPerfTimings` ring without touching the restore logic itself.
+- **Summary:** Milestone 5, third item: `src/utils/perfTiming.ts` provides a bounded recorder that times an async operation, records whether it resolves or rejects, rounds to hundredths and never throws into the caller.…
 - **Tracked Files:** `src/utils/perfTiming.ts`, `src/hooks/workspaceStore/restoreOrchestrator.ts`, `src/utils/__tests__/perfTiming.test.ts`
 
 **Automated Invariants Checked:**
@@ -2499,7 +2504,7 @@ npm run lint && npm run build
 - **Category:** Workflow & UI Polish (`workflow-polish`)
 - **Origin:** Session Improvement
 - **User Goal:** The review log kept every collision ever detected, and the loader sorted the whole history on every load — but there was no way to delete a row, so nothing could ever age out.
-- **Summary:** Milestone 3 tail: `src/domain/syncConflictExpiry.ts` decides what ages out and the store applies it during conflict hydration, using a new `deleteSyncConflictsFromIdb` indexed delete. The rule that matters more than the window: **an unresolved conflict never expires**, because resolving is a decision only the owner can make and dropping the row would silently pick a side. Only rows already marked resolved expire, 30 days after `resolved_at` — the moment the owner decided — falling back to `detected_at` for rows resolved before that field existed; an unparseable timestamp counts as recent, a disabled window or bad clock returns the log unchanged, and survivors keep their newest-first order. Pruning is reported as a storage diagnostic rather than happening silently.
+- **Summary:** Milestone 3 tail: `src/domain/syncConflictExpiry.ts` decides what ages out and the store applies it during conflict hydration, using a new `deleteSyncConflictsFromIdb` indexed delete. The rule that matters more than the window: **an unresolved conflict never expires**, because resolving is a decision only the owner…
 - **Tracked Files:** `src/domain/syncConflictExpiry.ts`, `src/storage/localSyncChannels.ts`, `src/hooks/useWorkspaceStore.ts`, `src/domain/__tests__/syncConflictExpiry.test.ts`, `EXTRACTION_INVENTORY.md`
 
 **Automated Invariants Checked:**
@@ -2516,7 +2521,7 @@ npm run lint && npm run build
 - **Category:** Workflow & UI Polish (`workflow-polish`)
 - **Origin:** Session Improvement
 - **User Goal:** “The Development” started life as a section title inside Settings and got carried over as the page name when the section became its own screen. The page is the development and diagnostics console; it should say so.
-- **Summary:** Every user-visible label now reads **Development**: the route title and lazy-route label in `src/App.tsx`, the Settings launcher tooltip, the two offline/probe hints, the weather panel’s pointer, the About modal entry, the back links from the Prompts Directory and the Suggestions Backlog, the diagnostics log message, the isolated error panel heading and the screen’s own update-policy toast. Internal identifiers (`development` route key, `DevelopmentScreen`, `onOpenDevelopment`, `DevelopmentErrorBoundary`) are unchanged, so the registry’s structural invariants still hold. Because the route label lives in the boot-locked `src/App.tsx`, the owner’s explicit request made this a sanctioned boot-entry edit: `BOOT_ENTRY_LOCK_CHECKSUMS` was regenerated for `src/App.tsx` in the same commit.
+- **Summary:** Every user-visible label now reads **Development**: the route title and lazy-route label in `src/App.tsx`, the Settings launcher tooltip, the two offline/probe hints, the weather panel’s pointer, the About modal entry, the back links from the Prompts Directory and the Suggestions Backlog, the diagnostics log message,…
 - **Tracked Files:** `src/App.tsx`, `src/domain/improvementRegistry.ts`, `src/components/DevelopmentScreen.tsx`, `src/components/DevelopmentErrorBoundary.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/components/AboutModal.tsx`, `src/components/PromptsDirectoryScreen.tsx`, `src/components/SuggestionsBacklogScreen.tsx`, `src/components/DiagnosticsAndSupportPanel.tsx`, `src/storage/weatherForecast.ts`
 
 **Automated Invariants Checked:**
@@ -2535,7 +2540,7 @@ npm run lint && npm run build
 - **Category:** CI & Tooling (`ci-tooling`)
 - **Origin:** Session Improvement
 - **User Goal:** Keep the app modular and reusable so the same source deploys from a differently named repository without hand-editing public URLs.
-- **Summary:** Moves every public URL the build emits behind one authored value, `package.json#homepage`. A new `scripts/siteIdentity.ts` resolves origin, deployment base path and sitemap date - explicit `--base` flag first, then `GITHUB_REPOSITORY` in CI, then the homepage path - into `%SITE_URL%` / `%SITE_BASE%` / `%SITE_LASTMOD%` tokens. `vite.config.ts` registers the `site-identity-tokens` plugin, which substitutes the canonical/OpenGraph/Twitter/JSON-LD tags during the HTML transform and rewrites `dist/robots.txt`, `dist/sitemap.xml` and `dist/404.html` after the public folder is copied, so a fork or a personal test repository needs no source edits to stop pointing at `/Pedigree/`. A `verify:site-identity` gate then fails any build in which the canonical link, the `robots.txt` sitemap URL, the `sitemap.xml` location or the `404.html` redirect disagrees with the `--base` it was built with.
+- **Summary:** Moves every public URL the build emits behind one authored value, `package.json#homepage`. A new `scripts/siteIdentity.ts` resolves origin, deployment base path and sitemap date - explicit `--base` flag first, then `GITHUB_REPOSITORY` in CI, then the homepage path - into `%SITE_URL%` / `%SITE_BASE%` / `%SITE_LASTMOD%`…
 - **Tracked Files:** `scripts/siteIdentity.ts`, `scripts/verify-site-identity.ts`, `vite.config.ts`, `index.html`, `public/robots.txt`, `public/sitemap.xml`, `public/404.html`, `package.json`, `.github/workflows/ci.yml`, `.github/workflows/deploy-pages.yml`, `IMPROVEMENTS.md`, `AGENTS.md`
 
 **Automated Invariants Checked:**
@@ -2557,8 +2562,8 @@ npm run lint && npm run build
 - **Release Milestone:** Alpha 3 (`alpha-3`)
 - **Category:** Workflow & UI Polish (`workflow-polish`)
 - **Origin:** Session Improvement
-- **User Goal:** Renaming only the labels left the old settings-section name everywhere else — file names, component names, prop names, the route key, the guardrails module and the crash-dump filename — so the codebase still called the page by the wrong name.
-- **Summary:** The rename is complete rather than cosmetic: `TechyStuffScreen.tsx` → `DevelopmentScreen.tsx`, `TechyStuffErrorBoundary.tsx` → `DevelopmentErrorBoundary.tsx`, `domain/techyStuffGuardrails.ts` → `domain/developmentGuardrails.ts` (test included), `onOpenTechyStuff` → `onOpenDevelopment`, `onBackToTechyStuff` → `onBackToDevelopment`, and the `techyStuff` route key → `development` across the route table, `WorkspaceRoute`, the settings launcher and the isolated boundary mounts. The crash-dump filename became `pedigree-development-fault-*.txt`. Registry text, rationales, the extraction inventory and the generated docs were rewritten to match, and `src/App.tsx`’s boot-entry checksum was regenerated again in the same commit. One fallout fix: the OPFS multi-vault restore test legitimately takes ~6s in a full parallel suite, so `vitest.config.ts` now sets a 15s test timeout instead of letting a slow machine fail the build.
+- **User Goal:** Renaming only the labels left the old settings-section name everywhere else — file names, component names, prop names, the route key, the guardrails module and the crash-dump filename — so the codebase still called the page by the wrong…
+- **Summary:** The rename is complete rather than cosmetic: `TechyStuffScreen.tsx` → `DevelopmentScreen.tsx`, `TechyStuffErrorBoundary.tsx` → `DevelopmentErrorBoundary.tsx`, `domain/techyStuffGuardrails.ts` → `domain/developmentGuardrails.ts` (test included), `onOpenTechyStuff` → `onOpenDevelopment`, `onBackToTechyStuff` →…
 - **Tracked Files:** `src/components/DevelopmentScreen.tsx`, `src/components/DevelopmentErrorBoundary.tsx`, `src/domain/developmentGuardrails.ts`, `src/domain/__tests__/developmentGuardrails.test.ts`, `src/App.tsx`, `src/domain/improvementRegistry.ts`, `vitest.config.ts`
 
 **Automated Invariants Checked:**
@@ -2577,7 +2582,7 @@ npm run lint && npm run build
 - **Category:** Workflow & UI Polish (`workflow-polish`)
 - **Origin:** Session Improvement
 - **User Goal:** The Import/Export hub was handed conflicts and their two actions as props it only forwarded to one panel, so every conflict change re-rendered the whole hub and the derived open-conflict list was rebuilt on every render.
-- **Summary:** First slice of the milestone 5 context split: `hooks/barnStore/syncConflictSlice.tsx` now carries `syncConflicts`, its two actions and a memoised `openConflicts` list on their own context, and `SyncConflictSliceProvider` wraps the hub in `App.tsx`. The hub no longer declares `syncConflicts`, `onResolveSyncConflict` or `onDismissSyncConflict`; it reads the slice, which also means the open list keeps one identity per conflict-array change instead of one per render. `useBarnStore` still returns the same keys, so the contract snapshot is untouched. `selectOpenConflicts` is pure and unit-tested.
+- **Summary:** First slice of the milestone 5 context split: `hooks/barnStore/syncConflictSlice.tsx` now carries `syncConflicts`, its two actions and a memoised `openConflicts` list on their own context, and `SyncConflictSliceProvider` wraps the hub in `App.tsx`.…
 - **Tracked Files:** `src/hooks/workspaceStore/syncConflictSlice.tsx`, `src/hooks/__tests__/syncConflictSlice.test.ts`, `src/components/ImportExportHubScreen.tsx`, `src/App.tsx`, `src/domain/improvementRegistry.ts`
 
 **Automated Invariants Checked:**
@@ -2622,7 +2627,7 @@ Status:     active
 3. Next slice on the same pattern: sync state (`syncOperations`, backup status), then drop the pass-through props.
 
 ## 2026-11-28 — Sync State Moves to Its Own Slice
-Why:        The Import/Export hub accepted the outbox, backup status, storage-protection status and the whole backup-sync/cloud-sync action surface as nineteen props it only forwarded to the sync and backup panels, so any outbox or cloud-sync change re-rendered the hub.
+Why:        The Import/Export hub accepted the outbox, backup status, storage-protection status and the whole backup-sync/cloud-sync action surface as nineteen props it only forwarded to the sync and backup panels, so any outbox or cloud-sync change…
 Changed:    `src/hooks/workspaceStore/syncStateSlice.tsx`, `src/hooks/__tests__/syncStateSlice.test.ts`, `src/components/ImportExportHubScreen.tsx`, `src/App.tsx`, `src/domain/improvementRegistry.ts`
 Status:     active
 
@@ -2652,7 +2657,7 @@ Status:     active
 3. Call `resetSpeciesSelectorCache()` in a test that reuses ids and revisions with different content.
 
 ## 2026-11-28 — Selector Cache Flushed on Dataset Replacement
-Why:        The rev-keyed selector cache keyed on row ids and revisions could not tell a restored or imported dataset from the one it replaced: a backup holding the same ids at the same revisions with different field values would have been served from the old cache.
+Why:        The rev-keyed selector cache keyed on row ids and revisions could not tell a restored or imported dataset from the one it replaced: a backup holding the same ids at the same revisions with different field values would have been served from…
 Changed:    `src/hooks/workspaceStore/speciesSelectors.ts`, `src/hooks/workspaceStore/restoreOrchestrator.ts`, `src/hooks/useWorkspaceStore.ts`, `src/hooks/__tests__/speciesSelectors.test.ts`, `src/hooks/__tests__/restoreOrchestrator.test.ts`
 Status:     active
 
@@ -2667,7 +2672,7 @@ Status:     active
 3. Keep the generation bump ahead of the cache clear so in-flight entries cannot be re-keyed to the old dataset.
 
 ## 2026-11-28 — Render-Level Store Harness
-Why:        Every store test so far was a pure-function test or a key snapshot, so the loops that actually break — a real React commit, a write through the adapter, a snapshot that comes back as a new object, derived selectors and their memo re-running, and a restore replacing the dataset underneath them — had no coverage at all.
+Why:        Every store test so far was a pure-function test or a key snapshot, so the loops that actually break — a real React commit, a write through the adapter, a snapshot that comes back as a new object, derived selectors and their memo…
 Changed:    `src/hooks/__tests__/workspaceStoreIntegration.test.tsx`, `src/hooks/__tests__/support/memoryStorageAdapter.ts`, `src/storage/__tests__/support/inMemoryOpfs.ts`, `package.json`
 Status:     active
 
@@ -2724,7 +2729,7 @@ Status:     active
 2. Log a prompt version with all three opt-in fields, or with none at all.
 
 ## 2026-11-28 — Documentation Pass: Layer READMEs, Gate Map and Corrected Doc Paths
-Why:        After the Alpha 3 slice work, the docs no longer described the tree: README/CONTRIBUTING/CLAUDE listed a six-gate verification suite that had grown to ten, ARCHITECTURE still pointed at the pre-split registry path, the module folders with the most new structure (engine, features, storage, barn-store slices, scripts, improvements) had no README, and the registry part headers claimed 85 entries when part 05 alone held 59.
+Why:        After the Alpha 3 slice work, the docs no longer described the tree: README/CONTRIBUTING/CLAUDE listed a six-gate verification suite that had grown to ten, ARCHITECTURE still pointed at the pre-split registry path, the module folders with…
 Changed:    `README.md`, `CONTRIBUTING.md`, `CLAUDE.md`, `ARCHITECTURE.md`, `AGENTS.md`, `EXTRACTION_INVENTORY.md`, `docs/README.md`, `docs/ARCHITECTURE_GUIDE.md`, `scripts/README.md`, `src/engine/README.md`, `src/features/README.md`, `src/storage/README.md`, `src/hooks/workspaceStore/README.md`, `src/domain/improvements/README.md`, `src/domain/improvements/registry-part-01.ts`, `src/domain/improvements/registry-part-02.ts`, `src/domain/improvements/registry-part-03.ts`, `src/domain/improvements/registry-part-04.ts`, `src/domain/improvements/registry-part-05.ts`, `src/hooks/workspaceStore/restoreOrchestrator.ts`, `src/hooks/workspaceStore/speciesSelectors.ts`, `src/hooks/workspaceStore/storePorts.ts`, `src/domain/models.ts`, `src/domain/inputSanitization.ts`, `src/domain/syncAndExports.ts`, `src/domain/syncOutbox.ts`, `src/domain/pedigreeCalculator.ts`, `src/domain/imageOptimizationSpec.ts`, `src/domain/backupVault.ts`, `src/domain/geneticsEngine.ts`, `src/domain/carrierGenetics.ts`, `src/domain/showResults.ts`, `src/domain/alerts.ts`, `src/domain/deviceCapability.ts`, `src/domain/backupArchive.ts`, `src/storage/storageProtection.ts`, `src/storage/crashLogger.ts`, `src/storage/storageProbes.ts`, `src/storage/deviceCapabilityDetector.ts`, `src/storage/webImageOptimizer.ts`, `src/storage/offThreadWorkerClient.ts`, `src/utils/webFileActions.ts`, `src/utils/useAsyncSubmitLock.ts`, `src/utils/useAccessibleDialog.ts`, `ios-wrapper/README.md`, `.github/WORKFLOWS_GUIDE.md`
 Status:     active
 
@@ -2740,7 +2745,7 @@ Status:     active
 3. If a folder gains a second concern or a new contract, add or update its README rather than growing the top-level one.
 
 ## 2026-11-28 — Storage Adapters Exercised Through Their Failure Arms
-Why:        Branch coverage sat at 41% with the storage layer weakest (webSqliteAdapter 36%, sqliteIdbPersistence 32%, browserStorageAdapters 0%), and the untaken arms were exactly the offline failure paths: QuotaExceededError purge-and-retry, VersionError recovery, corrupt vault envelopes and a returning user whose IndexedDB was evicted.
+Why:        Branch coverage sat at 41% with the storage layer weakest (webSqliteAdapter 36%, sqliteIdbPersistence 32%, browserStorageAdapters 0%), and the untaken arms were exactly the offline failure paths: QuotaExceededError purge-and-retry,…
 Changed:    `src/storage/__tests__/quotaRecoveryAndIdbAdapters.test.ts`, `src/storage/__tests__/opfsVaultCorruption.test.ts`, `src/domain/improvements/registry-part-05.ts`
 Status:     active
 
@@ -2754,7 +2759,7 @@ Status:     active
 3. If a threshold in `vitest.config.ts` moves, re-measure first and raise the ratchet in the same change as the tests that earned it.
 
 ## 2026-11-28 — Ledger Opt-In Gates for New Entries & Prompt Verification in CI
-Why:        Both ledger gates only rejected half-opted-in entries, so a brand-new prompt revision or improvement could still be logged in the old `### IMP-` / `### PRM-` shape simply by omitting every ledger field — and `verify:prompts` ran nowhere in CI, so prompt drift only failed on the author's machine.
+Why:        Both ledger gates only rejected half-opted-in entries, so a brand-new prompt revision or improvement could still be logged in the old `### IMP-` / `### PRM-` shape simply by omitting every ledger field — and `verify:prompts` ran nowhere in…
 Changed:    `src/domain/promptRegistry.ts`, `src/domain/improvementRegistry.ts`, `scripts/verify-prompts.ts`, `scripts/verify-improvements.ts`, `.github/workflows/ci.yml`
 Status:     active
 
@@ -2769,7 +2774,7 @@ Status:     active
 3. Keep `npm run verify:prompts` in `ci.yml` beside `verify:improvements`, and run `npm run regen:ledgers` after touching a registry.
 
 ## 2026-11-28 — Tier A Screens and the Backup/Export Surfaces Render-Tested
-Why:        The suite had one render-level file against 53 components and 68k lines, so a selector, a dialog gate or a save-lock regression could reach the user with every gate green. The owner asked for the Tier A screens — the ones where a rendering bug looks like data loss — and then the backup/export surfaces to be tested the same way.
+Why:        The suite had one render-level file against 53 components and 68k lines, so a selector, a dialog gate or a save-lock regression could reach the user with every gate green.…
 Changed:    `src/components/__tests__/tierARecoveryAndEditor.render.test.tsx`, `src/components/__tests__/backupExportSurfaces.render.test.tsx`, `src/hooks/__tests__/speciesSwitch.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`
 Status:     active
 
@@ -2784,7 +2789,7 @@ Status:     active
 3. Tier A tests belong in jsdom files named `*.render.test.tsx`; keep pure units out of them so the slow tier stays small.
 
 ## 2026-11-28 — SQLite Snapshot Readers and Mutation Helpers Split Out of the Adapter
-Why:        webSqliteAdapter.ts was still 2,609 lines and carried three unrelated jobs inside one class: connection lifecycle, reading every barn table back into a snapshot, and its own copies of the transaction envelope, batch-write and multi-row-delete loops. A new entity had to re-implement the transaction handling to add a batch save or a cascade delete.
+Why:        webSqliteAdapter.ts was still 2,609 lines and carried three unrelated jobs inside one class: connection lifecycle, reading every barn table back into a snapshot, and its own copies of the transaction envelope, batch-write and…
 Changed:    `src/storage/sqliteSnapshotReaders.ts`, `src/storage/sqliteMutationHelpers.ts`, `src/storage/__tests__/sqliteSnapshotReaders.test.ts`, `src/storage/__tests__/sqliteMutationHelpers.test.ts`, `src/storage/webSqliteAdapter.ts`, `EXTRACTION_INVENTORY.md`, `docs/plans/handoff-modularity-reusability.yaml`, `src/domain/improvements/registry-part-05.ts`
 Status:     active
 
@@ -2798,7 +2803,7 @@ Status:     active
 3. Keep the missing-table tolerance in `safeTableQuery` — older imported databases legitimately lack the newer tables.
 
 ## 2026-11-28 — Handoff Closure Must Scan Every Handoff File
-Why:        Finishing one handoff was reported as `NO PENDING WORK` while `docs/plans/handoff-modularity-reusability.yaml` still had seven open steps. The workflow only ever looked at the file it was reading, so a second open handoff was invisible at the exact moment a run decided it was done.
+Why:        Finishing one handoff was reported as `NO PENDING WORK` while `docs/plans/handoff-modularity-reusability.yaml` still had seven open steps. The workflow only ever looked at the file it was reading, so a second open handoff was invisible at…
 Changed:    `prompts/resume_backlog_plan_prompt.md`, `prompts/start_new_backlog_prompt.md`, `GEMINI.md`, `src/domain/improvements/registry-part-05.ts`
 Status:     active
 
@@ -2813,12 +2818,12 @@ Status:     active
 3. When a new prompt is added to this workflow, give it the same all-files scan rather than a single-file check.
 
 ## 2026-11-28 — Coverage Ratchet Raised and the CSV Exporter Executed End to End
-Why:        The coverage floors were still set against the 48/40/34/49 baseline, roughly four points under the post-render-test measurement, so a new untested module could absorb the render gains before the gate noticed. The hub tests also only proved the exporter registry rendered, never that an export produced a file.
+Why:        The coverage floors were still set against the 48/40/34/49 baseline, roughly four points under the post-render-test measurement, so a new untested module could absorb the render gains before the gate noticed.…
 Changed:    `vitest.config.ts`, `src/components/__tests__/backupExportSurfaces.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`
 Status:     active
 
 **Automated Invariants Checked:**
-- `vitest.config.ts` must contain `thresholds:`, `src/domain/**`, `src/components/**`, `src/hooks/**` — *The ratchet is the only thing that stops an untested module from diluting the render and storage gains; a floor left below the measurement is a silent allowance. These tokens track the latest ratchet, raised with IMP-146.*
+- `vitest.config.ts` must contain `thresholds:`, `src/domain/**`, `src/components/**`, `src/hooks/**` — *The ratchet is the only thing that stops an untested module from diluting the render and storage gains; a floor left below the measurement is a silent allowance.…*
 - `src/components/__tests__/backupExportSurfaces.render.test.tsx` must contain `downloadTextFileMock`, `Herd Roster Spreadsheet`, `getByRole('status')` — *Only a click that reaches the download layer proves the exporter runs; asserting the registry list alone would pass with every exporter broken.*
 
 **Restoration Playbook if Overwritten:**
@@ -2827,7 +2832,7 @@ Status:     active
 3. Assert the artifact contract (filename, MIME type, BOM, header, a real record) rather than a snapshot of generated text.
 
 ## 2026-11-28 — Ratchet Tests That Freeze the Pinned Legacy ID Lists
-Why:        The pinned legacy lists made the opt-in gates sound, but nothing stopped the lists themselves from growing: appending a new entry ID to `LEGACY_*_ENTRY_IDS` exempts that entry from the contract without touching a verifier, so the gate could be bypassed by pinning.
+Why:        The pinned legacy lists made the opt-in gates sound, but nothing stopped the lists themselves from growing: appending a new entry ID to `LEGACY_*_ENTRY_IDS` exempts that entry from the contract without touching a verifier, so the gate…
 Changed:    `src/domain/__tests__/promptRegistry.test.ts`, `src/domain/__tests__/improvementRegistry.test.ts`, `src/domain/improvements/registry-part-05.ts`, `src/domain/improvements/rationales.ts`
 Status:     active
 
@@ -2841,7 +2846,7 @@ Status:     active
 3. Prefer opting an entry into the contract and pruning its pin over widening an exemption.
 
 ## 2026-11-28 — Store Entity CRUD and Backup Import Controllers
-Why:        `src/hooks/useBarnStore.ts` was still 7,676 lines because every flat collection repeated the same write by hand: queue the mutation, look up the previous row, allocate a revision, persist, diff it into the outbox, reload, toast. Thirteen save/delete pairs differed only in their builder and copy, and both file imports (JSON backup and archive) carried their own copy of the same destructive install order, so a fix to one import did not reach the other.
+Why:        `src/hooks/useBarnStore.ts` was still 7,676 lines because every flat collection repeated the same write by hand: queue the mutation, look up the previous row, allocate a revision, persist, diff it into the outbox, reload, toast.…
 Changed:    `src/hooks/workspaceStore/entityCrudController.ts`, `src/hooks/workspaceStore/backupImportController.ts`, `src/hooks/__tests__/entityCrudController.test.ts`, `src/hooks/__tests__/backupImportController.test.ts`, `src/hooks/useWorkspaceStore.ts`, `IMPROVEMENTS.md`, `MODULES.md`, `docs/plans/handoff-modularity-reusability.yaml`, `src/domain/improvements/registry-part-05.ts`
 Status:     active
 
@@ -2856,7 +2861,7 @@ Status:     active
 3. A new file format imports through `installImportedSnapshot`; decode it, then pass `mode` and the safety note, and word the toast in the caller.
 
 ## 2026-11-28 — Barn Store Cascade Controllers and One Shared Slice-Port Bundle
-Why:        The remaining store actions that touch more than one row (show legs, feed-batch allocations, reservation waitlist sync, task calendar export) still hand-rolled the whole queue/diff/reload sequence, and every one of the nine `use*` slices was wired by hand with the same ten capabilities — a capability added at one call site could be silently missing at another.
+Why:        The remaining store actions that touch more than one row (show legs, feed-batch allocations, reservation waitlist sync, task calendar export) still hand-rolled the whole queue/diff/reload sequence, and every one of the nine `use*` slices…
 Changed:    `src/hooks/workspaceStore/entityCrudController.ts`, `src/hooks/workspaceStore/slicePorts.ts`, `src/hooks/__tests__/slicePorts.test.ts`, `src/hooks/__tests__/entityCrudController.test.ts`, `src/hooks/useWorkspaceStore.ts`, `IMPROVEMENTS.md`, `MODULES.md`, `docs/plans/handoff-modularity-reusability.yaml`, `src/domain/improvements/registry-part-05.ts`
 Status:     active
 
@@ -2871,7 +2876,7 @@ Status:     active
 3. A slice that needs a new shared capability adds it to `SliceCorePorts` and `SLICE_CORE_PORT_KEYS`; the test tuple then fails until every slice agrees on the shape.
 
 ## 2026-11-28 — Retire the Domain Binary/Archive Compatibility Shims
-Why:        `src/domain/binaryEncoding.ts` and `src/domain/importers/archiveAndCsvUtils.ts` were eight-line re-export shims kept alive for six callers plus three tests. They advertised the engine path as optional, so new code could keep importing through the domain and quietly re-couple the domain layer to what was meant to be the extracted engine surface.
+Why:        `src/domain/binaryEncoding.ts` and `src/domain/importers/archiveAndCsvUtils.ts` were eight-line re-export shims kept alive for six callers plus three tests.…
 Changed:    `src/domain/binaryEncoding.ts`, `src/domain/importers/archiveAndCsvUtils.ts`, `src/domain/importers/herdBossImporter.ts`, `src/domain/importers/pedigreeOcrParser.ts`, `src/domain/importers/universalPedigreeImporter.ts`, `src/domain/importers/csvColumnMapper.ts`, `src/domain/backupVault.ts`, `src/domain/backupArchive.ts`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`, `MODULES.md`, `src/domain/improvements/registry-part-04.ts`, `src/domain/improvements/registry-part-05.ts`
 Status:     active
 
@@ -2886,7 +2891,7 @@ Status:     active
 3. Update the inventory and any registry invariant that names the old path in the same change, or the ledger advertises a file that no longer exists.
 
 ## 2026-11-28 — Ledger Gates Reject Impossible Dates and Dangling Replacements
-Why:        The gates checked that the ledger fields were present but never what they said: `decidedOn: 2026-13-45` rendered an impossible heading and passed both verifiers, and a `supersededBy: PRM-999` typo was accepted even though no such entry exists, so the replacing entry could never be found.
+Why:        The gates checked that the ledger fields were present but never what they said: `decidedOn: 2026-13-45` rendered an impossible heading and passed both verifiers, and a `supersededBy: PRM-999` typo was accepted even though no such entry…
 Changed:    `src/domain/ledgerContract.ts`, `src/domain/promptRegistry.ts`, `src/domain/improvementRegistry.ts`, `src/domain/__tests__/promptRegistry.test.ts`, `src/domain/__tests__/improvementRegistry.test.ts`, `src/domain/improvements/registry-part-05.ts`, `src/domain/improvements/rationales.ts`
 Status:     active
 
@@ -2903,7 +2908,7 @@ Status:     active
 3. Extend the boundary tests with any new date rule rather than deleting the impossible-month and missing-day cases.
 
 ## 2026-11-28 — Diagnostics Panel Drops In-Flight Refreshes After Unmount
-Why:        CI kept failing the render tests with `ReferenceError: window is not defined` from a state update dispatched by `DiagnosticsAndSupportPanel`, so a suite that passes locally would go red on an unrelated commit — the failure looked like the ledger work and was not.
+Why:        CI kept failing the render tests with `ReferenceError: window is not defined` from a state update dispatched by `DiagnosticsAndSupportPanel`, so a suite that passes locally would go red on an unrelated commit — the failure looked like the…
 Changed:    `src/components/DiagnosticsAndSupportPanel.tsx`, `src/components/__tests__/backupExportSurfaces.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `src/domain/improvements/rationales.ts`
 Status:     active
 
@@ -2917,7 +2922,7 @@ Status:     active
 3. New async handlers that set state after an await need the same check if they can outlive the panel.
 
 ## 2026-11-28 — Measure Component→Storage Coupling and Move the Install Prompt Behind an @app Port
-Why:        The modularity handoff requires the layer checks to cover components and storage, but nothing measured how many UI files still load a storage module at runtime, so the UI decoupling milestone had no denominator and could regress silently. The install button and offline banner were also the simplest example of a presentational header component reaching into `src/storage/storageProtection` for the PWA prompt and connectivity.
+Why:        The modularity handoff requires the layer checks to cover components and storage, but nothing measured how many UI files still load a storage module at runtime, so the UI decoupling milestone had no denominator and could regress silently.…
 Changed:    `scripts/audit-layers.ts`, `scripts/ui-storage-coupling-budget.json`, `scripts/layer-allowlist.json`, `src/app/ports/installPrompt.tsx`, `src/components/PWAInstallButton.tsx`, `src/components/DeviceCapabilityCard.tsx`, `src/components/UnifiedBackupVaultPanel.tsx`, `src/components/BarnSchedulerGantt.tsx`, `src/components/CloudAppFolderSyncPanel.tsx`, `src/components/HealthReferencePanel.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/components/WipedStorageRecoveryModal.tsx`, `src/components/__tests__/pwaInstallPort.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `MODULES.md`
 Status:     active
 
@@ -2931,7 +2936,7 @@ Status:     active
 3. After migrating a seam run `npx tsx scripts/audit-layers.ts --write-ui-budget` so the ledger records the smaller set; never edit the budget upward.
 
 ## 2026-11-28 — Coverage Expansion: Domain Normalizers, Workspace Screens and Store Actions
-Why:        Only the model layer and a handful of render surfaces were tested while 76 files carried zero executable coverage, so the app's largest screens, the JSON sanitizer defaults and the store mutations could regress without a single failing test. The floors also allowed one area's gains to pay for another's gaps.
+Why:        Only the model layer and a handful of render surfaces were tested while 76 files carried zero executable coverage, so the app's largest screens, the JSON sanitizer defaults and the store mutations could regress without a single failing…
 Changed:    `vitest.config.ts`, `src/domain/__tests__/modelsNormalizers.test.ts`, `src/domain/__tests__/crmReportsAndBackupSanitization.test.ts`, `src/components/__tests__/clientCrm.render.test.tsx`, `src/components/__tests__/screensSmoke.render.test.tsx`, `src/components/__tests__/printPreview.render.test.tsx`, `src/hooks/__tests__/workspaceStoreActions.test.tsx`, `src/engine/storage/__tests__/lanWebRtcTransport.test.ts`, `src/domain/improvements/registry-part-05.ts`
 Status:     active
 
@@ -2946,7 +2951,7 @@ Status:     active
 4. Exercise store mutations through the injected memory adapter instead of extracting the hook; the adapter is the existing seam.
 
 ## 2026-11-28 — Move the Offline Ideas Backlog Behind an @app Port
-Why:        The suggestions screen is a developer screen with no persistence logic of its own, yet it imported `loadCapturedIdeas`, `saveCapturedIdea`, `deleteCapturedIdea` and `clearCapturedIdeas` straight out of `src/storage/capturedIdeasStore`. That was the largest single dependency a screen carried into the storage layer, and it could not be tested without the real offline stores.
+Why:        The suggestions screen is a developer screen with no persistence logic of its own, yet it imported `loadCapturedIdeas`, `saveCapturedIdea`, `deleteCapturedIdea` and `clearCapturedIdeas` straight out of `src/storage/capturedIdeasStore`.…
 Changed:    `src/app/ports/ideasBacklog.tsx`, `src/components/SuggestionsBacklogScreen.tsx`, `src/components/__tests__/suggestionsIdeasPort.render.test.tsx`, `scripts/ui-storage-coupling-budget.json`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `MODULES.md`, `EXTRACTION_INVENTORY.md`
 Status:     active
 
@@ -2959,7 +2964,7 @@ Status:     active
 3. Assert the screen contract through an injected port so the test does not depend on IndexedDB/OPFS being present.
 
 ## 2026-11-28 — Coverage Ratchet Raised Again With Feed, Judge, Editor and Importer Tests
-Why:        The remaining zero-coverage workspace screens (feed inventory, judge notebook) and the partially covered animal editor and HerdBoss importer were the largest cheap gaps left after IMP-146, and the global floors still sat a full point below the measured values.
+Why:        The remaining zero-coverage workspace screens (feed inventory, judge notebook) and the partially covered animal editor and HerdBoss importer were the largest cheap gaps left after IMP-146, and the global floors still sat a full point below…
 Changed:    `vitest.config.ts`, `src/components/__tests__/screensSmoke.render.test.tsx`, `src/components/__tests__/animalEditor.render.test.tsx`, `src/domain/__tests__/herdBossImporter.test.ts`, `src/domain/improvements/registry-part-05.ts`
 Status:     active
 
@@ -2973,7 +2978,7 @@ Status:     active
 3. Keep numeric coverage floors pinned in the newest ratchet entry only; older entries should guard the shape of the ratchet, not its historical values.
 
 ## 2026-11-28 — Lift the Species Profile Save Out of useBarnStore
-Why:        `useBarnStore` was still a 6,743-line function with no internal seam, so a change to the species editor paid the cost of the whole file and every branch touched the same merge surface. The species save was the largest self-contained workflow left in it (209 lines) and the one with the most branchy rename cascade inside.
+Why:        `useBarnStore` was still a 6,743-line function with no internal seam, so a change to the species editor paid the cost of the whole file and every branch touched the same merge surface.…
 Changed:    `src/hooks/workspaceStore/useSpeciesProfileActions.ts`, `src/hooks/useWorkspaceStore.ts`, `src/hooks/__tests__/speciesProfileActions.test.ts`, `src/hooks/workspaceStore/README.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `MODULES.md`, `EXTRACTION_INVENTORY.md`
 Status:     active
 
@@ -2987,7 +2992,7 @@ Status:     active
 3. Run the contract test and `npm run verify` after any species rename change; the cascade must still happen in one `replaceSnapshot`.
 
 ## 2026-11-28 — Give useBarnStore Section Banners and Move the Inline Return Closures Out
-Why:        After the slice work, `useBarnStore` was still one unbroken 6.5k-line function: a reader had no way to see the seams while scrolling, and the frozen 200-key return literal still carried four closures (`clearStatusMessage`, `clearErrorMessage`, `dismissImportConflictAlert`, `locateConflictsInHerd`) instead of listing the keys a slice already built.
+Why:        After the slice work, `useBarnStore` was still one unbroken 6.5k-line function: a reader had no way to see the seams while scrolling, and the frozen 200-key return literal still carried four closures (`clearStatusMessage`,…
 Changed:    `src/hooks/useWorkspaceStore.ts`, `src/hooks/workspaceStore/storeNoticeActions.ts`, `src/hooks/workspaceStore/useReservationSale.ts`, `src/hooks/__tests__/storeNoticeActions.test.ts`, `src/hooks/__tests__/reservationSale.test.ts`, `src/hooks/workspaceStore/README.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `MODULES.md`, `EXTRACTION_INVENTORY.md`
 Status:     active
 
@@ -3001,7 +3006,7 @@ Status:     active
 3. A sale completion must still collect every entity diff and call `recordOutboxOps` once, after all four writes.
 
 ## 2026-11-28 — Route the Crash Surfaces Through an Injectable Diagnostics Port
-Why:        The three surfaces that exist to survive a crash (`CrashErrorBoundary`, `DevelopmentErrorBoundary`, `AsyncErrorToastHost`) each imported the crash logger, the freeze coordinator or the off-thread bundle builder directly, so the recovery UI could not be rendered or exercised without the real offline log stores.
+Why:        The three surfaces that exist to survive a crash (`CrashErrorBoundary`, `DevelopmentErrorBoundary`, `AsyncErrorToastHost`) each imported the crash logger, the freeze coordinator or the off-thread bundle builder directly, so the recovery UI…
 Changed:    `src/app/ports/diagnostics.ts`, `src/components/CrashErrorBoundary.tsx`, `src/components/DevelopmentErrorBoundary.tsx`, `src/components/AsyncErrorToastHost.tsx`, `src/components/__tests__/diagnosticsPort.render.test.tsx`, `scripts/ui-storage-coupling-budget.json`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `MODULES.md`, `EXTRACTION_INVENTORY.md`
 Status:     active
 
@@ -3020,9 +3025,9 @@ Changed:    `vitest.config.ts`, `src/components/__tests__/developmentConsole.ren
 Status:     active
 
 **Automated Invariants Checked:**
-- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'`, `'src/storage/**'` — *A later entry pins the current numbers, so this one only guards the shape: per-area thresholds for components and storage must keep existing, because without them the two suites could be deleted while the global gate still passed.*
-- `src/components/__tests__/developmentConsole.render.test.tsx` must contain `Arm Destructive Controls`, `PURGE TMP`, `onPurgeOpfsTmp` — *The phrase gate is the only thing between an operator and a wiped barn; a suite that stops asserting the lock, the wrong-phrase arm and the executed purge would leave that guard unverified.*
-- `src/components/__tests__/externalImporterPanel.render.test.tsx` must contain `parseExternalImportOffThread`, `onCommitImport` — *Imports are the only way external records enter the barn; the stub keeps the test on the panel contract, and the commit assertion is what proves the parsed preview is what gets merged.*
+- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'`, `'src/storage/**'` — *A later entry pins the current numbers, so this one only guards the shape: per-area thresholds for components and storage must keep existing, because without them the two suites…*
+- `src/components/__tests__/developmentConsole.render.test.tsx` must contain `Arm Destructive Controls`, `PURGE TMP`, `onPurgeOpfsTmp` — *The phrase gate is the only thing between an operator and a wiped barn; a suite that stops asserting the lock, the wrong-phrase arm and the executed purge would leave that guard…*
+- `src/components/__tests__/externalImporterPanel.render.test.tsx` must contain `parseExternalImportOffThread`, `onCommitImport` — *Imports are the only way external records enter the barn; the stub keeps the test on the panel contract, and the commit assertion is what proves the parsed preview is what gets…*
 
 **Restoration Playbook if Overwritten:**
 1. For a screen with tab-gated workspaces, click every tab and assert its tabpanel; a single default-tab mount leaves the other workspaces unexecuted.
@@ -3043,7 +3048,7 @@ Status:     active
 2. Keep the gate inside `npm run verify` and as its own CI step; on failure it reports the file name and the `git rm` fix.
 
 ## 2026-11-28 — Drain the Diagnostics Panel and Photo Compression Through @app Ports
-Why:        `DiagnosticsAndSupportPanel` made twenty direct crash-logger calls and seven photo surfaces compressed uploads by importing `webImageOptimizer`, so the support bundle builder and every editor depended on storage modules they cannot render without.
+Why:        `DiagnosticsAndSupportPanel` made twenty direct crash-logger calls and seven photo surfaces compressed uploads by importing `webImageOptimizer`, so the support bundle builder and every editor depended on storage modules they cannot render…
 Changed:    `src/app/ports/diagnostics.ts`, `src/app/ports/imageOptimizer.ts`, `src/components/DiagnosticsAndSupportPanel.tsx`, `src/components/AnimalEditorModal.tsx`, `src/components/AnimalPhotoGallery.tsx`, `src/components/EconomicsLedgerScreen.tsx`, `src/components/PrintPreviewModal.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `src/components/ExternalImporterPanel.tsx`, `scripts/ui-storage-coupling-budget.json`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `MODULES.md`, `EXTRACTION_INVENTORY.md`
 Status:     active
 
@@ -3070,7 +3075,7 @@ Status:     active
 2. Keep `browserDiagnosticsPort` complete: a missing binding is a compile error, which is the intended failure mode.
 
 ## 2026-11-28 — Close the Component→Storage Coupling Ledger at Zero
-Why:        The last 31 component→storage runtime edges still sat in the two hub screens and a handful of single-capability stragglers, so `scripts/ui-storage-coupling-budget.json` could never reach empty and the `/engine` extraction was blocked behind it.
+Why:        The last 31 component→storage runtime edges still sat in the two hub screens and a handful of single-capability stragglers, so `scripts/ui-storage-coupling-budget.json` could never reach empty and the `/engine` extraction was blocked…
 Changed:    `src/app/ports/storageProtection.ts`, `src/app/ports/localSyncChannels.ts`, `src/app/ports/offThreadWorkerClient.ts`, `src/app/ports/opfsStorage.ts`, `src/app/ports/deviceCapabilityDetector.ts`, `src/app/ports/backgroundFreezeCoordinator.ts`, `src/app/ports/pwaUpdateManager.ts`, `src/app/ports/storageProbes.ts`, `src/app/ports/photoHydration.ts`, `src/app/ports/weatherForecast.ts`, `src/app/ports/vetDocsFolder.ts`, `src/app/ports/feedTagOcr.ts`, `src/app/ports/pedigreeOcrScanner.ts`, `src/app/ports/passphraseCrypto.ts`, `src/app/ports/p2pLanChannel.ts`, `src/app/ports/webSqliteMaintenance.ts`, `src/components/DevelopmentScreen.tsx`, `src/components/ImportExportHubScreen.tsx`, `scripts/ui-storage-coupling-budget.json`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `MODULES.md`, `EXTRACTION_INVENTORY.md`
 Status:     active
 
@@ -3083,13 +3088,13 @@ Status:     active
 2. Regenerate the ledger with `npx tsx scripts/audit-layers.ts --write-ui-budget` after a migration; an empty file is the goal, and `verify:layers` fails if the file is stale in either direction.
 
 ## 2026-11-28 — Mount the Memo, Wool, Mileage and Founder Species Panels
-Why:        Four species workspaces that breeders open routinely — the memo pad, the wool harvest panel, the mileage/tax panel and the founder & heritability panel — carried zero executable statements, so their summaries and form transitions were only ever checked by opening the app by hand.
+Why:        Four species workspaces that breeders open routinely — the memo pad, the wool harvest panel, the mileage/tax panel and the founder & heritability panel — carried zero executable statements, so their summaries and form transitions were only…
 Changed:    `vitest.config.ts`, `src/components/__tests__/speciesPanels.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'`, `'src/hooks/**'` — *A later entry pins the current numbers, so this one only guards the shape: the per-area thresholds must keep existing, because without them the suites could be deleted while the global gate still passed.*
-- `src/components/__tests__/speciesPanels.render.test.tsx` must contain `Confirm Clear`, `Founder-Loss Ledger`, `Save Harvest` — *These three assertions are the only proof that the clear-notes gate, the tab switch and the harvest form actually render; dropping them would leave the suite counting mounts instead of behaviour.*
+- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'`, `'src/hooks/**'` — *A later entry pins the current numbers, so this one only guards the shape: the per-area thresholds must keep existing, because without them the suites could be deleted while the…*
+- `src/components/__tests__/speciesPanels.render.test.tsx` must contain `Confirm Clear`, `Founder-Loss Ledger`, `Save Harvest` — *These three assertions are the only proof that the clear-notes gate, the tab switch and the harvest form actually render;…*
 
 **Restoration Playbook if Overwritten:**
 1. Mount panels against `buildFullPredefinedSampleSnapshot()` and a local `activeDataFrom()` helper rather than hand-building species data; the sample barn already exercises the populated branches.
@@ -3097,14 +3102,14 @@ Status:     active
 3. Clear-notes flows need both states: the confirmation prompt after the first click and the executed save after the second.
 
 ## 2026-11-28 — Lazy-Load the Home Species Screen Off the Boot Bundle
-Why:        Every workspace route was already code-split except the one every launch renders first: `HomeSpeciesScreen` was still a static import in the boot-locked shell, so its tables, cards and species summaries were parsed and compiled as part of the entry chunk on every cold start, including launches that jump straight to a species workspace.
+Why:        Every workspace route was already code-split except the one every launch renders first: `HomeSpeciesScreen` was still a static import in the boot-locked shell, so its tables, cards and species summaries were parsed and compiled as part of…
 Changed:    `src/App.tsx`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
 - `src/App.tsx` must contain `HomeSpeciesScreen = lazyNamedRoute`, `RouteLoadingFallback label={ROUTE_LABELS.home}` — *A static home import puts the largest remaining screen back in the entry chunk; the route must keep its lazy declaration and its own skeleton fallback.*
   - Forbidden regression: `import { HomeSpeciesScreen } from './components/HomeSpeciesScreen';`
-- `src/domain/improvementRegistry.ts` must contain `'src/App.tsx': '873b1542` — *The boot-entry lock only protects the shell while its checksum matches the file; a shell edit that forgets to regenerate this line fails the boot-lock test.*
+- `src/domain/improvementRegistry.ts` must contain `'src/App.tsx': '093d0297` — *The boot-entry lock only protects the shell while its checksum matches the file; a shell edit that forgets to regenerate this line fails the boot-lock test.*
 
 **Restoration Playbook if Overwritten:**
 1. Declare a view with `lazyNamedRoute` and render it inside `RouteErrorBoundary` + `Suspense`, never with a static import in `src/App.tsx`.
@@ -3112,7 +3117,7 @@ Status:     active
 3. Measure the entry chunk before and after (`ls -l dist/assets/index-*.js`); do not add per-view `codeSplitting.groups` entries, because grouping a screen module pulls its shared dependencies into a chunk cycle.
 
 ## 2026-11-28 — Prove the Framework Layers Stand Alone Before Any /engine Extraction
-Why:        The /engine milestone had one unproven claim left: that `src/engine`, `src/features` and `src/utils` could travel to a standalone package unchanged. `verify:extraction` only typechecked the sources, so three UI tests filed under `src/utils/__tests__` still imported `PrintPreviewModal`, `SearchableParentPicker` and the crash logger and would have broken the moment the directory was copied.
+Why:        The /engine milestone had one unproven claim left: that `src/engine`, `src/features` and `src/utils` could travel to a standalone package unchanged.…
 Changed:    `scripts/rehearse-engine-extraction.ts`, `src/components/__tests__/printPreviewFileActions.test.ts`, `src/components/__tests__/printPreviewHelpers.test.ts`, `src/components/__tests__/parentPickerAndMemory.test.ts`, `EXTRACTION_INVENTORY.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `docs/plans/handoff-modularity-reusability.yaml`
 Status:     active
 
@@ -3124,13 +3129,13 @@ Status:     active
 2. Run `npm run verify:extraction` after adding any file to `src/engine`, `src/features` or `src/utils`; it is the only gate that sees test-only imports inside the framework layers.
 
 ## 2026-11-28 — Mount the Health Reference and Settings Screens
-Why:        The health reference library and the Settings & Sync screen were the two largest remaining modules with zero executable statements (~1,500 lines between them), even though settings is the screen every breeder visits at least once and the health library is what they open when an animal is sick.
+Why:        The health reference library and the Settings & Sync screen were the two largest remaining modules with zero executable statements (~1,500 lines between them), even though settings is the screen every breeder visits at least once and the…
 Changed:    `vitest.config.ts`, `src/components/__tests__/healthAndSettingsPanels.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'`, `'src/engine/**'` — *A later entry pins the current numbers, so this one only guards the shape: the per-area thresholds must keep existing, or the two suites could be deleted while the global gate still passed.*
-- `src/components/__tests__/healthAndSettingsPanels.render.test.tsx` must contain `All Species (16)`, `Workspace / Farm / Rabbitry Name`, `openAddSpeciesOnMount: true` — *These assertions are the only proof that the guide filter widens, the identity field writes through and the add-species handoff is consumed; without them the suite would only count mounts.*
+- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'`, `'src/engine/**'` — *A later entry pins the current numbers, so this one only guards the shape: the per-area thresholds must keep existing, or the two suites could be deleted while the global gate…*
+- `src/components/__tests__/healthAndSettingsPanels.render.test.tsx` must contain `All Species (16)`, `Workspace / Farm / Rabbitry Name`, `openAddSpeciesOnMount: true` — *These assertions are the only proof that the guide filter widens, the identity field writes through and the add-species handoff is consumed;…*
 
 **Restoration Playbook if Overwritten:**
 1. Settings renders every section collapsed except the top panel, so expand a section through its jump button before querying the fields inside it.
@@ -3138,12 +3143,12 @@ Status:     active
 3. A whole-panel toggle (Preferred Wiki Sources) carries its state in the button text (`Manage` / `Hide`); assert the flip instead of hunting a separate control.
 
 ## 2026-11-28 — Load the SQLite WASM Build On First Storage Call, Not in the Boot Graph
-Why:        The 688,280-byte `sql-wasm.wasm` build sat on every cold start: `webSqliteAdapter.ts` imported `sql.js` and `sql-wasm.wasm?url` at module scope, so rolldown put the 58 KB `vendor-sql` chunk in the modulepreload graph and the WASM download began with the boot storage call, i.e. at first contentful paint rather than after it.
+Why:        The 688,280-byte `sql-wasm.wasm` build sat on every cold start: `webSqliteAdapter.ts` imported `sql.js` and `sql-wasm.wasm?url` at module scope, so rolldown put the 58 KB `vendor-sql` chunk in the modulepreload graph and the WASM download…
 Changed:    `src/storage/webSqliteAdapter.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/storage/webSqliteAdapter.ts` must contain `import('sql.js')`, `import('sql.js/dist/sql-wasm.wasm?url')`, `createSqlJsStatic()` — *A static import of sql.js or its WASM URL puts the 58 KB vendor-sql chunk back in the modulepreload graph and starts the WASM download with the boot shell; both must stay dynamic imports resolved on the first storage call.*
+- `src/storage/webSqliteAdapter.ts` must contain `import('sql.js')`, `import('sql.js/dist/sql-wasm.wasm?url')`, `createSqlJsStatic()` — *A static import of sql.js or its WASM URL puts the 58 KB vendor-sql chunk back in the modulepreload graph and starts the WASM download with the boot shell;…*
   - Forbidden regression: `import initSqlJs from 'sql.js';`, `import sqlWasmUrl from 'sql.js/dist/sql-wasm.wasm?url';`
 
 **Restoration Playbook if Overwritten:**
@@ -3153,12 +3158,12 @@ Status:     active
 4. If the SQLite boot ever has to leave startup entirely, defer the data render behind a skeleton or an explicit idle/demand trigger — not the boot call: a first-paint gate resolves within ~30 ms of FCP and only adds latency (measured above).
 
 ## 2026-11-28 — Mount the Reports, Journal and Bench Screens
-Why:        Three daily-use workspaces — the printable reports catalog, the personal barn journal and the fast sequential entry bench — still had zero executable statements, so their species switching, filter selects and cage-walk queue were only ever exercised by hand.
+Why:        Three daily-use workspaces — the printable reports catalog, the personal barn journal and the fast sequential entry bench — still had zero executable statements, so their species switching, filter selects and cage-walk queue were only ever…
 Changed:    `vitest.config.ts`, `src/components/__tests__/reportsJournalBench.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'`, `'src/storage/**'` — *A later entry pins the current numbers, so this one only guards the shape: the per-area thresholds must keep existing, or the suites could be deleted while the global gate still passed.*
+- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'`, `'src/storage/**'` — *A later entry pins the current numbers, so this one only guards the shape: the per-area thresholds must keep existing, or the suites could be deleted while the global gate still…*
 - `src/components/__tests__/reportsJournalBench.render.test.tsx` must contain `Goat Only`, `onCommitEntry`, `5★ Only` — *These three assertions are the only proof that the catalog really switches species, the bench writes through its commit callback and the journal filters actually run.*
 
 **Restoration Playbook if Overwritten:**
@@ -3167,12 +3172,12 @@ Status:     active
 3. Journal rating is a select (`5★ Only`), but colour categories are toggle buttons; query them by their pressed state rather than by role alone.
 
 ## 2026-11-28 — Mount the Photo Gallery, Home Hub and Migration Modal, and Guard the OCR Scanner
-Why:        The animal photo gallery, the first-run home screen and the cross-species migration modal were the last three component modules at zero executable statements, and the offline pedigree scanner was at 2% because nothing exercised its file guards.
+Why:        The animal photo gallery, the first-run home screen and the cross-species migration modal were the last three component modules at zero executable statements, and the offline pedigree scanner was at 2% because nothing exercised its file…
 Changed:    `vitest.config.ts`, `src/components/__tests__/photoHomeMigration.render.test.tsx`, `src/storage/__tests__/pedigreeOcrGuards.test.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'`, `'src/storage/**'` — *A later entry pins the current numbers, so this one only guards the shape: the per-area thresholds must keep existing, or the suites could be deleted while the global gate still passed.*
+- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'`, `'src/storage/**'` — *A later entry pins the current numbers, so this one only guards the shape: the per-area thresholds must keep existing, or the suites could be deleted while the global gate still…*
 - `src/storage/__tests__/pedigreeOcrGuards.test.ts` must contain `SVG vector files are blocked for security`, `pdf_unsupported`, `manual_empty` — *The SVG refusal is a security guard and the manual-page fallback is the recovery path for an unreadable PDF; losing either assertion leaves both unverified.*
 - `src/components/__tests__/photoHomeMigration.render.test.tsx` must contain `Remove`, `Save Farm Name`, `Confirm Cross-Species Migration` — *These assert the delete confirmation gate, the first-run barn naming write and the migration review step, which are the three irreversible-looking actions in the batch.*
 
@@ -3182,12 +3187,12 @@ Status:     active
 3. Do not try to cover raster OCR in jsdom; it needs canvas/ImageBitmap and a Tesseract worker, so it stays a browser-only path.
 
 ## 2026-11-28 — Cover the Weather Client and the LAN WebRTC Transport
-Why:        The opt-in weather client sat at 6% and the generic LAN WebRTC transport at 14%: both are the kind of code that only runs when a breeder is offline or pairing two devices on the same Wi-Fi, which is exactly when a silent regression is hardest to notice.
+Why:        The opt-in weather client sat at 6% and the generic LAN WebRTC transport at 14%: both are the kind of code that only runs when a breeder is offline or pairing two devices on the same Wi-Fi, which is exactly when a silent regression is…
 Changed:    `vitest.config.ts`, `src/storage/__tests__/weatherForecast.test.ts`, `src/engine/storage/__tests__/lanWebRtcTransport.test.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'`, `'src/storage/**'` — *A later entry pins the current numbers, so this one only guards the shape: the per-area thresholds must keep existing, or the suites could be deleted while the global gate still passed.*
+- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'`, `'src/storage/**'` — *A later entry pins the current numbers, so this one only guards the shape: the per-area thresholds must keep existing, or the suites could be deleted while the global gate still…*
 - `src/storage/__tests__/weatherForecast.test.ts` must contain `Manual App Offline Mode`, `Location lookup failed (HTTP 503)`, `pedigree.weatherForecast.cache.v1` — *The manual-offline branch, the HTTP failure branch and the real cache key are the three places where a silent change would quietly break offline behaviour for users.*
 - `src/engine/storage/__tests__/lanWebRtcTransport.test.ts` must contain `FakePeerConnection`, `engine-lan-chunk-v1`, `LAN DataChannel is not open yet` — *The handshake, the chunk framing and the not-open guard are the transport contract; without them the tests would only prove the module imports.*
 
@@ -3197,12 +3202,12 @@ Status:     active
 3. The WebRTC tests never open a socket: a fake peer connection whose `iceGatheringState` is `complete` resolves the gather wait immediately, and `iceGatherTimeoutMs: 5` exercises the timeout path.
 
 ## 2026-11-28 — Protect Live Hosting From Any Dev Copy, Not Just This One
-Why:        The hosting rules named one repository and one branch, so an agent working in a different dev copy could read them as “not about this tree” and delete `deploy-pages.yml`, retarget the Pages workflow or push to `release` — all of which are live, in active use by real users, and reachable from any copy that carries this repository.
+Why:        The hosting rules named one repository and one branch, so an agent working in a different dev copy could read them as “not about this tree” and delete `deploy-pages.yml`, retarget the Pages workflow or push to `release` — all of which are…
 Changed:    `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `.cursor/rules/project.mdc`, `.github/copilot-instructions.md`, `.windsurfrules`, `.clinerules`, `.roorules`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `AGENTS.md` must contain `Live hosting is off-limits unless the request says otherwise`, `Hosting plumbing is live infrastructure`, `An explicit request is required`, `a failing live-side check is reported, not fixed` — *This is the only place the rule is stated in full; without the explicit-request clause an agent working in a dev copy treats the live deploy path as scaffolding and deletes or retargets it.*
+- `AGENTS.md` must contain `Live hosting is off-limits unless the request says otherwise`, `Hosting plumbing is live infrastructure`, `An explicit request is required`, `a failing live-side check is reported, not fixed` — *This is the only place the rule is stated in full; without the explicit-request clause an agent working in a dev copy treats the live deploy path as scaffolding and deletes or…*
 - `GEMINI.md` must contain `## Live Hosting: Never Without A Request`, `not permission to clean up the live path` — *GEMINI.md is loaded alongside AGENTS.md on every task, so the short form must stay to catch agents that only read the handoff rules.*
 - `CLAUDE.md` must contain `Live Hosting Off-Limits` — *The one-line non-negotiables are what inline editors load; dropping this bullet silently narrows the rule back to the long files they never read.*
 
@@ -3226,7 +3231,7 @@ Status:     active
 3. Assert the cache timestamp is unchanged after a failed refresh; that is what keeps the offline strip truthful.
 
 ## 2026-11-28 — Render the Weather Drawer's Failed Refresh
-Why:        IMP-166 fixed the copy in the storage layer and pinned it there, but nothing checked that the drawer actually renders that message or that the cached days survive the failure — a component change could have dropped either promise while the storage test still passed.
+Why:        IMP-166 fixed the copy in the storage layer and pinned it there, but nothing checked that the drawer actually renders that message or that the cached days survive the failure — a component change could have dropped either promise while the…
 Changed:    `src/components/__tests__/weatherDrawer.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
 
@@ -3257,7 +3262,7 @@ Changed:    `vitest.config.ts`, `src/components/__tests__/schedulerGantt.render.
 Status:     active
 
 **Automated Invariants Checked:**
-- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'`, `'src/domain/**'` — *A later entry pins the current numbers, so this one only guards the shape: the per-area thresholds must keep existing, or the Gantt suite could be deleted while the global gate still passed.*
+- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'`, `'src/domain/**'` — *A later entry pins the current numbers, so this one only guards the shape: the per-area thresholds must keep existing, or the Gantt suite could be deleted while the global gate…*
 - `src/components/__tests__/schedulerGantt.render.test.tsx` must contain `role="button"`, `Apply 1 Smart Escalation`, `getByLabelText('Paste peer delta JSON')` — *The bar role, the escalation banner button and the manual-delta input are the three interactive surfaces this suite exists to protect.*
 
 **Restoration Playbook if Overwritten:**
@@ -3283,7 +3288,7 @@ Changed:    `vitest.config.ts`, `src/components/__tests__/schedulerGantt.render.
 Status:     active
 
 **Automated Invariants Checked:**
-- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'`, `'src/storage/**'` — *A later entry pins the current numbers, so this one only guards the shape: the per-area thresholds must keep existing, or the pointer-coverage tests could be deleted while the global gate still passed.*
+- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'`, `'src/storage/**'` — *A later entry pins the current numbers, so this one only guards the shape: the per-area thresholds must keep existing, or the pointer-coverage tests could be deleted while the…*
 - `src/components/__tests__/schedulerGantt.render.test.tsx` must contain `COLUMN_PX`, `pointerCancel`, `getByRole('separator')` — *The pixel-to-column constant, the cancel branch and the resize separator are the three pieces that make the drag tests exercise real commit logic instead of a click.*
 
 **Restoration Playbook if Overwritten:**
@@ -3292,7 +3297,7 @@ Status:     active
 3. Starting a drag from the separator selects the owning bar, not the separator: assert selection on the bar.
 
 ## 2026-11-28 — Cover the Gantt LAN Handshake Wiring
-Why:        The Gantt drawer mounts the whole LAN pairing UI — offer code, answer code, connect, push outbox, shared folder — but every one of those handlers was unreachable in tests because jsdom has no WebRTC, so a mis-wired argument would have shipped silently.
+Why:        The Gantt drawer mounts the whole LAN pairing UI — offer code, answer code, connect, push outbox, shared folder — but every one of those handlers was unreachable in tests because jsdom has no WebRTC, so a mis-wired argument would have…
 Changed:    `src/components/__tests__/schedulerGanttLan.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
 
@@ -3306,7 +3311,7 @@ Status:     active
 3. The component closes the session on unmount, so assert `close` after `unmount()` rather than after a click.
 
 ## 2026-11-28 — Add the Web Reminder Delivery Port and Persisted Opt-In
-Why:        The schedule builder needs a channel: an opt-in that survives reloads, a permission handshake that never nags, and delivery that cannot double-fire when a tab is reopened — with the layering rule that `src/storage` may not import `@features`.
+Why:        The schedule builder needs a channel: an opt-in that survives reloads, a permission handshake that never nags, and delivery that cannot double-fire when a tab is reopened — with the layering rule that `src/storage` may not import…
 Changed:    `src/storage/reminderScheduler.ts`, `src/storage/__tests__/reminderScheduler.test.ts`, `src/app/ports/reminders.tsx`, `src/app/ports/__tests__/remindersPort.test.ts`, `docs/plans/handoff-platform-capabilities.yaml`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`, `MODULES.md`
 Status:     active
 
@@ -3324,7 +3329,7 @@ Changed:    `vitest.config.ts`, `src/storage/__tests__/crashLogger.test.ts`, `sr
 Status:     active
 
 **Automated Invariants Checked:**
-- `vitest.config.ts` must contain `thresholds:`, `statements:`, `branches:` — *The numeric floors themselves are pinned by the newest entry that raised them (IMP-212); this entry only asserts the gate still declares global thresholds, so the crash-logger suite cannot be deleted while the gate quietly stops checking anything.*
+- `vitest.config.ts` must contain `thresholds:`, `statements:`, `branches:` — *The numeric floors themselves are pinned by the newest entry that raised them (IMP-212); this entry only asserts the gate still declares global thresholds, so the crash-logger…*
 - `src/storage/__tests__/crashLogger.test.ts` must contain `import 'fake-indexeddb/auto'`, `writeEmergencySessionTraceSync`, `QuotaExceededError` — *The IDB shim, the synchronous trace write and the quota reclassification are the three behaviours that only exist because a crash destroys the normal async path.*
 
 **Restoration Playbook if Overwritten:**
@@ -3349,12 +3354,12 @@ Status:     active
 3. If incoming files ever need to exceed the 4 MiB base64 cap, add a same-origin staging route in PedigreeAssetPathHandler rather than raising the cap.
 
 ## 2026-11-28 — Cover the Crash Logger Boot Wiring and Memory Sampler
-Why:        IMP-174 covered everything the crash logger does once an entry exists, but the one call that starts it — `installGlobalCrashHandlers()` in `src/main.tsx` — and the heap sampler it schedules were never executed in CI, so a broken listener registration or a wrong threshold would only show up in a tab that was already crashing.
+Why:        IMP-174 covered everything the crash logger does once an entry exists, but the one call that starts it — `installGlobalCrashHandlers()` in `src/main.tsx` — and the heap sampler it schedules were never executed in CI, so a broken listener…
 Changed:    `vitest.config.ts`, `src/storage/__tests__/crashLoggerGlobals.test.ts`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `vitest.config.ts` must contain `thresholds:`, `statements:`, `branches:` — *The numeric floors themselves are pinned by the newest entry that raised them (IMP-212); this entry only asserts the gate still declares global thresholds, so the boot-wiring suite cannot be deleted while the gate quietly stops checking anything.*
+- `vitest.config.ts` must contain `thresholds:`, `statements:`, `branches:` — *The numeric floors themselves are pinned by the newest entry that raised them (IMP-212); this entry only asserts the gate still declares global thresholds, so the boot-wiring…*
 - `src/storage/__tests__/crashLoggerGlobals.test.ts` must contain `installGlobalCrashHandlers`, `'unhandledrejection'`, `pedigree_session_heartbeat_v1` — *The install call, the rejection listener and the heartbeat key are the three pieces that prove this suite exercises the boot path rather than the helpers alongside it.*
 
 **Restoration Playbook if Overwritten:**
@@ -3364,7 +3369,7 @@ Status:     active
 4. Clear the intervals with `markCleanSessionExit()` after the file; the heartbeat and memory watchdogs are real `setInterval` handles otherwise.
 
 ## 2026-11-28 — Folder READMEs Are Gated, Starting With `src/utils`
-Why:        The layer READMEs are the map a reuser reads before extracting anything, and nothing kept them honest: `src/utils` had no README at all, a README could silently omit a module or cite a file that had been moved, and the reminders barrel sent readers to a `src/storage/reminderScheduler.ts` and a `src/app/ports/reminders.tsx` that did not exist on this branch yet.
+Why:        The layer READMEs are the map a reuser reads before extracting anything, and nothing kept them honest: `src/utils` had no README at all, a README could silently omit a module or cite a file that had been moved, and the reminders barrel…
 Changed:    `src/utils/README.md`, `scripts/verify-readmes.ts`, `scripts/README.md`, `package.json`, `.github/workflows/ci.yml`, `src/features/reminders/index.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
 
@@ -3382,7 +3387,7 @@ Status:     active
 4. If a README fails as never naming a module, add the module name to the README — never exempt the file in the gate.
 
 ## 2026-11-28 — Every Layer Ships a README
-Why:        IMP-177 only checked folders that already shipped a README, so `src/domain`, `src/app`, `src/components`, `src/hooks` and `src/native` — the half of the tree a contributor actually edits — had no map at all, and a citation could be satisfied by a copy sitting in `docs/archive/`.
+Why:        IMP-177 only checked folders that already shipped a README, so `src/domain`, `src/app`, `src/components`, `src/hooks` and `src/native` — the half of the tree a contributor actually edits — had no map at all, and a citation could be…
 Changed:    `src/domain/README.md`, `src/app/README.md`, `src/components/README.md`, `src/hooks/README.md`, `src/native/README.md`, `src/hooks/workspaceStore/README.md`, `src/storage/README.md`, `scripts/verify-readmes.ts`, `scripts/README.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
 
@@ -3414,13 +3419,13 @@ Status:     active
 2. Adding a route here means it must render with nothing preselected. Animal/cage/chore screens belong in the id-parameter branch, not this list.
 
 ## 2026-11-28 — Cover the Import & Export Hub Backup and Restore Paths
-Why:        The hub is where a breeder gets their barn out of the app and back in again, yet only the CSV exporter had ever executed: the JSON and ZIP downloads, the raw SQLite export, the encryption guard and the restore preview/confirm path were all untested, and a wrong filename or a wrong merge mode there loses or overwrites real records.
+Why:        The hub is where a breeder gets their barn out of the app and back in again, yet only the CSV exporter had ever executed: the JSON and ZIP downloads, the raw SQLite export, the encryption guard and the restore preview/confirm path were all…
 Changed:    `vitest.config.ts`, `src/components/__tests__/importExportHubBackupRestore.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
 - `vitest.config.ts` must contain `thresholds:`, `'src/components/**'`, `'src/storage/**'` — *The newest entry owns the numbers so a later ratchet does not break this one; the shape check keeps the per-area threshold block itself from being deleted.*
-- `src/components/__tests__/importExportHubBackupRestore.render.test.tsx` must contain `downloadTextChunks`, `inspectBackupArchiveOffThread`, `Confirm & Merge Into Workspace` — *The chunk downloader, the inspection worker and the confirm control are the three seams that make this a test of the hub contract rather than of the download or restore implementations.*
+- `src/components/__tests__/importExportHubBackupRestore.render.test.tsx` must contain `downloadTextChunks`, `inspectBackupArchiveOffThread`, `Confirm & Merge Into Workspace` — *The chunk downloader, the inspection worker and the confirm control are the three seams that make this a test of the hub contract rather than of the download or restore…*
 
 **Restoration Playbook if Overwritten:**
 1. The hub renders one hidden file input per import route; the merge input is the first, the replace input the second. Fire `change` with a `File` built from real bytes so the handler reaches `readBlobAsText`.
@@ -3442,13 +3447,13 @@ Status:     active
 2. A finished plan is deleted, not marked: a hold on a file with no open steps is a gate failure.
 
 ## 2026-11-28 — Cover the Species Hub Blocks, Chore Views and Breeding Shortcuts
-Why:        The species hub is the screen a breeder opens every morning, and the parts that were never executed are the parts they touch first: reordering the module cards, switching the chore list to the scheduler, and marking a palpation or a birth straight from the chore row. A regression in any of those silently removes a checkoff the whole task cascade depends on.
+Why:        The species hub is the screen a breeder opens every morning, and the parts that were never executed are the parts they touch first: reordering the module cards, switching the chore list to the scheduler, and marking a palpation or a birth…
 Changed:    `vitest.config.ts`, `src/components/__tests__/speciesDashboardHub.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
 - `vitest.config.ts` must contain `thresholds:`, `'src/components/**'`, `'src/storage/**'` — *The newest entry owns the numbers so a later ratchet does not break this one; the shape check keeps the per-area threshold block itself from being deleted.*
-- `src/components/__tests__/speciesDashboardHub.render.test.tsx` must contain `Chore view mode`, `Record `, `onReorderHubBlocks` — *The view-mode trap (no list filter while the scheduler is shown), the birth tray control and the drag reorder callback are the three seams that make this a test of the hub contract rather than a mount smoke test.*
+- `src/components/__tests__/speciesDashboardHub.render.test.tsx` must contain `Chore view mode`, `Record `, `onReorderHubBlocks` — *The view-mode trap (no list filter while the scheduler is shown), the birth tray control and the drag reorder callback are the three seams that make this a test of the hub…*
 
 **Restoration Playbook if Overwritten:**
 1. The Gantt child is mocked at `../BarnSchedulerGantt`: the boundary under test is the lazy/Suspense wrapper handing it the hub task list, and the scheduler has its own suites.
@@ -3457,12 +3462,12 @@ Status:     active
 4. Two `Add Testing Data` buttons exist on an empty hub (the ready card and the settings section); take the first rather than assuming a unique name.
 
 ## 2026-11-28 — Cover the Pedigree Explorer Depth, Zoom and Parent Assignment
-Why:        The pedigree chart is the record breeders use to prove lineage, and the controls that build it had never been executed: the depth switcher, the zoom frame, the drill-down trail and the dialog that fills a missing parent. A wrong parent linked into the wrong slot is a data error that spreads through every descendant pedigree.
+Why:        The pedigree chart is the record breeders use to prove lineage, and the controls that build it had never been executed: the depth switcher, the zoom frame, the drill-down trail and the dialog that fills a missing parent.…
 Changed:    `vitest.config.ts`, `src/components/__tests__/pedigreeExplorer.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'` — *The floors this entry earned are now pinned by the newest entry; keeping only the shape here means the next ratchet cannot be blocked by a stale number while the pedigree suite still has to stay in place.*
+- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'` — *The floors this entry earned are now pinned by the newest entry; keeping only the shape here means the next ratchet cannot be blocked by a stale number while the pedigree suite…*
 - `src/components/__tests__/pedigreeExplorer.render.test.tsx` must contain `Assign Parent`, `Expand generation 4 plus ancestors`, `Zoom in pedigree` — *The parent dialog, the lazy branch boundary and the zoom contract are the three seams that make this a test of the explorer rather than another mount smoke test.*
 
 **Restoration Playbook if Overwritten:**
@@ -3485,7 +3490,7 @@ Status:     active
 2. If the gate is ever deleted, expect extraction to surface reach-backs that were previously impossible to introduce.
 
 ## 2026-11-28 — Pin A One-Line Chat Status In AGENTS.md
-Why:        The owner tracks this work from the chat title on a phone, where a long, stale or missing title means re-reading a whole reply to learn what is happening. Nothing in the repo said what that line should contain, so it drifted with each turn and each chat.
+Why:        The owner tracks this work from the chat title on a phone, where a long, stale or missing title means re-reading a whole reply to learn what is happening.…
 Changed:    `AGENTS.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
 
@@ -3503,7 +3508,7 @@ Changed:    `AGENTS.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVE
 Status:     active
 
 **Automated Invariants Checked:**
-- `AGENTS.md` must contain `## 8. Turn-End Handoff Line (Required)`, `Need from you: <one concrete action, decision or answer>`, `Need from you: nothing.` — *The heading and both literal forms are the whole rule; without the `nothing.` case, models pad a finished job with invented asks, and without the concrete form they revert to "let me know".*
+- `AGENTS.md` must contain `## 8. Turn-End Handoff Line (Required)`, `Need from you: <one concrete action, decision or answer>`, `Need from you: nothing.` — *The heading and both literal forms are the whole rule; without the `nothing.` case, models pad a finished job with invented asks, and without the concrete form they revert to "let…*
 
 **Restoration Playbook if Overwritten:**
 1. Three separate lines, three separate jobs — `STATUS:` (now), `PENDING:`/`HELD:` (plan state), `Need from you:` (next owner action). Collapsing them is how the next-action line disappears again.
@@ -3511,12 +3516,12 @@ Status:     active
 3. State the blocking item first: a list of options at the end of a long reply is read as optional, and the real blocker gets skipped.
 
 ## 2026-11-28 — Cover the Herd Registry Toolbar, Bulk Actions and Cage-Side Care Log
-Why:        The herd list is the screen a breeder works in every day: the search box decides which animal is found, the bulk bar decides which records are archived or deleted, and the cage-side form is the only place a weight or a medication withdrawal enters the barn. None of those controls had been executed, so a search that quietly missed a field or a delete confirmation that skipped a step would have shipped unseen.
+Why:        The herd list is the screen a breeder works in every day: the search box decides which animal is found, the bulk bar decides which records are archived or deleted, and the cage-side form is the only place a weight or a medication…
 Changed:    `vitest.config.ts`, `src/components/__tests__/herdRegistry.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'` — *The floors this entry earned are pinned by the newest entry; keeping only the shape here means the next ratchet cannot be blocked by a stale number while the herd suite still has to stay in place.*
+- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'` — *The floors this entry earned are pinned by the newest entry; keeping only the shape here means the next ratchet cannot be blocked by a stale number while the herd suite still has…*
 - `src/components/__tests__/herdRegistry.render.test.tsx` must contain `Select All Shown`, `Confirm Delete (4)`, `Save Entry`, `Withdrawal (2)` — *The select-all path, the two-step delete, the care-log submit and the withdrawal filter are the four contracts this suite exists to protect.*
 
 **Restoration Playbook if Overwritten:**
@@ -3526,13 +3531,13 @@ Status:     active
 4. Row order is read from the row buttons in document order; the log delete button is picked by index, so the fixture log array is the source of truth for which id is expected.
 
 ## 2026-11-28 — Exempt the Identity the Repository Declares for Itself From the PII Scan
-Why:        The hygiene and preflight checks require every human name, email and personal handle to be scrubbed, but the repository has to author its own commits as somebody: a future audit following `core-hygiene.md` Track B literally would redact the maintainer identity, rewrite authorship, or report the owner as a PII finding, and hardcoding one maintainer inside a reusable prompt would make every other repository exempt the wrong person.
+Why:        The hygiene and preflight checks require every human name, email and personal handle to be scrubbed, but the repository has to author its own commits as somebody: a future audit following `core-hygiene.md` Track B literally would redact…
 Changed:    `package.json`, `prompts/preflight/uni/run/core-hygiene.md`, `prompts/preflight/uni/run/audit.md`, `prompts/preflight/uni/run/release-check.md`, `prompts/preflight/uni/human-review-needed.md`, `src/domain/promptRegistry.ts`, `PROMPT_CHANGES.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
 - `package.json` must contain `"author": "` — *The exemption resolves the maintainer from this field, so dropping it would leave the checks exempting nobody while every prompt still claimed to exempt someone.*
-- `prompts/preflight/uni/run/core-hygiene.md` must contain `Declared Maintainer Identity (Exempt)`, ``author` field in `package.json``, `Attribution is not a PII finding` — *Track B keeps its shape only if all three survive: the heading that marks item 0, the field it resolves the identity from, and the line that forbids rewriting authorship. Without them the audit can scrub the maintainer out of the repository, or exempt whoever a stale literal happened to name.*
+- `prompts/preflight/uni/run/core-hygiene.md` must contain `Declared Maintainer Identity (Exempt)`, ``author` field in `package.json``, `Attribution is not a PII finding` — *Track B keeps its shape only if all three survive: the heading that marks item 0, the field it resolves the identity from, and the line that forbids rewriting authorship.…*
 
 **Restoration Playbook if Overwritten:**
 1. The identity lives in `package.json` `author` and nowhere else. The prompts and preflight steps reference the field, so a change of maintainer is one metadata edit, never a prompt rewrite.
@@ -3541,12 +3546,12 @@ Status:     active
 4. The carve-out is repeated in three preflight files because each one is read on its own; if the exemption wording changes, update `core-hygiene.md` and all three together.
 
 ## 2026-11-28 — Scan for Real Addresses and Contributor Identity, Not Just Names
-Why:        Every check that guarded identity said only "personal legal names", so a street line, PO box, hometown, county or postal code — the owner's or a contributor's — could be committed without any check calling it PII, even though a real city/state pair identifies a person as plainly as a name does.
+Why:        Every check that guarded identity said only "personal legal names", so a street line, PO box, hometown, county or postal code — the owner's or a contributor's — could be committed without any check calling it PII, even though a real…
 Changed:    `prompts/preflight/uni/run/core-hygiene.md`, `prompts/preflight/uni/run/audit.md`, `prompts/preflight/uni/run/release-check.md`, `prompts/preflight/uni/human-review-needed.md`, `prompts/preflight/uni/pf-launcher-uni.md`, `prompts/preflight/uni/templates/pf-launcher-uni-clean.md`, `src/domain/promptRegistry.ts`, `PROMPT_CHANGES.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `prompts/preflight/uni/run/core-hygiene.md` must contain `real city/state`, `every contributor`, `never exempt` — *The address rule is the whole change: a real city/state pair has to be a finding on its own, it has to name contributors as well as the owner, and it has to stay outside the declared-identity exemption.*
+- `prompts/preflight/uni/run/core-hygiene.md` must contain `real city/state`, `every contributor`, `never exempt` — *The address rule is the whole change: a real city/state pair has to be a finding on its own, it has to name contributors as well as the owner, and it has to stay outside the…*
 
 **Restoration Playbook if Overwritten:**
 1. A real city/state pair is a finding with no street address beside it — do not reintroduce the assumption that an address needs a street number to identify someone.
@@ -3555,7 +3560,7 @@ Status:     active
 4. The preamble exists twice (`pf-launcher-uni.md` and its clean template) because `preflight:lint` compares them; edit both or the reset path silently reverts the rule.
 
 ## 2026-11-28 — One Hygiene List, With Preflight Pointing at It
-Why:        The hygiene rules were copied into four separate prompts, so one policy change took four passes across five files and every pass could miss a copy — and a preflight step read on its own never saw a rule that had been added to `prompts/preflight/uni/run/core-hygiene.md` rather than to itself.
+Why:        The hygiene rules were copied into four separate prompts, so one policy change took four passes across five files and every pass could miss a copy — and a preflight step read on its own never saw a rule that had been added to…
 Changed:    `prompts/preflight/uni/run/core-hygiene.md`, `prompts/preflight/uni/run/audit.md`, `prompts/preflight/uni/run/release-check.md`, `prompts/preflight/uni/human-review-needed.md`, `prompts/preflight/uni/pf-launcher-uni.md`, `prompts/preflight/uni/templates/pf-launcher-uni-clean.md`, `src/domain/promptRegistry.ts`, `PROMPT_CHANGES.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
 
@@ -3578,12 +3583,12 @@ Status:     active
 3. `preflight:lint` compares `pf-launcher-uni.md` and `templates/pf-launcher-uni-clean.md`; edit both preambles together or the reset path wins.
 
 ## 2026-11-28 — Keep the PII Scan on Committed Content, Not User Records
-Why:        The hygiene rules never said what they applied to, so the honest reading was "all data" — wrong in both directions: it left the shipped sample dataset unexamined as data, and it implied a breeder's own records were a problem, when holding their real names, addresses and phone numbers is the whole point of the app.
+Why:        The hygiene rules never said what they applied to, so the honest reading was "all data" — wrong in both directions: it left the shipped sample dataset unexamined as data, and it implied a breeder's own records were a problem, when holding…
 Changed:    `prompts/preflight/uni/run/core-hygiene.md`, `src/domain/promptRegistry.ts`, `PROMPT_CHANGES.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `prompts/preflight/uni/run/core-hygiene.md` must contain `Scope: committed content only`, `committed versus entered`, `src/domain/sampleData.ts` — *Without the scope line the track reads as "all data": the sample dataset goes unexamined while a user's own records look like a finding, which is the one outcome that would make the app worse.*
+- `prompts/preflight/uni/run/core-hygiene.md` must contain `Scope: committed content only`, `committed versus entered`, `src/domain/sampleData.ts` — *Without the scope line the track reads as "all data": the sample dataset goes unexamined while a user's own records look like a finding, which is the one outcome that would make…*
 
 **Restoration Playbook if Overwritten:**
 1. The scope paragraph is what stops a future agent from satisfying the check by making breeder fields optional or stripping real values out of an imported file. Those are regressions, not fixes.
@@ -3591,7 +3596,7 @@ Status:     active
 3. The shipped sample dataset stays fictional: named rabbitries, farms and animals that do not exist, never a real breeder's records with the names swapped.
 
 ## 2026-11-28 — Move the Hygiene Rules Into the Sweep as a Step, and Take the Audit Off the Release Track
-Why:        The hygiene rules were a standalone prompt in `prompts/` that nothing enforced: only preflight pointed at them, and the one step that applied them (`attribution-audit`) sat on the release track, so an ordinary sweep never ran it — and this project has no release to trigger it. A rule that protects people cannot depend on a trigger that never fires.
+Why:        The hygiene rules were a standalone prompt in `prompts/` that nothing enforced: only preflight pointed at them, and the one step that applied them (`attribution-audit`) sat on the release track, so an ordinary sweep never ran it — and this…
 Changed:    `prompts/preflight/uni/run/core-hygiene.md`, `prompts/preflight/uni/run/read/core-hygiene-readme.md`, `prompts/preflight/uni/manifest/preflight.manifest.json`, `prompts/preflight/uni/pf-launcher-uni.md`, `prompts/preflight/uni/pf-release-uni.md`, `prompts/preflight/uni/pf-launcher-uni-wiring.md`, `prompts/preflight/uni/templates/pf-launcher-uni-clean.md`, `prompts/preflight/uni/run/audit.md`, `prompts/preflight/uni/run/release-check.md`, `prompts/preflight/uni/human-review-needed.md`, `src/domain/promptRegistry.ts`, `src/domain/promptsCatalog.ts`, `src/domain/__tests__/promptsCatalog.test.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`
 Status:     active
 
@@ -3608,7 +3613,7 @@ Status:     active
 4. Run `npm run preflight:gen -- --write` after any manifest edit: the launcher, release runner, wiring table and clean template are all rendered from it, and `preflight:lint` fails on drift.
 
 ## 2026-11-28 — List Every Prompt in the Directory, Including the Preflight Step Library
-Why:        The Prompts Directory exists to show what prompts this repository has, but it only globbed the top level of `/prompts`. Every preflight step prompt lives under `prompts/preflight/uni/`, so twenty-two working prompts were invisible on that screen — including the hygiene step that had just moved there.
+Why:        The Prompts Directory exists to show what prompts this repository has, but it only globbed the top level of `/prompts`. Every preflight step prompt lives under `prompts/preflight/uni/`, so twenty-two working prompts were invisible on that…
 Changed:    `src/domain/promptsCatalog.ts`, `src/components/PromptsDirectoryScreen.tsx`, `vite.config.ts`, `src/domain/__tests__/promptsCatalog.test.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`
 Status:     active
 
@@ -3625,7 +3630,7 @@ Status:     active
 4. If a new preflight file deserves better copy than the fallback, add a `CURATED_PROMPT_DESCRIPTIONS` entry keyed by its full `relativePath` (`prompts/preflight/uni/…`).
 
 ## 2026-11-28 — Nest the Whole Preflight Under prompts/preflight/uni and Rename run-uni to run
-Why:        The preflight had grown into a pile of loose files, step prompts, readmes, scripts, schemas and a template sitting directly in `prompts/preflight/`, mixed in with the prompts folder itself. One folder holding one `uni` kit makes the boundary obvious: everything a sweep needs is inside `uni/`, and the step prompts live in a folder actually called `run`.
+Why:        The preflight had grown into a pile of loose files, step prompts, readmes, scripts, schemas and a template sitting directly in `prompts/preflight/`, mixed in with the prompts folder itself.…
 Changed:    `prompts/preflight/uni/pf-launcher-uni.md`, `prompts/preflight/uni/pf-release-uni.md`, `prompts/preflight/uni/pf-launcher-uni-wiring.md`, `prompts/preflight/uni/pf-launcher-uni-readme.md`, `prompts/preflight/uni/human-review-needed.md`, `prompts/preflight/uni/preflight.config.json`, `prompts/preflight/uni/manifest/preflight.manifest.json`, `prompts/preflight/uni/scripts/gen-preflight.mjs`, `prompts/preflight/uni/scripts/preflight-lint.mjs`, `prompts/preflight/uni/templates/pf-launcher-uni-clean.md`, `package.json`, `.github/workflows/preflight.yml`, `AGENTS.md`, `.github/WORKFLOWS_GUIDE.md`, `src/domain/promptsCatalog.ts`, `src/domain/__tests__/promptsCatalog.test.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`
 Status:     active
 
@@ -3643,12 +3648,12 @@ Status:     active
 4. Do not turn the Prompts Directory into "everything under preflight": the exclusion rules are what keep readmes, the clean template and the JSON schema doc from being listed as prompts.
 
 ## 2026-11-28 — Cover the Economics Ledger, Yield and Project-Book Tabs
-Why:        The economics workspace is the money record: what a litter cost, what a harvested pen returned, and what a 4-H book owes its reader. Every one of its tables, filters and two-step deletes was unexecuted, so a filter that hid a receipt or a delete that fired without confirmation could not have been caught.
+Why:        The economics workspace is the money record: what a litter cost, what a harvested pen returned, and what a 4-H book owes its reader. Every one of its tables, filters and two-step deletes was unexecuted, so a filter that hid a receipt or a…
 Changed:    `vitest.config.ts`, `src/components/__tests__/economicsLedger.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'` — *The floors this entry earned are pinned by the newest entry; keeping only the shape here means the next ratchet cannot be blocked by a stale number while the economics suite still has to stay in place.*
+- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'` — *The floors this entry earned are pinned by the newest entry; keeping only the shape here means the next ratchet cannot be blocked by a stale number while the economics suite still…*
 - `src/components/__tests__/economicsLedger.render.test.tsx` must contain `General Facility Ledger (2)`, `Save Processing Log`, `Save Project Book`, `Confirm` — *The ledger table, the harvest form, the project book and the destructive confirmation are the four contracts this suite exists to protect.*
 
 **Restoration Playbook if Overwritten:**
@@ -3658,12 +3663,12 @@ Status:     active
 4. The modal is only reachable with role dialog once the header button opens it; the delete confirmation renders inline in the row, not in a dialog.
 
 ## 2026-11-28 — Bring @types/node Up To The Installed Node Major
-Why:        The types package trailed the runtime by two majors (`@types/node` 22 while the toolchain runs Node 24), so anything touching `node:fs`, `node:path` or the ACAO/preview tooling was typed against APIs two generations old. A types-only bump is cheap to prove: the full suite either still typechecks or it does not.
+Why:        The types package trailed the runtime by two majors (`@types/node` 22 while the toolchain runs Node 24), so anything touching `node:fs`, `node:path` or the ACAO/preview tooling was typed against APIs two generations old.…
 Changed:    `package.json`, `package-lock.json`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `package.json` must contain `"@types/node": "^26` — *The pin is the whole change; a stray downgrade would quietly re-type the tooling against Node 22 APIs and nobody would notice until a new script fails on an API the types never had.*
+- `package.json` must contain `"@types/node": "^26` — *The pin is the whole change; a stray downgrade would quietly re-type the tooling against Node 22 APIs and nobody would notice until a new script fails on an API the types never…*
 
 **Restoration Playbook if Overwritten:**
 1. If the editor or `tsc` reports errors that only appear under the newer types, fix the call site; do not pin the types back below 26 unless the runtime is also downgraded.
@@ -3671,12 +3676,12 @@ Status:     active
 3. Re-run `tsc --noEmit`, `npm test` and `npm run build` after any further types change; the suite is the brake, not the changelog.
 
 ## 2026-11-28 — Cover the Judge Notebook Gate, Shows, Expenses and Club Contacts
-Why:        A judge reads this screen to know which bids are still open, which contracts are unsigned, what the weekend actually paid, and who the host club secretary is. None of those tables, filters or two-step deletes had been executed, so a filter that hid an unsigned contract or a delete that fired without confirmation could not have been caught.
+Why:        A judge reads this screen to know which bids are still open, which contracts are unsigned, what the weekend actually paid, and who the host club secretary is.…
 Changed:    `vitest.config.ts`, `src/components/__tests__/judgeNotebook.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'` — *The floors this entry earned are pinned by the newest entry; keeping only the shape here means the next ratchet cannot be blocked by a stale number while the judge suite still has to stay in place.*
+- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'` — *The floors this entry earned are pinned by the newest entry; keeping only the shape here means the next ratchet cannot be blocked by a stale number while the judge suite still has…*
 - `src/components/__tests__/judgeNotebook.render.test.tsx` must contain `Mark Bid Accepted`, `Save Assignment`, `Save Expense`, `Save Club Contact` — *The quick bid patch and the three editors are the contracts this suite exists to protect.*
 
 **Restoration Playbook if Overwritten:**
@@ -3686,7 +3691,7 @@ Status:     active
 4. The fixture keeps two shows on the same dates, but the date-conflict banner needs a pair the detector recognises; the suite does not assert that banner.
 
 ## 2026-11-28 — Stop Pinning The Dev Port, And Make hmr:false Actually Remove The HMR Client
-Why:        A copy of this repository could not run beside another dev server. `npm run dev` pinned `--port=3000` in the script, which overrode `vite.config.ts`, so a busy port silently moved the listener to 3001 while the config, the docs and the Vite client all still spoke about 3000. That is the shape of a checkout locked to its original machine: not a URL in the app, but a port nobody can change without editing tracked files.
+Why:        A copy of this repository could not run beside another dev server. `npm run dev` pinned `--port=3000` in the script, which overrode `vite.config.ts`, so a busy port silently moved the listener to 3001 while the config, the docs and the…
 Changed:    `package.json`, `vite.config.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`
 Status:     active
 
@@ -3713,12 +3718,12 @@ Status:     active
 2. If the launchQueue consumer is ever removed, file_handlers must come out of the manifest in the same change, or "Open with" becomes a dead entry.
 
 ## 2026-11-28 — Cover the Feed Ledger: Lots, Intake Allocations and the Biosecurity Tab
-Why:        The feed ledger is the only record of which mill lot went into which pen, so a filter that hid a low-stock or recall-flagged batch, a delete that fired without confirmation, or a recall note that saved as the wrong flag would quietly break a traceback during a feed problem. None of those paths had been executed.
+Why:        The feed ledger is the only record of which mill lot went into which pen, so a filter that hid a low-stock or recall-flagged batch, a delete that fired without confirmation, or a recall note that saved as the wrong flag would quietly break…
 Changed:    `vitest.config.ts`, `src/components/__tests__/feedLedger.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'` — *The floors this entry earned are pinned by the newest entry; keeping only the shape here means the next ratchet cannot be blocked by a stale number while the feed suite still has to stay in place.*
+- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'` — *The floors this entry earned are pinned by the newest entry; keeping only the shape here means the next ratchet cannot be blocked by a stale number while the feed suite still has…*
 - `src/components/__tests__/feedLedger.render.test.tsx` must contain `Confirm Recall Flag`, `Save Feed Batch`, `Save Feed Allocation` — *The recall flag save and the two editors are the contracts this suite exists to protect.*
 
 **Restoration Playbook if Overwritten:**
@@ -3728,7 +3733,7 @@ Status:     active
 4. The allocation target label for a litter uses the herd names, not the breeding record's cached dam/sire names.
 
 ## 2026-11-28 — Let Improvement Ids Skip Claimed Numbers, Up To Ten In A Row
-Why:        Three pushes in a row landed after another writer had already taken the next improvement id, and each round cost a fetch, a merge and a renumber. The registry had no opinion about ids at all: the only rule lived in prose (`next free IMP-NNN`), so the choice was between a collision treadmill and an `IMPROVEMENTS.md` that silently held two entries under one anchor.
+Why:        Three pushes in a row landed after another writer had already taken the next improvement id, and each round cost a fetch, a merge and a renumber.…
 Changed:    `src/domain/improvementRegistry.ts`, `scripts/verify-improvements.ts`, `src/domain/__tests__/improvementRegistry.test.ts`, `src/domain/improvements/README.md`, `AGENTS.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
 
@@ -3744,12 +3749,12 @@ Status:     active
 3. A gap long enough to trip the gate is visible in the message as `IMP-0NN…IMP-0MM`; fill it with backfilled work or record why it is gone rather than loosening the rule on the spot.
 
 ## 2026-11-28 — Cover the Animal Editor Status Transitions, Listing, Guards and Delete
-Why:        The animal editor is where a rabbit becomes sold, deceased or culled, where it is listed in the showcase, and where a pedigree link or a reused tattoo is either caught or silently written. Only the name-and-save path had been executed, so a sale price that dropped its cents, a cull reason that never reached the record, or a sex change that orphaned recorded offspring would have shipped unnoticed.
+Why:        The animal editor is where a rabbit becomes sold, deceased or culled, where it is listed in the showcase, and where a pedigree link or a reused tattoo is either caught or silently written.…
 Changed:    `vitest.config.ts`, `src/components/__tests__/animalEditor.deep.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'` — *The component floors are pinned once, by the newest registry entry; this entry only asserts the gate still declares a components area, so the editor suite cannot outlive the ratchet it earned.*
+- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'` — *The component floors are pinned once, by the newest registry entry; this entry only asserts the gate still declares a components area, so the editor suite cannot outlive the…*
 - `src/components/__tests__/animalEditor.deep.render.test.tsx` must contain `Offload to OPFS /archives`, `Confirm Over-Capacity & Save`, `Yes, Delete` — *The offload prompt, the capacity confirmation and the two-step delete are the irreversible paths this suite exists to protect.*
 
 **Restoration Playbook if Overwritten:**
@@ -3759,12 +3764,12 @@ Status:     active
 4. The over-capacity guard compares the typed cage label against the occupancy summary, so the pen has to exist in speciesCages with a capacity smaller than its occupants.
 
 ## 2026-11-28 — Park the App Lock and the Installed-App Ingress Proof in Their Own Device Handoff
-Why:        The platform-capabilities handoff finished with one milestone nobody in this environment could run — the native app lock — plus ingress code that had only been inspected inside a build, never exercised in an installed browser. Both sat behind a handoff file that could not be deleted while they stayed [TODO], which also held back the platform-depth handoff gated on that file.
+Why:        The platform-capabilities handoff finished with one milestone nobody in this environment could run — the native app lock — plus ingress code that had only been inspected inside a build, never exercised in an installed browser.…
 Changed:    `docs/plans/handoff-platform-device-verification.yaml`
 Status:     active
 
 **Automated Invariants Checked:**
-- `scripts/verify-android.ts` must contain `'android.permission.INTERNET'`, `'android.permission.POST_NOTIFICATIONS'` — *The permission footprint is a literal allowlist, so the parked lock can only add USE_BIOMETRIC by editing this list deliberately — a manifest permission added without that edit fails the gate instead of shipping silently.*
+- `scripts/verify-android.ts` must contain `'android.permission.INTERNET'`, `'android.permission.POST_NOTIFICATIONS'` — *The permission footprint is a literal allowlist, so the parked lock can only add USE_BIOMETRIC by editing this list deliberately — a manifest permission added without that edit…*
 
 **Restoration Playbook if Overwritten:**
 1. Do not fold these back into a capabilities-style handoff: the gate is hardware, so the file has to stay open and deletable independently of the code milestones around it.
@@ -3772,12 +3777,12 @@ Status:     active
 3. The ingress proof is only real on a built copy: the dev server serves a stand-in worker, so a passing click-through there proves nothing about `src/sw.ts`.
 
 ## 2026-11-28 — Prove the Storage Quota, Abort and Web-Lock Fallback Paths Adversarially
-Why:        Storage recovery was the one failure area with real code and no adversarial proof: the helper that retries after QuotaExceededError was tested, but the callers that decide which cache gets purged, which write counts as primary, and whether a transaction abort is retried at all were not. A wrong choice there silently deletes the fallback snapshot or reports success over a lost write at the moment a phone is full.
+Why:        Storage recovery was the one failure area with real code and no adversarial proof: the helper that retries after QuotaExceededError was tested, but the callers that decide which cache gets purged, which write counts as primary, and whether…
 Changed:    `src/storage/__tests__/quotaRecovery.test.ts`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-platform-depth.yaml`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/storage/__tests__/quotaRecovery.test.ts` must contain `purges the temp hook and the fallback snapshot before retrying a failed primary write`, `keeps the fallback snapshot when the failed write was not the primary database`, `propagates a mid-transaction abort that is not a quota error without touching caches`, `retries a signal-carrying request that throws TypeError without the signal` — *These four cases are the decisions this suite exists to protect — which cleanup a failed write triggers, that a non-primary write leaves the fallback alone, that a non-quota abort is not retried, and that a never-granted lock still lets the write through. Deleting or renaming one would drop the proof while the suite still passed.*
+- `src/storage/__tests__/quotaRecovery.test.ts` must contain `purges the temp hook and the fallback snapshot before retrying a failed primary write`, `keeps the fallback snapshot when the failed write was not the primary database`, `propagates a mid-transaction abort that is not a quota error without touching caches`, `retries a signal-carrying request that throws TypeError without the signal` — *These four cases are the decisions this suite exists to protect — which cleanup a failed write triggers, that a non-primary write leaves the fallback alone, that a non-quota abort…*
 
 **Restoration Playbook if Overwritten:**
 1. The fallback snapshot is only deleted when the failing batch contains the primary database key and not the fallback key, so a test that writes both in one call must expect no delete.
@@ -3785,13 +3790,13 @@ Status:     active
 3. Web-lock timeouts are real timers bounded by the `timeoutMs` option (minimum 10ms), so the never-granted-lock case asserts a resolved task rather than faking clock advance.
 
 ## 2026-11-28 — Prove Every Historical SQLite user_version Migrates Forward
-Why:        The schema has grown to v9, but the migration gate had only ever been proven from v0 on a single table: no test built a database at the versions between, so a version that silently skipped the add-column pass — or a column whose default was lost on an upgraded row — would only surface as an empty field in a real breeder’s herd after an update.
+Why:        The schema has grown to v9, but the migration gate had only ever been proven from v0 on a single table: no test built a database at the versions between, so a version that silently skipped the add-column pass — or a column whose default…
 Changed:    `src/storage/__tests__/schemaMigrations.test.ts`, `src/storage/webSqliteAdapter.ts`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-platform-depth.yaml`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/storage/webSqliteAdapter.ts` must contain `export const SQLITE_SCHEMA_VERSION = 10`, `export const SQLITE_SCHEMA_ALTER_COLUMNS` — *The matrix builds its fixtures from these two exports; without them the test would have to duplicate the ALTER list, and a new migration column could ship without the suite seeing it.*
-- `src/storage/__tests__/schemaMigrations.test.ts` must contain `migrates a user_version`, `never downgrades a database stamped by a newer build`, `leaves the legacy rows queryable when a migration fails` — *These three cases are the contract: every historical version converges, a newer database is never downgraded, and a failed migration still leaves the rows the pre-reset dump would salvage.*
+- `src/storage/webSqliteAdapter.ts` must contain `export const SQLITE_SCHEMA_VERSION = 10`, `export const SQLITE_SCHEMA_ALTER_COLUMNS` — *The matrix builds its fixtures from these two exports; without them the test would have to duplicate the ALTER list, and a new migration column could ship without the suite seeing…*
+- `src/storage/__tests__/schemaMigrations.test.ts` must contain `migrates a user_version`, `never downgrades a database stamped by a newer build`, `leaves the legacy rows queryable when a migration fails` — *These three cases are the contract: every historical version converges, a newer database is never downgraded, and a failed migration still leaves the rows the pre-reset dump would…*
 
 **Restoration Playbook if Overwritten:**
 1. Fixture drift is expressed by dropping the tail of `SQLITE_SCHEMA_ALTER_COLUMNS`, so `LEGACY_FIXTURES` values are counts, not versions of record: bump `SQLITE_SCHEMA_VERSION` and add the new version’s entry or the first case fails by name.
@@ -3799,13 +3804,13 @@ Status:     active
 3. The suite pins `SQLITE_SCHEMA_VERSION` to 9 on purpose: a schema bump must be a deliberate edit that also extends the ladder, never a silently enlarged loop.
 
 ## 2026-11-28 — Pin the Native Bridge Wire Contract in One Executable Spec
-Why:        The phone and desktop bridge protocol was written down three times in prose — the Android wrapper README, the Apple bridge contract and the iOS storage contract — but nothing executed it, so a frame shape, a reply id or an origin rule could drift between the Kotlin/Swift hosts and the TypeScript side and only surface as a failed export or a hung backup on a real device. `@engine/bridge/platformBridge.ts` was the thinnest-tested platform module at 58% statements, with its entire Android export, print and external-URL path and the whole iOS correlated-reply path untested.
+Why:        The phone and desktop bridge protocol was written down three times in prose — the Android wrapper README, the Apple bridge contract and the iOS storage contract — but nothing executed it, so a frame shape, a reply id or an origin rule…
 Changed:    `src/engine/bridge/__tests__/bridgeConformance.test.ts`, `src/native/pedigreeBridge.test.ts`, `scripts/verify-android.ts`, `apple-wrapper/BRIDGE_CONTRACT.md`, `ios-wrapper/BRIDGE_CONTRACT.md`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-platform-depth.yaml`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/engine/bridge/__tests__/bridgeConformance.test.ts` must contain `sends one correlated metadata frame and then the exact byte view`, `falls back to an inline base64 frame on a pre-116 WebView`, `resolves each concurrent request only with the reply that carries its own id`, `skips a handler that throws` — *These four cases are the contract: the two-frame export, the legacy fallback that keeps the same request id, id-based correlation when replies arrive out of order, and a broken back handler that cannot swallow the press. Deleting one would drop the proof while the suite still passed.*
-- `src/native/pedigreeBridge.test.ts` must contain `accepts the asset origin and the opaque "null" origin for native frames`, `falls back to the asset origin when the document origin is opaque` — *The engine layer cannot name a domain, so the receiving-side origin rules live in the shell adapter suite; these two cases are the acceptance half that the old rejection-only test never proved.*
+- `src/engine/bridge/__tests__/bridgeConformance.test.ts` must contain `sends one correlated metadata frame and then the exact byte view`, `falls back to an inline base64 frame on a pre-116 WebView`, `resolves each concurrent request only with the reply that carries its own id`, `skips a handler that throws` — *These four cases are the contract: the two-frame export, the legacy fallback that keeps the same request id, id-based correlation when replies arrive out of order, and a broken…*
+- `src/native/pedigreeBridge.test.ts` must contain `accepts the asset origin and the opaque "null" origin for native frames`, `falls back to the asset origin when the document origin is opaque` — *The engine layer cannot name a domain, so the receiving-side origin rules live in the shell adapter suite; these two cases are the acceptance half that the old rejection-only test…*
 - `scripts/verify-android.ts` must contain `Bridge conformance spec pins the wire protocol and the origin guard`, `BRIDGE_CONFORMANCE_SPEC` — *The gate is what makes the pointers in both wrapper contracts real: without it the spec could be deleted and the documentation would keep claiming coverage it no longer has.*
 
 **Restoration Playbook if Overwritten:**
@@ -3815,13 +3820,13 @@ Status:     active
 4. The timeout case runs on fake timers with the timeout set to 50ms and advances past it; the reply path resolves synchronously, so there is no polling to add.
 
 ## 2026-11-28 — Prove the PWA Update Governor State Machine
-Why:        The update governor decides when a deployed release replaces the running app, but only the happy path was ever asserted: a waiting worker surfaced, one controllerchange reload, a pinned policy, a revoked release and a schema jump. Nothing proved the offline short-circuit, the paused status, a captive-portal response, the persisted policy, the waiting-worker fallback when no reload handle exists, or that two racing presses — the thing a second tab clicking at the same moment produces — cannot swap twice. A regression there either strands a breeder on an old shell or reloads them out of an open edit.
+Why:        The update governor decides when a deployed release replaces the running app, but only the happy path was ever asserted: a waiting worker surfaced, one controllerchange reload, a pinned policy, a revoked release and a schema jump.…
 Changed:    `src/storage/__tests__/pwaUpdateManager.test.ts`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-platform-depth.yaml`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/storage/__tests__/pwaUpdateManager.test.ts` must contain `applies at most one swap when two presses race the same waiting update`, `refuses a schema jump until a verified backup is recorded`, `attaches one controllerchange listener no matter how often the guard is installed`, `reports offline without touching the network` — *These four are the failure modes that cost data or trust: a double swap, a schema jump taken without a backup, a duplicate reload, and a check that leaves the device while offline. Each maps to one guard in the governor, so deleting one would drop the proof rather than the noise.*
-- `src/storage/pwaUpdateManager.ts` must contain `if (refreshing) return`, `setState({ applying: true })` — *The suite is only meaningful while those two guards exist: the per-document reload latch and the applying latch are what make the single-reload and single-swap cases true instead of incidental.*
+- `src/storage/__tests__/pwaUpdateManager.test.ts` must contain `applies at most one swap when two presses race the same waiting update`, `refuses a schema jump until a verified backup is recorded`, `attaches one controllerchange listener no matter how often the guard is installed`, `reports offline without touching the network` — *These four are the failure modes that cost data or trust: a double swap, a schema jump taken without a backup, a duplicate reload, and a check that leaves the device while…*
+- `src/storage/pwaUpdateManager.ts` must contain `if (refreshing) return`, `setState({ applying: true })` — *The suite is only meaningful while those two guards exist: the per-document reload latch and the applying latch are what make the single-reload and single-swap cases true instead…*
 
 **Restoration Playbook if Overwritten:**
 1. The fixture schema version must come from `CURRENT_BACKUP_SCHEMA_VERSION`, not a literal: a hardcoded 9 silently becomes a two-version jump when the backup schema moves, and every allowed-update case starts failing as `requires_verified_backup`.
@@ -3831,12 +3836,12 @@ Status:     active
 5. Two tabs cannot be simulated in one module instance — the latches are per document. The suite asserts the two properties that keep a second tab from reloading twice (one listener per install, one swap under racing presses); a real two-tab check stays device-gated.
 
 ## 2026-11-28 — Turn the Bundle Budgets Into Hard Measured Ratchets
-Why:        `verify:chunks` only failed on a new circular chunk import, so the other ways a release gets slower shipped silently: one more chunk per feature, one more static edge, a lazy chunk quietly pulled into the boot path, a fat chunk, or a precache set that grows until the first install is painful on a phone. The numbers existed in the build log and nowhere else, so nobody could see them move between releases.
+Why:        `verify:chunks` only failed on a new circular chunk import, so the other ways a release gets slower shipped silently: one more chunk per feature, one more static edge, a lazy chunk quietly pulled into the boot path, a fat chunk, or a…
 Changed:    `scripts/chunk-budget.json`, `scripts/verify-chunk-graph.ts`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-platform-depth.yaml`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `scripts/verify-chunk-graph.ts` must contain `boot closure gained`, `precache size`, `--write-budget` — *The boot allowlist failure, the precache ceiling and the documented re-measure flag are the three parts a future cleanup would most plausibly drop while the visible cycle check kept passing.*
+- `scripts/verify-chunk-graph.ts` must contain `boot closure gained`, `precache size`, `--write-budget` — *The boot allowlist failure, the precache ceiling and the documented re-measure flag are the three parts a future cleanup would most plausibly drop while the visible cycle check…*
 - `scripts/chunk-budget.json` must contain `"largestChunkKiB"`, `"precacheEntries"`, `"boot"` — *The budget file is the ratchet’s data; without the per-chunk ceiling, the precache count and the boot closure in it, the gate would only be checking counts that rarely move.*
 
 **Restoration Playbook if Overwritten:**
@@ -3846,7 +3851,7 @@ Status:     active
 4. A boot-chunk addition is almost always a missing `lazy()`: check the entry chunk’s static imports before adding the name to the allowlist.
 
 ## 2026-11-28 — Redact the Support Bundle Before It Leaves the Device
-Why:        The support bundle is built to be e-mailed to a maintainer, but the only scrubbing on the way out was base64-image removal and truncation. A log line carrying a breeder’s e-mail, a phone number, an absolute folder path or a passphrase typed into a form went into the bundle verbatim — and the screens encourage settings-adjacent troubleshooting, which is exactly where those values are typed.
+Why:        The support bundle is built to be e-mailed to a maintainer, but the only scrubbing on the way out was base64-image removal and truncation. A log line carrying a breeder’s e-mail, a phone number, an absolute folder path or a passphrase…
 Changed:    `src/domain/supportBundle.ts`, `src/storage/__tests__/supportBundleRedaction.test.ts`, `src/storage/__tests__/crashLoggerRetention.test.ts`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-platform-depth.yaml`, `IMPROVEMENTS.md`
 Status:     active
 
@@ -3861,12 +3866,12 @@ Status:     active
 4. The retention constants live in `crashLogger.ts` (`MAX_RING_ENTRIES` 60, `MAX_IDB_ENTRIES` 500, 7-day default from `getDiagnosticConfig()`). Changing one needs the cap and prune cases updated in the same commit.
 
 ## 2026-11-28 — Cover the Print Preview Option Rails, Logo Upload and File-Action States
-Why:        Every printable pedigree, binder and cage card leaves through the print preview modal, and its rails are the last place a breeder can fix an orientation, a colour preset, a barn logo or a batch layout before committing paper. Only the iframe, the zoom buttons and one doc-mode button had ever been exercised, so a preset that wrote the wrong field, a logo that silently failed to load, or an export that failed with no banner would have shipped unnoticed.
+Why:        Every printable pedigree, binder and cage card leaves through the print preview modal, and its rails are the last place a breeder can fix an orientation, a colour preset, a barn logo or a batch layout before committing paper.…
 Changed:    `vitest.config.ts`, `scripts/chunk-budget.json`, `src/components/__tests__/printPreview.controls.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'` — *The component floors are pinned once, by the newest registry entry; this entry only asserts the gate still declares a components area, so the preview suite cannot outlive the ratchet it earned.*
+- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'` — *The component floors are pinned once, by the newest registry entry; this entry only asserts the gate still declares a components area, so the preview suite cannot outlive the…*
 - `src/components/__tests__/printPreview.controls.render.test.tsx` must contain `Could Not Download .HTM File`, `Native print could not be started`, `Upload Workspace Logo` — *The failure banner, the native-print fallback and the logo entry point are the three paths this suite exists to keep from regressing into a silent no-op.*
 
 **Restoration Playbook if Overwritten:**
@@ -3877,12 +3882,12 @@ Status:     active
 5. The remove-logo button is named by its aria-label (Remove barn logo), not its visible Clear Logo text, and the hidden file input is reached by the aria-label Upload breeder logo for pedigree header.
 
 ## 2026-11-28 — Cover the CRM Reminder, Deposit, Waitlist and Client Write Paths
-Why:        The CRM workspace is where a buyer becomes a waitlist rank, a hold becomes a deposit, and a deposit becomes a completed sale with a printable agreement. Its read-only directory had a smoke suite, but every write path was unproven: a deposit that recorded the wrong cents, a hand-off that forgot to mark the animal sold, a reminder check-in that stamped nothing, or a delete that fired on the first click would have shipped unnoticed.
+Why:        The CRM workspace is where a buyer becomes a waitlist rank, a hold becomes a deposit, and a deposit becomes a completed sale with a printable agreement.…
 Changed:    `vitest.config.ts`, `scripts/chunk-budget.json`, `src/components/__tests__/clientCrm.deep.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'` — *The component floors are pinned by the newest entry to raise them (IMP-212); this entry proves the gate still declares a components area, so the CRM write-path suite cannot be deleted while the gate quietly stops checking anything.*
+- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'` — *The component floors are pinned by the newest entry to raise them (IMP-212); this entry proves the gate still declares a components area, so the CRM write-path suite cannot be…*
 - `src/components/__tests__/clientCrm.deep.render.test.tsx` must contain `depositPaidCents: 3234`, `markAnimalSold: false`, `Contacted Today` — *The deposit arithmetic, the hand-off toggles and the reminder check-in are the three writes whose silent regression would cost a breeder money, so the suite pins them by value.*
 
 **Restoration Playbook if Overwritten:**
@@ -3893,13 +3898,13 @@ Status:     active
 5. The hand-off sale refuses to close on a false result but stays locked for 250 ms afterwards, so a refused-then-retried flow belongs in a separate render.
 
 ## 2026-11-28 — Move Every Coverage Floor Up to What the Suite Actually Holds
-Why:        The global floors were cut when the developer console and the importer panel had no tests at all, and the per-area floors were one point under the numbers of that older run. Coverage has since climbed to 67.26% statements, so four to five points of real gain sat inside the gate as slack: a whole new untested screen could have shipped without moving a single threshold.
+Why:        The global floors were cut when the developer console and the importer panel had no tests at all, and the per-area floors were one point under the numbers of that older run.…
 Changed:    `vitest.config.ts`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-platform-depth.yaml`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
 - `vitest.config.ts` must contain `src/domain/**`, `src/components/**`, `src/storage/**`, `src/hooks/**`, `src/engine/**` — *Losing an area glob turns its share of the suite back into global average, which is exactly how one area’s gains pay for another’s gaps.*
-- `vitest.config.ts` must contain `statements: 66`, `branches: 57`, `functions: 56`, `lines: 68` — *The global numbers are pinned here, once, by the newest entry to raise them: an older entry that also pinned them would break on every raise and train the next hand to edit history instead of reading it.*
+- `vitest.config.ts` must contain `statements: 66`, `branches: 57`, `functions: 56`, `lines: 68` — *The global numbers are pinned here, once, by the newest entry to raise them: an older entry that also pinned them would break on every raise and train the next hand to edit…*
 
 **Restoration Playbook if Overwritten:**
 1. Measure from a full `npm run verify:coverage`, never from a filtered run: a single area looks far better than the suite it belongs to, and the floors are suite-wide.
@@ -3908,7 +3913,7 @@ Status:     active
 4. A new top-level area needs its own glob and floor in the same commit that creates its first file, or its code silently joins the global average.
 
 ## 2026-11-28 — Write Down What Every Depth Gate Fails On
-Why:        The handoff added a gate per concern — bundle ceilings, coverage floors, the Android bridge spec check, and a registry invariant for every new suite — but the only place that said which gate fails on what was the handoff itself, which is deleted when it closes. The next person to touch a ceiling or a suite had to read five scripts to find out what would go red.
+Why:        The handoff added a gate per concern — bundle ceilings, coverage floors, the Android bridge spec check, and a registry invariant for every new suite — but the only place that said which gate fails on what was the handoff itself, which is…
 Changed:    `docs/decisions/0002-platform-depth-gates.md`, `docs/README.md`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
 
@@ -3923,13 +3928,13 @@ Status:     active
 4. The numbers themselves live in `scripts/chunk-budget.json`, `vitest.config.ts` and the registry entries; this page explains what they mean, so do not duplicate the values.
 
 ## 2026-11-28 — Cover the External Importer Staging Guards and Review Queue
-Why:        The external importer is the only door through which another app’s records enter the barn, and the review queue is where a breeder decides what to overwrite, archive or attach. Only the mount, the starter template and the happy-path merge were tested: a staging cap that stopped working, a column remap that silently dropped a field, a conflict bulk rule that applied to the wrong animal or a photo batch that merged unoptimised images would all have shipped unnoticed.
+Why:        The external importer is the only door through which another app’s records enter the barn, and the review queue is where a breeder decides what to overwrite, archive or attach.…
 Changed:    `vitest.config.ts`, `scripts/chunk-budget.json`, `src/components/__tests__/externalImporterPanel.deep.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'` — *A later entry pins the current numbers, so this one only guards the shape: the component floor must keep existing, because without it the importer review-queue suite could be deleted while the global gate still passed.*
-- `src/components/__tests__/externalImporterPanel.deep.render.test.tsx` must contain `MAX_EXTERNAL_IMPORT_FILES`, `csvColumnMapping`, `createPlaceholderAncestorsForUnlinked` — *The staging caps, the column remap options and the unresolved-parent toggle are the three review decisions whose silent loss would let an import write records the breeder never approved.*
+- `vitest.config.ts` must contain `thresholds:`, `'src/components/**'` — *A later entry pins the current numbers, so this one only guards the shape: the component floor must keep existing, because without it the importer review-queue suite could be…*
+- `src/components/__tests__/externalImporterPanel.deep.render.test.tsx` must contain `MAX_EXTERNAL_IMPORT_FILES`, `csvColumnMapping`, `createPlaceholderAncestorsForUnlinked` — *The staging caps, the column remap options and the unresolved-parent toggle are the three review decisions whose silent loss would let an import write records the breeder never…*
 
 **Restoration Playbook if Overwritten:**
 1. Stage files with fireEvent.change on the hidden input; the panel clears the input value itself, so a second change with the same name exercises the duplicate-replacement branch.
@@ -3939,13 +3944,13 @@ Status:     active
 5. Both the importer and the image-compression notice render role="alert", so assert on the message text when a photo batch has proven the notice rendered.
 
 ## 2026-11-29 — Cover the Diagnostics Panel Log Tools, Exports and Recovery Actions
-Why:        The diagnostics panel is where a breeder recovers from a wedged database, a full disk or a lost session, and where a support bundle copies private barn data off the device. Only the health scan and one unmount race were tested: a retention switch that stopped saving, a log filter that hid the crash, a support .ZIP that shipped without asking about the quota, or a rebuild that ran without the typed phrase would all have shipped unnoticed.
+Why:        The diagnostics panel is where a breeder recovers from a wedged database, a full disk or a lost session, and where a support bundle copies private barn data off the device.…
 Changed:    `vitest.config.ts`, `scripts/chunk-budget.json`, `src/components/__tests__/diagnosticsAndSupportPanel.deep.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
 - `vitest.config.ts` must contain `thresholds:`, `'src/components/**'` — *This entry carries the current component floors; without them the diagnostics suite could be deleted while the gate still passed at the old, lower numbers.*
-- `src/components/__tests__/diagnosticsAndSupportPanel.deep.render.test.tsx` must contain `DESTRUCTIVE_CONFIRM_PHRASES.rebuild_local_db`, `Continue Despite Low Quota`, `Include photos` — *The rebuild phrase gate, the quota caution and the photo-inclusion checkbox are the three consent points that decide whether private data leaves the device or a destructive rebuild runs.*
+- `src/components/__tests__/diagnosticsAndSupportPanel.deep.render.test.tsx` must contain `DESTRUCTIVE_CONFIRM_PHRASES.rebuild_local_db`, `Continue Despite Low Quota`, `Include photos` — *The rebuild phrase gate, the quota caution and the photo-inclusion checkbox are the three consent points that decide whether private data leaves the device or a destructive…*
 
 **Restoration Playbook if Overwritten:**
 1. Swap the port with setDiagnosticsPort({...browserDiagnosticsPort, ...overrides}) and reset it in afterEach; the panel reads config, logs and summary through that single module-level port.
@@ -3960,79 +3965,75 @@ Changed:    `index.html`, `src/App.tsx`, `src/app/appConfig.interface.ts`, `src/
 Status:     active
 
 **Automated Invariants Checked:**
-- `index.html` must contain `<title>The Free Pedigree Project`, `"name": "The Free Pedigree Project"`, `<meta property="og:site_name" content="The Free Pedigree Project" />` — *The page title and social tags are what search engines, link previews and the installed PWA show, so the new name has to be there and a later template refresh must not replace it.*
+- `index.html` must contain `<title>The Free Pedigree Project`, `"name": "The Free Pedigree Project"`, `<meta property="og:site_name" content="The Free Pedigree Project" />` — *The page title and social tags are what search engines, link previews and the installed PWA show, so the new name has to be there and the old one must not creep back in a later…*
 - `src/app/appConfig.interface.ts` must contain `appName: overrides?.appName ?? 'The Free Pedigree Project'` — *This is the single default every screen, export and about dialog reads the app name from; a stale default would rename the app everywhere at once.*
 - `src/components/AboutModal.tsx` must contain `The Free Pedigree Project` — *The About dialog is the in-app identity statement a breeder sees when checking the version, so it must carry the current name.*
 - `public/404.html` must contain `The Free Pedigree Project - GitHub Pages SPA Fallback` — *The Pages fallback page is the second surface the name appears on, and the improvement registry pins this exact banner as a drift check.*
-- `src/storage/sqliteIdbPersistence.ts` must contain `IDB_DB_NAME = 'pedigree_local_db'` — *The herd database has one name and the app opens it directly; IMP-257 removed the pre-rename alias once the owner confirmed the app is pre-launch.*
-  - Forbidden regression: `community`
+- `src/storage/sqliteIdbPersistence.ts` must contain `IDB_DB_NAME = 'pedigree_local_db'` — *The canonical name is the only database the app opens; IMP-257 retired the pre-rename copy path once the owner confirmed no install has ever held data under the old name.*
 
 **Restoration Playbook if Overwritten:**
-1. Search for the app display name with `grep -rIn "The Free Pedigree Project" --exclude-dir=node_modules --exclude-dir=dist .` and confirm every hit is still the current brand.
-2. IMP-257 removed the persisted identifiers this entry used to pair with a legacy constant: the app is pre-launch, so a database or format tag has exactly one spelling and no reader for an earlier one.
+1. Run `npm run verify:naming` first: it is the mechanical form of the old grep and prints every `file:line` whose spelling is not a backticked history citation. For a manual sweep, `grep -rIn` over `src/` and `index.html` for each retired word still works; a hit means the rename regressed and the owning file needs the new name again.
+2. Keep every persisted identifier declared once and read from there — `IDB_DB_NAME`, `FORMAT_TAG_PREFIX` and `PEDIGREE_VAULT_FORMAT_TAG`. IMP-257 deleted the pre-rename constants those declarations used to be paired with, so a rename is now an edit to the declaration and its consumers in the same change.
 3. If `src/App.tsx` or `index.html` is edited again, regenerate its SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` in the same commit or the boot-lock test fails.
 
 ## 2026-11-29 — Clear the Old Brand From Identifiers, Metadata and Download Names
-Why:        A sweep for the old name turned up four places the rename missed because the string was not a clean two-word brand: a JSX sentence split across two lines, an iCalendar producer id with no space, the app slug, and the filenames and folder-picker ids the browser shows the user.
+Why:        A sweep for the old name turned up four places the rename missed because the string was not always written cleanly: a JSX sentence split across two lines, an iCalendar producer id with no space, the app slug, and the filenames and…
 Changed:    `src/components/DevelopmentScreen.tsx`, `src/app/pedigreeAppWiring.ts`, `src/app/appConfig.interface.ts`, `src/domain/importers/csvStarterTemplate.ts`, `src/storage/vetDocsFolder.ts`, `src/storage/localSyncChannels.ts`, `src/domain/__tests__/modularLayerArchitecture.test.ts`, `src/domain/__tests__/binder.test.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
 - `src/components/DevelopmentScreen.tsx` must contain `used by The Free` — *This sentence is why the sweep was needed: the name was split over two JSX lines, so a line-based rename walked past it. The forbidden token catches the exact shape coming back.*
   - Forbidden regression: `APIs used by Community`
-- `src/app/pedigreeAppWiring.ts` must contain `-//pedigree//calendar//EN` — *The iCalendar producer id is the one brand string with no space in it, so both a text search and a naive replace missed it. IMP-222 clipped it the rest of the way to `pedigree`, and the old spelling stays forbidden so the content name cannot return.*
+- `src/app/pedigreeAppWiring.ts` must contain `-//pedigree//calendar//EN` — *The iCalendar producer id is the one brand string with no space in it, so both a text search and a naive replace missed it.…*
   - Forbidden regression: `-//The Free Pedigree Project//BarnTasks//EN`
 - `src/app/appConfig.interface.ts` must contain `appId: overrides?.appId ?? 'pedigree'` — *The app slug is an internal identity that no screen renders, so it is clipped to `pedigree` instead of carrying a product name (IMP-219).*
-- `src/domain/importers/csvStarterTemplate.ts` must contain `'free-pedigree-starter-template.csv'` — *A starter template lands in the user downloads folder under this name, so it is public branding rather than an internal id — the class of identifier IMP-219 deliberately leaves carrying the product name.*
+- `src/domain/importers/csvStarterTemplate.ts` must contain `'free-pedigree-starter-template.csv'` — *A starter template lands in the user downloads folder under this name, so it is public branding rather than an internal id — the class of identifier IMP-219 deliberately leaves…*
 - `src/storage/vetDocsFolder.ts` must contain `'pedigree-vet-pdfs'` — *The File System Access picker id is only a key the browser remembers, never text on screen, so it takes the short `pedigree-` clip (IMP-219).*
 
 **Restoration Playbook if Overwritten:**
-1. Classify each hit before renaming: brand strings belong to this entry, the ordinary word (community-service notes, feed-watch categories, GitHub community operations) does not.
-2. Do not rename the persisted format tags or IndexedDB database names as part of a display rename. That move is IMP-218; IMP-257 then removed its compatibility aliases when the owner confirmed the app is pre-launch and holds no user data.
+1. Search for the old brand with `grep -rIn "community" --include=*.ts --include=*.tsx src` and classify each hit before renaming: brand strings belong to this entry, the ordinary word (community-service notes, community watch, GitHub community operations) does not.
+2. Do not rename the persisted format tags or IndexedDB database names as part of a display rename; old backups carry the old tags and old installs hold the old database names. That move is IMP-218, and it is only safe because of the legacy constants and the copy migration it added.
 3. The picker ids (`pedigree-vet-pdfs`, `pedigree-backup-sync`) are internal: changing one only makes the browser forget which folder was chosen last, because the stored directory handle is keyed separately, so existing grants keep working.
 
 ## 2026-11-29 — Move Persisted Storage and Export Names to the New Brand
-Why:        The rename deliberately stopped at the display layer, so the app still opened its databases and wrote its backups under the old brand. The owner asked for those to carry the new name too, without an existing herd ever looking empty and without an old backup or sync file failing to import. IMP-257 later deleted that compatibility once the owner confirmed the app is pre-launch and no install holds data.
-Changed:    `src/storage/indexedDbMigration.ts`, `src/storage/__tests__/indexedDbMigration.test.ts`, `src/domain/formatTags.ts`, `src/storage/sqliteIdbPersistence.ts`, `src/storage/localSyncChannels.ts`, `src/storage/capturedIdeasStore.ts`, `src/storage/crashLogger.ts`, `src/storage/storageProtection.ts`, `src/storage/cloudAppFolderSync.ts`, `src/storage/p2pLanChannel.ts`, `src/storage/opfsStorage.ts`, `src/domain/backupVault.ts`, `src/domain/backupArchive.ts`, `src/domain/encryptedExport.ts`, `src/domain/syncAndExports.ts`, `src/domain/syncOutbox.ts`, `src/domain/cloudAppFolderSync.ts`, `src/domain/supportBundle.ts`, `src/domain/suggestionsBacklog.ts`, `src/domain/promptRegistry.ts`, `src/domain/improvementRegistry.ts`, `src/domain/p2pSyncProtocol.ts`, `src/features/backup-vault/portableVault.ts`, `src/app/pedigreeAppWiring.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Why:        The rename deliberately stopped at the display layer, so the app still opened databases under the old brand and wrote backups headed with the old tag prefix.…
+Changed:    `src/domain/formatTags.ts`, `src/storage/sqliteIdbPersistence.ts`, `src/storage/localSyncChannels.ts`, `src/storage/capturedIdeasStore.ts`, `src/storage/crashLogger.ts`, `src/storage/storageProtection.ts`, `src/storage/cloudAppFolderSync.ts`, `src/storage/p2pLanChannel.ts`, `src/storage/opfsStorage.ts`, `src/domain/backupVault.ts`, `src/domain/backupArchive.ts`, `src/domain/encryptedExport.ts`, `src/domain/syncAndExports.ts`, `src/domain/syncOutbox.ts`, `src/domain/cloudAppFolderSync.ts`, `src/domain/supportBundle.ts`, `src/domain/suggestionsBacklog.ts`, `src/domain/promptRegistry.ts`, `src/domain/improvementRegistry.ts`, `src/domain/p2pSyncProtocol.ts`, `src/features/backup-vault/portableVault.ts`, `src/app/pedigreeAppWiring.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/storage/sqliteIdbPersistence.ts` must contain `IDB_DB_NAME = 'pedigree_local_db'` — *The herd database is opened by its one canonical name; IMP-257 removed the alias and the migration call that used to sit beside it.*
-  - Forbidden regression: `community`
-- `src/domain/formatTags.ts` must contain `FORMAT_TAG_PREFIX = 'pedigree-'`, `formatTagMatches` — *Writers and readers share one prefix and one exact-match helper; IMP-257 removed the pre-rename spelling, so there is no second accepted tag to drift.*
-  - Forbidden regression: `legacy`, `community`
-- `src/domain/encryptedExport.ts` must contain `ENCRYPTED_ENVELOPE_FORMAT = 'pedigree-encrypted-v1'` — *Passphrase-encrypted archives are the hardest files to recover by hand, so the envelope value stays declared in one place; the pre-rename spelling was deleted in IMP-229 because no encrypted file from this app has ever existed outside it.*
-  - Forbidden regression: `community`
+- `src/storage/sqliteIdbPersistence.ts` must contain `IDB_DB_NAME = 'pedigree_local_db'` — *The herd database opens under one name only; IMP-257 removed the copy-from-legacy path because no device has ever written the pre-rename database.*
+  - Forbidden regression: `LEGACY_IDB_DB_NAME`
+- `src/domain/formatTags.ts` must contain `FORMAT_TAG_PREFIX = 'pedigree-'`, `formatTagMatches` — *Writers and readers go through the canonical prefix and this one matcher; IMP-257 deleted the pre-rename prefix because no backup was ever written under it.*
+  - Forbidden regression: `LEGACY_FORMAT_TAG_PREFIX`
+- `src/domain/encryptedExport.ts` must contain `ENCRYPTED_ENVELOPE_FORMAT = 'pedigree-encrypted-v1'` — *Passphrase-encrypted archives are the hardest files to recover by hand, so the envelope value stays declared in one place;…*
+  - Forbidden regression: `LEGACY_ENCRYPTED_ENVELOPE_FORMAT = 'pedigree-encrypted-v1'`
 - `src/storage/localSyncChannels.ts` must contain `SYNC_IDB_NAME = 'pedigree_sync_v1'`, `TAB_SYNC_CHANNEL_NAME = 'pedigree_tab_sync_v1'` — *The sync database is renamed by copy, while the BroadcastChannel is renamed outright because two tabs of the same build only ever need to agree with each other.*
-- `src/domain/calendarExport.ts` must contain `@pedigree.local`, `pedigree-task:` — *Both are identity keys: once a device or Google account has synced an event, changing them makes the next sync create a duplicate instead of updating it. They were renamed once, before any install synced a calendar (IMP-219), and must not move again.*
+- `src/domain/calendarExport.ts` must contain `@pedigree.local`, `pedigree-task:` — *Both are identity keys: once a device or Google account has synced an event, changing them makes the next sync create a duplicate instead of updating it.…*
 
 **Restoration Playbook if Overwritten:**
-1. A `pedigree_*` database or `pedigree-*` format tag has one spelling, declared once in its owning module. Change the constant and every reader moves with it; do not add a second accepted spelling for data that never shipped.
-2. There is no IndexedDB rename migration: the five databases are opened by their canonical constants directly. If a rename is ever needed after launch, add a copy-on-first-open migration in the same change that keeps the old database readable.
+1. Never rename a `pedigree_*` database or `pedigree-*` format tag by editing its literal alone while installs exist that wrote the old spelling; IMP-257 removed the legacy constants because nothing ever shipped under the pre-rename names, and reintroducing them needs real user data behind the rename.
+2. There is no IndexedDB rename migration in the tree any more: IMP-257 deleted `src/storage/indexedDbMigration.ts` and its test together with the copy path. A genuine future rename reintroduces that helper alongside the migration, not before it.
 3. The iCalendar UID domain and the Google event-id salt are frozen at `@pedigree.local` / `pedigree-task:`: they key events, so a later rename duplicates every synced event instead of moving it.
 
 ## 2026-11-29 — Clip Internal Identifiers Down to the Content-Neutral Pedigree Token
-Why:        The owner drew the line at anything a user sees: a download name keeps the full brand, but every identifier only the app or the browser reads — databases, locks, channels, format tags, the app slug, folder-picker ids, calendar identity keys — takes the short `pedigree` token instead of a product name, so the framework can later be published without content references in it.
-Changed:    `src/domain/formatTags.ts`, `src/storage/indexedDbMigration.ts`, `src/storage/sqliteIdbPersistence.ts`, `src/storage/localSyncChannels.ts`, `src/storage/capturedIdeasStore.ts`, `src/storage/crashLogger.ts`, `src/storage/storageProtection.ts`, `src/storage/cloudAppFolderSync.ts`, `src/storage/p2pLanChannel.ts`, `src/storage/opfsStorage.ts`, `src/storage/vetDocsFolder.ts`, `src/app/appConfig.interface.ts`, `src/app/pedigreeAppWiring.ts`, `src/domain/calendarExport.ts`, `src/domain/encryptedExport.ts`, `src/domain/backupVault.ts`, `src/domain/backupArchive.ts`, `src/domain/syncAndExports.ts`, `src/domain/syncOutbox.ts`, `src/domain/cloudAppFolderSync.ts`, `src/domain/supportBundle.ts`, `src/domain/suggestionsBacklog.ts`, `src/domain/promptRegistry.ts`, `src/domain/improvementRegistry.ts`, `src/domain/p2pSyncProtocol.ts`, `src/features/backup-vault/portableVault.ts`, `src/domain/improvements/registry-part-05.ts`, `src/domain/README.md`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Why:        The owner drew the line at anything a user sees: a download name keeps the full brand, but every identifier only the app or the browser reads — databases, locks, channels, format tags, the app slug, folder-picker ids, calendar identity…
+Changed:    `src/domain/formatTags.ts`, `src/storage/sqliteIdbPersistence.ts`, `src/storage/localSyncChannels.ts`, `src/storage/capturedIdeasStore.ts`, `src/storage/crashLogger.ts`, `src/storage/storageProtection.ts`, `src/storage/cloudAppFolderSync.ts`, `src/storage/p2pLanChannel.ts`, `src/storage/opfsStorage.ts`, `src/storage/vetDocsFolder.ts`, `src/app/appConfig.interface.ts`, `src/app/pedigreeAppWiring.ts`, `src/domain/calendarExport.ts`, `src/domain/encryptedExport.ts`, `src/domain/backupVault.ts`, `src/domain/backupArchive.ts`, `src/domain/syncAndExports.ts`, `src/domain/syncOutbox.ts`, `src/domain/cloudAppFolderSync.ts`, `src/domain/supportBundle.ts`, `src/domain/suggestionsBacklog.ts`, `src/domain/promptRegistry.ts`, `src/domain/improvementRegistry.ts`, `src/domain/p2pSyncProtocol.ts`, `src/features/backup-vault/portableVault.ts`, `src/domain/improvements/registry-part-05.ts`, `src/domain/README.md`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/domain/formatTags.ts` must contain `FORMAT_TAG_PREFIX = 'pedigree-'` — *Writers and readers share the short prefix; IMP-257 removed the pre-rename spelling along with every reader for it, so a second accepted tag would be a new compatibility path nobody needs.*
-  - Forbidden regression: `community`
-- `src/storage/sqliteIdbPersistence.ts` must contain `IDB_DB_NAME = 'pedigree_local_db'` — *The herd database has one short canonical name; IMP-257 removed the pre-rename name it used to copy from.*
-  - Forbidden regression: `community`
+- `src/domain/formatTags.ts` must contain `FORMAT_TAG_PREFIX = 'pedigree-'` — *Writers and readers share the one short prefix, so export and import cannot drift apart; the pre-rename spelling is gone entirely (IMP-257).*
+- `src/storage/sqliteIdbPersistence.ts` must contain `IDB_DB_NAME = 'pedigree_local_db'` — *The herd database has one declaration and one on-disk name; the pre-rename name it used to copy from was retired in IMP-257.*
 - `src/domain/importers/csvStarterTemplate.ts` must contain `'free-pedigree-starter-template.csv'` — *This is the boundary marker: a user download keeps the product name while internal ids are clipped, so a future sweep must not clip this one too.*
 - `src/domain/__tests__/binder.test.ts` must contain `'free-pedigree-archive.zip'` — *A downloaded archive filename stands for what the user sees in their downloads folder, so the test fixture keeps the branded spelling.*
-- `src/domain/calendarExport.ts` must contain `@pedigree.local`, `pedigree-task:` — *The UID domain and event-id salt are identity keys, renamed once here before any install synced a calendar; the forbidden tokens stop the old keys coming back and duplicating events.*
-  - Forbidden regression: `community`
+- `src/domain/calendarExport.ts` must contain `@pedigree.local`, `pedigree-task:` — *The UID domain and event-id salt are identity keys, renamed once here before any install synced a calendar; the forbidden tokens stop the old keys coming back and duplicating…*
 
 **Restoration Playbook if Overwritten:**
 1. Draw the line at the user: a string that appears in a download name, a screen or a file the user opens keeps the product name, while an id only code or the browser reads takes the `pedigree` token.
-2. The five IndexedDB names and the fifteen format tags each have exactly one constant in their owning module; change it there and let every reader follow. IMP-257 removed the alias pair this entry kept.
+2. The five IndexedDB names and the fifteen format tags each have one canonical declaration and no legacy constant since IMP-257; a rename edits that declaration and its consumers in the same change.
 3. Do not put a brand prefix back into the calendar UID domain or event-id salt: they key events, so a second rename duplicates every one already synced.
 
 ## 2026-11-29 — Take the Barn Binder Export Down to the Content-Neutral Binder
-Why:        The owner is stripping their own content out of the codebase so the framework can eventually be published on its own. The printable export was still called the "Barn Binder", a name built from a livestock word, so it comes down to plain "Binder" in the code and on screen.
+Why:        The owner is stripping their own content out of the codebase so the framework can eventually be published on its own. The printable export was still called the "Barn Binder", a name built from a livestock word, so it comes down to plain…
 Changed:    `src/domain/binder.ts`, `src/domain/__tests__/binder.test.ts`, `src/domain/backupArchive.ts`, `src/domain/syncAndExports.ts`, `src/domain/exporters/registry.ts`, `src/domain/pedigreeCalculator.ts`, `src/domain/__tests__/carrierGenetics.test.ts`, `src/domain/__tests__/exportersRegistry.test.ts`, `src/domain/__tests__/showResults.test.ts`, `src/components/SpeciesDashboardScreen.tsx`, `src/components/ImportExportHubScreen.tsx`, `src/components/PrintPreviewModal.tsx`, `src/components/__tests__/printPreviewFileActions.test.ts`, `src/hooks/useWorkspaceStore.ts`, `src/domain/README.md`, `src/domain/improvements/registry-part-05.ts`, `EXTRACTION_INVENTORY.md`, `fastlane/metadata/android/en-US/full_description.txt`, `MODULES.md`, `IMPROVEMENTS.md`
 Status:     active
 
@@ -4049,7 +4050,7 @@ Status:     active
 3. Build the filename through `buildBinderFileName`; the archive path stays `binder/*.htm` and takes no product or content prefix.
 
 ## 2026-11-29 — Clip the Bench, Journal, Scheduler and Alerts Engines Down to Bare Names
-Why:        With the printable export renamed, the owner asked for every remaining barn-named feature module that is not the store to be clipped too, so the scary application-state rename is the only barn work left. The screen labels stay as they are for now because those are product names, not identifiers.
+Why:        With the printable export renamed, the owner asked for every remaining barn-named feature module that is not the store to be clipped too, so the scary application-state rename is the only barn work left.…
 Changed:    `src/domain/alerts.ts`, `src/domain/bench.ts`, `src/domain/journal.ts`, `src/domain/scheduler.ts`, `src/components/BenchScreen.tsx`, `src/components/JournalScreen.tsx`, `src/components/SchedulerGantt.tsx`, `src/domain/__tests__/alerts.test.ts`, `src/domain/__tests__/bench.test.ts`, `src/domain/__tests__/journal.test.ts`, `src/domain/__tests__/scheduler.test.ts`, `src/components/__tests__/schedulerGantt.render.test.tsx`, `src/components/__tests__/schedulerGanttLan.render.test.tsx`, `src/domain/models.ts`, `src/App.tsx`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/registry-part-05.ts`, `src/domain/README.md`, `src/components/README.md`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`, `docs/plans/handoff-barn-store-rename.yaml`
 Status:     active
 
@@ -4071,12 +4072,12 @@ Status:     active
 3. Any edit to `src/App.tsx` needs its SHA-256 regenerated in `BOOT_ENTRY_LOCK_CHECKSUMS` in the same change, or the boot-lock test fails.
 
 ## 2026-11-29 — Catch the Calendar Metadata and Store-Contract Filenames the Earlier Renames Missed
-Why:        The owner spotted two leftovers the sweep had walked past: the calendar export still carried the full product name in its iCalendar metadata and a `barn-task` UID prefix, and the store-contract test, snapshot and doc still had barn in their file names. Both were asked to follow the bare naming scheme, and the miss was to be recorded so we can see what got through.
+Why:        The owner spotted two leftovers the sweep had walked past: the calendar export still carried the full product name in its iCalendar metadata and a `barn-task` UID prefix, and the store-contract test, snapshot and doc still had barn in…
 Changed:    `src/domain/calendarExport.ts`, `src/app/pedigreeAppWiring.ts`, `src/components/SettingsAndSyncScreen.tsx`, `src/domain/__tests__/alpha3ModularWiring.test.ts`, `src/domain/exporters/registry.ts`, `src/hooks/__tests__/storeContract.test.ts`, `src/hooks/__tests__/storeContract.keys.json`, `docs/contracts/store-contract.md`, `scripts/verify-contract-changelog.ts`, `scripts/README.md`, `src/hooks/README.md`, `src/hooks/workspaceStore/README.md`, `src/hooks/workspaceStore/storeFacades.ts`, `README.md`, `docs/README.md`, `EXTRACTION_INVENTORY.md`, `src/domain/improvements/registry-part-04.ts`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-barn-store-rename.yaml`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/domain/calendarExport.ts` must contain `PRODID:-//pedigree//calendar//EN`, ``UID:pedigree-task-`, `pedigree-task:` — *The producer id, the event UID prefix and the Google event-id salt are the calendar identity keys; all three now carry the bare `pedigree` token and the old spellings must not come back, because a second rename duplicates already-synced events.*
+- `src/domain/calendarExport.ts` must contain `PRODID:-//pedigree//calendar//EN`, ``UID:pedigree-task-`, `pedigree-task:` — *The producer id, the event UID prefix and the Google event-id salt are the calendar identity keys; all three now carry the bare `pedigree` token and the old spellings must not…*
   - Forbidden regression: `UID:barn-task-`, `PRODID:-//The Free Pedigree Project`, `barn-tasks`
 - `src/app/pedigreeAppWiring.ts` must contain `prodId: '-//pedigree//calendar//EN'`, `buildPedigreeTasksIcsFeed` — *The modular wiring builds the second ICS feed; it must match the calendar engine on the producer id and on the exported builder name.*
   - Forbidden regression: `BarnTasks`, `buildBarnTasksIcsFeed`
@@ -4092,12 +4093,12 @@ Status:     active
 3. `barnName` / `BarnTask` around the calendar code belong to `handoff-barn-store-rename.yaml`; do not clip them from a calendar edit.
 
 ## 2026-11-29 — Sweep the Framework Layers for Livestock Terms and Close the Plural Bypass
-Why:        Before the store work starts, the owner asked for one more pass over the non-content layers for animal and livestock vocabulary that is not the word barn — rabbitry, stable, the common species names — in case something leaked in before the content rules existed.
+Why:        Before the store work starts, the owner asked for one more pass over the non-content layers for animal and livestock vocabulary that is not the word barn — rabbitry, stable, the common species names — in case something leaked in before the…
 Changed:    `src/engine/index.ts`, `src/domain/__tests__/modularLayerArchitecture.test.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/engine/index.ts` must contain `nothing specific to one content domain` — *The engine entry header is the first thing a reader or extractor sees; it must state the domain-free promise without using a domain word, and the plural is what slipped through before.*
+- `src/engine/index.ts` must contain `nothing specific to one content domain` — *The engine entry header is the first thing a reader or extractor sees; it must state the domain-free promise without using a domain word, and the plural is what slipped through…*
   - Forbidden regression: `specific to animals`
 - `src/domain/__tests__/modularLayerArchitecture.test.ts` must contain `rabbitry`, `animals?`, `walkNonTestTsFiles('src/features')` — *The widened pattern and the feature-folder audit are the durable part of this sweep: without them the next plural or species word leaks in exactly as animals did.*
 
@@ -4107,18 +4108,17 @@ Status:     active
 3. Only `src/engine/`, `src/features/` and `src/utils/` must stay free of these words. `src/domain/`, `src/components/`, `src/hooks/` and the domain-coupled `src/storage/` adapters are allowed to name livestock concepts.
 
 ## 2026-11-29 — Give the Encrypted Envelope One Source of Truth and Bring the Never-Launched Export Formats Current
-Why:        The owner suspected the LEGACY_ entries were tied to legacy-browser or older-device support and asked for a deep dive before deciding. If they were not, the duplicate envelope constants were to collapse to one format that becomes the source of truth, and the Evans and portable-vault formats were to be brought current because neither has ever launched.
+Why:        The owner suspected the LEGACY_ entries were tied to legacy-browser or older-device support and asked for a deep dive before deciding. If they were not, the duplicate envelope constants were to collapse to one format that becomes the…
 Changed:    `src/app/pedigreeAppWiring.ts`, `src/domain/encryptedExport.ts`, `src/domain/syncAndExports.ts`, `src/features/backup-vault/portableVault.ts`, `src/domain/__tests__/modularLayerArchitecture.test.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
 - `src/app/pedigreeAppWiring.ts` must contain `ENCRYPTED_ENVELOPE_FORMAT` — *The app must consume the domain format constant, not own a second literal; IMP-229 then deleted the pre-rename tag entirely, so the app reads exactly one value.*
   - Forbidden regression: `PEDIGREE_ENCRYPTED_ENVELOPE_FORMAT`, `PEDIGREE_LEGACY_ENCRYPTED_ENVELOPE_FORMAT`, `LEGACY_ENCRYPTED_ENVELOPE_FORMAT`
-- `src/domain/encryptedExport.ts` must contain `ENCRYPTED_ENVELOPE_FORMAT = 'pedigree-encrypted-v1'` — *This module is the only place the envelope value is written down; IMP-229 removed the pre-rename tag once the owner confirmed no encrypted file from this app has ever existed outside it.*
-  - Forbidden regression: `community`
+- `src/domain/encryptedExport.ts` must contain `ENCRYPTED_ENVELOPE_FORMAT = 'pedigree-encrypted-v1'` — *This module is the only place the envelope value is written down; IMP-229 removed the pre-rename tag once the owner confirmed no encrypted file from this app has ever existed…*
 - `src/domain/syncAndExports.ts` must contain `generateEvansPedigreeHtml` — *The Evans printable is the only generator that abbreviated the output format and reversed the noun order; keeping the rename stops the family from splitting again.*
   - Forbidden regression: `generateEvansHtmPedigree`
-- `src/features/backup-vault/portableVault.ts` must contain `'engine-portable-vault-v1'` — *The portable-vault envelope tag is a persisted id that used the reserved word core; it was never released, so it is safe to keep on the layer vocabulary rather than the old core prefix.*
+- `src/features/backup-vault/portableVault.ts` must contain `'engine-portable-vault-v1'` — *The portable-vault envelope tag is a persisted id that used the reserved word core; it was never released, so it is safe to keep on the layer vocabulary rather than the old core…*
   - Forbidden regression: `core-portable-vault-v1`
 
 **Restoration Playbook if Overwritten:**
@@ -4128,12 +4128,12 @@ Status:     active
 4. The Evans printable was assembled without a real exported fixture, so treat its markup assertions as self-consistent rather than verified against a genuine external file. A real sample is still the missing proof.
 
 ## 2026-11-29 — Retire the Remaining "Core" Layer Vocabulary Left Over From the Core Pedigree Pivot
-Why:        The owner explained that "core" was adopted for the framework and engine layers when modularity work began, before the possible Core Pedigree offshoot made the word a brand risk. With Core Pedigree uncertain, the stragglers have no reason to keep it, so the residual layer names were to be brought onto the engine/framework vocabulary.
+Why:        The owner explained that "core" was adopted for the framework and engine layers when modularity work began, before the possible Core Pedigree offshoot made the word a brand risk.…
 Changed:    `src/engine/primitives/deviceCapabilityProfile.ts`, `src/engine/primitives/index.ts`, `src/domain/moduleCatalog.ts`, `src/components/HelpDocumentationModal.tsx`, `scripts/list-modules.ts`, `vite.config.ts`, `scripts/chunk-cycle-allowlist.json`, `AGENTS.md`, `MODULES.md`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/domain/moduleCatalog.ts` must contain `'engine-non-content'`, `'engine-foundation'`, `verifyNoContentNamesInReusableModules` — *The catalog bucket names render into MODULES.md and gate the framework set; leaving core in the bucket ids would put the reserved word back in generated docs on the next regeneration.*
+- `src/domain/moduleCatalog.ts` must contain `'engine-non-content'`, `'engine-foundation'`, `verifyNoContentNamesInReusableModules` — *The catalog bucket names render into MODULES.md and gate the framework set; leaving core in the bucket ids would put the reserved word back in generated docs on the next…*
   - Forbidden regression: `'core-non-content'`, `'core-foundation'`, `verifyNoContentNamesInCoreModules`
 - `src/engine/primitives/index.ts` must contain `'./deviceCapabilityProfile'` — *The engine barrel is the import surface every layer uses; the module must stay on the engine vocabulary or the old name returns through the barrel.*
   - Forbidden regression: `'./deviceCapabilityCore'`
@@ -4141,7 +4141,7 @@ Status:     active
   - Forbidden regression: `Content-Agnostic Core`
 - `src/components/HelpDocumentationModal.tsx` must contain `App Features`, `'app'` — *The help tab is user-facing, so "Core Features" could read as a Core Pedigree surface; the filter id moved with the label so the two cannot drift apart.*
   - Forbidden regression: `Core Features`
-- `src/engine/storage/resilientStorageAdapter.ts` must contain `PORTABLE_STORAGE_BUNDLE_FORMAT`, `LEGACY_PORTABLE_STORAGE_BUNDLE_FORMAT`, `'engine-storage-bundle'` — *A bundle made before the rename must still restore, so the legacy tag stays a reader constant; the writer must emit only the canonical engine tag.*
+- `src/engine/storage/resilientStorageAdapter.ts` must contain `PORTABLE_STORAGE_BUNDLE_FORMAT`, `'engine-storage-bundle'` — *One bundle tag, written and read: IMP-259 deleted the pre-rename reader once the owner confirmed no export exists to restore from.*
   - Forbidden regression: `format: 'core-storage-bundle'`
 - `src/engine/storage/lanWebRtcTransport.ts` must contain `engine-lan-chunk-v1`, `engine-lan-sync` — *These are the engine defaults only; the production domain channel passes its own chunk kind, so this rename is invisible on the wire and must not silently come back.*
   - Forbidden regression: `core-lan-chunk-v1`, `core-lan-sync`
@@ -4159,7 +4159,7 @@ Changed:    `src/components/DevelopmentScreen.tsx`, `src/domain/improvements/reg
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/components/DevelopmentScreen.tsx` must contain `mountedRef.current = false`, `if (!mountedRef.current) return;` — *Both async refreshers set state after an await; without the guard a resolved promise can dispatch into an environment that no longer exists, which is exactly the unhandled rejection the coverage run caught.*
+- `src/components/DevelopmentScreen.tsx` must contain `mountedRef.current = false`, `if (!mountedRef.current) return;` — *Both async refreshers set state after an await; without the guard a resolved promise can dispatch into an environment that no longer exists, which is exactly the unhandled…*
 
 **Restoration Playbook if Overwritten:**
 1. Any async refresh that ends in a state setter needs a liveness check after its last await, not just a dependency array. `useEffect` cleanup alone does not stop an already-queued promise.
@@ -4212,23 +4212,23 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `src/domain/encryptedExport.ts` must contain `ENCRYPTED_ENVELOPE_FORMAT = 'pedigree-encrypted-v1'` — *The envelope value is declared once and read once; keeping a second accepted tag here is how the deletion silently reacquires a compatibility path nobody needs.*
-  - Forbidden regression: `LEGACY_ENCRYPTED_ENVELOPE_FORMAT`, `community`
+  - Forbidden regression: `LEGACY_ENCRYPTED_ENVELOPE_FORMAT`
 - `src/app/pedigreeAppWiring.ts` must contain `expectedFormat: ENCRYPTED_ENVELOPE_FORMAT` — *The app-level ZIP extractor is the path a user actually hits when restoring an encrypted backup, so it must not carry a second tag the domain layer no longer defines.*
   - Forbidden regression: `LEGACY_ENCRYPTED_ENVELOPE_FORMAT`
 
 **Restoration Playbook if Overwritten:**
 1. A legacy tag earns a reader only when some device could hold a file carrying it. This one could not: the owner confirmed no encrypted file from this app exists outside it, and the tag was never the value that shipped.
-2. The LEGACY_* constants that remain describe storage or ledger history this app wrote on real devices; delete one only when the owner confirms nothing holding it exists. IMP-257 did exactly that for the IndexedDB aliases.
-3. If encrypted exports later need a rename, add a migration or take an explicit owner decision; do not keep a second accepted tag as a permanent reader.
+2. The five `LEGACY_IDB_*` database constants were retired in IMP-257 once the copy path went and no install could hold the pre-rename name. What remains a legacy reader is `LEGACY_BACKUP_SINK_*` and the ledger lists: those describe storage this app wrote on real devices, and deleting them would strand a user's data.
+3. If encrypted exports later need a rename, follow `formatTags.ts`: writers emit the canonical tag, readers accept the pre-rename spelling, and a fixture proves an old file still restores.
 
 ## 2026-11-29 — Cover the Breeding Logger, Litter Ledger and Outcome Workflow
-Why:        Breeding is the screen that decides which animals are paired, when a litter is due, what gets recorded in the herd and which chores are scheduled after a birth. Its only coverage was a smoke render, so a quick-add that logged the wrong parent, a fee that rounded to the wrong cents, an outcome save that dropped the ultrasound override, a duplicate tattoo that slipped through, or a Missed status that left weeks of chores pending would all have shipped unnoticed.
+Why:        Breeding is the screen that decides which animals are paired, when a litter is due, what gets recorded in the herd and which chores are scheduled after a birth.…
 Changed:    `vitest.config.ts`, `scripts/chunk-budget.json`, `src/components/__tests__/breedingScreen.deep.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
 - `vitest.config.ts` must contain `thresholds:`, `'src/components/**'` — *This entry carries the current component floors; without them the breeding suite could be deleted while the gate still passed at the old, lower numbers.*
-- `src/components/__tests__/breedingScreen.deep.render.test.tsx` must contain `allow duplicate`, `Shift 1 uncompleted post-birth chore`, `Input: Total Litter` — *The duplicate-tattoo override, the stale-chore shift flag and the average-vs-total milestone mode are the three decisions whose silent loss would write wrong herd records or leave scheduled chores on the wrong dates.*
+- `src/components/__tests__/breedingScreen.deep.render.test.tsx` must contain `allow duplicate`, `Shift 1 uncompleted post-birth chore`, `Input: Total Litter` — *The duplicate-tattoo override, the stale-chore shift flag and the average-vs-total milestone mode are the three decisions whose silent loss would write wrong herd records or leave…*
 
 **Restoration Playbook if Overwritten:**
 1. Select parents through the labelled selects; once Include Archived is on, both become role="combobox" inputs with aria-label `Search Dam (Doe)`, so a label query works before the toggle and a combobox query after it.
@@ -4249,7 +4249,7 @@ Status:     active
 - `src/domain/syncAndExports.ts` must contain `rawSettings.workspaceName || rawSettings.warrenName`, `typeof rawSettings.workspaceNameOnboarded === 'boolean'` — *A backup written before the rename carries the old keys; without the fallback the stored name silently reverts to the default on import.*
 - `src/domain/syncOutbox.ts` must contain `const fieldName = op.field_name;`, `settings as unknown as Record<string, unknown>` — *A device still on the old build sends the old field names, which must land on the current property rather than create a key the store never reads.*
 - `src/storage/sqliteRowMappers.ts` must contain `String(sRow.workspace_name)`, `extraSettings.workspaceNameOnboarded` — *The physical column and the extra-settings key are data contracts; the mapper is the only place allowed to know the old spelling.*
-- `src/storage/opfsStorage.ts` must contain `snapSettings?.workspaceName`, `parsed.workspaceName`, `JSON.stringify(next)` — *The archive listing reads snapshots written by earlier builds, and the prior-use sentinel is the guard against mistaking a wiped database for a fresh install, so it must work in both directions.*
+- `src/storage/opfsStorage.ts` must contain `snapSettings?.workspaceName`, `parsed.workspaceName`, `JSON.stringify(next)` — *The archive listing reads snapshots written by earlier builds, and the prior-use sentinel is the guard against mistaking a wiped database for a fresh install, so it must work in…*
 
 **Restoration Playbook if Overwritten:**
 1. Rename the TypeScript layer, never the stored one: `barn_tasks`, `barn_name`, `barn_settings`, `barn_palette` and the `extra_settings_json` keys stay exactly as they are, and the row mappers translate.
@@ -4262,7 +4262,7 @@ Changed:    `.github/workflows/deploy-pages.yml`, `docs/WORKFLOW_DEPLOYMENT.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `.github/workflows/deploy-pages.yml` must contain `- release`, `workflow_dispatch`, `paths-ignore:`, `build_type`, `needs.guard.outputs.deploy` — *A `main` entry in the push trigger publishes development work to users the moment this repository is given an Actions-served Pages site; `workflow_dispatch` is the deliberate escape hatch.*
+- `.github/workflows/deploy-pages.yml` must contain `- release`, `workflow_dispatch`, `paths-ignore:`, `build_type`, `needs.guard.outputs.deploy` — *A `main` entry in the push trigger publishes development work to users the moment this repository is given an Actions-served Pages site;…*
   - Forbidden regression: `      - main`
 
 **Restoration Playbook if Overwritten:**
@@ -4281,7 +4281,7 @@ Status:     active
 - `src/domain/syncAndExports.ts` must contain `rawSettings.workspaceName || rawSettings.warrenName`, `typeof rawSettings.workspaceNameOnboarded === 'boolean'` — *A backup written before the rename carries the old keys; without the fallback the stored name silently reverts to the default on import.*
 - `src/domain/syncOutbox.ts` must contain `const fieldName = op.field_name;`, `settings as unknown as Record<string, unknown>` — *A device still on the old build sends the old field names, which must land on the current property rather than create a key the store never reads.*
 - `src/storage/sqliteRowMappers.ts` must contain `String(sRow.workspace_name)`, `extraSettings.workspaceNameOnboarded` — *The physical column and the extra-settings key are data contracts; the mapper is the only place allowed to know the old spelling.*
-- `src/storage/opfsStorage.ts` must contain `snapSettings?.workspaceName`, `parsed.workspaceName`, `JSON.stringify(next)` — *The archive listing reads snapshots written by earlier builds, and the prior-use sentinel is the guard against mistaking a wiped database for a fresh install, so it must work in both directions.*
+- `src/storage/opfsStorage.ts` must contain `snapSettings?.workspaceName`, `parsed.workspaceName`, `JSON.stringify(next)` — *The archive listing reads snapshots written by earlier builds, and the prior-use sentinel is the guard against mistaking a wiped database for a fresh install, so it must work in…*
 
 **Restoration Playbook if Overwritten:**
 1. Rename the TypeScript layer, never the stored one: `barn_tasks`, `barn_name`, `barn_settings`, `barn_palette` and the `extra_settings_json` keys stay exactly as they are, and the row mappers translate.
@@ -4335,13 +4335,13 @@ Status:     active
 3. Keep the Node major equal to the `@types/node` major, or the typecheck compiles against APIs the runner does not have.
 
 ## 2026-11-29 — Cover the Health Wiki Sources, Vet PDF Folder and Backup Reminder
-Why:        The health reference library is how a breeder reaches a trusted manual, opens a vet PDF that lives outside the app, and remembers that folder is not in the barn backup. Only the wiki list and the section split were mounted, so a wiki scope toggle that hid species guides, a folder that connected without listing its PDFs, a PDF preview that leaked its object URL, or a reminder cadence that never saved would all have shipped unnoticed.
+Why:        The health reference library is how a breeder reaches a trusted manual, opens a vet PDF that lives outside the app, and remembers that folder is not in the barn backup.…
 Changed:    `vitest.config.ts`, `scripts/chunk-budget.json`, `src/components/__tests__/healthReferencePanel.deep.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
 - `vitest.config.ts` must contain `thresholds:`, `'src/components/**'` — *This entry carries the current component floors; without them the health reference suite could be deleted while the gate still passed at the old, lower numbers.*
-- `src/components/__tests__/healthReferencePanel.deep.render.test.tsx` must contain `readVetPdfFromHandle`, `capped at 250 files`, `Open PDF File(s)` — *The PDF read path, the scan cap and the direct-file picker are the three surfaces that touch a user device outside the app database; losing their tests would leave copy and delete paths unguarded.*
+- `src/components/__tests__/healthReferencePanel.deep.render.test.tsx` must contain `readVetPdfFromHandle`, `capped at 250 files`, `Open PDF File(s)` — *The PDF read path, the scan cap and the direct-file picker are the three surfaces that touch a user device outside the app database;…*
 
 **Restoration Playbook if Overwritten:**
 1. Mock the app-layer port (`../../app/ports/vetDocsFolder`) with importOriginal spread so type re-exports stay intact, then override every function the panel calls with a hoisted state holder; that keeps the storage singleton and the real folder out of the test.
@@ -4357,24 +4357,24 @@ Changed:    `ARCHITECTURE.md`, `EXTRACTION_INVENTORY.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `ARCHITECTURE.md` must contain ``models.ts`: Canonical entities (`WorkspaceSettings``, `Defines the `StorageAdapter` contract` — *These two lines are the first description of the domain models and the storage contract a contributor reads; a stale or invented type name sends them looking for a symbol that is not in the tree.*
+- `ARCHITECTURE.md` must contain ``models.ts`: Canonical entities (`WorkspaceSettings``, `Defines the `StorageAdapter` contract` — *These two lines are the first description of the domain models and the storage contract a contributor reads; a stale or invented type name sends them looking for a symbol that is…*
   - Forbidden regression: `BarnStorageAdapter`, `BarnSettings`
 - `EXTRACTION_INVENTORY.md` must contain `Alpha 2 `StorageAdapter` contract`, ``WorkspaceSnapshot`` — *The inventory is the extraction map; a contract name that does not exist makes the extraction read as if the storage boundary were already branded.*
   - Forbidden regression: `BarnStorageAdapter`, `BarnDatabaseSnapshot`
 
 **Restoration Playbook if Overwritten:**
 1. Describe the interface that exists: `StorageAdapter` in `src/storage/storageAdapter.ts`. Never reintroduce `BarnStorageAdapter`; it was never a symbol in this tree.
-2. Keep the live docs on the current vocabulary (`WorkspaceSettings`, `WorkspaceSnapshot`, `WorkspaceTask`). The AI Studio exports this entry described as a historical record were deleted under IMP-257, so `docs/archive/aistudio-exports/` is now only a placeholder `README.md`.
+2. Keep the live docs on the current vocabulary (`WorkspaceSettings`, `WorkspaceSnapshot`, `WorkspaceTask`); `docs/archive/aistudio-exports/` is a historical record and stays as written.
 
 ## 2026-11-29 — Cover the HerdBoss Photo Staging and Stop Two Animals Sharing One Photo
-Why:        Photos are the part of an import a breeder sees immediately, and the HerdBoss staging path — manifest rows, inline `Photo` columns, folder tokens, suffix matching, deferred attachments — was the last large uncovered block in `src/domain/importers/herdBossImporter.ts`. Probing it before asserting anything turned up a real defect: when two animals referenced a filename that exists in more than one archive folder (`front.jpg` under `exports/PD1/` and under `exports/TP2/`), the resolver handed the same file to both, so the second animal had the first animal picture as its primary photo. A wrong photo on a pedigree record is worse than a missing one.
+Why:        Photos are the part of an import a breeder sees immediately, and the HerdBoss staging path — manifest rows, inline `Photo` columns, folder tokens, suffix matching, deferred attachments — was the last large uncovered block in…
 Changed:    `src/domain/importers/herdBossImporter.ts`, `src/domain/__tests__/herdBossPhotoStaging.test.ts`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `vitest.config.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/domain/__tests__/herdBossPhotoStaging.test.ts` must contain `exports/PD1/front.jpg`, `exports/TP2/front.jpg`, `deferredMediaSampleNames`, `companion HerdBoss Photos .ZIP` — *The two folder paths are the regression for the shared-photo defect; the deferred-sample list and the missing-archive warning are the counters that stop a lost photo from being silent.*
+- `src/domain/__tests__/herdBossPhotoStaging.test.ts` must contain `exports/PD1/front.jpg`, `exports/TP2/front.jpg`, `deferredMediaSampleNames`, `companion HerdBoss Photos .ZIP` — *The two folder paths are the regression for the shared-photo defect; the deferred-sample list and the missing-archive warning are the counters that stop a lost photo from being…*
 - `src/domain/importers/herdBossImporter.ts` must contain `claimedByOtherAnimal` — *Removing this guard silently restores one image being staged onto two animals as their primary photo, which no other test notices.*
-- `vitest.config.ts` must contain `'src/domain/**': { statements: 86, branches: 71, functions: 85, lines: 88 }`, `statements: 66`, `branches: 57`, `functions: 56`, `lines: 68` — *The domain floors this slice raised, and the global floors it measured against, pinned once in the newest entry so a later ratchet edits one place; older entries carry shape tokens.*
+- `vitest.config.ts` must contain `'src/domain/**': { statements: 86, branches: 71, functions: 85, lines: 88 }`, `statements: 66`, `branches: 57`, `functions: 56`, `lines: 68` — *The domain floors this slice raised, and the global floors it measured against, pinned once in the newest entry so a later ratchet edits one place;…*
 
 **Restoration Playbook if Overwritten:**
 1. Probe the importer before asserting: a lone photo becomes primary even when the folder match did not ask for it, and deferred sample names list non-image attachments before orphan images because attachments are collected during the archive walk.
@@ -4383,12 +4383,12 @@ Status:     active
 4. The importer never parses workbooks: binary spreadsheets are refused and pointed at the universal importer, so an `.xlsx` case belongs in that importer suite, not here.
 
 ## 2026-11-29 — Cover HerdBoss Re-Import Merges and the Breeder Vocabulary
-Why:        Every other HerdBoss suite imports into an empty barn. The path that actually runs for a breeder who re-exports and re-imports is the merge preview: the importer must recognise the animal already in the barn, keep its id instead of duplicating it, and show every field the two disagree about before the commit. That path, the castration and status words a breeder types, the species it infers from a file name, and the three warnings that say what an archive was missing had no tests.
+Why:        Every other HerdBoss suite imports into an empty barn. The path that actually runs for a breeder who re-exports and re-imports is the merge preview: the importer must recognise the animal already in the barn, keep its id instead of…
 Changed:    `src/domain/__tests__/herdBossMergePreview.test.ts`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/domain/__tests__/herdBossMergePreview.test.ts` must contain `'Tag / Tattoo'`, `weightGrams`, `Original HerdBoss photo files (7)`, `Recorded sex/status in HerdBoss: wether` — *These four strings are the merge match, the contradiction naming, the photo note and the castration note; without them a re-import can duplicate or overwrite a breeder record silently.*
+- `src/domain/__tests__/herdBossMergePreview.test.ts` must contain `'Tag / Tattoo'`, `weightGrams`, `Original HerdBoss photo files (7)`, `Recorded sex/status in HerdBoss: wether` — *These four strings are the merge match, the contradiction naming, the photo note and the castration note; without them a re-import can duplicate or overwrite a breeder record…*
 
 **Restoration Playbook if Overwritten:**
 1. An existing animal stores canonical values: `sex` is `BiologicalSex`, and a fixture that stores the raw archive word (`Doe`) makes the importer report a conflict that the real barn would never have.
@@ -4397,13 +4397,13 @@ Status:     active
 4. The three warnings are exclusive: binary-only archives get the spreadsheet message, media without tables get the companion-ZIP message, and anything else that matched nothing gets the inspect-manifest message.
 
 ## 2026-11-29 — Cover the Species Schedule Editor, Milestone Rules and Breed Overrides
-Why:        This modal is the only place a breeder can change a species gestation and weaning offsets, rename the birth/sex/offspring vocabulary, edit the master task milestone rules and add per-breed overrides. Only a mount-level smoke existed, so a blank custom species that saved the wrong clamps, a preset that overwrote an existing species name, a duplicate schedule that slipped past the check, or a breed override that silently lost its milestone offsets would all have shipped unnoticed.
+Why:        This modal is the only place a breeder can change a species gestation and weaning offsets, rename the birth/sex/offspring vocabulary, edit the master task milestone rules and add per-breed overrides.…
 Changed:    `vitest.config.ts`, `scripts/chunk-budget.json`, `src/components/__tests__/speciesEditorModal.deep.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
 - `vitest.config.ts` must contain `thresholds:`, `'src/components/**'` — *This entry carries the current component floors; without them the species editor suite could be deleted while the gate still passed at the old, lower numbers.*
-- `src/components/__tests__/speciesEditorModal.deep.render.test.tsx` must contain `Save Breed Override`, `Remove Empty Species`, `Confirm Remove Horse` — *The breed-override save, the empty-species removal gate and the confirmed delete are the three writes that change schedules or remove a species; a renamed button should fail the suite rather than let those paths go unexercised.*
+- `src/components/__tests__/speciesEditorModal.deep.render.test.tsx` must contain `Save Breed Override`, `Remove Empty Species`, `Confirm Remove Horse` — *The breed-override save, the empty-species removal gate and the confirmed delete are the three writes that change schedules or remove a species;…*
 
 **Restoration Playbook if Overwritten:**
 1. The modal’s onSave is awaited behind useAsyncSubmitLock, so assert with vi.waitFor after submit; a synchronous expectation sees zero calls even though the component is working.
@@ -4414,14 +4414,14 @@ Status:     active
 6. Even a refused save (false) leaves the dialog open; assert the dialog rather than the submit label, which reads Saving… during the post-settle cooldown.
 
 ## 2026-11-29 — Rename the SQLite Tables, Column and Print Preset to the Workspace Vocabulary
-Why:        Owner decision, on the record: nothing but temporary data has ever been entered and the first real herd goes in only after alpha 3 is tagged, so the persisted names can move now, in the one window where no live record exists, instead of carrying the barn spelling forever.
+Why:        Owner decision, on the record: nothing but temporary data has ever been entered and the first real herd goes in only after alpha 3 is tagged, so the persisted names can move now, in the one window where no live record exists, instead of…
 Changed:    `src/storage/sqliteSchema.ts`, `src/storage/webSqliteAdapter.ts`, `src/storage/sqliteRowMappers.ts`, `src/storage/sqliteRowWriters.ts`, `src/storage/sqliteSnapshotReaders.ts`, `src/storage/__tests__/schemaMigrations.test.ts`, `src/storage/__tests__/postImportHardening.test.ts`, `src/domain/pedigreePrintStyles.ts`, `src/domain/models.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
 - `src/storage/sqliteSchema.ts` must contain `CREATE TABLE IF NOT EXISTS workspace_settings (`, `CREATE TABLE IF NOT EXISTS workspace_tasks (`, `workspace_name TEXT NOT NULL` — *This DDL is shared with the native SQLite adapters; a legacy table name reappearing here would create an empty table beside the renamed one and silently empty a herd.*
   - Forbidden regression: `CREATE TABLE IF NOT EXISTS barn_settings`, `CREATE TABLE IF NOT EXISTS barn_tasks`
-- `src/storage/webSqliteAdapter.ts` must contain `SQLITE_SCHEMA_VERSION = 10`, `renameLegacyTable('barn_settings', 'workspace_settings')`, `tableColumnsCache.clear()`, `UPDATE workspace_settings SET id = 'workspace_settings'` — *The rename must run before the DDL, must be existence-guarded so a second boot is a no-op, and must invalidate the column cache or the ALTER pass re-adds a column that already exists.*
+- `src/storage/webSqliteAdapter.ts` must contain `SQLITE_SCHEMA_VERSION = 10`, `renameLegacyTable('barn_settings', 'workspace_settings')`, `tableColumnsCache.clear()`, `UPDATE workspace_settings SET id = 'workspace_settings'` — *The rename must run before the DDL, must be existence-guarded so a second boot is a no-op, and must invalidate the column cache or the ALTER pass re-adds a column that already…*
 - `src/storage/__tests__/schemaMigrations.test.ts` must contain `ALTER TABLE workspace_settings RENAME TO barn_settings`, `toBe(10)` — *The matrix is the only proof that a pre-rename database survives; if the fixtures stop being built with the old names the rename path is never exercised again.*
 
 **Restoration Playbook if Overwritten:**
@@ -4430,13 +4430,13 @@ Status:     active
 3. The file formats keep their old-key readers (`barnName`, `barnNameOnboarded`); only the tables and the settings row moved.
 
 ## 2026-11-29 — Cover the Workspace Store Pedigree Neighborhood Load
-Why:        `useWorkspaceStore` is the largest uncovered file in `src/` (1,776 statements dark) and the coverage row that owns it was reassigned here when the `/engine` and use-barn chats closed. The first slice is the pedigree neighbourhood: it decides which ancestors a breeder sees when they open a pedigree, it is the only reader of the per-session ancestor cache and of the offloaded OPFS herd archives, and a wrong depth or a missed hydration paints the wrong generation or an empty parent box on a real record.
+Why:        `useWorkspaceStore` is the largest uncovered file in `src/` (1,776 statements dark) and the coverage row that owns it was reassigned here when the `/engine` and use-barn chats closed.…
 Changed:    `src/hooks/__tests__/pedigreeNeighborhood.load.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `vitest.config.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
 - `src/hooks/__tests__/pedigreeNeighborhood.load.test.tsx` must contain `queryPedigreeNeighborhood`, `['E', 'F']`, `clamps the requested depth to eight` — *The adapter delegation, the offloaded-parent hydration and the depth clamp are the three ways this loader can show the wrong pedigree; removing any of them is silent.*
-- `vitest.config.ts` must contain `'src/hooks/**': { statements:`, `'src/engine/**': { statements:` — *Shape tokens, not numbers: this slice established that the hooks area carries its own floor, and the newest entry that raises it owns the value. Deleting the block is what this catches.*
+- `vitest.config.ts` must contain `'src/hooks/**': { statements:`, `'src/engine/**': { statements:` — *Shape tokens, not numbers: this slice established that the hooks area carries its own floor, and the newest entry that raises it owns the value.…*
 
 **Restoration Playbook if Overwritten:**
 1. The startup health repair (`repairBarnDataHealth`) drops a `sireId` / `damId` that points at an animal absent from the snapshot, and it writes the repaired snapshot back before the loader runs. A fixture that models an offloaded parent must include the parent stub, or the link disappears and the archive is never consulted.
@@ -4445,7 +4445,7 @@ Status:     active
 4. The OPFS mock in this suite replaces only `isOpfsSupported` and `loadOpfsHerdArchive` through `importOriginal`; keep it that way so the boot path still gets the real helpers.
 
 ## 2026-11-29 — Exclude the Diagnostics Ledger From the Precache and Cache It on First Use
-Why:        Owner instruction: keep the app running lean and pre-optimised in case it is ever exposed. The ledger is a developer-monitoring surface, not a livestock feature, and a slower first open of it is accepted. This reverses IMP-088, which had chosen install size over a first-offline-open edge.
+Why:        Owner instruction: keep the app running lean and pre-optimised in case it is ever exposed. The ledger is a developer-monitoring surface, not a livestock feature, and a slower first open of it is accepted.…
 Changed:    `vite.config.ts`, `src/sw.ts`, `scripts/chunk-budget.json`, `IMPROVEMENTS.md`
 Status:     active
 
@@ -4459,12 +4459,12 @@ Status:     active
 3. If the ledger must be precached again, supersede this entry rather than editing the pattern quietly, and re-measure the precache budget in the same commit.
 
 ## 2026-11-29 — Cover the Backup Sync Folder Connect, Reauthorize and Sync-Now Outcomes
-Why:        The Backup Sync folder is where a copy of each expiring vault backup lands before the local one is pruned, so its four actions decide whether an off-device copy exists. Every outcome has a different message and a different consequence — connected with nothing to copy yet, re-authorized and copied, permission refused, folder never configured, or a flush that threw — and none of them had a test.
+Why:        The Backup Sync folder is where a copy of each expiring vault backup lands before the local one is pruned, so its four actions decide whether an off-device copy exists.…
 Changed:    `src/hooks/__tests__/backupSyncFolderActions.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `vitest.config.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/hooks/__tests__/backupSyncFolderActions.test.tsx` must contain `pedigree-vault-archive`, `Folder permission was not granted.`, `skippedReason: 'permission_required'`, `Could not sync vault backups` — *These are the four outcomes a breeder acts on — where backups land, a refused permission, a folder needing re-authorization and a failing flush; removing any leaves a false belief that backups were copied.*
+- `src/hooks/__tests__/backupSyncFolderActions.test.tsx` must contain `pedigree-vault-archive`, `Folder permission was not granted.`, `skippedReason: 'permission_required'`, `Could not sync vault backups` — *These are the four outcomes a breeder acts on — where backups land, a refused permission, a folder needing re-authorization and a failing flush;…*
 - `vitest.config.ts` must contain `'src/hooks/**': { statements:`, `'src/storage/**': { statements:` — *Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet. Deleting the block is what this catches.*
 
 **Restoration Playbook if Overwritten:**
@@ -4473,13 +4473,13 @@ Status:     active
 3. Sync-now forks on `skippedReason`: `permission_required`, `not_configured`, otherwise "already empty or up to date"; a thrown flush is caught and returned as `{ pushed: 0, failed: 0 }`.
 
 ## 2026-11-29 — Cover the Developer Console Telemetry, OPFS Tools and Phrase-Gated Resets
-Why:        The developer console is the last line of defence when storage, sync or an update misbehaves, and every button on it talks to a port a real browser can refuse or throw from. Only a mount-and-tabs smoke existed, so a canary that claimed success when it skipped, a pre-upgrade verification that marked itself verified on a null result, a reset that ignored the confirmation phrase, or a thrown reset error swallowed into silence would all have shipped unnoticed.
+Why:        The developer console is the last line of defence when storage, sync or an update misbehaves, and every button on it talks to a port a real browser can refuse or throw from.…
 Changed:    `vitest.config.ts`, `scripts/chunk-budget.json`, `src/components/__tests__/developmentScreen.deep.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
 - `vitest.config.ts` must contain `thresholds:`, `'src/components/**'` — *This entry carries the current component floors; without them the developer console suite could be deleted while the gate still passed at the old, lower numbers.*
-- `src/components/__tests__/developmentScreen.deep.render.test.tsx` must contain `Run Export Canary Probe`, `Arm Destructive Controls`, `Record Validated Event` — *The canary, the destructive arming gate and the validated diagnostic trigger are the three controls that can misreport storage health or erase data; a renamed control should fail the suite rather than silently stop being exercised.*
+- `src/components/__tests__/developmentScreen.deep.render.test.tsx` must contain `Run Export Canary Probe`, `Arm Destructive Controls`, `Record Validated Event` — *The canary, the destructive arming gate and the validated diagnostic trigger are the three controls that can misreport storage health or erase data;…*
 
 **Restoration Playbook if Overwritten:**
 1. The console renders every panel collapsed, so click Open All Sections once at the start of a test instead of opening a dozen headers; it also switches to the combined workspace where all four tabpanels exist.
@@ -4490,13 +4490,13 @@ Status:     active
 6. The destructive lab renders no phrase inputs until armed, and a failed reset deliberately keeps the typed phrase so the owner can retry.
 
 ## 2026-11-29 — Cover the Growth, Rate of Gain and Litter Survival Lab
-Why:        The growth lab is the only screen that charts rate of gain across animals and reports dam and sire litter survival, and it writes the species goal curve. Nothing executed it, so a selection preset that stopped preselecting, a goal-curve save that silently dropped every point, a seasonal filter that ignored its season, or a drilldown that opened the wrong litter would all have shipped unnoticed.
+Why:        The growth lab is the only screen that charts rate of gain across animals and reports dam and sire litter survival, and it writes the species goal curve.…
 Changed:    `vitest.config.ts`, `scripts/chunk-budget.json`, `src/components/__tests__/growthAndSurvivalLab.deep.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
 - `vitest.config.ts` must contain `thresholds:`, `'src/components/**'` — *This entry carries the current component floors; without them the growth lab suite could be deleted while the gate still passed at the old, lower numbers.*
-- `src/components/__tests__/growthAndSurvivalLab.deep.render.test.tsx` must contain `Save Goal Curve`, `Largest Litter Cohort`, `Log / Edit Litter Weights` — *The goal-curve write, the cohort preset and the litter-outcome handoff are the three actions here that change stored data or navigate away; a renamed control should fail the suite rather than stop being exercised.*
+- `src/components/__tests__/growthAndSurvivalLab.deep.render.test.tsx` must contain `Save Goal Curve`, `Largest Litter Cohort`, `Log / Edit Litter Weights` — *The goal-curve write, the cohort preset and the litter-outcome handoff are the three actions here that change stored data or navigate away;…*
 
 **Restoration Playbook if Overwritten:**
 1. The lab takes an ActiveSpeciesData slice, not a snapshot. Reuse the breeding screen test’s builder shape, including the herd and photo maps and the three record counts.
@@ -4507,13 +4507,13 @@ Status:     active
 6. The goal-curve save is awaited behind useAsyncSubmitLock, so assert the callback with waitFor and a typed two-argument mock.
 
 ## 2026-11-29 — Cover the personal barn journal timeline, editor and exports
-Why:        The journal is where a breeder records kindlings, show prep and health notes, and it is the only screen that can rewrite an entry in place from the timeline. Nothing drove it, so a tag chip that searched the wrong text, a star click that patched the wrong record, a refused save that closed the editor and lost the note, or an export that wrote an empty file would all have shipped unnoticed.
+Why:        The journal is where a breeder records kindlings, show prep and health notes, and it is the only screen that can rewrite an entry in place from the timeline.…
 Changed:    `vitest.config.ts`, `scripts/chunk-budget.json`, `src/components/__tests__/journalScreen.deep.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
 - `vitest.config.ts` must contain `statements: 61`, `branches: 53`, `functions: 53`, `lines: 63` — *This entry carries the current component floors; without them the journal suite could be deleted while the gate still passed at the old, lower numbers.*
-- `src/components/__tests__/journalScreen.deep.render.test.tsx` must contain `Create Journal Entry`, `Reset All Filters`, `Confirm` — *Creating an entry, resetting a dead-end filter and confirming a delete are the three paths here that write or destroy stored data; a renamed control should fail the suite rather than stop being exercised.*
+- `src/components/__tests__/journalScreen.deep.render.test.tsx` must contain `Create Journal Entry`, `Reset All Filters`, `Confirm` — *Creating an entry, resetting a dead-end filter and confirming a delete are the three paths here that write or destroy stored data;…*
 
 **Restoration Playbook if Overwritten:**
 1. The screen takes an ActiveSpeciesData slice; set journalEntries on it and keep herdById populated or linked-animal chips disappear.
@@ -4524,12 +4524,12 @@ Status:     active
 6. Star, pin and checklist clicks all funnel through the keyed action lock, so await waitFor on the callback count instead of asserting synchronously.
 
 ## 2026-11-29 — Finish the content-word sweep: Workspace, Facility and Bench everywhere
-Why:        The storage layer had already been renamed to workspace, but the product still read like the original rabbitry: the entry screen was Barn Bench, the settings said Barn Identity, backups announced a Barn, exports and calendar events embedded the word, and fresh databases were named My Barn. The owner confirmed the project has never carried live data, so nothing had to be preserved and the vocabulary could be settled in one pass instead of piecemeal.
+Why:        The storage layer had already been renamed to workspace, but the product still read like the original rabbitry: the entry screen was Barn Bench, the settings said Barn Identity, backups announced a Barn, exports and calendar events…
 Changed:    `src/App.tsx`, `index.html`, `vite.config.ts`, `src/app/appConfig.interface.ts`, `src/domain/models.ts`, `src/domain/bench.ts`, `src/domain/journal.ts`, `src/domain/sqliteRowMappers.ts`, `src/domain/sqliteRowWriters.ts`, `src/domain/backupArchive.ts`, `src/domain/syncAndExports.ts`, `src/domain/calendarExport.ts`, `src/domain/pedigreePrintStyles.ts`, `src/domain/themePalette.ts`, `src/domain/facilityBoard.ts`, `src/domain/sampleData.ts`, `src/storage/webSqliteAdapter.ts`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/domain/models.ts` must contain `workspaceName: 'My Workspace'`, `'Maintenance',` — *The workspace default and the task category are persisted values; if either drifts back to the old content word a fresh database starts with vocabulary the rest of the product no longer uses.*
+- `src/domain/models.ts` must contain `workspaceName: 'My Workspace'`, `'Maintenance',` — *The workspace default and the task category are persisted values; if either drifts back to the old content word a fresh database starts with vocabulary the rest of the product no…*
 - `src/domain/bench.ts` must contain `Bench Weight Check`, `Bench Note` — *These two titles are written into saved care logs, so they are the strings most likely to be restored by a well-meaning copy-paste from an old branch.*
 - `src/domain/pedigreePrintStyles.ts` must contain `Classic Sage`, `My Theme` — *The print presets are shown in the style picker and stamped into generated documents; a rename that misses them leaves the old word on every printed pedigree.*
 
@@ -4541,7 +4541,7 @@ Status:     active
 5. Both boot-locked files changed here; regenerate BOOT_ENTRY_LOCK_CHECKSUMS for src/App.tsx and index.html in the same commit or modularLayerArchitecture.test.ts fails with the old hash.
 
 ## 2026-11-29 — Cover Calendar Export Delivery Modes and Google Calendar Sync Fallbacks
-Why:        A chore sent to a calendar has three possible destinations — a downloaded .ics file, the system calendar app, or the breeder's Google Calendar — and the consequences of getting it wrong only surface later, at the appointment the breeder thought was booked. Every branch ends in a different sentence, and every one of them was untested.
+Why:        A chore sent to a calendar has three possible destinations — a downloaded .ics file, the system calendar app, or the breeder's Google Calendar — and the consequences of getting it wrong only surface later, at the appointment the breeder…
 Changed:    `src/hooks/__tests__/calendarExportAndGoogleSync.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `vitest.config.ts`, `IMPROVEMENTS.md`
 Status:     active
 
@@ -4556,7 +4556,7 @@ Status:     active
 4. `confirmGoogleCalendarSync` needs a snapshot and a queued sync; queue it by calling `exportTasksToCalendar` first, then set or clear `getGoogleCalendarAccessToken` to choose the session branches. It always clears `pendingCalendarSync` before falling back.
 
 ## 2026-11-29 — Reword the copy the vocabulary sweep left stiff
-Why:        A browser walk of the renamed screens showed places where Workspace had landed on a physical thing or stacked three synonyms: the Bench called a pen row a "Workspace Row / Section", the feed form offered "General Facility", onboarding asked for a "Workspace, Rabbitry, or Farm Name", Settings labelled the active species "Active Workspace", and the Bench eyebrow read "Fast Sequential Entry", which is show-order language rather than speed.
+Why:        A browser walk of the renamed screens showed places where Workspace had landed on a physical thing or stacked three synonyms: the Bench called a pen row a "Workspace Row / Section", the feed form offered "General Facility", onboarding…
 Changed:    `src/App.tsx`, `src/components/BenchScreen.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `src/components/FeedLedgerScreen.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/components/HomeSpeciesScreen.tsx`, `src/components/JournalScreen.tsx`, `src/components/ClientCrmScreen.tsx`, `src/components/EconomicsLedgerScreen.tsx`, `src/hooks/useWorkspaceStore.ts`, `src/domain/pedigreePrintStyles.ts`, `src/domain/models.ts`, `src/domain/reportGenerators.ts`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
 
@@ -4570,7 +4570,7 @@ Status:     active
 3. The Settings status ribbon shows the active species, so its label is Active Species even though the surrounding section is Workspace Identity.
 
 ## 2026-11-29 — Cover the Platform Import Write and the Archived Herd Bundle Restore Paths
-Why:        Two store paths can silently lose a breeder record set. The external-import write is the only step between a reviewed preview and the barn, and the archived herd bundle actions hold the last copy of an offloaded herd — restoring, downloading or deleting one decides whether those animals come back.
+Why:        Two store paths can silently lose a breeder record set. The external-import write is the only step between a reviewed preview and the barn, and the archived herd bundle actions hold the last copy of an offloaded herd — restoring,…
 Changed:    `src/hooks/__tests__/platformImportApply.test.tsx`, `src/hooks/__tests__/archivedHerdBundles.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `vitest.config.ts`, `IMPROVEMENTS.md`
 Status:     active
 
@@ -4586,7 +4586,7 @@ Status:     active
 4. Restore reloads a fresh base through `adapter.loadSnapshot` before merging, so a test that seeds the adapter after mount must wait for the reload or it will assert on the first base.
 
 ## 2026-11-29 — Cover the Photo Footprint Measurement and Cleanup Actions
-Why:        Photos are the largest thing a barn stores, and the Recovery panel offers four actions against them: measure, drop the ones no animal owns, recompress the oversized ones, and swap full-resolution payloads for their thumbnails. Every one of them either reclaims space or quietly does nothing, and the breeder is told which.
+Why:        Photos are the largest thing a barn stores, and the Recovery panel offers four actions against them: measure, drop the ones no animal owns, recompress the oversized ones, and swap full-resolution payloads for their thumbnails.…
 Changed:    `src/hooks/__tests__/photoMaintenanceActions.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `vitest.config.ts`, `IMPROVEMENTS.md`
 Status:     active
 
@@ -4599,7 +4599,7 @@ Status:     active
 2. The cleanup actions run a pre-check on the in-memory snapshot before hydrating, which is why the nothing-to-do cases touch neither the adapter nor the safety backup. Assert equality on `loadSnapshot()` rather than on a writes list, which this adapter does not implement.
 
 ## 2026-11-29 — Register the native file ingress the shell already implements
-Why:        Opening a backup, an import bundle or a database with Pedigree from Files, or sharing one from another app, did nothing at all: the installed APK answered only the launcher intent. IncomingFileBridge in the shell already reads ACTION_VIEW and ACTION_SEND and emits OPEN_EXTERNAL_FILE to the page, so the whole native ingress existed and was unreachable because the manifest never declared a filter for it.
+Why:        Opening a backup, an import bundle or a database with Pedigree from Files, or sharing one from another app, did nothing at all: the installed APK answered only the launcher intent.…
 Changed:    `android-wrapper/app/src/main/AndroidManifest.xml`, `scripts/verify-android.ts`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-platform-device-verification.yaml`, `IMPROVEMENTS.md`
 Status:     active
 
@@ -4615,7 +4615,7 @@ Status:     active
 5. All three file types are proven on hardware; the share-sheet POST path is the one ingress still unexercised.
 
 ## 2026-11-29 — Cover Chore Completion, Rescheduling and Care-Log Writes
-Why:        The daily loop is ticking chores off, moving them to another day and writing care history. A care entry that carries a weight or a leg updates the animal in the same write, so a half-finished save would leave the chore list, the log and the animal disagreeing.
+Why:        The daily loop is ticking chores off, moving them to another day and writing care history. A care entry that carries a weight or a leg updates the animal in the same write, so a half-finished save would leave the chore list, the log and…
 Changed:    `src/hooks/__tests__/taskAndCareLogWrites.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `vitest.config.ts`, `IMPROVEMENTS.md`
 Status:     active
 
@@ -4629,7 +4629,7 @@ Status:     active
 3. A care log with a weight or a leg writes the animal in the same mutation; assert both records, because a check that only reads the log would pass on a half-completed save.
 
 ## 2026-11-29 — Cover Delta Operation Merge and the Wiped-Recovery Actions
-Why:        Delta sync is how another device reaches this barn, and the wiped-recovery panel is what a breeder sees when the database came back empty. Applying a delta twice must not double-apply it, and starting fresh has to say plainly what it rebuilt instead of leaving a half-reset barn.
+Why:        Delta sync is how another device reaches this barn, and the wiped-recovery panel is what a breeder sees when the database came back empty. Applying a delta twice must not double-apply it, and starting fresh has to say plainly what it…
 Changed:    `src/hooks/__tests__/deltaMergeAndWipeRecovery.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `vitest.config.ts`, `IMPROVEMENTS.md`
 Status:     active
 
@@ -4643,50 +4643,387 @@ Status:     active
 3. Restore-with-no-backup is answered from the OPFS listing, which is the only part of that action mocked here; the restore itself lives in `useOpfsVaultActions` and is not exercised by this suite.
 
 ## 2026-11-29 — Cover Species Removal and Animal Migration
-Why:        Removing a species profile or moving animals between species rewrites which profile every animal belongs to. The dangerous cases — a species that still holds records, the last species left — have to be refused before anything is written, and the breeder has to be moved off a screen whose species just disappeared.
+Why:        Removing a species profile or moving animals between species rewrites which profile every animal belongs to. The dangerous cases — a species that still holds records, the last species left — have to be refused before anything is written,…
 Changed:    `src/hooks/__tests__/speciesAdminWrites.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `vitest.config.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/hooks/__tests__/speciesAdminWrites.test.tsx` must contain `Only empty species can be fully removed (Goat still has 1 record).`, `At least one species must remain in your workspace.`, `Moved 2 animals to Sheep.` — *The two refusals are what protects a barn from losing a species with records and from losing its last species; the migration receipt is the only confirmation that the right animals moved.*
-- `vitest.config.ts` must contain `'src/hooks/**': { statements: 59, branches: 45, functions: 53, lines: 61 }` — *The hooks floor this slice raised; a silent lowering puts the hook layer back under the measurement it earned here.*
+- `src/hooks/__tests__/speciesAdminWrites.test.tsx` must contain `Only empty species can be fully removed (Goat still has 1 record).`, `At least one species must remain in your workspace.`, `Moved 2 animals to Sheep.` — *The two refusals are what protects a barn from losing a species with records and from losing its last species;…*
+- `vitest.config.ts` must contain `'src/hooks/**': { statements: `, `'src/engine/**': { statements: ` — *Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet. Deleting the block is what this catches.*
 
 **Restoration Playbook if Overwritten:**
 1. The record-count refusal runs before the last-profile rule, so a single-species barn with animals is told about the records, not the count of profiles; assert the order if either message is ever reworded.
 2. Removal only moves the active species and route when the removed profile was the one open; a test that removes a different species should assert those stay untouched.
 3. Migration returns null rather than throwing on a refused write, so the caller keeps its dialog; assert both the null and the untouched animals.
 
-## 2026-11-29 — Clip the Pre-Rename Brand Out of Storage Names, Format Tags and Readers
-Why:        The owner found that the previous name still lived in five IndexedDB database aliases, a format-tag prefix, a vault tag, a P2P parser comment and an OCR header pattern, all kept only so data written before the rename would keep working. They stated the app is pre-launch: no install holds a herd, no backup or printed pedigree needs reimporting, and there is no data-retention or backward-compatibility obligation.
-Changed:    `src/domain/formatTags.ts`, `src/app/pedigreeAppWiring.ts`, `src/domain/importers/pedigreeOcrParser.ts`, `src/domain/p2pSyncProtocol.ts`, `src/domain/__tests__/backupVault.test.ts`, `src/storage/indexedDbMigration.ts`, `src/storage/__tests__/indexedDbMigration.test.ts`, `src/storage/sqliteIdbPersistence.ts`, `src/storage/localSyncChannels.ts`, `src/storage/capturedIdeasStore.ts`, `src/storage/crashLogger.ts`, `src/storage/storageProtection.ts`, `src/domain/README.md`, `src/storage/README.md`, `EXTRACTION_INVENTORY.md`, `docs/archive/aistudio-exports/README.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+## 2026-11-29 — Retire the Pre-Rename Brand Spellings
+Why:        The project used to carry an older brand name. A partial rename had already moved the display name and most internal ids onto the content-neutral `pedigree` token, but the storage databases, format tags, vault tag, OCR boilerplate list and…
+Changed:    `src/domain/formatTags.ts`, `src/app/pedigreeAppWiring.ts`, `src/domain/p2pSyncProtocol.ts`, `src/domain/importers/pedigreeOcrParser.ts`, `src/domain/__tests__/backupVault.test.ts`, `src/storage/sqliteIdbPersistence.ts`, `src/storage/localSyncChannels.ts`, `src/storage/storageProtection.ts`, `src/storage/crashLogger.ts`, `src/storage/capturedIdeasStore.ts`, `src/domain/README.md`, `src/domain/improvements/registry-part-05.ts`, `vite.config.ts`, `scripts/chunk-budget.json`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/domain/formatTags.ts` must contain `FORMAT_TAG_PREFIX`, `formatTagMatches` — *The tag layer is the one place a second accepted spelling would silently return; an exact-match helper with no derivation from a legacy prefix is what keeps it gone.*
-  - Forbidden regression: `legacy`, `LEGACY`, `community`
-- `src/storage/sqliteIdbPersistence.ts` must contain `IDB_DB_NAME = 'pedigree_local_db'` — *The herd database is opened by its canonical constant alone; a re-added resolver import is how the migration path would come back.*
-  - Forbidden regression: `community`, `indexedDbMigration`
-- `src/app/pedigreeAppWiring.ts` must contain `const PEDIGREE_VAULT_FORMAT_TAG = 'pedigree-vault-v1'` — *Vault restore validates one tag; the deleted second tag is the one a restore path could quietly reintroduce.*
-  - Forbidden regression: `community`, `LEGACY`
-- `src/domain/importers/pedigreeOcrParser.ts` must contain `isBoilerplatePedigreeLine` — *The OCR header pattern is the only non-storage place the old brand appeared; it must not strip a word the app never prints.*
-  - Forbidden regression: `community`
+- `src/storage/sqliteIdbPersistence.ts` must contain `IDB_DB_NAME = 'pedigree_local_db'` — *The main database opens under its canonical name only; a legacy constant or a copy-from hop here is what would reopen the old spelling.*
+  - Forbidden regression: `LEGACY_IDB_DB_NAME`
+- `src/storage/capturedIdeasStore.ts` must contain `IDEAS_IDB_NAME = 'pedigree_ideas_v1'` — *Captured ideas are the one store a user writes without noticing; the old database name coming back would send new writes to a name the app no longer reads.*
+  - Forbidden regression: `LEGACY_IDEAS_IDB_NAME`
+- `src/domain/formatTags.ts` must contain `FORMAT_TAG_PREFIX = 'pedigree-'` — *One canonical prefix and one matcher is what keeps every writer and reader of backups, vaults, cohorts and canaries on the same tag.*
+  - Forbidden regression: `LEGACY_FORMAT_TAG_PREFIX`
+- `src/app/pedigreeAppWiring.ts` must contain `PEDIGREE_VAULT_FORMAT_TAG = 'pedigree-vault-v1'` — *The portable vault is the widest restore path; accepting the retired tag again would re-introduce the compatibility branch this change removed.*
 
 **Restoration Playbook if Overwritten:**
-1. This app is pre-launch: a format tag, database or exported file has exactly one spelling. Add a compatibility reader only when a build actually shipped a different one and a user file can still carry it.
-2. The five storage modules open their canonical database constant directly. If a rename is ever needed after launch, add a copy-on-first-open migration and keep the old database readable until the owner accepts dropping it.
-3. Deleting `formatTags.legacyFormatTag` removed the single derivation point for pre-rename tags; every reader now calls `formatTagMatches` with the canonical value, so a new legacy tag would have to be added per call site and is easy to spot.
+1. Each store opens its canonical database name directly; do not reintroduce a LEGACY_*_IDB_NAME constant or a resolveMigratedIndexedDbName call unless a release with real user data actually shipped under an older name.
+2. formatTagMatches is a strict equality check on purpose: a new tag needs a writer change and a reader change in the same commit, and no tag may be silently widened again.
+3. The generic resolveMigratedIndexedDbName helper and src/storage/__tests__/indexedDbMigration.test.ts are deleted with the legacy names: nothing imported them once the copy path went, and dead code is not a foundation for the next rename.
 
-## 2026-11-29 — Gate the Tree Against the Pre-Rename Brand Returning
-Why:        Each manual sweep for the old two-word name found something the previous sweep had missed — a database alias, a tag prefix, a vault tag, an OCR header, a comment, then a 3.6 MB archive folder — so the owner asked for the removal to be finished properly instead of swept a fourth time.
-Changed:    `scripts/verify-brand.ts`, `package.json`, `.github/workflows/ci.yml`, `scripts/README.md`, `.github/structure.txt`, `AGENTS.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+## 2026-11-29 — Gate the Retired Pre-Rename Brand Spelling
+Why:        IMP-257 removed the last of the old two-token brand from storage keys, format tags, the vault tag, OCR and sync, but nothing stopped a later edit from typing the old name back in.…
+Changed:    `scripts/verify-naming.ts`, `package.json`, `.github/workflows/ci.yml`, `scripts/README.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `scripts/verify-brand.ts` must contain `BRAND_PATTERN`, `PATH_BRAND_PATTERN`, `BRAND_SURFACES`, `'git'` — *The gate is the rename made executable; a script that lost its pattern or its surface list would pass everything.*
-- `package.json` must contain `"verify:brand"`, `npm run verify:brand` — *A gate nobody runs is not a gate: the aggregate verify has to call it, not just a hand-typed command.*
-- `.github/workflows/ci.yml` must contain `npm run verify:brand` — *CI runs each gate as its own step, not the aggregate, so a brand hit has to fail a pull request too.*
+- `src/domain/namingPolicy.ts` must contain `RETIRED_BRAND_PATTERN`, `ALLOW_MARKER`, `docs/archive/` — *The rule has to exist with its archive exemption and marker intact; deleting or hollowing it out would let the retired spelling return unnoticed.*
+- `package.json` must contain `"verify:naming": "tsx scripts/verify-naming.ts"` — *A gate nobody runs protects nothing: the npm script is what puts it inside `npm run verify` and the CI chain.*
 
 **Restoration Playbook if Overwritten:**
-1. Never reintroduce the old name to satisfy a historical reference. Describe it as the pre-rename brand, the way the registry entries do.
-2. When a brand surface moves, update `BRAND_SURFACES`; the gate fails on a missing surface so it cannot quietly stop covering the name.
-3. The gate reads bytes, not pixels: look at store screenshots, icons and any new image whose text mentions the app name.
+1. Do not widen the allowlist to silence a hit: a real database name, tag, host or fixture belongs on the canonical `pedigree` token, and prose that genuinely needs the phrase takes the `naming-gate: allow` marker, which shows up in review.
+2. The gate reads tracked files only, so an untracked draft is invisible to it; add the file to git to have CI check it.
+
+## 2026-11-29 — Finish the Pre-Rename Cleanup and Strip It From Every Artifact
+Why:        The owner confirmed there is no pre-existing database, print or export anywhere, so nothing needs backward compatibility. That removed the last justification for the compatibility readers left in the tree and for the retired spelling still…
+Changed:    `src/domain/namingPolicy.ts`, `src/domain/__tests__/namingPolicy.test.ts`, `scripts/verify-naming.ts`, `src/storage/localSyncChannels.ts`, `src/engine/storage/resilientStorageAdapter.ts`, `docs/decisions/0003-retire-pre-rename-storage-names.md`, `CHANGELOG.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/localSyncChannels.ts` must contain `BACKUP_SYNC_HANDLE_KEY = 'backup_sync_folder'` — *One folder-handle key and one meta key: a fallback reader for a build that never shipped is dead compatibility surface.*
+  - Forbidden regression: `backup_sink_folder`
+- `src/engine/storage/resilientStorageAdapter.ts` must contain `PORTABLE_STORAGE_BUNDLE_FORMAT = 'engine-storage-bundle'` — *The portable bundle is written and read under one tag; accepting the pre-rename tag would restore data this app never produced.*
+  - Forbidden regression: `core-storage-bundle`
+- `src/domain/namingPolicy.ts` must contain `ALLOW_MARKER`, `ARCHIVE_DIR` — *The three exemptions live in one tested module; losing the marker or the archive path would either block history or widen the gate.*
+
+**Restoration Playbook if Overwritten:**
+1. Do not reintroduce a compatibility reader without a shipped release that actually wrote the old value; the premise is recorded in `docs/decisions/0003-retire-pre-rename-storage-names.md`.
+2. An exemption for a line of prose is the `naming-gate: allow` marker, never a new rule branch: the marker shows up in review and in `git grep`.
+
+## 2026-11-29 — Cover the Diagnostics Repairs and Species Cleanup Writes
+Why:        The repair, reconnect and cache-purge buttons are what a breeder presses when the database looks wrong, and the sample-herd and wipe buttons are what they press when the data is wrong.…
+Changed:    `src/hooks/__tests__/diagnosticsAndCleanupWrites.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `vitest.config.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/__tests__/diagnosticsAndCleanupWrites.test.tsx` must contain `Database health repair complete (2 fix(es) applied safely with zero data loss).`, `Purged 0 browser cache(s) & 0 service worker(s) and reset DB connection (1 animals intact).`, `Could not restore factory defaults: disk full` — *The repair receipt is the only confirmation that fixes were applied without data loss, the purge receipt is the only statement of what survived a cache wipe, and the failed-reset…*
+- `vitest.config.ts` must contain `'src/hooks/**': { statements: `, `'src/engine/**': { statements: ` — *Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet. Deleting the block is what this catches.*
+
+**Restoration Playbook if Overwritten:**
+1. The memory adapter's `seed`/`read`/`writes` helpers are declared on its interface but never implemented by the proxy it returns; seed through `replaceSnapshot` and read the rendered snapshot after `act`, or the test dies on `is not a function`.
+2. Damage the health fixture after boot: the deferred startup auto-repair already fixes repairable issues, so the test seeds a damaged snapshot into the adapter and pulls it in with `resetDatabaseConnection` before calling the repair.
+3. The pre-recovery ZIP builder needs OPFS and a Worker, so it is mocked; the download is mocked too, and the failed-build test asserts the purge still ran without a retained backup.
+
+## 2026-11-29 — Chunk Budgets Get Measured Headroom for the Registry
+Why:        `verify:chunks` passed only because every budget sat exactly on its measured value: largest chunk 676 KiB against a 676 cap, precache 7,171 KiB against 7,171, boot 31 chunks / 1,189 KiB against the same.…
+Changed:    `scripts/chunk-budget.json`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `docs/code-spaghetti-audit.md`, `docs/plans/handoff-spaghetti-audit.yaml`
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/chunk-budget.json` must contain `"largestChunkKiB": 362`, `"precacheKiB": 6435`, `"maxChunks": 31`, `"maxKiB": 1203`, `"dataChunkKiB": 830` — *The boot ceilings must not move with the data allowance: a raise there would let a shared-sanitizer import pull `fflate` into the boot path silently, which is exactly the…*
+
+**Restoration Playbook if Overwritten:**
+1. Only `largestChunkKiB` and `precacheKiB` were widened; `chunkCount`, `staticEdges` and the boot allowlist are unchanged. Re-measure with `npm run build && npm run verify:chunks -- --write-budget` only after reading the diff, and never let a boot chunk appear without an explicit decision.
+2. Ledger prose grows the data budget (`dataChunkKiB`), never `largestChunkKiB` or `precacheKiB` — those two now measure code only (IMP-273).
+3. If the registry data chunk grows past its allowance, prefer keeping ledger prose lean over widening; the 95% warning in `verify-chunk-graph.ts` is the reminder that a budget has drifted from what the build actually needs.
+
+## 2026-11-29 — Emit Each Registry Part as Its Own Lazy Data Chunk
+Why:        The data-chunk split stopped ledger prose from moving the code budgets, but the whole ledger still arrived in one chunk when diagnostics opened. The parts should load as their own chunks so no single file carries every entry and the data…
+Changed:    `vite.config.ts`, `scripts/chunk-budget.json`
+Status:     active
+
+**Automated Invariants Checked:**
+- `vite.config.ts` must contain `'improvement-registry-part-01'`, `'improvement-registry-part-05'` — *Without the per-part rules the parts collapse back into one chunk, which puts the whole ledger on a single file again.*
+
+**Restoration Playbook if Overwritten:**
+1. A sixth part needs a matching chunk rule with the same priority and the `improvement-registry-part-06` name, so the data-chunk prefix and precache ignore still cover it.
+2. Never move the facade or `ledgerContract` into a part chunk: that was the split that failed chunk init before.
+
+## 2026-11-29 — Clip Long Prose in the Two Generated Ledgers
+Why:        `IMPROVEMENTS.md` reached 605 KiB of rendered prose for 238 entries and `PROMPT_CHANGES.md` 24 KiB for 21, most of it multi-sentence motivation and rationale repeated on every entry, which makes the log unreadable on the device it is read…
+Changed:    `src/domain/ledgerContract.ts`, `src/domain/improvementRegistry.ts`, `src/domain/promptRegistry.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/ledgerContract.ts` must contain `LEDGER_PROSE_LIMITS`, `export function clipLedgerProse` — *Both ledgers must clip through one helper; a second copy of the sentence-boundary rule is how the two generated logs drift apart again.*
+
+**Restoration Playbook if Overwritten:**
+1. Clip only motivation prose: the invariant checks and the numbered playbook steps are the recovery value of the ledger, and the header line states where the whole text still lives.
+2. Re-measure rather than guess before changing a limit: a 400-character playbook cap was simulated and saved nothing, because the steps were already under it.
+
+## 2026-11-29 — Route Feed-Ledger CSV Escaping Through a Dependency-Free Cell Codec
+Why:        The feed-inventory CSV export defined its own RFC-4180 escaper, so a supplier name, lot note or brand typed as `=HYPERLINK(...)` reached a spreadsheet as a live formula while every other export in the app neutralised it.…
+Changed:    `src/engine/codecs/csvCells.ts`, `src/engine/codecs/textFormats.ts`, `src/engine/primitives/sanitization.ts`, `src/domain/feedInventory.ts`, `scripts/chunk-budget.json`, `EXTRACTION_INVENTORY.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `docs/code-spaghetti-audit.md`, `docs/plans/handoff-spaghetti-audit.yaml`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/feedInventory.ts` must contain `from '@engine/codecs/csvCells'`, `escapeCsvCell` — *The import is the fix and the local definition is the regression: a private escaper here silently drops the formula-injection guard from the feed ledger again.*
+  - Forbidden regression: `function escapeCsvCell(`
+- `src/engine/codecs/csvCells.ts` must contain `sanitizeCsvFormulaCell`, `escapeCsvCellWithLimit` — *This module exists because it has no dependencies: adding a ZIP, DOM or Node import here re-inflates the boot closure that made the original one-line fix impossible.*
+  - Forbidden regression: `from 'fflate'`, `from 'node:`, `document.`, `window.`
+
+**Restoration Playbook if Overwritten:**
+1. `@engine/codecs/csvCells` is the single source of truth for cell escaping; `textFormats` and `primitives/sanitization` re-export it, so importers keep working but new boot-path code should import the leaf module directly.
+2. If the boot closure gains a chunk again, check whether the importer reaches `fflate` through `primitives/sanitization`; the fix is to keep cell escaping dependency-free, not to widen the boot allowlist.
+3. The static-edge budget was widened 621 → 632 for the new leaf module; cycles stayed at 25, so a rise there is a different problem.
+
+## 2026-11-29 — Give the App Shell One Spelling per Route Name
+Why:        `src/App.tsx` spelled each of the 18 screen ids as a bare string at every navigation site: 53 `setRoute(...)` calls, 56 `route ===`/`!==` comparisons, the keyboard-shortcut map, both navigation tables and three species shortcuts.…
+Changed:    `src/App.tsx`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/registry-part-02.ts`, `src/domain/improvements/registry-part-03.ts`, `src/domain/improvements/registry-part-04.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `docs/code-spaghetti-audit.md`, `docs/plans/handoff-spaghetti-audit.yaml`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/App.tsx` must contain `const ROUTES = {`, `ROUTES.herd` — *The map is the fix and a bare route id at a call site is the regression: one entry plus one constant is what keeps a renamed screen from type-checking into an empty page.*
+  - Forbidden regression: `setRoute('home')`, `setRoute('settings')`, `route === 'importExport'`
+
+**Restoration Playbook if Overwritten:**
+1. `ROUTES` is the only place `src/App.tsx` spells a route id. Adding a screen means adding it to `WorkspaceRoute`, `ROUTE_LABELS` and `ROUTES`, then using `ROUTES.<name>` everywhere else.
+2. The `satisfies Record<WorkspaceRoute, WorkspaceRoute>` clause is the guard: it fails the typecheck when a route is missing from the map, so do not loosen it to `Record<string, string>`.
+3. `src/App.tsx` is boot-locked — regenerate its SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` in the same change and re-run `npm run build && npm run verify:chunks`, because it sits in the boot closure.
+
+## 2026-11-29 — Unify the Three Drifted ISO Date Parsers
+Why:        `parseIsoUtcMs` existed three times — growth analytics, pedigree analytics and report generators — with three validations; the report copy skipped `.trim()`, so a padded date parsed in analytics but not in reports.
+Changed:    `src/domain/models.ts`, `src/domain/growthAnalytics.ts`, `src/domain/pedigreeAnalytics.ts`, `src/domain/reportGenerators.ts`, `src/domain/__tests__/modelsDateParsing.test.ts`, `scripts/chunk-budget.json`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `docs/code-spaghetti-audit.md`, `docs/plans/handoff-spaghetti-audit.yaml`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/models.ts` must contain `export function parseIsoUtcMs`, `Number.isFinite(ms) ? ms : null` — *One parser, one contract: `null` for anything that is not a real calendar date.*
+- `src/domain/reportGenerators.ts` must contain `parseIsoUtcMs` — *A local copy here is what dropped `.trim()` and split report ranges from analytics.*
+  - Forbidden regression: `function parseIsoUtcMs(`
+- `src/domain/growthAnalytics.ts` must contain `parseIsoUtcMs` — *Growth charts must read the same date contract as reports, not a copy.*
+  - Forbidden regression: `function parseIsoUtcMs(`
+- `src/domain/pedigreeAnalytics.ts` must contain `parseIsoUtcMs` — *Pedigree age maths must read the same date contract as reports, not a copy.*
+  - Forbidden regression: `function parseIsoUtcMs(`
+
+**Restoration Playbook if Overwritten:**
+1. `parseIsoUtcMs` lives in `src/domain/models.ts` beside `addDaysIso`; the three consumers import it, so a "fix" that adds a local copy is the regression.
+2. The boot ceiling is 31 chunks / 1,190 KiB after IMP-244; a rise there means something new became eager, not that the budget needs another KiB.
+
+## 2026-11-29 — Collapse Ten Species-Switch Reset Effects Into One Hook
+Why:        Ten screens hand-copied the same "reset local state when the active species changes" effect, each resetting a different field set, and three carried `eslint-disable-line react-hooks/exhaustive-deps` because their reset read values it never…
+Changed:    `src/utils/useSpeciesReset.ts`, `src/components/BenchScreen.tsx`, `src/components/FacilityPenBoard.tsx`, `src/components/CoatExplorerSandbox.tsx`, `src/components/GrowthAndSurvivalLab.tsx`, `src/components/FeedLedgerScreen.tsx`, `src/components/BreedingScreen.tsx`, `src/components/PairingComparisonMatrix.tsx`, `src/components/HerdScreen.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `scripts/chunk-budget.json`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `docs/code-spaghetti-audit.md`, `docs/plans/handoff-spaghetti-audit.yaml`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/utils/useSpeciesReset.ts` must contain `export function useSpeciesReset`, `resetRef.current = reset`, `[speciesName]` — *The ref is why no caller needs a suppression: listing `reset` instead would re-run the reset on every render.*
+  - Forbidden regression: `[speciesName, reset]`
+- `src/components/GrowthAndSurvivalLab.tsx` must contain `useSpeciesReset(` — *The suppressed-dependency reset is the bug this hook removed; a re-added disable is a regression.*
+  - Forbidden regression: `eslint-disable-line react-hooks/exhaustive-deps`
+
+**Restoration Playbook if Overwritten:**
+1. `useSpeciesReset(speciesName, reset)` is the only species-switch trigger; a new screen passes its own reset closure rather than copying an effect and its dependency array.
+2. The hook must stay a leaf React module — importing store or domain code into it pulls the species-reset chunk into every screen that resets anything.
+
+## 2026-11-29 — Classify the Comment-Only Catches That Stated No Reason
+Why:        The audit counted 245 comment-only `catch` blocks in the persistence and diagnostics layer; the ones whose comment did not say why swallowing was safe were the short list nobody had read.…
+Changed:    `src/engine/codecs/archiveAndCsvUtils.ts`, `src/engine/storage/lanWebRtcTransport.ts`, `src/engine/storage/opfsStream.ts`, `src/storage/opfsStorage.ts`, `src/storage/webImageOptimizer.ts`, `src/utils/webFileActions.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `docs/code-spaghetti-audit.md`, `docs/plans/handoff-spaghetti-audit.yaml`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/opfsStorage.ts` must contain `treat it as absent and rebuild it from the archive directory below` — *A corrupt index must read as "rebuild me", not as an empty archive list — the comment is the only place that distinction is written down.*
+  - Forbidden regression: `// Rebuild below if index JSON corrupted`
+
+**Restoration Playbook if Overwritten:**
+1. A comment-only `catch` must name both halves: what was swallowed and where the safe continuation lives. "Fall through" is not a reason and hides which branch protects the data.
+2. Classification, not deletion: the audit §6.2 table is the record of why each site is safe. Re-read the code before changing a comment that claims a fallback exists.
+
+## 2026-11-29 — Gate Every Optional Storage Member Behind a Capability Flag
+Why:        `IStorageAdapter` declared `batch`, `beginTransaction`, `flush` and `close` as optional, so OPFS and the native bridge simply lacked them and the next caller would get a silent no-op instead of an error.…
+Changed:    `src/engine/storage/storageAdapter.interface.ts`, `src/engine/storage/browserStorageAdapters.ts`, `src/engine/storage/nativeBridgeStorageAdapter.ts`, `src/engine/storage/sqliteWasmStorageAdapter.ts`, `src/engine/storage/resilientStorageAdapter.ts`, `src/engine/storage/__tests__/storageOperationParity.test.ts`, `src/storage/webSqliteAdapter.ts`, `src/app/pedigreeAppWiring.ts`, `src/domain/__tests__/modularLayerArchitecture.test.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `docs/code-spaghetti-audit.md`, `docs/plans/handoff-spaghetti-audit.yaml`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/engine/storage/storageAdapter.interface.ts` must contain `supportsFlush: boolean`, `supportsClose: boolean`, `export function hasStorageOperation`, `export function assertStorageOperation` — *A flag without the helper invites a direct `adapter.flush` probe again; the pair is what makes the absence loud.*
+- `src/engine/storage/nativeBridgeStorageAdapter.ts` must contain `supportsFlush: false`, `supportsClose: false` — *The native bridge has no flush or close, and the iOS path must say so rather than appear to buffer.*
+
+**Restoration Playbook if Overwritten:**
+1. Never add a no-op `batch`/`flush`/`close` to a backend to "achieve parity": a no-op that looks implemented is the failure this change removes.
+2. Gate optional members with `hasStorageOperation(adapter, op)` and use `assertStorageOperation` where a skipped write is a correctness bug; never probe `adapter.flush` directly.
+3. `storageOperationParity.test.ts` is the ratchet — a new backend that implements `flush` must set `supportsFlush: true` or the suite fails.
+
+## 2026-11-29 — One Engine Page Shell for 21 Export Documents
+Why:        The audit found `return `<!DOCTYPE html>` 21 times across 12 domain modules: every printable export re-typed the doctype, head, charset/color-scheme meta, title, style and body wrapper by hand, so charset spelling, meta order and…
+Changed:    `src/engine/render/htmlDocument.ts`, `src/engine/render/__tests__/htmlDocument.test.ts`, `src/domain/showDocuments.ts`, `src/domain/syncAndExports.ts`, `src/domain/reportGenerators.ts`, `src/domain/batchPrint.ts`, `src/domain/judgeNotebook.ts`, `src/domain/journal.ts`, `src/domain/mileageTaxLog.ts`, `src/domain/breederShowcase.ts`, `src/domain/shareablePedigreeCard.ts`, `src/domain/alternativeCertificates.ts`, `src/domain/binder.ts`, `src/domain/economicsLedger.ts`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `docs/code-spaghetti-audit.md`, `docs/plans/handoff-spaghetti-audit.yaml`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/engine/render/htmlDocument.ts` must contain `export function renderHtmlDocument`, `<style>${styles}</style>`, `<body>${body}</body>` — *The shell must keep inserting styles and body verbatim and stay import-free: a dependency here is pulled into boot through the two boot-resident exporters.*
+  - Forbidden regression: `from '`
+- `vite.config.ts` must contain `engine[\\/]render[\\/]htmlDocument` — *The shell must stay grouped into the existing boot chunk: as a standalone shared module it adds a boot chunk and 1 KiB, which is what the guardrail exists to prevent.*
+- `src/domain/batchPrint.ts` must contain `from '@engine/render/htmlDocument'` — *Five of the 21 builders live here; an inlined doctype means one pipeline quietly left the shared shell.*
+  - Forbidden regression: `<!DOCTYPE html>`
+- `src/domain/binder.ts` must contain `from '@engine/render/htmlDocument'` — *The binder carries the largest CSS block and the conditional accent-ink meta line; both must go through the shell unchanged.*
+  - Forbidden regression: `<!DOCTYPE html>`
+
+**Restoration Playbook if Overwritten:**
+1. Every printable document renders through `renderHtmlDocument`; a new exporter passes `title`, `styles`, `body` and only the head lines that actually differ (`language`, `charset`, `metaTags`).
+2. Do not reformat the `styles`/`body` template literals inside a builder: they are inserted verbatim and their whitespace is part of the exported bytes.
+3. If an exporter needs a head element the shell cannot express, extend the shell rather than inlining a doctype again — `grep -rn "<!DOCTYPE html>" src` must stay at one hit.
+
+## 2026-11-29 — Split the Care-Log Mutations Out of the Workspace Store
+Why:        `useWorkspaceStore` is a 6,101-line function returning 187 keys, and every fix around it is risky because one edit can move any of them. The care-log block is the clearest first seam: three mutations that share one animal weight/leg…
+Changed:    `src/hooks/workspaceStore/useCareLogActions.ts`, `src/hooks/useWorkspaceStore.ts`, `src/hooks/__tests__/careLogActions.test.ts`, `src/hooks/workspaceStore/README.md`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `docs/code-spaghetti-audit.md`, `docs/plans/handoff-spaghetti-audit.yaml`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/workspaceStore/useCareLogActions.ts` must contain `export function useCareLogActions`, `addCareLogAction`, `commitBenchEntryAction`, `deleteCareLogAction` — *The weight/leg cascade lives beside the care-log write only because these three actions are the only writers of both.*
+- `src/hooks/useWorkspaceStore.ts` must contain `useCareLogActions({` — *A reintroduced inline `addCareLog` copy would silently diverge from the cascade the slice tests pin.*
+  - Forbidden regression: `const addCareLog = useCallback(`
+
+**Restoration Playbook if Overwritten:**
+1. Care-log writes go through `useCareLogActions`; the store owns the queue, revisions, outbox and reload, the slice owns the cascade.
+2. Keep the adapter dependency narrow (`CareLogAdapterPort`). Widening it back to `StorageAdapter` makes the slice untestable without the 86-member double.
+3. Q7 continues one section at a time: run `npm run verify:contract` plus the hook suites after each slice, and never move the frozen return literal.
+
+## 2026-11-29 — One Move Rule for Species Cards and Species-Hub Blocks
+Why:        Reordering a species card and reordering a block on the species hub were two copies of the same eight-line up/down/top computation, living two hundred lines apart inside the 5,900-line store function.…
+Changed:    `src/hooks/workspaceStore/useSpeciesOrdering.ts`, `src/hooks/useWorkspaceStore.ts`, `src/hooks/__tests__/speciesOrdering.test.ts`, `src/hooks/workspaceStore/README.md`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `docs/code-spaghetti-audit.md`, `docs/plans/handoff-spaghetti-audit.yaml`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/workspaceStore/useSpeciesOrdering.ts` must contain `export function moveItemInOrder`, `reorderSpeciesCardsUnqueued`, `moveSpeciesHubBlockAction` — *One move rule only: `moveItemInOrder` is the only place the boundary math may live, and its no-op return stays `null` so a boundary move writes nothing.*
+- `src/hooks/useWorkspaceStore.ts` must contain `useSpeciesOrdering({` — *An inline card-mover again would bypass the shared boundary check that keeps no-op moves from writing.*
+  - Forbidden regression: `const moveSpeciesCard = useCallback(`
+
+**Restoration Playbook if Overwritten:**
+1. Both orderings go through `moveItemInOrder`; a `null` result means "skip the write", and that is what stops a boundary move from rewriting the whole profile list.
+2. Card order is one batched profile write plus a reload; hub order is a settings patch — do not merge the two storage paths.
+3. Keep the hub-block map key trimmed and lower-cased; `normalizeSpeciesHubBlockOrder` re-adds every missing block.
+
+## 2026-11-29 — Settings Writes Leave the Store Function
+Why:        Every settings toggle in the app ran through one callback that carried the whole write protocol inline: revision bump, adapter write, outbox diff, pedigree-depth mirror, snapshot ref update, render-state update and toast.…
+Changed:    `src/hooks/workspaceStore/useSettingsActions.ts`, `src/hooks/useWorkspaceStore.ts`, `src/hooks/__tests__/settingsActions.test.ts`, `src/hooks/workspaceStore/README.md`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `docs/code-spaghetti-audit.md`, `docs/plans/handoff-spaghetti-audit.yaml`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/workspaceStore/useSettingsActions.ts` must contain `export async function updateSettingsInternalAction`, `togglePinSpeciesLandingAction`, `setSnapshot((prev) => (prev ? { ...prev, settings: updated } : prev))` — *The ref alone is not enough: settings must also reach the rendered tree, and the one line that does it is easy to lose in a rewrite.*
+- `src/hooks/useWorkspaceStore.ts` must contain `useSettingsActions({` — *A second inline settings-writer would drift from the tested protocol (rev bump, outbox diff, both snapshot copies).*
+  - Forbidden regression: `const updateSettingsInternal = useCallback(`
+
+**Restoration Playbook if Overwritten:**
+1. Settings writes always: bump `_rev`, write the adapter, record the field diff, mirror `defaultGenerations`, update ref AND render state, then toast unless silent.
+2. `updateSettingsInternal` is the queue-already-held variant; `updateSettings` wraps it in `enqueueStoreMutation`. Callers inside another queued task must use the internal one.
+3. The landing pin is just a settings patch plus a message; the pinned comparison is case-insensitive via `isSameSpecies`.
+
+## 2026-11-29 — Species Profile Writes Get Their Own Slice
+Why:        Saving a target-weight curve, saving a memo pad and deleting a species were three near-identical inline write protocols in the store, and the delete path mixed user-facing guards with cleanup that is easy to forget (clearing a landing pin…
+Changed:    `src/hooks/workspaceStore/useSpeciesProfileWrites.ts`, `src/hooks/useWorkspaceStore.ts`, `src/hooks/__tests__/speciesProfileWrites.test.ts`, `src/hooks/workspaceStore/README.md`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `docs/code-spaghetti-audit.md`, `docs/plans/handoff-spaghetti-audit.yaml`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/workspaceStore/useSpeciesProfileWrites.ts` must contain `export async function deleteSpeciesProfileAction`, `countAllSpeciesRecords`, `goHome` — *Removal must keep its records guard, and the slice may never import from the store it is split out of — that is the cycle the narrowed `goHome` port exists to avoid.*
+  - Forbidden regression: `from '../../hooks/useWorkspaceStore'`
+- `src/hooks/useWorkspaceStore.ts` must contain `useSpeciesProfileWrites({` — *A second inline delete would bypass the safety snapshot and the pin cleanup that the removal path owns.*
+  - Forbidden regression: `const deleteSpeciesProfile = useCallback(`
+
+**Restoration Playbook if Overwritten:**
+1. Species writes always bump the revision, record the field diff and reload; the delete path uses `__delete__` outbox ops instead.
+2. Never remove a species with records or the last one; always take `saveSafetyRollingBackup` first.
+3. After a removal: clear the landing pin when it named this species, and fall back to another species plus `home` when the active one was removed.
+
+## 2026-11-29 — Ledger Prose Stops Moving the Code Budgets
+Why:        Every recorded fix adds its prose to the improvement registry, and because that chunk counted as code, every fix also needed a measured raise of `largestChunkKiB` and `precacheKiB`.…
+Changed:    `scripts/chunk-budget.json`, `scripts/verify-chunk-graph.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `docs/code-spaghetti-audit.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/chunk-budget.json` must contain `"dataChunks"`, `"improvement-registry"`, `"dataChunkKiB"`, `"dataChunkKiB"` — *Without the declaration the registry prose silently re-enters the code budgets and the per-entry raise treadmill returns.*
+- `scripts/verify-chunk-graph.ts` must contain `isDataChunk`, `dataChunkKiB`, `no data chunks declared` — *The exclusion must stay implemented — and declaring no data chunk is an error, not a default — or the split is cosmetic.*
+
+**Restoration Playbook if Overwritten:**
+1. Data chunks are named by base name (hash stripped) in `dataChunks`; a chunk listed there is excluded from `largestChunkKiB` and `precacheKiB` and measured by `dataChunkKiB` (plus `dataPrecacheKiB` when it is precached) instead.
+2. The registry is cached on first use, not precached (IMP-243); never put it back into the precache to make these numbers move, and never count it as code again.
+3. Code caps stay at exact measured values; only the data allowance carries headroom, and it is the one to widen when prose genuinely grows.
+
+## 2026-11-30 — The Crash Log Stays Capped While the App Is Open
+Why:        The 500-entry and 3/7/14-day crash-log caps looked enforced, but only at boot and on a settings change, so an app left open for days kept appending to IndexedDB with nothing pruning it. A "bounded" log was bounded by the next restart.
+Changed:    `src/storage/crashLogger.ts`, `src/storage/__tests__/crashLoggerWritePruning.test.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/crashLogger.ts` must contain `RETENTION_PRUNE_EVERY_N_WRITES`, `scheduleRetentionPrune()`, `retentionPruneInFlight` — *Without the write counter the prune runs only at boot and on a config change, so a long session grows past the cap again.*
+- `src/storage/__tests__/crashLoggerWritePruning.test.ts` must contain `prunes the IndexedDB store back to the 500-entry cap`, `drops entries older than the retention window without waiting for a restart` — *Both limits need a test that keeps logging inside one session — a boot-time prune passes a weaker test.*
+
+**Restoration Playbook if Overwritten:**
+1. Every verbose-store write calls `scheduleRetentionPrune()`, which prunes once the counter reaches `RETENTION_PRUNE_EVERY_N_WRITES` (25) and no prune is already in flight.
+2. Keep the boot prune in `installGlobalCrashHandlers` and the config-change prune in `updateDiagnosticConfig`; the write counter supplements them, it does not replace them.
+3. The ring buffer already trims itself on every write; this counter is about the IndexedDB store, which is where a long session accumulates entries.
+
+## 2026-11-30 — The Suggestions Backlog Protection Is Now a Checked Invariant
+Why:        The backlog was marked never-delete with a line-1 flag and a prose note, but nothing failed if a sync or cleanup pass dropped them; `verify:plans` only ever saw an empty backlog. The protection was a comment, not a check.
+Changed:    `docs/plans/suggestions-backlog.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `docs/plans/suggestions-backlog.md` must contain `<!-- DO_NOT_REMOVE_WITHOUT_CONFIRMATION: true -->`, `this file is permanent project documentation` — *The line-1 marker is what keeps an automated sync from deleting the file; the note is what keeps a human from clearing it.*
+
+**Restoration Playbook if Overwritten:**
+1. Put `<!-- DO_NOT_REMOVE_WITHOUT_CONFIRMATION: true -->` back on line 1 of `docs/plans/suggestions-backlog.md`.
+2. Restore the **Protection Flag** note: this file is permanent project documentation, never a finished `handoff-*` / `plan-*` file to delete, and an empty list is its correct resting state.
+3. Removing completed items from the list below is still the only edit that empties it; never delete, move, rename or clear the file itself.
+
+## 2026-11-30 — Species Backups and Migration Leave the Store Function
+Why:        Downloading one species as a dated ZIP and moving animals to another species were the last two species-wide actions still inline in the 5,900-line store hook, so the only way to test either without a mounted React store was an end-to-end…
+Changed:    `src/hooks/workspaceStore/useSpeciesBackupAndMigration.ts`, `src/hooks/useWorkspaceStore.ts`, `src/hooks/__tests__/speciesBackupAndMigration.test.ts`, `src/hooks/workspaceStore/README.md`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `docs/code-spaghetti-audit.md`, `docs/plans/handoff-spaghetti-audit.yaml`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/workspaceStore/useSpeciesBackupAndMigration.ts` must contain `export async function migrateAnimalsSpeciesAction`, `saveSafetyRollingBackup(currentSnapshot)`, `replaceSnapshot(result.snapshot)` — *A whole-species rewrite must take the safety snapshot first and never import the store it was split out of.*
+  - Forbidden regression: `from '../../hooks/useWorkspaceStore'`
+- `src/hooks/useWorkspaceStore.ts` must contain `useSpeciesBackupAndMigration({` — *A second inline migration would skip the safety snapshot and the selection cleanup the slice owns.*
+  - Forbidden regression: `const migrateAnimalsSpecies = useCallback(`
+
+**Restoration Playbook if Overwritten:**
+1. Species export hydrates the rendered snapshot with its photos, builds the ZIP off-thread and downloads it; it must never write to the workspace.
+2. Migration is one queued task: safety snapshot, `migrateAnimalsToSpecies`, `replaceSnapshot`, snapshot-level outbox delta, then clear any selection that changed species, reload and toast.
+3. The ZIP builder and `speciesMigration` stay on dynamic imports; making either static changes the boot chunk graph.
+
+## 2026-11-30 — Entity Adapters and Their CRUD Calls Leave the Store Function
+Why:        The animal, photo and cage write paths were still wired by hand inside the 5,700-line store hook: three adapter facades, the two animal CRUD sub-hooks and the conflict-alert acknowledgements sat between the species migration block and the…
+Changed:    `src/hooks/workspaceStore/useEntityAdapters.ts`, `src/hooks/useWorkspaceStore.ts`, `src/hooks/__tests__/entityAdapters.test.ts`, `src/hooks/__tests__/slicePorts.test.ts`, `src/hooks/workspaceStore/README.md`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `docs/code-spaghetti-audit.md`, `docs/plans/handoff-spaghetti-audit.yaml`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/workspaceStore/useEntityAdapters.ts` must contain `export async function ignoreAnimalConflictsAction`, `export async function restoreAnimalConflictAlertAction`, `export async function assignAnimalToCageAction` — *The conflict and location writes must stay plain port-driven functions that never import the store they were split out of, or the test path and the store path drift apart again.*
+  - Forbidden regression: `from '../../hooks/useWorkspaceStore'`
+- `src/hooks/useWorkspaceStore.ts` must contain `useEntityAdapters({` — *A second inline conflict handler would write the animal without the summary recomputation the slice owns.*
+  - Forbidden regression: `const ignoreAnimalConflicts = useCallback(`
+
+**Restoration Playbook if Overwritten:**
+1. Conflict acknowledgements merge or drop kinds, recompute the conflict summary for the row, then write, record the outbox diff, reload and toast; never skip the summary or the reload.
+2. The three adapter facades stay `useMemo` with only `adapterRef` in the dependency list: their identity must not move when the adapter instance is replaced on a reload.
+3. Cage save/delete stay on `entityCrudController`; anything with cross-entity effects (feed batches, show legs) belongs in its own controller, not here.
+
+## 2026-11-30 — Breeding Writes and the Task Save Leave the Store Function
+Why:        The breeding section of the store hook still wired the six-method breeding adapter by hand, called `useBreeding`, and carried the task save with its calendar hand-off, so the one place a new chore is offered to Google Calendar was only…
+Changed:    `src/hooks/workspaceStore/useBreedingAndTasks.ts`, `src/hooks/useWorkspaceStore.ts`, `src/hooks/__tests__/breedingAndTasks.test.ts`, `src/hooks/__tests__/slicePorts.test.ts`, `src/hooks/workspaceStore/README.md`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `docs/code-spaghetti-audit.md`, `docs/plans/handoff-spaghetti-audit.yaml`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/workspaceStore/useBreedingAndTasks.ts` must contain `export async function saveTaskAction`, `afterSave: async ({ row: task, prev, snapshot: currentSnapshot })`, `export function downloadOfflineIcsForTasksAction` — *The calendar hand-off only exists on a new dated chore; loosening that condition would re-offer every saved chore to the calendar, and the export path must stay one shared…*
+- `src/hooks/useWorkspaceStore.ts` must contain `useBreedingAndTasks({` — *A second inline task save would drop the calendar hand-off or the queue/revision/outbox order the controller guarantees.*
+  - Forbidden regression: `const saveTask = useCallback(`
+
+**Restoration Playbook if Overwritten:**
+1. A new chore with a due date is offered to the calendar only when `autoAddNewTasks` and `includeManualTasks` are both on: Google Calendar queues a confirmation when online, everything else downloads the `.ICS` with the offline fallback copy.
+2. Breeding cascades stay in `useBreeding`; this slice only supplies the adapter facade, the species and the pending-calendar setter, so a cascade change belongs there, not here.
+3. `downloadOfflineIcsForTasks` is shared with the calendar screen: keep it one function and keep its `cancelled` branch silent apart from the cancel notice.
+
+## 2026-11-30 — Workspace Store Split: Species Purges and Task Calendar Surface
+Why:        Q7 of the code-spaghetti audit left `useWorkspaceStore` as one 6,030-line function, and the coverage handoff still had three species-purge actions no test file named.…
+Changed:    `src/hooks/workspaceStore/useSpeciesDataActions.ts`, `src/hooks/workspaceStore/useTaskCalendarActions.ts`, `src/hooks/useWorkspaceStore.ts`, `src/hooks/__tests__/speciesDataActions.test.ts`, `src/hooks/workspaceStore/README.md`, `MODULES.md`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`, `docs/README.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/workspaceStore/useSpeciesDataActions.ts` must contain `seedAllPredefinedSpeciesAction`, `deleteSpeciesNonTestingDataAction`, `deleteAllSpeciesRecordsAction` — *The three purges must stay named exports so the coverage suite can drive them without mounting the store.*
+- `src/hooks/workspaceStore/useTaskCalendarActions.ts` must contain `confirmGoogleCalendarSyncAction`, `rescheduleTaskAction` — *Splitting the calendar surface must not move delivery back into the store.*
+
+**Restoration Playbook if Overwritten:**
+1. A slice takes the shared `SliceCorePorts` bundle and adds only its own narrow adapter port; never pass the 86-member `StorageAdapter` into a slice.
+2. Whole-snapshot actions keep using `replaceSnapshot` and share the removed-photo and cleared-selection cleanup helpers; record-level actions keep the revision → outbox → reload order.
+3. Keep the dynamic imports for sample data, scheduler and the Google client so the store’s eager graph does not grow.
+4. After any slice, run `npm run verify:contract` plus the affected hook suites; the frozen return literal is never edited.

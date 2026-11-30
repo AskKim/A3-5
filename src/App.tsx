@@ -201,6 +201,32 @@ const ROUTE_LABELS: Record<WorkspaceRoute, string> = {
   suggestions: 'Suggestion Backlog',
 };
 
+/**
+ * Canonical route names, one spelling per screen. Labels live in `ROUTE_LABELS`; navigation,
+ * shortcuts and conditional screens read their ids from here so a typo cannot invent a route
+ * that renders nothing.
+ */
+const ROUTES = {
+  home: 'home',
+  dashboard: 'dashboard',
+  herd: 'herd',
+  bench: 'bench',
+  breeding: 'breeding',
+  pedigree: 'pedigree',
+  feed: 'feed',
+  economics: 'economics',
+  crm: 'crm',
+  reports: 'reports',
+  memo: 'memo',
+  journal: 'journal',
+  judge: 'judge',
+  importExport: 'importExport',
+  settings: 'settings',
+  development: 'development',
+  prompts: 'prompts',
+  suggestions: 'suggestions',
+} as const satisfies Record<WorkspaceRoute, WorkspaceRoute>;
+
 export interface AppProps {
   bridge?: IPlatformBridge;
   storageAdapter?: StorageAdapter;
@@ -232,7 +258,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
   const [importExportInitialSection, setImportExportInitialSection] =
     useState<ImportExportHubSection>('all');
   const [returnRouteFromPrompts, setReturnRouteFromPrompts] = useState<'settings' | 'development'>(
-    'development'
+    ROUTES.development
   );
   const [healthReferenceSection, setHealthReferenceSection] = useState<
     'all' | 'wikis' | 'pdfs' | null
@@ -284,7 +310,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
   const openImportExportHub = useCallback(
     (section: ImportExportHubSection = 'all') => {
       setImportExportInitialSection(section);
-      store.setRoute('importExport');
+      store.setRoute(ROUTES.importExport);
     },
     [store]
   );
@@ -509,26 +535,26 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
 
       const key = e.key.toLowerCase();
       const shortcutMap: Record<string, { route: WorkspaceRoute; label: string }> = {
-        h: { route: 'home', label: 'All Species' },
-        d: { route: 'dashboard', label: 'Dashboard' },
-        r: { route: 'herd', label: 'Herd' },
-        k: { route: 'bench', label: 'Bench' },
-        b: { route: 'breeding', label: 'Breeding' },
-        p: { route: 'pedigree', label: 'Pedigree' },
-        f: { route: 'feed', label: 'Feed Ledger' },
-        e: { route: 'economics', label: 'Economics & 4-H Ledger' },
-        c: { route: 'crm', label: 'Client CRM & Waitlist' },
-        j: { route: 'journal', label: 'Personal Journal' },
-        g: { route: 'judge', label: "Judge's Notebook" },
-        o: { route: 'reports', label: 'Reports' },
-        i: { route: 'importExport', label: 'Import / Export Hub' },
-        s: { route: 'settings', label: 'Settings' },
+        h: { route: ROUTES.home, label: 'All Species' },
+        d: { route: ROUTES.dashboard, label: 'Dashboard' },
+        r: { route: ROUTES.herd, label: 'Herd' },
+        k: { route: ROUTES.bench, label: 'Bench' },
+        b: { route: ROUTES.breeding, label: 'Breeding' },
+        p: { route: ROUTES.pedigree, label: 'Pedigree' },
+        f: { route: ROUTES.feed, label: 'Feed Ledger' },
+        e: { route: ROUTES.economics, label: 'Economics & 4-H Ledger' },
+        c: { route: ROUTES.crm, label: 'Client CRM & Waitlist' },
+        j: { route: ROUTES.journal, label: 'Personal Journal' },
+        g: { route: ROUTES.judge, label: "Judge's Notebook" },
+        o: { route: ROUTES.reports, label: 'Reports' },
+        i: { route: ROUTES.importExport, label: 'Import / Export Hub' },
+        s: { route: ROUTES.settings, label: 'Settings' },
       };
       const entry = shortcutMap[key];
       if (!entry) return;
 
       e.preventDefault();
-      if (entry.route === 'herd' && store.route === 'home') {
+      if (entry.route === ROUTES.herd && store.route === ROUTES.home) {
         setShowHerdSpeciesPicker(true);
         triggerShortcutToast(key.toUpperCase(), 'Select Herd');
       } else {
@@ -600,10 +626,10 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
           </div>
         </div>
         <AsyncErrorToastHost
-          onOpenDiagnostics={() => store.setRoute('development')}
+          onOpenDiagnostics={() => store.setRoute(ROUTES.development)}
           onOpenBackups={() => openImportExportHub('backup')}
-          isOnSettingsRoute={store.route === 'development'}
-          isOnBackupsRoute={store.route === 'importExport'}
+          isOnSettingsRoute={store.route === ROUTES.development}
+          isOnBackupsRoute={store.route === ROUTES.importExport}
         />
       </main>
     );
@@ -616,7 +642,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
   );
 
   const handlePrimaryNavClick = (target: WorkspaceRoute) => {
-    if (target === 'herd' && route === 'home') {
+    if (target === ROUTES.herd && route === ROUTES.home) {
       setShowHerdSpeciesPicker(true);
       return;
     }
@@ -624,13 +650,13 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
   };
 
   const navItems: Array<{ id: WorkspaceRoute; label: string; shortcut: string }> = [
-    { id: 'home', label: 'All Species', shortcut: 'h' },
-    { id: 'dashboard', label: 'Dashboard', shortcut: 'd' },
-    { id: 'herd', label: 'Herd', shortcut: 'r' },
-    { id: 'breeding', label: 'Breeding', shortcut: 'b' },
-    { id: 'pedigree', label: 'Pedigree', shortcut: 'p' },
-    { id: 'reports', label: 'Reports', shortcut: 'o' },
-    { id: 'importExport', label: 'Import / Export', shortcut: 'i' },
+    { id: ROUTES.home, label: 'All Species', shortcut: 'h' },
+    { id: ROUTES.dashboard, label: 'Dashboard', shortcut: 'd' },
+    { id: ROUTES.herd, label: 'Herd', shortcut: 'r' },
+    { id: ROUTES.breeding, label: 'Breeding', shortcut: 'b' },
+    { id: ROUTES.pedigree, label: 'Pedigree', shortcut: 'p' },
+    { id: ROUTES.reports, label: 'Reports', shortcut: 'o' },
+    { id: ROUTES.importExport, label: 'Import / Export', shortcut: 'i' },
   ];
 
   const showInstallReminder =
@@ -654,7 +680,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         {/* Zone 1: Single-line Brand Wordmark */}
         <button
           type="button"
-          onClick={() => setRoute('home')}
+          onClick={() => setRoute(ROUTES.home)}
           className="font-display text-base sm:text-lg font-semibold tracking-tight truncate min-w-0 text-left"
         >
           Pedigree
@@ -692,7 +718,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
           {!isOnline && (
             <button
               type="button"
-              onClick={() => setRoute('development')}
+              onClick={() => setRoute(ROUTES.development)}
               title={
                 connectivity.reason === 'manual_offline'
                   ? 'Manual App Offline Mode enabled — click to manage in Development'
@@ -775,19 +801,19 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
           <button
             type="button"
             onClick={() =>
-              route === 'importExport' ? setRoute('dashboard') : openImportExportHub('all')
+              route === ROUTES.importExport ? setRoute(ROUTES.dashboard) : openImportExportHub('all')
             }
-            aria-current={route === 'importExport' ? 'page' : undefined}
+            aria-current={route === ROUTES.importExport ? 'page' : undefined}
             title={
-              route === 'importExport'
+              route === ROUTES.importExport
                 ? `Back to ${activeSpeciesName}`
                 : 'Import / Export Hub (Shortcut: I)'
             }
             aria-label={
-              route === 'importExport' ? `Back to ${activeSpeciesName}` : 'Import / Export Hub'
+              route === ROUTES.importExport ? `Back to ${activeSpeciesName}` : 'Import / Export Hub'
             }
             className={`md:hidden min-h-[44px] min-w-[44px] px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 ${
-              route === 'importExport'
+              route === ROUTES.importExport
                 ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
                 : 'border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]'
             }`}
@@ -798,27 +824,27 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
 
           <button
             type="button"
-            onClick={() => setRoute(route === 'settings' ? 'dashboard' : 'settings')}
-            aria-current={route === 'settings' ? 'page' : undefined}
+            onClick={() => setRoute(route === ROUTES.settings ? ROUTES.dashboard : ROUTES.settings)}
+            aria-current={route === ROUTES.settings ? 'page' : undefined}
             aria-keyshortcuts="s"
             title={
-              route === 'settings'
+              route === ROUTES.settings
                 ? `Back to ${activeSpeciesName}`
                 : 'Settings (Shortcut: S)'
             }
             aria-label={
-              route === 'settings' ? `Back to ${activeSpeciesName}` : 'Settings'
+              route === ROUTES.settings ? `Back to ${activeSpeciesName}` : 'Settings'
             }
             className={`min-h-[44px] sm:min-h-[38px] px-2.5 sm:px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 ${
-              route === 'settings'
+              route === ROUTES.settings
                 ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
                 : 'border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]'
             }`}
           >
             <Settings className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span className="sm:hidden">{route === 'settings' ? 'Back' : 'Settings'}</span>
+            <span className="sm:hidden">{route === ROUTES.settings ? 'Back' : 'Settings'}</span>
             <span className="hidden sm:inline">
-              {route === 'settings' ? `Back to ${activeSpeciesName}` : 'Settings'}
+              {route === ROUTES.settings ? `Back to ${activeSpeciesName}` : 'Settings'}
             </span>
           </button>
         </div>
@@ -876,10 +902,10 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                     Verify &amp; Download Safety Backup
                   </button>
                 )}
-                {route !== 'settings' && (
+                {route !== ROUTES.settings && (
                   <button
                     type="button"
-                    onClick={() => setRoute('settings')}
+                    onClick={() => setRoute(ROUTES.settings)}
                     className="min-h-[34px] max-w-full px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold"
                   >
                     Manage Updates in Settings
@@ -906,10 +932,10 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 </span>
               </span>
               <div className="flex flex-wrap items-center gap-2 max-w-full">
-                {route !== 'settings' && (
+                {route !== ROUTES.settings && (
                   <button
                     type="button"
-                    onClick={() => setRoute('settings')}
+                    onClick={() => setRoute(ROUTES.settings)}
                     className="min-h-[30px] max-w-full px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)]"
                   >
                     Review in Settings
@@ -1028,7 +1054,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2 max-w-full">
-              {route !== 'importExport' && (
+              {route !== ROUTES.importExport && (
                 <button
                   type="button"
                   onClick={() => openImportExportHub('backup')}
@@ -1076,7 +1102,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2 max-w-full">
-              {route !== 'importExport' && (
+              {route !== ROUTES.importExport && (
                 <button
                   type="button"
                   onClick={() => openImportExportHub('sync')}
@@ -1099,7 +1125,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         {/* Proactive Unbacked-Edits Reminder Banner (IMP-001) */}
         {store.backupStatus &&
           store.backupStatus.showDismissibleBanner &&
-          route !== 'importExport' && (
+          route !== ROUTES.importExport && (
           <div
             role="status"
             className="w-full bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[var(--workspace-ink)] rounded-xl px-4 py-3 text-xs flex flex-col md:flex-row md:items-center md:justify-between gap-3"
@@ -1256,7 +1282,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-2 max-w-full">
-                {route !== 'importExport' && (
+                {route !== ROUTES.importExport && (
                   <button
                     type="button"
                     onClick={() => openImportExportHub('backup')}
@@ -1290,7 +1316,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               <span className="break-words">{store.errorMessage}</span>
             </div>
             <div className="flex flex-wrap items-center gap-2 max-w-full">
-              {route !== 'importExport' && (
+              {route !== ROUTES.importExport && (
                 <button
                   type="button"
                   onClick={() => openImportExportHub('backup')}
@@ -1373,12 +1399,12 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         )}
 
         {/* Contextual Species Switcher Bar inside any Species Workspace */}
-        {route !== 'home' &&
-          route !== 'settings' &&
-          route !== 'importExport' &&
-          route !== 'development' &&
-          route !== 'prompts' &&
-          route !== 'suggestions' && (
+        {route !== ROUTES.home &&
+          route !== ROUTES.settings &&
+          route !== ROUTES.importExport &&
+          route !== ROUTES.development &&
+          route !== ROUTES.prompts &&
+          route !== ROUTES.suggestions && (
           <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-3">
               <label
@@ -1410,7 +1436,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
 
             <button
               type="button"
-              onClick={() => setRoute('home')}
+              onClick={() => setRoute(ROUTES.home)}
               className="text-xs text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] underline whitespace-nowrap"
             >
               Switch Species Home
@@ -1419,7 +1445,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         )}
 
         {/* Active Screen Viewport */}
-        {route === 'home' && (
+        {route === ROUTES.home && (
           <Suspense fallback={<RouteLoadingFallback label={ROUTE_LABELS.home} />}>
           <HomeSpeciesScreen
             snapshot={snapshot}
@@ -1458,7 +1484,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               setDismissedWithdrawalSpecies((prev) => (prev.includes(key) ? prev : [...prev, key]));
             }}
             onOpenWithdrawalHerd={(speciesName) => {
-              store.selectSpeciesWorkspace(speciesName, 'herd');
+              store.selectSpeciesWorkspace(speciesName, ROUTES.herd);
               setRequestedHerdWithdrawalNonce((n) => n + 1);
             }}
             onToggleTaskCompleted={(task) => {
@@ -1469,26 +1495,26 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             }}
             onNavigateToAddSpecies={() => {
               store.setOpenAddSpeciesInSettings(true);
-              setRoute('settings');
+              setRoute(ROUTES.settings);
             }}
             deviceCapability={deviceCapability}
             onApplyLowMemorySettings={(patch) => {
               void store.updateSettings(patch);
             }}
-            onOpenSettings={() => setRoute('settings')}
+            onOpenSettings={() => setRoute(ROUTES.settings)}
             onOpenImportExportHub={openImportExportHub}
           />
           </Suspense>
         )}
 
-        {route !== 'home' && (
+        {route !== ROUTES.home && (
           <RouteErrorBoundary
             routeKey={`${route}:${activeSpeciesName}`}
             routeLabel={ROUTE_LABELS[route]}
-            onNavigateHome={() => setRoute('home')}
+            onNavigateHome={() => setRoute(ROUTES.home)}
           >
             <Suspense fallback={<RouteLoadingFallback label={ROUTE_LABELS[route]} />}>
-              {route === 'dashboard' && (
+              {route === ROUTES.dashboard && (
                 <SpeciesDashboardScreen
                   snapshot={snapshot}
                   activeData={activeSpeciesData}
@@ -1498,7 +1524,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             onNavigate={setRoute}
             onOpenAnimal={(animalId) => {
               store.setSelectedAnimalId(animalId);
-              setRoute('herd');
+              setRoute(ROUTES.herd);
             }}
             onToggleTask={store.toggleTaskCompleted}
             onCompleteBreedingTask={store.completeBreedingTaskWithOutcome}
@@ -1557,7 +1583,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               );
             }}
             onLocateConflicts={() => store.locateConflictsInHerd(activeSpeciesName)}
-            onOpenSettings={() => setRoute('settings')}
+            onOpenSettings={() => setRoute(ROUTES.settings)}
             onOpenImportExportHub={openImportExportHub}
             onHydrateSnapshotForExport={store.hydrateSnapshotForExport}
             deviceId={store.deviceId}
@@ -1571,7 +1597,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
           />
         )}
 
-        {route === 'herd' && (
+        {route === ROUTES.herd && (
           <HerdScreen
             snapshot={snapshot}
             activeData={activeSpeciesData}
@@ -1582,7 +1608,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             onSelectAnimal={store.setSelectedAnimalId}
             onOpenPedigreeForAnimal={(id) => {
               store.setPedigreeAnimalId(id);
-              setRoute('pedigree');
+              setRoute(ROUTES.pedigree);
             }}
             onSaveAnimal={(draft, pendingPhotos) =>
               store.saveAnimal(draft, undefined, pendingPhotos)
@@ -1623,7 +1649,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             onRestoreArchivedHerdBundle={store.restoreArchivedHerdBundle}
             onDownloadArchivedHerdBundle={store.downloadArchivedHerdBundle}
             onDeleteArchivedHerdBundle={store.deleteArchivedHerdBundle}
-            onOpenBench={() => setRoute('bench')}
+            onOpenBench={() => setRoute(ROUTES.bench)}
             onCompareGrowthForAnimals={store.openGrowthCompareForAnimals}
             onUpdateSettings={(patch, options) => {
               void store.updateSettings(patch, options);
@@ -1635,20 +1661,20 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
           />
         )}
 
-        {route === 'bench' && (
+        {route === ROUTES.bench && (
           <BenchScreen
             activeData={activeSpeciesData}
             settings={snapshot.settings}
             onCommitEntry={store.commitBenchEntry}
             onOpenAnimal={(animalId) => {
               store.setSelectedAnimalId(animalId);
-              setRoute('herd');
+              setRoute(ROUTES.herd);
             }}
-            onBackToHub={() => setRoute('dashboard')}
+            onBackToHub={() => setRoute(ROUTES.dashboard)}
           />
         )}
 
-        {route === 'breeding' && (
+        {route === ROUTES.breeding && (
           <BreedingScreen
             activeData={activeSpeciesData}
             settings={snapshot.settings}
@@ -1669,7 +1695,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
           />
         )}
 
-        {route === 'pedigree' && (
+        {route === ROUTES.pedigree && (
           <PedigreeScreen
             activeData={activeSpeciesData}
             allAnimals={snapshot.animals}
@@ -1681,7 +1707,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             onChangeGenerations={store.setPedigreeGenerations}
             onOpenAnimalInHerd={(id) => {
               store.setSelectedAnimalId(id);
-              setRoute('herd');
+              setRoute(ROUTES.herd);
             }}
             onToggleIncludePhotoOnPedigree={(include) => {
               void store.updateSettings({ includePhotoOnPedigree: include }, { silent: true });
@@ -1705,15 +1731,15 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
           />
         )}
 
-        {route === 'feed' && (
+        {route === ROUTES.feed && (
           <FeedLedgerScreen
             snapshot={snapshot}
             activeData={activeSpeciesData}
             settings={snapshot.settings}
-            onBackToHub={() => setRoute('dashboard')}
+            onBackToHub={() => setRoute(ROUTES.dashboard)}
             onOpenAnimal={(animalId) => {
               store.setSelectedAnimalId(animalId);
-              setRoute('herd');
+              setRoute(ROUTES.herd);
             }}
             onSaveFeedBatch={store.saveFeedBatch}
             onDeleteFeedBatch={store.deleteFeedBatch}
@@ -1727,14 +1753,14 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
           />
         )}
 
-        {route === 'economics' && (
+        {route === ROUTES.economics && (
           <EconomicsLedgerScreen
             activeData={activeSpeciesData}
             settings={snapshot.settings}
-            onBackToHub={() => setRoute('dashboard')}
+            onBackToHub={() => setRoute(ROUTES.dashboard)}
             onOpenAnimal={(animalId) => {
               store.setSelectedAnimalId(animalId);
-              setRoute('herd');
+              setRoute(ROUTES.herd);
             }}
             onSaveLedgerEntry={store.saveLedgerEntry}
             onDeleteLedgerEntry={store.deleteLedgerEntry}
@@ -1748,16 +1774,16 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
           />
         )}
 
-        {route === 'crm' && (
+        {route === ROUTES.crm && (
           <ClientCrmScreen
             activeData={activeSpeciesData}
             settings={snapshot.settings}
-            onBackToHub={() => setRoute('dashboard')}
+            onBackToHub={() => setRoute(ROUTES.dashboard)}
             onOpenAnimal={(animalId) => {
               store.setSelectedAnimalId(animalId);
-              setRoute('herd');
+              setRoute(ROUTES.herd);
             }}
-            onOpenReports={() => setRoute('reports')}
+            onOpenReports={() => setRoute(ROUTES.reports)}
             onSaveClient={store.saveClientContact}
             onDeleteClient={store.deleteClientContact}
             onSaveWaitlistEntry={store.saveWaitlistEntry}
@@ -1769,52 +1795,52 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
           />
         )}
 
-        {route === 'reports' && (
+        {route === ROUTES.reports && (
           <ReportsScreen
             snapshot={snapshot}
             activeSpeciesName={activeSpeciesName}
             speciesProfiles={snapshot.speciesProfiles}
-            onSelectSpecies={(name) => store.selectSpeciesWorkspace(name, 'reports')}
+            onSelectSpecies={(name) => store.selectSpeciesWorkspace(name, ROUTES.reports)}
             onOpenAnimal={(animalId) => {
               store.setSelectedAnimalId(animalId);
-              setRoute('herd');
+              setRoute(ROUTES.herd);
             }}
           />
         )}
 
-        {route === 'memo' && (
+        {route === ROUTES.memo && (
           <SpeciesMemoScreen
             speciesProfile={activeSpeciesData.speciesProfile}
             onSaveMemo={store.saveSpeciesMemo}
-            onBackToHub={() => setRoute('dashboard')}
-            onOpenJournal={() => setRoute('journal')}
+            onBackToHub={() => setRoute(ROUTES.dashboard)}
+            onOpenJournal={() => setRoute(ROUTES.journal)}
           />
         )}
 
-        {route === 'journal' && (
+        {route === ROUTES.journal && (
           <JournalScreen
             activeData={activeSpeciesData}
             settings={snapshot.settings}
-            onBackToHub={() => setRoute('dashboard')}
-            onOpenMemo={() => setRoute('memo')}
+            onBackToHub={() => setRoute(ROUTES.dashboard)}
+            onOpenMemo={() => setRoute(ROUTES.memo)}
             onOpenAnimal={(animalId) => {
               store.setSelectedAnimalId(animalId);
-              setRoute('herd');
+              setRoute(ROUTES.herd);
             }}
             onSaveJournalEntry={store.saveJournalEntry}
             onDeleteJournalEntry={store.deleteJournalEntry}
           />
         )}
 
-        {route === 'judge' && (
+        {route === ROUTES.judge && (
           <JudgeNotebookScreen
             activeData={activeSpeciesData}
             settings={snapshot.settings}
-            onBackToHub={() => setRoute('dashboard')}
+            onBackToHub={() => setRoute(ROUTES.dashboard)}
             onUpdateSettings={(patch, options) => {
               void store.updateSettings(patch, options);
             }}
-            onOpenEconomics={() => setRoute('economics')}
+            onOpenEconomics={() => setRoute(ROUTES.economics)}
             onSaveJudgeClub={store.saveJudgeClub}
             onDeleteJudgeClub={store.deleteJudgeClub}
             onSaveJudgeAssignment={store.saveJudgeAssignment}
@@ -1824,7 +1850,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
           />
         )}
 
-        {route === 'importExport' && (
+        {route === ROUTES.importExport && (
           <SyncConflictSliceProvider
             syncConflicts={store.syncConflicts}
             resolveSyncConflict={store.resolveSyncConflict}
@@ -1869,8 +1895,8 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             deviceId={store.deviceId}
             initialSection={importExportInitialSection}
             onConsumedInitialSection={() => setImportExportInitialSection('all')}
-            onOpenSettings={() => setRoute('settings')}
-            onOpenReports={() => setRoute('reports')}
+            onOpenSettings={() => setRoute(ROUTES.settings)}
+            onOpenReports={() => setRoute(ROUTES.reports)}
             recordBackupExport={store.recordBackupExport}
             onUpdateSettings={(patch, options) => {
               void store.updateSettings(patch, options);
@@ -1896,7 +1922,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
           </SyncConflictSliceProvider>
         )}
 
-        {route === 'settings' && (
+        {route === ROUTES.settings && (
           <SettingsAndSyncScreen
             snapshot={snapshot}
             activeSpeciesName={activeSpeciesName}
@@ -1927,10 +1953,10 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             opfsVaultBackups={store.opfsVaultBackups}
             rollingBackups={store.rollingBackups}
             onOpenImportExportHub={openImportExportHub}
-            onOpenDevelopment={() => setRoute('development')}
+            onOpenDevelopment={() => setRoute(ROUTES.development)}
             onOpenPromptsDirectory={() => {
-              setReturnRouteFromPrompts('settings');
-              setRoute('prompts');
+              setReturnRouteFromPrompts(ROUTES.settings);
+              setRoute(ROUTES.prompts);
             }}
             onOpenHealthReference={(section) => setHealthReferenceSection(section || 'all')}
             onOpenHelpDocs={() => setShowHelpDocs(true)}
@@ -1940,10 +1966,10 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
           />
         )}
 
-        {route === 'development' && (
+        {route === ROUTES.development && (
           <DevelopmentErrorBoundary
-            onExitToSettings={() => setRoute('settings')}
-            onExitToHome={() => setRoute('home')}
+            onExitToSettings={() => setRoute(ROUTES.settings)}
+            onExitToHome={() => setRoute(ROUTES.home)}
           >
             <DevelopmentScreen
               snapshot={snapshot}
@@ -1959,13 +1985,13 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               backupSyncStatus={store.backupSyncStatus}
               cloudSyncState={store.cloudSyncState}
               onSyncVaultToSyncFolderNow={store.syncVaultBackupsToSyncNow}
-              onBackToSettings={() => setRoute('settings')}
+              onBackToSettings={() => setRoute(ROUTES.settings)}
               onOpenImportExportHub={openImportExportHub}
               onOpenPromptsDirectory={() => {
-                setReturnRouteFromPrompts('development');
-                setRoute('prompts');
+                setReturnRouteFromPrompts(ROUTES.development);
+                setRoute(ROUTES.prompts);
               }}
-              onOpenSuggestionsBacklog={() => setRoute('suggestions')}
+              onOpenSuggestionsBacklog={() => setRoute(ROUTES.suggestions)}
               onRefreshStorageStatus={store.refreshStorageStatus}
               onRequestPersistentStorage={store.triggerPersistentStorageRequest}
               onPurgeOpfsTmp={store.purgeOpfsTempWorkspace}
@@ -1995,20 +2021,20 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             />
           </DevelopmentErrorBoundary>
         )}
-        {route === 'prompts' && (
+        {route === ROUTES.prompts && (
           <DevelopmentErrorBoundary
-            onExitToSettings={() => setRoute('settings')}
-            onExitToHome={() => setRoute('home')}
+            onExitToSettings={() => setRoute(ROUTES.settings)}
+            onExitToHome={() => setRoute(ROUTES.home)}
           >
             <PromptsDirectoryScreen onBackToDevelopment={() => setRoute(returnRouteFromPrompts)} />
           </DevelopmentErrorBoundary>
         )}
-        {route === 'suggestions' && (
+        {route === ROUTES.suggestions && (
           <DevelopmentErrorBoundary
-            onExitToSettings={() => setRoute('settings')}
-            onExitToHome={() => setRoute('home')}
+            onExitToSettings={() => setRoute(ROUTES.settings)}
+            onExitToHome={() => setRoute(ROUTES.home)}
           >
-            <SuggestionsBacklogScreen onBackToDevelopment={() => setRoute('development')} />
+            <SuggestionsBacklogScreen onBackToDevelopment={() => setRoute(ROUTES.development)} />
           </DevelopmentErrorBoundary>
         )}
             </Suspense>
@@ -2016,11 +2042,11 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         )}
 
         {/* Quiet Desktop Keyboard Shortcuts Hint Footer */}
-        {route !== 'settings' &&
-          route !== 'importExport' &&
-          route !== 'development' &&
-          route !== 'prompts' &&
-          route !== 'suggestions' && (
+        {route !== ROUTES.settings &&
+          route !== ROUTES.importExport &&
+          route !== ROUTES.development &&
+          route !== ROUTES.prompts &&
+          route !== ROUTES.suggestions && (
           <footer className="hidden md:flex items-center justify-between gap-4 pt-3 pb-1 border-t border-[var(--workspace-border)]/60 text-[11px] text-[var(--workspace-muted)]">
             <span>
               Shortcuts: <kbd className="font-mono font-semibold text-[var(--workspace-ink)]">H</kbd> Home ·{' '}
@@ -2106,7 +2132,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         <RouteErrorBoundary
           routeKey="wiped-storage-recovery"
           routeLabel="Storage Recovery"
-          onNavigateHome={() => setRoute('home')}
+          onNavigateHome={() => setRoute(ROUTES.home)}
         >
           <Suspense
             fallback={
@@ -2227,7 +2253,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                   type="button"
                   onClick={() => {
                     setShowHerdSpeciesPicker(false);
-                    store.selectSpeciesWorkspace(sp.name, 'herd');
+                    store.selectSpeciesWorkspace(sp.name, ROUTES.herd);
                   }}
                   className="min-h-[48px] px-4 py-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] text-left flex items-center justify-between gap-2 transition-colors"
                 >
@@ -2349,10 +2375,10 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
       )}
 
       <AsyncErrorToastHost
-        onOpenDiagnostics={() => setRoute('development')}
+        onOpenDiagnostics={() => setRoute(ROUTES.development)}
         onOpenBackups={() => openImportExportHub('backup')}
-        isOnSettingsRoute={route === 'development'}
-        isOnBackupsRoute={route === 'importExport'}
+        isOnSettingsRoute={route === ROUTES.development}
+        isOnBackupsRoute={route === ROUTES.importExport}
       />
 
       {/* Mobile Pocket-First Bottom Navigation Bar (< 768px) */}
@@ -2362,12 +2388,12 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
       >
         {(
           [
-            ['home', 'Species', Home],
-            ['dashboard', 'Workspace', CalendarCheck],
-            ['herd', 'Herd', ListFilter],
-            ['breeding', 'Breeding', Sparkles],
-            ['pedigree', 'Pedigree', GitFork],
-            ['reports', 'Reports', FileBarChart2],
+            [ROUTES.home, 'Species', Home],
+            [ROUTES.dashboard, 'Workspace', CalendarCheck],
+            [ROUTES.herd, 'Herd', ListFilter],
+            [ROUTES.breeding, 'Breeding', Sparkles],
+            [ROUTES.pedigree, 'Pedigree', GitFork],
+            [ROUTES.reports, 'Reports', FileBarChart2],
           ] as const
         ).map(([id, label, Icon]) => {
           const active = route === id;

@@ -345,7 +345,7 @@ async function readVaultIndex(backupsDir: OpfsDirectoryHandle): Promise<VaultBac
         );
       }
     } catch {
-      // Rebuild below if corrupted
+      // Unreadable vault index: treat it as absent and self-heal from the backups directory below, never as an empty backup list
     }
   }
 
@@ -798,7 +798,7 @@ async function readArchivesIndex(
         );
       }
     } catch {
-      // Rebuild below if index JSON corrupted
+      // Corrupt archive index: treat it as absent and rebuild it from the archive directory below, never as an empty archive list
     }
   }
 
@@ -1252,7 +1252,7 @@ export async function dumpRawRecordsToOpfsRecoveryBackup(params: {
         note: `Auto-dumped before reset (${params.sourceDbName}): ${params.reason}`,
       });
     } catch {
-      // Fall through to raw dump below
+      // Dedicated backup write failed: the raw dump below is the recovery path, so the reset is still protected
     }
   }
 

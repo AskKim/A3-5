@@ -34,6 +34,7 @@ import {
   SpeciesProfile,
 } from './models';
 import { PedigreeColorPresetId, resolvePedigreePrintTheme } from './pedigreePrintStyles';
+import { renderHtmlDocument } from '@engine/render/htmlDocument';
 
 export interface PetBirthCertificateOptions {
   /** Optional companion family / adopter name printed on the certificate. */
@@ -87,15 +88,9 @@ export function generatePetBirthCertificateHtml(
   const sexDisplay = formatSexForSpecies(animal.sex, sp);
   const effectiveWeightUnit = resolveSpeciesWeightUnit(sp, settings);
 
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="color-scheme" content="light only" />
-<meta name="workspace-page-orientation" content="landscape" />
-<title>Birth Certificate - ${escapeSafeHtml(animal.name)}</title>
-<style>
+  return renderHtmlDocument({
+    title: `Birth Certificate - ${escapeSafeHtml(animal.name)}`,
+    styles: `
   @page { size: letter landscape; margin: 12mm; }
   :root, html, body { color-scheme: light only; background: #ffffff; color: ${theme.inkHex}; margin: 0; padding: 0; }
   body { font-family: Georgia, "Times New Roman", serif; padding: 18px; max-width: 10.2in; margin: 0 auto; }
@@ -124,9 +119,8 @@ export function generatePetBirthCertificateHtml(
     body { padding: 0; max-width: none; }
     * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
   }
-</style>
-</head>
-<body>
+`,
+    body: `
   <div class="cert-outer">
     <div class="cert-inner">
       <div class="banner">
@@ -196,8 +190,13 @@ export function generatePetBirthCertificateHtml(
       <div class="issued-note">Companion Birth Record Issued ${escapeSafeHtml(formatReadableDate(nowIsoUtc().slice(0, 10)))}</div>
     </div>
   </div>
-</body>
-</html>`;
+`,
+    metaTags: [
+      `<meta name="viewport" content="width=device-width, initial-scale=1.0" />`,
+      `<meta name="color-scheme" content="light only" />`,
+      `<meta name="workspace-page-orientation" content="landscape" />`,
+    ],
+  });
 }
 
 export interface BreedingCertificateOptions {
@@ -273,15 +272,9 @@ export function generateBreedingCertificateHtml(
     <div class="card-meta"><strong>Owner:</strong> ${escapeSafeHtml(ownerLabel || animal?.ownerName || '—')}</div>
   </div>`;
 
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="color-scheme" content="light only" />
-<meta name="workspace-page-orientation" content="portrait" />
-<title>Breeding Certificate - ${escapeSafeHtml(breeding.sireName)} x ${escapeSafeHtml(breeding.damName)}</title>
-<style>
+  return renderHtmlDocument({
+    title: `Breeding Certificate - ${escapeSafeHtml(breeding.sireName)} x ${escapeSafeHtml(breeding.damName)}`,
+    styles: `
   @page { size: letter portrait; margin: 12mm; }
   :root, html, body { color-scheme: light only; background: #ffffff; color: ${theme.inkHex}; margin: 0; padding: 0; }
   body { font-family: Georgia, "Times New Roman", serif; padding: 16px; max-width: 8.2in; margin: 0 auto; }
@@ -310,9 +303,8 @@ export function generateBreedingCertificateHtml(
     body { padding: 0; max-width: none; }
     * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
   }
-</style>
-</head>
-<body>
+`,
+    body: `
   <div class="frame">
     <div class="header">
       <div class="brand">
@@ -411,6 +403,11 @@ export function generateBreedingCertificateHtml(
       <div>Issued ${escapeSafeHtml(formatReadableDate(nowIsoUtc().slice(0, 10)))}</div>
     </div>
   </div>
-</body>
-</html>`;
+`,
+    metaTags: [
+      `<meta name="viewport" content="width=device-width, initial-scale=1.0" />`,
+      `<meta name="color-scheme" content="light only" />`,
+      `<meta name="workspace-page-orientation" content="portrait" />`,
+    ],
+  });
 }

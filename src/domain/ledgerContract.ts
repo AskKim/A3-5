@@ -32,6 +32,31 @@ export const LEDGER_FORMAT_UPDATED = '2026-11-28';
 export const LEDGER_DECISIONS_DIR = 'docs/decisions';
 
 /**
+ * Per-entry prose caps for the rendered ledgers, in characters.
+ *
+ * The registries keep the full text (and both recovery JSON exports carry it verbatim); the ledgers
+ * clip the long motivational and explanatory prose so a 200-entry log stays readable. The checks
+ * themselves — paths, required identifiers, numbered recovery steps — are never clipped.
+ */
+export const LEDGER_PROSE_LIMITS = { why: 240, summary: 320, rationale: 180 } as const;
+
+/**
+ * Clips prose for ledger display at a sentence, then word, boundary — never mid-word.
+ *
+ * Collapses whitespace first so a clipped value is always one line, which keeps the ledger's
+ * `Why:`/`Summary:` shape (a single line per field) intact.
+ */
+export function clipLedgerProse(text: string, max: number): string {
+  const flat = text.replace(/\s+/g, ' ').trim();
+  if (flat.length <= max) return flat;
+  const head = flat.slice(0, max);
+  const sentence = Math.max(head.lastIndexOf('. '), head.lastIndexOf('; '));
+  if (sentence >= max * 0.6) return `${head.slice(0, sentence + 1).trimEnd()}…`;
+  const space = head.lastIndexOf(' ');
+  return `${head.slice(0, space > 0 ? space : max).trimEnd()}…`;
+}
+
+/**
  * True only for a real calendar date written as `YYYY-MM-DD`.
  *
  * Both ledger gates render the entry heading straight from `decidedOn`, so a shape check alone
@@ -101,6 +126,9 @@ export function formatLedgerHeader(kind: LedgerKind): string[] {
   }
   lines.push(
     `# Format updated ${LEDGER_FORMAT_UPDATED}. Entries below predate Status/Rejected; do not backfill them.`
+  );
+  lines.push(
+    '# Long prose is clipped here (`LEDGER_PROSE_LIMITS`); the registry and the recovery JSON keep it whole.'
   );
   lines.push(
     '# New entries are generated from the registry — add the entry, then run `npm run regen:ledgers` —'

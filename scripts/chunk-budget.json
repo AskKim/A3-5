@@ -1,16 +1,22 @@
 {
-  "chunkCount": 106,
-  "staticEdges": 621,
-  "largestChunkKiB": 746,
-  "precacheEntries": 141,
-  "precacheKiB": 6416,
+  "chunkCount": 112,
+  "staticEdges": 640,
+  "largestChunkKiB": 362,
+  "precacheEntries": 142,
+  "precacheKiB": 6435,
+  "dataChunks": [
+    "improvement-registry"
+  ],
+  "dataChunkKiB": 830,
+  "dataPrecacheKiB": 0,
   "boot": {
     "maxChunks": 31,
-    "maxKiB": 1185,
+    "maxKiB": 1203,
     "chunks": [
       "animalConflicts",
       "capturedIdeasStore",
       "crypto",
+      "csvCells",
       "deviceCapability",
       "deviceCapabilityDetector",
       "domain-foundations",
@@ -33,7 +39,6 @@
       "storage-sqlite",
       "storage-sync",
       "storageProtection",
-      "textFormats",
       "vendor-icons",
       "vendor-react",
       "vendor-zip",

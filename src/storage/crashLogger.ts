@@ -70,6 +70,8 @@ const SESSION_HEARTBEAT_KEY = 'pedigree_session_heartbeat_v1';
 const MAX_RING_ENTRIES = 60;
 const MAX_EMERGENCY_SESSION_ENTRIES = 5;
 const MAX_IDB_ENTRIES = 500;
+/** Writes between in-session retention prunes; see `scheduleRetentionPrune`. */
+const RETENTION_PRUNE_EVERY_N_WRITES = 25;
 const MEMORY_POLL_INTERVAL_MS = 30_000;
 const HEARTBEAT_INTERVAL_MS = 30_000;
 const VERBOSE_MEMORY_HEARTBEAT_MS = 5 * 60_000;
@@ -116,6 +118,8 @@ let currentRoute = 'boot';
 let lastLoggedMemoryBytes: number | null = null;
 let lastVerboseMemoryLogMs = 0;
 let loggingConsole = false;
+let writesSinceRetentionPrune = 0;
+let retentionPruneInFlight = false;
 let memoryIntervalId: ReturnType<typeof setInterval> | null = null;
 let heartbeatIntervalId: ReturnType<typeof setInterval> | null = null;
 
@@ -585,6 +589,7 @@ function writeRingBufferSync(entry: DiagnosticLogEntry): void {
   }
 }
 
+
 function openLogsIdb(): Promise<IDBDatabase> {
   return openLogsIdbNamed(LOG_IDB_NAME);
 }
@@ -688,12 +693,35 @@ async function persistEntryToIdb(entry: DiagnosticLogEntry): Promise<void> {
         resolve();
       };
     });
+    scheduleRetentionPrune();
   } catch {
     // Ring buffer already persisted critical entries synchronously
   } finally {
     untrackDb?.();
     db?.close();
   }
+}
+
+/**
+ * Re-applies the retention window and entry cap while the app keeps running.
+ *
+ * `installGlobalCrashHandlers` prunes at boot and `updateDiagnosticConfig` prunes when the window
+ * changes, but neither runs again during a long session — so before this, a store that grew past
+ * the cap while the app stayed open was only trimmed on the next restart. Counting verbose-store
+ * writes bounds the cost of the prune (which reads every entry) while keeping the store within
+ * `RETENTION_PRUNE_EVERY_N_WRITES - 1` entries of the cap. An in-flight prune suppresses a second
+ * one rather than queueing it.
+ */
+function scheduleRetentionPrune(): void {
+  writesSinceRetentionPrune += 1;
+  if (retentionPruneInFlight || writesSinceRetentionPrune < RETENTION_PRUNE_EVERY_N_WRITES) {
+    return;
+  }
+  writesSinceRetentionPrune = 0;
+  retentionPruneInFlight = true;
+  void pruneExpiredDiagnosticLogs().finally(() => {
+    retentionPruneInFlight = false;
+  });
 }
 
 /** Enforces the retention window and entry cap. */

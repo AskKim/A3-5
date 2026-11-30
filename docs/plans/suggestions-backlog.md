@@ -1,5 +1,9 @@
+<!-- DO_NOT_REMOVE_WITHOUT_CONFIRMATION: true -->
+
 # The Free Pedigree Project — Saved Suggestions Backlog
 
+> **Protection Flag (`DO_NOT_REMOVE_WITHOUT_CONFIRMATION`):** this file is permanent project documentation, not a temporary plan. Do **not** delete, move, rename or clear it. The "delete a finished file on wrap-up" rule for `docs/plans/` covers finished `handoff-*` / `plan-*` files only — never this one, and never this one for being empty: an empty list here is the correct resting state. Removing completed *items* from the list below (per the note that follows) is the only edit that ever empties anything.
+>
 > **NOTE TO FUTURE SELF / CODING ASSISTANT:**
 > Whenever any suggestion on this list is implemented and verified, **remove that completed item from this file** (and update the "Remaining" count/numbering cleanly) so this document always reflects only unimplemented suggestions.
 >

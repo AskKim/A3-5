@@ -64,7 +64,9 @@ The following startup/entry files are locked during NEON modularization to prese
 - `src/engine/storage/nativeBridgeStorageAdapter.ts` — `extractable-engine` — Native bridge persistence adapter for iOS `WKWebView` anti-eviction SQLite and desktop containers.
 - `src/engine/storage/resilientStorageAdapter.ts` — `extractable-engine` — Multi-tier resilient storage orchestrator with strict iOS native bridge routing and SHA-256/FNV-1a portable bundle export/restore.
 - `src/engine/codecs/archiveAndCsvUtils.ts` — `extractable-engine` — Pure archive unpacking, delimited CSV/TSV parsing, encoding detection, and file normalization helpers delegating to `@engine/primitives/*`.
+- `src/engine/codecs/csvCells.ts` — `extractable-engine` — Dependency-free RFC-4180 CSV cell escaping plus the plain-text and formula-injection sanitizers it composes, kept a leaf module so boot-path importers never pull `fflate`.
 - `src/engine/codecs/textFormats.ts` — `extractable-engine` — Shared RFC-4180 CSV cell escaping and RFC-5545 iCalendar text/alarm encoders used by both `@features/*` and domain facades.
+- `src/engine/render/htmlDocument.ts` — `extractable-engine` — The single printable-document shell (`<!DOCTYPE html>` / head / meta lines / title / style / body) that all 21 export builders render through; styles and body are inserted verbatim so each exporter keeps its bespoke CSS without re-typing the wrapper.
 
 ### 1.2 Alpha 2 Compatibility Facades in `src/domain/` (`pedigree-domain` — 13 files)
 These files preserve 100% of Alpha 2 public exports and domain defaults while delegating engine algorithms to `@engine/primitives/*`:
@@ -111,7 +113,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/facilityBoard.ts` — `pedigree-domain` — Hutch, cage, pen, and stall occupancy board logic.
 - `src/domain/feedInventory.ts` — `pedigree-domain` — Feed lot inventory and consumption tracking.
 - `src/domain/feedManufacturerDirectory.ts` — `pedigree-domain` — Commercial livestock feed brand directory.
-- `src/domain/formatTags.ts` — `pedigree-domain` — Persisted format-tag prefix and exact-match helper shared by writers and readers (IMP-199, IMP-200).
+- `src/domain/formatTags.ts` — `pedigree-domain` — Format-tag matcher: canonical `pedigree-*` tags for writers and readers, exact-match only since the pre-rename names were retired (IMP-199, IMP-200, IMP-257).
 - `src/domain/geneticsEngine.ts` — `pedigree-domain` — Coat color locus calculator and Punnett square predictor.
 - `src/domain/growthAnalytics.ts` — `pedigree-domain` — Weight gain curve and litter survival analytics.
 - `src/domain/healthReference.ts` — `pedigree-domain` — Species health reference notes and medication logs.
@@ -136,6 +138,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/milestones.ts` — `pedigree-domain` — Youth 4-H/FFA and breeder milestone trackers.
 - `src/domain/models.ts` — `pedigree-domain` — Canonical livestock/pedigree TypeScript domain interfaces.
 - `src/domain/moduleCatalog.ts` — `pedigree-domain` — Live workspace module split classifier (`engine-non-content` vs `content-specific`) and framework filename guard.
+- `src/domain/namingPolicy.ts` — `pedigree-domain` — Retired-brand spelling rule behind `verify:naming`, with its three deliberate exemptions.
 - `src/domain/pairingMatrix.ts` — `pedigree-domain` — Multi-pair inbreeding and coat outcome comparison matrix.
 - `src/domain/pdfExporter.ts` — `pedigree-domain` — Printable HTML/PDF pedigree certificate generator.
 - `src/domain/pedigreeAnalysis.ts` — `pedigree-domain` — Founder contribution and line-breeding analysis.
@@ -270,6 +273,7 @@ All legacy browser/worker storage modules are classified `pedigree-domain` in Ph
 - `src/utils/lazyRoute.tsx` — `extractable-ui-util` — Content-agnostic code-splitting `lazyNamedRoute`, `RouteLoadingFallback`, and `RouteErrorBoundary` using `--ui-*` tokens and `configureLazyRouteDefaults`.
 - `src/utils/useAccessibleDialog.ts` — `extractable-ui-util` — Accessible modal focus trap and Escape-key hook.
 - `src/utils/useAsyncSubmitLock.ts` — `extractable-ui-util` — Re-entrancy guard hook for async form submissions.
+- `src/utils/useSpeciesReset.ts` — `extractable-ui-util` — Species-switch reset trigger hook: runs the caller's field-reset callback once per change, read through a ref so no dependency suppression is needed.
 - `src/utils/useVirtualWindow.ts` — `extractable-ui-util` — ES2018 scroll window virtualizer hook for large lists and tables.
 - `src/utils/perfTiming.ts` — `extractable-ui-util` — Bounded labelled timing recorder for long operations.
 - `src/utils/webFileActions.ts` — `extractable-ui-util` — Bridge-agnostic browser/native binary download and share helpers configured via `configureWebFileBridge`.
@@ -357,13 +361,13 @@ here so the inventory keeps matching the tree without rewriting the sections abo
 
 ### 8.3 `src/hooks/workspaceStore/` (new folder, `pedigree-domain`)
 
-Twenty-four modules split out of `useWorkspaceStore.ts`: two pure policy modules (`photoCacheBudget`,
+Twenty-nine modules split out of `useWorkspaceStore.ts`: two pure policy modules (`photoCacheBudget`,
 `backupReminder`), the restore orchestrator, rev-keyed species selectors, the typed facades and
 React-free ports, three context slices (`syncConflictSlice`, `vaultSlice`, `syncStateSlice`) and
-fifteen mutation sub-hooks (`useAnimalsCrud`, `usePhotoMutations`, `useBreeding`, `useSpeciesProfileActions`,
+twenty-two mutation sub-hooks (`useAnimalsCrud`, `usePhotoMutations`, `useBreeding`, `useSpeciesProfileActions`,
 `useReservationSale`, `useAlertDismissals`, `useCloudSyncActions`, `useOpfsVaultActions`, `useRollingBackupActions`,
 `useOpfsArchiveOffload`, `useSyncConflictResolution`, `useSyncConflictDismissal`, `usePhotoCache`,
-`useBackupReminderActions`), plus the `storeNoticeActions` factories behind the frozen return literal.
+`useBackupReminderActions`, `useCareLogActions`, `useSpeciesOrdering`, `useSettingsActions`, `useSpeciesProfileWrites`, `useSpeciesBackupAndMigration`, `useEntityAdapters`, `useBreedingAndTasks`), plus the `storeNoticeActions` factories behind the frozen return literal.
 See `src/hooks/workspaceStore/README.md` for the map and the contract rules.
 
 ### 8.4 `src/domain/` additions (`pedigree-domain`)

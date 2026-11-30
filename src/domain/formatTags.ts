@@ -2,16 +2,17 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Every saved file says which format it is, so the app opens it with the
- * right reader.
+ * PART 1 — FOR HUMANS: Recognises the tag every file this app writes carries, so an export is only
+ * accepted when this app wrote it.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Format-tag compatibility layer (`src/domain/formatTags.ts`).
  *
  * Every persisted file header carries a format tag (`pedigree-backup`, `pedigree-vault-backup`, …)
  * built on the content-neutral `pedigree-` prefix: a format tag is an internal id, not branding,
- * so it never carries the product name. Writers and readers use the same canonical tag; no second
- * spelling is accepted, because no build of this app ever ran under a different one.
+ * so it never carries the product name. Writers and readers use the canonical tag only: the
+ * pre-rename prefix was retired before any install held data, so there is no compatibility
+ * spelling to keep.
  */
 
 /** Canonical format-tag prefix, used by every writer in this app. */

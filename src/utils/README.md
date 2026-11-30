@@ -16,6 +16,7 @@ into storage or the domain to get its work done.
 | `perfTiming.ts` | Development-only labelled duration ring for restores, offloads and exports; never throws into the operation it measures. |
 | `useAccessibleDialog.ts` | Shared modal behaviour: focus restore on close, `Tab` trapping inside the topmost dialog, `Escape` handling, initial focus. |
 | `useAsyncSubmitLock.ts` | Synchronous ref-based double-submit guard plus `useAsyncKeyedLock` for per-row actions, with `try/finally` release. |
+| `useSpeciesReset.ts` | Species-switch reset trigger: runs the caller's field-reset callback once per change, read through a ref so no dependency suppression is needed. |
 | `useVirtualWindow.ts` | Zero-dependency scroll-window virtualizer for long lists and tables. |
 | `webFileActions.ts` | Browser download/upload wrappers: share-first export, object-URL cleanup, blob reading, native bridge hooks for a wrapper shell. |
 | `webPdfActions.ts` | Raster → baseline JPEG conversion on an offscreen canvas and pure PDF byte download, with no PDF library and no network. |

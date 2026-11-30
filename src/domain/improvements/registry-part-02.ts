@@ -327,9 +327,9 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
         filePath: 'src/App.tsx',
         requiredSubstrings: [
           'subscribeOpenDialogCount',
-          "o: { route: 'reports', label: 'Reports' }",
-          "i: { route: 'importExport', label: 'Import / Export Hub' }",
-          "s: { route: 'settings', label: 'Settings' }",
+          'o: { route: ROUTES.reports, label: \'Reports\' }',
+          'i: { route: ROUTES.importExport, label: \'Import / Export Hub\' }',
+          's: { route: ROUTES.settings, label: \'Settings\' }',
           'e.isComposing',
         ],
       },
@@ -617,8 +617,11 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
           'clearLocalSyncAndBackupReminderState',
           'clearAllSyncStateInIdb',
           'stripPhotoBlobsForSync',
-          'diffSnapshotsToSyncOperations',
         ],
+      },
+      {
+        filePath: 'src/hooks/workspaceStore/useSpeciesBackupAndMigration.ts',
+        requiredSubstrings: ['diffSnapshotsToSyncOperations'],
       },
       {
         filePath: 'src/components/AnimalPhotoGallery.tsx',
@@ -1106,7 +1109,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
       },
       {
         filePath: 'src/App.tsx',
-        requiredSubstrings: ['DevelopmentScreen', 'DevelopmentErrorBoundary', "route === 'development'"],
+        requiredSubstrings: ['DevelopmentScreen', 'DevelopmentErrorBoundary', 'route === ROUTES.development'],
       },
     ],
     restorePlaybook: [
@@ -1152,7 +1155,15 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
       },
       {
         filePath: 'src/hooks/useWorkspaceStore.ts',
-        requiredSubstrings: ["| 'bench'", 'commitBenchEntry', 'buildBenchCommitPlan'],
+        requiredSubstrings: ["| 'bench'", 'commitBenchEntry'],
+      },
+      {
+        // The commit plan itself lives with the care-log actions since IMP-274; the hook still
+        // exposes `commitBenchEntry` and the `bench` route.
+        filePath: 'src/hooks/workspaceStore/useCareLogActions.ts',
+        requiredSubstrings: ['buildBenchCommitPlan'],
+        rationale:
+          'The Barn Bench commit plan is built beside the care-log write it feeds; this token proves the queue still goes through the shared planner.',
       },
       {
         filePath: 'src/components/BenchScreen.tsx',
@@ -1165,7 +1176,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
       },
       {
         filePath: 'src/App.tsx',
-        requiredSubstrings: ['BenchScreen', "route === 'bench'", "k: { route: 'bench'"],
+        requiredSubstrings: ['BenchScreen', 'route === ROUTES.bench', 'k: { route: ROUTES.bench'],
       },
     ],
     restorePlaybook: [

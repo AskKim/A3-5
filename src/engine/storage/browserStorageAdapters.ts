@@ -48,6 +48,8 @@ export class MemoryStorageAdapter implements IStorageAdapter {
     isPersistent: false,
     supportsBinary: true,
     supportsTransactions: true,
+    supportsFlush: false,
+    supportsClose: false,
     supportsQuerying: false,
     supportsStreaming: false,
   };
@@ -201,6 +203,8 @@ export class IndexedDbStorageAdapter implements IStorageAdapter {
     isPersistent: true,
     supportsBinary: true,
     supportsTransactions: true,
+    supportsFlush: false,
+    supportsClose: true,
     supportsQuerying: false,
     supportsStreaming: false,
   };
@@ -503,6 +507,8 @@ export class OpfsStorageAdapter implements IStorageAdapter {
     isPersistent: true,
     supportsBinary: true,
     supportsTransactions: false,
+    supportsFlush: false,
+    supportsClose: true,
     supportsQuerying: false,
     supportsStreaming: true,
   };
