@@ -1079,7 +1079,7 @@ npm run lint && npm run build
 - `AGENTS.md` must contain `The PWA Must Always Stay React`, `NEVER recode the site in Kotlin` — *AGENTS.md must explicitly define the hybrid wrapper boundary and forbid Kotlin rewrites during bootability recovery.*
 - `README.md` must contain `The Web App Stays React`, `Never rewrite the app in Kotlin` — *Root README must immediately clarify that the web app stays React + Vite + TypeScript and android-wrapper/ is only a thin container.*
 - `ARCHITECTURE.md` must contain `Critical Hybrid Architecture Boundary`, `Never Convert PWA Away From React` — *ARCHITECTURE.md must define the thin Kotlin WebView shell vs mandatory React PWA architecture.*
-- `metadata.json` must contain `React + Vite + TypeScript offline-first PWA`, `thin hybrid Kotlin WebView shell` — *AI Studio metadata.json must state that the core app is a React + Vite + TypeScript PWA.*
+- `metadata.json` must contain `React + Vite + TypeScript offline-first PWA`, `thin hybrid Kotlin WebView shell` — *AI Studio metadata.json must state that the web app is a React + Vite + TypeScript PWA.*
 - `package.json` must contain `React + Vite + TypeScript offline-first PWA` — *package.json description must identify the React + Vite + TypeScript PWA stack and thin hybrid wrapper.*
 - `index.html` must contain `NEVER CONVERT THIS PWA AWAY FROM REACT` — *HTML entry point must carry an explicit guard comment against converting the PWA into Kotlin.*
 - `android-wrapper/README.md` must contain `Thin Hybrid Shell ONLY`, `NEVER convert, rewrite, or recode the web app into Kotlin` — *android-wrapper/ must explicitly warn readers that it is only a thin WebView container.*
@@ -5073,8 +5073,8 @@ Changed:    `scripts/verify-pages-publication.ts`, `package.json`, `.github/work
 Status:     active
 
 **Automated Invariants Checked:**
-- `scripts/verify-pages-publication.ts` must contain `oven-sh/setup-bun@v2`, `actions/deploy-pages@v4`, `workflow_dispatch`
-- `.github/workflows/deploy-pages.yml` must contain `oven-sh/setup-bun@v2`, `bun install`, `bun scripts/verify-site-identity.ts`
+- `scripts/verify-pages-publication.ts` must contain `oven-sh/setup-bun@v2`, `actions/deploy-pages@v4`, `workflow_dispatch` — *The gate must keep requiring Bun, the Pages deploy action and a real manual dispatch trigger, or the guardrail can be emptied while still passing.*
+- `.github/workflows/deploy-pages.yml` must contain `oven-sh/setup-bun@v2`, `bun install`, `bun scripts/verify-site-identity.ts` — *The live Pages workflow must keep Bun and its site-identity step: an npm/Node switch is what broke Pages builds before.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep Bun and the three Pages actions in `deploy-pages.yml`; if Pages ever moves to Actions-only permanently, change the workflow and this gate together in a request that names them.

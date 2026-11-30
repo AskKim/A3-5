@@ -63,7 +63,7 @@ Pedigree/
 │   ├── rehearse-engine-extraction.ts      <-- Isolated temp-dir framework compilation check (npm run verify:extraction)
 │   ├── verify-improvements.ts             <-- Anti-drift invariant checker (npm run verify:improvements)
 │   └── verify-naming.ts                   <-- Retired-brand spelling gate (npm run verify:naming)
-├── src/                                   <-- MANDATORY CORE PWA (React + Vite + TypeScript — NEVER convert away from React)
+├── src/                                   <-- MANDATORY WEB APP (React + Vite + TypeScript — NEVER convert away from React)
 │   ├── app/                               <-- Layer 3 composition root, PlatformBridgeContext, species/CSV wiring
 │   ├── components/                        <-- React UI screens, modals & print preview
 │   ├── domain/                            <-- Pure TypeScript livestock/pedigree domain logic & Alpha 2 facades
@@ -79,7 +79,7 @@ Pedigree/
 ├── .env.example
 ├── .roorules                              <-- Roo Code agent rules
 ├── .windsurfrules                         <-- Windsurf IDE rules
-├── AGENTS.md                              <-- Workspace AI rules (includes React-only core PWA lock)
+├── AGENTS.md                              <-- Workspace AI rules (includes React-only web app lock)
 ├── ARCHITECTURE.md                        <-- Hybrid architecture & pure TS domain guardrails
 ├── CLAUDE.md                              <-- Claude Code / Anthropic agent rules
 ├── CONTRIBUTING.md                        <-- Contributor licensing terms & verification guide

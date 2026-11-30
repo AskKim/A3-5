@@ -554,7 +554,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-048#ARCHITECTURE.md#1':
     'ARCHITECTURE.md must define the thin Kotlin WebView shell vs mandatory React PWA architecture.',
   'IMP-048#metadata.json#1':
-    'AI Studio metadata.json must state that the core app is a React + Vite + TypeScript PWA.',
+    'AI Studio metadata.json must state that the web app is a React + Vite + TypeScript PWA.',
   'IMP-048#package.json#1':
     'package.json description must identify the React + Vite + TypeScript PWA stack and thin hybrid wrapper.',
   'IMP-048#index.html#1':
@@ -1025,4 +1025,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The guard is invisible to a DOM assertion — an unmounted-root update is a no-op — so the test observes the first call inside the guarded tail instead.',
   'IMP-144#src/components/DiagnosticsAndSupportPanel.tsx#1':
     'A diagnostics refresh that outlives the panel must not dispatch an update; otherwise the failure surfaces as an unrelated CI red on whichever commit happened to run next.',
+  'IMP-284#scripts/verify-pages-publication.ts#1':
+    'The gate must keep requiring Bun, the Pages deploy action and a real manual dispatch trigger, or the guardrail can be emptied while still passing.',
+  'IMP-284#.github/workflows/deploy-pages.yml#1':
+    'The live Pages workflow must keep Bun and its site-identity step: an npm/Node switch is what broke Pages builds before.',
 };
