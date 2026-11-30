@@ -10771,7 +10771,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         requiredSubstrings: ['MODULE_HIDER_BEHAVIOUR', 'Hiding is a **surface** switch'],
       },
       {
-        filePath: 'src/components/AdminScreen.tsx',
+        filePath: 'src/components/ModuleReferenceScreen.tsx',
         requiredSubstrings: ['MODULE_HIDER_BEHAVIOUR', 'Hiding removes', 'Hiding leaves alone'],
       },
       {
@@ -10826,7 +10826,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/components/AdminScreen.tsx',
-        requiredSubstrings: ['both screens and their shortcuts together'],
+        requiredSubstrings: ['all three screens and their shortcuts together'],
       },
     ],
     restorePlaybook: [
@@ -11082,7 +11082,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'Both IndexedDB stores in the zero-cloud sync path were append-only with no ceiling: a device that kept syncing collected every operation and every conflict, and each append or read materialised the whole store.',
     summary:
-      '`sync_outbox` is held to 5000 pending operations and `sync_conflicts` to the newest 200, trimmed inside the same write transaction as the append. The outbox trim is not oldest-first: `buildDeltaFilePayload` records the highest logical counter each written delta file carried, and only local operations at or below that counter may be dropped, so peer rows and unexported work always survive. Any shortfall is reported as a warning naming the dropped and kept counts.',
+      '`sync_outbox` is held to 5000 pending operations and `sync_conflicts` to the newest 200, trimmed inside the same write transaction as the append. The outbox trim is not oldest-first: `buildDeltaFilePayload` records the highest logical counter each written delta file carried, and only local operations at or below that counter may be dropped, so peer rows and unexported work always survive. A shortfall is not a quiet log line: when nothing can be trimmed the append raises a sticky `Sync Outbox Is Full` toast that says sync has stopped draining. Any shortfall is also reported as a warning naming the dropped and kept counts.',
     files: [
       'src/storage/localSyncChannels.ts',
       'src/storage/__tests__/localSyncChannelsCaps.test.ts',
@@ -11097,6 +11097,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'MAX_SYNC_CONFLICT_ENTRIES',
           'selectExportedOperationsToTrim',
           'recordExportedSyncOperations',
+          'Sync Outbox Is Full',
         ],
         rationale:
           'Removing either constant returns the store to unbounded growth, and losing the exported proof or the selector turns the trim back into data loss.',
@@ -11409,43 +11410,58 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
   },
   {
     id: 'IMP-309',
-    title: 'The Rescue Dump Streams Rows Instead of Holding Every Store',
-    category: 'backup-safety',
+    title: 'The Module Unit Has Its Own Page',
+    category: 'workflow-polish',
     release: 'alpha-3',
     source: 'session',
     decidedOn: '2026-11-30',
     status: 'active',
     userIntent:
-      'The memory audit found the corruption-recovery dump taking the single largest allocation in the app at the worst possible moment: a low-RAM phone already failing a migration, where an out-of-memory here strands the very data the dump exists to rescue.',
+      'The owner asked for the module chart to leave the Admin page and become a page of its own, linked from the Admin tool list, with a quick jump to the framework and content halves — the Admin page was carrying a full registry table it could not read as a tool list.',
     summary:
-      '`dumpIndexedDbDatabaseToOpfs` no longer reads every store with `getAll()` into one `dumpedStores` object. It streams one store at a time through a cursor in `RAW_DUMP_CURSOR_BATCH` (200) row batches into the new `storeBatches` path of `dumpRawRecordsToOpfsRecoveryBackup`, which writes the single JSON document incrementally to OPFS through `openOpfsFileChunkWriter` and hashes the same chunks with `createSha256Stream`, so the recorded byte size and SHA-256 describe exactly the bytes that reached disk. Peak heap is one batch plus the browser write buffer instead of every photo row at once. `sha256HexPure` is now that stream in one call, leaving a single SHA-256 implementation for both the dump metadata and the vault verifier. A surviving workspace snapshot is still preferred as the restorable artifact; a partial write is aborted and removed; and a shim without `openCursor` falls back to the one-shot read rather than losing the rescue.',
+      'The chart moves to `ModuleReferenceScreen` on its own `modules` route, opened from a third Admin tool card; Admin drops the two module tables plus the hide-behaviour and legend blocks and keeps only its doors. The new page prints the same chart from `buildAdminModuleChart()` and adds a jump bar that scrolls to either group in place, so the summary line keeps counting the whole registry instead of a filtered view. `modules` is registered as a framework module owned by `admin` (`MODULE_OWNERS`), so hiding the owner toolkit still takes every screen at once, and the Admin copy names the third screen it owns. `src/App.tsx` gained one lazy route and lost a footer hint, so `BOOT_ENTRY_LOCK_CHECKSUMS` was regenerated in the same change. The new lazy chunk re-rolled placement around `domain/animalConflicts` and produced an `animalConflicts <-> domain-foundations` cycle the ratchet rejected; grouping that file into `domain-foundations` where `dataHealthCheck` already sits fixed it, and the ratchet tightened: 113 chunks, 642 → 637 static edges, 22 → 21 cycles, boot 31 → 30 chunks at 1,219 KiB, with the stale `animalConflicts <-> domain-foundations <-> index` allowlist row and its boot-list entry deleted.',
     files: [
-      'src/storage/opfsStorage.ts',
-      'src/engine/storage/opfsStream.ts',
-      'src/engine/primitives/crypto.ts',
-      'src/storage/__tests__/opfsStorage.test.ts',
-      'src/engine/__tests__/storageAndCrypto.test.ts',
+      'src/components/ModuleReferenceScreen.tsx',
+      'src/components/AdminScreen.tsx',
+      'src/app/ModuleHider.ts',
+      'src/app/adminModuleReference.ts',
+      'src/hooks/workspaceStore/workspaceRoutes.ts',
+      'src/App.tsx',
+      'vite.config.ts',
+      'scripts/chunk-cycle-allowlist.json',
+      'scripts/chunk-budget.json',
+      'src/domain/improvementRegistry.ts',
+      'src/components/README.md',
       'src/domain/improvements/registry-part-05.ts',
       'IMPROVEMENTS.md',
     ],
     invariants: [
       {
-        filePath: 'src/storage/opfsStorage.ts',
-        requiredSubstrings: ['storeBatches: readObjectStoresInBatches(', 'RAW_DUMP_CURSOR_BATCH = 200'],
-        rationale:
-          'The rescue must stay batched: reading every store with getAll() again restores the critical allocation the memory audit reported.',
+        filePath: 'src/app/ModuleHider.ts',
+        requiredSubstrings: ['modules: \'admin\'', '\'modules\','],
       },
       {
-        filePath: 'src/engine/primitives/crypto.ts',
-        requiredSubstrings: ['export function createSha256Stream', 'return stream.digestHex();'],
-        rationale:
-          'One SHA-256 implementation: the digest recorded in the dump metadata must be produced by the same function the vault verifier uses.',
+        filePath: 'vite.config.ts',
+        requiredSubstrings: ['dataHealthCheck|animalConflicts'],
+      },
+      {
+        filePath: 'src/components/ModuleReferenceScreen.tsx',
+        requiredSubstrings: ['buildAdminModuleChart', 'aria-controls', 'scrollIntoView'],
+      },
+      {
+        filePath: 'src/components/AdminScreen.tsx',
+        requiredSubstrings: ['onOpenModules', 'Module reference'],
+      },
+      {
+        filePath: 'src/App.tsx',
+        requiredSubstrings: ['ModuleReferenceScreen', 'modules: \'Module Reference\''],
       },
     ],
     restorePlaybook: [
-      'Keep the IndexedDB rescue on `storeBatches`. The exported `stores` argument remains for callers that already hold rows in memory, but a new caller must stream.',
-      'Change the header and the trailer together if the dump format moves: the writer emits `{"…","stores":{` first and `}}` last, with commas only between stores and between batches of the same store.',
-      'A dump that fails mid-write must abort the writer and remove the partial file, never leave a truncated `.json` that looks like a backup.',
+      'Admin stays a list of doors: a new operator surface is a card that opens an existing screen, never a table rendered in place.',
+      'A page owned by the admin cluster is registered in `FRAMEWORK_MODULE_IDS` and listed in `MODULE_OWNERS` as `admin`, so one word still hides the whole toolkit.',
+      'The module chart reads `buildAdminModuleChart()` only; the copy for a module lives in `@app/adminModuleReference`, where the compiler requires an entry per registered id.',
     ],
-  },
+  }
+
 ];

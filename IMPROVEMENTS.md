@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (244 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (246 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (308)
+## Logged Improvements (311)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -5254,7 +5254,7 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `src/app/ModuleHider.ts` must contain `MODULE_HIDER_BEHAVIOUR`, `Hiding is a **surface** switch` — *The name and the contract are the point: hiding removes surfaces and never module code, and `MODULE_HIDER_BEHAVIOUR` is the copy the page and the README both render.*
-- `src/components/AdminScreen.tsx` must contain `MODULE_HIDER_BEHAVIOUR`, `Hiding removes`, `Hiding leaves alone` — *The page must render the behaviour lists rather than restating them, or it will drift from the Module Hider it is describing.*
+- `src/components/ModuleReferenceScreen.tsx` must contain `MODULE_HIDER_BEHAVIOUR`, `Hiding removes`, `Hiding leaves alone` — *The page must render the behaviour lists rather than restating them, or it will drift from the Module Hider it is describing.*
 - `src/app/README.md` must contain `## The Module Hider`, `**Hides:**`, `**Keeps:**` — *A folder README is where the next reader looks for the difference between hiding and disabling; both halves must stay named.*
 - `src/app/adminModuleReference.ts` must contain `MODULE_HIDER_BEHAVIOUR`, `chunk still ships` — *The contract is prose, so it lives with the other chart copy on the lazy Admin route; moving it back into `ModuleHider.ts` adds it to the boot chunk, which is what the split…*
 
@@ -5271,7 +5271,7 @@ Status:     active
 **Automated Invariants Checked:**
 - `src/app/ModuleHider.ts` must contain `MODULE_OWNERS`, `prompts: 'admin',`, `suggestions: 'admin',` — *The ownership map is the single switch: a reader must be able to see which cluster follows `admin` without reading the shell.*
 - `src/app/adminModuleReference.ts` must contain `Follows Admin`, `Suggestion Backlog it owns` — *The chart is what a release review reads, so the owned rows must say they follow Admin instead of implying their own status is the whole answer.*
-- `src/components/AdminScreen.tsx` must contain `both screens and their shortcuts together` — *The page states that the toolkit is one cluster; without that sentence a reader would expect hiding `prompts` alone to be the way to take it down.*
+- `src/components/AdminScreen.tsx` must contain `all three screens and their shortcuts together` — *The page states that the toolkit is one cluster; without that sentence a reader would expect hiding `prompts` alone to be the way to take it down.*
 
 **Restoration Playbook if Overwritten:**
 1. Ownership lives in `MODULE_OWNERS`, not in the engine contract: a child is open only while its owner is, so one word in `FRAMEWORK_MODULE_IDS` closes the whole cluster.
@@ -5360,7 +5360,7 @@ Changed:    `src/storage/localSyncChannels.ts`, `src/storage/__tests__/localSync
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/storage/localSyncChannels.ts` must contain `MAX_SYNC_OUTBOX_OPERATIONS`, `MAX_SYNC_CONFLICT_ENTRIES`, `selectExportedOperationsToTrim`, `recordExportedSyncOperations` — *Removing either constant returns the store to unbounded growth, and losing the exported proof or the selector turns the trim back into data loss.*
+- `src/storage/localSyncChannels.ts` must contain `MAX_SYNC_OUTBOX_OPERATIONS`, `MAX_SYNC_CONFLICT_ENTRIES`, `selectExportedOperationsToTrim`, `recordExportedSyncOperations`, `Sync Outbox Is Full` — *Removing either constant returns the store to unbounded growth, and losing the exported proof or the selector turns the trim back into data loss.*
 
 **Restoration Playbook if Overwritten:**
 1. The conflict log is a review record, not user data: keep the newest 200 and drop the oldest inside the append transaction.
@@ -5459,9 +5459,56 @@ Status:     active
 2. Commit the two report files with the step. The launcher halts a run whose tree starts dirty, so an untracked report blocks every later step.
 3. Never copy module or step counts into `pf-launcher-uni-readme.md` by hand: `gen-preflight.mjs` renders them, and a hand-copied number goes stale the next time a step is added.
 
+## 2026-11-30 — The Module Unit Has Its Own Page
+Why:        The owner asked for the module chart to leave the Admin page and become a page of its own, linked from the Admin tool list, with a quick jump to the framework and content halves — the Admin page was carrying a full registry table it could…
+Changed:    `src/components/ModuleReferenceScreen.tsx`, `src/components/AdminScreen.tsx`, `src/app/ModuleHider.ts`, `src/app/adminModuleReference.ts`, `src/hooks/workspaceStore/workspaceRoutes.ts`, `src/App.tsx`, `vite.config.ts`, `scripts/chunk-cycle-allowlist.json`, `scripts/chunk-budget.json`, `src/domain/improvementRegistry.ts`, `src/components/README.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/app/ModuleHider.ts` must contain `modules: 'admin'`, `'modules',` — *A page added to the owner cluster must follow the same switch, so it is registered and owned like the two screens beside it instead of being a fourth thing to hide by hand.*
+- `vite.config.ts` must contain `dataHealthCheck|animalConflicts` — *The cycle the ratchet named is fixed by grouping its members, not by an allowlist row, so the two files travel in one chunk and the edges between them disappear.*
+- `src/components/ModuleReferenceScreen.tsx` must contain `buildAdminModuleChart`, `aria-controls`, `scrollIntoView` — *The jump bar targets the two group sections by id and scrolls in place; filtering would shrink the summary line and make the halves impossible to compare.*
+- `src/components/AdminScreen.tsx` must contain `onOpenModules`, `Module reference` — *Admin is read as a tool list, so the chart belongs one door away, where it can be long without hiding the tools.*
+- `src/App.tsx` must contain `ModuleReferenceScreen`, `modules: 'Module Reference'` — *One route, one lazy import: the module page is a route of the shell like every other screen, so it is added to the route map rather than mounted from inside Admin.*
+
+**Restoration Playbook if Overwritten:**
+1. Admin stays a list of doors: a new operator surface is a card that opens an existing screen, never a table rendered in place.
+2. A page owned by the admin cluster is registered in `FRAMEWORK_MODULE_IDS` and listed in `MODULE_OWNERS` as `admin`, so one word still hides the whole toolkit.
+3. The module chart reads `buildAdminModuleChart()` only; the copy for a module lives in `@app/adminModuleReference`, where the compiler requires an entry per registered id.
+
+## 2026-11-30 — Post-Alpha-3 Agent-Platform Ergonomics Handoff: Per-Entry Registry Files, Gate-Chain Parity, and Run-Sized Slices
+Why:        Put every follow-up into one handoff, size its checkpoints for whichever agent platform runs it, and stop the concurrent-chat merge treadmill at its cause before starting the work.
+Changed:    `docs/plans/handoff-repo-ergonomics.yaml`, `src/domain/improvements/entries/index.ts`, `src/domain/improvements/entries/index.ts`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/README.md`, `AGENTS.md`, `IMPROVEMENTS.md`, `MODULES.md`, `scripts/chunk-budget.json`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/improvements/entries/index.ts` must contain `NEW_ENTRIES`, `IMP_310` — *The per-entry write path is the fix. Losing the export or the entry list puts new work back on the shared file.*
+- `src/domain/improvementRegistry.ts` must contain `NEW_ENTRIES` — *The facade must spread the per-entry modules after the legacy parts, or a new entry never reaches the ledger.*
+- `src/domain/improvements/README.md` must contain `entries/index.ts` — *The documented append target has to name the per-entry file, or the next reader recreates the conflict on registry-part-05.ts.*
+- `AGENTS.md` must contain `fewest steps that still fit a single run` — *The slice rule is the portable part of the handoff: every agent platform reads AGENTS.md, and none of them reads a plan file it was not told to open.*
+
+**Restoration Playbook if Overwritten:**
+1. A new entry is a new file: create `src/domain/improvements/entries/imp-<id>.ts` exporting one `ImprovementEntry` named `IMP_<id>`, add it to `entries/index.ts`, then run `npm run regen:ledgers`. Never append to `registry-part-01..05` again.
+2. Size a handoff by runs, not by tasks: one checkpoint per slice, each slice finishable inside one agent run with its gates. If a slice cannot finish, write the remainder into its own row instead of adding a checkpoint.
+3. Re-measure `scripts/chunk-budget.json` after any entry lands; the data chunk moves with registry prose and the ceiling is never guessed.
+
+## 2026-11-30 — Report Body Switch Split into 28 Named Report Builders
+Why:        The audit backlog flagged `buildReportBody` as a single 2,475-line function, and it was one: a 28-case switch whose cases ran 48 to 128 lines each, so every reader and every diff had to page through all 28 report templates to see one.
+Changed:    `src/domain/reportGenerators.ts`, `scripts/chunk-budget.json`, `src/domain/improvements/entries/imp-311.ts`, `src/domain/improvements/entries/index.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/reportGenerators.ts` must contain `interface ReportBodyHelpers {`, `return birthCalendarMarksReport(ctx, helpers);`, `case 'crm-reservations-deposits-report':` — *A case body pasted back into the switch is the state this entry replaces; the builder call is what keeps one report template readable on its own.*
+  - Forbidden regression: `case 'birth-calendar-marks': {`
+
+**Restoration Playbook if Overwritten:**
+1. Report templates live beside the dispatcher in `src/domain/reportGenerators.ts`; a new template is one `case` key plus one builder, never an inline body.
+2. Shared filtering goes through `ReportBodyHelpers`; a builder that needs a new shared closure adds it to the interface and to the single construction site in `buildReportBody`.
+3. Verify a mechanical move by comparing bodies against `git show HEAD:<path>` rather than by eye, then re-run `npm run lint`, the report suites and `npm run build && npm run verify:chunks`.
+
 ## 2026-11-30 — The Rescue Dump Streams Rows Instead of Holding Every Store
 Why:        The memory audit found the corruption-recovery dump taking the single largest allocation in the app at the worst possible moment: a low-RAM phone already failing a migration, where an out-of-memory here strands the very data the dump…
-Changed:    `src/storage/opfsStorage.ts`, `src/engine/storage/opfsStream.ts`, `src/engine/primitives/crypto.ts`, `src/storage/__tests__/opfsStorage.test.ts`, `src/engine/__tests__/storageAndCrypto.test.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Changed:    `src/storage/opfsStorage.ts`, `src/engine/storage/opfsStream.ts`, `src/engine/primitives/crypto.ts`, `src/storage/__tests__/opfsStorage.test.ts`, `src/engine/__tests__/storageAndCrypto.test.ts`, `scripts/chunk-budget.json`, `src/domain/improvements/entries/imp-312.ts`, `src/domain/improvements/entries/index.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**

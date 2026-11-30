@@ -18,6 +18,7 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { SyncConflictEntry, SyncOperation } from '../../domain/syncOutbox';
+import { getActiveAsyncErrorToasts, resetAsyncErrorToastsForTests } from '../crashLogger';
 import {
   appendSyncConflictsToIdb,
   appendSyncOperationsToIdb,
@@ -63,6 +64,7 @@ function conflict(index: number): SyncConflictEntry {
 describe('sync outbox and conflict caps', () => {
   beforeEach(async () => {
     window.localStorage.clear();
+    resetAsyncErrorToastsForTests();
     await clearAllSyncStateInIdb();
   });
 
@@ -99,6 +101,13 @@ describe('sync outbox and conflict caps', () => {
 
     const ids = (await loadAllSyncOperationsFromIdb()).map((op) => op.op_id).sort();
     expect(ids).toEqual([`${local}-1`, `${local}-2`, `${local}-3`, `${local}-4`]);
+
+    // An outbox that cannot drain is a visible problem, not a quiet log line.
+    const toast = getActiveAsyncErrorToasts().find((n) => n.title === 'Sync Outbox Is Full');
+    expect(toast).toBeDefined();
+    expect(toast?.severity).toBe('warning');
+    expect(toast?.sticky).toBe(true);
+    expect(toast?.detail).toContain('nothing was trimmed');
   });
 
   it('never trims another device operations', async () => {
