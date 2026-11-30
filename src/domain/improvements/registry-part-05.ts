@@ -5296,16 +5296,16 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         filePath: 'AGENTS.md',
         requiredSubstrings: [
           '## 7. Chat Title Status Line (Required)',
-          'STATUS: <state of the work now>',
+          'STATUS: <topic> (<plan-or-handoff>)',
           '≤ 45 characters',
         ],
         rationale:
-          'Without the heading, the length cap and the literal `STATUS:` shape, the line degrades back to long, stale, unlabelled prose that cannot be pasted into a chat title.',
+          'Without the heading, the length cap and the topic-then-plan shape, the line degrades back to long, stale, unlabelled prose that cannot be pasted into a chat title.',
       },
     ],
     restorePlaybook: [
       'The line belongs after `ALIGNED` and the `GEMINI.md` pending status, not before them: those two are asserted by the master prompt and by existing tests, while this line is a presentation convention.',
-      'The 45-character cap is a phone-width budget, not a style preference — a longer line is truncated in the chat title on the owner’s device and loses the part that says what is happening.',
+      'The 45-character cap is a phone-width budget for the topic part, not a style preference — a longer line is truncated in the chat title on the owner’s device and loses the part that says what is happening. IMP-293 keeps the fixed plan parenthetical outside that budget.',
       'Rewriting on movement is the point: a line left unchanged after the work moved is worse than no line, because it reports a finished step as current.',
     ],
   },
@@ -10631,9 +10631,9 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'scripts/chunk-budget.json',
-        requiredSubstrings: ["\"dataChunkKiB\": 852"],
+        requiredSubstrings: ["\"dataChunkKiB\":"],
         rationale:
-          'This is the newest measurement; the next slice that moves the registry prose updates these numbers here and turns them back into shape tokens.',
+          'Shape token, not a number: IMP-293 owns the current ceiling, so the next ratchet edits one place rather than history.',
       },
     ],
     restorePlaybook: [
@@ -10641,6 +10641,46 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'Assert the mode flag and the epoch together; the in-memory seed counts as the first write, so an epoch of 0 would mean the seed never happened.',
       'Keep the export assertion on the real `SQLit` header — a JSON fallback dressed up as a database is exactly the bug this guards.',
       'Keep raising a floor only in the commit that adds the test which earned it, and leave an area floor alone when nothing in that area moved.',
+    ],
+  },
+  {
+    id: 'IMP-293',
+    title: 'The Chat Title Names The Topic, Then The Plan',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The owner keeps the chat title in step from a phone, and a free-form `STATUS:` line made that a rewrite every turn: the topic of the work was buried inside a step description, and the plan file the chat was working through sat on the line above it instead of in the title.',
+    summary:
+      'Changes `AGENTS.md` §7 so the chat-title line is the topic of the work followed immediately by the plan or handoff that carries it, its dashes spaced out — `STATUS: Coverage ratchet (handoff - coverage - ratchet)`. The parenthetical is a fixed suffix and the topic keeps the 45-character budget, so the line no longer drifts into step prose; it still follows `ALIGNED` and the `GEMINI.md` pending/held line, and is still omitted wherever those lines are.',
+    files: [
+      'AGENTS.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'scripts/chunk-budget.json',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'AGENTS.md',
+        requiredSubstrings: [
+          'STATUS: Coverage ratchet (handoff - coverage - ratchet)',
+          'Topic part ≤ 45 characters',
+        ],
+        rationale:
+          'The worked example and the topic budget are the rule; without them the title drifts back to free-form step prose or grows until the plan name is what the phone truncates.',
+      },
+      {
+        filePath: 'scripts/chunk-budget.json',
+        requiredSubstrings: ["\"dataChunkKiB\": 853"],
+        rationale:
+          'This is the newest measurement; the next slice that moves the registry prose updates these numbers here and turns them back into shape tokens.',
+      },
+    ],
+    restorePlaybook: [
+      'Keep the plan name a fixed suffix: the topic carries the budget, so trimming `handoff - coverage - ratchet` to fit breaks the paste-ready title the owner relies on.',
+      'Write the file name with its dashes spaced, not a prose description — `handoff - coverage - ratchet`, never `the coverage work`.',
     ],
   },
 ];
