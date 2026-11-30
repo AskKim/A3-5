@@ -5356,15 +5356,15 @@ Status:     active
 
 ## 2026-11-30 — The Sync Outbox and Conflict Log Can No Longer Grow Forever
 Why:        Both IndexedDB stores in the zero-cloud sync path were append-only with no ceiling: a device that kept syncing collected every operation and every conflict, and each append or read materialised the whole store.
-Changed:    `src/storage/localSyncChannels.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Changed:    `src/storage/localSyncChannels.ts`, `src/storage/__tests__/localSyncChannelsCaps.test.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/storage/localSyncChannels.ts` must contain `MAX_SYNC_OUTBOX_OPERATIONS`, `MAX_SYNC_CONFLICT_ENTRIES` — *Removing either constant returns the store to unbounded growth, and the outbox cap must keep reporting its trim.*
+- `src/storage/localSyncChannels.ts` must contain `MAX_SYNC_OUTBOX_OPERATIONS`, `MAX_SYNC_CONFLICT_ENTRIES`, `selectExportedOperationsToTrim`, `recordExportedSyncOperations` — *Removing either constant returns the store to unbounded growth, and losing the exported proof or the selector turns the trim back into data loss.*
 
 **Restoration Playbook if Overwritten:**
 1. The conflict log is a review record, not user data: keep the newest 200 and drop the oldest inside the append transaction.
-2. The outbox cap is a guard beyond any normal session; when it trims, the diagnostic warning names the count so the loss is visible.
+2. The outbox trim may only drop local operations whose logical counter a written delta file already carried; an over-cap outbox with nothing proven exported keeps everything and warns.
 3. Do not raise either cap to hide a trim: a store at the ceiling means the outbox is not draining, which is the real fault.
 
 ## 2026-11-30 — Milestones Are Progress Notes, Not Stopping Points

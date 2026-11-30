@@ -11078,23 +11078,29 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'Both IndexedDB stores in the zero-cloud sync path were append-only with no ceiling: a device that kept syncing collected every operation and every conflict, and each append or read materialised the whole store.',
     summary:
-      '`sync_outbox` is held to 5000 pending operations and `sync_conflicts` to the newest 200, trimmed inside the same write transaction as the append. A trim of the outbox logs a warning that names how many operations were dropped; normal sessions never reach either ceiling.',
+      '`sync_outbox` is held to 5000 pending operations and `sync_conflicts` to the newest 200, trimmed inside the same write transaction as the append. The outbox trim is not oldest-first: `buildDeltaFilePayload` records the highest logical counter each written delta file carried, and only local operations at or below that counter may be dropped, so peer rows and unexported work always survive. Any shortfall is reported as a warning naming the dropped and kept counts.',
     files: [
       'src/storage/localSyncChannels.ts',
+      'src/storage/__tests__/localSyncChannelsCaps.test.ts',
       'src/domain/improvements/registry-part-05.ts',
       'IMPROVEMENTS.md',
     ],
     invariants: [
       {
         filePath: 'src/storage/localSyncChannels.ts',
-        requiredSubstrings: ['MAX_SYNC_OUTBOX_OPERATIONS', 'MAX_SYNC_CONFLICT_ENTRIES'],
+        requiredSubstrings: [
+          'MAX_SYNC_OUTBOX_OPERATIONS',
+          'MAX_SYNC_CONFLICT_ENTRIES',
+          'selectExportedOperationsToTrim',
+          'recordExportedSyncOperations',
+        ],
         rationale:
-          'Removing either constant returns the store to unbounded growth, and the outbox cap must keep reporting its trim.',
+          'Removing either constant returns the store to unbounded growth, and losing the exported proof or the selector turns the trim back into data loss.',
       },
     ],
     restorePlaybook: [
       'The conflict log is a review record, not user data: keep the newest 200 and drop the oldest inside the append transaction.',
-      'The outbox cap is a guard beyond any normal session; when it trims, the diagnostic warning names the count so the loss is visible.',
+      'The outbox trim may only drop local operations whose logical counter a written delta file already carried; an over-cap outbox with nothing proven exported keeps everything and warns.',
       'Do not raise either cap to hide a trim: a store at the ceiling means the outbox is not draining, which is the real fault.',
     ],
   },
