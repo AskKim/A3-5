@@ -14,9 +14,9 @@
  * loading storage, ZIP or SQLite engines into the boot chunk.
  */
 
-import { PEDIGREE_APP_CONFIG as APP_CONFIG } from './appConfig';
+import { PEDIGREE_APP_CONFIG as APP_CONFIG } from './ModuleHider';
 import type { IPedigreeAppConfiguration } from './appConfig.interface';
 
 export const PEDIGREE_APP_CONFIG: IPedigreeAppConfiguration = APP_CONFIG;
 
-export { APP_MODULES, isAppRouteEnabled } from './appConfig';
+export { APP_MODULES, isAppRouteEnabled } from './ModuleHider';

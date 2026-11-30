@@ -85,7 +85,7 @@ import {
   WARM_THEME_PRESETS,
 } from '../domain/themePalette';
 import { sanitizeSafeRasterImageDataUrl } from '../domain/inputSanitization';
-import { isAppRouteEnabled } from '@app/appConfig';
+import { isAppRouteEnabled } from '@app/ModuleHider';
 import { usePlatformBridge } from '@app/PlatformBridgeContext';
 import type { DeviceCapabilityController } from '../app/ports/deviceCapabilityDetector';
 import { getImageOptimizerPort } from '../app/ports/imageOptimizer';
@@ -244,9 +244,13 @@ export interface SettingsAndSyncScreenProps {
   rollingBackups?: RollingBackupMeta[];
   onOpenImportExportHub?: (section?: ImportExportHubSection) => void;
   onOpenDevelopment?: () => void;
+  onOpenAdmin?: () => void;
   onOpenHealthReference?: (section?: 'all' | 'wikis' | 'pdfs') => void;
   onOpenHelpDocs?: () => void;
-  onOpenPromptsDirectory?: () => void;
+  /**
+   * Deliberately absent: the Prompts Directory moved under Admin (IMP-296) and Settings no longer
+   * launches it. The About modal keeps a read-only reference view, gated on that module.
+   */
   onOpenAbout?: () => void;
   cloudSyncState?: CloudSyncClientState | null;
   cloudSyncBusy?: boolean;
@@ -277,9 +281,9 @@ export function SettingsAndSyncScreen({
   rollingBackups = [],
   onOpenImportExportHub,
   onOpenDevelopment,
+  onOpenAdmin,
   onOpenHealthReference,
   onOpenHelpDocs,
-  onOpenPromptsDirectory,
   onOpenAbout,
   cloudSyncState = null,
   cloudSyncBusy = false,
@@ -663,11 +667,7 @@ export function SettingsAndSyncScreen({
   };
 
   const handleOpenPromptsTrigger = () => {
-    if (onOpenPromptsDirectory) {
-      onOpenPromptsDirectory();
-    } else {
-      setShowPromptsModal(true);
-    }
+    setShowPromptsModal(true);
   };
 
   const sectionJumpItems = ([
@@ -856,6 +856,18 @@ export function SettingsAndSyncScreen({
                   </button>
                 )}
 
+                {isAppRouteEnabled('admin') && onOpenAdmin && (
+                  <button
+                    type="button"
+                    onClick={onOpenAdmin}
+                    className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5 transition-colors shadow-2xs"
+                    title="Open Admin: module reference chart and operator tools"
+                  >
+                    <ShieldCheck className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+                    <span>Admin</span>
+                  </button>
+                )}
+
                 <button
                   type="button"
                   onClick={handleOpenAboutTrigger}
@@ -866,15 +878,6 @@ export function SettingsAndSyncScreen({
                   <span>About</span>
                 </button>
 
-                <button
-                  type="button"
-                  onClick={handleOpenPromptsTrigger}
-                  className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5 transition-colors shadow-2xs"
-                  title="View the Prompts Directory"
-                >
-                  <FileCode2 className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-                  <span>Prompts</span>
-                </button>
               </div>
             </div>
 
@@ -2649,7 +2652,9 @@ export function SettingsAndSyncScreen({
           onClose={() => setShowInternalAboutModal(false)}
           onOpenHelpDocs={onOpenHelpDocs}
           onOpenDevelopment={onOpenDevelopment}
-          onOpenPromptsDirectory={handleOpenPromptsTrigger}
+          onOpenPromptsDirectory={
+            isAppRouteEnabled('prompts') ? handleOpenPromptsTrigger : undefined
+          }
           onOpenImportExportHub={onOpenImportExportHub ? () => onOpenImportExportHub('all') : undefined}
         />
       )}
