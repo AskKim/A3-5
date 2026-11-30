@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (241 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (242 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (305)
+## Logged Improvements (306)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3629,7 +3629,7 @@ Status:     active
 - `src/domain/promptsCatalog.ts` must contain `isCataloguedPromptPath`, `PROMPTS_CATALOG_NON_PROMPT_SEGMENTS` — *One exported predicate decides what the directory lists; if a second, drifting copy of that rule appears, the screen and the disk scanner can disagree about the same folder.*
 - `src/components/PromptsDirectoryScreen.tsx` must contain `import.meta.glob('/prompts/**/*.md'` — *The recursive glob is what puts the preflight prompts on the screen; narrowing it back to `/prompts/*` silently hides twenty-two of them again.*
 - `vite.config.ts` must contain `collectPromptFiles` — *The disk scanner feeds the Force Refresh path and the shipped `prompts-manifest.json`; a non-recursive scan would make Refresh claim files disappeared.*
-- `src/domain/__tests__/promptsCatalog.test.ts` must contain `prompts/preflight/uni/run/core-hygiene.md`, `toHaveLength(29)` — *The inventory test is the only thing that fails when a prompt is added or the glob stops reaching it, so it must name a real preflight step and pin the total.*
+- `src/domain/__tests__/promptsCatalog.test.ts` must contain `prompts/preflight/uni/run/core-hygiene.md`, `expect(paths).toEqual(`, `expect(stepPrompts).toHaveLength(` — *The inventory test is the only thing that fails when a prompt is added or the glob stops reaching it, so it must name a real preflight step and keep the total pinned.…*
 
 **Restoration Playbook if Overwritten:**
 1. Keep the glob recursive and keep `isCataloguedPromptPath` as the single selection rule. Widening or narrowing one without the other is how the screen and the disk scan start disagreeing.
@@ -5424,3 +5424,19 @@ Status:     active
 **Restoration Playbook if Overwritten:**
 1. One name per registry: an importer reads `@app/ModuleHider`, and a compat re-export is not re-added to spare an import edit.
 2. If an external consumer needs the old path, it needs a deprecation note and a removal date — not a silent second door.
+
+## 2026-11-30 — The Two Static Audits Are Preflight Steps, Not Pasted Text
+Why:        The structural and low-RAM audits existed only as prompt text pasted into a chat, so every run invented its own scope, output path and wording — and a read-only audit is exactly the kind of step that must not start from scratch each time.
+Changed:    `prompts/preflight/uni/run/spaghetti-audit.md`, `prompts/preflight/uni/run/memory-audit.md`, `prompts/preflight/uni/run/read/spaghetti-audit-readme.md`, `prompts/preflight/uni/run/read/memory-audit-readme.md`, `prompts/preflight/uni/manifest/preflight.manifest.json`, `prompts/preflight/uni/pf-launcher-uni.md`, `prompts/preflight/uni/pf-launcher-uni-wiring.md`, `prompts/preflight/uni/pf-launcher-uni-readme.md`, `src/domain/promptsCatalog.ts`, `src/domain/__tests__/promptsCatalog.test.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `prompts/preflight/uni/manifest/preflight.manifest.json` must contain `"id": "spaghetti-audit"`, `"id": "memory-audit"` — *The manifest is the single source of truth for the launcher: dropping either id removes the step from every generated file at once.*
+- `prompts/preflight/uni/run/spaghetti-audit.md` must contain `Read-Only Lock`, `SPAGHETTI: FLAG`, `reports/spaghetti-audit.md` — *The lock line and the report path are the whole contract: without them the step starts editing source or writes nowhere reproducible.*
+- `prompts/preflight/uni/run/memory-audit.md` must contain `Read-Only Lock`, `MEMORY: FLAG`, `reports/memory-audit.md` — *Same contract for the memory audit, plus its own triage wording so the two audits cannot overwrite each other's status line.*
+- `src/domain/promptsCatalog.ts` must contain `'reports'` — *Audit output is not a prompt: without the exclusion the Prompts Directory lists reports as executable instructions and the inventory test fails.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep both steps read-only. A finding is reported and returned; fixing it is a separate request with its own diff and gates.
+2. Commit the two report files with the step. The launcher halts a run whose tree starts dirty, so an untracked report blocks every later step.
+3. Never copy module or step counts into `pf-launcher-uni-readme.md` by hand: `gen-preflight.mjs` renders them, and a hand-copied number goes stale the next time a step is added.
