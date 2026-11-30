@@ -130,9 +130,19 @@ if (!manifest) {
   }
 
   if (failures.length === 0) {
+    // Key the summary off the hide list, not the manifest: a hidden id with no route omits no
+    // screen, and calling that build "all-active" would hide a real flip in the log.
     const dropped = manifest.omitted.length;
+    let outcome: string;
+    if (HIDDEN_MODULE_IDS.length === 0) {
+      outcome = 'nothing hidden; the build is the all-active one';
+    } else if (dropped === 0) {
+      outcome = `all ${HIDDEN_MODULE_IDS.length} hidden module(s) are route-less, so no screen was dropped and every screen still ships (see the WARNINGs above)`;
+    } else {
+      outcome = `${dropped} hidden screen(s) absent from dist and the precache (${precacheKiB} KiB precached, budget ${budget.precacheKiB})`;
+    }
     console.log(
-      `[verify:hidden-omission] PASS — ${dropped === 0 ? 'nothing hidden; the build is the all-active one' : `${dropped} hidden screen(s) absent from dist and the precache (${precacheKiB} KiB precached, budget ${budget.precacheKiB})`}; ${precacheCount}/${budget.precacheEntries} precache entries, ${assets.length}/${budget.chunkCount} chunks.`
+      `[verify:hidden-omission] PASS — ${outcome}; ${precacheCount}/${budget.precacheEntries} precache entries, ${assets.length}/${budget.chunkCount} chunks.`
     );
   }
 }

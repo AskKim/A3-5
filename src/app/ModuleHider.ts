@@ -7,15 +7,18 @@
  *
  * Module Hider (`@app/ModuleHider.ts`), formerly `appConfig.ts`.
  *
- * Hiding is a **surface** switch, not a build switch, and that distinction is the whole point of
- * this file's name. Flipping a module to `status: 'hidden'` removes the things that lead to it —
- * the route (so its lazy chunk is never requested), the navigation entry, the keyboard shortcut,
- * the dashboard cards, the launcher buttons, and any reminder whose only job is to open it. It does
- * **not** remove the module's code from the bundle, stop its chunk from being precached, disable its
- * engines, or delete any record. `MODULE_HIDER_BEHAVIOUR` in `@app/adminModuleReference` is the
- * canonical two-sided statement, and the Admin chart renders it so the page cannot drift from the
- * README. It lives there, not here, because it is prose: keeping it out of this file keeps it out of
- * the boot chunk (IMP-295).
+ * Hiding is a **surface** switch, and — for a route-backed screen — a build switch too. Flipping a
+ * module to `status: 'hidden'` removes the things that lead to it — the route (so its lazy chunk is
+ * never requested), the navigation entry, the keyboard shortcut, the dashboard cards, the launcher
+ * buttons, and any reminder whose only job is to open it — and the next production build replaces
+ * that screen's module with a stub, so its chunk is neither emitted nor precached
+ * (`scripts/vite-plugin-omit-hidden-screens.ts`, checked by `verify:hidden-omission`). It does
+ * **not** remove code another screen or the boot path imports, strip a screenless module's shared
+ * code, disable an engine, or delete any record; `npm run dev` still serves the screen, because the
+ * plugin is build-only. `MODULE_HIDER_BEHAVIOUR` in `@app/adminModuleReference` is the canonical
+ * two-sided statement, and the Admin chart renders it so the page cannot drift from the README. It
+ * lives there, not here, because it is prose: keeping it out of this file keeps it out of the boot
+ * chunk (IMP-295).
  *
  * Registers every framework module (shipped plumbing) and content module (screen or feature pack)
  * against the sterilized contract in `@engine/primitives/appConfig`, then assembles the concrete
