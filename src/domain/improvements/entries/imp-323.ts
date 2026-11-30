@@ -2,62 +2,73 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The audit backlog said about 155 exports were dead. The real count was higher, so
- * the thirteen modules holding the most of them stopped exporting what nothing outside them named.
- * PART 2 — FOR AI / DEVELOPERS: IMP-323. Registered through `./index.ts`; do not move it into a
- * `registry-part-0N.ts` file.
+ * PART 1 — FOR HUMANS: The preflight tool now signs its own Phase A and Phase B exits, so a
+ * Freebuff run can walk both blocks in one pass instead of restarting at a retired first step.
+ * PART 2 — FOR AI / DEVELOPERS: IMP-323, allocated from `claims/IMP-323.json` (claimToken below).
  */
 import type { ImprovementEntry } from '../types';
 
 export const IMP_323: ImprovementEntry = {
   id: 'IMP-323',
-  claimToken: 'fdefbf7c-3474-44dc-a6cc-d87ea24eb5a2',
-  title: 'Unused Exports Dropped From the Thirteen Modules That Held the Most',
+  claimToken: '2822e2e6-8bc9-45b9-9c41-60fb7adb9d2d',
+  title: 'The Tool Signs Its Own Phase Exit',
   category: 'workflow-polish',
   release: 'alpha-3',
   source: 'session',
   decidedOn: '2026-11-30',
-  status: 'active',
-  userIntent:
-    'The audit backlog claimed roughly 155 dead exports. That number was never measured, so the first job was to count them: an export whose name appears in no other module of `src/` or `scripts/`, and which no `export *` barrel re-exports, is dead weight on a public surface that nothing can keep honest.',
   summary:
-    'Re-measured instead of trusting the claim, then fixed the worst of it in one slice. A script parsed every non-test module under `src/`, collected each top-level exported identifier, and searched every other file in `src/`, `scripts/` and `vite.config.ts` for that name; it also resolved the `export *` barrel closure so a name reachable only through a barrel was not counted. The result was 2,732 exports across 298 modules, of which 587 had no reference anywhere else; 112 of those sat behind one of the 70 star-exported modules, leaving 475 names in 152 modules that were genuinely unreachable from outside. This entry covers the thirteen modules holding eight or more of them — `cloudAppFolderSync`, `geneticsEngine`, `useTaskCalendarActions`, `alerts`, `healthReference`, `pedigreeBridge`, `breedingCalendar`, `pedigreeAnalytics`, `useShowAndFeedActions`, `opfsStorage`, `pedigreeAppWiring`, `developmentGuardrails`, `growthAnalytics` — where 131 of their 133 names lost the `export` keyword and kept the declaration, so the code and its behaviour are untouched. The other 344 names, plus the 57 modules no test names at all, stay measured and unclaimed rather than quietly deleted.',
+    '`preflight-log.mjs` now derives the phase exits from the manifest and its own history instead of leaving them to a runner: when the last runnable Phase A step is logged it writes `ai_studio_status`, the UTC timestamp, the commit sha, `improvement_log_anchor`, `phase_a_scope_hash` and a Phase B `resume_cursor`, prints `PHASE_A_EXIT`, and does the same for Phase B (`PHASE_B_EXIT`) once that block finishes. Branch and version are read from the run (`--branch`/`--version`, else git and `package.json`), and a change re-arms both phases while keeping `history[]`, so a run on a feature branch no longer files completions under whatever branch last wrote the file. Retired single-use steps are parsed from the launcher (`AGENT_SKIP_LINE`) and count as satisfied, so a fresh branch does not need a step whose prompt line is gone, and `resume_step_id` stops pointing at one. The tree-fact helpers (`phaseAScopeHash`, `anchorSummary`, `retiredStepIds`) moved to `state-facts.mjs` so the writer and the reader cannot disagree about what the fields mean.',
+  userIntent:
+    'The owner pointed out that freebuff is named in both the Phase A and Phase B brackets and is meant to pass through both in one run, yet every run restarted at the top of Phase A. The exits were prose telling a runner to hand-edit `docs/handoff-state.json`, and the full sweep only validates that file against its schema, so nothing surfaced the gap.',
   files: [
-    'src/domain/cloudAppFolderSync.ts',
-    'src/domain/geneticsEngine.ts',
-    'src/domain/alerts.ts',
-    'src/domain/healthReference.ts',
-    'src/domain/native/pedigreeBridge.ts',
-    'src/domain/breedingCalendar.ts',
-    'src/domain/pedigreeAnalytics.ts',
-    'src/domain/developmentGuardrails.ts',
-    'src/domain/growthAnalytics.ts',
+    'prompts/preflight/uni/scripts/preflight-log.mjs',
+    'prompts/preflight/uni/scripts/preflight-state.mjs',
+    'prompts/preflight/uni/scripts/sweep-status.mjs',
+    'prompts/preflight/uni/scripts/state-facts.mjs',
+    'prompts/preflight/uni/pf-launcher-uni.md',
+    'prompts/preflight/uni/templates/pf-launcher-uni-clean.md',
+    'src/domain/__tests__/preflightPhasePassthrough.test.ts',
     'src/domain/improvements/entries/imp-323.ts',
     'src/domain/improvements/entries/index.ts',
+    'EXTRACTION_INVENTORY.md',
     'IMPROVEMENTS.md',
   ],
   invariants: [
     {
-      filePath: 'src/domain/cloudAppFolderSync.ts',
-      requiredSubstrings: ['const DEFAULT_CLOUD_ROLLING_RETENTION_COUNT'],
-      forbiddenSubstrings: [
-        'export const DEFAULT_CLOUD_ROLLING_RETENTION_COUNT',
-        'export const CLOUD_DELTA_FILE_PREFIX',
-      ],
+      filePath: 'prompts/preflight/uni/scripts/preflight-log.mjs',
+      requiredSubstrings: ['PHASE_A_EXIT', 'PHASE_B_EXIT', 'PHASE_REARMED', 'phaseStatus'],
       rationale:
-        'These constants are read only inside their module; re-exporting them puts a knob back on the API that nothing turns.',
+        'The writer is the fix: without these the exit fields exist only as prose and the gate reads a state no runner wrote.',
     },
     {
-      filePath: 'src/domain/geneticsEngine.ts',
-      requiredSubstrings: ['interface LocusDefinition'],
-      forbiddenSubstrings: ['export interface LocusDefinition', 'export interface InheritanceMode'],
+      filePath: 'prompts/preflight/uni/scripts/sweep-status.mjs',
+      requiredSubstrings: ['phaseStatus', 'nextMissingStepId'],
       rationale:
-        'A local type explains the module; an exported one promises other layers may depend on it.',
+        'Phase completeness and the next runnable step are answered in one place, so the writer, the reader and the release guard cannot disagree.',
+    },
+    {
+      filePath: 'prompts/preflight/uni/scripts/state-facts.mjs',
+      requiredSubstrings: ['phaseAScopeHash', 'anchorSummary', 'retiredStepIds'],
+      rationale:
+        'Both scripts import these facts; a second copy is how the writer and reader drift apart again.',
+    },
+    {
+      filePath: 'src/domain/__tests__/preflightPhasePassthrough.test.ts',
+      requiredSubstrings: ['PHASE_A_EXIT', 'PHASE_REARMED', 'sweep_incomplete'],
+      rationale:
+        'The pass-through claim is only real if a test drives the actual script and reads the state it wrote.',
+    },
+    {
+      filePath: 'prompts/preflight/uni/pf-launcher-uni.md',
+      requiredSubstrings: ['Written by the tool'],
+      rationale:
+        'The launcher must stop asking a runner to hand-edit the state, or it reintroduces the gap the writer closed.',
     },
   ],
   restorePlaybook: [
-    'Re-run the measurement before trusting any dead-export count: parse exported identifiers, search every other file for the name, and subtract the names reachable through an `export *` barrel.',
-    'Drop the `export` keyword and keep the declaration; deleting the code is a separate decision that needs its own evidence that the value is unused, not merely unexported.',
-    'A name that becomes needed again is exported again in the change that needs it, not pre-emptively.',
+    'A phase exit is written by the tool that logged the last step of that phase, never by a runner editing `docs/handoff-state.json` by hand.',
+    'Completeness is answered once: `phaseStatus`/`sweepStatus` in `sweep-status.mjs`, with retired single-use steps excluded because their prompt lines are gone.',
+    'The branch and version a run is filed under come from the run itself; a mismatch re-arms both phases rather than attributing new work to the old branch.',
+    'A pass-through claim is covered by a test that drives the real script: a freebuff run that finishes Phase A must leave `ai_studio_status` completed and the cursor on the first runnable Phase B step.',
   ],
 };

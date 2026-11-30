@@ -146,8 +146,11 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-319.ts` — `pedigree-domain` — The measured dead-export sweep: 131 names stopped being exported.
 - `src/domain/improvements/entries/imp-322.ts` — `pedigree-domain` — The id allocator, its token-checked claims and the gate that refuses an unclaimed id; one registry entry per file.
 - `src/domain/improvements/entries/imp-320.ts` — `pedigree-domain` — Snapshot reload earned its own slice; the slice-core reload port and the silent cross-tab reload live together.
+- `src/domain/improvements/entries/imp-323.ts` — `pedigree-domain` — The preflight writer signs its own Phase A/Phase B exits so a Freebuff run passes through both blocks.
 - `src/domain/improvements/entries/imp-321.ts` — `pedigree-domain` — Idle monthly backup and export canary left the store for their own gated effect.
 - `src/domain/improvements/entries/imp-323.ts` — `pedigree-domain` — The first dead-export slice: 131 names stopped being exported.
+- `src/domain/improvements/entries/imp-324.ts` — `pedigree-domain` — The finished dead-export sweep: every unreachable name is module-private.
+- `src/domain/improvements/entries/imp-325.ts` — `pedigree-domain` — The first dead-export slice: 131 names stopped being exported.
 - `src/domain/improvements/entries/imp-324.ts` — `pedigree-domain` — The finished dead-export sweep: every unreachable name is module-private.
 - `src/domain/judgeNotebook.ts` — `pedigree-domain` — Show judge comments and placement notebook engine.
 - `src/domain/ledgerContract.ts` — `pedigree-domain` — Append-only ledger header contract and new-entry shape validator shared by `IMPROVEMENTS.md` and `PROMPT_CHANGES.md`.

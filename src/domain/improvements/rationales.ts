@@ -15,9 +15,9 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
-  'IMP-323#src/domain/cloudAppFolderSync.ts#1':
+  'IMP-325#src/domain/cloudAppFolderSync.ts#1':
     'These constants are read only inside their module; re-exporting them puts a knob back on the API that nothing turns.',
-  'IMP-323#src/domain/geneticsEngine.ts#1':
+  'IMP-325#src/domain/geneticsEngine.ts#1':
     'A local type explains the module; an exported one promises other layers may depend on it.',
   'IMP-324#src/domain/pairingMatrix.ts#1':
     'The limits are read inside the matrix builder only; exporting them invites a second source of truth for the same number.',
