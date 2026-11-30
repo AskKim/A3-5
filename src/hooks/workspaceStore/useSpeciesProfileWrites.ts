@@ -35,7 +35,7 @@ import { getAdjustedNowIsoUtc } from '../../storage/storageProtection';
 import { sanitizeSpeciesMemo } from '../../domain/speciesMemo';
 
 /** The two persistence calls these actions need; the store's full `StorageAdapter` satisfies them. */
-export interface SpeciesProfileWriteAdapterPort {
+interface SpeciesProfileWriteAdapterPort {
   saveSpeciesProfile(profile: SpeciesProfile): Promise<void>;
   deleteSpeciesProfile(profileId: string): Promise<void>;
 }
@@ -222,7 +222,7 @@ export async function deleteSpeciesProfileAction(
   });
 }
 
-export interface SpeciesProfileWriteActions {
+interface SpeciesProfileWriteActions {
   updateSpeciesTargetWeightCurve: (speciesId: string, curve: TargetWeightPoint[]) => Promise<boolean>;
   saveSpeciesMemo: (
     speciesId: string,

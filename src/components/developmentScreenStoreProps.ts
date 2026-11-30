@@ -37,7 +37,7 @@ import type {
 } from '../hooks/workspaceStore/storeFacades';
 
 /** What the developer console may read and write. */
-export type DevelopmentScreenStore = Omit<WorkspaceStoreShellFacade, 'snapshot'> &
+type DevelopmentScreenStore = Omit<WorkspaceStoreShellFacade, 'snapshot'> &
   WorkspaceStoreBackupFacade &
   WorkspaceStoreSyncFacade &
   WorkspaceStorePhotoFacade &
@@ -45,7 +45,7 @@ export type DevelopmentScreenStore = Omit<WorkspaceStoreShellFacade, 'snapshot'>
   WorkspaceStoreDataFacade;
 
 /** The store, the snapshot the shell already holds, and the shell's own callbacks. */
-export interface DevelopmentScreenStorePropsSources {
+interface DevelopmentScreenStorePropsSources {
   store: DevelopmentScreenStore;
   snapshot: WorkspaceSnapshot;
   activeSpeciesName: string;
@@ -54,7 +54,7 @@ export interface DevelopmentScreenStorePropsSources {
   openImportExportHub?: ((section?: ImportExportHubSection) => void) | undefined;
 }
 
-export type DevelopmentScreenStoreProps = ComponentProps<typeof DevelopmentScreen>;
+type DevelopmentScreenStoreProps = ComponentProps<typeof DevelopmentScreen>;
 
 /** Builds the developer console's props from the facades plus the shell callbacks. */
 export function buildDevelopmentScreenProps(

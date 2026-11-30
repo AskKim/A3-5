@@ -27,7 +27,7 @@ import {
   type LedgerEntryStatus,
 } from './ledgerContract';
 
-export type PromptChangeCategory =
+type PromptChangeCategory =
   | 'system-governance'
   | 'backlog-workflow'
   | 'diagnostics-debug'
@@ -35,9 +35,9 @@ export type PromptChangeCategory =
   | 'hygiene-privacy'
   | 'historical-archive';
 
-export type PromptLifecycleState = 'active' | 'archived';
+type PromptLifecycleState = 'active' | 'archived';
 
-export interface PromptInvariant {
+interface PromptInvariant {
   /** Workspace-relative POSIX path, e.g. `prompts/master_system_prompt.md` */
   filePath: string;
   /** Critical directives, flags, or sections that must remain present in this prompt file */
@@ -78,7 +78,7 @@ export interface PromptChangeEntry {
   rejected?: string;
 }
 
-export interface PromptLedgerOptInViolation {
+interface PromptLedgerOptInViolation {
   entryId: string;
   title: string;
   issue: string;
@@ -210,7 +210,7 @@ export function findLedgerPinViolations(
   return violations;
 }
 
-export interface PromptDriftViolation {
+interface PromptDriftViolation {
   entryId: string;
   title: string;
   filePath: string;
@@ -218,7 +218,7 @@ export interface PromptDriftViolation {
   restorePlaybook: string[];
 }
 
-export interface PromptDriftReport {
+interface PromptDriftReport {
   checkedAtIso: string;
   totalEntries: number;
   totalFilesChecked: number;
@@ -227,7 +227,7 @@ export interface PromptDriftReport {
   ok: boolean;
 }
 
-export const PROMPT_CATEGORY_LABELS: Record<PromptChangeCategory, string> = {
+const PROMPT_CATEGORY_LABELS: Record<PromptChangeCategory, string> = {
   'system-governance': 'Master Governance & Rules',
   'backlog-workflow': 'Backlog & Handoff Workflows',
   'diagnostics-debug': 'Crash Diagnostics & Repair',
@@ -700,93 +700,141 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
   },
   {
     id: 'PRM-014',
-    promptFile: 'prompts/preflight/uni/scripts/README.md',
-    title: 'Preflight Tooling — Dual-Audience Headers And A Folder README',
-    category: 'system-governance',
+    promptFile: 'prompts/preflight/uni/run/memory-audit.md',
+    title: 'Memory Audit — Every Caller, Both Engines, And The Bytes That Get Hashed',
+    category: 'architecture-audit',
     lifecycle: 'active',
     lastEdited: '2026-11-30',
     intent:
-      'The eight preflight scripts were the largest block of code in the repo with no dual-audience header and no README of their own: a reader had to open each file to learn what it did, and nothing an AI or a person reads first said which script owns which part of the launcher.',
+      'The first run found the real CRIT and still missed the same pattern one file away: the rescue dump was fixed for its IndexedDB caller while the SQLite migration caller kept passing whole `SELECT *` result sets, and nothing in the prompt asked who else calls a risky helper or whether the other storage engine has the same shape.',
     changeSummary:
-      'Adds `prompts/preflight/uni/scripts/README.md`: one table naming all eight scripts, the commands that call them, and the three rules (the manifest is the only step list, state is written through `preflight-log.mjs`, no dependencies because they run before install). Gives every script the `PART 1 — FOR HUMANS` / `PART 2 — FOR AI / DEVELOPERS` header the rest of the repo uses, inserted after the shebang or the SPDX line so runtime behaviour is unchanged. `verify:dual-audience` still scans `src/` only; these headers are documentation, not a new gate.',
+      'The grep list now covers the allocation vocabulary the first run lacked — `JSON.stringify(`, `toString(\'base64\')`, `atob(`, `structuredClone(`, `queryObjects(`, `SELECT *`, `new .*Database(`, `zipSync`/`unzipSync`, `arrayBuffer()`, `readAsArrayBuffer`, `new Map(` — and the step must now answer two questions the pattern list cannot: who calls a shared dump/backup/sanitise helper (enumerated by name before it is cleared), and whether the same risk exists on the SQLite path as well as the IndexedDB path. Three rules were added: serialize-then-hash whole payloads hold two or three full copies and streaming writer plus incremental hash is the shape that is not a finding; recovery paths (migration failure, corruption rescue, pre-upgrade snapshot, boot load, import/export, backup writes) get a verdict even when the happy path is fine; a timer id kept only in a local is a leak of the closure it holds. Two settled shapes joined the known-intentional list so they are not re-reported: sql.js loading the whole SQLite file (inherent, but extra layers on top are findings) and the dump\'s 16 MB per-field cap. The output contract gained a required `SCOPE:` receipt, so a reader can see what was not inspected from the report alone.',
     trackedFiles: [
-      'prompts/preflight/uni/scripts/README.md',
-      'prompts/preflight/uni/scripts/gen-preflight.mjs',
-      'prompts/preflight/uni/scripts/preflight-lint.mjs',
-      'prompts/preflight/uni/scripts/preflight-log.mjs',
-      'prompts/preflight/uni/scripts/preflight-reset.mjs',
-      'prompts/preflight/uni/scripts/preflight-rollback.mjs',
-      'prompts/preflight/uni/scripts/preflight-run-context.mjs',
-      'prompts/preflight/uni/scripts/preflight-state.mjs',
-      'prompts/preflight/uni/scripts/sweep-status.mjs',
-      'prompts/preflight/uni/export_all.sh',
+      'prompts/preflight/uni/run/memory-audit.md',
+      'prompts/preflight/uni/reports/memory-audit.md',
+      'prompts/preflight/uni/reports/_triage.md',
+      'src/domain/promptRegistry.ts',
+      'PROMPT_CHANGES.md',
     ],
     invariants: [
       {
-        filePath: 'prompts/preflight/uni/scripts/gen-preflight.mjs',
-        requiredSubstrings: ['PART 1 — FOR HUMANS: Generates the launcher steps', 'PART 2 — FOR AI / DEVELOPERS:'],
+        filePath: 'prompts/preflight/uni/run/memory-audit.md',
+        requiredSubstrings: [
+          'who calls this helper',
+          'Serialize-then-hash whole payloads',
+          'SCOPE:',
+          'Both storage engines, and every recovery path',
+        ],
         rationale:
-          'The generator is the script a new contributor opens first; losing its plain-English half puts the folder back to single-audience documentation.',
-      },
-      {
-        filePath: 'prompts/preflight/uni/scripts/README.md',
-        requiredSubstrings: ['preflight-lint.mjs', 'sweep-status.mjs', 'manifest is the only list'],
-        rationale:
-          'The folder README is the only map of which script owns which part of the launcher; dropping a row or a rule silently returns the folder to undocumented tooling.',
+          'These four lines are the difference between the first run and the second: caller enumeration, the stringify/hash shape, the recovery-path rule and the coverage receipt.',
       },
     ],
     restorePlaybook: [
-      'Re-add the folder README from git; it is documentation only and safe to restore verbatim.',
-      'The script headers are comments: restore them from git rather than re-deriving the wording, and keep them above the first statement so no runtime behaviour changes.',
+      'Keep the caller-enumeration rule: a helper cleared on one call site is not cleared, and the SQLite dump caller is the concrete case that proved it.',
+      'Keep sql.js whole-file loading on the known-intentional list; re-reporting an inherent library constraint buries the findings that can be fixed.',
+      'Keep the `SCOPE:` receipt in the output contract — without it a thin run looks identical to a thorough one.',
     ],
     decidedOn: '2026-11-30',
-    version: '2026-11-30',
-    commitShaOrTag: 'unreleased-alpha-3',
+    version: '2026-11-30b',
+    commitShaOrTag: 'f659da2',
     status: 'active',
   },
   {
     id: 'PRM-015',
+    promptFile: 'prompts/preflight/uni/run/spaghetti-audit.md',
+    title: 'Spaghetti Audit — Function Spans, Not Just File Sizes',
+    category: 'architecture-audit',
+    lifecycle: 'active',
+    lastEdited: '2026-11-30',
+    intent:
+      'The first run listed page-sized components and still walked past a 2,475-line `buildReportBody` switch and a 3,696-line `models.ts`, because the Tier-1 pass measured file sizes and `.tsx` hook counts and the known-intentional list called `models.ts` data rather than code.',
+    changeSummary:
+      'Tier 1 now measures the longest function spans (brace-matched, top 20 with file, name and line count) across every extension under `src/`, not only `.tsx` screens — a size-only pass cannot see one enormous function inside one large file. The bloat rule gained three named thresholds: any single function over 300 lines, any `switch`/dispatcher over 20 cases, and any file over 1,000 lines whatever its extension. `src/domain/models.ts` left the known-intentional list and is scanned like any other file: its record types are data, its `normalize*` family is logic and the place copied stamp blocks hide, and a finding must name the function. The generated-registry exemption now names the generated files (`registry-part-*.ts`, `entries/*`, `promptRegistry.ts`) instead of a folder. The output contract gained a required `SCOPE:` receipt carrying the top functions, the duplication families checked and the dead-export count.',
+    trackedFiles: [
+      'prompts/preflight/uni/run/spaghetti-audit.md',
+      'prompts/preflight/uni/reports/spaghetti-audit.md',
+      'prompts/preflight/uni/reports/_triage.md',
+      'src/domain/promptRegistry.ts',
+      'PROMPT_CHANGES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'prompts/preflight/uni/run/spaghetti-audit.md',
+        requiredSubstrings: [
+          'longest function spans',
+          'any single function over 300 lines',
+          'is code, not data',
+          'SCOPE:',
+        ],
+        rationale:
+          'The function-span metric and the models.ts correction are what the first run lacked; the receipt is what keeps the next run honest about its own scope.',
+      },
+    ],
+    restorePlaybook: [
+      'Measure function spans before drawing conclusions from file sizes; the 2,475-line switch lived in a file a size-only pass had already filed as one big module.',
+      'Keep `models.ts` in scope: exempting it as `data` is what hid the five copied stamp blocks from the first run.',
+      'Keep the `SCOPE:` receipt, including the dead-export count, so a future run cannot silently scan less and report the same confidence.',
+    ],
+    decidedOn: '2026-11-30',
+    version: '2026-11-30b',
+    commitShaOrTag: 'f659da2',
+    status: 'active',
+  },
+  {
+    id: 'PRM-016',
     promptFile: 'prompts/master_system_prompt.md',
-    title: 'Verification Reports Are One Verdict Line',
+    title: 'One Close-Out Rule — The Landing, Not `Complete:`',
     category: 'system-governance',
     lifecycle: 'active',
     lastEdited: '2026-11-30',
     intent:
-      'Every finished turn ended with a `Verified:` paragraph listing gates, commands, test-file counts and the order they ran in. The owner reads reports on a phone and wants the verdict; the checklist is what the agent runs, not what the owner reads.',
+      'The master prompt ended every run with `Complete: [Task Name]` while `AGENTS.md` §8 required the landing close-out, so a platform reading only the master prompt could report a task finished with its commits still unpushed. Two backlog prompts repeated the same instruction, so the conflict was in three files, not one.',
     changeSummary:
-      'Adds one directive to `prompts/master_system_prompt.md` §1: report `Verified: PASS` or `Verified: FAIL — <the one check that failed>`, with no gate names, command lines, test counts, timings or run order, and with a number only when it changes a decision (a moved bundle budget, coverage). `AGENTS.md` §5.3 carries the same rule in one line beside pre-completion verification and points at the canonical text, so the gate checklist stays required while the report stays one line. Applies to any agent that reads these instructions, whatever the project.',
+      'The Zero Postmortems rule is now Zero Postmortems, One Close-Out Rule: every platform closes with the `STATUS:` line from `AGENTS.md` §7 and the last line `Need from you:` from §8, which names the landing step (push or merge to `main`) when the run produced commits. `Complete: [Task Name]` is explicitly forbidden because it reports a step as finished while its commits may still be unlanded; `EXISTING INCOMPLETE:` and the no-repeat of `NO PENDING WORK` are unchanged. `resume_backlog_plan_prompt.md` and `start_new_backlog_prompt.md` drop their "end your response per the master prompt (`Complete: [Task Name]`)" line for the same landing close-out, so the three prompts and `GEMINI.md` now give one answer. The archived `master_system_prompt_old_v4.md` keeps its historical wording on purpose.',
     trackedFiles: [
       'prompts/master_system_prompt.md',
-      'AGENTS.md',
+      'prompts/resume_backlog_plan_prompt.md',
+      'prompts/start_new_backlog_prompt.md',
       'src/domain/promptRegistry.ts',
       'PROMPT_CHANGES.md',
     ],
     invariants: [
       {
         filePath: 'prompts/master_system_prompt.md',
-        requiredSubstrings: ['Verification Reports Are One Verdict Line', 'Verified: PASS'],
+        requiredSubstrings: [
+          'One Close-Out Rule',
+          'Never end a run with `Complete: [Task Name]`',
+          'the landing step',
+        ],
+        forbiddenSubstrings: ['End tasks with *only* `Complete: [Task Name]`'],
         rationale:
-          'The canonical directive is the only place that binds reporting across projects; losing it returns finished turns to full verification walkthroughs.',
+          'The forbidden line is the conflict itself; the required ones are the single rule every platform now reads instead.',
       },
       {
-        filePath: 'AGENTS.md',
-        requiredSubstrings: ['Verification Reporting (One Verdict Line)', 'Verified: FAIL'],
+        filePath: 'prompts/resume_backlog_plan_prompt.md',
+        requiredSubstrings: ['never `Complete: [Task Name]`'],
         rationale:
-          'Agents read the project instructions before the canonical prompt; without the pointer the one-line rule gets skipped on the way in.',
+          'The resume workflow ended runs with the legacy line, so it has to name the landing close-out or it reintroduces the split.',
+      },
+      {
+        filePath: 'prompts/start_new_backlog_prompt.md',
+        requiredSubstrings: ['never `Complete: [Task Name]`'],
+        rationale:
+          'Same close-out, same failure mode: a new backlog item that ends with the legacy line looks finished before it is landed.',
       },
     ],
     restorePlaybook: [
-      'Restore both files from git; the change is prose only and affects no runtime behaviour.',
-      'The report form is exactly `Verified: PASS` or `Verified: FAIL — <check>`; do not re-expand it into a gate list to look thorough.',
-      'Keep the AGENTS.md line pointing at `prompts/master_system_prompt.md` §1 so there is one canonical wording.',
+      'Restore the Zero Postmortems, One Close-Out Rule paragraph in `prompts/master_system_prompt.md`; it must point at `AGENTS.md` §7 for `STATUS:` and §8 for `Need from you:`, and forbid `Complete: [Task Name]`.',
+      'Restore the landing close-out sentence in both backlog prompts instead of the `Complete: [Task Name]` redirect; `AGENTS.md` §8 owns the rule.',
+      'Do not "restore" the legacy line into the archived `master_system_prompt_old_v4.md`; its wording is a historical snapshot.',
     ],
     decidedOn: '2026-11-30',
-    version: '2026-11-30',
-    commitShaOrTag: '45b4e95',
+    version: '2026-11-30c',
+    commitShaOrTag: 'cc7767b',
     status: 'active',
   },
   {
-    id: 'PRM-016',
+    id: 'PRM-017',
     promptFile: 'prompts/master_system_prompt.md',
     title: 'Pushback Is Expected, Not Tolerated',
     category: 'system-governance',
@@ -826,6 +874,7 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
     commitShaOrTag: '3414a07',
     status: 'active',
   },
+
 ];
 
 /**

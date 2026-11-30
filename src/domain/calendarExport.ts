@@ -55,11 +55,11 @@ export interface PendingGoogleCalendarSync {
 
 export { formatIcsAlarmTrigger };
 
-export function getEffectiveCalendarAlarmOffsets(config: CalendarSyncSettings): number[] {
+function getEffectiveCalendarAlarmOffsets(config: CalendarSyncSettings): number[] {
   return normalizeCalendarAlarmList(config.alarmMinutesBeforeList, config.alarmMinutesBefore);
 }
 
-export function formatCalendarAlarmShortLabel(minutesBefore: number): string {
+function formatCalendarAlarmShortLabel(minutesBefore: number): string {
   const m = Math.max(0, Math.round(Number(minutesBefore) || 0));
   if (m === 0) return 'at time';
   if (m % 1440 === 0) {
@@ -294,7 +294,7 @@ export function formatExternalCalendarTaskSummary(
   return formattedTitle;
 }
 
-export interface GeneratedCalendarIcs {
+interface GeneratedCalendarIcs {
   icsContent: string;
   eventCount: number;
   filename: string;
@@ -442,7 +442,7 @@ export function buildIcsCalendarForTasks(
   };
 }
 
-export interface GoogleCalendarEventPayload {
+interface GoogleCalendarEventPayload {
   /** Deterministic Google Calendar base32hex event ID (`[a-v0-9]`, 5–1024 chars) to deduplicate retries/updates. */
   id?: string;
   summary: string;
@@ -635,7 +635,7 @@ export function buildExternalCalendarWebUrls(
   return { googleWebUrl, outlookWebUrl };
 }
 
-export interface MultiSpeciesAgendaItem {
+interface MultiSpeciesAgendaItem {
   id: string;
   kind: 'task' | 'birth';
   species: string;
@@ -648,7 +648,7 @@ export interface MultiSpeciesAgendaItem {
   breeding?: BreedingRecord;
 }
 
-export interface MultiSpeciesAgendaSummary {
+interface MultiSpeciesAgendaSummary {
   horizonDays: 7 | 14;
   cutoffIso: string;
   items: MultiSpeciesAgendaItem[];

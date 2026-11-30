@@ -23,6 +23,10 @@ export default defineConfig({
     // The OPFS multi-vault restore test legitimately runs ~6s under a full parallel suite; the 5s
     // default turned a slow machine into a red build rather than a meaningful failure.
     testTimeout: 15000,
+    // S3b trial measured 2026-11-30: isolate:false runs 126s against 185s, but 16 files / 98 tests
+    // fail on shared module state (see handoff-repo-ergonomics.yaml), so it stays off until that
+    // triage is its own slice.
+    isolate: true,
     exclude: [...configDefaults.exclude, 'import/**', 'old/**', 'android-wrapper/**'],
     coverage: {
       provider: 'v8',

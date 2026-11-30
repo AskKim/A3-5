@@ -13,6 +13,7 @@ import path from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { siteIdentityPlugin } from './scripts/siteIdentity.ts';
+import { omitHiddenScreensPlugin } from './scripts/vite-plugin-omit-hidden-screens.ts';
 import { buildPromptsCatalogManifest } from './src/domain/promptsCatalog.ts';
 
 async function collectPromptFiles(
@@ -376,6 +377,49 @@ function importFolderGuardPlugin(): Plugin {
   };
 }
 
+/**
+ * Writes `dist/build.json` with the entry chunk this build actually emitted.
+ *
+ * The Settings page compares its own `import.meta.url` against this file to say whether the copy
+ * the browser is running is still the one the server serves (IMP-310). The file is left out of the
+ * Workbox precache glob on purpose: a cached answer would let a stale copy claim to be current.
+ * Build only (`apply: 'build'`), so `npm run dev` keeps serving a single in-memory graph.
+ */
+function buildManifestPlugin(): Plugin {
+  return {
+    name: 'emit-build-manifest',
+    apply: 'build',
+    async generateBundle(_options, bundle) {
+      const entry = Object.values(bundle).find(
+        (output) => output.type === 'chunk' && output.isEntry
+      );
+      if (!entry || entry.type !== 'chunk') return;
+
+      let appVersion: string | null = null;
+      try {
+        const raw = await fs.readFile(path.resolve(process.cwd(), 'public/version.json'), 'utf8');
+        const parsed: unknown = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object' && 'appVersion' in parsed) {
+          const candidate = (parsed as { appVersion?: unknown }).appVersion;
+          appVersion = typeof candidate === 'string' ? candidate : null;
+        }
+      } catch {
+        // version.json is optional here; the stamp falls back to the compiled version.
+      }
+
+      this.emitFile({
+        type: 'asset',
+        fileName: 'build.json',
+        source: JSON.stringify(
+          { entry: entry.fileName, appVersion, builtAt: new Date().toISOString() },
+          null,
+          2
+        ),
+      });
+    },
+  };
+}
+
 function oldFolderGuardPlugin(): Plugin {
   const oldRoot = path.resolve(import.meta.dirname, 'old') + path.sep;
   return {
@@ -430,6 +474,8 @@ export default defineConfig(() => {
       tailwindcss(),
       importFolderGuardPlugin(),
       oldFolderGuardPlugin(),
+      omitHiddenScreensPlugin(),
+      buildManifestPlugin(),
       devServiceWorkerCleanupPlugin(),
       promptsDirectoryPlugin(),
       siteIdentityPlugin(),
@@ -670,7 +716,16 @@ export default defineConfig(() => {
                 // and count it as a 32nd boot chunk for bytes boot already loads. Grouping puts the
                 // registry in a chunk boot pays for anyway; hiding a module still costs nothing.
                 name: 'domain-foundations',
-                test: /(?:^|[\\/])src[\\/]domain[\\/](models|sampleData|geneticsEngine|pedigreeCalculator|dataHealthCheck)\.ts$|(?:^|[\\/])src[\\/]engine[\\/]render[\\/]htmlDocument\.ts$|(?:^|[\\/])src[\\/]engine[\\/]primitives[\\/]appConfig\.ts$|(?:^|[\\/])src[\\/]app[\\/](?:ModuleHider|appConfig\.interface)\.ts$/,
+                //
+                // `domain/animalConflicts` is here too (IMP-307): `dataHealthCheck` (in this group)
+                // imports it and it imports `domain/models`, so leaving its placement to the
+                // automatic chunker produced a `animalConflicts <-> domain-foundations` cycle the
+                // ratchet rejected. Grouping the members is the fix the ratchet asks for.
+                // `app/moduleHiderIds` joins the same group: the boot shell imports `ModuleHider`
+                // and the lazy Admin chart imports `adminModuleReference`, which reads the leaf, so
+                // left alone rolldown gave the leaf its own chunk — a 31st boot chunk (+2 KiB) for
+                // ids boot already loads (IMP-320, build-time hidden omission).
+                test: /(?:^|[\\/])src[\\/]domain[\\/](models|sampleData|geneticsEngine|pedigreeCalculator|dataHealthCheck|animalConflicts)\.ts$|(?:^|[\\/])src[\\/]engine[\\/]render[\\/]htmlDocument\.ts$|(?:^|[\\/])src[\\/]engine[\\/]primitives[\\/]appConfig\.ts$|(?:^|[\\/])src[\\/]app[\\/](?:ModuleHider|moduleHiderIds|appConfig\.interface)\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 11,
               },
@@ -709,12 +764,14 @@ export default defineConfig(() => {
                 priority: 14,
               },
               {
-                // The facade, its types and `ledgerContract` stay together: splitting the facade
-                // itself produced a chunk pair that threw "not iterable" at init. The five part
-                // chunks hang off this one as ordinary static imports. Rationale prose stays in
-                // its own lazily-imported chunk on purpose.
+                // The facade, its types, `ledgerContract` and the per-entry modules in
+                // `improvements/entries/` stay together: splitting the facade itself produced a
+                // chunk pair that threw "not iterable" at init, and letting the entries fall out
+                // as an unmatched dependency cost a new chunk plus a precache entry for three
+                // small files (IMP-300). The five part chunks hang off this one as ordinary static
+                // imports. Rationale prose stays in its own lazily-imported chunk on purpose.
                 name: 'improvement-registry',
-                test: /[\\/]src[\\/]domain[\\/](improvementRegistry\.ts$|improvements[\\/]types\.ts$|ledgerContract\.ts$)/,
+                test: /[\\/]src[\\/]domain[\\/](improvementRegistry\.ts$|improvements[\\/]types\.ts$|improvements[\\/]entries[\\/]|ledgerContract\.ts$)/,
                 includeDependenciesRecursively: false,
                 priority: 10,
               },

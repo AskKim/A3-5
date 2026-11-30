@@ -61,6 +61,7 @@ import {
   isVersionError,
   markPriorUseSentinelFromSnapshot,
   readPriorUseSentinel,
+  RawStoreBatch,
   saveOpfsVaultBackup,
   WipedStorageRecoveryContext,
 } from './opfsStorage';
@@ -110,6 +111,7 @@ import {
 } from './sqliteRowWriters';
 import {
   mapAnimalRow,
+  queryObjectBatchesFromDb,
   queryObjectsFromDb,
   readSnapshotFromDatabase,
   type SnapshotReaderDeps,
@@ -146,6 +148,9 @@ const purgePrimaryQuotaCaches = async (): Promise<void> => {
 };
 
 export const SQLITE_SCHEMA_VERSION = 10;
+
+/** Tables the migration-failure rescue streams out, in this order, when no snapshot can be read. */
+const SALVAGE_TABLE_NAMES = ['animals', 'species_profiles'] as const;
 
 type InitSqlJs = (typeof import('sql.js'))['default'];
 
@@ -750,22 +755,16 @@ export class WebSqliteAdapter implements StorageAdapter {
           applySchemaMigrations(this.db);
         } catch (migErr) {
           let salvagedSnapshot: WorkspaceSnapshot | null = null;
-          const rawStores: Record<string, unknown[]> = {};
           try {
             salvagedSnapshot = this.loadSnapshotUnlocked({ lightweightPhotos: true });
           } catch {
-            try {
-              rawStores.animals = this.queryObjects('SELECT * FROM animals');
-              rawStores.species_profiles = this.queryObjects('SELECT * FROM species_profiles');
-            } catch {
-              // Ignore raw salvage query errors
-            }
+            // Snapshot read failed: the streamed raw-store dump below is the rescue
           }
           await dumpRawRecordsToOpfsRecoveryBackup({
             sourceDbName: IDB_DB_NAME,
             reason: migErr instanceof Error ? migErr.message : 'SQLite schema migration failure',
-            stores: rawStores,
-            salvagedSnapshot,
+            ...(salvagedSnapshot ? { salvagedSnapshot } : {}),
+            ...(salvagedSnapshot ? {} : { storeBatches: this.streamSalvageStoreBatches() }),
           }).catch(() => {});
           throw migErr;
         }
@@ -1055,6 +1054,19 @@ export class WebSqliteAdapter implements StorageAdapter {
   private queryObjects(sql: string): Record<string, unknown>[] {
     if (!this.db) return [];
     return queryObjectsFromDb(this.db, sql);
+  }
+
+  /**
+   * Streams the salvage tables in bounded batches for the migration-failure rescue, so the dump
+   * writes each batch as it arrives instead of holding every row of both tables in memory.
+   */
+  private async *streamSalvageStoreBatches(): AsyncGenerator<RawStoreBatch, void, void> {
+    if (!this.db) return;
+    for (const tableName of SALVAGE_TABLE_NAMES) {
+      for (const rows of queryObjectBatchesFromDb(this.db, `SELECT * FROM "${tableName}"`)) {
+        yield { storeName: tableName, rows };
+      }
+    }
   }
 
   private safeParseJson<T>(raw: unknown, fallback: T, contextLabel: string): T {

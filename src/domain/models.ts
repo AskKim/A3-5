@@ -25,14 +25,14 @@ import type { CustomThemeColors } from './themePalette';
  */
 export const APP_LOCALE = 'en-US' as const;
 /** Language subtag of `APP_LOCALE`, for `lang` attributes and Intl calls. */
-export const APP_LANGUAGE_CODE = 'en' as const;
+const APP_LANGUAGE_CODE = 'en' as const;
 /** Region subtag of `APP_LOCALE`. */
-export const APP_REGION_CODE = 'US' as const;
+const APP_REGION_CODE = 'US' as const;
 /** The one locale the app is authored in. */
-export type SupportedAppLocale = typeof APP_LOCALE;
+type SupportedAppLocale = typeof APP_LOCALE;
 
 /** Human-readable description of the authored locale. */
-export interface AppLocaleMetadata {
+interface AppLocaleMetadata {
   locale: SupportedAppLocale;
   baseLanguage: string;
   region: string;
@@ -305,7 +305,7 @@ export interface ClearedCarrierRecord {
 export type SpeciesHubBlockId = 'tasks' | 'breedings' | 'cages' | 'feed' | 'shows';
 
 /** Default block order for a new species hub. */
-export const DEFAULT_SPECIES_HUB_BLOCK_ORDER: SpeciesHubBlockId[] = [
+const DEFAULT_SPECIES_HUB_BLOCK_ORDER: SpeciesHubBlockId[] = [
   'tasks',
   'breedings',
   'cages',
@@ -1895,7 +1895,7 @@ export type JournalColorCategory =
   | 'slate';
 
 /** Display metadata for a journal category. */
-export interface JournalCategoryMeta {
+interface JournalCategoryMeta {
   id: JournalColorCategory;
   label: string;
   hexAccent: string;
@@ -2308,6 +2308,23 @@ export function nowEpochMs(): number {
  */
 export function nowIsoUtc(): string {
   return new Date(nowEpochMs()).toISOString();
+}
+
+/**
+ * Coerces the `_rev` / `createdAt` / `updatedAt` stamps every persisted record carries: a finite
+ * non-negative revision is floored, and a missing timestamp falls back to `fallbackIso`. Spread
+ * the result into a normalised record instead of copying these three lines into each normaliser.
+ */
+export function normalizeRecordStamps(
+  obj: Record<string, unknown>,
+  fallbackIso: string
+): { _rev?: number; createdAt: string; updatedAt: string } {
+  const rev = obj._rev;
+  return {
+    ...(typeof rev === 'number' && Number.isFinite(rev) && rev >= 0 ? { _rev: Math.floor(rev) } : {}),
+    createdAt: typeof obj.createdAt === 'string' && obj.createdAt ? obj.createdAt : fallbackIso,
+    updatedAt: typeof obj.updatedAt === 'string' && obj.updatedAt ? obj.updatedAt : fallbackIso,
+  };
 }
 
 /**

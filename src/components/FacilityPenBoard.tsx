@@ -54,7 +54,7 @@ import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { useAsyncKeyedLock } from '../utils/useAsyncSubmitLock';
 import { useSpeciesReset } from '../utils/useSpeciesReset';
 
-export interface FacilityPenBoardProps {
+interface FacilityPenBoardProps {
   speciesProfile: SpeciesProfile;
   cages: CageLocation[];
   animals: Animal[];

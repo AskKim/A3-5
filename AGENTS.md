@@ -22,7 +22,7 @@ When initializing or importing this repository into AI Studio (boot-to-ready wit
   - Suppress multi-line migration checklists, bulleted stack summaries, and postmortems. On clean GitHub import / boot-to-ready, output **only**:
     `ALIGNED`
     `Ready: The Free Pedigree Project (port 3000).`
-  - On active coding tasks (non-import turns), follow `GEMINI.md` by emitting its status line right after `ALIGNED`: `PENDING: handoff-<topic>, plan-<topic>` (names only, comma-separated), `EXISTING INCOMPLETE: handoff-<topic>, plan-<topic>` for files with no open steps, or `NO PENDING WORK`.
+  - On active coding tasks (non-import turns), follow `GEMINI.md` by emitting its status line right after `ALIGNED`, then the §7 `STATUS:` line: `PLANS: mine=<topic|none> held=<n> open=<n>` from `npm run verify:plans -- --mine <label>` (plus `quiet=<n>` when a claim's heartbeat has gone stale), or `NO PENDING WORK` when `docs/plans/` holds no plan file at all. Plan names are on demand (`--verbose`), not in the line.
 
 ---
 
@@ -36,6 +36,7 @@ When initializing or importing this repository into AI Studio (boot-to-ready wit
 - **Architecture & Recovery Reference:** Consult `ARCHITECTURE.md`, `android-wrapper/README.md`, `ROADMAP.md`, and `IMPROVEMENTS.md` only when relevant to code-editing tasks (skip on initial AI Studio boot).
 - **Preflight Launch, Reset & Re-arm Runbook:** `prompts/preflight/uni/pf-launcher-uni-readme.md` § *Resetting The Launcher (Agent Runbook)*. Any request to reset, re-arm, reopen a phase or start a repo fresh goes through that section's decision table, never by hand. Launcher step lines are generated from `prompts/preflight/uni/manifest/preflight.manifest.json` (regenerate with `node prompts/preflight/uni/scripts/gen-preflight.mjs --write`); `preflight-reset.mjs --full` deletes `docs/handoff-state.json` after copying it to `/tmp/pf-handoff-state.<ts>.json`; use `--reopen-phase A|B` to arm one phase again without discarding `history[]`.
 - **Plan File Deletion:** A finished `handoff-*`/`plan-*` file in `docs/plans/` is deleted in the run that finishes it, and one found already finished at startup is deleted then — never carried forward as a standing notice. Keep a finished file only when the owner explicitly says to.
+- **Handoff Slice Sizing:** a handoff/plan holds the fewest steps that still fit a single run on the smallest common agent platform (five-minute shell commands, one context window) — one checkpoint per slice, never sub-checkpoints. When a slice cannot finish in one run, record the remainder in its own row; this repo is worked from Freebuff, AI Studio and other runners, so a plan sized for one runner strands the rest.
 - **Token Discipline & Terse Execution:** Prioritize direct tool execution over conversational prose. Do not output verbose preambles, apologies, or speculative commentary.
 
 ---
@@ -135,6 +136,12 @@ Minimum tokens and minimum round trips are requirements here, not preferences. T
   instead of serial round trips.
 - **Scope the output:** Summarise tool output and quote only the lines that change a decision. No
   build logs, no unchanged code, no restating the prompt, no postmortems.
+- **Verification reporting — one line when it passes:** A green run is reported as one short
+  sentence ("All checks pass") and nothing else. Never enumerate the commands, test counts, exit
+  codes, timings or files behind a pass, on any agent or platform; that list is output on request
+  only. Name a check only when it failed, could not run, or was skipped, and quote just its failing
+  output. Full-sweep reports are the deliberate exception: their contract is one status row per
+  check, because the report is the deliverable.
 - **Scratch space:** Logs, drafts and throwaway scripts live in `/tmp`, never in the repo.
 - **Incremental docs:** Insert or replace only the affected section of a Markdown file. Do not
   regenerate whole documents by hand — including `MODULES.md`, the ledgers (`IMPROVEMENTS.md`,
@@ -150,7 +157,9 @@ Minimum tokens and minimum round trips are requirements here, not preferences. T
     `active`, and `rejected`, `supersededBy` and `commitSha` apply where relevant. Ids need not be
     dense: when a concurrent merge already claimed the next number, take the one after it —
     `verify:improvements` fails on a reused or malformed id, and on a run of more than ten unused
-    numbers (`IMPROVEMENT_ID_MAX_SKIP`).
+    numbers (`IMPROVEMENT_ID_MAX_SKIP`). Reserve before writing: `npm run improvements:id -- claim`
+    writes `src/domain/improvements/claims/IMP-NNN.json`; push that file to `main` first so the id is
+    taken before the entry exists and no later merge can force a renumber.
   - **Prompts:** opt in with all three of `decidedOn`, `version` and `commitShaOrTag`. `supersedes`
     is optional — omit it for a first kept version, which has nothing to replace — but
     `status: superseded` requires `supersededBy`.
@@ -171,13 +180,39 @@ Minimum tokens and minimum round trips are requirements here, not preferences. T
 
 ---
 
+### Generated files, ids and merges
+
+Three files are renders, not sources: `IMPROVEMENTS.md`, `PROMPT_CHANGES.md` and `MODULES.md`.
+`.gitattributes` marks all three `merge=ours`, so a merge or rebase keeps the local render instead of
+conflicting on it — that file is inert until the driver exists, and `scripts/install-git-hooks.mjs`
+(run from `npm run prepare`) defines `merge.ours.driver` and `core.hooksPath=.githooks` in the clone.
+`.githooks/post-merge` and `post-rewrite` then call `scripts/post-git-merge.sh`, which re-renders all
+three from the merged registry and sources. **Never hand-resolve a rendered file:** regenerate it, and
+commit the result (amend the rebased commit). `npm run verify` still fails if that render never ran.
+
+- **New entries are new files.** Write `src/domain/improvements/entries/imp-<NNN>.ts` exporting
+`IMP_<NNN>`, then `npm run regen:entries` (also part of `regen:ledgers`) rewrites `entries/index.ts`
+(`NEW_ENTRIES`, spread after the frozen parts) and the folder README. Never edit `entries/index.ts` by
+hand and never append to `registry-part-05.ts`.
+- **One entry per outcome, not per step.** A slice of a refactor that is already logged (same
+  `category`, overlapping `files`, target still `active`) is folded into that newest entry's `files`
+  and `invariants` and named in its `summary` rather than taking a new id; a day of small fixes is one
+  session entry. `verify:improvements` prints same-series fold-in candidates for the current day as
+  advice and never fails on them — fix it in the entry you are about to write, not in the ledger.
+- **Ids:** take the next free number above the last part id, from the remote rather than the local
+tree. `npm run verify:entries` (inside `npm run verify` and CI) refuses a duplicate or an
+out-of-order id; `npx tsx scripts/registry-entries.ts --fix-ids` renumbers the module and renames it,
+which replaces the manual renumber a rebase used to require.
+
 ## 7. Chat Title Status Line (Required)
 
 The owner reads progress from the chat title on a phone, so every reply opens with one line that fits
 there — condensed, current, and paste-ready as the chat name.
 
-- **Place it after the other status lines:** `ALIGNED`, then the `GEMINI.md` `PENDING:` / `HELD:` /
-  `EXISTING INCOMPLETE:` / `NO PENDING WORK` line, then `STATUS: <state of the work now>`.
+- **The opener is two lines:** `ALIGNED`, then `PLANS: mine=<topic|none> held=<n> open=<n>` (`quiet=<n>` appended when a hold has gone stale), then
+  `STATUS: <state of the work now>`. The `PLANS:` line answers whether this chat is on a plan and
+  how many others are claimed; `STATUS:` is the working title — the owner reads it on a phone, so it
+  names the plan or the patch in hand, never a finished step.
 - **One line, ≤ 45 characters in total** — about two-thirds of a phone screen width. No second line,
   no paths, no trailing period, no full sentences.
 - **Say what is true now:** the plan or handoff being worked, or the patch in hand
@@ -204,8 +239,19 @@ answer is never mistaken for a finished job.
 - **Several items:** list the blocking one and mark the rest optional in the same line; never make
   the owner read back through the reply to guess what matters.
 - **Fill the three jobs separately:** `STATUS:` (§7) names the current step at the top,
-  `Need from you:` names the next owner action at the bottom, and the `GEMINI.md` `PENDING:` / `HELD:`
-  line reports plan state — never merge or duplicate them.
+  `Need from you:` names the next owner action at the bottom, and the `PLANS:` line reports plan state —
+  never merge or duplicate them.
+- **Land the work before you ask for more.** When the run produced commits, the closing line names the
+  landing step, never the next feature: `Need from you: push <sha> to main` or
+  `merge <branch> into main` — whatever this repo's own process actually needs. A handoff is finished
+  only when its commits are on `main`; a local commit, an unpushed branch or a green local gate run is
+  not a landing. Never offer, claim or start another handoff while this run's work is unlanded: ask
+  for the landing first, and only once `origin/main` contains the work does the line move on to what
+  comes next.
+- **Check the landing instead of assuming it.** `git fetch origin main` and confirm the run's commit (or
+  a merge containing it) is the tip or in `origin/main`'s history. A rejected push, a merge left
+  uncommitted, or a "pushed" branch that main does not contain is reported as unlanded — with the exact
+  next step — not as done.
 - **Omit it only where the other status lines are omitted** (§7, §0).
 
 ---

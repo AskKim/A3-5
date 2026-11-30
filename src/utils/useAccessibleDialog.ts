@@ -75,7 +75,7 @@ function isTopmostDialog(container: HTMLElement): boolean {
 }
 
 /** Options for focus trapping and escape handling. */
-export interface UseAccessibleDialogOptions {
+interface UseAccessibleDialogOptions {
   isOpen: boolean;
   onClose: () => void;
   closeOnEscape?: boolean;

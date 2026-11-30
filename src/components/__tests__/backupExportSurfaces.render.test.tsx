@@ -203,17 +203,53 @@ describe('ImportExportHubScreen backup & export workspaces', () => {
 });
 
 describe('ImportExportHubScreen framework-module gating', () => {
-  it('drops each exporter whose module is hidden and keeps the rest', () => {
+  it('drops one exporter family at a time and keeps its neighbours', () => {
     HIDDEN_MODULES.add('csv-exporter');
     renderHub();
     expect(screen.queryAllByRole('heading', { name: /Herd Roster Spreadsheet/i })).toHaveLength(0);
+    expect(
+      screen.queryAllByRole('heading', { name: /Breed Registry & Show Worksheets/i })
+    ).toHaveLength(0);
     expect(screen.getAllByRole('heading', { name: /Evans Pedigree Certificate/i }).length).toBe(1);
     cleanup();
 
     HIDDEN_MODULES.clear();
-    HIDDEN_MODULES.add('document-export');
+    HIDDEN_MODULES.add('evans-export');
     renderHub();
     expect(screen.queryAllByRole('heading', { name: /Evans Pedigree Certificate/i })).toHaveLength(0);
+    expect(screen.getAllByRole('heading', { name: /Herd Roster Spreadsheet/i }).length).toBe(1);
+    cleanup();
+
+    HIDDEN_MODULES.clear();
+    HIDDEN_MODULES.add('pedigree-cards');
+    renderHub();
+    expect(screen.queryAllByRole('heading', { name: /Shareable Pedigree Card/i })).toHaveLength(0);
+    expect(screen.queryAllByRole('heading', { name: /Breeder Showcase/i })).toHaveLength(0);
+    expect(screen.getAllByRole('heading', { name: /Printable Binder/i }).length).toBe(1);
+    cleanup();
+
+    HIDDEN_MODULES.clear();
+    HIDDEN_MODULES.add('binder-export');
+    renderHub();
+    expect(screen.queryAllByRole('heading', { name: /Printable Binder/i })).toHaveLength(0);
+    expect(screen.getAllByRole('heading', { name: /Shareable Pedigree Card/i }).length).toBe(1);
+    cleanup();
+
+    HIDDEN_MODULES.clear();
+    HIDDEN_MODULES.add('report-dto');
+    renderHub();
+    expect(
+      screen.queryAllByRole('heading', { name: /Normalized Species Report DTO/i })
+    ).toHaveLength(0);
+    expect(screen.getAllByRole('heading', { name: /Printable Binder/i }).length).toBe(1);
+    cleanup();
+
+    HIDDEN_MODULES.clear();
+    HIDDEN_MODULES.add('herdboss');
+    renderHub();
+    expect(
+      screen.queryAllByRole('heading', { name: /HerdBoss Transfer Tables/i })
+    ).toHaveLength(0);
     expect(screen.getAllByRole('heading', { name: /Herd Roster Spreadsheet/i }).length).toBe(1);
     cleanup();
 
@@ -223,18 +259,67 @@ describe('ImportExportHubScreen framework-module gating', () => {
     expect(
       screen.queryAllByRole('heading', { name: /Chores & Breeding Calendar/i })
     ).toHaveLength(0);
+    expect(screen.getAllByRole('heading', { name: /Normalized Species Report DTO/i }).length).toBe(1);
   });
 
   it('removes the whole exporters workspace once no export format module is active', () => {
-    HIDDEN_MODULES.add('csv-exporter');
-    HIDDEN_MODULES.add('document-export');
-    HIDDEN_MODULES.add('ics-calendar');
+    for (const moduleId of [
+      'csv-exporter',
+      'evans-export',
+      'pedigree-cards',
+      'binder-export',
+      'report-dto',
+      'ics-calendar',
+      'herdboss',
+    ]) {
+      HIDDEN_MODULES.add(moduleId);
+    }
     renderHub();
 
     expect(screen.queryByRole('tab', { name: /03 · Exporters/i })).toBeNull();
     expect(screen.queryByRole('heading', { name: /Exporters \(Non-Native Formats\)/i })).toBeNull();
     // The other workspaces are untouched, so the hub still has somewhere to land.
     expect(screen.getByRole('tab', { name: /01 · System Backup/i })).toBeTruthy();
+  });
+
+  it('keeps every native JSON, ZIP and SQLite door with all format modules off', () => {
+    for (const moduleId of [
+      'herdboss',
+      'csv-importer',
+      'evans-importer',
+      'csv-exporter',
+      'evans-export',
+      'pedigree-cards',
+      'binder-export',
+      'report-dto',
+      'ics-calendar',
+      'ocr-parser',
+    ]) {
+      HIDDEN_MODULES.add(moduleId);
+    }
+
+    renderHub({ initialSection: 'imports' });
+    expect(screen.getByRole('button', { name: /Merge \(\.JSON \/ \.ZIP\)/i })).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: /Restore \/ Replace \(\.JSON \/ \.ZIP\)/i })
+    ).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Load \.SQLITE File/i })).toBeTruthy();
+    // No external import surface survives its module.
+    expect(screen.queryByText(/External Platform Importer/i)).toBeNull();
+    expect(screen.queryByText(/Offline Paper & PDF Pedigree Scanner/i)).toBeNull();
+    cleanup();
+
+    renderHub({ initialSection: 'backup' });
+    expect(screen.getByRole('button', { name: /Complete Archive \+ Binders \(\.ZIP\)/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Timestamped Full Backup \(\.JSON\)/i })).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: /Database Only \(\.JSON, Skip Photos\)/i })
+    ).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Download Raw \.SQLITE DB/i })).toBeTruthy();
+    // With every format module off the hub still has its native workspaces and no exporter grid.
+    expect(screen.getByRole('tab', { name: /01 · System Backup/i })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: /02 · Imports/i })).toBeTruthy();
+    expect(screen.queryByRole('tab', { name: /03 · Exporters/i })).toBeNull();
   });
 
   it('drops the peer-delta workspace and its sync tab when nothing syncs any more', () => {
@@ -273,11 +358,55 @@ describe('ImportExportHubScreen framework-module gating', () => {
     cleanup();
 
     HIDDEN_MODULES.clear();
-    HIDDEN_MODULES.add('csv-importer');
+    for (const moduleId of ['csv-importer', 'herdboss', 'evans-importer']) {
+      HIDDEN_MODULES.add(moduleId);
+    }
     renderHub({ initialSection: 'imports' });
     expect(screen.queryByText(/External Platform Importer/i)).toBeNull();
-    // OCR stages into the importer queue, so it leaves with the importer it feeds.
+    // OCR stages into the importer queue, so it leaves with the importers it feeds.
     expect(screen.queryByText(/Offline Paper & PDF Pedigree Scanner/i)).toBeNull();
+  });
+
+  it('offers one external importer per active module, HerdBoss and Evans apart from spreadsheets', () => {
+    HIDDEN_MODULES.add('herdboss');
+    renderHub({ initialSection: 'imports' });
+    expect(
+      within(screen.getByRole('combobox', { name: /Source Platform/i })).queryByRole('option', {
+        name: /HerdBoss/i,
+      })
+    ).toBeNull();
+    expect(
+      within(screen.getByRole('combobox', { name: /Source Platform/i })).getAllByRole('option', {
+        name: /Evans Software Pedigree/i,
+      }).length
+    ).toBe(1);
+    cleanup();
+
+    HIDDEN_MODULES.clear();
+    HIDDEN_MODULES.add('evans-importer');
+    renderHub({ initialSection: 'imports' });
+    expect(
+      within(screen.getByRole('combobox', { name: /Source Platform/i })).queryByRole('option', {
+        name: /Evans Software Pedigree/i,
+      })
+    ).toBeNull();
+    expect(
+      within(screen.getByRole('combobox', { name: /Source Platform/i })).getAllByRole('option', {
+        name: /HerdBoss/i,
+      }).length
+    ).toBe(1);
+    cleanup();
+
+    HIDDEN_MODULES.clear();
+    HIDDEN_MODULES.add('csv-importer');
+    renderHub({ initialSection: 'imports' });
+    expect(
+      within(screen.getByRole('combobox', { name: /Source Platform/i })).queryByRole('option', {
+        name: /Spreadsheet & JSON/i,
+      })
+    ).toBeNull();
+    // HerdBoss import keeps working without the spreadsheet importer module.
+    expect(screen.getAllByText(/External Platform Importer/i).length).toBeGreaterThan(0);
   });
 });
 

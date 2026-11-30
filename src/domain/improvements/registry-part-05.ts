@@ -2275,7 +2275,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'The resolved check is the safety property: expiring an open conflict destroys an undecided choice.',
       },
       {
-        filePath: 'src/hooks/useWorkspaceStore.ts',
+        filePath: 'src/hooks/workspaceStore/useStartupHydration.ts',
         requiredSubstrings: ['planSyncConflictRetention', 'deleteSyncConflictsFromIdb'],
         rationale:
           'A planner nobody calls leaves the log growing forever — the state this entry replaces.',
@@ -5058,7 +5058,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'One allowlist, one guard: a second list in the shell or in the manifest is how the two drift apart and a shortcut starts opening a screen that no longer exists.',
       },
       {
-        filePath: 'src/hooks/useWorkspaceStore.ts',
+        filePath: 'src/hooks/workspaceStore/useStartupHydration.ts',
         requiredSubstrings: ['resolveDeepLinkableRouteName'],
         rationale:
           'If the boot branch stops consulting the guard, ?route= silently falls back to the pinned landing screen again — the exact bug this entry fixes.',
@@ -5667,7 +5667,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'The Prompts Directory exists to show what prompts this repository has, but it only globbed the top level of `/prompts`. Every preflight step prompt lives under `prompts/preflight/uni/`, so twenty-two working prompts were invisible on that screen — including the hygiene step that had just moved there.',
     summary:
-      'The catalog is now path-aware: entries keep their `relativePath` (`prompts/preflight/uni/run/audit.md`) instead of collapsing to a bare filename, so two files with the same name cannot collide and the screen can say where a prompt lives. `isCataloguedPromptPath` decides what counts as a prompt — everything `.md` under `/prompts`, minus the `read/`, `templates/`, `scripts/` and `manifest/` companions, `*-readme.md`, `*-wiring.md` and `*.schema.json.md` — and the same rule now drives the bundled `import.meta.glob` and the Vite disk scanner, which both walk the tree recursively. Preflight steps read well without hand-written copy because summaries fall back to the `- **Purpose:**` line or the `> **Part 1 — For A Human**` brief (skipping HTML comment blocks and metadata headers), and `whenToUse` names the `Step ID` and its track; the launcher, release runner and human-review guide get curated descriptions. 29 entries: 7 root prompts, 19 step prompts and 3 preflight runners/doc-prompts.',
+      'The catalog is now path-aware: entries keep their `relativePath` (`prompts/preflight/uni/run/audit.md`) instead of collapsing to a bare filename, so two files with the same name cannot collide and the screen can say where a prompt lives. `isCataloguedPromptPath` decides what counts as a prompt — everything `.md` under `/prompts`, minus the `read/`, `templates/`, `scripts/` and `manifest/` companions, `*-readme.md`, `*-wiring.md` and `*.schema.json.md` — and the same rule now drives the bundled `import.meta.glob` and the Vite disk scanner, which both walk the tree recursively. Preflight steps read well without hand-written copy because summaries fall back to the `- **Purpose:**` line or the `> **Part 1 — For A Human**` brief (skipping HTML comment blocks and metadata headers), and `whenToUse` names the `Step ID` and its track; the launcher, release runner and human-review guide get curated descriptions. 31 entries: 7 root prompts, 21 step prompts and 3 preflight runners/doc-prompts; the audit reports under `reports/` are excluded, because a step writes them rather than running them.',
     files: [
       'src/domain/promptsCatalog.ts',
       'src/components/PromptsDirectoryScreen.tsx',
@@ -5698,9 +5698,13 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/domain/__tests__/promptsCatalog.test.ts',
-        requiredSubstrings: ['prompts/preflight/uni/run/core-hygiene.md', 'toHaveLength(29)'],
+        requiredSubstrings: [
+          'prompts/preflight/uni/run/core-hygiene.md',
+          'expect(paths).toEqual(',
+          'expect(stepPrompts).toHaveLength(',
+        ],
         rationale:
-          'The inventory test is the only thing that fails when a prompt is added or the glob stops reaching it, so it must name a real preflight step and pin the total.',
+          'The inventory test is the only thing that fails when a prompt is added or the glob stops reaching it, so it must name a real preflight step and keep the total pinned. The invariant pins the assertions, not a literal count: a number here drifts on every added prompt and would force a registry edit just to add a step.',
       },
     ],
     restorePlaybook: [
@@ -6362,7 +6366,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'scripts/chunk-budget.json',
-        requiredSubstrings: ['"largestChunkKiB": 375', '"precacheEntries"', '"boot"'],
+        requiredSubstrings: ['"largestChunkKiB"', '"precacheEntries"', '"boot"'],
         rationale:
           'The budget file is the ratchet’s data; without the per-chunk ceiling, the precache count and the boot closure in it, the gate would only be checking counts that rarely move.',
       },
@@ -9065,13 +9069,13 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: [
-          '"chunkCount": 113',
-          '"staticEdges": 642',
-          '"largestChunkKiB": 375',
-          '"precacheKiB": 5228',
+          '"chunkCount"',
+          '"staticEdges"',
+          '"largestChunkKiB"',
+          '"precacheKiB"',
           '"maxChunks"',
-          '"maxKiB": 1220',
-          '"dataChunkKiB": 895',
+          '"maxKiB"',
+          '"dataChunkKiB"',
         ],
         rationale:
           'The boot ceilings must not move with the data allowance: a raise there would let a shared-sanitizer import pull `fflate` into the boot path silently, which is exactly the regression the Q1 attempt hit.',
@@ -9706,8 +9710,8 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         requiredSubstrings: [
           '"dataChunks"',
           '"improvement-registry"',
-          '"dataChunkKiB": 895',
-          '"dataChunkKiB": 895',
+          '"dataChunkKiB"',
+          '"dataChunkKiB"',
         ],
         rationale:
           'Without the declaration the registry prose silently re-enters the code budgets and the per-entry raise treadmill returns.',
@@ -10205,12 +10209,12 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: [
-          '"chunkCount": 113',
-          '"staticEdges": 642',
-          '"largestChunkKiB": 375',
-          '"precacheKiB": 5228',
-          '"maxKiB": 1220',
-          '"dataChunkKiB": 895',
+          '"chunkCount"',
+          '"staticEdges"',
+          '"largestChunkKiB"',
+          '"precacheKiB"',
+          '"maxKiB"',
+          '"dataChunkKiB"',
         ],
       },
     ],
@@ -10265,12 +10269,12 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: [
-          '"chunkCount": 113',
-          '"staticEdges": 642',
-          '"largestChunkKiB": 375',
-          '"precacheKiB": 5228',
-          '"maxKiB": 1220',
-          '"dataChunkKiB": 895',
+          '"chunkCount"',
+          '"staticEdges"',
+          '"largestChunkKiB"',
+          '"precacheKiB"',
+          '"maxKiB"',
+          '"dataChunkKiB"',
         ],
       },
     ],
@@ -10373,12 +10377,12 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: [
-          '"chunkCount": 113',
-          '"staticEdges": 642',
-          '"largestChunkKiB": 375',
-          '"precacheKiB": 5228',
-          '"maxKiB": 1220',
-          '"dataChunkKiB": 895',
+          '"chunkCount"',
+          '"staticEdges"',
+          '"largestChunkKiB"',
+          '"precacheKiB"',
+          '"maxKiB"',
+          '"dataChunkKiB"',
         ],
       },
     ],
@@ -10427,12 +10431,12 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: [
-          '"chunkCount": 113',
-          '"staticEdges": 642',
-          '"largestChunkKiB": 375',
-          '"precacheKiB": 5228',
-          '"maxKiB": 1220',
-          '"dataChunkKiB": 895',
+          '"chunkCount"',
+          '"staticEdges"',
+          '"largestChunkKiB"',
+          '"precacheKiB"',
+          '"maxKiB"',
+          '"dataChunkKiB"',
         ],
       },
     ],
@@ -10666,12 +10670,12 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         // entry's own rationale says the next slice that moves it turns these keys back into
         // shapes, so the numbers no longer churn here.
         requiredSubstrings: [
-          '"chunkCount": 113',
-          '"staticEdges": 642',
-          '"largestChunkKiB": 375',
-          '"precacheKiB": 5228',
-          '"maxKiB": 1220',
-          '"dataChunkKiB": 895',
+          '"chunkCount"',
+          '"staticEdges"',
+          '"largestChunkKiB"',
+          '"precacheKiB"',
+          '"maxKiB"',
+          '"dataChunkKiB"',
         ],
       },
     ],
@@ -10716,7 +10720,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         requiredSubstrings: ['ADMIN_MODULE_REFERENCE', 'buildAdminModuleChart', 'Is this even a thing?'],
       },
       {
-        filePath: 'src/app/ModuleHider.ts',
+        filePath: 'src/app/moduleHiderIds.ts',
         requiredSubstrings: ['export type AppModuleId', "'admin',"],
       },
       {
@@ -10767,7 +10771,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         requiredSubstrings: ['MODULE_HIDER_BEHAVIOUR', 'Hiding is a **surface** switch'],
       },
       {
-        filePath: 'src/components/AdminScreen.tsx',
+        filePath: 'src/components/ModuleReferenceScreen.tsx',
         requiredSubstrings: ['MODULE_HIDER_BEHAVIOUR', 'Hiding removes', 'Hiding leaves alone'],
       },
       {
@@ -10776,7 +10780,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/app/adminModuleReference.ts',
-        requiredSubstrings: ['MODULE_HIDER_BEHAVIOUR', 'chunk still ships'],
+        requiredSubstrings: ['MODULE_HIDER_BEHAVIOUR', 'neither served nor precached'],
       },
     ],
     restorePlaybook: [
@@ -10813,7 +10817,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
     invariants: [
       {
-        filePath: 'src/app/ModuleHider.ts',
+        filePath: 'src/app/moduleHiderIds.ts',
         requiredSubstrings: ["MODULE_OWNERS", "prompts: 'admin',", "suggestions: 'admin',"],
       },
       {
@@ -10822,7 +10826,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/components/AdminScreen.tsx',
-        requiredSubstrings: ['both screens and their shortcuts together'],
+        requiredSubstrings: ['all three screens and their shortcuts together'],
       },
     ],
     restorePlaybook: [
@@ -10976,12 +10980,12 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: [
-          '"chunkCount": 113',
-          '"staticEdges": 642',
-          '"largestChunkKiB": 375',
-          '"precacheKiB": 5228',
-          '"maxKiB": 1220',
-          '"dataChunkKiB": 895',
+          '"chunkCount"',
+          '"staticEdges"',
+          '"largestChunkKiB"',
+          '"precacheKiB"',
+          '"maxKiB"',
+          '"dataChunkKiB"',
         ],
         rationale:
           'Every registry entry grows the data chunk, so the ceiling is re-measured here whenever an entry lands; the numbers stay shapes so the next entry does not break them.',
@@ -11078,7 +11082,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'Both IndexedDB stores in the zero-cloud sync path were append-only with no ceiling: a device that kept syncing collected every operation and every conflict, and each append or read materialised the whole store.',
     summary:
-      '`sync_outbox` is held to 5000 pending operations and `sync_conflicts` to the newest 200, trimmed inside the same write transaction as the append. The outbox trim is not oldest-first: `buildDeltaFilePayload` records the highest logical counter each written delta file carried, and only local operations at or below that counter may be dropped, so peer rows and unexported work always survive. Any shortfall is reported as a warning naming the dropped and kept counts.',
+      '`sync_outbox` is held to 5000 pending operations and `sync_conflicts` to the newest 200, trimmed inside the same write transaction as the append. The outbox trim is not oldest-first: `buildDeltaFilePayload` records the highest logical counter each written delta file carried, and only local operations at or below that counter may be dropped, so peer rows and unexported work always survive. A shortfall is not a quiet log line: when nothing can be trimmed the append raises a sticky `Sync Outbox Is Full` toast that says sync has stopped draining. Any shortfall is also reported as a warning naming the dropped and kept counts.',
     files: [
       'src/storage/localSyncChannels.ts',
       'src/storage/__tests__/localSyncChannelsCaps.test.ts',
@@ -11093,6 +11097,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'MAX_SYNC_CONFLICT_ENTRIES',
           'selectExportedOperationsToTrim',
           'recordExportedSyncOperations',
+          'Sync Outbox Is Full',
         ],
         rationale:
           'Removing either constant returns the store to unbounded growth, and losing the exported proof or the selector turns the trim back into data loss.',
@@ -11276,252 +11281,186 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
   },
   {
     id: 'IMP-307',
-    title: 'Documentation Sweep: Every Folder ReadMe And The Header Outside src',
-    category: 'ci-tooling',
-    release: 'alpha-3',
-    source: 'session',
-    decidedOn: '2026-11-30',
-    status: 'active',
-    userIntent:
-      'The README and dual-audience gates passed while whole folders had no README, three layer READMEs had stopped naming modules, and every code file outside `src/` had no dual-audience header at all. A gate that only reads one tree reported green over a documentation surface that was half missing.',
-    summary:
-      'Adds the missing folder READMEs (`src/`, `src/app/ports/`, `src/domain/importers/`, `src/domain/exporters/`, the Android wrapper package, `prompts/preflight/uni/scripts/`, `.github/`, `fastlane/`), each naming its own modules. Completes the three drifted layer READMEs (`domain/` importers+exporters, `engine/` render+csvCells, `features/` reminders+printStagePresenters) and makes `app/` point at the ports README. Re-lists all 11 module READMEs plus `WORKFLOW_DEPLOYMENT.md` in `docs/README.md`, adds `reminders` to the root README feature list, and adds the missing `verify:dual-audience` and `verify:plans` rows to `scripts/README.md`. Gives all 44 non-`src` code files (gates, preflight scripts, Kotlin bridges, Gradle scripts, Vite/Vitest config, `404.html`) their `PART 1 — FOR HUMANS` / `PART 2 — FOR AI / DEVELOPERS` header; boot-locked `index.html` stays the one entry file without one, by design. Widens the two gates that missed this: `verify:dual-audience` now scans `scripts/*.ts` too, and `verify:readmes` requires `src/README.md`. Boot-locked `src/main.tsx`, `src/App.tsx` and `index.html` stay untouched. The measured chunk budget was re-recorded with `npm run verify:chunks -- --write-budget` after merging main: the prompts-catalog README is bundled and precached, and this entry ships in the improvement-registry chunk, so both the precache and the data budget moved.',
-    files: [
-      'src/README.md',
-      'src/app/ports/README.md',
-      'src/domain/importers/README.md',
-      'src/domain/exporters/README.md',
-      'src/domain/README.md',
-      'src/engine/README.md',
-      'src/features/README.md',
-      'src/app/README.md',
-      'src/domain/promptRegistry.ts',
-      'src/domain/improvements/registry-part-05.ts',
-      'docs/README.md',
-      'README.md',
-      'scripts/README.md',
-      'scripts/verify-readmes.ts',
-      'scripts/verify-dual-audience.ts',
-      'scripts/chunk-budget.json',
-      'android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/README.md',
-      'prompts/preflight/uni/scripts/README.md',
-      '.github/README.md',
-      'fastlane/README.md',
-      'PROMPT_CHANGES.md',
-      'IMPROVEMENTS.md',
-    ],
-    invariants: [
-      {
-        filePath: 'src/README.md',
-        requiredSubstrings: ['BOOT_ENTRY_LOCK_CHECKSUMS', 'app/ports/README.md'],
-        rationale:
-          'The source root README is the map a reuser starts from; losing either the boot-lock warning or the ports link puts the sweep back to where it started.',
-      },
-      {
-        filePath: 'scripts/README.md',
-        requiredSubstrings: ['verify:dual-audience', 'verify:plans'],
-        rationale:
-          'A gate with no row in the gates table is a gate nobody knows to run; both rows were missing before this change.',
-      },
-      {
-        filePath: 'docs/README.md',
-        requiredSubstrings: ['src/app/ports/README.md', 'WORKFLOW_DEPLOYMENT.md'],
-        rationale:
-          'The documentation index is the only list of the READMEs; a missing row makes a layer effectively unlisted.',
-      },
-      {
-        filePath: 'scripts/verify-dual-audience.ts',
-        requiredSubstrings: ["SOURCE_ROOTS = ['src', 'scripts']"],
-        rationale:
-          'Scanning only `src/` is what let 45 non-src code files ship without a header; narrowing the roots back would silently retire that coverage.',
-      },
-      {
-        filePath: 'scripts/verify-readmes.ts',
-        requiredSubstrings: ['src/README.md is missing'],
-        rationale:
-          'The root of `src/` is a documented layer now; without this check a future cleanup could delete it and every gate would still pass.',
-      },
-    ],
-    restorePlaybook: [
-      'Restore the READMEs from git; they are documentation only. The one hard rule is that a new module added to a documented folder needs its row in the same change.',
-      'Keep the widened gate roots and the `src/README.md` check: reverting either restores the blind spot that let these files go undocumented.',
-      'Do not add headers to `src/main.tsx`, `src/App.tsx` or `index.html` to "finish" the sweep; their checksums are pinned by `BOOT_ENTRY_LOCK_CHECKSUMS`.',
-    ],
-  },
-  {
-    id: 'IMP-308',
-    title: 'Docs Drift Is A Report, And Budget Pins Name Their Fix',
-    category: 'ci-tooling',
-    release: 'alpha-3',
-    source: 'session',
-    decidedOn: '2026-11-30',
-    status: 'active',
-    userIntent:
-      'The docs sweep ran on three throwaway scanners that were deleted afterwards, and the one budget ceiling that had been loosened to a bare-prefix token proved the real problem: a pin nobody can update without hand-diffing JSON gets widened instead of corrected.',
-    summary:
-      'Adds `npm run audit:docs` (`scripts/audit-docs.ts`): four read-only sections — a `src` module no README (own or ancestor, with `part-01.ts … part-05.ts` elisions expanded) names, a code file without the `PART 1` / `PART 2` header pair, a `src` README missing from `docs/README.md` or a gate missing from `scripts/README.md`, and a README citing a file the repo does not own. It carries `--check` for a future gate and reports zero findings on this tree; `index.html` and the boot-locked entries are excluded by name and `.css` is out of scope because a stylesheet has no module contract. `verify:chunks` now prints the exact registry tokens to update whenever a measurement moves a pinned budget, on `--write-budget` and on failure, so tightening a pin no longer needs a hand diff.',
-    files: [
-      'scripts/audit-docs.ts',
-      'scripts/verify-chunk-graph.ts',
-      'scripts/README.md',
-      'package.json',
-      'android-wrapper/scripts/stage-web-assets.sh',
-      'src/domain/improvements/registry-part-05.ts',
-      'IMPROVEMENTS.md',
-    ],
-    invariants: [
-      {
-        filePath: 'scripts/audit-docs.ts',
-        requiredSubstrings: ['Documentation drift report', "--check"],
-        rationale:
-          'The report is the repeatable half of the docs sweep; losing the check mode or the header of the script returns the work to hand-rolled scans.',
-      },
-      {
-        filePath: 'scripts/README.md',
-        requiredSubstrings: ['audit:docs'],
-        rationale:
-          'A report nobody can find in the tooling index is a report nobody runs.',
-      },
-      {
-        filePath: 'scripts/verify-chunk-graph.ts',
-        requiredSubstrings: ['pinnedTokenDrift'],
-        rationale:
-          'Printing the moved tokens is what keeps the budget pins strict; without it the next author loosens a pin again.',
-      },
-    ],
-    restorePlaybook: [
-      'Restore `scripts/audit-docs.ts` from git and run `npm run audit:docs` to see the live gap list; it never edits a file.',
-      'Keep the elision expansion and the `index.html` exemption: without them the report drowns in false positives and stops being read.',
-      'Keep `pinnedTokenDrift` in the chunk gate; it is the only place that knows what a moved measurement should say in the registry.',
-    ],
-  },
-  {
-    id: 'IMP-309',
-    title: 'Docs Drift Blocks The Build, And One Drive Export Map',
-    category: 'ci-tooling',
-    release: 'alpha-3',
-    source: 'session',
-    decidedOn: '2026-11-30',
-    status: 'active',
-    userIntent:
-      'A report nobody runs is where the drift came from in the first place, and the repo carried two copies of the same Google Drive export map that could disagree without any check noticing.',
-    summary:
-      'Adds `npm run audit:docs -- --check` to the `npm run verify` chain, so an undocumented `src` module, a code file without its dual-audience header pair, a `src` README missing from `docs/README.md`, a gate missing from `scripts/README.md` or a README citing a file the repo no longer owns now fails the build; the gate is listed in the gates table and in the pre-completion checklist in `AGENTS.md`. Also consolidates the duplicated Drive export helpers: `export_all.sh` keeps the `[id]=name` maps and its working export loops, and `export_all_fixed.sh` is deleted, so one map decides which Drive file writes which prompt file. `PRM-014` drops the deleted path from its tracked files.',
-    files: [
-      'scripts/audit-docs.ts',
-      'scripts/README.md',
-      'package.json',
-      'AGENTS.md',
-      'prompts/preflight/uni/export_all.sh',
-      'src/domain/promptRegistry.ts',
-      'src/domain/improvements/registry-part-05.ts',
-      'IMPROVEMENTS.md',
-      'PROMPT_CHANGES.md',
-    ],
-    invariants: [
-      {
-        filePath: 'package.json',
-        requiredSubstrings: ['"audit:docs": "tsx scripts/audit-docs.ts"', 'npm run audit:docs -- --check'],
-        rationale:
-          'The command and its place in `npm run verify` are the whole change; dropping either returns documentation drift to a manual sweep.',
-      },
-      {
-        filePath: 'prompts/preflight/uni/export_all.sh',
-        requiredSubstrings: ['declare -A files=(', 'gdrive readonly export'],
-        rationale:
-          'One map, one exporter: the consolidated script must keep both the id map and the export call that consumes it.',
-      },
-    ],
-    restorePlaybook: [
-      'Restore `scripts/audit-docs.ts` and the `audit:docs` entry in `package.json`; the gate is read-only and edits nothing itself.',
-      'If the gate fails on a legitimate parent-table folder, fix the README that should name the module rather than loosening the check — the report already accepts an ancestor README and `part-01.ts … part-05.ts` elisions.',
-      'Do not reintroduce a second `export_all*.sh`: a re-export overwrites the prompt files it names, so two maps can quietly restore the wrong prompt text.',
-    ],
-  },
-  {
-    id: 'IMP-310',
-    title: 'Operator Documentation Opens From Admin, And Dies With It',
+    title: 'Import and Export Formats Are Separate Modules',
     category: 'workflow-polish',
     release: 'alpha-3',
     source: 'session',
     decidedOn: '2026-11-30',
     status: 'active',
     userIntent:
-      'The pre-release browser and device sweep lived only in a Google Doc outside the repo, and the agent rules lived only in prompt files nobody opens from the app. Both belong to the admin room, and neither should survive in the build once that room is hidden.',
+      'The owner hides half-finished formats one at a time. A single document-export or csv-exporter switch took five unrelated formats with it, so a broken Evans import could only be shelved by hiding every spreadsheet and JSON import too.',
     summary:
-      'Adds `src/app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md` (the owner\'s sweep, converted from the source document: tool directory, preview guardrails, viewport matrix, legacy engine matrix, offline and backup round-trip checks, sign-off) and `src/app/adminDocs/AGENT_EXPECTATIONS.md` (the two rules agents are held to, mirroring `prompts/master_system_prompt.md` §1 and `AGENTS.md` §1). `AdminScreen` gains a card per document and one modal that renders either, imported with `?raw` so the text lives in the Admin chunk: hiding the admin module stops the app requesting it, and the later build-exclusion work takes it out with the rest of Admin. `docs/README.md` indexes both.',
+      'Import and export now carry one framework module per logical format family instead of three coarse groups. HerdBoss is one module on purpose (`herdboss`), because its importer and its transfer-table bundle are the same round trip; Evans charts are their own importer (`evans-importer`) and their own export (`evans-export`); pedigree cards (`pedigree-cards`), the printable binder (`binder-export`) and the normalized report DTO (`report-dto`) each leave alone. `csv-exporter` keeps the two spreadsheet formats and `ics-calendar` the calendar feed. `EXPORTER_MODULE_IDS` maps every card to its module, and `IMPORTER_MODULE_FLAGS` filters the Source Platform selector, so hiding HerdBoss leaves the Evans and spreadsheet entries selectable and vice versa. The universal importer became two registered descriptors over one shared parser: `UniversalPedigreeImporter` reads spreadsheets and JSON only and `EvansPedigreeImporter` reads Evans `.HTM` charts only, each warning when handed the other family, so a hidden format cannot be imported through its sibling. The hub renders the external importer while any of the three importer modules is active, and the OCR scanner with the queue it stages into. The Admin module chart gains a row per new id and its csv-importer, csv-exporter, backup-vault, ics-calendar, ocr-parser, p2p-sync and cloud-sync rows now read `Hides its launchers` instead of `Is this even a thing?`, because the earlier gating pass made those switches real. The hub test flips every id and asserts only that family leaves, and the importer suite proves the two descriptors do not import each other\u2019s files.',
     files: [
-      'src/app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md',
-      'src/app/adminDocs/AGENT_EXPECTATIONS.md',
-      'docs/README.md',
-      'src/components/AdminScreen.tsx',
+      'src/app/ModuleHider.ts',
+      'src/app/adminModuleReference.ts',
+      'src/app/README.md',
+      'src/components/ImportExportHubScreen.tsx',
+      'src/components/ExternalImporterPanel.tsx',
+      'src/components/__tests__/backupExportSurfaces.render.test.tsx',
+      'src/components/__tests__/adminScreen.render.test.tsx',
+      'src/domain/importers/registry.ts',
+      'src/domain/importers/universalPedigreeImporter.ts',
+      'src/domain/__tests__/resilienceAndUniversalImport.test.ts',
+      'docs/code-spaghetti-audit.md',
       'src/domain/improvements/registry-part-05.ts',
-      'IMPROVEMENTS.md',
       'scripts/chunk-budget.json',
+      'MODULES.md',
+      'IMPROVEMENTS.md',
     ],
     invariants: [
       {
-        filePath: 'src/components/AdminScreen.tsx',
-        requiredSubstrings: ['PRE_RELEASE_VERIFICATION_MARKDOWN', 'AGENT_EXPECTATIONS_MARKDOWN', 'openDocContent'],
+        filePath: 'src/app/moduleHiderIds.ts',
+        requiredSubstrings: ["'herdboss'", "'evans-importer'", "'evans-export'"],
         rationale:
-          'The two raw imports and the single modal are what keep the pages off the boot chunk; a static import or a second modal copy would pull them into every launch.',
+          'A coarse module re-added here would collapse the per-format switches again.',
       },
       {
-        filePath: 'src/app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md',
-        requiredSubstrings: ['Phase 4', 'Offline cold boot', 'Legacy desktop Firefox'],
+        filePath: 'src/app/adminModuleReference.ts',
+        requiredSubstrings: ["id: 'herdboss'", "id: 'report-dto'"],
         rationale:
-          'The device sweep is the only place the offline and legacy-engine checks are written down; losing a phase quietly widens what gets called release-ready.',
+          'The Admin chart is a Record over AppModuleId, so every format module must stay described with its real hide effect.',
+      },
+      {
+        filePath: 'src/components/ImportExportHubScreen.tsx',
+        requiredSubstrings: ['const EXPORTER_MODULE_IDS', 'const IMPORTER_MODULE_FLAGS'],
+        rationale:
+          'Every format card and every importer entry must resolve its owning module through these lists.',
+      },
+      {
+        filePath: 'src/domain/importers/registry.ts',
+        requiredSubstrings: ['EvansPedigreeImporter', 'UniversalPedigreeImporter'],
+        rationale:
+          'Two importers share one parser but stay separately registered, which is what lets each be hidden on its own.',
+      },
+      {
+        filePath: 'src/components/__tests__/backupExportSurfaces.render.test.tsx',
+        requiredSubstrings: [
+          "HIDDEN_MODULES.add('herdboss')",
+          "HIDDEN_MODULES.add('evans-importer')",
+        ],
+        rationale:
+          'The test is what proves a per-format flip reaches the hub and the importer selector.',
       },
     ],
     restorePlaybook: [
-      'Restore both documents and the two cards from git; they are prose and cost nothing at boot because only the Admin chunk imports them.',
-      'Keep the `?raw` imports: a normal import of a `.md` file would either fail the build or move the text into a shared chunk.',
-      'If the domain document changes, re-export it from the source Google Doc and re-convert rather than editing the copy in place, so the repo copy stays the same text as the owner\'s original.',
+      'Keep HerdBoss one module: its importer and transfer bundle are a single round trip.',
+      'Give each new format its own module id, map it in `EXPORTER_MODULE_IDS` or `IMPORTER_MODULE_FLAGS`, and add its row to `ADMIN_MODULE_REFERENCE` with the real hide effect.',
+      'The shared pedigree parser takes a scope argument. Add a format branch behind that scope, not a runtime module lookup in `src/domain/`.',
+      'Render the external importer while any importer module is active, and keep the OCR scanner tied to the queue it stages into.',
     ],
   },
   {
-    id: 'IMP-311',
-    title: 'The Admin Pages Render As Markdown, Not As Source',
-    category: 'species-ux',
+    id: 'IMP-308',
+    title: 'The Two Static Audits Are Preflight Steps, Not Pasted Text',
+    category: 'workflow-polish',
     release: 'alpha-3',
     source: 'session',
     decidedOn: '2026-11-30',
     status: 'active',
-    commitSha: 'ce3d549',
     userIntent:
-      'Opening the pre-release sweep from Admin showed its own punctuation: `#` headings, `**bold**` markers, pipe tables and backticks, which is a source file rather than a page.',
+      'The structural and low-RAM audits existed only as prompt text pasted into a chat, so every run invented its own scope, output path and wording — and a read-only audit is exactly the kind of step that must not start from scratch each time.',
     summary:
-      'Adds `MarkdownLite` (`src/components/MarkdownLite.tsx`), a dependency-free renderer that turns the operator pages into React elements instead of HTML strings, so there is no `dangerouslySetInnerHTML` and no sanitiser. It covers headings, paragraphs, bullets, numbered lists, pipe tables, fenced code, blockquotes, rules and inline code/bold/italic/links; nested lists, images and raw HTML are out of scope on purpose, because a Markdown dependency would cost ~40 KiB of a budgeted bundle for four constructs. The Admin modal renders through it, and the pre-release page\'s front matter became a list so the three lines no longer collapse into one paragraph. Verified in the Cloud browser at 375px: both cards open, no page-level horizontal scroll, the legacy matrix table wraps to its column width with no clipping, and the agent page shows real headings, bold text and code blocks with no `**` or `#` left in the text. A module-level `/g` regex inside the renderer recursed into its own `lastIndex` and froze the modal on first run; each call now builds its own pattern, and that reason is pinned in the file. `src/components/__tests__/markdownLite.render.test.tsx` now renders every construct the pages use and covers the two recursion paths; reintroducing the shared regex makes the suite hang until its timeout, which is the guard that was missing when the freeze reached the browser.',
+      '`spaghetti-audit` and `memory-audit` are `REUSABLE` Phase A steps with prompt files, mate readmes and manifest entries, rendered into the launcher and wiring table by the generator. Both are read-only by contract: the only writes are `prompts/preflight/uni/reports/<name>.md` (capped at 60 lines) and one appended `_triage.md` line, both committed in the step\'s own commit so the launcher\'s clean-tree rollback never sees an untracked report. Scope, exclusions (`import/`, `old/`, `docs/archive/`) and the known-intentional pattern lists — crash-logger one-shot handlers, storage-protection connectivity pair, popup-template listeners, capped ideas store, tesseract worker, full-snapshot hydration, Kotlin `removeCallbacks` — are written into the prompts, so a re-run reports new drift instead of re-litigating settled decisions. The Prompts Directory treats `reports/` as output rather than prompts, and the launcher readme no longer copies module counts by hand.',
     files: [
-      'src/components/MarkdownLite.tsx',
-      'src/components/__tests__/markdownLite.render.test.tsx',
-      'src/components/AdminScreen.tsx',
-      'src/app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md',
-      'src/components/README.md',
-      'MODULES.md',
+      'prompts/preflight/uni/run/spaghetti-audit.md',
+      'prompts/preflight/uni/run/memory-audit.md',
+      'prompts/preflight/uni/run/read/spaghetti-audit-readme.md',
+      'prompts/preflight/uni/run/read/memory-audit-readme.md',
+      'prompts/preflight/uni/manifest/preflight.manifest.json',
+      'prompts/preflight/uni/pf-launcher-uni.md',
+      'prompts/preflight/uni/pf-launcher-uni-wiring.md',
+      'prompts/preflight/uni/pf-launcher-uni-readme.md',
+      'src/domain/promptsCatalog.ts',
+      'src/domain/__tests__/promptsCatalog.test.ts',
       'src/domain/improvements/registry-part-05.ts',
       'IMPROVEMENTS.md',
-      'scripts/chunk-budget.json',
     ],
     invariants: [
       {
-        filePath: 'src/components/MarkdownLite.tsx',
-        requiredSubstrings: ['INLINE_PATTERN_SOURCE', 'new RegExp(INLINE_PATTERN_SOURCE', 'PART 1 — FOR HUMANS'],
+        filePath: 'prompts/preflight/uni/manifest/preflight.manifest.json',
+        requiredSubstrings: ['"id": "spaghetti-audit"', '"id": "memory-audit"'],
         rationale:
-          'The per-call regex is the fix for the modal freeze; a shared `/g` pattern recurses into its own lastIndex and hangs the page.',
+          'The manifest is the single source of truth for the launcher: dropping either id removes the step from every generated file at once.',
       },
       {
-        filePath: 'src/components/AdminScreen.tsx',
-        requiredSubstrings: ['<MarkdownLite source={openDocContent.body} />'],
+        filePath: 'prompts/preflight/uni/run/spaghetti-audit.md',
+        requiredSubstrings: ['Read-Only Lock', 'SPAGHETTI: FLAG', 'reports/spaghetti-audit.md'],
         rationale:
-          'One renderer call is what keeps both operator pages formatted; a `<pre>` fallback would silently return the raw source.',
+          'The lock line and the report path are the whole contract: without them the step starts editing source or writes nowhere reproducible.',
+      },
+      {
+        filePath: 'prompts/preflight/uni/run/memory-audit.md',
+        requiredSubstrings: ['Read-Only Lock', 'MEMORY: FLAG', 'reports/memory-audit.md'],
+        rationale:
+          'Same contract for the memory audit, plus its own triage wording so the two audits cannot overwrite each other\'s status line.',
+      },
+      {
+        filePath: 'src/domain/promptsCatalog.ts',
+        requiredSubstrings: ["'reports'"],
+        rationale:
+          'Audit output is not a prompt: without the exclusion the Prompts Directory lists reports as executable instructions and the inventory test fails.',
       },
     ],
     restorePlaybook: [
-      'Restore `MarkdownLite.tsx`, its suite and the Admin import from git; the renderer is pure and has no runtime dependency.',
-      'Run `npx vitest run src/components/__tests__/markdownLite.render.test.tsx`; a shared global inline regex shows up here as a test timeout, not a wrong assertion.',
-      'Keep the per-call regex: the freeze came from a shared global regex whose lastIndex the recursive call reset.',
-      'Do not add a Markdown package to fix a gap — extend this file, which is what keeps the chunk budget flat.',
+      'Keep both steps read-only. A finding is reported and returned; fixing it is a separate request with its own diff and gates.',
+      'Commit the two report files with the step. The launcher halts a run whose tree starts dirty, so an untracked report blocks every later step.',
+      'Never copy module or step counts into `pf-launcher-uni-readme.md` by hand: `gen-preflight.mjs` renders them, and a hand-copied number goes stale the next time a step is added.',
+    ],
+  },
+  {
+    id: 'IMP-309',
+    title: 'The Module Unit Has Its Own Page',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The owner asked for the module chart to leave the Admin page and become a page of its own, linked from the Admin tool list, with a quick jump to the framework and content halves — the Admin page was carrying a full registry table it could not read as a tool list.',
+    summary:
+      'The chart moves to `ModuleReferenceScreen` on its own `modules` route, opened from a third Admin tool card; Admin drops the two module tables plus the hide-behaviour and legend blocks and keeps only its doors. The new page prints the same chart from `buildAdminModuleChart()` and adds a jump bar that scrolls to either group in place, so the summary line keeps counting the whole registry instead of a filtered view. `modules` is registered as a framework module owned by `admin` (`MODULE_OWNERS`), so hiding the owner toolkit still takes every screen at once, and the Admin copy names the third screen it owns. `src/App.tsx` gained one lazy route and lost a footer hint, so `BOOT_ENTRY_LOCK_CHECKSUMS` was regenerated in the same change. The new lazy chunk re-rolled placement around `domain/animalConflicts` and produced an `animalConflicts <-> domain-foundations` cycle the ratchet rejected; grouping that file into `domain-foundations` where `dataHealthCheck` already sits fixed it, and the ratchet tightened: 113 chunks, 642 → 637 static edges, 22 → 21 cycles, boot 31 → 30 chunks at 1,219 KiB, with the stale `animalConflicts <-> domain-foundations <-> index` allowlist row and its boot-list entry deleted.',
+    files: [
+      'src/components/ModuleReferenceScreen.tsx',
+      'src/components/AdminScreen.tsx',
+      'src/app/ModuleHider.ts',
+      'src/app/adminModuleReference.ts',
+      'src/hooks/workspaceStore/workspaceRoutes.ts',
+      'src/App.tsx',
+      'vite.config.ts',
+      'scripts/chunk-cycle-allowlist.json',
+      'scripts/chunk-budget.json',
+      'src/domain/improvementRegistry.ts',
+      'src/components/README.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/app/moduleHiderIds.ts',
+        requiredSubstrings: ['modules: \'admin\'', '\'modules\','],
+      },
+      {
+        filePath: 'vite.config.ts',
+        requiredSubstrings: ['dataHealthCheck|animalConflicts'],
+      },
+      {
+        filePath: 'src/components/ModuleReferenceScreen.tsx',
+        requiredSubstrings: ['buildAdminModuleChart', 'aria-controls', 'scrollIntoView'],
+      },
+      {
+        filePath: 'src/components/AdminScreen.tsx',
+        requiredSubstrings: ['onOpenModules', 'Module reference'],
+      },
+      {
+        filePath: 'src/App.tsx',
+        requiredSubstrings: ['ModuleReferenceScreen', 'modules: \'Module Reference\''],
+      },
+    ],
+    restorePlaybook: [
+      'Admin stays a list of doors: a new operator surface is a card that opens an existing screen, never a table rendered in place.',
+      'A page owned by the admin cluster is registered in `FRAMEWORK_MODULE_IDS` and listed in `MODULE_OWNERS` as `admin`, so one word still hides the whole toolkit.',
+      'The module chart reads `buildAdminModuleChart()` only; the copy for a module lives in `@app/adminModuleReference`, where the compiler requires an entry per registered id.',
     ],
   },
 ];

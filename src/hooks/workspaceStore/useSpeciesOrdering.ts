@@ -20,7 +20,7 @@ import type { SpeciesHubBlockId, SpeciesProfile, WorkspaceSettings, WorkspaceSna
 import { normalizeSpeciesHubBlockOrder } from '../../domain/models';
 import { getAdjustedNowIsoUtc } from '../../storage/storageProtection';
 
-export type OrderDirection = 'up' | 'down' | 'top';
+type OrderDirection = 'up' | 'down' | 'top';
 
 /**
  * Moves `item` inside `ids`. Returns `null` when the item is absent or the move would change
@@ -103,7 +103,7 @@ export async function reorderSpeciesCardsUnqueued(
   }
 }
 
-export async function reorderSpeciesCardsAction(
+async function reorderSpeciesCardsAction(
   deps: SpeciesOrderingDeps,
   orderedIds: string[]
 ): Promise<void> {
@@ -171,7 +171,7 @@ export async function moveSpeciesHubBlockAction(
   });
 }
 
-export interface SpeciesOrderingActions {
+interface SpeciesOrderingActions {
   reorderSpeciesCards: (orderedIds: string[]) => Promise<void>;
   moveSpeciesCard: (speciesId: string, direction: OrderDirection) => Promise<void>;
   reorderSpeciesHubBlocks: (

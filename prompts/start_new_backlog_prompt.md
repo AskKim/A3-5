@@ -44,4 +44,4 @@
      - Log any significant changes (especially anything affecting bootability, loading, storage, or memory) in `src/domain/improvementRegistry.ts` and `IMPROVEMENTS.md` and verify with `npm run verify:improvements`.
      - Delete `docs/plans/active-backlog-plan.md`.
      - Remove the completed item(s) from `docs/plans/suggestions-backlog.md` (updating remaining counts/numbering cleanly).
-     - End your response per `prompts/master_system_prompt.md` (`Complete: [Task Name]`).
+     - Land the work on `main`, then close with the `STATUS:` line and the `Need from you:` last line from `AGENTS.md` §7–§8 — the landing step when the run made commits, never `Complete: [Task Name]`.

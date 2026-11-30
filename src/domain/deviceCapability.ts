@@ -58,7 +58,7 @@ export type {
 };
 
 /** Hardware tier description and its limits. */
-export interface DeviceTierDefinition {
+interface DeviceTierDefinition {
   tier: DeviceCapabilityTierNumber;
   slug:
     | 'critical-low-memory'

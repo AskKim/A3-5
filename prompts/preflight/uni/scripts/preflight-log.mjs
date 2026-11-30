@@ -17,7 +17,8 @@ import {
 } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { dirname } from 'node:path';
-import { sweepStatus } from './sweep-status.mjs';
+import { nextMissingStepId, phaseStatus, sweepStatus } from './sweep-status.mjs';
+import { anchorSummary, phaseAScopeHash, retiredStepIds } from './state-facts.mjs';
 
 const args = process.argv.slice(2);
 const getArg = (flag) => {
@@ -41,14 +42,17 @@ const cleanError = errorMsg
   : null;
 const nextStep = getArg('--next');
 // Phase comes from the manifest, never from a platform guess: freebuff legitimately runs both.
-function manifestStep(id) {
+function manifestSteps() {
   try {
-    const manifest = JSON.parse(readFileSync('prompts/preflight/uni/manifest/preflight.manifest.json', 'utf8'));
-    return manifest.steps?.find((step) => step.id === id) ?? null;
+    const manifest = JSON.parse(
+      readFileSync('prompts/preflight/uni/manifest/preflight.manifest.json', 'utf8')
+    );
+    return Array.isArray(manifest.steps) ? manifest.steps : [];
   } catch {
-    return null;
+    return [];
   }
 }
+const manifestStep = (id) => manifestSteps().find((step) => step.id === id) ?? null;
 const step = manifestStep(stepId);
 const phase = getArg('--phase') ?? step?.phase ?? null;
 // A step that carries a human gate cannot be closed by the runner that did the machine work.
@@ -75,6 +79,24 @@ if (!stepId || !['completed', 'failed', 'skipped'].includes(status) || !PLATFORM
 
 const statePath = 'docs/handoff-state.json';
 const lockPath = 'docs/.handoff.lock';
+const launcherPath = 'prompts/preflight/uni/pf-launcher-uni.md';
+const anchorFile = 'CHANGELOG.md';
+
+function currentBranch() {
+  try {
+    return execSync('git rev-parse --abbrev-ref HEAD', { encoding: 'utf8' }).trim() || null;
+  } catch {
+    return null;
+  }
+}
+
+function currentVersion() {
+  try {
+    return JSON.parse(readFileSync('package.json', 'utf8')).version ?? null;
+  } catch {
+    return null;
+  }
+}
 mkdirSync(dirname(statePath), { recursive: true });
 
 // The release track is a tail, not a second sweep: it only runs on top of a sweep that finished
@@ -87,7 +109,7 @@ function sweepGap() {
     const manifest = JSON.parse(
       readFileSync('prompts/preflight/uni/manifest/preflight.manifest.json', 'utf8')
     );
-    return sweepStatus(current, manifest.steps).missing;
+    return sweepStatus(current, manifest.steps, retiredStepIds(launcherPath)).missing;
   } catch (err) {
     return [`<state unreadable: ${err instanceof Error ? err.message : String(err)}>`];
   }
@@ -148,10 +170,31 @@ try {
         last_error: null,
       };
 
+  // The branch and version are facts about this run, not fields to be hand-edited between runs.
+  // When either differs from the state, the launcher's reset rule is applied here so a freebuff
+  // run on its own branch is recorded under that branch instead of being filed under whatever
+  // branch last wrote the file.
+  const branch = getArg('--branch') ?? currentBranch() ?? state.active_branch;
+  const versionTag = getArg('--version') ?? currentVersion() ?? state.target_version;
+  if (state.active_branch !== branch || state.target_version !== versionTag) {
+    state.active_branch = branch;
+    state.target_version = versionTag;
+    state.resume_cursor = null;
+    state.phase_a_scope_hash = null;
+    state.ai_studio_status = 'pending';
+    state.ai_studio_completed_at = null;
+    state.ai_studio_commit_sha = null;
+    state.improvement_log_anchor = null;
+    state.antigravity_status = 'pending';
+    state.antigravity_completed_at = null;
+    state.last_error = null;
+    console.log(`PHASE_REARMED [${branch} @ ${versionTag}]: phase statuses reset for this run.`);
+  }
+
   const entry = {
     step_id: stepId,
-    branch: state.active_branch,
-    version: state.target_version,
+    branch,
+    version: versionTag,
     head_sha: head,
     platform,
     status: effectiveStatus,
@@ -177,6 +220,36 @@ try {
     state.resume_cursor = { phase, next_step_id: stepId };
   } else if (nextStep) {
     state.resume_cursor = { phase, next_step_id: nextStep };
+  }
+
+  // The phase exits are derived from the manifest and this run's history, so the runner that did
+  // the last Phase A step writes the exit itself. That is what makes the pass-through real: a
+  // freebuff run is named in both brackets and continues into Phase B in the same run, and the next
+  // run reads Phase A as complete instead of restarting at a retired first step.
+  const steps = manifestSteps();
+  const retired = retiredStepIds(launcherPath);
+  const phaseA = phaseStatus(state, steps, 'A', retired);
+  const phaseB = phaseStatus(state, steps, 'B', retired);
+  if (phaseA.complete && state.ai_studio_status !== 'completed') {
+    state.ai_studio_status = 'completed';
+    state.ai_studio_completed_at = nowUtc;
+    state.ai_studio_commit_sha = head;
+    if (!state.improvement_log_anchor) state.improvement_log_anchor = anchorSummary(anchorFile);
+    if (!state.phase_a_scope_hash) state.phase_a_scope_hash = phaseAScopeHash();
+    const nextB = nextMissingStepId(state, steps, 'B', retired);
+    if (nextB) state.resume_cursor = { phase: 'B', next_step_id: nextB };
+    console.log(
+      `PHASE_A_EXIT [${state.ai_studio_status}]: Phase A complete for ${branch} @ ${versionTag}. ` +
+        (nextB ? `Continue into Phase B at ${nextB}.` : 'Phase B has no runnable step left.')
+    );
+  }
+  if (phaseB.complete && state.antigravity_status !== 'completed') {
+    state.antigravity_status = 'completed';
+    state.antigravity_completed_at = nowUtc;
+    state.resume_cursor = null;
+    console.log(
+      `PHASE_B_EXIT [completed]: Phase B complete for ${branch} @ ${versionTag}. Sweep finished; the release tail is pf-release-uni.md.`
+    );
   }
 
   writeFileSync(`${statePath}.tmp`, JSON.stringify(state, null, 2) + '\n', 'utf8');

@@ -31,7 +31,7 @@ import { renderHtmlDocument } from '@engine/render/htmlDocument';
 export type ShowEntryDivision = 'Open' | 'Youth';
 export type RemarkCardLayoutMode = '4up' | '1up';
 
-export interface ShowEntryFormOptions {
+interface ShowEntryFormOptions {
   exhibitorName?: string;
   exhibitorWorkspace?: string;
   exhibitorAddress?: string;
@@ -48,7 +48,7 @@ export interface ShowEntryFormOptions {
   secretaryEmail?: string;
 }
 
-export interface ShowRemarkCardsOptions {
+interface ShowRemarkCardsOptions {
   layoutMode?: RemarkCardLayoutMode;
   division?: ShowEntryDivision;
   exhibitorName?: string;

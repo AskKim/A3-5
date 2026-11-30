@@ -25,6 +25,7 @@ import {
   isRealCalendarDate,
   LEDGER_PROSE_LIMITS,
 } from './ledgerContract';
+import { NEW_ENTRIES } from './improvements/entries';
 import { REGISTRY_PART_01 } from './improvements/registry-part-01';
 import { REGISTRY_PART_02 } from './improvements/registry-part-02';
 import { REGISTRY_PART_03 } from './improvements/registry-part-03';
@@ -55,7 +56,7 @@ export const IMPROVEMENT_RELEASE_LABELS: Record<string, string> = {
   'alpha-3': 'Alpha 3',
 };
 
-export interface ImprovementDriftViolation {
+interface ImprovementDriftViolation {
   entryId: string;
   title: string;
   filePath: string;
@@ -63,7 +64,7 @@ export interface ImprovementDriftViolation {
   restorePlaybook: string[];
 }
 
-export interface ImprovementDriftReport {
+interface ImprovementDriftReport {
   checkedAtIso: string;
   totalEntries: number;
   totalFilesChecked: number;
@@ -82,13 +83,21 @@ export const IMPROVEMENT_CATEGORY_LABELS: Record<ImprovementCategory, string> = 
   'workflow-polish': 'Workflow & UI Polish',
 };
 
+const improvementIdNumber = (entry: ImprovementEntry): number => Number(entry.id.replace(/^IMP-/, ''));
+
+/**
+ * Assembled in id order rather than append order: a per-entry module can hold an id that a frozen
+ * part claimed later, and the ledger's headings must still ascend. Sorting makes the render
+ * independent of which file an entry landed in.
+ */
 export const IMPROVEMENTS_REGISTRY: ImprovementEntry[] = [
   ...REGISTRY_PART_01,
   ...REGISTRY_PART_02,
   ...REGISTRY_PART_03,
   ...REGISTRY_PART_04,
   ...REGISTRY_PART_05,
-];
+  ...NEW_ENTRIES,
+].sort((left, right) => improvementIdNumber(left) - improvementIdNumber(right));
 
 /**
  * Improvements that predate the ledger contract and keep the legacy `### IMP-0NN:` shape
@@ -101,7 +110,7 @@ export const LEGACY_IMPROVEMENT_ENTRY_IDS: readonly string[] = Array.from(
   (_, index) => `IMP-${String(index + 1).padStart(3, '0')}`
 );
 
-export interface ImprovementLedgerOptInViolation {
+interface ImprovementLedgerOptInViolation {
   entryId: string;
   title: string;
   issue: string;
@@ -196,7 +205,7 @@ export function findImprovementLedgerPinViolations(
  */
 export const IMPROVEMENT_ID_MAX_SKIP = 10;
 
-export interface ImprovementIdViolation {
+interface ImprovementIdViolation {
   entryId: string;
   title: string;
   issue: string;
@@ -276,12 +285,27 @@ export function findImprovementIdViolations(
 }
 
 /**
+ * Picks the id a new entry should take, given every id already visible — the local registry, the
+ * base branch's entries and the ids other chats have already claimed (`improvements/claims/`).
+ * Allocation is deliberately a separate step from writing: a chat claims this id against `main`
+ * before it writes the entry, so a merge that lands first can never force a renumber.
+ */
+export function nextFreeImprovementId(ids: Iterable<string>): string {
+  let highest = 0;
+  for (const id of ids) {
+    const match = /^IMP-(\d{3,})$/.exec(id);
+    if (match) highest = Math.max(highest, Number(match[1]));
+  }
+  return `IMP-${String(highest + 1).padStart(3, '0')}`;
+}
+
+/**
  * Immutable SHA-256 baseline checksums for boot/entry files locked during the modularity baseline pass
  * to prevent accidental boot/initialization regressions during modular extraction.
  */
 export const BOOT_ENTRY_LOCK_CHECKSUMS: Readonly<Record<string, string>> = {
   'src/main.tsx': 'b77239b90e2ab0ca96469ccd8692531d17fddc73267cc9aab3a3638a49a663dc',
-  'src/App.tsx': 'e9545a35975e658504cfbcbe40319b58935c9b74a52926ffd3890883624cfeb1',
+  'src/App.tsx': 'ba9fb778c2d249a017660efcf55e2e1ed48cbd600ea6f67fd35a314c0dc530e5',
   'index.html': 'c3d435e03d822b6bf2e2a647468e69f657f7d00102ec16fca46d6d406ad6b40a',
 };
 

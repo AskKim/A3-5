@@ -50,10 +50,10 @@ export type PairingMatrixSortBy =
 
 export const MAX_MATRIX_CANDIDATES = 40;
 export const DEFAULT_MATRIX_INITIAL_SELECTION = 6;
-export const TOP_BOTTLENECK_LIMIT = 3;
-export const TOP_VARIETY_LIMIT = 3;
+const TOP_BOTTLENECK_LIMIT = 3;
+const TOP_VARIETY_LIMIT = 3;
 
-export interface PairingBottleneckSummary {
+interface PairingBottleneckSummary {
   ancestorId: string;
   name: string;
   tattoo: string;
@@ -62,7 +62,7 @@ export interface PairingBottleneckSummary {
   damAppearances: number;
 }
 
-export interface PairingRiskBadgeSummary {
+interface PairingRiskBadgeSummary {
   carrierDangerCount: number;
   carrierWarningCount: number;
   carrierInfoCount: number;
@@ -92,7 +92,7 @@ export interface PairingMatrixRow {
   isRecommendedLowestRisk: boolean;
 }
 
-export interface PairingMatrixSummary {
+interface PairingMatrixSummary {
   totalRequested: number;
   totalEvaluated: number;
   totalMatchingFilters: number;
@@ -103,7 +103,7 @@ export interface PairingMatrixSummary {
   highestCoiPercent: number | null;
 }
 
-export interface PairingMatrixResult {
+interface PairingMatrixResult {
   anchorRole: PairingAnchorRole;
   anchor: Animal;
   speciesName: string;
@@ -111,7 +111,7 @@ export interface PairingMatrixResult {
   summary: PairingMatrixSummary;
 }
 
-export interface BuildPairingMatrixParams {
+interface BuildPairingMatrixParams {
   anchor: Animal;
   anchorRole: PairingAnchorRole;
   candidates: Animal[];

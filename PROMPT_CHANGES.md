@@ -24,7 +24,7 @@ by `npm run verify:prompts`. Whenever a prompt in `/prompts/` is added, refined,
 accidentally overwritten, run the verifier to pinpoint any lost directives or protection flags
 and follow the restoration playbook below.
 
-- **Active Prompt Trackers:** 15
+- **Active Prompt Trackers:** 16
 - **Archived Snapshot Trackers:** 1
 
 ## Quick Verification Commands
@@ -39,7 +39,7 @@ npm run verify
 
 ---
 
-## Logged Prompt Revisions (16)
+## Logged Prompt Revisions (17)
 
 ### PRM-001: Active Master System Prompt Governance, Alignment & Registry Mandates
 
@@ -239,34 +239,50 @@ Status:     active
 2. Keep `human_signoff` legal only on `release` steps and keep the `RELEASE_BLOCKED` precondition in `preflight-log.mjs`; both are what stop a false completion.
 3. Keep `sweep-status.mjs` as the only definition of a finished sweep, shared by the writer and the `--require-sweep` self-check, and keep `preflightReleaseGuard.test.ts` passing: a manual probe does not survive a refactor.
 
-## README 2026-11-30 — Preflight Tooling — Dual-Audience Headers And A Folder README
-Prompt:     prompts/preflight/uni/scripts/README.md @ unreleased-alpha-3
-Why:        The eight preflight scripts were the largest block of code in the repo with no dual-audience header and no README of their own: a reader had to open each file to learn what it did, and nothing an AI or a person reads first said which…
-Changed:    Adds `prompts/preflight/uni/scripts/README.md`: one table naming all eight scripts, the commands that call them, and the three rules (the manifest is the only step list, state is written through `preflight-log.mjs`, no dependencies because they run before install).…
+## memory-audit 2026-11-30b — Memory Audit — Every Caller, Both Engines, And The Bytes That Get Hashed
+Prompt:     prompts/preflight/uni/run/memory-audit.md @ f659da2
+Why:        The first run found the real CRIT and still missed the same pattern one file away: the rescue dump was fixed for its IndexedDB caller while the SQLite migration caller kept passing whole `SELECT *` result sets, and nothing in the prompt…
+Changed:    The grep list now covers the allocation vocabulary the first run lacked — `JSON.stringify(`, `toString('base64')`, `atob(`, `structuredClone(`, `queryObjects(`, `SELECT *`, `new .*Database(`, `zipSync`/`unzipSync`, `arrayBuffer()`, `readAsArrayBuffer`, `new Map(` — and the step must now answer two questions the…
 Status:     active
 
 **Protected Invariants:**
-- `prompts/preflight/uni/scripts/gen-preflight.mjs` must contain `PART 1 — FOR HUMANS: Generates the launcher steps`, `PART 2 — FOR AI / DEVELOPERS:` — *The generator is the script a new contributor opens first; losing its plain-English half puts the folder back to single-audience documentation.*
-- `prompts/preflight/uni/scripts/README.md` must contain `preflight-lint.mjs`, `sweep-status.mjs`, `manifest is the only list` — *The folder README is the only map of which script owns which part of the launcher; dropping a row or a rule silently returns the folder to undocumented tooling.*
+- `prompts/preflight/uni/run/memory-audit.md` must contain `who calls this helper`, `Serialize-then-hash whole payloads`, `SCOPE:`, `Both storage engines, and every recovery path` — *These four lines are the difference between the first run and the second: caller enumeration, the stringify/hash shape, the recovery-path rule and the coverage receipt.*
 
 **Recovery Playbook if Broken or Overwritten:**
-1. Re-add the folder README from git; it is documentation only and safe to restore verbatim.
-2. The script headers are comments: restore them from git rather than re-deriving the wording, and keep them above the first statement so no runtime behaviour changes.
+1. Keep the caller-enumeration rule: a helper cleared on one call site is not cleared, and the SQLite dump caller is the concrete case that proved it.
+2. Keep sql.js whole-file loading on the known-intentional list; re-reporting an inherent library constraint buries the findings that can be fixed.
+3. Keep the `SCOPE:` receipt in the output contract — without it a thin run looks identical to a thorough one.
 
-## master_system_prompt 2026-11-30 — Verification Reports Are One Verdict Line
-Prompt:     prompts/master_system_prompt.md @ 45b4e95
-Why:        Every finished turn ended with a `Verified:` paragraph listing gates, commands, test-file counts and the order they ran in. The owner reads reports on a phone and wants the verdict;…
-Changed:    Adds one directive to `prompts/master_system_prompt.md` §1: report `Verified: PASS` or `Verified: FAIL — <the one check that failed>`, with no gate names, command lines, test counts, timings or run order, and with a number only when it changes a decision (a moved bundle budget, coverage).…
+## spaghetti-audit 2026-11-30b — Spaghetti Audit — Function Spans, Not Just File Sizes
+Prompt:     prompts/preflight/uni/run/spaghetti-audit.md @ f659da2
+Why:        The first run listed page-sized components and still walked past a 2,475-line `buildReportBody` switch and a 3,696-line `models.ts`, because the Tier-1 pass measured file sizes and `.tsx` hook counts and the known-intentional list called…
+Changed:    Tier 1 now measures the longest function spans (brace-matched, top 20 with file, name and line count) across every extension under `src/`, not only `.tsx` screens — a size-only pass cannot see one enormous function inside one large file.…
 Status:     active
 
 **Protected Invariants:**
-- `prompts/master_system_prompt.md` must contain `Verification Reports Are One Verdict Line`, `Verified: PASS` — *The canonical directive is the only place that binds reporting across projects; losing it returns finished turns to full verification walkthroughs.*
-- `AGENTS.md` must contain `Verification Reporting (One Verdict Line)`, `Verified: FAIL` — *Agents read the project instructions before the canonical prompt; without the pointer the one-line rule gets skipped on the way in.*
+- `prompts/preflight/uni/run/spaghetti-audit.md` must contain `longest function spans`, `any single function over 300 lines`, `is code, not data`, `SCOPE:` — *The function-span metric and the models.ts correction are what the first run lacked; the receipt is what keeps the next run honest about its own scope.*
 
 **Recovery Playbook if Broken or Overwritten:**
-1. Restore both files from git; the change is prose only and affects no runtime behaviour.
-2. The report form is exactly `Verified: PASS` or `Verified: FAIL — <check>`; do not re-expand it into a gate list to look thorough.
-3. Keep the AGENTS.md line pointing at `prompts/master_system_prompt.md` §1 so there is one canonical wording.
+1. Measure function spans before drawing conclusions from file sizes; the 2,475-line switch lived in a file a size-only pass had already filed as one big module.
+2. Keep `models.ts` in scope: exempting it as `data` is what hid the five copied stamp blocks from the first run.
+3. Keep the `SCOPE:` receipt, including the dead-export count, so a future run cannot silently scan less and report the same confidence.
+
+## master_system_prompt 2026-11-30c — One Close-Out Rule — The Landing, Not `Complete:`
+Prompt:     prompts/master_system_prompt.md @ cc7767b
+Why:        The master prompt ended every run with `Complete: [Task Name]` while `AGENTS.md` §8 required the landing close-out, so a platform reading only the master prompt could report a task finished with its commits still unpushed.…
+Changed:    The Zero Postmortems rule is now Zero Postmortems, One Close-Out Rule: every platform closes with the `STATUS:` line from `AGENTS.md` §7 and the last line `Need from you:` from §8, which names the landing step (push or merge to `main`) when the run produced commits.…
+Status:     active
+
+**Protected Invariants:**
+- `prompts/master_system_prompt.md` must contain `One Close-Out Rule`, `Never end a run with `Complete: [Task Name]``, `the landing step` — *The forbidden line is the conflict itself; the required ones are the single rule every platform now reads instead.*
+  - Forbidden regression: `End tasks with *only* `Complete: [Task Name]``
+- `prompts/resume_backlog_plan_prompt.md` must contain `never `Complete: [Task Name]`` — *The resume workflow ended runs with the legacy line, so it has to name the landing close-out or it reintroduces the split.*
+- `prompts/start_new_backlog_prompt.md` must contain `never `Complete: [Task Name]`` — *Same close-out, same failure mode: a new backlog item that ends with the legacy line looks finished before it is landed.*
+
+**Recovery Playbook if Broken or Overwritten:**
+1. Restore the Zero Postmortems, One Close-Out Rule paragraph in `prompts/master_system_prompt.md`; it must point at `AGENTS.md` §7 for `STATUS:` and §8 for `Need from you:`, and forbid `Complete: [Task Name]`.
+2. Restore the landing close-out sentence in both backlog prompts instead of the `Complete: [Task Name]` redirect; `AGENTS.md` §8 owns the rule.
+3. Do not "restore" the legacy line into the archived `master_system_prompt_old_v4.md`; its wording is a historical snapshot.
 
 ## master_system_prompt 2026-11-30 — Pushback Is Expected, Not Tolerated
 Prompt:     prompts/master_system_prompt.md @ 3414a07

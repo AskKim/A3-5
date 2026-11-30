@@ -21,12 +21,13 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import { sweepStatus, trackOf } from './sweep-status.mjs';
+import { anchorSummary, phaseAScopeHash, retiredStepIds } from './state-facts.mjs';
 
 const STATE_PATH = 'docs/handoff-state.json';
 const CONFIG_PATH = 'prompts/preflight/uni/preflight.config.json';
 const MANIFEST_PATH = 'prompts/preflight/uni/manifest/preflight.manifest.json';
+const LAUNCHER_PATH = 'prompts/preflight/uni/pf-launcher-uni.md';
 const ANCHOR_FILE = 'CHANGELOG.md';
 const DEFAULT_SCOPE = ['src/', 'public/', 'index.html', 'package.json', 'manifest*'];
 const DEFAULT_STALE_HOURS = 24;
@@ -95,33 +96,11 @@ function validateState(state) {
   return errors;
 }
 
-function phaseAStatus(headSha) {
-  const tree = git(['ls-tree', '-r', 'HEAD']);
-  if (tree === null) return null;
-  const lines = tree
-    .split('\n')
-    .filter(Boolean)
-    .map((line) => {
-      const [meta, filePath] = line.split('\t');
-      const sha = meta.split(/\s+/)[2] ?? '';
-      return `${sha} ${filePath}`;
-    })
-    .sort();
-  return createHash('sha256').update(lines.join('\n')).digest('hex');
-}
-
 function changedPathsInScope(baseSha, scope) {
   if (!baseSha || baseSha === 'sandbox-uncommitted') return null;
   const out = git(['diff', '--name-only', `${baseSha}..HEAD`, '--', ...scope]);
   if (out === null) return null;
   return out ? out.split('\n').filter(Boolean) : [];
-}
-
-function anchorSummary(file) {
-  if (!existsSync(file)) return null;
-  const lines = readFileSync(file, 'utf8').split('\n');
-  const heading = lines.find((line) => /^#{1,2}\s+/.test(line));
-  return { file, top_heading: heading ? heading.trim() : '', line_count: lines.length };
 }
 
 const stateResult = readJsonSafe(STATE_PATH);
@@ -159,7 +138,7 @@ const branchArg = getArg('--branch');
 const versionArg = getArg('--version');
 
 if (args.includes('--write-hash')) {
-  const hash = phaseAStatus(headSha);
+  const hash = phaseAScopeHash();
   if (!hash) {
     console.log(JSON.stringify({ ok: false, error: 'git unavailable; cannot compute phase_a_scope_hash' }, null, 2));
     process.exit(1);
@@ -180,7 +159,8 @@ const storedAnchor = state.improvement_log_anchor ?? null;
 
 // Shared with the writer's release guard, never re-derived: a check that answers a different
 // question than the gate it advertises is worse than no check at all.
-const sweep = sweepStatus(state, manifestSteps);
+const retired = retiredStepIds(LAUNCHER_PATH);
+const sweep = sweepStatus(state, manifestSteps, retired);
 const requireSweep = args.includes('--require-sweep');
 
 const reasons = [];
@@ -228,7 +208,7 @@ const completedForRun = new Set(
 // is opened deliberately from `pf-release-uni.md` and ends in a human gate. The HEAD-pinned
 // freshness rule above is unchanged; only the step set is scoped here.
 const sweepSteps = manifestSteps.filter((step) => trackOf(step) === 'preflight');
-const nextStep = sweepSteps.find((step) => !completedForRun.has(step.id));
+const nextStep = sweepSteps.find((step) => !completedForRun.has(step.id) && !retired.has(step.id));
 
 const summary = {
   ok: reasons.length === 0,

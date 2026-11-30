@@ -13,9 +13,12 @@
  * fails on any `handoff-*.yaml` / `plan-*.yaml` that has no `[WIP]`/`[TODO]` step left and prints the
  * one-line fix.
  *
- * It also owns the hold marker: a top-level `held_by: <label>` says a chat is actively working that
- * plan, which moves it off the `PENDING:` line at startup and onto `HELD:`. The gate keeps the label
- * machine-readable (short kebab slug) and refuses a hold on a file with nothing left to do.
+ * It also owns the hold marker: a top-level `held_by: <label>` says a chat is working that plan. The
+ * marker alone only proves someone wrote a line, so the hold is a pair: the marker plus
+ * `docs/plans/claims/<plan>.json`, written together by `npm run plans:claim -- claim`. A claim carries
+ * a heartbeat, and one whose heartbeat is older than `PLAN_HOLD_QUIET_HOURS` is reported as quiet and
+ * scored free instead of counted as held — so `held=` means someone is on it now, not that a line was
+ * left behind. The gate keeps the label machine-readable and refuses a hold on a finished file.
  *
  * It also refuses two status rows for the same step. Rebasing a plan over another chat's entry keeps
  * both copies, and a stale row left in front of the current one reads as the live measurement — the
@@ -24,12 +27,20 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import {
+  PLAN_HOLD_LABEL,
+  childClaimProblem,
+  parsePlanClaim,
+  planHoldState,
+  type PlanClaim,
+} from '../src/domain/planClaims';
 
 const PLANS_DIR = path.join(process.cwd(), 'docs/plans');
+const CLAIMS_DIR = path.join(PLANS_DIR, 'claims');
 const PLAN_FILE = /^(?:handoff|plan)(?:-[^/]*)?\.yaml$/;
 const OPEN_STEP = /^\s*-\s*\[(?:WIP|TODO)\]/m;
 const HELD_BY = /^held_by:[ \t]*([^\r\n]*?)[ \t]*$/m;
-const HELD_LABEL = /^[a-z0-9][a-z0-9-]{1,23}$/;
+const CLAIM_FILE = /^[^/]+\.json$/;
 const STEP_ROW = /^\s*-\s*\[(?:DONE|WIP|TODO)\]\s*(.+)$/;
 const STEP_LABEL = (row: string) => row.split(' | ')[0].trim();
 
@@ -43,9 +54,35 @@ const VERBOSE = args.includes('--verbose');
 const slug = (file: string) =>
   file.replace(/^handoff-/, '').replace(/^plan-/, '').replace(/\.yaml$/, '');
 
+const NOW = Date.now();
 const problems: string[] = [];
 const open: string[] = [];
 const held: { file: string; label: string }[] = [];
+const quiet: { file: string; label: string; ageHours: number }[] = [];
+const claims = new Map<string, PlanClaim>();
+const openPlans = new Set<string>();
+
+if (fs.existsSync(CLAIMS_DIR)) {
+  for (const file of fs.readdirSync(CLAIMS_DIR).filter((name) => CLAIM_FILE.test(name)).sort()) {
+    const plan = file.replace(/\.json$/, '');
+    let raw: unknown;
+    try {
+      raw = JSON.parse(fs.readFileSync(path.join(CLAIMS_DIR, file), 'utf8'));
+    } catch {
+      problems.push(`claims/${file} is not valid JSON — fix it or delete it`);
+      continue;
+    }
+    const parsed = parsePlanClaim(raw, plan);
+    if (typeof parsed === 'string') {
+      problems.push(`claims/${file}: ${parsed}`);
+      continue;
+    }
+    claims.set(plan, parsed);
+    if (!fs.existsSync(path.join(PLANS_DIR, `${plan}.yaml`))) {
+      problems.push(`claims/${file} names no plan file — a finished plan takes its claim with it`);
+    }
+  }
+}
 
 if (!fs.existsSync(PLANS_DIR)) {
   problems.push('missing directory: docs/plans');
@@ -59,12 +96,18 @@ if (!fs.existsSync(PLANS_DIR)) {
     const text = fs.readFileSync(path.join(PLANS_DIR, file), 'utf8');
     const isOpen = OPEN_STEP.test(text);
     const hold = text.match(HELD_BY);
+    const planName = file.replace(/\.yaml$/, '');
+    const claim = claims.get(planName) ?? null;
     if (!isOpen) {
       problems.push(`${file} has no open steps — finished files are deleted: git rm docs/plans/${file}`);
       if (hold) problems.push(`${file} is still held_by: ${hold[1]} but has nothing left to do — delete it`);
+      if (claim) {
+        problems.push(`${file} still has claims/${planName}.json — release it in the run that deletes the plan`);
+      }
       continue;
     }
     open.push(file);
+    openPlans.add(planName);
     const firstSeen = new Map<string, number>();
     const rows = text.split(/\r?\n/);
     for (let index = 0; index < rows.length; index += 1) {
@@ -81,8 +124,15 @@ if (!fs.existsSync(PLANS_DIR)) {
         `${file}:${index + 1} repeats the step "${label}" from line ${first} — a merge left two rows for one step; keep the current row and delete the stale one`
       );
     }
-    if (!hold) continue;
-    if (!HELD_LABEL.test(hold[1])) {
+    if (!hold) {
+      if (claim) {
+        problems.push(
+          `claims/${planName}.json claims the plan but ${file} has no held_by: — add \`held_by: ${claim.label}\` or release the claim`
+        );
+      }
+      continue;
+    }
+    if (!PLAN_HOLD_LABEL.test(hold[1])) {
       problems.push(
         hold[1]
           ? `${file} held_by: "${hold[1]}" is not a short kebab slug (a-z, 0-9, dash, 2-24 chars)`
@@ -90,7 +140,52 @@ if (!fs.existsSync(PLANS_DIR)) {
       );
       continue;
     }
+    const verdict = planHoldState(hold[1], claim, NOW);
+    if (verdict.state === 'unclaimed') {
+      problems.push(
+        `${file} is held_by: ${hold[1]} with no claim file — run npm run plans:claim -- claim --plan ${planName} --mine ${hold[1]}`
+      );
+      continue;
+    }
+    if (verdict.state === 'mismatch') {
+      problems.push(
+        `${file} held_by: ${hold[1]} but claims/${planName}.json names ${claim?.label ?? 'nobody'} — one of the two is stale`
+      );
+      continue;
+    }
+    if (verdict.state === 'quiet') {
+      quiet.push({ file, label: hold[1], ageHours: verdict.ageHours });
+      continue;
+    }
     held.push({ file, label: hold[1] });
+  }
+}
+
+// A secondary handoff does not hand the parent off: the same chat keeps both claims, so a parent
+// cannot read free while the work it spawned is still open under another file.
+for (const [plan, claim] of claims) {
+  if (!claim.parent) continue;
+  const parentClaim = claims.get(claim.parent) ?? null;
+  const parentQuiet = parentClaim
+    ? planHoldState(parentClaim.label, parentClaim, NOW).state === 'quiet'
+    : false;
+  const problem = childClaimProblem({
+    child: claim,
+    parentClaim,
+    parentHasOpenSteps: openPlans.has(claim.parent),
+    parentQuiet,
+  });
+  if (problem) problems.push(`claims/${plan}.json ${problem}`);
+
+  const seen = new Set([plan]);
+  let cursor: string | undefined = claim.parent;
+  while (cursor) {
+    if (seen.has(cursor)) {
+      problems.push(`claims/${plan}.json: ${cursor} and ${plan} are in a parent cycle — break it`);
+      break;
+    }
+    seen.add(cursor);
+    cursor = claims.get(cursor)?.parent;
   }
 }
 
@@ -105,7 +200,17 @@ if (problems.length > 0) {
 if (open.length === 0) {
   console.log('[verify:plans] PASS — no open plan files.');
 } else {
-  const mineFile = MINE_LABEL ? held.find((entry) => entry.label === MINE_LABEL) : undefined;
-  const line = `[verify:plans] PLANS mine=${mineFile ? slug(mineFile.file) : 'none'} held=${held.length} open=${open.length}`;
+  const mineFile = MINE_LABEL
+    ? [...held, ...quiet].find((entry) => entry.label === MINE_LABEL)
+    : undefined;
+  const quietPart = quiet.length > 0 ? ` quiet=${quiet.length}` : '';
+  const line = `[verify:plans] PLANS mine=${mineFile ? slug(mineFile.file) : 'none'} held=${held.length}${quietPart} open=${open.length}`;
   console.log(VERBOSE ? `${line} :: ${open.map(slug).join(', ')}` : line);
+  if (quiet.length > 0) {
+    console.log(
+      `[verify:plans] QUIET ${quiet
+        .map((entry) => `${slug(entry.file)} (${entry.label}, ${Math.round(entry.ageHours)}h)`)
+        .join(', ')} — scored free; \`npm run plans:claim -- touch\` keeps a live hold alive`
+    );
+  }
 }

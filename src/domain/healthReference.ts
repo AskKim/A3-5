@@ -28,7 +28,7 @@ export const MAX_VET_PDF_SCAN_DEPTH = 2;
 export const MAX_VET_PDF_ENTRIES = 250;
 export const MAX_VET_PDF_PREVIEW_BYTES = 50 * 1024 * 1024; // 50 MB guard per previewed PDF
 
-export type HealthWikiCategory =
+type HealthWikiCategory =
   | 'General Manual'
   | 'GI & Nutrition'
   | 'Parasites & FAMACHA'
@@ -54,12 +54,12 @@ export interface HealthWikiReference {
  */
 export const DEFAULT_ALLOWED_WIKI_LANGUAGES: ReadonlyArray<string> = ['en'];
 
-export interface WikiLanguageOption {
+interface WikiLanguageOption {
   code: string;
   label: string;
 }
 
-export const AVAILABLE_WIKI_LANGUAGE_OPTIONS: ReadonlyArray<WikiLanguageOption> = [
+const AVAILABLE_WIKI_LANGUAGE_OPTIONS: ReadonlyArray<WikiLanguageOption> = [
   { code: 'en', label: 'English (All Regions)' },
   { code: APP_LOCALE, label: 'English (United States)' },
 ];
@@ -82,7 +82,7 @@ export const DEFAULT_RESTRICTED_WIKI_SOURCES: ReadonlyArray<RestrictedWikiSource
   },
 ];
 
-export type PreferredWikiSourceCategory =
+type PreferredWikiSourceCategory =
   | 'veterinary-manual'
   | 'federal-government-ag-vet'
   | 'university-extension'
@@ -254,7 +254,7 @@ export interface VetDocFileEntry {
   source: 'folder_handle' | 'picked_file';
 }
 
-export type VetDocsBackupReminderLevel =
+type VetDocsBackupReminderLevel =
   | 'unconfigured'
   | 'initial_unverified'
   | 'never_acknowledged'
@@ -451,7 +451,7 @@ export function normalizeRestrictedDomain(raw: unknown): string {
   return clean;
 }
 
-export function extractHostnameFromUrl(url: string): string {
+function extractHostnameFromUrl(url: string): string {
   const clean = sanitizeSingleLineText(url, 400);
   if (!clean) return '';
   try {
@@ -463,7 +463,7 @@ export function extractHostnameFromUrl(url: string): string {
   }
 }
 
-export function doesDomainMatchRestricted(hostname: string, restrictedDomain: string): boolean {
+function doesDomainMatchRestricted(hostname: string, restrictedDomain: string): boolean {
   const cleanHost = hostname.trim().toLowerCase().replace(/\.+$/, '');
   const cleanDomain = normalizeRestrictedDomain(restrictedDomain);
   if (!cleanHost || !cleanDomain) return false;
@@ -612,7 +612,7 @@ export function normalizePreferredDomainSuffix(raw: unknown): string {
   return clean;
 }
 
-export function doesDomainMatchSuffix(hostname: string, suffix: string): boolean {
+function doesDomainMatchSuffix(hostname: string, suffix: string): boolean {
   const cleanHost = hostname.trim().toLowerCase().replace(/\.+$/, '');
   const cleanSuffix = normalizePreferredDomainSuffix(suffix);
   if (!cleanHost || !cleanSuffix) return false;
@@ -763,7 +763,7 @@ export function sortHealthWikiReferencesWithPreferred(
   return [...preferredList, ...standardList];
 }
 
-export interface HealthWikiFilterOptions {
+interface HealthWikiFilterOptions {
   restrictedSources?: ReadonlyArray<RestrictedWikiSource>;
   allowedLanguages?: ReadonlyArray<string>;
   preferredSources?: ReadonlyArray<PreferredWikiSource>;
@@ -822,7 +822,7 @@ function doesReferenceMatchSpecies(ref: HealthWikiReference, speciesName: string
   });
 }
 
-export interface ResolvedHealthWikiGroups {
+interface ResolvedHealthWikiGroups {
   speciesMatches: HealthWikiReference[];
   generalReferences: HealthWikiReference[];
   otherSpeciesReferences: HealthWikiReference[];

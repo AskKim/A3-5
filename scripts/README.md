@@ -6,7 +6,7 @@ edit source. Four commands write, each behind an explicit flag: `list-modules.ts
 `verify-chunk-graph.ts --write-budget`.
 
 Run the whole set with `npm run verify`. The umbrella deliberately excludes the two build-dependent
-gates (`verify:chunks`, `verify:site-identity`), so a full local pass is:
+gates (`verify:chunks`, `verify:hidden-omission`, `verify:site-identity`), so a full local pass is:
 
 ```bash
 npm run verify
@@ -38,7 +38,8 @@ npm run build          # leave dist/ in root form again
 | `npm run verify:contract` | `verify-contract-changelog.ts` | A change to `storeContract.keys.json` without an updated key count, SHA-256 and dated changelog line in `docs/contracts/store-contract.md`. |
 | `npm run verify:pages-publication` | `verify-pages-publication.ts` | The live Pages workflow losing Bun, one of its Pages actions, the `release` trigger or a `package.json` script it calls, or gaining an npm/npx/yarn/pnpm toolchain in Bun's place. |
 | `npm run verify:coverage` | `vitest.config.ts` | Coverage below the ratcheted floor, or source files excluded from the floor. |
-| `npm run verify:chunks` | `verify-chunk-graph.ts` | A new circular import between two build chunks. **Run after `npm run build`.** Ratchet: `chunk-cycle-allowlist.json`. |
+| `npm run verify:chunks` | `verify-chunk-graph.ts` | A new circular import between two build chunks, or a boot chunk appearing. **Run after `npm run build`.** Ratchet: `chunk-cycle-allowlist.json`. A boot chunk that disappears fails while every module is active and warns while `MODULE_STATUS` hides one, because a hidden-module release boots less. |
+| `npm run verify:hidden-omission` | `verify-hidden-omission.ts` | A hidden module's screen still in the build: a stale `dist/hidden-omitted.json`, the screen's chunk in `dist/assets`, its entry in the service-worker precache, or a precache/chunk count above `chunk-budget.json`. It also warns when a hidden **content** module has no route — its launchers go but its code stays. **Run after `npm run build`**, beside `verify:chunks`. |
 | `npm run verify:site-identity` | `verify-site-identity.ts` | A finished subpath build whose canonical link, `robots.txt`, `sitemap.xml` or `404.html` disagrees with `--base`. Run it on the subpath build, before rebuilding for root. |
 
 `siteIdentity.ts` is the shared resolver behind both the build and `verify:site-identity`; the public

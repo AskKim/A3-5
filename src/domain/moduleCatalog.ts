@@ -24,7 +24,7 @@
 
 import { nowIsoUtc } from './models';
 
-export type ModulePrimaryBucket = 'engine-non-content' | 'content-specific';
+type ModulePrimaryBucket = 'engine-non-content' | 'content-specific';
 
 export type ModuleSubCategory =
   | 'engine-foundation'
@@ -38,7 +38,7 @@ export type ModuleSubCategory =
   | 'ui-component'
   | 'app-entry';
 
-export interface ModuleClassificationEntry {
+interface ModuleClassificationEntry {
   path: string;
   name: string;
   bucket: ModulePrimaryBucket;
@@ -48,7 +48,7 @@ export interface ModuleClassificationEntry {
   summary: string;
 }
 
-export interface ModuleCatalogReport {
+interface ModuleCatalogReport {
   generatedAtIso: string;
   totalModules: number;
   nonContentCount: number;

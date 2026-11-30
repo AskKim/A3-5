@@ -10,6 +10,7 @@ import {
 } from '../../domain/backupVault';
 import { getTierStoragePolicy } from '../../domain/deviceCapability';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+import { sha256HexPure } from '@engine/primitives/crypto';
 import { createInMemoryOpfsMock } from './support/inMemoryOpfs';
 import {
   getPersistedBackupSyncStatus,
@@ -30,7 +31,9 @@ import {
   loadOpfsVaultBackup,
   markPriorUseSentinelFromSnapshot,
   markTempOpfsFileActive,
+  MAX_MANUAL_OPFS_BACKUPS,
   MAX_MONTHLY_OPFS_BACKUPS,
+  MAX_PRE_RESET_OPFS_BACKUPS,
   MAX_PRE_UPGRADE_OPFS_BACKUPS,
   MAX_RECOVERY_DUMP_OPFS_BACKUPS,
   MONTHLY_BACKUP_INTERVAL_MS,
@@ -276,6 +279,47 @@ describe('opfsStorage Backup Vault retention, monthly scheduling & recovery dump
 
     const backupsDir = mock.rootNode.dirs.get('backups');
     expect(backupsDir?.files.has(meta!.fileName)).toBe(true);
+  });
+
+  it('streams batched raw store rows into one valid recovery dump', async () => {
+    const mock = createInMemoryOpfsMock();
+    setOpfsRootResolverForTest(async () => mock.rootHandle);
+
+    const makeRows = (prefix: string, count: number) =>
+      Array.from({ length: count }, (_, i) => ({
+        id: `${prefix}-${i}`,
+        ballast: `${prefix}-${'x'.repeat(40)}`,
+        blob: new Uint8Array([i % 256]),
+      }));
+
+    const storeBatches = (async function* () {
+      for (let batch = 0; batch < 3; batch += 1) {
+        yield { storeName: 'animals', rows: makeRows(`a${batch}`, 75) };
+      }
+      yield { storeName: 'photos', rows: makeRows('p', 10) };
+      yield { storeName: 'empty_store', rows: [] };
+    })();
+
+    const meta = await dumpRawRecordsToOpfsRecoveryBackup({
+      sourceDbName: 'pedigree-workspace-db',
+      reason: 'Simulated batched VersionError rescue',
+      storeBatches,
+    });
+    expect(meta).not.toBeNull();
+
+    const blobRes = await readOpfsVaultBackupBlob(meta!.key);
+    const dumpText = await blobRes!.blob.text();
+    const parsed = JSON.parse(dumpText);
+
+    expect(parsed.format).toBe('pedigree-raw-recovery-dump');
+    expect(parsed.stores.animals).toHaveLength(225);
+    expect(parsed.stores.animals[224].id).toBe('a2-74');
+    expect(parsed.stores.animals[0].blob.__binaryType).toBe('Uint8Array');
+    expect(parsed.stores.animals[0].blob.base64).toBe('AA==');
+    expect(parsed.stores.photos).toHaveLength(10);
+    expect(parsed.stores.empty_store).toEqual([]);
+    expect(meta!.checksumSha256).toBe(sha256HexPure(dumpText));
+    expect(meta!.byteSize).toBe(new Blob([dumpText]).size);
   });
 });
 
@@ -650,3 +694,99 @@ describe('opfsStorage Phase B: Tier 1/2 caps, pre-prune sync offload, mixed .vau
   });
 });
 
+
+describe('opfsStorage retention decisions: cap boundaries, per-kind caps & the declared MAX_* exports', () => {
+  it('keeps exactly the cap at the boundary and prunes the oldest file when one more arrives', async () => {
+    installLocalStorageShim();
+    const mock = createInMemoryOpfsMock();
+    setOpfsRootResolverForTest(async () => mock.rootHandle);
+    const policy = getTierStoragePolicy(1);
+    const snap = buildFullPredefinedSampleSnapshot();
+    let clock = Date.UTC(2026, 0, 1, 12, 0, 0);
+    const nowSpy = vi.spyOn(Date, 'now').mockImplementation(() => clock);
+
+    const savedNames: string[] = [];
+    for (let i = 0; i < policy.manualCap; i += 1) {
+      clock += 60_000;
+      const meta = await saveOpfsVaultBackup(snap, {
+        kind: 'manual',
+        note: `Boundary #${i + 1}`,
+        policyOverride: policy,
+      });
+      savedNames.push(meta!.fileName);
+    }
+
+    const atCap = await listOpfsVaultBackups();
+    expect(atCap.filter((b) => b.kind === 'manual')).toHaveLength(policy.manualCap);
+    expect(atCap.every((b) => savedNames.includes(b.fileName))).toBe(true);
+
+    clock += 60_000;
+    const overflow = await saveOpfsVaultBackup(snap, {
+      kind: 'manual',
+      note: 'One past the cap',
+      policyOverride: policy,
+    });
+
+    nowSpy.mockRestore();
+    const afterOverflow = await listOpfsVaultBackups();
+    const manual = afterOverflow.filter((b) => b.kind === 'manual');
+    expect(manual).toHaveLength(policy.manualCap);
+    expect(manual.some((b) => b.fileName === savedNames[0])).toBe(false);
+    expect(manual.some((b) => b.fileName === overflow!.fileName)).toBe(true);
+  });
+
+  it('applies the pre_reset cap from the policy rather than the declared constant', async () => {
+    installLocalStorageShim();
+    const mock = createInMemoryOpfsMock();
+    setOpfsRootResolverForTest(async () => mock.rootHandle);
+    const policy = getTierStoragePolicy(3);
+    const snap = buildFullPredefinedSampleSnapshot();
+
+    for (let i = 0; i < policy.preResetCap + 2; i += 1) {
+      await saveOpfsVaultBackup(snap, {
+        kind: 'pre_reset',
+        note: `Pre-reset #${i + 1}`,
+        policyOverride: policy,
+      });
+    }
+
+    const listed = await listOpfsVaultBackups();
+    expect(listed.filter((b) => b.kind === 'pre_reset')).toHaveLength(policy.preResetCap);
+  }, 30_000);
+
+  it('prunes each backup kind against its own cap and leaves the other kinds alone', async () => {
+    installLocalStorageShim();
+    const mock = createInMemoryOpfsMock();
+    setOpfsRootResolverForTest(async () => mock.rootHandle);
+    const policy = getTierStoragePolicy(1);
+    const snap = buildFullPredefinedSampleSnapshot();
+
+    for (let i = 0; i < policy.manualCap; i += 1) {
+      await saveOpfsVaultBackup(snap, {
+        kind: 'manual',
+        note: `Manual #${i + 1}`,
+        policyOverride: policy,
+      });
+    }
+    for (let i = 0; i < policy.monthlyCap + 1; i += 1) {
+      await saveOpfsVaultBackup(snap, {
+        kind: 'monthly',
+        note: `Monthly #${i + 1}`,
+        policyOverride: policy,
+      });
+    }
+
+    const listed = await listOpfsVaultBackups();
+    expect(listed.filter((b) => b.kind === 'manual')).toHaveLength(policy.manualCap);
+    expect(listed.filter((b) => b.kind === 'monthly')).toHaveLength(policy.monthlyCap);
+  });
+
+  it('keeps the declared MAX_* exports equal to the largest tier, which is what enforcement reads', () => {
+    const largest = getTierStoragePolicy(3);
+    expect(largest.monthlyCap).toBe(MAX_MONTHLY_OPFS_BACKUPS);
+    expect(largest.preUpgradeCap).toBe(MAX_PRE_UPGRADE_OPFS_BACKUPS);
+    expect(largest.preResetCap).toBe(MAX_PRE_RESET_OPFS_BACKUPS);
+    expect(largest.manualCap).toBe(MAX_MANUAL_OPFS_BACKUPS);
+    expect(largest.recoveryDumpCap).toBe(MAX_RECOVERY_DUMP_OPFS_BACKUPS);
+  });
+});

@@ -44,7 +44,7 @@ import {
   isDocumentHidden,
   registerFreezeLifecycleListener,
 } from './backgroundFreezeCoordinator';
-import { logDiagnosticEvent } from './crashLogger';
+import { emitAsyncErrorToast, logDiagnosticEvent } from './crashLogger';
 import { safeAwaitOpfsClose, safeAwaitOpfsFlush } from '@engine/storage/opfsStream';
 import {
   decryptTextWithPassphrase,
@@ -67,6 +67,8 @@ const STORE_HANDLES = 'sync_handles';
 const STORE_CHECKPOINTS = 'sync_checkpoints';
 /** Review-log rows kept; older conflicts are dropped once the log is full. */
 const MAX_SYNC_CONFLICT_ENTRIES = 200;
+/** Review rows returned to a caller: the retention cap is also the read cap, so a legacy store cannot hand back an unbounded list. */
+const MAX_SYNC_CONFLICT_REVIEW_ROWS = MAX_SYNC_CONFLICT_ENTRIES;
 /**
  * Pending operations kept. A guard far beyond any normal session: it stops an outbox that never
  * drains from growing without bound, and the trim is reported through diagnostics when it happens.
@@ -460,6 +462,19 @@ export async function appendSyncOperationsToIdb(
                     if (op?.op_id) store.delete(op.op_id);
                   }
                   const keptUnexported = overflow - trimmable.length;
+                  if (keptUnexported > 0) {
+                    // Nothing could be trimmed because no delta file has carried the work: the
+                    // outbox is no longer draining, which the user has to see, not just discover in
+                    // a log. The toast is deduped by signature, so repeated appends do not stack.
+                    emitAsyncErrorToast({
+                      title: 'Sync Outbox Is Full',
+                      detail: `${existing.length + ops.length} pending changes exceed the ${maxOperations}-change outbox, and ${keptUnexported} have not been written to a delta file yet, so nothing was trimmed. Open Sync and export a delta to drain it.`,
+                      severity: 'warning',
+                      sticky: true,
+                      category: 'lifecycle',
+                      canOpenDiagnostics: true,
+                    });
+                  }
                   logDiagnosticEvent({
                     level: 'warn',
                     category: 'lifecycle',
@@ -559,10 +574,19 @@ export async function loadAllSyncOperationsFromIdb(): Promise<SyncOperation[]> {
         new Promise<SyncOperation[]>((resolve, reject) => {
           const tx = db.transaction(STORE_OUTBOX, 'readonly');
           const untrackTx = trackActiveIdbTransaction(tx);
-          const req = tx.objectStore(STORE_OUTBOX).getAll();
+          // Cursor, not `getAll()`: the result array the caller needs is the only one built, so the
+          // read costs one row at a time on top of the capped outbox instead of a second full copy.
+          const ops: SyncOperation[] = [];
+          const req = tx.objectStore(STORE_OUTBOX).openCursor();
           req.onsuccess = () => {
+            const cursor = req.result;
+            if (cursor) {
+              ops.push(cursor.value as SyncOperation);
+              cursor.continue();
+              return;
+            }
             untrackTx();
-            resolve((req.result as SyncOperation[]) || []);
+            resolve(ops);
           };
           req.onerror = () => {
             untrackTx();
@@ -626,14 +650,27 @@ export async function appendSyncConflictsToIdb(
           const store = tx.objectStore(STORE_CONFLICTS);
           for (const c of conflicts) store.put(c);
           // Conflicts are a review record, not user data: keep the newest window so a device that
-          // syncs for months does not carry every historical conflict forever.
-          const allReq = store.getAll();
-          allReq.onsuccess = () => {
-            const rows = (allReq.result as SyncConflictEntry[]) || [];
-            if (rows.length <= maxEntries) return;
-            rows.sort((a, b) => a.detected_at.localeCompare(b.detected_at));
-            for (const row of rows.slice(0, rows.length - maxEntries)) {
-              if (row?.conflict_id) store.delete(row.conflict_id);
+          // syncs for months does not carry every historical conflict forever. The walk keeps only
+          // keys and timestamps, so trimming never holds the payloads it deletes.
+          const trimReq = store.openCursor();
+          const oldestFirst: { conflictId: string; detectedAt: string }[] = [];
+          trimReq.onsuccess = () => {
+            const cursor = trimReq.result;
+            if (cursor) {
+              const row = cursor.value as SyncConflictEntry;
+              if (row?.conflict_id) {
+                oldestFirst.push({
+                  conflictId: row.conflict_id,
+                  detectedAt: String(row.detected_at || ''),
+                });
+              }
+              cursor.continue();
+              return;
+            }
+            if (oldestFirst.length <= maxEntries) return;
+            oldestFirst.sort((a, b) => a.detectedAt.localeCompare(b.detectedAt));
+            for (const row of oldestFirst.slice(0, oldestFirst.length - maxEntries)) {
+              store.delete(row.conflictId);
             }
           };
           tx.oncomplete = () => {
@@ -663,14 +700,29 @@ export async function loadAllSyncConflictsFromIdb(): Promise<SyncConflictEntry[]
         new Promise<SyncConflictEntry[]>((resolve, reject) => {
           const tx = db.transaction(STORE_CONFLICTS, 'readonly');
           const untrackTx = trackActiveIdbTransaction(tx);
-          const req = tx.objectStore(STORE_CONFLICTS).getAll();
+          // Newest-first review list, bounded while it is built: each row replaces the oldest held
+          // one once the cap is reached, so a legacy store cannot hand back an unbounded array.
+          const newest: SyncConflictEntry[] = [];
+          const req = tx.objectStore(STORE_CONFLICTS).openCursor();
           req.onsuccess = () => {
+            const cursor = req.result;
+            if (cursor) {
+              const row = cursor.value as SyncConflictEntry;
+              if (row && typeof row.detected_at === 'string') {
+                newest.push(row);
+                if (newest.length > MAX_SYNC_CONFLICT_REVIEW_ROWS) {
+                  let oldestIndex = 0;
+                  for (let i = 1; i < newest.length; i += 1) {
+                    if (newest[i].detected_at < newest[oldestIndex].detected_at) oldestIndex = i;
+                  }
+                  newest.splice(oldestIndex, 1);
+                }
+              }
+              cursor.continue();
+              return;
+            }
             untrackTx();
-            resolve(
-              ((req.result as SyncConflictEntry[]) || []).sort((a, b) =>
-                b.detected_at.localeCompare(a.detected_at)
-              )
-            );
+            resolve(newest.sort((a, b) => b.detected_at.localeCompare(a.detected_at)));
           };
           req.onerror = () => {
             untrackTx();

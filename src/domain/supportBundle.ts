@@ -90,7 +90,7 @@ export interface SupportBundleBuildResult {
   photoCount: number;
 }
 
-export interface CompactAppStateSummary {
+interface CompactAppStateSummary {
   workspaceName: string;
   breederName: string;
   themeMode: string;
@@ -111,7 +111,7 @@ export interface CompactAppStateSummary {
   speciesBreakdown: Array<{ name: string; animals: number; breedings: number }>;
 }
 
-export function buildCompactAppStateSummary(
+function buildCompactAppStateSummary(
   snapshot?: WorkspaceSnapshot | null
 ): CompactAppStateSummary | null {
   if (!snapshot) return null;

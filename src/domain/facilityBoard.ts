@@ -33,7 +33,7 @@ import {
   todayDateIso,
 } from './models';
 
-export type MaintenanceDueState =
+type MaintenanceDueState =
   | 'none'
   | 'unlogged'
   | 'ok'
@@ -41,7 +41,7 @@ export type MaintenanceDueState =
   | 'due_today'
   | 'overdue';
 
-export interface CageMaintenanceEvaluation {
+interface CageMaintenanceEvaluation {
   hasSchedule: boolean;
   intervalDays: number;
   taskLabel: string;
@@ -53,7 +53,7 @@ export interface CageMaintenanceEvaluation {
   statusText: string;
 }
 
-export interface CageFeedEvaluation {
+interface CageFeedEvaluation {
   hasFeedLink: boolean;
   feedLotName: string;
   stockRemaining: number;
@@ -75,7 +75,7 @@ export interface FacilityPenCardModel {
   openLinkedTasks: WorkspaceTask[];
 }
 
-export interface FacilitySectionGroup {
+interface FacilitySectionGroup {
   sectionKey: string;
   sectionName: string;
   pens: FacilityPenCardModel[];
@@ -89,7 +89,7 @@ export interface FacilitySectionGroup {
   occupantAnimals: Animal[];
 }
 
-export interface FacilityFeedLotRollup {
+interface FacilityFeedLotRollup {
   lotKey: string;
   feedLotName: string;
   penIds: string[];
@@ -102,7 +102,7 @@ export interface FacilityFeedLotRollup {
   hasLowStock: boolean;
 }
 
-export interface UnregisteredCageGroup {
+interface UnregisteredCageGroup {
   labelKey: string;
   label: string;
   animals: Animal[];

@@ -12,19 +12,9 @@
 /** A step belongs to the sweep unless it opted into the release track. */
 export const trackOf = (step) => step.track ?? 'preflight';
 
-/**
- * Sweep completeness for the branch and version recorded in `state`.
- *
- * Keyed on branch + version, deliberately not HEAD: the sweep commits its own doc changes, so a
- * HEAD-pinned rule would fail the moment it finished. That trade is what lets a sweep finished at an
- * older commit satisfy the release precondition, and it is stated on the release runner's face.
- *
- * `missing` is the ordered list of sweep step ids with no `completed` entry for this branch and
- * version. An `awaiting_human` entry is not `completed`, so it counts as missing here too.
- */
-export function sweepStatus(state, steps) {
-  const sweep = (steps ?? []).filter((step) => trackOf(step) === 'preflight');
-  const done = new Set(
+/** Step ids already `completed` for this state's branch and version. */
+function completedStepIds(state) {
+  return new Set(
     (state?.history ?? [])
       .filter(
         (entry) =>
@@ -35,6 +25,57 @@ export function sweepStatus(state, steps) {
       )
       .map((entry) => entry.step_id)
   );
+}
+
+/**
+ * Completeness of one phase's sweep steps.
+ *
+ * `retired` holds the single-use step ids the launcher already retired; they cannot be run again,
+ * so requiring them would keep a fresh branch's sweep open forever.
+ */
+export function phaseStatus(state, steps, phase, retired = new Set()) {
+  const phaseSteps = (steps ?? []).filter(
+    (step) => trackOf(step) === 'preflight' && step.phase === phase && !retired.has(step.id)
+  );
+  const done = completedStepIds(state);
+  const missing = phaseSteps.filter((step) => !done.has(step.id)).map((step) => step.id);
+  return {
+    phase,
+    total: phaseSteps.length,
+    completed: phaseSteps.length - missing.length,
+    missing,
+    complete: phaseSteps.length > 0 && missing.length === 0,
+  };
+}
+
+/** The first runnable step of a phase, or null when the phase has nothing left. */
+export function nextMissingStepId(state, steps, phase, retired = new Set()) {
+  const done = completedStepIds(state);
+  const step = (steps ?? []).find(
+    (candidate) =>
+      trackOf(candidate) === 'preflight' &&
+      candidate.phase === phase &&
+      !retired.has(candidate.id) &&
+      !done.has(candidate.id)
+  );
+  return step ? step.id : null;
+}
+
+/**
+ * Sweep completeness for the branch and version recorded in `state`.
+ *
+ * Keyed on branch + version, deliberately not HEAD: the sweep commits its own doc changes, so a
+ * HEAD-pinned rule would fail the moment it finished. That trade is what lets a sweep finished at an
+ * older commit satisfy the release precondition, and it is stated on the release runner's face.
+ *
+ * `missing` is the ordered list of sweep step ids with no `completed` entry for this branch and
+ * version. An `awaiting_human` entry is not `completed`, so it counts as missing here too.
+ */
+export function sweepStatus(state, steps, retired = new Set()) {
+  const sweep = (steps ?? []).filter(
+    (step) => trackOf(step) === 'preflight' && !retired.has(step.id)
+  );
+  const done = completedStepIds(state);
   const missing = sweep.filter((step) => !done.has(step.id)).map((step) => step.id);
   return { total: sweep.length, completed: sweep.length - missing.length, missing };
 }

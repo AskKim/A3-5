@@ -100,7 +100,7 @@ import type { EntityCrudPorts } from './entityCrudController';
 import type { SliceCorePorts } from './slicePorts';
 
 /** The collection persistence calls this slice needs, picked from the storage adapter. */
-export type CollectionActionsAdapterPort = Pick<
+type CollectionActionsAdapterPort = Pick<
   StorageAdapter,
   'deleteAnimalReservation' |
   'deleteClientContact' |

@@ -27,7 +27,7 @@ import { generateUuid, todayDateIso } from '../../domain/models';
 import { diffEntityFieldsToOperations, type SyncOperation } from '../../domain/syncOutbox';
 
 /** The adapter methods a sale completion uses. */
-export interface ReservationSaleAdapter {
+interface ReservationSaleAdapter {
   saveLedgerEntry(entry: LedgerEntry): Promise<void>;
   saveAnimal(animal: Animal): Promise<void>;
   saveWaitlistEntry(entry: WaitlistEntry): Promise<void>;
@@ -50,7 +50,7 @@ export interface ReservationSaleDeps {
   reportPersistenceFailure: (actionLabel: string, error: unknown) => void;
 }
 
-export interface CompleteReservationSaleParams {
+interface CompleteReservationSaleParams {
   reservationId: string;
   completedDateIso?: string;
   markAnimalSold?: boolean;

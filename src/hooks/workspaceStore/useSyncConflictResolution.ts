@@ -31,7 +31,7 @@ import {
 } from './useSyncConflictDismissal';
 
 /** The pure sync primitives resolution calls. */
-export interface SyncResolutionEngine {
+interface SyncResolutionEngine {
   createOperation: typeof createOutboxOperation;
   mergeOperations: typeof mergeDeltaOperations;
 }
@@ -116,7 +116,7 @@ export async function resolveSyncConflictAction(
   });
 }
 
-export interface SyncConflictResolution {
+interface SyncConflictResolution {
   /** One conflict id, or several to resolve together in a single merge. */
   resolveSyncConflict: (
     conflictId: string | readonly string[],

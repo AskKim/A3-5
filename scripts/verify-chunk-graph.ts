@@ -19,9 +19,13 @@
  * it: total chunk count, total static edges, the largest single chunk, the precache set (`dist/sw.js`,
  * entries and on-disk bytes), and the boot closure — everything reachable through static imports from
  * the entry chunk — as an explicit allowlist plus a byte ceiling. Growth past a budget fails; a boot
- * chunk that appears or disappears without the list being updated fails; a budget left far behind the
- * build warns so it gets tightened. Re-measure deliberately with `npm run verify:chunks
- * -- --write-budget` after reading the diff, and test an alternative budget with `--budget <path>`.
+ * chunk that appears without the list being declared fails, because a new boot chunk is the
+ * regression this ratchet exists to catch. A boot chunk that disappears fails too — unless a module
+ * is hidden: a hidden-module release legitimately boots less, so removals warn (re-record with
+ * `--write-budget` when the hidden set settles) while the all-active budget stays exact. A budget
+ * left far behind the build warns so it gets tightened. Re-measure deliberately with `npm run
+ * verify:chunks -- --write-budget` after reading the diff, and test an alternative budget with
+ * `--budget <path>`.
  *
  * DATA CHUNKS (`dataChunks` in the budget): the improvement registry carries every ledger entry's
  * prose, so it grows by a few KiB with each recorded fix and is fetched only when the diagnostics
@@ -35,6 +39,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { IMPROVEMENTS_REGISTRY } from '../src/domain/improvementRegistry';
+import { HIDDEN_MODULE_IDS } from '../src/app/moduleHiderIds.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const ASSETS = path.join(ROOT, 'dist', 'assets');
@@ -393,9 +398,18 @@ if (!fs.existsSync(BUDGET)) {
     );
   }
   if (bootGone.length > 0) {
-    budgetFailures.push(
-      `boot allowlist no longer matches the build; remove: ${bootGone.join(', ')}`
-    );
+    const gone = `boot allowlist no longer matches the build; remove: ${bootGone.join(', ')}`;
+    // A hidden module takes its screen and boot-resident helpers out of the build, so a release with
+    // `MODULE_STATUS` hiding anything legitimately boots fewer chunks. Additions still fail: a new
+    // boot chunk is the regression the ratchet is for. With nothing hidden the list must stay exact,
+    // so an unexplained disappearance keeps failing until it is recorded.
+    if (HIDDEN_MODULE_IDS.length > 0) {
+      budgetWarnings.push(
+        `${gone} — allowed because ${HIDDEN_MODULE_IDS.length} module(s) are hidden (${HIDDEN_MODULE_IDS.join(', ')}); re-record with --write-budget when that set settles`
+      );
+    } else {
+      budgetFailures.push(gone);
+    }
   }
   if (precacheMissing.length > 0) {
     budgetFailures.push(

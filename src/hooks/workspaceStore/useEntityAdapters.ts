@@ -257,7 +257,7 @@ export interface EntityAdapters extends AnimalsCrud, PhotoMutations, AnimalConfl
 }
 
 /** The two conflict-alert acknowledgements the animal screens call. */
-export interface AnimalConflictActions {
+interface AnimalConflictActions {
   ignoreAnimalConflicts: (animalId: string, kinds: AnimalConflictKind[]) => Promise<void>;
   restoreAnimalConflictAlert: (animalId: string, kinds?: AnimalConflictKind[]) => Promise<void>;
 }

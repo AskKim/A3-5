@@ -126,7 +126,7 @@ import {
 } from './workspaceStore/speciesSelectors';
 
 import { normalizeJournalEntry } from '../domain/journal';
-import { isAppRouteEnabled, PEDIGREE_APP_CONFIG } from '../app/ModuleHider';
+import { PEDIGREE_APP_CONFIG } from '../app/ModuleHider';
 import {
   normalizeJudgeAssignment,
   normalizeJudgeClubContact,
@@ -139,7 +139,6 @@ import { buildTaskAppDeepLink } from '../domain/calendarExport';
 import {
   BackupStatusEvaluation,
   evaluateBackupStatus,
-  hasNonTestingWorkspaceData,
   LastBackupMeta,
 } from '../domain/backupStatus';
 import type {
@@ -153,8 +152,6 @@ import {
   CoiAnalysis,
   createSpeciesCoiEvaluator,
 } from '../domain/pedigreeCalculator';
-import { parseAppDeepLinkParams } from '../domain/qrCode';
-import { resolveDeepLinkableRouteName } from '../domain/deepLinkRoutes';
 import {
   computeShowLegDeltas,
   mergeEnteredAnimalIdsWithResults,
@@ -177,7 +174,6 @@ import {
   resolveEffectiveSpeciesProfileForBreeding,
 } from '../domain/taskMaster';
 import { sanitizeSpeciesMemo } from '../domain/speciesMemo';
-import { resolveThemeCssVariables } from '../domain/themePalette';
 import {
   allocateNextLogicalCounter,
   appendSyncConflictsToIdb,
@@ -188,13 +184,10 @@ import {
   configureBackupSyncFolder,
   disconnectBackupSyncFolder,
   getOrCreateLocalDeviceId,
-  deleteSyncConflictsFromIdb,
-  loadAllSyncConflictsFromIdb,
   loadAllSyncOperationsFromIdb,
   reauthorizeBackupSyncFolder,
   replaceSyncOperationsInIdb,
   saveSyncConflictInIdb,
-  subscribeCrossTabDbCommits,
 } from '../storage/localSyncChannels';
 import {
   acknowledgeCloudCircuitBreakerWarning,
@@ -210,34 +203,20 @@ import {
   assertForegroundOrPause,
   BackgroundPausedError,
   clearPausedBackgroundJob,
-  registerFreezeLifecycleListener,
 } from '../storage/backgroundFreezeCoordinator';
 import {
   emitAsyncErrorToast,
   isMemoryLikeError,
   logDiagnosticEvent,
-  setCurrentDiagnosticRoute,
 } from '../storage/crashLogger';
-import {
-  hydrateSnapshotWithPhotoDataUrls,
-  stripPhotoDataUrlsFromSnapshot,
-} from '../storage/photoHydration';
+import { hydrateSnapshotWithPhotoDataUrls } from '../storage/photoHydration';
 import { StorageAdapter } from '../storage/storageAdapter';
-import {
-  analyzeWorkspaceDataHealth,
-  HealthRepairResult,
-  HealthReport,
-  repairWorkspaceDataHealth,
-} from '../domain/dataHealthCheck';
 import {
   deleteRollingSnapshotBackup,
   getAdjustedNowIsoUtc,
   getAdjustedNowMs,
   getEffectiveOnlineStatus,
   isQuotaExceededError,
-  listRollingSnapshotBackups,
-  loadRollingSnapshotBackup,
-  requestPersistentStorage,
   RollingBackupMeta,
   saveRollingSnapshotBackup,
   StorageProtectionStatus,
@@ -253,17 +232,11 @@ import {
   isOpfsSupported,
   loadOpfsHerdArchive,
   loadOpfsVaultBackup,
-  markPriorUseSentinelFromSnapshot,
   OpfsPruneSyncWarning,
   readOpfsHerdArchiveBlob,
   readOpfsPruneSyncWarning,
   readOpfsVaultBackupBlob,
-  runOpfsExportCanary,
   saveOpfsHerdArchive,
-  saveOpfsVaultBackup,
-  shouldCreateMonthlyOpfsBackup,
-  shouldRunExportCanary,
-  sweepOrphanedOpfsTmpOnBoot,
   WipedStorageRecoveryContext,
 } from '../storage/opfsStorage';
 import { purgeStaleBrowserCaches } from '../storage/webSqliteAdapter';
@@ -303,6 +276,10 @@ import { useSpeciesSelection, type SpeciesBaseData } from './workspaceStore/useS
 import { useBackupExports } from './workspaceStore/useBackupExports';
 import { useBackupFileTransfers } from './workspaceStore/useBackupFileTransfers';
 import { useStorageStatus } from './workspaceStore/useStorageStatus';
+import { useSnapshotReload } from './workspaceStore/useSnapshotReload';
+import { useIdleMaintenance } from './workspaceStore/useIdleMaintenance';
+import { useWorkspaceShellEffects } from './workspaceStore/useWorkspaceShellEffects';
+import { useStartupHydration } from './workspaceStore/useStartupHydration';
 import { usePedigreeLookup } from './workspaceStore/usePedigreeLookup';
 import type { WorkspaceRoute } from './workspaceStore/workspaceRoutes';
 import { useCollectionActions } from './workspaceStore/useCollectionActions';
@@ -327,7 +304,6 @@ import {
   useSpeciesProfileActions,
   type SpeciesProfileAdapter,
 } from './workspaceStore/useSpeciesProfileActions';
-import { planSyncConflictRetention } from '../domain/syncConflictExpiry';
 import { planSyncOperationRetention } from '../domain/syncRetention';
 import { useBackupReminderActions } from './workspaceStore/useBackupReminderActions';
 import {
@@ -354,7 +330,7 @@ export interface ActiveSpeciesData extends SpeciesBaseData {
 }
 
 
-export interface UseWorkspaceStoreOptions {
+interface UseWorkspaceStoreOptions {
   storageAdapter?: StorageAdapter;
   bridge?: IPlatformBridge;
 }
@@ -700,9 +676,19 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   // Startup: snapshot load, hydration and wiped-recovery detection
   // =============================================================================================
 
-  useEffect(() => {
-    setCurrentDiagnosticRoute(route);
-  }, [route]);
+  useWorkspaceShellEffects({
+    route,
+    isLoading,
+    snapshot,
+    statusMessage,
+    setStatusMessage,
+    setGoogleAuthConnected,
+    setGoogleUserEmail,
+    syncOperationsRef,
+    syncOperationsHydratedRef,
+    setSyncOperations,
+    loadSyncOperationsFromIdbAndIndex,
+  });
 
   // Sync WorkspaceRoute steps with browser history (without interfering with ?emergency_reset=true)
   useEffect(() => {
@@ -822,379 +808,37 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     }, 0);
   }, [activeBridge, route]);
 
-  // Monitor Google Calendar auth state only when direct Google Calendar mode is enabled
-  // =============================================================================================
-  // Calendar delivery mode
-  // =============================================================================================
-
-  const calendarDeliveryMode = snapshot?.settings.calendarSync?.deliveryMode;
-  useEffect(() => {
-    if (calendarDeliveryMode !== 'google_calendar') {
-      setGoogleAuthConnected(false);
-      setGoogleUserEmail(null);
-      return;
-    }
-    let cancelled = false;
-    let teardown: (() => void) | undefined;
-    void import('../app/pedigreeCalendarClient').then(({ initGoogleCalendarAuth }) => {
-      if (cancelled) return;
-      teardown = initGoogleCalendarAuth(
-        (user) => {
-          setGoogleAuthConnected(true);
-          setGoogleUserEmail(user.email || user.displayName || 'Google Account');
-        },
-        (user) => {
-          setGoogleAuthConnected(false);
-          setGoogleUserEmail(user?.email || null);
-        }
-      );
-    });
-    return () => {
-      cancelled = true;
-      teardown?.();
-    };
-  }, [calendarDeliveryMode]);
 
   // Initialize local SQLite / IndexedDB store for fast first paint; defer non-critical probes & auto-repair
-  useEffect(() => {
-    let mounted = true;
-    let deferredTimerId: ReturnType<typeof setTimeout> | null = null;
-    (async () => {
-      try {
-        const adapter = adapterRef.current!;
-        const initial = await adapter.initialize({ lightweightPhotos: true });
-        const detectedWiped = adapter.getWipedRecoveryContext?.() ?? null;
-        const corruptionNotice = adapter.getCorruptionRecoveryNotice?.() ?? null;
-        if (!detectedWiped?.detected) {
-          void sweepOrphanedOpfsTmpOnBoot();
-          markPriorUseSentinelFromSnapshot(initial);
-        } else {
-          void refreshVaultAndArchives();
-        }
-
-        if (!mounted) return;
-        snapshotRef.current = initial;
-        setSnapshot(initial);
-        setWipedRecoveryContext(detectedWiped && detectedWiped.detected ? detectedWiped : null);
-        if (corruptionNotice) {
-          setErrorMessage(corruptionNotice);
-        }
-        setPedigreeGenerations(initial.settings.defaultGenerations);
-
-        const deepTarget = parseAppDeepLinkParams(
-          typeof window !== 'undefined' ? window.location.search : ''
-        );
-        // `?route=` is only a hint: honour it when it names a workspace this build still ships
-        // (app shortcuts, share targets, QR links), otherwise fall through to the pinned landing
-        // species. Unknown, unsafe or module-hidden names are ignored rather than guessed at.
-        const requestedRoute: WorkspaceRoute | null = resolveDeepLinkableRouteName(
-          deepTarget.route,
-          isAppRouteEnabled
-        );
-        const deepTask = deepTarget.taskId
-          ? initial.tasks.find((t) => t.id === deepTarget.taskId)
-          : undefined;
-        const deepAnimal = deepTarget.animalId
-          ? initial.animals.find((a) => a.id === deepTarget.animalId)
-          : undefined;
-        const deepCage = deepTarget.cageId
-          ? initial.cages.find((c) => c.id === deepTarget.cageId)
-          : undefined;
-
-        if (deepAnimal) {
-          setActiveSpeciesName(deepAnimal.species);
-          setSelectedAnimalId(deepAnimal.id);
-          setRoute('herd');
-        } else if (deepCage) {
-          setActiveSpeciesName(deepCage.species);
-          setHighlightedCageId(deepCage.id);
-          setRoute('dashboard');
-        } else if (deepTask) {
-          setActiveSpeciesName(deepTask.species);
-          setRoute('dashboard');
-          setHighlightedTaskId(deepTask.id);
-        } else if (deepTarget.species) {
-          const matchedDeepSpecies = initial.speciesProfiles.find((sp) =>
-            isSameSpecies(sp.name, deepTarget.species)
-          );
-          if (matchedDeepSpecies) {
-            setActiveSpeciesName(matchedDeepSpecies.name);
-            setRoute(deepTarget.route === 'herd' ? 'herd' : 'dashboard');
-          } else {
-            setActiveSpeciesName(initial.settings.defaultSpecies || 'Rabbit');
-            setRoute('home');
-          }
-          if (deepTarget.animalId) {
-            setStatusMessage(
-              'Scanned animal profile was not found in local records on this device (it may have been deleted or live on another device).'
-            );
-          } else if (deepTarget.cageId) {
-            setStatusMessage(
-              'Linked cage or pen was not found in local records (it may have been deleted).'
-            );
-          } else if (deepTarget.taskId) {
-            setStatusMessage(
-              'Linked calendar chore was not found in local records (it may have been deleted).'
-            );
-          }
-        } else if (deepTarget.animalId || deepTarget.cageId || deepTarget.taskId) {
-          setActiveSpeciesName(initial.settings.defaultSpecies || 'Rabbit');
-          setRoute('home');
-          setStatusMessage(
-            deepTarget.animalId
-              ? 'Scanned animal profile was not found in local records on this device.'
-              : deepTarget.cageId
-                ? 'Linked cage or pen was not found in local records on this device.'
-                : 'Linked calendar chore was not found in local records on this device.'
-          );
-        } else if (requestedRoute) {
-          setActiveSpeciesName(initial.settings.defaultSpecies || 'Rabbit');
-          setRoute(requestedRoute);
-        } else {
-          const pinned = (initial.settings.pinnedLandingSpecies || '').trim();
-          const matchedPinned = pinned
-            ? initial.speciesProfiles.find((sp) => isSameSpecies(sp.name, pinned))
-            : undefined;
-
-          if (matchedPinned) {
-            setActiveSpeciesName(matchedPinned.name);
-            setRoute('dashboard');
-          } else {
-            setActiveSpeciesName(initial.settings.defaultSpecies || 'Rabbit');
-            setRoute('home');
-          }
-        }
-
-        if (
-          typeof window !== 'undefined' &&
-          !deepTarget.emergencyReset &&
-          deepTarget.hasDeepLink
-        ) {
-          try {
-            window.history.replaceState({}, '', window.location.pathname);
-          } catch (historyErr) {
-            logDiagnosticEvent({
-              level: 'warn',
-              category: 'runtime',
-              message:
-                'Corrective action: Could not clean deep-link URL query parameters via history.replaceState — continuing normally',
-              error: historyErr,
-            });
-          }
-        }
-        logDiagnosticEvent({
-          level: 'info',
-          category: 'storage',
-          message: `Database initialized (${adapter.engineName}: ${initial.animals.length} animals, ${(initial.animalPhotos ?? []).length} photos)`,
-        });
-        setIsLoading(false);
-
-        // Defer non-critical startup probes, outbox revision index warming, and health auto-repair off first paint
-        deferredTimerId = setTimeout(() => {
-          if (!mounted) return;
-          void refreshVaultAndArchives();
-
-          void requestPersistentStorage()
-            .then((persistedStatus) => {
-              if (mounted) setStorageStatus(persistedStatus);
-            })
-            .catch((err) => {
-              logDiagnosticEvent({
-                level: 'warn',
-                category: 'storage',
-                message:
-                  'Corrective action: Persistent storage status check failed on startup — continuing with standard storage probe',
-                error: err,
-              });
-            });
-
-          void loadAllSyncConflictsFromIdb()
-            .then((conflicts) => {
-              if (!mounted) return;
-              // Only already-resolved rows expire; an open conflict is a decision nobody has made.
-              const { kept, expired } = planSyncConflictRetention(conflicts);
-              if (expired.length > 0) {
-                void deleteSyncConflictsFromIdb(expired.map((c) => c.conflict_id));
-                logDiagnosticEvent({
-                  level: 'info',
-                  category: 'storage',
-                  message: `Pruned ${expired.length} resolved sync conflict(s) past the retention window; ${kept.length} kept.`,
-                });
-              }
-              syncConflictsRef.current = kept;
-              setSyncConflicts(kept);
-            })
-            .catch((err) => {
-              logDiagnosticEvent({
-                level: 'warn',
-                category: 'storage',
-                message:
-                  'Corrective action: Failed loading sync conflicts on startup — initialized empty conflict list',
-                error: err,
-              });
-            });
-
-          void ensureMaxRevIndexInitialized();
-
-          // Non-destructive deferred startup health check & auto-repair serialized through write queue
-          try {
-            const healthCandidate = snapshotRef.current ?? initial;
-            const healthReport = analyzeWorkspaceDataHealth(healthCandidate);
-            if (healthReport.autoRepairableCount > 0) {
-              void enqueueStoreMutation(async () => {
-                const latestSnap = snapshotRef.current;
-                if (!mounted || !latestSnap) return;
-                const repaired = repairWorkspaceDataHealth(latestSnap);
-                if (repaired.repairsApplied.length === 0) return;
-                try {
-                  await adapter.replaceSnapshot(repaired.nextSnapshot);
-                } catch (persistRepairErr) {
-                  logDiagnosticEvent({
-                    level: 'warn',
-                    category: 'storage',
-                    message:
-                      'Corrective action: Startup auto-repair applied in memory (disk re-save deferred)',
-                    error: persistRepairErr,
-                    details: repaired.repairsApplied,
-                  });
-                }
-                if (mounted) {
-                  snapshotRef.current = repaired.nextSnapshot;
-                  setSnapshot(repaired.nextSnapshot);
-                }
-                logDiagnosticEvent({
-                  level: 'warn',
-                  category: 'storage',
-                  message: `Corrective action: Startup health auto-repair fixed ${repaired.repairsApplied.length} database issue(s): ${repaired.repairsApplied.join(' | ')}`,
-                  details: repaired.repairsApplied,
-                });
-              });
-            }
-          } catch (healthErr) {
-            logDiagnosticEvent({
-              level: 'warn',
-              category: 'storage',
-              message:
-                'Corrective action: Startup health scan skipped due to unexpected error — kept loaded snapshot intact',
-              error: healthErr,
-            });
-          }
-        }, 0);
-      } catch (err) {
-        logDiagnosticEvent({
-          level: 'fatal',
-          category: isMemoryLikeError(err) ? 'memory' : 'storage',
-          message: 'Database initialization failed during app startup — attempting emergency recovery',
-          error: err,
-        });
-
-        let emergencySnapshot: WorkspaceSnapshot | null = null;
-        let recoverySource = 'starter snapshot';
-        try {
-          const rollingList = await listRollingSnapshotBackups();
-          for (const item of rollingList) {
-            const recovered = await loadRollingSnapshotBackup(item.key);
-            if (recovered) {
-              emergencySnapshot = recovered;
-              recoverySource = `rolling backup (${item.savedAtIso})`;
-              break;
-            }
-          }
-        } catch (rollingErr) {
-          logDiagnosticEvent({
-            level: 'warn',
-            category: 'storage',
-            message: 'Emergency startup rolling backup scan failed — using clean starter snapshot',
-            error: rollingErr,
-          });
-        }
-
-        if (!emergencySnapshot) {
-          const { buildFullPredefinedSampleSnapshot } = await import('../domain/sampleData');
-          emergencySnapshot = buildFullPredefinedSampleSnapshot();
-        }
-
-        logDiagnosticEvent({
-          level: 'warn',
-          category: 'storage',
-          message: `Corrective action: Startup crash auto-recovered using ${recoverySource} (${emergencySnapshot.animals.length} animals)`,
-          error: err,
-        });
-
-        if (mounted) {
-          setSnapshot(stripPhotoDataUrlsFromSnapshot(emergencySnapshot));
-          setPedigreeGenerations(emergencySnapshot.settings.defaultGenerations || 3);
-          setActiveSpeciesName(emergencySnapshot.settings.defaultSpecies || 'Rabbit');
-          setRoute('home');
-          setErrorMessage(
-            `Local database hit a startup error and automatically recovered using ${recoverySource}. Open Import & Settings -> Diagnostics & Support to inspect logs.`
-          );
-          setIsLoading(false);
-        }
-      }
-    })();
-    return () => {
-      mounted = false;
-      if (deferredTimerId !== null) {
-        clearTimeout(deferredTimerId);
-      }
-    };
-  }, []);
+  useStartupHydration({
+    adapterRef,
+    snapshotRef,
+    setSnapshot,
+    setIsLoading,
+    setWipedRecoveryContext,
+    setErrorMessage,
+    setStatusMessage,
+    setPedigreeGenerations,
+    setActiveSpeciesName,
+    setSelectedAnimalId,
+    setHighlightedCageId,
+    setHighlightedTaskId,
+    setRoute,
+    setStorageStatus,
+    setSyncConflicts,
+    syncConflictsRef,
+    refreshVaultAndArchives,
+    ensureMaxRevIndexInitialized,
+    enqueueStoreMutation,
+  });
 
   // Hydrate full syncOperations array only on routes that render sync/outbox UI; release on other routes
   // =============================================================================================
   // Route guard and workspace navigation
   // =============================================================================================
 
-  const isSyncOperationsRoute = route === 'importExport' || route === 'dashboard';
-  useEffect(() => {
-    if (isLoading) return;
-    if (!isSyncOperationsRoute) {
-      syncOperationsHydratedRef.current = false;
-      syncOperationsRef.current = [];
-      setSyncOperations((prev) => (prev.length === 0 ? prev : []));
-      return;
-    }
-    let active = true;
-    syncOperationsHydratedRef.current = true;
-    void loadSyncOperationsFromIdbAndIndex()
-      .then((ops) => {
-        if (!active || !syncOperationsHydratedRef.current) return;
-        syncOperationsRef.current = ops;
-        setSyncOperations(ops);
-      })
-      .catch(() => {
-        // Non-fatal; outbox remains safely in IndexedDB
-      });
-    return () => {
-      active = false;
-    };
-  }, [isLoading, isSyncOperationsRoute, loadSyncOperationsFromIdbAndIndex]);
 
-  // Sync light/dark class and resolved warm/custom CSS variables on <html>
-  useEffect(() => {
-    if (!snapshot) return;
-    const root = document.documentElement;
-    if (snapshot.settings.themeMode === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
-    const vars = resolveThemeCssVariables(
-      snapshot.settings.themeMode,
-      snapshot.settings.customColors
-    );
-    for (const [prop, val] of Object.entries(vars)) {
-      root.style.setProperty(prop, val);
-    }
-  }, [snapshot]);
 
-  // Auto-clear transient status banner after 5s
-  useEffect(() => {
-    if (!statusMessage) return;
-    const timer = setTimeout(() => setStatusMessage(null), 5000);
-    return () => clearTimeout(timer);
-  }, [statusMessage]);
 
   /**
    * Switches the active livestock species and clears any cross-species animal selection
@@ -1280,15 +924,31 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   // Snapshot reload
   // =============================================================================================
 
-  const reloadFromAdapter = useCallback(async () => {
-    const fresh = await adapterRef.current!.loadSnapshot({ lightweightPhotos: true });
-    pedigreeAncestorCacheRef.current.clear();
-    loadedPedigreeArchiveKeysRef.current.clear();
-    snapshotRef.current = fresh;
-    setSnapshot(fresh);
-    void refreshStorageStatus();
-    void refreshVaultAndArchives();
-  }, [refreshStorageStatus, refreshVaultAndArchives]);
+  const { reloadFromAdapter, reloadFromAdapterSilently } = useSnapshotReload({
+    isLoading,
+    adapterRef,
+    snapshotRef,
+    photoCacheRef,
+    pedigreeAncestorCacheRef,
+    loadedPedigreeArchiveKeysRef,
+    syncOperationsRef,
+    syncConflictsRef,
+    syncOperationsHydratedRef,
+    snapshot,
+    wipedRecoveryContext,
+    setSnapshot,
+    setPedigreeGenerations,
+    setSyncOperations,
+    setSyncConflicts,
+    setSelectedAnimalId,
+    setPedigreeAnimalId,
+    setHighlightedTaskId,
+    setActiveSpeciesName,
+    rebuildMaxRevIndex,
+    refreshStorageStatus,
+    refreshVaultAndArchives,
+    enqueueStoreMutation,
+  });
 
   /**
    * Shared slice wiring: every `use*` slice takes these ten capabilities from one bundle, so a
@@ -1319,205 +979,23 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     ]
   );
 
-  const reloadFromAdapterSilently = useCallback(async () => {
-    const adapter = adapterRef.current;
-    if (!adapter) return;
-    const [fresh, freshOps, freshConflicts] = await Promise.all([
-      adapter.loadSnapshot({ lightweightPhotos: true }),
-      loadAllSyncOperationsFromIdb().catch(() => syncOperationsRef.current),
-      loadAllSyncConflictsFromIdb().catch(() => syncConflictsRef.current),
-    ]);
-    clearPhotoCache(photoCacheRef);
-    pedigreeAncestorCacheRef.current.clear();
-    loadedPedigreeArchiveKeysRef.current.clear();
-    snapshotRef.current = fresh;
-    setSnapshot(fresh);
-    setPedigreeGenerations(fresh.settings.defaultGenerations);
-    rebuildMaxRevIndex(freshOps);
-    if (syncOperationsHydratedRef.current) {
-      syncOperationsRef.current = freshOps;
-      setSyncOperations(freshOps);
-    }
-    syncConflictsRef.current = freshConflicts;
-    setSyncConflicts(freshConflicts);
-
-    const animalIds = new Set(fresh.animals.map((a) => a.id));
-    setSelectedAnimalId((prev) => (prev && !animalIds.has(prev) ? null : prev));
-    setPedigreeAnimalId((prev) => (prev && !animalIds.has(prev) ? null : prev));
-
-    const taskIds = new Set(fresh.tasks.map((t) => t.id));
-    setHighlightedTaskId((prev) => (prev && !taskIds.has(prev) ? null : prev));
-
-    setActiveSpeciesName((prev) => {
-      if (fresh.speciesProfiles.some((sp) => isSameSpecies(sp.name, prev))) {
-        return prev;
-      }
-      return fresh.speciesProfiles[0]?.name || fresh.settings.defaultSpecies || prev;
-    });
-
-    void refreshStorageStatus();
-    void refreshVaultAndArchives();
-  }, [rebuildMaxRevIndex, refreshStorageStatus, refreshVaultAndArchives]);
-
-  // Silently reload Tab B whenever another tab commits a new IndexedDB epoch
-  useEffect(() => {
-    if (isLoading) return;
-    return subscribeCrossTabDbCommits(() => {
-      void enqueueStoreMutation(() => reloadFromAdapterSilently());
-    });
-  }, [isLoading, enqueueStoreMutation, reloadFromAdapterSilently]);
-
-  // Keep prior-use sentinel synced with active non-wiped workspace data
-  useEffect(() => {
-    if (!snapshot || isLoading || wipedRecoveryContext?.detected) return;
-    markPriorUseSentinelFromSnapshot(snapshot);
-  }, [snapshot, isLoading, wipedRecoveryContext]);
-
-  // Trim cached full-res photos & ancestor caches on hide, and catch remote-tab writes when returning visible
-  useEffect(() => {
-    return registerFreezeLifecycleListener({
-      id: 'workspace-store-photo-cache-trim',
-      onHidden: () => {
-        clearPhotoCache(photoCacheRef);
-        pedigreeAncestorCacheRef.current.clear();
-        loadedPedigreeArchiveKeysRef.current.clear();
-      },
-      onVisible: () => {
-        if (isLoading) return;
-        const adapter = adapterRef.current;
-        if (!adapter?.syncFromPersistedStorageIfStale) return;
-        void enqueueStoreMutation(async () => {
-          const updated = await adapter.syncFromPersistedStorageIfStale!();
-          if (updated) {
-            await reloadFromAdapterSilently();
-          }
-        });
-      },
-    });
-  }, [isLoading, enqueueStoreMutation, reloadFromAdapterSilently]);
+  // Cross-tab reloads, the prior-use sentinel and the freeze/visible trim live in
+  // `useSnapshotReload`.
 
   const hasSnapshotReady = Boolean(snapshot);
   const wipedRecoveryDetected = Boolean(wipedRecoveryContext?.detected);
 
-  // Idle Monthly OPFS Auto-Backup & Export Canary (visibilityState-guarded, zero foreground contention)
-  useEffect(() => {
-    if (isLoading || !hasSnapshotReady || wipedRecoveryDetected || !isOpfsSupported()) {
-      return;
-    }
-
-    let cancelled = false;
-    let idleHandle: number | null = null;
-    let timeoutHandle: ReturnType<typeof setTimeout> | null = null;
-
-    const runBackgroundMaintenance = async () => {
-      if (cancelled || backgroundMaintenanceInFlightRef.current) return;
-      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
-      const currentSnapshot = snapshotRef.current;
-      if (!currentSnapshot) return;
-
-      backgroundMaintenanceInFlightRef.current = true;
-      try {
-        try {
-          if (currentSnapshot.animals.length > 0 && hasNonTestingWorkspaceData(currentSnapshot)) {
-            if (await shouldCreateMonthlyOpfsBackup()) {
-              assertForegroundOrPause('Monthly OPFS Backup');
-              const hydrated = await hydrateSnapshotForExport(currentSnapshot);
-              assertForegroundOrPause('Monthly OPFS Backup');
-              const saved = await saveOpfsVaultBackup(hydrated, {
-                kind: 'monthly',
-                note: 'Scheduled 30-day automatic backup',
-              });
-              void mirrorSnapshotToNativeVaultIfWrapped(hydrated, 'monthly');
-              if (saved && !cancelled) {
-                void refreshVaultAndArchives();
-              }
-            }
-          }
-        } catch (bgErr) {
-          if (bgErr instanceof BackgroundPausedError) {
-            return;
-          }
-          // Non-fatal background monthly backup check
-        }
-
-        if (cancelled) return;
-        if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
-
-        try {
-          if (shouldRunExportCanary()) {
-            assertForegroundOrPause('Export Canary');
-            const latestSnap = snapshotRef.current ?? currentSnapshot;
-            const res = await runOpfsExportCanary(latestSnap);
-            if (!res.ok && !cancelled) {
-              setExportCanaryWarning(
-                res.reason || 'Background export canary verification could not read back probe.'
-              );
-            }
-          }
-        } catch (canaryErr) {
-          if (canaryErr instanceof BackgroundPausedError) {
-            return;
-          }
-          // Non-fatal canary probe check
-        }
-      } finally {
-        backgroundMaintenanceInFlightRef.current = false;
-      }
-    };
-
-    const scheduleIdleRun = () => {
-      if (cancelled) return;
-      const win = typeof window !== 'undefined' ? (window as unknown as {
-        requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-        cancelIdleCallback?: (id: number) => void;
-      }) : null;
-      if (win && typeof win.requestIdleCallback === 'function') {
-        if (idleHandle !== null && typeof win.cancelIdleCallback === 'function') {
-          win.cancelIdleCallback(idleHandle);
-        }
-        idleHandle = win.requestIdleCallback(
-          () => {
-            idleHandle = null;
-            void runBackgroundMaintenance();
-          },
-          { timeout: 6000 }
-        );
-      } else {
-        if (timeoutHandle !== null) clearTimeout(timeoutHandle);
-        timeoutHandle = setTimeout(() => {
-          timeoutHandle = null;
-          void runBackgroundMaintenance();
-        }, 3500);
-      }
-    };
-
-    scheduleIdleRun();
-
-    const unregisterFreeze = registerFreezeLifecycleListener({
-      id: 'workspace-store-idle-maintenance',
-      onVisible: () => {
-        scheduleIdleRun();
-      },
-    });
-
-    return () => {
-      cancelled = true;
-      unregisterFreeze();
-      const win = typeof window !== 'undefined' ? (window as unknown as {
-        cancelIdleCallback?: (id: number) => void;
-      }) : null;
-      if (idleHandle !== null && win && typeof win.cancelIdleCallback === 'function') {
-        win.cancelIdleCallback(idleHandle);
-      }
-      if (timeoutHandle !== null) clearTimeout(timeoutHandle);
-    };
-  }, [
+  useIdleMaintenance({
     isLoading,
-    hasSnapshotReady,
+    hasSnapshot: hasSnapshotReady,
     wipedRecoveryDetected,
+    snapshotRef,
+    backgroundMaintenanceInFlightRef,
     hydrateSnapshotForExport,
+    mirrorSnapshotToNativeVaultIfWrapped,
     refreshVaultAndArchives,
-  ]);
+    setExportCanaryWarning,
+  });
 
   // =============================================================================================
   // Settings, landing pins and species toggles

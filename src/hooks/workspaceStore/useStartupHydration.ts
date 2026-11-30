@@ -1,0 +1,526 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: What happens while the app is opening: load the saved barn, decide which
+ * screen to show, and quietly finish the slow checks a moment later.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Startup snapshot load, first-screen landing and the deferred boot probes, extracted from
+ * `useWorkspaceStore` (Q7 slice: startup hydration).
+ *
+ * Three rules live here and nowhere else:
+ * 1. First paint never waits on anything but `adapter.initialize`. Wiped-storage detection, the
+ *    prior-use sentinel, vault refresh, the persistent-storage request, conflict retention, the
+ *    outbox revision index and health auto-repair all run after the first paint, on a `setTimeout 0`.
+ * 2. A failed initialise is recovered, never fatal: the newest rolling snapshot first, the shipped
+ *    sample snapshot second, and the reason is logged and shown.
+ * 3. The landing screen is a pure decision (`resolveStartupLanding`): scanned deep link first (animal,
+ *    cage, chore, species, then route hint), then the pinned landing species, then the default.
+ */
+import { useEffect, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
+import {
+  isSameSpecies,
+  type PedigreeGenerationDepth,
+  type WorkspaceSnapshot,
+} from '../../domain/models';
+import type { AppDeepLinkTarget } from '../../domain/qrCode';
+import { parseAppDeepLinkParams } from '../../domain/qrCode';
+import { resolveDeepLinkableRouteName } from '../../domain/deepLinkRoutes';
+import { isAppRouteEnabled } from '../../app/ModuleHider';
+import {
+  analyzeWorkspaceDataHealth,
+  repairWorkspaceDataHealth,
+} from '../../domain/dataHealthCheck';
+import { planSyncConflictRetention } from '../../domain/syncConflictExpiry';
+import type { SyncConflictEntry } from '../../domain/syncOutbox';
+import { isMemoryLikeError, logDiagnosticEvent } from '../../storage/crashLogger';
+import {
+  deleteSyncConflictsFromIdb,
+  loadAllSyncConflictsFromIdb,
+} from '../../storage/localSyncChannels';
+import {
+  markPriorUseSentinelFromSnapshot,
+  sweepOrphanedOpfsTmpOnBoot,
+  type WipedStorageRecoveryContext,
+} from '../../storage/opfsStorage';
+import { stripPhotoDataUrlsFromSnapshot } from '../../storage/photoHydration';
+import {
+  listRollingSnapshotBackups,
+  loadRollingSnapshotBackup,
+  requestPersistentStorage,
+  type StorageProtectionStatus,
+} from '../../storage/storageProtection';
+import type { StorageAdapter } from '../../storage/storageAdapter';
+import type { WorkspaceRoute } from './workspaceRoutes';
+
+/** The screen the first render opens on, and the selection it starts with. */
+interface StartupLanding {
+  activeSpeciesName: string;
+  route: WorkspaceRoute;
+  selectedAnimalId: string | null;
+  highlightedCageId: string | null;
+  highlightedTaskId: string | null;
+  statusMessage: string | null;
+}
+
+interface StartupHydrationDeps {
+  adapterRef: MutableRefObject<StorageAdapter | null>;
+  snapshotRef: MutableRefObject<WorkspaceSnapshot | null>;
+  setSnapshot: Dispatch<SetStateAction<WorkspaceSnapshot | null>>;
+  setIsLoading: Dispatch<SetStateAction<boolean>>;
+  setWipedRecoveryContext: Dispatch<SetStateAction<WipedStorageRecoveryContext | null>>;
+  setErrorMessage: Dispatch<SetStateAction<string | null>>;
+  setStatusMessage: Dispatch<SetStateAction<string | null>>;
+  setPedigreeGenerations: Dispatch<SetStateAction<PedigreeGenerationDepth>>;
+  setActiveSpeciesName: Dispatch<SetStateAction<string>>;
+  setSelectedAnimalId: Dispatch<SetStateAction<string | null>>;
+  setHighlightedCageId: Dispatch<SetStateAction<string | null>>;
+  setHighlightedTaskId: Dispatch<SetStateAction<string | null>>;
+  setRoute: Dispatch<SetStateAction<WorkspaceRoute>>;
+  setStorageStatus: Dispatch<SetStateAction<StorageProtectionStatus | null>>;
+  setSyncConflicts: Dispatch<SetStateAction<SyncConflictEntry[]>>;
+  syncConflictsRef: MutableRefObject<SyncConflictEntry[]>;
+  refreshVaultAndArchives: () => Promise<void>;
+  ensureMaxRevIndexInitialized: () => Promise<void>;
+  enqueueStoreMutation: <T>(task: () => Promise<T>) => Promise<T>;
+}
+
+type StartupLoadResult =
+  | {
+      kind: 'loaded';
+      snapshot: WorkspaceSnapshot;
+      wiped: WipedStorageRecoveryContext | null;
+      corruptionNotice: string | null;
+    }
+  | {
+      kind: 'recovered';
+      snapshot: WorkspaceSnapshot;
+      recoverySource: string;
+      error: unknown;
+    };
+
+/**
+ * The first screen. A scanned deep link wins when its target still exists in local records; a target
+ * that is missing falls back to the default species on Home and says so, so the user is never dropped
+ * into an empty workspace wondering what happened. The route hint is honoured only for modules this
+ * build still ships. With no deep link, the pinned landing species opens its dashboard.
+ */
+export function resolveStartupLanding(
+  initial: WorkspaceSnapshot,
+  deepTarget: AppDeepLinkTarget,
+  requestedRoute: WorkspaceRoute | null
+): StartupLanding {
+  const defaultSpecies = initial.settings.defaultSpecies || 'Rabbit';
+  const landing: StartupLanding = {
+    activeSpeciesName: defaultSpecies,
+    route: 'home',
+    selectedAnimalId: null,
+    highlightedCageId: null,
+    highlightedTaskId: null,
+    statusMessage: null,
+  };
+
+  const deepTask = deepTarget.taskId
+    ? initial.tasks.find((t) => t.id === deepTarget.taskId)
+    : undefined;
+  const deepAnimal = deepTarget.animalId
+    ? initial.animals.find((a) => a.id === deepTarget.animalId)
+    : undefined;
+  const deepCage = deepTarget.cageId
+    ? initial.cages.find((c) => c.id === deepTarget.cageId)
+    : undefined;
+
+  if (deepAnimal) {
+    landing.activeSpeciesName = deepAnimal.species;
+    landing.selectedAnimalId = deepAnimal.id;
+    landing.route = 'herd';
+    return landing;
+  }
+  if (deepCage) {
+    landing.activeSpeciesName = deepCage.species;
+    landing.highlightedCageId = deepCage.id;
+    landing.route = 'dashboard';
+    return landing;
+  }
+  if (deepTask) {
+    landing.activeSpeciesName = deepTask.species;
+    landing.highlightedTaskId = deepTask.id;
+    landing.route = 'dashboard';
+    return landing;
+  }
+  if (deepTarget.species) {
+    const matchedDeepSpecies = initial.speciesProfiles.find((sp) =>
+      isSameSpecies(sp.name, deepTarget.species)
+    );
+    if (matchedDeepSpecies) {
+      landing.activeSpeciesName = matchedDeepSpecies.name;
+      landing.route = deepTarget.route === 'herd' ? 'herd' : 'dashboard';
+    }
+    if (deepTarget.animalId) {
+      landing.statusMessage =
+        'Scanned animal profile was not found in local records on this device (it may have been deleted or live on another device).';
+    } else if (deepTarget.cageId) {
+      landing.statusMessage =
+        'Linked cage or pen was not found in local records (it may have been deleted).';
+    } else if (deepTarget.taskId) {
+      landing.statusMessage =
+        'Linked calendar chore was not found in local records (it may have been deleted).';
+    }
+    return landing;
+  }
+  if (deepTarget.animalId || deepTarget.cageId || deepTarget.taskId) {
+    landing.statusMessage = deepTarget.animalId
+      ? 'Scanned animal profile was not found in local records on this device.'
+      : deepTarget.cageId
+        ? 'Linked cage or pen was not found in local records on this device.'
+        : 'Linked calendar chore was not found in local records on this device.';
+    return landing;
+  }
+  if (requestedRoute) {
+    landing.route = requestedRoute;
+    return landing;
+  }
+
+  const pinned = (initial.settings.pinnedLandingSpecies || '').trim();
+  const matchedPinned = pinned
+    ? initial.speciesProfiles.find((sp) => isSameSpecies(sp.name, pinned))
+    : undefined;
+  if (matchedPinned) {
+    landing.activeSpeciesName = matchedPinned.name;
+    landing.route = 'dashboard';
+  }
+  return landing;
+}
+
+/**
+ * Loads the workspace, or recovers from a failed load without ever rejecting: a startup error must
+ * still leave a usable barn on screen.
+ */
+export async function loadStartupWorkspace(
+  adapter: StorageAdapter,
+  deps: Pick<StartupHydrationDeps, 'refreshVaultAndArchives'>
+): Promise<StartupLoadResult> {
+  try {
+    const initial = await adapter.initialize({ lightweightPhotos: true });
+    const wiped = adapter.getWipedRecoveryContext?.() ?? null;
+    const corruptionNotice = adapter.getCorruptionRecoveryNotice?.() ?? null;
+    if (!wiped?.detected) {
+      void sweepOrphanedOpfsTmpOnBoot();
+      markPriorUseSentinelFromSnapshot(initial);
+    } else {
+      void deps.refreshVaultAndArchives();
+    }
+    return {
+      kind: 'loaded',
+      snapshot: initial,
+      wiped: wiped && wiped.detected ? wiped : null,
+      corruptionNotice,
+    };
+  } catch (err) {
+    logDiagnosticEvent({
+      level: 'fatal',
+      category: isMemoryLikeError(err) ? 'memory' : 'storage',
+      message: 'Database initialization failed during app startup — attempting emergency recovery',
+      error: err,
+    });
+
+    let emergencySnapshot: WorkspaceSnapshot | null = null;
+    let recoverySource = 'starter snapshot';
+    try {
+      const rollingList = await listRollingSnapshotBackups();
+      for (const item of rollingList) {
+        const recovered = await loadRollingSnapshotBackup(item.key);
+        if (recovered) {
+          emergencySnapshot = recovered;
+          recoverySource = `rolling backup (${item.savedAtIso})`;
+          break;
+        }
+      }
+    } catch (rollingErr) {
+      logDiagnosticEvent({
+        level: 'warn',
+        category: 'storage',
+        message: 'Emergency startup rolling backup scan failed — using clean starter snapshot',
+        error: rollingErr,
+      });
+    }
+
+    if (!emergencySnapshot) {
+      const { buildFullPredefinedSampleSnapshot } = await import('../../domain/sampleData');
+      emergencySnapshot = buildFullPredefinedSampleSnapshot();
+    }
+
+    logDiagnosticEvent({
+      level: 'warn',
+      category: 'storage',
+      message: `Corrective action: Startup crash auto-recovered using ${recoverySource} (${emergencySnapshot.animals.length} animals)`,
+      error: err,
+    });
+
+    return {
+      kind: 'recovered',
+      snapshot: stripPhotoDataUrlsFromSnapshot(emergencySnapshot),
+      recoverySource,
+      error: err,
+    };
+  }
+}
+
+/**
+ * Everything that can wait: vault refresh, the persistent-storage probe, conflict retention, the
+ * outbox revision index and health auto-repair. Health repair is serialized through the write queue
+ * and re-reads the snapshot, so a user edit made in the meantime is never overwritten.
+ */
+async function runDeferredStartupProbes(
+  adapter: StorageAdapter,
+  deps: Pick<
+    StartupHydrationDeps,
+    | 'snapshotRef'
+    | 'setSnapshot'
+    | 'setStorageStatus'
+    | 'setSyncConflicts'
+    | 'syncConflictsRef'
+    | 'refreshVaultAndArchives'
+    | 'ensureMaxRevIndexInitialized'
+    | 'enqueueStoreMutation'
+  >,
+  isMounted: () => boolean = () => true
+): Promise<void> {
+  void deps.refreshVaultAndArchives();
+
+  void requestPersistentStorage()
+    .then((persistedStatus) => {
+      if (isMounted()) deps.setStorageStatus(persistedStatus);
+    })
+    .catch((err) => {
+      logDiagnosticEvent({
+        level: 'warn',
+        category: 'storage',
+        message:
+          'Corrective action: Persistent storage status check failed on startup — continuing with standard storage probe',
+        error: err,
+      });
+    });
+
+  void loadAllSyncConflictsFromIdb()
+    .then((conflicts) => {
+      if (!isMounted()) return;
+      // Only already-resolved rows expire; an open conflict is a decision nobody has made.
+      const { kept, expired } = planSyncConflictRetention(conflicts);
+      if (expired.length > 0) {
+        void deleteSyncConflictsFromIdb(expired.map((c) => c.conflict_id));
+        logDiagnosticEvent({
+          level: 'info',
+          category: 'storage',
+          message: `Pruned ${expired.length} resolved sync conflict(s) past the retention window; ${kept.length} kept.`,
+        });
+      }
+      deps.syncConflictsRef.current = kept;
+      deps.setSyncConflicts(kept);
+    })
+    .catch((err) => {
+      logDiagnosticEvent({
+        level: 'warn',
+        category: 'storage',
+        message:
+          'Corrective action: Failed loading sync conflicts on startup — initialized empty conflict list',
+        error: err,
+      });
+    });
+
+  void deps.ensureMaxRevIndexInitialized();
+
+  // Non-destructive deferred startup health check & auto-repair serialized through write queue
+  try {
+    const healthCandidate = deps.snapshotRef.current;
+    if (!healthCandidate) return;
+    const healthReport = analyzeWorkspaceDataHealth(healthCandidate);
+    if (healthReport.autoRepairableCount === 0) return;
+    void deps.enqueueStoreMutation(async () => {
+      const latestSnap = deps.snapshotRef.current;
+      if (!isMounted() || !latestSnap) return;
+      const repaired = repairWorkspaceDataHealth(latestSnap);
+      if (repaired.repairsApplied.length === 0) return;
+      try {
+        await adapter.replaceSnapshot(repaired.nextSnapshot);
+      } catch (persistRepairErr) {
+        logDiagnosticEvent({
+          level: 'warn',
+          category: 'storage',
+          message: 'Corrective action: Startup auto-repair applied in memory (disk re-save deferred)',
+          error: persistRepairErr,
+          details: repaired.repairsApplied,
+        });
+      }
+      if (isMounted()) {
+        deps.snapshotRef.current = repaired.nextSnapshot;
+        deps.setSnapshot(repaired.nextSnapshot);
+      }
+      logDiagnosticEvent({
+        level: 'warn',
+        category: 'storage',
+        message: `Corrective action: Startup health auto-repair fixed ${repaired.repairsApplied.length} database issue(s): ${repaired.repairsApplied.join(' | ')}`,
+        details: repaired.repairsApplied,
+      });
+    });
+  } catch (healthErr) {
+    logDiagnosticEvent({
+      level: 'warn',
+      category: 'storage',
+      message:
+        'Corrective action: Startup health scan skipped due to unexpected error — kept loaded snapshot intact',
+      error: healthErr,
+    });
+  }
+}
+
+export function useStartupHydration(deps: StartupHydrationDeps): void {
+  const {
+    adapterRef,
+    snapshotRef,
+    setSnapshot,
+    setIsLoading,
+    setWipedRecoveryContext,
+    setErrorMessage,
+    setStatusMessage,
+    setPedigreeGenerations,
+    setActiveSpeciesName,
+    setSelectedAnimalId,
+    setHighlightedCageId,
+    setHighlightedTaskId,
+    setRoute,
+    setStorageStatus,
+    setSyncConflicts,
+    syncConflictsRef,
+    refreshVaultAndArchives,
+    ensureMaxRevIndexInitialized,
+    enqueueStoreMutation,
+  } = deps;
+
+  useEffect(() => {
+    let mounted = true;
+    let deferredTimerId: ReturnType<typeof setTimeout> | null = null;
+    const isMounted = () => mounted;
+
+    (async () => {
+      const adapter = adapterRef.current;
+      if (!adapter) return;
+      const result = await loadStartupWorkspace(adapter, { refreshVaultAndArchives });
+
+      if (result.kind === 'recovered') {
+        if (!mounted) return;
+        const emergencySnapshot = result.snapshot;
+        setSnapshot(emergencySnapshot);
+        setPedigreeGenerations(emergencySnapshot.settings.defaultGenerations || 3);
+        setActiveSpeciesName(emergencySnapshot.settings.defaultSpecies || 'Rabbit');
+        setRoute('home');
+        setErrorMessage(
+          `Local database hit a startup error and automatically recovered using ${result.recoverySource}. Open Import & Settings -> Diagnostics & Support to inspect logs.`
+        );
+        setIsLoading(false);
+        return;
+      }
+
+      const initial = result.snapshot;
+      if (!mounted) return;
+      snapshotRef.current = initial;
+      setSnapshot(initial);
+      setWipedRecoveryContext(result.wiped);
+      if (result.corruptionNotice) {
+        setErrorMessage(result.corruptionNotice);
+      }
+      setPedigreeGenerations(initial.settings.defaultGenerations);
+
+      const deepTarget: AppDeepLinkTarget = parseAppDeepLinkParams(
+        typeof window !== 'undefined' ? window.location.search : ''
+      );
+      // `?route=` is only a hint: honour it when it names a workspace this build still ships
+      // (app shortcuts, share targets, QR links), otherwise fall through to the pinned landing
+      // species. Unknown, unsafe or module-hidden names are ignored rather than guessed at.
+      const requestedRoute: WorkspaceRoute | null = resolveDeepLinkableRouteName(
+        deepTarget.route,
+        isAppRouteEnabled
+      );
+      const landing = resolveStartupLanding(initial, deepTarget, requestedRoute);
+      setActiveSpeciesName(landing.activeSpeciesName);
+      setSelectedAnimalId(landing.selectedAnimalId);
+      setHighlightedCageId(landing.highlightedCageId);
+      setHighlightedTaskId(landing.highlightedTaskId);
+      setRoute(landing.route);
+      if (landing.statusMessage) {
+        setStatusMessage(landing.statusMessage);
+      }
+
+      if (
+        typeof window !== 'undefined' &&
+        !deepTarget.emergencyReset &&
+        deepTarget.hasDeepLink
+      ) {
+        try {
+          window.history.replaceState({}, '', window.location.pathname);
+        } catch (historyErr) {
+          logDiagnosticEvent({
+            level: 'warn',
+            category: 'runtime',
+            message:
+              'Corrective action: Could not clean deep-link URL query parameters via history.replaceState — continuing normally',
+            error: historyErr,
+          });
+        }
+      }
+      logDiagnosticEvent({
+        level: 'info',
+        category: 'storage',
+        message: `Database initialized (${adapter.engineName}: ${initial.animals.length} animals, ${(initial.animalPhotos ?? []).length} photos)`,
+      });
+      setIsLoading(false);
+
+      // Defer non-critical startup probes, outbox revision index warming, and health auto-repair off first paint
+      deferredTimerId = setTimeout(() => {
+        if (!mounted) return;
+        void runDeferredStartupProbes(
+          adapter,
+          {
+            snapshotRef,
+            setSnapshot,
+            setStorageStatus,
+            setSyncConflicts,
+            syncConflictsRef,
+            refreshVaultAndArchives,
+            ensureMaxRevIndexInitialized,
+            enqueueStoreMutation,
+          },
+          isMounted
+        );
+      }, 0);
+    })();
+
+    return () => {
+      mounted = false;
+      if (deferredTimerId !== null) {
+        clearTimeout(deferredTimerId);
+      }
+    };
+  }, [
+    adapterRef,
+    snapshotRef,
+    setSnapshot,
+    setIsLoading,
+    setWipedRecoveryContext,
+    setErrorMessage,
+    setStatusMessage,
+    setPedigreeGenerations,
+    setActiveSpeciesName,
+    setSelectedAnimalId,
+    setHighlightedCageId,
+    setHighlightedTaskId,
+    setRoute,
+    setStorageStatus,
+    setSyncConflicts,
+    syncConflictsRef,
+    refreshVaultAndArchives,
+    ensureMaxRevIndexInitialized,
+    enqueueStoreMutation,
+  ]);
+}

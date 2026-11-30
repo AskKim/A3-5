@@ -1,0 +1,156 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The small things the app keeps in step while you use it — the theme colours,
+ * the calendar connection, the outbox list only on the screens that show it, the route the diagnostic
+ * log records, and the banner that clears itself after five seconds.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Workspace shell effects (Q7), extracted from `useWorkspaceStore` as one hook because each effect is
+ * a dozen lines and they share the same "react to one piece of store state" shape.
+ *
+ * The two rules a refactor can silently break, and the reason this file exists as one unit:
+ * 1. The Google Calendar auth listener is only started in `google_calendar` delivery mode. In `ics`
+ *    mode the hook must clear the connection state and never import the client.
+ * 2. The sync outbox is hydrated only on the routes that render it (`dashboard`, `importExport`) and
+ *    released on every other route, so a long outbox cannot sit in memory on the herd screens.
+ */
+import { useEffect, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
+import type { WorkspaceSnapshot } from '../../domain/models';
+import type { SyncOperation } from '../../domain/syncOutbox';
+import { resolveThemeCssVariables } from '../../domain/themePalette';
+import { setCurrentDiagnosticRoute } from '../../storage/crashLogger';
+import type { WorkspaceRoute } from './workspaceRoutes';
+
+export interface WorkspaceShellEffectsDeps {
+  route: WorkspaceRoute;
+  isLoading: boolean;
+  snapshot: WorkspaceSnapshot | null;
+  statusMessage: string | null;
+  setStatusMessage: Dispatch<SetStateAction<string | null>>;
+  setGoogleAuthConnected: Dispatch<SetStateAction<boolean>>;
+  setGoogleUserEmail: Dispatch<SetStateAction<string | null>>;
+  syncOperationsRef: MutableRefObject<SyncOperation[]>;
+  syncOperationsHydratedRef: MutableRefObject<boolean>;
+  setSyncOperations: Dispatch<SetStateAction<SyncOperation[]>>;
+  loadSyncOperationsFromIdbAndIndex: () => Promise<SyncOperation[]>;
+}
+
+/** Only the screens that show the outbox pay for loading it. */
+export function usesSyncOperationsRoute(route: WorkspaceRoute): boolean {
+  return route === 'importExport' || route === 'dashboard';
+}
+
+/** Direct Google Calendar mode is the only mode that starts the auth listener. */
+export function shouldTrackGoogleCalendar(deliveryMode: string | null | undefined): boolean {
+  return deliveryMode === 'google_calendar';
+}
+
+export function useWorkspaceShellEffects(deps: WorkspaceShellEffectsDeps): void {
+  const {
+    route,
+    isLoading,
+    snapshot,
+    statusMessage,
+    setStatusMessage,
+    setGoogleAuthConnected,
+    setGoogleUserEmail,
+    syncOperationsRef,
+    syncOperationsHydratedRef,
+    setSyncOperations,
+    loadSyncOperationsFromIdbAndIndex,
+  } = deps;
+
+  // Sync active route into diagnostic logger
+  useEffect(() => {
+    setCurrentDiagnosticRoute(route);
+  }, [route]);
+
+  // Monitor Google Calendar auth state only when direct Google Calendar mode is enabled
+  const calendarDeliveryMode = snapshot?.settings.calendarSync?.deliveryMode;
+  useEffect(() => {
+    if (!shouldTrackGoogleCalendar(calendarDeliveryMode)) {
+      setGoogleAuthConnected(false);
+      setGoogleUserEmail(null);
+      return;
+    }
+    let cancelled = false;
+    let teardown: (() => void) | undefined;
+    void import('../../app/pedigreeCalendarClient').then(({ initGoogleCalendarAuth }) => {
+      if (cancelled) return;
+      teardown = initGoogleCalendarAuth(
+        (user) => {
+          setGoogleAuthConnected(true);
+          setGoogleUserEmail(user.email || user.displayName || 'Google Account');
+        },
+        (user) => {
+          setGoogleAuthConnected(false);
+          setGoogleUserEmail(user?.email || null);
+        }
+      );
+    });
+    return () => {
+      cancelled = true;
+      teardown?.();
+    };
+  }, [calendarDeliveryMode, setGoogleAuthConnected, setGoogleUserEmail]);
+
+  // Hydrate full syncOperations array only on routes that render sync/outbox UI; release on other routes
+  const isSyncOperationsRoute = usesSyncOperationsRoute(route);
+  useEffect(() => {
+    if (isLoading) return;
+    if (!isSyncOperationsRoute) {
+      syncOperationsHydratedRef.current = false;
+      syncOperationsRef.current = [];
+      setSyncOperations((prev) => (prev.length === 0 ? prev : []));
+      return;
+    }
+    let active = true;
+    syncOperationsHydratedRef.current = true;
+    void loadSyncOperationsFromIdbAndIndex()
+      .then((ops) => {
+        if (!active || !syncOperationsHydratedRef.current) return;
+        syncOperationsRef.current = ops;
+        setSyncOperations(ops);
+      })
+      .catch(() => {
+        // Non-fatal; outbox remains safely in IndexedDB
+      });
+    return () => {
+      active = false;
+    };
+  }, [
+    isLoading,
+    isSyncOperationsRoute,
+    loadSyncOperationsFromIdbAndIndex,
+    setSyncOperations,
+    syncOperationsHydratedRef,
+    syncOperationsRef,
+  ]);
+
+  // Sync light/dark class and resolved warm/custom CSS variables on <html>
+  useEffect(() => {
+    if (!snapshot) return;
+    const root = document.documentElement;
+    if (snapshot.settings.themeMode === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    const vars = resolveThemeCssVariables(
+      snapshot.settings.themeMode,
+      snapshot.settings.customColors
+    );
+    for (const [prop, val] of Object.entries(vars)) {
+      root.style.setProperty(prop, val);
+    }
+  }, [snapshot]);
+
+  // Auto-clear transient status banner after 5s
+  useEffect(() => {
+    if (!statusMessage) return;
+    const timer = setTimeout(() => setStatusMessage(null), 5000);
+    return () => clearTimeout(timer);
+  }, [statusMessage, setStatusMessage]);
+}

@@ -1,0 +1,159 @@
+// @vitest-environment jsdom
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * The build stamp is the only place the app admits to being an old copy, so the suite checks the
+ * two answers that matter — a matching `build.json` reads current, a different entry reads
+ * outdated with a Reload — and that hiding the `admin` module removes the entry entirely.
+ */
+
+import { cleanup, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  AdminBuildStamp,
+  RUNNING_BUILD_ENTRY,
+  buildReference,
+  reloadFromNetwork,
+  runningBuildEntry,
+} from '../AdminBuildStamp';
+
+const adminEnabled = vi.fn((): boolean => true);
+
+vi.mock('../../app/ModuleHider', () => ({
+  isAppRouteEnabled: () => adminEnabled(),
+  PEDIGREE_APP_CONFIG: { metadata: { appVersion: '0.1.0-alpha.3' } },
+}));
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+beforeEach(() => {
+  adminEnabled.mockReturnValue(true);
+});
+
+function stubBuildJson(payload: Record<string, unknown>) {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response(JSON.stringify(payload), { status: 200 }))
+  );
+}
+
+describe('AdminBuildStamp', () => {
+  it('renders nothing while the admin module is hidden', () => {
+    adminEnabled.mockReturnValue(false);
+    stubBuildJson({ entry: `assets/${RUNNING_BUILD_ENTRY}`, builtAt: '2026-11-30T15:51:21.348Z' });
+
+    const { container } = render(<AdminBuildStamp />);
+
+    expect(container.textContent).toBe('');
+    expect(vi.mocked(fetch)).not.toHaveBeenCalled();
+  });
+
+  it('names the version and the running build reference', async () => {
+    adminEnabled.mockReturnValue(true);
+    stubBuildJson({ entry: `assets/${RUNNING_BUILD_ENTRY}`, builtAt: '2026-11-30T15:51:21.348Z' });
+
+    render(<AdminBuildStamp />);
+
+    const stamp = await screen.findByRole('status', { name: 'Build version' });
+    expect(stamp.textContent).toContain('v0.1.0-alpha.3');
+    expect(stamp.textContent).toContain(buildReference(RUNNING_BUILD_ENTRY));
+  });
+
+  it('says the copy is current when the server serves the same entry', async () => {
+    adminEnabled.mockReturnValue(true);
+    stubBuildJson({ entry: `assets/${RUNNING_BUILD_ENTRY}`, builtAt: '2026-11-30T15:51:21.348Z' });
+
+    render(<AdminBuildStamp />);
+
+    const stamp = await screen.findByRole('status', { name: 'Build version' });
+    expect(stamp.textContent).toContain('up to date');
+    expect(screen.queryByRole('button', { name: /Reload/i })).toBeNull();
+  });
+
+  it('flags an outdated copy and offers a reload when the entry differs', async () => {
+    adminEnabled.mockReturnValue(true);
+    stubBuildJson({ entry: 'assets/index-DIFFERENT123.js', builtAt: '2026-11-30T16:10:00.000Z' });
+
+    render(<AdminBuildStamp />);
+
+    const stamp = await screen.findByRole('status', { name: 'Build version' });
+    expect(stamp.textContent).toContain('Outdated copy');
+    expect(stamp.textContent).toContain('DIFFERENT123');
+    expect(screen.getByRole('button', { name: /Reload/i })).toBeTruthy();
+  });
+
+  it('makes no claim when build.json is missing, which is every dev server', async () => {
+    adminEnabled.mockReturnValue(true);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('not found', { status: 404 }))
+    );
+
+    render(<AdminBuildStamp />);
+
+    const stamp = await screen.findByRole('status', { name: 'Build version' });
+    expect(stamp.textContent).toContain('v0.1.0-alpha.3');
+    expect(stamp.textContent).not.toContain('up to date');
+    expect(stamp.textContent).not.toContain('Outdated');
+  });
+
+  it('clears the installed worker and its caches before reloading, so the reload cannot bounce back', async () => {
+    const unregister = vi.fn(async () => true);
+    const deleteCache = vi.fn(async () => true);
+    vi.stubGlobal('navigator', {
+      serviceWorker: { getRegistrations: async () => [{ unregister }] },
+    });
+    vi.stubGlobal('caches', { keys: async () => ['workbox-precache-v2'], delete: deleteCache });
+    const reload = vi.fn();
+    vi.stubGlobal('location', { reload });
+
+    await reloadFromNetwork();
+
+    expect(unregister).toHaveBeenCalledTimes(1);
+    expect(deleteCache).toHaveBeenCalledWith('workbox-precache-v2');
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it('still reloads when the browser exposes no worker or caches', async () => {
+    vi.stubGlobal('navigator', {});
+    vi.stubGlobal('caches', undefined);
+    const reload = vi.fn();
+    vi.stubGlobal('location', { reload });
+
+    await reloadFromNetwork();
+
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it('takes the running build from the document entry script, not from this component’s chunk', () => {
+    const script = document.createElement('script');
+    script.type = 'module';
+    script.src = '/assets/index-ABCDEF12.js';
+    document.head.appendChild(script);
+    try {
+      expect(runningBuildEntry()).toBe('index-ABCDEF12.js');
+    } finally {
+      script.remove();
+    }
+    expect(runningBuildEntry()).toBe(RUNNING_BUILD_ENTRY);
+  });
+
+  it('reads current against the document entry even when this chunk has another hash', async () => {
+    const script = document.createElement('script');
+    script.type = 'module';
+    script.src = '/assets/index-DEPLOYED99.js';
+    document.head.appendChild(script);
+    stubBuildJson({ entry: 'assets/index-DEPLOYED99.js', builtAt: '2026-11-30T16:24:00.000Z' });
+
+    render(<AdminBuildStamp />);
+
+    const stamp = await screen.findByRole('status', { name: 'Build version' });
+    expect(stamp.textContent).toContain('up to date');
+    expect(stamp.textContent).toContain('DEPLOYED99');
+    script.remove();
+  });
+});

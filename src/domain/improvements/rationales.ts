@@ -15,6 +15,68 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
+  'IMP-339#src/storage/__tests__/opfsStorage.test.ts#1':
+    'These three strings are the boundary rule, the kind that was never exercised and the declared-constant finding; losing any of them turns the block back into a count check.',
+  'IMP-338#AGENTS.md#1':
+    'The closing line is the only place the owner sees what the run needs; if it offers more work while commits are unlanded, the run looks finished when it is not.',
+  'IMP-338#GEMINI.md#1':
+    'Claiming is how a new handoff starts, so the landing rule has to sit next to the claim rules rather than only in the turn-end formatting section.',
+  'IMP-336#src/engine/storage/__tests__/opfsStream.test.ts#1':
+    'A leaf test that stopped using the root resolver would have to reach for a real browser, and the quota case is the only proof that a full disk still returns the file.',
+  'IMP-335#src/domain/planClaims.ts#1':
+    'One rule keeps a split safe — the parent stays held by the same chat — so it lives beside the quiet window instead of being re-invented by the CLI and the gate.',
+  'IMP-335#scripts/plan-claim.ts#1':
+    'Claiming, touching and releasing the pair are three moments where the link can be lost, and each is handled by the command the agent already runs.',
+  'IMP-335#scripts/verify-plans.ts#1':
+    'A parent that reads free while its child is open is the collision this closes, so the gate checks the link every run instead of trusting the claim command.',
+  'IMP-335#GEMINI.md#1':
+    'An agent that splits a plan without the parent flag leaves a child whose parent reads free; the protocol has to name the flag where splitting is described.',
+  'IMP-334#src/hooks/__tests__/storeSliceBoundary.test.ts#1':
+    'A ceiling with no named exception would force the slice-core port bundle out of the store, and a scan with no floor could pass by measuring nothing at all.',
+  'IMP-334#src/hooks/workspaceStore/README.md#1':
+    'The next author reads the map before adding a slice; the closure decision and the rule belong on that page, not only in a test failure message.',
+  'IMP-332#src/domain/planClaims.ts#1':
+    'The quiet window and the two contradiction states are the whole rule; loosening either silently turns a stale marker back into a live hold.',
+  'IMP-332#scripts/verify-plans.ts#1':
+    'Reading the claim beside the marker, and scoring a stale one quiet instead of held, is what makes the count mean someone is on it.',
+  'IMP-332#scripts/plan-claim.ts#1':
+    'The marker and the claim are written and refreshed by one command, so the pair cannot drift the way a hand-edited pair would.',
+  'IMP-332#GEMINI.md#1':
+    'An agent that never reads the claim command leaves unclaimed markers behind, which the gate then refuses; the protocol has to name the command.',
+  'IMP-330#src/engine/__tests__/deviceCapabilityProfile.test.ts#1':
+    'The tier table and the workload ceiling are what a refactor would quietly change; naming them keeps the test from shrinking to a smoke check.',
+  'IMP-327#src/domain/cloudAppFolderSync.ts#1':
+    'These constants are read only inside their module; re-exporting them puts a knob back on the API that nothing turns.',
+  'IMP-327#src/domain/geneticsEngine.ts#1':
+    'A local type explains the module; an exported one promises other layers may depend on it.',
+  'IMP-328#src/domain/pairingMatrix.ts#1':
+    'The limits are read inside the matrix builder only; exporting them invites a second source of truth for the same number.',
+  'IMP-328#src/domain/carrierGenetics.ts#1':
+    'A preset table is data this module owns; a public name would let callers mutate the shape of the disclosure feature from outside.',
+  'IMP-319#vite.config.ts#1':
+    'The deployed build has to name its own entry chunk, and only the build knows the hash it emitted, so the manifest is written from the bundle rather than predicted.',
+  'IMP-319#src/components/AdminBuildStamp.tsx#1':
+    'Comparing the entry chunk the page is running with the one the server lists is the only check that survives a service worker, a CDN and an unknown host.',
+  'IMP-319#src/components/SettingsAndSyncScreen.tsx#1':
+    'Settings is where an owner looks when something feels off, so the build answer belongs at the top of it, above the preferences.',
+  'IMP-322#src/domain/improvementRegistry.ts#1':
+    'One arithmetic function keeps allocation and its test honest; a second copy in a script would drift the moment a claim or a ref source is added.',
+  'IMP-322#scripts/improvement-id.ts#1':
+    'The claim command is the reservation itself, and it has to read main (or a fetch of it), not just the local tree, or it reserves a number someone already took.',
+  'IMP-322#scripts/registry-entries.ts#1':
+    'Without claims in the used set, --fix-ids would happily renumber a colliding module onto a number another chat is about to write.',
+  'IMP-322#src/domain/improvements/README.md#1':
+    'The README is what an author reads before touching the registry; the reservation has to be step one there, not a footnote.',
+  'IMP-309#src/App.tsx#1':
+    'One route, one lazy import: the module page is a route of the shell like every other screen, so it is added to the route map rather than mounted from inside Admin.',
+  'IMP-309#vite.config.ts#1':
+    'The cycle the ratchet named is fixed by grouping its members, not by an allowlist row, so the two files travel in one chunk and the edges between them disappear.',
+  'IMP-309#src/app/ModuleHider.ts#1':
+    'A page added to the owner cluster must follow the same switch, so it is registered and owned like the two screens beside it instead of being a fourth thing to hide by hand.',
+  'IMP-309#src/components/ModuleReferenceScreen.tsx#1':
+    'The jump bar targets the two group sections by id and scrolls in place; filtering would shrink the summary line and make the halves impossible to compare.',
+  'IMP-309#src/components/AdminScreen.tsx#1':
+    'Admin is read as a tool list, so the chart belongs one door away, where it can be long without hiding the tools.',
   'IMP-305#scripts/verify-facades.ts#1':
     'The seam is only real if a component cannot walk around it, so the rule lives in a gate with no allowlist rather than in a reviewer\'s memory.',
   'IMP-305#src/hooks/workspaceStore/storeFacades.ts#1':
@@ -43,7 +105,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The page states that the toolkit is one cluster; without that sentence a reader would expect hiding `prompts` alone to be the way to take it down.',
   'IMP-295#src/app/ModuleHider.ts#1':
     'The name and the contract are the point: hiding removes surfaces and never module code, and `MODULE_HIDER_BEHAVIOUR` is the copy the page and the README both render.',
-  'IMP-295#src/components/AdminScreen.tsx#1':
+  'IMP-295#src/components/ModuleReferenceScreen.tsx#1':
     'The page must render the behaviour lists rather than restating them, or it will drift from the Module Hider it is describing.',
   'IMP-295#src/app/adminModuleReference.ts#1':
     'The contract is prose, so it lives with the other chart copy on the lazy Admin route; moving it back into `ModuleHider.ts` adds it to the boot chunk, which is what the split avoids.',
@@ -1133,8 +1195,44 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.',
   'IMP-012#src/hooks/workspaceStore/useStorageStatus.ts#1':
     'Startup must keep settling independent storage reads together instead of failing the first paint on one of them.',
+  'IMP-305#src/hooks/useWorkspaceStore.ts#1':
+    'The store must delegate startup and keep its section marker, or the boot effect and its recovery ladder grow back inline.',
+  'IMP-305#src/hooks/workspaceStore/useStartupHydration.ts#1':
+    'The landing order, the recovery ladder and the deferred-probe list are the three behaviours this slice owns; each has a test beside it.',
+  'IMP-305#src/hooks/__tests__/startupHydration.test.ts#1':
+    'A missing deep-link target and a failed initialize are the cases a refactor silently turns into a crash or an empty workspace.',
+  'IMP-305#scripts/chunk-budget.json#1':
+    'Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.',
+  'IMP-036#src/hooks/workspaceStore/useStartupHydration.ts#1':
+    'The scanned animal and cage ids are resolved once, at startup, from the QR deep link; the slice owns that branch now, so the token moved with it.',
+  'IMP-117#src/hooks/workspaceStore/useStartupHydration.ts#1':
+    'Conflict retention runs during the deferred startup probes; keeping the planner and the delete call together is what stops resolved rows accumulating forever.',
+  'IMP-179#src/hooks/workspaceStore/useStartupHydration.ts#1':
+    'The ?route= guard is consulted by the startup landing decision, so the boot branch now lives in the startup slice.',
+  'IMP-329#src/domain/improvements/granularity.ts#1':
+    'The advisory is only worth having if it is pure and deterministic: one exported audit, thresholds in one place, and no filesystem or clock so the tests and the CLI cannot drift.',
+  'IMP-329#scripts/verify-improvements.ts#1':
+    'The advice exists to shape the next entry, not to block a landing, so the verifier prints it and must keep saying that it is advisory.',
+  'IMP-329#prompts/master_system_prompt.md#1':
+    'Agents follow the canonical prompt; the granularity floor has to be there, next to the logging mandate, or the next chat keeps numbering steps.',
+  'IMP-329#src/domain/improvements/README.md#1':
+    'The fold-in rule contradicts a naive reading of append-only, so the folder README has to say which entry may be extended and why.',
+  'IMP-329#AGENTS.md#1':
+    'The merge section is where a chat decides how to log its landing; without the same rule there, the id-claim workflow reads as one entry per slice.',
+  'IMP-331#src/app/moduleHiderIds.ts#1':
+    'The status word and the ids it applies to must live together, or the runtime gate and the build plugin can disagree about what is hidden.',
+  'IMP-331#scripts/vite-plugin-omit-hidden-screens.ts#1':
+    'A stub that also runs in dev would hide a working screen from the developer, and a build that emits no manifest cannot be checked after the fact.',
+  'IMP-331#scripts/verify-hidden-omission.ts#1':
+    'Ownership and weight are the two things a name-only check misses: admin’s children would ship, and a screen could be replaced by a stub while its bytes stayed cached.',
+  'IMP-331#vite.config.ts#1':
+    'The plugin has to be registered to run at all, and the chunk group keeps the new leaf from costing boot an extra chunk.',
+  'IMP-066#src/app/moduleHiderIds.ts#1':
+    'PEDIGREE_APP_CONFIG must stay lightweight so useBarnStore startup does not pull ZIP or SQLite WASM engines.',
+  'IMP-294#src/app/moduleHiderIds.ts#1':
+    '`AppModuleId` is what makes the chart impossible to leave incomplete, and `admin` must stay in the framework list so the page appears in its own hide list instead of being an invisible shell route.',
+  'IMP-296#src/app/moduleHiderIds.ts#1':
+    'The ownership map is the single switch: a reader must be able to see which cluster follows `admin` without reading the shell.',
+  'IMP-309#src/app/moduleHiderIds.ts#1':
+    'A page added to the owner cluster must follow the same switch, so it is registered and owned like the two screens beside it instead of being a fourth thing to hide by hand.',
 };
-
-
-
-
