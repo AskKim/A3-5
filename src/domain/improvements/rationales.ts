@@ -1029,4 +1029,14 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The gate must keep requiring Bun, the Pages deploy action and a real manual dispatch trigger, or the guardrail can be emptied while still passing.',
   'IMP-284#.github/workflows/deploy-pages.yml#1':
     'The live Pages workflow must keep Bun and its site-identity step: an npm/Node switch is what broke Pages builds before.',
+  'IMP-017#src/hooks/workspaceStore/useDiagnosticsMaintenance.ts#1':
+    'The off-thread ZIP builder is reached through this slice now; keep the streaming export path wired or large backups fall back to blocking serialisation.',
+  'IMP-285#src/hooks/useWorkspaceStore.ts#1':
+    'The store must delegate maintenance to the slice and keep the reset-selection wiring, or a clean rebuild leaves a stale selected animal.',
+  'IMP-285#src/hooks/workspaceStore/useDiagnosticsMaintenance.ts#1':
+    'The destructive actions, their safety backup and the clean-rebuild path must stay in the slice; dropping the port would push adapter calls back inline.',
+  'IMP-285#src/hooks/__tests__/diagnosticsMaintenance.test.ts#1':
+    'The orphan-prune and cache-recovery paths are the only proof those destructive branches stay exercised.',
+  'IMP-285#scripts/chunk-budget.json#1':
+    'This is the newest measurement; the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.',
 };

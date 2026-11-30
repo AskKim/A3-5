@@ -308,6 +308,7 @@ import { useSettingsActions } from './workspaceStore/useSettingsActions';
 import { useSpeciesDataActions } from './workspaceStore/useSpeciesDataActions';
 import { useTaskCalendarActions } from './workspaceStore/useTaskCalendarActions';
 import { useShowAndFeedActions } from './workspaceStore/useShowAndFeedActions';
+import { useDiagnosticsMaintenance } from './workspaceStore/useDiagnosticsMaintenance';
 import { useCollectionActions } from './workspaceStore/useCollectionActions';
 import { useSyncActions } from './workspaceStore/useSyncActions';
 import { useSpeciesProfileWrites } from './workspaceStore/useSpeciesProfileWrites';
@@ -2730,304 +2731,29 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   // Photo footprint, health diagnostics and database reset
   // =============================================================================================
 
-  const analyzePhotoStorageFootprint = useCallback(
-    async (presetId?: ImageOptimizationPresetId): Promise<PhotoStorageFootprintReport | null> => {
-      const base = snapshotRef.current ?? snapshot;
-      if (!base) return null;
-      const missingIds = (base.animalPhotos ?? [])
-        .filter((p) => !p.dataUrl && (!p.storedBytes || p.storedBytes <= 0))
-        .map((p) => p.id);
-      let scanSnapshot = base;
-      if (missingIds.length > 0 && adapterRef.current?.loadAnimalPhotoDataUrlsBatch) {
-        const fetched = await adapterRef.current.loadAnimalPhotoDataUrlsBatch(missingIds);
-        scanSnapshot = {
-          ...base,
-          animalPhotos: (base.animalPhotos ?? []).map((p) =>
-            !p.dataUrl && fetched[p.id] ? { ...p, dataUrl: fetched[p.id] } : p
-          ),
-        };
-      }
-      const { analyzePhotoStorageFootprintPure } = await import('../domain/photoMaintenance');
-      return analyzePhotoStorageFootprintPure(
-        scanSnapshot,
-        presetId ?? scanSnapshot.settings.imageOptimizationPreset
-      );
+  const {
+    analyzePhotoStorageFootprint,
+    pruneOrphanAnimalPhotos,
+    reoptimizeOversizedAnimalPhotos,
+    pruneFullResPhotoPayloadsKeepingThumbnails,
+    scanDatabaseHealth,
+    runHealthCheckAndRepair,
+    resetDatabaseConnection,
+    purgeCorruptedCachesAndRecover,
+  } = useDiagnosticsMaintenance({
+    ...sliceCorePorts,
+    snapshot,
+    adapterRef,
+    photoCacheRef,
+    hydrateSnapshotForExport,
+    saveSafetyRollingBackup,
+    refreshStorageStatus,
+    setSnapshot,
+    resetSelections: () => {
+      setSelectedAnimalId(null);
+      setPedigreeAnimalId(null);
     },
-    [snapshot]
-  );
-
-  const pruneOrphanAnimalPhotos = useCallback(async (): Promise<{
-    removedCount: number;
-    reclaimedBytes: number;
-  }> => {
-    return enqueueStoreMutation(async () => {
-      const base = snapshotRef.current ?? snapshot;
-      if (!base) return { removedCount: 0, reclaimedBytes: 0 };
-      const { removeOrphanPhotosFromSnapshotPure } = await import('../domain/photoMaintenance');
-      const preCheck = removeOrphanPhotosFromSnapshotPure(base);
-      if (preCheck.removedCount === 0) {
-        notify('Photo check finished — zero orphan attachments found.');
-        return { removedCount: 0, reclaimedBytes: 0 };
-      }
-      const hydrated = await hydrateSnapshotForExport(base);
-      const res = removeOrphanPhotosFromSnapshotPure(hydrated);
-      if (res.removedCount === 0) {
-        notify('Photo check finished — zero orphan attachments found.');
-        return { removedCount: 0, reclaimedBytes: 0 };
-      }
-      await saveSafetyRollingBackup(hydrated, 'Pre-orphan-photo-prune safety snapshot');
-      await adapterRef.current!.replaceSnapshot(res.nextSnapshot);
-      for (const id of res.removedPhotoIds) {
-        forgetPhoto(photoCacheRef, id);
-      }
-      await reloadFromAdapter();
-      void refreshStorageStatus();
-      notify(
-        `Removed ${res.removedCount} orphan photo(s), reclaiming ${formatByteSizePure(res.reclaimedBytes)}.`
-      );
-      return { removedCount: res.removedCount, reclaimedBytes: res.reclaimedBytes };
-    });
-  }, [snapshot, enqueueStoreMutation, hydrateSnapshotForExport, saveSafetyRollingBackup, reloadFromAdapter, refreshStorageStatus, notify]);
-
-  const reoptimizeOversizedAnimalPhotos = useCallback(
-    async (
-      presetId?: ImageOptimizationPresetId
-    ): Promise<{ updatedCount: number; oversizedFound: number; reclaimedBytes: number }> => {
-      return enqueueStoreMutation(async () => {
-        const base = snapshotRef.current ?? snapshot;
-        if (!base) return { updatedCount: 0, oversizedFound: 0, reclaimedBytes: 0 };
-        const targetPreset = presetId ?? base.settings.imageOptimizationPreset ?? 'balanced';
-        const [{ analyzePhotoStorageFootprintPure }, { reoptimizeAnimalPhotoRecord }] =
-          await Promise.all([
-            import('../domain/photoMaintenance'),
-            import('../storage/webImageOptimizer'),
-          ]);
-        const preReport = analyzePhotoStorageFootprintPure(base, targetPreset);
-        if (preReport.oversizedPhotoIds.length === 0) {
-          notify('All animal photos already fit cleanly inside the active optimization preset.');
-          return { updatedCount: 0, oversizedFound: 0, reclaimedBytes: 0 };
-        }
-        const hydrated = await hydrateSnapshotForExport(base);
-        const report = analyzePhotoStorageFootprintPure(hydrated, targetPreset);
-        if (report.oversizedPhotoIds.length === 0) {
-          notify('All animal photos already fit cleanly inside the active optimization preset.');
-          return { updatedCount: 0, oversizedFound: 0, reclaimedBytes: 0 };
-        }
-        const oversizedSet = new Set(report.oversizedPhotoIds);
-        const updatedPhotos: AnimalPhoto[] = [];
-        let reclaimedBytes = 0;
-
-        for (const photo of hydrated.animalPhotos ?? []) {
-          if (!oversizedSet.has(photo.id)) continue;
-          const res = await reoptimizeAnimalPhotoRecord(photo, targetPreset);
-          if (res.updated && res.reclaimedBytes > 0) {
-            const rev = nextEntityRev(photo.id, photo._rev);
-            const nextRec: AnimalPhoto = {
-              ...res.photo,
-              _rev: rev,
-              updatedAt: getAdjustedNowIsoUtc(),
-            };
-            updatedPhotos.push(nextRec);
-            reclaimedBytes += res.reclaimedBytes;
-          }
-        }
-
-        if (updatedPhotos.length === 0) {
-          notify('Checked oversized photos — existing encodings are already smaller than re-encoding.');
-          return {
-            updatedCount: 0,
-            oversizedFound: report.oversizedPhotoIds.length,
-            reclaimedBytes: 0,
-          };
-        }
-
-        await saveSafetyRollingBackup(hydrated, 'Pre-photo-reoptimization safety snapshot');
-        await adapterRef.current!.saveAnimalPhotosBatch(updatedPhotos);
-        for (const p of updatedPhotos) {
-          rememberPhoto(photoCacheRef, p.id, p.dataUrl);
-        }
-        await reloadFromAdapter();
-        void refreshStorageStatus();
-        notify(
-          `Re-optimized ${updatedPhotos.length} oversized photo(s), reclaiming ${formatByteSizePure(reclaimedBytes)}.`
-        );
-        return {
-          updatedCount: updatedPhotos.length,
-          oversizedFound: report.oversizedPhotoIds.length,
-          reclaimedBytes,
-        };
-      });
-    },
-    [snapshot, enqueueStoreMutation, hydrateSnapshotForExport, nextEntityRev, saveSafetyRollingBackup, reloadFromAdapter, refreshStorageStatus, notify]
-  );
-
-  const pruneFullResPhotoPayloadsKeepingThumbnails = useCallback(async (): Promise<{
-    prunedCount: number;
-    reclaimedBytes: number;
-  }> => {
-    return enqueueStoreMutation(async () => {
-      const base = snapshotRef.current ?? snapshot;
-      if (!base) return { prunedCount: 0, reclaimedBytes: 0 };
-      const {
-        analyzePhotoStorageFootprintPure,
-        pruneFullResPayloadsFromSnapshotPure,
-      } = await import('../domain/photoMaintenance');
-      const preReport = analyzePhotoStorageFootprintPure(base);
-      if (preReport.fullResPrunableIds.length === 0) {
-        notify('No full-resolution photo payloads needed compacting.');
-        return { prunedCount: 0, reclaimedBytes: 0 };
-      }
-      const hydrated = await hydrateSnapshotForExport(base);
-      const res = pruneFullResPayloadsFromSnapshotPure(
-        hydrated,
-        undefined,
-        getAdjustedNowIsoUtc()
-      );
-      if (res.prunedCount === 0) {
-        notify('No full-resolution photo payloads needed compacting.');
-        return { prunedCount: 0, reclaimedBytes: 0 };
-      }
-      await saveSafetyRollingBackup(hydrated, 'Pre-fullres-photo-prune safety snapshot');
-      await adapterRef.current!.saveAnimalPhotosBatch(res.updatedPhotos);
-      for (const p of res.updatedPhotos) {
-        forgetPhoto(photoCacheRef, p.id);
-      }
-      await reloadFromAdapter();
-      void refreshStorageStatus();
-      notify(
-        `Compacted ${res.prunedCount} photo(s) to lightweight thumbnails, reclaiming ${formatByteSizePure(res.reclaimedBytes)}.`
-      );
-      return { prunedCount: res.prunedCount, reclaimedBytes: res.reclaimedBytes };
-    });
-  }, [snapshot, enqueueStoreMutation, hydrateSnapshotForExport, saveSafetyRollingBackup, reloadFromAdapter, refreshStorageStatus, notify]);
-
-  const scanDatabaseHealth = useCallback((): HealthReport | null => {
-    if (!snapshot) return null;
-    return analyzeWorkspaceDataHealth(snapshot);
-  }, [snapshot]);
-
-  const runHealthCheckAndRepair = useCallback(async (): Promise<HealthRepairResult | null> => {
-    return enqueueStoreMutation(async () => {
-      const currentSnapshot = snapshotRef.current;
-      if (!currentSnapshot) return null;
-      try {
-        await saveSafetyRollingBackup(currentSnapshot);
-        const result = repairWorkspaceDataHealth(currentSnapshot);
-        if (result.repairsApplied.length > 0) {
-          await adapterRef.current!.replaceSnapshot(result.nextSnapshot);
-          await reloadFromAdapter();
-          logDiagnosticEvent({
-            level: 'info',
-            category: 'storage',
-            message: `Database self-repair completed (${result.repairsApplied.length} repair(s) applied, 0 records deleted)`,
-            details: result.repairsApplied,
-          });
-          notify(
-            `Database health repair complete (${result.repairsApplied.length} fix(es) applied safely with zero data loss).`
-          );
-        } else {
-          notify('Database health scan finished — no structural issues needed repair.');
-        }
-        return result;
-      } catch (err) {
-        reportPersistenceFailure('repair database health', err);
-        throw err;
-      }
-    });
-  }, [enqueueStoreMutation, saveSafetyRollingBackup, reloadFromAdapter, notify, reportPersistenceFailure]);
-
-  const resetDatabaseConnection = useCallback(async () => {
-    return enqueueStoreMutation(async () => {
-      try {
-        const adapter = adapterRef.current!;
-        clearPhotoCache(photoCacheRef);
-        const fresh = adapter.resetConnection
-          ? await adapter.resetConnection({ lightweightPhotos: true })
-          : await adapter.initialize({ lightweightPhotos: true });
-        snapshotRef.current = fresh;
-        setSnapshot(fresh);
-        void refreshStorageStatus();
-        logDiagnosticEvent({
-          level: 'info',
-          category: 'storage',
-          message: `Reset local database connection (${adapter.engineName}: ${fresh.animals.length} animals intact)`,
-        });
-        notify(
-          `Local database connection reset (${fresh.animals.length} animals & ${
-            (fresh.animalPhotos ?? []).length
-          } photos intact).`
-        );
-      } catch (err) {
-        reportPersistenceFailure('reset database connection', err);
-      }
-    });
-  }, [enqueueStoreMutation, refreshStorageStatus, notify, reportPersistenceFailure]);
-
-  const purgeCorruptedCachesAndRecover = useCallback(
-    async (options: { downloadBackupFirst: boolean; rebuildLocalDb: boolean }) => {
-      return enqueueStoreMutation(async () => {
-        const currentSnapshot = snapshotRef.current;
-        const adapter = adapterRef.current!;
-        let backupFilename: string | null = null;
-
-        if (options.downloadBackupFirst && currentSnapshot) {
-          try {
-            const hydrated = await hydrateSnapshotForExport(currentSnapshot);
-            const [{ buildCompleteBackupZipToOpfsTmpOffThread }, { formatTimestampedBackupSlug }] =
-              await Promise.all([
-                import('../storage/offThreadWorkerClient'),
-                import('../domain/syncAndExports'),
-              ]);
-            const zip = await buildCompleteBackupZipToOpfsTmpOffThread(hydrated);
-            backupFilename = `pedigree-recovery-backup-${formatTimestampedBackupSlug()}.zip`;
-            await downloadTempOpfsExport(backupFilename, zip, 'application/zip');
-          } catch (err) {
-            logDiagnosticEvent({
-              level: 'error',
-              category: isMemoryLikeError(err) ? 'memory' : 'storage',
-              message: 'Pre-recovery backup download failed before cache purge',
-              error: err,
-            });
-          }
-        }
-
-        const { cachesCleared, serviceWorkersUnregistered } = await purgeStaleBrowserCaches();
-
-        clearPhotoCache(photoCacheRef);
-        const fresh =
-          options.rebuildLocalDb && adapter.rebuildCleanDatabase
-            ? await adapter.rebuildCleanDatabase({ lightweightPhotos: true })
-            : adapter.resetConnection
-            ? await adapter.resetConnection({ lightweightPhotos: true })
-            : await adapter.initialize({ lightweightPhotos: true });
-
-        snapshotRef.current = fresh;
-        setSnapshot(fresh);
-        if (options.rebuildLocalDb) {
-          setSelectedAnimalId(null);
-          setPedigreeAnimalId(null);
-        }
-        void refreshStorageStatus();
-
-        logDiagnosticEvent({
-          level: 'info',
-          category: 'storage',
-          message: `Cache recovery executed (cachesCleared=${cachesCleared}, swUnregistered=${serviceWorkersUnregistered}, rebuildDb=${options.rebuildLocalDb}, backup="${
-            backupFilename || 'none'
-          }")`,
-        });
-
-        const backupNote = backupFilename ? ` Retained backup: ${backupFilename}.` : '';
-        notify(
-          options.rebuildLocalDb
-            ? `Purged caches (${cachesCleared}) and rebuilt local DB cleanly.${backupNote} You can re-import your backup anytime via Restore (.ZIP).`
-            : `Purged ${cachesCleared} browser cache(s) & ${serviceWorkersUnregistered} service worker(s) and reset DB connection (${fresh.animals.length} animals intact).${backupNote}`
-        );
-        return { cachesCleared, serviceWorkersUnregistered, backupFilename };
-      });
-    },
-    [enqueueStoreMutation, hydrateSnapshotForExport, refreshStorageStatus, notify]
-  );
+  });
 
   // =============================================================================================
   // Pedigree generation controls

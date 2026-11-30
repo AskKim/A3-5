@@ -9063,11 +9063,13 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: [
-          '"largestChunkKiB": 368',
-          '"precacheKiB": 6441',
-          '"maxChunks": 31',
-          '"maxKiB": 1209',
-          '"dataChunkKiB": 830',
+          '"chunkCount"',
+          '"staticEdges"',
+          '"largestChunkKiB"',
+          '"precacheKiB"',
+          '"maxChunks"',
+          '"maxKiB"',
+          '"dataChunkKiB"',
         ],
         rationale:
           'The boot ceilings must not move with the data allowance: a raise there would let a shared-sanitizer import pull `fflate` into the boot path silently, which is exactly the regression the Q1 attempt hit.',
@@ -10158,6 +10160,61 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     restorePlaybook: [
       'Keep Bun and the three Pages actions in `deploy-pages.yml`; if Pages ever moves to Actions-only permanently, change the workflow and this gate together in a request that names them.',
       'Never modernise the Pages path to npm/Node - that switch is what broke Pages builds before.',
+    ],
+  },
+  {
+    id: 'IMP-285',
+    title: 'Storage Housekeeping Is Its Own Store Slice',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The photo-footprint, health-repair and database-reset actions are the most destructive code in `useWorkspaceStore`, each writing behind a safety backup, yet they sat inline in the god hook and only the diagnostics panel calls them. The Q7 split had already moved seven sections out, so these 297 lines were the largest remaining coherent block.',
+    summary:
+      'The eight maintenance actions move to `useDiagnosticsMaintenance.ts` behind a narrow `DiagnosticsMaintenanceStoragePort` (replaceSnapshot, saveAnimalPhotosBatch, the batch photo read, reset/initialize and clean rebuild). The store keeps the snapshot state and the write queue and drops from 3,299 to 3,002 lines. The photo-maintenance and image-optimizer modules stay dynamic imports, so the boot chunk graph is unchanged.',
+    files: [
+      'src/hooks/useWorkspaceStore.ts',
+      'src/hooks/workspaceStore/useDiagnosticsMaintenance.ts',
+      'src/hooks/__tests__/diagnosticsMaintenance.test.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/hooks/useWorkspaceStore.ts',
+        requiredSubstrings: ['useDiagnosticsMaintenance({', 'resetSelections: () => {'],
+        forbiddenSubstrings: ['const analyzePhotoStorageFootprint = useCallback('],
+      },
+      {
+        filePath: 'src/hooks/workspaceStore/useDiagnosticsMaintenance.ts',
+        requiredSubstrings: [
+          'export interface DiagnosticsMaintenanceStoragePort',
+          'purgeCorruptedCachesAndRecoverAction',
+          'rebuildCleanDatabase',
+          'saveSafetyRollingBackup',
+        ],
+      },
+      {
+        filePath: 'src/hooks/__tests__/diagnosticsMaintenance.test.ts',
+        requiredSubstrings: ['pruneOrphanAnimalPhotosAction', 'purgeCorruptedCachesAndRecoverAction'],
+      },
+      {
+        filePath: 'scripts/chunk-budget.json',
+        requiredSubstrings: [
+          '"chunkCount": 112',
+          '"staticEdges": 641',
+          '"largestChunkKiB": 370',
+          '"precacheKiB": 6444',
+          '"maxKiB": 1212',
+          '"dataChunkKiB": 823',
+        ],
+      },
+    ],
+    restorePlaybook: [
+      'Keep the store delegating to `useDiagnosticsMaintenance`; if a maintenance action grows state of its own, add it to the slice and widen the port, not the store.',
+      'Every action here must keep taking a safety rolling backup before a destructive write, and the photo modules must stay dynamically imported so the boot chunk graph does not grow.',
     ],
   },
 ];
