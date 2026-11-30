@@ -2275,7 +2275,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'The resolved check is the safety property: expiring an open conflict destroys an undecided choice.',
       },
       {
-        filePath: 'src/hooks/useWorkspaceStore.ts',
+        filePath: 'src/hooks/workspaceStore/useStartupHydration.ts',
         requiredSubstrings: ['planSyncConflictRetention', 'deleteSyncConflictsFromIdb'],
         rationale:
           'A planner nobody calls leaves the log growing forever — the state this entry replaces.',
@@ -5058,7 +5058,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'One allowlist, one guard: a second list in the shell or in the manifest is how the two drift apart and a shortcut starts opening a screen that no longer exists.',
       },
       {
-        filePath: 'src/hooks/useWorkspaceStore.ts',
+        filePath: 'src/hooks/workspaceStore/useStartupHydration.ts',
         requiredSubstrings: ['resolveDeepLinkableRouteName'],
         rationale:
           'If the boot branch stops consulting the guard, ?route= silently falls back to the pinned landing screen again — the exact bug this entry fixes.',
