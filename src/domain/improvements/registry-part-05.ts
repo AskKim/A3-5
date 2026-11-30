@@ -9069,7 +9069,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           '"precacheKiB": 6423',
           '"maxChunks": 31',
           '"maxKiB": 1191',
-          '"dataChunkKiB": 829',
+          '"dataChunkKiB": 830',
         ],
         rationale:
           'The boot ceilings must not move with the data allowance: a raise there would let a shared-sanitizer import pull `fflate` into the boot path silently, which is exactly the regression the Q1 attempt hit.',
@@ -9079,6 +9079,32 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'Only `largestChunkKiB` and `precacheKiB` were widened; `chunkCount`, `staticEdges` and the boot allowlist are unchanged. Re-measure with `npm run build && npm run verify:chunks -- --write-budget` only after reading the diff, and never let a boot chunk appear without an explicit decision.',
       'Ledger prose grows the data budget (`dataChunkKiB`), never `largestChunkKiB` or `precacheKiB` — those two now measure code only (IMP-273).',
       'If the registry data chunk grows past its allowance, prefer keeping ledger prose lean over widening; the 95% warning in `verify-chunk-graph.ts` is the reminder that a budget has drifted from what the build actually needs.',
+    ],
+  },
+  {
+    id: 'IMP-275',
+    title: 'Emit Each Registry Part as Its Own Lazy Data Chunk',
+    category: 'stability-pwa',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'The data-chunk split stopped ledger prose from moving the code budgets, but the whole ledger still arrived in one chunk when diagnostics opened. The parts should load as their own chunks so no single file carries every entry and the data allowance is spread over files that can grow independently.',
+    summary:
+      'Gives each `registry-part-0N` module its own lazily loaded chunk (`improvement-registry-part-01` … `-05`) while the facade, its types and `ledgerContract` stay together in the small `improvement-registry` chunk that imports them. Every part imports only the erased `ImprovementEntry` type, so the split introduces no runtime cycle; the earlier failure came from splitting the facade itself, which still stays whole. All chunk names keep the `improvement-registry` prefix the budget data-chunk list and the PWA ignore pattern already match, so the code budgets and the precache set are unchanged. Verified against the built module graph in a browser: importing the facade chunk initializes all five parts into one array of unique entries running from IMP-001 to the newest recorded entry.',
+    files: ['vite.config.ts', 'scripts/chunk-budget.json'],
+    invariants: [
+      {
+        filePath: 'vite.config.ts',
+        requiredSubstrings: ["'improvement-registry-part-01'", "'improvement-registry-part-05'"],
+        rationale:
+          'Without the per-part rules the parts collapse back into one chunk, which puts the whole ledger on a single file again.',
+      },
+    ],
+    restorePlaybook: [
+      'A sixth part needs a matching chunk rule with the same priority and the `improvement-registry-part-06` name, so the data-chunk prefix and precache ignore still cover it.',
+      'Never move the facade or `ledgerContract` into a part chunk: that was the split that failed chunk init before.',
     ],
   },
   {
@@ -9709,7 +9735,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
   },
   {
-    id: 'IMP-275',
+    id: 'IMP-277',
     title: 'The Crash Log Stays Capped While the App Is Open',
     category: 'diagnostics-sync',
     release: 'alpha-3',

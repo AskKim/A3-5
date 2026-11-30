@@ -649,13 +649,46 @@ export default defineConfig(() => {
                 priority: 11,
               },
               {
-                // The facade and its entry parts MUST share one chunk: splitting them produced a
-                // circular chunk pair (parts <- facade <- parts) that threw "not iterable" at init.
-                // `ledgerContract` belongs here too: it is the facade's dependency, and leaving it
-                // outside split the facade into a second chunk and rebuilt the same cycle.
-                // Rationale prose stays in its own lazily-imported chunk on purpose.
+                // Every entry part is its own lazily-loaded chunk: the ledger's prose grows with
+                // each registry entry, and one shared chunk put all of that growth on the largest
+                // chunk, forcing a budget raise per entry. Parts import only `types`, which is
+                // erased, so a part chunk cannot form a runtime cycle.
+                name: 'improvement-registry-part-01',
+                test: /[\\/]src[\\/]domain[\\/]improvements[\\/]registry-part-01\.ts$/,
+                includeDependenciesRecursively: false,
+                priority: 14,
+              },
+              {
+                name: 'improvement-registry-part-02',
+                test: /[\\/]src[\\/]domain[\\/]improvements[\\/]registry-part-02\.ts$/,
+                includeDependenciesRecursively: false,
+                priority: 14,
+              },
+              {
+                name: 'improvement-registry-part-03',
+                test: /[\\/]src[\\/]domain[\\/]improvements[\\/]registry-part-03\.ts$/,
+                includeDependenciesRecursively: false,
+                priority: 14,
+              },
+              {
+                name: 'improvement-registry-part-04',
+                test: /[\\/]src[\\/]domain[\\/]improvements[\\/]registry-part-04\.ts$/,
+                includeDependenciesRecursively: false,
+                priority: 14,
+              },
+              {
+                name: 'improvement-registry-part-05',
+                test: /[\\/]src[\\/]domain[\\/]improvements[\\/]registry-part-05\.ts$/,
+                includeDependenciesRecursively: false,
+                priority: 14,
+              },
+              {
+                // The facade, its types and `ledgerContract` stay together: splitting the facade
+                // itself produced a chunk pair that threw "not iterable" at init. The five part
+                // chunks hang off this one as ordinary static imports. Rationale prose stays in
+                // its own lazily-imported chunk on purpose.
                 name: 'improvement-registry',
-                test: /[\\/]src[\\/]domain[\\/](improvementRegistry\.ts$|improvements[\\/](types|registry-part-\d+)\.ts$|ledgerContract\.ts$)/,
+                test: /[\\/]src[\\/]domain[\\/](improvementRegistry\.ts$|improvements[\\/]types\.ts$|ledgerContract\.ts$)/,
                 includeDependenciesRecursively: false,
                 priority: 10,
               },
