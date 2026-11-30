@@ -5,13 +5,13 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 337
-- **Reusable Framework (non-content-specific):** 66 (19.6%)
+- **Total Non-Test Source Modules:** 338
+- **Reusable Framework (non-content-specific):** 66 (19.5%)
   - Engine Foundation (`src/engine/`): 34
   - Non-Content Features (`src/features/`): 20
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 271 (80.4%)
-  - Domain Engines (`src/domain/`): 98
+- **Content-Specific Modules:** 272 (80.5%)
+  - Domain Engines (`src/domain/`): 99
   - App Composition & Configs (`src/app/`): 32
   - Storage Adapters & Workers (`src/storage/`): 30
   - Native Bridge (`src/native/`): 1
@@ -117,9 +117,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (271)
+## 2. Content-Specific Modules (272)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (98)
+### Domain Engines & Compatibility Facades (`src/domain/`) (99)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -172,6 +172,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/improvements/entries/imp-313.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-314.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-315.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/improvements/entries/imp-316.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/index.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/rationales.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/registry-part-01.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |

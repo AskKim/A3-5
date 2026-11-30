@@ -2,8 +2,8 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The audit backlog said about 155 exports were dead. The real count was higher, so
- * the thirteen modules holding the most of them stopped exporting what nothing outside them named.
+ * PART 1 — FOR HUMANS: A fix entry, in its own file: every import and export format switched off
+ * still leaves the app's own backup and restore, and the module with nothing left to hide retires.
  * PART 2 — FOR AI / DEVELOPERS: IMP-315. Registered through `./index.ts`; do not move it into a
  * `registry-part-0N.ts` file.
  */
@@ -11,52 +11,59 @@ import type { ImprovementEntry } from '../types';
 
 export const IMP_315: ImprovementEntry = {
   id: 'IMP-315',
-  title: 'Unused Exports Dropped From the Thirteen Modules That Held the Most',
+  title: 'Every Format Off Still Leaves the Native Backup Doors',
   category: 'workflow-polish',
   release: 'alpha-3',
   source: 'session',
   decidedOn: '2026-11-30',
   status: 'active',
   userIntent:
-    'The audit backlog claimed roughly 155 dead exports. That number was never measured, so the first job was to count them: an export whose name appears in no other module of `src/` or `scripts/`, and which no `export *` barrel re-exports, is dead weight on a public surface that nothing can keep honest.',
+    'The owner ships builds with every import and export format switched off, so the one thing that must never disappear with them is the app\u2019s own JSON, ZIP and SQLite backup and restore. The accepted plan needed proof, and the split left document-export registered with nothing left to hide.',
   summary:
-    'Re-measured instead of trusting the claim, then fixed the worst of it in one slice. A script parsed every non-test module under `src/`, collected each top-level exported identifier, and searched every other file in `src/`, `scripts/` and `vite.config.ts` for that name; it also resolved the `export *` barrel closure so a name reachable only through a barrel was not counted. The result was 2,732 exports across 298 modules, of which 587 had no reference anywhere else; 112 of those sat behind one of the 70 star-exported modules, leaving 475 names in 152 modules that were genuinely unreachable from outside. This entry covers the thirteen modules holding eight or more of them — `cloudAppFolderSync`, `geneticsEngine`, `useTaskCalendarActions`, `alerts`, `healthReference`, `pedigreeBridge`, `breedingCalendar`, `pedigreeAnalytics`, `useShowAndFeedActions`, `opfsStorage`, `pedigreeAppWiring`, `developmentGuardrails`, `growthAnalytics` — where 131 of their 133 names lost the `export` keyword and kept the declaration, so the code and its behaviour are untouched. The other 344 names, plus the 57 modules no test names at all, stay measured and unclaimed rather than quietly deleted.',
+    'Adds a hub case that hides all ten format modules (`herdboss`, `csv-importer`, `evans-importer`, `csv-exporter`, `evans-export`, `pedigree-cards`, `binder-export`, `report-dto`, `ics-calendar`, `ocr-parser`) and asserts the native doors are still there: Merge and Restore/Replace for JSON and ZIP plus the raw SQLITE loader in Imports, and the Complete ZIP, Timestamped JSON, records-only JSON and raw SQLITE exports in System Backup, with no external importer, OCR scanner or exporters tab left to click. `document-export` then retires: it left `FRAMEWORK_MODULE_IDS` and the legacy feature switch list, its Admin chart row is gone, and the old registry invariant that pinned the id in `ModuleHider.ts` now pins `evans-export` instead. Print preview and the `@features/document-export` engine are untouched \u2014 the app-level id was a grouping that stopped owning any card once the formats split. The entry file records the merge arithmetic: 309 through 314 were each claimed by a concurrent chat before this branch could push, so the entry took the next free id rather than renumber anyone else.',
   files: [
-    'src/domain/cloudAppFolderSync.ts',
-    'src/domain/geneticsEngine.ts',
-    'src/domain/alerts.ts',
-    'src/domain/healthReference.ts',
-    'src/domain/native/pedigreeBridge.ts',
-    'src/domain/breedingCalendar.ts',
-    'src/domain/pedigreeAnalytics.ts',
-    'src/domain/developmentGuardrails.ts',
-    'src/domain/growthAnalytics.ts',
+    'src/app/ModuleHider.ts',
+    'src/app/adminModuleReference.ts',
+    'src/app/README.md',
+    'src/components/__tests__/backupExportSurfaces.render.test.tsx',
+    'src/domain/__tests__/alpha3ModularWiring.test.ts',
+    'src/domain/improvements/registry-part-04.ts',
     'src/domain/improvements/entries/imp-315.ts',
     'src/domain/improvements/entries/index.ts',
+    'EXTRACTION_INVENTORY.md',
+    'docs/code-spaghetti-audit.md',
+    'scripts/chunk-budget.json',
     'IMPROVEMENTS.md',
   ],
   invariants: [
     {
-      filePath: 'src/domain/cloudAppFolderSync.ts',
-      requiredSubstrings: ['const DEFAULT_CLOUD_ROLLING_RETENTION_COUNT'],
-      forbiddenSubstrings: [
-        'export const DEFAULT_CLOUD_ROLLING_RETENTION_COUNT',
-        'export const CLOUD_DELTA_FILE_PREFIX',
+      filePath: 'src/components/__tests__/backupExportSurfaces.render.test.tsx',
+      requiredSubstrings: [
+        'keeps every native JSON, ZIP and SQLite door with all format modules off',
+        "HIDDEN_MODULES.add('report-dto')",
+        'Download Raw',
       ],
       rationale:
-        'These constants are read only inside their module; re-exporting them puts a knob back on the API that nothing turns.',
+        'This case is the only guard that a future format module cannot take the native disaster-recovery doors with it.',
     },
     {
-      filePath: 'src/domain/geneticsEngine.ts',
-      requiredSubstrings: ['interface LocusDefinition'],
-      forbiddenSubstrings: ['export interface LocusDefinition', 'export interface InheritanceMode'],
+      filePath: 'src/app/ModuleHider.ts',
+      requiredSubstrings: ['export const FRAMEWORK_MODULE_IDS'],
+      forbiddenSubstrings: ["'document-export',"],
       rationale:
-        'A local type explains the module; an exported one promises other layers may depend on it.',
+        'The id was retired as an app module; re-adding it without a surface brings the inert switch back.',
+    },
+    {
+      filePath: 'src/app/adminModuleReference.ts',
+      requiredSubstrings: ["id: 'herdboss'"],
+      forbiddenSubstrings: ["id: 'document-export'"],
+      rationale:
+        'The chart is a Record over AppModuleId, so a row cannot outlive its registration.',
     },
   ],
   restorePlaybook: [
-    'Re-run the measurement before trusting any dead-export count: parse exported identifiers, search every other file for the name, and subtract the names reachable through an `export *` barrel.',
-    'Drop the `export` keyword and keep the declaration; deleting the code is a separate decision that needs its own evidence that the value is unused, not merely unexported.',
-    'A name that becomes needed again is exported again in the change that needs it, not pre-emptively.',
+    'Hide every format module in the test when adding one: the native backup doors must stay, and the assertion names each button rather than counting panels.',
+    'A retired module id leaves the registry, the legacy feature list and the Admin chart together, and its old invariants are repointed at a live id instead of deleted.',
+    'The @features/document-export engine is the print pack, not an app module; do not delete it to retire the id.',
   ],
 };
