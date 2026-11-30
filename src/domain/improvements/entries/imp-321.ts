@@ -2,44 +2,64 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: A fix entry, in its own file.
- * PART 2 — FOR AI / DEVELOPERS: IMP-321 (S3 of handoff-repo-ergonomics). Registered through
- * `./index.ts`.
+ * PART 1 — FOR HUMANS: The idle housekeeping — the monthly vault backup and the read-back canary —
+ * now lives in one small module with its own gate, instead of a 110-line effect inside the store.
+ * PART 2 — FOR AI / DEVELOPERS: IMP-321. Registered through `./index.ts`; do not move it into a
+ * `registry-part-0N.ts` file.
  */
 import type { ImprovementEntry } from '../types';
 
 export const IMP_321: ImprovementEntry = {
   id: 'IMP-321',
-  title: 'Suite Isolation Trial Measured and Kept Off: 59s Faster, 16 Files Share Module State',
-  category: 'ci-tooling',
-  release: 'post-alpha.3',
+  title: 'Idle Backup and Export Canary Leave the Store',
+  category: 'workflow-polish',
+  release: 'alpha-3',
   source: 'session',
-  summary:
-    'Trialled `isolate: false` on the full suite and measured the real answer instead of the suggestion: 126s against 185s (vitest\'s own hint said ~41s), but 16 of 228 files and 98 of 1,987 tests fail on shared module state — fake-indexeddb databases, module-level singletons and timers carried across files — so the setting is pinned back to `isolate: true` with the measurements recorded in the config, and the triage becomes its own handoff. Also measured the registry chunk that S3a would split: prose fields (`summary`, `userIntent`, `restorePlaybook`) are 338 KiB of 1,020 KiB of registry source (33%), invariants only 9%, so splitting prose would cut the data chunk by about a third rather than end it — and the ledger renderer reads those fields synchronously, which is the blocker recorded for the secondary handoff.',
+  decidedOn: '2026-11-30',
+  status: 'active',
   userIntent:
-    'Take the two S3 items to a measured decision rather than a half-built change, and leave the numbers where the next run will look.',
+    'The same Q7 pass needs the last self-contained background effect out of `useWorkspaceStore`: the idle monthly OPFS backup and the export canary scheduler, which reach nothing else in the hook except the snapshot, the in-flight guard, the hydration helpers and the warning setter.',
+  summary:
+    'Extracts the effect into `src/hooks/workspaceStore/useIdleMaintenance.ts` and gives its entry condition a name: `shouldRunIdleMaintenance` refuses to run while loading, before the first snapshot, during wiped-storage recovery, or on a browser without OPFS. The scheduler itself is unchanged — `requestIdleCallback` with a 3.5 s fallback, a re-schedule on the freeze coordinator\'s visible callback, `assertForegroundOrPause` before each phase, and `BackgroundPausedError` treated as a normal pause. The canary warning stays the only user-visible output, and the two invariants that pinned `runOpfsExportCanary` in the store now pin this module. The two slices together take the store from 2,033 to 1,860 lines.',
   files: [
-    'vitest.config.ts',
-    'docs/plans/handoff-repo-ergonomics.yaml',
+    'src/hooks/workspaceStore/useIdleMaintenance.ts',
+    'src/hooks/__tests__/idleMaintenance.test.ts',
+    'src/hooks/useWorkspaceStore.ts',
+    'src/domain/improvements/registry-part-02.ts',
+    'src/hooks/workspaceStore/README.md',
+    'MODULES.md',
     'IMPROVEMENTS.md',
   ],
   invariants: [
     {
-      filePath: 'vitest.config.ts',
-      requiredSubstrings: ['isolate: true', 'S3b trial measured'],
+      filePath: 'src/hooks/workspaceStore/useIdleMaintenance.ts',
+      requiredSubstrings: [
+        'export function useIdleMaintenance',
+        "assertForegroundOrPause('Monthly OPFS Backup')",
+        'shouldRunIdleMaintenance',
+      ],
       rationale:
-        'The trial result has to survive next to the setting, or the next agent re-runs the same 126-second experiment and ships 16 red files.',
+        'The pause checks before the backup and before the canary are what keep this effect from writing while the app is backgrounded on a phone.',
     },
     {
-      filePath: 'docs/plans/handoff-repo-ergonomics.yaml',
-      requiredSubstrings: ['126s', '16 of 228 files', '338 KiB'],
+      filePath: 'src/hooks/useWorkspaceStore.ts',
+      requiredSubstrings: [
+        'useIdleMaintenance({',
+        'hasSnapshot: hasSnapshotReady',
+      ],
       rationale:
-        'The numbers are the decision: they are what makes the isolation triage and the prose split separately sized handoffs instead of guesses.',
+        'The store owns the snapshot gate and the in-flight ref; the effect must be called with them rather than reading module state.',
+    },
+    {
+      filePath: 'src/hooks/__tests__/idleMaintenance.test.ts',
+      requiredSubstrings: ['never writes a backup while wiped storage is being recovered'],
+      rationale:
+        'Writing a monthly backup over a workspace that is being recovered from wiped storage is the one destructive outcome this gate exists to prevent.',
     },
   ],
   restorePlaybook: [
-    'To retry isolation: flip `isolate: false`, run the full suite, and expect 16 files to fail on shared state; triage them file by file before it can ship — the setting is a 59-second win, not a free one.',
-    'To split registry prose: `summary`, `userIntent` and `restorePlaybook` are a third of the chunk, and the ledger renderer reads them synchronously — that render path is the thing to change first.',
+    'Keep the effect visibility-guarded on entry and after each phase: a hidden tab must not start or continue the backup.',
+    'Keep `backgroundMaintenanceInFlightRef` as the single-flight guard shared with the store, and clear it in `finally` on every path.',
+    'Never let the canary failure throw: a failed read-back sets `exportCanaryWarning` and continues.',
   ],
-  decidedOn: '2026-11-30',
 };

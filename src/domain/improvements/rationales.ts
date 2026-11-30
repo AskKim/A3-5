@@ -15,11 +15,11 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
-  'IMP-316#vite.config.ts#1':
+  'IMP-319#vite.config.ts#1':
     'The deployed build has to name its own entry chunk, and only the build knows the hash it emitted, so the manifest is written from the bundle rather than predicted.',
-  'IMP-316#src/components/AdminBuildStamp.tsx#1':
+  'IMP-319#src/components/AdminBuildStamp.tsx#1':
     'Comparing the entry chunk the page is running with the one the server lists is the only check that survives a service worker, a CDN and an unknown host.',
-  'IMP-316#src/components/SettingsAndSyncScreen.tsx#1':
+  'IMP-319#src/components/SettingsAndSyncScreen.tsx#1':
     'Settings is where an owner looks when something feels off, so the build answer belongs at the top of it, above the preferences.',
   'IMP-309#src/App.tsx#1':
     'One route, one lazy import: the module page is a route of the shell like every other screen, so it is added to the route map rather than mounted from inside Admin.',
@@ -1164,7 +1164,3 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-179#src/hooks/workspaceStore/useStartupHydration.ts#1':
     'The ?route= guard is consulted by the startup landing decision, so the boot branch now lives in the startup slice.',
 };
-
-
-
-

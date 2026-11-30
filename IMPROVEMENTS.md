@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (251 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (252 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (319)
+## Logged Improvements (320)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -401,7 +401,8 @@ npm run lint && npm run build
 - `src/domain/backupVault.ts` must contain `CURRENT_BACKUP_SCHEMA_VERSION`, `migrateAndValidateBackupEnvelope`, `buildExportCanaryProbe`, `buildArchivedAnimalsBundle` — *Pure TypeScript OPFS vault envelopes, schema migration, canary verification, and pedigree-stub-safe archive bundling must remain intact.*
 - `src/storage/opfsStorage.ts` must contain `sweepOrphanedOpfsTmpOnBoot`, `saveOpfsVaultBackup`, `saveOpfsHerdArchive`, `detectReturningUserWipedStorage`, `dumpIndexedDbDatabaseToOpfs` — *OPFS `/tmp`, `/backups`, `/archives` persistence, boot sweeps, QuotaExceededError retries, wiped detection, and IDB rescue dumps must stay wired.*
 - `src/storage/webSqliteAdapter.ts` must contain `allowSeedFresh`, `detectReturningUserWipedStorage`, `markPriorUseSentinelFromSnapshot`, `pre_upgrade` — *SQLite adapter must pause sample seeding on wiped returning storage, create pre-upgrade snapshots, and update prior-use sentinels.*
-- `src/hooks/useWorkspaceStore.ts` must contain `wipedRecoveryContext`, `opfsVaultBackups`, `archivedHerdBundles`, `offloadAnimalsToOpfsArchive`, `runOpfsExportCanary` — *Barn store must orchestrate unified OPFS/IDB vault actions, archive offload/restore, idle canary checks, and wiped-storage recovery.*
+- `src/hooks/useWorkspaceStore.ts` must contain `wipedRecoveryContext`, `opfsVaultBackups`, `archivedHerdBundles`, `offloadAnimalsToOpfsArchive` — *Barn store must orchestrate unified OPFS/IDB vault actions, archive offload/restore, idle canary checks, and wiped-storage recovery.*
+- `src/hooks/workspaceStore/useIdleMaintenance.ts` must contain `runOpfsExportCanary`, `shouldRunExportCanary`, `saveOpfsVaultBackup` — *The idle backup and canary moved out of the store; the vault-orchestration guard follows the tokens to the module that now runs them.*
 - `src/components/UnifiedBackupVaultPanel.tsx` must contain `UnifiedBackupVaultPanel`, `onRestoreOpfsBackup`, `onRestoreRollingBackup` — *Settings UI must unify OPFS vault backups and IndexedDB rolling snapshots in one clean recovery panel.*
 - `src/components/ArchivedHerdsModal.tsx` must contain `ArchivedHerdsModal`, `autoOffloadRetiredToOpfs`, `onRestoreArchive` — *Archived Herds modal must support searching, downloading, deleting, and restoring offloaded Sold/Deceased bundles.*
 - `src/components/WipedStorageRecoveryModal.tsx` must contain `WipedStorageRecoveryModal`, `onRestoreLatestOpfs`, `onStartFresh` — *Blocking wiped-storage recovery dialog must offer latest OPFS restore, local file upload, and explicit two-step Start Fresh.*
@@ -450,7 +451,8 @@ npm run lint && npm run build
 - `src/storage/crashLogger.ts` must contain `EMERGENCY_SESSION_TRACE_KEY`, `emitAsyncErrorToast`, `handleUnhandledRejectionReason`, `notifyBackgroundTransition` — *Uncaught rejections and QuotaExceeded writes must fall back to bounded sessionStorage emergency traces and emit deduplicated non-blocking error toasts.*
 - `src/storage/localSyncChannels.ts` must contain `withSyncIdb`, `sync_checkpoints`, `BackgroundPausedError`, `resumePersistedDirectorySyncIfGranted` — *Folder Sync must close IDB handles deterministically on abort, checkpoint progress on hide, and support foreground resume.*
 - `src/utils/useAsyncSubmitLock.ts` must contain `createAsyncLockController`, `createAsyncKeyedLockController`, `useAsyncSubmitLock`, `useAsyncKeyedLock` — *Synchronous ref-based double-submit locks must gate same-frame double taps and always unlock in finally.*
-- `src/hooks/useWorkspaceStore.ts` must contain `enqueueStoreMutation`, `registerFreezeLifecycleListener`, `emitAsyncErrorToast` — *Store mutations must run sequentially without interleaving outbox/SQLite writes and surface storage errors without dropping typed form inputs.*
+- `src/hooks/useWorkspaceStore.ts` must contain `enqueueStoreMutation`, `emitAsyncErrorToast` — *Store mutations must run sequentially without interleaving outbox/SQLite writes and surface storage errors without dropping typed form inputs.*
+- `src/hooks/workspaceStore/useSnapshotReload.ts` must contain `registerFreezeLifecycleListener`, `subscribeCrossTabDbCommits` — *The freeze listener moved with the snapshot reload; the pause guard follows it so a later store trim cannot delete the background-pause path.*
 - `src/components/AsyncErrorToastHost.tsx` must contain `subscribeAsyncErrorToasts`, `subscribePausedBackgroundJobs`, `Tap to Resume` — *Global non-blocking toast stack must render auto-dismissing minor notices, sticky error alerts, and severity-only Tap to Resume controls.*
 - `src/components/AnimalEditorModal.tsx` must contain `useAsyncSubmitLock` — *Animal editor modal Save/Delete actions must prevent rapid double-tap duplicate animals.*
 - `src/components/BreedingScreen.tsx` must contain `breedingSubmitLock`, `outcomeSubmitLock` — *Breeding Log and Outcome forms must block rapid double-submits and hold entered fields on storage error.*
@@ -5566,21 +5568,6 @@ Status:     active
 2. A retired module id leaves the registry, the legacy feature list and the Admin chart together, and its old invariants are repointed at a live id instead of deleted.
 3. The @features/document-export engine is the print pack, not an app module; do not delete it to retire the id.
 
-## 2026-11-30 — Settings Says Which Build You Are Running
-Why:        The owner could not tell a freshly opened build from the old copy a service worker or a stale preview was still serving, and asked for a small version entry at the very top of Settings that admits when the site is out of date.
-Changed:    `src/components/AdminBuildStamp.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `vite.config.ts`, `src/components/README.md`, `src/components/__tests__/adminBuildStamp.render.test.tsx`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
-Status:     active
-
-**Automated Invariants Checked:**
-- `vite.config.ts` must contain `function buildManifestPlugin`, `fileName: 'build.json'` — *The deployed build has to name its own entry chunk, and only the build knows the hash it emitted, so the manifest is written from the bundle rather than predicted.*
-- `src/components/AdminBuildStamp.tsx` must contain `RUNNING_BUILD_ENTRY`, `build.json`, `isAppRouteEnabled('admin')`, `reloadFromNetwork` — *Comparing the entry chunk the page is running with the one the server lists is the only check that survives a service worker, a CDN and an unknown host.*
-- `src/components/SettingsAndSyncScreen.tsx` must contain `<AdminBuildStamp />` — *Settings is where an owner looks when something feels off, so the build answer belongs at the top of it, above the preferences.*
-
-**Restoration Playbook if Overwritten:**
-1. The running build is identified by the entry chunk file name, never by a value baked into the bundle: the same build must be able to tell itself apart from another build without a rebuild.
-2. `build.json` stays out of the precache glob. A cached answer would let the oldest copy on a device report itself as current, which is the one failure this entry exists to prevent.
-3. The stamp is an admin surface: gate it on `isAppRouteEnabled('admin')` like every other operator view, and make no claim when the manifest is unreachable.
-
 ## 2026-11-30 — Generated Registry Index & Regenerated Ledgers: The Append Collision Stops at the Last Shared Line
 Why:        Finish the per-entry write path: two chats still had to add their import and symbol to the one hand-maintained entries/index.ts, and every landing still hand-resolved the generated ledger, MODULES.md and the chunk budget.
 Changed:    `scripts/registry-entries.ts`, `scripts/install-git-hooks.mjs`, `scripts/post-git-merge.sh`, `.gitattributes`, `.githooks/post-merge`, `.githooks/post-rewrite`, `src/domain/improvements/entries/imp-317.ts`, `src/domain/improvements/entries/index.ts`, `src/domain/improvements/entries/README.md`, `src/domain/improvements/README.md`, `src/domain/improvementRegistry.ts`, `package.json`, `.github/workflows/ci.yml`, `AGENTS.md`, `MODULES.md`, `IMPROVEMENTS.md`
@@ -5627,6 +5614,36 @@ Status:     active
 1. The running build is identified by the entry chunk file name, never by a value baked into the bundle: the same build must be able to tell itself apart from another build without a rebuild.
 2. `build.json` stays out of the precache glob. A cached answer would let the oldest copy on a device report itself as current, which is the one failure this entry exists to prevent.
 3. The stamp is an admin surface: gate it on `isAppRouteEnabled('admin')` like every other operator view, and make no claim when the manifest is unreachable.
+
+## 2026-11-30 — Snapshot Reload Earns Its Own Slice
+Why:        Q7 is splitting the 200-key workspace store into one module per behaviour. Snapshot reload was the largest block left inside the hook: two reload paths, a cross-tab subscription, the prior-use sentinel and the freeze/visible trim, all…
+Changed:    `src/hooks/workspaceStore/useSnapshotReload.ts`, `src/hooks/__tests__/snapshotReload.test.ts`, `src/hooks/useWorkspaceStore.ts`, `src/domain/improvements/registry-part-02.ts`, `src/hooks/workspaceStore/README.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/workspaceStore/useSnapshotReload.ts` must contain `export function useSnapshotReload`, `reloadFromAdapterSilently`, `reconcileReloadSelections` — *Both reload paths must stay in this module: the cross-tab and freeze-resume effects call the silent one, and the slice-core port is the full one.*
+- `src/hooks/useWorkspaceStore.ts` must contain `const { reloadFromAdapter, reloadFromAdapterSilently } = useSnapshotReload({`, `reloadFromAdapter,` — *The hook must be built before `sliceCorePorts`; a later call would hand the slices a stale reload and the memo would capture an undefined port.*
+- `src/hooks/__tests__/snapshotReload.test.ts` must contain `drops every selection whose record vanished in the reload` — *The reload is the only place a deleted record can empty the user selection; losing this case lets a deleted animal stay open on another device.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the silent reload reading snapshot, outbox and conflicts in one `Promise.all`, and keep `clearPhotoCache` and both ancestor caches cleared before the new snapshot is published.
+2. Keep the selection re-validation after the snapshot is set, and keep it functional-update based — it must re-read the previous id, not a value captured at render time.
+3. Never move `reloadFromAdapter` out of the slice-core port bundle: every mutating slice calls it to refresh after a write.
+
+## 2026-11-30 — Idle Backup and Export Canary Leave the Store
+Why:        The same Q7 pass needs the last self-contained background effect out of `useWorkspaceStore`: the idle monthly OPFS backup and the export canary scheduler, which reach nothing else in the hook except the snapshot, the in-flight guard, the…
+Changed:    `src/hooks/workspaceStore/useIdleMaintenance.ts`, `src/hooks/__tests__/idleMaintenance.test.ts`, `src/hooks/useWorkspaceStore.ts`, `src/domain/improvements/registry-part-02.ts`, `src/hooks/workspaceStore/README.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/workspaceStore/useIdleMaintenance.ts` must contain `export function useIdleMaintenance`, `assertForegroundOrPause('Monthly OPFS Backup')`, `shouldRunIdleMaintenance` — *The pause checks before the backup and before the canary are what keep this effect from writing while the app is backgrounded on a phone.*
+- `src/hooks/useWorkspaceStore.ts` must contain `useIdleMaintenance({`, `hasSnapshot: hasSnapshotReady` — *The store owns the snapshot gate and the in-flight ref; the effect must be called with them rather than reading module state.*
+- `src/hooks/__tests__/idleMaintenance.test.ts` must contain `never writes a backup while wiped storage is being recovered` — *Writing a monthly backup over a workspace that is being recovered from wiped storage is the one destructive outcome this gate exists to prevent.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the effect visibility-guarded on entry and after each phase: a hidden tab must not start or continue the backup.
+2. Keep `backgroundMaintenanceInFlightRef` as the single-flight guard shared with the store, and clear it in `finally` on every path.
+3. Never let the canary failure throw: a failed read-back sets `exportCanaryWarning` and continues.
 
 ## 2026-11-30 — Suite Isolation Trial Measured and Kept Off: 59s Faster, 16 Files Share Module State
 Why:        Take the two S3 items to a measured decision rather than a half-built change, and leave the numbers where the next run will look.

@@ -1,0 +1,15 @@
+# `src/domain/improvements/claims/` — Claimed Improvement Ids
+
+One JSON file per claimed id, named `IMP-NNN.json`. A claim is how a chat reserves the next free
+number **before** it writes the entry, so a merge that lands first can never force a renumber.
+
+- Claim with `npm run improvements:id -- claim` (it prints the id and the file it wrote).
+- Push that claim file to `main` before writing the entry; if the push is rejected, fetch and rerun
+  the claim — the rejection means someone else's claim or entry landed first.
+- `npm run improvements:id -- next` prints the next free id without writing anything, reading the
+  local registry, `origin/main` (or the last fetch) and the claims on both.
+- `npm run improvements:id -- list` shows outstanding claims with their date and branch.
+- `npm run improvements:id -- prune` deletes claims whose id already has an entry.
+
+Claims are data, not registry entries: they are never rendered into `IMPROVEMENTS.md`, and deleting
+one after its entry lands changes nothing about the entry.

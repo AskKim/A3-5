@@ -11,8 +11,11 @@
  * which build is deployed is an operator's question, not a keeper's.
  *
  * How "outdated" is decided without a server:
- * - The running build is read from `import.meta.url` — the entry chunk's own file name
- *   (`index-<hash>.js` in a build, the module path in `import.meta.env.DEV`).
+ * - The running build is the entry module the document booted from —
+ *   `script[type="module"][src]`, i.e. `index-<hash>.js` — falling back to `import.meta.url` when
+ *   the document names none. It is read from the document rather than from this module because
+ *   every screen is its own lazy chunk: `import.meta.url` here would name the Settings chunk and
+ *   would call a fresh build stale whenever that chunk's hash changed.
  * - The deployed build comes from `/build.json`, which `buildManifestPlugin()` in `vite.config.ts`
  *   writes on every production build with the entry file name it actually emitted.
  * - The two are compared over the network with `cache: 'no-store'`. `build.json` is deliberately
@@ -35,8 +38,21 @@ interface BuildManifest {
   readonly builtAt?: unknown;
 }
 
-/** The entry file this page is actually running, e.g. `index-DYPudGxk.js`. */
+/**
+ * The module file this component lives in — the fallback when the document names no entry.
+ *
+ * It is NOT the build id: each screen is its own lazy chunk, so `import.meta.url` here points at
+ * the Settings chunk and changes even when the entry has not. `runningBuildEntry()` reads the
+ * document instead, and that is what the stamp compares.
+ */
 export const RUNNING_BUILD_ENTRY = (import.meta.url.split('/').pop() ?? '').split('?')[0];
+
+/** The entry module the document booted from, e.g. `index-DYPudGxk.js`. */
+export function runningBuildEntry(doc: Document | undefined = globalThis.document): string {
+  const src = doc?.querySelector('script[type="module"][src]')?.getAttribute('src') ?? '';
+  const file = src.split('/').pop() ?? '';
+  return file || RUNNING_BUILD_ENTRY;
+}
 
 /** Short reference number for a build: the hash out of `index-<hash>.js`, else the file name. */
 export function buildReference(entry: string): string {
@@ -102,9 +118,8 @@ export function AdminBuildStamp() {
         const entryFile = entry.split('/').pop() ?? '';
         setRemoteEntry(entryFile || null);
         setBuiltAt(formatBuiltAt(manifest.builtAt));
-        setState(
-          entryFile ? (entryFile !== RUNNING_BUILD_ENTRY ? 'outdated' : 'current') : 'unknown'
-        );
+        const running = runningBuildEntry();
+        setState(entryFile ? (entryFile !== running ? 'outdated' : 'current') : 'unknown');
       } catch {
         if (cancelled) return;
         // A dev server has no build.json and an offline copy cannot ask: no claim either way.
@@ -122,7 +137,7 @@ export function AdminBuildStamp() {
   if (!isAppRouteEnabled('admin')) return null;
 
   const appVersion = PEDIGREE_APP_CONFIG.metadata.appVersion;
-  const running = buildReference(RUNNING_BUILD_ENTRY);
+  const running = buildReference(runningBuildEntry());
 
   if (state === 'outdated') {
     return (
