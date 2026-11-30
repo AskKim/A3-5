@@ -20,6 +20,7 @@ Whenever project rules (`GEMINI.md`, `AGENTS.md`, or `prompts/master_system_prom
 - Check `docs/plans/` (excluding `suggestions-backlog.md`) for `handoff-*.yaml`, `plan-*.yaml`, `handoff.yaml`, or an active `*.md` plan with `[WIP]`/`[TODO]` or uncompleted steps.
 - Emit **one** line right after `ALIGNED` (never at the end), copied from `npm run verify:plans -- --mine <label>`:
   `PLANS: mine=<topic|none> held=<n> open=<n>` — 45 characters or fewer, no paths, no extensions, no goal text.
+- **Pass the hold label.** Run it with `--mine <label>` when this chat holds a plan (the same label it wrote to `held_by:`), so `mine=` names the working plan; omit `--mine` when it holds nothing and `mine=none` is the honest answer. Strip the `[verify:plans] ` prefix when copying the line.
   It answers the owner's two questions at once: which handoff this chat is on (`mine`), and how many are claimed by other chats (`held`).
 - The `PLANS:` line replaces the old `PENDING:` / `HELD:` / `EXISTING INCOMPLETE:` name lists. Names are on demand only — `--verbose` prints them — because five filenames on every turn cost more tokens than they save.
 - A file with no open steps is finished work sitting in the tree: delete it in the same run (report `Cleared: <file>`). `verify:plans` fails on it, so it cannot be forgotten silently.
