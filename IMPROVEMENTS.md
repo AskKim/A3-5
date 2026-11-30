@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (247 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (248 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (313)
+## Logged Improvements (314)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -5548,3 +5548,21 @@ Status:     active
 1. A new record normaliser spreads `normalizeRecordStamps(obj, ts)`; it does not re-type the three stamp checks.
 2. A record type that needs a different revision rule (for example `_rev > 0`) keeps its own inline block and says why in a comment.
 3. This slice must stay behaviour-neutral: the normaliser suites are the check, not a manual read of the diff.
+
+## 2026-11-30 — The Tool Signs Its Own Phase Exit
+Why:        The owner pointed out that freebuff is named in both the Phase A and Phase B brackets and is meant to pass through both in one run, yet every run restarted at the top of Phase A.…
+Changed:    `prompts/preflight/uni/scripts/preflight-log.mjs`, `prompts/preflight/uni/scripts/preflight-state.mjs`, `prompts/preflight/uni/scripts/sweep-status.mjs`, `prompts/preflight/uni/scripts/state-facts.mjs`, `prompts/preflight/uni/pf-launcher-uni.md`, `prompts/preflight/uni/templates/pf-launcher-uni-clean.md`, `src/domain/__tests__/preflightPhasePassthrough.test.ts`, `src/domain/improvements/entries/imp-315.ts`, `src/domain/improvements/entries/index.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `prompts/preflight/uni/scripts/preflight-log.mjs` must contain `PHASE_A_EXIT`, `PHASE_B_EXIT`, `PHASE_REARMED`, `phaseStatus` — *The writer is the fix: without these the exit fields exist only as prose and the gate reads a state no runner wrote.*
+- `prompts/preflight/uni/scripts/sweep-status.mjs` must contain `phaseStatus`, `nextMissingStepId` — *Phase completeness and the next runnable step are answered in one place, so the writer, the reader and the release guard cannot disagree.*
+- `prompts/preflight/uni/scripts/state-facts.mjs` must contain `phaseAScopeHash`, `anchorSummary`, `retiredStepIds` — *Both scripts import these facts; a second copy is how the writer and reader drift apart again.*
+- `src/domain/__tests__/preflightPhasePassthrough.test.ts` must contain `PHASE_A_EXIT`, `PHASE_REARMED`, `sweep_incomplete` — *The pass-through claim is only real if a test drives the actual script and reads the state it wrote.*
+- `prompts/preflight/uni/pf-launcher-uni.md` must contain `Written by the tool` — *The launcher must stop asking a runner to hand-edit the state, or it reintroduces the gap the writer closed.*
+
+**Restoration Playbook if Overwritten:**
+1. A phase exit is written by the tool that logged the last step of that phase, never by a runner editing `docs/handoff-state.json` by hand.
+2. Completeness is answered once: `phaseStatus`/`sweepStatus` in `sweep-status.mjs`, with retired single-use steps excluded because their prompt lines are gone.
+3. The branch and version a run is filed under come from the run itself; a mismatch re-arms both phases rather than attributing new work to the old branch.
+4. A pass-through claim is covered by a test that drives the real script: a freebuff run that finishes Phase A must leave `ai_studio_status` completed and the cursor on the first runnable Phase B step.
