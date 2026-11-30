@@ -79,6 +79,7 @@ when the two disagree.
 | `useShowAndFeedActions.ts` | Show placement with its leg deltas and feed batches/allocations: save, delete, and the feed-tag biosecurity auto-purge. |
 | `useDiagnosticsMaintenance.ts` | Photo footprint and orphan/full-res pruning, photo re-optimization, the database health scan and repair, connection reset and cache recovery — each write behind a safety rolling backup, through a narrow adapter port. |
 | `useSpeciesSelection.ts` | The species-isolated view every screen consumes: the selector pass (empty on non-species routes), the herd conflict counts and the COI figure for the shown animal. The three builders are plain functions. |
+| `useBackupExports.ts` | Backup reminder status plus the two shared export paths: `hydrateSnapshotForExport` (write-queue wait, blank-target fallback, photo hydration) and `saveSafetyRollingBackup` (rolling, OPFS and native copies). The native bridge is optional. |
 | `useCollectionActions.ts` | The record collections that share one shape — ledgers, processing logs, project books, contacts, waitlists, reservations, wool, mileage, journal, judges — plus JSON/ZIP backup import and the reservation sale hand-off. |
 | `useSyncActions.ts` | Everything that moves a workspace between devices or brings one back: the delta import and P2P outbox reconcile, cloud app-folder sync and its manual/retry controls, pre-upgrade backup, backup-folder connect, the archived herd bundles and the wiped-storage recovery. |
 

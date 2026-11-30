@@ -1053,4 +1053,12 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The route union moved to a leaf module; the import/export route token must travel with it so the hub stays reachable.',
   'IMP-034#src/hooks/workspaceStore/workspaceRoutes.ts#1':
     'The bench route moved to a leaf module; the token must stay in the union or the bench screen cannot be reached.',
+  'IMP-287#src/hooks/useWorkspaceStore.ts#1':
+    'The store must delegate backup hydration and keep the pedigree section boundary, or two copies of the export path drift.',
+  'IMP-287#src/hooks/workspaceStore/useBackupExports.ts#1':
+    'These three functions are the only export/safety path; inlining them back removes the blank-target and no-bridge tests that pin the fallbacks.',
+  'IMP-287#src/hooks/__tests__/backupExports.test.ts#1':
+    'The blank-target fallback and the three-copy safety write are the parts most likely to be broken by an innocent refactor.',
+  'IMP-287#scripts/chunk-budget.json#1':
+    'Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.',
 };
