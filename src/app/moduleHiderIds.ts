@@ -3,8 +3,9 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: The one list of modules and the one word per module that says whether it is
- * on. `active` keeps a module; `hidden` takes its screens off the app and keeps its code out of the
- * release build.
+ * on. `active` keeps a module; `hidden` takes its screens off the app and keeps its screen module out
+ * of the release build — code the rest of the app shares (`judgeNotebook`, `carrierGenetics`, the
+ * importers behind the hub) still ships, because boot, storage or a staying screen imports it.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * The leaf half of the Module Hider: module ids, their status word, the ownership map and the pure

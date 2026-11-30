@@ -155,6 +155,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-327.ts` — `pedigree-domain` — The first dead-export slice: 131 names stopped being exported.
 - `src/domain/improvements/entries/imp-328.ts` — `pedigree-domain` — The finished dead-export sweep: every unreachable name is module-private.
 - `src/domain/improvements/entries/imp-329.ts` — `pedigree-domain` — The device-capability engine pinned by tests: tiers, heap caps and workload ceilings.
+- `src/domain/improvements/entries/imp-339.ts` — `pedigree-domain` — Build gates describe a hidden-module release: boot removals warn, screenless modules are named.
 - `src/domain/improvements/entries/imp-331.ts` — `pedigree-domain` — Registry entry per file: hidden modules leave the build, not just the menu.
 - `src/domain/improvements/entries/imp-330.ts` — `pedigree-domain` — The device-capability engine pinned by tests: tiers, heap caps and workload ceilings.
 - `src/domain/judgeNotebook.ts` — `pedigree-domain` — Show judge comments and placement notebook engine.

@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
+  hiddenContentModulesWithoutRoute,
   hiddenRouteIdsFor,
   hiddenStubId,
   hiddenStubSource,
@@ -62,6 +63,17 @@ describe('hidden screen omission plan', () => {
     };
 
     expect(() => planHiddenOmission(doctored, ['ghost'])).toThrow(/ghost.*hidden.*no parseable screen/s);
+  });
+
+  it('names hidden content modules that no route renders', () => {
+    const parsed = parseRouteScreens(APP_SOURCE);
+
+    expect(hiddenContentModulesWithoutRoute(parsed.routeIds, ['genetics'])).toEqual(['genetics']);
+    expect(
+      hiddenContentModulesWithoutRoute(parsed.routeIds, ['judge', 'genetics', 'ocr-parser'])
+    ).toEqual(['genetics']);
+    expect(hiddenContentModulesWithoutRoute(parsed.routeIds, ['ocr-parser'])).toEqual([]);
+    expect(hiddenContentModulesWithoutRoute(parsed.routeIds, [])).toEqual([]);
   });
 
   it('serves a stub under a virtual id that keeps the named export', () => {
