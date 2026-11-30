@@ -85,6 +85,7 @@ import {
   WARM_THEME_PRESETS,
 } from '../domain/themePalette';
 import { sanitizeSafeRasterImageDataUrl } from '../domain/inputSanitization';
+import { isAppRouteEnabled } from '@app/appConfig';
 import { usePlatformBridge } from '@app/PlatformBridgeContext';
 import type { DeviceCapabilityController } from '../app/ports/deviceCapabilityDetector';
 import { getImageOptimizerPort } from '../app/ports/imageOptimizer';
@@ -816,7 +817,7 @@ export function SettingsAndSyncScreen({
                   </button>
                 )}
 
-                {onOpenHealthReference && (
+                {isAppRouteEnabled('healthReference') && onOpenHealthReference && (
                   <button
                     type="button"
                     onClick={() => onOpenHealthReference('all')}
@@ -2459,7 +2460,7 @@ export function SettingsAndSyncScreen({
                           <span>Open Backup &amp; Export Hub</span>
                         </button>
                       )}
-                      {onOpenHealthReference && (
+                      {isAppRouteEnabled('healthReference') && onOpenHealthReference && (
                         <button
                           type="button"
                           onClick={() => onOpenHealthReference('all')}

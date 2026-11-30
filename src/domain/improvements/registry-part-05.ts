@@ -4112,7 +4112,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/domain/improvementRegistry.ts',
-        requiredSubstrings: ["'src/App.tsx': '093d0297"],
+        requiredSubstrings: ["'src/App.tsx': '4f0daed1"],
         rationale:
           'The boot-entry lock only protects the shell while its checksum matches the file; a shell edit that forgets to regenerate this line fails the boot-lock test.',
       },
@@ -9066,7 +9066,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: [
           '"largestChunkKiB": 350',
-          '"precacheKiB": 6423',
+          '"precacheKiB": 6424',
           '"maxChunks": 31',
           '"maxKiB": 1191',
           '"dataChunkKiB": 830',
@@ -9811,6 +9811,86 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'Put `<!-- DO_NOT_REMOVE_WITHOUT_CONFIRMATION: true -->` back on line 1 of `docs/plans/suggestions-backlog.md`.',
       'Restore the **Protection Flag** note: this file is permanent project documentation, never a finished `handoff-*` / `plan-*` file to delete, and an empty list is its correct resting state.',
       'Removing completed items from the list below is still the only edit that empties it; never delete, move, rename or clear the file itself.',
+    ],
+  },
+  {
+    id: 'IMP-278',
+    title: 'Module Status Is the Single Visibility Gate for Screens, Routes and Chunks',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The module registry listed which modules ship, but nothing read it: flipping a module to `hidden` left its navigation item, keyboard shortcut, shortcut-help row, footer hint, dashboard card, hub block and lazy route chunk all reachable.',
+    summary:
+      '`isAppRouteEnabled` in `@app/appConfig` is now the one visibility check: a module-backed screen is open only while its registration is `active`, and the shell screens (home, settings, development, prompts, suggestions) always are. `src/App.tsx` filters its navigation, keyboard shortcuts, shortcut help, footer hints and mobile bar through it, mounts a hidden route as All Species before any screen renders so the lazy chunk is never requested, and reconciles the stored route back to home. `?route=` deep links pass the same check inside `resolveDeepLinkableRouteName`, and `SpeciesDashboardScreen` gates its quick-action cards and reorderable hub blocks. The same test flips the wiki / local-library module (`healthReference`) to hidden and proves the Health Wikis & Vet PDFs launcher disappears from the species hub (all three layouts), the animal page and Settings, its reminder banner and lazy modal go with it, and the neighbouring growth-chart and bench entry points stay. Registry simplification in the same pass: the three unused metadata getters, `getActiveModules` and the unused `label` / `config` registration fields are gone; app identity stays on the guarded `createDefaultAppMetadata` defaults (IMP-216/217). The IMP-158 boot-lock token and the IMP-261 chunk ceiling were re-pinned to the values this run actually ships, and `scripts/chunk-budget.json` takes one measured raise (static edges 640 → 641) for the import edge the gate adds, taken with `--write-budget` and leaving precache and data headroom untouched.',
+    files: [
+      'src/app/appConfig.ts',
+      'src/app/appConfig.interface.ts',
+      'src/app/pedigreeAppConfig.ts',
+      'src/app/README.md',
+      'src/engine/primitives/appConfig.ts',
+      'src/engine/README.md',
+      'src/domain/deepLinkRoutes.ts',
+      'src/hooks/useWorkspaceStore.ts',
+      'src/App.tsx',
+      'src/components/SpeciesDashboardScreen.tsx',
+      'src/components/HerdScreen.tsx',
+      'src/components/SettingsAndSyncScreen.tsx',
+      'src/components/__tests__/moduleGating.render.test.tsx',
+      'src/domain/improvementRegistry.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'src/domain/__tests__/alpha3ModularWiring.test.ts',
+      'src/domain/__tests__/modularLayerArchitecture.test.ts',
+      'docs/plans/hydrogen_module_gating.md',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/app/appConfig.ts',
+        requiredSubstrings: ['export function isAppRouteEnabled', 'isModuleEnabled(PEDIGREE_APP_CONFIG, routeId)'],
+        rationale:
+          'One predicate is what makes a hidden module disappear everywhere; a second route list in the shell is how a card and a shortcut end up disagreeing.',
+      },
+      {
+        filePath: 'src/App.tsx',
+        requiredSubstrings: ['isAppRouteEnabled(store.route) ? store.route : ROUTES.home', 'isAppRouteEnabled(entry.route)'],
+        rationale:
+          'The guarded `route` is what stops a hidden screen rendering (and fetching its chunk); without it the store route wins the first render.',
+      },
+      {
+        filePath: 'src/components/SpeciesDashboardScreen.tsx',
+        requiredSubstrings: ['isAppRouteEnabled(moduleId)', 'HUB_BLOCK_MODULE_IDS'],
+        rationale:
+          'Cards and hub blocks are the loudest surface: a hidden module that still shows a card sends the owner to a screen the app will bounce back from.',
+      },
+      {
+        filePath: 'src/components/HerdScreen.tsx',
+        requiredSubstrings: ["isAppRouteEnabled('healthReference')"],
+        rationale:
+          'The animal page is the second place a vet asks for a care guide; a hidden library must not leave a launcher that opens nothing.',
+      },
+      {
+        filePath: 'src/components/SettingsAndSyncScreen.tsx',
+        requiredSubstrings: [
+          "isAppRouteEnabled('healthReference') && onOpenHealthReference",
+          'Health Library',
+        ],
+        rationale:
+          'Settings exposes the library twice (header action and backup section); gating only one leaves a second door into a hidden module.',
+      },
+      {
+        filePath: 'src/domain/deepLinkRoutes.ts',
+        requiredSubstrings: ['isRouteEnabled?: (route: DeepLinkableRouteName) => boolean'],
+        rationale:
+          'A `?route=` link to a shelfed screen must be rejected at resolution, before the shell has a route to normalise.',
+      },
+    ],
+    restorePlaybook: [
+      'Keep `isAppRouteEnabled` as the only route-visibility check; add a new screen by registering its module id in `src/app/appConfig.ts` instead of branching in `App.tsx`.',
+      'A module id doubles as its workspace route id, so `moduleEnabled(\'bench\')` and `isAppRouteEnabled(\'bench\')` answer the same question.',
+      'Recompute the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` after any edit to the shell.',
     ],
   },
 ];

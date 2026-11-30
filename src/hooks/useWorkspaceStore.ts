@@ -130,7 +130,7 @@ import {
 } from './workspaceStore/speciesSelectors';
 
 import { normalizeJournalEntry } from '../domain/journal';
-import { PEDIGREE_APP_CONFIG } from '../app/pedigreeAppConfig';
+import { isAppRouteEnabled, PEDIGREE_APP_CONFIG } from '../app/pedigreeAppConfig';
 import {
   normalizeJudgeAssignment,
   normalizeJudgeClubContact,
@@ -974,10 +974,13 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
         const deepTarget = parseAppDeepLinkParams(
           typeof window !== 'undefined' ? window.location.search : ''
         );
-        // `?route=` is only a hint: honour it when it names a workspace the shell may land on
-        // directly (app shortcuts, share targets, QR links), otherwise fall through to the pinned
-        // landing species. Unknown or unsafe names are ignored rather than guessed at.
-        const requestedRoute: WorkspaceRoute | null = resolveDeepLinkableRouteName(deepTarget.route);
+        // `?route=` is only a hint: honour it when it names a workspace this build still ships
+        // (app shortcuts, share targets, QR links), otherwise fall through to the pinned landing
+        // species. Unknown, unsafe or module-hidden names are ignored rather than guessed at.
+        const requestedRoute: WorkspaceRoute | null = resolveDeepLinkableRouteName(
+          deepTarget.route,
+          isAppRouteEnabled
+        );
         const deepTask = deepTarget.taskId
           ? initial.tasks.find((t) => t.id === deepTarget.taskId)
           : undefined;

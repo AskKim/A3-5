@@ -42,6 +42,7 @@ import {
   X,
 } from 'lucide-react';
 import { ComponentProps, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { isAppRouteEnabled } from '@app/appConfig';
 import { getDefaultPedigreeBridge } from '@app/pedigreeAppWiring';
 import { PlatformBridgeProvider } from '@app/PlatformBridgeContext';
 import type { IPlatformBridge } from '@engine/bridge';
@@ -496,6 +497,15 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
     };
   }, []);
 
+  // A hidden module (or a `?route=` link from a build that still shipped it) must not linger in
+  // the store. The guarded `route` below keeps the first render off the hidden screen; this effect
+  // brings the stored route back in line with the registry afterwards.
+  useEffect(() => {
+    if (store.route !== ROUTES.home && !isAppRouteEnabled(store.route)) {
+      store.setRoute(ROUTES.home);
+    }
+  }, [store.route, store.setRoute]);
+
   useEffect(() => {
     const onGlobalShortcut = (e: KeyboardEvent) => {
       if (store.isLoading || !store.snapshot || !store.activeSpeciesData) return;
@@ -551,7 +561,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         s: { route: ROUTES.settings, label: 'Settings' },
       };
       const entry = shortcutMap[key];
-      if (!entry) return;
+      if (!entry || !isAppRouteEnabled(entry.route)) return;
 
       e.preventDefault();
       if (entry.route === ROUTES.herd && store.route === ROUTES.home) {
@@ -635,7 +645,14 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
     );
   }
 
-  const { snapshot, activeSpeciesName, activeSpeciesData, route, setRoute } = store;
+  const { snapshot, activeSpeciesName, activeSpeciesData, setRoute: setStoredRoute } = store;
+
+  // Single visibility gate for the whole shell: a route whose module is hidden falls back to All
+  // Species before any screen renders, so its lazy chunk is never requested and no navigation —
+  // shortcut, deep link, header button or dashboard card — can land on it.
+  const route: WorkspaceRoute = isAppRouteEnabled(store.route) ? store.route : ROUTES.home;
+  const setRoute = (next: WorkspaceRoute) =>
+    setStoredRoute(isAppRouteEnabled(next) ? next : ROUTES.home);
   const isActivePinned = isSameSpecies(
     snapshot.settings.pinnedLandingSpecies,
     activeSpeciesName
@@ -657,7 +674,50 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
     { id: ROUTES.pedigree, label: 'Pedigree', shortcut: 'p' },
     { id: ROUTES.reports, label: 'Reports', shortcut: 'o' },
     { id: ROUTES.importExport, label: 'Import / Export', shortcut: 'i' },
+  ].filter((item) => isAppRouteEnabled(item.id));
+
+  const footerHints: Array<{ route: WorkspaceRoute; key: string; label: string }> = [
+    { route: ROUTES.home, key: 'H', label: 'Home' },
+    { route: ROUTES.dashboard, key: 'D', label: 'Dashboard' },
+    { route: ROUTES.herd, key: 'R', label: 'Herd' },
+    { route: ROUTES.bench, key: 'K', label: 'Bench' },
+    { route: ROUTES.breeding, key: 'B', label: 'Breeding' },
+    { route: ROUTES.pedigree, key: 'P', label: 'Pedigree' },
+    { route: ROUTES.feed, key: 'F', label: 'Feed' },
+    { route: ROUTES.crm, key: 'C', label: 'CRM' },
+    { route: ROUTES.journal, key: 'J', label: 'Journal' },
+    { route: ROUTES.judge, key: 'G', label: 'Judge' },
+    { route: ROUTES.reports, key: 'O', label: 'Reports' },
+    { route: ROUTES.importExport, key: 'I', label: 'Import/Export' },
+    { route: ROUTES.settings, key: 'S', label: 'Settings' },
+  ].filter((hint) => isAppRouteEnabled(hint.route));
+
+  const shortcutHelpEntries: Array<{
+    key: string;
+    label: string;
+    desc: string;
+    route?: WorkspaceRoute;
+  }> = [
+    { key: 'H', label: 'All Species Home', desc: 'View workspace summary & species hub list', route: ROUTES.home },
+    { key: 'D', label: 'Species Dashboard', desc: 'Open active species overview & tasks', route: ROUTES.dashboard },
+    { key: 'R', label: 'Herd Registry', desc: 'Open Herd (or Select Livestock Herd from Home)', route: ROUTES.herd },
+    { key: 'K', label: 'Bench', desc: 'Fast sequential cage-row entry for weights, BCS, trims & moves', route: ROUTES.bench },
+    { key: 'B', label: 'Breeding Lab', desc: 'COI pairing check, Punnett predictions & births', route: ROUTES.breeding },
+    { key: 'P', label: 'Pedigree Explorer', desc: 'Interactive 3–6 generation ancestry tree', route: ROUTES.pedigree },
+    { key: 'F', label: 'Feed & Lot Ledger', desc: 'Feed purchases, tag OCR lot indexing & biosecurity purge', route: ROUTES.feed },
+    { key: 'E', label: 'Economics & 4-H Ledger', desc: 'Expenses, receipts, P&L margins, meat/pelt yields, mileage tax & 4-H/FFA books', route: ROUTES.economics },
+    { key: 'C', label: 'Client CRM & Waitlist', desc: 'Buyer contacts, ranked waitlist matching, deposits & sales agreements', route: ROUTES.crm },
+    { key: 'J', label: 'Personal Journal', desc: 'Date-organized journal with rich notes, color tags, ratings & search', route: ROUTES.journal },
+    { key: 'G', label: "The Judge's Notebook", desc: 'Optional show judge schedule, bids, contracts, club directory & travel expenses', route: ROUTES.judge },
+    { key: 'O', label: 'Reports', desc: 'Reports, printable herd rosters & inventory summaries', route: ROUTES.reports },
+    { key: 'I', label: 'Import / Export Hub', desc: 'System backups, native restores, sync & external exporters', route: ROUTES.importExport },
+    { key: 'S', label: 'Settings', desc: 'Workspace preferences, calendar sync, appearance & diagnostics', route: ROUTES.settings },
+    { key: '?', label: 'Shortcuts Help', desc: 'Open this quick keyboard reference' },
+    { key: 'Tab / Esc', label: 'Dialog Controls', desc: 'Cycle controls inside modals or press Esc to close' },
   ];
+  const visibleShortcutHelpEntries = shortcutHelpEntries.filter(
+    (entry) => entry.route === undefined || isAppRouteEnabled(entry.route)
+  );
 
   const showInstallReminder =
     !activeBridge.getCapabilities().hasNativeBridge &&
@@ -798,6 +858,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             <HelpCircle className="w-4 h-4" aria-hidden="true" />
           </button>
 
+          {isAppRouteEnabled(ROUTES.importExport) && (
           <button
             type="button"
             onClick={() =>
@@ -821,6 +882,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             <ArrowLeftRight className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span className="hidden sm:inline">Import / Export</span>
           </button>
+          )}
 
           <button
             type="button"
@@ -1175,7 +1237,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         )}
 
         {/* Periodic External Veterinary PDF Folder Backup Reminder Banner */}
-        {vetDocsReminder.showBanner && (
+        {isAppRouteEnabled('healthReference') && vetDocsReminder.showBanner && (
           <div
             role="status"
             className="w-full bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[var(--workspace-ink)] rounded-xl px-4 py-3 text-xs flex flex-col md:flex-row md:items-center md:justify-between gap-3"
@@ -2049,19 +2111,16 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
           route !== ROUTES.suggestions && (
           <footer className="hidden md:flex items-center justify-between gap-4 pt-3 pb-1 border-t border-[var(--workspace-border)]/60 text-[11px] text-[var(--workspace-muted)]">
             <span>
-              Shortcuts: <kbd className="font-mono font-semibold text-[var(--workspace-ink)]">H</kbd> Home ·{' '}
-              <kbd className="font-mono font-semibold text-[var(--workspace-ink)]">D</kbd> Dashboard ·{' '}
-              <kbd className="font-mono font-semibold text-[var(--workspace-ink)]">R</kbd> Herd ·{' '}
-              <kbd className="font-mono font-semibold text-[var(--workspace-ink)]">K</kbd> Bench ·{' '}
-              <kbd className="font-mono font-semibold text-[var(--workspace-ink)]">B</kbd> Breeding ·{' '}
-              <kbd className="font-mono font-semibold text-[var(--workspace-ink)]">P</kbd> Pedigree ·{' '}
-              <kbd className="font-mono font-semibold text-[var(--workspace-ink)]">F</kbd> Feed ·{' '}
-              <kbd className="font-mono font-semibold text-[var(--workspace-ink)]">C</kbd> CRM ·{' '}
-              <kbd className="font-mono font-semibold text-[var(--workspace-ink)]">J</kbd> Journal ·{' '}
-              <kbd className="font-mono font-semibold text-[var(--workspace-ink)]">G</kbd> Judge ·{' '}
-              <kbd className="font-mono font-semibold text-[var(--workspace-ink)]">O</kbd> Reports ·{' '}
-              <kbd className="font-mono font-semibold text-[var(--workspace-ink)]">I</kbd> Import/Export ·{' '}
-              <kbd className="font-mono font-semibold text-[var(--workspace-ink)]">S</kbd> Settings
+              Shortcuts:{' '}
+              {footerHints.map((hint, index) => (
+                <span key={hint.key}>
+                  <kbd className="font-mono font-semibold text-[var(--workspace-ink)]">
+                    {hint.key}
+                  </kbd>{' '}
+                  {hint.label}
+                  {index < footerHints.length - 1 ? ' · ' : ''}
+                </span>
+              ))}
             </span>
             <div className="flex items-center gap-3 shrink-0">
               <button
@@ -2164,7 +2223,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
       )}
 
       {/* Lazy-Loaded Curated Health Reference Wikis & Local Veterinary PDF Folder Modal */}
-      {healthReferenceSection !== null && (
+      {healthReferenceSection !== null && isAppRouteEnabled('healthReference') && (
         <RouteErrorBoundary
           routeKey={`health-reference:${activeSpeciesName}`}
           routeLabel="Health Reference Library"
@@ -2320,24 +2379,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             </button>
 
             <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl text-xs bg-[var(--workspace-canvas)]">
-              {[
-                { key: 'H', label: 'All Species Home', desc: 'View workspace summary & species hub list' },
-                { key: 'D', label: 'Species Dashboard', desc: 'Open active species overview & tasks' },
-                { key: 'R', label: 'Herd Registry', desc: 'Open Herd (or Select Livestock Herd from Home)' },
-                { key: 'K', label: 'Bench', desc: 'Fast sequential cage-row entry for weights, BCS, trims & moves' },
-                { key: 'B', label: 'Breeding Lab', desc: 'COI pairing check, Punnett predictions & births' },
-                { key: 'P', label: 'Pedigree Explorer', desc: 'Interactive 3–6 generation ancestry tree' },
-                { key: 'F', label: 'Feed & Lot Ledger', desc: 'Feed purchases, tag OCR lot indexing & biosecurity purge' },
-                { key: 'E', label: 'Economics & 4-H Ledger', desc: 'Expenses, receipts, P&L margins, meat/pelt yields, mileage tax & 4-H/FFA books' },
-                { key: 'C', label: 'Client CRM & Waitlist', desc: 'Buyer contacts, ranked waitlist matching, deposits & sales agreements' },
-                { key: 'J', label: 'Personal Journal', desc: 'Date-organized journal with rich notes, color tags, ratings & search' },
-                { key: 'G', label: "The Judge's Notebook", desc: 'Optional show judge schedule, bids, contracts, club directory & travel expenses' },
-                { key: 'O', label: 'Reports', desc: 'Reports, printable herd rosters & inventory summaries' },
-                { key: 'I', label: 'Import / Export Hub', desc: 'System backups, native restores, sync & external exporters' },
-                { key: 'S', label: 'Settings', desc: 'Workspace preferences, calendar sync, appearance & diagnostics' },
-                { key: '?', label: 'Shortcuts Help', desc: 'Open this quick keyboard reference' },
-                { key: 'Tab / Esc', label: 'Dialog Controls', desc: 'Cycle controls inside modals or press Esc to close' },
-              ].map((item) => (
+              {visibleShortcutHelpEntries.map((item) => (
                 <div
                   key={item.key}
                   className="px-3.5 py-2.5 flex items-center justify-between gap-3"
@@ -2395,7 +2437,9 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             [ROUTES.pedigree, 'Pedigree', GitFork],
             [ROUTES.reports, 'Reports', FileBarChart2],
           ] as const
-        ).map(([id, label, Icon]) => {
+        )
+          .filter(([id]) => isAppRouteEnabled(id))
+          .map(([id, label, Icon]) => {
           const active = route === id;
           return (
             <button

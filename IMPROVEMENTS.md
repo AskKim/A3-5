@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (212 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (213 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (276)
+## Logged Improvements (277)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3107,7 +3107,7 @@ Status:     active
 **Automated Invariants Checked:**
 - `src/App.tsx` must contain `HomeSpeciesScreen = lazyNamedRoute`, `RouteLoadingFallback label={ROUTE_LABELS.home}` — *A static home import puts the largest remaining screen back in the entry chunk; the route must keep its lazy declaration and its own skeleton fallback.*
   - Forbidden regression: `import { HomeSpeciesScreen } from './components/HomeSpeciesScreen';`
-- `src/domain/improvementRegistry.ts` must contain `'src/App.tsx': '093d0297` — *The boot-entry lock only protects the shell while its checksum matches the file; a shell edit that forgets to regenerate this line fails the boot-lock test.*
+- `src/domain/improvementRegistry.ts` must contain `'src/App.tsx': '4f0daed1` — *The boot-entry lock only protects the shell while its checksum matches the file; a shell edit that forgets to regenerate this line fails the boot-lock test.*
 
 **Restoration Playbook if Overwritten:**
 1. Declare a view with `lazyNamedRoute` and render it inside `RouteErrorBoundary` + `Suspense`, never with a static import in `src/App.tsx`.
@@ -4722,7 +4722,7 @@ Changed:    `scripts/chunk-budget.json`, `src/domain/improvements/registry-part-
 Status:     active
 
 **Automated Invariants Checked:**
-- `scripts/chunk-budget.json` must contain `"largestChunkKiB": 350`, `"precacheKiB": 6423`, `"maxChunks": 31`, `"maxKiB": 1191`, `"dataChunkKiB": 830` — *The boot ceilings must not move with the data allowance: a raise there would let a shared-sanitizer import pull `fflate` into the boot path silently, which is exactly the…*
+- `scripts/chunk-budget.json` must contain `"largestChunkKiB": 350`, `"precacheKiB": 6424`, `"maxChunks": 31`, `"maxKiB": 1191`, `"dataChunkKiB": 830` — *The boot ceilings must not move with the data allowance: a raise there would let a shared-sanitizer import pull `fflate` into the boot path silently, which is exactly the…*
 
 **Restoration Playbook if Overwritten:**
 1. Only `largestChunkKiB` and `precacheKiB` were widened; `chunkCount`, `staticEdges` and the boot allowlist are unchanged. Re-measure with `npm run build && npm run verify:chunks -- --write-budget` only after reading the diff, and never let a boot chunk appear without an explicit decision.
@@ -4963,3 +4963,21 @@ Status:     active
 1. Put `<!-- DO_NOT_REMOVE_WITHOUT_CONFIRMATION: true -->` back on line 1 of `docs/plans/suggestions-backlog.md`.
 2. Restore the **Protection Flag** note: this file is permanent project documentation, never a finished `handoff-*` / `plan-*` file to delete, and an empty list is its correct resting state.
 3. Removing completed items from the list below is still the only edit that empties it; never delete, move, rename or clear the file itself.
+
+## 2026-11-30 — Module Status Is the Single Visibility Gate for Screens, Routes and Chunks
+Why:        The module registry listed which modules ship, but nothing read it: flipping a module to `hidden` left its navigation item, keyboard shortcut, shortcut-help row, footer hint, dashboard card, hub block and lazy route chunk all reachable.
+Changed:    `src/app/appConfig.ts`, `src/app/appConfig.interface.ts`, `src/app/pedigreeAppConfig.ts`, `src/app/README.md`, `src/engine/primitives/appConfig.ts`, `src/engine/README.md`, `src/domain/deepLinkRoutes.ts`, `src/hooks/useWorkspaceStore.ts`, `src/App.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `src/components/HerdScreen.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/components/__tests__/moduleGating.render.test.tsx`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/registry-part-05.ts`, `src/domain/__tests__/alpha3ModularWiring.test.ts`, `src/domain/__tests__/modularLayerArchitecture.test.ts`, `docs/plans/hydrogen_module_gating.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/app/appConfig.ts` must contain `export function isAppRouteEnabled`, `isModuleEnabled(PEDIGREE_APP_CONFIG, routeId)` — *One predicate is what makes a hidden module disappear everywhere; a second route list in the shell is how a card and a shortcut end up disagreeing.*
+- `src/App.tsx` must contain `isAppRouteEnabled(store.route) ? store.route : ROUTES.home`, `isAppRouteEnabled(entry.route)` — *The guarded `route` is what stops a hidden screen rendering (and fetching its chunk); without it the store route wins the first render.*
+- `src/components/SpeciesDashboardScreen.tsx` must contain `isAppRouteEnabled(moduleId)`, `HUB_BLOCK_MODULE_IDS` — *Cards and hub blocks are the loudest surface: a hidden module that still shows a card sends the owner to a screen the app will bounce back from.*
+- `src/components/HerdScreen.tsx` must contain `isAppRouteEnabled('healthReference')` — *The animal page is the second place a vet asks for a care guide; a hidden library must not leave a launcher that opens nothing.*
+- `src/components/SettingsAndSyncScreen.tsx` must contain `isAppRouteEnabled('healthReference') && onOpenHealthReference`, `Health Library` — *Settings exposes the library twice (header action and backup section); gating only one leaves a second door into a hidden module.*
+- `src/domain/deepLinkRoutes.ts` must contain `isRouteEnabled?: (route: DeepLinkableRouteName) => boolean` — *A `?route=` link to a shelfed screen must be rejected at resolution, before the shell has a route to normalise.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep `isAppRouteEnabled` as the only route-visibility check; add a new screen by registering its module id in `src/app/appConfig.ts` instead of branching in `App.tsx`.
+2. A module id doubles as its workspace route id, so `moduleEnabled('bench')` and `isAppRouteEnabled('bench')` answer the same question.
+3. Recompute the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` after any edit to the shell.

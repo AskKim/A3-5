@@ -29,8 +29,17 @@ export const DEEP_LINKABLE_ROUTE_NAMES = [
 
 export type DeepLinkableRouteName = (typeof DEEP_LINKABLE_ROUTE_NAMES)[number];
 
-/** Returns the canonical route name, or null when the value is not one we may open. */
-export function resolveDeepLinkableRouteName(value: string | null | undefined): DeepLinkableRouteName | null {
+/**
+ * Returns the canonical route name, or null when the value is not one we may open.
+ *
+ * `isRouteEnabled` lets the host app veto a name whose module is switched off, so a link to a
+ * hidden screen is rejected here instead of being handed to the shell. Callers that pass nothing
+ * accept the whole allowlist, which is already narrow on its own.
+ */
+export function resolveDeepLinkableRouteName(
+  value: string | null | undefined,
+  isRouteEnabled?: (route: DeepLinkableRouteName) => boolean
+): DeepLinkableRouteName | null {
   if (!value) {
     return null;
   }
@@ -39,5 +48,8 @@ export function resolveDeepLinkableRouteName(value: string | null | undefined): 
     return null;
   }
   const match = DEEP_LINKABLE_ROUTE_NAMES.find((candidate) => candidate === trimmed);
-  return match ?? null;
+  if (!match) {
+    return null;
+  }
+  return isRouteEnabled && !isRouteEnabled(match) ? null : match;
 }
