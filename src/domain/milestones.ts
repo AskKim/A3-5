@@ -105,22 +105,9 @@ export const ALPHA_4_MILESTONES: ReleaseMilestone = {
   version: '0.1.0-alpha.4',
   label: 'Alpha 4',
   summary:
-    'Shelved from the V3 triage on 2026-11-30: the unbuilt QR exchange, structural chunk debt, and the standalone engine extraction.',
+    'Shelved from the V3 triage on 2026-11-30: the QR exchange carried over from Alpha 3 (one item, kept in the Alpha 3 record with an Alpha 4 target), structural chunk debt, and the standalone engine extraction.',
   status: 'planned',
   items: [
-    {
-      id: 'qr-device-to-device-sync-v4',
-      title: 'QR code device to device read and receive of pedigrees',
-      description:
-        'Depends on a camera reader and chunked QR transport that Alpha 3 never built; Alpha 3 only generates QR deep links on printed output.',
-      targetRelease: '0.1.0-alpha.4',
-      status: 'planned',
-      details: [
-        'Camera viewfinder reader with validation and conflict resolution',
-        'Chunked or animated QR payloads for multi-generation pedigrees',
-        'Direct import into the local workspace store on scan completion',
-      ],
-    },
     {
       id: 'structural-chunk-debt',
       title: 'Structural chunk debt',
