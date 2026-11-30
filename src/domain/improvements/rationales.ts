@@ -15,13 +15,13 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
-  'IMP-322#src/domain/cloudAppFolderSync.ts#1':
+  'IMP-323#src/domain/cloudAppFolderSync.ts#1':
     'These constants are read only inside their module; re-exporting them puts a knob back on the API that nothing turns.',
-  'IMP-322#src/domain/geneticsEngine.ts#1':
+  'IMP-323#src/domain/geneticsEngine.ts#1':
     'A local type explains the module; an exported one promises other layers may depend on it.',
-  'IMP-323#src/domain/pairingMatrix.ts#1':
+  'IMP-324#src/domain/pairingMatrix.ts#1':
     'The limits are read inside the matrix builder only; exporting them invites a second source of truth for the same number.',
-  'IMP-323#src/domain/carrierGenetics.ts#1':
+  'IMP-324#src/domain/carrierGenetics.ts#1':
     'A preset table is data this module owns; a public name would let callers mutate the shape of the disclosure feature from outside.',
   'IMP-319#vite.config.ts#1':
     'The deployed build has to name its own entry chunk, and only the build knows the hash it emitted, so the manifest is written from the bundle rather than predicted.',
@@ -29,6 +29,14 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Comparing the entry chunk the page is running with the one the server lists is the only check that survives a service worker, a CDN and an unknown host.',
   'IMP-319#src/components/SettingsAndSyncScreen.tsx#1':
     'Settings is where an owner looks when something feels off, so the build answer belongs at the top of it, above the preferences.',
+  'IMP-322#src/domain/improvementRegistry.ts#1':
+    'One arithmetic function keeps allocation and its test honest; a second copy in a script would drift the moment a claim or a ref source is added.',
+  'IMP-322#scripts/improvement-id.ts#1':
+    'The claim command is the reservation itself, and it has to read main (or a fetch of it), not just the local tree, or it reserves a number someone already took.',
+  'IMP-322#scripts/registry-entries.ts#1':
+    'Without claims in the used set, --fix-ids would happily renumber a colliding module onto a number another chat is about to write.',
+  'IMP-322#src/domain/improvements/README.md#1':
+    'The README is what an author reads before touching the registry; the reservation has to be step one there, not a footnote.',
   'IMP-309#src/App.tsx#1':
     'One route, one lazy import: the module page is a route of the shell like every other screen, so it is added to the route map rather than mounted from inside Admin.',
   'IMP-309#vite.config.ts#1':
