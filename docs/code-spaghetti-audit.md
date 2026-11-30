@@ -246,6 +246,12 @@ main after IMP-277's write counter had already taken it to 6,446). Chunks, stati
 chunk, precache entries and the boot ceilings are unchanged; the entry's own prose moved
 `dataChunkKiB` 833 → 836.
 
+**IMP-291** (diagnostics visibility, saved recipient, bundle cap, capped list read) and **IMP-292**
+(sync outbox/conflict ceilings) then cost the same ceilings again, because `crashLogger` is a boot
+chunk and `localSyncChannels` a precached storage chunk: `precacheKiB` 6,447 → 6,450, `boot.maxKiB`
+1,214 → 1,215, and the three new ledger entries moved `dataChunkKiB` 836 → 842. `chunkCount`
+(112), `staticEdges` (641), largest chunk (372 KiB) and precache entries (142) did not move.
+
 ### 2.6 Dead code: 139 of 1,672 runtime exports referenced nowhere
 Searched across all repo `.ts/.tsx/.js/.mjs/.cjs/.json` (src, scripts, configs) — not just `src/`.
 Concentrations:
