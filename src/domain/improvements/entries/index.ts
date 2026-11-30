@@ -15,6 +15,6 @@
  * be dense: when a merge already claimed the next number, take the one after it.
  */
 import type { ImprovementEntry } from '../types';
-import { IMP_307 } from './imp-307';
+import { IMP_308 } from './imp-308';
 
-export const NEW_ENTRIES: ImprovementEntry[] = [IMP_307];
+export const NEW_ENTRIES: ImprovementEntry[] = [IMP_308];
