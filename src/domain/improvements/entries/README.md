@@ -1,0 +1,27 @@
+# `src/domain/improvements/entries/` — One File Per Improvement
+
+A new registry entry is a new file in this folder, so two chats logging work at the same time
+never edit the same lines. `index.ts` and this README are generated:
+
+```bash
+npm run regen:entries   # rewrite index.ts and this README from the modules here
+npm run verify:entries  # fail on drift, a duplicate id or an id a frozen part holds
+```
+
+Add `imp-<NNN>.ts` exporting `IMP_<NNN>: ImprovementEntry`, take the next free id above the highest
+id in the frozen parts beside this folder, then run `npm run regen:entries`. A duplicate id is
+refused by `npm run verify:entries` and fixed by `npx tsx scripts/registry-entries.ts --fix-ids`,
+which renumbers the module and renames it — the rebase step that used to be manual.
+
+| File | Entry |
+| --- | --- |
+| `index.ts` | The generated import list (`NEW_ENTRIES`). |
+| `imp-310.ts` | `IMP-310` |
+| `imp-311.ts` | `IMP-311` |
+| `imp-312.ts` | `IMP-312` |
+| `imp-313.ts` | `IMP-313` |
+| `imp-314.ts` | `IMP-314` |
+| `imp-315.ts` | `IMP-315` |
+| `imp-316.ts` | `IMP-316` |
+| `imp-317.ts` | `IMP-317` |
+| `imp-319.ts` | `IMP-319` |
