@@ -2,71 +2,48 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The Flat Collections Are Tested Where They Normalise and Tombstone.
- * PART 2 — FOR AI / DEVELOPERS: IMP-344. The Flat Collections Are Tested Where They Normalise and Tombstone. Registered through
- * `./index.ts`; never move it into a `registry-part-0N.ts`.
+ * PART 1 — FOR HUMANS: The backup vault's retention rule is now pinned at its boundary, and the cap
+ * constants that the code never reads are documented as describing the largest tier rather than the
+ * live policy.
+ * PART 2 — FOR AI / DEVELOPERS: IMP-344, recovered verbatim from commit 3b642b0 after concurrent
+ * chat reused IMP-339 for a different outcome and overwrote this file (it was renumbered once more when IMP-343 was claimed in the same minute). The tests landed and still
+ * pass; only the registry entry was lost. Registered through the generated `./index.ts`.
  */
 import type { ImprovementEntry } from '../types';
 
 export const IMP_344: ImprovementEntry = {
-id: 'IMP-344',
-    claimToken: '2c772547-5d30-4130-bd0b-bed32cea9092',
-    title: 'The Flat Collections Are Tested Where They Normalise and Tombstone',
-    category: 'workflow-polish',
-    release: 'alpha-3',
-    source: 'session',
-    decidedOn: '2026-11-30',
-    status: 'active',
-    userIntent:
-      'Every breeder record outside the animal/litter core — money, clients, reservations, wool, mileage, journal, judges and CRM reminders — is saved through the same `saveEntityRecord` path with its own normaliser. Those normalisers decide what a blank title, a negative weight or a stale status becomes, and a delete that stops sending `__delete__` leaves other devices showing a record that no longer exists, so the flat collections need the same coverage as the cascading slices.',
-    summary:
-      'Adds `collectionActions.test.ts` (22 cases) covering the flat collections through the real controller and a recording adapter. Ledger: a new income entry trims its title, vendor and notes, defaults a blank date to today, clamps a negative amount to zero, resolves `revenue`/`Feed & Hay` to income/feed, and its receipt payload never reaches the outbox; a refused save returns false and reports `save ledger entry …`; deleting records a `ledgerEntry` tombstone. Processing: live 4,000 g dressed 2,000 g derives a 50% dress-out, a blank title becomes `Processing Batch`, `harvested` normalises to `Processed`, a zero animal count clamps to one and a negative pelt count to zero, while an entered percentage survives when the weights cannot derive one. Project books default the year and start date to today, keep only `Active`/`Completed`, coerce `ffa` to `FFA` and normalise feed logs. Clients dedupe trimmed tags case-sensitively and fall back to `Buyer`/`sms`/`pet_buyer`; a waitlist row takes the linked client name, clamps rank 0 to 1 and drops a zero budget. Reservations number `SA-0004` after an existing `SA-0003`, resolve the buyer, suggest `Deposit Paid` below the full price, and advance a linked Active waitlist entry to `Fulfilled` on pickup while a cancelled reservation leaves its entry untouched. Wool, mileage and journal rows fall back to the active species, replace an invalid date with today, default the IRS rate and clamp ratings and negative weights; the judge notebook defaults `ARBA`, normalises `accepted` to `Bid Accepted`, drops an end date before the show and rounds money, miles and the default rate. The CRM reminder becomes a task named after its linked animal and reports its outbox diff, and a refused task write returns false. `useCollectionActions.ts` goes 42.47% to 78.37 statements, 73.02 branches, 82.81 functions, 79.52 lines. Hooks rise 72.91/56.91/64.63/74.34 to 75.11/60.75/70.94/76.76, so their floors move to 74/59/69/75; totals are 74.36/63.47/65.86/76.23 over 1,919 tests in 218 files. Global, domain, components, storage and engine floors stay put because no whole point was earned outside hooks.',
-    files: [
-      'src/hooks/__tests__/collectionActions.test.tsx',
-      'vitest.config.ts',
-      'src/domain/improvements/entries/imp-344.ts',
-      'scripts/chunk-budget.json',
-      'docs/plans/handoff-coverage-ratchet.yaml',
-      'IMPROVEMENTS.md',
-    ],
-    invariants: [
-      {
-        filePath: 'src/hooks/__tests__/collectionActions.test.tsx',
-        requiredSubstrings: [
-          'Saved waitlist entry #1 for Ada Lovelace.',
-          'Saved reservation SA-0004 (Ada Lovelace).',
-          'Added Master Task: Call about deposit',
-        ],
-        rationale:
-          'These receipts prove the normalisers, the agreement numbering and the CRM task name are still asserted, not just the row shape.',
-      },
-      {
-        filePath: 'vitest.config.ts',
-        requiredSubstrings: [
-          "'src/hooks/**': { statements:",
-          "'src/storage/**': { statements:",
-          "'src/components/**': { statements:",
-        ],
-        rationale:
-          'Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet.',
-      },
-      {
-        filePath: 'src/hooks/workspaceStore/useCollectionActions.ts',
-        requiredSubstrings: ['export function useCollectionActions', 'createCrmReminderTask'],
-        rationale:
-          'The suite drives these entry points; a rename that leaves the tests pointing at nothing must fail the ledger gate rather than pass silently.',
-      },
-      {
-        filePath: 'scripts/chunk-budget.json',
-        requiredSubstrings: ["\"dataChunkKiB\":"],
-        rationale:
-          'Shape token, not a number: IMP-345 owns the current ceiling, so the next ratchet edits one place rather than history.',
-      },
-    ],
-    restorePlaybook: [
-      'Assert the persisted row, not the draft: builders trim, default and clamp, so a fixture that already looks clean proves nothing. Keep the blank and invalid inputs in the test.',
-      'Outbox operations persist snake_case keys (`entity_type`, `entity_uuid`, `field_name`) even though `createOutboxOperation` accepts camelCase.',
-      'A reservation save only cascades to its waitlist entry for an Active/Matched row and a status other than Cancelled/Inquiry Hold; test both sides or the skip branch stays dark.',
-      'Keep raising a floor only in the commit that adds the test which earned it, and leave an area floor alone when nothing in that area moved.',
-    ],
+  id: 'IMP-344',
+  claimToken: 'a2a821b0-7b9a-4b38-8286-5ee27ce8f162',
+  title: 'OPFS Vault Retention Pinned at Its Boundary',
+  category: 'stability-pwa',
+  release: 'alpha-3',
+  source: 'session',
+  decidedOn: '2026-11-30',
+  status: 'active',
+  userIntent:
+    'The vault already had cap tests for monthly, pre-upgrade and recovery dumps, but nothing pinned the boundary itself (exactly at the cap, one past it), nothing exercised the pre_reset kind, and the exported MAX_* constants looked authoritative while enforcement actually read the device-tier policy. The owner asked for the OPFS handoff to close the store row rather than assume the existing coverage was enough.',
+  summary:
+    'Extended `src/storage/__tests__/opfsStorage.test.ts` with four cases in a retention-decisions block. One walks the manual cap with a monotonic clock: exactly at the cap every file survives, and one more arrival prunes precisely the oldest while keeping the newcomer. One drives the pre_reset kind past its cap and shows the policy cap is what applies. One fills manual to its cap and then overflows monthly, proving each kind prunes against its own cap. The last asserts the exported MAX_MONTHLY/PRE_UPGRADE/PRE_RESET/MANUAL/RECOVERY_DUMP constants equal the largest tier policy, which is the finding this row records: the constants describe tier 3, while `resolveEffectiveStoragePolicy` is what the enforcement path reads, so lowering a constant alone would change nothing. The quota-tight threshold named in the plan is not in this module — it lives in `crashLogger` at 85 percent — so nothing was duplicated for it. No production file changed; rows 4 and 5 of `docs/plans/handoff-opfs-storage.yaml` are closed in the same change.',
+  files: [
+    'src/storage/__tests__/opfsStorage.test.ts',
+    'EXTRACTION_INVENTORY.md',
+    'IMPROVEMENTS.md',
+  ],
+  invariants: [
+    {
+      filePath: 'src/storage/__tests__/opfsStorage.test.ts',
+      requiredSubstrings: [
+        'retention decisions',
+        'policy.preResetCap',
+        'MAX_PRE_RESET_OPFS_BACKUPS',
+      ],
+      rationale:
+        'These three strings are the boundary rule, the kind that was never exercised and the declared-constant finding; losing any of them turns the block back into a count check.',
+    },
+  ],
+  restorePlaybook: [
+    'Save through `saveOpfsVaultBackup` with `policyOverride` so the case states its caps instead of inheriting whatever device tier the test host is detected as.',
+    'Mock `Date.now` to walk the clock forward; the vault orders strictly by `createdAtIso`, so identical timestamps make the "oldest is pruned" assertion meaningless.',
+    'If the MAX_* constants ever become the enforcement source, replace the tier-equality case with real assertions on the enforcement path.',
+  ],
 };

@@ -41,15 +41,15 @@ export default defineConfig({
         // Per-area floors stop one area's gains paying for another's gaps: components are the
         // thinnest shell (63.08% st) and domain the most mature (87.87% st), so a global average
         // alone would let new untested screens ride on tested domain code. Measured on the same
-        // 250-file run: domain 88.05/73.49/87.23/90.50, components 63.37/55.44/54.96/65.05,
-        // storage 71.77/62.72/72.85/73.71, hooks 81.25/66.55/75.91/83.07, engine
-        // 76.12/66.78/82.59/78.78. Every area floor sits at the measured value minus one point,
-        // rounded down: domain 87/72/86/89, components 62/54/53/64, storage 70/61/71/72, hooks
+        // 251-file run: domain 88.08/73.51/87.28/90.52, components 63.37/55.44/54.96/65.05,
+        // storage 71.96/63.09/72.85/73.85, hooks 81.25/66.55/75.91/83.07, engine
+        // 76.12/66.83/82.59/78.70. Every area floor sits at the measured value minus one point,
+        // rounded down: domain 87/72/86/89, components 62/54/53/64, storage 70/62/71/72, hooks
         // 80/65/74/82, engine 75/65/81/77. The merged main tree earned the rises beyond the
         // folder-sync slice (IMP-353).
         'src/domain/**': { statements: 87, branches: 72, functions: 86, lines: 89 },
         'src/components/**': { statements: 62, branches: 54, functions: 53, lines: 64 },
-        'src/storage/**': { statements: 70, branches: 61, functions: 71, lines: 72 },
+        'src/storage/**': { statements: 70, branches: 62, functions: 71, lines: 72 },
         'src/hooks/**': { statements: 80, branches: 65, functions: 74, lines: 82 },
         'src/engine/**': { statements: 75, branches: 65, functions: 81, lines: 77 },
       },

@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (276 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (279 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (349)
+## Logged Improvements (354)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -5940,91 +5940,79 @@ Status:     active
 4. After moving or deleting a module: `npx tsx scripts/verify-inventory.ts --write` rewrites the counts, but the gate still fails until the section bullet is added or deleted — the list is what the count is counted from.
 5. When picking up a plan: `npm run handoff:list` for title, next action, last commit and blocker; `npm run plans:claim -- list` for who holds what and how stale the heartbeat is.
 
-## 2026-11-30 — Shows, Feed Lots and the Biosecurity Purge Are Tested Where They Cascade
-Why:        A show result edits the animal that earned the legs, a feed allocation consumes the lot it was charged to and can top up the cage, and the biosecurity purge deletes tag photos while keeping the lot numbers.…
-Changed:    `src/hooks/__tests__/showAndFeedActions.test.ts`, `vitest.config.ts`, `scripts/chunk-budget.json`, `src/domain/improvements/entries/imp-343.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+## 2026-11-30 — Photo Hydration Needs Ids, and the Vault Backup Streams Instead of Stringifying Twice
+Why:        The memory audit's last snapshot WARNs: an id-less photo hydration read every full-resolution data URL in one map, and the vault path held two or three serialized copies of a photo-bearing snapshot (stringify, then hash over a fresh UTF-8…
+Changed:    `src/engine/primitives/jsonStream.ts`, `src/engine/primitives/crypto.ts`, `src/engine/storage/opfsStream.ts`, `src/storage/opfsTempStream.ts`, `src/storage/opfsStorage.ts`, `src/storage/webSqliteAdapter.ts`, `src/storage/storageAdapter.ts`, `src/domain/backupVault.ts`, `src/engine/__tests__/jsonStream.test.ts`, `src/domain/__tests__/backupVault.test.ts`, `src/storage/__tests__/pedigreeLazyFetch.test.ts`
+Rejected:   Capping the id-less photo reads to a page: a partially hydrated map silently looks complete to the caller, so the unbounded mode was removed instead of bounded.
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/hooks/__tests__/showAndFeedActions.test.ts` must contain `Selected feed batch no longer exists.`, `Biosecurity auto-purge is set to Manual Only (0 days).`, `Feed allocation removed and batch stock restored.` — *These are the refusals and receipts a breeder sees around feed stock; losing them would leave the abort, the manual-only window and the restore path untested.*
-- `vitest.config.ts` must contain `'src/hooks/**': { statements:`, `'src/storage/**': { statements:`, `'src/components/**': { statements:` — *Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet. Deleting the block is what this catches.*
-- `src/hooks/workspaceStore/useShowAndFeedActions.ts` must contain `export async function saveShowAction`, `purgeExpiredFeedTagPhotosPure` — *The suite drives these two entry points; a rename that leaves the tests pointing at nothing must fail the ledger gate rather than pass silently.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-344 owns the current ceiling, so the next ratchet edits one place rather than history.*
+- `src/storage/webSqliteAdapter.ts` must contain `if (!photoIds || photoIds.length === 0) return out;`, `if (!batchIds || batchIds.length === 0) return out;`, `if (!entryIds || entryIds.length === 0) return out;` — *An id-less call that reaches the table again restores the whole-photo-table hydration peak the audit reported.*
+- `src/domain/backupVault.ts` must contain `createVaultBackupJsonStream`, `iterateJsonTextChunks`, `sha256HexTextStream` — *The streamed envelope is only bounded while it iterates the snapshot in chunks; stringifying it first brings back the copies.*
+- `src/engine/primitives/jsonStream.ts` must contain `export function* iterateJsonTextChunks` — *The streamed document must concatenate to `JSON.stringify(value)` byte for byte, or stored checksums stop matching on load.*
 
 **Restoration Playbook if Overwritten:**
-1. Outbox operations persist snake_case keys (`entity_type`, `entity_uuid`, `field_name`); assert on those, not on the camelCase names `createOutboxOperation` accepts.
-2. The biosecurity purge needs a photo payload, an indexed lot number and a capture date past the window; a fixture missing any of those exercises a skip branch instead of the purge.
-3. An allocation edit never re-deducts stock, and the cage top-up is gated on `syncLinkedCageFeed` plus a cage target; assert the batch and cage writes separately so a half-applied cascade is visible.
-4. Keep raising a floor only in the commit that adds the test which earned it, and leave an area's floor alone when nothing in that area moved.
+1. Never re-add a no-id branch to the batch photo readers: page ids in from the screen and let each read take chunks of 200.
+2. Keep the streaming vault write on `writeChunksToOpfsDir`; it re-runs the chunk producer on a QuotaExceededError retry, so the producer must stay re-callable.
+3. Validate `iterateJsonTextChunks` against `JSON.stringify` (including `undefined` members and Dates) before trusting a new streamed payload with a checksum.
 
-## 2026-11-30 — The Flat Collections Are Tested Where They Normalise and Tombstone
-Why:        Every breeder record outside the animal/litter core — money, clients, reservations, wool, mileage, journal, judges and CRM reminders — is saved through the same `saveEntityRecord` path with its own normaliser.…
-Changed:    `src/hooks/__tests__/collectionActions.test.tsx`, `vitest.config.ts`, `src/domain/improvements/entries/imp-344.ts`, `scripts/chunk-budget.json`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+## 2026-11-30 — OPFS Vault Retention Pinned at Its Boundary
+Why:        The vault already had cap tests for monthly, pre-upgrade and recovery dumps, but nothing pinned the boundary itself (exactly at the cap, one past it), nothing exercised the pre_reset kind, and the exported MAX_* constants looked…
+Changed:    `src/storage/__tests__/opfsStorage.test.ts`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/hooks/__tests__/collectionActions.test.tsx` must contain `Saved waitlist entry #1 for Ada Lovelace.`, `Saved reservation SA-0004 (Ada Lovelace).`, `Added Master Task: Call about deposit` — *These receipts prove the normalisers, the agreement numbering and the CRM task name are still asserted, not just the row shape.*
-- `vitest.config.ts` must contain `'src/hooks/**': { statements:`, `'src/storage/**': { statements:`, `'src/components/**': { statements:` — *Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet.*
-- `src/hooks/workspaceStore/useCollectionActions.ts` must contain `export function useCollectionActions`, `createCrmReminderTask` — *The suite drives these entry points; a rename that leaves the tests pointing at nothing must fail the ledger gate rather than pass silently.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-345 owns the current ceiling, so the next ratchet edits one place rather than history.*
+- `src/storage/__tests__/opfsStorage.test.ts` must contain `retention decisions`, `policy.preResetCap`, `MAX_PRE_RESET_OPFS_BACKUPS` — *These three strings are the boundary rule, the kind that was never exercised and the declared-constant finding; losing any of them turns the block back into a count check.*
 
 **Restoration Playbook if Overwritten:**
-1. Assert the persisted row, not the draft: builders trim, default and clamp, so a fixture that already looks clean proves nothing. Keep the blank and invalid inputs in the test.
-2. Outbox operations persist snake_case keys (`entity_type`, `entity_uuid`, `field_name`) even though `createOutboxOperation` accepts camelCase.
-3. A reservation save only cascades to its waitlist entry for an Active/Matched row and a status other than Cancelled/Inquiry Hold; test both sides or the skip branch stays dark.
-4. Keep raising a floor only in the commit that adds the test which earned it, and leave an area floor alone when nothing in that area moved.
+1. Save through `saveOpfsVaultBackup` with `policyOverride` so the case states its caps instead of inheriting whatever device tier the test host is detected as.
+2. Mock `Date.now` to walk the clock forward; the vault orders strictly by `createdAtIso`, so identical timestamps make the "oldest is pruned" assertion meaningless.
+3. If the MAX_* constants ever become the enforcement source, replace the tier-equality case with real assertions on the enforcement path.
 
-## 2026-11-30 — Sync Orchestration Is Tested Where It Moves a Barn Between Devices
-Why:        LAN reconciliation, cloud app-folder sync, the verified pre-upgrade backup and the archive/restore actions are the paths a breeder trusts with the only copy of a herd.…
-Changed:    `src/hooks/__tests__/syncOrchestration.test.tsx`, `vitest.config.ts`, `src/domain/improvements/entries/imp-345.ts`, `scripts/chunk-budget.json`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+## 2026-11-30 — V4 List Schedules Claim Safety And A Handoff Landing Check
+Why:        A review of this project’s follow-ups found two that should be done immediately after the Alpha 3 tag: registry claim safety (prune deletes a claim by number, so a live reservation below the newest id can vanish;…
+Changed:    `src/domain/milestones.ts`, `src/domain/__tests__/milestones.test.ts`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Rejected:   Adding either item to the Alpha 3 tag: the pin is one row from done, its constraints forbid new work, and its numbers must come from gates run on the tag commit — so landing tooling now would invalidate the verified tree to ship something no user can see. A new planning document was rejected too: the milestone registry is already where the V3 triage shelved work, and a second list would drift from it.
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/hooks/__tests__/syncOrchestration.test.tsx` must contain `LAN P2P merged 1 op(s) cleanly.`, `Verified Pre-Upgrade Safety Backup saved (1 animals`, `Deleted archive bundle from OPFS /archives.` — *These receipts prove the peer merge, the verified backup and the archive cleanup are still asserted instead of only their returned values.*
-- `vitest.config.ts` must contain `'src/hooks/**': { statements:`, `'src/storage/**': { statements:`, `'src/components/**': { statements:` — *Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet.*
-- `src/hooks/workspaceStore/useSyncActions.ts` must contain `export function useSyncActions`, `reconcileP2pOutboxOps` — *The suite drives these entry points; a rename that leaves the tests pointing at nothing must fail the ledger gate rather than pass silently.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-346 owns the current ceiling, so the next ratchet edits one place rather than history.*
+- `src/domain/milestones.ts` must contain `claim-safety`, `handoff-landing-check`, `0.1.0-alpha.4` — *The two items and their target release are the whole change: dropping either id removes scheduled work, and a target other than Alpha 4 would silently promote tooling into the…*
+- `src/domain/__tests__/milestones.test.ts` must contain `claim-safety`, `handoff-landing-check` — *The V4 record is only preserved if a test reads it; without this the two items can vanish in a refactor and nobody notices until the friction returns.*
 
 **Restoration Playbook if Overwritten:**
-1. Keep `mergeDeltaOperations` real in these tests: the applied counts and conflict rows are the guarantee, and stubbing the merge would only test the stub.
-2. The background cloud tick must never toast or report an error; if a test needs to observe the failure, observe the returned result, not the UI setters.
-3. `buildDeltaFilePayload` is snake_case (`device_id`) and filters to the exporting device, so a peer-authored op in the fixture proves the filter rather than padding the count.
-4. Keep raising a floor only in the commit that adds the test which earned it, and leave an area floor alone when nothing in that area moved.
+1. Keep both items at `0.1.0-alpha.4`: the Alpha 3 pin is release-copy truth and verification only, and neither item changes anything a user sees.
+2. Keep the descriptions specific — claim pruning by token and a command that checks conflict markers, renders and `origin/main` — because a vague roadmap row ("improve the registry") cannot be scheduled or verified.
+3. When either lands, follow `supersededBy` rather than deleting the row: the V4 record is how the next cycle remembers why the tooling moved.
 
-## 2026-11-30 — Every SQLite Collection Is Saved and Read Back, Not Just Mapped
-Why:        The browser SQLite file is the only copy of a breeder’s herd, and the adapter writes every table through its own SQL and row mapper. A column that stops being written, a batch writer that mislabels a row or a delete that leaves the row…
-Changed:    `src/storage/__tests__/webSqliteAdapterCollections.test.ts`, `vitest.config.ts`, `src/domain/improvements/entries/imp-346.ts`, `scripts/chunk-budget.json`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+## 2026-11-30 — A Quiet Hold Is Adoptable and a Live Hold Has an Owner
+Why:        The owner read the two gaps in plain English and said the first one already drove them nuts: `verify:plans` scores a claim past the eight-hour window free and puts it back in the free list, but `claim` still refused with "claimed by X —…
+Changed:    `src/domain/planClaims.ts`, `src/domain/__tests__/planClaims.test.ts`, `scripts/plan-claim.ts`, `scripts/verify-plans.ts`, `docs/plans/claims/README.md`, `GEMINI.md`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/storage/__tests__/webSqliteAdapterCollections.test.ts` must contain `round-trips animals, photos and both delete paths`, `inspectRawSqliteBytes`, `importRawSqliteBytes` — *The photo/delete round trip and the raw-byte export-inspect-import path are the two places a regression would silently lose herd data.*
-- `vitest.config.ts` must contain `'src/hooks/**': { statements:`, `'src/storage/**': { statements:`, `'src/components/**': { statements:` — *Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet.*
-- `src/storage/webSqliteAdapter.ts` must contain `export class WebSqliteAdapter`, `async importRawSqliteBytes` — *These are the class and the raw-import entry point the suite drives; a rename must fail the ledger gate rather than leave the tests pointing at nothing.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-347 owns the current ceiling, so the next ratchet edits one place rather than history.*
+- `src/domain/planClaims.ts` must contain `resolveClaim`, `holdOwnershipProblem`, `planHoldExpiryHours` — *All three are the rule: adoption is what makes a quiet hold match the gate, ownership is what stops a mistyped plan name freeing another chat’s work, and the expiry warning is…*
+- `scripts/plan-claim.ts` must contain `fetchBase`, `newestClaim`, `RELEASE_REASONS`, `holdOwnershipProblem` — *The CLI is where a stale local view used to overwrite a pushed claim; reading the base branch, choosing the newer claim, and refusing a foreign label unless forced are the four…*
+- `docs/plans/claims/README.md` must contain `A quiet hold belongs to whoever claims it next`, `only act on a hold whose label matches` — *The README is what a chat reads before claiming; if it still says a quiet hold is refused, the documented rule and the tool disagree again.*
 
 **Restoration Playbook if Overwritten:**
-1. Keep the sql.js database real: the stubbed IndexedDB layer only holds the bytes, so the SQL, row mappers and snapshot readers are what the assertions exercise.
-2. Read the settings row before saving and reuse its id; a fresh id appends a second `workspace_settings` row and `LIMIT 1` keeps returning the original.
-3. Assert the row after a load, not the value passed to the writer — the mappers normalise dates, photo payloads and defaults on the way back out.
-4. Keep raising a floor only in the commit that adds the test which earned it, and leave an area floor alone when nothing in that area moved.
+1. Keep adoption tied to `PLAN_HOLD_QUIET_HOURS`: if the window changes, adoption and the gate move together or a plan becomes free-but-unclaimable again.
+2. Keep `--force` the only override for another chat’s hold, and keep it printing whose hold it breaks; silently relaxing the label check brings back the accidental release.
+3. Leave the release reason in the printed line and the commit message. Storing it in a shared file would recreate the merge treadmill the per-plan claims removed.
 
-## 2026-11-30 — A SQLite Backup Can Never Be Empty, and a Scanned Link Lands Right
-Why:        Two silent failures sit in the store. An export can serialise before the last writes land and hand back a database with no animals, which a breeder then trusts as their backup.…
-Changed:    `src/hooks/__tests__/sqliteRestoreAndBootRouting.test.tsx`, `src/hooks/__tests__/support/memoryStorageAdapter.ts`, `vitest.config.ts`, `src/domain/improvements/entries/imp-347.ts`, `scripts/chunk-budget.json`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+## 2026-11-30 — The Ledger Render Takes Prose From a Resolved Map, Byte-Identical
+Why:        The synchronous render was the blocker the previous handoff recorded: prose cannot move behind a dynamic import while the ledger renderer reads it off the entry. Establish the contract first, prove it changes nothing, then move data.
+Changed:    `src/domain/improvements/types.ts`, `src/domain/improvementRegistry.ts`, `src/domain/__tests__/improvementRegistry.test.ts`, `src/components/DiagnosticsAndSupportPanel.tsx`, `docs/plans/handoff-registry-prose-split.yaml`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/hooks/__tests__/sqliteRestoreAndBootRouting.test.tsx` must contain `swaps in the imported herd, clears backup markers`, `reloads from the adapter when another tab commits`, `opens the scanned animal profile from a QR deep link` — *These are the three silent failures: an untrusted backup, a restore that did not take, and a scan that landed on the wrong screen.*
-- `src/hooks/workspaceStore/useBackupFileTransfers.ts` must contain `const exportSqliteBytes = useCallback`, `const importSqliteBytes = useCallback` — *The suite drives these exact seams; a rename must fail the ledger gate instead of leaving the tests pointing at nothing.*
-- `src/hooks/workspaceStore/useSnapshotReload.ts` must contain `subscribeCrossTabDbCommits` — *The store still subscribes to cross-tab commits and the suite drives that subscription, so a rename must fail the ledger gate.*
-- `vitest.config.ts` must contain `'src/hooks/**': { statements:`, `'src/storage/**': { statements:` — *Shape tokens, not numbers: IMP-346 owns the current floors, so an older pin would break the next ratchet.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-348 owns the current ceiling, so the next ratchet edits one place rather than history.*
+- `src/domain/improvementRegistry.ts` must contain `loadImprovementsProse`, `prose?: ImprovementProseMap`, `proseText.restorePlaybook` — *The async loader, the optional map on the renderer and the playbook read are the three halves of the seam; without the last one the legacy branch silently keeps reading the entry…*
+- `src/domain/__tests__/improvementRegistry.test.ts` must contain `renders a byte-identical ledger from a separately resolved prose map` — *This is the proof that lets S2–S4 move prose: a render through the map must equal the inline render, character for character.*
+- `src/components/DiagnosticsAndSupportPanel.tsx` must contain `loadImprovementsProse()`, `formatImprovementsMarkdown(undefined, rationales, prose)` — *The panel is the only in-app consumer; if it stops awaiting the loader its download silently falls back to the entry fields and the split would ship a stale copy.*
 
 **Restoration Playbook if Overwritten:**
-1. Keep the store mounting for real: only the raw byte boundary is stubbed, so the safety backup, settings clean-up and selection pruning run as shipped.
-2. Assert the message a breeder sees, not an internal flag — a silently swallowed restore failure is exactly the bug this slice exists to catch.
-3. Set the deep link with history.replaceState before mounting; the store reads location.search once during boot and then cleans the query away.
-4. Keep raising a floor only in the commit that adds the test which earned it, and leave an area floor alone when nothing in that area moved.
+1. Keep the map optional: a synchronous Node caller (regen-ledgers, verify-improvements) passes nothing today, and S2 gives it a disk reader rather than making the renderer async.
+2. Any new ledger renderer takes the same `ImprovementProseMap`; never read `summary`, `userIntent` or `restorePlaybook` off an entry inside a render path again.
+3. The byte-identity test is the gate for every later prose move: run it first when a slice relocates fields, because a change in whitespace there is a change in the generated ledger.
 
 ## 2026-11-30 — Private Browsing Keeps Working Instead of Failing Every Save
 Why:        With IndexedDB blocked — Private Browsing, Lockdown Mode, a refused permission — the app must still open the herd and accept a record for this session.…
@@ -6115,7 +6103,7 @@ Status:     active
 - `src/storage/__tests__/localSyncChannelsFolderSync.test.ts` must contain `reads only peer deltas and writes its own delta plus the master snapshot`, `stops scanning after the peer-file batch limit`, `skips encrypted peers without a passphrase and decrypts them when it matches` — *These three cases are the whole point of the folder channel: peer-only reads, a bounded scan, and encrypted deltas that stay locked without the passphrase.*
 - `src/storage/__tests__/localSyncChannelsFolderSync.test.ts` must contain `'pedigree-vault-archive:true'`, `Archive sync file handle does not support createWritable().` — *The archive subfolder is where expiring backups are offloaded, and the failed write is the one path that must never look like a successful push.*
 - `src/storage/__tests__/localSyncChannelsFolderSync.test.ts` must contain `resumes a persisted folder sync only while permission is granted`, `reason: 'permission_required', folderName: 'Farm Sync'` — *A resume that ignores a revoked permission would write into a folder the user has taken away; the reason and folder name are what the screen shows.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 1035` — *This entry pins the measured data-chunk ceiling; older entries carry the shape token, so the next ratchet edits one place rather than history.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 1051` — *This entry pins the measured data-chunk ceiling; older entries carry the shape token, so the next ratchet edits one place rather than history.*
 - `vitest.config.ts` must contain `'src/storage/**': { statements:`, `thresholds: {` — *Shape tokens, not numbers: this entry owns the current floors, so the next ratchet edits one place rather than history.*
 
 **Restoration Playbook if Overwritten:**
@@ -6123,3 +6111,89 @@ Status:     active
 2. Assert the user-visible outcome (files written, status fields, skip reasons) rather than internal flags, and drop the test override before checking what disconnect left behind.
 3. Build directory handles from plain objects with `kind`, `entries()` and `getFileHandle()`; that is the whole File System Access surface these paths touch.
 4. Keep the archive push and the flat-handle push as separate cases: a handle without `getDirectoryHandle` writes in place, which is a different file path from the archive subfolder.
+
+## 2026-11-30 — Shows, Feed Lots and the Biosecurity Purge Are Tested Where They Cascade
+Why:        A show result edits the animal that earned the legs, a feed allocation consumes the lot it was charged to and can top up the cage, and the biosecurity purge deletes tag photos while keeping the lot numbers.…
+Changed:    `src/hooks/__tests__/showAndFeedActions.test.ts`, `vitest.config.ts`, `scripts/chunk-budget.json`, `src/domain/improvements/entries/imp-354.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/__tests__/showAndFeedActions.test.ts` must contain `Selected feed batch no longer exists.`, `Biosecurity auto-purge is set to Manual Only (0 days).`, `Feed allocation removed and batch stock restored.` — *These are the refusals and receipts a breeder sees around feed stock; losing them would leave the abort, the manual-only window and the restore path untested.*
+- `vitest.config.ts` must contain `'src/hooks/**': { statements:`, `'src/storage/**': { statements:`, `'src/components/**': { statements:` — *Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet. Deleting the block is what this catches.*
+- `src/hooks/workspaceStore/useShowAndFeedActions.ts` must contain `export async function saveShowAction`, `purgeExpiredFeedTagPhotosPure` — *The suite drives these two entry points; a rename that leaves the tests pointing at nothing must fail the ledger gate rather than pass silently.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-355 owns the current ceiling, so the next ratchet edits one place rather than history.*
+
+**Restoration Playbook if Overwritten:**
+1. Outbox operations persist snake_case keys (`entity_type`, `entity_uuid`, `field_name`); assert on those, not on the camelCase names `createOutboxOperation` accepts.
+2. The biosecurity purge needs a photo payload, an indexed lot number and a capture date past the window; a fixture missing any of those exercises a skip branch instead of the purge.
+3. An allocation edit never re-deducts stock, and the cage top-up is gated on `syncLinkedCageFeed` plus a cage target; assert the batch and cage writes separately so a half-applied cascade is visible.
+4. Keep raising a floor only in the commit that adds the test which earned it, and leave an area's floor alone when nothing in that area moved.
+
+## 2026-11-30 — The Flat Collections Are Tested Where They Normalise and Tombstone
+Why:        Every breeder record outside the animal/litter core — money, clients, reservations, wool, mileage, journal, judges and CRM reminders — is saved through the same `saveEntityRecord` path with its own normaliser.…
+Changed:    `src/hooks/__tests__/collectionActions.test.tsx`, `vitest.config.ts`, `src/domain/improvements/entries/imp-355.ts`, `scripts/chunk-budget.json`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/__tests__/collectionActions.test.tsx` must contain `Saved waitlist entry #1 for Ada Lovelace.`, `Saved reservation SA-0004 (Ada Lovelace).`, `Added Master Task: Call about deposit` — *These receipts prove the normalisers, the agreement numbering and the CRM task name are still asserted, not just the row shape.*
+- `vitest.config.ts` must contain `'src/hooks/**': { statements:`, `'src/storage/**': { statements:`, `'src/components/**': { statements:` — *Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet.*
+- `src/hooks/workspaceStore/useCollectionActions.ts` must contain `export function useCollectionActions`, `createCrmReminderTask` — *The suite drives these entry points; a rename that leaves the tests pointing at nothing must fail the ledger gate rather than pass silently.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-356 owns the current ceiling, so the next ratchet edits one place rather than history.*
+
+**Restoration Playbook if Overwritten:**
+1. Assert the persisted row, not the draft: builders trim, default and clamp, so a fixture that already looks clean proves nothing. Keep the blank and invalid inputs in the test.
+2. Outbox operations persist snake_case keys (`entity_type`, `entity_uuid`, `field_name`) even though `createOutboxOperation` accepts camelCase.
+3. A reservation save only cascades to its waitlist entry for an Active/Matched row and a status other than Cancelled/Inquiry Hold; test both sides or the skip branch stays dark.
+4. Keep raising a floor only in the commit that adds the test which earned it, and leave an area floor alone when nothing in that area moved.
+
+## 2026-11-30 — Sync Orchestration Is Tested Where It Moves a Barn Between Devices
+Why:        LAN reconciliation, cloud app-folder sync, the verified pre-upgrade backup and the archive/restore actions are the paths a breeder trusts with the only copy of a herd.…
+Changed:    `src/hooks/__tests__/syncOrchestration.test.tsx`, `vitest.config.ts`, `src/domain/improvements/entries/imp-356.ts`, `scripts/chunk-budget.json`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/__tests__/syncOrchestration.test.tsx` must contain `LAN P2P merged 1 op(s) cleanly.`, `Verified Pre-Upgrade Safety Backup saved (1 animals`, `Deleted archive bundle from OPFS /archives.` — *These receipts prove the peer merge, the verified backup and the archive cleanup are still asserted instead of only their returned values.*
+- `vitest.config.ts` must contain `'src/hooks/**': { statements:`, `'src/storage/**': { statements:`, `'src/components/**': { statements:` — *Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet.*
+- `src/hooks/workspaceStore/useSyncActions.ts` must contain `export function useSyncActions`, `reconcileP2pOutboxOps` — *The suite drives these entry points; a rename that leaves the tests pointing at nothing must fail the ledger gate rather than pass silently.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-357 owns the current ceiling, so the next ratchet edits one place rather than history.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep `mergeDeltaOperations` real in these tests: the applied counts and conflict rows are the guarantee, and stubbing the merge would only test the stub.
+2. The background cloud tick must never toast or report an error; if a test needs to observe the failure, observe the returned result, not the UI setters.
+3. `buildDeltaFilePayload` is snake_case (`device_id`) and filters to the exporting device, so a peer-authored op in the fixture proves the filter rather than padding the count.
+4. Keep raising a floor only in the commit that adds the test which earned it, and leave an area floor alone when nothing in that area moved.
+
+## 2026-11-30 — Every SQLite Collection Is Saved and Read Back, Not Just Mapped
+Why:        The browser SQLite file is the only copy of a breeder’s herd, and the adapter writes every table through its own SQL and row mapper. A column that stops being written, a batch writer that mislabels a row or a delete that leaves the row…
+Changed:    `src/storage/__tests__/webSqliteAdapterCollections.test.ts`, `vitest.config.ts`, `src/domain/improvements/entries/imp-357.ts`, `scripts/chunk-budget.json`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/__tests__/webSqliteAdapterCollections.test.ts` must contain `round-trips animals, photos and both delete paths`, `inspectRawSqliteBytes`, `importRawSqliteBytes` — *The photo/delete round trip and the raw-byte export-inspect-import path are the two places a regression would silently lose herd data.*
+- `vitest.config.ts` must contain `'src/hooks/**': { statements:`, `'src/storage/**': { statements:`, `'src/components/**': { statements:` — *Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet.*
+- `src/storage/webSqliteAdapter.ts` must contain `export class WebSqliteAdapter`, `async importRawSqliteBytes` — *These are the class and the raw-import entry point the suite drives; a rename must fail the ledger gate rather than leave the tests pointing at nothing.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-358 owns the current ceiling, so the next ratchet edits one place rather than history.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the sql.js database real: the stubbed IndexedDB layer only holds the bytes, so the SQL, row mappers and snapshot readers are what the assertions exercise.
+2. Read the settings row before saving and reuse its id; a fresh id appends a second `workspace_settings` row and `LIMIT 1` keeps returning the original.
+3. Assert the row after a load, not the value passed to the writer — the mappers normalise dates, photo payloads and defaults on the way back out.
+4. Keep raising a floor only in the commit that adds the test which earned it, and leave an area floor alone when nothing in that area moved.
+
+## 2026-11-30 — A SQLite Backup Can Never Be Empty, and a Scanned Link Lands Right
+Why:        Two silent failures sit in the store. An export can serialise before the last writes land and hand back a database with no animals, which a breeder then trusts as their backup.…
+Changed:    `src/hooks/__tests__/sqliteRestoreAndBootRouting.test.tsx`, `src/hooks/__tests__/support/memoryStorageAdapter.ts`, `vitest.config.ts`, `src/domain/improvements/entries/imp-358.ts`, `scripts/chunk-budget.json`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/__tests__/sqliteRestoreAndBootRouting.test.tsx` must contain `swaps in the imported herd, clears backup markers`, `reloads from the adapter when another tab commits`, `opens the scanned animal profile from a QR deep link` — *These are the three silent failures: an untrusted backup, a restore that did not take, and a scan that landed on the wrong screen.*
+- `src/hooks/workspaceStore/useBackupFileTransfers.ts` must contain `const exportSqliteBytes = useCallback`, `const importSqliteBytes = useCallback` — *The suite drives these exact seams; a rename must fail the ledger gate instead of leaving the tests pointing at nothing.*
+- `src/hooks/workspaceStore/useSnapshotReload.ts` must contain `subscribeCrossTabDbCommits` — *The store still subscribes to cross-tab commits and the suite drives that subscription, so a rename must fail the ledger gate.*
+- `vitest.config.ts` must contain `'src/hooks/**': { statements:`, `'src/storage/**': { statements:` — *Shape tokens, not numbers: IMP-357 owns the current floors, so an older pin would break the next ratchet.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-348 owns the current ceiling, so the next ratchet edits one place rather than history.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the store mounting for real: only the raw byte boundary is stubbed, so the safety backup, settings clean-up and selection pruning run as shipped.
+2. Assert the message a breeder sees, not an internal flag — a silently swallowed restore failure is exactly the bug this slice exists to catch.
+3. Set the deep link with history.replaceState before mounting; the store reads location.search once during boot and then cleans the query away.
+4. Keep raising a floor only in the commit that adds the test which earned it, and leave an area floor alone when nothing in that area moved.

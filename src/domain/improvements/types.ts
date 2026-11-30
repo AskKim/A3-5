@@ -37,6 +37,22 @@ export interface ImprovementInvariant {
 /** Rationale prose keyed `${entryId}#${filePath}#${ordinalForThatFile}`, see `improvements/rationales.ts`. */
 export type ImprovementRationaleMap = Readonly<Record<string, string>>;
 
+/**
+ * The three prose fields of an entry, resolvable apart from its code invariants.
+ *
+ * Lazy registry prose: the ledger render takes these from a resolved map instead of reading them off
+ * the entry, so a per-id module can supply them later without the render changing. Invariants, files
+ * and titles stay on the entry because they are small and the verifier reads them synchronously.
+ */
+export interface ImprovementProse {
+  summary: string;
+  userIntent: string;
+  restorePlaybook: string[];
+}
+
+/** Prose for every entry id, as returned by `loadImprovementsProse`. */
+export type ImprovementProseMap = Readonly<Record<string, ImprovementProse>>;
+
 export type ImprovementRelease = 'alpha-2' | 'alpha-3' | (string & {});
 
 export interface ImprovementEntry {

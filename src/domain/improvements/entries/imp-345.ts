@@ -2,71 +2,54 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Sync Orchestration Is Tested Where It Moves a Barn Between Devices.
- * PART 2 — FOR AI / DEVELOPERS: IMP-345. Sync Orchestration Is Tested Where It Moves a Barn Between Devices. Registered through
- * `./index.ts`; never move it into a `registry-part-0N.ts`.
+ * PART 1 — FOR HUMANS: The registry review that ranked this project's next tooling moves produced two
+ * that belong in the next cycle, not in a release that is one row from its tag: claim safety (a prune
+ * that can delete a live reservation, and a claim race across chats) and a handoff landing check. They
+ * now live on the V4 list, so they are scheduled work rather than advice in a chat transcript.
+ * PART 2 — FOR AI / DEVELOPERS: IMP-345. Registered through the generated `./index.ts`; do not move
+ * this entry into a `registry-part-0N.ts` file. Roadmap copy only — no script or runtime behaviour
+ * changed, and the Alpha 3 pin is untouched.
  */
+
 import type { ImprovementEntry } from '../types';
 
 export const IMP_345: ImprovementEntry = {
-id: 'IMP-345',
-    claimToken: '3c158fe8-71e1-461c-a96e-ddf65e97a24c',
-    title: 'Sync Orchestration Is Tested Where It Moves a Barn Between Devices',
-    category: 'workflow-polish',
-    release: 'alpha-3',
-    source: 'session',
-    decidedOn: '2026-11-30',
-    status: 'active',
-    userIntent:
-      'LAN reconciliation, cloud app-folder sync, the verified pre-upgrade backup and the archive/restore actions are the paths a breeder trusts with the only copy of a herd. A merge that silently drops a peer edit, a background tick that surfaces an unhandled rejection or a backup that reports success without a download leaves the barn in a state nobody chose, so the orchestration slice needs its branches pinned.',
-    summary:
-      'Adds `syncOrchestration.test.ts` (17 cases) rendering `useSyncActions` directly, with the real `mergeDeltaOperations` and only the cloud, OPFS and file boundaries stubbed. P2P: no snapshot answers an empty summary without a toast, a clean peer edit writes the merged snapshot and records retention/max-rev/index/state with `LAN P2P merged 1 op(s) cleanly.`, a real due-date collision still applies the peer start date while logging one task conflict through `appendSyncConflictsToIdb`, and a refused write reports `reconcile LAN P2P outbox` and rethrows. Delta payload: the file is `delta_<deviceId>.json`, carries `pedigree-delta-v1` and only the exporting device’s operations. Cloud: manual sync toggles busy, reports 3 uploads across 2 tight-storage chunks and 1 pull, names the HTTP 403/507 pause, falls back to a skip reason, and a background tick neither toasts nor claims a rolling backup; the scheduler refuses a disabled, non-automatic or token-less state and fires the 1,800 ms timer when all three hold; reset-before-retry and warning acknowledgement publish the persisted states. Pre-upgrade backup: downloads the verified JSON, keeps the OPFS copy, mirrors the native vault, records the export and the verification flag and reports the animal count, returning null without a snapshot or on a failed download. Recovery: prune-warning dismissal, missing-archive notice, archive download, stub-clearing delete, and the last/latest-vault restore and clean-rebuild paths with their failures. `useSyncActions.ts` goes 61.80% to 93.56 statements, 75.45 branches, 88.57 functions, 94.29 lines. Hooks rise 75.11/60.75/70.94/76.76 to 76.90/62.47/72.02/78.64, so their floors move to 75/61/71/77; totals are 74.53/63.57/65.99/76.40 over 1,936 tests in 219 files. Global, domain, components, storage and engine floors stay put because no whole point was earned outside hooks.',
-    files: [
-      'src/hooks/__tests__/syncOrchestration.test.tsx',
-      'vitest.config.ts',
-      'src/domain/improvements/entries/imp-345.ts',
-      'scripts/chunk-budget.json',
-      'docs/plans/handoff-coverage-ratchet.yaml',
-      'IMPROVEMENTS.md',
-    ],
-    invariants: [
-      {
-        filePath: 'src/hooks/__tests__/syncOrchestration.test.tsx',
-        requiredSubstrings: [
-          'LAN P2P merged 1 op(s) cleanly.',
-          'Verified Pre-Upgrade Safety Backup saved (1 animals',
-          'Deleted archive bundle from OPFS /archives.',
-        ],
-        rationale:
-          'These receipts prove the peer merge, the verified backup and the archive cleanup are still asserted instead of only their returned values.',
-      },
-      {
-        filePath: 'vitest.config.ts',
-        requiredSubstrings: [
-          "'src/hooks/**': { statements:",
-          "'src/storage/**': { statements:",
-          "'src/components/**': { statements:",
-        ],
-        rationale:
-          'Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet.',
-      },
-      {
-        filePath: 'src/hooks/workspaceStore/useSyncActions.ts',
-        requiredSubstrings: ['export function useSyncActions', 'reconcileP2pOutboxOps'],
-        rationale:
-          'The suite drives these entry points; a rename that leaves the tests pointing at nothing must fail the ledger gate rather than pass silently.',
-      },
-      {
-        filePath: 'scripts/chunk-budget.json',
-        requiredSubstrings: ["\"dataChunkKiB\":"],
-        rationale:
-          'Shape token, not a number: IMP-346 owns the current ceiling, so the next ratchet edits one place rather than history.',
-      },
-    ],
-    restorePlaybook: [
-      'Keep `mergeDeltaOperations` real in these tests: the applied counts and conflict rows are the guarantee, and stubbing the merge would only test the stub.',
-      'The background cloud tick must never toast or report an error; if a test needs to observe the failure, observe the returned result, not the UI setters.',
-      '`buildDeltaFilePayload` is snake_case (`device_id`) and filters to the exporting device, so a peer-authored op in the fixture proves the filter rather than padding the count.',
-      'Keep raising a floor only in the commit that adds the test which earned it, and leave an area floor alone when nothing in that area moved.',
-    ],
+  id: 'IMP-345',
+  claimToken: '8ddc4bf7-591d-41ea-b4f6-864f9771034f',
+  title: 'V4 List Schedules Claim Safety And A Handoff Landing Check',
+  category: 'workflow-polish',
+  release: 'post-alpha.3',
+  source: 'session',
+  decidedOn: '2026-11-30',
+  userIntent:
+    'A review of this project\u2019s follow-ups found two that should be done immediately after the Alpha 3 tag: registry claim safety (prune deletes a claim by number, so a live reservation below the newest id can vanish; `claim` only sees claims that were already pushed) and a handoff landing check (conflict markers reached a commit once, and the landing rule lives only in prose). Both are tooling, so they were added to the V4 list instead of to a release whose constraints are release-copy truth and verification only.',
+  summary:
+    '`ALPHA_4_MILESTONES` gains `claim-safety` and `handoff-landing-check`, each with a `0.1.0-alpha.4` target, a description naming the mechanism it changes and a note that it is next-cycle work; the V4 summary names both, and `milestones.test.ts` pins the ids, the target release and the two task-specific words. It also records why claim safety mattered here: the Alpha 3 pin needed seven re-syncs and four id renumbers because a claim is only visible once pushed, and this run\u2019s own allocation skipped 342 because another chat already held it.',
+  files: [
+    'src/domain/milestones.ts',
+    'src/domain/__tests__/milestones.test.ts',
+    'EXTRACTION_INVENTORY.md',
+    'IMPROVEMENTS.md',
+  ],
+  invariants: [
+    {
+      filePath: 'src/domain/milestones.ts',
+      requiredSubstrings: ['claim-safety', 'handoff-landing-check', '0.1.0-alpha.4'],
+      rationale:
+        'The two items and their target release are the whole change: dropping either id removes scheduled work, and a target other than Alpha 4 would silently promote tooling into the release that is already pinned.',
+    },
+    {
+      filePath: 'src/domain/__tests__/milestones.test.ts',
+      requiredSubstrings: ['claim-safety', 'handoff-landing-check'],
+      rationale:
+        'The V4 record is only preserved if a test reads it; without this the two items can vanish in a refactor and nobody notices until the friction returns.',
+    },
+  ],
+  restorePlaybook: [
+    'Keep both items at `0.1.0-alpha.4`: the Alpha 3 pin is release-copy truth and verification only, and neither item changes anything a user sees.',
+    'Keep the descriptions specific — claim pruning by token and a command that checks conflict markers, renders and `origin/main` — because a vague roadmap row ("improve the registry") cannot be scheduled or verified.',
+    'When either lands, follow `supersededBy` rather than deleting the row: the V4 record is how the next cycle remembers why the tooling moved.',
+  ],
+  rejected:
+    'Adding either item to the Alpha 3 tag: the pin is one row from done, its constraints forbid new work, and its numbers must come from gates run on the tag commit — so landing tooling now would invalidate the verified tree to ship something no user can see. A new planning document was rejected too: the milestone registry is already where the V3 triage shelved work, and a second list would drift from it.',
 };
