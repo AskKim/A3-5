@@ -34,6 +34,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { IMPROVEMENTS_REGISTRY } from '../src/domain/improvementRegistry';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const ASSETS = path.join(ROOT, 'dist', 'assets');
@@ -275,9 +276,57 @@ const measured: ChunkBudget = {
   boot: { maxChunks: bootChunks.length, maxKiB: toKiB(bootBytes), chunks: bootChunks },
 };
 
+/**
+ * The improvement registry pins the budget it protects as literal tokens (`"precacheKiB": 6450`).
+ * When a measurement moves them the fix is a registry edit, so print the exact tokens instead of
+ * leaving the author to diff JSON by hand — that friction is how one pin was once loosened to the
+ * bare prefix `"dataChunkKiB": `, which then enforced nothing. Tokens without a number are skipped:
+ * they are the entry's own choice, but they are worth neither a warning nor a failure here.
+ */
+const BUDGET_KEYS: Record<string, number> = {
+  chunkCount: measured.chunkCount,
+  staticEdges: measured.staticEdges,
+  largestChunkKiB: measured.largestChunkKiB,
+  precacheEntries: measured.precacheEntries,
+  precacheKiB: measured.precacheKiB,
+  dataChunkKiB: measured.dataChunkKiB ?? 0,
+  dataPrecacheKiB: measured.dataPrecacheKiB ?? 0,
+  maxChunks: measured.boot.maxChunks,
+  maxKiB: measured.boot.maxKiB,
+};
+
+function pinnedTokenDrift(): string[] {
+  const drift: string[] = [];
+  for (const entry of IMPROVEMENTS_REGISTRY) {
+    for (const invariant of entry.invariants) {
+      if (invariant.filePath !== 'scripts/chunk-budget.json') continue;
+      for (const token of invariant.requiredSubstrings) {
+        const match = /^"([^"]+)":\s*(\d+)$/.exec(token);
+        if (!match) continue;
+        const [, key, value] = match;
+        const actual = BUDGET_KEYS[key];
+        if (actual !== undefined && Number(value) !== actual) {
+          drift.push(`[${entry.id}] "${key}": ${value} → ${actual}`);
+        }
+      }
+    }
+  }
+  return drift;
+}
+
+function reportPinnedDrift(): void {
+  const drift = pinnedTokenDrift();
+  if (drift.length === 0) return;
+  console.log(
+    '[verify:chunks] Update these pinned tokens in the improvements registry so the ratchet matches:'
+  );
+  for (const line of drift) console.log(`  ${line}`);
+}
+
 if (process.argv.includes('--write-budget')) {
   fs.writeFileSync(BUDGET, `${JSON.stringify(measured, null, 2)}\n`);
   console.log(`[verify:chunks] Wrote the measured budgets to ${path.relative(ROOT, BUDGET)}`);
+  reportPinnedDrift();
   process.exit(cycleFailures > 0 ? 1 : 0);
 }
 
@@ -373,6 +422,7 @@ if (budgetFailures.length > 0) {
   console.error(
     '[verify:chunks] Data (prose) growth belongs in dataChunkKiB / dataPrecacheKiB, not in the code budgets.'
   );
+  reportPinnedDrift();
 }
 
 if (cycleFailures > 0 || budgetFailures.length > 0) process.exit(1);

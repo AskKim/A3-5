@@ -10430,7 +10430,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           '"largestChunkKiB": 372',
           '"precacheKiB": 6450',
           '"maxKiB": 1214',
-          '"dataChunkKiB": 849',
+          '"dataChunkKiB": 851',
         ],
       },
     ],
@@ -10689,6 +10689,53 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'Restore the READMEs from git; they are documentation only. The one hard rule is that a new module added to a documented folder needs its row in the same change.',
       'Keep the widened gate roots and the `src/README.md` check: reverting either restores the blind spot that let these files go undocumented.',
       'Do not add headers to `src/main.tsx`, `src/App.tsx` or `index.html` to "finish" the sweep; their checksums are pinned by `BOOT_ENTRY_LOCK_CHECKSUMS`.',
+    ],
+  },
+  {
+    id: 'IMP-294',
+    title: 'Docs Drift Is A Report, And Budget Pins Name Their Fix',
+    category: 'ci-tooling',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The docs sweep ran on three throwaway scanners that were deleted afterwards, and the one budget ceiling that had been loosened to a bare-prefix token proved the real problem: a pin nobody can update without hand-diffing JSON gets widened instead of corrected.',
+    summary:
+      'Adds `npm run audit:docs` (`scripts/audit-docs.ts`): four read-only sections — a `src` module no README (own or ancestor, with `part-01.ts … part-05.ts` elisions expanded) names, a code file without the `PART 1` / `PART 2` header pair, a `src` README missing from `docs/README.md` or a gate missing from `scripts/README.md`, and a README citing a file the repo does not own. It carries `--check` for a future gate and reports zero findings on this tree; `index.html` and the boot-locked entries are excluded by name and `.css` is out of scope because a stylesheet has no module contract. `verify:chunks` now prints the exact registry tokens to update whenever a measurement moves a pinned budget, on `--write-budget` and on failure, so tightening a pin no longer needs a hand diff.',
+    files: [
+      'scripts/audit-docs.ts',
+      'scripts/verify-chunk-graph.ts',
+      'scripts/README.md',
+      'package.json',
+      'android-wrapper/scripts/stage-web-assets.sh',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'scripts/audit-docs.ts',
+        requiredSubstrings: ['Documentation drift report', "--check"],
+        rationale:
+          'The report is the repeatable half of the docs sweep; losing the check mode or the header of the script returns the work to hand-rolled scans.',
+      },
+      {
+        filePath: 'scripts/README.md',
+        requiredSubstrings: ['audit:docs'],
+        rationale:
+          'A report nobody can find in the tooling index is a report nobody runs.',
+      },
+      {
+        filePath: 'scripts/verify-chunk-graph.ts',
+        requiredSubstrings: ['pinnedTokenDrift'],
+        rationale:
+          'Printing the moved tokens is what keeps the budget pins strict; without it the next author loosens a pin again.',
+      },
+    ],
+    restorePlaybook: [
+      'Restore `scripts/audit-docs.ts` from git and run `npm run audit:docs` to see the live gap list; it never edits a file.',
+      'Keep the elision expansion and the `index.html` exemption: without them the report drowns in false positives and stops being read.',
+      'Keep `pinnedTokenDrift` in the chunk gate; it is the only place that knows what a moved measurement should say in the registry.',
     ],
   },
 ];

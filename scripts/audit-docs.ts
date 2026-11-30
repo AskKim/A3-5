@@ -1,0 +1,168 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Prints every place the docs have fallen behind the code — a module no README names, a file with no plain-English header, or a README pointing at a file that no longer exists — so a documentation sweep starts from a list instead of a search.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Documentation drift report (`npm run audit:docs`, add `--check` to exit 1).
+ *
+ * Four read-only checks:
+ *   1. a module in a `src/` folder that neither its own README nor an ancestor README names;
+ *   2. a code file anywhere without the `PART 1 — FOR HUMANS` / `PART 2 — FOR AI / DEVELOPERS` pair;
+ *   3. a `src/**` README missing from `docs/README.md`, or an `npm run verify:*` / `audit:*` script
+ *      missing from `scripts/README.md`;
+ *   4. a README citing a code file (`ts`, `tsx`, `mjs`, `js`, `kt`, `kts`, `swift`, `sh`, `gradle`,
+ *      `html`) that exists nowhere in the repo.
+ *
+ * This is a report, not a gate: the boot-locked entries are excluded by name, and a folder may
+ * legitimately be documented by its parent's table. Wire it into `npm run verify` only when every
+ * section prints nothing.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+
+const ROOT = process.cwd();
+const SKIP_DIRS = new Set([
+  'node_modules',
+  '.git',
+  'dist',
+  'coverage',
+  '.next',
+  'old',
+  'import',
+  'export',
+  'upload',
+  'archive',
+]);
+/** SHA-256 locked by `BOOT_ENTRY_LOCK_CHECKSUMS`; adding a header would break the lock. */
+const BOOT_LOCKED = new Set(['index.html', 'src/main.tsx', 'src/App.tsx']);
+// Stylesheets are excluded on purpose: the header convention describes a module's contract, and CSS has none.
+const CODE_EXT = /\.(tsx?|mjs|js|kt|kts|swift|sh|gradle|html)$/;
+const ELISION =
+  /([A-Za-z0-9_.-]*?)(\d+)\.(tsx?)[\s`]{0,12}(?:…|\.\.\.|–|—|~|to)[\s`]{0,12}([A-Za-z0-9_.-]*?)(\d+)\.\3/g;
+const MODULE_EXT = /\.tsx?$/;
+const TEST_FILE = /\.(?:test|spec)\.tsx?$/;
+const CITED = /`([A-Za-z0-9_][\w.-]*\.(?:tsx?|mjs|kt|kts|swift|sh|gradle|html))`/g;
+
+function walk(dir: string, out: string[] = []): string[] {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    const rel = path.relative(ROOT, full).split(path.sep).join('/');
+    if (entry.isDirectory()) {
+      if (SKIP_DIRS.has(entry.name) || SKIP_DIRS.has(rel)) continue;
+      walk(full, out);
+    } else {
+      out.push(rel);
+    }
+  }
+  return out;
+}
+
+const files = walk(ROOT);
+const fileset = new Set(files);
+const baseNames = new Set(files.map((file) => path.basename(file)));
+const readmes = files.filter((file) => /README\.md$/i.test(file));
+const readmeText = new Map(readmes.map((file) => [file, fs.readFileSync(path.join(ROOT, file), 'utf8')]));
+
+/** The plain-English sentence a module's header carries, if any. */
+function hasDualHeader(rel: string): boolean {
+  const text = fs.readFileSync(path.join(ROOT, rel), 'utf8').split('\n').slice(0, 40).join('\n');
+  return text.includes('PART 1 — FOR HUMANS') && text.includes('PART 2 — FOR AI / DEVELOPERS');
+}
+
+/**
+ * A README may summarise a numbered family as `part-01.ts … part-05.ts`; that names every member.
+ * `verify:readmes` expands the same elisions, so the two reports agree on what is documented.
+ */
+function namedBy(text: string, stem: string): boolean {
+  if (text.includes(stem)) return true;
+  for (const match of text.matchAll(ELISION)) {
+    const [, prefix, rawStart, , prefix2, rawEnd] = match;
+    if (prefix !== prefix2) continue;
+    const start = Number(rawStart);
+    const end = Number(rawEnd);
+    if (!Number.isInteger(start) || !Number.isInteger(end)) continue;
+    if (end < start || end - start > 50) continue;
+    for (let value = start; value <= end; value += 1) {
+      if (`${prefix}${String(value).padStart(rawStart.length, '0')}` === stem) return true;
+    }
+  }
+  return false;
+}
+
+/** Coverage for a folder's module: its own README or any ancestor's. */
+function ancestorText(rel: string): string {
+  const parts = rel.split('/').slice(0, -1);
+  let text = '';
+  for (let depth = parts.length; depth >= 0; depth -= 1) {
+    const candidate = [...parts.slice(0, depth), 'README.md'].join('/');
+    text += readmeText.get(candidate) ?? '';
+  }
+  return text;
+}
+
+const sections: { title: string; findings: string[] }[] = [];
+
+/** 1. Modules no README names (own README or an ancestor table). */
+const unnamed: string[] = [];
+for (const file of files) {
+  if (!file.startsWith('src/') || !MODULE_EXT.test(file)) continue;
+  if (TEST_FILE.test(file) || file.includes('__tests__')) continue;
+  const stem = path.basename(file).replace(MODULE_EXT, '');
+  if (!namedBy(ancestorText(file), stem)) unnamed.push(file);
+}
+sections.push({ title: 'modules no README names', findings: unnamed.sort() });
+
+/** 2. Code files without the dual-audience header. */
+const headerless: string[] = [];
+for (const file of files) {
+  if (!CODE_EXT.test(file) || BOOT_LOCKED.has(file)) continue;
+  if (TEST_FILE.test(file) || file.includes('__tests__')) continue;
+  if (!hasDualHeader(file)) headerless.push(file);
+}
+sections.push({ title: 'code files without the PART 1 / PART 2 header', findings: headerless.sort() });
+
+/** 3. Index completeness: src READMEs in docs/README.md, gate scripts in scripts/README.md. */
+const indexGaps: string[] = [];
+const docsIndex = readmeText.get('docs/README.md') ?? '';
+for (const readme of readmes.filter((file) => file.startsWith('src/'))) {
+  if (!docsIndex.includes(readme)) indexGaps.push(`${readme} missing from docs/README.md`);
+}
+const gatesIndex = readmeText.get('scripts/README.md') ?? '';
+const scripts = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).scripts as Record<
+  string,
+  string
+>;
+for (const name of Object.keys(scripts)) {
+  if (!/^(verify|audit|list|regen):/.test(name)) continue;
+  if (!gatesIndex.includes(name)) indexGaps.push(`npm run ${name} missing from scripts/README.md`);
+}
+sections.push({ title: 'index gaps', findings: indexGaps.sort() });
+
+/** 4. Stale citations: a README naming a code file the repo does not own. */
+const stale: string[] = [];
+for (const [readme, text] of readmeText) {
+  for (const match of text.matchAll(CITED)) {
+    const cited = match[1];
+    const at = match.index ?? 0;
+    if (text.slice(Math.max(0, at - 2), at) === '*.') continue;
+    if (TEST_FILE.test(cited)) continue;
+    if (!baseNames.has(cited) && !fileset.has(cited)) stale.push(`${readme} cites ${cited}`);
+  }
+}
+sections.push({ title: 'stale README citations', findings: [...new Set(stale)].sort() });
+
+let total = 0;
+for (const { title, findings } of sections) {
+  total += findings.length;
+  if (findings.length === 0) {
+    console.log(`[audit:docs] OK — ${title}`);
+    continue;
+  }
+  console.log(`[audit:docs] ${findings.length} — ${title}:`);
+  for (const finding of findings) console.log(`  - ${finding}`);
+}
+console.log(`[audit:docs] ${files.length} files scanned, ${readmes.length} README(s), ${total} finding(s).`);
+
+if (process.argv.includes('--check') && total > 0) process.exit(1);

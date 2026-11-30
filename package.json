@@ -19,6 +19,7 @@
     "list:modules": "tsx scripts/list-modules.ts",
     "verify:modules": "tsx scripts/list-modules.ts --check",
     "verify:readmes": "tsx scripts/verify-readmes.ts",
+    "audit:docs": "tsx scripts/audit-docs.ts",
     "verify:dual-audience": "tsx scripts/verify-dual-audience.ts",
     "verify:layers": "tsx scripts/audit-layers.ts",
     "verify:extraction": "tsx scripts/rehearse-engine-extraction.ts",

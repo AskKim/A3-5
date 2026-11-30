@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (228 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (229 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (292)
+## Logged Improvements (293)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -5157,7 +5157,7 @@ Status:     active
   - Forbidden regression: `const loadPedigreeNeighborhood = useCallback(`
 - `src/hooks/workspaceStore/usePedigreeLookup.ts` must contain `loadPedigreeNeighborhoodAction`, `checkPedigreeBranchesHaveAncestorsAction`, `loadedArchiveKeysRef` — *The three-tier lookup and the once-per-session archive rule live here; inlining them back removes the tests that pin the fallbacks.*
 - `src/hooks/__tests__/pedigreeLookup.test.ts` must contain `loadPedigreeNeighborhoodAction`, `checkPedigreeBranchesHaveAncestorsAction` — *The depth clamp, SQL delegation and in-memory parent fallback are the parts a refactor can silently change.*
-- `scripts/chunk-budget.json` must contain `"chunkCount": 113`, `"staticEdges": 646`, `"largestChunkKiB": 372`, `"precacheKiB": 6450`, `"maxKiB": 1214`, `"dataChunkKiB": 849` — *Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
+- `scripts/chunk-budget.json` must contain `"chunkCount": 113`, `"staticEdges": 646`, `"largestChunkKiB": 372`, `"precacheKiB": 6450`, `"maxKiB": 1214`, `"dataChunkKiB": 851` — *Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep the adapter recursion first and the snapshot walk as its fallback; removing either breaks offline pedigrees.
@@ -5228,3 +5228,18 @@ Status:     active
 1. Restore the READMEs from git; they are documentation only. The one hard rule is that a new module added to a documented folder needs its row in the same change.
 2. Keep the widened gate roots and the `src/README.md` check: reverting either restores the blind spot that let these files go undocumented.
 3. Do not add headers to `src/main.tsx`, `src/App.tsx` or `index.html` to "finish" the sweep; their checksums are pinned by `BOOT_ENTRY_LOCK_CHECKSUMS`.
+
+## 2026-11-30 — Docs Drift Is A Report, And Budget Pins Name Their Fix
+Why:        The docs sweep ran on three throwaway scanners that were deleted afterwards, and the one budget ceiling that had been loosened to a bare-prefix token proved the real problem: a pin nobody can update without hand-diffing JSON gets widened…
+Changed:    `scripts/audit-docs.ts`, `scripts/verify-chunk-graph.ts`, `scripts/README.md`, `package.json`, `android-wrapper/scripts/stage-web-assets.sh`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/audit-docs.ts` must contain `Documentation drift report`, `--check` — *The report is the repeatable half of the docs sweep; losing the check mode or the header of the script returns the work to hand-rolled scans.*
+- `scripts/README.md` must contain `audit:docs` — *A report nobody can find in the tooling index is a report nobody runs.*
+- `scripts/verify-chunk-graph.ts` must contain `pinnedTokenDrift` — *Printing the moved tokens is what keeps the budget pins strict; without it the next author loosens a pin again.*
+
+**Restoration Playbook if Overwritten:**
+1. Restore `scripts/audit-docs.ts` from git and run `npm run audit:docs` to see the live gap list; it never edits a file.
+2. Keep the elision expansion and the `index.html` exemption: without them the report drowns in false positives and stops being read.
+3. Keep `pinnedTokenDrift` in the chunk gate; it is the only place that knows what a moved measurement should say in the registry.
