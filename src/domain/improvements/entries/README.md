@@ -23,3 +23,5 @@ which renumbers the module and renames it — the rebase step that used to be ma
 | `imp-314.ts` | `IMP-314` |
 | `imp-315.ts` | `IMP-315` |
 | `imp-316.ts` | `IMP-316` |
+| `imp-317.ts` | `IMP-317` |
+| `imp-318.ts` | `IMP-318` |
