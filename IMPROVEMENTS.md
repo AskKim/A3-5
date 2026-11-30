@@ -5241,7 +5241,7 @@ Status:     active
   - Forbidden regression: `const refreshVaultAndArchives = useCallback(`
 - `src/hooks/workspaceStore/useStorageStatus.ts` must contain `refreshVaultAndArchivesAction`, `Promise.allSettled`, `triggerPersistentStorageRequestAction` — *The all-settled listing and the two-answer storage request are the behaviour this slice owns; the tests pin the partial-failure case.*
 - `src/hooks/__tests__/storageStatus.test.ts` must contain `keeps the lists that loaded when another read fails`, `standard-storage fallback` — *A partial listing failure is the case a refactor silently turns into a blank panel.*
-- `scripts/chunk-budget.json` must contain `"chunkCount": 113`, `"staticEdges": 646`, `"largestChunkKiB": 374`, `"precacheKiB": 6450`, `"maxKiB": 1217`, `"dataChunkKiB": 850` — *Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
+- `scripts/chunk-budget.json` must contain `"chunkCount": 113`, `"staticEdges": 646`, `"largestChunkKiB": 374`, `"precacheKiB": 6451`, `"maxKiB": 1217`, `"dataChunkKiB": 850` — *Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep the four vault reads in one `allSettled`: awaiting them as a `Promise.all` blanks every list when a browser lacks OPFS or a folder permission lapsed.
