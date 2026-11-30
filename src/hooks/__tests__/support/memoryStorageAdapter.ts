@@ -78,8 +78,16 @@ export function createMemoryStorageAdapter(
     writes.push(`delete:${noun}:${id}`);
   };
 
-  const base: Partial<StorageAdapter> = {
+  const base: Partial<StorageAdapter> &
+    Pick<MemoryStorageAdapter, 'seed' | 'read' | 'writes'> = {
     engineName: 'In-memory test adapter',
+    seed: (snapshot: WorkspaceSnapshot): void => {
+      current = structuredClone(snapshot);
+    },
+    read: (): WorkspaceSnapshot => current,
+    get writes(): string[] {
+      return writes;
+    },
     initialize: async (): Promise<WorkspaceSnapshot> => structuredClone(current),
     loadSnapshot: async (_options?: SnapshotLoadOptions): Promise<WorkspaceSnapshot> =>
       structuredClone(current),
