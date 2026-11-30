@@ -10771,7 +10771,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         requiredSubstrings: ['MODULE_HIDER_BEHAVIOUR', 'Hiding is a **surface** switch'],
       },
       {
-        filePath: 'src/components/AdminScreen.tsx',
+        filePath: 'src/components/ModuleReferenceScreen.tsx',
         requiredSubstrings: ['MODULE_HIDER_BEHAVIOUR', 'Hiding removes', 'Hiding leaves alone'],
       },
       {
@@ -10826,7 +10826,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/components/AdminScreen.tsx',
-        requiredSubstrings: ['both screens and their shortcuts together'],
+        requiredSubstrings: ['all three screens and their shortcuts together'],
       },
     ],
     restorePlaybook: [
@@ -11082,7 +11082,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'Both IndexedDB stores in the zero-cloud sync path were append-only with no ceiling: a device that kept syncing collected every operation and every conflict, and each append or read materialised the whole store.',
     summary:
-      '`sync_outbox` is held to 5000 pending operations and `sync_conflicts` to the newest 200, trimmed inside the same write transaction as the append. The outbox trim is not oldest-first: `buildDeltaFilePayload` records the highest logical counter each written delta file carried, and only local operations at or below that counter may be dropped, so peer rows and unexported work always survive. Any shortfall is reported as a warning naming the dropped and kept counts.',
+      '`sync_outbox` is held to 5000 pending operations and `sync_conflicts` to the newest 200, trimmed inside the same write transaction as the append. The outbox trim is not oldest-first: `buildDeltaFilePayload` records the highest logical counter each written delta file carried, and only local operations at or below that counter may be dropped, so peer rows and unexported work always survive. A shortfall is not a quiet log line: when nothing can be trimmed the append raises a sticky `Sync Outbox Is Full` toast that says sync has stopped draining. Any shortfall is also reported as a warning naming the dropped and kept counts.',
     files: [
       'src/storage/localSyncChannels.ts',
       'src/storage/__tests__/localSyncChannelsCaps.test.ts',
@@ -11097,6 +11097,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'MAX_SYNC_CONFLICT_ENTRIES',
           'selectExportedOperationsToTrim',
           'recordExportedSyncOperations',
+          'Sync Outbox Is Full',
         ],
         rationale:
           'Removing either constant returns the store to unbounded growth, and losing the exported proof or the selector turns the trim back into data loss.',
@@ -11405,6 +11406,102 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'Keep both steps read-only. A finding is reported and returned; fixing it is a separate request with its own diff and gates.',
       'Commit the two report files with the step. The launcher halts a run whose tree starts dirty, so an untracked report blocks every later step.',
       'Never copy module or step counts into `pf-launcher-uni-readme.md` by hand: `gen-preflight.mjs` renders them, and a hand-copied number goes stale the next time a step is added.',
+    ],
+  },
+  {
+    id: 'IMP-309',
+    title: 'The Module Unit Has Its Own Page',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The owner asked for the module chart to leave the Admin page and become a page of its own, linked from the Admin tool list, with a quick jump to the framework and content halves — the Admin page was carrying a full registry table it could not read as a tool list.',
+    summary:
+      'The chart moves to `ModuleReferenceScreen` on its own `modules` route, opened from a third Admin tool card; Admin drops the two module tables plus the hide-behaviour and legend blocks and keeps only its doors. The new page prints the same chart from `buildAdminModuleChart()` and adds a jump bar that scrolls to either group in place, so the summary line keeps counting the whole registry instead of a filtered view. `modules` is registered as a framework module owned by `admin` (`MODULE_OWNERS`), so hiding the owner toolkit still takes every screen at once, and the Admin copy names the third screen it owns. `src/App.tsx` gained one lazy route and lost a footer hint, so `BOOT_ENTRY_LOCK_CHECKSUMS` was regenerated in the same change. The new lazy chunk re-rolled placement around `domain/animalConflicts` and produced an `animalConflicts <-> domain-foundations` cycle the ratchet rejected; grouping that file into `domain-foundations` where `dataHealthCheck` already sits fixed it, and the ratchet tightened: 113 chunks, 642 → 637 static edges, 22 → 21 cycles, boot 31 → 30 chunks at 1,219 KiB, with the stale `animalConflicts <-> domain-foundations <-> index` allowlist row and its boot-list entry deleted.',
+    files: [
+      'src/components/ModuleReferenceScreen.tsx',
+      'src/components/AdminScreen.tsx',
+      'src/app/ModuleHider.ts',
+      'src/app/adminModuleReference.ts',
+      'src/hooks/workspaceStore/workspaceRoutes.ts',
+      'src/App.tsx',
+      'vite.config.ts',
+      'scripts/chunk-cycle-allowlist.json',
+      'scripts/chunk-budget.json',
+      'src/domain/improvementRegistry.ts',
+      'src/components/README.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/app/ModuleHider.ts',
+        requiredSubstrings: ['modules: \'admin\'', '\'modules\','],
+      },
+      {
+        filePath: 'vite.config.ts',
+        requiredSubstrings: ['dataHealthCheck|animalConflicts'],
+      },
+      {
+        filePath: 'src/components/ModuleReferenceScreen.tsx',
+        requiredSubstrings: ['buildAdminModuleChart', 'aria-controls', 'scrollIntoView'],
+      },
+      {
+        filePath: 'src/components/AdminScreen.tsx',
+        requiredSubstrings: ['onOpenModules', 'Module reference'],
+      },
+      {
+        filePath: 'src/App.tsx',
+        requiredSubstrings: ['ModuleReferenceScreen', 'modules: \'Module Reference\''],
+      },
+    ],
+    restorePlaybook: [
+      'Admin stays a list of doors: a new operator surface is a card that opens an existing screen, never a table rendered in place.',
+      'A page owned by the admin cluster is registered in `FRAMEWORK_MODULE_IDS` and listed in `MODULE_OWNERS` as `admin`, so one word still hides the whole toolkit.',
+      'The module chart reads `buildAdminModuleChart()` only; the copy for a module lives in `@app/adminModuleReference`, where the compiler requires an entry per registered id.',
+    ],
+  },
+  {
+    id: 'IMP-316',
+    title: 'Settings Says Which Build You Are Running',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The owner could not tell a freshly opened build from the old copy a service worker or a stale preview was still serving, and asked for a small version entry at the very top of Settings that admits when the site is out of date.',
+    summary:
+      '`AdminBuildStamp` sits above the Settings header and belongs to the `admin` module, so hiding that module hides the stamp with the rest of the toolkit. It prints the app version, the running build reference and the build time, then compares `import.meta.url` — the entry chunk the page is actually executing — against `/build.json`, a file the new `buildManifestPlugin()` in `vite.config.ts` writes on every production build with the entry chunk it emitted. A different entry means the page is an old copy: the stamp says so and offers a Reload. `build.json` is outside the Workbox precache glob on purpose, so the answer cannot come from the installed worker cache and a stale page cannot claim to be current. With no manifest (dev server, or an offline copy that cannot ask) the stamp prints the version and makes no claim.',
+    files: [
+      'src/components/AdminBuildStamp.tsx',
+      'src/components/SettingsAndSyncScreen.tsx',
+      'vite.config.ts',
+      'src/components/README.md',
+      'src/components/__tests__/adminBuildStamp.render.test.tsx',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'vite.config.ts',
+        requiredSubstrings: ['function buildManifestPlugin', "fileName: 'build.json'"],
+      },
+      {
+        filePath: 'src/components/AdminBuildStamp.tsx',
+        requiredSubstrings: ['RUNNING_BUILD_ENTRY', 'build.json', "isAppRouteEnabled('admin')"],
+      },
+      {
+        filePath: 'src/components/SettingsAndSyncScreen.tsx',
+        requiredSubstrings: ['<AdminBuildStamp />'],
+      },
+    ],
+    restorePlaybook: [
+      'The running build is identified by the entry chunk file name, never by a value baked into the bundle: the same build must be able to tell itself apart from another build without a rebuild.',
+      '`build.json` stays out of the precache glob. A cached answer would let the oldest copy on a device report itself as current, which is the one failure this entry exists to prevent.',
+      'The stamp is an admin surface: gate it on `isAppRouteEnabled(\'admin\')` like every other operator view, and make no claim when the manifest is unreachable.',
     ],
   },
 ];

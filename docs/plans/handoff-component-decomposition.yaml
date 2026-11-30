@@ -1,0 +1,20 @@
+goal: Break up the 2026-11-30 spaghetti audit's HIGH findings — now measured by function span, not file size — largest and safest first, with one shared helper where the copies are small.
+held_by: cfa7bae
+status:
+  - [DONE] src/domain/models.ts | normalizeRecordStamps() replaces the 5 copied _rev/createdAt/updatedAt blocks (journal.ts, judgeNotebook.ts x3, mileageTaxLog.ts) — IMP-313
+  - [TODO] src/hooks/useWorkspaceStore.ts:353-2031 | one 1,678-line hook function, 105 imports, 30 domain modules — finish the useSyncActions/useCollectionActions split so only wiring stays inline
+  - [TODO] src/domain/binder.ts:637 | 1,176-line generateSpeciesBinderHtml (one builder per page kind); src/domain/syncAndExports.ts:730 995-line parseWorkspaceBackupJson (split by version band); src/hooks/workspaceStore/useCollectionActions.ts:150 991-line hook of 40+ callbacks (split by entity family)
+  - [TODO] src/components/SpeciesDashboardScreen.tsx | 4,836 lines / 60 useState — extract task board, reminders and breeding panels into children that own their state
+  - [TODO] src/components/AnimalEditorModal.tsx | 2,652 lines / 53 useState — split photo/vault/species sections, move form state into a reducer
+  - [TODO] src/components/HerdScreen.tsx | 3,639 lines / 43 useState / 8 useEffect | pull filter/sort/bulk into hooks; 548-line renderPenCard in FacilityPenBoard.tsx:340 is its own extraction
+  - [TODO] much-larger-than-1,000 cluster | webSqliteAdapter.ts 2,435 (8 queryObjects sites), pdfExporter.ts 759-line buildPedigreePdfBytes, twelve 2,000+ line screens, herdBossImporter.ts 2,550, syncOutbox 23-case switch, MainActivity.kt 915, 65 dead exports — one slice per file, dead exports first (they are pure deletion)
+  - [TODO] LOW cleanup | emptyWorkspaceCollections() for the 603-family snapshot duplication, and keep reportGenerators.ts a one-line-per-case dispatcher
+constraints:
+  - Report only what a committed audit listed; a finding not in prompts/preflight/uni/reports/spaghetti-audit.md is a separate request.
+  - Every slice keeps npm run verify, npm run build and npm run verify:chunks green, and logs one IMP entry in src/domain/improvements/entries/.
+  - Component and hook behaviour is unchanged by extraction; existing tests must pass untouched, and a slice that moves state ownership lands with the tests for the child that now owns it.
+  - Never touch the boot-locked files (src/App.tsx, src/main.tsx, index.html) without regenerating BOOT_ENTRY_LOCK_CHECKSUMS in the same commit.
+  - New domain helpers live in an existing module (models.ts) or a new one with its MODULES.md and EXTRACTION_INVENTORY.md lines, never appended to a 3,000-line screen.
+decisions: Function span, not file size, orders this work — the rerun showed the biggest single function (1,678 lines) is in a hook file the first audit only flagged by line count, and the 2,475-line switch it missed is now a 28-case one-line dispatcher.
+verified: tsc=pass | test=pass | build=pass
+next_action: Start useWorkspaceStore.ts: read 353-500 to list what the hook body still owns inline, then move one domain family (journal or crm) into its existing use*Actions hook and drop its state cells from the parent.

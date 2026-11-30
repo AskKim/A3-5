@@ -55,7 +55,6 @@ export const FRAMEWORK_MODULE_IDS = [
   'binder-export',
   'report-dto',
   'backup-vault',
-  'document-export',
   'ics-calendar',
   'ocr-parser',
   'p2p-sync',
@@ -64,6 +63,7 @@ export const FRAMEWORK_MODULE_IDS = [
   'admin',
   'prompts',
   'suggestions',
+  'modules',
 ] as const;
 
 /** Screens and feature packs the owner can switch off; each screen id matches its route id. */
@@ -100,7 +100,6 @@ const LEGACY_FEATURE_MODULE_IDS = [
   'csv-importer',
   'csv-exporter',
   'backup-vault',
-  'document-export',
   'ics-calendar',
   'ocr-parser',
 ] as const;
@@ -185,14 +184,15 @@ const SHELL_ROUTE_IDS: readonly string[] = Object.freeze(['home', 'settings', 'd
 /**
  * Modules that follow another module's switch.
  *
- * The admin cluster is the owner's own toolkit — the Admin page, its Prompts Directory and its
- * Suggestion Backlog — and it leaves the app together. A child stays visible only while its owner
+ * The admin cluster is the owner's own toolkit — the Admin page, its Prompts Directory, its
+ * Suggestion Backlog and its Module reference — and it leaves the app together. A child stays visible only while its owner
  * is, whatever its own `status` says, so one word in `FRAMEWORK_MODULE_IDS` removes all three
  * screens, their launchers and their shortcuts at once instead of leaving reachable orphans.
  */
 export const MODULE_OWNERS: Readonly<Partial<Record<AppModuleId, AppModuleId>>> = Object.freeze({
   prompts: 'admin',
   suggestions: 'admin',
+  modules: 'admin',
 });
 
 

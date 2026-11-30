@@ -25,6 +25,7 @@ import {
   isRealCalendarDate,
   LEDGER_PROSE_LIMITS,
 } from './ledgerContract';
+import { NEW_ENTRIES } from './improvements/entries';
 import { REGISTRY_PART_01 } from './improvements/registry-part-01';
 import { REGISTRY_PART_02 } from './improvements/registry-part-02';
 import { REGISTRY_PART_03 } from './improvements/registry-part-03';
@@ -88,6 +89,7 @@ export const IMPROVEMENTS_REGISTRY: ImprovementEntry[] = [
   ...REGISTRY_PART_03,
   ...REGISTRY_PART_04,
   ...REGISTRY_PART_05,
+  ...NEW_ENTRIES,
 ];
 
 /**
@@ -281,7 +283,7 @@ export function findImprovementIdViolations(
  */
 export const BOOT_ENTRY_LOCK_CHECKSUMS: Readonly<Record<string, string>> = {
   'src/main.tsx': 'b77239b90e2ab0ca96469ccd8692531d17fddc73267cc9aab3a3638a49a663dc',
-  'src/App.tsx': 'e9545a35975e658504cfbcbe40319b58935c9b74a52926ffd3890883624cfeb1',
+  'src/App.tsx': 'ba9fb778c2d249a017660efcf55e2e1ed48cbd600ea6f67fd35a314c0dc530e5',
   'index.html': 'c3d435e03d822b6bf2e2a647468e69f657f7d00102ec16fca46d6d406ad6b40a',
 };
 

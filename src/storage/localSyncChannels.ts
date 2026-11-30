@@ -44,7 +44,7 @@ import {
   isDocumentHidden,
   registerFreezeLifecycleListener,
 } from './backgroundFreezeCoordinator';
-import { logDiagnosticEvent } from './crashLogger';
+import { emitAsyncErrorToast, logDiagnosticEvent } from './crashLogger';
 import { safeAwaitOpfsClose, safeAwaitOpfsFlush } from '@engine/storage/opfsStream';
 import {
   decryptTextWithPassphrase,
@@ -460,6 +460,19 @@ export async function appendSyncOperationsToIdb(
                     if (op?.op_id) store.delete(op.op_id);
                   }
                   const keptUnexported = overflow - trimmable.length;
+                  if (keptUnexported > 0) {
+                    // Nothing could be trimmed because no delta file has carried the work: the
+                    // outbox is no longer draining, which the user has to see, not just discover in
+                    // a log. The toast is deduped by signature, so repeated appends do not stack.
+                    emitAsyncErrorToast({
+                      title: 'Sync Outbox Is Full',
+                      detail: `${existing.length + ops.length} pending changes exceed the ${maxOperations}-change outbox, and ${keptUnexported} have not been written to a delta file yet, so nothing was trimmed. Open Sync and export a delta to drain it.`,
+                      severity: 'warning',
+                      sticky: true,
+                      category: 'lifecycle',
+                      canOpenDiagnostics: true,
+                    });
+                  }
                   logDiagnosticEvent({
                     level: 'warn',
                     category: 'lifecycle',

@@ -22,7 +22,7 @@ When initializing or importing this repository into AI Studio (boot-to-ready wit
   - Suppress multi-line migration checklists, bulleted stack summaries, and postmortems. On clean GitHub import / boot-to-ready, output **only**:
     `ALIGNED`
     `Ready: The Free Pedigree Project (port 3000).`
-  - On active coding tasks (non-import turns), follow `GEMINI.md` by emitting its status line right after `ALIGNED`: `PENDING: handoff-<topic>, plan-<topic>` (names only, comma-separated), `EXISTING INCOMPLETE: handoff-<topic>, plan-<topic>` for files with no open steps, or `NO PENDING WORK`.
+  - On active coding tasks (non-import turns), follow `GEMINI.md` by emitting its status line right after `ALIGNED`, then the §7 `STATUS:` line: `PLANS: mine=<topic|none> held=<n> open=<n>` from `npm run verify:plans -- --mine <label>`, or `NO PENDING WORK` when `docs/plans/` holds no plan file at all. Plan names are on demand (`--verbose`), not in the line.
 
 ---
 
@@ -35,6 +35,7 @@ When initializing or importing this repository into AI Studio (boot-to-ready wit
 - **Architecture & Recovery Reference:** Consult `ARCHITECTURE.md`, `android-wrapper/README.md`, `ROADMAP.md`, and `IMPROVEMENTS.md` only when relevant to code-editing tasks (skip on initial AI Studio boot).
 - **Preflight Launch, Reset & Re-arm Runbook:** `prompts/preflight/uni/pf-launcher-uni-readme.md` § *Resetting The Launcher (Agent Runbook)*. Any request to reset, re-arm, reopen a phase or start a repo fresh goes through that section's decision table, never by hand. Launcher step lines are generated from `prompts/preflight/uni/manifest/preflight.manifest.json` (regenerate with `node prompts/preflight/uni/scripts/gen-preflight.mjs --write`); `preflight-reset.mjs --full` deletes `docs/handoff-state.json` after copying it to `/tmp/pf-handoff-state.<ts>.json`; use `--reopen-phase A|B` to arm one phase again without discarding `history[]`.
 - **Plan File Deletion:** A finished `handoff-*`/`plan-*` file in `docs/plans/` is deleted in the run that finishes it, and one found already finished at startup is deleted then — never carried forward as a standing notice. Keep a finished file only when the owner explicitly says to.
+- **Handoff Slice Sizing:** a handoff/plan holds the fewest steps that still fit a single run on the smallest common agent platform (five-minute shell commands, one context window) — one checkpoint per slice, never sub-checkpoints. When a slice cannot finish in one run, record the remainder in its own row; this repo is worked from Freebuff, AI Studio and other runners, so a plan sized for one runner strands the rest.
 - **Token Discipline & Terse Execution:** Prioritize direct tool execution over conversational prose. Do not output verbose preambles, apologies, or speculative commentary.
 
 ---
@@ -169,13 +170,34 @@ Minimum tokens and minimum round trips are requirements here, not preferences. T
 
 ---
 
+### Generated files, ids and merges
+
+Three files are renders, not sources: `IMPROVEMENTS.md`, `PROMPT_CHANGES.md` and `MODULES.md`.
+`.gitattributes` marks all three `merge=ours`, so a merge or rebase keeps the local render instead of
+conflicting on it — that file is inert until the driver exists, and `scripts/install-git-hooks.mjs`
+(run from `npm run prepare`) defines `merge.ours.driver` and `core.hooksPath=.githooks` in the clone.
+`.githooks/post-merge` and `post-rewrite` then call `scripts/post-git-merge.sh`, which re-renders all
+three from the merged registry and sources. **Never hand-resolve a rendered file:** regenerate it, and
+commit the result (amend the rebased commit). `npm run verify` still fails if that render never ran.
+
+- **New entries are new files.** Write `src/domain/improvements/entries/imp-<NNN>.ts` exporting
+`IMP_<NNN>`, then `npm run regen:entries` (also part of `regen:ledgers`) rewrites `entries/index.ts`
+(`NEW_ENTRIES`, spread after the frozen parts) and the folder README. Never edit `entries/index.ts` by
+hand and never append to `registry-part-05.ts`.
+- **Ids:** take the next free number above the last part id, from the remote rather than the local
+tree. `npm run verify:entries` (inside `npm run verify` and CI) refuses a duplicate or an
+out-of-order id; `npx tsx scripts/registry-entries.ts --fix-ids` renumbers the module and renames it,
+which replaces the manual renumber a rebase used to require.
+
 ## 7. Chat Title Status Line (Required)
 
 The owner reads progress from the chat title on a phone, so every reply opens with one line that fits
 there — condensed, current, and paste-ready as the chat name.
 
-- **Place it after the other status lines:** `ALIGNED`, then the `GEMINI.md` `PENDING:` / `HELD:` /
-  `EXISTING INCOMPLETE:` / `NO PENDING WORK` line, then `STATUS: <state of the work now>`.
+- **The opener is two lines:** `ALIGNED`, then `PLANS: mine=<topic|none> held=<n> open=<n>`, then
+  `STATUS: <state of the work now>`. The `PLANS:` line answers whether this chat is on a plan and
+  how many others are claimed; `STATUS:` is the working title — the owner reads it on a phone, so it
+  names the plan or the patch in hand, never a finished step.
 - **One line, ≤ 45 characters in total** — about two-thirds of a phone screen width. No second line,
   no paths, no trailing period, no full sentences.
 - **Say what is true now:** the plan or handoff being worked, or the patch in hand

@@ -7,7 +7,9 @@ logging work means adding an entry here and regenerating — never editing the l
 
 | File | Holds |
 | --- | --- |
-| `registry-part-01.ts` … `registry-part-05.ts` | The entries, in id order. `registry-part-05.ts` is the append target for new work. |
+| `entries/index.ts` | **Generated** by `npm run regen:entries` from the modules beside it, which are one entry per file; two chats adding entries touch disjoint files and never this list. |
+| `entries/imp-<NNN>.ts` | One entry per file, exporting `IMP_<NNN>`. A new fix is a new module here, never an append to a legacy part. |
+| `registry-part-01.ts` … `registry-part-05.ts` | Frozen legacy history (IMP-001 … IMP-299), in id order. Never append here. |
 | `types.ts` | `ImprovementEntry`, `ImprovementInvariant`, `ImprovementCategory`, ledger-field types. Shared so part modules do not import the assembling registry (a type-only cycle is still a cycle to the analyser). |
 | `rationales.ts` | Prose for each invariant, keyed `${entryId}#${filePath}#${ordinalForThatFile}`. Loaded only when explanations are displayed, so the registry chunk stays lean. |
 
@@ -16,7 +18,7 @@ invariants, exports markdown/JSON, and owns `BOOT_ENTRY_LOCK_CHECKSUMS`.
 
 ## Logging a change
 
-1. Append an entry to `registry-part-05.ts` with the next free `IMP-NNN` id.
+1. Take the next free id from the remote (not the local tree), add `entries/imp-<NNN>.ts` exporting `IMP_<NNN>`, then run `npm run regen:entries` (part of `regen:ledgers`). Never edit `entries/index.ts` and never append to a legacy part. `npm run verify:entries` fails on a duplicate or out-of-order id; `npx tsx scripts/registry-entries.ts --fix-ids` renumbers and renames a colliding module.
 2. Required fields: `id`, `title`, `category`, `source`, `summary`, `userIntent`, `files`,
    `invariants`, `restorePlaybook`.
 3. Ledger fields (what makes a new entry render in the documented shape):
@@ -38,6 +40,7 @@ invariants, exports markdown/JSON, and owns `BOOT_ENTRY_LOCK_CHECKSUMS`.
   invariant — keep it in `summary` prose instead.
 - **Guard the guard.** When you add a gate, register an invariant that requires the gate's command in
   `package.json` and its file in `scripts/`, so it cannot be quietly deleted later.
+- **Rendered files merge by regeneration.** `IMPROVEMENTS.md`, `PROMPT_CHANGES.md` and `MODULES.md` are marked `merge=ours` in `.gitattributes`: a merge keeps the local render and `.githooks/post-merge` rebuilds it from the merged registry and sources, so a ledger is never hand-resolved. `npm run verify` still fails if that regeneration never ran.
 - **Boot lock stays read-only.** `src/main.tsx`, `src/App.tsx` and `index.html` checksums live in
   `improvementRegistry.ts`; changing one needs explicit approval and a checksum update in the same
   change.

@@ -24,6 +24,7 @@ import {
   MileageLog,
   MileageTripPurpose,
   normalizeMileageTripPurpose,
+  normalizeRecordStamps,
   nowIsoUtc,
   ShowEvent,
   todayDateIso,
@@ -149,11 +150,7 @@ export function normalizeMileageLog(raw: unknown): MileageLog | null {
       : {}),
     taxDeductible: obj.taxDeductible !== false,
     notes: typeof obj.notes === 'string' ? obj.notes.slice(0, 1500) : '',
-    ...(typeof obj._rev === 'number' && Number.isFinite(obj._rev) && obj._rev >= 0
-      ? { _rev: Math.floor(obj._rev) }
-      : {}),
-    createdAt: typeof obj.createdAt === 'string' && obj.createdAt ? obj.createdAt : ts,
-    updatedAt: typeof obj.updatedAt === 'string' && obj.updatedAt ? obj.updatedAt : ts,
+    ...normalizeRecordStamps(obj, ts),
   };
 }
 

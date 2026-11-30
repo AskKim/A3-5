@@ -132,7 +132,15 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/registry-part-02.ts` — `pedigree-domain` — Registry entries IMP-018 … IMP-034.
 - `src/domain/improvements/registry-part-03.ts` — `pedigree-domain` — Registry entries IMP-035 … IMP-051.
 - `src/domain/improvements/registry-part-04.ts` — `pedigree-domain` — Registry entries IMP-052 … IMP-068.
-- `src/domain/improvements/registry-part-05.ts` — `pedigree-domain` — Registry entries IMP-069 … IMP-085.
+- `src/domain/improvements/registry-part-05.ts` — `pedigree-domain` — Frozen legacy entries IMP-069 … IMP-299; new entries never append here.
+- `src/domain/improvements/entries/index.ts` — `pedigree-domain` — Generated import list (`NEW_ENTRIES`) of the per-entry registry modules, in id order.
+- `src/domain/improvements/entries/imp-310.ts` — `pedigree-domain` — One registry entry per file, so two chats adding entries touch disjoint files.
+- `src/domain/improvements/entries/imp-311.ts` — `pedigree-domain` — Report body switch split into 28 named report builders, one registry entry per file.
+- `src/domain/improvements/entries/imp-312.ts` — `pedigree-domain` — The corruption-recovery dump streams rows in 200-row cursor batches instead of holding every store.
+- `src/domain/improvements/entries/imp-313.ts` — `pedigree-domain` — The sweep/CI parity gate's entry; one file per registry entry.
+- `src/domain/improvements/entries/imp-314.ts` — `pedigree-domain` — One normalizeRecordStamps helper replaces five copied stamp blocks.
+- `src/domain/improvements/entries/imp-315.ts` — `pedigree-domain` — Native backup doors stay with every format module off, and document-export retires.
+- `src/domain/improvements/entries/imp-317.ts` — `pedigree-domain` — Generated registry index and regenerated ledgers: the append collision stops at the last shared line.
 - `src/domain/judgeNotebook.ts` — `pedigree-domain` — Show judge comments and placement notebook engine.
 - `src/domain/ledgerContract.ts` — `pedigree-domain` — Append-only ledger header contract and new-entry shape validator shared by `IMPROVEMENTS.md` and `PROMPT_CHANGES.md`.
 - `src/domain/mileageTaxLog.ts` — `pedigree-domain` — Agricultural travel mileage and tax deduction calculator.

@@ -93,7 +93,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Route id — hiding it removes the page, its Settings launcher, and the Prompts Directory and Suggestion Backlog it owns.',
+      'Route id — hiding it removes the page, its Settings launcher, and the Prompts Directory and Suggestion Backlog it owns, plus the Module reference page it hosts.',
   },
   prompts: {
     id: 'prompts',
@@ -105,6 +105,17 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     hideEffect: 'screen',
     hideNote:
       'Follows Admin: its own status is only half the answer — hiding Admin removes this screen, its card and its Admin card too.',
+  },
+  modules: {
+    id: 'modules',
+    title: 'Module reference',
+    summary:
+      'The read-only module chart: every framework and content module, what hiding it removes, and which suite drives it. Owned by Admin, so it is reached from there and leaves with it.',
+    suite: 'src/components/__tests__/moduleReferenceScreen.render.test.tsx',
+    evidence: 'tested',
+    hideEffect: 'screen',
+    hideNote:
+      'Follows Admin: its own status is only half the answer — hiding Admin removes this page, its card and its Admin card too.',
   },
   suggestions: {
     id: 'suggestions',
@@ -148,17 +159,6 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     hideEffect: 'launcher',
     hideNote:
       'The hub loses the local vault panel and its telemetry tile; the native JSON/ZIP/SQLite backup and restore stay, because that is the app\'s own disaster recovery.',
-  },
-  'document-export': {
-    id: 'document-export',
-    title: 'Document export',
-    summary:
-      'HTML/PDF documents: pedigree certificates, cage cards, herd sheets and the printable pack behind every print button.',
-    suite: 'src/domain/__tests__/pdfExporter.test.ts',
-    evidence: 'tested',
-    hideEffect: 'none',
-    hideNote:
-      'The print pack every screen uses is not behind this id — the hub\'s document cards each own their own module, so hiding this changes nothing at runtime.',
   },
   'ics-calendar': {
     id: 'ics-calendar',
