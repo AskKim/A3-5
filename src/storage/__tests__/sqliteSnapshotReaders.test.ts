@@ -11,6 +11,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import type { SafeParseSqliteJsonFn } from '../sqliteRowMappers';
 import {
   mapAnimalRow,
+  queryObjectBatchesFromDb,
   queryObjectsFromDb,
   readSnapshotFromDatabase,
 } from '../sqliteSnapshotReaders';
@@ -145,5 +146,25 @@ describe('sqliteSnapshotReaders', () => {
 
     const mapped = mapAnimalRow(rows[0], safeParseJson);
     expect(mapped.id).toBe('a1');
+  });
+
+  it('streams a whole-table read in bounded batches instead of accumulating every row', () => {
+    db.run('DROP TABLE IF EXISTS salvage_batch_probe');
+    db.run('CREATE TABLE salvage_batch_probe (x INTEGER)');
+    const values = Array.from({ length: 450 }, (_, i) => `(${i})`).join(',');
+    db.run(`INSERT INTO salvage_batch_probe (x) VALUES ${values}`);
+
+    const batches = [...queryObjectBatchesFromDb(db, 'SELECT * FROM salvage_batch_probe')];
+    expect(batches.map((batch) => batch.length)).toEqual([200, 200, 50]);
+    expect(batches[2][49]).toMatchObject({ x: 449 });
+
+    expect([...queryObjectBatchesFromDb(db, 'SELECT * FROM salvage_batch_probe WHERE x < 0')]).toEqual(
+      []
+    );
+    expect(
+      [...queryObjectBatchesFromDb(db, 'SELECT * FROM salvage_batch_probe', 500)].map(
+        (batch) => batch.length
+      )
+    ).toEqual([450]);
   });
 });

@@ -89,6 +89,35 @@ export function queryObjectsFromDb(
   }
 }
 
+export const SALVAGE_BATCH_ROWS = 200;
+
+/**
+ * Streams a whole-table read in `SALVAGE_BATCH_ROWS`-row batches instead of accumulating every row:
+ * the migration-failure rescue must not materialise a photo-bearing table while the device is
+ * already out of headroom. Yields nothing for an empty table.
+ */
+export function* queryObjectBatchesFromDb(
+  db: Database,
+  sql: string,
+  batchSize: number = SALVAGE_BATCH_ROWS
+): Generator<Record<string, unknown>[]> {
+  const limit = Math.max(1, Math.floor(batchSize));
+  const stmt = db.prepare(sql);
+  try {
+    let batch: Record<string, unknown>[] = [];
+    while (stmt.step()) {
+      batch.push(stmt.getAsObject());
+      if (batch.length >= limit) {
+        yield batch;
+        batch = [];
+      }
+    }
+    if (batch.length > 0) yield batch;
+  } finally {
+    stmt.free();
+  }
+}
+
 export function mapAnimalRow(
   r: Record<string, unknown>,
   safeParseJson: SafeParseSqliteJsonFn,
