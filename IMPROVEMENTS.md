@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (258 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (259 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (327)
+## Logged Improvements (328)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -5768,3 +5768,17 @@ Status:     active
 1. Keep a module switch in `MODULE_STATUS` (`src/app/moduleHiderIds.ts`) and keep that file import-free: `vite.config.ts` and the plugin load it from Node, where `@engine/*` does not resolve.
 2. Keep the omission plugin build-only and keep `verify:hidden-omission` beside `verify:chunks`: a hidden screen that is stubbed but still served, or served but not stubbed, is the failure this pair exists to catch.
 3. Keep `MODULE_HIDER_BEHAVIOUR`, the chart legend, the `hideNote` suffix and both READMEs saying that hiding drops code at the next build, that `npm run dev` still serves it, and that an installed copy cannot re-enable a module the build left out.
+
+## 2026-11-30 — The Store Split Ends Where the Contract Begins
+Why:        Batch 3 of the Q7 workspace-store split: close the series instead of queueing another round. What remained after the reload, idle and shell-effect extractions is state, wiring and the return literal — slicing further would move the…
+Changed:    `src/hooks/useWorkspaceStore.ts`, `src/hooks/workspaceStore/README.md`, `EXTRACTION_INVENTORY.md`, `src/domain/improvements/claims/IMP-333.json`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/workspaceStore/README.md` must contain `What stays in the store`, `Slicing stops at the contract` — *The boundary is the only thing that keeps this from being sliced again in six months: state, the port bundle, the wiring calls and the return literal stay, because moving any of…*
+- `src/hooks/useWorkspaceStore.ts` must contain `Public surface: the 200-key contract consumed through the store context`, `const sliceCorePorts = useMemo<SliceCorePorts>(` — *These two markers are the bottom of the store: the port bundle every slice is wired with and the return literal the contract freezes.…*
+
+**Restoration Playbook if Overwritten:**
+1. Add behaviour as a sub-hook in `src/hooks/workspaceStore/` and wire it in the store; do not grow the store body, and do not move `sliceCorePorts` into a slice — every slice depends on that bundle and its position in the hook.
+2. Keep the return literal and `storeContract.keys.json` frozen at 200 keys; a new key needs a facade decision and a contract changelog entry, not a patch to the test fixture.
+3. Keep the persistence primitives (`enqueueStoreMutation`, `nextEntityRev`, `recordOutboxOps`, `replaceSyncOperationsWithRetention`, the max-rev index) in the store: they are the ordering guarantee every slice write relies on.
