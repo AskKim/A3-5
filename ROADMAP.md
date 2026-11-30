@@ -50,7 +50,7 @@ The primary objective of Alpha 3 is to prepare the architecture for long-term sc
   - Feature modularity (`src/features/`) and app composition (`src/app/`).
 - Ensure all scaffolds are completely additive, with zero regressions against existing live modules.
 - **Modularization Status (Alpha 3 Checkpoints 1–12 Verified):** Pure `@engine/primitives/*`, `@engine/storage/*`, `@engine/bridge/*` (Browser, Android WebView, iOS `WKWebView` SQLite reply contract, Electron/Tauri desktop delegates), six decoupled `@features/*` modules (`csv-importer`, `csv-exporter`, `backup-vault`, `document-export`, `ics-calendar`, `ocr-parser`), parameterized `android-wrapper/`, and `@app/*` composition wiring are verified cleanly while keeping standalone `engine` (`/engine`) package extraction deferred until full transfer readiness.
-- **NEON Phases 1–2 Completed (Baseline Lock & Shared Module Decoupling):** Absorbed remaining hygiene tasks (`FLASH_HYGIENE_PLAN.md` not present) into `NEON_MODULAR_PLAN.md`; locked boot/entry checksums (`src/main.tsx`, `src/App.tsx`, `index.html`) in `improvementRegistry.ts`; documented 100% non-test module inventory in `EXTRACTION_INVENTORY.md`; extracted pure primitives (`qrCodec`, `themeColor`, `genericSync`, `genericRegistries`, `deviceCapabilityProfile`, `pdfDocumentExtractor`, expanded `crypto` and `sanitization`) with zero-regression Alpha 2 compatibility facades; cleaned reusable `src/utils/*` helpers; and enforced automated zero-domain-term and import-direction boundary tests.
+- **Baseline lock and shared-module decoupling complete:** Absorbed the remaining hygiene tasks into the modularity plan; locked boot/entry checksums (`src/main.tsx`, `src/App.tsx`, `index.html`) in `improvementRegistry.ts`; documented 100% non-test module inventory in `EXTRACTION_INVENTORY.md`; extracted pure primitives (`qrCodec`, `themeColor`, `genericSync`, `genericRegistries`, `deviceCapabilityProfile`, `pdfDocumentExtractor`, expanded `crypto` and `sanitization`) with zero-regression Alpha 2 compatibility facades; cleaned reusable `src/utils/*` helpers; and enforced automated zero-domain-term and import-direction boundary tests.
 
 ---
 
@@ -74,8 +74,8 @@ repository or branch split (§3).
 
 ## 3. Branching Strategy & Repository Boundaries
 
-### 3.1 Core Pedigree Dedicated Branch
-- **Dedicated Branch in `ask-kim/pedigree`:** Core Pedigree development will reside on its dedicated branch inside the `ask-kim/pedigree` repository for the foreseeable future.
+### 3.1 Dedicated Development Branch
+- **Dedicated Branch in `ask-kim/pedigree`:** development resides on its dedicated branch inside the `ask-kim/pedigree` repository for the foreseeable future.
 - All active Alpha 3 feature development, stabilization, and test maintenance take place within this dedicated branch.
 - **Preserve Boot-Entry Lock:** Boot and entry initialization files (`src/main.tsx`, `src/App.tsx`, `index.html`) are protected by `BOOT_ENTRY_LOCK_CHECKSUMS` in `src/domain/improvementRegistry.ts`; do not alter active boot/entry initialization unless explicitly requested and safe.
 
@@ -87,7 +87,7 @@ repository or branch split (§3).
 
 ## 4. Future Framework Extraction Strategy
 
-- **Defer Standalone `engine` Creation Until Full Modularity:** Standalone creation/extraction of `engine` (`/engine`) is deferred until full modularity is achieved across the codebase, ensuring `engine` is equally modular from inception, needs no later rewrite, and avoids naming collision with the upcoming Core Pedigree release.
+- **Defer Standalone `engine` Creation Until Full Modularity:** Standalone creation/extraction of `engine` (`/engine`) is deferred until full modularity is achieved across the codebase, ensuring `engine` is equally modular from inception, needs no later rewrite, and avoids a naming collision with the app's own release line.
 - **Deferred by owner (2026-11-28):** The standalone `engine` package stays unbuilt until a project actually needs it. The readiness proof is not lost with the deferral — `verify:extraction` keeps compiling `src/engine`, `src/features` and `src/utils` with `domain`/`app`/`storage`/`hooks`/`components` absent, and `verify:layers` keeps the import direction one-way (allowlist `[]`, component→storage coupling `0/0`), so the extraction can be picked up later from a proven tree instead of being re-proven.
 - **Extraction Prior to Transfer:** Before any future transfer of `ask-kim/pedigree` to another maintainer, organization, or team, all shared, content-agnostic framework code will be cleanly extracted into independent packages or repositories.
 - **Zero Downstream Dependency on `/pedigree`:** Other applications must never depend on the `ask-kim/pedigree` repository directly. The extracted framework will provide independent storage adapters, offline synchronization, platform bridge contracts, and PWA packaging utilities.
@@ -102,8 +102,8 @@ To ensure project stability and maintain user trust, development during Alpha 3 
 1. **No Unrequested Rewrites of Working Baseline Code:**
    - Established Alpha 2 features—including offline storage, genetics calculations, chores, breeding calendar, PDF/certificate generation, OCR scanning, and native Android bridges—are battle-tested and operational.
    - Refactoring working Alpha 2 code without explicit user instruction is prohibited. Architecture enhancements must be additive and phased.
-2. **Never Convert Core PWA Away From React:**
-   - The core PWA (`/src/`, `/index.html`, `/vite.config.ts`, `/package.json`) must remain in React + Vite + TypeScript. Android wrapper (`android-wrapper/`) is strictly a hybrid WebView shell; core application logic must never be migrated to Kotlin, Jetpack Compose, or another UI framework.
+2. **Never Convert the Web App Away From React:**
+   - The web app (`/src/`, `/index.html`, `/vite.config.ts`, `/package.json`) must remain in React + Vite + TypeScript. Android wrapper (`android-wrapper/`) is strictly a hybrid WebView shell; application logic must never be migrated to Kotlin, Jetpack Compose, or another UI framework.
 3. **Protected Staging Isolation (`/import/`):**
    - The `/import/` directory is read-only staging. Files within `/import/` must never be executed, bundled, or imported into the main application without explicit user consent.
 4. **Automated Drift Verification:**

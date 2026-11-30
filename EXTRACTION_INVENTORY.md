@@ -1,21 +1,21 @@
 # Extraction Inventory: Framework vs. Domain Modularity
 
 **Date:** 2026-11-24 (delta appended 2026-11-28)  
-**Target Architecture:** Alpha 3 Three-Layer Modularity (`@engine/*`, `@features/*`, `@app/*`) — NEON Phases 1 & 2 Baseline  
+**Target Architecture:** Alpha 3 Three-Layer Modularity (`@engine/*`, `@features/*`, `@app/*`) — baseline lock  
 **Status:** 100% non-test file classification across `src/domain/`, `src/features/`, `src/app/`, `src/storage/`, and `src/utils/`; boot-entry lock verified; zero domain terms in shared/reusable modules; zero component→storage runtime edges; `src/engine`, `src/features` and `src/utils` name no domain/app/storage/hooks/components code in sources or tests, so they are extraction-ready. Standalone `engine` (`/engine`) package creation itself is an owner scope decision (ROADMAP §2 places it out of scope for v0.1.0-alpha.3).
 
 ---
 
-## 0. NEON Phase 1 Audit & Plan Reconciliation
+## 0. Phase 1 Audit & Plan Reconciliation
 
 ### 0.1 Temporary Plan Cleanup Note
-- Completed temporary root plan files (`FLASH_HYGIENE_PLAN.md`, `HYDROGEN_MODULAR_PLAN.md`, `NEON_MODULAR_PLAN.md`) were removed after all hygiene, decoupling, wrapper contract, and isolated core verification gates passed.
+- Completed temporary root plan files (the hygiene, modularity and module-scaffold plans) were removed after all hygiene, decoupling, wrapper contract, and isolated core verification gates passed.
 
 ### 0.2 Boot-Entry Lock Baseline (Read-Only Checksums)
-The following startup/entry files are locked during NEON modularization to preserve active Hydrogen boot testing and ES2018 boot stability:
+The following startup/entry files are locked during the modularity pass to preserve active boot testing and ES2018 boot stability:
 - `src/main.tsx` — SHA-256: `b77239b90e2ab0ca96469ccd8692531d17fddc73267cc9aab3a3638a49a663dc`
-- `src/App.tsx` — SHA-256: `10d2d3cef97434ded29408504ae095ca01d1bbba981a059866406954728db5fb`
-- `index.html` — SHA-256: `2ac08f65d0471f000bde064d5edecc433a540e814790b602f99af1a578c13454`
+- `src/App.tsx` — SHA-256: `4f0daed12b1907d9b2aecddc184bd4ab82fe54b6cad071739323819aa18ab908`
+- `index.html` — SHA-256: `189064b22d02b64e2e282f74221c352a44f5555d7de5145d2f7ed4003e5728f4`
 
 ### 0.3 Build & Test Configuration Parity Audit (Read-Only Verified)
 - `tsconfig.json`: `"target": "ES2018"`, `"lib": ["ES2018", ...]`, `"exclude": ["dist", "import"]`, path aliases `@engine/*`, `@features/*`, `@app/*` active.
@@ -31,15 +31,16 @@ The following startup/entry files are locked during NEON modularization to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (120 Non-Test Files: 31 in `src/engine/`, 89 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (121 Non-Test Files: 32 in `src/engine/`, 89 in `src/domain/`)
 
-### 1.1 Content-Agnostic Engine Modules (`extractable-engine` — 31 files in `src/engine/`; the two `src/domain/` compatibility shims were retired in IMP-142)
+### 1.1 Content-Agnostic Engine Modules (`extractable-engine` — 32 files in `src/engine/`; the two `src/domain/` compatibility shims were retired in IMP-142)
 - `src/engine/index.ts` — `extractable-engine` — Top-level modular engine entry barrel exposing strictly domain-free primitives, codecs, bridge, storage, and sync surfaces.
 - `src/engine/binaryEncoding.ts` — `extractable-engine` — Pure byte, UTF-8, and base64 encoding/decoding utilities.
 - `src/engine/codecs/index.ts` — `extractable-engine` — Pure codecs sub-module barrel (`binaryEncoding`, `qrCodec`, `pdfDocumentExtractor`, `archiveAndCsvUtils`).
 - `src/engine/sync/index.ts` — `extractable-engine` — Pure sync and integrity sub-module barrel (`genericSync`, `crypto`).
 - `src/engine/primitives/index.ts` — `extractable-engine` — Pure primitives barrel export.
 - `src/engine/primitives/boundedCache.ts` — `extractable-engine` — Bounded string LRU cache (`BoundedStringLruCache`) and safe object-URL revocation helper (`revokeBlobUrlSafe`).
+- `src/engine/primitives/appConfig.ts` — `extractable-engine` — Sterilized module registry contract (`ModuleCategory`, `ModuleStatus`, `AppModuleRegistration`, `AppMetadataConfig`, `IAppConfiguration`) plus `isModuleEnabled`/`getActiveModules` queries.
 - `src/engine/primitives/crypto.ts` — `extractable-engine` — Pure synchronous FNV-1a 64-bit hash, SHA-256 hex digest, generic AES-256-GCM/PBKDF2 envelope validation and WebCrypto encryption/decryption, JSON/ZIP extraction, and encrypted ZIP wrapper.
 - `src/engine/primitives/sanitization.ts` — `extractable-engine` — Payload size limits, prototype-safe key guards, text sanitization, SQLite header check, zip-slip/zip-bomb safe extraction, CSV formula escaping, HTML escaping, raster data URL check, CSS hex check, external HTTP URL validation, plain dictionary sanitizer, and slugifier.
 - `src/engine/primitives/themeColor.ts` — `extractable-engine` — Generic semantic palette mixing, relative luminance contrast math, and prefixed CSS custom property resolution.
@@ -191,11 +192,12 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 
 ---
 
-## 3. `src/app/` File-by-File Inventory (31 Non-Test Files — All `pedigree-domain`)
+## 3. `src/app/` File-by-File Inventory (32 Non-Test Files — All `pedigree-domain`)
 
 - `src/app/index.ts` — `pedigree-domain` — Application layer barrel export.
-- `src/app/appConfig.interface.ts` — `pedigree-domain` — Multi-species registry and terminology contracts.
-- `src/app/pedigreeAppConfig.ts` — `pedigree-domain` — Lightweight The Free Pedigree Project species/feature configuration.
+- `src/app/appConfig.interface.ts` — `pedigree-domain` — Re-exports the sterilized `IAppConfiguration` contract from `@engine/primitives/appConfig`, keeps `AppRuntimeServices`, and adds the `IPedigreeAppConfiguration` domain fields.
+- `src/app/appConfig.ts` — `pedigree-domain` — Module registry: framework and content module registrations (`status: 'active'`) plus this app's metadata, species and terminology configuration.
+- `src/app/pedigreeAppConfig.ts` — `pedigree-domain` — Compatibility facade re-exporting `PEDIGREE_APP_CONFIG` and metadata helpers from `appConfig.ts`.
 - `src/app/animalProfileSchema.ts` — `pedigree-domain` — Domain animal profile schema normalization and JSON serialization.
 - `src/app/animalCsvConfig.ts` — `pedigree-domain` — Pedigree animal CSV import/export schemas.
 - `src/app/pedigreeAppWiring.ts` — `pedigree-domain` — Sole composition layer connecting `@engine/*` primitives/storage/bridges and `@features/*` to The Free Pedigree Project domain workflows.
@@ -361,13 +363,13 @@ here so the inventory keeps matching the tree without rewriting the sections abo
 
 ### 8.3 `src/hooks/workspaceStore/` (new folder, `pedigree-domain`)
 
-Twenty-eight modules split out of `useWorkspaceStore.ts`: two pure policy modules (`photoCacheBudget`,
+Twenty-nine modules split out of `useWorkspaceStore.ts`: two pure policy modules (`photoCacheBudget`,
 `backupReminder`), the restore orchestrator, rev-keyed species selectors, the typed facades and
 React-free ports, three context slices (`syncConflictSlice`, `vaultSlice`, `syncStateSlice`) and
-nineteen mutation sub-hooks (`useAnimalsCrud`, `usePhotoMutations`, `useBreeding`, `useSpeciesProfileActions`,
+twenty-two mutation sub-hooks (`useAnimalsCrud`, `usePhotoMutations`, `useBreeding`, `useSpeciesProfileActions`,
 `useReservationSale`, `useAlertDismissals`, `useCloudSyncActions`, `useOpfsVaultActions`, `useRollingBackupActions`,
 `useOpfsArchiveOffload`, `useSyncConflictResolution`, `useSyncConflictDismissal`, `usePhotoCache`,
-`useBackupReminderActions`, `useCareLogActions`, `useSpeciesOrdering`, `useSettingsActions`, `useSpeciesProfileWrites`), plus the `storeNoticeActions` factories behind the frozen return literal.
+`useBackupReminderActions`, `useCareLogActions`, `useSpeciesOrdering`, `useSettingsActions`, `useSpeciesProfileWrites`, `useSpeciesBackupAndMigration`, `useEntityAdapters`, `useBreedingAndTasks`), plus the `storeNoticeActions` factories behind the frozen return literal.
 See `src/hooks/workspaceStore/README.md` for the map and the contract rules.
 
 ### 8.4 `src/domain/` additions (`pedigree-domain`)

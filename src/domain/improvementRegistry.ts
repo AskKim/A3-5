@@ -276,13 +276,13 @@ export function findImprovementIdViolations(
 }
 
 /**
- * Immutable SHA-256 baseline checksums for boot/entry files locked during NEON Phases 1–2
+ * Immutable SHA-256 baseline checksums for boot/entry files locked during the modularity baseline pass
  * to prevent accidental boot/initialization regressions during modular extraction.
  */
 export const BOOT_ENTRY_LOCK_CHECKSUMS: Readonly<Record<string, string>> = {
   'src/main.tsx': 'b77239b90e2ab0ca96469ccd8692531d17fddc73267cc9aab3a3638a49a663dc',
-  'src/App.tsx': '093d0297c14484eb989161142c0ecbfce45a5a70c5f451deb7af70066eb65496',
-  'index.html': '189064b22d02b64e2e282f74221c352a44f5555d7de5145d2f7ed4003e5728f4',
+  'src/App.tsx': 'bfda92f8d500d7adf1f12afc3dc9e4d1b0848a9fac88893849780267b7ed05a9',
+  'index.html': 'c629850b39dcfa1cd5056bacdf97330a9fb1487afe2463b39e24ae4774f9b3db',
 };
 
 /**

@@ -31,7 +31,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Pre-removal species JSON exports require distinct timestamped filenames and reason metadata.',
   'IMP-002#src/domain/sampleData.ts#1':
     'Non-testing purge must isolate user records cleanly without deleting starter sample rows.',
-  'IMP-002#src/hooks/useWorkspaceStore.ts#1':
+  'IMP-002#src/hooks/workspaceStore/useSpeciesDataActions.ts#1':
     'Store must persist non-testing purges via batch operations and clear stale caches.',
   'IMP-002#src/components/SpeciesDashboardScreen.tsx#1':
     'Species hub safety controls must offer 1-click timestamped safety backups before destructive wipes.',
@@ -53,8 +53,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Herd screen uses `SpeciesMigrationModal` and paginates large rosters at 50 rows per page.',
   'IMP-005#src/components/SpeciesDashboardScreen.tsx#1':
     'Species Hub exposes hub-level backup, migration, and safety-backed deletion controls.',
-  'IMP-005#src/hooks/useWorkspaceStore.ts#1':
-    'Store delegates species migration to the tested `migrateAnimalsToSpecies` engine.',
+  'IMP-005#src/hooks/workspaceStore/useSpeciesBackupAndMigration.ts#1':
+    'The migration slice delegates to the tested `migrateAnimalsToSpecies` engine.',
   'IMP-006#src/domain/models.ts#1':
     'Canonical Archived status and importer helpers must stay exported from `models.ts`.',
   'IMP-006#src/domain/importers/herdBossImporter.ts#1':
@@ -283,6 +283,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Barn snapshot merges must rehydrate blobs onto metadata-only photos without losing existing local blobs.',
   'IMP-025#src/hooks/useWorkspaceStore.ts#1':
     'Store must clear sync/backup-reminder state on resets/replaces and enqueue metadata-only photo & migration outbox ops.',
+  'IMP-025#src/hooks/workspaceStore/useSpeciesBackupAndMigration.ts#1':
+    'Migration must emit its snapshot-level outbox delta through `diffSnapshotsToSyncOperations`.',
   'IMP-025#src/components/AnimalPhotoGallery.tsx#1':
     'Photo gallery must avoid rendering broken <img src=""> tags for metadata-only synced photo placeholders.',
   'IMP-026#src/domain/upgradeGate.ts#1':
@@ -548,11 +550,11 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-048#AGENTS.md#1':
     'AGENTS.md must explicitly define the hybrid wrapper boundary and forbid Kotlin rewrites during bootability recovery.',
   'IMP-048#README.md#1':
-    'Root README must immediately clarify the React + Vite + TypeScript core PWA vs thin android-wrapper/ split.',
+    'Root README must immediately clarify that the web app stays React + Vite + TypeScript and android-wrapper/ is only a thin container.',
   'IMP-048#ARCHITECTURE.md#1':
     'ARCHITECTURE.md must define the thin Kotlin WebView shell vs mandatory React PWA architecture.',
   'IMP-048#metadata.json#1':
-    'AI Studio metadata.json must state that the core app is a React + Vite + TypeScript PWA.',
+    'AI Studio metadata.json must state that the web app is a React + Vite + TypeScript PWA.',
   'IMP-048#package.json#1':
     'package.json description must identify the React + Vite + TypeScript PWA stack and thin hybrid wrapper.',
   'IMP-048#index.html#1':
@@ -842,7 +844,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-066#ios-wrapper/BRIDGE_CONTRACT.md#1':
     'iOS WKWebView SQLite storage bridge protocol must remain documented for native Apple shell implementations.',
   'IMP-067#EXTRACTION_INVENTORY.md#1':
-    'Extraction inventory must document FLASH_HYGIENE_PLAN.md absorption and classify 100% of non-test source files.',
+    'Extraction inventory must record that the temporary root plans were absorbed and classify 100% of non-test source files.',
   'IMP-067#src/domain/improvementRegistry.ts#1':
     'Boot-entry SHA-256 lock checksums must remain registered to protect active boot stability.',
   'IMP-067#src/engine/primitives/index.ts#1':
@@ -1023,4 +1025,48 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The guard is invisible to a DOM assertion — an unmounted-root update is a no-op — so the test observes the first call inside the guarded tail instead.',
   'IMP-144#src/components/DiagnosticsAndSupportPanel.tsx#1':
     'A diagnostics refresh that outlives the panel must not dispatch an update; otherwise the failure surfaces as an unrelated CI red on whichever commit happened to run next.',
+  'IMP-284#scripts/verify-pages-publication.ts#1':
+    'The gate must keep requiring Bun, the Pages deploy action and a real manual dispatch trigger, or the guardrail can be emptied while still passing.',
+  'IMP-284#.github/workflows/deploy-pages.yml#1':
+    'The live Pages workflow must keep Bun and its site-identity step: an npm/Node switch is what broke Pages builds before.',
+  'IMP-017#src/hooks/workspaceStore/useDiagnosticsMaintenance.ts#1':
+    'The off-thread ZIP builder is reached through this slice now; keep the streaming export path wired or large backups fall back to blocking serialisation.',
+  'IMP-285#src/hooks/useWorkspaceStore.ts#1':
+    'The store must delegate maintenance to the slice and keep the reset-selection wiring, or a clean rebuild leaves a stale selected animal.',
+  'IMP-285#src/hooks/workspaceStore/useDiagnosticsMaintenance.ts#1':
+    'The destructive actions, their safety backup and the clean-rebuild path must stay in the slice; dropping the port would push adapter calls back inline.',
+  'IMP-285#src/hooks/__tests__/diagnosticsMaintenance.test.ts#1':
+    'The orphan-prune and cache-recovery paths are the only proof those destructive branches stay exercised.',
+  'IMP-285#scripts/chunk-budget.json#1':
+    'This is the newest measurement; the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.',
+  'IMP-286#src/hooks/useWorkspaceStore.ts#1':
+    'The store must delegate species derivation and keep the public route/type re-export, or screens importing WorkspaceRoute from the store break.',
+  'IMP-286#src/hooks/workspaceStore/useSpeciesSelection.ts#1':
+    'The three builders are the only place species isolation and the COI targeting rules live; inlining them back into the store removes the tests that pin them.',
+  'IMP-286#src/hooks/workspaceStore/workspaceRoutes.ts#1':
+    'Route vocabulary must stay a leaf module; importing it from the store would close the slice-to-store cycle again.',
+  'IMP-286#src/hooks/__tests__/speciesSelection.test.ts#1':
+    'These fixtures are the only proof that a non-species route returns empty collections and that a duplicate tattoo counts as an active conflict.',
+  'IMP-286#scripts/chunk-budget.json#1':
+    'Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.',
+  'IMP-030#src/hooks/workspaceStore/workspaceRoutes.ts#1':
+    'The route union moved to a leaf module; the import/export route token must travel with it so the hub stays reachable.',
+  'IMP-034#src/hooks/workspaceStore/workspaceRoutes.ts#1':
+    'The bench route moved to a leaf module; the token must stay in the union or the bench screen cannot be reached.',
+  'IMP-288#src/hooks/useWorkspaceStore.ts#1':
+    'The store must delegate backup hydration and keep the pedigree section boundary, or two copies of the export path drift.',
+  'IMP-288#src/hooks/workspaceStore/useBackupExports.ts#1':
+    'These three functions are the only export/safety path; inlining them back removes the blank-target and no-bridge tests that pin the fallbacks.',
+  'IMP-288#src/hooks/__tests__/backupExports.test.ts#1':
+    'The blank-target fallback and the three-copy safety write are the parts most likely to be broken by an innocent refactor.',
+  'IMP-288#scripts/chunk-budget.json#1':
+    'Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.',
+  'IMP-289#src/hooks/useWorkspaceStore.ts#1':
+    'The store must delegate pedigree lookup and keep the reload boundary, or two ancestor-cache owners drift apart.',
+  'IMP-289#src/hooks/workspaceStore/usePedigreeLookup.ts#1':
+    'The three-tier lookup and the once-per-session archive rule live here; inlining them back removes the tests that pin the fallbacks.',
+  'IMP-289#src/hooks/__tests__/pedigreeLookup.test.ts#1':
+    'The depth clamp, SQL delegation and in-memory parent fallback are the parts a refactor can silently change.',
+  'IMP-289#scripts/chunk-budget.json#1':
+    'Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.',
 };

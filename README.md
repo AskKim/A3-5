@@ -5,14 +5,24 @@
 [![CI](https://github.com/AskKim/Pedigree/actions/workflows/ci.yml/badge.svg)](https://github.com/AskKim/Pedigree/actions/workflows/ci.yml)
 [![License: AGPL-3.0](https://img.shields.io/badge/License-AGPLv3-blue.svg)](./LICENSE)
 
-- **Live Web App (GitHub Pages):** [https://askkim.github.io/Pedigree/](https://askkim.github.io/Pedigree/)
-- **Project Name:** The Free Pedigree Project
-- **App Name:** The Free Pedigree Project
-- **Repository:** [`AskKim/Pedigree`](https://github.com/AskKim/Pedigree) (GitHub paths stay `AskKim/Pedigree`)
-- **Package Name:** `pedigree` (lowercase package identifier for `package.json` and the eventual `.apk` / bundle ID segment, e.g., `<reverse-domain>.pedigree`)
-- **License:** GNU AGPLv3 (`AGPL-3.0-or-later`) — see [LICENSE](./LICENSE)
+**A free, offline record book for livestock breeders.** Animals, pedigrees, breedings, chores, weights
+and sales in one place — no account, no subscription, no internet connection, and your records stay on
+your own device.
 
-**The Free Pedigree Project** is an open-source, offline-first livestock registry, cage-side breeding & chore manager, coat color genetics lab, and recursive Wright Coefficient of Inbreeding (COI) pedigree engine—initially tailored for ARBA **New Zealand Red** rabbitry workflows and built out across multi-species livestock. Launch the live web app directly in any browser at [https://askkim.github.io/Pedigree/](https://askkim.github.io/Pedigree/).
+The Free Pedigree Project is an open-source herd-management app for small breeders, homesteaders and
+4-H/FFA projects. It began with ARBA **New Zealand Red** rabbits and now covers 11 built-in species
+plus your own. Open [askkim.github.io/Pedigree](https://askkim.github.io/Pedigree/) in any browser, or
+install it to a phone or tablet home screen.
+
+| At a glance | |
+| --- | --- |
+| Live app | [askkim.github.io/Pedigree](https://askkim.github.io/Pedigree/) |
+| Runs on | any modern browser; an Android APK from the build or release workflow; the iPhone/iPad and desktop folders are blueprints, not released apps |
+| Cost and accounts | free, no login, no subscription |
+| Your data | stored on your device, exportable at any time |
+| Licence | GNU AGPLv3 — see [LICENSE](./LICENSE) |
+| Package | `pedigree` |
+| Permanent home | [`AskKim/Pedigree`](https://github.com/AskKim/Pedigree) — a copy running anywhere else is a development copy |
 
 ---
 
@@ -29,8 +39,8 @@ The Free Pedigree Project is a digital pedigree book, breeding planner, and herd
 ### How Does Your Data Move?
 1. **Saving Records:** When you add an animal, record a breeding date, or log a chore, the data is saved into your device's built-in local database.
 2. **Backing Up:** You can create a complete backup with 1 click. You can save the backup file onto a USB drive, email it to yourself, or store it in your personal cloud folder.
-3. **Sharing Between Breeders:** You can export standard pedigree certificates or beam an animal's entire lineage directly to another phone using a quick QR code scan.
-4. **Permanent Safe Storage:** On phones and tablets, the app stores data in protected folders that survive system cleanups and browser updates.
+3. **Sharing Between Breeders:** You can export standard pedigree certificates and print cage cards; each card carries a QR code that jumps straight to that animal's record in the app. Sending a whole pedigree phone-to-phone by QR is planned, not built yet.
+4. **Protected on the Device:** The Android app mirrors verified snapshots into its own private folder, so records survive a WebView upgrade or a browser storage eviction. In a plain browser tab, also keep a backup: browsers may clear site storage.
 
 ### Simple Folder Guide
 - `src/` — The main app code (`components/` UI screens, `domain/` calculation & data engines, `engine/` content-agnostic engine, `features/` reusable modules, `app/` app wiring, `storage/` SQLite/OPFS adapters, `hooks/` state store, `utils/` UI utilities, and `native/` device bridges).
@@ -45,13 +55,13 @@ The Free Pedigree Project is a digital pedigree book, breeding planner, and herd
 
 ## Part 2: AI & Developer Reference (Architecture & Boundaries)
 
-### Architecture & Critical Stack Rule (Hybrid React PWA + Thin Android Wrapper)
+### Critical Stack Rule: The Web App Stays React
 
-> **CRITICAL RULE — Core PWA MUST Always Stay in React:**
-> Even though `/android-wrapper/` introduces Kotlin and Gradle files and creates a hybrid repository, **the core application and PWA (`/src/`, `index.html`, `vite.config.ts`) MUST ALWAYS remain React + Vite + TypeScript**.
-> - **Web & Core App (`/src/`):** 100% React 19 + Vite + TypeScript + Tailwind CSS offline-first PWA.
-> - **Android Wrapper (`/android-wrapper/`):** Strictly a **thin native Kotlin WebView shell** (`WebViewAssetLoader` + IPC bridges) that packages and serves the built React `dist/` bundle offline inside an APK.
-> - **Never Recode the PWA in Kotlin:** Never rewrite, convert, or migrate the web app/UI/domain logic into Kotlin or Jetpack Compose—even when troubleshooting bootability or importing from GitHub. See [AGENTS.md](./AGENTS.md) and [android-wrapper/README.md](./android-wrapper/README.md).
+> **Never rewrite the app in Kotlin or another framework.** `/android-wrapper/` adds Kotlin and Gradle files and makes this a hybrid repository, but the web app (`/src/`, `index.html`, `vite.config.ts`) must always stay **React + Vite + TypeScript**.
+> - **The web app (`/src/`):** React 19 + Vite + TypeScript + Tailwind CSS, offline-first PWA.
+> - **The Android wrapper (`/android-wrapper/`):** strictly a **thin native Kotlin WebView shell** (`WebViewAssetLoader` + IPC bridges) that packages and serves the built `dist/` bundle offline inside an APK. It is a container, not a second implementation.
+> - **Why this is written down:** an AI Studio import once disliked how the app booted and recoded the UI in Kotlin. That failure mode is exactly what this rule prevents, including during bootability triage, GitHub imports or emergency fixes. See [AGENTS.md](./AGENTS.md) and [android-wrapper/README.md](./android-wrapper/README.md).
+> - **Naming note:** the folder once called `core` is now `src/engine/` (`@engine/*`). "Core" is not a layer or a product here, and the engine is the part that may become its own package someday.
 
 ### Three-Layer Modular Boundaries
 - **Layer 1: Content-Agnostic Engine (`@engine/*`, `src/engine/`):** Contains **zero livestock or pedigree terms**. Provides pure cryptographic hashing, sanitization, QR encoding, P2P sync primitives, swappable `IStorageAdapter` implementations (`MemoryStorageAdapter`, `IndexedDbStorageAdapter`, `OpfsStorageAdapter`, `SqliteWasmStorageAdapter`, `NativeBridgeStorageAdapter`), and universal `IPlatformBridge` contracts.
@@ -71,8 +81,8 @@ The Free Pedigree Project is a digital pedigree book, breeding planner, and herd
 - **Strict Per-Species Isolation:** Each species workspace strictly scopes its Herd, Sire/Dam pickers, Breeding & COI Lab, Chores, Cages, Shows, and Pedigree Explorer to that species alone.
 - **Automated Master Task List Chore Cascading:** Logging a breeding automatically calculates and schedules downstream chores (e.g., Day 14 Palpation, Day 28 Place Nestbox, Day 31 Expected Kindling, Day 42 Weaning, and Rebreed readiness).
 - **Recursive Pedigree & Wright COI Engine:** Interactive 3–8 generation pan/zoom Bezier pedigree trees with exact memoized coancestry COI, shared ancestor path decomposition, and linebreeding occurrence indicators (`2×`, `3×`).
-- **Coat Color Genetics & Allele Inference:** Structured multi-species coat color loci (including ARBA Rabbit `A, B, C, D, E, W, En, V, Du` plus presets across all 11 built-in species), hidden recessive allele inference from parents and offspring, genetic conflict detection, and test-breeding Punnett predictions.
-- **Open Portability & Multi-Device Sync:** 1-click exports to raw `.sqlite`, `.json` (v5/v6 backups + backward-compatible import of v3/v4 backups), `.csv`, Evans-compatible `.HTM` pedigrees, printable offline `.pdf` certificates, and 4"×2" thermal cage cards, plus deterministic UUID + ISO-8601 `updatedAt` multi-device file merging.
+- **Coat Color Genetics & Allele Inference:** Structured multi-species coat color loci (including the ARBA Rabbit `A, B, C, D, E, W, En, V, Du` set, with species-specific presets where the species defines them), hidden recessive allele inference from parents and offspring, genetic conflict detection, and test-breeding Punnett predictions.
+- **Open Portability & Multi-Device Sync:** 1-click exports to raw `.sqlite`, `.json` (v6 backups, with backward-compatible import of v3/v4/v5 backups), `.csv`, Evans-compatible `.HTM` pedigrees, printable offline `.pdf` certificates, and 4"×2" thermal cage cards, plus deterministic UUID + ISO-8601 `updatedAt` multi-device file merging.
 
 ### Local Development & Verification
 
@@ -81,7 +91,7 @@ npm ci          # deterministic install from the committed lockfile
 npm run dev     # dev server on http://localhost:3000
 
 # Every gate: typecheck, tests, coverage floor, and the registry / prompt / module /
-# layer / engine / extraction / Android / contract invariants
+# layer / engine / extraction / Android / contract / plan invariants
 npm run verify
 
 # Build-dependent gates (not part of npm run verify)
@@ -104,7 +114,7 @@ and the decision records ([docs/decisions/](./docs/decisions/)).
 All automated checks, builds, website deployments, Android APKs, and codebase exports run in GitHub's **Actions** tab (no local setup needed). See the step-by-step beginner's guide in [.github/WORKFLOWS_GUIDE.md](./.github/WORKFLOWS_GUIDE.md).
 
 - **CI (`ci.yml`)** *(Automatic on push/PR)* — Runs unit tests, improvement checks, layer/engine/extraction gates, TypeScript checks, and production/Pages builds.
-- **Deploy to GitHub Pages (`deploy-pages.yml`)** *(Push to `main` or `release`, or manual)* — Verifies tests/layers/types via Bun and publishes the live PWA website.
+- **Deploy to GitHub Pages (`deploy-pages.yml`)** *(Manual only)* — Builds and publishes with Bun after tests/layers/types pass. Publishing is a deliberate press: the automatic trigger is off because AI Studio codes on `main`, and `release` is deliberately kept behind while testing.
 - **Build Android APK (`build-android-apk.yml`)** *(Push/PR to `main` or manual)* — Verifies the PWA and packages it into downloadable Debug & Release `.apk` files.
 - **Export Codebase to Markdown (`export_repo_to_md.yml`)** *(Manual)* — Splits the repo into <= 100 KB parts, converts each to Markdown, and saves two flat ZIPs inside a dated folder under `export/`.
 - **Extract Android Wrapper (`unzip.yml`)** *(Manual)* — Unpacks a root `.zip` into `android-wrapper/` and cleans up the archive.

@@ -1,3 +1,16 @@
+CANONICAL HOME: https://github.com/AskKim/Pedigree
+  The permanent repository for this codebase. A branch of that repo is the only expected
+  variant of it; a copy of this app running anywhere else - another repository, a fork, an
+  AI Studio import, an agent sandbox - is a development copy. This holds only in part once
+  the shared engine/features framework is split into its own repository.
+
+PUBLICATION: in that home repo this code builds and publishes the live GitHub Pages site from the
+  `release` branch, and only on a manual `workflow_dispatch` press - the automatic trigger is off on
+  purpose (AI Studio codes on `main`; `release` is kept behind while testing). The Pages workflow,
+  its configure/upload/deploy actions and the Bun runtime they use are production plumbing - never
+  remove, replace or downgrade them, and never add a push trigger (a dev copy that skips the deploy
+  does not make them unused).
+
 Pedigree/
 ├── .cursor/
 │   └── rules/                             <-- Cursor IDE project & path-scoped rules
@@ -48,8 +61,9 @@ Pedigree/
 │   ├── audit-layers.ts                    <-- Three-layer import & pure-code ratchet (npm run verify:layers)
 │   ├── layer-allowlist.json               <-- Shrinking allowlist of legacy layer violations
 │   ├── rehearse-engine-extraction.ts      <-- Isolated temp-dir framework compilation check (npm run verify:extraction)
-│   └── verify-improvements.ts             <-- Anti-drift invariant checker (npm run verify:improvements)
-├── src/                                   <-- MANDATORY CORE PWA (React + Vite + TypeScript — NEVER convert away from React)
+│   ├── verify-improvements.ts             <-- Anti-drift invariant checker (npm run verify:improvements)
+│   └── verify-naming.ts                   <-- Retired-brand spelling gate (npm run verify:naming)
+├── src/                                   <-- MANDATORY WEB APP (React + Vite + TypeScript — NEVER convert away from React)
 │   ├── app/                               <-- Layer 3 composition root, PlatformBridgeContext, species/CSV wiring
 │   ├── components/                        <-- React UI screens, modals & print preview
 │   ├── domain/                            <-- Pure TypeScript livestock/pedigree domain logic & Alpha 2 facades
@@ -65,7 +79,7 @@ Pedigree/
 ├── .env.example
 ├── .roorules                              <-- Roo Code agent rules
 ├── .windsurfrules                         <-- Windsurf IDE rules
-├── AGENTS.md                              <-- Workspace AI rules (includes React-only core PWA lock)
+├── AGENTS.md                              <-- Workspace AI rules (includes React-only web app lock)
 ├── ARCHITECTURE.md                        <-- Hybrid architecture & pure TS domain guardrails
 ├── CLAUDE.md                              <-- Claude Code / Anthropic agent rules
 ├── CONTRIBUTING.md                        <-- Contributor licensing terms & verification guide

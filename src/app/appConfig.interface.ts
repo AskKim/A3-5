@@ -14,8 +14,23 @@
  */
 
 import type { IPlatformBridge } from '@engine/bridge';
+import type { AppMetadataConfig, IAppConfiguration } from '@engine/primitives/appConfig';
 import type { IStorageAdapter } from '@engine/storage';
 import type { StorageAdapter } from '../storage/storageAdapter';
+
+/**
+ * Re-exported sterilized configuration contract (`@engine/primitives/appConfig`).
+ * The root `IAppConfiguration` carries identity plus module registrations only; the
+ * domain-specific fields this app adds live on `IPedigreeAppConfiguration` below.
+ */
+export type {
+  AppMetadataConfig,
+  AppModuleRegistration,
+  IAppConfiguration,
+  ModuleCategory,
+  ModuleStatus,
+} from '@engine/primitives/appConfig';
+export { isModuleEnabled } from '@engine/primitives/appConfig';
 
 export interface DomainTerminology {
   readonly singularAnimal: string;
@@ -28,19 +43,7 @@ export interface DomainTerminology {
 }
 
 /**
- * App-agnostic metadata configuration holding display strings, versioning, and branding.
- */
-export interface AppMetadataConfig {
-  readonly appId: string;
-  readonly appName: string;
-  readonly appVersion: string;
-  readonly description: string;
-  readonly copyrightNotice: string;
-  readonly defaultLocale: string;
-}
-
-/**
- * Descriptor for registering and enabling feature modules in the application layer.
+ * Legacy per-feature switch retained for callers predating the module registry.
  */
 export interface AppFeatureRegistration {
   readonly featureId: string;
@@ -49,23 +52,13 @@ export interface AppFeatureRegistration {
 }
 
 /**
- * Root contract for an application instance configuration.
+ * Composition-root configuration: the sterilized contract plus this app's domain fields.
  */
-export interface IAppConfiguration {
-  readonly metadata: AppMetadataConfig;
+export interface IPedigreeAppConfiguration extends IAppConfiguration {
   readonly activeSpeciesId: string;
-  readonly supportedSpecies: string[];
-  readonly terminology: Record<string, DomainTerminology>;
-  readonly features: AppFeatureRegistration[];
-}
-
-/**
- * Composition-root runtime services injected across the application shell and hooks.
- */
-export interface AppRuntimeServices {
-  readonly bridge: IPlatformBridge;
-  readonly storage: IStorageAdapter;
-  readonly domainStorage?: StorageAdapter;
+  readonly supportedSpecies: readonly string[];
+  readonly terminology: Readonly<Record<string, DomainTerminology>>;
+  readonly features: readonly AppFeatureRegistration[];
 }
 
 /**
@@ -89,5 +82,14 @@ export function createDefaultAppMetadata(
       'Copyright (C) 2026 Pedigree Contributors (AGPL-3.0-or-later)',
     defaultLocale: overrides?.defaultLocale ?? 'en-US',
   });
+}
+
+/**
+ * Composition-root runtime services injected across the application shell and hooks.
+ */
+export interface AppRuntimeServices {
+  readonly bridge: IPlatformBridge;
+  readonly storage: IStorageAdapter;
+  readonly domainStorage?: StorageAdapter;
 }
 

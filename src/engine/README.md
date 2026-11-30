@@ -5,14 +5,14 @@ touching a single line: no livestock, breed, litter, pedigree, herd, ear tag or 
 no import that points up at `@features/*`, `@domain/*`, `@app/*`, `src/components`, `src/hooks` or
 `src/storage`.
 
-Called "engine" on purpose. "Core" is reserved for the upcoming Core Pedigree release name.
+Called "engine" on purpose; "core" is not used as a layer name anywhere.
 
 ## Layout
 
 | Path | Contains |
 | --- | --- |
 | `binaryEncoding.ts` | Pure byte, UTF-8 and base64 encode/decode helpers. |
-| `primitives/` | `crypto` (FNV-1a, SHA-256, PBKDF2/AES-GCM), `sanitization` (payload limits, prototype-safe keys, zip-slip/zip-bomb guards, CSV/HTML escaping), `qrCodec` (ISO 18004 matrix + SVG), `genericSync` (operation log, LWW comparator, field diffing, P2P wire codec), `genericRegistries` (exporter/importer catalogs), `deviceCapabilityProfile` (hardware tiers and storage policy), `themeColor`, `pdfDocumentExtractor`, `boundedCache`. |
+| `primitives/` | `crypto` (FNV-1a, SHA-256, PBKDF2/AES-GCM), `sanitization` (payload limits, prototype-safe keys, zip-slip/zip-bomb guards, CSV/HTML escaping), `qrCodec` (ISO 18004 matrix + SVG), `genericSync` (operation log, LWW comparator, field diffing, P2P wire codec), `genericRegistries` (exporter/importer catalogs), `deviceCapabilityProfile` (hardware tiers and storage policy), `themeColor`, `pdfDocumentExtractor`, `boundedCache`, `appConfig` (module categories/status, app metadata and the enabled-module lookup). |
 | `codecs/` | `archiveAndCsvUtils` (ZIP/CSV primitives) and `textFormats` (RFC 4180 cells, RFC 5545 ICS lines). |
 | `storage/` | The storage contract and its adapters: `storageAdapter.interface`, `browserStorageAdapters` (memory/IndexedDB), `sqliteWasmStorageAdapter`, `nativeBridgeStorageAdapter`, `resilientStorageAdapter`, `opfsStream`, `browserProbes`, `crossTabSync`, `lifecycleCoordinator`, `lanWebRtcTransport`. |
 | `bridge/` | `platformBridge.interface` (`IPlatformBridge`), `platformBridge` (capability detection, back-handler stack, correlated native storage replies) and `desktopBridgeAdapter` (Electron/Tauri). |

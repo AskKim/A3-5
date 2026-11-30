@@ -9,9 +9,10 @@ React bridge context. It owns wiring, not rules — biology stays in `@domain/*`
 
 | File | Owns |
 | --- | --- |
-| `appConfig.interface.ts` | The `IAppConfig` contract the composition root is built against: app identity, record types, feature switches. |
+| `appConfig.interface.ts` | Re-exports the sterilized `IAppConfiguration` contract and `isModuleEnabled` from `@engine/primitives/appConfig` (app metadata + module registrations), keeps `AppRuntimeServices`, and adds this app's `IPedigreeAppConfiguration` domain fields. |
+| `appConfig.ts` | The module registry and the one route-visibility check: every framework module (csv-importer, csv-exporter, backup-vault, document-export, ics-calendar, ocr-parser, p2p-sync, cloud-sync, importExport) and content screen, all `status: 'active'` unless hidden here; `isAppRouteEnabled` gates routes, navigation, shortcuts and `?route=` deep links. |
 | `index.ts` | The `@app` entry surface, re-exporting the config, wiring, print/calendar adapters and the bridge context. |
-| `pedigreeAppConfig.ts` | This app's identity: name, branding and the settings screens read without loading storage code. |
+| `pedigreeAppConfig.ts` | Thin compatibility facade: re-exports `PEDIGREE_APP_CONFIG`, `APP_MODULES` and `isAppRouteEnabled` from `appConfig.ts` for pre-registry importers. |
 | `pedigreeAppWiring.ts` | The composition root itself: builds the storage adapter, the platform bridge and the feature modules, and hands them to the store. |
 | `pedigreeCalendarClient.ts` | Binds the `ics-calendar` feature to pedigree terms — breeding, kindling and weaning dates, species names. |
 | `pedigreePdfActions.ts` | Binds `document-export` and the PDF/file utilities to real pedigree jobs: pedigrees, cage cards, herd sheets. |

@@ -66,6 +66,9 @@ jobs:
       - name: Verify no finished handoff or plan files linger
         run: npm run verify:plans
 
+      - name: Verify the Pages build keeps Bun and the release trigger
+        run: npm run verify:pages-publication
+
       - name: Verify module catalog, Android wrapper and store contract
         run: |
           npm run verify:modules

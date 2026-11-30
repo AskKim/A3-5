@@ -2,15 +2,16 @@
 
 | Field | Value |
 | --- | --- |
-| Status | **In progress** — analysis only, no code changed |
+| Status | **Complete** — the Q1→Q7 queue and A1 landed (IMP-274…282), all 25 allowlisted chunk cycles are mapped (Round 7), and the ratchet rows hold the post-fix numbers |
 | First scan | 2026-11-29 |
-| Scope | `src/` only: 489 `.ts`/`.tsx` files, 246,440 lines (test files included) |
-| Companion plan | [`plans/handoff-spaghetti-audit.yaml`](./plans/handoff-spaghetti-audit.yaml) |
-| Owner decision | pending — nothing here is scheduled or approved |
+| Scope | `src/` only: 489 `.ts`/`.tsx` files, 246,440 lines, measured on `e576c46` before any fix |
+| Companion plan | none — the handoff was deleted in the run that finished Q7, per the AGENTS finished-plan rule |
+| Owner decision | approved 2026-11-29 — the full queue was executed in order |
 
-This file is the storage for every finding so far. It is a **measurement log, not a plan**: nothing in
-it has been fixed, and fixing anything needs the owner's pick first. The companion handoff tracks which
-scan rounds are done and what the next rounds should look at.
+This file is the storage for every finding so far. It began as a **measurement log, not a plan**; the
+owner then approved the queue below, and each fix re-measured its own ratchet row in the same change.
+Nothing here is still waiting on a decision: every thread this log opened is now closed, and the tail of
+the file records what each round produced.
 
 ## How these numbers were produced
 
@@ -196,7 +197,9 @@ Module-level mutable state outside React: `crashLogger` 9 `let`, `storageProtect
 circular chunk dependencies, including a 7-chunk ring:
 `capturedIdeasStore <-> domain-foundations <-> index <-> offThreadWorkerClient <-> pedigreeAppWiring <-> storage-sqlite`.
 Module-level DFS finds **zero** import cycles, so these are produced by the `manualChunks` grouping in
-[`vite.config.ts`](../vite.config.ts) interacting with the static/dynamic split of §1.1.
+[`vite.config.ts`](../vite.config.ts) interacting with the static/dynamic split of §1.1. **Round 7
+mapped all 25 to the module imports that create them** — see § Round 7 — so an attack on the ratchet
+now starts from a module, not from a chunk name.
 
 **Measured budget headroom: zero (found while attempting Q1).** `npm run build && npm run
 verify:chunks` on a clean tree reports largest chunk 676 KiB (budget 676), precache 7,171 KiB
@@ -234,13 +237,14 @@ standalone shared module it landed as a 32nd boot chunk at 1,191 KiB — the fir
 that. Grouping `engine/render/htmlDocument` into the existing `domain-foundations` chunk in
 `vite.config.ts` puts the same bytes in a chunk boot already loads, so the allowlist and the boot
 ceilings stay untouched; the config line carries the reason, and IMP-274's invariant fails if the
-grouping is dropped. Cycles stayed at 25 throughout.
+grouping is dropped. Cycles stayed at 25 throughout. **IMP-278** (species backup + migration slice) moved `largestChunkKiB` 350 → 351, `precacheKiB` 6,424 → 6,425 and `boot.maxKiB` 1,191 → 1,192 — the slice module is imported by the store, so its bytes are eager; the data allowance stayed at 830 KiB and the registry facade measured 797 KiB (the five parts are their own chunks since IMP-275). **IMP-279** (entity adapters + conflict alerts) cost the same three ceilings again, all eager: `largestChunkKiB` 351 → 354, `precacheKiB` 6,425 → 6,427, `boot.maxKiB` 1,192 → 1,195; the registry facade then measured 804 KiB, still inside the 830 allowance. **IMP-280** (breeding writes + task save) added 1 KiB to each of `largestChunkKiB` (354 → 355), `precacheKiB` (6,427 → 6,428) and `boot.maxKiB` (1,195 → 1,196) for the same eager-module reason; the registry facade measured 808 KiB of the 830 allowance. **IMP-281** (species purges + task calendar) and then **IMP-282** (shows/feed, the collection writes, sync) kept the eager-module pattern: the three new slice modules moved `largestChunkKiB` 362 → 368, `precacheKiB` 6,435 → 6,441 and `boot.maxKiB` 1,203 → 1,209; the registry facade measured 815 KiB of the 830 allowance, so only prose headroom is left. **IMP-287** (module gating) is the merge of two independently measured branches, so its two ceilings are raised once here rather than inherited: `largestChunkKiB` 370 → 372 for the derived openers in `src/App.tsx` and `dataChunkKiB` 826 → 830 for the entry's prose; measured 371 KiB and 829 KiB. `chunkCount` (112), `staticEdges` (640) and the 25 allowlisted cycles did not move.
 
-**IMP-276** (diagnostic-log retention) is the first entry whose own *code*, not only its ledger prose,
+**IMP-290** (diagnostic-log retention) is the first entry whose own *code*, not only its ledger prose,
 touched a code ceiling: the pressure cooldown, the memory-only sample buffer and the index-cursor
-prune added 1 KiB to a precached storage chunk, so `precacheKiB` moved 6,423 → 6,424. Chunks, edges,
-largest chunk, precache entries and the boot ceilings are unchanged, and the registry data allowance
-is untouched.
+prune added 1 KiB to a precached storage chunk, so `precacheKiB` moved 6,446 → 6,447 (measured on
+main after IMP-277's write counter had already taken it to 6,446). Chunks, static edges, largest
+chunk, precache entries and the boot ceilings are unchanged; the entry's own prose moved
+`dataChunkKiB` 833 → 836.
 
 ### 2.6 Dead code: 139 of 1,672 runtime exports referenced nowhere
 Searched across all repo `.ts/.tsx/.js/.mjs/.cjs/.json` (src, scripts, configs) — not just `src/`.
@@ -417,10 +421,11 @@ satisfy it, and only one real implementation exists.
   **exactly one** block shared between two component files (`BreedingScreen` ↔ `CoatExplorerSandbox`).
   The 5 copied dashboard shells of §2.2 are therefore an **intra-file** problem, not a missing shared
   component across the app.
-- **Confirmed for one of 25:** the `storage-sqlite <-> storage-sync` allowlist entry is caused by
-  `opfsStorage.ts → localSyncChannels.ts` (2 edges) plus `localSyncChannels.ts → opfsTempStream.ts`
-  (1 edge), with `opfsStorage`/`opfsTempStream` in the `storage-sqlite` group and `localSyncChannels`
-  in `storage-sync`. The other 24 entries need a real `verify:chunks` build to map.
+- **Confirmed for all 25 (Round 7):** the `storage-sqlite <-> storage-sync` entry is two imports into
+  `localSyncChannels.ts` (`opfsStorage.ts` and `webSqliteAdapter.ts`, one each — the earlier note
+  credited both to `opfsStorage`) plus `localSyncChannels.ts → opfsTempStream.ts`. The other 24 are in
+  § Round 7, where one pivot module (`opfsTempStream`), one demo-data import and 29 entry-chunk imports
+  into `domain/models.ts` account for most of them.
 - **Corrected:** the `catch {}` split in §2.3 (0 empty / 245 comment-only / 392 with body).
 
 ## Round 5 — triggers, silence and stringly-typed routing
@@ -604,6 +609,123 @@ FeedLedger 30, ImportExportHub 29, SpeciesEditorModal 29.
 - **No duplicated retry/backoff loops** (no `attempt` loop appears in ≥3 places).
 - **`setTimeout(…, 0)` ordering hacks**: only 5 sites.
 
+## Round 7 — chunk-cycle causality: all 25 allowlisted cycles mapped
+
+Read-only round: **no import changed**, `scripts/chunk-cycle-allowlist.json` still holds its 25
+entries and every budget in `scripts/chunk-budget.json` held. This is the map, not the rework.
+
+The mapping came from a throwaway build (script in `/tmp`, never committed) that ran this repo's own
+`vite.config.ts` with `write: false` and a capture plugin, so it read the real bundle: each chunk's
+module list, each chunk's static imports, and each module's resolved static imports (`importedIds`, so
+re-exports count and type-only imports do not). Running `verify:chunks`' own DFS over the same sorted
+chunk names reproduced the gate exactly — **111 chunks, 641 static edges, 25 distinct cycle keys, none
+missing and none extra** against the allowlist. (`dist/assets` holds 112 `.js` files because
+`archiveAndImport.worker-*.js` is a separate worker build with no place in the app graph.) That
+equality is what makes the attribution below the bundle the gate actually measures.
+
+The 25 keys are not 25 problems. They are every simple cycle in a graph of **51 distinct
+chunk → chunk edges** (213 pair/key memberships), **20 of those edges are a single module import**,
+and four modules sit behind most of the graph:
+
+| Module | Chunk edges it creates | Keys it reaches |
+| --- | --- | --- |
+| `storage/opfsTempStream.ts` | 7 of the 51 — imported across a chunk boundary by `offThreadWorkerClient`, `localSyncChannels`, `storageProtection` and `capturedIdeasStore`, and it imports `engine/storage/opfsStream` (which the bundle puts in the `offThreadWorkerClient` chunk) | **20** |
+| `storage/webSqliteAdapter.ts` | 8 — six into `pedigreeAppWiring` (`sqliteIdbPersistence`, `sqliteMutationHelpers`, `sqliteRowWriters`, `sqliteSchema`, `sqliteSnapshotReaders`, `storageAdapter.interface`) plus `localSyncChannels`, `storageProtection`, `deviceCapabilityDetector`, `showResults` and `photoHydration` | **20** |
+| `domain/sampleData.ts` | 1 — `sampleData.ts → taskMaster.ts`, the only `domain-foundations → index` edge | **13** |
+| `domain/dataHealthCheck.ts` | 3 — imports `animalConflicts`, `journal`/`judgeNotebook` and `mileageTaxLog` out of `domain-foundations` | **4** |
+
+What the shape means, in the order a future round would attack it:
+
+- **The storage ring is one pivot, not five.** `opfsTempStream` is the imported target of four
+  cross-chunk edges and the source of one; `offThreadWorkerClient → storage-sqlite` is literally a
+  single import (`offThreadWorkerClient.ts → opfsTempStream.ts`) and its reverse is five imports
+  (`crashLogger` ×2, `storageProbes` ×2, `opfsStream` ×1). Those two edges alone appear in 16 of the
+  25 keys, and `opfsTempStream` reaches 20. `capturedIdeasStore`, `deviceCapabilityDetector`,
+  `photoHydration`, `showResults`, `woolFiber` and `judgeNotebook` keys are that same ring with one
+  extra leaf chunk hung off it.
+- **Thirteen keys exist because one demo-data module imports one domain helper.** `taskMaster` lands
+  in the `index` chunk because the components and store slices that use it are there; `sampleData`
+  is the one importer outside that chunk. The return leg is not one edge but 29, 26 of which are
+  imports of `domain/models.ts` — the universal hub §3.3 already names.
+- **`dataHealthCheck` is the only domain module that reaches into exporter/conflict chunks.** Its
+  three imports create the `animalConflicts`, `judgeNotebook` and `mileageTaxLog` keys outright; the
+  matching `index → …` legs come from `useCollectionActions.ts` (journal, judgeNotebook,
+  mileageTaxLog, woolFiber) and `useWorkspaceStore.ts`/`useEntityAdapters.ts`/`useAnimalsCrud.ts`
+  (animalConflicts).
+- **`pedigreeAppWiring` is mostly the sqlite helper bundle, not a wiring module.**
+  `storage-sqlite → pedigreeAppWiring` is 7 imports: six from `webSqliteAdapter`
+  (`sqliteIdbPersistence`, `sqliteMutationHelpers`, `sqliteRowWriters`, `sqliteSchema`,
+  `sqliteSnapshotReaders`, and `engine/storage/storageAdapter.interface`) plus
+  `opfsStorage.ts → domain/backupStatus.ts`. The reverse is 3 imports, two of them
+  `pedigreeAppWiring.ts → webSqliteAdapter.ts` / `opfsTempStream.ts`. Grouping the `sqlite*` modules
+  with `storage-sqlite` would remove that pair without touching behaviour.
+- **One edge is a layer crossing:** `storage/cloudAppFolderSync.ts → domain/cloudAppFolderSync.ts`
+  puts a domain module in the `index` chunk, which is why `storage-sync` links back to the entry chunk
+  in 4 keys.
+- **The entry chunk is a participant in every key it touches**, because `index` holds the components
+  and store slices: 15 of its edges go to `storageProtection` alone, 12 to `offThreadWorkerClient`,
+  7 to `storage-sqlite` and 6 to `storage-sync`. A store slice importing a storage module directly is
+  the normal case here, so those legs are structural, not accidental.
+
+Full map — every allowlisted cycle's chunk pairs with the module imports that create them:
+
+| Keys | Chunk edge | Module imports behind it |
+| ---: | --- | --- |
+| 16 | `storage-sqlite → offThreadWorkerClient` | 2 × `… → storage/crashLogger.ts`; 2 × `… → storage/storageProbes.ts`; `storage/opfsTempStream.ts → engine/storage/opfsStream.ts` |
+| 16 | `offThreadWorkerClient → storage-sqlite` | `storage/offThreadWorkerClient.ts → storage/opfsTempStream.ts` |
+| 13 | `index → domain-foundations` | 26 × `… → domain/models.ts`; 2 × `… → domain/pedigreeCalculator.ts`; `hooks/useWorkspaceStore.ts → domain/dataHealthCheck.ts` |
+| 13 | `domain-foundations → index` | `domain/sampleData.ts → domain/taskMaster.ts` |
+| 11 | `index → offThreadWorkerClient` | 7 × `… → storage/crashLogger.ts`; 2 × `… → storage/backgroundFreezeCoordinator.ts`; 2 × `… → storage/storageProbes.ts`; `app/ports/diagnostics.ts → storage/offThreadWorkerClient.ts` |
+| 10 | `index → storage-sqlite` | 4 × `… → storage/opfsStorage.ts`; 2 × `… → storage/webSqliteAdapter.ts`; `hooks/useWorkspaceStore.ts → storage/opfsTempStream.ts` |
+| 10 | `offThreadWorkerClient → domain-foundations` | 2 × `… → domain/models.ts` |
+| 9 | `storage-sqlite → domain-foundations` | 3 × `… → domain/models.ts` |
+| 8 | `storage-sqlite → pedigreeAppWiring` | `storage/opfsStorage.ts → domain/backupStatus.ts`; `storage/webSqliteAdapter.ts → engine/storage/storageAdapter.interface.ts`; `storage/webSqliteAdapter.ts → storage/sqliteIdbPersistence.ts`; `storage/webSqliteAdapter.ts → storage/sqliteMutationHelpers.ts`; `storage/webSqliteAdapter.ts → storage/sqliteRowWriters.ts`; `storage/webSqliteAdapter.ts → storage/sqliteSchema.ts`; `storage/webSqliteAdapter.ts → storage/sqliteSnapshotReaders.ts` |
+| 8 | `pedigreeAppWiring → storage-sqlite` | `storage/sqliteIdbPersistence.ts → storage/opfsStorage.ts`; `app/pedigreeAppWiring.ts → storage/opfsTempStream.ts`; `app/pedigreeAppWiring.ts → storage/webSqliteAdapter.ts` |
+| 8 | `storage-sqlite → storage-sync` | 2 × `… → storage/localSyncChannels.ts` |
+| 8 | `storage-sync → storage-sqlite` | `storage/localSyncChannels.ts → storage/opfsTempStream.ts` |
+| 6 | `storage-sync → offThreadWorkerClient` | 2 × `… → storage/backgroundFreezeCoordinator.ts`; 2 × `… → storage/crashLogger.ts`; 2 × `… → storage/storageProbes.ts`; `engine/storage/crossTabSync.ts → engine/storage/browserProbes.ts` |
+| 6 | `pedigreeAppWiring → offThreadWorkerClient` | 3 × `… → storage/crashLogger.ts`; 2 × `… → storage/storageProbes.ts`; `storage/sqliteIdbPersistence.ts → engine/storage/browserProbes.ts` |
+| 4 | `index → storage-sync` | 3 × `… → storage/cloudAppFolderSync.ts`; 3 × `… → storage/localSyncChannels.ts` |
+| 4 | `index → pedigreeAppWiring` | 4 × `… → app/pedigreeAppWiring.ts`; `hooks/useWorkspaceStore.ts → domain/backupStatus.ts` |
+| 4 | `pedigreeAppWiring → domain-foundations` | 3 × `… → domain/models.ts` |
+| 4 | `storage-sqlite → storageProtection` | 2 × `… → storage/storageProtection.ts` |
+| 4 | `storage-sync → storageProtection` | 2 × `… → storage/storageProtection.ts` |
+| 4 | `storage-sync → index` | `storage/cloudAppFolderSync.ts → domain/cloudAppFolderSync.ts` |
+| 4 | `storageProtection → storage-sqlite` | `storage/storageProtection.ts → storage/opfsTempStream.ts` |
+| 3 | `storageProtection → offThreadWorkerClient` | `storage/storageProtection.ts → engine/storage/browserProbes.ts`; `storage/storageProtection.ts → storage/crashLogger.ts`; `storage/storageProtection.ts → storage/storageProbes.ts` |
+| 3 | `storage-sync → domain-foundations` | 2 × `… → domain/models.ts` |
+| 3 | `capturedIdeasStore → storage-sqlite` | `storage/capturedIdeasStore.ts → storage/opfsTempStream.ts` |
+| 3 | `pedigreeAppWiring → capturedIdeasStore` | `app/pedigreeAppWiring.ts → storage/capturedIdeasStore.ts` |
+| 2 | `index → storageProtection` | 15 × `… → storage/storageProtection.ts` |
+| 2 | `capturedIdeasStore → offThreadWorkerClient` | `storage/capturedIdeasStore.ts → storage/crashLogger.ts`; `storage/capturedIdeasStore.ts → storage/storageProbes.ts` |
+| 2 | `animalConflicts → domain-foundations` | `domain/animalConflicts.ts → domain/models.ts` |
+| 2 | `domain-foundations → animalConflicts` | `domain/dataHealthCheck.ts → domain/animalConflicts.ts` |
+| 2 | `storageProtection → domain-foundations` | `storage/storageProtection.ts → domain/models.ts` |
+| 1 | `index → animalConflicts` | 4 × `… → domain/animalConflicts.ts` |
+| 1 | `judgeNotebook → domain-foundations` | 2 × `… → domain/models.ts`; 2 × `… → engine/render/htmlDocument.ts` |
+| 1 | `pedigreeAppWiring → judgeNotebook` | 2 × `… → domain/journal.ts`; 2 × `… → domain/judgeNotebook.ts` |
+| 1 | `deviceCapabilityDetector → offThreadWorkerClient` | `storage/deviceCapabilityDetector.ts → storage/crashLogger.ts`; `storage/deviceCapabilityDetector.ts → storage/offThreadWorkerClient.ts`; `storage/deviceCapabilityDetector.ts → storage/storageProbes.ts` |
+| 1 | `domain-foundations → judgeNotebook` | `domain/dataHealthCheck.ts → domain/journal.ts`; `domain/dataHealthCheck.ts → domain/judgeNotebook.ts` |
+| 1 | `index → judgeNotebook` | `hooks/workspaceStore/useCollectionActions.ts → domain/journal.ts`; `hooks/workspaceStore/useCollectionActions.ts → domain/judgeNotebook.ts` |
+| 1 | `index → photoHydration` | 2 × `… → storage/photoHydration.ts` |
+| 1 | `index → showResults` | 2 × `… → domain/showResults.ts` |
+| 1 | `mileageTaxLog → domain-foundations` | `domain/mileageTaxLog.ts → domain/models.ts`; `domain/mileageTaxLog.ts → engine/render/htmlDocument.ts` |
+| 1 | `pedigreeAppWiring → woolFiber` | 2 × `… → domain/woolFiber.ts` |
+| 1 | `storage-sqlite → deviceCapabilityDetector` | 2 × `… → storage/deviceCapabilityDetector.ts` |
+| 1 | `capturedIdeasStore → domain-foundations` | `storage/capturedIdeasStore.ts → domain/models.ts` |
+| 1 | `domain-foundations → mileageTaxLog` | `domain/dataHealthCheck.ts → domain/mileageTaxLog.ts` |
+| 1 | `index → mileageTaxLog` | `hooks/workspaceStore/useCollectionActions.ts → domain/mileageTaxLog.ts` |
+| 1 | `index → woolFiber` | `hooks/workspaceStore/useCollectionActions.ts → domain/woolFiber.ts` |
+| 1 | `photoHydration → domain-foundations` | `storage/photoHydration.ts → domain/models.ts` |
+| 1 | `showResults → domain-foundations` | `domain/showResults.ts → domain/models.ts` |
+| 1 | `storage-sqlite → photoHydration` | `storage/webSqliteAdapter.ts → storage/photoHydration.ts` |
+| 1 | `storage-sqlite → showResults` | `storage/webSqliteAdapter.ts → domain/showResults.ts` |
+| 1 | `storageProtection → photoHydration` | `storage/storageProtection.ts → storage/photoHydration.ts` |
+| 1 | `woolFiber → domain-foundations` | `domain/woolFiber.ts → domain/models.ts` |
+
+Re-measured after writing this section: `npm run verify:chunks` still reports 25 allowlisted cycles,
+112 chunks / 641 static edges / boot 31 chunks / 1,209 KiB — nothing in this round moved the bundle.
+
 ## Corrections & false leads
 
 Recorded so a later pass does not re-litigate them:
@@ -707,9 +829,9 @@ the callers were traced. The first fixes should come from rows 1–3.
 
 **Execution queue (owner-approved set):** Q1 CSV escape → Q2 route constants → Q3 `parseIsoUtcMs` →
 Q4 `useSpeciesReset` → Q5 the 24-catch audit → A1 storage capability contract → Q6 export shell →
-Q7 store split. Tracked in [`plans/handoff-spaghetti-audit.yaml`](./plans/handoff-spaghetti-audit.yaml);
-A1 landed as IMP-274 and Q6 as IMP-274, and the A1 handoff was deleted in the run that finished it, as
-the AGENTS rule requires. Only Q7 remains.
+Q7 store split. A1 landed as IMP-274 and Q6 as IMP-274; Q7 landed as IMP-274…282, so the execution
+queue is complete. Both handoffs were deleted in the runs that finished them, as the AGENTS
+finished-plan rule requires — this log is the record they left behind.
 
 ## Ratchet baseline (one number per finding — each fix must lower its own)
 
@@ -725,7 +847,7 @@ wrong fix.
 | R4 | Species-switch reset effects | **1 hook, 0 suppressions** (was 10 copies with 3 suppressed deps — IMP-274; the field lists still differ per screen, the trigger does not) | §1.5 |
 | R5 | Comment-only catches with no safety wording | **0 unclassified** (was 24; re-measured 35 with the broader rule — 10 comments rewritten to name the failure and its fallback, the rest already stated one, no live failure found — IMP-274) | §6.2 |
 | R6 | `<!DOCTYPE html>` emitters in `src/` (tests and registry prose aside) | **1** (was 21 across 12 modules — IMP-274 moved them onto `@engine/render/htmlDocument`; per-exporter CSS is unchanged on purpose) | §4.3 |
-| R7 | `useWorkspaceStore` size | **slices 1–4 landed (IMP-274…252): file 6,533 → 6,030 lines, function 6,101 → 5,592 lines**; 187 keys unchanged and `verify:contract` green; 97 non-null assertions untouched | §1.1, §6.3 |
+| R7 | `useWorkspaceStore` size | **Q7 complete (IMP-274…282): file 6,533 → 3,273 lines, function 6,101 → 2,847 lines**; 187 keys unchanged and `verify:contract` green; 97 non-null assertions untouched | §1.1, §6.3 |
 | R8 | Largest screen | 4,773 lines, depth 15, 1,675 deep lines | §3.1 |
 | R9 | Untouched-by-fix hygiene counts | `catch {}` empty 0 · module cycles 0 · type escapes 0 · layer allowlist `[]` · `window.confirm` 0 · `innerHTML` 1 | §2.3, §6.6 |
 | R10 | Allowlisted chunk cycles | 25 | §2.5 |
@@ -739,8 +861,8 @@ own row improved.
 
 ## Open threads for the next rounds
 
-_Rounds 4–6 closed #1–#4, #6 and #7. Only #5 (the other 24 chunk cycles) remains, and it is_
-_blocked until dependencies are installed so `npm run build` + `verify:chunks` can run._
+_All eight are closed: rounds 4–6 did #1–#4, #6 and #7, and Round 7 did #5. Nothing here is queued, so_
+_the list stays as the record of what each produced; a new round needs the owner's pick._
 
 1. **Branch density ranking** — count `if`/`else if`/`case`/`&&`/`||` per function to find the hot
    functions that are not also the longest (size ≠ complexity).
@@ -751,7 +873,8 @@ _blocked until dependencies are installed so `npm run build` + `verify:chunks` c
 4. **Adapter divergence sheet** — diff the six adapters method by method on load / persist / quota /
    recovery and list every behavioural difference; that is the real maintenance cost of §3.7.
 5. **Chunk-cycle causality** — map each allowlisted chunk pair to the specific module edges (static
-   and dynamic) that create it, so the ratchet can be attacked in one place.
+   and dynamic) that create it, so the ratchet can be attacked in one place. **Closed in Round 7:**
+   all 25 cycles are mapped to 51 chunk edges and their module imports, with the pivot modules named.
 6. **`catch {}` classification** — split the ~130 silent catches into deliberate probes vs swallowed
    real failures; that list is a bug-hunting map.
 7. **Dynamic-import map** — list all 73 sites with their trigger (user action vs boot) and decide

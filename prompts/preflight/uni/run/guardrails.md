@@ -14,7 +14,7 @@
 
 # 1\. Architecture Hard Stops
 
-- Core PWA stays **React + Vite + TypeScript**. Never convert, rewrite, or migrate `/src/`, `/index.html`, `/vite.config.ts`, or `/package.json` to Kotlin, Compose, or plain HTML/JS, and never move app logic into `android-wrapper/`.
+- The web app stays **React + Vite + TypeScript**. Never convert, rewrite, or migrate `/src/`, `/index.html`, `/vite.config.ts`, or `/package.json` to Kotlin, Compose, or plain HTML/JS, and never move app logic into `android-wrapper/`.
 - Preserve the three-layer direction: `@engine/*` (zero livestock terms, zero DOM) -> `@features/*` (no sibling imports) -> `@domain/*` -> `@app/*`. Never add an import that runs against that direction.
 - `src/main.tsx`, `src/App.tsx`, and `index.html` are boot-locked by `BOOT_ENTRY_LOCK_CHECKSUMS`. Do not edit them unless the human explicitly asked in this run.
 - No type escapes: zero `as any`, `@ts-ignore`, or `@ts-expect-error`. Fix the root type or stop.

@@ -5,11 +5,11 @@
 - **Repository:** [`AskKim/Pedigree`](https://github.com/AskKim/Pedigree)
 - **Package Name:** `pedigree`
 - **License:** GNU AGPLv3 (`AGPL-3.0-or-later`) — see [LICENSE](./LICENSE)
-- **Mandatory Core Stack:** **React + Vite + TypeScript PWA** (`/src/`, `/index.html`, `/vite.config.ts`)
+- **Mandatory Stack:** **React + Vite + TypeScript PWA** (`/src/`, `/index.html`, `/vite.config.ts`)
 
-## 0. Critical Hybrid Architecture Boundary (React Core PWA + Thin Android Wrapper)
+## 0. Critical Hybrid Architecture Boundary (React Web App + Thin Android Wrapper)
 
-1. **The Core App MUST Always Stay in React (`src/`):**
+1. **The Web App MUST Always Stay in React (`src/`):**
    - Every screen, state hook, storage adapter, and domain module lives in the **React + Vite + TypeScript PWA** (`src/`).
    - **Never Convert PWA Away From React:** Do not rewrite, convert, or migrate the PWA to Kotlin, Android Views, Jetpack Compose, or any non-React stack—even during GitHub import recovery, build-crash triage, or bootability troubleshooting.
 2. **Thin Hybrid Android Wrapper (`android-wrapper/`):**

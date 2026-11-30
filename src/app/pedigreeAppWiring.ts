@@ -62,7 +62,7 @@ import {
   type OcrWordToken,
 } from '@features/ocr-parser';
 import type { AnimalCsvConfigOptions, AnimalCsvFieldKey } from './animalCsvConfig';
-import { PEDIGREE_APP_CONFIG } from './pedigreeAppConfig';
+import { PEDIGREE_APP_CONFIG } from './appConfig';
 import type { AppRuntimeServices } from './appConfig.interface';
 import {
   createPedigreeBridgePlatformAdapter,

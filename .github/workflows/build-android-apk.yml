@@ -1,5 +1,5 @@
 # Hybrid APK Packaging Pipeline:
-# 1. Core app is ALWAYS the React + Vite + TypeScript PWA in /src/ (compiled to dist/).
+# 1. The web app is ALWAYS the React + Vite + TypeScript PWA in /src/ (compiled to dist/).
 # 2. android-wrapper/ is ONLY a thin Kotlin WebView shell serving dist/ from assets/www/.
 name: Build Android APK
 

@@ -79,7 +79,7 @@ The codebase enforces strict structural decoupling across three layers:
 - **Desktop (Tauri/Electron):** Binds to `DesktopBridgeAdapter` for native filesystem operations and silent printing.
 
 ### 3. Non-Negotiable Invariants
-- **React PWA Lock:** Core application (`src/`) must ALWAYS remain React + Vite + TypeScript. Never rewrite PWA in Kotlin or Swift.
+- **React PWA Lock:** The web app (`src/`) must ALWAYS remain React + Vite + TypeScript. Never rewrite PWA in Kotlin or Swift.
 - **Zero Type Escapes:** No `as any`, `@ts-ignore`, or `@ts-expect-error`.
 - **Temporal Arithmetic:** Store pure calendar dates as `"YYYY-MM-DD"`. Perform date offsets using `Date.UTC(y, m, d + offset)`.
 - **Memory Safety:** Cap active pedigree trees at 2–3 generations; revoke object URLs immediately after compression; teardown all subscriptions and timers on component unmount.

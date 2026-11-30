@@ -59,6 +59,7 @@ import {
   X,
 } from 'lucide-react';
 import React, { ComponentProps, Suspense, useCallback, useEffect, useId, useMemo, useState } from 'react';
+import { isAppRouteEnabled } from '@app/appConfig';
 import { lazyNamedRoute, RouteErrorBoundary, RouteLoadingFallback } from '../utils/lazyRoute';
 import { useSpeciesReset } from '../utils/useSpeciesReset';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
@@ -163,6 +164,13 @@ import type { ImportExportHubSection } from './ImportExportHubScreen';
 const SchedulerGantt = lazyNamedRoute<
   ComponentProps<typeof import('./SchedulerGantt')['SchedulerGantt']>
 >(() => import('./SchedulerGantt'), 'SchedulerGantt', 'Scheduler Gantt');
+
+/** Reorderable hub blocks that belong to a module; `tasks` and `cages` are core shell blocks. */
+const HUB_BLOCK_MODULE_IDS: Partial<Record<SpeciesHubBlockId, string>> = {
+  breedings: 'breeding',
+  feed: 'feed',
+  shows: 'judge',
+};
 
 const EMPTY_WITHDRAWAL_MAP = new Map<string, AnimalWithdrawalEvaluation>();
 const EMPTY_SYNC_OPERATIONS: SyncOperation[] = [];
@@ -383,6 +391,9 @@ export function SpeciesDashboardScreen({
     setBinderOptions(buildDefaultBinderOptions(settings));
     setShowBinderPreview(true);
   };
+  // The printable binder is a modal, not a route, so the opener is its gate: `undefined` removes the
+  // header button, both hub cards and the preview modal together, with no per-launcher check.
+  const openBinder = isAppRouteEnabled('binder') ? openBinderPreview : undefined;
 
   useEffect(() => {
     if (!showBinderPreview || !binderOptions.includePhotos || !onHydrateSnapshotForExport) {
@@ -421,7 +432,10 @@ export function SpeciesDashboardScreen({
   const spKey = speciesProfile.name.trim().toLowerCase();
   const orderedBlockIds = normalizeSpeciesHubBlockOrder(
     settings.speciesHubBlockOrder?.[spKey]
-  );
+  ).filter((blockId) => {
+    const moduleId = HUB_BLOCK_MODULE_IDS[blockId];
+    return moduleId === undefined || isAppRouteEnabled(moduleId);
+  });
 
   const handleDropOnBlock = (targetId: SpeciesHubBlockId) => {
     if (!draggedBlockId || draggedBlockId === targetId) {
@@ -1213,14 +1227,16 @@ export function SpeciesDashboardScreen({
           </button>
         )}
 
-        <button
-          type="button"
-          onClick={openBinderPreview}
-          className="min-h-[40px] px-3.5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 inline-flex items-center gap-1.5 whitespace-nowrap"
-        >
-          <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
-          Printable {speciesProfile.name} Binder
-        </button>
+        {openBinder && (
+          <button
+            type="button"
+            onClick={openBinder}
+            className="min-h-[40px] px-3.5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 inline-flex items-center gap-1.5 whitespace-nowrap"
+          >
+            <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
+            Printable {speciesProfile.name} Binder
+          </button>
+        )}
 
         {totalRecordCount > 0 && (
           <button
@@ -1384,7 +1400,7 @@ export function SpeciesDashboardScreen({
         />
       )}
 
-      {showBinderPreview && (
+      {showBinderPreview && openBinder && (
         <PrintPreviewModal
           title={`${speciesProfile.name} Binder`}
           filename={binderFileName}
@@ -1417,6 +1433,7 @@ export function SpeciesDashboardScreen({
             Master Task List cascading.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            {isAppRouteEnabled('herd') && (
             <button
               type="button"
               onClick={() => onNavigate('herd')}
@@ -1424,6 +1441,7 @@ export function SpeciesDashboardScreen({
             >
               Open {speciesProfile.name} Herd
             </button>
+            )}
             <button
               type="button"
               onClick={() => onSeedSpeciesSample(speciesProfile.name)}
@@ -1431,6 +1449,7 @@ export function SpeciesDashboardScreen({
             >
               Add Testing Data
             </button>
+            {isAppRouteEnabled('memo') && (
             <button
               type="button"
               onClick={() => onNavigate('memo')}
@@ -1442,6 +1461,8 @@ export function SpeciesDashboardScreen({
               <span>Open {speciesProfile.name} Note / Memo Pad</span>
               <ArrowRight className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
             </button>
+            )}
+            {isAppRouteEnabled('journal') && (
             <button
               type="button"
               onClick={() => onNavigate('journal')}
@@ -1450,6 +1471,8 @@ export function SpeciesDashboardScreen({
               <BookOpen className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
               <span>Personal Journal ({activeData.journalEntries.length})</span>
             </button>
+            )}
+            {isAppRouteEnabled('economics') && (
             <button
               type="button"
               onClick={() => onNavigate('economics')}
@@ -1458,7 +1481,8 @@ export function SpeciesDashboardScreen({
               <DollarSign className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
               <span>Economics, Yields &amp; 4-H Books</span>
             </button>
-            {(settings.enableJudgeNotebook ||
+            )}
+            {isAppRouteEnabled('judge') && (settings.enableJudgeNotebook ||
               activeData.judgeAssignments.length +
                 activeData.judgeClubs.length +
                 activeData.judgeExpenses.length >
@@ -1474,7 +1498,8 @@ export function SpeciesDashboardScreen({
                 </span>
               </button>
             )}
-            {onOpenHealthReference && (
+            {isAppRouteEnabled('healthReference') &&
+            onOpenHealthReference && (
               <button
                 type="button"
                 onClick={() => onOpenHealthReference('all')}
@@ -1499,6 +1524,7 @@ export function SpeciesDashboardScreen({
         <div className="flex flex-col lg:flex-row lg:items-stretch gap-2">
           <div className="flex-1 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <section className="flex-1 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-xl p-1.5 grid grid-cols-2 sm:grid-cols-4 gap-1">
+              {isAppRouteEnabled('herd') && (
               <button
                 type="button"
                 onClick={() => onNavigate('herd')}
@@ -1511,7 +1537,9 @@ export function SpeciesDashboardScreen({
                   {animals.length} ({activeHerdCount} active)
                 </span>
               </button>
+              )}
 
+              {isAppRouteEnabled('breeding') && (
               <button
                 type="button"
                 onClick={() => onNavigate('breeding')}
@@ -1524,6 +1552,7 @@ export function SpeciesDashboardScreen({
                   {activeGestations.length} active
                 </span>
               </button>
+              )}
 
               <div className="px-3 py-1.5 rounded-lg flex items-center justify-between gap-2">
                 <span className="text-xs text-[var(--workspace-muted)] truncate">Open Chores</span>
@@ -1552,6 +1581,7 @@ export function SpeciesDashboardScreen({
           </div>
 
           <div className="flex flex-col sm:flex-row lg:flex-col xl:flex-row items-stretch gap-2 max-w-full">
+            {isAppRouteEnabled('bench') && (
             <button
               type="button"
               onClick={() => onNavigate('bench')}
@@ -1572,7 +1602,9 @@ export function SpeciesDashboardScreen({
               </span>
               <ArrowRight className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
             </button>
+            )}
 
+            {isAppRouteEnabled('memo') && (
             <button
               type="button"
               onClick={() => onNavigate('memo')}
@@ -1593,7 +1625,9 @@ export function SpeciesDashboardScreen({
               </span>
               <ArrowRight className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
             </button>
+            )}
 
+            {isAppRouteEnabled('journal') && (
             <button
               type="button"
               onClick={() => onNavigate('journal')}
@@ -1614,7 +1648,9 @@ export function SpeciesDashboardScreen({
               </span>
               <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
             </button>
+            )}
 
+            {isAppRouteEnabled('feed') && (
             <button
               type="button"
               onClick={() => onNavigate('feed')}
@@ -1638,7 +1674,9 @@ export function SpeciesDashboardScreen({
               </span>
               <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
             </button>
+            )}
 
+            {isAppRouteEnabled('economics') && (
             <button
               type="button"
               onClick={() => onNavigate('economics')}
@@ -1659,7 +1697,9 @@ export function SpeciesDashboardScreen({
               </span>
               <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
             </button>
+            )}
 
+            {isAppRouteEnabled('crm') && (
             <button
               type="button"
               onClick={() => onNavigate('crm')}
@@ -1683,8 +1723,9 @@ export function SpeciesDashboardScreen({
               </span>
               <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
             </button>
+            )}
 
-            {(settings.enableJudgeNotebook ||
+            {isAppRouteEnabled('judge') && (settings.enableJudgeNotebook ||
               activeData.judgeAssignments.length +
                 activeData.judgeClubs.length +
                 activeData.judgeExpenses.length >
@@ -1711,9 +1752,10 @@ export function SpeciesDashboardScreen({
               </button>
             )}
 
+            {openBinder && (
             <button
               type="button"
-              onClick={openBinderPreview}
+              onClick={openBinder}
               className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors"
             >
               <span className="inline-flex items-center gap-2.5 min-w-0">
@@ -1731,8 +1773,10 @@ export function SpeciesDashboardScreen({
               </span>
               <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
             </button>
+            )}
 
-            {onOpenHealthReference && (
+            {isAppRouteEnabled('healthReference') &&
+            onOpenHealthReference && (
               <button
                 type="button"
                 onClick={() => onOpenHealthReference('all')}
@@ -1758,6 +1802,7 @@ export function SpeciesDashboardScreen({
         </div>
       ) : (
         <div className="flex flex-wrap justify-end gap-2">
+          {isAppRouteEnabled('bench') && (
           <button
             type="button"
             onClick={() => onNavigate('bench')}
@@ -1778,7 +1823,9 @@ export function SpeciesDashboardScreen({
             </span>
             <ArrowRight className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
           </button>
+          )}
 
+          {isAppRouteEnabled('feed') && (
           <button
             type="button"
             onClick={() => onNavigate('feed')}
@@ -1799,7 +1846,9 @@ export function SpeciesDashboardScreen({
             </span>
             <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
           </button>
+          )}
 
+          {isAppRouteEnabled('economics') && (
           <button
             type="button"
             onClick={() => onNavigate('economics')}
@@ -1820,7 +1869,9 @@ export function SpeciesDashboardScreen({
             </span>
             <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
           </button>
+          )}
 
+          {isAppRouteEnabled('crm') && (
           <button
             type="button"
             onClick={() => onNavigate('crm')}
@@ -1844,10 +1895,12 @@ export function SpeciesDashboardScreen({
             </span>
             <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
           </button>
+          )}
 
+          {openBinder && (
           <button
             type="button"
-            onClick={openBinderPreview}
+            onClick={openBinder}
             className="w-full sm:w-auto max-w-full bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-colors"
           >
             <span className="inline-flex items-center gap-2.5 min-w-0">
@@ -1865,7 +1918,9 @@ export function SpeciesDashboardScreen({
             </span>
             <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
           </button>
+          )}
 
+          {isAppRouteEnabled('memo') && (
           <button
             type="button"
             onClick={() => onNavigate('memo')}
@@ -1886,7 +1941,9 @@ export function SpeciesDashboardScreen({
             </span>
             <ArrowRight className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
           </button>
+          )}
 
+          {isAppRouteEnabled('journal') && (
           <button
             type="button"
             onClick={() => onNavigate('journal')}
@@ -1907,8 +1964,9 @@ export function SpeciesDashboardScreen({
             </span>
             <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
           </button>
+          )}
 
-          {(settings.enableJudgeNotebook ||
+          {isAppRouteEnabled('judge') && (settings.enableJudgeNotebook ||
             activeData.judgeAssignments.length +
               activeData.judgeClubs.length +
               activeData.judgeExpenses.length >
@@ -1935,7 +1993,8 @@ export function SpeciesDashboardScreen({
             </button>
           )}
 
-          {onOpenHealthReference && (
+          {isAppRouteEnabled('healthReference') &&
+            onOpenHealthReference && (
             <button
               type="button"
               onClick={() => onOpenHealthReference('all')}
@@ -2011,6 +2070,7 @@ export function SpeciesDashboardScreen({
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
               )}
+              {isAppRouteEnabled('herd') && (
               <button
                 type="button"
                 onClick={() => onNavigate('herd')}
@@ -2019,6 +2079,7 @@ export function SpeciesDashboardScreen({
                 Open {speciesProfile.name} Herd
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
+              )}
             </div>
           </div>
 

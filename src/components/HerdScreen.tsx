@@ -66,6 +66,7 @@ import {
   getGeneticsSpecForSpecies,
   inferHiddenAlleles,
 } from '../domain/geneticsEngine';
+import { isAppRouteEnabled } from '@app/appConfig';
 import { OptimizedImagePayload } from '../domain/imageOptimizationSpec';
 import {
   addDaysIso,
@@ -2118,7 +2119,7 @@ export function HerdScreen({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  {onOpenHealthReference && (
+                  {isAppRouteEnabled('healthReference') && onOpenHealthReference && (
                     <button
                       type="button"
                       onClick={() => onOpenHealthReference('all')}

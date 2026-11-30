@@ -40,7 +40,7 @@ import {
   wrapGenericEncryptedZip,
 } from '@engine/primitives';
 import type { IFeatureModule } from '@features';
-import type { IAppConfiguration } from '@app';
+import type { IPedigreeAppConfiguration } from '@app';
 import {
   buildPedigreeRecordDeepLink,
   decodePedigreeP2pSignal,
@@ -195,7 +195,7 @@ describe('Alpha 3 Modular Scaffold & Three-Layer Architecture Contracts', () => 
   });
 
   it('validates IAppConfiguration application layer wiring interface', () => {
-    const appConfig: IAppConfiguration = {
+    const appConfig: IPedigreeAppConfiguration = {
       metadata: {
         appId: 'pedigree',
         appName: 'The Free Pedigree Project',
@@ -204,6 +204,10 @@ describe('Alpha 3 Modular Scaffold & Three-Layer Architecture Contracts', () => 
         copyrightNotice: 'Copyright (c) 2026',
         defaultLocale: 'en-US',
       },
+      modules: [
+        { id: 'csv-importer', category: 'framework', status: 'active' },
+        { id: 'breeding', category: 'content', status: 'active' },
+      ],
       activeSpeciesId: 'rabbit',
       supportedSpecies: ['rabbit', 'goat', 'sheep', 'cavy'],
       terminology: {
@@ -224,6 +228,7 @@ describe('Alpha 3 Modular Scaffold & Three-Layer Architecture Contracts', () => 
     };
 
     expect(appConfig.metadata.appVersion).toBe('0.1.0-alpha.3');
+    expect(appConfig.modules.map((module) => module.id)).toEqual(['csv-importer', 'breeding']);
     expect(appConfig.terminology.rabbit.sireLabel).toBe('Buck');
     expect(appConfig.features.length).toBe(2);
   });
@@ -264,7 +269,7 @@ describe('Alpha 3 Modular Scaffold & Three-Layer Architecture Contracts', () => 
 
     // Required invariant strings for improvement registry
     expect(content).toContain('Never Convert PWA Away From React');
-    expect(content).toContain('Core PWA MUST Always Stay in React');
+    expect(content).toContain('The PWA Must Always Stay React');
     expect(content).toContain('NEVER recode the site in Kotlin');
 
     // Three layer boundary definitions
@@ -343,7 +348,7 @@ const PURE_ZERO_DOM_CORE_FILES: readonly string[] = Array.from(
 
 const PURE_EXTRACTABLE_UI_UTILS: readonly string[] = walkNonTestTsFiles('src/utils');
 
-describe('NEON Phases 1–2: Boot-Entry Lock, Inventory Coverage & Shared Primitive Boundaries', () => {
+describe('Modularity baseline: Boot-Entry Lock, Inventory Coverage & Shared Primitive Boundaries', () => {
   it('enforces immutable boot-entry SHA-256 lock checksums for src/main.tsx, src/App.tsx, and index.html', () => {
     const lockedEntries = Object.entries(BOOT_ENTRY_LOCK_CHECKSUMS);
     expect(lockedEntries.length).toBeGreaterThanOrEqual(3);
@@ -362,7 +367,7 @@ describe('NEON Phases 1–2: Boot-Entry Lock, Inventory Coverage & Shared Primit
 
   it('verifies 100% non-test file coverage in EXTRACTION_INVENTORY.md across core, features, app, storage, and utils', () => {
     const inventoryText = fs.readFileSync(path.join(ROOT_DIR, 'EXTRACTION_INVENTORY.md'), 'utf8');
-    expect(inventoryText).toContain('FLASH_HYGIENE_PLAN.md');
+    expect(inventoryText).toContain('temporary root plan');
 
     const trackedDirs = ['src/engine', 'src/domain', 'src/features', 'src/app', 'src/storage', 'src/utils'];
     const allFiles = trackedDirs.flatMap((dir) => walkNonTestTsFiles(dir));
