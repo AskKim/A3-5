@@ -239,6 +239,13 @@ that. Grouping `engine/render/htmlDocument` into the existing `domain-foundation
 ceilings stay untouched; the config line carries the reason, and IMP-274's invariant fails if the
 grouping is dropped. Cycles stayed at 25 throughout. **IMP-278** (species backup + migration slice) moved `largestChunkKiB` 350 → 351, `precacheKiB` 6,424 → 6,425 and `boot.maxKiB` 1,191 → 1,192 — the slice module is imported by the store, so its bytes are eager; the data allowance stayed at 830 KiB and the registry facade measured 797 KiB (the five parts are their own chunks since IMP-275). **IMP-279** (entity adapters + conflict alerts) cost the same three ceilings again, all eager: `largestChunkKiB` 351 → 354, `precacheKiB` 6,425 → 6,427, `boot.maxKiB` 1,192 → 1,195; the registry facade then measured 804 KiB, still inside the 830 allowance. **IMP-280** (breeding writes + task save) added 1 KiB to each of `largestChunkKiB` (354 → 355), `precacheKiB` (6,427 → 6,428) and `boot.maxKiB` (1,195 → 1,196) for the same eager-module reason; the registry facade measured 808 KiB of the 830 allowance. **IMP-281** (species purges + task calendar) and then **IMP-282** (shows/feed, the collection writes, sync) kept the eager-module pattern: the three new slice modules moved `largestChunkKiB` 362 → 368, `precacheKiB` 6,435 → 6,441 and `boot.maxKiB` 1,203 → 1,209; the registry facade measured 815 KiB of the 830 allowance, so only prose headroom is left. **IMP-287** (module gating) is the merge of two independently measured branches, so its two ceilings are raised once here rather than inherited: `largestChunkKiB` 370 → 372 for the derived openers in `src/App.tsx` and `dataChunkKiB` 826 → 830 for the entry's prose; measured 371 KiB and 829 KiB. `chunkCount` (112), `staticEdges` (640) and the 25 allowlisted cycles did not move.
 
+**IMP-290** (diagnostic-log retention) is the first entry whose own *code*, not only its ledger prose,
+touched a code ceiling: the pressure cooldown, the memory-only sample buffer and the index-cursor
+prune added 1 KiB to a precached storage chunk, so `precacheKiB` moved 6,446 → 6,447 (measured on
+main after IMP-277's write counter had already taken it to 6,446). Chunks, static edges, largest
+chunk, precache entries and the boot ceilings are unchanged; the entry's own prose moved
+`dataChunkKiB` 833 → 836.
+
 ### 2.6 Dead code: 139 of 1,672 runtime exports referenced nowhere
 Searched across all repo `.ts/.tsx/.js/.mjs/.cjs/.json` (src, scripts, configs) — not just `src/`.
 Concentrations:
