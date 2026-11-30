@@ -12,7 +12,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HerdScreen } from '../HerdScreen';
-import type { ActiveSpeciesData } from '../../hooks/useWorkspaceStore';
+import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type { WorkspaceSnapshot, CareLog } from '../../domain/models';
 import {
   addDaysIso,

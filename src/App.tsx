@@ -47,6 +47,7 @@ import { getDefaultPedigreeBridge } from '@app/pedigreeAppWiring';
 import { PlatformBridgeProvider } from '@app/PlatformBridgeContext';
 import { buildSpeciesDashboardScreenProps } from './components/speciesDashboardStoreProps';
 import { buildHerdScreenProps } from './components/herdScreenStoreProps';
+import { buildDevelopmentScreenProps } from './components/developmentScreenStoreProps';
 import type { IPlatformBridge } from '@engine/bridge';
 import { AsyncErrorToastHost } from './components/AsyncErrorToastHost';
 import { DevelopmentErrorBoundary } from './components/DevelopmentErrorBoundary';
@@ -1956,47 +1957,14 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             {/* Admin owns the prompts and backlog screens (IMP-296), so Developer no longer offers
                 them: an owned screen has one entry point, which is what makes one switch enough. */}
             <DevelopmentScreen
-              snapshot={snapshot}
-              engineName={store.engineName}
-              storageStatus={store.storageStatus}
-              opfsSupported={store.opfsSupported}
-              opfsVaultBackups={store.opfsVaultBackups}
-              deviceCapability={deviceCapability}
-              deviceId={store.deviceId}
-              rollingBackups={store.rollingBackups}
-              syncOperations={store.syncOperations}
-              syncConflicts={store.syncConflicts}
-              backupSyncStatus={store.backupSyncStatus}
-              cloudSyncState={store.cloudSyncState}
-              onSyncVaultToSyncFolderNow={store.syncVaultBackupsToSyncNow}
-              onBackToSettings={() => setRoute(ROUTES.settings)}
-              onOpenImportExportHub={openHubDoor}
-              onRefreshStorageStatus={store.refreshStorageStatus}
-              onRequestPersistentStorage={store.triggerPersistentStorageRequest}
-              onPurgeOpfsTmp={store.purgeOpfsTempWorkspace}
-              onClearLocalSyncAndReminderState={store.clearLocalSyncAndBackupReminderState}
-              recordBackupExport={store.recordBackupExport}
-              onAnalyzePhotoFootprint={store.analyzePhotoStorageFootprint}
-              onPruneOrphanPhotos={store.pruneOrphanAnimalPhotos}
-              onReoptimizeOversizedPhotos={store.reoptimizeOversizedAnimalPhotos}
-              onPruneFullResPhotoPayloads={store.pruneFullResPhotoPayloadsKeepingThumbnails}
-              onScanDatabaseHealth={store.scanDatabaseHealth}
-              onRepairDatabaseHealth={store.runHealthCheckAndRepair}
-              onResetDatabaseConnection={store.resetDatabaseConnection}
-              onPurgeCorruptedCaches={store.purgeCorruptedCachesAndRecover}
-              onLocateConflicts={() => store.locateConflictsInHerd(activeSpeciesName)}
-              onHydrateSnapshotForExport={store.hydrateSnapshotForExport}
-              onSaveManualOpfsVaultBackup={store.saveManualOpfsVaultBackup}
-              onCreateVerifiedPreUpgradeBackup={store.createAndVerifyPreUpgradeBackup}
-              onSeedAllSpecies={() => {
-                void store.seedAllPredefinedSpecies();
-              }}
-              onClearAllRecords={() => {
-                void store.clearAllRecordsKeepSpecies();
-              }}
-              onRestoreFactoryDefaults={() => {
-                void store.restoreFactoryDefaults();
-              }}
+              {...buildDevelopmentScreenProps({
+                store,
+                snapshot,
+                activeSpeciesName,
+                deviceCapability,
+                openSettings: () => setRoute(ROUTES.settings),
+                openImportExportHub: openHubDoor,
+              })}
             />
           </DevelopmentErrorBoundary>
         )}

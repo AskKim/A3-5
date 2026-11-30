@@ -28,7 +28,7 @@ import App from '../../App';
 import { HerdScreen } from '../HerdScreen';
 import { SettingsAndSyncScreen } from '../SettingsAndSyncScreen';
 import { SpeciesDashboardScreen } from '../SpeciesDashboardScreen';
-import type { ActiveSpeciesData } from '../../hooks/useWorkspaceStore';
+import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import type { BackupStatusEvaluation } from '../../domain/backupStatus';
 import type { StorageProtectionStatus } from '../../storage/storageProtection';

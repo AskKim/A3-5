@@ -11,7 +11,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { JudgeNotebookScreen } from '../JudgeNotebookScreen';
-import type { ActiveSpeciesData } from '../../hooks/useWorkspaceStore';
+import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type {
   WorkspaceSnapshot,
   JudgeAssignment,

@@ -24,7 +24,7 @@
 import type { ComponentProps } from 'react';
 import { formatSystemTaskTitle } from '../domain/calendarExport';
 import type { WorkspaceSnapshot } from '../domain/models';
-import type { ActiveSpeciesData } from '../hooks/useWorkspaceStore';
+import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 import type { ImportExportHubSection } from './ImportExportHubScreen';
 import type { SpeciesDashboardScreen } from '../components/SpeciesDashboardScreen';
 import type { WorkspaceRoute } from '../hooks/workspaceStore/workspaceRoutes';

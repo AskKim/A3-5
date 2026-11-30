@@ -86,7 +86,7 @@ import {
 } from '../domain/themePalette';
 import { sanitizeSafeRasterImageDataUrl } from '../domain/inputSanitization';
 import { isAppRouteEnabled } from '@app/ModuleHider';
-import { PEDIGREE_APP_CONFIG } from '@app/pedigreeAppConfig';
+import { PEDIGREE_APP_CONFIG } from '@app/ModuleHider';
 import { usePlatformBridge } from '@app/PlatformBridgeContext';
 import type { DeviceCapabilityController } from '../app/ports/deviceCapabilityDetector';
 import { getImageOptimizerPort } from '../app/ports/imageOptimizer';
