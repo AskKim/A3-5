@@ -11487,12 +11487,14 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     source: 'session',
     decidedOn: '2026-11-30',
     status: 'active',
+    commitSha: 'ce3d549',
     userIntent:
       'Opening the pre-release sweep from Admin showed its own punctuation: `#` headings, `**bold**` markers, pipe tables and backticks, which is a source file rather than a page.',
     summary:
-      'Adds `MarkdownLite` (`src/components/MarkdownLite.tsx`), a dependency-free renderer that turns the operator pages into React elements instead of HTML strings, so there is no `dangerouslySetInnerHTML` and no sanitiser. It covers headings, paragraphs, bullets, numbered lists, pipe tables, fenced code, blockquotes, rules and inline code/bold/italic/links; nested lists, images and raw HTML are out of scope on purpose, because a Markdown dependency would cost ~40 KiB of a budgeted bundle for four constructs. The Admin modal renders through it, and the pre-release page\'s front matter became a list so the three lines no longer collapse into one paragraph. Verified in the Cloud browser at 375px: both cards open, no page-level horizontal scroll, the legacy matrix table wraps to its column width with no clipping, and the agent page shows real headings, bold text and code blocks with no `**` or `#` left in the text. A module-level `/g` regex inside the renderer recursed into its own `lastIndex` and froze the modal on first run; each call now builds its own pattern, and that reason is pinned in the file.',
+      'Adds `MarkdownLite` (`src/components/MarkdownLite.tsx`), a dependency-free renderer that turns the operator pages into React elements instead of HTML strings, so there is no `dangerouslySetInnerHTML` and no sanitiser. It covers headings, paragraphs, bullets, numbered lists, pipe tables, fenced code, blockquotes, rules and inline code/bold/italic/links; nested lists, images and raw HTML are out of scope on purpose, because a Markdown dependency would cost ~40 KiB of a budgeted bundle for four constructs. The Admin modal renders through it, and the pre-release page\'s front matter became a list so the three lines no longer collapse into one paragraph. Verified in the Cloud browser at 375px: both cards open, no page-level horizontal scroll, the legacy matrix table wraps to its column width with no clipping, and the agent page shows real headings, bold text and code blocks with no `**` or `#` left in the text. A module-level `/g` regex inside the renderer recursed into its own `lastIndex` and froze the modal on first run; each call now builds its own pattern, and that reason is pinned in the file. `src/components/__tests__/markdownLite.render.test.tsx` now renders every construct the pages use and covers the two recursion paths; reintroducing the shared regex makes the suite hang until its timeout, which is the guard that was missing when the freeze reached the browser.',
     files: [
       'src/components/MarkdownLite.tsx',
+      'src/components/__tests__/markdownLite.render.test.tsx',
       'src/components/AdminScreen.tsx',
       'src/app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md',
       'src/components/README.md',
@@ -11516,7 +11518,8 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
     ],
     restorePlaybook: [
-      'Restore `markdownLite.tsx` and the Admin import from git; the renderer is pure and has no runtime dependency.',
+      'Restore `MarkdownLite.tsx`, its suite and the Admin import from git; the renderer is pure and has no runtime dependency.',
+      'Run `npx vitest run src/components/__tests__/markdownLite.render.test.tsx`; a shared global inline regex shows up here as a test timeout, not a wrong assertion.',
       'Keep the per-call regex: the freeze came from a shared global regex whose lastIndex the recursive call reset.',
       'Do not add a Markdown package to fix a gap — extend this file, which is what keeps the chunk budget flat.',
     ],

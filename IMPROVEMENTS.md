@@ -5487,7 +5487,7 @@ Status:     active
 
 ## 2026-11-30 — The Admin Pages Render As Markdown, Not As Source
 Why:        Opening the pre-release sweep from Admin showed its own punctuation: `#` headings, `**bold**` markers, pipe tables and backticks, which is a source file rather than a page.
-Changed:    `src/components/MarkdownLite.tsx`, `src/components/AdminScreen.tsx`, `src/app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md`, `src/components/README.md`, `MODULES.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `scripts/chunk-budget.json`
+Changed:    `src/components/MarkdownLite.tsx` @ ce3d549, `src/components/__tests__/markdownLite.render.test.tsx` @ ce3d549, `src/components/AdminScreen.tsx` @ ce3d549, `src/app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md` @ ce3d549, `src/components/README.md` @ ce3d549, `MODULES.md` @ ce3d549, `src/domain/improvements/registry-part-05.ts` @ ce3d549, `IMPROVEMENTS.md` @ ce3d549, `scripts/chunk-budget.json` @ ce3d549
 Status:     active
 
 **Automated Invariants Checked:**
@@ -5495,6 +5495,7 @@ Status:     active
 - `src/components/AdminScreen.tsx` must contain `<MarkdownLite source={openDocContent.body} />` — *One renderer call is what keeps both operator pages formatted; a `<pre>` fallback would silently return the raw source.*
 
 **Restoration Playbook if Overwritten:**
-1. Restore `markdownLite.tsx` and the Admin import from git; the renderer is pure and has no runtime dependency.
-2. Keep the per-call regex: the freeze came from a shared global regex whose lastIndex the recursive call reset.
-3. Do not add a Markdown package to fix a gap — extend this file, which is what keeps the chunk budget flat.
+1. Restore `MarkdownLite.tsx`, its suite and the Admin import from git; the renderer is pure and has no runtime dependency.
+2. Run `npx vitest run src/components/__tests__/markdownLite.render.test.tsx`; a shared global inline regex shows up here as a test timeout, not a wrong assertion.
+3. Keep the per-call regex: the freeze came from a shared global regex whose lastIndex the recursive call reset.
+4. Do not add a Markdown package to fix a gap — extend this file, which is what keeps the chunk budget flat.

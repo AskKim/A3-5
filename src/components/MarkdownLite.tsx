@@ -5,7 +5,7 @@
  * PART 1 — FOR HUMANS: Turns a Markdown page into ordinary formatted text, so a document opened in the app reads like a document instead of showing its own punctuation.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Markdown Lite (`MarkdownLite`, `src/utils/markdownLite.tsx`).
+ * Markdown Lite (`MarkdownLite`, `src/components/MarkdownLite.tsx`).
  *
  * A deliberately small renderer for the operator pages under `src/app/adminDocs/`. It renders to
  * React elements rather than HTML strings, so there is no `dangerouslySetInnerHTML` and no sanitiser
@@ -15,7 +15,9 @@
  * lists, tables with a `|---|` divider, fenced code blocks, blockquotes, horizontal rules, and
  * inline `code`, **bold**, *italic* and [links](url).
  *
- * Not supported on purpose: nested lists, images, HTML passthrough, footnotes. Adding a real
+ * Not supported on purpose: nested lists, images, HTML passthrough, footnotes, and emphasis nested
+ * in emphasis (`**outer *inner* bold**`) — both levels share `*`, so the outer span simply stays
+ * text; the operator pages do not use it, and the suite pins that it degrades rather than hangs. Adding a real
  * Markdown dependency was rejected — this page set is four constructs deep, and the bundle is
  * budgeted, so a 40 KiB parser for it is the wrong trade. If the documents grow features, extend
  * this file instead of pulling one in.
