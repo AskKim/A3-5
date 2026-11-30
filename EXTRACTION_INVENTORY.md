@@ -31,7 +31,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (167 Non-Test Files: 35 in `src/engine/`, 132 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (178 Non-Test Files: 35 in `src/engine/`, 143 in `src/domain/`)
 
 ### 1.1 Content-Agnostic Engine Modules (`extractable-engine` — 35 files in `src/engine/`; the two `src/domain/` compatibility shims were retired in IMP-142)
 - `src/engine/index.ts` — `extractable-engine` — Top-level modular engine entry barrel exposing strictly domain-free primitives, codecs, bridge, storage, and sync surfaces.
@@ -91,7 +91,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalised) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 116 files)
+### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 125 files)
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Alternative pedigree certificate templates and layouts.
 - `src/domain/animalConflicts.ts` — `pedigree-domain` — Animal conflict detection and lineage validation rules.
 - `src/domain/backupArchive.ts` — `pedigree-domain` — Pedigree backup ZIP builder and parser.
@@ -137,6 +137,17 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/registry-part-05.ts` — `pedigree-domain` — Frozen legacy entries IMP-069 … IMP-299; new entries never append here.
 - `src/domain/improvements/entries/index.ts` — `pedigree-domain` — Generated import list (`NEW_ENTRIES`) of the per-entry registry modules, in id order.
 - `src/domain/improvements/entries/imp-310.ts` — `pedigree-domain` — One registry entry per file, so two chats adding entries touch disjoint files.
+- `src/domain/improvements/entries/imp-349.ts` — `pedigree-domain` — The Chat Title Names The Topic, Then The Plan.
+- `src/domain/improvements/entries/imp-350.ts` — `pedigree-domain` — A Wiped or Corrupted Herd Comes Back Instead of Vanishing.
+- `src/domain/improvements/entries/imp-351.ts` — `pedigree-domain` — The Silent Startup Repairs Reach The Disk.
+- `src/domain/improvements/entries/imp-352.ts` — `pedigree-domain` — The Herd Survives a SQLite That Will Not Start.
+- `src/domain/improvements/entries/imp-353.ts` — `pedigree-domain` — The Backup Sync Folder Answers Before It Writes.
+- `src/domain/improvements/entries/imp-354.ts` — `pedigree-domain` — Shows, Feed Lots and the Biosecurity Purge Are Tested Where They Cascade.
+- `src/domain/improvements/entries/imp-355.ts` — `pedigree-domain` — The Flat Collections Are Tested Where They Normalise and Tombstone.
+- `src/domain/improvements/entries/imp-356.ts` — `pedigree-domain` — Sync Orchestration Is Tested Where It Moves a Barn Between Devices.
+- `src/domain/improvements/entries/imp-357.ts` — `pedigree-domain` — Every SQLite Collection Is Saved and Read Back, Not Just Mapped.
+- `src/domain/improvements/entries/imp-358.ts` — `pedigree-domain` — A SQLite Backup Can Never Be Empty, and a Scanned Link Lands Right.
+- `src/domain/improvements/entries/imp-359.ts` — `pedigree-domain` — Private Browsing Keeps Working Instead of Failing Every Save.
 - `src/domain/improvements/entries/imp-311.ts` — `pedigree-domain` — Report body switch split into 28 named report builders, one registry entry per file.
 - `src/domain/improvements/entries/imp-312.ts` — `pedigree-domain` — The corruption-recovery dump streams rows in 200-row cursor batches instead of holding every store.
 - `src/domain/improvements/entries/imp-313.ts` — `pedigree-domain` — The sweep/CI parity gate's entry; one file per registry entry.
