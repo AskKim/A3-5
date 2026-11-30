@@ -5,9 +5,14 @@
 ## Token Discipline (Required)
 Edit existing files with targeted diffs (`str_replace` / patch), never whole-file rewrites. Report `git diff`, not full file contents. Read only the line window you need, batch independent tool calls, keep scratch files in `/tmp`, and never re-save an account skill just to test read-back. Full rules: `AGENTS.md` §6.
 
+## Canonical Repository Home
+- `https://github.com/AskKim/Pedigree` is the permanent home of this codebase. A branch of it is the only expected variant; a copy running anywhere else (another repo, a fork, an AI Studio import, an agent sandbox) is a **development copy** — its branch, workflow failures and missing Pages site say nothing about the home repo.
+- This weakens only in part once the shared framework (`@engine/*`, `@features/*`) is split into its own repository; this app's home stays `AskKim/Pedigree`.
+
 ## Live Hosting: Never Without A Request
 - `release` — and any other branch a live Pages site, app-store build or installer actually serves — is live infrastructure in active use, possibly in a different repo or dev copy. Never push to it, rebase it, force-push it, port fixes into it, or delete it.
 - The Pages/release deploy workflows (`deploy-pages.yml`, `release.yml`), the Pages source setting, the custom domain and the `404.html` / site-identity wiring are equally live: never delete, disable, rename, retarget or "tidy up" them to make a local check pass. Report a live-side problem instead of repairing it by editing the workflow.
+- **Pages publication is production and runs on Bun.** In the home repo this code builds and publishes the live site from the `release` branch. Publishing is **manual only** (`workflow_dispatch`): AI Studio can only code on `main`, so an automatic trigger could publish half-finished work, and `release` is deliberately kept a version and a half behind while testing — never add a push trigger (not `main`, not `release`) without a request that names it. `deploy-pages.yml` is Bun-only on purpose (`oven-sh/setup-bun@v2`, `bun install`, `bun run …`, `bun scripts/verify-site-identity.ts`) because a switch to npm/Node broke Pages builds — never remove, replace, downgrade or "modernise" Bun in that path, and never delete or retarget its Pages actions. A dev copy whose guard skips the deploy is not evidence the workflow is unused.
 - Change any of this only when the current request names it ("update release", "change the Pages source", "edit deploy-pages.yml"). Working in a dev copy is not permission to clean up the live path. Development branches stay unrestricted, and a commit there is not live until the owner republishes the live branch.
 
 ## Startup Check: Incomplete Plan / Work Notice

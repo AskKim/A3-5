@@ -1009,7 +1009,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
       },
       {
         filePath: '.github/workflows/deploy-pages.yml',
-        requiredSubstrings: ['- release', 'workflow_dispatch', 'dist/robots.txt', 'dist/sitemap.xml'],
+        requiredSubstrings: ['workflow_dispatch', 'dist/robots.txt', 'dist/sitemap.xml'],
       },
       {
         filePath: 'package.json',
@@ -1019,7 +1019,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
     restorePlaybook: [
       'Preserve SEO meta tags, canonical link, Open Graph, and JSON-LD structured data in `index.html`, keeping the absolute URLs as `%SITE_URL%` tokens.',
       'Keep `public/robots.txt`, `public/sitemap.xml`, and `public/404.html` in place as `%SITE_URL%` / `%SITE_BASE%` templates; `scripts/siteIdentity.ts` fills them during the build.',
-      'Ensure `.github/workflows/deploy-pages.yml` triggers on `release` only — `main` is the development branch and a push to it must never publish — and verifies `dist/robots.txt` and `dist/sitemap.xml`.',
+      'Ensure `.github/workflows/deploy-pages.yml` has no `push` trigger — publishing is a `workflow_dispatch` press, since this copy becomes `release` and `main` is where AI Studio codes — and that it verifies `dist/robots.txt` and `dist/sitemap.xml`.',
       'Keep `"homepage"` in `package.json` as the one authored site URL and live links in `README.md`; every other URL is derived from it.',
     ],
   },
@@ -1077,11 +1077,10 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
     release: 'alpha-3',
     source: 'session',
     userIntent:
-      'Execute the Hydrogen modular architecture plan with strict three-layer boundaries, iOS/desktop/Android storage and print bridges, decoupled feature packages, and zero boot or Alpha 2 baseline regressions.',
+      'Execute the modular architecture plan with strict three-layer boundaries, iOS/desktop/Android storage and print bridges, decoupled feature packages, and zero boot or Alpha 2 baseline regressions.',
     summary:
       'Establishes `@engine/primitives/*` pure sanitization and crypto utilities; upgrades `@engine/bridge/*` with request-ID-correlated iOS `WKWebView` SQLite storage replies + timeouts (`ios-wrapper/BRIDGE_CONTRACT.md`), runtime Electron/Tauri `desktopBridgeAdapter.ts` delegation, and Android WebView two-frame `ArrayBuffer`/print parity; enforces strict `requiresIosStorageBridge` anti-eviction routing in `resilientStorageAdapter.ts` and `NativeBridgeStorageAdapter`; parameterizes `android-wrapper/` names, shortcuts, prefs, clipboard labels, and export filenames via Gradle `pedigree.wrapper.*` properties while keeping `minSdk = 26`; extracts 5 new domain-agnostic feature modules (`@features/csv-exporter`, `@features/backup-vault`, `@features/document-export`, `@features/ics-calendar`, `@features/ocr-parser`) alongside `@features/csv-importer`; and wires lightweight `PEDIGREE_APP_CONFIG` + end-to-end repositories and workflows through `@app/pedigreeAppWiring.ts` and `useBarnStore.ts` while deferring standalone `core` extraction until transfer readiness.',
     files: [
-      'HYDROGEN_MODULAR_PLAN.md',
       'src/engine/primitives/index.ts',
       'src/engine/primitives/sanitization.ts',
       'src/engine/primitives/crypto.ts',
@@ -1189,14 +1188,14 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
   },
   {
     id: 'IMP-067',
-    title: 'NEON Phases 1–2: Boot-Entry Lock, 100% Extraction Inventory & Pure Shared Primitives Decoupling',
+    title: 'Modularity Baseline: Boot-Entry Lock, 100% Extraction Inventory & Pure Shared Primitives Decoupling',
     category: 'stability-pwa',
     source: 'session',
     release: 'alpha-3',
     userIntent:
       'Lock boot/entry stability, classify 100% of shared vs domain modules, and extract pure content-agnostic primitives from remaining shared src/domain and src/utils modules without breaking Alpha 2 exports.',
     summary:
-      'Establishes immutable boot-entry SHA-256 lock checksums (`BOOT_ENTRY_LOCK_CHECKSUMS`) for `src/main.tsx`, `src/App.tsx`, and `index.html`; classifies 100% of non-test modules across `src/domain/`, `src/features/`, `src/app/`, `src/storage/`, and `src/utils/` in `EXTRACTION_INVENTORY.md` (recording `FLASH_HYGIENE_PLAN.md` absorption and ES2018/`import/` config parity); extracts pure content-agnostic primitives (`themeColor.ts`, `qrCodec.ts`, `genericSync.ts`, `genericRegistries.ts`, `deviceCapabilityProfile.ts`, `pdfDocumentExtractor.ts`, plus expanded `crypto.ts` and `sanitization.ts`) behind thin Alpha 2 compatibility facades; decouples `archiveAndCsvUtils.ts` and reusable `src/utils/*` (`es2018Shims.ts`, `useVirtualWindow.ts`, `lazyRoute.tsx`); wires domain factories in `@app/pedigreeAppWiring.ts`; and enforces automated zero-domain-term, import-direction, and boot-lock tests while deferring standalone `core` extraction until Phase 7.',
+      'Establishes immutable boot-entry SHA-256 lock checksums (`BOOT_ENTRY_LOCK_CHECKSUMS`) for `src/main.tsx`, `src/App.tsx`, and `index.html`; classifies 100% of non-test modules across `src/domain/`, `src/features/`, `src/app/`, `src/storage/`, and `src/utils/` in `EXTRACTION_INVENTORY.md` (recording the hygiene-plan absorption and ES2018/`import/` config parity); extracts pure content-agnostic primitives (`themeColor.ts`, `qrCodec.ts`, `genericSync.ts`, `genericRegistries.ts`, `deviceCapabilityProfile.ts`, `pdfDocumentExtractor.ts`, plus expanded `crypto.ts` and `sanitization.ts`) behind thin Alpha 2 compatibility facades; decouples `archiveAndCsvUtils.ts` and reusable `src/utils/*` (`es2018Shims.ts`, `useVirtualWindow.ts`, `lazyRoute.tsx`); wires domain factories in `@app/pedigreeAppWiring.ts`; and enforces automated zero-domain-term, import-direction, and boot-lock tests while deferring standalone `core` extraction until Phase 7.',
     files: [
       'EXTRACTION_INVENTORY.md',
       'ROADMAP.md',
@@ -1222,7 +1221,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
       {
         filePath: 'EXTRACTION_INVENTORY.md',
         requiredSubstrings: [
-          'FLASH_HYGIENE_PLAN.md',
+          'temporary root plan',
           'extractable-engine',
           'extractable-feature',
           'extractable-ui-util',

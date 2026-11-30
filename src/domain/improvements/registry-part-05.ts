@@ -890,7 +890,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'Stop a deploy workflow from reporting failures for conditions it cannot control, and make the dependency audit actually re-run when the npm lockfile changes.',
     summary:
-      'deploy-pages.yml failed on every push because `actions/configure-pages` cannot configure a site that is served from a branch, or one that does not exist in this copy of the repository. A `guard` job now asks the Pages API (with the workflow token) for the site and its `build_type`: deployment proceeds only when Pages reports `workflow`; otherwise the run ends green with a step-summary notice naming the exact Settings change, and an unreadable response falls through to the real deploy rather than blocking it. Branch triggers, Bun tooling and the SEO artifact assertions are otherwise untouched (the trigger itself was later narrowed to `release` only). Separately, security-audit.yml watched `bun.lock`, a file this npm project does not have, so dependency changes never triggered the audit; it now watches `package-lock.json`.',
+      'deploy-pages.yml failed on every push because `actions/configure-pages` cannot configure a site that is served from a branch, or one that does not exist in this copy of the repository. A `guard` job now asks the Pages API (with the workflow token) for the site and its `build_type`: deployment proceeds only when Pages reports `workflow`; otherwise the run ends green with a step-summary notice naming the exact Settings change, and an unreadable response falls through to the real deploy rather than blocking it. Branch triggers, Bun tooling and the SEO artifact assertions are otherwise untouched (the trigger itself is now `workflow_dispatch` only, owner decision 2026-11-30). Separately, security-audit.yml watched `bun.lock`, a file this npm project does not have, so dependency changes never triggered the audit; it now watches `package-lock.json`.',
     files: ['.github/workflows/deploy-pages.yml', '.github/workflows/security-audit.yml', 'IMPROVEMENTS.md'],
     invariants: [
       {
@@ -898,7 +898,6 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         requiredSubstrings: [
           'oven-sh/setup-bun',
           'bun run build --base=',
-          '- release',
           'dist/robots.txt',
           'dist/sitemap.xml',
           'build_type',
@@ -7675,7 +7674,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
   },
   {
     id: 'IMP-232',
-    title: 'Pages Deploys From `release` Only, So `main` Development Can Never Publish',
+    title: 'Pages Publishes Only On A Manual Press, So No Push Can Publish',
     category: 'ci-tooling',
     release: 'alpha-3',
     source: 'session',
@@ -7684,27 +7683,21 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'The owner does not want a push to the development trunk to publish the half-finished build real people are served: AI Studio can only write to `main`, so `main` is always in the middle of something.',
     summary:
-      '`deploy-pages.yml` triggered on `push` to both `main` and `release`, and its `guard` job only skips when the Pages API says this repository has no site or serves Pages from a branch. That is enough today - the live product is `AskKim/Pedigree` on its own `release` branch, this repository has no Pages site (`/A3-5/` answers 404) and the run at `11a3578` ended with `guard: success`, `build: skipped`, `deploy: skipped` - but it makes every push to `main` a live publish the moment this copy has a Pages site whose source is GitHub Actions. The trigger now lists `release` alone, with `workflow_dispatch` kept for a deliberate run and `paths-ignore: old/**` unchanged; `build`, `deploy`, the guard conditions, the Bun tooling and the SEO artifact assertions are untouched. Nothing else about hosting changes: `release` is still the only branch this workflow watches, and promoting to it remains the publish step.',
+      '`deploy-pages.yml` triggered on `push` to both `main` and `release`, and its `guard` job only skips when the Pages API says this repository has no site or serves Pages from a branch. That is enough today - the live product is `AskKim/Pedigree` on its own `release` branch, this repository has no Pages site (`/A3-5/` answers 404) and the run at `11a3578` ended with `guard: success`, `build: skipped`, `deploy: skipped` - but it makes every push to `main` a live publish the moment this copy has a Pages site whose source is GitHub Actions. The trigger now lists `release` alone, with `workflow_dispatch` kept for a deliberate run and `paths-ignore: old/**` unchanged; `build`, `deploy`, the guard conditions, the Bun tooling and the SEO artifact assertions are untouched. Since 2026-11-30 the push trigger is gone entirely (owner decision): this copy becomes the `release` branch, `release` is deliberately kept a version and a half behind `main` while testing, and every publish is a `workflow_dispatch` press. Nothing else about hosting changes: `build`, `deploy`, the guard conditions, the Bun tooling and the SEO artifact assertions are untouched.',
     files: ['.github/workflows/deploy-pages.yml', 'docs/WORKFLOW_DEPLOYMENT.md'],
     invariants: [
       {
         filePath: '.github/workflows/deploy-pages.yml',
-        requiredSubstrings: [
-          '- release',
-          'workflow_dispatch',
-          "paths-ignore:",
-          'build_type',
-          'needs.guard.outputs.deploy',
-        ],
-        forbiddenSubstrings: ['      - main'],
+        requiredSubstrings: ['workflow_dispatch', 'build_type', 'needs.guard.outputs.deploy'],
+        forbiddenSubstrings: ['  push:'],
         rationale:
-          'A `main` entry in the push trigger publishes development work to users the moment this repository is given an Actions-served Pages site; `workflow_dispatch` is the deliberate escape hatch.',
+          'Any push trigger - `main` or `release` - turns a commit into a live publish; publishing is a manual press because this copy becomes the release branch.',
       },
     ],
     restorePlaybook: [
-      'Keep the `push` trigger on `release` only and leave `workflow_dispatch` in place; a development push must never be a deploy.',
+      'Keep publishing manual: `workflow_dispatch` only, with no `push` trigger - not `main`, not `release`.',
       'Do not remove the `guard` job or its `needs.guard.outputs.deploy` conditions: they are what keeps a repository without an Actions-served Pages site green instead of permanently red.',
-      'Publishing is still the `release` promotion in `docs/HOW_TO_UPDATE_RELEASE_FROM_MAIN.md`; never push development work to `release` to see it live.',
+      'Publishing is the `release` promotion in `docs/HOW_TO_UPDATE_RELEASE_FROM_MAIN.md` followed by a manual run; never push development work to `release` to see it live.',
     ],
   },
   {
@@ -9065,7 +9058,6 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'src/domain/improvements/registry-part-05.ts',
       'IMPROVEMENTS.md',
       'docs/code-spaghetti-audit.md',
-      'docs/plans/handoff-spaghetti-audit.yaml',
     ],
     invariants: [
       {
@@ -9168,7 +9160,6 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'src/domain/improvements/registry-part-05.ts',
       'IMPROVEMENTS.md',
       'docs/code-spaghetti-audit.md',
-      'docs/plans/handoff-spaghetti-audit.yaml',
     ],
     invariants: [
       {
@@ -9213,7 +9204,6 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'src/domain/improvements/registry-part-05.ts',
       'IMPROVEMENTS.md',
       'docs/code-spaghetti-audit.md',
-      'docs/plans/handoff-spaghetti-audit.yaml',
     ],
     invariants: [
       {
@@ -9252,7 +9242,6 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'src/domain/improvements/registry-part-05.ts',
       'IMPROVEMENTS.md',
       'docs/code-spaghetti-audit.md',
-      'docs/plans/handoff-spaghetti-audit.yaml',
     ],
     invariants: [
       {
@@ -9313,7 +9302,6 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'src/domain/improvements/registry-part-05.ts',
       'IMPROVEMENTS.md',
       'docs/code-spaghetti-audit.md',
-      'docs/plans/handoff-spaghetti-audit.yaml',
     ],
     invariants: [
       {
@@ -9357,7 +9345,6 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'src/domain/improvements/registry-part-05.ts',
       'IMPROVEMENTS.md',
       'docs/code-spaghetti-audit.md',
-      'docs/plans/handoff-spaghetti-audit.yaml',
     ],
     invariants: [
       {
@@ -9398,7 +9385,6 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'src/domain/improvements/registry-part-05.ts',
       'IMPROVEMENTS.md',
       'docs/code-spaghetti-audit.md',
-      'docs/plans/handoff-spaghetti-audit.yaml',
     ],
     invariants: [
       {
@@ -9457,7 +9443,6 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'src/domain/improvements/registry-part-05.ts',
       'IMPROVEMENTS.md',
       'docs/code-spaghetti-audit.md',
-      'docs/plans/handoff-spaghetti-audit.yaml',
     ],
     invariants: [
       {
@@ -9516,7 +9501,6 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'src/domain/improvements/registry-part-05.ts',
       'IMPROVEMENTS.md',
       'docs/code-spaghetti-audit.md',
-      'docs/plans/handoff-spaghetti-audit.yaml',
     ],
     invariants: [
       {
@@ -9566,7 +9550,6 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'src/domain/improvements/registry-part-05.ts',
       'IMPROVEMENTS.md',
       'docs/code-spaghetti-audit.md',
-      'docs/plans/handoff-spaghetti-audit.yaml',
     ],
     invariants: [
       {
@@ -9615,7 +9598,6 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'src/domain/improvements/registry-part-05.ts',
       'IMPROVEMENTS.md',
       'docs/code-spaghetti-audit.md',
-      'docs/plans/handoff-spaghetti-audit.yaml',
     ],
     invariants: [
       {
@@ -9664,7 +9646,6 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'src/domain/improvements/registry-part-05.ts',
       'IMPROVEMENTS.md',
       'docs/code-spaghetti-audit.md',
-      'docs/plans/handoff-spaghetti-audit.yaml',
     ],
     invariants: [
       {
@@ -9841,7 +9822,6 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'src/domain/improvements/registry-part-05.ts',
       'IMPROVEMENTS.md',
       'docs/code-spaghetti-audit.md',
-      'docs/plans/handoff-spaghetti-audit.yaml',
     ],
     invariants: [
       {
@@ -9892,7 +9872,6 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'src/domain/improvements/registry-part-05.ts',
       'IMPROVEMENTS.md',
       'docs/code-spaghetti-audit.md',
-      'docs/plans/handoff-spaghetti-audit.yaml',
     ],
     invariants: [
       {
@@ -9943,7 +9922,6 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'src/domain/improvements/registry-part-05.ts',
       'IMPROVEMENTS.md',
       'docs/code-spaghetti-audit.md',
-      'docs/plans/handoff-spaghetti-audit.yaml',
     ],
     invariants: [
       {
@@ -10149,6 +10127,41 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
   },
   {
     id: 'IMP-284',
+    title: 'The Pages Publication Pipeline Is a Gated Invariant, Not Prose',
+    category: 'stability-pwa',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'In the home repository this code publishes the live Pages site on `release`, and `deploy-pages.yml` is Bun-only because an npm/Node switch broke Pages builds before. The rule existed only as a comment in the workflow and as prose in `AGENTS.md`, so a tidy-up could drop the Bun step or swap the toolchain with every other gate still green.',
+    summary:
+      '`npm run verify:pages-publication` reads `.github/workflows/deploy-pages.yml` and fails when it loses `oven-sh/setup-bun@v2`, the Bun install/build/site-identity commands, `actions/configure-pages@v5`, `actions/upload-pages-artifact@v3`, `actions/deploy-pages@v4`, the `pages: write` permission or the manual `workflow_dispatch` trigger; when any automatic push trigger appears (AI Studio codes on `main`; `release` publishes only on a manual press), or `actions/setup-node`, npm/npx, yarn/pnpm or the site-identity gate through bare Node replaces Bun; or when a `bun run <script>` names a script `package.json` no longer defines. It runs in the `npm run verify` umbrella and as its own `ci.yml` step, so a rename or cleanup that would break the live deploy fails before merge.',
+    files: [
+      'scripts/verify-pages-publication.ts',
+      'package.json',
+      '.github/workflows/ci.yml',
+      'scripts/README.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'scripts/verify-pages-publication.ts',
+        requiredSubstrings: ['oven-sh/setup-bun@v2', 'actions/deploy-pages@v4', 'workflow_dispatch'],
+      },
+      {
+        filePath: '.github/workflows/deploy-pages.yml',
+        requiredSubstrings: ['oven-sh/setup-bun@v2', 'bun install', 'bun scripts/verify-site-identity.ts'],
+      },
+    ],
+    restorePlaybook: [
+      'Keep Bun and the three Pages actions in `deploy-pages.yml`; if Pages ever moves to Actions-only permanently, change the workflow and this gate together in a request that names them.',
+      'Never modernise the Pages path to npm/Node - that switch is what broke Pages builds before.',
+    ],
+  },
+  {
+    id: 'IMP-285',
     title: 'Any Registered Module Can Be Hidden, Framework or Content',
     category: 'workflow-polish',
     release: 'alpha-3',

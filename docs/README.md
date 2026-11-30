@@ -29,12 +29,17 @@ for everything behind it.
   destructive restore goes through one orchestrator, in one order.
 - [`decisions/0002-platform-depth-gates.md`](./decisions/0002-platform-depth-gates.md) — what each
   depth gate fails on, and the two rules that keep its ceilings honest.
+- [`decisions/0003-retire-pre-rename-storage-names.md`](./decisions/0003-retire-pre-rename-storage-names.md)
+  — the old names are retired outright: no compatibility readers, no copy migration.
+- [`decisions/0004-defer-history-rewrite.md`](./decisions/0004-defer-history-rewrite.md) — the
+  historical spelling stays in git history; deferred indefinitely, for stated reasons.
 
-### Working audits
+### Audit records
 
-- [`code-spaghetti-audit.md`](./code-spaghetti-audit.md) — in-progress, evidence-backed map of the
-  existing structural tangles in `src/` (measurements, duplicate sites, corrections, clean list).
-  Read-only analysis; no fix is scheduled until the owner picks one.
+- [`code-spaghetti-audit.md`](./code-spaghetti-audit.md) — evidence-backed map of the structural
+  tangles found in `src/` (measurements, duplicate sites, corrections, clean list) and what each fix
+  changed. Complete: the Q1→Q7 queue landed as IMP-274…282, and the ratchet rows hold the post-fix
+  numbers, and Round 7 maps every allowlisted chunk cycle to the module imports that create it.
 
 ### Plans and handoffs
 

@@ -1,14 +1,10 @@
 name: Deploy to GitHub Pages
 
 on:
-  # Only the production branch deploys. `main` is where development happens (AI Studio can
-  # only write there), so a push to it must never publish a half-finished build to users.
-  # Publish deliberately with workflow_dispatch, or by promoting to `release`.
-  push:
-    branches:
-      - release
-    paths-ignore:
-      - 'old/**'
+  # Manual only: press "Run workflow" to publish. There is deliberately no push trigger.
+  # AI Studio can only write to `main`, so an automatic publish could ship half-finished work,
+  # and `release` is kept a version and a half behind while testing. This copy becomes the
+  # release branch, so the manual-only rule has to live in the file, not only in settings.
   workflow_dispatch:
 
 permissions:

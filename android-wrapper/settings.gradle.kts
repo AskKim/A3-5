@@ -2,7 +2,7 @@
  * Pedigree Android Wrapper
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * CRITICAL: Thin Android WebView wrapper ONLY. The core PWA lives in /src/ and MUST ALWAYS stay React + Vite + TypeScript.
+ * CRITICAL: Thin Android WebView wrapper ONLY. The web app lives in /src/ and MUST ALWAYS stay React + Vite + TypeScript.
  */
 
 pluginManagement {

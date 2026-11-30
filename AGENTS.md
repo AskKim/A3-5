@@ -1,6 +1,6 @@
 # Agent Instructions: The Free Pedigree Project
 
-**Last-Edited Timestamp:** 2026-11-28
+**Last-Edited Timestamp:** 2026-11-30
 
 <SYSTEM_RULES_DIRECTIVE>
 Before reading code, answering questions, or proposing edits, read and strictly follow all binding rules, token-spend limits, and coding invariants in `prompts/master_system_prompt.md` and `GEMINI.md`.
@@ -13,7 +13,7 @@ Before reading code, answering questions, or proposing edits, read and strictly 
 When initializing or importing this repository into AI Studio (boot-to-ready with no requested app feature edits):
 - **Keep Master Prompt Mandatory:** Always read `prompts/master_system_prompt.md` first (required).
 - **Pre-Configured Runtime Facts (Skip Discovery Scans):**
-  - Runtime/Stack: Web (`Node.js` + `npm` via `.npmrc` `legacy-peer-deps=true`, `audit=false`, `fund=false`). Core app is a React + Vite + TypeScript PWA (`src/main.tsx`); `android-wrapper/` is strictly a thin hybrid WebView shell.
+  - Runtime/Stack: Web (`Node.js` + `npm` via `.npmrc` `legacy-peer-deps=true`, `audit=false`, `fund=false`). The web app is a React + Vite + TypeScript PWA (`src/main.tsx`); `android-wrapper/` is strictly a thin hybrid WebView shell.
   - Server/Env: `vite.config.ts` is already configured for `0.0.0.0:3000`, `base: '/'`, `hmr: false`, and `watch: null`. Storage uses client-side `sql.js`/IndexedDB with zero backend database and zero required env vars—do **not** scan `src/` for `process.env` or `import.meta.env` (create `.env.example` with `# No required environment variables.` only if missing).
 - **Fast-Boot Skip List (Faster Working State):**
   - Do **not** read `ARCHITECTURE.md`, `ROADMAP.md`, `IMPROVEMENTS.md`, `EXTRACTION_INVENTORY.md`, `android-wrapper/`, `docs/`, `export/`, or `import/` on initial import.
@@ -29,7 +29,8 @@ When initializing or importing this repository into AI Studio (boot-to-ready wit
 ## 1. System Rules Directive & Canonical References
 
 - **Canonical Rules File:** `prompts/master_system_prompt.md` (do not delete, move, or edit without explicit confirmation from the user).
-- **Release & Branch Context:** Alpha 2 (`0.1.0-alpha.2`) is released; current development is active Alpha 3 (`0.1.0-alpha.3`) modularity on a dedicated Core Pedigree branch inside `ask-kim/pedigree`. Unrelated future apps live in separate repositories, and shared content-agnostic framework code (`@engine/*`, reusable `@features/*`) will be extracted into standalone `engine` (`/engine`) before any future transfer of `/pedigree`. Defer creating standalone `engine` (`/engine`) until full modularity is achieved across the codebase (so `engine` is equally modular, needs no subsequent rewrite, and stays distinct from the upcoming Core Pedigree release).
+- **Release & Branch Context:** Alpha 2 (`0.1.0-alpha.2`) is released; current development is active Alpha 3 (`0.1.0-alpha.3`) modularity on a dedicated development branch inside `ask-kim/pedigree`. Unrelated future apps live in separate repositories, and shared content-agnostic framework code (`@engine/*`, reusable `@features/*`) will be extracted into standalone `engine` (`/engine`) before any future transfer of `/pedigree`. Defer creating standalone `engine` (`/engine`) until full modularity is achieved across the codebase (so `engine` is equally modular, needs no subsequent rewrite, and stays distinct from the app's own release line).
+- **Canonical Repository Home:** `https://github.com/AskKim/Pedigree` is the permanent home of this codebase. The only expected variant of it is a branch of that repository; a copy of this app running anywhere else — another repository, a fork, an AI Studio import, an agent sandbox or a downloaded export — is a **development copy**, not the project. Do not treat a dev copy's branch name, workflow failures or missing Pages site as facts about the home repo. This distinction weakens only in part once the shared framework (`@engine/*`, `@features/*`) is split into its own repository: from then on, a framework instance elsewhere may be legitimate, while this app's home stays `AskKim/Pedigree`.
 - **Boot-Entry Lock Guardrail:** Boot and entry initialization files (`src/main.tsx`, `src/App.tsx`, `index.html`) are protected by SHA-256 `BOOT_ENTRY_LOCK_CHECKSUMS` in `src/domain/improvementRegistry.ts`. Do NOT alter active boot/entry initialization unless explicitly requested and safe.
 - **Architecture & Recovery Reference:** Consult `ARCHITECTURE.md`, `android-wrapper/README.md`, `ROADMAP.md`, and `IMPROVEMENTS.md` only when relevant to code-editing tasks (skip on initial AI Studio boot).
 - **Preflight Launch, Reset & Re-arm Runbook:** `prompts/preflight/uni/pf-launcher-uni-readme.md` § *Resetting The Launcher (Agent Runbook)*. Any request to reset, re-arm, reopen a phase or start a repo fresh goes through that section's decision table, never by hand. Launcher step lines are generated from `prompts/preflight/uni/manifest/preflight.manifest.json` (regenerate with `node prompts/preflight/uni/scripts/gen-preflight.mjs --write`); `preflight-reset.mjs --full` deletes `docs/handoff-state.json` after copying it to `/tmp/pf-handoff-state.<ts>.json`; use `--reopen-phase A|B` to arm one phase again without discarding `history[]`.
@@ -38,10 +39,10 @@ When initializing or importing this repository into AI Studio (boot-to-ready wit
 
 ---
 
-## 2. Critical Rule: Core PWA MUST Always Stay in React
+## 2. Critical Rule: The PWA Must Always Stay React
 
-- **Never Convert PWA Away From React (Core PWA MUST Always Stay in React / Hybrid Wrapper Boundary):**
-  - The core application / PWA (`/src/`, `/index.html`, `/vite.config.ts`, `/package.json`) MUST NEVER be converted, rewritten, or migrated away from **React + Vite + TypeScript**—not to Kotlin, Jetpack Compose, vanilla HTML/JS, or any other framework—even during GitHub import triage, bootability recovery, emergency fixes, or refactors.
+- **Never Convert PWA Away From React (Hybrid Wrapper Boundary):**
+  - The web app (`/src/`, `/index.html`, `/vite.config.ts`, `/package.json`) MUST NEVER be converted, rewritten, or migrated away from **React + Vite + TypeScript**—not to Kotlin, Jetpack Compose, vanilla HTML/JS, or any other framework—even during GitHub import triage, bootability recovery, emergency fixes, or refactors.
   - `/android-wrapper/` creates a **hybrid packaging situation**: it is **ONLY a thin native Android WebView shell** (Kotlin + Gradle) that serves the compiled React PWA (`dist/` copied into `assets/www/`) and exposes narrow native bridges (printing, file export, native backup vault, back button).
   - If the app fails to boot or fails to compile after a GitHub import/upgrade, **diagnose and fix the React + Vite + TypeScript PWA directly**—NEVER recode the site in Kotlin.
 
@@ -52,7 +53,7 @@ When initializing or importing this repository into AI Studio (boot-to-ready wit
 To ensure long-term modularity, clean extraction, and test isolation, the codebase adheres to a strict three-layer boundary:
 
 ### 3.1 Content-Agnostic Engine Layer
-- **Location & Alias:** `src/engine/` (`@engine/*`). The word "core" is intentionally avoided in code and layer names (reserved for the upcoming Core Pedigree brand).
+- **Location & Alias:** `src/engine/` (`@engine/*`). The word "core" is intentionally avoided in code and layer names.
 - **Domain Independence:** Must contain **zero livestock or pedigree terms** (no references to animals, breeds, litters, pedigrees, herds, ear tags, or barn chores).
 - **Responsibilities:** Generic storage adapters, platform bridge contracts, device capability detection, binary encoding/decoding, cryptographic hashing and encryption, P2P/LAN synchronization protocols, and utility helpers.
 - **Portability:** Designed to be extracted into standalone libraries without downstream dependencies on `/pedigree`.
@@ -344,6 +345,17 @@ branch or dev copy you happen to be in:
   make a local gate pass. A repo with no Pages site, or whose Pages source is a branch, simply cannot
   be deployed by `actions/configure-pages` + `deploy-pages`: report that setting instead of changing
   the workflow.
+- **Pages publication runs on Bun and cannot be removed or damaged.** In the home repo this code is
+  what serves the live site: the `deploy-pages.yml` workflow builds and publishes GitHub Pages from
+  the `release` branch. Publishing is **manual only** — `workflow_dispatch` — because AI Studio can
+  only code on `main`, so an automatic trigger could publish half-finished work, and `release` is
+  deliberately kept a version and a half behind `main` while testing. Do not add an automatic push
+  trigger (never `main`, not `release` either) without a request that says so. `deploy-pages.yml` is
+  deliberately **Bun-only** — `oven-sh/setup-bun@v2`, `bun install`, `bun run test` / `verify:*` /
+  `lint` / `build`, `bun scripts/verify-site-identity.ts` — because switching that path to npm/Node
+  broke Pages builds before. Never remove, replace, downgrade or "modernise" Bun there, and never
+  delete or retarget `configure-pages`, `upload-pages-artifact` or `deploy-pages`, even in a dev copy
+  where the workflow's guard skips cleanly.
 - **An explicit request is required.** Change any of the above only when the current request names it
   ("update release", "change the Pages source", "edit deploy-pages.yml"). Working in a dev copy is
   never permission to clean up the live path, and a failing live-side check is reported, not fixed

@@ -5,7 +5,7 @@ touching a single line: no livestock, breed, litter, pedigree, herd, ear tag or 
 no import that points up at `@features/*`, `@domain/*`, `@app/*`, `src/components`, `src/hooks` or
 `src/storage`.
 
-Called "engine" on purpose. "Core" is reserved for the upcoming Core Pedigree release name.
+Called "engine" on purpose; "core" is not used as a layer name anywhere.
 
 ## Layout
 

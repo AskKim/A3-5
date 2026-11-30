@@ -65,13 +65,13 @@ jobs:
           done
           test -f "prompts/master_system_prompt.md" || { echo "Missing prompts/master_system_prompt.md" >&2; exit 1; }
 
-      - name: Enforce /import/ and /old/ isolation and React-only core PWA boundary
+      - name: Enforce /import/ and /old/ isolation and the React-only web app boundary
         run: |
           if grep -rnE "from ['\"](@/)?(import|old)/|import\(['\"](@/)?(import|old)/" src index.html 2>/dev/null; then
             echo "ERROR: /import/ and /old/ must never be imported into src/ or index.html." >&2
             exit 1
           fi
           test -f "src/App.tsx" && test -f "src/main.tsx" || { echo "Core React PWA entrypoints missing!" >&2; exit 1; }
-          grep -q '"react"' package.json || { echo "Core PWA must depend on React!" >&2; exit 1; }
+          grep -q '"react"' package.json || { echo "The web app must depend on React!" >&2; exit 1; }
           test -f "tsconfig.engine.json" || { echo "Missing tsconfig.engine.json!" >&2; exit 1; }
           python3 -c 'import json; data = json.load(open("scripts/layer-allowlist.json")); assert isinstance(data, list)'
