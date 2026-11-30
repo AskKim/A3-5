@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (259 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (262 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (328)
+## Logged Improvements (331)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -5769,6 +5769,23 @@ Status:     active
 2. Keep the omission plugin build-only and keep `verify:hidden-omission` beside `verify:chunks`: a hidden screen that is stubbed but still served, or served but not stubbed, is the failure this pair exists to catch.
 3. Keep `MODULE_HIDER_BEHAVIOUR`, the chart legend, the `hideNote` suffix and both READMEs saying that hiding drops code at the next build, that `npm run dev` still serves it, and that an installed copy cannot re-enable a module the build left out.
 
+## 2026-11-30 — Claim Handoffs Per Chat and Score Quiet Holds Free
+Why:        After the merge-collision work, the owner asked which handoffs were free and got the honest but useless answer that the repo could only see markers: a plan with no `held_by:` might still be someone’s, and a hold left by a chat that walked…
+Changed:    `src/domain/planClaims.ts`, `src/domain/__tests__/planClaims.test.ts`, `scripts/plan-claim.ts`, `scripts/verify-plans.ts`, `docs/plans/claims/README.md`, `docs/plans/claims/handoff-component-decomposition.json`, `docs/plans/claims/handoff-merge-collisions.json`, `docs/plans/claims/handoff-opfs-storage.json`, `docs/plans/claims/handoff-repo-ergonomics.json`, `src/domain/improvements/claims/IMP-332.json`, `src/domain/improvements/entries/imp-332.ts`, `GEMINI.md`, `AGENTS.md`, `package.json`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/planClaims.ts` must contain `export const PLAN_HOLD_QUIET_HOURS = 8;`, `state: 'unclaimed'`, `state: 'orphan-claim'` — *The window and the two contradiction states are the whole rule; loosening any of them silently turns a stale marker back into a live hold.*
+- `scripts/verify-plans.ts` must contain `const claim = claims.get(planName) ?? null;`, `quiet.push({ file, label: hold[1], ageHours: verdict.ageHours });`, `[verify:plans] QUIET` — *Reading the claim beside the marker, and pushing a stale one into `quiet` instead of `held`, is what makes the count mean someone is on it rather than someone wrote a line.*
+- `scripts/plan-claim.ts` must contain `case 'touch':`, `setHeldBy(plan, mine)`, `heartbeatAt: now` — *The marker and the claim are written by one command and refreshed by one command, so the two cannot drift the way a hand-edited pair would.*
+- `GEMINI.md` must contain `plans:claim`, `quiet=<n>` — *An agent that never reads the claim command leaves unclaimed markers behind, which the gate then refuses — the protocol has to name the command, not just the key.*
+
+**Restoration Playbook if Overwritten:**
+1. Start on a handoff with `npm run plans:claim -- claim --plan handoff-<topic> --mine <label>`; it writes `held_by:` and the claim together.
+2. Run `touch --plan <topic>` on later runs. Eight hours without a heartbeat is quiet, which frees the plan for someone else by design.
+3. Finish, abandon or hand off with `release --plan <topic>`; `verify:plans` fails on a finished plan that still has a claim.
+4. Delete a claim by hand only beside a plan file you are deleting; the gate reports a claim naming no plan.
+
 ## 2026-11-30 — The Store Split Ends Where the Contract Begins
 Why:        Batch 3 of the Q7 workspace-store split: close the series instead of queueing another round. What remained after the reload, idle and shell-effect extractions is state, wiring and the return literal — slicing further would move the…
 Changed:    `src/hooks/useWorkspaceStore.ts`, `src/hooks/workspaceStore/README.md`, `EXTRACTION_INVENTORY.md`, `src/domain/improvements/claims/IMP-333.json`, `MODULES.md`, `IMPROVEMENTS.md`
@@ -5782,3 +5799,35 @@ Status:     active
 1. Add behaviour as a sub-hook in `src/hooks/workspaceStore/` and wire it in the store; do not grow the store body, and do not move `sliceCorePorts` into a slice — every slice depends on that bundle and its position in the hook.
 2. Keep the return literal and `storeContract.keys.json` frozen at 200 keys; a new key needs a facade decision and a contract changelog entry, not a patch to the test fixture.
 3. Keep the persistence primitives (`enqueueStoreMutation`, `nextEntityRev`, `recordOutboxOps`, `replaceSyncOperationsWithRetention`, the max-rev index) in the store: they are the ordering guarantee every slice write relies on.
+
+## 2026-11-30 — Close the Workspace Store Split at the Wiring Boundary
+Why:        The Q7 store split had one step left, and it was deliberately not another slice: with the snapshot reload and the shell effects already out, what remained was state, ports, wiring and the return literal.…
+Changed:    `src/hooks/workspaceStore/README.md`, `src/hooks/__tests__/storeSliceBoundary.test.ts`, `src/hooks/useWorkspaceStore.ts`, `docs/plans/handoff-workspace-store-slices.yaml`, `src/domain/improvements/claims/IMP-334.json`, `src/domain/improvements/entries/imp-334.ts`, `scripts/chunk-budget.json`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/__tests__/storeSliceBoundary.test.ts` must contain `const MAX_INLINE_LINES = 80;`, `const BOUNDARY_BLOCKS = new Set(['sliceCorePorts']);`, `expect(blocks.length).toBeGreaterThanOrEqual(20);` — *A ceiling with no named exception would force the port bundle out of the store, and a scan with no floor could pass by measuring nothing.*
+- `src/hooks/workspaceStore/README.md` must contain `The boundary (the split is closed)`, `No new body in the store.` — *The next author reads the map before adding a slice; the closure and the rule have to be on that page, not only in a test failure message.*
+
+**Restoration Playbook if Overwritten:**
+1. Check the closure with `npx vitest run src/hooks/__tests__/storeSliceBoundary.test.ts`; a failure names the block and its line range.
+2. New behaviour goes in a slice under `src/hooks/workspaceStore/` with tests beside it; the store may gain a wiring call and a key, never a body.
+3. When a key genuinely changes, update `storeContract.keys.json` and `docs/contracts/store-contract.md` together and run `npm run verify:contract`.
+4. Re-measure with `npm run build` then `npm run verify:chunks`; only `--write-budget` may move the ceilings, and the raise is stated in the commit that needs it.
+
+## 2026-11-30 — Hold a Parent Handoff and Its Secondary Plans Together
+Why:        Claims fixed the case where nobody had reserved a plan, but not the case where one chat splits a large project into a second handoff: the parent could be released or go quiet while its child was still open, so another chat could pick the…
+Changed:    `src/domain/planClaims.ts`, `src/domain/__tests__/planClaims.test.ts`, `scripts/plan-claim.ts`, `scripts/verify-plans.ts`, `docs/plans/claims/README.md`, `GEMINI.md`, `src/domain/improvements/claims/IMP-335.json`, `src/domain/improvements/entries/imp-335.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/planClaims.ts` must contain `export const PLAN_NAME`, `export function childClaimProblem(`, `one chat holds a parent and its secondary plans` — *The one rule that makes a split safe is that the parent stays held by the same chat; putting it in the same pure module as the quiet window keeps the CLI and the gate from…*
+- `scripts/plan-claim.ts` must contain `--parent`, `refreshed with its child`, `--with-children` — *Claiming, touching and releasing the pair are three different moments where the link can be lost; each one is handled by the command the agent already runs.*
+- `scripts/verify-plans.ts` must contain `childClaimProblem({`, `are in a parent cycle` — *A parent that reads free while its child is open is exactly the collision this closes, so the gate has to check the link on every run instead of trusting the claim command.*
+- `GEMINI.md` must contain `--parent handoff-<parent>`, `--with-children` — *An agent that splits a plan without the parent flag leaves a child whose parent reads free; the protocol has to name the flag where the split is described.*
+
+**Restoration Playbook if Overwritten:**
+1. When a project needs a second file, claim the child with `--parent handoff-parent`; the command claims or re-affirms the parent for the same label and prints both.
+2. Run `touch` on the child, not only on the parent: it refreshes both heartbeats, which is what keeps the pair live through a long child run.
+3. Release the child when it finishes; release a parent only with `--with-children`, which takes the pair down together.
+4. If `verify:plans` reports a child whose parent is quiet, touch the child rather than the parent — one command fixes both.

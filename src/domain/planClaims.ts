@@ -1,0 +1,147 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: A plan claim is a small file under `docs/plans/claims/` naming the chat that
+ * holds a handoff, so "free" means nobody is on it instead of "nobody wrote a marker".
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * `held_by:` alone is a promise the holder can forget to break. A claim carries a heartbeat, and a
+ * claim older than `PLAN_HOLD_QUIET_HOURS` reads as quiet: `verify:plans` counts it out of `held=`
+ * and reports it, which returns the plan to the free list without anyone having to remember.
+ *
+ * A large project that splits off a secondary handoff holds both: the child claim carries `parent`,
+ * and `childClaimProblem` is the rule that a child may only exist while the same chat still holds a
+ * live parent — otherwise the parent reads free while its work is still running in the child.
+ *
+ * Pure (no fs, no clock): `scripts/plan-claim.ts` writes the files and `scripts/verify-plans.ts`
+ * reads them, and both classify with the same functions tested in `__tests__/planClaims.test.ts`.
+ */
+
+/** A claim with no heartbeat update for this long is quiet: reported, and scored free. */
+export const PLAN_HOLD_QUIET_HOURS = 8;
+
+/** The `held_by` label grammar, shared by the gate, the claim CLI and the claim files. */
+export const PLAN_HOLD_LABEL = /^[a-z0-9][a-z0-9-]{1,23}$/;
+
+const UTC_TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/;
+/** Plan file name without `.yaml`, e.g. `handoff-store-slices`. */
+export const PLAN_NAME = /^(?:handoff|plan)(?:-[a-z0-9-]+)?$/;
+
+export interface PlanClaim {
+  /** Plan file name without `.yaml`, e.g. `handoff-workspace-store-slices`. */
+  plan: string;
+  /** The holding chat's `held_by` label. */
+  label: string;
+  claimedAt: string;
+  heartbeatAt: string;
+  branch?: string;
+  /** The handoff this plan was split out of; the same chat must hold parent and child together. */
+  parent?: string;
+}
+
+export type PlanHoldState = 'free' | 'held' | 'quiet' | 'unclaimed' | 'orphan-claim' | 'mismatch';
+
+export interface PlanHoldVerdict {
+  state: PlanHoldState;
+  /** Hours since the last heartbeat; 0 when there is no claim. */
+  ageHours: number;
+}
+
+/**
+ * Validate one claim file. Returns the claim, or the one-line reason the gate should print.
+ * `expectedPlan` comes from the file name, so a copied claim cannot silently hold another plan.
+ */
+export function parsePlanClaim(raw: unknown, expectedPlan: string): PlanClaim | string {
+  if (typeof raw !== 'object' || raw === null) return 'claim is not a JSON object';
+  const claim = raw as Partial<PlanClaim>;
+  if (claim.plan !== expectedPlan) {
+    return `claim names plan "${String(claim.plan)}", not "${expectedPlan}"`;
+  }
+  if (typeof claim.label !== 'string' || !PLAN_HOLD_LABEL.test(claim.label)) {
+    return 'claim label is not a short kebab slug (a-z, 0-9, dash, 2-24 chars)';
+  }
+  if (typeof claim.claimedAt !== 'string' || !UTC_TIMESTAMP.test(claim.claimedAt)) {
+    return 'claim claimedAt is not a UTC ISO timestamp';
+  }
+  const heartbeatAt = claim.heartbeatAt ?? claim.claimedAt;
+  if (typeof heartbeatAt !== 'string' || !UTC_TIMESTAMP.test(heartbeatAt)) {
+    return 'claim heartbeatAt is not a UTC ISO timestamp';
+  }
+  if (claim.parent !== undefined) {
+    if (typeof claim.parent !== 'string' || !PLAN_NAME.test(claim.parent)) {
+      return 'claim parent is not a plan name (handoff-<topic> or plan-<topic>)';
+    }
+    if (claim.parent === expectedPlan) return 'claim names itself as its parent';
+  }
+  return {
+    plan: expectedPlan,
+    label: claim.label,
+    claimedAt: claim.claimedAt,
+    heartbeatAt,
+    ...(claim.branch ? { branch: claim.branch } : {}),
+    ...(claim.parent ? { parent: claim.parent } : {}),
+  };
+}
+
+export function planHoldAgeHours(claim: PlanClaim, now: number): number {
+  return Math.max(0, (now - Date.parse(claim.heartbeatAt)) / 3_600_000);
+}
+
+/**
+ * Decide what one plan's marker plus claim means.
+ *
+ * - `free` — no marker and no claim; the honest "nobody is on it".
+ * - `held` — a marker and a claim with a heartbeat inside the window.
+ * - `quiet` — both, but the heartbeat is old; the plan is reported and scored free.
+ * - `unclaimed` — a marker with no claim file; the gate asks for the claim.
+ * - `orphan-claim` — a claim whose plan has no marker; the gate asks which is stale.
+ * - `mismatch` — the claim and the marker name different labels.
+ */
+export interface ChildClaimCheck {
+  child: PlanClaim;
+  parentClaim: PlanClaim | null;
+  parentHasOpenSteps: boolean;
+  parentQuiet: boolean;
+}
+
+/**
+ * Why a child handoff's claim is not allowed, or null when parent and child are held together.
+ *
+ * The rule exists because splitting a large project is not a hand-off of the parent: the chat is
+ * still doing the parent's work, just in a second file. If the parent were released, another chat
+ * could pick up the same project and collide with the child.
+ */
+export function childClaimProblem(check: ChildClaimCheck): string | null {
+  const parent = check.child.parent;
+  if (!parent) return null;
+  if (!check.parentClaim) {
+    return `names ${parent} as its parent, but that plan is not claimed — claim the parent too`;
+  }
+  if (check.parentClaim.label !== check.child.label) {
+    return `names ${parent} as its parent, but ${parent} is held by ${check.parentClaim.label} — one chat holds a parent and its secondary plans`;
+  }
+  if (!check.parentHasOpenSteps) {
+    return `names ${parent} as its parent, but ${parent} has no open steps left — release it or clear the finished file`;
+  }
+  if (check.parentQuiet) {
+    return `names ${parent} as its parent, but that hold has gone quiet — touch the child, which refreshes the parent`;
+  }
+  return null;
+}
+
+export function planHoldState(
+  marker: string | undefined,
+  claim: PlanClaim | null,
+  now: number
+): PlanHoldVerdict {
+  if (!marker) {
+    return claim
+      ? { state: 'orphan-claim', ageHours: planHoldAgeHours(claim, now) }
+      : { state: 'free', ageHours: 0 };
+  }
+  if (!claim) return { state: 'unclaimed', ageHours: 0 };
+  if (claim.label !== marker) return { state: 'mismatch', ageHours: planHoldAgeHours(claim, now) };
+  const ageHours = planHoldAgeHours(claim, now);
+  return { state: ageHours > PLAN_HOLD_QUIET_HOURS ? 'quiet' : 'held', ageHours };
+}
