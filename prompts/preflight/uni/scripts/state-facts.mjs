@@ -1,4 +1,7 @@
 #!/usr/bin/env node
+// PART 1 — FOR HUMANS: The tree facts the preflight state writer and reader both read, so the two
+// never disagree about what a phase covers or which step is already retired.
+// PART 2 — FOR AI / DEVELOPERS: Shared pure helpers for `preflight-log.mjs` and `preflight-state.mjs`.
 // prompts/preflight/uni/scripts/state-facts.mjs — Tree facts shared by the state writer and reader
 //
 // The writer (preflight-log.mjs) and the reader (preflight-state.mjs) must agree on what

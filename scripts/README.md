@@ -54,6 +54,10 @@ location is authored once, in `package.json#homepage`, and reaches the build as 
 | `npm run audit:docs` | `audit-docs.ts` | Documentation drift: a `src` module no README (own or ancestor) names, a code file without its `PART 1` / `PART 2` header, a `src` README missing from `docs/README.md` or a gate missing from this table, and a README citing a code file the repo does not own. Boot-locked entries are excluded by name. Runs in `npm run verify` with `--check`, so any finding fails the build. |
 | `npx tsx scripts/list-modules.ts --write` | `list-modules.ts` | `MODULES.md`. |
 | `npm run regen:ledgers` | `regen-ledgers.ts` | `IMPROVEMENTS.md` and `PROMPT_CHANGES.md` from their registries. |
+| `npm run regen:entries` | `registry-entries.ts` | Rewrites `entries/index.ts` and `entries/README.md` from the one-file-per-entry modules; also the only way an entry reaches the registry. |
+| `npm run verify:entries` | `registry-entries.ts` | A stale index, a duplicate id, an id a frozen registry part already holds, or an entry without the claim its id was reserved with. |
+| `npm run verify:build` | — | `npm run build && npm run verify:chunks && npm run verify:hidden-omission`, the three checks that need `dist/`. |
+| `npm run verify:sweep-parity` | `verify-sweep-parity.ts` | A full-sweep document that promises a check the repo no longer runs. |
 
 ## Remote tooling
 

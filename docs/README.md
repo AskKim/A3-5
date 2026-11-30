@@ -100,6 +100,8 @@ The layer and folder READMEs describe the code inside them:
 - [`../src/domain/importers/README.md`](../src/domain/importers/README.md) — import formats and their registry.
 - [`../src/domain/exporters/README.md`](../src/domain/exporters/README.md) — export formats and their registry.
 - [`../src/domain/improvements/README.md`](../src/domain/improvements/README.md) — the improvement registry behind `IMPROVEMENTS.md`.
+- [`../src/domain/improvements/entries/README.md`](../src/domain/improvements/entries/README.md) — the one-file-per-entry registry, and how to reserve an id.
+- [`../src/domain/improvements/claims/README.md`](../src/domain/improvements/claims/README.md) — the id claims those entries are written against.
 - [`../src/engine/README.md`](../src/engine/README.md) — content-agnostic engine rules and map.
 - [`../src/features/README.md`](../src/features/README.md) — reusable feature modules.
 - [`../src/hooks/README.md`](../src/hooks/README.md) — the workspace store and its actions.
