@@ -12029,7 +12029,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'scripts/chunk-budget.json',
-        requiredSubstrings: ["\"dataChunkKiB\": 945"],
+        requiredSubstrings: ["\"dataChunkKiB\":"],
         rationale:
           'This entry pins the measured data-chunk ceiling; older entries carry the shape token, so the next ratchet edits one place rather than history.',
       },
@@ -12045,6 +12045,75 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'Assert what the user gets back (the photo bytes, the loaded snapshot, the pedigree answer), never an internal fallback field.',
       'Seed at least 513 animals for the record cap and 70 distinct parents for the chunking: the interesting branch only opens past those bounds.',
       'Keep raising a floor only in the commit that adds the test which earned it, and leave an area floor alone when nothing in that area moved.',
+    ],
+  },
+  {
+    id: 'IMP-324',
+    title: 'The Backup Sync Folder Answers Before It Writes',
+    category: 'diagnostics-sync',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The Backup Sync folder is the one place the app writes outside its own sandbox, and the status around it is easy to get wrong: a folder that was never picked, a permission the browser took back after a restart, and a write that failed all read as a sync that simply did nothing. Only the background-pause paths had ever been driven, because the handle they need cannot be stored in fake IndexedDB.',
+    summary:
+      'Adds `localSyncChannelsFolderSync.test.ts` (13 cases) around the real channel with `fake-indexeddb` behind it and `setBackupSyncHandleForTest` for the handle-carrying paths. A sync reads only peer `delta_*.json` files (own delta, corrupt JSON, a handle with no `getFile`, a directory named like a delta and a plain text file are each skipped), writes its own delta plus the master snapshot and clears the checkpoint; the peer scan stops at the 50-file batch limit; an encrypted peer is counted as skipped without a passphrase and decrypted with one, with both written files encrypted. A sync with no picker refuses with the message the screen shows, and a pause after the first peer queues that peer with phase, count and queued operations in the checkpoint. Configure stores the folder and its name, re-authorize asks the handle for `readwrite`, disconnect clears the record and the metadata, a refused permission aborts before anything is stored, and status reports the unsupported, not-configured and granted states. Push covers the `pedigree-vault-archive` subfolder, a flat handle written in place, a handle without `createWritable()` recorded as `write_failed` with its message kept, and the unsupported / not-configured / permission-required skips with the re-authorization error saved. Resume returns `no_handle`, `permission_required` and a granted run that writes the master snapshot; named handles round-trip through storage. `src/storage/localSyncChannels.ts` goes 460/730 to 589/730 statements (branch 283/399, functions 115/153). Storage rises 69.72/61.49/71.17/71.53 to 71.68/62.71/72.88/73.59, so its floors move to 70/61/71/72 and the global lines floor to 77. Totals are 76.31/65.48/68.61/78.24 over 2,119 tests in 237 files. One finding worth keeping: `disconnectBackupSyncFolder` recomputes and returns the status, so a live test handle still in place at that moment makes it report configured; production has no such override, which is why the case drops it before asserting.',
+    files: [
+      'src/storage/__tests__/localSyncChannelsFolderSync.test.ts',
+      'vitest.config.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'scripts/chunk-budget.json',
+      'docs/plans/handoff-coverage-ratchet.yaml',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/storage/__tests__/localSyncChannelsFolderSync.test.ts',
+        requiredSubstrings: [
+          'reads only peer deltas and writes its own delta plus the master snapshot',
+          'stops scanning after the peer-file batch limit',
+          'skips encrypted peers without a passphrase and decrypts them when it matches',
+        ],
+        rationale:
+          'These three cases are the whole point of the folder channel: peer-only reads, a bounded scan, and encrypted deltas that stay locked without the passphrase.',
+      },
+      {
+        filePath: 'src/storage/__tests__/localSyncChannelsFolderSync.test.ts',
+        requiredSubstrings: [
+          "'pedigree-vault-archive:true'",
+          'Archive sync file handle does not support createWritable().',
+        ],
+        rationale:
+          'The archive subfolder is where expiring backups are offloaded, and the failed write is the one path that must never look like a successful push.',
+      },
+      {
+        filePath: 'src/storage/__tests__/localSyncChannelsFolderSync.test.ts',
+        requiredSubstrings: [
+          'resumes a persisted folder sync only while permission is granted',
+          "reason: 'permission_required', folderName: 'Farm Sync'",
+        ],
+        rationale:
+          'A resume that ignores a revoked permission would write into a folder the user has taken away; the reason and folder name are what the screen shows.',
+      },
+      {
+        filePath: 'scripts/chunk-budget.json',
+        requiredSubstrings: ["\"dataChunkKiB\": 949"],
+        rationale:
+          'This entry pins the measured data-chunk ceiling; older entries carry the shape token, so the next ratchet edits one place rather than history.',
+      },
+      {
+        filePath: 'vitest.config.ts',
+        requiredSubstrings: ["'src/storage/**': { statements:", 'thresholds: {'],
+        rationale:
+          'Shape tokens, not numbers: this entry owns the current floors, so the next ratchet edits one place rather than history.',
+      },
+    ],
+    restorePlaybook: [
+      'Reach the handle paths through `setBackupSyncHandleForTest`: fake IndexedDB refuses to clone a handle that carries functions, so a stored one silently falls back to no record.',
+      'Assert the user-visible outcome (files written, status fields, skip reasons) rather than internal flags, and drop the test override before checking what disconnect left behind.',
+      'Build directory handles from plain objects with `kind`, `entries()` and `getFileHandle()`; that is the whole File System Access surface these paths touch.',
+      'Keep the archive push and the flat-handle push as separate cases: a handle without `getDirectoryHandle` writes in place, which is a different file path from the archive subfolder.',
     ],
   },
 ];
