@@ -410,7 +410,7 @@ export function mergeDeltaOperations(
 ): DeltaMergeResult {
   if (incomingOps.length > MAX_DELTA_OPERATIONS) {
     throw new Error(
-      `Delta sync payload contains ${incomingOps.length.toLocaleString()} operations, exceeding the rational limit of ${MAX_DELTA_OPERATIONS.toLocaleString()}. Import a full backup .ZIP instead.`
+      `Delta sync payload contains ${incomingOps.length.toLocaleString('en-US')} operations, exceeding the rational limit of ${MAX_DELTA_OPERATIONS.toLocaleString('en-US')}. Import a full backup .ZIP instead.`
     );
   }
 

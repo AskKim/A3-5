@@ -1203,7 +1203,7 @@ export function DiagnosticsAndSupportPanel({
                           </div>
                         </div>
                         <span className="font-mono text-[10px] text-[var(--workspace-muted)] shrink-0">
-                          {new Date(entry.timestampMs).toLocaleTimeString()}
+                          {new Date(entry.timestampMs).toLocaleTimeString('en-US')}
                         </span>
                       </button>
 

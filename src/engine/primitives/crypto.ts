@@ -177,7 +177,7 @@ export function wrapGenericEncryptedZip(options: {
   const readme = [
     title,
     `Created: ${options.envelope.createdAtIso}`,
-    `Cipher: ${options.envelope.cipher} (${options.envelope.kdf}, ${options.envelope.iterations.toLocaleString()} iterations)`,
+    `Cipher: ${options.envelope.cipher} (${options.envelope.kdf}, ${options.envelope.iterations.toLocaleString('en-US')} iterations)`,
     fileNameLabel ? `Original File: ${fileNameLabel}` : '',
     '',
     restoreHint,
