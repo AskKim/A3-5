@@ -57,12 +57,9 @@ import {
   trackActiveIdbTransaction,
   triggerIndexedDbOpfsDump,
 } from './storageProbes';
-import { resolveMigratedIndexedDbName } from './indexedDbMigration';
 import { getAdjustedNowIsoUtc } from './storageProtection';
 
 const SYNC_IDB_NAME = 'pedigree_sync_v1';
-/** Pre-rename database name; copied into `SYNC_IDB_NAME` on first use and kept for one release. */
-const LEGACY_SYNC_IDB_NAME = 'community_pedigree_sync_v1';
 const SYNC_IDB_VERSION = 3;
 const STORE_OUTBOX = 'sync_outbox';
 const STORE_CONFLICTS = 'sync_conflicts';
@@ -226,25 +223,8 @@ export async function allocateNextLogicalCounterLocked(): Promise<number> {
   return withCrossTabLock(LOGICAL_COUNTER_LOCK_NAME, async () => allocateNextLogicalCounter());
 }
 
-let syncIdbNamePromise: Promise<string> | null = null;
-
-function resolveSyncIdbName(): Promise<string> {
-  syncIdbNamePromise ??= resolveMigratedIndexedDbName({
-    legacyName: LEGACY_SYNC_IDB_NAME,
-    canonicalName: SYNC_IDB_NAME,
-    onLog: (event) =>
-      logDiagnosticEvent({
-        level: event.level,
-        category: 'storage',
-        message: event.message,
-        error: event.error,
-      }),
-  });
-  return syncIdbNamePromise;
-}
-
 async function openSyncIdb(): Promise<IDBDatabase> {
-  const dbName = await resolveSyncIdbName();
+  const dbName = SYNC_IDB_NAME;
   return new Promise((resolve, reject) => {
     const idb = getSafeIndexedDb();
     if (!idb) {

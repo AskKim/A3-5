@@ -60,6 +60,9 @@ jobs:
       - name: Verify folder READMEs name their modules
         run: npm run verify:readmes
 
+      - name: Verify the pre-rename brand never returns
+        run: npm run verify:brand
+
       - name: Verify no finished handoff or plan files linger
         run: npm run verify:plans
 

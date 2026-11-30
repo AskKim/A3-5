@@ -36,7 +36,6 @@ import {
   notifyBackgroundTransition,
   notifyPageHide,
 } from './backgroundFreezeCoordinator';
-import { resolveMigratedIndexedDbName } from './indexedDbMigration';
 import {
   getSafeIndexedDb,
   getSafeLocalStorage,
@@ -62,8 +61,6 @@ export type {
 export const DEFAULT_SUPPORT_EMAIL = '';
 
 const LOG_IDB_NAME = 'pedigree_diagnostics_v1';
-/** Pre-rename database name; copied into `LOG_IDB_NAME` on first use and kept for one release. */
-const LEGACY_LOG_IDB_NAME = 'community_pedigree_diagnostics_v1';
 const LOG_STORE_NAME = 'diagnostic_logs';
 const CONFIG_STORAGE_KEY = 'pedigree_diagnostic_config_v1';
 const RING_STORAGE_KEY = 'pedigree_crash_ring_v1';
@@ -588,25 +585,8 @@ function writeRingBufferSync(entry: DiagnosticLogEntry): void {
   }
 }
 
-let logsIdbNamePromise: Promise<string> | null = null;
-
-function resolveLogsIdbName(): Promise<string> {
-  logsIdbNamePromise ??= resolveMigratedIndexedDbName({
-    legacyName: LEGACY_LOG_IDB_NAME,
-    canonicalName: LOG_IDB_NAME,
-    onLog: (event) =>
-      logDiagnosticEvent({
-        level: event.level,
-        category: 'storage',
-        message: event.message,
-        error: event.error,
-      }),
-  });
-  return logsIdbNamePromise;
-}
-
 function openLogsIdb(): Promise<IDBDatabase> {
-  return resolveLogsIdbName().then((dbName) => openLogsIdbNamed(dbName));
+  return openLogsIdbNamed(LOG_IDB_NAME);
 }
 
 function openLogsIdbNamed(dbName: string): Promise<IDBDatabase> {

@@ -11,7 +11,6 @@
 
 import { isQuotaExceededError } from '@engine/storage/browserProbes';
 import { logDiagnosticEvent } from './crashLogger';
-import { resolveMigratedIndexedDbName } from './indexedDbMigration';
 import { dumpIndexedDbDatabaseToOpfs, isVersionError } from './opfsStorage';
 import {
   getSafeIndexedDb,
@@ -20,33 +19,11 @@ import {
 } from './storageProbes';
 
 export const IDB_DB_NAME = 'pedigree_local_db';
-/**
- * Pre-rename database name. `resolveMigratedIndexedDbName` copies its records into `IDB_DB_NAME` on
- * first use; the original stays on disk for one release as a rescue copy.
- */
-export const LEGACY_IDB_DB_NAME = 'community_pedigree_local_db';
 export const IDB_STORE_NAME = 'sqlite_files';
 export const IDB_PRIMARY_KEY = 'pedigree_master.sqlite';
 export const IDB_FALLBACK_SNAPSHOT_KEY = 'pedigree_fallback_json';
 export const IDB_WRITE_EPOCH_KEY = 'pedigree_write_epoch';
 export const DB_WRITE_LOCK_NAME = 'pedigree_db_write_v1';
-
-let primaryIdbNamePromise: Promise<string> | null = null;
-
-function resolvePrimaryIdbName(): Promise<string> {
-  primaryIdbNamePromise ??= resolveMigratedIndexedDbName({
-    legacyName: LEGACY_IDB_DB_NAME,
-    canonicalName: IDB_DB_NAME,
-    onLog: (event) =>
-      logDiagnosticEvent({
-        level: event.level,
-        category: 'storage',
-        message: event.message,
-        error: event.error,
-      }),
-  });
-  return primaryIdbNamePromise;
-}
 
 export interface PersistedWriteEpochMeta {
   epoch: number;
@@ -57,7 +34,7 @@ export interface PersistedWriteEpochMeta {
 const IDB_OPEN_TIMEOUT_MS = 8000;
 
 export async function openSqliteIdb(): Promise<IDBDatabase> {
-  const dbName = await resolvePrimaryIdbName();
+  const dbName = IDB_DB_NAME;
   return new Promise((resolve, reject) => {
     const idb = getSafeIndexedDb();
     if (!idb) {

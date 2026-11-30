@@ -102,8 +102,7 @@ export function createP2pAckWireMessage(params: {
 
 /**
  * Parses an incoming wire JSON message from a P2P DataChannel or pasted LAN delta bundle.
- * Supports both `pedigree-p2p-delta-v1` wire packets and `pedigree-delta-v1` files (plus
- * `community-pedigree-delta-v1` files exported before the rename).
+ * Supports both `pedigree-p2p-delta-v1` wire packets and `pedigree-delta-v1` files.
  */
 export function parseP2pWireOrDeltaPayload(rawText: string): {
   messageKind: 'delta' | 'ack';

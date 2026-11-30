@@ -9,8 +9,7 @@
  * (`src/storage/capturedIdeasStore.ts`).
  *
  * Storage Strategy & Invariants:
- * - Primary store: Dedicated IndexedDB database (`pedigree_ideas_v1`, copied from the
- *   pre-rename `community_pedigree_ideas_v1` on first use) with short,
+ * - Primary store: Dedicated IndexedDB database (`pedigree_ideas_v1`) with short,
  *   atomic `readonly` / `readwrite` transactions and `try/catch` VersionError protection.
  * - Secondary fallback / mirror: OPFS `/ideas/captured-ideas.json` (when supported) with
  *   deterministic `try/finally` `.close()` on writable streams, plus `localStorage` fallback.
@@ -41,11 +40,8 @@ import {
 import { isQuotaExceededError } from './storageProtection';
 import type { IStorageAdapter } from '@engine/storage';
 import { readBlobAsText } from '../utils/es2018Shims';
-import { resolveMigratedIndexedDbName } from './indexedDbMigration';
 
 const IDEAS_IDB_NAME = 'pedigree_ideas_v1';
-/** Pre-rename database name; copied into `IDEAS_IDB_NAME` on first use and kept for one release. */
-const LEGACY_IDEAS_IDB_NAME = 'community_pedigree_ideas_v1';
 const IDEAS_IDB_VERSION = 1;
 const IDEAS_STORE_NAME = 'captured_ideas';
 const IDEAS_LOCAL_STORAGE_KEY = 'pedigree.capturedIdeas.v1';
@@ -110,27 +106,10 @@ function writeLocalFallback(ideas: readonly CapturedIdeaEntry[]): boolean {
   }
 }
 
-let ideasIdbNamePromise: Promise<string> | null = null;
-
-function resolveIdeasIdbName(): Promise<string> {
-  ideasIdbNamePromise ??= resolveMigratedIndexedDbName({
-    legacyName: LEGACY_IDEAS_IDB_NAME,
-    canonicalName: IDEAS_IDB_NAME,
-    onLog: (event) =>
-      logDiagnosticEvent({
-        level: event.level,
-        category: 'storage',
-        message: event.message,
-        error: event.error,
-      }),
-  });
-  return ideasIdbNamePromise;
-}
-
 async function openIdeasIndexedDb(): Promise<IDBDatabase | null> {
   const idb = getSafeIndexedDb();
   if (!idb) return null;
-  const dbName = await resolveIdeasIdbName();
+  const dbName = IDEAS_IDB_NAME;
   try {
     return await new Promise<IDBDatabase | null>((resolve) => {
       let settled = false;

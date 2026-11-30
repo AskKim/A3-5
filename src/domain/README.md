@@ -26,7 +26,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `pedigreeAnalysis.ts` | Linebreeding checks and breed registration rules. |
 | `pedigreeAnalytics.ts` | Founder contribution and trait heritability. |
 | `carrierGenetics.ts` | Which carrier traits an animal has and how they pass down. |
-| `formatTags.ts` | Persisted format tags: writers emit `pedigree-*`, readers also accept the pre-rename `community-pedigree-*` spelling. |
+| `formatTags.ts` | Persisted format tags: one canonical `pedigree-*` spelling shared by writers and readers. |
 | `geneticsEngine.ts` | Coat-colour gene maths (still marked under development). |
 | `pairingMatrix.ts` | One candidate compared against several partners. |
 | `breedingCalendar.ts` | Breeding dates, moon phases, holidays and seasonal markers. |

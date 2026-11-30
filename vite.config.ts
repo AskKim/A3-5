@@ -623,8 +623,11 @@ export default defineConfig(() => {
                 priority: 14,
               },
               {
+                // `crossTabSync` travels with the sync adapters: the module that used to pull it
+                // into their chunk was deleted in IMP-257, and letting it stand alone rebuilt a
+                // chunk cycle through offThreadWorkerClient, storage-sqlite and storage-sync.
                 name: 'storage-sync',
-                test: /[\\/]src[\\/]storage[\\/](localSyncChannels|cloudAppFolderSync|passphraseCrypto)\.ts$/,
+                test: /[\\/]src[\\/](storage[\\/](localSyncChannels|cloudAppFolderSync|passphraseCrypto)|engine[\\/]storage[\\/]crossTabSync)\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 13,
               },
