@@ -2,54 +2,48 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The registry review that ranked this project's next tooling moves produced two
- * that belong in the next cycle, not in a release that is one row from its tag: claim safety (a prune
- * that can delete a live reservation, and a claim race across chats) and a handoff landing check. They
- * now live on the V4 list, so they are scheduled work rather than advice in a chat transcript.
- * PART 2 — FOR AI / DEVELOPERS: IMP-344. Registered through the generated `./index.ts`; do not move
- * this entry into a `registry-part-0N.ts` file. Roadmap copy only — no script or runtime behaviour
- * changed, and the Alpha 3 pin is untouched.
+ * PART 1 — FOR HUMANS: The backup vault's retention rule is now pinned at its boundary, and the cap
+ * constants that the code never reads are documented as describing the largest tier rather than the
+ * live policy.
+ * PART 2 — FOR AI / DEVELOPERS: IMP-344, recovered verbatim from commit 3b642b0 after concurrent
+ * chat reused IMP-339 for a different outcome and overwrote this file (it was renumbered once more when IMP-343 was claimed in the same minute). The tests landed and still
+ * pass; only the registry entry was lost. Registered through the generated `./index.ts`.
  */
-
 import type { ImprovementEntry } from '../types';
 
 export const IMP_344: ImprovementEntry = {
   id: 'IMP-344',
-  claimToken: '57a4b310-f89e-4575-bd1a-119de5453839',
-  title: 'V4 List Schedules Claim Safety And A Handoff Landing Check',
-  category: 'workflow-polish',
-  release: 'post-alpha.3',
+  claimToken: 'a2a821b0-7b9a-4b38-8286-5ee27ce8f162',
+  title: 'OPFS Vault Retention Pinned at Its Boundary',
+  category: 'stability-pwa',
+  release: 'alpha-3',
   source: 'session',
   decidedOn: '2026-11-30',
+  status: 'active',
   userIntent:
-    'A review of this project\u2019s follow-ups found two that should be done immediately after the Alpha 3 tag: registry claim safety (prune deletes a claim by number, so a live reservation below the newest id can vanish; `claim` only sees claims that were already pushed) and a handoff landing check (conflict markers reached a commit once, and the landing rule lives only in prose). Both are tooling, so they were added to the V4 list instead of to a release whose constraints are release-copy truth and verification only.',
+    'The vault already had cap tests for monthly, pre-upgrade and recovery dumps, but nothing pinned the boundary itself (exactly at the cap, one past it), nothing exercised the pre_reset kind, and the exported MAX_* constants looked authoritative while enforcement actually read the device-tier policy. The owner asked for the OPFS handoff to close the store row rather than assume the existing coverage was enough.',
   summary:
-    '`ALPHA_4_MILESTONES` gains `claim-safety` and `handoff-landing-check`, each with a `0.1.0-alpha.4` target, a description naming the mechanism it changes and a note that it is next-cycle work; the V4 summary names both, and `milestones.test.ts` pins the ids, the target release and the two task-specific words. It also records why claim safety mattered here: the Alpha 3 pin needed seven re-syncs and four id renumbers because a claim is only visible once pushed, and this run\u2019s own allocation skipped 342 because another chat already held it.',
+    'Extended `src/storage/__tests__/opfsStorage.test.ts` with four cases in a retention-decisions block. One walks the manual cap with a monotonic clock: exactly at the cap every file survives, and one more arrival prunes precisely the oldest while keeping the newcomer. One drives the pre_reset kind past its cap and shows the policy cap is what applies. One fills manual to its cap and then overflows monthly, proving each kind prunes against its own cap. The last asserts the exported MAX_MONTHLY/PRE_UPGRADE/PRE_RESET/MANUAL/RECOVERY_DUMP constants equal the largest tier policy, which is the finding this row records: the constants describe tier 3, while `resolveEffectiveStoragePolicy` is what the enforcement path reads, so lowering a constant alone would change nothing. The quota-tight threshold named in the plan is not in this module — it lives in `crashLogger` at 85 percent — so nothing was duplicated for it. No production file changed; rows 4 and 5 of `docs/plans/handoff-opfs-storage.yaml` are closed in the same change.',
   files: [
-    'src/domain/milestones.ts',
-    'src/domain/__tests__/milestones.test.ts',
+    'src/storage/__tests__/opfsStorage.test.ts',
     'EXTRACTION_INVENTORY.md',
     'IMPROVEMENTS.md',
   ],
   invariants: [
     {
-      filePath: 'src/domain/milestones.ts',
-      requiredSubstrings: ['claim-safety', 'handoff-landing-check', '0.1.0-alpha.4'],
+      filePath: 'src/storage/__tests__/opfsStorage.test.ts',
+      requiredSubstrings: [
+        'retention decisions',
+        'policy.preResetCap',
+        'MAX_PRE_RESET_OPFS_BACKUPS',
+      ],
       rationale:
-        'The two items and their target release are the whole change: dropping either id removes scheduled work, and a target other than Alpha 4 would silently promote tooling into the release that is already pinned.',
-    },
-    {
-      filePath: 'src/domain/__tests__/milestones.test.ts',
-      requiredSubstrings: ['claim-safety', 'handoff-landing-check'],
-      rationale:
-        'The V4 record is only preserved if a test reads it; without this the two items can vanish in a refactor and nobody notices until the friction returns.',
+        'These three strings are the boundary rule, the kind that was never exercised and the declared-constant finding; losing any of them turns the block back into a count check.',
     },
   ],
   restorePlaybook: [
-    'Keep both items at `0.1.0-alpha.4`: the Alpha 3 pin is release-copy truth and verification only, and neither item changes anything a user sees.',
-    'Keep the descriptions specific — claim pruning by token and a command that checks conflict markers, renders and `origin/main` — because a vague roadmap row ("improve the registry") cannot be scheduled or verified.',
-    'When either lands, follow `supersededBy` rather than deleting the row: the V4 record is how the next cycle remembers why the tooling moved.',
+    'Save through `saveOpfsVaultBackup` with `policyOverride` so the case states its caps instead of inheriting whatever device tier the test host is detected as.',
+    'Mock `Date.now` to walk the clock forward; the vault orders strictly by `createdAtIso`, so identical timestamps make the "oldest is pruned" assertion meaningless.',
+    'If the MAX_* constants ever become the enforcement source, replace the tier-equality case with real assertions on the enforcement path.',
   ],
-  rejected:
-    'Adding either item to the Alpha 3 tag: the pin is one row from done, its constraints forbid new work, and its numbers must come from gates run on the tag commit — so landing tooling now would invalidate the verified tree to ship something no user can see. A new planning document was rejected too: the milestone registry is already where the V3 triage shelved work, and a second list would drift from it.',
 };
