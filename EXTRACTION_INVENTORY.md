@@ -163,6 +163,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-335.ts` — `pedigree-domain` — Registry entry per file: the sensor bridge handoff.
 - `src/domain/improvements/entries/imp-334.ts` — `pedigree-domain` — Registry entry per file: the workspace store slice handoff.
 - `src/domain/improvements/entries/imp-332.ts` — `pedigree-domain` — Registry entry per file: the plan-claim scheme.
+- `src/domain/improvements/entries/imp-337.ts` — `pedigree-domain` — The OPFS facade proved to delegate to the engine leaf; one registry entry per file.
 - `src/domain/judgeNotebook.ts` — `pedigree-domain` — Show judge comments and placement notebook engine.
 - `src/domain/ledgerContract.ts` — `pedigree-domain` — Append-only ledger header contract and new-entry shape validator shared by `IMPROVEMENTS.md` and `PROMPT_CHANGES.md`.
 - `src/domain/mileageTaxLog.ts` — `pedigree-domain` — Agricultural travel mileage and tax deduction calculator.

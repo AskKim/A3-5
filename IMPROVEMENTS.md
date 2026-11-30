@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (263 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (264 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (332)
+## Logged Improvements (333)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -5844,3 +5844,16 @@ Status:     active
 1. Drive the module through `setOpfsRootResolverForTest`; a case that needs a real OPFS handle is a device check and belongs in the platform handoff, not here.
 2. Reset in `afterEach` (resolver null plus `resetOpfsProbesForTests`) — the handle and temp-file registries are module state shared across cases.
 3. Assert the guard rather than the call: close-once, flush counting and the quota retry are the behaviours a regression shows up in.
+
+## 2026-11-30 — OPFS Facade Proved a Door, Not a Copy
+Why:        IMP-298 left `src/storage/opfsTempStream.ts` as a compatibility facade over the engine leaf, and nothing checked that it stayed one. The next refactor could turn a re-export into a wrapper with its own behaviour and no test would notice.
+Changed:    `src/storage/__tests__/opfsTempStream.test.ts`, `docs/plans/handoff-opfs-storage.yaml`, `src/domain/improvements/entries/imp-337.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/__tests__/opfsTempStream.test.ts` must contain `toBe(leaf[name])`, `resetOpfsProbesForTests`, `keepActiveAfterWrite: true` — *The identity comparison is the whole point of the file; without it the facade can drift into a copy while every behavioural case still passes.*
+
+**Restoration Playbook if Overwritten:**
+1. Compare exports by identity, not by behaviour, when the claim is "this is the same function".
+2. Reset both the root resolver and the probes after each case; the facade reset is also what restores the UUID generator.
+3. A facade case that needs a real OPFS handle belongs in the platform/device handoff, not here.
