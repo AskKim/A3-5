@@ -15,6 +15,10 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
+  'IMP-300#scripts/verify-plans.ts#1':
+    'The default output is rendered on every reply, so it carries counts and this chat\'s topic only; the names live behind --verbose where the tokens are worth spending.',
+  'IMP-300#GEMINI.md#1':
+    'The startup line is generated from the gate rather than remembered, so the protocol and the script cannot disagree about what is open or held.',
   'IMP-298#src/storage/localSyncChannels.ts#1':
     'The sync channel only closes and flushes handles; reaching those helpers through the app facade is what put pedigree domain code on its side of the chunk boundary.',
   'IMP-298#src/storage/storageProtection.ts#1':

@@ -9,9 +9,9 @@
 
 ## Execution Continuity (Milestone Runs)
 
-- A milestone closure — register the change, regenerate docs, run `npm run verify` + `npm run build` + `npm run verify:chunks`, commit, push — is a **checkpoint, not a turn boundary**.
-- After a checkpoint, start the next milestone in the same run. Do **not** ask whether to continue, do **not** summarise-and-hand-back, and do **not** stop merely because the milestone you just finished verified green.
-- The run ends only when **every** open handoff and plan in `docs/plans/` is empty, or when the run's own budget is exhausted. Closing one `handoff-*.yaml` is not completion: re-scan `docs/plans/handoff-*.yaml` after every closure, because more than one topic can be open at once and a `[DONE]` file you just finished says nothing about the others. Budget is the only acceptable reason to stop with work left; when that happens, say plainly which milestones landed, which remain, and that budget — not a blocker — ended the run.
+- A milestone is a progress note in the handoff — **not a turn boundary and not a stopping point**. Do not run the full `npm run verify` + `npm run build` + `npm run verify:chunks`, log the registry entry, commit or push after each milestone: batch those gates and the commit once, at the end of the run.
+- After each milestone, start the next one in the same run. Do **not** ask whether to continue, do **not** summarise-and-hand-back, and do **not** stop merely because the milestone you just finished looked green.
+- The run ends only when **every** open handoff and plan in `docs/plans/` is empty, or when the run's own budget is exhausted. **Scope:** that condition bounds *this* workflow's run once it has started — it is not a project-wide gate. An agent asked to repair, test, document or maintain existing code may work while handoffs and plans are open; it only has to avoid clobbering their files. Closing one `handoff-*.yaml` is not completion: re-scan `docs/plans/handoff-*.yaml` after every closure, because more than one topic can be open at once and a `[DONE]` file you just finished says nothing about the others. Budget is the only acceptable reason to stop with work left; when that happens, say plainly which milestones landed, which remain, and that budget — not a blocker — ended the run.
 - Known forward blockers (a missing dev dependency, a harness that needs jsdom, an unavailable SDK) are reported at the end as limitations, never used to end the run early. Add the dependency the milestone needs and note it.
 
 ---
@@ -42,4 +42,4 @@
      - Remove the corresponding completed item(s) from `docs/plans/suggestions-backlog.md` (updating remaining counts/numbering cleanly).
      - End your response per `prompts/master_system_prompt.md` (`Complete: [Task Name]`).
    - **If work remains ongoing:**
-     - Update progress in the active implementation plan file in `docs/plans/` and then continue immediately with the next milestone — a checkpoint is not a turn boundary (see *Execution Continuity* above). Do not end the run there.
+     - Note progress in the active implementation plan file in `docs/plans/` and then continue immediately with the next milestone — progress notes and gates are batched to the end of the run, not stops (see *Execution Continuity* above). Do not end the run there.

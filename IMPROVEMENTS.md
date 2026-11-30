@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (235 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (240 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (299)
+## Logged Improvements (304)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -2370,21 +2370,21 @@ npm run lint && npm run build
 1. Unmountable callers build deps with `createStorePorts({ deviceId, snapshotRef })` rather than hand-rolling a queue and rev counter.
 2. One storage-backed sync counter; never a second in-memory counter.
 
-### IMP-109: Milestone Closure Is a Checkpoint, Not a Turn Boundary
+### IMP-109: Milestone Closure Is Not a Turn Boundary
 
 - **Release Milestone:** Alpha 3 (`alpha-3`)
 - **Category:** Workflow & UI Polish (`workflow-polish`)
 - **Origin:** Session Improvement
 - **User Goal:** A handoff run asked to go milestone to milestone stopped after each green verification instead of continuing, because the closure ritual read like the end of the work.
-- **Summary:** The handoff now states its own execution policy: registering, verifying and committing a milestone is a checkpoint, not a turn boundary. After a checkpoint the run continues straight into the next milestone with no confirmation and no hand-back, and it ends only when the remaining list is empty or the run budget is…
+- **Summary:** The handoff now states its own execution policy: a milestone is not a turn boundary and not a stopping point, and gates, registry entries and commits are batched to the end of the run (IMP-303 tightened this from the earlier per-milestone checkpoint).…
 - **Tracked Files:** `GEMINI.md`, `prompts/resume_backlog_plan_prompt.md`, `src/domain/promptRegistry.ts`, `src/domain/promptsCatalog.ts`
 
 **Automated Invariants Checked:**
-- `prompts/resume_backlog_plan_prompt.md` must contain `checkpoint, not a turn boundary`, `Execution Continuity`, `only acceptable reason to stop with work left` — *Without the continuity rule the resume workflow hands back after every verified milestone — the exact behaviour this entry exists to prevent.*
-- `GEMINI.md` must contain `execution_policy`, `checkpoint, not a turn boundary` — *The rule has to live in the always-loaded rules, not in a single handoff: a finished handoff is deleted, so a rule parked only in one disappears with it.*
+- `prompts/resume_backlog_plan_prompt.md` must contain `not a stopping point`, `Execution Continuity`, `only acceptable reason to stop with work left` — *Without the continuity rule the resume workflow hands back after every verified milestone — the exact behaviour this entry exists to prevent.*
+- `GEMINI.md` must contain `execution_policy`, `not a stopping point` — *The rule has to live in the always-loaded rules, not in a single handoff: a finished handoff is deleted, so a rule parked only in one disappears with it.*
 
 **Restoration Playbook if Overwritten:**
-1. A milestone closure is a checkpoint: register, verify, commit, then start the next milestone in the same run.
+1. A milestone is a progress note, not a stop: start the next milestone in the same run, and batch gates, registry entries and the commit to the end.
 2. Only an empty remaining list or an exhausted budget ends a handoff run; report budget stops as budget, with what landed.
 
 ### IMP-110: Sync Outbox Retention (Age Window Plus Hard Cap)
@@ -2815,7 +2815,7 @@ Changed:    `prompts/resume_backlog_plan_prompt.md`, `prompts/start_new_backlog_
 Status:     active
 
 **Automated Invariants Checked:**
-- `GEMINI.md` must contain `for **every** open file`, `after scanning **all** `handoff-*.yaml` files` — *The status line is the first thing a run reports; if it can name only one file, a second open handoff stays invisible.*
+- `GEMINI.md` must contain `PLANS: mine=`, `held=`, `--verbose` — *The status line is the first thing a run reports; if it can name only one file, a second open handoff stays invisible.*
 - `prompts/resume_backlog_plan_prompt.md` must contain `re-scan `docs/plans/handoff-*.yaml` after every closure`, `List **every** open `handoff-*.yaml`` — *The resume path decides when a run is finished, so the all-files scan and the re-scan rule have to live there.*
 - `prompts/start_new_backlog_prompt.md` must contain `scan every `handoff-*.yaml`, not just the first`, `a finished file is not a finished directory` — *The backlog gate is the other place that can start unrelated work while a handoff is still open.*
 
@@ -3448,7 +3448,7 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `scripts/verify-plans.ts` must contain `HELD_BY`, `held_by` — *The hold marker is only worth trusting if a malformed one fails a gate; otherwise a typo silently returns a claimed plan to PENDING.*
-- `GEMINI.md` must contain `HELD:`, `held_by:` — *The status block is generated from this rule, not from memory: losing the HELD bullet loses the subsection on every future turn.*
+- `GEMINI.md` must contain `PLANS:`, `held_by:` — *The status block is generated from this rule, not from memory: losing the HELD bullet loses the subsection on every future turn.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep the HELD line conditional — printing an empty HELD: on every turn defeats its purpose.
@@ -5326,6 +5326,75 @@ Status:     active
 **Restoration Playbook if Overwritten:**
 1. Keep one test execution per sweep. A plain suite run is `verify:coverage`; do not reintroduce a bare `npm test` beside it in either the verify chain or `ci.yml`.
 2. A new gate belongs in the verify chain and as its own `ci.yml` step, but never as a second full suite run — the coverage gate already executes every test file.
+
+## 2026-11-30 — The Plan Status Is One Line, Not a Name List
+Why:        The owner reads the chat title and the first lines on a phone, half a screen wide. The startup status listed every open plan filename on every reply, which cost tokens each turn and still left one question unanswered: which handoff is this…
+Changed:    `scripts/verify-plans.ts`, `GEMINI.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/verify-plans.ts` must contain `PLANS mine=`, `--mine`, `--verbose` — *The default output is rendered on every reply, so it carries counts and this chat's topic only; the names live behind --verbose where the tokens are worth spending.*
+- `GEMINI.md` must contain `PLANS:`, `held_by:` — *The startup line is generated from the gate rather than remembered, so the protocol and the script cannot disagree about what is open or held.*
+
+**Restoration Playbook if Overwritten:**
+1. The status line stays one line: it is rendered on every reply, so a filename list belongs behind `--verbose`, never in the default output.
+2. `mine` is derived from `held_by` alone; a chat that works a plan without claiming it will read `none`, so claim on the first edit and drop the hold when the plan finishes or is handed off.
+
+## 2026-11-30 — Diagnostics Show Their Retention and Honor a Saved Support Address
+Why:        The capability existed but nothing surfaced it: the panel showed a stored-log count with no cap or window beside it, the support address field was discarded on every panel reload, a cleared pressure band left the last warning dangling, and…
+Changed:    `src/storage/crashLogger.ts`, `src/domain/supportBundle.ts`, `src/components/DiagnosticsAndSupportPanel.tsx`, `src/storage/__tests__/crashLogger.test.ts`, `src/domain/__tests__/supportBundle.test.ts`, `src/domain/improvements/registry-part-05.ts`, `scripts/chunk-budget.json`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/crashLogger.ts` must contain `normalizeSupportEmail`, `openCursor(null, 'prev')`, `MAX_IDB_ENTRIES` — *Dropping the address normalizer or the capped cursor read brings back a discarded recipient and a full-store read.*
+- `src/domain/supportBundle.ts` must contain `MAX_BUNDLE_LOG_ENTRIES` — *Without the cap a mail bundle grows with the store; 200 newest entries explain a failure without shipping everything.*
+
+**Restoration Playbook if Overwritten:**
+1. The recipient is the address the user was given, never a constant: empty stays valid and must keep opening an unaddressed draft.
+2. The bundle cap belongs in `buildRedactedContext`, so text, JSON and ZIP output cannot disagree about how many rows they carry.
+3. Pressure recovery is logged once per cleared band, next to the verbose heartbeat, so an episode has an end line.
+
+## 2026-11-30 — The Sync Outbox and Conflict Log Can No Longer Grow Forever
+Why:        Both IndexedDB stores in the zero-cloud sync path were append-only with no ceiling: a device that kept syncing collected every operation and every conflict, and each append or read materialised the whole store.
+Changed:    `src/storage/localSyncChannels.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/localSyncChannels.ts` must contain `MAX_SYNC_OUTBOX_OPERATIONS`, `MAX_SYNC_CONFLICT_ENTRIES` — *Removing either constant returns the store to unbounded growth, and the outbox cap must keep reporting its trim.*
+
+**Restoration Playbook if Overwritten:**
+1. The conflict log is a review record, not user data: keep the newest 200 and drop the oldest inside the append transaction.
+2. The outbox cap is a guard beyond any normal session; when it trims, the diagnostic warning names the count so the loss is visible.
+3. Do not raise either cap to hide a trim: a store at the ceiling means the outbox is not draining, which is the real fault.
+
+## 2026-11-30 — Milestones Are Progress Notes, Not Stopping Points
+Why:        The handoff policy read as a checkpoint: agents paused at each milestone to run the full gates and commit, and the backlog gate was being read as a project-wide lock instead of the owner intake rule.
+Changed:    `GEMINI.md`, `prompts/resume_backlog_plan_prompt.md`, `prompts/start_new_backlog_prompt.md`, `docs/plans/suggestions-backlog.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `GEMINI.md` must contain `not a stopping point` — *Without this the execution policy reads as permission to halt at every milestone again.*
+- `prompts/resume_backlog_plan_prompt.md` must contain `not a stopping point` — *The resume workflow is where the checkpoint wording used to make a green milestone end the run.*
+- `docs/plans/suggestions-backlog.md` must contain `not a global rule` — *The gate must say it is the owner intake rule, or agents keep treating an open handoff as a lock on unrelated repair work.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the gate one-at-a-time for the owner intake of new ideas; it never blocks maintenance, tests or repairs.
+2. A milestone writes progress into the handoff and the next one starts immediately; gates, registry entry and commit land once per run.
+
+## 2026-11-30 — Developer Console Props Builder
+Why:        The developer console is the one screen that can overwrite, repair and purge the whole workspace, and its wiring was the longest block left in `src/App.tsx`: 36 attributes spanning six facets of the store.…
+Changed:    `src/components/developmentScreenStoreProps.ts`, `src/App.tsx`, `src/components/README.md`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/registry-part-05.ts`, `scripts/chunk-budget.json`, `MODULES.md`, `IMPROVEMENTS.md`, `docs/plans/handoff-store-facade-adoption.yaml`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/components/developmentScreenStoreProps.ts` must contain `export function buildDevelopmentScreenProps`, `from '../hooks/workspaceStore/storeFacades'` — *The mapping must stay typed against the facade Picks; accepting the whole store would put every key back in reach of the developer console.*
+- `src/App.tsx` must contain `buildDevelopmentScreenProps({` — *The shell passes the builder its sources; the repair, purge and reset buttons must keep their one mapping, not a second hand-wired block.*
+  - Forbidden regression: `onRepairDatabaseHealth={store.runHealthCheckAndRepair}`
+
+**Restoration Playbook if Overwritten:**
+1. Screen props builders live in `src/components/` and take only the facades that screen reads; the shell keeps the snapshot, the active species and its own navigation callbacks.
+2. The developer console writes workspace-wide state: keep `runHealthCheckAndRepair`, `purgeCorruptedCachesAndRecover` and the three reset actions in the data and species facades, never inline in the shell.
+3. Regenerate the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` whenever a route block changes, then re-run `npm run build` and `npm run verify:chunks`.
 
 ## 2026-11-30 — Startup Hydration Is Its Own Slice
 Why:        The largest effect left in the store was the boot sequence: initialize the adapter, decide the first screen from a scanned link or the pinned species, then run the slow probes a tick later, with a rolling-backup fallback when the database…

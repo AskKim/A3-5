@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Themed-icon (Android 13+) layer: the pedigree glyph alone, at a 47dp width, because the
+         system tints whatever it is given and a tinted house outline at icon size turns into a
+         frame. Two parents up, one offspring down, same as public/icon.svg. -->
+    <group
+        android:scaleX="0.29"
+        android:scaleY="0.29"
+        android:translateX="-20.24"
+        android:translateY="-25.75">
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="20"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M196,222 L256,262 M316,222 L256,262 M256,262 L256,326" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M174,222 a22,22 0 1,0 44,0 a22,22 0 1,0 -44,0 z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M294,222 a22,22 0 1,0 44,0 a22,22 0 1,0 -44,0 z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M232,326 a24,24 0 1,0 48,0 a24,24 0 1,0 -48,0 z" />
+    </group>
+</vector>

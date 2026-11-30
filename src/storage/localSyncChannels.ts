@@ -65,6 +65,13 @@ const STORE_OUTBOX = 'sync_outbox';
 const STORE_CONFLICTS = 'sync_conflicts';
 const STORE_HANDLES = 'sync_handles';
 const STORE_CHECKPOINTS = 'sync_checkpoints';
+/** Review-log rows kept; older conflicts are dropped once the log is full. */
+const MAX_SYNC_CONFLICT_ENTRIES = 200;
+/**
+ * Pending operations kept. A guard far beyond any normal session: it stops an outbox that never
+ * drains from growing without bound, and the trim is reported through diagnostics when it happens.
+ */
+const MAX_SYNC_OUTBOX_OPERATIONS = 5000;
 const BACKUP_SYNC_HANDLE_KEY = 'backup_sync_folder';
 const BACKUP_SYNC_ARCHIVE_SUBDIR = 'pedigree-vault-archive';
 const BACKUP_SYNC_META_LS_KEY = 'pedigree.backupSyncMeta.v1';
@@ -436,6 +443,21 @@ export async function appendSyncOperationsToIdb(
 
               existingReq.onsuccess = () => {
                 const existing = (existingReq.result as SyncOperation[]) || [];
+                const overflow = existing.length + ops.length - MAX_SYNC_OUTBOX_OPERATIONS;
+                if (overflow > 0) {
+                  const oldest = [...existing]
+                    .sort((a, b) => (a.logical_counter ?? 0) - (b.logical_counter ?? 0))
+                    .slice(0, overflow);
+                  for (const op of oldest) {
+                    if (op?.op_id) store.delete(op.op_id);
+                  }
+                  logDiagnosticEvent({
+                    level: 'warn',
+                    category: 'lifecycle',
+                    message: `Sync outbox reached its ${MAX_SYNC_OUTBOX_OPERATIONS}-operation cap; dropped the ${overflow} oldest pending operations.`,
+                    details: { droppedOperations: overflow },
+                  });
+                }
                 const usedByDevice = new Map<string, Set<number>>();
                 const maxByDevice = new Map<string, number>();
 
@@ -584,6 +606,17 @@ export async function appendSyncConflictsToIdb(conflicts: SyncConflictEntry[]): 
           const untrackTx = trackActiveIdbTransaction(tx);
           const store = tx.objectStore(STORE_CONFLICTS);
           for (const c of conflicts) store.put(c);
+          // Conflicts are a review record, not user data: keep the newest window so a device that
+          // syncs for months does not carry every historical conflict forever.
+          const allReq = store.getAll();
+          allReq.onsuccess = () => {
+            const rows = (allReq.result as SyncConflictEntry[]) || [];
+            if (rows.length <= MAX_SYNC_CONFLICT_ENTRIES) return;
+            rows.sort((a, b) => a.detected_at.localeCompare(b.detected_at));
+            for (const row of rows.slice(0, rows.length - MAX_SYNC_CONFLICT_ENTRIES)) {
+              if (row?.conflict_id) store.delete(row.conflict_id);
+            }
+          };
           tx.oncomplete = () => {
             untrackTx();
             resolve();
