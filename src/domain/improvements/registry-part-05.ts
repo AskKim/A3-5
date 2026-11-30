@@ -8999,4 +8999,30 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'An exemption for a line of prose is the `naming-gate: allow` marker, never a new rule branch: the marker shows up in review and in `git grep`.',
     ],
   },
+  {
+    id: 'IMP-260',
+    title: 'Split the Improvement Ledger Into Per-Part Lazy Chunks',
+    category: 'stability-pwa',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-29',
+    status: 'active',
+    userIntent:
+      'Every registry entry adds its prose to the bundle, and all of it sat in one chunk, so the largest-chunk budget had to be raised each time an entry landed. The owner asked for the ledger prose to stop driving that cap.',
+    summary:
+      'Splits the five registry entry parts into five lazily loaded chunks (`improvement-registry-part-01` … `-05`) and keeps the facade, its types and `ledgerContract` in the small `improvement-registry` chunk that imports them. Each part imports only the erased `ImprovementEntry` type, so the split adds no runtime cycle; the previous warning described splitting the facade itself, which still stays whole. Every chunk keeps the `improvement-registry-` prefix, so the existing PWA `globIgnores` already keeps them out of the precache set. The largest chunk drops from the whole ledger to the largest vendor chunk, and a new registry entry now grows one part chunk instead of the cap that gates the build.',
+    files: ['vite.config.ts'],
+    invariants: [
+      {
+        filePath: 'vite.config.ts',
+        requiredSubstrings: ["'improvement-registry-part-01'", "'improvement-registry-part-05'"],
+        rationale:
+          'The per-part split is what keeps ledger prose off the largest-chunk cap; collapsing the parts back into one chunk restores the per-entry budget raise.',
+      },
+    ],
+    restorePlaybook: [
+      'Add a sixth part by adding a matching chunk rule with the same priority and the `improvement-registry-part-06` name, so the precache ignore pattern keeps covering it.',
+      'Do not move the facade or `ledgerContract` into a part chunk: that was the split that broke chunk init with a not-iterable error.',
+    ],
+  },
 ];

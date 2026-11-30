@@ -156,6 +156,7 @@ interface ChunkBudget {
   chunkCount: number;
   staticEdges: number;
   largestChunkKiB: number;
+  ledgerChunkKiB: number;
   precacheEntries: number;
   precacheKiB: number;
   boot: { maxChunks: number; maxKiB: number; chunks: string[] };
@@ -165,7 +166,23 @@ const toKiB = (bytes: number) => Math.ceil(bytes / 1024);
 
 const sizes = new Map<string, number>();
 for (const file of files) sizes.set(file, fs.statSync(path.join(ASSETS, file)).size);
-const largest = [...sizes.entries()].sort((a, b) => b[1] - a[1])[0] ?? ['none', 0];
+/**
+ * The improvement-ledger parts are lazy, never precached and never in the boot closure: they are
+ * content data that grows with every registry entry, so measuring them as "the largest chunk" made
+ * a prose entry raise the app's bundle cap. They get their own ceiling instead, with headroom, so
+ * one more entry does not need a budget bump; the app's own largest chunk stays the signal.
+ */
+const LEDGER_CHUNK_PREFIX = 'improvement-registry-part-';
+const bySizeDesc = ([a, aSize]: [string, number], [b, bSize]: [string, number]) =>
+  bSize - aSize || a.localeCompare(b);
+const appChunks = [...sizes.entries()].filter(
+  ([file]) => !baseName(file).startsWith(LEDGER_CHUNK_PREFIX)
+);
+const ledgerChunks = [...sizes.entries()].filter(([file]) =>
+  baseName(file).startsWith(LEDGER_CHUNK_PREFIX)
+);
+const largest = [...appChunks].sort(bySizeDesc)[0] ?? ['none', 0];
+const largestLedger = [...ledgerChunks].sort(bySizeDesc)[0] ?? ['none', 0];
 
 /** Everything the entry chunk pulls in statically: the bytes paid before the first paint. */
 const entry = files.find((file) => baseName(file) === 'index');
@@ -237,6 +254,7 @@ const measured: ChunkBudget = {
   chunkCount: files.length,
   staticEdges: edgeCount,
   largestChunkKiB: toKiB(largest[1]),
+  ledgerChunkKiB: toKiB(largestLedger[1]),
   precacheEntries: precacheUrls.length,
   precacheKiB: toKiB(precacheBytes),
   boot: { maxChunks: bootChunks.length, maxKiB: toKiB(bootBytes), chunks: bootChunks },
@@ -280,9 +298,15 @@ if (!fs.existsSync(BUDGET)) {
   ceiling('chunk count', measured.chunkCount, budget.chunkCount, '');
   ceiling('static edges', measured.staticEdges, budget.staticEdges, '');
   ceiling(
-    `largest chunk (${largest[0]})`,
+    `largest app chunk (${largest[0]})`,
     measured.largestChunkKiB,
     budget.largestChunkKiB,
+    'KiB'
+  );
+  ceiling(
+    `largest ledger chunk (${largestLedger[0]})`,
+    measured.ledgerChunkKiB,
+    budget.ledgerChunkKiB,
     'KiB'
   );
   ceiling('precache entries', measured.precacheEntries, budget.precacheEntries, '');

@@ -23,7 +23,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (194 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (195 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -40,7 +40,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (258)
+## Logged Improvements (259)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -4698,3 +4698,15 @@ Status:     active
 **Restoration Playbook if Overwritten:**
 1. Do not reintroduce a compatibility reader without a shipped release that actually wrote the old value; the premise is recorded in `docs/decisions/0003-retire-pre-rename-storage-names.md`.
 2. An exemption for a line of prose is the `naming-gate: allow` marker, never a new rule branch: the marker shows up in review and in `git grep`.
+
+## 2026-11-29 — Split the Improvement Ledger Into Per-Part Lazy Chunks
+Why:        Every registry entry adds its prose to the bundle, and all of it sat in one chunk, so the largest-chunk budget had to be raised each time an entry landed. The owner asked for the ledger prose to stop driving that cap.
+Changed:    `vite.config.ts`
+Status:     active
+
+**Automated Invariants Checked:**
+- `vite.config.ts` must contain `'improvement-registry-part-01'`, `'improvement-registry-part-05'` — *The per-part split is what keeps ledger prose off the largest-chunk cap; collapsing the parts back into one chunk restores the per-entry budget raise.*
+
+**Restoration Playbook if Overwritten:**
+1. Add a sixth part by adding a matching chunk rule with the same priority and the `improvement-registry-part-06` name, so the precache ignore pattern keeps covering it.
+2. Do not move the facade or `ledgerContract` into a part chunk: that was the split that broke chunk init with a not-iterable error.
