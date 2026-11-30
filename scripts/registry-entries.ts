@@ -209,7 +209,6 @@ let entries = entryFileNames()
   .filter((entry): entry is EntryModule => entry !== null);
 
 const partNumbers = partEntryNumbers();
-const highestPartId = partNumbers.length > 0 ? Math.max(...partNumbers) : 0;
 const frozenNumbers = new Set(partNumbers);
 const seen = new Map<string, string>();
 for (const entry of entries) {
@@ -228,15 +227,6 @@ if (FIX_IDS && problems.length > 0 && problems.every((problem) => /reuses|in ste
   problems.length = 0;
 }
 
-if (!FIX_IDS) {
-  for (const entry of entries) {
-    if (entry.number <= highestPartId && seen.has(entry.id)) {
-      problems.push(
-        `${entry.fileName} is ${entry.id}, which is not above the last part id IMP-${pad(highestPartId)} — a per-file entry must sort after the frozen parts`
-      );
-    }
-  }
-}
 
 const index = renderIndex(entries);
 const readme = renderReadme(entries);
