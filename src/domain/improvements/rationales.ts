@@ -1164,7 +1164,3 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-179#src/hooks/workspaceStore/useStartupHydration.ts#1':
     'The ?route= guard is consulted by the startup landing decision, so the boot branch now lives in the startup slice.',
 };
-
-
-
-

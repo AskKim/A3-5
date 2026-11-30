@@ -84,6 +84,8 @@ when the two disagree.
 | `useBackupFileTransfers.ts` | The four file entry points: platform import apply (merge plus conflict flags), SQLite export with the empty-database guard, pre-restore inspection and the import that writes a safety rolling backup before replacing the workspace. |
 | `useStorageStatus.ts` | The storage panel: status check, OPFS temp purge, the four vault/archive listings settled together, and the persistent-storage request with both of its answers reported. |
 | `useStartupHydration.ts` | Boot: the load with its rolling-backup and sample-snapshot recovery, the pure first-screen landing decision (scanned link, route hint, pinned species), and the deferred probes that must not block first paint. |
+| `useSnapshotReload.ts` | Reload: the full reload that is the slice-core `reloadFromAdapter` port, the silent reload for cross-tab commits and freeze resume, the prior-use sentinel, and the photo/ancestor trim on hide. Selection re-validation is pure (`retainIfPresent`, `reconcileActiveSpecies`, `reconcileReloadSelections`). |
+| `useIdleMaintenance.ts` | Background housekeeping: the monthly OPFS vault backup and the export canary, scheduled on idle, visibility-guarded and pausable. `shouldRunIdleMaintenance` names the four conditions that must all hold. |
 | `useSyncActions.ts` | Everything that moves a workspace between devices or brings one back: the delta import and P2P outbox reconcile, cloud app-folder sync and its manual/retry controls, pre-upgrade backup, backup-folder connect, the archived herd bundles and the wiped-storage recovery. |
 
 ## Rules
