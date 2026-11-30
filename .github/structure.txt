@@ -4,6 +4,11 @@ CANONICAL HOME: https://github.com/AskKim/Pedigree
   AI Studio import, an agent sandbox - is a development copy. This holds only in part once
   the shared engine/features framework is split into its own repository.
 
+PUBLICATION: in that home repo this code serves the live GitHub Pages site on the `release`
+  branch. The Pages workflow, its configure/upload/deploy actions and the Bun runtime they use are
+  production plumbing - never remove, replace or downgrade them (a dev copy that skips the deploy
+  does not make them unused).
+
 Pedigree/
 ├── .cursor/
 │   └── rules/                             <-- Cursor IDE project & path-scoped rules
