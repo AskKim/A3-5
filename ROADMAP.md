@@ -102,8 +102,8 @@ To ensure project stability and maintain user trust, development during Alpha 3 
 1. **No Unrequested Rewrites of Working Baseline Code:**
    - Established Alpha 2 features—including offline storage, genetics calculations, chores, breeding calendar, PDF/certificate generation, OCR scanning, and native Android bridges—are battle-tested and operational.
    - Refactoring working Alpha 2 code without explicit user instruction is prohibited. Architecture enhancements must be additive and phased.
-2. **Never Convert Core PWA Away From React:**
-   - The core PWA (`/src/`, `/index.html`, `/vite.config.ts`, `/package.json`) must remain in React + Vite + TypeScript. Android wrapper (`android-wrapper/`) is strictly a hybrid WebView shell; core application logic must never be migrated to Kotlin, Jetpack Compose, or another UI framework.
+2. **Never Convert the Web App Away From React:**
+   - The web app (`/src/`, `/index.html`, `/vite.config.ts`, `/package.json`) must remain in React + Vite + TypeScript. Android wrapper (`android-wrapper/`) is strictly a hybrid WebView shell; application logic must never be migrated to Kotlin, Jetpack Compose, or another UI framework.
 3. **Protected Staging Isolation (`/import/`):**
    - The `/import/` directory is read-only staging. Files within `/import/` must never be executed, bundled, or imported into the main application without explicit user consent.
 4. **Automated Drift Verification:**

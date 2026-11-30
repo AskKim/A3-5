@@ -984,7 +984,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         filePath: 'android-wrapper/README.md',
         requiredSubstrings: [
           'Thin Hybrid Shell ONLY',
-          'NEVER convert, rewrite, or recode the core PWA into Kotlin',
+          'NEVER convert, rewrite, or recode the web app into Kotlin',
         ],
       },
       {
@@ -993,7 +993,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
       },
     ],
     restorePlaybook: [
-      'Ensure `AGENTS.md`, `README.md`, `ARCHITECTURE.md`, `metadata.json`, `package.json`, and `index.html` explicitly lock the core PWA to React + Vite + TypeScript.',
+      'Ensure `AGENTS.md`, `README.md`, `ARCHITECTURE.md`, `metadata.json`, `package.json`, and `index.html` explicitly lock the web app to React + Vite + TypeScript.',
       'Keep `android-wrapper/README.md` and the `CRITICAL HYBRID BOUNDARY` headers in `android-wrapper/build.gradle.kts`, `settings.gradle.kts`, `app/build.gradle.kts`, and `MainActivity.kt`.',
     ],
   },
