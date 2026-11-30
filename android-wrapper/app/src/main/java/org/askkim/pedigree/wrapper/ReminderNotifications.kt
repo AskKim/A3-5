@@ -1,3 +1,8 @@
+/*
+ * PART 1 — FOR HUMANS: Creates the notification channel and shows reminder notifications.
+ * PART 2 — FOR AI / DEVELOPERS:
+ */
+
 package org.askkim.pedigree.wrapper
 
 import android.Manifest

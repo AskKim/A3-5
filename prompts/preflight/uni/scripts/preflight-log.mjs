@@ -1,4 +1,8 @@
 #!/usr/bin/env node
+//
+// PART 1 — FOR HUMANS: Writes the preflight state file safely, with a lock so two runs cannot corrupt it.
+// PART 2 — FOR AI / DEVELOPERS:
+//
 // prompts/preflight/uni/scripts/preflight-log.mjs — Atomic Schema v2 state writer with lockfile guard
 // Last Updated: 2026-11-28T09:50:00-08:00
 

@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
+# PART 1 — FOR HUMANS: Copies the built web app into the Android wrapper's offline folder, and refuses to run when the build is missing.
+# PART 2 — FOR AI / DEVELOPERS: Stages repo-root `dist/` into `android-wrapper/app/src/main/assets/www/` (keeping `.gitkeep`) and fails when `dist/` is absent, so an APK is never packaged against an empty bundle.
+#
 # Stages the built React PWA (repo-root dist/) into the Android WebView asset root.
 # CI performs the same copy inline; this script gives local and agent builds one
 # supported path so the APK never ships an empty shell.

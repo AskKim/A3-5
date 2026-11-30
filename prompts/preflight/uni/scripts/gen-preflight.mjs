@@ -1,4 +1,8 @@
 #!/usr/bin/env node
+//
+// PART 1 — FOR HUMANS: Generates the launcher steps from the preflight manifest, so the checklist has one source of truth.
+// PART 2 — FOR AI / DEVELOPERS:
+//
 // SPDX-FileCopyrightText: 2024-2026 AskKim
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //

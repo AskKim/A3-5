@@ -1,4 +1,10 @@
 /*
+ * PART 1 — FOR HUMANS: Builds the installable Android app: version, signing fallback and dependencies.
+ * PART 2 — FOR AI / DEVELOPERS:
+ * App module build script: SDK levels, versionCode/versionName, signing fallback and dependency allowlist.
+ */
+
+/*
  * Pedigree Android Wrapper
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *

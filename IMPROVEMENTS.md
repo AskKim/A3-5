@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (356)
+## Logged Improvements (358)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6106,7 +6106,7 @@ Status:     active
 - `src/storage/__tests__/localSyncChannelsFolderSync.test.ts` must contain `reads only peer deltas and writes its own delta plus the master snapshot`, `stops scanning after the peer-file batch limit`, `skips encrypted peers without a passphrase and decrypts them when it matches` — *These three cases are the whole point of the folder channel: peer-only reads, a bounded scan, and encrypted deltas that stay locked without the passphrase.*
 - `src/storage/__tests__/localSyncChannelsFolderSync.test.ts` must contain `'pedigree-vault-archive:true'`, `Archive sync file handle does not support createWritable().` — *The archive subfolder is where expiring backups are offloaded, and the failed write is the one path that must never look like a successful push.*
 - `src/storage/__tests__/localSyncChannelsFolderSync.test.ts` must contain `resumes a persisted folder sync only while permission is granted`, `reason: 'permission_required', folderName: 'Farm Sync'` — *A resume that ignores a revoked permission would write into a folder the user has taken away; the reason and folder name are what the screen shows.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 1056` — *This entry pins the measured data-chunk ceiling; older entries carry the shape token, so the next ratchet edits one place rather than history.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 1060` — *This entry pins the measured data-chunk ceiling; older entries carry the shape token, so the next ratchet edits one place rather than history.*
 - `vitest.config.ts` must contain `'src/storage/**': { statements:`, `thresholds: {` — *Shape tokens, not numbers: this entry owns the current floors, so the next ratchet edits one place rather than history.*
 
 **Restoration Playbook if Overwritten:**
@@ -6236,3 +6236,32 @@ Status:     active
 2. Owner checks are declared once, in the prompt module between `HUMAN_ITEMS_START` and `HUMAN_ITEMS_END`, and rendered into `docs/HUMAN_ACK.md`; never duplicate the text in the manifest or hand-edit the doc (`npm run verify:human-ack`).
 3. The gate belongs to the manual release workflow (`allow_unacked` is the explicit override), not to the agent run, because publishing is what a person actually decides.
 4. Sign with `npm run human-ack -- sign <id> --note "<what you checked>"`; `--human-signoff` on the state writer ticks every row of that step at the same time, so `completed` and the checklist cannot drift.
+
+## 2026-11-30 — The Operator Documents Are Readable Inside Admin
+Why:        The pre-release sweep existed only as a Google Doc and the agent rules only as a prompt file, so checking either meant leaving the app; the owner asked for the converted document to be reachable from Admin and to vanish with the Admin…
+Changed:    `src/app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md`, `src/app/adminDocs/AGENT_EXPECTATIONS.md`, `src/components/AdminScreen.tsx`, `src/components/__tests__/adminScreen.render.test.tsx`, `src/components/README.md`, `MODULES.md`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/components/AdminScreen.tsx` must contain `PRE_RELEASE_VERIFICATION_MARKDOWN`, `AGENT_EXPECTATIONS_MARKDOWN`, `?raw` — *The `?raw` imports are what keep the prose in the Admin chunk; a route or a lazy import would move it into a chunk that loads without the module.*
+- `src/app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md` must contain `## Phase 1`, `## Phase 5`, `Legacy browser` — *The five phases and the legacy matrix are the document; a partial conversion would read as a different procedure.*
+
+**Restoration Playbook if Overwritten:**
+1. The source of truth is the owner’s Google Doc: re-export it and re-convert rather than editing the copy in place, so the repo page and the original stay the same text.
+2. Keep the pages under `src/app/adminDocs/`; moving them to `docs/` fails `verify:layers`.
+3. After editing either page, re-run the Admin screen test — it opens both cards and renders them, so a broken import shows up there rather than only in the browser.
+
+## 2026-11-30 — `MarkdownLite` Renders The Operator Pages Instead Of Their Source
+Why:        Opening either documentation page from Admin showed `# Pre-Release Browser & Device Verification`, literal `**bold**`, flattened pipe tables and backticks, which is a source file rather than a page the owner can read.
+Changed:    `src/components/MarkdownLite.tsx`, `src/components/__tests__/markdownLite.render.test.tsx`, `src/components/AdminScreen.tsx`, `src/components/README.md`, `MODULES.md`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`, `scripts/chunk-budget.json`
+Rejected:   A Markdown library (`marked`, `markdown-it`, ~40 KiB) and `dangerouslySetInnerHTML`: the page set uses four constructs, the bundles are budgeted, and HTML injection would need a sanitiser to be safe with text an agent later edits.
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/components/MarkdownLite.tsx` must contain `INLINE_PATTERN_SOURCE`, `new RegExp(INLINE_PATTERN_SOURCE`, `PART 1 — FOR HUMANS` — *The per-call regex is the fix for the frozen modal: a shared `/g` pattern has its lastIndex reset by the recursive call and never terminates.*
+- `src/components/__tests__/markdownLite.render.test.tsx` must contain `once-freezing path`, `without hanging` — *Those two cases are the regression guard; without them the freeze is only caught by opening the modal by hand.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the per-call regex and its comment: the freeze came from a shared global regex whose lastIndex the recursive call reset.
+2. Do not add a Markdown package to fill a gap — extend this file, which is what keeps the chunk budget flat; unsupported nesting degrades to text on purpose.
+3. Run `npx vitest run src/components/__tests__/markdownLite.render.test.tsx`; a reintroduced shared regex shows up as a timeout, not a failed assertion.

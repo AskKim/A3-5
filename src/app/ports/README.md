@@ -1,0 +1,50 @@
+# `src/app/ports/` — Capability Ports
+
+The boundary a screen may use for store, storage and platform work. Each module is a thin contract: it
+declares what a screen may call and re-exports nothing from `src/storage`, so a component never imports
+a storage singleton directly. The browser (or native) implementation stays in `src/storage` or
+`src/hooks/workspaceStore`; a host shell replaces it without touching a screen.
+
+Adding a port here is what keeps `scripts/ui-storage-coupling-budget.json` empty: `verify:layers`
+fails when UI code reaches past a port into storage.
+
+## Ports
+
+| File | Owns |
+| --- | --- |
+| `backgroundFreezeCoordinator.ts` | Lets the app pause background work when a phone puts it aside, without every screen knowing how. |
+| `deviceCapabilityDetector.ts` | Lets a screen ask what this device can handle, without reaching into the phone-specific code itself. |
+| `diagnostics.ts` | Collects crashes and error messages in one place that both the screens and the crash screen can reach. |
+| `feedTagOcr.ts` | Lets the app read a feed tag number from a photo, without the screens owning the camera work. |
+| `ideasBacklog.tsx` | Lets the ideas screen keep notes on the device, with the saving handled outside the screen. |
+| `imageOptimizer.ts` | Lets any photo screen shrink an image before saving, without loading the whole image pipeline itself. |
+| `incomingFile.tsx` | The single place the UI listens for files another app handed to Pedigree. |
+| `installPrompt.tsx` | Lets the header buttons offer to install the app and say when you are offline, without talking to storage directly. |
+| `localSyncChannels.ts` | The connection the app uses to tell other open tabs that something has changed. |
+| `offThreadWorkerClient.ts` | Lets the app hand heavy work to a background worker, so the screen does not freeze. |
+| `opfsStorage.ts` | Lets the app keep archives and backups in the browser file system, where the browser allows it. |
+| `p2pLanChannel.ts` | Lets two devices on the same network trade records directly, with no server in between. |
+| `passphraseCrypto.ts` | Encrypts and decrypts backups with a passphrase you choose. |
+| `pedigreeOcrScanner.ts` | Lets the app read a scanned paper pedigree into records, with the reading kept out of the screens. |
+| `photoHydration.ts` | Loads a photo at full size only when it is opened, instead of holding them all in memory. |
+| `pwaUpdateManager.ts` | Decides when a new version of the app is applied, and checks for one in the background. |
+| `reminders.tsx` | The single place the UI asks for reminders, and the only place the schedule and its delivery meet. |
+| `storageProbes.ts` | Checks how much space the browser really allows before the app relies on it. |
+| `storageProtection.ts` | Asks the browser to keep the app data, notices when you go offline, and tracks whether the app is installed. |
+| `vetDocsFolder.ts` | Points the app at your folder of vet documents, and remembers those files are not in the backup. |
+| `weatherForecast.ts` | Fetches a short weather forecast only when you let it, and stays quiet while you are offline. |
+| `webSqliteMaintenance.ts` | Runs upkeep on the local database, such as compacting it, from outside the screens. |
+
+## Rules
+
+- **Contracts only.** A port declares types and functions; implementations live in `src/storage` or
+  `src/hooks/workspaceStore` and are injected through `PlatformBridgeContext`.
+- **No storage imports in UI.** `src/components` imports a port, never `src/storage`; the burn-down
+  budget (`scripts/ui-storage-coupling-budget.json`) must stay empty.
+- **Host-agnostic.** Every port must have a browser implementation and a soft no-op or native path, so
+  the same screen runs in the PWA, the Android shell and the tests.
+
+## Verification
+
+`npm run verify:layers` (import direction and the coupling budget), `npm run verify:readmes` (this
+README names every port), and `npm test -- src/app` (the port contract tests).

@@ -1,4 +1,8 @@
 #!/usr/bin/env node
+//
+// PART 1 — FOR HUMANS: Checks the preflight prompts and manifest for broken links, naming drift and missing pieces.
+// PART 2 — FOR AI / DEVELOPERS:
+//
 // prompts/preflight/uni/scripts/preflight-lint.mjs — Zero-dependency preflight integrity, mate-link & prefix linter
 // Last Updated: 2026-11-28T00:00:00-08:00
 

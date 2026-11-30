@@ -2,6 +2,9 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
+ * PART 1 — FOR HUMANS: Blocks the app's retired old name from creeping back into files.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
  * Retired-brand spelling gate (`scripts/verify-naming.ts`).
  *
  * IMP-257 moved the last storage keys, format tags, vault tag, OCR boilerplate and sync literals off

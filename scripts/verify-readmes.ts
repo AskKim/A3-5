@@ -2,6 +2,9 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
+ * PART 1 — FOR HUMANS: Checks every layer folder has a README and that it names the modules beside it.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
  * Folder README gate.
  *
  * A folder README is the only map a reuser has of a layer, and it rots silently: a module is added
@@ -91,6 +94,11 @@ for (const layer of layers) {
   if (!fs.existsSync(path.join(SRC_DIR, layer, 'README.md'))) {
     problems.push(`src/${layer}/ is a layer with no README.md — every layer documents the modules it owns.`);
   }
+}
+
+// The root of `src/` is a layer too: it holds the boot entries and links every folder below it.
+if (!fs.existsSync(path.join(SRC_DIR, 'README.md'))) {
+  problems.push('src/README.md is missing — the source root documents the entry files and links every layer.');
 }
 
 for (const readme of readmes) {
