@@ -18,16 +18,16 @@ Edit existing files with targeted diffs (`str_replace` / patch), never whole-fil
 ## Startup Check: Incomplete Plan / Work Notice
 Whenever project rules (`GEMINI.md`, `AGENTS.md`, or `prompts/master_system_prompt.md`) are loaded for a coding task (omit on standalone make-handoff-only requests, read-only Q&A/inline completions, or import-only fast-boot checks) — emit this status **at most once per response** right after `ALIGNED` (never repeat it at the end):
 - Check `docs/plans/` (excluding `suggestions-backlog.md`) for `handoff-*.yaml`, `plan-*.yaml`, `handoff.yaml`, or an active `*.md` plan with `[WIP]`/`[TODO]` or uncompleted steps.
-- Output **names only** — no `docs/plans/` prefix, no extension, no goal text — one comma-separated line per status right after `ALIGNED` (never at the end), with a name for **every** open file:
-  - files with open steps — `PENDING: handoff-<topic>, plan-<topic>`
-  - files with open steps **and** a top-level `held_by: <label>` — `HELD: handoff-<topic> (<label>)`. A held file is actively being worked by the chat that claimed it, so it never also appears on `PENDING:`; `HELD` wins.
-  - files present with no open steps — `EXISTING INCOMPLETE: handoff-<topic>, plan-<topic>`
-- Omit the `HELD:` line entirely when nothing is held (that line is what makes the status cost tokens).
-- Never name just one: after scanning **all** `handoff-*.yaml` files, finishing the one you are working in says nothing about the rest.
-- Every name on the `EXISTING INCOMPLETE:` line is finished work sitting in the tree: delete that file in the same run (report `Cleared: <file>`) instead of listing it again next time. Keep one only when the owner explicitly said to keep it.
+- Emit **one** line right after `ALIGNED` (never at the end), copied from `npm run verify:plans -- --mine <label>`:
+  `PLANS: mine=<topic|none> held=<n> open=<n>` — 45 characters or fewer, no paths, no extensions, no goal text.
+  It answers the owner's two questions at once: which handoff this chat is on (`mine`), and how many are claimed by other chats (`held`).
+- The `PLANS:` line replaces the old `PENDING:` / `HELD:` / `EXISTING INCOMPLETE:` name lists. Names are on demand only — `--verbose` prints them — because five filenames on every turn cost more tokens than they save.
+- A file with no open steps is finished work sitting in the tree: delete it in the same run (report `Cleared: <file>`). `verify:plans` fails on it, so it cannot be forgotten silently.
+- `mine` is a held file whose label matches this chat; with no hold it reads `none`, which is also the honest answer while only measuring.
 - Only when `docs/plans/` holds no `handoff-*`/`plan-*` file at all, output ONE compact line right after `ALIGNED`:
   `NO PENDING WORK`
-- Claiming rules: when you begin work in a plan another chat could pick up, add `held_by: <short-kebab-label>` (a-z, 0-9, dash) as a top-level key; drop it in the run that finishes, abandons or hands off the plan, so it returns to `PENDING:`. One label per file; unlrelated files may share one.
+- Claiming rules: when you begin work in a plan another chat could pick up, add `held_by: <label>` as a top-level key, and drop it in the run that finishes, abandons or hands off the plan. One label per file; unrelated files may share one.
+- Label convention: `c` plus the first six hex characters of the chat id (`c76027a`), so two chats are distinguishable without prose; a project-level holder may use a plain kebab slug (`platform-capabilities`). The label is 2–24 chars of `a-z`, `0-9`, `-`.
 - `verify:plans` owns this marker: it fails on a malformed label and on a hold left on a file with no open steps.
 - Example: `ALIGNED` / `PENDING: handoff-platform-depth, handoff-modularity-reusability` / `HELD: handoff-platform-capabilities (platform-capabilities)` / `EXISTING INCOMPLETE: handoff-barn-store-improvements`.
 

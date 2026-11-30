@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (233 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (234 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (297)
+## Logged Improvements (298)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -2814,7 +2814,7 @@ Changed:    `prompts/resume_backlog_plan_prompt.md`, `prompts/start_new_backlog_
 Status:     active
 
 **Automated Invariants Checked:**
-- `GEMINI.md` must contain `for **every** open file`, `after scanning **all** `handoff-*.yaml` files` — *The status line is the first thing a run reports; if it can name only one file, a second open handoff stays invisible.*
+- `GEMINI.md` must contain `PLANS: mine=`, `held=`, `--verbose` — *The status line is the first thing a run reports; it is one line, so it carries counts for every plan and puts the names behind --verbose, and a second open or held handoff still…*
 - `prompts/resume_backlog_plan_prompt.md` must contain `re-scan `docs/plans/handoff-*.yaml` after every closure`, `List **every** open `handoff-*.yaml`` — *The resume path decides when a run is finished, so the all-files scan and the re-scan rule have to live there.*
 - `prompts/start_new_backlog_prompt.md` must contain `scan every `handoff-*.yaml`, not just the first`, `a finished file is not a finished directory` — *The backlog gate is the other place that can start unrelated work while a handoff is still open.*
 
@@ -3447,7 +3447,7 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `scripts/verify-plans.ts` must contain `HELD_BY`, `held_by` — *The hold marker is only worth trusting if a malformed one fails a gate; otherwise a typo silently returns a claimed plan to PENDING.*
-- `GEMINI.md` must contain `HELD:`, `held_by:` — *The status block is generated from this rule, not from memory: losing the HELD bullet loses the subsection on every future turn.*
+- `GEMINI.md` must contain `PLANS:`, `held_by:` — *The status block is generated from this rule, not from memory: losing the HELD bullet loses the subsection on every future turn.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep the HELD line conditional — printing an empty HELD: on every turn defeats its purpose.
@@ -5308,3 +5308,16 @@ Status:     active
 1. Leaf helpers live in `@engine/storage/opfsStream`; the app facade `src/storage/opfsTempStream.ts` is for the temp-file API that needs pedigree UUIDs, so a consumer that needs only capability or handle hygiene imports the engine directly.
 2. A ratchet row is deleted in the same change that removes its cycle; never re-add one because a later edit made the facade look convenient again.
 3. Boot is untouched by this slice: re-run `npm run build && npm run verify:chunks` after a repoint and compare 31 chunks / 1,216 KiB before touching `scripts/chunk-budget.json`.
+
+## 2026-11-30 — The Plan Status Is One Line, Not a Name List
+Why:        The owner reads the chat title and the first lines on a phone, half a screen wide. The startup status listed every open plan filename on every reply, which cost tokens each turn and still left one question unanswered: which handoff is this…
+Changed:    `scripts/verify-plans.ts`, `GEMINI.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/verify-plans.ts` must contain `PLANS mine=`, `--mine`, `--verbose` — *The default output is rendered on every reply, so it carries counts and this chat's topic only; the names live behind --verbose where the tokens are worth spending.*
+- `GEMINI.md` must contain `PLANS:`, `held_by:` — *The startup line is generated from the gate rather than remembered, so the protocol and the script cannot disagree about what is open or held.*
+
+**Restoration Playbook if Overwritten:**
+1. The status line stays one line: it is rendered on every reply, so a filename list belongs behind `--verbose`, never in the default output.
+2. `mine` is derived from `held_by` alone; a chat that works a plan without claiming it will read `none`, so claim on the first edit and drop the hold when the plan finishes or is handed off.

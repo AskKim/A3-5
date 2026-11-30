@@ -3165,9 +3165,9 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     invariants: [
       {
         filePath: 'GEMINI.md',
-        requiredSubstrings: ['for **every** open file', 'after scanning **all** `handoff-*.yaml` files'],
+        requiredSubstrings: ['PLANS: mine=', 'held=', '--verbose'],
         rationale:
-          'The status line is the first thing a run reports; if it can name only one file, a second open handoff stays invisible.',
+          'The status line is the first thing a run reports; it is one line, so it carries counts for every plan and puts the names behind --verbose, and a second open or held handoff still shows up in those counts.',
       },
       {
         filePath: 'prompts/resume_backlog_plan_prompt.md',
@@ -5148,7 +5148,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'GEMINI.md',
-        requiredSubstrings: ['HELD:', 'held_by:'],
+        requiredSubstrings: ['PLANS:', 'held_by:'],
         rationale:
           'The status block is generated from this rule, not from memory: losing the HELD bullet loses the subsection on every future turn.',
       },
@@ -10930,6 +10930,39 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       'Leaf helpers live in `@engine/storage/opfsStream`; the app facade `src/storage/opfsTempStream.ts` is for the temp-file API that needs pedigree UUIDs, so a consumer that needs only capability or handle hygiene imports the engine directly.',
       'A ratchet row is deleted in the same change that removes its cycle; never re-add one because a later edit made the facade look convenient again.',
       'Boot is untouched by this slice: re-run `npm run build && npm run verify:chunks` after a repoint and compare 31 chunks / 1,216 KiB before touching `scripts/chunk-budget.json`.',
+    ],
+  },
+  {
+    id: 'IMP-299',
+    title: 'The Plan Status Is One Line, Not a Name List',
+    category: 'ci-tooling',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The owner reads the chat title and the first lines on a phone, half a screen wide. The startup status listed every open plan filename on every reply, which cost tokens each turn and still left one question unanswered: which handoff is this chat working, and which are another chat holding.',
+    summary:
+      '`scripts/verify-plans.ts` now prints one line — `PLANS: mine=<topic|none> held=<n> open=<n>` — replacing the old `PENDING:` / `HELD:` / `EXISTING INCOMPLETE:` filename lists. `--mine <label>` matches this chat against the top-level `held_by` markers, so `mine` names the plan this chat holds and `held` counts the plans other chats claimed; `--verbose` prints the names when they are actually wanted. `GEMINI.md` carries the same single-line rule plus a label convention (`c` + six hex of the chat id, or a plain kebab slug), and keeps the deletion rule: a file with no open steps is deleted in the run that finds it, which the gate still fails on.',
+    files: [
+      'scripts/verify-plans.ts',
+      'GEMINI.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'scripts/verify-plans.ts',
+        requiredSubstrings: ['PLANS mine=', '--mine', '--verbose'],
+      },
+      {
+        filePath: 'GEMINI.md',
+        requiredSubstrings: ['PLANS:', 'held_by:'],
+      },
+    ],
+    restorePlaybook: [
+      'The status line stays one line: it is rendered on every reply, so a filename list belongs behind `--verbose`, never in the default output.',
+      '`mine` is derived from `held_by` alone; a chat that works a plan without claiming it will read `none`, so claim on the first edit and drop the hold when the plan finishes or is handed off.',
     ],
   },
 ];
