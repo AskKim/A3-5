@@ -11464,7 +11464,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
   },
   {
-    id: 'IMP-311',
+    id: 'IMP-315',
     title: 'Settings Says Which Build You Are Running',
     category: 'workflow-polish',
     release: 'alpha-3',

@@ -34,7 +34,7 @@ You are auditing a React + Vite + TypeScript PWA (plus a thin Kotlin WebView she
 
 ## 3. Two-Tier Scanning (token budget)
 
-1. **Tier 1 — cheap signals only:** file sizes (`find … | xargs wc -l`), `useState`/`useEffect` counts per `.tsx`, `import` line counts per file, duplicated 8-line window hashes, and an exported-symbol census (declaration count across `src/` + `scripts/` + tests).
+1. **Tier 1 — cheap signals only:** file sizes across **every** extension under `src/` (`.ts` domain/storage/app/hooks files are as much a bloat signal as a `.tsx` screen), the **longest function spans** (brace-matched, top 20 with file, name and line count — a 2,475-line `switch` in a `.ts` dispatcher was invisible to a size-only pass that read as "one big file"), `useState`/`useEffect` counts per `.tsx`, `import` line counts per file, duplicated 8-line window hashes, and an exported-symbol census (declaration count across `src/` + `scripts/` + tests).
 2. **Tier 2 — read a window, never a file:** only for a Tier-1 suspect, read tens of lines around the flagged range (`offset`/`limit`, `grep -n -A`/`-B`). A 3,000-line screen is never read end to end for this audit.
 3. **No shell?** Fall back to `code_search`/`glob` only, and mark the report `tier1-only` rather than guessing at line ranges.
 
@@ -42,7 +42,7 @@ You are auditing a React + Vite + TypeScript PWA (plus a thin Kotlin WebView she
 
 1. **Duplication:** repeated IndexedDB/record-normalisation boilerplate, near-identical helpers, copy-pasted UI blocks across views or stores. One duplicated *block* is one finding, with every location listed.
 2. **Coupling:** files importing four or more unrelated stores/services, module-level import cycles, and UI components issuing raw storage or database calls instead of going through the engine adapters.
-3. **Bloat:** component files over 300 lines, components with six or more `useState` hooks, and cascading `useEffect` chains.
+3. **Bloat:** component files over 300 lines, components with six or more `useState` hooks, cascading `useEffect` chains, **any single function over 300 lines**, **any `switch`/dispatcher over 20 cases**, and **any file over 1,000 lines whatever its extension** — name the function or the case count, not only the file size.
 4. **Dead code:** exported symbols referenced nowhere in `src/`, `scripts/` or the test tree; unreachable branches; orphaned identifiers from a rename.
 
 ## 5. Known-Intentional Patterns (do not report)
@@ -50,7 +50,8 @@ You are auditing a React + Vite + TypeScript PWA (plus a thin Kotlin WebView she
 Verified already; re-flagging them wastes the run:
 
 - `src/domain/improvements/registry-part-*.ts` and `promptRegistry.ts` repeated blocks — generated ledger boilerplate.
-- The large `domain/models.ts` and `domain/improvements/*` prose files — data, not structure.
+- `src/domain/improvements/registry-part-*.ts`, `src/domain/improvements/entries/*` and `promptRegistry.ts` — generated ledger boilerplate.
+- **`src/domain/models.ts` is code, not data, and is scanned like any other file.** Its record types are data, but its `normalize*` family is executable logic and exactly where copied stamp blocks hide; only a pure type-only or generated region is exempt, and the finding must name the function.
 - `src/engine/*`, `src/features/*`, `src/domain/*`, `src/app/*` imports — layered by design; a direction that follows `scripts/layer-allowlist.json` is not a coupling finding.
 - Exports consumed indirectly: a symbol that appears in a test, a script, a dynamic `import()` map or a registry array is **not** dead. Label anything uncertain `candidate` and say why.
 
@@ -60,6 +61,7 @@ Verified already; re-flagging them wastes the run:
    - Header: `Spaghetti Audit | <ISO-8601 timestamp> | <agent>`
    - Bullets grouped `[HIGH]`, `[MED]`, `[LOW]`: `` `path:line-range` — issue (1-line fix hint) ``
    - If clean: `PASS: No structural spaghetti or duplication found.`
+   - **Coverage receipt (required, one line, after the bullets):** `SCOPE: <n> files scanned | top-3 functions <name> <lines> | duplication families checked: <n> | dead exports: <n>` — so the next reader can see whether the miss was scope or judgement.
    - **Cap: 60 lines.** One line per finding, no prose paragraphs.
 2. Append exactly **one** line to `prompts/preflight/uni/reports/_triage.md` (create if missing):
    - `HIGH` count > 0: `SPAGHETTI: FLAG (<count> HIGH) -> prompts/preflight/uni/reports/spaghetti-audit.md`
