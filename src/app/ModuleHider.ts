@@ -55,7 +55,6 @@ export const FRAMEWORK_MODULE_IDS = [
   'binder-export',
   'report-dto',
   'backup-vault',
-  'document-export',
   'ics-calendar',
   'ocr-parser',
   'p2p-sync',
@@ -100,7 +99,6 @@ const LEGACY_FEATURE_MODULE_IDS = [
   'csv-importer',
   'csv-exporter',
   'backup-vault',
-  'document-export',
   'ics-calendar',
   'ocr-parser',
 ] as const;

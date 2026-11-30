@@ -481,7 +481,6 @@ describe('Alpha 3 Modular Boundary & Integration Verification', () => {
         'csv-importer',
         'csv-exporter',
         'backup-vault',
-        'document-export',
         'ics-calendar',
         'ocr-parser',
       ])
