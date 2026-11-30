@@ -2,6 +2,9 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
+ * PART 1 — FOR HUMANS: Catches two built code chunks that import each other, which only breaks the app in production.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
  * Build-output chunk graph check (`npm run verify:chunks`).
  *
  * Two chunks that import each other leave one side undefined at initialisation. Dev never shows

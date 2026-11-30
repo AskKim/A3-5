@@ -2,6 +2,9 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
+ * PART 1 — FOR HUMANS: Resolves the site's public address once, so links and redirects stay correct wherever it is hosted.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
  * Build-Time Site Identity (`scripts/siteIdentity.ts`).
  *
  * The public GitHub Pages location is authored exactly once, in `package.json#homepage`.

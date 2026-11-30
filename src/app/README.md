@@ -21,7 +21,8 @@ React bridge context. It owns wiring, not rules — biology stays in `@domain/*`
 | `PlatformBridgeContext.tsx` | React context that gives every screen the platform bridge without threading it through props. |
 
 `ports/` is the boundary components are allowed to use for store and platform access, so a screen can
-read what it needs without importing `src/storage` or `src/hooks/barnStore` internals.
+read what it needs without importing `src/storage` or `src/hooks/workspaceStore` internals. Each port is
+listed in [`ports/README.md`](ports/README.md).
 
 ## Rules
 

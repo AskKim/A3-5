@@ -698,6 +698,51 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
     commitShaOrTag: '64db14b',
     status: 'active',
   },
+  {
+    id: 'PRM-014',
+    promptFile: 'prompts/preflight/uni/scripts/README.md',
+    title: 'Preflight Tooling — Dual-Audience Headers And A Folder README',
+    category: 'system-governance',
+    lifecycle: 'active',
+    lastEdited: '2026-11-30',
+    intent:
+      'The eight preflight scripts were the largest block of code in the repo with no dual-audience header and no README of their own: a reader had to open each file to learn what it did, and nothing an AI or a person reads first said which script owns which part of the launcher.',
+    changeSummary:
+      'Adds `prompts/preflight/uni/scripts/README.md`: one table naming all eight scripts, the commands that call them, and the three rules (the manifest is the only step list, state is written through `preflight-log.mjs`, no dependencies because they run before install). Gives every script the `PART 1 — FOR HUMANS` / `PART 2 — FOR AI / DEVELOPERS` header the rest of the repo uses, inserted after the shebang or the SPDX line so runtime behaviour is unchanged. `verify:dual-audience` still scans `src/` only; these headers are documentation, not a new gate.',
+    trackedFiles: [
+      'prompts/preflight/uni/scripts/README.md',
+      'prompts/preflight/uni/scripts/gen-preflight.mjs',
+      'prompts/preflight/uni/scripts/preflight-lint.mjs',
+      'prompts/preflight/uni/scripts/preflight-log.mjs',
+      'prompts/preflight/uni/scripts/preflight-reset.mjs',
+      'prompts/preflight/uni/scripts/preflight-rollback.mjs',
+      'prompts/preflight/uni/scripts/preflight-run-context.mjs',
+      'prompts/preflight/uni/scripts/preflight-state.mjs',
+      'prompts/preflight/uni/scripts/sweep-status.mjs',
+    ],
+    invariants: [
+      {
+        filePath: 'prompts/preflight/uni/scripts/gen-preflight.mjs',
+        requiredSubstrings: ['PART 1 — FOR HUMANS: Generates the launcher steps', 'PART 2 — FOR AI / DEVELOPERS:'],
+        rationale:
+          'The generator is the script a new contributor opens first; losing its plain-English half puts the folder back to single-audience documentation.',
+      },
+      {
+        filePath: 'prompts/preflight/uni/scripts/README.md',
+        requiredSubstrings: ['preflight-lint.mjs', 'sweep-status.mjs', 'manifest is the only list'],
+        rationale:
+          'The folder README is the only map of which script owns which part of the launcher; dropping a row or a rule silently returns the folder to undocumented tooling.',
+      },
+    ],
+    restorePlaybook: [
+      'Re-add the folder README from git; it is documentation only and safe to restore verbatim.',
+      'The script headers are comments: restore them from git rather than re-deriving the wording, and keep them above the first statement so no runtime behaviour changes.',
+    ],
+    decidedOn: '2026-11-30',
+    version: '2026-11-30',
+    commitShaOrTag: 'unreleased-alpha-3',
+    status: 'active',
+  },
 ];
 
 /**

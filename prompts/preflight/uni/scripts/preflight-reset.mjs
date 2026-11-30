@@ -1,4 +1,8 @@
 #!/usr/bin/env node
+//
+// PART 1 — FOR HUMANS: Resets or re-arms the preflight state, with backups, instead of editing it by hand.
+// PART 2 — FOR AI / DEVELOPERS:
+//
 // prompts/preflight/uni/scripts/preflight-reset.mjs — Launcher & Schema v2 state reset helper
 // Last Updated: 2026-11-28T09:45:00-08:00
 //

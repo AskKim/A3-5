@@ -1,3 +1,11 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Sets how the test runner runs: module aliases, environment and coverage floors.
+ * PART 2 — FOR AI / DEVELOPERS: Vitest config: @engine/@features/@app/@domain aliases, jsdom environment, coverage provider and per-area thresholds.
+ */
+
 import path from 'node:path';
 import { configDefaults, defineConfig } from 'vitest/config';
 

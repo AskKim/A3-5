@@ -1,3 +1,11 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Builds and serves the web app, including the offline install and the site's address tokens.
+ * PART 2 — FOR AI / DEVELOPERS: Vite + PWA + Tailwind build config; injects the SITE tokens from scripts/siteIdentity.ts and emits the prompts catalog manifest.
+ */
+
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'node:fs/promises';

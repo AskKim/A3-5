@@ -2,6 +2,9 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
+ * PART 1 — FOR HUMANS: Protects the live GitHub Pages publish path from being simplified or switched off.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
  * Pages publication guardrail.
  *
  * In the home repository (`AskKim/Pedigree`) this code is what serves the live site: a push to

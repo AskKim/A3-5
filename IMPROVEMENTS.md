@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (224 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (225 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (288)
+## Logged Improvements (289)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -5157,8 +5157,25 @@ Status:     active
   - Forbidden regression: `const loadPedigreeNeighborhood = useCallback(`
 - `src/hooks/workspaceStore/usePedigreeLookup.ts` must contain `loadPedigreeNeighborhoodAction`, `checkPedigreeBranchesHaveAncestorsAction`, `loadedArchiveKeysRef` — *The three-tier lookup and the once-per-session archive rule live here; inlining them back removes the tests that pin the fallbacks.*
 - `src/hooks/__tests__/pedigreeLookup.test.ts` must contain `loadPedigreeNeighborhoodAction`, `checkPedigreeBranchesHaveAncestorsAction` — *The depth clamp, SQL delegation and in-memory parent fallback are the parts a refactor can silently change.*
-- `scripts/chunk-budget.json` must contain `"chunkCount": 112`, `"staticEdges": 641`, `"largestChunkKiB": 372`, `"precacheKiB": 6446`, `"maxKiB": 1214`, `"dataChunkKiB": 833` — *Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
+- `scripts/chunk-budget.json` must contain `"chunkCount": 112`, `"staticEdges": 641`, `"largestChunkKiB": 372`, `"precacheKiB": 6448`, `"maxKiB": 1214`, `"dataChunkKiB": 836` — *Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep the adapter recursion first and the snapshot walk as its fallback; removing either breaks offline pedigrees.
 2. Keep the archive-key set in the store: reading the same OPFS bundle twice per session is the regression this slice exists to prevent.
+
+## 2026-11-30 — Documentation Sweep: Every Folder ReadMe And The Header Outside src
+Why:        The README and dual-audience gates passed while whole folders had no README, three layer READMEs had stopped naming modules, and every code file outside `src/` had no dual-audience header at all.…
+Changed:    `src/README.md`, `src/app/ports/README.md`, `src/domain/importers/README.md`, `src/domain/exporters/README.md`, `src/domain/README.md`, `src/engine/README.md`, `src/features/README.md`, `src/app/README.md`, `src/domain/promptRegistry.ts`, `src/domain/improvements/registry-part-05.ts`, `docs/README.md`, `README.md`, `scripts/README.md`, `scripts/verify-readmes.ts`, `scripts/verify-dual-audience.ts`, `scripts/chunk-budget.json`, `android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/README.md`, `prompts/preflight/uni/scripts/README.md`, `.github/README.md`, `fastlane/README.md`, `PROMPT_CHANGES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/README.md` must contain `BOOT_ENTRY_LOCK_CHECKSUMS`, `app/ports/README.md` — *The source root README is the map a reuser starts from; losing either the boot-lock warning or the ports link puts the sweep back to where it started.*
+- `scripts/README.md` must contain `verify:dual-audience`, `verify:plans` — *A gate with no row in the gates table is a gate nobody knows to run; both rows were missing before this change.*
+- `docs/README.md` must contain `src/app/ports/README.md`, `WORKFLOW_DEPLOYMENT.md` — *The documentation index is the only list of the READMEs; a missing row makes a layer effectively unlisted.*
+- `scripts/verify-dual-audience.ts` must contain `SOURCE_ROOTS = ['src', 'scripts']` — *Scanning only `src/` is what let 45 non-src code files ship without a header; narrowing the roots back would silently retire that coverage.*
+- `scripts/verify-readmes.ts` must contain `src/README.md is missing` — *The root of `src/` is a documented layer now; without this check a future cleanup could delete it and every gate would still pass.*
+
+**Restoration Playbook if Overwritten:**
+1. Restore the READMEs from git; they are documentation only. The one hard rule is that a new module added to a documented folder needs its row in the same change.
+2. Keep the widened gate roots and the `src/README.md` check: reverting either restores the blind spot that let these files go undocumented.
+3. Do not add headers to `src/main.tsx`, `src/App.tsx` or `index.html` to "finish" the sweep; their checksums are pinned by `BOOT_ENTRY_LOCK_CHECKSUMS`.

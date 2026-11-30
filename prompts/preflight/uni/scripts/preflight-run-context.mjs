@@ -1,4 +1,8 @@
 #!/usr/bin/env node
+//
+// PART 1 — FOR HUMANS: Reports which preflight phases and steps are ready, open or blocked for this branch and version.
+// PART 2 — FOR AI / DEVELOPERS:
+//
 // prompts/preflight/uni/scripts/preflight-run-context.mjs — Zero-dependency preflight context & readiness inspector
 // Last Updated: 2026-11-27T08:32:00-08:00
 

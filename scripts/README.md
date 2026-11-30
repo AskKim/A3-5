@@ -1,8 +1,9 @@
 # `scripts/` — Verification Gates and Tooling
 
 Every script here is a gate or a generator. Gates read the repo and exit non-zero on drift; they never
-edit source. Only two commands write, and both are explicit: `list-modules.ts --write` and
-`regen-ledgers.ts --write`.
+edit source. Four commands write, each behind an explicit flag: `list-modules.ts --write`,
+`regen-ledgers.ts --write`, `verify-dual-audience.ts --write-allowlist` and
+`verify-chunk-graph.ts --write-budget`.
 
 Run the whole set with `npm run verify`. The umbrella deliberately excludes the two build-dependent
 gates (`verify:chunks`, `verify:site-identity`), so a full local pass is:
@@ -28,7 +29,9 @@ npm run build          # leave dist/ in root form again
 | `npm run verify:naming` | `verify-naming.ts` | The retired pre-rename brand spelling in tracked source, config or the registry, outside `docs/archive/`, `forbiddenSubstrings` declarations and backticked history citations (Markdown, or narrative strings in the improvements registry — never code template strings). |
 | `npm run verify:prompts` | `verify-prompts.ts` | A governed prompt/governance file that was moved, rewritten or dropped against `src/domain/promptRegistry.ts`. |
 | `npm run verify:modules` | `list-modules.ts --check` | `MODULES.md` disagreeing with the live `src/` tree, or a content-named module in the framework layer. |
-| `npm run verify:readmes` | `verify-readmes.ts` | A layer directory under `src/` with no README, a folder README that never names one of that folder's modules, or a README naming a `.ts`/`.tsx` file no source folder owns. Numbered elisions (`part-01.ts … part-05.ts`) are expanded; `*.test.ts(x)` citations and `*.ts` globs are ignored. |
+| `npm run verify:readmes` | `verify-readmes.ts` | `src/` itself or a layer directory under it with no README, a folder README that never names one of that folder's modules, or a README naming a `.ts`/`.tsx` file no source folder owns. Numbered elisions (`part-01.ts … part-05.ts`) are expanded; `*.test.ts(x)` citations and `*.ts` globs are ignored. |
+| `npm run verify:dual-audience` | `verify-dual-audience.ts` | A source module in `src/` or `scripts/` whose header lost its `PART 1 — FOR HUMANS` or `PART 2 — FOR AI / DEVELOPERS` block, Part 2 above Part 1, or a converted file still sitting in `dual-audience-allowlist.json` (the list may only shrink). Boot-locked `src/App.tsx` and `src/main.tsx` are exempt. |
+| `npm run verify:plans` | `verify-plans.ts` | A `handoff-*.yaml` / `plan-*.yaml` with no `[WIP]`/`[TODO]` step left sitting in `docs/plans/`, which would return as a false `EXISTING INCOMPLETE:` notice. |
 | `npm run verify:android` | `verify-android.ts` | Static Android wrapper drift: missing files, version mismatch, unsafe manifest flags, forbidden dependency. A real APK build needs the SDK; this is the stand-in. |
 | `npm run verify:contract` | `verify-contract-changelog.ts` | A change to `storeContract.keys.json` without an updated key count, SHA-256 and dated changelog line in `docs/contracts/store-contract.md`. |
 | `npm run verify:pages-publication` | `verify-pages-publication.ts` | The live Pages workflow losing Bun, one of its Pages actions, the `release` trigger or a `package.json` script it calls, or gaining an npm/npx/yarn/pnpm toolchain in Bun's place. |
@@ -57,7 +60,8 @@ location is authored once, in `package.json#homepage`, and reaches the build as 
 ## Adding a gate
 
 1. Put the logic in a `scripts/verify-*.ts` with a `@license` header and a one-paragraph comment that
-   says what it protects and how it fails.
+   says what it protects and how it fails. `npm run verify:dual-audience` also requires the
+   `PART 1 — FOR HUMANS` / `PART 2 — FOR AI / DEVELOPERS` pair in `scripts/*.ts`.
 2. Add the npm script and wire it into `npm run verify` — or into `ci.yml` when it needs a build
    artifact.
 3. Register the invariant in `src/domain/improvements/registry-part-*.ts` so the gate itself is

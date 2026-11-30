@@ -24,7 +24,7 @@ by `npm run verify:prompts`. Whenever a prompt in `/prompts/` is added, refined,
 accidentally overwritten, run the verifier to pinpoint any lost directives or protection flags
 and follow the restoration playbook below.
 
-- **Active Prompt Trackers:** 12
+- **Active Prompt Trackers:** 13
 - **Archived Snapshot Trackers:** 1
 
 ## Quick Verification Commands
@@ -39,7 +39,7 @@ npm run verify
 
 ---
 
-## Logged Prompt Revisions (13)
+## Logged Prompt Revisions (14)
 
 ### PRM-001: Active Master System Prompt Governance, Alignment & Registry Mandates
 
@@ -238,3 +238,17 @@ Status:     active
 1. Re-render both runners with `npm run preflight:gen -- --write`; never hand-edit `pf-launcher-uni.md` or `pf-release-uni.md`.
 2. Keep `human_signoff` legal only on `release` steps and keep the `RELEASE_BLOCKED` precondition in `preflight-log.mjs`; both are what stop a false completion.
 3. Keep `sweep-status.mjs` as the only definition of a finished sweep, shared by the writer and the `--require-sweep` self-check, and keep `preflightReleaseGuard.test.ts` passing: a manual probe does not survive a refactor.
+
+## README 2026-11-30 — Preflight Tooling — Dual-Audience Headers And A Folder README
+Prompt:     prompts/preflight/uni/scripts/README.md @ unreleased-alpha-3
+Why:        The eight preflight scripts were the largest block of code in the repo with no dual-audience header and no README of their own: a reader had to open each file to learn what it did, and nothing an AI or a person reads first said which…
+Changed:    Adds `prompts/preflight/uni/scripts/README.md`: one table naming all eight scripts, the commands that call them, and the three rules (the manifest is the only step list, state is written through `preflight-log.mjs`, no dependencies because they run before install).…
+Status:     active
+
+**Protected Invariants:**
+- `prompts/preflight/uni/scripts/gen-preflight.mjs` must contain `PART 1 — FOR HUMANS: Generates the launcher steps`, `PART 2 — FOR AI / DEVELOPERS:` — *The generator is the script a new contributor opens first; losing its plain-English half puts the folder back to single-audience documentation.*
+- `prompts/preflight/uni/scripts/README.md` must contain `preflight-lint.mjs`, `sweep-status.mjs`, `manifest is the only list` — *The folder README is the only map of which script owns which part of the launcher; dropping a row or a rule silently returns the folder to undocumented tooling.*
+
+**Recovery Playbook if Broken or Overwritten:**
+1. Re-add the folder README from git; it is documentation only and safe to restore verbatim.
+2. The script headers are comments: restore them from git rather than re-deriving the wording, and keep them above the first statement so no runtime behaviour changes.

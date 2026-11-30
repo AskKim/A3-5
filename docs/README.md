@@ -54,6 +54,8 @@ for everything behind it.
 - [`HOW_TO_CREATE_A_RELEASE.md`](./HOW_TO_CREATE_A_RELEASE.md) — cutting a version.
 - [`HOW_TO_UPDATE_RELEASE_FROM_MAIN.md`](./HOW_TO_UPDATE_RELEASE_FROM_MAIN.md) — promoting `main`
   to the frozen `release` presentation branch.
+- [`WORKFLOW_DEPLOYMENT.md`](./WORKFLOW_DEPLOYMENT.md) — every GitHub Actions workflow, its trigger
+  and which local gate it mirrors.
 - [`FULL_SWEEP_SKILL.md`](./FULL_SWEEP_SKILL.md) — the portable audit routine mirrored by
   `AGENTS.md` §"Full sweep".
 
@@ -73,10 +75,23 @@ hand edit cannot survive a gate run. Log work by adding a registry entry instead
 
 The layer and folder READMEs describe the code inside them:
 
+- [`../src/README.md`](../src/README.md) — the source root, the boot-locked entry files, and every layer.
+- [`../src/app/README.md`](../src/app/README.md) — composition root and wiring.
+- [`../src/app/ports/README.md`](../src/app/ports/README.md) — the capability ports screens are allowed to use.
+- [`../src/components/README.md`](../src/components/README.md) — screens and shared UI pieces.
+- [`../src/domain/README.md`](../src/domain/README.md) — the livestock and pedigree domain.
+- [`../src/domain/importers/README.md`](../src/domain/importers/README.md) — import formats and their registry.
+- [`../src/domain/exporters/README.md`](../src/domain/exporters/README.md) — export formats and their registry.
+- [`../src/domain/improvements/README.md`](../src/domain/improvements/README.md) — the improvement registry behind `IMPROVEMENTS.md`.
 - [`../src/engine/README.md`](../src/engine/README.md) — content-agnostic engine rules and map.
 - [`../src/features/README.md`](../src/features/README.md) — reusable feature modules.
-- [`../src/storage/README.md`](../src/storage/README.md) — browser storage, SQLite split, workers.
+- [`../src/hooks/README.md`](../src/hooks/README.md) — the workspace store and its actions.
 - [`../src/hooks/workspaceStore/README.md`](../src/hooks/workspaceStore/README.md) — the workspace-store slices.
+- [`../src/native/README.md`](../src/native/README.md) — the bridge surface the Android shell calls.
+- [`../src/storage/README.md`](../src/storage/README.md) — browser storage, SQLite split, workers.
+- [`../src/utils/README.md`](../src/utils/README.md) — the swappable browser-edge helpers.
+- [`../android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/README.md`](../android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/README.md) — the Kotlin bridges.
+- [`../prompts/preflight/uni/scripts/README.md`](../prompts/preflight/uni/scripts/README.md) — the preflight tooling scripts.
 - [`../scripts/README.md`](../scripts/README.md) — what each verification gate does.
 
 ## Archive

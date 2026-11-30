@@ -2,6 +2,9 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
+ * PART 1 — FOR HUMANS: Checks everything about the Android wrapper that can be checked without building an APK.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
  * Static Android wrapper gate (`npm run verify:android`).
  *
  * Compiling an APK needs JDK 17 plus the Android SDK (see android-wrapper/README.md).

@@ -10428,15 +10428,89 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           '"chunkCount": 112',
           '"staticEdges": 641',
           '"largestChunkKiB": 372',
-          '"precacheKiB": 6446',
+          '"precacheKiB": 6448',
           '"maxKiB": 1214',
-          '"dataChunkKiB": 833',
+          '"dataChunkKiB": 836',
         ],
       },
     ],
     restorePlaybook: [
       'Keep the adapter recursion first and the snapshot walk as its fallback; removing either breaks offline pedigrees.',
       'Keep the archive-key set in the store: reading the same OPFS bundle twice per session is the regression this slice exists to prevent.',
+    ],
+  },
+  {
+    id: 'IMP-290',
+    title: 'Documentation Sweep: Every Folder ReadMe And The Header Outside src',
+    category: 'ci-tooling',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The README and dual-audience gates passed while whole folders had no README, three layer READMEs had stopped naming modules, and every code file outside `src/` had no dual-audience header at all. A gate that only reads one tree reported green over a documentation surface that was half missing.',
+    summary:
+      'Adds the missing folder READMEs (`src/`, `src/app/ports/`, `src/domain/importers/`, `src/domain/exporters/`, the Android wrapper package, `prompts/preflight/uni/scripts/`, `.github/`, `fastlane/`), each naming its own modules. Completes the three drifted layer READMEs (`domain/` importers+exporters, `engine/` render+csvCells, `features/` reminders+printStagePresenters) and makes `app/` point at the ports README. Re-lists all 11 module READMEs plus `WORKFLOW_DEPLOYMENT.md` in `docs/README.md`, adds `reminders` to the root README feature list, and adds the missing `verify:dual-audience` and `verify:plans` rows to `scripts/README.md`. Gives all 44 non-`src` code files (gates, preflight scripts, Kotlin bridges, Gradle scripts, Vite/Vitest config, `404.html`) their `PART 1 — FOR HUMANS` / `PART 2 — FOR AI / DEVELOPERS` header; boot-locked `index.html` stays the one entry file without one, by design. Widens the two gates that missed this: `verify:dual-audience` now scans `scripts/*.ts` too, and `verify:readmes` requires `src/README.md`. Boot-locked `src/main.tsx`, `src/App.tsx` and `index.html` stay untouched. The measured chunk budget moved with the docs and was re-recorded with `npm run verify:chunks -- --write-budget`: `precacheKiB` 6446 → 6448 (the prompts-catalog README is bundled and precached) and `dataChunkKiB` 833 → 836 (this entry ships in the improvement-registry chunk).',
+    files: [
+      'src/README.md',
+      'src/app/ports/README.md',
+      'src/domain/importers/README.md',
+      'src/domain/exporters/README.md',
+      'src/domain/README.md',
+      'src/engine/README.md',
+      'src/features/README.md',
+      'src/app/README.md',
+      'src/domain/promptRegistry.ts',
+      'src/domain/improvements/registry-part-05.ts',
+      'docs/README.md',
+      'README.md',
+      'scripts/README.md',
+      'scripts/verify-readmes.ts',
+      'scripts/verify-dual-audience.ts',
+      'scripts/chunk-budget.json',
+      'android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/README.md',
+      'prompts/preflight/uni/scripts/README.md',
+      '.github/README.md',
+      'fastlane/README.md',
+      'PROMPT_CHANGES.md',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/README.md',
+        requiredSubstrings: ['BOOT_ENTRY_LOCK_CHECKSUMS', 'app/ports/README.md'],
+        rationale:
+          'The source root README is the map a reuser starts from; losing either the boot-lock warning or the ports link puts the sweep back to where it started.',
+      },
+      {
+        filePath: 'scripts/README.md',
+        requiredSubstrings: ['verify:dual-audience', 'verify:plans'],
+        rationale:
+          'A gate with no row in the gates table is a gate nobody knows to run; both rows were missing before this change.',
+      },
+      {
+        filePath: 'docs/README.md',
+        requiredSubstrings: ['src/app/ports/README.md', 'WORKFLOW_DEPLOYMENT.md'],
+        rationale:
+          'The documentation index is the only list of the READMEs; a missing row makes a layer effectively unlisted.',
+      },
+      {
+        filePath: 'scripts/verify-dual-audience.ts',
+        requiredSubstrings: ["SOURCE_ROOTS = ['src', 'scripts']"],
+        rationale:
+          'Scanning only `src/` is what let 45 non-src code files ship without a header; narrowing the roots back would silently retire that coverage.',
+      },
+      {
+        filePath: 'scripts/verify-readmes.ts',
+        requiredSubstrings: ['src/README.md is missing'],
+        rationale:
+          'The root of `src/` is a documented layer now; without this check a future cleanup could delete it and every gate would still pass.',
+      },
+    ],
+    restorePlaybook: [
+      'Restore the READMEs from git; they are documentation only. The one hard rule is that a new module added to a documented folder needs its row in the same change.',
+      'Keep the widened gate roots and the `src/README.md` check: reverting either restores the blind spot that let these files go undocumented.',
+      'Do not add headers to `src/main.tsx`, `src/App.tsx` or `index.html` to "finish" the sweep; their checksums are pinned by `BOOT_ENTRY_LOCK_CHECKSUMS`.',
     ],
   },
 ];
