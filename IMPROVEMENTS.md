@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (255 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (256 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (321)
+## Logged Improvements (322)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -5616,12 +5616,30 @@ Status:     active
 **Automated Invariants Checked:**
 - `src/hooks/__tests__/deferredMaintenanceEffects.test.tsx` must contain `repairs a parent link that points at a missing animal and persists the repair`, `prunes resolved sync conflicts past the window and keeps an open one`, `swaps in another tab’s herd and falls back to a species that still exists` — *These are the three silent failures: a repair that never reached the disk, a review log that never shrank, and a screen that stayed stale after another tab saved.*
 - `vitest.config.ts` must contain `'src/hooks/**': { statements:` — *Shape token, not a number: this is the newest entry that raises a floor, so an older pin would break the next ratchet.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 939` — *This is the newest measurement; the next slice that moves the registry prose updates these numbers here and turns them back into shape tokens.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *This is the newest measurement; the next slice that moves the registry prose updates these numbers here and turns them back into shape tokens.*
 
 **Restoration Playbook if Overwritten:**
 1. Seed the conflict rows into `fake-indexeddb` through `saveSyncConflictInIdb` before mounting: the deferred pass only runs after the first paint, so rows written after boot are never read by it.
 2. Assert the adapter’s stored snapshot for a repair, not the rendered one — the store repairs `snapshotRef` and the UI copy would still look right if the write had been skipped.
 3. Fire the captured cross-tab handlers inside `act` and wait for the snapshot swap: the reload is queued, so the handler returning is not the reload finishing.
+4. Keep raising a floor only in the commit that adds the test which earned it, and leave an area floor alone when nothing in that area moved.
+
+## 2026-11-30 — The Herd Survives a SQLite That Will Not Start
+Why:        Sometimes the SQLite engine itself will not start: a blocked WASM fetch, a truncated download, a machine too short of memory to compile the module.…
+Changed:    `src/storage/__tests__/webSqliteAdapterJsonFallback.test.ts`, `src/storage/__tests__/webSqliteAdapterCollections.test.ts`, `src/storage/webSqliteAdapter.ts`, `vitest.config.ts`, `src/domain/improvements/registry-part-05.ts`, `scripts/chunk-budget.json`, `docs/plans/handoff-coverage-ratchet.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/__tests__/webSqliteAdapterJsonFallback.test.ts` must contain `sql.js refused to initialise in this session`, `Ephemeral In-Memory Store (Private/Restricted Mode)`, `keeps the original photo bytes when a later save only carries the thumbnail` — *The engine mock is what reaches the fallback at all, the engine name is what the About screen shows, and the photo merge is the one write that can silently destroy bytes the user…*
+- `src/storage/__tests__/webSqliteAdapterCollections.test.ts` must contain `pedigree graph queries`, `terminates on a parent cycle and clamps an oversized depth to eight generations`, `refuses to grow past the record cap` — *A pedigree walk that loops on corrupt parent links or grows without a cap freezes the tab; these three cases are the guards, so renaming them must fail the ledger gate.*
+- `src/storage/webSqliteAdapter.ts` must contain `else if (this.fallbackSnapshot) {`, `const MAX_RECORDS = 512;` — *Dropping the fallback branch turns every save in a session without SQLite into a no-op, and dropping the cap lets a wide pedigree request read the table forever.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 945` — *This entry pins the measured data-chunk ceiling; older entries carry the shape token, so the next ratchet edits one place rather than history.*
+- `vitest.config.ts` must contain `'src/storage/**': { statements:`, `thresholds: {` — *Shape tokens, not numbers: this entry owns the current floors, so the next ratchet edits one place rather than history.*
+
+**Restoration Playbook if Overwritten:**
+1. Mock the engine, not the browser: hiding IndexedDB still boots in-memory SQLite, so only a refusing sql.js reaches the JSON fallback.
+2. Assert what the user gets back (the photo bytes, the loaded snapshot, the pedigree answer), never an internal fallback field.
+3. Seed at least 513 animals for the record cap and 70 distinct parents for the chunking: the interesting branch only opens past those bounds.
 4. Keep raising a floor only in the commit that adds the test which earned it, and leave an area floor alone when nothing in that area moved.
 
 ## 2026-11-30 — Post-Alpha-3 Agent-Platform Ergonomics Handoff: Per-Entry Registry Files, Gate-Chain Parity, and Run-Sized Slices

@@ -881,3 +881,125 @@ describe('whole-snapshot replace and raw SQLite bytes', () => {
     expect(adapter.getCorruptionRecoveryNotice()).toBeNull();
   });
 });
+
+describe('pedigree graph queries', () => {
+  it('answers an empty or blank root list without touching the database', async () => {
+    const adapter = await bootAdapter();
+
+    await expect(adapter.queryPedigreeNeighborhood([], 3)).resolves.toEqual([]);
+    await expect(adapter.queryPedigreeNeighborhood(['', '   '], 3)).resolves.toEqual([]);
+    await expect(adapter.queryPedigreeBranchAncestorsExist([])).resolves.toEqual({});
+    await expect(adapter.queryPedigreeBranchAncestorsExist(['', ' '])).resolves.toEqual({});
+  });
+
+  it('walks one generation at a time, dedupes a shared grandparent and drops dangling links', async () => {
+    const adapter = await bootAdapter();
+    await adapter.replaceSnapshot(
+      makeEmptySnapshot({
+        animals: [
+          makeAnimal('child', { sireId: 'sire', damId: 'dam' }),
+          makeAnimal('sire', { sireId: 'grandsire', damId: 'missing-dam' }),
+          makeAnimal('dam', { sireId: 'grandsire' }),
+          makeAnimal('grandsire'),
+          makeAnimal('unrelated'),
+        ],
+      })
+    );
+
+    await expect(adapter.queryPedigreeNeighborhood(['child'], 0)).resolves.toMatchObject([
+      { id: 'child' },
+    ]);
+    const oneLevel = ids(await adapter.queryPedigreeNeighborhood(['child'], 1));
+    expect([...oneLevel].sort()).toEqual(['child', 'dam', 'sire']);
+
+    const twoLevels = ids(await adapter.queryPedigreeNeighborhood(['child'], 2));
+    expect([...twoLevels].sort()).toEqual(['child', 'dam', 'grandsire', 'sire']);
+    expect(twoLevels.filter((id) => id === 'grandsire')).toHaveLength(1);
+    expect(twoLevels).not.toContain('unrelated');
+    // A parent that was sold off with no record left is simply absent, not an error.
+    expect(twoLevels).not.toContain('missing-dam');
+  });
+
+  it('terminates on a parent cycle and clamps an oversized depth to eight generations', async () => {
+    const adapter = await bootAdapter();
+    const chain = Array.from({ length: 12 }, (_, index) =>
+      index === 11 ? makeAnimal('link-11') : makeAnimal(`link-${index}`, { sireId: `link-${index + 1}` })
+    );
+    // The oldest link points back at the youngest: a corrupt pedigree must not loop forever.
+    chain[11] = makeAnimal('link-11', { sireId: 'link-0' });
+    await adapter.replaceSnapshot(makeEmptySnapshot({ animals: chain }));
+
+    const clamped = ids(await adapter.queryPedigreeNeighborhood(['link-0'], 99));
+    expect(clamped).toHaveLength(9);
+    expect(new Set(clamped)).toEqual(
+      new Set(Array.from({ length: 9 }, (_, index) => `link-${index}`))
+    );
+
+    const belowZero = ids(await adapter.queryPedigreeNeighborhood(['link-0'], -4));
+    expect(belowZero).toEqual(['link-0']);
+  });
+
+  it('fetches roots in batches of sixty-four and refuses to grow past the record cap', async () => {
+    const adapter = await bootAdapter();
+    const many = Array.from({ length: 130 }, (_, index) => makeAnimal(`root-${index}`));
+    await adapter.saveAnimalsBatch(many);
+
+    const roots = ids(await adapter.queryPedigreeNeighborhood(many.map((row) => row.id), 1));
+    expect(roots).toHaveLength(130);
+
+    const crowd = Array.from({ length: 520 }, (_, index) => makeAnimal(`crowd-${index}`));
+    await adapter.saveAnimalsBatch(crowd);
+    const capped = ids(await adapter.queryPedigreeNeighborhood(crowd.map((row) => row.id), 0));
+    // A runaway pedigree request stops at 512 animals instead of freezing the tab.
+    expect(capped).toHaveLength(512);
+  });
+
+  it('reports a parent only when the parent really exists, or the branch is archived', async () => {
+    const adapter = await bootAdapter();
+    await adapter.replaceSnapshot(
+      makeEmptySnapshot({
+        animals: [
+          makeAnimal('with-sire', { sireId: 'present-sire' }),
+          makeAnimal('present-sire'),
+          makeAnimal('with-dam', { damId: 'present-sire' }),
+          makeAnimal('with-missing', { sireId: 'gone', damId: 'gone-too' }),
+          makeAnimal('archived', { offloadedArchiveKey: 'opfs/archive/archived.json' }),
+          makeAnimal('loner'),
+        ],
+      })
+    );
+
+    const answers = await adapter.queryPedigreeBranchAncestorsExist([
+      'with-sire',
+      'with-dam',
+      'with-missing',
+      'archived',
+      'loner',
+      'never-saved',
+    ]);
+
+    expect(answers).toEqual({
+      'with-sire': true,
+      'with-dam': true,
+      'with-missing': false,
+      archived: true,
+      loner: false,
+    });
+    // An id that is not in the database at all has no answer to give.
+    expect(answers).not.toHaveProperty('never-saved');
+  });
+
+  it('checks more than sixty-four distinct candidate parents in one request', async () => {
+    const adapter = await bootAdapter();
+    const parents = Array.from({ length: 70 }, (_, index) => makeAnimal(`p-${index}`));
+    const kids = Array.from({ length: 70 }, (_, index) =>
+      makeAnimal(`k-${index}`, { sireId: `p-${index}` })
+    );
+    await adapter.saveAnimalsBatch([...parents, ...kids]);
+
+    const answers = await adapter.queryPedigreeBranchAncestorsExist(kids.map((row) => row.id));
+
+    expect(Object.keys(answers)).toHaveLength(70);
+    expect(Object.values(answers).every(Boolean)).toBe(true);
+  });
+});
