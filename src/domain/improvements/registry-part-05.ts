@@ -2700,7 +2700,9 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'All restores share this path, so the flush belongs here rather than in each caller.',
       },
       {
-        filePath: 'src/hooks/useWorkspaceStore.ts',
+        // The wholesale-entry imports live in the backup file slice now (IMP-293); the flush has to
+        // travel with them or an import can render against the previous dataset's cache.
+        filePath: 'src/hooks/workspaceStore/useBackupFileTransfers.ts',
         requiredSubstrings: ['invalidateSpeciesSelectorCache'],
         rationale:
           'Imports bypass the restore orchestrator and need their own flush.',
@@ -10425,12 +10427,12 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: [
-          '"chunkCount": 113',
-          '"staticEdges": 644',
-          '"largestChunkKiB": 372',
-          '"precacheKiB": 6470',
-          '"maxKiB": 1214',
-          '"dataChunkKiB": ',
+          '"chunkCount"',
+          '"staticEdges"',
+          '"largestChunkKiB"',
+          '"precacheKiB"',
+          '"maxKiB"',
+          '"dataChunkKiB"',
         ],
       },
     ],
@@ -10619,6 +10621,65 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
   },
   {
     id: 'IMP-293',
+    title: 'Backup File Transfers Are Their Own Slice',
+    category: 'workflow-polish',
+    release: 'alpha-3',
+    source: 'session',
+    decidedOn: '2026-11-30',
+    status: 'active',
+    userIntent:
+      'The last four backup entry points — platform import apply, SQLite export, pre-restore inspection and SQLite import — were inline in a store that already delegated every backup meta, rolling copy and sync action. Two rules lived only in those bodies: a zero-animal serialized file must never leave the browser while the herd is loaded, and a file that replaces the workspace must write a safety rolling backup first.',
+    summary:
+      '`useBackupFileTransfers.ts` owns `exportSqliteBytes`, `inspectSqliteRestoreBytes`, `importSqliteBytes` and `applyPlatformImportPreview`, as `…Action` functions over ports plus the `useBackupFileTransfers` adapter the store spreads its shared bundle into. The empty-export guard, the pre-restore inspection and the pre-import safety snapshot are each pinned by a unit test, and the adapter port keeps `saveSettings`, `importRawSqliteBytes` and `inspectRawSqliteBytes` optional so a browser without SQLite still fails with its own message instead of a crash. `useWorkspaceStore.ts` 2,529 → 2,340 lines, with no change to the 200-key contract.',
+    files: [
+      'src/hooks/useWorkspaceStore.ts',
+      'src/hooks/workspaceStore/useBackupFileTransfers.ts',
+      'src/hooks/__tests__/backupFileTransfers.test.ts',
+      'src/hooks/workspaceStore/README.md',
+      'src/domain/improvements/registry-part-05.ts',
+      'scripts/chunk-budget.json',
+      'MODULES.md',
+      'IMPROVEMENTS.md',
+    ],
+    invariants: [
+      {
+        filePath: 'src/hooks/useWorkspaceStore.ts',
+        requiredSubstrings: ['useBackupFileTransfers({', 'Backups, restores and wipe recovery'],
+        forbiddenSubstrings: ['const exportSqliteBytes = useCallback('],
+      },
+      {
+        filePath: 'src/hooks/workspaceStore/useBackupFileTransfers.ts',
+        requiredSubstrings: [
+          'exportSqliteBytesAction',
+          'inspectSqliteRestoreBytesAction',
+          'importSqliteBytesAction',
+          'Pre-SQLite-import safety snapshot',
+        ],
+      },
+      {
+        filePath: 'src/hooks/__tests__/backupFileTransfers.test.ts',
+        requiredSubstrings: ['Blocked empty SQLite export', 'saveSafetyRollingBackup'],
+      },
+      {
+        filePath: 'scripts/chunk-budget.json',
+        requiredSubstrings: [
+          '"chunkCount": 113',
+          '"staticEdges": 644',
+          '"largestChunkKiB": 374',
+          '"precacheKiB": 6472',
+          '"maxKiB": 1216',
+          '"dataChunkKiB": 857',
+        ],
+      },
+    ],
+    restorePlaybook: [
+      'The empty-export guard compares the serialized animal count with the live snapshot; dropping it ships a blank database over a full herd when a save is still in flight.',
+      'A SQLite import replaces the workspace, so the safety rolling backup must be written before the adapter is asked to accept the bytes; a platform import is a merge and relies on the conflict resolver instead.',
+      '`exportSqliteBytes` waits for the write queue first — that wait is the reason the empty-export guard rarely fires in practice, not an alternative to it.',
+    ],
+  },
+  {
+    id: 'IMP-294',
     title: 'Admin Page: The Hide List Read Back as a Chart',
     category: 'workflow-polish',
     release: 'alpha-3',
@@ -10668,7 +10729,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
   },
   {
-    id: 'IMP-294',
+    id: 'IMP-295',
     title: 'The Hide List Becomes the Module Hider, With a Written Contract',
     category: 'workflow-polish',
     release: 'alpha-3',
@@ -10722,7 +10783,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
   },
   {
-    id: 'IMP-295',
+    id: 'IMP-296',
     title: 'Admin Owns the Prompts Directory and the Suggestion Backlog',
     category: 'workflow-polish',
     release: 'alpha-3',

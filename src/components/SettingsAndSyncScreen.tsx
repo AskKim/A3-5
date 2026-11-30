@@ -248,7 +248,7 @@ export interface SettingsAndSyncScreenProps {
   onOpenHealthReference?: (section?: 'all' | 'wikis' | 'pdfs') => void;
   onOpenHelpDocs?: () => void;
   /**
-   * Deliberately absent: the Prompts Directory moved under Admin (IMP-295) and Settings no longer
+   * Deliberately absent: the Prompts Directory moved under Admin (IMP-296) and Settings no longer
    * launches it. The About modal keeps a read-only reference view, gated on that module.
    */
   onOpenAbout?: () => void;

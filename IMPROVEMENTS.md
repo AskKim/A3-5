@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (230 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (231 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (294)
+## Logged Improvements (295)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -1187,7 +1187,8 @@ npm run lint && npm run build
 - `src/utils/webFileActions.ts` must contain `shouldBypassOpfsForIosGesture` — *Small (<512 KB) iOS standalone PWA shares must bypass OPFS /tmp staging to preserve tap gesture activation.*
 - `src/utils/useAccessibleDialog.ts` must contain `getOpenDialogCount`, `subscribeOpenDialogCount` — *Dialog count subscription replaces document.body MutationObserver in App.tsx.*
 - `src/App.tsx` must contain `subscribeOpenDialogCount`, `__PEDIGREE_MARK_BOOT_STABLE__`, `routeKey="calendar-sync-confirm"` — *Root shell must mark boot stable after store hydration, track dialogs via subscription, and guard CalendarSyncConfirmModal.*
-- `src/hooks/useWorkspaceStore.ts` must contain `isSyncOperationsRoute`, `ensureMaxRevIndexInitialized`, `import('../domain/archiveInspector')` — *Store must defer non-critical startup probes, scope syncOperations state to sync routes, and dynamic-import cold modules.*
+- `src/hooks/useWorkspaceStore.ts` must contain `isSyncOperationsRoute`, `ensureMaxRevIndexInitialized` — *Store must defer non-critical startup probes, scope syncOperations state to sync routes, and dynamic-import cold modules.*
+- `src/hooks/workspaceStore/useBackupFileTransfers.ts` must contain `import('../../domain/archiveInspector')` — *The pre-restore inspection must stay a dynamic import on the path that calls it, so a settings screen never pays for the archive inspector.*
 - `src/components/AnimalPhotoGallery.tsx` must contain `hydratedUrlsRef`, `inFlightPhotoIdsRef` — *Photo gallery lazy hydration must guard duplicate requests via refs instead of self-retriggering effect deps.*
 
 **Restoration Playbook if Overwritten:**
@@ -1207,7 +1208,7 @@ npm run lint && npm run build
 **Automated Invariants Checked:**
 - `tsconfig.json` must contain `"noImplicitAny": true`, `"strictFunctionTypes": true`, `"useUnknownInCatchVariables": true`, `"noFallthroughCasesInSwitch": true` — *Targeted strict TypeScript checks must remain enabled to catch implicit-any and untyped catch regressions before release.*
 - `src/engine/codecs/archiveAndCsvUtils.ts` must contain `Date.UTC(1899, 11, 30 + serial)` — *Excel serial date decoding must use explicit Date.UTC calendar offset math instead of raw millisecond addition.*
-- `src/hooks/useWorkspaceStore.ts` must contain `import('../domain/importers/conflictResolver')` — *Cold domain modules must remain dynamically imported inside async store handlers to keep the initial entry bundle lean.*
+- `src/hooks/workspaceStore/useBackupFileTransfers.ts` must contain `import('../../domain/importers/conflictResolver')` — *The conflict resolver is cold code; the platform import keeps importing it lazily from the slice it lives in.*
 - `src/hooks/workspaceStore/useCollectionActions.ts` must contain `import('../../domain/economicsLedger')`, `import('../../domain/clientCrm')` — *The ledger and CRM modules must stay dynamic imports wherever their caller lives, or the cold-start split this entry protects is lost.*
 - `src/hooks/workspaceStore/useSyncActions.ts` must contain `import('../../domain/p2pSyncProtocol')` — *The P2P protocol module must stay a dynamic import wherever its caller lives, or the cold-start split this entry protects is lost.*
 - `src/hooks/workspaceStore/useShowAndFeedActions.ts` must contain `import('../../domain/feedInventory')` — *The feed inventory module must stay a dynamic import wherever its caller lives, or the cold-start split this entry protects is lost.*
@@ -2669,7 +2670,7 @@ Status:     active
 **Automated Invariants Checked:**
 - `src/hooks/workspaceStore/speciesSelectors.ts` must contain `invalidateSpeciesSelectorCache`, `datasetEpoch` — *The generation is the only guard between a restore and a stale list; losing it silently reintroduces the hazard.*
 - `src/hooks/workspaceStore/restoreOrchestrator.ts` must contain `invalidateSpeciesSelectorCache` — *All restores share this path, so the flush belongs here rather than in each caller.*
-- `src/hooks/useWorkspaceStore.ts` must contain `invalidateSpeciesSelectorCache` — *Imports bypass the restore orchestrator and need their own flush.*
+- `src/hooks/workspaceStore/useBackupFileTransfers.ts` must contain `invalidateSpeciesSelectorCache` — *Imports bypass the restore orchestrator and need their own flush.*
 
 **Restoration Playbook if Overwritten:**
 1. Call `invalidateSpeciesSelectorCache()` in any new path that replaces the snapshot wholesale, before the replacement can render.
@@ -5157,7 +5158,7 @@ Status:     active
   - Forbidden regression: `const loadPedigreeNeighborhood = useCallback(`
 - `src/hooks/workspaceStore/usePedigreeLookup.ts` must contain `loadPedigreeNeighborhoodAction`, `checkPedigreeBranchesHaveAncestorsAction`, `loadedArchiveKeysRef` — *The three-tier lookup and the once-per-session archive rule live here; inlining them back removes the tests that pin the fallbacks.*
 - `src/hooks/__tests__/pedigreeLookup.test.ts` must contain `loadPedigreeNeighborhoodAction`, `checkPedigreeBranchesHaveAncestorsAction` — *The depth clamp, SQL delegation and in-memory parent fallback are the parts a refactor can silently change.*
-- `scripts/chunk-budget.json` must contain `"chunkCount": 113`, `"staticEdges": 644`, `"largestChunkKiB": 372`, `"precacheKiB": 6470`, `"maxKiB": 1214`, `"dataChunkKiB": ` — *Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
+- `scripts/chunk-budget.json` must contain `"chunkCount"`, `"staticEdges"`, `"largestChunkKiB"`, `"precacheKiB"`, `"maxKiB"`, `"dataChunkKiB"` — *Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep the adapter recursion first and the snapshot walk as its fallback; removing either breaks offline pedigrees.
@@ -5211,6 +5212,23 @@ Status:     active
 1. A screen props builder lives in `src/components/` and takes the facade Picks plus the shell callbacks; `src/app/` cannot host it because app may not import hooks or components.
 2. `downloadOfflineIcsForTasksAction` lives in `useBreedingAndTasks.ts`; the calendar slice and the task lists both import it, so a message change happens once.
 3. Regenerate the `src/App.tsx` SHA-256 in `BOOT_ENTRY_LOCK_CHECKSUMS` whenever the dashboard block changes, then re-run `npm run build` and `npm run verify:chunks`.
+
+## 2026-11-30 — Backup File Transfers Are Their Own Slice
+Why:        The last four backup entry points — platform import apply, SQLite export, pre-restore inspection and SQLite import — were inline in a store that already delegated every backup meta, rolling copy and sync action.…
+Changed:    `src/hooks/useWorkspaceStore.ts`, `src/hooks/workspaceStore/useBackupFileTransfers.ts`, `src/hooks/__tests__/backupFileTransfers.test.ts`, `src/hooks/workspaceStore/README.md`, `src/domain/improvements/registry-part-05.ts`, `scripts/chunk-budget.json`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/useWorkspaceStore.ts` must contain `useBackupFileTransfers({`, `Backups, restores and wipe recovery` — *The store must delegate the four file entry points and keep the backups section marker, or the import and export paths grow back inline.*
+  - Forbidden regression: `const exportSqliteBytes = useCallback(`
+- `src/hooks/workspaceStore/useBackupFileTransfers.ts` must contain `exportSqliteBytesAction`, `inspectSqliteRestoreBytesAction`, `importSqliteBytesAction`, `Pre-SQLite-import safety snapshot` — *The empty-export guard and the pre-import safety snapshot are the only things standing between a bad file and the herd; they live here with the tests that pin them.*
+- `src/hooks/__tests__/backupFileTransfers.test.ts` must contain `Blocked empty SQLite export`, `saveSafetyRollingBackup` — *The guard, the safety-backup ordering and the failure path are the parts a refactor can silently drop.*
+- `scripts/chunk-budget.json` must contain `"chunkCount": 113`, `"staticEdges": 644`, `"largestChunkKiB": 374`, `"precacheKiB": 6472`, `"maxKiB": 1216`, `"dataChunkKiB": 857` — *Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.*
+
+**Restoration Playbook if Overwritten:**
+1. The empty-export guard compares the serialized animal count with the live snapshot; dropping it ships a blank database over a full herd when a save is still in flight.
+2. A SQLite import replaces the workspace, so the safety rolling backup must be written before the adapter is asked to accept the bytes; a platform import is a merge and relies on the conflict resolver instead.
+3. `exportSqliteBytes` waits for the write queue first — that wait is the reason the empty-export guard rarely fires in practice, not an alternative to it.
 
 ## 2026-11-30 — Admin Page: The Hide List Read Back as a Chart
 Why:        Before publishing a Pages release the owner flips modules to `hidden` in `src/app/ModuleHider.ts` so half-finished work ships dark, but nothing showed what the registry actually contained: the id list, what each module does, whether it is…

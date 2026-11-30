@@ -1997,7 +1997,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             onExitToSettings={() => setRoute(ROUTES.settings)}
             onExitToHome={() => setRoute(ROUTES.home)}
           >
-            {/* Admin owns the prompts and backlog screens (IMP-295), so Developer no longer offers
+            {/* Admin owns the prompts and backlog screens (IMP-296), so Developer no longer offers
                 them: an owned screen has one entry point, which is what makes one switch enough. */}
             <DevelopmentScreen
               snapshot={snapshot}

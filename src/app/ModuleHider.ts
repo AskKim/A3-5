@@ -15,7 +15,7 @@
  * engines, or delete any record. `MODULE_HIDER_BEHAVIOUR` in `@app/adminModuleReference` is the
  * canonical two-sided statement, and the Admin chart renders it so the page cannot drift from the
  * README. It lives there, not here, because it is prose: keeping it out of this file keeps it out of
- * the boot chunk (IMP-294).
+ * the boot chunk (IMP-295).
  *
  * Registers every framework module (shipped plumbing) and content module (screen or feature pack)
  * against the sterilized contract in `@engine/primitives/appConfig`, then assembles the concrete

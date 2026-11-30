@@ -15,25 +15,25 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
-  'IMP-295#src/app/ModuleHider.ts#1':
+  'IMP-296#src/app/ModuleHider.ts#1':
     'The ownership map is the single switch: a reader must be able to see which cluster follows `admin` without reading the shell.',
-  'IMP-295#src/app/adminModuleReference.ts#1':
+  'IMP-296#src/app/adminModuleReference.ts#1':
     'The chart is what a release review reads, so the owned rows must say they follow Admin instead of implying their own status is the whole answer.',
-  'IMP-295#src/components/AdminScreen.tsx#1':
+  'IMP-296#src/components/AdminScreen.tsx#1':
     'The page states that the toolkit is one cluster; without that sentence a reader would expect hiding `prompts` alone to be the way to take it down.',
-  'IMP-294#src/app/ModuleHider.ts#1':
+  'IMP-295#src/app/ModuleHider.ts#1':
     'The name and the contract are the point: hiding removes surfaces and never module code, and `MODULE_HIDER_BEHAVIOUR` is the copy the page and the README both render.',
-  'IMP-294#src/components/AdminScreen.tsx#1':
+  'IMP-295#src/components/AdminScreen.tsx#1':
     'The page must render the behaviour lists rather than restating them, or it will drift from the Module Hider it is describing.',
-  'IMP-294#src/app/adminModuleReference.ts#1':
+  'IMP-295#src/app/adminModuleReference.ts#1':
     'The contract is prose, so it lives with the other chart copy on the lazy Admin route; moving it back into `ModuleHider.ts` adds it to the boot chunk, which is what the split avoids.',
-  'IMP-294#src/app/README.md#1':
+  'IMP-295#src/app/README.md#1':
     'A folder README is where the next reader looks for the difference between hiding and disabling; both halves must stay named.',
-  'IMP-293#src/app/adminModuleReference.ts#1':
+  'IMP-294#src/app/adminModuleReference.ts#1':
     'The Admin chart must keep deriving from the registry (`ADMIN_MODULE_REFERENCE` + `buildAdminModuleChart`) and keep the third hide outcome spelled as the release question it answers; replacing it with a hand-maintained list is the drift this screen exists to prevent.',
-  'IMP-293#src/app/ModuleHider.ts#1':
+  'IMP-294#src/app/ModuleHider.ts#1':
     '`AppModuleId` is what makes the chart impossible to leave incomplete, and `admin` must stay in the framework list so the page appears in its own hide list instead of being an invisible shell route.',
-  'IMP-293#src/App.tsx#1':
+  'IMP-294#src/App.tsx#1':
     'The admin route and its lazy screen are mounted from the shell; losing either leaves a Settings launcher that opens All Species.',
   'IMP-001#src/domain/backupStatus.ts#1':
     'Backup freshness evaluator and human-readable timestamp formatters must stay intact.',
@@ -1089,4 +1089,20 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The depth clamp, SQL delegation and in-memory parent fallback are the parts a refactor can silently change.',
   'IMP-289#scripts/chunk-budget.json#1':
     'Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.',
+  'IMP-293#src/hooks/useWorkspaceStore.ts#1':
+    'The store must delegate the four file entry points and keep the backups section marker, or the import and export paths grow back inline.',
+  'IMP-293#src/hooks/workspaceStore/useBackupFileTransfers.ts#1':
+    'The empty-export guard and the pre-import safety snapshot are the only things standing between a bad file and the herd; they live here with the tests that pin them.',
+  'IMP-293#src/hooks/__tests__/backupFileTransfers.test.ts#1':
+    'The guard, the safety-backup ordering and the failure path are the parts a refactor can silently drop.',
+  'IMP-293#scripts/chunk-budget.json#1':
+    'Newest measurement: the next slice that moves the bundle updates these numbers here and turns them back into shape tokens.',
+  'IMP-052#src/hooks/workspaceStore/useBackupFileTransfers.ts#1':
+    'The pre-restore inspection must stay a dynamic import on the path that calls it, so a settings screen never pays for the archive inspector.',
+  'IMP-053#src/hooks/workspaceStore/useBackupFileTransfers.ts#1':
+    'The conflict resolver is cold code; the platform import keeps importing it lazily from the slice it lives in.',
+  'IMP-126#src/hooks/workspaceStore/useBackupFileTransfers.ts#1':
+    'A SQLite or platform import replaces the dataset wholesale, so the selector cache must be flushed on this path before the new snapshot renders.',
 };
+
+

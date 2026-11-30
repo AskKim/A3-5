@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * The Module Hider's ownership rule: the owner's toolkit is one cluster (IMP-295). These tests
+ * The Module Hider's ownership rule: the owner's toolkit is one cluster (IMP-296). These tests
  * read a hand-built configuration instead of the live one so a hidden `admin` can be exercised —
  * the shipped registry is all `active`, which would otherwise make the rule untestable.
  */

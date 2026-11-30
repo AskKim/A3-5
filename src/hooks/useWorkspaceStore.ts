@@ -21,12 +21,10 @@ import {
   analyzeWorkspaceAnimalConflicts,
   AnimalConflictSummary,
   AnimalSaveDraft,
-  applyImportConflictAttentionFlags,
   ConcurrentEditConflictError,
   LitterOffspringDraft,
   mergeConcurrentAnimalEdit,
 } from '../domain/animalConflicts';
-import type { PreRestoreArchiveInspection } from '../domain/archiveInspector';
 import type { P2pReconciliationSummary } from '../domain/p2pSyncProtocol';
 import type { PhotoStorageFootprintReport } from '../domain/photoMaintenance';
 import {
@@ -104,7 +102,6 @@ import {
   YouthProjectBook,
 } from '../domain/models';
 import {
-  invalidateSpeciesSelectorCache,
   selectSpeciesAnimalReservations,
   selectSpeciesAnimals,
   selectSpeciesBreedings,
@@ -163,8 +160,6 @@ import {
   mergeEnteredAnimalIdsWithResults,
   normalizeShowResults,
 } from '../domain/showResults';
-import type { ConflictSelectionMap } from '../domain/importers/conflictResolver';
-import { PlatformImportPreview } from '../domain/importers/importerTypes';
 import {
   bumpRecordRevision,
   createOutboxOperation,
@@ -311,6 +306,7 @@ import { useShowAndFeedActions } from './workspaceStore/useShowAndFeedActions';
 import { useDiagnosticsMaintenance } from './workspaceStore/useDiagnosticsMaintenance';
 import { useSpeciesSelection, type SpeciesBaseData } from './workspaceStore/useSpeciesSelection';
 import { useBackupExports } from './workspaceStore/useBackupExports';
+import { useBackupFileTransfers } from './workspaceStore/useBackupFileTransfers';
 import { usePedigreeLookup } from './workspaceStore/usePedigreeLookup';
 import type { WorkspaceRoute } from './workspaceStore/workspaceRoutes';
 import { useCollectionActions } from './workspaceStore/useCollectionActions';
@@ -2047,212 +2043,27 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     scheduleBackgroundCloudSyncRef.current = scheduleBackgroundCloudSync;
   }, [scheduleBackgroundCloudSync]);
 
-  const applyPlatformImportPreview = useCallback(
-    async (
-      preview: PlatformImportPreview,
-      optimizedPhotos: AnimalPhoto[] = [],
-      conflictSelections: ConflictSelectionMap = {}
-    ) => {
-      return enqueueStoreMutation(async () => {
-        const currentSnapshot = snapshotRef.current;
-        if (!currentSnapshot) return;
+  const {
+    applyPlatformImportPreview,
+    exportSqliteBytes,
+    inspectSqliteRestoreBytes,
+    importSqliteBytes,
+  } = useBackupFileTransfers({
+    ...sliceCorePorts,
+    snapshot,
+    adapterRef,
+    writeQueueRef,
+    photoCacheRef,
+    saveSafetyRollingBackup,
+    clearLocalSyncAndBackupReminderState,
+    refreshStorageStatus,
+    refreshVaultAndArchives,
+    setSnapshot,
+    setWipedRecoveryContext,
+    setImportConflictAlert,
+    setActiveSpeciesName,
+  });
 
-        try {
-          invalidateSpeciesSelectorCache();
-          const { resolveAnimalsWithConflictChoices } =
-            await import('../domain/importers/conflictResolver');
-          const resolvedAnimals = resolveAnimalsWithConflictChoices(
-            preview.animals,
-            currentSnapshot,
-            conflictSelections
-          );
-
-          let localAdjustedSnapshot = currentSnapshot;
-          let incomingSpeciesProfiles = preview.newSpeciesProfiles;
-          if (preview.newSpeciesProfiles.length > 0) {
-            const ts = getAdjustedNowIsoUtc();
-            const offset = preview.newSpeciesProfiles.length;
-            incomingSpeciesProfiles = preview.newSpeciesProfiles.map((sp, idx) => ({
-              ...sp,
-              sortOrder: idx,
-              updatedAt: ts,
-            }));
-            localAdjustedSnapshot = {
-              ...currentSnapshot,
-              speciesProfiles: currentSnapshot.speciesProfiles.map((sp, idx) => ({
-                ...sp,
-                sortOrder: idx + offset,
-              })),
-            };
-          }
-
-          const incoming: WorkspaceSnapshot = {
-            settings: localAdjustedSnapshot.settings,
-            speciesProfiles: incomingSpeciesProfiles,
-            animals: resolvedAnimals,
-            animalPhotos: optimizedPhotos,
-            cages: preview.cages,
-            breedings: preview.breedings,
-            tasks: preview.tasks,
-            careLogs: preview.careLogs,
-            shows: preview.shows,
-            feedBatches: [],
-            feedAllocations: [],
-            ledgerEntries: [],
-            processingLogs: [],
-            youthProjectBooks: [],
-            clientContacts: [],
-            waitlistEntries: [],
-            animalReservations: [],
-            woolHarvests: [],
-            mileageLogs: [],
-            journalEntries: [],
-            judgeClubs: [],
-            judgeAssignments: [],
-            judgeExpenses: [],
-          };
-          const { mergeWorkspaceSnapshots } = await import('../domain/syncAndExports');
-          const merged = mergeWorkspaceSnapshots(localAdjustedSnapshot, incoming);
-          const importedIds = new Set(resolvedAnimals.map((a) => a.id));
-          const flagRes = applyImportConflictAttentionFlags(merged.snapshot.animals, importedIds);
-          const finalSnapshot: WorkspaceSnapshot = {
-            ...merged.snapshot,
-            animals: flagRes.animals,
-          };
-          await adapterRef.current!.replaceSnapshot(finalSnapshot);
-          await reloadFromAdapter();
-          if (flagRes.alertMessage) {
-            const spNames = Array.from(
-              new Set(
-                flagRes.animals
-                  .filter((a) => flagRes.conflictedAnimalIds.includes(a.id))
-                  .map((a) => a.species)
-              )
-            );
-            setImportConflictAlert({
-              message: flagRes.alertMessage,
-              speciesNames: spNames,
-              conflictedCount: flagRes.conflictedAnimalIds.length,
-            });
-            logDiagnosticEvent({
-              level: 'warn',
-              category: 'storage',
-              message: `${preview.platformName} import conflict alert: ${flagRes.alertMessage}`,
-            });
-          }
-          if (preview.speciesDetected.length === 1) {
-            setActiveSpeciesName(preview.speciesDetected[0]);
-          } else if (preview.newSpeciesProfiles.length > 0) {
-            setActiveSpeciesName(preview.newSpeciesProfiles[0].name);
-          }
-          const origPhotoBytes = optimizedPhotos.reduce((acc, p) => acc + p.originalBytes, 0);
-          const storedPhotoBytes = optimizedPhotos.reduce((acc, p) => acc + p.storedBytes, 0);
-          const photoSummary =
-            optimizedPhotos.length > 0
-              ? `, ${optimizedPhotos.length} optimized photos (${formatByteSizePure(
-                  origPhotoBytes
-                )} → ${formatByteSizePure(storedPhotoBytes)})`
-              : '';
-          const newSpSummary =
-            preview.newSpeciesProfiles.length > 0
-              ? `, +${preview.newSpeciesProfiles.length} custom species (${preview.newSpeciesProfiles
-                  .map((s) => s.name)
-                  .join(', ')})`
-              : '';
-          notify(
-            `${preview.platformName} import complete: ${resolvedAnimals.length} animals (${preview.parentLinksResolved} parent links), ${preview.breedings.length} breedings, ${preview.careLogs.length} logs${photoSummary}${newSpSummary}.${
-              flagRes.alertMessage ? ` ${flagRes.alertMessage}` : ''
-            }`
-          );
-        } catch (err) {
-          reportPersistenceFailure(`import ${preview.platformName} data`, err);
-          throw err;
-        }
-      });
-    },
-    [enqueueStoreMutation, reloadFromAdapter, notify, reportPersistenceFailure]
-  );
-
-  const exportSqliteBytes = useCallback(async () => {
-    await writeQueueRef.current.catch(() => undefined);
-    const adapter = adapterRef.current!;
-    const bytes = await adapter.exportRawSqliteBytes();
-    const liveAnimalCount = snapshotRef.current?.animals.length ?? 0;
-    if (bytes && liveAnimalCount > 0 && adapter.inspectRawSqliteBytes) {
-      const inspected = await adapter.inspectRawSqliteBytes(bytes, { lightweightPhotos: true });
-      if (inspected.animals.length === 0) {
-        throw new Error(
-          `Blocked empty SQLite export: serialized database has 0 animals while ${liveAnimalCount} animal(s) are loaded in memory. Please wait for pending saves or export a JSON backup.`
-        );
-      }
-    }
-    return bytes;
-  }, []);
-
-  const inspectSqliteRestoreBytes = useCallback(
-    async (bytes: Uint8Array, fileName = 'backup.sqlite'): Promise<PreRestoreArchiveInspection> => {
-      const adapter = adapterRef.current!;
-      if (!adapter.inspectRawSqliteBytes) {
-        throw new Error('SQLite inspection is unavailable in this browser.');
-      }
-      const incomingSnap = await adapter.inspectRawSqliteBytes(bytes, { lightweightPhotos: true });
-      const baseSnap = snapshotRef.current ?? snapshot ?? incomingSnap;
-      const { inspectSnapshotBeforeRestorePure } = await import('../domain/archiveInspector');
-      return inspectSnapshotBeforeRestorePure(incomingSnap, baseSnap, {
-        fileName,
-        sourceFormat: 'sqlite',
-      });
-    },
-    [snapshot]
-  );
-
-  const importSqliteBytes = useCallback(
-    async (bytes: Uint8Array) => {
-      return enqueueStoreMutation(async () => {
-        const currentSnapshot = snapshotRef.current;
-        try {
-          invalidateSpeciesSelectorCache();
-          if (currentSnapshot && currentSnapshot.animals.length > 0) {
-            await saveSafetyRollingBackup(currentSnapshot, 'Pre-SQLite-import safety snapshot');
-          }
-          clearPhotoCache(photoCacheRef);
-          const snap = await adapterRef.current!.importRawSqliteBytes(bytes, {
-            lightweightPhotos: true,
-          });
-          if (snap.settings.lastBackupMeta || snap.settings.backupReminderSnoozedUntilMs) {
-            const cleanedSettings = {
-              ...snap.settings,
-              lastBackupMeta: undefined,
-              backupReminderSnoozedUntilMs: undefined,
-            };
-            await adapterRef.current!.saveSettings(cleanedSettings);
-            snap.settings = cleanedSettings;
-          }
-          await clearLocalSyncAndBackupReminderState();
-          snapshotRef.current = snap;
-          setSnapshot(snap);
-          setWipedRecoveryContext(null);
-          void refreshStorageStatus();
-          void refreshVaultAndArchives();
-          notify(
-            `Loaded SQLite database (${snap.animals.length} animals, ${(snap.animalPhotos ?? []).length} photos).`
-          );
-        } catch (err) {
-          reportPersistenceFailure('load SQLite database file', err);
-          throw err;
-        }
-      });
-    },
-    [
-      enqueueStoreMutation,
-      saveSafetyRollingBackup,
-      clearLocalSyncAndBackupReminderState,
-      refreshStorageStatus,
-      refreshVaultAndArchives,
-      notify,
-      reportPersistenceFailure,
-    ]
-  );
 
   // =============================================================================================
   // Photo footprint, health diagnostics and database reset
