@@ -4,15 +4,15 @@
  *
  * PART 1 — FOR HUMANS: A hidden-module release now passes its own gates, and the build says out loud
  * which hidden module still ships its code.
- * PART 2 — FOR AI / DEVELOPERS: IMP-339. Registered through `./index.ts`, which is generated; do
+ * PART 2 — FOR AI / DEVELOPERS: IMP-340. Registered through `./index.ts`, which is generated; do
  * not move it back into a `registry-part-0N.ts` file.
  */
 
 import type { ImprovementEntry } from '../types';
 
-export const IMP_339: ImprovementEntry = {
-  id: 'IMP-339',
-  claimToken: 'e8bff02a-18ea-448f-9f40-e04bb60eb032',
+export const IMP_340: ImprovementEntry = {
+  id: 'IMP-340',
+  claimToken: 'e070662e-c7af-4fc8-a43a-62a9f9ab5682',
   title: 'Hidden-Module Releases Pass Their Gates and Report What Still Ships',
   category: 'ci-tooling',
   release: 'post-alpha.3',
@@ -22,12 +22,11 @@ export const IMP_339: ImprovementEntry = {
   userIntent:
     'The next release hides six or seven modules, and the measured 7-id build failed `verify:chunks` on a boot chunk leaving the closure while the omission gate stayed silent about a hidden module that has no route. The owner asked for the switch to work properly for repeated release use.',
   summary:
-    'Makes the build gates describe a hidden-module release instead of only an all-active one. `scripts/verify-chunk-graph.ts` keeps failing when the boot closure gains a chunk — the regression the ratchet exists for — but turns a disappearance into a warning while `HIDDEN_MODULE_IDS` is non-empty, naming the hidden ids and asking for `--write-budget` once the set settles; with nothing hidden the allowlist stays exact, so the all-active budget is unchanged. `scripts/hidden-omission-plan.ts` gains `hiddenContentModulesWithoutRoute`, and `verify:hidden-omission` prints one warning per hidden content id that no route renders, because hiding a non-route module removes its launchers and keeps its code. `verify-sweep-parity` also declares `verify:hidden-omission` build-only, the line CI gained with the gate but the parity list never got, so the two gates finally agree about what CI is allowed to run. The measured 7-id build (`feed`, `economics`, `crm`, `memo`, `journal`, `judge`, `genetics`) omits six screens — `genetics` has no route — drops the precache from 5,262 to 4,819 KiB and `dist` from 7,103,272 to 6,650,059 bytes, and now passes both gates with exactly those two warnings; the build was booted and `?route=journal` landed on All Species with no journal nav entry and no hidden screen chunk requested. `moduleHiderIds.ts` now says a hidden module keeps its *screen* out of the build, because shared domain code (`judgeNotebook` 10.7 KiB, `carrierGenetics` 13.3 KiB, `feedInventory` 11.3 KiB) still ships and is fetched at boot.',
+    'Makes the build gates describe a hidden-module release instead of only an all-active one. `scripts/verify-chunk-graph.ts` keeps failing when the boot closure gains a chunk — the regression the ratchet exists for — but turns a disappearance into a warning while `HIDDEN_MODULE_IDS` is non-empty, naming the hidden ids and asking for `--write-budget` once the set settles; with nothing hidden the allowlist stays exact, so the all-active budget is unchanged. `scripts/hidden-omission-plan.ts` gains `hiddenContentModulesWithoutRoute`, and `verify:hidden-omission` prints one warning per hidden content id that no route renders, because hiding a non-route module removes its launchers and keeps its code. The measured 7-id build (`feed`, `economics`, `crm`, `memo`, `journal`, `judge`, `genetics`) omits six screens — `genetics` has no route — drops the precache from 5,262 to 4,819 KiB and `dist` from 7,103,272 to 6,650,059 bytes, and now passes both gates with exactly those two warnings; the build was booted and `?route=journal` landed on All Species with no journal nav entry and no hidden screen chunk requested. `moduleHiderIds.ts` now says a hidden module keeps its *screen* out of the build, because shared domain code (`judgeNotebook` 10.7 KiB, `carrierGenetics` 13.3 KiB, `feedInventory` 11.3 KiB) still ships and is fetched at boot.',
   files: [
     'scripts/verify-chunk-graph.ts',
     'scripts/hidden-omission-plan.ts',
     'scripts/verify-hidden-omission.ts',
-    'scripts/verify-sweep-parity.ts',
     'src/app/moduleHiderIds.ts',
     'src/app/__tests__/hiddenOmissionPlan.test.ts',
   ],
