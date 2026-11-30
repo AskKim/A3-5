@@ -5360,7 +5360,7 @@ Changed:    `src/storage/localSyncChannels.ts`, `src/storage/__tests__/localSync
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/storage/localSyncChannels.ts` must contain `MAX_SYNC_OUTBOX_OPERATIONS`, `MAX_SYNC_CONFLICT_ENTRIES`, `selectExportedOperationsToTrim`, `recordExportedSyncOperations` — *Removing either constant returns the store to unbounded growth, and losing the exported proof or the selector turns the trim back into data loss.*
+- `src/storage/localSyncChannels.ts` must contain `MAX_SYNC_OUTBOX_OPERATIONS`, `MAX_SYNC_CONFLICT_ENTRIES`, `selectExportedOperationsToTrim`, `recordExportedSyncOperations`, `Sync Outbox Is Full` — *Removing either constant returns the store to unbounded growth, and losing the exported proof or the selector turns the trim back into data loss.*
 
 **Restoration Playbook if Overwritten:**
 1. The conflict log is a review record, not user data: keep the newest 200 and drop the oldest inside the append transaction.

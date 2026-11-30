@@ -11078,7 +11078,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     userIntent:
       'Both IndexedDB stores in the zero-cloud sync path were append-only with no ceiling: a device that kept syncing collected every operation and every conflict, and each append or read materialised the whole store.',
     summary:
-      '`sync_outbox` is held to 5000 pending operations and `sync_conflicts` to the newest 200, trimmed inside the same write transaction as the append. The outbox trim is not oldest-first: `buildDeltaFilePayload` records the highest logical counter each written delta file carried, and only local operations at or below that counter may be dropped, so peer rows and unexported work always survive. Any shortfall is reported as a warning naming the dropped and kept counts.',
+      '`sync_outbox` is held to 5000 pending operations and `sync_conflicts` to the newest 200, trimmed inside the same write transaction as the append. The outbox trim is not oldest-first: `buildDeltaFilePayload` records the highest logical counter each written delta file carried, and only local operations at or below that counter may be dropped, so peer rows and unexported work always survive. A shortfall is not a quiet log line: when nothing can be trimmed the append raises a sticky `Sync Outbox Is Full` toast that says sync has stopped draining. Any shortfall is also reported as a warning naming the dropped and kept counts.',
     files: [
       'src/storage/localSyncChannels.ts',
       'src/storage/__tests__/localSyncChannelsCaps.test.ts',
@@ -11093,6 +11093,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'MAX_SYNC_CONFLICT_ENTRIES',
           'selectExportedOperationsToTrim',
           'recordExportedSyncOperations',
+          'Sync Outbox Is Full',
         ],
         rationale:
           'Removing either constant returns the store to unbounded growth, and losing the exported proof or the selector turns the trim back into data loss.',
