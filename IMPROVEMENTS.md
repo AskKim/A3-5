@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (258 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (259 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (326)
+## Logged Improvements (327)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -5752,3 +5752,16 @@ Status:     active
 1. A behavioural rule worth keeping belongs in this file as an assertion on the exported function, not in a comment on the implementation.
 2. When a tier boundary moves, change the boundary and the assertion in one commit so the test documents the new rule rather than the old one.
 3. Keep the module pure: these tests call the functions directly, with no DOM or storage doubles.
+
+## 2026-11-30 — OPFS Leaf Pinned by Fake-Handle Tests
+Why:        IMP-298 repointed every OPFS consumer at the engine leaf and left that module with no test at all, so the code that decides whether a large export survives a full disk was the least proven path in storage.…
+Changed:    `src/engine/storage/__tests__/opfsStream.test.ts`, `docs/plans/handoff-opfs-storage.yaml`, `src/domain/improvements/entries/imp-331.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/engine/storage/__tests__/opfsStream.test.ts` must contain `setOpfsRootResolverForTest`, `writeTempOpfsFileStreamed`, `name: 'QuotaExceededError'` — *A leaf test that stopped using the root resolver would have to reach for a real browser, and the quota case is the only proof that a full disk still returns the file.*
+
+**Restoration Playbook if Overwritten:**
+1. Drive the module through `setOpfsRootResolverForTest`; a case that needs a real OPFS handle is a device check and belongs in the platform handoff, not here.
+2. Reset in `afterEach` (resolver null plus `resetOpfsProbesForTests`) — the handle and temp-file registries are module state shared across cases.
+3. Assert the guard rather than the call: close-once, flush counting and the quota retry are the behaviours a regression shows up in.

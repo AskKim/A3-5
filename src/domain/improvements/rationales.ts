@@ -15,6 +15,8 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
+  'IMP-331#src/engine/storage/__tests__/opfsStream.test.ts#1':
+    'A leaf test that stopped using the root resolver would have to reach for a real browser, and the quota case is the only proof that a full disk still returns the file.',
   'IMP-330#src/engine/__tests__/deviceCapabilityProfile.test.ts#1':
     'The tier table and the workload ceiling are what a refactor would quietly change; naming them keeps the test from shrinking to a smoke check.',
   'IMP-327#src/domain/cloudAppFolderSync.ts#1':
