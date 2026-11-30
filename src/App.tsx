@@ -653,6 +653,12 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
   const route: WorkspaceRoute = isAppRouteEnabled(store.route) ? store.route : ROUTES.home;
   const setRoute = (next: WorkspaceRoute) =>
     setStoredRoute(isAppRouteEnabled(next) ? next : ROUTES.home);
+  // Modules with no route of their own are gated at their opener: `undefined` here removes every
+  // launcher at once (species hub, animal page, Settings, reminder banner) and keeps the lazy modal
+  // unmounted, so a screen never has to re-ask whether the library is available.
+  const openHealthReference = isAppRouteEnabled('healthReference')
+    ? (section?: 'all' | 'wikis' | 'pdfs') => setHealthReferenceSection(section || 'all')
+    : undefined;
   const isActivePinned = isSameSpecies(
     snapshot.settings.pinnedLandingSpecies,
     activeSpeciesName
@@ -1655,7 +1661,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             onApplySmartEscalations={store.applySmartTaskEscalations}
             onReconcileOutboxOps={store.reconcileP2pOutboxOps}
             onBuildLocalDeltaJson={store.buildLocalDeltaJsonPayload}
-            onOpenHealthReference={(section) => setHealthReferenceSection(section || 'all')}
+            onOpenHealthReference={openHealthReference}
           />
         )}
 
@@ -1718,7 +1724,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             }}
             onSaveWoolHarvest={store.saveWoolHarvest}
             onDeleteWoolHarvest={store.deleteWoolHarvest}
-            onOpenHealthReference={(section) => setHealthReferenceSection(section || 'all')}
+            onOpenHealthReference={openHealthReference}
             isConstrainedDevice={deviceCapability.assessment.shouldApplyLowMemoryHandling}
           />
         )}
@@ -2020,7 +2026,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               setReturnRouteFromPrompts(ROUTES.settings);
               setRoute(ROUTES.prompts);
             }}
-            onOpenHealthReference={(section) => setHealthReferenceSection(section || 'all')}
+            onOpenHealthReference={openHealthReference}
             onOpenHelpDocs={() => setShowHelpDocs(true)}
             cloudSyncState={store.cloudSyncState}
             cloudSyncBusy={store.cloudSyncBusy}
@@ -2223,7 +2229,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
       )}
 
       {/* Lazy-Loaded Curated Health Reference Wikis & Local Veterinary PDF Folder Modal */}
-      {healthReferenceSection !== null && isAppRouteEnabled('healthReference') && (
+      {openHealthReference && healthReferenceSection !== null && (
         <RouteErrorBoundary
           routeKey={`health-reference:${activeSpeciesName}`}
           routeLabel="Health Reference Library"
