@@ -1,7 +1,10 @@
 # `src/domain/improvements/claims/` — Claimed Improvement Ids
 
 One JSON file per claimed id, named `IMP-NNN.json`. A claim is how a chat reserves the next free
-number **before** it writes the entry, so a merge that lands first can never force a renumber.
+number **before** it writes the entry, so a merge that lands first can never force a renumber. Each
+claim carries a random `token`; the entry quotes it as `claimToken`, and `npm run verify:entries`
+refuses an entry whose token is missing or does not match the claim — from id 322 on, a reservation
+cannot be ignored by writing the file anyway.
 
 - Claim with `npm run improvements:id -- claim` (it prints the id and the file it wrote).
 - Push that claim file to `main` before writing the entry; if the push is rejected, fetch and rerun

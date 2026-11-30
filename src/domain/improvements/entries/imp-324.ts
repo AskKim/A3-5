@@ -15,6 +15,7 @@ import type { ImprovementEntry } from '../types';
 
 export const IMP_324: ImprovementEntry = {
   id: 'IMP-324',
+  claimToken: '09916a88-78ff-4963-8ac8-1d084bfe2271',
   title: 'Improvement Logging Counts Outcomes, Not Refactor Steps',
   category: 'workflow-polish',
   release: 'post-alpha.3',

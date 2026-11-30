@@ -35,12 +35,21 @@ const FILE_NAME = /^imp-(\d{3,})\.ts$/;
 const PART_ENTRY_ID = /^ {2,6}id: 'IMP-(\d{3,})',?\s*$/gm;
 const ENTRY_ID_LINE = /^\s*id:\s*'IMP-\d{3,}',?\s*$/m;
 const ENTRY_EXPORT = /^export const (IMP_\d{3,}): ImprovementEntry = \{/m;
+const ENTRY_CLAIM_TOKEN = /^\s*claimToken:\s*'([^']+)',?\s*$/m;
+
+/**
+ * The first id allocated under the claim rule. Entries below it predate `improvements:id -- claim`;
+ * every entry at or above it has to carry the token of the claim that reserved its number, so
+ * writing an entry against an unclaimed (or someone else's) id fails this gate instead of landing.
+ */
+const CLAIMED_ID_FLOOR = 322;
 
 interface EntryModule {
   fileName: string;
   number: number;
   id: string;
   exportName: string;
+  claimToken?: string;
 }
 
 const pad = (value: number) => String(value).padStart(3, '0');
@@ -116,7 +125,21 @@ function readEntryModule(fileName: string): EntryModule | null {
     problems.push(`${fileName} holds ${id}, but its file name says IMP-${pad(number)} — keep the two in step`);
   }
 
-  return { fileName, number, id: `IMP-${pad(number)}`, exportName: expectedExport };
+  const claimToken = ENTRY_CLAIM_TOKEN.exec(text)?.[1];
+
+  return { fileName, number, id: `IMP-${pad(number)}`, exportName: expectedExport, claimToken };
+}
+
+/** The claim that reserved `number`, if one is on disk. */
+function readClaimToken(number: number): string | null {
+  const file = path.join(IMPROVEMENTS_DIR, 'claims', `IMP-${pad(number)}.json`);
+  if (!fs.existsSync(file)) return null;
+  try {
+    const claim = JSON.parse(fs.readFileSync(file, 'utf8')) as { token?: unknown };
+    return typeof claim.token === 'string' ? claim.token : null;
+  } catch {
+    return null;
+  }
 }
 
 function renderIndex(entries: EntryModule[]): string {
@@ -165,12 +188,14 @@ function renderReadme(entries: EntryModule[]): string {
     'npm run verify:entries  # fail on drift, a duplicate id or an id a frozen part holds',
     '```',
     '',
-    'Reserve the number first with `npm run improvements:id -- claim`, which writes a claim under',
-    '`../claims/`; push that claim to `main`, then add `imp-<NNN>.ts` exporting',
-    '`IMP_<NNN>: ImprovementEntry` and run `npm run regen:entries`. A duplicate id is refused by',
-    '`npm run verify:entries` and fixed by `npx tsx scripts/registry-entries.ts --fix-ids`, which',
-    'renumbers the module and renames it — the rebase step that used to be manual — while never',
-    'taking a number a live claim holds.',
+    'Reserve the number first with `npm run improvements:id -- claim`, which writes a claim (with a',
+    'token) under `../claims/`; push that claim to `main`, then add `imp-<NNN>.ts` exporting',
+    '`IMP_<NNN>: ImprovementEntry` **with that token as `claimToken`**, and run',
+    '`npm run regen:entries`. From id 322 on, `verify:entries` refuses an entry with no claim or with',
+    'a token that is not the claim\u2019s — so an id someone else reserved cannot be taken by writing',
+    'the file anyway. A duplicate id is still refused and fixed by',
+    '`npx tsx scripts/registry-entries.ts --fix-ids`, which renumbers and renames the module; that',
+    'renumbered entry needs a fresh claim, and `--fix-ids` never takes a number a live claim holds.',
     '',
     '| File | Entry |',
     '| --- | --- |',
@@ -240,6 +265,20 @@ for (const entry of entries) {
     problems.push(`${entry.fileName} reuses ${entry.id}, which a frozen registry part already holds — give it the next free id`);
   } else {
     seen.set(entry.id, entry.fileName);
+  }
+}
+
+for (const entry of entries) {
+  if (entry.number < CLAIMED_ID_FLOOR) continue;
+  const token = readClaimToken(entry.number);
+  if (token === null) {
+    problems.push(
+      `${entry.fileName} has no claim — run \`npm run improvements:id -- claim\` before writing the entry, push the claim, then use the id it prints`
+    );
+  } else if (entry.claimToken !== token) {
+    problems.push(
+      `${entry.fileName} does not carry the token of claims/${entry.id}.json — the claim that reserved ${entry.id} belongs to another module`
+    );
   }
 }
 
