@@ -1,6 +1,9 @@
 /*
  * Pedigree Android Wrapper
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The hidden developer panel: diagnostics, storage facts and copyable traces for a bug report.
+ * PART 2 — FOR AI / DEVELOPERS:
  */
 
 package org.askkim.pedigree.wrapper

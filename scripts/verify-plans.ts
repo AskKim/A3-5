@@ -2,6 +2,9 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
+ * PART 1 — FOR HUMANS: Fails when a finished handoff or plan file was left behind in docs/plans.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
  * Finished-plan gate.
  *
  * `GEMINI.md` says a handoff/plan file is deleted in the run that finishes it, and one found already

@@ -1,4 +1,8 @@
 #!/bin/sh
+# PART 1 — FOR HUMANS: After a merge, rebuilds the generated files from the merged registries, so the
+# ledgers are never left half-merged.
+# PART 2 — FOR AI / DEVELOPERS: Runs from the `post-merge` / `post-rewrite` hooks; `npm run verify`
+# fails if the render it performs did not happen.
 # Rebuild the rendered files from the merged registry, after a merge or a rebase.
 #
 # `.gitattributes` keeps the local copy of IMPROVEMENTS.md, PROMPT_CHANGES.md and MODULES.md so the

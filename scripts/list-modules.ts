@@ -2,6 +2,9 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
+ * PART 1 — FOR HUMANS: Lists every source file and says whether it is generic or livestock-specific, and can write or check MODULES.md.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
  * Live Workspace Module Listing & Split CLI (`npm run list:modules`).
  *
  * Walks `src/` (excluding `__tests__/` and `*.test.ts*`), classifies every file into

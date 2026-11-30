@@ -1,4 +1,8 @@
 #!/usr/bin/env node
+//
+// PART 1 — FOR HUMANS: Captures and restores per-step rollback references so a failed step can be undone.
+// PART 2 — FOR AI / DEVELOPERS:
+//
 // prompts/preflight/uni/scripts/preflight-rollback.mjs — Step-scoped, non-destructive rollback references
 // Last Updated: 2026-11-28T08:30:00-08:00
 //

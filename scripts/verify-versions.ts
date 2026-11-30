@@ -2,6 +2,9 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
+ * PART 1 — FOR HUMANS: Checks that every place the app records its own version agrees, so a release cannot ship with five files claiming five different versions.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
  * Version unification gate (`npm run verify:versions`).
  *
  * `ver-update` and `release-check` used to describe version alignment in prose only, so a release

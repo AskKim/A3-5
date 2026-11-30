@@ -19,8 +19,14 @@
  * `src/app/ModuleHider.ts`, which is what the release flow reviews. This screen must never write.
  */
 
-import { ArrowLeft, FileCode2, Layers, LayoutGrid, Lightbulb } from 'lucide-react';
-import React from 'react';
+import { ArrowLeft, BookOpen, FileCode2, Layers, LayoutGrid, Lightbulb, ScrollText, ShieldCheck, X } from 'lucide-react';
+import React, { useState } from 'react';
+// Both pages live under `src/app/adminDocs/` so they ride this Admin chunk. A root-level `docs/`
+// import is a layer violation (`verify:layers`), and a `.md` import outside a chunk would either
+// fail the build or move the prose into a shared chunk.
+import AGENT_EXPECTATIONS_MARKDOWN from '../app/adminDocs/AGENT_EXPECTATIONS.md?raw';
+import PRE_RELEASE_VERIFICATION_MARKDOWN from '../app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md?raw';
+import { MarkdownLite } from './MarkdownLite';
 
 interface AdminScreenProps {
   onBackToSettings: () => void;
@@ -32,12 +38,39 @@ interface AdminScreenProps {
 const CARD_CLASS =
   'rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4 sm:p-5';
 
+/**
+ * The two operator documents, read in place. They are modal rather than routes because they are
+ * prose: a route would add a lazy chunk for text this page already ships.
+ */
+const OPERATOR_DOCS = [
+  {
+    id: 'release' as const,
+    label: 'Pre-release verification',
+    blurb:
+      'The browser and device sweep to run on a preview before merging to release and pinning a version tag.',
+    body: PRE_RELEASE_VERIFICATION_MARKDOWN,
+    icon: ShieldCheck,
+  },
+  {
+    id: 'agents' as const,
+    label: 'Agent expectations',
+    blurb: 'How any agent reports verification, and when it has to push back instead of agreeing.',
+    body: AGENT_EXPECTATIONS_MARKDOWN,
+    icon: ScrollText,
+  },
+];
+
+type OperatorDocId = (typeof OPERATOR_DOCS)[number]['id'];
+
 export function AdminScreen({
   onBackToSettings,
   onOpenPrompts,
   onOpenSuggestions,
   onOpenModules,
 }: AdminScreenProps) {
+  const [openDoc, setOpenDoc] = useState<OperatorDocId | null>(null);
+  const openDocContent = OPERATOR_DOCS.find((doc) => doc.id === openDoc) ?? null;
+
   return (
     <section className="space-y-5" aria-labelledby="admin-screen-title">
       <header className={`${CARD_CLASS} flex flex-wrap items-start justify-between gap-3`}>
@@ -135,6 +168,82 @@ export function AdminScreen({
           </button>
         </div>
       </section>
+
+      <section className="space-y-3" aria-labelledby="admin-docs-title">
+        <div className="flex items-center gap-2">
+          <BookOpen className="h-4 w-4 text-[var(--workspace-sage)]" aria-hidden="true" />
+          <h2
+            id="admin-docs-title"
+            className="font-display text-sm font-bold text-[var(--workspace-ink)]"
+          >
+            Documentation
+          </h2>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {OPERATOR_DOCS.map((doc) => {
+            const Icon = doc.icon;
+            return (
+              <button
+                key={doc.id}
+                type="button"
+                onClick={() => setOpenDoc(doc.id)}
+                className={`${CARD_CLASS} text-left hover:bg-[var(--workspace-subtle)] transition-colors`}
+              >
+                <div className="flex items-center gap-2">
+                  <Icon className="h-4 w-4 text-[var(--workspace-sage)]" aria-hidden="true" />
+                  <span className="text-sm font-semibold text-[var(--workspace-ink)]">
+                    {doc.label}
+                  </span>
+                </div>
+                <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+                  {doc.blurb}
+                </p>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {openDocContent ? (
+        <div
+          className="fixed inset-0 z-50 flex items-start justify-center overflow-hidden bg-black/40 p-4 sm:p-8"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="admin-doc-title"
+          onClick={() => setOpenDoc(null)}
+        >
+          <div
+            className={`${CARD_CLASS} w-full max-w-3xl max-h-[85vh] overflow-y-auto`}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h2
+                  id="admin-doc-title"
+                  className="font-display text-base font-bold text-[var(--workspace-ink)]"
+                >
+                  {openDocContent.label}
+                </h2>
+                <p className="mt-0.5 text-[11px] text-[var(--workspace-muted)]">
+                  Project documentation, bundled with this Admin chunk only — hiding the admin module
+                  means the app never requests it.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setOpenDoc(null)}
+                className="min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+              >
+                <X className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Close</span>
+              </button>
+            </div>
+            <div className="mt-3 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-3.5">
+              <MarkdownLite source={openDocContent.body} />
+            </div>
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 }

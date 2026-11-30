@@ -1,3 +1,8 @@
+/*
+ * PART 1 — FOR HUMANS: Receives a file another app chose to open with Pedigree.
+ * PART 2 — FOR AI / DEVELOPERS:
+ */
+
 package org.askkim.pedigree.wrapper
 
 import android.content.Intent

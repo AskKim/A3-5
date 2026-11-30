@@ -1,4 +1,10 @@
 /*
+ * PART 1 — FOR HUMANS: Tells Gradle which Android modules make up this wrapper.
+ * PART 2 — FOR AI / DEVELOPERS:
+ * Gradle settings: repository policy and the `:app` module include.
+ */
+
+/*
  * Pedigree Android Wrapper
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *

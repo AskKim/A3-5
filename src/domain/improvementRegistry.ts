@@ -36,6 +36,7 @@ import type {
   ImprovementCategory,
   ImprovementEntry,
   ImprovementInvariant,
+  ImprovementProseMap,
   ImprovementRationaleMap,
   ImprovementRelease,
 } from './improvements/types';
@@ -305,8 +306,8 @@ export function nextFreeImprovementId(ids: Iterable<string>): string {
  */
 export const BOOT_ENTRY_LOCK_CHECKSUMS: Readonly<Record<string, string>> = {
   'src/main.tsx': 'b77239b90e2ab0ca96469ccd8692531d17fddc73267cc9aab3a3638a49a663dc',
-  'src/App.tsx': 'ba9fb778c2d249a017660efcf55e2e1ed48cbd600ea6f67fd35a314c0dc530e5',
-  'index.html': 'c3d435e03d822b6bf2e2a647468e69f657f7d00102ec16fca46d6d406ad6b40a',
+  'src/App.tsx': 'c1838e16382cf70cdc2a0b70d3d2e6c54b1408ef7c2689d1c0ec246e6a94e0f3',
+  'index.html': 'eceb9f3f2107e1764725a8b7401287b34728d3a572a5f66963cf1c78624ecc15',
 };
 
 /**
@@ -494,9 +495,34 @@ function formatChangedPaths(entry: ImprovementEntry): string {
  * cannot drop it, and renders entries that opt in via `decidedOn` in the documented
  * Why/Changed/Rejected/Status shape. Legacy entries keep their existing block untouched.
  */
+/**
+ * Resolves every entry's prose fields, kept apart from the entry modules so the split in S2–S4 can
+ * replace this body with dynamic imports without touching a renderer or a consumer.
+ *
+ * Today it copies each entry's own fields: S1 of `handoff-registry-prose-split` establishes the async
+ * seam and proves a render through it is byte-identical, before any prose moves out of the entries.
+ */
+export async function loadImprovementsProse(): Promise<ImprovementProseMap> {
+  return Object.fromEntries(
+    IMPROVEMENTS_REGISTRY.map((entry) => [
+      entry.id,
+      {
+        summary: entry.summary,
+        userIntent: entry.userIntent,
+        restorePlaybook: entry.restorePlaybook,
+      },
+    ])
+  );
+}
+
+/**
+ * Renders the improvements ledger. `prose` is the resolved map from `loadImprovementsProse`; omitted,
+ * the entry's own fields are used, which is what a synchronous Node caller passes today.
+ */
 export function formatImprovementsMarkdown(
   entries: ImprovementEntry[] = IMPROVEMENTS_REGISTRY,
-  rationales?: ImprovementRationaleMap
+  rationales?: ImprovementRationaleMap,
+  prose?: ImprovementProseMap
 ): string {
   const alpha2Count = entries.filter(isAlpha2Improvement).length;
   const alpha3Count = entries.filter(isAlpha3Improvement).length;
@@ -536,10 +562,11 @@ export function formatImprovementsMarkdown(
   ];
 
   for (const entry of entries) {
+    const proseText = prose?.[entry.id] ?? entry;
     if (entry.decidedOn) {
       const status = entry.status ?? 'active';
       lines.push(`## ${entry.decidedOn} — ${entry.title}`);
-      lines.push(`Why:        ${clipLedgerProse(entry.userIntent, LEDGER_PROSE_LIMITS.why)}`);
+      lines.push(`Why:        ${clipLedgerProse(proseText.userIntent, LEDGER_PROSE_LIMITS.why)}`);
       lines.push(`Changed:    ${formatChangedPaths(entry)}`);
       if (entry.rejected) {
         lines.push(`Rejected:   ${entry.rejected}`);
@@ -555,7 +582,7 @@ export function formatImprovementsMarkdown(
       pushInvariantLines(lines, entry, resolveEntryRationales(entry, rationales));
       lines.push('');
       lines.push('**Restoration Playbook if Overwritten:**');
-      entry.restorePlaybook.forEach((step, idx) => {
+      proseText.restorePlaybook.forEach((step, idx) => {
         lines.push(`${idx + 1}. ${step}`);
       });
       lines.push('');
@@ -573,14 +600,14 @@ export function formatImprovementsMarkdown(
       `- **Category:** ${IMPROVEMENT_CATEGORY_LABELS[entry.category]} (\`${entry.category}\`)`
     );
     lines.push(`- **Origin:** ${sourceBadge}`);
-    lines.push(`- **User Goal:** ${clipLedgerProse(entry.userIntent, LEDGER_PROSE_LIMITS.why)}`);
-    lines.push(`- **Summary:** ${clipLedgerProse(entry.summary, LEDGER_PROSE_LIMITS.summary)}`);
+    lines.push(`- **User Goal:** ${clipLedgerProse(proseText.userIntent, LEDGER_PROSE_LIMITS.why)}`);
+    lines.push(`- **Summary:** ${clipLedgerProse(proseText.summary, LEDGER_PROSE_LIMITS.summary)}`);
     lines.push(`- **Tracked Files:** ${entry.files.map((f) => `\`${f}\``).join(', ')}`);
     lines.push('');
     pushInvariantLines(lines, entry, resolveEntryRationales(entry, rationales));
     lines.push('');
     lines.push('**Restoration Playbook if Overwritten:**');
-    entry.restorePlaybook.forEach((step, idx) => {
+    proseText.restorePlaybook.forEach((step, idx) => {
       lines.push(`${idx + 1}. ${step}`);
     });
     lines.push('');
@@ -595,12 +622,14 @@ export function formatImprovementsMarkdown(
  */
 export function buildImprovementsRecoveryJson(
   entries: ImprovementEntry[] = IMPROVEMENTS_REGISTRY,
-  rationales?: ImprovementRationaleMap
+  rationales?: ImprovementRationaleMap,
+  prose?: ImprovementProseMap
 ): string {
   const entriesWithRelease = entries.map((e) => {
     const why = resolveEntryRationales(e, rationales);
     return {
       ...e,
+      ...(prose?.[e.id] ?? {}),
       release: getImprovementRelease(e),
       invariants: e.invariants.map((inv, idx) => ({ ...inv, rationale: why[idx] })),
     };
