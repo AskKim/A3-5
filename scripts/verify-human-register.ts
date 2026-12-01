@@ -36,6 +36,7 @@ import {
   HUMAN_REGISTER_SECTIONS,
   HUMAN_REGISTER_TICKABLE_ITEM_IDS,
 } from '../src/domain/humanAttentionRegister';
+import { collectItems, renderOwnerChecksRegion } from '../prompts/preflight/uni/scripts/human-ack.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const RUN_PROMPTS_DIR = path.join(ROOT, 'prompts/preflight/uni/run');
@@ -160,29 +161,24 @@ for (const section of HUMAN_REGISTER_SECTIONS) {
 }
 
 const declaredChecks = readOwnerChecks();
-if (declaredChecks.size !== HUMAN_REGISTER_OWNER_CHECKS.length) {
-  problems.push(
-    `Owner checks: the prompts declare ${declaredChecks.size}, the register lists ${HUMAN_REGISTER_OWNER_CHECKS.length}.`
-  );
-}
 for (const check of HUMAN_REGISTER_OWNER_CHECKS) {
-  const declared = declaredChecks.get(check.id);
-  if (declared === undefined) {
+  if (!declaredChecks.has(check.id)) {
     problems.push(`Owner checks: ${check.id} is listed here but not declared in any prompt module.`);
-    continue;
-  }
-  if (declared !== normalizeLabel(check.label)) {
-    problems.push(
-      `Owner checks: ${check.id} wording drifted — register says ${JSON.stringify(
-        normalizeLabel(check.label)
-      )}, prompts say ${JSON.stringify(declared)}.`
-    );
   }
 }
 for (const id of declaredChecks.keys()) {
   if (!HUMAN_REGISTER_OWNER_CHECKS.some((check) => check.id === id)) {
-    problems.push(`Owner checks: ${id} is declared in a prompt module but missing from the register.`);
+    problems.push(
+      `Owner checks: ${id} is declared in a prompt module but missing from the register; run npm run human-ack -- --render.`
+    );
   }
+}
+const registerPath = path.join(ROOT, 'src/domain/humanAttentionRegister.ts');
+const registerText = fs.existsSync(registerPath) ? fs.readFileSync(registerPath, 'utf8') : '';
+if (!registerText.includes(renderOwnerChecksRegion(collectItems()))) {
+  problems.push(
+    'Owner checks: the generated region in src/domain/humanAttentionRegister.ts is stale; run npm run human-ack -- --render and commit the result. Never edit that region by hand.'
+  );
 }
 
 if (problems.length > 0) {

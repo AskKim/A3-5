@@ -29,10 +29,14 @@
  *   3. a cited `npm run <script>` that is absent from `package.json#scripts`, or a cited
  *      `scripts/*.ts` / Aider `read:` path that does not exist;
  *   4. `AGENTS.md` over the 40 KB per-request budget (it is loaded on every task);
- *   5. `metadata.json` claiming a server-side capability while `package.json` has no server.
+ *   5. `metadata.json` claiming a server-side capability while `package.json` has no server;
+ *   6. the three binding documents losing the pointer that makes each of them load the others, or a
+ *      rules receipt whose digests no longer match the files (`npm run rules:load`).
  *
  * No dependencies and no network: this runs in the same sandbox as `preflight:lint`.
  */
+import { execSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -139,6 +143,37 @@ const INVARIANTS: readonly Invariant[] = [
   { id: 'canonical', label: 'Canonical pointer', needles: ['AGENTS.md'] },
 ];
 
+/**
+ * The three binding documents and the pointer each one must keep. Nothing else in the repository can
+ * tell an agent that never opened one of them from one that read all three: on 2026-12-01 a session
+ * followed `AGENTS.md` for a few hundred tool calls, landed commits, and never opened
+ * `prompts/master_system_prompt.md` or `GEMINI.md` — because the load instruction is prose, and every
+ * other gate verifies artifacts rather than whether the rules were read. `npm run rules:load` is that
+ * instruction made executable; these needles keep it reachable from all three sides, so the chain
+ * cannot rot back into a sentence one of the files merely used to contain.
+ */
+const RULES_CHAIN: readonly { path: string; platform: string; needles: readonly string[] }[] = [
+  {
+    path: 'prompts/master_system_prompt.md',
+    platform: 'Master system prompt',
+    needles: ['<SYSTEM_RULES_DIRECTIVE>', 'BINDING OPERATIONAL RULES', '/GEMINI.md', '/AGENTS.md'],
+  },
+  {
+    path: 'AGENTS.md',
+    platform: 'Codex / Freebuff / generic agents',
+    needles: ['prompts/master_system_prompt.md', 'GEMINI.md', 'npm run rules:load'],
+  },
+  {
+    path: 'GEMINI.md',
+    platform: 'Gemini / AI Studio',
+    needles: ['prompts/master_system_prompt.md', 'AGENTS.md', 'npm run rules:load'],
+  },
+];
+
+/** Where `npm run rules:load` leaves the session receipt, and how it digests a rule file. */
+const RULES_RECEIPT = '/tmp/pf-rules-receipt.json';
+const ruleDigest = (text: string): string => createHash('sha256').update(text, 'utf8').digest('hex');
+
 /** Retired wording that must not come back: it teaches a protocol or a path the repo moved on from. */
 const STALE: readonly { pattern: RegExp; why: string }[] = [
   {
@@ -217,6 +252,22 @@ for (const file of CLOSEOUT_FILES) {
   if (missing.length > 0) {
     problems.push(
       `${file.path} — ${file.platform} close-out hands the landing back (${missing.map((m) => `"${m}"`).join(', ')})`
+    );
+  }
+}
+
+// 1c. Rules chain: each binding document must still send the agent to the other two, and to the
+// command that loads them, or the load rule survives only in whichever file that agent happens to open.
+for (const rule of RULES_CHAIN) {
+  const text = readIfPresent(rule.path);
+  if (text === undefined) {
+    problems.push(`${rule.path} is missing (${rule.platform} has no binding document)`);
+    continue;
+  }
+  const missing = rule.needles.filter((needle) => !text.includes(needle));
+  if (missing.length > 0) {
+    problems.push(
+      `${rule.path} — ${rule.platform} no longer loads the other binding documents (${missing.map((m) => `"${m}"`).join(', ')})`
     );
   }
 }
@@ -319,6 +370,59 @@ if (aider !== undefined) {
   }
 }
 
+// 3b. Rules receipt: `npm run rules:load` writes a digest per rule file into /tmp. A fresh checkout
+// has none — CI never ran a session — so an absent receipt is skipped, never failed. A receipt whose
+// digest no longer matches is the case this exists for: the session is following a version of the
+// rules that has since changed, which is how a landed change can leave an agent quoting a retired
+// protocol for the rest of the run.
+let rulesReceipt = 'absent — no session receipt to compare (a fresh checkout never has one)';
+if (fs.existsSync(RULES_RECEIPT)) {
+  let recorded: Record<string, string> | undefined;
+  try {
+    const parsed = JSON.parse(fs.readFileSync(RULES_RECEIPT, 'utf8')) as { files?: Record<string, string> };
+    recorded = parsed.files ?? {};
+  } catch {
+    problems.push(`${RULES_RECEIPT} — unreadable rules receipt; re-run \`npm run rules:load\``);
+  }
+  if (recorded !== undefined) {
+    rulesReceipt = 'current';
+    for (const rule of RULES_CHAIN) {
+      const text = readIfPresent(rule.path);
+      if (text === undefined) continue; // already reported by 1c
+      if (recorded[rule.path] === undefined) {
+        rulesReceipt = 'incomplete';
+        problems.push(
+          `${rule.path} — not in this session's rules receipt; run \`npm run rules:load\` before editing`
+        );
+      } else if (recorded[rule.path] !== ruleDigest(text)) {
+        rulesReceipt = 'stale';
+        problems.push(
+          `${rule.path} — changed after this session loaded the rules; re-run \`npm run rules:load\``
+        );
+      }
+    }
+  }
+}
+
+// 3c. The case an absent receipt must fail: a sandbox editing this tree that never loaded the rules.
+// This is the bypass the gate exists for — on 2026-12-01 a session made uncommitted edits for
+// hundreds of tool calls without a receipt, and every other check passed. CI checks out a clean tree
+// and never runs a session, so a clean worktree is skipped; a dirty one with no receipt is exactly
+// the shape of an unloaded run, and naming the command is the whole remedy. No git, no inference.
+if (rulesReceipt.startsWith('absent')) {
+  let dirty = false;
+  try {
+    dirty = execSync('git status --porcelain', { cwd: ROOT, encoding: 'utf8' }).trim().length > 0;
+  } catch {
+    dirty = false;
+  }
+  if (dirty) {
+    problems.push(
+      'this tree has uncommitted work and no rules receipt — run `npm run rules:load` before editing (a session that skips it is the one shortcut nothing else here can see)'
+    );
+  }
+}
+
 // 4. Per-request context budget on the always-loaded file.
 const agentsText = files.get('AGENTS.md');
 if (agentsText !== undefined) {
@@ -353,5 +457,5 @@ if (problems.length > 0) {
 
 const agentsBytes = agentsText === undefined ? 0 : Buffer.byteLength(agentsText, 'utf8');
 console.log(
-  `[verify:agent-config] PASS — ${files.size} platform files carry ${INVARIANTS.length} invariants, ${closeout.size} close-out prompt(s) land their own work; ${citedScripts.size} cited scripts and ${citedFiles.size} cited script paths resolve; AGENTS.md ${agentsBytes.toLocaleString('en-US')} B (budget ${AGENTS_BUDGET_BYTES.toLocaleString('en-US')} B).`
+  `[verify:agent-config] PASS — ${files.size} platform files carry ${INVARIANTS.length} invariants, ${closeout.size} close-out prompt(s) land their own work; ${citedScripts.size} cited scripts and ${citedFiles.size} cited script paths resolve; AGENTS.md ${agentsBytes.toLocaleString('en-US')} B (budget ${AGENTS_BUDGET_BYTES.toLocaleString('en-US')} B); rules receipt ${rulesReceipt}.`
 );
