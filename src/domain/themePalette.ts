@@ -61,6 +61,7 @@ const WORKSPACE_CSS_TOKEN_NAMES: SemanticCssVariableTokenNames = {
   surface: '--workspace-surface',
   subtle: '--workspace-subtle',
   border: '--workspace-border',
+  controlBorder: '--workspace-control-border',
   ink: '--workspace-ink',
   muted: '--workspace-muted',
   primary: '--workspace-sage',

@@ -27,19 +27,19 @@
  * verify:chunks -- --write-budget` after reading the diff, and test an alternative budget with
  * `--budget <path>`.
  *
- * DATA CHUNKS (`dataChunks` in the budget): the improvement registry carries every ledger entry's
- * prose, so it grows by a few KiB with each recorded fix and is fetched only when the diagnostics
- * panel opens. Counting it as code made the largest-chunk and precache ceilings track ledger prose:
- * every entry needed a measured raise, which turned two guardrails into a rubber stamp. Chunks named
- * there (base names, hash stripped) are excluded from `largestChunkKiB` and `precacheKiB` and get
- * their own ceilings instead, so prose growth is still bounded and visible while a code regression is
- * what `largestChunkKiB` and `precacheKiB` report. `dataPrecacheKiB` stays a measured pin;
- * `dataChunkKiB` is **derived** from the registry source size (`DATA_CHUNK_SOURCE_RATIO`), because a
- * ceiling that has to be raised by hand for every ledger entry is a rubber stamp, not a ratchet —
- * `main` went red twice that way. A normal entry grows source and chunk together and edits nothing;
- * only chunk growth with no matching source growth can break the ceiling. The `dataChunkKiB` value
- * in `chunk-budget.json` is therefore a record of the last measurement, not the cap. These chunks
- * stay precached on purpose: dropping them broke first-offline-open (IMP-088).
+ * DATA CHUNKS (`dataChunks` in the budget): the improvement registry is generated data, fetched
+ * only when the diagnostics panel opens, so it grows with each recorded fix. Counting it as code
+ * made the largest-chunk and precache ceilings track ledger content: every entry needed a measured
+ * raise, which turned two guardrails into a rubber stamp. Chunks named there (base names, hash
+ * stripped) are excluded from `largestChunkKiB` and `precacheKiB` and get their own ceilings
+ * instead, so data growth is still bounded and visible while a code regression is what
+ * `largestChunkKiB` and `precacheKiB` report. `dataPrecacheKiB` stays a measured pin; `dataChunkKiB`
+ * is **derived** from the registry source size (`DATA_CHUNK_SOURCE_RATIO`), because a ceiling that
+ * has to be raised by hand for every ledger entry is a rubber stamp, not a ratchet — `main` went red
+ * twice that way. A normal entry grows source and chunk together and edits nothing; only chunk
+ * growth with no matching source growth can break the ceiling. The `dataChunkKiB` value in
+ * `chunk-budget.json` is therefore a record of the last measurement, not the cap. These chunks stay
+ * precached on purpose: dropping them broke first-offline-open (IMP-088).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -198,21 +198,27 @@ const toKiB = (bytes: number) => Math.ceil(bytes / 1024);
 
 /**
  * The data-chunk ceiling is derived from the registry source it renders, never re-pinned per entry.
- * Measured 2026-12-01: 1,391,070 bytes under `src/domain/improvements` (64 modules, tests excluded)
- * ship as 1,111,701 bytes of data chunk — a ratio of 0.799. The ratio carries the minifier's
- * constant factor; 0.81 leaves room for the wrapper one more entry adds beyond its own prose. A
- * bundler change or a new registry shape is the only reason to re-derive this, and it is one edit
- * here instead of a `chunk-budget.json` raise plus a registry pin on every ledger entry (IMP-377).
+ * Measured 2026-12-01 on the tree with the ledger prose split out: 1,316,244 bytes under
+ * `src/domain/improvements` (tests and the lazily loaded `prose/` modules excluded) render as
+ * 1,033,294 bytes of `improvement-registry` chunk — a ratio of 0.785, held at a 1,029 KiB ceiling.
+ * `prose/` is excluded on purpose: those strings leave in the separate `ledger-prose` chunk, so
+ * counting them would inflate a ceiling they no longer feed. The ratio carries the minifier's
+ * constant factor; 0.80 leaves room for the wrapper one more entry adds beyond its own bytes. A bundler change or a new registry
+ * shape is the only reason to re-derive this, and it is one edit here instead of a
+ * `chunk-budget.json` raise plus a registry pin on every ledger entry (IMP-381).
  */
-const DATA_CHUNK_SOURCE_RATIO = 0.81;
+const DATA_CHUNK_SOURCE_RATIO = 0.8;
 const REGISTRY_SOURCE_DIR = path.join(ROOT, 'src', 'domain', 'improvements');
+const REGISTRY_PROSE_DIR = path.join(REGISTRY_SOURCE_DIR, 'prose');
 
 function registrySourceBytes(): number {
   let total = 0;
   for (const entry of fs.readdirSync(REGISTRY_SOURCE_DIR, { recursive: true, withFileTypes: true })) {
     if (!entry.isFile() || !entry.name.endsWith('.ts') || entry.name.endsWith('.test.ts')) continue;
+    const full = path.join(entry.parentPath, entry.name);
     if (entry.parentPath.split(path.sep).includes('__tests__')) continue;
-    total += fs.statSync(path.join(entry.parentPath, entry.name)).size;
+    if (full.startsWith(`${REGISTRY_PROSE_DIR}${path.sep}`)) continue;
+    total += fs.statSync(full).size;
   }
   return total;
 }

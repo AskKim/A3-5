@@ -500,6 +500,7 @@ export default defineConfig(() => {
             'social-card.png',
             '**/improvement-registry-*.js',
             '**/rationales-*.js',
+            '**/ledger-prose-*.js',
           ],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         },
@@ -762,6 +763,17 @@ export default defineConfig(() => {
               {
                 name: 'improvement-registry-part-05',
                 test: /[\\/]src[\\/]domain[\\/]improvements[\\/]registry-part-05\.ts$/,
+                includeDependenciesRecursively: false,
+                priority: 14,
+              },
+              {
+                // `summary`, `userIntent` and `restorePlaybook` for the per-file entries, in one
+                // lazily-imported chunk (IMP-373). Named `ledger-prose` on purpose: the
+                // `dataChunks` budget matches by name prefix, so a name starting with
+                // `improvement-registry` would count this prose against the registry ceiling that
+                // the split exists to keep flat. The chunk is precache-ignored like `rationales`.
+                name: 'ledger-prose',
+                test: /[\\/]src[\\/]domain[\\/]improvements[\\/]prose[\\/]/,
                 includeDependenciesRecursively: false,
                 priority: 14,
               },

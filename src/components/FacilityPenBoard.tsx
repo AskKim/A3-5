@@ -492,7 +492,7 @@ export function FacilityPenBoard({
                       onClick={() => void handleUnassign(cage.id, occ.id)}
                       aria-label={`Remove ${occ.name} from ${cage.label}`}
                       title={`Remove ${occ.name} from ${cage.label}`}
-                      className="min-h-[20px] min-w-[20px] rounded text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center disabled:opacity-45"
+                      className="min-h-[24px] min-w-[24px] rounded text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center disabled:opacity-45"
                     >
                       <X className="w-3 h-3" aria-hidden="true" />
                     </button>
