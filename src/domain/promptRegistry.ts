@@ -960,6 +960,55 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
     commitShaOrTag: '3414a07',
     status: 'active',
   },
+  {
+    id: 'PRM-020',
+    promptFile: 'prompts/master_system_prompt.md',
+    title: 'Releases And Tags Are Owner-Only',
+    category: 'system-governance',
+    lifecycle: 'active',
+    lastEdited: '2026-12-01',
+    intent:
+      'The owner tags and releases through personal procedures of their own. The master prompt said nothing about it, so an agent that had just run the pin-readiness gate row offered to create the `v0.1.0-alpha.3` tag itself.',
+    changeSummary:
+      'Adds one directive to `prompts/master_system_prompt.md` §1: never create or push a release tag (`git tag`, `git push --tags`) and never dispatch the release workflow (`release.yml`, `build-android-apk.yml`); the owner tags and releases personally, and an agent ends at the gate row plus the `Need from you:` handoff and never offers to tag. `AGENTS.md` carries the canonical wording and the platform rule files (`GEMINI.md`, `CLAUDE.md`, Copilot, Cursor, Windsurf, Cline, Roo) each carry it, enforced by the new `release-owner` invariant in `scripts/verify-agent-config.ts`.',
+    trackedFiles: [
+      'prompts/master_system_prompt.md',
+      'AGENTS.md',
+      'GEMINI.md',
+      'CLAUDE.md',
+      '.github/copilot-instructions.md',
+      '.cursor/rules/project.mdc',
+      '.windsurfrules',
+      '.clinerules',
+      '.roorules',
+      'scripts/verify-agent-config.ts',
+      'src/domain/promptRegistry.ts',
+      'PROMPT_CHANGES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'prompts/master_system_prompt.md',
+        requiredSubstrings: ['Releases and Tags Are Owner-Only', 'never dispatch the release workflow'],
+        rationale:
+          'The canonical close-out limit is what stops an agent offering the tag; without it the rule lives only in files some platforms never load.',
+      },
+      {
+        filePath: 'AGENTS.md',
+        requiredSubstrings: ["Releases and tags are the owner's own procedures"],
+        rationale:
+          'Every platform copy defers to this wording, so it is the one line that must survive a rewrite of the section.',
+      },
+    ],
+    restorePlaybook: [
+      'Restore the directive from git; it is prose and changes no runtime behaviour.',
+      'Keep the two halves together: the prohibition (`git tag`, `git push --tags`, the release workflow) and the handoff that replaces it (gate row, `Need from you:`).',
+      'If `release.yml` ever stops listening for tag pushes, revisit only the warning about a pushed tag — the owner-only rule itself does not expire.',
+    ],
+    decidedOn: '2026-12-01',
+    version: '2026-12-01',
+    commitShaOrTag: '2003879',
+    status: 'active',
+  },
 
   {
     id: 'PRM-020',

@@ -1,6 +1,6 @@
 # Agent Instructions: The Free Pedigree Project
 
-**Last-Edited Timestamp:** 2026-11-30
+**Last-Edited Timestamp:** 2026-12-01
 
 <SYSTEM_RULES_DIRECTIVE>
 Before reading code, answering questions, or proposing edits, read and strictly follow all binding rules, token-spend limits, and coding invariants in `prompts/master_system_prompt.md` and `GEMINI.md`.
@@ -412,6 +412,11 @@ branch or dev copy you happen to be in:
   ("update release", "change the Pages source", "edit deploy-pages.yml"). Working in a dev copy is
   never permission to clean up the live path, and a failing live-side check is reported, not fixed
   by weakening or removing it.
+- **Releases and tags are the owner's own procedures.** Never create a release tag (`git tag`), push
+  one (`git push --tags`), or press **Release PWA & Android Bundle → Run workflow** yourself — not
+  even when a plan row or handoff describes the tag as the next step. An agent's last step is the
+  gate row on the tip plus the `Need from you:` line; the owner tags and runs the release workflow
+  personally, through procedures of their own.
 - **Development branches are unrestricted.** Normal development continues here, the improvement
   registry included — no feature or refactor is off limits merely because a live copy predates it.
 - **Nothing here is live.** A commit on this branch reaches users only when the owner republishes the

@@ -1,0 +1,137 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Sweep-table parity tests: the third leg of `verify:sweep-parity` reads the Phase 1 table in
+ * `AGENTS.md` and refuses a table that skips a gate CI runs or that runs the suite twice.
+ *
+ * The script is driven for real against a throwaway workspace, because the failure worth catching is
+ * the one the repo's own table committed — a gate CI runs that the sweep never named — and because a
+ * check that only ever reads the repository's current table cannot show that it fails at all.
+ */
+
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+const ROOT = process.cwd();
+const SCRIPT = join(ROOT, 'scripts/verify-sweep-parity.ts');
+const TSX = join(ROOT, 'node_modules/tsx/dist/cli.mjs');
+
+/** A chain, its CI twin, and the four build-only gates the script knows by name. */
+const PACKAGE = {
+  scripts: {
+    verify: 'npm run lint && npm run verify:improvements && npm run verify:coverage',
+    lint: 'tsc --noEmit',
+    'verify:improvements': 'tsx scripts/improvements.ts',
+    'verify:coverage': 'vitest run --coverage',
+    build: 'vite build',
+    'verify:chunks': 'tsx scripts/chunks.ts',
+    'verify:hidden-omission': 'tsx scripts/hidden.ts',
+    'verify:site-identity': 'tsx scripts/identity.ts',
+    'preflight:lint': 'node preflight.mjs',
+  },
+};
+
+const CI = `name: CI
+on: [push]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Lint
+        run: npm run lint
+      - name: Registry and suite
+        run: |
+          npm run verify:improvements
+          npm run verify:coverage
+      - name: Build
+        run: npm run build
+      - name: Chunk graph
+        run: npm run verify:chunks
+      - name: Hidden modules
+        run: npm run verify:hidden-omission
+      - name: Site identity
+        run: npm run verify:site-identity -- --base="/fixture/"
+`;
+
+const TABLE = `| # | Step | Command |
+| --- | --- | --- |
+| 1 | Install | \`npm ci\` |
+| 2 | Typecheck | \`npm run lint\` (\`tsc --noEmit\`) |
+| 3 | Aggregate | \`npm run verify\` — the chain once |
+| 4 | Build | \`npm run build\` |
+| 4b | Chunk graph | \`npm run verify:chunks\` |
+| 4c | Hidden modules | \`npm run verify:hidden-omission\` |
+| 4d | Site identity | \`npm run verify:site-identity -- --base="/fixture/"\` |`;
+
+const withoutHiddenModules = (table: string) =>
+  table
+    .split('\n')
+    .filter((line) => !line.includes('Hidden modules'))
+    .join('\n');
+
+/** A throwaway workspace whose Phase 1 table is `table`. */
+function fixture(table = TABLE): string {
+  const dir = mkdtempSync(join(tmpdir(), 'sweep-parity-'));
+  mkdirSync(join(dir, '.github/workflows'), { recursive: true });
+  writeFileSync(join(dir, 'package.json'), JSON.stringify(PACKAGE, null, 2));
+  writeFileSync(join(dir, '.github/workflows/ci.yml'), CI);
+  writeFileSync(
+    join(dir, 'AGENTS.md'),
+    `# Rules\n\n## Full sweep\n\n### Phase 1 — The repo's own gates\n\n${table}\n\n### Phase 2 — Environment\n\nReport.\n`
+  );
+  return dir;
+}
+
+const run = (dir: string) =>
+  spawnSync(process.execPath, [TSX, SCRIPT], { cwd: dir, encoding: 'utf8' });
+
+describe('sweep-table parity', () => {
+  it('accepts a table that names the aggregate and every build-only gate', () => {
+    const res = run(fixture());
+    expect(res.status).toBe(0);
+    expect(res.stdout).toContain('[verify:sweep-parity] PASS');
+  });
+
+  it('fails when CI runs a build-only gate the table never names', () => {
+    const res = run(fixture(withoutHiddenModules(TABLE)));
+    expect(res.status).toBe(1);
+    expect(res.stderr).toContain('verify:hidden-omission');
+    expect(res.stderr).toContain('build-only gate');
+  });
+
+  it('fails when a command cell runs the bare test script', () => {
+    const res = run(fixture(`${TABLE}\n| 4e | Tests | \`npm test\` (\`vitest run\`) |`));
+    expect(res.status).toBe(1);
+    expect(res.stderr).toContain('runs a bare `npm test`');
+  });
+
+  it('is not satisfied by prose that merely mentions the command', () => {
+    const res = run(
+      fixture(`${withoutHiddenModules(TABLE)}\n\nThe hidden-module gate is \`npm run verify:hidden-omission\`.`)
+    );
+    expect(res.status).toBe(1);
+    expect(res.stderr).toContain('verify:hidden-omission');
+  });
+
+  it('is not satisfied by an unbackticked mention inside the command cell', () => {
+    const table = TABLE.replace(
+      '| 4c | Hidden modules | `npm run verify:hidden-omission` |',
+      '| 4c | Hidden modules | run npm run verify:hidden-omission after the build |'
+    );
+    expect(table).not.toContain('`npm run verify:hidden-omission` |');
+    const res = run(fixture(table));
+    expect(res.status).toBe(1);
+    expect(res.stderr).toContain('verify:hidden-omission');
+  });
+
+  it('fails when a row promises a gate CI never runs', () => {
+    const res = run(fixture(`${TABLE}\n| 4e | Ghost | \`npm run verify:ghost\` |`));
+    expect(res.status).toBe(1);
+    expect(res.stderr).toContain('verify:ghost');
+    expect(res.stderr).toContain('CI never does');
+  });
+});

@@ -24,7 +24,7 @@ by `npm run verify:prompts`. Whenever a prompt in `/prompts/` is added, refined,
 accidentally overwritten, run the verifier to pinpoint any lost directives or protection flags
 and follow the restoration playbook below.
 
-- **Active Prompt Trackers:** 21
+- **Active Prompt Trackers:** 22
 - **Archived Snapshot Trackers:** 1
 
 ## Quick Verification Commands
@@ -39,7 +39,7 @@ npm run verify
 
 ---
 
-## Logged Prompt Revisions (22)
+## Logged Prompt Revisions (23)
 
 ### PRM-001: Active Master System Prompt Governance, Alignment & Registry Mandates
 
@@ -326,6 +326,21 @@ Status:     active
 1. Restore both files from git; the change is prose and affects no runtime behaviour.
 2. Keep the two limits in the wording: pushback is short and specific, and it never replaces doing the work the owner decided on.
 3. Keep the `AGENTS.md` line pointing at `prompts/master_system_prompt.md` §1 so there is one canonical wording.
+
+## master_system_prompt 2026-12-01 — Releases And Tags Are Owner-Only
+Prompt:     prompts/master_system_prompt.md @ 2003879
+Why:        The owner tags and releases through personal procedures of their own. The master prompt said nothing about it, so an agent that had just run the pin-readiness gate row offered to create the `v0.1.0-alpha.3` tag itself.
+Changed:    Adds one directive to `prompts/master_system_prompt.md` §1: never create or push a release tag (`git tag`, `git push --tags`) and never dispatch the release workflow (`release.yml`, `build-android-apk.yml`);…
+Status:     active
+
+**Protected Invariants:**
+- `prompts/master_system_prompt.md` must contain `Releases and Tags Are Owner-Only`, `never dispatch the release workflow` — *The canonical close-out limit is what stops an agent offering the tag; without it the rule lives only in files some platforms never load.*
+- `AGENTS.md` must contain `Releases and tags are the owner's own procedures` — *Every platform copy defers to this wording, so it is the one line that must survive a rewrite of the section.*
+
+**Recovery Playbook if Broken or Overwritten:**
+1. Restore the directive from git; it is prose and changes no runtime behaviour.
+2. Keep the two halves together: the prohibition (`git tag`, `git push --tags`, the release workflow) and the handoff that replaces it (gate row, `Need from you:`).
+3. If `release.yml` ever stops listening for tag pushes, revisit only the warning about a pushed tag — the owner-only rule itself does not expire.
 
 ## a11y 2026-11-30c — Accessibility Setup — Measured, Per Route, Both Themes
 Prompt:     prompts/preflight/uni/run/a11y.md @ 31a0d7c

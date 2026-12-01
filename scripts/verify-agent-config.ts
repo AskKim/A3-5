@@ -17,7 +17,7 @@
  *
  *   1. a platform file missing a non-negotiable (React lock, boot lock, layer boundaries, no type
  *      escapes, verify command, `PLANS:`/`STATUS:` protocol, turn-end line, logging destination,
- *      live-hosting lock, landing authority, canonical pointer);
+ *      live-hosting lock, owner-only releases and tags, landing authority, canonical pointer);
  *   2. retired wording (`PENDING: handoff-…`, `HELD: handoff-…`, the old
  *      `improvementRegistry.ts` + `IMPROVEMENTS.md` logging instruction), or a file that still
  *      teaches the retired `Complete: [Task Name]` close-out beside the `Need from you:` ending;
@@ -84,6 +84,11 @@ const INVARIANTS: readonly Invariant[] = [
     needles: ['src/domain/improvements/'],
   },
   { id: 'live-hosting', label: 'Live-hosting lock', needles: ['release'] },
+  {
+    id: 'release-owner',
+    label: 'Releases and tags are owner-only',
+    needles: ['git tag', 'Run workflow'],
+  },
   { id: 'canonical', label: 'Canonical pointer', needles: ['AGENTS.md'] },
 ];
 
