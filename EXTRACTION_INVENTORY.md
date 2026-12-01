@@ -31,7 +31,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (585 Non-Test Files: 35 in `src/engine/`, 550 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (587 Non-Test Files: 35 in `src/engine/`, 552 in `src/domain/`)
 
 ### 1.1 Content-Agnostic Engine Modules (`extractable-engine` — 35 files in `src/engine/`; the two `src/domain/` compatibility shims were retired in IMP-142)
 - `src/engine/index.ts` — `extractable-engine` — Top-level modular engine entry barrel exposing strictly domain-free primitives, codecs, bridge, storage, and sync surfaces.
@@ -95,7 +95,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalised) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 530 files)
+### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 532 files)
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Alternative pedigree certificate templates and layouts.
 - `src/domain/animalConflicts.ts` — `pedigree-domain` — Animal conflict detection and lineage validation rules.
 - `src/domain/backupArchive.ts` — `pedigree-domain` — Pedigree backup ZIP builder and parser.
@@ -592,7 +592,9 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/prose/imp-386.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for the species hub cage/show render suite, IMP-386.
 - `src/domain/improvements/prose/imp-391.ts` — `pedigree-domain` — Lazily loaded prose for IMP-391, rendered here beside the IMP-386 slice.
 - `src/domain/improvements/prose/index.ts` — `pedigree-domain` — Generated import list (`IMPROVEMENTS_PROSE`) of the per-id prose modules, dynamic-imported by `loadImprovementsProse()`.
+- `src/domain/improvements/entries/imp-399.ts` — `pedigree-domain` — Handoff sync: check `origin/main` at handoff start, land at each block boundary, and refuse a plan claim taken on a stale tree.
 - `src/domain/improvements/entries/imp-396.ts` — `pedigree-domain` — One registry entry per file, so two chats adding entries touch disjoint files.
+- `src/domain/improvements/prose/imp-399.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-399, the handoff sync and block-boundary landing rule.
 - `src/domain/improvements/prose/imp-396.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-396.
 - `src/domain/releaseCopyAudit.ts` — `pedigree-domain` — The push-a-tag rule the rendered Admin page and prompt corpus are checked against, kept pure so it can be unit tested.
 - `src/domain/judgeNotebook.ts` — `pedigree-domain` — Show judge comments and placement notebook engine.
