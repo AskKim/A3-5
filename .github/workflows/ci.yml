@@ -106,6 +106,7 @@ jobs:
           npm run verify:engine
           npm run verify:extraction
           npm run verify:a11y-targets
+          npm run verify:reflow
 
       - name: Run TypeScript typecheck (lint)
         run: npm run lint
