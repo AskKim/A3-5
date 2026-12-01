@@ -185,11 +185,19 @@ depth) over it. Contents of both prompts were unchanged for this run. **Counts n
 `src/components/HealthReferencePanel.tsx:1290` mounted `<iframe src={preview.objectUrl}>` around the
 blob of a user-selected PDF with no `sandbox`: the document ran with the app origin, its DOM and its
 IndexedDB in reach. Passes 1 and 2 read `PrintPreviewModal` and stopped there, which is exactly the
-blind spot the patched prompts now name. **FIXED in this run** — the frame is `sandbox="allow-same-origin"`
-with `referrerPolicy="no-referrer"`, matching the print preview. Not visually verified: this
-environment has no browser, so whether Chrome's PDF viewer still renders inside that sandbox is
-unconfirmed; if the preview comes up blank, the alternative is to drop the inline frame and open the
-blob in a new tab.
+blind spot the patched prompts now name.
+**Correction (same day, browser-tested): this was wrong, and the proposed fix broke the feature.**
+A probe page rendered the same blob PDF in three frames — no `sandbox`, `allow-same-origin`, and
+`allow-same-origin allow-scripts` — in the cloud Chrome: the unsandboxed frame renders the PDF, and
+**both sandboxed variants show Chrome's broken-file icon**, so sandboxing a `blob:` PDF does not
+harden it, it removes the preview. The frame was therefore reverted to no `sandbox` (keeping
+`referrerPolicy="no-referrer"`) with a comment recording the measurement, and H8 is **withdrawn as a
+false positive**: the renderer is Chrome's own PDF viewer (not page script), the document is the file
+the user just picked, and the only hardening available is not mounting a frame at all. The rules now
+draw that line — `sandbox` is checked on every frame that renders markup this app generates or parses,
+not on a frame whose payload is a browser-rendered binary — and a prompt that demands a sandbox
+"even when every current caller escapes" is what produced this. Counts below are unchanged at
+0 CRIT / 4 HIGH; the open items are the four owner settings.
 
 **MED-1 — No `v*` tag protection.** A released tag can still be moved or deleted (owner setting).
 **MED-2 — No `SECURITY.md` and no threat model.** `security-setup` §7 authorises creating the file

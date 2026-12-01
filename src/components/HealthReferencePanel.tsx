@@ -1287,10 +1287,14 @@ export function HealthReferencePanel({
                   </button>
                 </div>
               </div>
+              {/* UNVERIFIED-safe: no `sandbox` here on purpose — Chrome refuses to render a
+                  blob: PDF inside any sandboxed frame (checked with allow-same-origin and with
+                  allow-same-origin + allow-scripts: both show the broken-file icon), so a
+                  sandbox would break the preview instead of hardening it. The renderer is
+                  Chrome's own PDF viewer, and the blob is the PDF the user just picked. */}
               <iframe
                 title={`PDF preview: ${preview.fileName}`}
                 src={preview.objectUrl}
-                sandbox="allow-same-origin"
                 referrerPolicy="no-referrer"
                 className="w-full h-[380px] bg-white"
               />

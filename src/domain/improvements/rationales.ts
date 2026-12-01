@@ -785,6 +785,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Vet PDF folder adapter must persist read-only directory handles, scan PDFs safely, track backup acknowledgments, and support full factory reset cleanup.',
   'IMP-055#src/hooks/useWorkspaceStore.ts#1':
     'Factory reset and sync-state wipe flows must clear stored vet PDF handles and metadata.',
+  'IMP-055#src/components/settingsScreenStoreProps.ts#1':
+    'The launcher now travels through the builder instead of the App.tsx block, so a builder that stops forwarding `onOpenHealthReference` drops the button from Settings with no type error and no visible failure.',
   'IMP-055#src/components/HealthReferencePanel.tsx#1':
     'Lazy health reference modal must route external links through IPlatformBridge and deterministically revoke PDF blob URLs.',
   'IMP-055#src/App.tsx#1':
@@ -1005,6 +1007,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'GitHub Pages deployment workflow must enforce layer boundary and engine extraction gates.',
   'IMP-073#.github/workflows/build-android-apk.yml#1':
     'Android APK workflow must enforce layer boundary and engine extraction gates.',
+  'IMP-074#src/components/settingsScreenStoreProps.ts#1':
+    'Admin mode moved into the builder with the rest of the Settings props; if the builder stops forwarding `onOpenAdmin`, the entry point to admin mode disappears silently.',
   'IMP-074#src/components/SettingsAndSyncScreen.tsx#1':
     'SettingsAndSyncScreen must include the title header, quick links for about, developer and help, and the About prompts link gated on that owned module.',
   'IMP-074#src/components/AboutModal.tsx#1':

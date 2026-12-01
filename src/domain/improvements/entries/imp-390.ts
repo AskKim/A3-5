@@ -15,7 +15,7 @@ import type { ImprovementEntry } from '../types';
 
 export const IMP_390: ImprovementEntry = {
   id: 'IMP-390',
-  claimToken: 'b4e7a1d9-58c3-4f26-9a0d-3c71e5b8f042',
+  claimToken: '6f1da52c-524a-4742-a521-183b978ea0d9',
   title: 'The Full Suite Uses Both Cores Instead of One',
   category: 'ci-tooling',
   release: 'post-alpha.3',

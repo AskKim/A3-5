@@ -35,7 +35,7 @@ export const IMP_384: ImprovementEntry = {
   invariants: [
     {
       filePath: 'scripts/verify-chunk-graph.ts',
-      requiredSubstrings: ['DATA_CHUNK_SOURCE_RATIO', 'registrySourceBytes', 'dataCeilingKiB'],
+      requiredSubstrings: ['DATA_CHUNK_SOURCE_RATIOS', 'typescriptSourceBytes', 'dataChunkCeilings'],
       rationale:
         'The derivation is the whole change: without the ratio, the source walk or the derived ceiling the gate falls back to comparing against a number somebody has to remember to raise.',
     },
