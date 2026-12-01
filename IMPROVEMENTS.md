@@ -6467,13 +6467,14 @@ Changed:    `package.json`, `scripts/README.md`, `src/domain/improvements/prose/
 Status:     active
 
 **Automated Invariants Checked:**
-- `package.json` must contain `Coverage floor NOT run yet`, `Gate half NOT run yet` — *The whole honesty fix is the two printed lines; a future tidy-up of either script that drops its trailing print silently restores a green half that reads like a full pass.*
+- `package.json` must contain `Coverage floor NOT run by this command`, `Gate half NOT run by this command` — *The whole honesty fix is the two printed lines; a future tidy-up of either script that drops its trailing print silently restores a green half that reads like a full pass.*
 - `scripts/README.md` must contain `quoted as a full pass` — *The scripts index is where a reader learns what each half proves; it must keep saying that neither green half is the full verification.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep each notice inside its own half (both scripts, never `verify`): only a half that cannot know the other outcome should say it is outstanding, otherwise the wording has to guess which context it is in.
 2. Write the notice without the `npm run <script>` form. `verify:sweep-parity` expands a chain body by matching exactly that pattern, so a notice phrased that way would be counted as a gate and fail the parity check with a phantom duplicate.
 3. Do not "fix" the split by merging the halves again: each one has to fit a five-minute shell, and the notice is what keeps the short half honest.
+4. Phrase each notice as what its own command did not do ("not run by this command"), never as what has not happened yet: under `npm run verify` both halves run, so a "not yet" line about the gates prints after the gates have already passed.
 
 ## 2026-12-01 — Landing Authority — Any Agent Commits, Pushes and Merges to `main`
 Why:        Every rule file made a landing the owner’s move, so an agent that had already run the gates still stopped and asked for a push it was perfectly capable of doing.…
