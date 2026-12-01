@@ -23,13 +23,22 @@ export const IMP_386: ImprovementEntry = {
   source: 'session',
   decidedOn: '2026-12-01',
   status: 'active',
-  files: ['src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx'],
+  files: [
+    'src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx',
+    'scripts/chunk-budget.json',
+  ],
   invariants: [
     {
       filePath: 'src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx',
       requiredSubstrings: ['Assign Anyway', 'Medication Withdrawal Overlaps Show Date', 'Save Show Anyway'],
       rationale:
         'Those three labels are the ask-first contracts; a suite that loses them passes while the screen silently over-fills a pen or saves an entry inside a withdrawal window.',
+    },
+    {
+      filePath: 'scripts/chunk-budget.json',
+      requiredSubstrings: ['"dataChunkKiB": 977'],
+      rationale:
+        'The newest entry pins the measured data-chunk ceiling (976 KiB, under the derived 1002 KiB limit); older entries carry the shape token so the next ratchet edits one place.',
     },
   ],
   rejected:

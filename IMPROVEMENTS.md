@@ -6448,12 +6448,13 @@ Status:     active
 
 ## 2026-12-01 — The Cage Capacity Prompt and the Withdrawal Overlap Are Checked
 Why:        Two of the screen's silent risks are decisions rather than layout: filling a pen past its capacity and entering a show while an animal is still inside a medication withdrawal window.…
-Changed:    `src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx`
+Changed:    `src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx`, `scripts/chunk-budget.json`
 Rejected:   Driving the cage path from the default board view: the quick-assign select and its confirm panel only exist in the list view, so the suite switches the housing toggle first instead of asserting on `FacilityPenBoard`.
 Status:     active
 
 **Automated Invariants Checked:**
 - `src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx` must contain `Assign Anyway`, `Medication Withdrawal Overlaps Show Date`, `Save Show Anyway` — *Those three labels are the ask-first contracts; a suite that loses them passes while the screen silently over-fills a pen or saves an entry inside a withdrawal window.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 977` — *The newest entry pins the measured data-chunk ceiling (976 KiB, under the derived 1002 KiB limit); older entries carry the shape token so the next ratchet edits one place.*
 
 **Restoration Playbook if Overwritten:**
 1. Switch the housing view to List before querying the assign select: the board view has no select, and a suite written against the board silently covers nothing.
