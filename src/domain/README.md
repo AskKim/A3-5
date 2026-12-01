@@ -36,6 +36,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `taskMaster.ts` | The master task list and chore chaining when a chore completes. |
 | `bench.ts` | The fast-entry queue behind the bench screen. |
 | `animalConflicts.ts` | Import clashes — duplicate tattoos, contradictory records — flagged instead of overwritten. |
+| `importedAnimalCompleteness.ts` | The name-or-tattoo rule an imported animal needs before it can install: a bare `{ id, species }` would otherwise join the herd as "Unnamed". |
 | `speciesMigration.ts` | Moving animals and linked records between species. |
 | `speciesMemo.ts` | Per-species scratch-pad tidying and formatting. |
 
@@ -63,6 +64,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `backupStatus.ts` | Last-backup tracking and the next reminder. |
 | `archiveInspector.ts` | Dry-run inspection of a backup before a restore. |
 | `encryptedExport.ts` | Password-protected export envelopes. |
+| `importedAnimalCompleteness.ts` | Whether a record arriving from a file says who the animal is before it joins the herd. |
 | `syncAndExports.ts` | Multi-device merging and the export formats. |
 | `syncOutbox.ts` | The pending-change queue and field-level collision settlement. |
 | `syncConflictExpiry.ts` | When old sync conflicts leave the review log. |

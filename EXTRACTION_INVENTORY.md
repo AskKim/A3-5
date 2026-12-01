@@ -115,6 +115,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/cloudAppFolderSync.ts` — `pedigree-domain` — Cloud folder sync manifest and delta merge policies.
 - `src/domain/csvExport.ts` — `pedigree-domain` — Pedigree herd CSV exporter.
 - `src/domain/dataHealthCheck.ts` — `pedigree-domain` — Pedigree snapshot integrity and orphan link diagnostics.
+- `src/domain/importedAnimalCompleteness.ts` — `pedigree-domain` — The completeness gate for imported animals: a record needs a name or a tattoo before it may join the herd.
 - `src/domain/economicsLedger.ts` — `pedigree-domain` — Farm income, expense, and cost-per-animal ledger.
 - `src/domain/facilityBoard.ts` — `pedigree-domain` — Hutch, cage, pen, and stall occupancy board logic.
 - `src/domain/feedInventory.ts` — `pedigree-domain` — Feed lot inventory and consumption tracking.
@@ -209,10 +210,9 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-389.ts` — `pedigree-domain` — A merged plan hold rebuilds its `held_by` marker from the claim's heartbeat, so two chats' merges no longer leave `verify:plans` red.
 - `src/domain/improvements/entries/imp-394.ts` — `pedigree-domain` — The brand faces ship with the app: self-hosted `woff2`, a latin `unicode-range`, and a forbidden-substring guard against the font CDN returning.
 - `src/domain/improvements/entries/imp-398.ts` — `pedigree-domain` — A Hidden Build May Shorten A Cycle, Never Invent One.
+- `src/domain/improvements/entries/imp-399.ts` — `pedigree-domain` — The click-through audit: imported records that arrive without a name or tattoo are refused instead of installed as "Unnamed".
 - `src/domain/improvements/entries/imp-387.ts` — `pedigree-domain` — The scan engine ships at the app origin: same-origin OCR assets, a script-free print preview and a bounded share inbox.
 - `src/domain/improvements/entries/imp-388.ts` — `pedigree-domain` — A hand-resolved merge rebuilds the rendered ledgers in `pre-commit`, so no commit can carry a stale render.
-- `src/domain/importedAnimalCompleteness.ts` — `pedigree-domain` — The gate an imported record must pass: a name or a tattoo before it can join the herd, so a bare `{ id, species }` never lands as "Unnamed".
-- `src/domain/improvements/entries/imp-399.ts` — `pedigree-domain` — An imported animal has to name itself; the import reports how many rows it skipped instead of installing "Unnamed" records.
 - `src/domain/improvements/entries/imp-397.ts` — `pedigree-domain` — Every restore path — JSON, vault, archive ZIP, import, boot — refuses a file from a newer build by name, from one shared guard.
 - `src/domain/improvements/entries/imp-386.ts` — `pedigree-domain` — Rendered coverage for the species hub cage capacity prompt, unassign path, show save and withdrawal overlap confirm.
 - `src/domain/improvements/entries/imp-391.ts` — `pedigree-domain` — Logged here by the inventory render because IMP-391 landed on main beside this slice.
@@ -592,9 +592,9 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/prose/imp-389.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for the plan-hold reconcile step, IMP-389.
 - `src/domain/improvements/prose/imp-394.ts` — `pedigree-domain` — Lazily loaded prose for the self-hosted brand faces, IMP-394.
 - `src/domain/improvements/prose/imp-398.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for the hidden-build cycle ratchet, IMP-398.
+- `src/domain/improvements/prose/imp-399.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for the imported-record completeness gate, IMP-399.
 - `src/domain/improvements/prose/imp-387.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for the same-origin OCR engine and script-free print preview, IMP-387.
 - `src/domain/improvements/prose/imp-388.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for the pre-commit render hook, IMP-388.
-- `src/domain/improvements/prose/imp-399.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for the imported-record completeness gate, IMP-399.
 - `src/domain/improvements/prose/imp-397.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for the one shared newer-schema guard, IMP-397.
 - `src/domain/improvements/prose/imp-386.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for the species hub cage/show render suite, IMP-386.
 - `src/domain/improvements/prose/imp-391.ts` — `pedigree-domain` — Lazily loaded prose for IMP-391, rendered here beside the IMP-386 slice.
@@ -769,37 +769,14 @@ Guide for routing persistence through `@engine/bridge/*` and `@engine/storage/na
 
 ### 7.1 `localStorage` Touchpoints (Key-Value Browser State)
 - `src/hooks/useWorkspaceStore.ts`: `pedigree.lastBackupMeta.v1` (backup timestamp and format metadata) & `pedigree.backupReminderSnoozedUntil.v1` (snoozed reminder expiry).
-- `src/storage/weatherForecast.ts`: `pedigree.weatherForecast.v1` (cached 7-day weather forecast payload).
-- `src/storage/vetDocsFolder.ts`: `pedigree.vetDocsMeta.v1` (vet document attachments manifest & user custom restricted health sources).
-- `src/storage/deviceCapabilityDetector.ts`: `pedigree.deviceTierDismissed.v1` (per-device capability tier notice dismissal).
-- `src/storage/crashLogger.ts`: `pedigree_crash_ring_buffer_v1` (synchronous ring buffer of critical errors for sudden-kill survival).
-- `src/storage/capturedIdeasStore.ts`: fallback key-value store for user ideas when IndexedDB/OPFS are unavailable.
-- `src/storage/storageProbes.ts`: synchronous read/write quota and availability probe.
 
 ### 7.2 `sessionStorage` Touchpoints (Tab/Process Lifecycle State)
-- `src/utils/lazyRoute.tsx`: `pedigree_lazy_route_reload_ts` & `pedigree_pending_boot_ts` (chunk-load retry dampening and boot error recovery).
-- `src/main.tsx`: `pedigree_main_reload_ts` & `pedigree_pending_boot_ts` (top-level boot error loop limiter).
-- `src/storage/cloudAppFolderSync.ts`: `pedigree_cloud_pkce_pending_v1` (ephemeral OAuth PKCE code verifier and challenge state).
-- `src/storage/backgroundFreezeCoordinator.ts`: `pedigree_emergency_trace_v1` (bounded emergency crash traces during background freeze).
-- `src/storage/storageProbes.ts`: probe validating transient session availability.
 
 ### 7.3 `IndexedDB` Touchpoints (Browser Relational & Blob Persistence)
-- `src/storage/webSqliteAdapter.ts`: `pedigree-db-store` / `sqlite_master_db` (primary browser storage holding the serialized SQLite database snapshot).
-- `src/engine/storage/browserStorageAdapters.ts`: `IndexedDbStorageAdapter` (content-agnostic key-value chunk adapter backing storage engines in standard browsers).
-- `src/storage/capturedIdeasStore.ts`: `pedigree_ideas_v1` (standalone offline user ideas; routes through `configureCapturedIdeasBackingStore` -> `NativeBridgeStorageAdapter` on iOS `WKWebView`).
-- `src/storage/photoHydration.ts`: strictly transient in-memory `BoundedPhotoDataCache` LRU cache (zero exclusive user data outside the primary SQLite DB).
-- `src/storage/storageProbes.ts`: probe checking IndexedDB factory availability and storage quota.
 
 ### 7.4 `OPFS` (Origin Private File System) Touchpoints
-- `src/storage/opfsStorage.ts`: root directories `/tmp`, `/backups`, `/archives`, plus emergency rescue dumps from IndexedDB corruption.
-- `src/storage/opfsTempStream.ts`: streaming temporary file writer using `FileSystemWritableFileStream` for large PDF/ZIP exports without main-thread RAM bloat.
-- `src/engine/storage/browserStorageAdapters.ts`: `OpfsStorageAdapter` (content-agnostic directory handle adapter).
-- `src/storage/capturedIdeasStore.ts`: `pedigree_ideas` directory fallback.
-- `src/engine/primitives/deviceCapabilityProfile.ts` & `src/engine/bridge/platformBridge.ts`: OPFS capability probe (`navigator.storage.getDirectory`).
 
 ### 7.5 `SQLite WASM` (`sql.js`) Touchpoints
-- `src/storage/webSqliteAdapter.ts`: `sql.js` WebAssembly relational database engine running in-memory and persisting serialized byte snapshots to IndexedDB.
-- `src/engine/storage/sqliteWasmStorageAdapter.ts`: `SqliteWasmStorageAdapter` wrapping `sql.js` over swappable `IStorageAdapter` backends (`MemoryStorageAdapter`, `IndexedDbStorageAdapter`, `OpfsStorageAdapter`, or `NativeBridgeStorageAdapter`).
 - Native Routing Strategy: Under native Apple `WKWebView` or desktop shells, `NativeBridgeStorageAdapter` intercepts `IStorageAdapter` calls and delegates directly to host native SQLite via `window.webkit.messageHandlers.pedigreeStorage` or desktop IPC, completely bypassing browser WebKit storage eviction.
 
 
