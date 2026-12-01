@@ -2,7 +2,7 @@ goal: Break up the 2026-11-30 spaghetti audit's HIGH findings — now measured b
 held_by: cfa7bae
 status:
   - [DONE] src/domain/models.ts | normalizeRecordStamps() replaces the 5 copied _rev/createdAt/updatedAt blocks (journal.ts, judgeNotebook.ts x3, mileageTaxLog.ts) — IMP-313
-  - [WIP] src/hooks/useWorkspaceStore.ts | store body down to 1,710 lines: the sync outbox (retention bound, revision index, its hydration) now lives in workspaceStore/useSyncOutbox.ts, called before any slice — journal/crm families were already delegated, so the remaining inline work is the settings/species block and the backup/restore procedures
+  - [WIP] src/hooks/useWorkspaceStore.ts | store body down to 1,693 lines: the sync outbox (retention bound, revision index, its hydration) lives in workspaceStore/useSyncOutbox.ts, and every slice now takes the shared sliceCorePorts bundle — useSpeciesProfileActions was the last one re-listing the ten capabilities by hand. Remaining inline work: the backup/restore procedures and the 200-key return literal
   - [TODO] src/domain/binder.ts:637 | 1,176-line generateSpeciesBinderHtml (one builder per page kind); src/domain/syncAndExports.ts:730 995-line parseWorkspaceBackupJson (split by version band); src/hooks/workspaceStore/useCollectionActions.ts:150 991-line hook of 40+ callbacks (split by entity family)
   - [TODO] src/components/SpeciesDashboardScreen.tsx | 4,836 lines / 60 useState — extract task board, reminders and breeding panels into children that own their state
   - [TODO] src/components/AnimalEditorModal.tsx | 2,652 lines / 53 useState — split photo/vault/species sections, move form state into a reducer
@@ -17,4 +17,4 @@ constraints:
   - New domain helpers live in an existing module (models.ts) or a new one with its MODULES.md and EXTRACTION_INVENTORY.md lines, never appended to a 3,000-line screen.
 decisions: Function span, not file size, orders this work — the rerun showed the biggest single function (1,678 lines) is in a hook file the first audit only flagged by line count, and the 2,475-line switch it missed is now a 28-case one-line dispatcher.
 verified: tsc=pass | test=pass | build=pass
-next_action: useWorkspaceStore.ts: the settings/species block (settings, landing pins, species toggles, species backups) still wires four sub-hooks from one place — read 940-1080 and fold the species-backup wiring into useSpeciesBackupAndMigration so the block collapses to one call.
+next_action: useWorkspaceStore.ts: take the backup/restore section (useOpfsArchiveOffload + useRollingBackupActions + useOpfsVaultActions wiring, around 1370-1420) and fold its three saveSafetyRollingBackup/refreshVaultAndArchives port groups into one backupCorePorts memo, then delete the duplicated adapter closures.
