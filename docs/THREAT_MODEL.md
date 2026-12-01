@@ -131,10 +131,10 @@ that changes them.
 
 | Setting | Current state | Where | Why it matters |
 | --- | --- | --- | --- |
-| `Main` / `Release` rulesets | only `deletion` + `non_fast_forward`, 0 bypass actors | *Settings → Rules → Rulesets*: add **Require a pull request** and **Require status checks** (`CI`, `Preflight CI`) | a red preflight can merge to `main` today |
-| `v*` tag rule | absent | *Settings → Rules → New tag ruleset*, target `v*`, block deletion and non-fast-forward | a released tag can be moved or deleted |
-| Dependabot alerts / security updates | disabled (`GET /dependabot/alerts` → 403 "alerts are disabled") | *Settings → Code security and analysis* | `.github/dependabot.yml` cannot open a security-update PR while alerts are off |
-| Private vulnerability reporting | `enabled: false` | *Settings → Code security and analysis* | `SECURITY.md` points at this route |
+| `Main` / `Release` rulesets | Pedigree `main`: require a pull request and the `Test, Typecheck & Build` check; `release`, and both A3-5 branches: `deletion` + `non_fast_forward` only, 0 bypass actors | *Settings → Rules → Rulesets* | A3-5 stays loose on purpose so the parallel agent chats land directly; Pedigree's live branches are strict |
+| `v*` tag rule | present in both repos: `refs/tags/v*`, `deletion` + `non_fast_forward`, 0 bypass actors | *Settings → Rules → Rulesets* | a released tag can no longer be moved or deleted, not even by an admin |
+| Dependabot alerts / security updates | enabled in both repos; bot PRs are open in each (`GET /dependabot/alerts` now 403s on the token's missing `security_events`, not on the setting) | *Settings → Security and quality → Advanced security* | `.github/dependabot.yml` groups the minors and ignores the gradle-wrapper and AGP-major bumps that cannot go green |
+| Private vulnerability reporting | `enabled: true` (verified 2026-12-01: a signed-out visitor sees the button, and following it lands on sign-in before the form) | *Settings → Security and quality → Advanced security* | `SECURITY.md` points at this route |
 | Secret scanning / push protection | unreadable with this token | same page | a committed token is caught at push |
 | Actions default token permission | unreadable with this token | *Settings → Actions → General → Workflow permissions* | a new workflow that forgets `permissions:` inherits it |
 
