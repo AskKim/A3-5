@@ -117,6 +117,7 @@ The application must execute reliably across diverse host environments:
 - **Automated Invariant Verification:** Every file modification must preserve existing invariants verified by `npm run verify:improvements`, `npm run verify:naming` and layer checks (`npm run verify:layers`, `npm run verify:engine`, `npm run verify:extraction`).
 - **Verification Reporting (One Verdict Line):** end a finished turn with `Verified: PASS` or `Verified: FAIL — <the check that failed>` — never a gate list, command lines, test counts, timings or run order; a number appears only when it changes a decision (a moved bundle budget). The rule lives in `prompts/master_system_prompt.md` §1.
 - **Pre-Completion Build Verification:** Run `npm run verify` (two steps — `verify:gates` runs `tsc --noEmit` and every `verify:*` gate in ~20 s, `verify:coverage` runs the suite under the coverage floors, so a five-minute shell runs them separately; each half names the half it did not run, so a green half is never the full pass; `verify:sweep-parity` fails if CI drops a gate) plus `npm run build` before declaring tasks complete. Run `npm run verify:build` (`build` + `verify:chunks` + `verify:hidden-omission`) whenever imports changed; the last two need `dist/`, hence outside `verify`.
+- **When the coverage half cannot fit the runner:** a five-minute cloud shell may not finish `verify:coverage` at all. Then run `verify:gates`, `build`, `verify:chunks` and `verify:hidden-omission`, run the test file that covers the change, and report coverage as *not run* — CI owns the floor. A timeout is not a pass and a green gates half is never the full verification.
 
 ---
 
@@ -132,10 +133,19 @@ Minimum tokens and minimum round trips are requirements here, not preferences. T
 - **Read the window, not the file:** Locate with `code_search` / `glob`, then read only the lines
   needed (`offset` / `limit`, tens of lines). Never re-read a file you just wrote to confirm an edit
   the tool already acknowledged.
+- **Baseline builds go in a worktree:** to measure an older tree — did this change move behaviour? —
+  run `git worktree add /tmp/baseline-<sha> <sha>` and build there. Never `git stash -u`: it can
+  sweep the owner's untracked work out of the tree, and the harness refuses it for exactly that
+  reason, so a stash-based comparison is a dead end rather than a plan.
 - **Batch:** Put independent tool calls in one response, and run several checks in one command,
   instead of serial round trips.
 - **Scope the output:** Summarise tool output and quote only the lines that change a decision. No
   build logs, no unchanged code, no restating the prompt, no postmortems.
+- **A budget a merge raised is re-recorded, not blamed on the local fix:** `verify:chunks` fails when
+  merged work grew a chunk or the precache — prompt data is the usual cause. Re-record with
+  `npx tsx scripts/verify-chunk-graph.ts --write-budget` in the first commit after that merge and
+  name the merge SHA and the measured delta in its message; a raise inherited from another chat is
+  recorded and explained, never hidden by skipping the gate.
 - **Verification reporting — one line when it passes:** A green run is reported as one short
   sentence ("All checks pass") and nothing else. Never enumerate the commands, test counts, exit
   codes, timings or files behind a pass on any platform; that list is on request only. Name a check
