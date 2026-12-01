@@ -8,106 +8,33 @@
  * typing, because saving from the older build can drop the columns the newer one added.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * The only test that walks the whole chain for that warning: a real `sql.js` database stamped
+ * Walks the chain for that warning at the hydration boundary: a real `sql.js` database stamped
  * `SQLITE_SCHEMA_VERSION + 1`, booted through the real `WebSqliteAdapter`, read by
- * `loadStartupWorkspace`, and delivered to the screen by `useStartupHydration`'s `setErrorMessage`.
+ * `loadStartupWorkspace`, and delivered to the screen by `useStartupHydration`'s own notice channel.
  * The adapter-level guard (import refusal) is covered elsewhere; this file is about the notice that
- * a boot-time database produces, and about the current-schema database staying silent.
+ * a boot-time database produces, and about the current-schema database staying silent. The mounted
+ * store — what `App.tsx` renders — is `newerSchemaNoticeStore.test.ts`.
  */
 
 import 'fake-indexeddb/auto';
 import path from 'node:path';
 import { renderHook, waitFor } from '@testing-library/react';
-import initSqlJs from 'sql.js';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('sql.js/dist/sql-wasm.wasm?url', () => ({
   default: path.resolve(process.cwd(), 'node_modules/sql.js/dist/sql-wasm.wasm'),
 }));
 
-import type { IStorageAdapter } from '@engine/storage/storageAdapter.interface';
 import { makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
-import { IDB_PRIMARY_KEY } from '../../storage/sqliteIdbPersistence';
 import type { StorageAdapter } from '../../storage/storageAdapter';
-import {
-  applySchemaMigrations,
-  SQLITE_SCHEMA_VERSION,
-  WebSqliteAdapter,
-} from '../../storage/webSqliteAdapter';
+import { SQLITE_SCHEMA_VERSION, WebSqliteAdapter } from '../../storage/webSqliteAdapter';
 import {
   loadStartupWorkspace,
   useStartupHydration,
 } from '../workspaceStore/useStartupHydration';
+import { bootAdapter, makeBackingStore, makeSqliteBytes } from './support/newerSchemaDatabase';
 
-const WASM_PATH = path.resolve(process.cwd(), 'node_modules/sql.js/dist/sql-wasm.wasm');
 const NEWER_VERSION = SQLITE_SCHEMA_VERSION + 1;
-
-/** A complete, queryable database at `userVersion` — the same schema the app writes, no rows. */
-async function makeSqliteBytes(userVersion: number): Promise<Uint8Array> {
-  const SQL = await initSqlJs({ locateFile: () => WASM_PATH, useOldExtensionFunctions: false });
-  const db = new SQL.Database();
-  try {
-    applySchemaMigrations(db);
-    db.run(`PRAGMA user_version = ${userVersion};`);
-    return db.export();
-  } finally {
-    db.close();
-  }
-}
-
-/**
- * The exact stand-in the adapter accepts: one stored database under the primary key, swappable so a
- * later boot can read a different file.
- */
-function makeBackingStore(bytes: Uint8Array): {
-  store: IStorageAdapter;
-  setBytes: (next: Uint8Array) => void;
-} {
-  const items = new Map<string, Uint8Array | string>([[IDB_PRIMARY_KEY, bytes]]);
-  const store = {
-    name: 'TestBackingStore',
-    capabilities: {
-      driver: 'memory',
-      isPersistent: false,
-      supportsBinary: true,
-      supportsTransactions: true,
-      supportsFlush: false,
-      supportsClose: false,
-      supportsQuerying: false,
-      supportsStreaming: false,
-    },
-    isSupported: async () => true,
-    initialize: async () => {},
-    getItem: async (key) => items.get(key) ?? null,
-    setItem: async (key, value) => {
-      items.set(key, value);
-    },
-    removeItem: async (key) => {
-      items.delete(key);
-    },
-    clear: async () => {
-      items.clear();
-    },
-    keys: async () => [...items.keys()],
-    hasItem: async (key) => items.has(key),
-    getQuotaInfo: async () => ({ bytesUsed: 0, bytesAvailable: 0, quotaBytes: 0, percentageUsed: 0 }),
-  } as IStorageAdapter;
-  return {
-    store,
-    setBytes: (next) => {
-      items.set(IDB_PRIMARY_KEY, next);
-    },
-  };
-}
-
-async function bootAdapter(userVersion: number, tabId: string): Promise<WebSqliteAdapter> {
-  const adapter = new WebSqliteAdapter(
-    tabId,
-    makeBackingStore(await makeSqliteBytes(userVersion)).store
-  );
-  await adapter.initialize({ lightweightPhotos: true });
-  return adapter;
-}
 
 type ScreenSetters = Record<string, ReturnType<typeof vi.fn>>;
 
@@ -121,6 +48,7 @@ function makeHydrationDeps(adapter: StorageAdapter | WebSqliteAdapter): {
     setIsLoading: vi.fn(),
     setWipedRecoveryContext: vi.fn(),
     setErrorMessage: vi.fn(),
+    setStartupSchemaNotice: vi.fn(),
     setStatusMessage: vi.fn(),
     setPedigreeGenerations: vi.fn(),
     setActiveSpeciesName: vi.fn(),
@@ -181,10 +109,12 @@ describe('newer-schema database — boot notice', () => {
       useStartupHydration(deps as unknown as Parameters<typeof useStartupHydration>[0])
     );
 
-    await waitFor(() => expect(setters.setErrorMessage).toHaveBeenCalled());
-    const shown = setters.setErrorMessage.mock.calls[0]?.[0] as string;
+    await waitFor(() => expect(setters.setStartupSchemaNotice).toHaveBeenCalled());
+    const shown = setters.setStartupSchemaNotice.mock.calls[0]?.[0] as string;
     expect(shown).toContain('newer version of the app');
     expect(shown).toContain(`SQLite schema v${NEWER_VERSION}`);
+    // The warning is not an error: it keeps its own channel so one dismissal cannot hide the other.
+    expect(setters.setErrorMessage).not.toHaveBeenCalled();
     expect(setters.setIsLoading).toHaveBeenCalledWith(false);
 
     view.unmount();
@@ -213,12 +143,13 @@ describe('newer-schema database — boot notice', () => {
 
     await waitFor(() => expect(setters.setIsLoading).toHaveBeenCalledWith(false));
     expect(setters.setErrorMessage).not.toHaveBeenCalled();
+    expect(setters.setStartupSchemaNotice).not.toHaveBeenCalled();
     expect(setters.setSnapshot).toHaveBeenCalled();
 
     view.unmount();
   });
 
-  it('shows the schema notice ahead of a corruption notice without dropping either', async () => {
+  it('routes a schema notice and a corruption notice to their own channels', async () => {
     const adapter = {
       initialize: async () => makeEmptySnapshot(),
       getNewerSchemaNotice: () => 'database is newer',
@@ -231,9 +162,8 @@ describe('newer-schema database — boot notice', () => {
     );
 
     await waitFor(() => expect(setters.setErrorMessage).toHaveBeenCalled());
-    expect(setters.setErrorMessage).toHaveBeenCalledWith(
-      'database is newer database was recovered'
-    );
+    expect(setters.setErrorMessage).toHaveBeenCalledWith('database was recovered');
+    expect(setters.setStartupSchemaNotice).toHaveBeenCalledWith('database is newer');
 
     view.unmount();
   });

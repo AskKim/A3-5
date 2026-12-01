@@ -15,6 +15,8 @@
  * Ownership split: the store owns the state and the setters; this slice only decides what a clear or
  * a locate does to that state.
  */
+import { resolveBannerDismissal } from './startupSchemaNotice';
+
 interface StoreImportConflictAlert {
   message: string;
   speciesNames: string[];
@@ -25,6 +27,10 @@ interface StoreNoticeDeps {
   setStatusMessage: (value: null) => void;
   setErrorMessage: (value: null) => void;
   setImportConflictAlert: (value: StoreImportConflictAlert | null) => void;
+  /** Whether a real error is what the banner is showing right now. */
+  hasVisibleError: boolean;
+  /** Hides the newer-database notice for this session only; it returns on the next launch. */
+  dismissSchemaNotice: () => void;
 }
 
 interface StoreNoticeActions {
@@ -36,7 +42,13 @@ interface StoreNoticeActions {
 export function createStoreNoticeActions(deps: StoreNoticeDeps): StoreNoticeActions {
   return {
     clearStatusMessage: () => deps.setStatusMessage(null),
-    clearErrorMessage: () => deps.setErrorMessage(null),
+    // One banner, one Dismiss: it clears the live error when there is one, otherwise the newer-database
+    // notice — never both, so dismissing a warning cannot hide an error that arrives in the same tick.
+    clearErrorMessage: () => {
+      const { clearError, dismissSchemaNotice } = resolveBannerDismissal(deps.hasVisibleError);
+      if (clearError) deps.setErrorMessage(null);
+      if (dismissSchemaNotice) deps.dismissSchemaNotice();
+    },
     dismissImportConflictAlert: () => deps.setImportConflictAlert(null),
   };
 }

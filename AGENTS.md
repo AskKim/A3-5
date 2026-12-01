@@ -189,11 +189,12 @@ conflicting on it — that file is inert until the driver exists, and `scripts/i
 three from the merged registry and sources. **Never hand-resolve a rendered file:** regenerate it, and
 commit the result (amend the rebased commit). `npm run verify` still fails if that render never ran.
 
-- **A plan hold is a pair, and it repairs itself.** `held_by:` in the plan file and
-`docs/plans/claims/<plan>.json` are two files, so a merge can keep one chat's marker and another's
-claim with no conflict to resolve. `scripts/post-git-merge.sh` also runs
-`npm run plans:claim -- reconcile`, which rewrites the marker from the claim's heartbeat (the claim
-is machine-written, so it wins); `verify:plans` names that same command when a pair still disagrees.
+- **A claim is a pair, and it self-repairs.** A plan's `held_by:` with
+`docs/plans/claims/<plan>.json`, and an id's `claims/IMP-NNN.json` with its entry's `claimToken`,
+merge as separate files, so one side can come from another chat. `scripts/post-git-merge.sh` runs
+both reconcilers: `plans:claim reconcile` rewrites the marker from the claim (the claim wins),
+`improvements:id reconcile` rewrites the claim from the landed entry (the entry wins). Both gates
+name the command on a disagreeing pair.
 
 - **New entries are new files.** Write `src/domain/improvements/entries/imp-<NNN>.ts` exporting
 `IMP_<NNN>`, then `npm run regen:entries` (also part of `regen:ledgers`) rewrites `entries/index.ts`
@@ -309,6 +310,7 @@ lockfile is stale or a dependency change is intentional.
 | 7 | Release metadata | `package.json` version = `public/version.json` `appVersion` = `CURRENT_APP_VERSION` in `src/domain/upgradeGate.ts` = `versionName` in `android-wrapper/app/build.gradle.kts` |
 | 8 | Build (root) | `npm run build` |
 | 8b | Chunk graph | `npm run verify:chunks` — must run after `npm run build`; fails on any new circular chunk import (ratchet in `scripts/chunk-cycle-allowlist.json`) |
+| 8d | Reflow | `npm run verify:reflow-browser` (build-only; needs Chromium) |
 | 8c | Hidden modules | `npm run verify:hidden-omission` — must run after `npm run build`; fails when `dist/hidden-omitted.json` disagrees with `MODULE_STATUS`, an omitted screen's module name survives in an emitted asset, or the service worker still precaches it |
 | 9 | Pages subpath build | `npm run build -- --base="/<repo-name>/"` then assert `dist/robots.txt`, `dist/sitemap.xml`, manifest `start_url`/`scope`/`id` of `./`, subpath asset + manifest references in `index.html`; re-run the root build afterwards to leave `dist/` in root form |
 | 9b | Site identity | `npm run verify:site-identity -- --base="/<repo-name>/"` — run on step 9's subpath build, before the root rebuild; fails when the canonical link, the `robots.txt` sitemap URL, the `sitemap.xml` `<loc>` or the `404.html` redirect (meta refresh, script redirect or fallback link) disagrees with `--base`. `deploy-pages.yml` runs the same gate under Bun: `bun scripts/verify-site-identity.ts --base="…"` |

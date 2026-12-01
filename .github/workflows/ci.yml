@@ -77,6 +77,9 @@ jobs:
       - name: Verify no finished handoff or plan files linger
         run: npm run verify:plans
 
+      - name: Verify open plans still quote the measured tree
+        run: npm run verify:plan-freshness
+
       - name: Verify every agent rule file still agrees with the canonical rules
         run: npm run verify:agent-config
 
@@ -125,6 +128,12 @@ jobs:
 
       - name: Verify hidden modules are absent from the build
         run: npm run verify:hidden-omission
+
+      - name: Install the headless browser the reflow gate drives
+        run: npx playwright install --with-deps chromium
+
+      - name: Verify every screen reflows at 400% and 200% zoom
+        run: npm run verify:reflow-browser
 
       - name: Verify GitHub Pages subpath build
         env:
