@@ -78,16 +78,10 @@ export const IMP_380: ImprovementEntry = {
         'aria-modal alone leaves the page behind reachable by pointer and Tab; the inert sweep and scroll lock are the behavioural half of the dialog contract.',
     },
     {
-      filePath: 'scripts/verify-a11y-targets.ts',
-      requiredSubstrings: ['resolveClassExpression', 'statesTargetSize', 'computed className(s) resolved'],
-      rationale:
-        'The resolver is what turns a computed className into a checked control: without it 157 of 1,110 controls were skipped, and a conditional `h-[20px]` is exactly the shape that hides there.',
-    },
-    {
       filePath: 'scripts/chunk-budget.json',
-      requiredSubstrings: ['"dataChunkKiB": 1009'],
+      requiredSubstrings: ['"dataChunkKiB":'],
       rationale:
-        'This entry is the newest, so it owns the measured data-chunk ceiling the boot closure and the registry prose land in; the next ratchet edits this one place.',
+        'The data chunk is still named and its last measurement recorded, but the ceiling is derived from the registry source size, so this pin is the shape of the budget and not a number the next ratchet has to edit.',
     },
   ],
 };

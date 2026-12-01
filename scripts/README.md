@@ -7,8 +7,10 @@ edit source. Four commands write, each behind an explicit flag: `list-modules.ts
 
 Run the whole set with `npm run verify`, which is two steps: `npm run verify:gates` runs the chained
 gates below (about twenty seconds) and `npm run verify:coverage` runs the whole suite under the
-coverage floors (minutes), so a shell with a five-minute cap can run either half on its own. The
-umbrella deliberately excludes the two build-dependent gates (`verify:chunks`,
+coverage floors (minutes), so a shell with a five-minute cap can run either half on its own. The gates
+half closes by printing that the coverage floor has not run yet, so a green `verify:gates` cannot be
+quoted as a full pass; only `npm run verify`, or the two halves in order, is one. The umbrella
+deliberately excludes the two build-dependent gates (`verify:chunks`,
 `verify:hidden-omission`, `verify:site-identity`), so a full local pass is:
 
 ```bash
@@ -45,7 +47,7 @@ npm run build          # leave dist/ in root form again
 | `npm run verify:coverage` | `vitest.config.ts` | Coverage below the ratcheted floor, or source files excluded from the floor. |
 | `npm run verify:inventory` | `verify-inventory.ts` | A count in `EXTRACTION_INVENTORY.md` that disagrees with `moduleCatalog`, or a bullet naming a file that no longer exists. `--write` rewrites the counts, never the bullets. |
 | `npm run verify:sweep-hygiene` | `verify-sweep-hygiene.ts` | A fixed `/tmp/<name>` path in `scripts/` (two runs share the file), or `.nvmrc` and `engines.node` naming different Node majors. It also warns, without failing, when the Node running the gate is a different major from `.nvmrc`. |
-| `npm run verify:chunks` | `verify-chunk-graph.ts` | A new circular import between two build chunks, or a boot chunk appearing. **Run after `npm run build`.** Ratchet: `chunk-cycle-allowlist.json`. A boot chunk that disappears fails while every module is active and warns while `MODULE_STATUS` hides one, because a hidden-module release boots less. |
+| `npm run verify:chunks` | `verify-chunk-graph.ts` | A new circular import between two build chunks, or a boot chunk appearing. **Run after `npm run build`.** Ratchet: `chunk-cycle-allowlist.json`. A boot chunk that disappears fails while every module is active and warns while `MODULE_STATUS` hides one, because a hidden-module release boots less. The data-chunk ceiling (`dataChunkKiB`) is derived from the registry source size, so a new ledger entry needs no budget edit. |
 | `npm run verify:hidden-omission` | `verify-hidden-omission.ts` | A hidden module's screen still in the build: a stale `dist/hidden-omitted.json`, the screen's chunk in `dist/assets`, its entry in the service-worker precache, or a precache/chunk count above `chunk-budget.json`. It also warns when a hidden **content** module has no route — its launchers go but its code stays. **Run after `npm run build`**, beside `verify:chunks`. |
 | `npm run verify:site-identity` | `verify-site-identity.ts` | A finished subpath build whose canonical link, `robots.txt`, `sitemap.xml` or `404.html` disagrees with `--base`. Run it on the subpath build, before rebuilding for root. |
 | `npm run regen:entries` | `registry-entries.ts` | Rewrites `entries/index.ts` and `entries/README.md` from the one-file-per-entry modules; also the only way an entry reaches the registry. |
