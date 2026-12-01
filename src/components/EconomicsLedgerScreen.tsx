@@ -1348,15 +1348,15 @@ export function EconomicsLedgerScreen({
                 </p>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-xs border-collapse">
+                  <table aria-label="Litter margin breakdown" className="w-full text-xs border-collapse">
                     <thead>
                       <tr className="border-b border-[var(--workspace-border)] text-left text-[11px] uppercase text-[var(--workspace-muted)]">
-                        <th className="py-2 pr-3">Litter / Pairing</th>
-                        <th className="py-2 px-2 text-right">Revenue</th>
-                        <th className="py-2 px-2 text-right">Allocated Feed</th>
-                        <th className="py-2 px-2 text-right">Total Cost</th>
-                        <th className="py-2 px-2 text-right">Cost / Weaned</th>
-                        <th className="py-2 pl-2 text-right">Net P&amp;L</th>
+                        <th scope="col" className="py-2 pr-3">Litter / Pairing</th>
+                        <th scope="col" className="py-2 px-2 text-right">Revenue</th>
+                        <th scope="col" className="py-2 px-2 text-right">Allocated Feed</th>
+                        <th scope="col" className="py-2 px-2 text-right">Total Cost</th>
+                        <th scope="col" className="py-2 px-2 text-right">Cost / Weaned</th>
+                        <th scope="col" className="py-2 pl-2 text-right">Net P&amp;L</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[var(--workspace-border)]">
@@ -1405,14 +1405,14 @@ export function EconomicsLedgerScreen({
               </p>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-xs border-collapse">
+                <table aria-label="Animal margin breakdown" className="w-full text-xs border-collapse">
                   <thead>
                     <tr className="border-b border-[var(--workspace-border)] text-left text-[11px] uppercase text-[var(--workspace-muted)]">
-                      <th className="py-2 pr-3">Animal</th>
-                      <th className="py-2 px-2 text-right">Sales + Stud</th>
-                      <th className="py-2 px-2 text-right">Harvest / Ledger</th>
-                      <th className="py-2 px-2 text-right">Purchase + Feed + Costs</th>
-                      <th className="py-2 pl-2 text-right">Net P&amp;L</th>
+                      <th scope="col" className="py-2 pr-3">Animal</th>
+                      <th scope="col" className="py-2 px-2 text-right">Sales + Stud</th>
+                      <th scope="col" className="py-2 px-2 text-right">Harvest / Ledger</th>
+                      <th scope="col" className="py-2 px-2 text-right">Purchase + Feed + Costs</th>
+                      <th scope="col" className="py-2 pl-2 text-right">Net P&amp;L</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--workspace-border)]">

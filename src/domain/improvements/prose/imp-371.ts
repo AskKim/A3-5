@@ -1,0 +1,22 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The written explanation for IMP-371, kept out of the boot payload.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Lazily resolved prose for one entry: `loadImprovementsProse()` dynamic-imports the generated
+ * `./index.ts` beside this file, so the ledger renders exactly what this module holds without
+ * these strings riding in the data chunk. Moved here by S2 of `handoff-registry-prose-split`.
+ */
+import type { ImprovementProse } from '../types';
+
+export const PROSE_IMP_371: ImprovementProse = {
+  summary: 'CP3 folds into the existing V4 `handoff-landing-check` item: `npm run verify:landed -- <sha>…` fetches and asserts each sha is an ancestor of `origin/main` (or `origin/release` under `--branch release`), prints the one push or merge line on failure, and the `AGENTS.md` §8 landing bullet points at it instead of describing the judgement in prose; the old `handoff:land` conflict-marker and stale-render checks stay in the same item. CP4 becomes the new `claim-relationships` item: the parent chain walked by `touch` and `release --with-children` (or a stated max depth 1 the gate enforces), a duplicate-topic claim refused until `--parent` or `--duplicate-of` links it, `requiredSubstrings` invariants over the `AGENTS.md` §7–§8 close-out and `GEMINI.md` claim rules, and `prompts/master_system_prompt_old_v4.md` archived under `prompts/archive/` with `Complete: [Task Name]` rejected everywhere else under `prompts/`. The V4 summary names both, `milestones.test.ts` pins the new id, the target release and the two task-specific words, and `handoff-claim-protocol.yaml` is deleted with its claim released because every row is now either landed (IMP-346) or on the V4 list.',
+  userIntent: 'Two checkpoints were still open in `handoff-claim-protocol` when the Alpha 3 pin reached its tag row: CP3 (a command that proves a commit is on `origin/main`) and CP4 (parent-chain, duplicate-topic, instruction invariants and the archived old prompt). The owner chose to stop staging them as release-blocking plan rows and put that content on the V4 list, where it is scheduled work instead of a handoff waiting on a window that had already closed.',
+  restorePlaybook: [
+    'Keep both remainders at `0.1.0-alpha.4`: neither changes anything a user sees, and the Alpha 3 line had already been pinned.',
+    'Keep each row specific — a command that checks `origin/main` ancestry, a parent chain the gate can follow — because a vague roadmap row cannot be scheduled or verified.',
+    'When either lands, follow `supersededBy` rather than deleting the item; this list is the only record of why the handoff was retired rather than finished.',
+  ],
+};

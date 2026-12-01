@@ -8,6 +8,12 @@ npm run regen:entries   # rewrite index.ts and this README from the modules here
 npm run verify:entries  # fail on drift, a duplicate id or an id a frozen part holds
 ```
 
+A new entry is two files: this folder’s `imp-<NNN>.ts` (id, title, files, invariants, token) and
+`../prose/imp-<NNN>.ts` exporting `PROSE_IMP_<NNN>: ImprovementProse` with its `summary`,
+`userIntent` and `restorePlaybook`. Prose never lives in the entry module: `loadImprovementsProse()`
+dynamic-imports the generated `../prose/index.ts`, which is what keeps it out of the data chunk,
+and `verify:entries` fails on a prose field left inline here or a prose module with no entry.
+
 Reserve the number first with `npm run improvements:id -- claim`, which writes a claim (with a
 token) under `../claims/`; push that claim to `main`, then add `imp-<NNN>.ts` exporting
 `IMP_<NNN>: ImprovementEntry` **with that token as `claimToken`**, and run
@@ -73,6 +79,10 @@ renumbered entry needs a fresh claim, and `--fix-ids` never takes a number a liv
 | `imp-371.ts` | `IMP-371` |
 | `imp-372.ts` | `IMP-372` |
 | `imp-373.ts` | `IMP-373` |
+| `imp-374.ts` | `IMP-374` |
 | `imp-375.ts` | `IMP-375` |
 | `imp-376.ts` | `IMP-376` |
 | `imp-377.ts` | `IMP-377` |
+| `imp-378.ts` | `IMP-378` |
+| `imp-379.ts` | `IMP-379` |
+| `imp-380.ts` | `IMP-380` |

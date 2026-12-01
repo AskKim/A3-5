@@ -743,7 +743,7 @@ export function JournalScreen({
                                             )
                                           }
                                           aria-label={`Set ${star} star rating`}
-                                          className="p-0.5 rounded hover:bg-[var(--workspace-subtle)]"
+                                          className="p-1.5 rounded hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center"
                                         >
                                           <Star
                                             className={`w-3.5 h-3.5 ${
