@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (395)
+## Logged Improvements (396)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6880,3 +6880,16 @@ Status:     active
 1. Keep the pedigree rule’s separator matching: any rule keyed on a word that can be followed by `_` (as in `pedigree_links`, `parent_links`) needs it, because `\b` cannot see across an underscore.
 2. If a future table ever needs the animals heuristic and a link table classification both, prefer classifying it as the link table and letting it enrich the existing records rather than rebuilding them: a second pass over the same ids silently replaces richer data with a narrower row.
 3. Verify with the round trip, not the single table: `runExternalExporter('herdboss-transfer-bundle', …)` into `HerdBossImporter.parse` and then `analyzeWorkspaceAnimalConflicts` — a one-table fixture was exactly what hid this bug, since `animals.csv` alone parses correctly.
+
+## 2026-12-01 — The HMR Client Stops Dialling A Socket It Was Never Given
+Why:        A console that cries wolf on every reload trains people to ignore it, and this preview deliberately runs without live reload so the iframes do not flicker.…
+Changed:    `vite.config.ts`
+Status:     active
+
+**Automated Invariants Checked:**
+- `vite.config.ts` must contain `stubViteHmrClientPlugin`, `'/@vite/client'`, `createHotContext` — *Removing the script tag is not enough: the refresh runtime imports `injectQuery` from this module, so the only place the socket can be refused is the module itself.…*
+
+**Restoration Playbook if Overwritten:**
+1. Do not delete the HTML strip when adding the stub, and do not delete the stub when the strip is in place: the tag removal is what stops a future Vite version from re-adding it to the page, while the stub is what stops modules that import the client from dialling out.
+2. If a stub export is ever missing, the failure is a runtime `undefined is not a function` in dev only — check the real client’s export list before assuming a bundling bug: today it is `ErrorOverlay, createHotContext, injectQuery, removeStyle, updateStyle`.
+3. Verify with the served module, not the page: `curl /@vite/client | grep -c "new WebSocket"` must be 0, and a load of the preview host must show an empty console in the browser log.
