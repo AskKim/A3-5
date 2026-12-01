@@ -362,6 +362,8 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
         // The outbox's startup recovery log moved with the revision index (IMP-334 sync-outbox slice).
         filePath: 'src/hooks/workspaceStore/useSyncOutbox.ts',
         requiredSubstrings: ['Corrective action:'],
+        rationale:
+          'A failed outbox hydration is what leaves a device with records but no queued writes; the corrective-action log line is how that recovery is visible afterwards.',
       },
       {
         // The startup's all-settled reads moved into the storage slice with IMP-294.

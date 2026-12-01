@@ -270,7 +270,7 @@ npm run lint && npm run build
 
 **Automated Invariants Checked:**
 - `src/hooks/useWorkspaceStore.ts` must contain `normalizeRufusLevel` — *Startup must import normalizeRufusLevel, isolate secondary boot promises, and log corrective recovery actions.*
-- `src/hooks/workspaceStore/useSyncOutbox.ts` must contain `Corrective action:`
+- `src/hooks/workspaceStore/useSyncOutbox.ts` must contain `Corrective action:` — *A failed outbox hydration is what leaves a device with records but no queued writes; the corrective-action log line is how that recovery is visible afterwards.*
 - `src/hooks/workspaceStore/useStorageStatus.ts` must contain `Promise.allSettled` — *Startup must keep settling independent storage reads together instead of failing the first paint on one of them.*
 - `src/storage/webSqliteAdapter.ts` must contain `safeParseJson`, `Corrective action:` — *Malformed SQLite row JSON must auto-recover cleanly and record a diagnostic log entry.*
 - `src/utils/googleCalendarClient.ts` must contain `initGoogleCalendarAuth`, `Corrective action:` — *Calendar auth hooks must initialize cleanly offline without external Firebase dependencies before React mounts.*
@@ -5806,7 +5806,7 @@ Changed:    `src/hooks/workspaceStore/README.md`, `src/hooks/__tests__/storeSlic
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/hooks/__tests__/storeSliceBoundary.test.ts` must contain `const MAX_INLINE_LINES = 80;`, `const BOUNDARY_BLOCKS = new Set(['sliceCorePorts']);`, `expect(blocks.length).toBeGreaterThanOrEqual(20);` — *A ceiling with no named exception would force the port bundle out of the store, and a scan with no floor could pass by measuring nothing.*
+- `src/hooks/__tests__/storeSliceBoundary.test.ts` must contain `const MAX_INLINE_LINES = 80;`, `const BOUNDARY_BLOCKS = new Set(['sliceCorePorts']);`, `REQUIRED_INLINE_BLOCKS` — *A ceiling with no named exception would force the port bundle out of the store, and a scan with no floor could pass by measuring nothing.*
 - `src/hooks/workspaceStore/README.md` must contain `The boundary (the split is closed)`, `No new body in the store.` — *The next author reads the map before adding a slice; the closure and the rule have to be on that page, not only in a test failure message.*
 
 **Restoration Playbook if Overwritten:**

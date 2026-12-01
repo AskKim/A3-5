@@ -38,7 +38,7 @@ export const IMP_334: ImprovementEntry = {
       requiredSubstrings: [
         'const MAX_INLINE_LINES = 80;',
         "const BOUNDARY_BLOCKS = new Set(['sliceCorePorts']);",
-        'expect(blocks.length).toBeGreaterThanOrEqual(20);',
+        'REQUIRED_INLINE_BLOCKS',
       ],
       rationale:
         'A ceiling with no named exception would force the port bundle out of the store, and a scan with no floor could pass by measuring nothing.',
