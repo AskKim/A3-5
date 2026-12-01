@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (385)
+## Logged Improvements (386)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6710,3 +6710,20 @@ Status:     active
 1. Keep `handoff:sync` read-only: it fetches and reports, and never merges, commits or pushes on its own behalf.
 2. Keep the refusal in `plans:claim` rather than a warning — a claim is the point where a stale tree becomes a stale plan.
 3. Run `npm run handoff:sync -- --strict` at handoff start; at a block boundary the default (warn on unlanded, fail on behind) is the right strictness.
+
+## 2026-12-01 — A Merge Checks Main Before It Lands
+Why:        `main` in this project moves every few minutes, and parallel chats kept landing commits that were red on arrival: a claim token naming a different claim's token, an entry saved under the previous id, a new prompt with stale count pins, a…
+Changed:    `scripts/pre-merge-check.ts`, `scripts/README.md`, `package.json`, `EXTRACTION_INVENTORY.md`, `src/domain/README.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/pre-merge-check.ts` must contain `worktree`, `--detach`, `verify:gates`, `FETCH_HEAD`, `process.exitCode` — *The gates must run on a checkout of the fetched commit, in a worktree that is detached and removed again; running them in the working tree is exactly the post-merge reading this…*
+- `package.json` must contain `pre-merge:check`, `scripts/pre-merge-check.ts` — *The command is the interface: a script that only exists as a file is the one nobody runs before merging.*
+- `scripts/README.md` must contain `pre-merge:check` — *Every gate in this repo is listed with what it fails on, and a check that never appears in that table is invisible to the next agent that reads the repo instead of the chat.*
+
+**Restoration Playbook if Overwritten:**
+1. Run it before every merge of `origin/main`, not after a rejected push: `npm run pre-merge:check`. Exit 1 means the merge will carry those gates in; they are still yours to repair before anything lands, so fix them before merging rather than after.
+2. Never let it run the gates in the working tree — the whole value is that the tree being checked is the one being merged. The `--detach` worktree plus the temp-directory path is what guarantees that; keep both.
+3. The gate list is parsed out of `scripts["verify:gates"]` in `package.json`, split on `&&`, so a new gate added to the chain is checked for free and flags such as `audit:docs -- --check` survive. A hardcoded list here would go stale silently.
+4. It symlinks `node_modules` rather than installing, so it measures gate state and not dependency state. After a lockfile change, a dependency-level failure means nothing until `npm ci` has run in the real tree.
+5. Keep the coverage floor out. `verify:coverage` takes minutes and this check is meant to sit inside a single shell call; the post-merge `npm run verify` is where the floor belongs.
