@@ -504,6 +504,7 @@ export async function inspectBackupArchiveOffThread(
   const inspection = inspectParsedArchiveBeforeRestorePure(parsed, lightCurrent, {
     fileName,
     encrypted,
+    schemaVersion: parsed.declaredSchemaVersion ?? undefined,
   });
   return { parsed, inspection };
 }

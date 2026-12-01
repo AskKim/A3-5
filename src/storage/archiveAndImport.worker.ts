@@ -274,6 +274,7 @@ async function handleWorkerRequest(req: ArchiveWorkerRequest): Promise<void> {
         {
           fileName: req.fileName,
           encrypted: Boolean(req.encrypted),
+          schemaVersion: parsed.declaredSchemaVersion ?? undefined,
         }
       );
       workerScope.postMessage({
