@@ -247,6 +247,12 @@ answer is never mistaken for a finished job.
   a merge containing it) is the tip or in `origin/main`'s history, then report that SHA in the closing
   line. A rejected push, a merge left uncommitted, or a "pushed" branch that main does not contain is
   unlanded: merge, re-check and land it, or report the blocker — never call it done.
+- **Clean up behind the landing, in the same run.** A branch pushed only to get landed (a ruleset that
+  refuses a direct push, a pre-landing check) is deleted as soon as its commits are in `origin/main`:
+  `git push origin --delete <branch>`, or `DELETE /repos/…/git/refs/heads/<branch>`, then confirm the
+  remote no longer lists it. The run also stops the dev server it started and removes its `/tmp`
+  scratch. Never delete a branch whose commits are not on `main`, one another chat or the owner is
+  working on, or a live/release branch; when one has to stay, the closing line names it and says why.
 - **Omit it only where the other status lines are omitted** (§7, §0).
 
 ---
