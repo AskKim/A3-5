@@ -1240,7 +1240,7 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
     ],
     decidedOn: '2026-12-01',
     version: '2026-12-01c',
-    commitShaOrTag: 'PENDING',
+    commitShaOrTag: '49d25400',
     status: 'active',
   },
 ];

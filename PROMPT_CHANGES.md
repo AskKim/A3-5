@@ -403,7 +403,7 @@ Status:     active
 3. Run `npm run verify:prompts` (re-renders `PROMPT_CHANGES.md`) and `npm run verify:agent-config` after any edit.
 
 ## AGENTS 2026-12-01c — Each Half of verify Names the Half It Did Not Run
-Prompt:     AGENTS.md @ PENDING
+Prompt:     AGENTS.md @ 49d25400
 Why:        `npm run verify` became two halves so a five-minute shell could run it, and each half then looked like a pass on its own: a green `verify:gates` says nothing about tests or the coverage floor, and a green `verify:coverage` says nothing…
 Changed:    `AGENTS.md` §5.3 now says each half closes by naming the half it did not run, so a green half is never the full pass — and the same sentence rides in `GEMINI.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `.cursor/rules/project.mdc`, `.windsurfrules`, `.clinerules` and `.roorules`.…
 Status:     active
