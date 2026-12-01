@@ -239,16 +239,16 @@ const toKiB = (bytes: number) => Math.ceil(bytes / 1024);
 
 /**
  * The data-chunk ceiling is derived from the registry source it renders, never re-pinned per entry.
- * Measured 2026-12-01 on the tree with the ledger prose split out: 1,316,244 bytes under
- * `src/domain/improvements` (tests and the lazily loaded `prose/` modules excluded) render as
- * 1,033,294 bytes of `improvement-registry` chunk — a ratio of 0.785, held at a 1,029 KiB ceiling.
- * `prose/` is excluded on purpose: those strings leave in the separate `ledger-prose` chunk, so
- * counting them would inflate a ceiling they no longer feed. The ratio carries the minifier's
- * constant factor; 0.80 leaves room for the wrapper one more entry adds beyond its own bytes. A bundler change or a new registry
+ * Measured 2026-12-01 after the ledger prose split: 785,546 bytes under `src/domain/improvements`
+ * (tests and the lazily loaded `prose/` modules excluded) render as 518,402 bytes of
+ * `improvement-registry` chunk — a ratio of 0.660, held at a 522 KiB ceiling. `prose/` is excluded
+ * on purpose: those strings leave in the separate `ledger-prose` chunk, so counting them would
+ * inflate a ceiling they no longer feed. The ratio carries the minifier's constant factor; 0.68
+ * leaves room for the wrapper one more entry adds beyond its own bytes. A bundler change or a new registry
  * shape is the only reason to re-derive this, and it is one edit here instead of a
  * `chunk-budget.json` raise plus a registry pin on every ledger entry (IMP-384).
  */
-const DATA_CHUNK_SOURCE_RATIO = 0.8;
+const DATA_CHUNK_SOURCE_RATIO = 0.68;
 const REGISTRY_SOURCE_DIR = path.join(ROOT, 'src', 'domain', 'improvements');
 const REGISTRY_PROSE_DIR = path.join(REGISTRY_SOURCE_DIR, 'prose');
 
