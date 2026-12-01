@@ -1,12 +1,12 @@
 <!-- SPDX-FileCopyrightText: 2024-2026 AskKim -->
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-# Regression Audit | 2026-12-01T22:41:06Z | Buffy (Codebuff) | run 1 | freebuff/e8e58a2e634a279a291d831a @ a0f1db83 (== origin/main)
+# Regression Audit | 2026-12-01T22:41:06Z | Buffy (Codebuff) | run 1 | freebuff/e8e58a2e634a279a291d831a @ a0f1db83 + merged 6ea531a3
 SCORE: 90
 ISSUES: 4 (crit=0 high=0 med=1 low=3)
 BEHAVIOUR: families=6 verified=6 derived=0 fixtures=10
 UPGRADE: schema 6 -> 6 (sqlite 10) | UNVERIFIED (no previous released build in this working copy; rehearsal handed to backup-check)
-Run 1 executed against the tree: diff base `git diff FETCH_HEAD...HEAD` (`origin/main` is not a ref here) is
-empty, so Track A has no test, fixture or snapshot in scope.
+Run 1 executed at `a0f1db83`, then merged with main (`6ea531a3`); neither side touched a test, fixture or snapshot
+(prompts, a prose summary and these reports only), so Track A has nothing in scope.
 ## Findings — wording this run could not execute
 - [MED] Track C (§6 facts, `UPGRADE:` row) — the row asked for `schema <before> -> <after>` while the tree ships two
   numberings: backup v6 (`public/version.json:3`, `src/domain/models.ts:3302`) and SQLite v10
@@ -26,8 +26,8 @@ empty, so Track A has no test, fixture or snapshot in scope.
   triage lines. Explain it like I'm 5: the exit sign only had room for the loudest alarm.
 ## Track A — Expectation Integrity
 - PASS: no changed, deleted or renamed test, `testFixtures.ts` or `*.snap`, no changed `toEqual(` /
-  `toMatchInlineSnapshot(` hunk, no new `.skip`/`.todo`, no loosened assertion and no new `as any` / `@ts-ignore`:
-  the diff above is empty.
+  `toMatchInlineSnapshot(` hunk, no new `.skip`/`.todo`, no loosened assertion and no new `as any` / `@ts-ignore` in
+  the run's own changes.
 ## Track B — Golden Values (pinned fixture, independent of the module under test)
 - PASS: Inheritance/genetics — `geneticsEngine.test.ts` `sha256:039a9d85e8301d60` 25,040 B; AA × Aa pins 25/50/25
   and En × en 50/50, both hand-written constants, phenotype total pinned at 100.
@@ -53,6 +53,6 @@ empty, so Track A has no test, fixture or snapshot in scope.
   (`syncAndExports.test.ts:51`), a newer schema is refused by the gate instead of silently rewritten.
 - UNVERIFIED: rehearsal — no previous released build exists in this working copy (no tags; the live build is another
   repository's `release` branch), so loading a realistic store, upgrading and re-checking counts stays with `backup-check`.
-SCOPE: full tree at `a0f1db83`, empty diff | `public/version.json`, `src/domain/models.ts:3302`,
+SCOPE: full tree at `a0f1db83` merged with `6ea531a3` | `public/version.json`, `src/domain/models.ts:3302`,
 `src/domain/upgradeGate.ts`, `src/storage/__tests__/schemaMigrations.test.ts:147` | 10 pinned test files hashed above |
 only gap: the previous build Track C would rehearse against.
