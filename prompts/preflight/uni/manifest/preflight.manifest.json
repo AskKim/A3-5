@@ -156,6 +156,15 @@
       "description": "Configure backup vault."
     },
     {
+      "id": "security-setup",
+      "file": "run/security-setup.md",
+      "type": "FIRST_TIME",
+      "phase": "B",
+      "runners": ["antigravity", "freebuff"],
+      "instruction": "one-time security posture baseline: credential surface and history scan, the repository settings a commit cannot create, workflow/native/web hardening, disclosure route and threat model; writes `reports/security-baseline.md`, creates `SECURITY.md` only when missing, and edits no source",
+      "description": "One-time security configuration baseline."
+    },
+    {
       "id": "crawl-guide",
       "file": "run/crawl-guide.md",
       "type": "REUSABLE",
@@ -172,6 +181,15 @@
       "runners": ["antigravity", "freebuff"],
       "instruction": "pre-merge backup & scope check; on-device data round trips stay antigravity/human",
       "description": "Pre-merge backup verification."
+    },
+    {
+      "id": "security-check",
+      "file": "run/security-check.md",
+      "type": "REUSABLE",
+      "phase": "B",
+      "runners": ["antigravity", "freebuff"],
+      "instruction": "security regression scan (secrets, dependency supply chain, workflow permissions, web/import/native drift) at diff depth on any sweep and full depth before a tag; writes `reports/security-check.md` plus one `_triage.md` line and edits no source",
+      "description": "Reusable security regression and vulnerability check."
     },
     {
       "id": "ci-guide",
