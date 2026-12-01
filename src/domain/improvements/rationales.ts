@@ -726,7 +726,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-052#.github/workflows/build-android-apk.yml#1':
     'Android APK CI must force NODE_ENV=production so jsx-dev-runtime never ships in APK assets.',
   'IMP-052#index.html#1':
-    'Preflight must allow Safari Lockdown/Private Ephemeral Mode and keep Google Fonts non-render-blocking.',
+    'Preflight must allow Safari Lockdown/Private Ephemeral Mode, and the brand faces must stay self-hosted: IMP-376 replaced the async Google Fonts link with precached local files, so a font CDN reference is now a regression rather than a performance note.',
   'IMP-052#vite.config.ts#1':
     'Rolldown code-splitting must isolate vendor chunks and consolidate lucide-react micro-chunks.',
   'IMP-052#src/engine/binaryEncoding.ts#1':
@@ -789,6 +789,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Lazy health reference modal must route external links through IPlatformBridge and deterministically revoke PDF blob URLs.',
   'IMP-055#src/App.tsx#1':
     'App shell must lazy-load HealthReferenceModal, surface periodic external PDF folder backup reminders, and pass launcher handlers to screens.',
+  'IMP-055#src/components/settingsScreenStoreProps.ts#1':
+    'The settings screen’s store-derived props must still pass the health-reference opener through, so the Health modal opens from Settings after the store-facade refactor.',
   'IMP-055#src/components/SpeciesDashboardScreen.tsx#1':
     'Species Dashboard must expose quick Health Wikis & Vet PDFs launcher.',
   'IMP-055#src/components/HerdScreen.tsx#1':
@@ -1007,6 +1009,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Android APK workflow must enforce layer boundary and engine extraction gates.',
   'IMP-074#src/components/SettingsAndSyncScreen.tsx#1':
     'SettingsAndSyncScreen must include the title header, quick links for about, developer and help, and the About prompts link gated on that owned module.',
+  'IMP-074#src/components/settingsScreenStoreProps.ts#1':
+    'The admin panel stays reachable from Settings: the store-derived props must keep exposing the admin opener, not only the component’s own handlers.',
   'IMP-074#src/components/AboutModal.tsx#1':
     'AboutModal must present app details, offline architecture, and AGPL-3.0 license.',
   'IMP-074#src/App.tsx#1':

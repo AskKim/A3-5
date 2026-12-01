@@ -68,18 +68,22 @@ describe('promptsCatalog — /prompts/ inventory, protection flags & active/arch
         'prompts/preflight/uni/run/crawl-guide.md',
         'prompts/preflight/uni/run/crawl-setup.md',
         'prompts/preflight/uni/run/guardrails.md',
+        'prompts/preflight/uni/run/hardening-check.md',
+        'prompts/preflight/uni/run/hardening-setup.md',
         'prompts/preflight/uni/run/memory-audit.md',
         'prompts/preflight/uni/run/modularity-check.md',
         'prompts/preflight/uni/run/release-check.md',
         'prompts/preflight/uni/run/release-plan.md',
         'prompts/preflight/uni/run/reusability-check.md',
         'prompts/preflight/uni/run/scripts-lint-setup.md',
+        'prompts/preflight/uni/run/security-check.md',
+        'prompts/preflight/uni/run/security-setup.md',
         'prompts/preflight/uni/run/seed-handshake.md',
         'prompts/preflight/uni/run/spaghetti-audit.md',
         'prompts/preflight/uni/run/ver-update.md',
       ])
     );
-    expect(paths).toHaveLength(32);
+    expect(paths).toHaveLength(36);
 
     // Readmes, the pristine launcher template and the JSON schema doc are not prompts.
     expect(paths.some((entryPath) => entryPath.includes('/read/'))).toBe(false);
@@ -102,7 +106,7 @@ describe('promptsCatalog — /prompts/ inventory, protection flags & active/arch
     const stepPrompts = manifest.entries.filter((entry) =>
       entry.relativePath.startsWith('prompts/preflight/uni/run/')
     );
-    expect(stepPrompts).toHaveLength(22);
+    expect(stepPrompts).toHaveLength(26);
     for (const entry of stepPrompts) {
       expect(entry.title.length).toBeGreaterThan(3);
       expect(entry.summary.length).toBeGreaterThan(20);
@@ -117,7 +121,7 @@ describe('promptsCatalog — /prompts/ inventory, protection flags & active/arch
     ).toBe('Core Hygiene & PII Check');
 
     const { active, archived } = partitionPromptsByStatus(manifest.entries);
-    expect(active).toHaveLength(29);
+    expect(active).toHaveLength(33);
     expect(archived.map((e) => e.relativePath)).toEqual([
       'prompts/master_system_prompt_old_v4.md',
       'prompts/master_system_prompt_old_v2.md',

@@ -114,7 +114,20 @@ Each component remains under its own licence; nothing here relicenses it.
 - **tesseract.js-core** (Apache-2.0) ships the OCR worker and WebAssembly assets, loaded only when
   the user runs text recognition on an image.
 - **lucide-react** (ISC) provides the bundled SVG icon set.
-- The app redistributes no web fonts; it renders with the platform's own font stack.
+- **Fraunces**, **Plus Jakarta Sans** and **JetBrains Mono** — the three brand faces, self-hosted as
+  latin-subset `woff2` files in `public/fonts/` under the **SIL Open Font License 1.1**. The full
+  licence text for all three ships beside them in `public/fonts/OFL.txt`. No font CDN is contacted at
+  runtime; the files are precached and served from the app's own origin.
+
+## Vendored Runtime Assets
+
+- **`public/ocr/worker.min.js`** — tesseract.js 7.0.0 worker, Apache-2.0.
+- **`public/ocr/tesseract-core-simd-lstm.wasm.js`** — tesseract.js-core (LSTM SIMD build), Apache-2.0.
+- **`public/ocr/eng.traineddata.gz`** — `@tesseract.js-data/eng` 4.0.0_best_int English model, Apache-2.0.
+
+These three files ship in the app origin so the paper-scan OCR path never downloads code or data from
+`cdn.jsdelivr.net` (see `src/storage/ocrEngineAssets.ts`). They are assets of packages already listed
+above, copied rather than added as dependencies, so the package-lock generator does not list them.
 
 ## Flagged For Review
 

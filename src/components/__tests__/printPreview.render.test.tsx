@@ -33,6 +33,9 @@ describe('PrintPreviewModal', () => {
     const frame = document.querySelector('iframe');
     expect(frame).not.toBeNull();
     expect(frame?.getAttribute('srcdoc') ?? frame?.getAttribute('src') ?? '').toContain('Willow');
+    // The preview keeps this origin (the rails read contentDocument) but must never run script.
+    expect(frame?.getAttribute('sandbox')).toContain('allow-same-origin');
+    expect(frame?.getAttribute('sandbox')).not.toContain('allow-scripts');
 
     fireEvent.click(screen.getAllByLabelText('Close preview')[0]);
     expect(onClose).toHaveBeenCalledTimes(1);

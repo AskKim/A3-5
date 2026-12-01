@@ -30,6 +30,7 @@ import {
   releaseCanvas,
 } from '../utils/canvasUtils';
 import { optimizeImageBlob } from './webImageOptimizer';
+import { OCR_ENGINE_PATHS } from './ocrEngineAssets';
 
 export type FeedTagOcrStatus =
   | 'detected'
@@ -88,6 +89,8 @@ async function runTesseractWorkerWithTimeout(
   const workPromise = (async () => {
     onProgress?.('Loading local OCR recognizer...', 20);
     worker = await createWorker('eng', 1, {
+      // Same-origin worker/core/data: tesseract's jsDelivr defaults are never used.
+      ...OCR_ENGINE_PATHS,
       logger: (msg) => {
         if (msg.status === 'recognizing text' && typeof msg.progress === 'number') {
           onProgress?.('Reading stamped lot numbers...', Math.round(35 + msg.progress * 55));
