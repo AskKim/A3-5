@@ -312,7 +312,12 @@ import {
   installImportedSnapshot,
   type BackupImportPorts,
 } from './workspaceStore/backupImportController';
-import { createSliceCorePorts, type SliceCorePorts } from './workspaceStore/slicePorts';
+import {
+  createSliceCorePorts,
+  createSliceRestorePorts,
+  type SliceCorePorts,
+  type SliceRestorePorts,
+} from './workspaceStore/slicePorts';
 
 export type { WorkspaceRoute } from './workspaceStore/workspaceRoutes';
 
@@ -827,6 +832,29 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     refreshVaultAndArchives,
   });
 
+  /**
+   * The one restore order both vaults run: safety backup, cache clear, snapshot replace, sync-state
+   * clear, vault refresh. Built once so the rolling and OPFS paths cannot drift apart.
+   */
+  const restorePorts = useMemo<SliceRestorePorts>(
+    () =>
+      createSliceRestorePorts({
+        wipedRecoveryDetected: Boolean(wipedRecoveryContext?.detected),
+        saveSafetyRollingBackup,
+        replaceSnapshot: (snap) => adapterRef.current!.replaceSnapshot(snap),
+        clearPhotoCache: () => clearPhotoCache(photoCacheRef),
+        clearLocalSyncAndBackupReminderState,
+        clearWipedRecoveryContext: () => setWipedRecoveryContext(null),
+        refreshVaultAndArchives,
+      }),
+    [
+      saveSafetyRollingBackup,
+      clearLocalSyncAndBackupReminderState,
+      refreshVaultAndArchives,
+      wipedRecoveryContext,
+    ]
+  );
+
   // =============================================================================================
   // Pedigree neighbourhood lookup
   // =============================================================================================
@@ -1268,15 +1296,9 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
 
 
 
-  const { restoreRollingBackupByKey, deleteRollingIdbBackupByKey } = useRollingBackupActions({
+  const { restoreRollingBackupByKey, deleteRollingIdbBackupByKey   } = useRollingBackupActions({
     ...sliceCorePorts,
-    wipedRecoveryDetected: Boolean(wipedRecoveryContext?.detected),
-    saveSafetyRollingBackup,
-    clearPhotoCache: () => clearPhotoCache(photoCacheRef),
-    replaceSnapshot: (snap) => adapterRef.current!.replaceSnapshot(snap),
-    clearLocalSyncAndBackupReminderState,
-    clearWipedRecoveryContext: () => setWipedRecoveryContext(null),
-    refreshVaultAndArchives,
+    ...restorePorts,
     readCommittedSnapshot: () =>
       adapterRef.current!.loadSnapshot({ lightweightPhotos: true }),
   });
@@ -1289,18 +1311,12 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     restoreOpfsVaultBackupUnqueued,
   } = useOpfsVaultActions({
     ...sliceCorePorts,
+    ...restorePorts,
     snapshot,
-    wipedRecoveryDetected: Boolean(wipedRecoveryContext?.detected),
     opfsVaultBackups,
     hydrateSnapshotForExport,
-    saveSafetyRollingBackup,
     mirrorToNativeVault: (snap) => mirrorSnapshotToNativeVaultIfWrapped(snap, 'manual'),
-    replaceSnapshot: (snap) => adapterRef.current!.replaceSnapshot(snap),
-    clearPhotoCache: () => clearPhotoCache(photoCacheRef),
-    clearLocalSyncAndBackupReminderState,
-    clearWipedRecoveryContext: () => setWipedRecoveryContext(null),
     setActiveSpeciesName,
-    refreshVaultAndArchives,
     refreshStorageStatus,
     recordBackupExport,
     readCommittedSnapshot: () =>
