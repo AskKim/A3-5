@@ -21,6 +21,7 @@ import {
   findImprovementLedgerPinViolations,
   formatImprovementsMarkdown,
   IMPROVEMENTS_REGISTRY,
+  loadImprovementsProse,
 } from '../src/domain/improvementRegistry';
 import { auditGranularity } from '../src/domain/improvements/granularity';
 import { INVARIANT_RATIONALES } from '../src/domain/improvements/rationales';
@@ -30,6 +31,8 @@ const LEDGER_PATH = 'IMPROVEMENTS.md';
 
 async function main() {
   const rootDir = process.cwd();
+  // Same lazy index the app loads; the render functions stay synchronous and take the map.
+  const prose = await loadImprovementsProse();
   const uniquePaths = new Set<string>();
 
   for (const entry of IMPROVEMENTS_REGISTRY) {
@@ -50,7 +53,12 @@ async function main() {
     })
   );
 
-  const report = evaluateImprovementInvariants(filesByPath, IMPROVEMENTS_REGISTRY, INVARIANT_RATIONALES);
+  const report = evaluateImprovementInvariants(
+    filesByPath,
+    IMPROVEMENTS_REGISTRY,
+    INVARIANT_RATIONALES,
+    prose
+  );
   const optInViolations = [
     ...findImprovementLedgerOptInViolations(IMPROVEMENTS_REGISTRY),
     ...findImprovementLedgerPinViolations(IMPROVEMENTS_REGISTRY),
@@ -80,7 +88,7 @@ async function main() {
       ? []
       : evaluateLedgerFreshness(
           ledgerMarkdown,
-          formatImprovementsMarkdown(undefined, INVARIANT_RATIONALES)
+          formatImprovementsMarkdown(undefined, INVARIANT_RATIONALES, prose)
         );
 
   const granularity = auditGranularity(IMPROVEMENTS_REGISTRY, {

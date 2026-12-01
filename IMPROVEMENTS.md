@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (366)
+## Logged Improvements (369)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -5305,7 +5305,7 @@ Status:     active
 **Automated Invariants Checked:**
 - `src/storage/localSyncChannels.ts` must contain `safeAwaitOpfsClose, safeAwaitOpfsFlush } from '@engine/storage/opfsStream'` — *The sync channel only closes and flushes handles; reaching those helpers through the app facade is what put pedigree domain code on its side of the chunk boundary.*
 - `src/storage/storageProtection.ts` must contain `import { isOpfsSupported } from '@engine/storage/opfsStream'` — *A storage guard that asks one capability question must not pull the entry chunk in to answer it, so the probe comes from the engine leaf.*
-- `scripts/chunk-cycle-allowlist.json` must contain `"index <-> offThreadWorkerClient <-> storage-sqlite <-> storage-sync"` — *A ratchet row is deleted by the change that removes its cycle; the two storage-sync rows lost theirs when the facade stopped being the only route to the leaf helpers.*
+- `scripts/chunk-cycle-allowlist.json` must contain `"offThreadWorkerClient <-> storage-sqlite <-> storage-sync"` — *A ratchet row is deleted by the change that removes its cycle; the two storage-sync rows lost theirs when the facade stopped being the only route to the leaf helpers.*
   - Forbidden regression: `"storage-sqlite <-> storage-sync"`, `"storage-sqlite <-> storage-sync <-> storageProtection"`
 
 **Restoration Playbook if Overwritten:**
@@ -6008,7 +6008,7 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `src/domain/improvementRegistry.ts` must contain `loadImprovementsProse`, `prose?: ImprovementProseMap`, `proseText.restorePlaybook` — *The async loader, the optional map on the renderer and the playbook read are the three halves of the seam; without the last one the legacy branch silently keeps reading the entry…*
-- `src/domain/__tests__/improvementRegistry.test.ts` must contain `renders a byte-identical ledger from a separately resolved prose map` — *This is the proof that lets S2–S4 move prose: a render through the map must equal the inline render, character for character.*
+- `src/domain/__tests__/improvementRegistry.test.ts` must contain `renders a byte-identical ledger from the lazily resolved prose map` — *This is the proof that lets S2–S4 move prose: a render through the map must equal the inline render, character for character.*
 - `src/components/DiagnosticsAndSupportPanel.tsx` must contain `loadImprovementsProse()`, `formatImprovementsMarkdown(undefined, rationales, prose)` — *The panel is the only in-app consumer; if it stops awaiting the loader its download silently falls back to the entry fields and the split would ship a stale copy.*
 
 **Restoration Playbook if Overwritten:**
@@ -6318,12 +6318,13 @@ Status:     active
 
 ## 2026-12-01 — One Suite Run Per Sweep, and a Sweep Table the Parity Gate Can Police
 Why:        The owner asked for row 4 of the sweep table to be folded into the aggregate so nobody runs the test suite twice, and for a check that a CI gate cannot go missing from the sweep table again — `verify:hidden-omission` had been one.
-Changed:    `scripts/verify-sweep-parity.ts`, `AGENTS.md`, `scripts/README.md`, `src/domain/improvements/claims/IMP-374.json`
+Changed:    `scripts/verify-sweep-parity.ts`, `AGENTS.md`, `scripts/README.md`, `src/domain/improvements/claims/IMP-374.json`, `src/domain/__tests__/sweepParity.test.ts`
 Status:     active
 
 **Automated Invariants Checked:**
-- `scripts/verify-sweep-parity.ts` must contain `Phase 1`, `SWEEP_ONLY`, `the full-sweep table` — *The third leg is only real while it reads the Phase 1 section, can name the one gate the sweep runs that CI does not, and reports drift in the table rather than in a list nobody…*
+- `scripts/verify-sweep-parity.ts` must contain `Phase 1`, `SWEEP_ONLY`, `the full-sweep table`, `sweepRows` — *The third leg is only real while it reads the Phase 1 section, can name the one gate the sweep runs that CI does not, and reports drift in the table rather than in a list nobody…*
 - `AGENTS.md` must contain `| 8c | Hidden modules |`, `with the full suite running once inside` — *The hidden-module gate needs its own row because no aggregate covers it, and the aggregate row must keep saying that the suite runs once inside `verify:coverage` — that sentence…*
+- `src/domain/__tests__/sweepParity.test.ts` must contain `npm test`, `verify:hidden-omission`, `is not satisfied by prose` — *The two failures this leg exists for — a gate CI runs with no step, and a second suite run — are only trustworthy while a test proves the check fails on them, and the prose case…*
 - `scripts/README.md` must contain `never names a gate CI runs` — *The gate table is where a sweep author learns what the check does; it claimed the sweep-document comparison before the code made it, and now has to keep describing it.*
 
 **Restoration Playbook if Overwritten:**
@@ -6339,7 +6340,7 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `docs/README.md` must contain `prompts/preflight/uni/scripts/readme.md` — *The docs index is the only prose pointer to the script documentation; repointing it is what keeps the rename from leaving a dead link behind.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *The newest entry pins the measured data-chunk ceiling; the rename itself is not data, so the number moves only by the prose logged here.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *The newest entry pins the shape of the data budget, not its number: the ceiling is derived from the registry source size, so no ledger entry has to move this token.*
 - `prompts/preflight/uni/scripts/readme.md` must contain `preflight-lint.mjs`, `No dependencies.` — *The linter name and the zero-dependency rule are what a reader opens this file for; if it loses either it no longer documents the folder it sits in.*
 
 **Restoration Playbook if Overwritten:**
@@ -6348,13 +6349,15 @@ Status:     active
 
 ## 2026-12-01 — A Release Is A Manual Dispatch, Not A Pushed Tag
 Why:        The owner releases by opening Actions → Release PWA & Android Bundle → Run workflow and filling the form. Four documents and two preflight prompts still described a release as something that happens when a `v*.*.*` tag is pushed, and the…
-Changed:    `docs/HOW_TO_CREATE_A_RELEASE.md`, `.github/WORKFLOWS_GUIDE.md`, `README.md`, `docs/WORKFLOW_DEPLOYMENT.md`, `prompts/preflight/uni/human-review-needed.md`, `prompts/preflight/uni/run/release-plan.md`, `docs/plans/handoff-v3-pin-readiness.yaml`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Changed:    `docs/HOW_TO_CREATE_A_RELEASE.md`, `.github/WORKFLOWS_GUIDE.md`, `README.md`, `docs/WORKFLOW_DEPLOYMENT.md`, `prompts/preflight/uni/human-review-needed.md`, `prompts/preflight/uni/run/release-plan.md`, `prompts/preflight/uni/run/release-check.md`, `prompts/preflight/uni/run/read/release-check-readme.md`, `src/app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md`, `docs/plans/handoff-v3-pin-readiness.yaml`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
 - `docs/HOW_TO_CREATE_A_RELEASE.md` must contain `every release is a manual dispatch`, `Never push a `v*.*.*` tag` — *This is the guide a future reader opens first; without the owner decision at the top it drifts back into describing a tag push as the way to release.*
 - `README.md` must contain `Manual dispatch only — never push a `v*` tag` — *The workflow table is what most readers see before they ever open the release guide, and it used to name the tag trigger as a supported path.*
 - `prompts/preflight/uni/human-review-needed.md` must contain `Do not push the tag yourself` — *The sign-off step is the last instruction a human follows before releasing; an instruction to push the tag there is the one place the mistake would actually be made.*
+- `src/app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md` must contain `Never pin it with a pushed tag`, `## Phase 5` — *This file is rendered inside Admin → Pre-release verification, so its Phase 5 wording is the release instruction an operator actually reads there;…*
+- `prompts/preflight/uni/run/release-check.md` must contain `created by the release dispatch`, `never push it` — *The tag-mechanics bullet is the prompt an agent follows at release time; without the owner of the tag named there, a passing version check reads as permission to tag the commit…*
 
 **Restoration Playbook if Overwritten:**
 1. Keep the release path described as one manual press: `workflow_dispatch` with the version in the form, never a local `git tag` + `git push`.
@@ -6382,8 +6385,63 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `src/storage/__tests__/opfsStoragePruneWarning.test.ts` must contain `readOpfsPruneSyncWarning`, `flushOpfsBackupsToSyncFolder`, `manualCap: 1` — *The real-prune case is the only one that reaches the writer; a reader-only suite passes while the count-accumulation branch stays dark.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 1095` — *The newest entry pins the measured data-chunk ceiling; older entries carry the shape token so the next ratchet edits one place.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *The newest entry pins the measured data-chunk ceiling; older entries carry the shape token so the next ratchet edits one place.*
 
 **Restoration Playbook if Overwritten:**
 1. Assert the stored row through the public reader, not `localStorage` directly: the reader is what normalises a stranger row, and a direct `getItem` assertion keeps the normalisation untested.
 2. For the prune writer, drive a real save past the cap with `policyOverride`; a hand-written warning row cannot reach the accumulation branch.
+
+## 2026-12-01 — The Per-File Entries Stop Carrying Their Own Prose
+Why:        The registry payload grows with every entry because prose is the bulk of it. Establish the seam in S1, then move the per-file entries first so the pattern — and the gate that proves the ledger did not change — is settled before the five…
+Changed:    `src/domain/improvements/prose/index.ts`, `src/domain/improvements/prose/imp-310.ts`, `src/domain/improvements/registry-part-01.ts`, `src/domain/improvements/registry-part-02.ts`, `src/domain/improvements/entries/index.ts`, `src/domain/improvements/types.ts`, `src/domain/improvementRegistry.ts`, `scripts/registry-entries.ts`, `scripts/regen-ledgers.ts`, `scripts/verify-improvements.ts`, `src/components/DiagnosticsAndSupportPanel.tsx`, `src/domain/__tests__/improvementRegistry.test.ts`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/improvementRegistry.ts` must contain `await import('./improvements/prose')`, `IMPROVEMENTS_PROSE[entry.id]` — *The dynamic import is the whole point of the slice: without it the prose rides in the data chunk again, and without the map lookup `loadImprovementsProse()` returns nothing for a…*
+- `scripts/registry-entries.ts` must contain `INLINE_PROSE`, `renderProseIndex`, `PROSE_INDEX_FILE` — *These are the three halves of the new gate: it detects a prose field left inline, generates `prose/index.ts`, and fails when that generated index drifts.*
+- `src/domain/improvements/entries/imp-310.ts` must contain `export const IMP_310: ImprovementEntry` — *A per-file entry never carries prose again; the forbidden token is what catches a hand-written entry that skips the prose module.*
+  - Forbidden regression: `  summary:`
+- `src/domain/__tests__/improvementRegistry.test.ts` must contain `renders a byte-identical ledger from the lazily resolved prose map` — *Re-hydrating the entries from the resolved map must still render the same ledger and recovery bundle, which is the byte-identity proof the later legacy moves rely on.*
+- `src/domain/improvements/registry-part-01.ts` must contain `export const REGISTRY_PART_01: ImprovementEntry[]` — *S3 moved IMP-001…IMP-017 prose into `improvements/prose/`; these tokens catch a merge that restores the old inline shape and quietly puts the prose back in the part chunk.*
+  - Forbidden regression: `    summary:`, `    userIntent:`, `    restorePlaybook:`
+- `src/domain/improvements/registry-part-02.ts` must contain `export const REGISTRY_PART_02: ImprovementEntry[]` — *Same guard for IMP-018…IMP-034: the frozen parts keep ids, titles, files and invariants; only their prose moved, and the ledger render proved byte-identical.*
+  - Forbidden regression: `    summary:`, `    userIntent:`, `    restorePlaybook:`
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *The newest entry pins the measured data-chunk ceiling and every older entry carries the shape token, so the next ratchet edits one place rather than history;…*
+
+**Restoration Playbook if Overwritten:**
+1. Restore the dynamic import: `loadImprovementsProse()` must read `./improvements/prose`, which is what keeps prose out of the data chunk; a static import there puts it back.
+2. Re-add the gate rather than the data: `scripts/registry-entries.ts` fails on inline prose and on a stale `prose/index.ts`, so a missing prose module is a failed check, not a silent empty ledger block.
+3. Keep `ImprovementEntry` prose optional and render through `prose?.[entry.id] ?? inlineProse(entry)`; making the fields required again forces prose back onto every entry module.
+
+## 2026-12-01 — WCAG 2.2 AA Remediation — Measured Contrast, One Heading Per Route, Live Route Titles
+Why:        The 2026-11-30 accessibility audit scored the live build 66/100 and named six blocking AA defects: a muted-text token failing 4.5:1 in both themes, 1.77:1 control borders, four routes with no h1, one static document title for every route,…
+Changed:    `src/engine/primitives/themeColor.ts`, `src/domain/themePalette.ts`, `src/index.css`, `src/hooks/workspaceStore/workspaceRoutes.ts`, `src/hooks/useRouteChrome.ts`, `src/components/RouteHeading.tsx`, `src/components/HomeSpeciesScreen.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `src/components/ReportsScreen.tsx`, `src/components/DevelopmentScreen.tsx`, `src/components/EconomicsLedgerScreen.tsx`, `src/components/FounderAndHeritabilityPanel.tsx`, `src/components/GrowthAndSurvivalLab.tsx`, `src/components/JudgeNotebookScreen.tsx`, `src/components/MileageTaxPanel.tsx`, `src/components/PairingComparisonMatrix.tsx`, `src/components/ModuleReferenceScreen.tsx`, `src/utils/useAccessibleDialog.ts`, `src/App.tsx`, `src/domain/improvementRegistry.ts`, `src/components/BreedingScreen.tsx`, `src/components/PedigreeScreen.tsx`, `src/components/FounderAndHeritabilityPanel.tsx`, `src/components/SpeciesMemoScreen.tsx`, `scripts/verify-a11y-targets.ts`, `scripts/verify-sweep-parity.ts`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/engine/primitives/themeColor.ts` must contain `controlBorder`, `mixHexColor(ink, surface, 0.3)` — *Both themes derive muted text and the control boundary from these weights; raising either back toward the surface token is exactly the regression that produced 3.14:1 text.*
+- `src/index.css` must contain `--workspace-control-border`, `forced-colors: active`, `.flex-wrap > *:not([class*='min-w-'])`, `label:has(> input[type='checkbox'])` — *The static pre-hydration values and the forced-colors block are the only places a high-contrast or non-JS paint gets a usable boundary;…*
+- `src/components/RouteHeading.tsx` must contain `SHELL_HEADING_ROUTES`, `useRouteChrome` — *The shell heading is what gives five routes an h1 without each screen inventing one; removing it silently restores the 1.3.1 finding.*
+- `src/utils/useAccessibleDialog.ts` must contain `inertBackground`, `bodyEl.style.overflow = 'hidden'` — *aria-modal alone leaves the page behind reachable by pointer and Tab; the inert sweep and scroll lock are the behavioural half of the dialog contract.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *The data chunk is still named and its last measurement recorded, but the ceiling is derived from the registry source size, so this pin is the shape of the budget and not a number…*
+
+**Restoration Playbook if Overwritten:**
+1. Fix contrast at the token: re-run the measured pair list in both themes before touching a component, or the same defect returns on one screen at a time.
+2. Keep the control-border token separate from the divider token; merging them either makes every card heavy or leaves controls at 1.77:1.
+3. Keep the shell h1 for the five heading-less routes and `useRouteChrome` together — a title that changes without focus moving is only half of 2.4.2.
+4. Keep the inert sweep and scroll lock in `useAccessibleDialog`; every dialog in the app inherits them from that one hook.
+
+## 2026-12-01 — An Unpushed Claim Fails the Entry Gate Instead of Costing a Renumber
+Why:        Two entries in one session were renumbered because main claimed IMP-373 and IMP-376 first: the claim files existed only in this worktree, so no concurrent chat could see the reservation and the protocol silently protected nothing.…
+Changed:    `scripts/registry-entries.ts`, `scripts/improvement-id.ts`
+Rejected:   Pushing the claim automatically inside `improvements:id -- claim`: the agent shell has no repository credentials (pushes go through a separate authenticated channel), and a command that publishes on its own would put commits on main that no run reviewed.
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/registry-entries.ts` must contain `claimIsPublished`, `origin/main`, `FETCH_HEAD` — *The check is only real while it reads a fetched remote ref; dropping either ref turns an unpublished claim back into a silent one.*
+- `scripts/improvement-id.ts` must contain `NOT RESERVED YET` — *The claim command has to say the file protects nothing locally; the quiet "push before writing" line was the wording this session read past twice.*
+
+**Restoration Playbook if Overwritten:**
+1. Reserve, push the claim on its own commit, fetch, then write the entry — that order is what the gate enforces, and skipping the push costs the id, not just a warning.
+2. If the gate reports a claim missing from main, push `src/domain/improvements/claims/IMP-NNN.json` alone and re-run; do not renumber to dodge it, because the id is still unpushed.
+3. Keep the no-remote-ref case a warning: a shallow CI checkout has no `origin/main`, and failing there would redden every pull request.

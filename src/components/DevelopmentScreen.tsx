@@ -1104,14 +1104,14 @@ export function DevelopmentScreen({
 
             {/* High-Density Comparison Table */}
             <div className="overflow-x-auto border border-[var(--workspace-border)] rounded-xl">
-              <table className="w-full text-left border-collapse text-xs">
+              <table aria-label="Device capability tier comparison" className="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr className="bg-[var(--workspace-canvas)] border-b border-[var(--workspace-border)] text-[11px] font-mono uppercase tracking-wide text-[var(--workspace-muted)]">
-                    <th className="py-2.5 px-3">Tier &amp; Class</th>
-                    <th className="py-2.5 px-3">Hardware &amp; JS Heap Reality</th>
-                    <th className="py-2.5 px-3">Workload Cap &amp; Defaults</th>
-                    <th className="py-2.5 px-3">Vault / IDB Policy</th>
-                    <th className="py-2.5 px-3">Warning Banner Rules</th>
+                    <th scope="col" className="py-2.5 px-3">Tier &amp; Class</th>
+                    <th scope="col" className="py-2.5 px-3">Hardware &amp; JS Heap Reality</th>
+                    <th scope="col" className="py-2.5 px-3">Workload Cap &amp; Defaults</th>
+                    <th scope="col" className="py-2.5 px-3">Vault / IDB Policy</th>
+                    <th scope="col" className="py-2.5 px-3">Warning Banner Rules</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--workspace-border)]">
@@ -1736,13 +1736,13 @@ export function DevelopmentScreen({
             </div>
 
             <div className="overflow-x-auto border border-[var(--workspace-border)] rounded-xl">
-              <table className="w-full text-left border-collapse text-xs">
+              <table aria-label="Local storage collection usage" className="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr className="bg-[var(--workspace-canvas)] border-b border-[var(--workspace-border)] text-[11px] font-mono uppercase tracking-wide text-[var(--workspace-muted)]">
-                    <th className="py-2 px-3">Collection Store</th>
-                    <th className="py-2 px-3 text-right">Records</th>
-                    <th className="py-2 px-3 text-right">Est. Size</th>
-                    <th className="py-2 px-3 w-40">Share</th>
+                    <th scope="col" className="py-2 px-3">Collection Store</th>
+                    <th scope="col" className="py-2 px-3 text-right">Records</th>
+                    <th scope="col" className="py-2 px-3 text-right">Est. Size</th>
+                    <th scope="col" className="py-2 px-3 w-40">Share</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--workspace-border)]">
@@ -2015,10 +2015,10 @@ export function DevelopmentScreen({
 
               {/* NEW: Release Gate Manifest Comparison Table */}
               <div className="border border-[var(--workspace-border)] rounded-xl overflow-hidden text-[11px]">
-                <table className="w-full text-left border-collapse">
+                <table aria-label="Release gate manifest comparison" className="w-full text-left border-collapse">
                   <tbody className="divide-y divide-[var(--workspace-border)] font-mono">
                     <tr className="bg-[var(--workspace-canvas)]">
-                      <th className="py-1.5 px-3 font-sans font-medium text-[var(--workspace-muted)]">
+                      <th scope="row" className="py-1.5 px-3 font-sans font-medium text-[var(--workspace-muted)]">
                         Running / Remote App Version
                       </th>
                       <td className="py-1.5 px-3 text-right">
@@ -2029,7 +2029,7 @@ export function DevelopmentScreen({
                       </td>
                     </tr>
                     <tr className="bg-[var(--workspace-surface)]">
-                      <th className="py-1.5 px-3 font-sans font-medium text-[var(--workspace-muted)]">
+                      <th scope="row" className="py-1.5 px-3 font-sans font-medium text-[var(--workspace-muted)]">
                         Local / Remote Schema Version
                       </th>
                       <td className="py-1.5 px-3 text-right">
@@ -2040,7 +2040,7 @@ export function DevelopmentScreen({
                       </td>
                     </tr>
                     <tr className="bg-[var(--workspace-canvas)]">
-                      <th className="py-1.5 px-3 font-sans font-medium text-[var(--workspace-muted)]">
+                      <th scope="row" className="py-1.5 px-3 font-sans font-medium text-[var(--workspace-muted)]">
                         Service Worker State
                       </th>
                       <td className="py-1.5 px-3 text-right">
@@ -2052,7 +2052,7 @@ export function DevelopmentScreen({
                       </td>
                     </tr>
                     <tr className="bg-[var(--workspace-surface)]">
-                      <th className="py-1.5 px-3 font-sans font-medium text-[var(--workspace-muted)]">
+                      <th scope="row" className="py-1.5 px-3 font-sans font-medium text-[var(--workspace-muted)]">
                         Pre-Upgrade Backup Gate
                       </th>
                       <td className="py-1.5 px-3 text-right">
@@ -2062,7 +2062,7 @@ export function DevelopmentScreen({
                       </td>
                     </tr>
                     <tr className="bg-[var(--workspace-canvas)]">
-                      <th className="py-1.5 px-3 font-sans font-medium text-[var(--workspace-muted)]">
+                      <th scope="row" className="py-1.5 px-3 font-sans font-medium text-[var(--workspace-muted)]">
                         Last Manifest Check
                       </th>
                       <td className="py-1.5 px-3 text-right">
@@ -2420,10 +2420,10 @@ export function DevelopmentScreen({
                 <div id={`${baseId}-sync-outbox-panel`} className="space-y-4 pt-1">
 
               <div className="border border-[var(--workspace-border)] rounded-xl overflow-hidden text-[11px]">
-                <table className="w-full text-left border-collapse">
+                <table aria-label="Sync outbox details" className="w-full text-left border-collapse">
                   <tbody className="divide-y divide-[var(--workspace-border)] font-mono">
                     <tr className="bg-[var(--workspace-canvas)]">
-                      <th className="py-2 px-3 font-sans font-medium text-[var(--workspace-muted)]">
+                      <th scope="row" className="py-2 px-3 font-sans font-medium text-[var(--workspace-muted)]">
                         Device ID
                       </th>
                       <td className="py-2 px-3 text-right truncate max-w-[190px]">
@@ -2431,7 +2431,7 @@ export function DevelopmentScreen({
                       </td>
                     </tr>
                     <tr className="bg-[var(--workspace-surface)]">
-                      <th className="py-2 px-3 font-sans font-medium text-[var(--workspace-muted)]">
+                      <th scope="row" className="py-2 px-3 font-sans font-medium text-[var(--workspace-muted)]">
                         Delta Sync Outbox / Conflicts
                       </th>
                       <td className="py-2 px-3 text-right tabular-nums">
@@ -2448,7 +2448,7 @@ export function DevelopmentScreen({
                       </td>
                     </tr>
                     <tr className="bg-[var(--workspace-canvas)]">
-                      <th className="py-2 px-3 font-sans font-medium text-[var(--workspace-muted)]">
+                      <th scope="row" className="py-2 px-3 font-sans font-medium text-[var(--workspace-muted)]">
                         Backup Sync Folder
                       </th>
                       <td className="py-2 px-3 text-right">
@@ -2458,7 +2458,7 @@ export function DevelopmentScreen({
                       </td>
                     </tr>
                     <tr className="bg-[var(--workspace-surface)]">
-                      <th className="py-2 px-3 font-sans font-medium text-[var(--workspace-muted)]">
+                      <th scope="row" className="py-2 px-3 font-sans font-medium text-[var(--workspace-muted)]">
                         Cloud App-Folder Sync
                       </th>
                       <td className="py-2 px-3 text-right">

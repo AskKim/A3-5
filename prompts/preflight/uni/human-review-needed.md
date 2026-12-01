@@ -70,7 +70,7 @@ If this release includes an Android WebView wrapper build (android-wrapper/), co
 
 # **7\. Final Go / No-Go Release Sign-Off**
 
-This is your final human checkpoint before merging to production and publishing the version tag.
+This is your final human checkpoint before merging to production and dispatching the release.
 
 1. **Confirm Launcher Banners:** Verify that Phase A printed `PHASE_A_COMPLETE` in AI Studio and Phase B printed `COMPLETE` in Anti-Gravity with zero unresolved `STEP_BLOCKED` or `STALE_BLOCKED` errors.  
 2. **Review The Final File Diff Summary:** Run `git diff --stat <release-branch>..<dev-branch>` and skim the list of changed files. Confirm every file belongs in this release and matches the **For This Version** section of `ROADMAP.md` (with zero scratch files, localhost links, or test data dumps).  

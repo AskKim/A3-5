@@ -21,10 +21,6 @@ export const IMP_341: ImprovementEntry = {
   release: 'post-alpha.3',
   source: 'session',
   decidedOn: '2026-11-30',
-  userIntent:
-    'An audit of the day the granularity floor landed showed the advisory naming pairs that had nothing to do with each other: IMP-276 (suggestions-backlog protection) "shares 50% of its files" with IMP-185 (the chat status line). They share no work at all — the overlap was the registry part both were written into plus `IMPROVEMENTS.md`. The advice was measuring bookkeeping, and every legacy entry carries that same bookkeeping.',
-  summary:
-    'Excludes bookkeeping before any overlap is computed — `IGNORED_OVERLAP_PATHS` pins the manifests and renders (`AGENTS.md`, `GEMINI.md`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `MODULES.md`, `EXTRACTION_INVENTORY.md`, `package.json`, `package-lock.json`, `docs/handoff-state.json`) and `isIgnoredOverlapPath` also drops `src/domain/improvements/registry-part-*`, `entries/index.ts`, `entries/README.md`, the folder README and `claims/`. `sharedWorkingFiles` returns what is left and the audit requires `minSharedFiles: 2` of them before the unchanged 0.5 ratio applies. Measured on the 60 entries dated 2026-11-30: fold-in notes fall from 12 to 8, the bookkeeping pair IMP-276 ~ IMP-185 disappears, and the store-split, admin/hide-list, facade, diagnostics-retention, sync-retention and store-close-out clusters stay flagged.',
   files: [
     'src/domain/improvements/granularity.ts',
     'src/domain/__tests__/granularity.test.ts',
@@ -51,11 +47,6 @@ export const IMP_341: ImprovementEntry = {
       rationale:
         'The folder README is where a chat reads what the advisory measures; it has to say that bookkeeping is excluded and that the advice is still not a gate.',
     },
-  ],
-  restorePlaybook: [
-    'Keep the ignored-path list about bookkeeping only: if a real source path is added there, every series built on that path stops being detected.',
-    'Re-measure before moving the threshold: the 0.5 floor was kept because the real clusters sit at 0.50–0.67 of working files while the bookkeeping-only pairs sit at 0, and lowering it to 0.4 was measured too — 13 fold-in notes instead of 8, on unrelated older entries.',
-    'Keep `minSharedFiles` at 2 or higher; a single shared file is an import, not a series.',
   ],
   rejected:
     'Scoring by containment (`shared / smaller file list`): it held the store-split pair IMP-278 ~ IMP-270 at 0.60, but on 2026-11-30 it also flagged 22 pairs, including old entries with no shared outcome (IMP-283 ~ IMP-074 at 0.67, where IMP-074 is nine days older). Jaccard over working files at 0.5 keeps the clusters this audit cares about with far less noise, so the simpler metric was kept.',

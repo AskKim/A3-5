@@ -1874,7 +1874,7 @@ export function PedigreeScreen({
                                 inline: 'nearest',
                               })
                             }
-                            className={`font-semibold text-left truncate hover:underline rounded focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--workspace-sage)] ${
+                            className={`font-semibold text-left truncate hover:underline rounded inline-flex items-center min-h-[24px] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--workspace-sage)] ${
                               compact ? 'text-[10.5px] leading-tight' : 'text-xs'
                             }`}
                             title={
