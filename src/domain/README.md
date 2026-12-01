@@ -16,6 +16,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `inputSanitization.ts` | Cleaning and refusal of anything arriving from a file or form: oversize payloads, prototype keys, zip-slip paths, CSV/HTML escaping. |
 | `snapshotChecksum.ts` | The snapshot fingerprint a restore uses to prove it brought back exactly what was saved. |
 | `dataHealthCheck.ts` | Database inspection and the safe subset of repair that never destroys good records. |
+| `importedAnimalCompleteness.ts` | Says whether an imported record names itself, so the backup import counts nameless animals as skipped instead of adding "Unnamed" rows. |
 | `moduleCatalog.ts` | Which modules are generic and which are animal-specific; read by the modularity gates. |
 | `namingPolicy.ts` | The retired-brand rule `verify:naming` applies, including its three exemptions; unit-tested so the gate cannot be widened by accident. |
 
@@ -120,6 +121,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `upgradeGate.ts` | Evaluating the published version/status manifests before an update installs. |
 | `sampleData.ts` | Example animals for trying the app safely. |
 | `milestones.ts` | Release milestones and what each must deliver. |
+| `humanAttentionRegister.ts` | The owner's attention register: every row that waits on a person, each anchored to the file that keeps it true, checked by `verify:human-register`. |
 
 ## Subfolders
 
