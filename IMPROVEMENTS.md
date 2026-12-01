@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (393)
+## Logged Improvements (394)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -5941,7 +5941,7 @@ Status:     active
 
 **Restoration Playbook if Overwritten:**
 1. Ranked follow-ups this handoff handed off (in order of value per run): (1) LEGACY REGISTRY EMIGRATION — move the ~230 entries out of `registry-part-01..05` into `entries/`, one gate run per part, with a decision per entry about its inline rationales; wait until the per-entry write path has been stable for a release. (2) LAZY REGISTRY PROSE — prose is 338 KiB of 1,020 KiB of registry source (33%), so move `summary`, `userIntent` and `restorePlaybook` behind a lazily resolved per-id module, but change the synchronous ledger render first, because that is the blocker. (3) SUITE ISOLATION — `isolate: false` measured 126s against 185s with 16 of 228 files red on shared module state (fake-indexeddb, module singletons, timers); triage file by file before it ships. (4) PARSED STRUCTURAL GATES — convert the old substring-token guards to parsed assertions with a new `requiredCommands` invariant kind, writing the Pages and release wiring ones around the rule that those files are never edited. (5) INVENTORY NARRATIVE — the counts are generated now, but the classification sections are still hand-written; decide whether the narrative stays hand-maintained before generating more of it.
-2. Not started and deliberately not planned in detail: publishing the extracted package, the starter template, and the sql.js to sqlite-wasm OPFS swap. They live in `handoff-engine-extraction.yaml`; this plan only made pursuing them cheaper.
+2. Not started and deliberately not planned in detail: publishing the extracted package, the starter template, and the sql.js to sqlite-wasm OPFS swap. They live in `handoff-v4-engine-extraction.yaml`; this plan only made pursuing them cheaper.
 3. After a sanctioned boot edit: `npm run relock:boot` to see the new hash, `npm run relock:boot -- --write` to pin it in both places, then `npm run build && npm run verify:chunks`.
 4. After moving or deleting a module: `npx tsx scripts/verify-inventory.ts --write` rewrites the counts, but the gate still fails until the section bullet is added or deleted — the list is what the count is counted from.
 5. When picking up a plan: `npm run handoff:list` for title, next action, last commit and blocker; `npm run plans:claim -- list` for who holds what and how stale the heartbeat is.
@@ -6463,7 +6463,7 @@ Status:     active
 
 ## 2026-12-01 — Each Half of verify Names the Half It Did Not Run
 Why:        Splitting `verify` into `verify:gates` and `verify:coverage` let each half finish inside a five-minute shell, but it also made a green half look like a full verification: the gates half ended on its last gate and said nothing about the…
-Changed:    `package.json`, `scripts/README.md`, `src/domain/improvements/prose/imp-382.ts`, `EXTRACTION_INVENTORY.md`
+Changed:    `package.json`, `scripts/README.md`, `.github/workflows/ci.yml`, `src/domain/improvements/prose/imp-382.ts`, `EXTRACTION_INVENTORY.md`
 Status:     active
 
 **Automated Invariants Checked:**
@@ -6578,14 +6578,16 @@ Status:     active
 
 ## 2026-12-01 — A Merged Plan Hold Rebuilds Its Marker From the Claim
 Why:        Two chats can be on different handoffs and both land, and the repo already regenerates its rendered ledgers after a merge for exactly that reason.…
-Changed:    `src/domain/planClaims.ts`, `src/domain/__tests__/planClaims.test.ts`, `scripts/plan-claim.ts`, `scripts/verify-plans.ts`, `scripts/post-git-merge.sh`, `AGENTS.md`, `GEMINI.md`, `src/domain/improvements/claims/IMP-389.json`, `src/domain/improvements/entries/imp-389.ts`, `src/domain/improvements/prose/imp-389.ts`, `IMPROVEMENTS.md`
+Changed:    `src/domain/planClaims.ts`, `src/domain/__tests__/planClaims.test.ts`, `src/domain/improvementClaims.ts`, `src/domain/__tests__/improvementClaims.test.ts`, `scripts/improvement-id.ts`, `scripts/registry-entries.ts`, `scripts/plan-claim.ts`, `scripts/verify-plans.ts`, `scripts/post-git-merge.sh`, `AGENTS.md`, `GEMINI.md`, `src/domain/improvements/claims/IMP-389.json`, `src/domain/improvements/entries/imp-389.ts`, `src/domain/improvements/prose/imp-389.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
 - `src/domain/planClaims.ts` must contain `holdMarkerRepair`, `reason: 'stale'` — *The repair is one pure rule, so the CLI, the hook and the gate cannot disagree about which half wins; deleting it makes the marker writable by two chats again.*
 - `scripts/plan-claim.ts` must contain `case 'reconcile'`, `holdMarkerRepair` — *Without the command the only cure for a divergent pair is a hand edit of another chat's marker, which is the collision this removes.*
-- `scripts/post-git-merge.sh` must contain `scripts/plan-claim.ts reconcile` — *The hook is what makes it automatic: a merge that never calls reconcile ships the stale marker and `verify:plans` fails on main for every chat.*
+- `scripts/post-git-merge.sh` must contain `scripts/plan-claim.ts reconcile`, `improvement-id.ts reconcile` — *The hook is what makes it automatic: a merge that never calls reconcile ships the stale marker and `verify:plans` fails on main for every chat.*
 - `scripts/verify-plans.ts` must contain `plans:claim -- reconcile` — *The gate still refuses a divergent pair, but it now names the one command that repairs it instead of asking the reader which side is stale.*
+- `src/domain/improvementClaims.ts` must contain `claimTokenRepair`, `claimReconcilePlan` — *The second pair this entry covers: an id claim and its entry repeat the same token in two files, so the rule that only a mismatch writes — and that the entry wins — has to stay…*
+- `scripts/improvement-id.ts` must contain `case 'reconcile'`, `claimReconcilePlan` — *Without the command the only cure for a drifted token is a hand edit of a claim file, and `verify:entries` names a repair nobody can run.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep the claim authoritative: it is machine-written and carries the heartbeat, so `holdMarkerRepair` rewrites the marker and never the claim JSON.
@@ -6672,12 +6674,13 @@ Status:     active
 
 ## 2026-12-01 — Every Restore Path Refuses A Newer File, From One Guard
 Why:        The alpha.3 hardening pass added forward-schema refusals to JSON restore, SQLite import and vault envelopes, and a fresh review asked what a file from a newer build does everywhere else.…
-Changed:    `src/domain/models.ts`, `src/domain/syncAndExports.ts`, `src/domain/backupVault.ts`, `src/domain/backupArchive.ts`, `src/domain/archiveInspector.ts`, `src/storage/archiveAndImport.worker.ts`, `src/storage/offThreadWorkerClient.ts`, `src/storage/storageAdapter.ts`, `src/storage/webSqliteAdapter.ts`, `src/hooks/workspaceStore/useStartupHydration.ts`, `src/engine/primitives/crypto.ts`, `src/domain/improvements/entries/imp-397.ts`, `src/domain/improvements/prose/imp-397.ts`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`, `src/domain/__tests__/backupVault.test.ts`, `src/domain/__tests__/syncAndExports.test.ts`, `src/domain/__tests__/archiveInspector.test.ts`, `src/domain/__tests__/schemaStampGuard.test.ts`, `src/hooks/__tests__/newerSchemaNotice.test.ts`, `src/engine/__tests__/storageAndCrypto.test.ts`
+Changed:    `src/domain/models.ts`, `src/domain/syncAndExports.ts`, `src/domain/backupVault.ts`, `src/domain/backupArchive.ts`, `src/domain/archiveInspector.ts`, `src/storage/archiveAndImport.worker.ts`, `src/storage/offThreadWorkerClient.ts`, `src/storage/storageAdapter.ts`, `src/storage/webSqliteAdapter.ts`, `src/hooks/workspaceStore/useStartupHydration.ts`, `src/hooks/workspaceStore/startupSchemaNotice.ts`, `src/hooks/workspaceStore/storeNoticeActions.ts`, `src/hooks/useWorkspaceStore.ts`, `src/engine/primitives/crypto.ts`, `src/domain/improvements/entries/imp-397.ts`, `src/domain/improvements/prose/imp-397.ts`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`, `src/domain/__tests__/backupVault.test.ts`, `src/domain/__tests__/syncAndExports.test.ts`, `src/domain/__tests__/archiveInspector.test.ts`, `src/domain/__tests__/schemaStampGuard.test.ts`, `src/hooks/__tests__/newerSchemaNotice.test.ts`, `src/hooks/__tests__/newerSchemaNoticeStore.test.ts`, `src/hooks/__tests__/startupSchemaNotice.test.ts`, `src/hooks/__tests__/storeNoticeActions.test.ts`, `src/hooks/__tests__/support/newerSchemaDatabase.ts`, `src/engine/__tests__/storageAndCrypto.test.ts`
 Status:     active
 
 **Automated Invariants Checked:**
 - `src/domain/models.ts` must contain `export function readDeclaredSchemaVersion(`, `export function assertSchemaNotFromFuture(` — *The guard needs one owner: the archive ZIP path was missed precisely because three surfaces each read the stamp their own way.*
 - `src/domain/backupVault.ts` must contain `function validateArchiveBundleRoot(`, `assertSchemaNotFromFuture(declaredSchemaVersion` — *The synthetic `pedigree-backup` root built from an archive bundle is where a newer bundle used to become a current one.*
+- `src/hooks/workspaceStore/startupSchemaNotice.ts` must contain `export function resolveBannerMessage(`, `export function resolveBannerDismissal(` — *The notice shares one banner slot with real errors, so the precedence and the dismissal rule must live in one pure place instead of being re-derived in the store and in App.tsx.*
 - `src/storage/webSqliteAdapter.ts` must contain `getNewerSchemaNotice(): string | null`, `assertDatabaseNotFromFuture` — *Boot still opens a database from a newer build, so the notice is the only thing standing between the user and editing into a loss.*
 
 **Restoration Playbook if Overwritten:**
@@ -6699,6 +6702,22 @@ Status:     active
 **Restoration Playbook if Overwritten:**
 1. If a hidden build reports a cycle naming chunks no allowlisted entry contains together, that is a real graph change: group the members (see `domain-foundations` in vite.config.ts) and re-check all-active, because grouping moves which simple cycle gets reported.
 2. `--write-allowlist` writes the all-active cycle set only; run it with every module active, never from a tree that is hiding screens.
+
+## 2026-12-01 — Handoff Sync — Check `main` At The Start And Land Each Block
+Why:        Agents run concurrently in this repo, and the owner watched the same work being solved twice because an agent held a handoff measured against a main that had already moved, or kept a finished block unlanded until the end of the run.…
+Changed:    `scripts/handoff-sync.ts`, `scripts/plan-claim.ts`, `src/domain/planClaims.ts`, `src/domain/improvements/entries/imp-399.ts`, `src/domain/improvements/claims/IMP-399.json`, `package.json`, `scripts/README.md`, `scripts/post-git-merge.sh`, `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `.cursor/rules/project.mdc`, `.windsurfrules`, `.clinerules`, `.roorules`, `prompts/master_system_prompt.md`, `scripts/verify-agent-config.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/handoff-sync.ts` must contain `--allow-unlanded`, `origin/main`, `baseSha` — *Unlanded commits are a failure by default at handoff start and at every block boundary, with `--allow-unlanded` as the only named exception, and the baseSha comparison is what…*
+- `scripts/plan-claim.ts` must contain `syncBeforeClaim`, `baseSha` — *A claim is the moment a handoff starts, so the refusal has to live there rather than in prose: without it, a plan is claimed from a stale tree and its steps describe code main…*
+- `AGENTS.md` must contain `Sync at each block boundary`, `npm run handoff:sync`, `block boundary` — *The canonical wording sits beside the landing authority: block-boundary landing is the behaviour, `handoff:sync` is the check every platform copy names.*
+- `scripts/verify-agent-config.ts` must contain `id: 'block-landing'` — *Eight platform copies repeat the rule; the gate is what fails when one of them drops the sync step and starts landing a whole handoff at the end again.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep `handoff:sync` read-only: it fetches and reports, and never merges, commits or pushes on its own behalf.
+2. Keep the refusal in `plans:claim` rather than a warning — a claim is the point where a stale tree becomes a stale plan.
+3. Keep the check strict everywhere: an unlanded commit fails `handoff:sync` at handoff start and at a block boundary alike, and `--allow-unlanded` is only for a mid-block look, never for a boundary.
 
 ## 2026-12-01 — The Built Page Carries A Hashed CSP, And A Report Has Somewhere To Land
 Why:        The audit left four Highs that were all repository settings plus one that looked like code: no CSP on the shipped origin. It had been recorded as blocked on the inline boot guard, but that guard is only a problem for a hand-written policy…
@@ -6811,7 +6830,7 @@ Status:     active
 - `package.json` must contain `"rules:load": "tsx scripts/agent-rules.ts --load"` — *The three documents cite `npm run rules:load` by name, and `verify:agent-config` resolves every cited script — so removing the command fails the gate instead of leaving the rule…*
 
 **Restoration Playbook if Overwritten:**
-1. Keep the receipt in the OS temp directory and out of git: it describes one sandbox's session, and a committed receipt becomes evidence the next session inherits for a load it never performed.
+1. Keep the receipt in `/tmp` and out of git: it describes one sandbox's session, and a committed receipt becomes evidence the next session inherits for a load it never performed.
 2. Do not weaken a stale receipt to a warning. The case it exists for is a landed change that moved the rules under a running chat — the session then quotes a retired protocol for the rest of the run, which is exactly how `Complete: [Task Name]` outlived its replacement.
 3. An absent receipt must stay a skip: CI checks out a fresh tree and never runs a session, so failing there would make the gate unrunnable in the one place it must run on every push.
 4. When adding a fourth binding document, add it to `RULES` in `scripts/agent-rules.ts` *and* to `RULES_CHAIN` in `scripts/verify-agent-config.ts`; the gate only checks the pointers it knows, and a document missing from `RULES_CHAIN` is a pointer that can rot silently.

@@ -17,9 +17,10 @@
  *     block is written against a tree main no longer has. The comparison uses the commit this run's
  *     own `fetch` just wrote to `FETCH_HEAD`, because a clone with no tracking ref (or a stale one)
  *     otherwise reports "0 new" while the push is rejected.
- *   - `ahead` (`origin/main..HEAD`) is a WARNING at a block boundary and a FAILURE under `--strict`
- *     (handoff start): unlanded commits are invisible to every other chat, so `AGENTS.md` §8 makes
- *     landing them the first step rather than the last.
+ *   - `ahead` (`origin/main..HEAD`) is a FAILURE at handoff start and at every block boundary, the
+ *     same check in both places: unlanded commits are invisible to every other chat, so `AGENTS.md`
+ *     §8 makes landing them the first step rather than the last. `--allow-unlanded` is the one
+ *     exception, for a mid-block look, and it says so in the output.
  *   - a live plan claim whose `baseSha` is no longer an ancestor of `origin/main` is reported as a
  *     stale hold — that plan was measured against a tree main has moved past.
  *   - when `origin/main` is ahead (a merge is pending) `pre-merge:check` runs on that commit, with
@@ -40,7 +41,8 @@ const CLAIMS_DIR = path.join(PLANS_DIR, 'claims');
 const BASE_REF = 'origin/main';
 
 const args = process.argv.slice(2);
-const STRICT = args.includes('--strict');
+/** `--strict` is accepted as a no-op: strict is the default now, and old scripts pass the flag. */
+const ALLOW_UNLANDED = args.includes('--allow-unlanded');
 
 function git(argv: string[]): string {
   return execFileSync('git', argv, { encoding: 'utf8' }).trim();
@@ -118,8 +120,11 @@ if (ahead > 0) {
     .slice(0, 5)
     .join('; ');
   const message = `${ahead} unlanded commit(s) on ${branch} (${sample}) — other chats cannot see them and will solve the same work again`;
-  if (STRICT) problems.push(`${message}; land them now (AGENTS.md §8)`);
-  else warnings.push(`${message}; land this block before opening the next one`);
+  if (ALLOW_UNLANDED) {
+    warnings.push(`${message}; mid-block look (--allow-unlanded), land them before this block closes`);
+  } else {
+    problems.push(`${message}; land them now (AGENTS.md §8)`);
+  }
 }
 
 interface HoldLine {
