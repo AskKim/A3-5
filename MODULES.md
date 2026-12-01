@@ -5,17 +5,17 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 802
-- **Reusable Framework (non-content-specific):** 67 (8.4%)
+- **Total Non-Test Source Modules:** 805
+- **Reusable Framework (non-content-specific):** 67 (8.3%)
   - Engine Foundation (`src/engine/`): 35
   - Non-Content Features (`src/features/`): 20
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 735 (91.6%)
-  - Domain Engines (`src/domain/`): 552
+- **Content-Specific Modules:** 738 (91.7%)
+  - Domain Engines (`src/domain/`): 554
   - App Composition & Configs (`src/app/`): 33
   - Storage Adapters & Workers (`src/storage/`): 31
   - Native Bridge (`src/native/`): 1
-  - State Store Hook (`src/hooks/`): 52
+  - State Store Hook (`src/hooks/`): 53
   - UI Screens & Modals (`src/components/`): 62
   - Root Entry & Styles (`src/`): 4
 
@@ -118,9 +118,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (735)
+## 2. Content-Specific Modules (738)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (552)
+### Domain Engines & Compatibility Facades (`src/domain/`) (554)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -240,6 +240,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/improvements/entries/imp-392.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-394.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-396.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/improvements/entries/imp-398.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-399.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/index.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/granularity.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -624,6 +625,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/improvements/prose/imp-392.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-394.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-396.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/improvements/prose/imp-398.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-399.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/index.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/rationales.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -757,7 +759,7 @@ npx tsx scripts/list-modules.ts --check
 | --- | --- |
 | `src/native/pedigreeBridge.ts` | Content-specific native Android/iOS WebView container bridge (`pedigreeNative`), consumed via `@engine/bridge` contracts. |
 
-### Content-Specific State Controller Hook (`src/hooks/`) (52)
+### Content-Specific State Controller Hook (`src/hooks/`) (53)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -809,6 +811,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/useSyncActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useSyncConflictDismissal.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useSyncConflictResolution.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/useSyncOutbox.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useTaskCalendarActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useWorkspaceShellEffects.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |

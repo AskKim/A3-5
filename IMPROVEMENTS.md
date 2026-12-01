@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (382)
+## Logged Improvements (383)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -269,7 +269,8 @@ npm run lint && npm run build
 - **Tracked Files:** `src/hooks/useWorkspaceStore.ts`, `src/storage/webSqliteAdapter.ts`, `src/utils/googleCalendarClient.ts`, `src/App.tsx`
 
 **Automated Invariants Checked:**
-- `src/hooks/useWorkspaceStore.ts` must contain `normalizeRufusLevel`, `Corrective action:` — *Startup must import normalizeRufusLevel, isolate secondary boot promises, and log corrective recovery actions.*
+- `src/hooks/useWorkspaceStore.ts` must contain `normalizeRufusLevel` — *Startup must import normalizeRufusLevel, isolate secondary boot promises, and log corrective recovery actions.*
+- `src/hooks/workspaceStore/useSyncOutbox.ts` must contain `Corrective action:` — *A failed outbox hydration is what leaves a device with records but no queued writes; the corrective-action log line is how that recovery is visible afterwards.*
 - `src/hooks/workspaceStore/useStorageStatus.ts` must contain `Promise.allSettled` — *Startup must keep settling independent storage reads together instead of failing the first paint on one of them.*
 - `src/storage/webSqliteAdapter.ts` must contain `safeParseJson`, `Corrective action:` — *Malformed SQLite row JSON must auto-recover cleanly and record a diagnostic log entry.*
 - `src/utils/googleCalendarClient.ts` must contain `initGoogleCalendarAuth`, `Corrective action:` — *Calendar auth hooks must initialize cleanly offline without external Firebase dependencies before React mounts.*
@@ -2404,7 +2405,7 @@ npm run lint && npm run build
 
 **Automated Invariants Checked:**
 - `src/domain/syncRetention.ts` must contain `export function planSyncOperationRetention`, `DEFAULT_SYNC_RETENTION_POLICY` — *Retention is a policy decision, not a storage detail; it has to stay a pure, testable function.*
-- `src/hooks/useWorkspaceStore.ts` must contain `planSyncOperationRetention`, `replaceSyncOperationsWithRetention` — *Without the prune on the rewrite path the outbox silently returns to unbounded growth, which is exactly the regression this entry exists to prevent — and the policy must stay in…*
+- `src/hooks/workspaceStore/useSyncOutbox.ts` must contain `planSyncOperationRetention`, `replaceSyncOperationsWithRetention` — *Without the prune on the rewrite path the outbox silently returns to unbounded growth, which is exactly the regression this entry exists to prevent — and the policy stays in the…*
 
 **Restoration Playbook if Overwritten:**
 1. Expire by age before cap, never the reverse: a young operation is never dropped merely because the log is large.
@@ -3011,7 +3012,7 @@ Changed:    `src/hooks/useWorkspaceStore.ts`, `src/hooks/workspaceStore/storeNot
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/hooks/useWorkspaceStore.ts` must contain `createStoreNoticeActions`, `useReservationSale` — *The notice closures and the sale workflow must stay in their slices; recreating them inline would put the `return {` literal back in the business of building behaviour.*
+- `src/hooks/useWorkspaceStore.ts` must contain `createStoreNoticeActions`, `completeReservationSale` — *The notice closures and the sale workflow must stay in their slices; recreating them inline would put the `return {` literal back in the business of building behaviour.*
 - `src/hooks/__tests__/storeContract.keys.json` must contain `clearStatusMessage`, `locateConflictsInHerd`, `completeReservationSale` — *These keys survived a move of their implementation, which is exactly what the frozen snapshot is there to prove.*
 
 **Restoration Playbook if Overwritten:**
@@ -5804,11 +5805,11 @@ Status:     active
 
 ## 2026-11-30 — Close the Workspace Store Split at the Wiring Boundary
 Why:        The Q7 store split had one step left, and it was deliberately not another slice: with the snapshot reload and the shell effects already out, what remained was state, ports, wiring and the return literal.…
-Changed:    `src/hooks/workspaceStore/README.md`, `src/hooks/__tests__/storeSliceBoundary.test.ts`, `src/hooks/useWorkspaceStore.ts`, `docs/plans/handoff-workspace-store-slices.yaml`, `src/domain/improvements/claims/IMP-334.json`, `src/domain/improvements/entries/imp-334.ts`, `scripts/chunk-budget.json`, `MODULES.md`, `IMPROVEMENTS.md`
+Changed:    `src/hooks/workspaceStore/README.md`, `src/hooks/__tests__/storeSliceBoundary.test.ts`, `src/hooks/useWorkspaceStore.ts`, `src/hooks/workspaceStore/useSyncOutbox.ts`, `docs/plans/handoff-workspace-store-slices.yaml`, `src/domain/improvements/claims/IMP-334.json`, `src/domain/improvements/entries/imp-334.ts`, `scripts/chunk-budget.json`, `MODULES.md`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/hooks/__tests__/storeSliceBoundary.test.ts` must contain `const MAX_INLINE_LINES = 80;`, `const BOUNDARY_BLOCKS = new Set(['sliceCorePorts']);`, `expect(blocks.length).toBeGreaterThanOrEqual(20);` — *A ceiling with no named exception would force the port bundle out of the store, and a scan with no floor could pass by measuring nothing.*
+- `src/hooks/__tests__/storeSliceBoundary.test.ts` must contain `const MAX_INLINE_LINES = 80;`, `const BOUNDARY_BLOCKS = new Set(['sliceCorePorts']);`, `REQUIRED_INLINE_BLOCKS` — *A ceiling with no named exception would force the port bundle out of the store, and a scan with no floor could pass by measuring nothing.*
 - `src/hooks/workspaceStore/README.md` must contain `The boundary (the split is closed)`, `No new body in the store.` — *The next author reads the map before adding a slice; the closure and the rule have to be on that page, not only in a test failure message.*
 
 **Restoration Playbook if Overwritten:**
@@ -6649,6 +6650,18 @@ Status:     active
 1. Restore `Export ${exp.name} (${exp.formatExtension})` in ImportExportHubScreen so the registry name reaches the button; the extension alone is what merged five exporters into one label.
 2. Keep the `importer.id === 'universal-pedigree'` branch in ExternalImporterPanel. The HerdBoss importer really does accept both a 2-ZIP export and a CSV, so only its ZIP wording was wrong — do not rename its Source Platform.
 3. Keep the newer-copy sentence beside the merge impact counts: the counts describe what is added and matched, not what is overwritten, and the merge only replaces a matched record when the incoming `updatedAt` is later.
+
+## 2026-12-01 — A Hidden Build May Shorten A Cycle, Never Invent One
+Why:        The owner asked for the Module Hider to be stress-tested against real builds. Three flips — an admin cascade, all fifteen content modules, and a route-less framework module — showed `verify:chunks` failing on hidden builds for two reasons…
+Changed:    `scripts/verify-chunk-graph.ts`, `src/domain/improvements/entries/imp-398.ts`, `src/domain/improvements/prose/imp-398.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/verify-chunk-graph.ts` must contain `shrunkIntoFrozen`, `a frozen cycle shortened by a hidden build`, `stale allowlist entry, allowed because` — *The subset rule and the stale-entry warning are one mechanism: deleting either leaves the gate reporting a hidden-build failure it says it allows, and dropping the subset test…*
+
+**Restoration Playbook if Overwritten:**
+1. If a hidden build reports a cycle naming chunks no allowlisted entry contains together, that is a real graph change: group the members (see `domain-foundations` in vite.config.ts) and re-check all-active, because grouping moves which simple cycle gets reported.
+2. `--write-allowlist` writes the all-active cycle set only; run it with every module active, never from a tree that is hiding screens.
 
 ## 2026-12-01 — Handoff Sync — Check `main` At The Start And Land Each Block
 Why:        Agents run concurrently in this repo, and the owner watched the same work being solved twice because an agent held a handoff measured against a main that had already moved, or kept a finished block unlanded until the end of the run.…
