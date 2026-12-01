@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (285 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (286 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (389)
+## Logged Improvements (391)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6399,7 +6399,7 @@ Status:     active
 
 ## 2026-12-01 — The Per-File Entries Stop Carrying Their Own Prose
 Why:        The registry payload grows with every entry because prose is the bulk of it. Establish the seam in S1, then move the per-file entries first so the pattern — and the gate that proves the ledger did not change — is settled before the five…
-Changed:    `src/domain/improvements/prose/index.ts`, `src/domain/improvements/prose/imp-310.ts`, `src/domain/improvements/registry-part-01.ts`, `src/domain/improvements/registry-part-02.ts`, `src/domain/improvements/registry-part-03.ts`, `src/domain/improvements/registry-part-04.ts`, `src/domain/improvements/registry-part-05.ts`, `src/domain/improvements/entries/index.ts`, `src/domain/improvements/types.ts`, `src/domain/improvementRegistry.ts`, `scripts/registry-entries.ts`, `scripts/regen-ledgers.ts`, `scripts/verify-improvements.ts`, `src/components/DiagnosticsAndSupportPanel.tsx`, `src/domain/__tests__/improvementRegistry.test.ts`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Changed:    `src/domain/improvements/prose/index.ts`, `src/domain/improvements/prose/imp-310.ts`, `src/domain/improvements/registry-part-01.ts`, `src/domain/improvements/registry-part-02.ts`, `src/domain/improvements/registry-part-03.ts`, `src/domain/improvements/registry-part-04.ts`, `src/domain/improvements/registry-part-05.ts`, `src/domain/improvements/entries/index.ts`, `src/domain/improvements/types.ts`, `src/domain/improvementRegistry.ts`, `scripts/registry-entries.ts`, `scripts/regen-ledgers.ts`, `scripts/verify-improvements.ts`, `scripts/verify-chunk-graph.ts`, `scripts/chunk-budget.json`, `src/components/DiagnosticsAndSupportPanel.tsx`, `src/domain/__tests__/improvementRegistry.test.ts`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
@@ -6419,7 +6419,7 @@ Status:     active
   - Forbidden regression: `    summary:`, `    userIntent:`, `    restorePlaybook:`
 - `src/domain/improvements/registry-part-05.ts` must contain `export const REGISTRY_PART_05: ImprovementEntry[]` — *The last frozen part (IMP-069…IMP-308) is now prose-free too, so the data chunk holds ids, titles, files and invariants only.*
   - Forbidden regression: `    summary:`, `    userIntent:`, `    restorePlaybook:`
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *The newest entry pins the measured data-chunk ceiling and every older entry carries the shape token, so the next ratchet edits one place rather than history;…*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":`, `"ledger-prose"` — *`dataChunkKiB` keeps its shape token because its ceiling is derived from registry source, and `"ledger-prose"` must stay listed in `dataChunks` — the moment the lazy prose chunk…*
 
 **Restoration Playbook if Overwritten:**
 1. Restore the dynamic import: `loadImprovementsProse()` must read `./improvements/prose`, which is what keeps prose out of the data chunk; a static import there puts it back.
@@ -6428,7 +6428,7 @@ Status:     active
 
 ## 2026-12-01 — WCAG 2.2 AA Remediation — Measured Contrast, One Heading Per Route, Live Route Titles
 Why:        The 2026-11-30 accessibility audit scored the live build 66/100 and named six blocking AA defects: a muted-text token failing 4.5:1 in both themes, 1.77:1 control borders, four routes with no h1, one static document title for every route,…
-Changed:    `src/engine/primitives/themeColor.ts`, `src/domain/themePalette.ts`, `src/index.css`, `src/hooks/workspaceStore/workspaceRoutes.ts`, `src/hooks/useRouteChrome.ts`, `src/components/RouteHeading.tsx`, `src/components/HomeSpeciesScreen.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `src/components/ReportsScreen.tsx`, `src/components/DevelopmentScreen.tsx`, `src/components/EconomicsLedgerScreen.tsx`, `src/components/FounderAndHeritabilityPanel.tsx`, `src/components/GrowthAndSurvivalLab.tsx`, `src/components/JudgeNotebookScreen.tsx`, `src/components/MileageTaxPanel.tsx`, `src/components/PairingComparisonMatrix.tsx`, `src/components/ModuleReferenceScreen.tsx`, `src/utils/useAccessibleDialog.ts`, `src/App.tsx`, `src/domain/improvementRegistry.ts`, `src/components/BreedingScreen.tsx`, `src/components/PedigreeScreen.tsx`, `src/components/FounderAndHeritabilityPanel.tsx`, `src/components/SpeciesMemoScreen.tsx`, `scripts/verify-a11y-targets.ts`, `scripts/verify-sweep-parity.ts`, `EXTRACTION_INVENTORY.md`
+Changed:    `src/engine/primitives/themeColor.ts`, `src/domain/themePalette.ts`, `src/index.css`, `src/hooks/workspaceStore/workspaceRoutes.ts`, `src/hooks/useRouteChrome.ts`, `src/components/RouteHeading.tsx`, `src/components/HomeSpeciesScreen.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `src/components/ReportsScreen.tsx`, `src/components/DevelopmentScreen.tsx`, `src/components/EconomicsLedgerScreen.tsx`, `src/components/FounderAndHeritabilityPanel.tsx`, `src/components/GrowthAndSurvivalLab.tsx`, `src/components/JudgeNotebookScreen.tsx`, `src/components/MileageTaxPanel.tsx`, `src/components/PairingComparisonMatrix.tsx`, `src/components/ModuleReferenceScreen.tsx`, `src/utils/useAccessibleDialog.ts`, `src/App.tsx`, `src/domain/improvementRegistry.ts`, `src/components/BreedingScreen.tsx`, `src/components/PedigreeScreen.tsx`, `src/components/FounderAndHeritabilityPanel.tsx`, `src/components/SpeciesMemoScreen.tsx`, `scripts/verify-a11y-targets.ts`, `scripts/verify-reflow.ts`, `scripts/verify-sweep-parity.ts`, `EXTRACTION_INVENTORY.md`
 Status:     active
 
 **Automated Invariants Checked:**
@@ -6436,6 +6436,7 @@ Status:     active
 - `src/index.css` must contain `--workspace-control-border`, `forced-colors: active`, `.flex-wrap > *:not([class*='min-w-'])`, `label:has(> input[type='checkbox'])` — *The static pre-hydration values and the forced-colors block are the only places a high-contrast or non-JS paint gets a usable boundary;…*
 - `src/components/RouteHeading.tsx` must contain `SHELL_HEADING_ROUTES`, `useRouteChrome` — *The shell heading is what gives five routes an h1 without each screen inventing one; removing it silently restores the 1.3.1 finding.*
 - `src/utils/useAccessibleDialog.ts` must contain `inertBackground`, `bodyEl.style.overflow = 'hidden'` — *aria-modal alone leaves the page behind reachable by pointer and Tab; the inert sweep and scroll lock are the behavioural half of the dialog contract.*
+- `scripts/verify-reflow.ts` must contain `SWEPT_ROUTES`, `MAX_DECLARED_FLOOR`, `min-w-0` — *The reflow sweep needs a rendered layout, so the gate carries the contract it found: a flex-1 form control must state its shrink policy, and the swept route list is pinned against…*
 - `src/components/BenchScreen.tsx` must contain `flex-1 min-w-0 min-h-[46px]` — *An input cannot shrink below its intrinsic width by default, so dropping min-w-0 pushes the weight shortcut button out of the 320px reflow viewport and the shell clips it;…*
 - `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *The data chunk is still named and its last measurement recorded, but the ceiling is derived from the registry source size, so this pin is the shape of the budget and not a number…*
 
@@ -6466,13 +6467,14 @@ Changed:    `package.json`, `scripts/README.md`, `src/domain/improvements/prose/
 Status:     active
 
 **Automated Invariants Checked:**
-- `package.json` must contain `Coverage floor NOT run yet`, `Gate half NOT run yet` — *The whole honesty fix is the two printed lines; a future tidy-up of either script that drops its trailing print silently restores a green half that reads like a full pass.*
+- `package.json` must contain `Coverage floor NOT run by this command`, `Gate half NOT run by this command` — *The whole honesty fix is the two printed lines; a future tidy-up of either script that drops its trailing print silently restores a green half that reads like a full pass.*
 - `scripts/README.md` must contain `quoted as a full pass` — *The scripts index is where a reader learns what each half proves; it must keep saying that neither green half is the full verification.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep each notice inside its own half (both scripts, never `verify`): only a half that cannot know the other outcome should say it is outstanding, otherwise the wording has to guess which context it is in.
 2. Write the notice without the `npm run <script>` form. `verify:sweep-parity` expands a chain body by matching exactly that pattern, so a notice phrased that way would be counted as a gate and fail the parity check with a phantom duplicate.
 3. Do not "fix" the split by merging the halves again: each one has to fit a five-minute shell, and the notice is what keeps the short half honest.
+4. Phrase each notice as what its own command did not do ("not run by this command"), never as what has not happened yet: under `npm run verify` both halves run, so a "not yet" line about the gates prints after the gates have already passed.
 
 ## 2026-12-01 — Landing Authority — Any Agent Commits, Pushes and Merges to `main`
 Why:        Every rule file made a landing the owner’s move, so an agent that had already run the gates still stopped and asked for a push it was perfectly capable of doing.…
@@ -6764,16 +6766,51 @@ Status:     active
 
 ## 2026-12-01 — The Owner Queue Has One Page, and a Gate That Keeps It Honest
 Why:        After the site, preflight, test and handoff review, the owner asked for all of the person-only items to be gathered in one place that is easy to work from, reachable from the Admin page, with checkboxes to mark what is already done, and…
-Changed:    `src/domain/humanAttentionRegister.ts`, `src/components/HumanAttentionRegisterPage.tsx`, `src/components/AdminScreen.tsx`, `src/components/__tests__/humanAttentionRegisterPage.render.test.tsx`, `src/components/__tests__/adminScreen.render.test.tsx`, `scripts/verify-human-register.ts`, `package.json`, `.github/workflows/ci.yml`, `src/components/README.md`, `src/domain/README.md`
+Changed:    `src/domain/humanAttentionRegister.ts`, `src/components/HumanAttentionRegisterPage.tsx`, `src/components/AdminScreen.tsx`, `src/components/__tests__/humanAttentionRegisterPage.render.test.tsx`, `src/components/__tests__/adminScreen.render.test.tsx`, `scripts/verify-human-register.ts`, `prompts/preflight/uni/scripts/human-ack.mjs`, `prompts/preflight/uni/scripts/human-ack.d.mts`, `package.json`, `.github/workflows/ci.yml`, `src/components/README.md`, `src/domain/README.md`
 Rejected:   A fourth lazy route for the page: it would need a new module id, an `App.tsx` edit with a boot-SHA re-pin, one more chunk and a chunk-budget re-pin, all for an owner-only surface that is hidden with `admin` anyway. It is rendered in place, with its own "Back to Admin", and the tick state stays a local convenience rather than a record.
 Status:     active
 
 **Automated Invariants Checked:**
-- `scripts/verify-human-register.ts` must contain `HUMAN_REGISTER_OWNER_CHECKS`, `HUM_ITEM_PATTERN`, `OPEN_STEP_PATTERN` — *The three legs are the whole currency contract: owner-check wording, the prompt copy it mirrors, and a tracked plan that still has open work.…*
-- `src/domain/humanAttentionRegister.ts` must contain `HUMAN_REGISTER_REVIEWED_ON`, `HUMAN_REGISTER_OWNER_CHECKS` — *The reviewed date and the owner-check mirror are what the page and the gate agree on; without them the gate has nothing to compare.*
+- `scripts/verify-human-register.ts` must contain `HUMAN_REGISTER_OWNER_CHECKS`, `HUM_ITEM_PATTERN`, `OPEN_STEP_PATTERN`, `renderOwnerChecksRegion` — *The three legs are the whole currency contract: owner-check wording, the prompt copy it mirrors, and a tracked plan that still has open work.…*
+- `src/domain/humanAttentionRegister.ts` must contain `HUMAN_REGISTER_REVIEWED_ON`, `HUMAN_REGISTER_OWNER_CHECKS`, `HUMAN_OWNER_CHECKS_START` — *The reviewed date, the owner-check export and its generated-region markers are what the page reads and the gate re-renders;…*
 - `src/components/AdminScreen.tsx` must contain `HumanAttentionRegisterPage`, `Human attention` — *The entry point is the Admin tool card. Removing it leaves an unreachable page and a dead lazy import in the admin chunk.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep the anchors narrow: an evidence substring that survives a reworded file proves nothing, so rewrite the row when the file changes rather than widening the anchor.
 2. Keep four sections apart: the owner rows, the read-only agent queue, the owner-check mirror and the gate are each edited for a different reason.
 3. When a tracked plan closes, update the row in the same run — the gate is designed to fail there, not to be silenced.
+
+## 2026-12-01 — Browser Identity, Install Path and the Per-Platform Option Matrix
+Why:        The device tiers told a user exactly how much their hardware could hold, but browser advice stopped at "older browser version" and an iOS-only install dialog.…
+Changed:    `src/engine/primitives/deviceCapabilityProfile.ts`, `src/domain/deviceCapability.ts`, `src/storage/deviceCapabilityDetector.ts`, `src/components/DeviceCapabilityCard.tsx`, `src/engine/__tests__/deviceCapabilityProfile.test.ts`, `EXTRACTION_INVENTORY.md`, `src/engine/README.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/engine/primitives/deviceCapabilityProfile.ts` must contain `buildBrowserRuntimeReport`, `detectBrowserIdentity`, `firefox-android`, `ios-third-party` — *The brand × platform split is the whole change: collapsing it back to one browser name is exactly the defect that made "Firefox" advice wrong on three platforms at once.*
+- `src/domain/deviceCapability.ts` must contain `buildBrowserRuntimeReport`, `BrowserRuntimeReport` — *Components read the guidance through the domain facade; a direct engine import from the card would break the layer rule the extraction gate enforces.*
+- `src/storage/deviceCapabilityDetector.ts` must contain `displayModeStandalone`, `braveHint`, `brandPlatform` — *Identity needs signals a user agent cannot give: whether the app is already installed, Brave’s Chrome-shaped UA, and the client-hint platform that survives UA reduction.*
+- `src/components/DeviceCapabilityCard.tsx` must contain `browserReport`, `This Browser`, `Browser Paths` — *The matrix is the user-facing half: without the current-browser marker and the option list the card is back to a single opaque warning.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep identity separate from compatibility: `assessGenericBrowserCompatibility()` may flag an old engine, but install path and guidance must come from the resolved surface, because the same engine behaves differently on iOS, Android and desktop.
+2. When a browser changes its install flow (Firefox desktop pinning, Safari Add to Dock, Android WebAPK rules), edit the surface profile in `BROWSER_RUNTIME_SURFACES` and its tests together; the card renders that table verbatim.
+3. Never let an installed or native-shell surface offer an install step: `buildBrowserRuntimeReport()` returns `install: null` and an "Already installed" action, and `isInstalled` must include both `display-mode: standalone` and the native bridge probes.
+
+## 2026-12-01 — Loading The Three Binding Rules Is A Step, Not A Hope
+Why:        A full session followed `AGENTS.md` — its §6 edit discipline, its ledger protocol, its boot-lock checksums, its rendered-file rules, its landing authority — for hundreds of tool calls, renumbered a colliding ledger id three times, landed…
+Changed:    `scripts/agent-rules.ts`, `scripts/verify-agent-config.ts`, `package.json`, `AGENTS.md`, `GEMINI.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `AGENTS.md` must contain `<SYSTEM_RULES_DIRECTIVE>`, `prompts/master_system_prompt.md`, `npm run rules:load` — *This is the file most agents actually receive, so the one sentence that sends them to the other two documents has to name the command that loads them;…*
+- `GEMINI.md` must contain `prompts/master_system_prompt.md`, `npm run rules:load` — *A platform that loads only its own file must still be told the other two exist — and that the load leaves a receipt the gate compares, so skipping it is detectable rather than…*
+- `scripts/verify-agent-config.ts` must contain `RULES_CHAIN`, `RULES_RECEIPT`, `rules receipt ${rulesReceipt}` — *The chain needles and the receipt comparison are the whole gate: dropping either one leaves a check that passes whether or not the rules were ever loaded.*
+- `scripts/agent-rules.ts` must contain `RECEIPT_PATH`, `sha256`, `PROTOCOL`, `--load` — *The receipt must be a digest of the files as loaded, written outside the tree; anything that writes it into the repo turns a per-session receipt into a committed artifact that the…*
+- `package.json` must contain `"rules:load": "tsx scripts/agent-rules.ts --load"` — *The three documents cite `npm run rules:load` by name, and `verify:agent-config` resolves every cited script — so removing the command fails the gate instead of leaving the rule…*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the receipt in `/tmp` and out of git: it describes one sandbox's session, and a committed receipt becomes evidence the next session inherits for a load it never performed.
+2. Do not weaken a stale receipt to a warning. The case it exists for is a landed change that moved the rules under a running chat — the session then quotes a retired protocol for the rest of the run, which is exactly how `Complete: [Task Name]` outlived its replacement.
+3. An absent receipt must stay a skip: CI checks out a fresh tree and never runs a session, so failing there would make the gate unrunnable in the one place it must run on every push.
+4. When adding a fourth binding document, add it to `RULES` in `scripts/agent-rules.ts` *and* to `RULES_CHAIN` in `scripts/verify-agent-config.ts`; the gate only checks the pointers it knows, and a document missing from `RULES_CHAIN` is a pointer that can rot silently.
+5. Never raise `AGENTS_BUDGET_BYTES` to fit a sentence: the budget is what keeps the always-loaded file readable in one request. Move detail into `docs/` and leave the pointer.

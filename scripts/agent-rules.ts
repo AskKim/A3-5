@@ -16,18 +16,28 @@
  *
  * Modes:
  *   `--load`  read the three rule files, print each one's size and digest, print the required
- *             output protocol, and write `/tmp/pf-rules-receipt.json`.
+ *             output protocol, and write a per-tree session receipt in the OS temp directory.
  *   `--check` (default) compare an existing receipt against the files on disk and fail when a
  *             digest is stale. No receipt is not a failure: a fresh checkout (CI) never ran a
  *             session, so there is nothing to compare.
  *
- * The receipt is deliberately in `/tmp`, not the tree: it describes one sandbox's session, it must
- * never be committed, and it must not survive into another chat's run.
+ * The receipt is deliberately outside the tree: it describes one sandbox's session, it must never be
+ * committed, and it must not be shared with another chat — so the file name carries a digest of the
+ * working directory instead of one fixed path every run and every chat would collide on.
  */
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 
-const RECEIPT_PATH = '/tmp/pf-rules-receipt.json';
+/**
+ * One receipt per working tree: two chats (or two runs) never share a scratch file, and `--check` in
+ * the same tree still finds what `--load` wrote, because both derive the name the same way.
+ */
+export const RECEIPT_PATH = path.join(
+  os.tmpdir(),
+  `pf-rules-receipt-${createHash('sha256').update(process.cwd()).digest('hex').slice(0, 12)}.json`
+);
 
 /** The binding documents, in the order the master prompt names them. */
 const RULES: readonly { path: string; role: string }[] = [
