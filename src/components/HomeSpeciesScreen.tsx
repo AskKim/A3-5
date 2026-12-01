@@ -317,7 +317,7 @@ export function HomeSpeciesScreen({
               placeholder="e.g. Copper Creek Rabbitry or Maple Hill Homestead"
               value={onboardingWorkspaceName}
               onChange={(e) => setOnboardingWorkspaceName(e.target.value)}
-              className="flex-1 min-h-[42px] px-3.5 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm"
+              className="flex-1 min-w-0 min-h-[42px] px-3.5 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm"
             />
             <div className="flex flex-wrap items-center gap-2 max-w-full">
               <button
