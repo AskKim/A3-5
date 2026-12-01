@@ -4,7 +4,7 @@ status:
   - [DONE] scripts/registry-entries.ts | `entries/index.ts` (`NEW_ENTRIES`) and the folder README are generated from the modules, with a duplicate/out-of-order id refused and `--fix-ids` renumbering and renaming the colliding module (IMP-313)
   - [DONE] package.json | `regen:entries` runs inside `regen:ledgers`; `verify:entries` runs inside `verify` and as its own `ci.yml` step
   - [DONE] .gitattributes, .githooks/, scripts/install-git-hooks.mjs | `merge=ours` for IMPROVEMENTS.md, PROMPT_CHANGES.md and MODULES.md; post-merge/post-rewrite regenerate them from the merged registry; installed by `npm run prepare`
-  - [TODO] scripts/verify-chunk-graph.ts | derive the improvement-registry data ceiling from the registry source size, so one more entry no longer edits `scripts/chunk-budget.json`
+  - [DONE] scripts/verify-chunk-graph.ts | the improvement-registry ceiling is derived, not pinned: `DATA_CHUNK_SOURCE_RATIO` (0.81) over the bytes of `src/domain/improvements/**/*.ts` (tests excluded) replaces the hand-raised `dataChunkKiB`, so one more ledger entry grows source and chunk together and edits nothing. Measured 2026-12-01 — 1,391,070 B of source rendering 1,111,701 B of chunk (0.799) against a 1,101 KiB ceiling; `dataChunkKiB` left the pinned-token drift list, the recorded JSON value is informational, and IMP-375's numeric pin became a shape token (IMP-377)
   - [TODO] src/components/routes/ | one module per route so `src/App.tsx` stops changing, and re-pinning its boot SHA, once per screen builder
   - [TODO] docs/plans/claims/ | per-chat claim files so two chats on one handoff stop rewriting the same status rows
 constraints:
@@ -13,4 +13,4 @@ constraints:
   - "Never touch `release`, `deploy-pages.yml` or `release.yml`; `ci.yml` is the development gate and may gain a step"
 decisions: "Rendered outputs are owned by their generator plus a post-merge hook, not by a merge driver that runs before the source files it reads have merged. The per-entry modules and their naming already landed with IMP-310; this change takes the hand-edited index off the write path instead of re-splitting the files."
 verified: tsc=pass | test=pass | build=pass, chunks=pass
-next_action: "Derive the data-chunk ceiling in scripts/verify-chunk-graph.ts from the registry source size (sum of src/domain/improvements/**/*.ts, entries included), replacing the pinned dataChunkKiB, then re-measure with `npx tsx scripts/verify-chunk-graph.ts --write-budget`."
+next_action: "R2: one module per route under `src/components/routes/` so `src/App.tsx` stops changing — and stops needing a boot-SHA re-pin — once per screen builder."

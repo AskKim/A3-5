@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (282 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (283 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (363)
+## Logged Improvements (364)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6323,7 +6323,7 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `docs/README.md` must contain `prompts/preflight/uni/scripts/readme.md` — *The docs index is the only prose pointer to the script documentation; repointing it is what keeps the rename from leaving a dead link behind.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 1083` — *The newest entry pins the measured data-chunk ceiling; the rename itself is not data, so the number moves only by the prose logged here.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":`, `"dataChunks": [`, `"dataPrecacheKiB":` — *The budget keeps naming the data chunk and recording its last measurement, but the ceiling it is held to is derived from the registry source size, so this pin is the shape of the…*
 - `prompts/preflight/uni/scripts/readme.md` must contain `preflight-lint.mjs`, `No dependencies.` — *The linter name and the zero-dependency rule are what a reader opens this file for; if it loses either it no longer documents the folder it sits in.*
 
 **Restoration Playbook if Overwritten:**
@@ -6344,3 +6344,18 @@ Status:     active
 1. Keep the release path described as one manual press: `workflow_dispatch` with the version in the form, never a local `git tag` + `git push`.
 2. If the tag trigger is ever removed from `release.yml`, drop the "never push a tag" warnings in the same change — a warning about a trigger that no longer exists becomes noise.
 3. Do not describe the release as automatic in any surface: the owner dispatches it, and `docs/HUMAN_ACK.md` rows are ticked at that same press.
+
+## 2026-12-01 — The Registry Data Ceiling Is Derived, Not Re-Pinned
+Why:        Recording a fix in the improvement registry kept turning `main` red. Every entry adds prose to the lazily loaded registry chunk, the chunk sat at a budget somebody had measured by hand, and the next entry pushed it over until a person…
+Changed:    `scripts/verify-chunk-graph.ts`, `scripts/chunk-budget.json`, `src/domain/improvements/entries/imp-375.ts`, `scripts/README.md`, `docs/plans/handoff-merge-collisions.yaml`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/verify-chunk-graph.ts` must contain `DATA_CHUNK_SOURCE_RATIO`, `registrySourceBytes`, `dataCeilingKiB` — *The derivation is the whole change: without the ratio, the source walk or the derived ceiling the gate falls back to comparing against a number somebody has to remember to raise.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":`, `"dataChunks": [` — *The chunk is still named and its last measurement still recorded, so a reader can see what the ceiling was derived against; the number is no longer what the gate enforces.*
+- `scripts/README.md` must contain `derived from the registry source size` — *The script table is where an author looks before editing a budget; it has to say that a ledger entry needs no such edit.*
+
+**Restoration Playbook if Overwritten:**
+1. Remember the ceiling is derived: never re-add a numeric `dataChunkKiB` token to a registry entry, and never raise `scripts/chunk-budget.json` to make one entry pass.
+2. When the gate does fail, it means chunk growth outran registry source growth — split or lazy-load what grew. `DATA_CHUNK_SOURCE_RATIO` is the escape hatch for a deliberate bundler change, and raising it is a script edit with a measured reason in the commit.
+3. If the registry ever stops being a single lazily loaded chunk group, re-derive the ratio rather than deleting the check: the sum is over `src/domain/improvements`, so a different chunking makes 0.81 the wrong constant, not the check unnecessary.

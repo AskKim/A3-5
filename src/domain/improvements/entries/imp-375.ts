@@ -34,9 +34,9 @@ export const IMP_375: ImprovementEntry = {
     },
     {
       filePath: 'scripts/chunk-budget.json',
-      requiredSubstrings: ['"dataChunkKiB": 1083'],
+      requiredSubstrings: ['"dataChunkKiB":', '"dataChunks": [', '"dataPrecacheKiB":'],
       rationale:
-        'The newest entry pins the measured data-chunk ceiling; the rename itself is not data, so the number moves only by the prose logged here.',
+        'The budget keeps naming the data chunk and recording its last measurement, but the ceiling it is held to is derived from the registry source size, so this pin is the shape of the budget rather than a number a ledger entry has to move.',
     },
     {
       filePath: 'prompts/preflight/uni/scripts/readme.md',
