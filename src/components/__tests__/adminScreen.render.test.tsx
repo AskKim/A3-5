@@ -33,6 +33,7 @@ describe('AdminScreen', () => {
     expect(screen.getByRole('button', { name: /Prompts directory/i })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Suggestion backlog/i })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Module reference/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Human attention/i })).toBeTruthy();
   });
 
   it('opens each existing screen from its card', () => {
@@ -73,6 +74,18 @@ describe('AdminScreen', () => {
 
     fireEvent.click(within(dialog).getByRole('button', { name: /Close/i }));
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('opens the human attention register in place and returns to Admin', () => {
+    renderAdmin();
+
+    fireEvent.click(screen.getByRole('button', { name: /Human attention/i }));
+    expect(screen.getByRole('heading', { level: 1, name: /Human attention/i })).toBeTruthy();
+    expect(screen.getByRole('checkbox', { name: /Exercise the 33 module surfaces/i })).toBeTruthy();
+    expect(screen.queryByRole('heading', { level: 1, name: 'Admin' })).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: /Back to Admin/i }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Admin' })).toBeTruthy();
   });
 
   it('opens the agent expectations page with its code block', () => {

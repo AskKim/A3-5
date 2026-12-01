@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 810
+- **Total Non-Test Source Modules:** 812
 - **Reusable Framework (non-content-specific):** 67 (8.3%)
   - Engine Foundation (`src/engine/`): 35
   - Non-Content Features (`src/features/`): 20
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 743 (91.7%)
-  - Domain Engines (`src/domain/`): 559
+- **Content-Specific Modules:** 745 (91.7%)
+  - Domain Engines (`src/domain/`): 560
   - App Composition & Configs (`src/app/`): 33
   - Storage Adapters & Workers (`src/storage/`): 31
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 53
-  - UI Screens & Modals (`src/components/`): 62
+  - UI Screens & Modals (`src/components/`): 63
   - Root Entry & Styles (`src/`): 4
 
 ```bash
@@ -118,9 +118,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (743)
+## 2. Content-Specific Modules (745)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (559)
+### Domain Engines & Compatibility Facades (`src/domain/`) (560)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -156,6 +156,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/geneticsEngine.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/growthAnalytics.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/healthReference.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/humanAttentionRegister.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/imageOptimizationSpec.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importedAnimalCompleteness.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/conflictResolver.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -822,7 +823,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (62)
+### Content-Specific UI Screens & Modals (`src/components/`) (63)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -860,6 +861,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/HerdScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/herdScreenStoreProps.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/HomeSpeciesScreen.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/HumanAttentionRegisterPage.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ImageCompressionNotice.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ImportExportHubScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/JournalScreen.tsx` | Content-specific React screen, panel, or modal component. |
