@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (362)
+## Logged Improvements (363)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6309,7 +6309,7 @@ Status:     active
 **Automated Invariants Checked:**
 - `src/storage/__tests__/opfsStorageSalvage.test.ts` must contain `readOpfsVaultBackupRawJson`, `rebuilds a lost or corrupt archive index`, `dumpIndexedDbDatabaseToOpfs`, `inspectOpfsNamespaces` — *These four cover the promises that only matter after a failure; a suite that drops one of them still passes and still reads as full recovery coverage.*
 - `vitest.config.ts` must contain `'src/storage/**': { statements: 72` — *The storage floor is the number this suite earned; leaving it at 70 lets a later slice remove the recovery suite without the gate noticing.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 1083` — *The entry prose is registry data, so the data-chunk ceiling has to move with it; the pin belongs to the newest entry only.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *The entry prose is registry data, so the data-chunk ceiling has to move with it; the pin belongs to the newest entry only.*
 
 **Restoration Playbook if Overwritten:**
 1. Restore the read-back cases before the write cases: a delete that reports success and a reader that returns null afterwards is the pair that proves the index and the file both moved.
@@ -6331,3 +6331,17 @@ Status:     active
 2. A build-only gate is not covered by the aggregate row: `BUILD_ONLY` exempts it from the chain, so it needs its own Phase 1 step, and the sweep-table leg is what refuses the omission.
 3. Never reintroduce a bare `npm test` step, in the table or the chain: `verify:coverage` runs every test file once, and the parity gate now reads the sweep table for the second execution.
 4. `preflight:lint` is the only sweep command CI does not run, because `preflight.yml` owns it; it lives in `SWEEP_ONLY` with that reason rather than in a silent skip.
+
+## 2026-12-01 — The Preflight Scripts Folder Keeps Its Lowercase Rule
+Why:        `npm run preflight:lint` failed on `main` with `Uppercase name: prompts/preflight/uni/scripts/README.md`. Every file under `prompts/preflight/` must be lowercase — that tree is copied to other machines and platform prompt fetchers are…
+Changed:    `prompts/preflight/uni/scripts/readme.md`, `docs/README.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `docs/README.md` must contain `prompts/preflight/uni/scripts/readme.md` — *The docs index is the only prose pointer to the script documentation; repointing it is what keeps the rename from leaving a dead link behind.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 1086` — *The newest entry pins the measured data-chunk ceiling; the rename itself is not data, so the number moves only by the prose logged here.*
+- `prompts/preflight/uni/scripts/readme.md` must contain `preflight-lint.mjs`, `No dependencies.` — *The linter name and the zero-dependency rule are what a reader opens this file for; if it loses either it no longer documents the folder it sits in.*
+
+**Restoration Playbook if Overwritten:**
+1. Run `npm run preflight:lint` after adding any file under `prompts/preflight/`: it names the offending path, and the fix is the filename, not an exception in the linter.
+2. Keep folder documentation in the prompts tree under a lowercase name; `README.md` is fine in `src/`, `docs/` and `scripts/`, which the linter does not scan.
