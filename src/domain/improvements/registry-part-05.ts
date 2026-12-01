@@ -10923,7 +10923,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'scripts/chunk-cycle-allowlist.json',
-        requiredSubstrings: ['"index <-> offThreadWorkerClient <-> storage-sqlite <-> storage-sync"'],
+        requiredSubstrings: ['"offThreadWorkerClient <-> storage-sqlite <-> storage-sync"'],
         forbiddenSubstrings: ['"storage-sqlite <-> storage-sync"', '"storage-sqlite <-> storage-sync <-> storageProtection"'],
       },
     ],

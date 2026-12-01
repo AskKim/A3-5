@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (360)
+## Logged Improvements (361)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -5305,7 +5305,7 @@ Status:     active
 **Automated Invariants Checked:**
 - `src/storage/localSyncChannels.ts` must contain `safeAwaitOpfsClose, safeAwaitOpfsFlush } from '@engine/storage/opfsStream'` — *The sync channel only closes and flushes handles; reaching those helpers through the app facade is what put pedigree domain code on its side of the chunk boundary.*
 - `src/storage/storageProtection.ts` must contain `import { isOpfsSupported } from '@engine/storage/opfsStream'` — *A storage guard that asks one capability question must not pull the entry chunk in to answer it, so the probe comes from the engine leaf.*
-- `scripts/chunk-cycle-allowlist.json` must contain `"index <-> offThreadWorkerClient <-> storage-sqlite <-> storage-sync"` — *A ratchet row is deleted by the change that removes its cycle; the two storage-sync rows lost theirs when the facade stopped being the only route to the leaf helpers.*
+- `scripts/chunk-cycle-allowlist.json` must contain `"offThreadWorkerClient <-> storage-sqlite <-> storage-sync"` — *A ratchet row is deleted by the change that removes its cycle; the two storage-sync rows lost theirs when the facade stopped being the only route to the leaf helpers.*
   - Forbidden regression: `"storage-sqlite <-> storage-sync"`, `"storage-sqlite <-> storage-sync <-> storageProtection"`
 
 **Restoration Playbook if Overwritten:**
@@ -6008,7 +6008,7 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `src/domain/improvementRegistry.ts` must contain `loadImprovementsProse`, `prose?: ImprovementProseMap`, `proseText.restorePlaybook` — *The async loader, the optional map on the renderer and the playbook read are the three halves of the seam; without the last one the legacy branch silently keeps reading the entry…*
-- `src/domain/__tests__/improvementRegistry.test.ts` must contain `renders a byte-identical ledger from a separately resolved prose map` — *This is the proof that lets S2–S4 move prose: a render through the map must equal the inline render, character for character.*
+- `src/domain/__tests__/improvementRegistry.test.ts` must contain `renders a byte-identical ledger from the lazily resolved prose map` — *This is the proof that lets S2–S4 move prose: a render through the map must equal the inline render, character for character.*
 - `src/components/DiagnosticsAndSupportPanel.tsx` must contain `loadImprovementsProse()`, `formatImprovementsMarkdown(undefined, rationales, prose)` — *The panel is the only in-app consumer; if it stops awaiting the loader its download silently falls back to the entry fields and the split would ship a stale copy.*
 
 **Restoration Playbook if Overwritten:**
@@ -6110,7 +6110,7 @@ Status:     active
 - `src/storage/__tests__/localSyncChannelsFolderSync.test.ts` must contain `reads only peer deltas and writes its own delta plus the master snapshot`, `stops scanning after the peer-file batch limit`, `skips encrypted peers without a passphrase and decrypts them when it matches` — *These three cases are the whole point of the folder channel: peer-only reads, a bounded scan, and encrypted deltas that stay locked without the passphrase.*
 - `src/storage/__tests__/localSyncChannelsFolderSync.test.ts` must contain `'pedigree-vault-archive:true'`, `Archive sync file handle does not support createWritable().` — *The archive subfolder is where expiring backups are offloaded, and the failed write is the one path that must never look like a successful push.*
 - `src/storage/__tests__/localSyncChannelsFolderSync.test.ts` must contain `resumes a persisted folder sync only while permission is granted`, `reason: 'permission_required', folderName: 'Farm Sync'` — *A resume that ignores a revoked permission would write into a folder the user has taken away; the reason and folder name are what the screen shows.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 1070` — *This entry pins the measured data-chunk ceiling; older entries carry the shape token, so the next ratchet edits one place rather than history.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 999` — *This entry pins the measured data-chunk ceiling; older entries carry the shape token, so the next ratchet edits one place rather than history.*
 - `vitest.config.ts` must contain `'src/storage/**': { statements:`, `thresholds: {` — *Shape tokens, not numbers: this entry owns the current floors, so the next ratchet edits one place rather than history.*
 
 **Restoration Playbook if Overwritten:**
@@ -6300,3 +6300,20 @@ Status:     active
 1. Re-run `npx tsx scripts/verify-agent-config.ts` after any edit to a rule file: it names the file and the missing rule, so the fix is the printed line, not a rewrite of the file.
 2. Keep the ending check prohibitive-aware: `Never end a run with `Complete:`…` is the fix, an imperative `End tasks with only `Complete:` is the defect.
 3. Raise the `AGENTS.md` budget only with a measured size in the entry, and move detail into `docs/` behind a pointer before raising it again.
+
+## 2026-12-01 — The Per-File Entries Stop Carrying Their Own Prose
+Why:        The registry payload grows with every entry because prose is the bulk of it. Establish the seam in S1, then move the per-file entries first so the pattern — and the gate that proves the ledger did not change — is settled before the five…
+Changed:    `src/domain/improvements/prose/index.ts`, `src/domain/improvements/prose/imp-310.ts`, `src/domain/improvements/entries/index.ts`, `src/domain/improvements/types.ts`, `src/domain/improvementRegistry.ts`, `scripts/registry-entries.ts`, `scripts/regen-ledgers.ts`, `scripts/verify-improvements.ts`, `src/components/DiagnosticsAndSupportPanel.tsx`, `src/domain/__tests__/improvementRegistry.test.ts`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/improvementRegistry.ts` must contain `await import('./improvements/prose')`, `IMPROVEMENTS_PROSE[entry.id]` — *The dynamic import is the whole point of the slice: without it the prose rides in the data chunk again, and without the map lookup `loadImprovementsProse()` returns nothing for a…*
+- `scripts/registry-entries.ts` must contain `INLINE_PROSE`, `renderProseIndex`, `PROSE_INDEX_FILE` — *These are the three halves of the new gate: it detects a prose field left inline, generates `prose/index.ts`, and fails when that generated index drifts.*
+- `src/domain/improvements/entries/imp-310.ts` must contain `export const IMP_310: ImprovementEntry` — *A per-file entry never carries prose again; the forbidden token is what catches a hand-written entry that skips the prose module.*
+  - Forbidden regression: `  summary:`
+- `src/domain/__tests__/improvementRegistry.test.ts` must contain `renders a byte-identical ledger from the lazily resolved prose map` — *Re-hydrating the entries from the resolved map must still render the same ledger and recovery bundle, which is the byte-identity proof the later legacy moves rely on.*
+
+**Restoration Playbook if Overwritten:**
+1. Restore the dynamic import: `loadImprovementsProse()` must read `./improvements/prose`, which is what keeps prose out of the data chunk; a static import there puts it back.
+2. Re-add the gate rather than the data: `scripts/registry-entries.ts` fails on inline prose and on a stale `prose/index.ts`, so a missing prose module is a failed check, not a silent empty ledger block.
+3. Keep `ImprovementEntry` prose optional and render through `prose?.[entry.id] ?? inlineProse(entry)`; making the fields required again forces prose back onto every entry module.
