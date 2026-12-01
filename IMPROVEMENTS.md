@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (368)
+## Logged Improvements (369)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6416,10 +6416,25 @@ Status:     active
 - `src/index.css` must contain `--workspace-control-border`, `forced-colors: active`, `.flex-wrap > *:not([class*='min-w-'])`, `label:has(> input[type='checkbox'])` — *The static pre-hydration values and the forced-colors block are the only places a high-contrast or non-JS paint gets a usable boundary;…*
 - `src/components/RouteHeading.tsx` must contain `SHELL_HEADING_ROUTES`, `useRouteChrome` — *The shell heading is what gives five routes an h1 without each screen inventing one; removing it silently restores the 1.3.1 finding.*
 - `src/utils/useAccessibleDialog.ts` must contain `inertBackground`, `bodyEl.style.overflow = 'hidden'` — *aria-modal alone leaves the page behind reachable by pointer and Tab; the inert sweep and scroll lock are the behavioural half of the dialog contract.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 1008` — *This entry is the newest, so it owns the measured data-chunk ceiling the boot closure and the registry prose land in; the next ratchet edits this one place.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 1009` — *This entry is the newest, so it owns the measured data-chunk ceiling the boot closure and the registry prose land in; the next ratchet edits this one place.*
 
 **Restoration Playbook if Overwritten:**
 1. Fix contrast at the token: re-run the measured pair list in both themes before touching a component, or the same defect returns on one screen at a time.
 2. Keep the control-border token separate from the divider token; merging them either makes every card heavy or leaves controls at 1.77:1.
 3. Keep the shell h1 for the five heading-less routes and `useRouteChrome` together — a title that changes without focus moving is only half of 2.4.2.
 4. Keep the inert sweep and scroll lock in `useAccessibleDialog`; every dialog in the app inherits them from that one hook.
+
+## 2026-12-01 — An Unpushed Claim Fails the Entry Gate Instead of Costing a Renumber
+Why:        Two entries in one session were renumbered because main claimed IMP-373 and IMP-376 first: the claim files existed only in this worktree, so no concurrent chat could see the reservation and the protocol silently protected nothing.…
+Changed:    `scripts/registry-entries.ts`, `scripts/improvement-id.ts`
+Rejected:   Pushing the claim automatically inside `improvements:id -- claim`: the agent shell has no repository credentials (pushes go through a separate authenticated channel), and a command that publishes on its own would put commits on main that no run reviewed.
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/registry-entries.ts` must contain `claimIsPublished`, `origin/main`, `FETCH_HEAD` — *The check is only real while it reads a fetched remote ref; dropping either ref turns an unpublished claim back into a silent one.*
+- `scripts/improvement-id.ts` must contain `NOT RESERVED YET` — *The claim command has to say the file protects nothing locally; the quiet "push before writing" line was the wording this session read past twice.*
+
+**Restoration Playbook if Overwritten:**
+1. Reserve, push the claim on its own commit, fetch, then write the entry — that order is what the gate enforces, and skipping the push costs the id, not just a warning.
+2. If the gate reports a claim missing from main, push `src/domain/improvements/claims/IMP-NNN.json` alone and re-run; do not renumber to dodge it, because the id is still unpushed.
+3. Keep the no-remote-ref case a warning: a shallow CI checkout has no `origin/main`, and failing there would redden every pull request.
