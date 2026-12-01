@@ -343,11 +343,11 @@ export function DeviceCapabilityCard({
                       : 'bg-[var(--workspace-surface)]/75 border-[var(--workspace-border)]'
                   }`}
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="min-w-0 font-semibold text-[var(--workspace-ink)]">
+                  <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1">
+                    <span className="min-w-0 basis-full font-semibold text-[var(--workspace-ink)] sm:basis-auto">
                       {option.label}
                     </span>
-                    <div className="flex shrink-0 items-center gap-1.5">
+                    <div className="ml-auto flex shrink-0 items-center gap-1.5">
                       {isCurrent && (
                         <span className="font-mono text-[10px] font-semibold px-2 py-0.5 rounded bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]">
                           This Browser
