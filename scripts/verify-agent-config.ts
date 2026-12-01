@@ -17,12 +17,15 @@
  *
  *   1. a platform file missing a non-negotiable (React lock, boot lock, layer boundaries, no type
  *      escapes, verify command, `PLANS:`/`STATUS:` protocol, turn-end line, logging destination,
- *      live-hosting lock, owner-only releases and tags, landing authority, canonical pointer);
+ *      live-hosting lock, owner-only releases and tags, landing authority, gates on the landed tip,
+ *      canonical pointer);
  *   2. retired wording (`PENDING: handoff-…`, `HELD: handoff-…`, the old
- *      `improvementRegistry.ts` + `IMPROVEMENTS.md` logging instruction), or a file that still
+ *      `improvementRegistry.ts` + `IMPROVEMENTS.md` logging instruction, the `Prepare the gate row
+ *      and hand off` ending), or a file that still
  *      teaches the retired `Complete: [Task Name]` close-out beside the `Need from you:` ending;
  *   2b. a rule file whose ending contradicts the canonical one, including the active prompts that
- *      instruct a runner how to close a run (`prompts/*.md`, archived `*_old_*` copies excepted);
+ *      instruct a runner how to close a run (`prompts/*.md`, archived `*_old_*` copies excepted),
+ *      and the three `CLOSEOUT_FILES` that must keep landing their own work;
  *   3. a cited `npm run <script>` that is absent from `package.json#scripts`, or a cited
  *      `scripts/*.ts` / Aider `read:` path that does not exist;
  *   4. `AGENTS.md` over the 40 KB per-request budget (it is loaded on every task);
@@ -46,6 +49,29 @@ interface Invariant {
 }
 
 const ROOT = process.cwd();
+
+/**
+ * Files that wrap up a run rather than describe the platform. A landing is only real if the procedure
+ * that closes the run performs it: before 2026-12-01 every one of these ended with a handoff that
+ * asked the owner for the push, and the platform rule files alone did not catch it.
+ */
+const CLOSEOUT_FILES: readonly { path: string; platform: string; needles: readonly string[] }[] = [
+  {
+    path: 'prompts/master_system_prompt.md',
+    platform: 'Master system prompt',
+    needles: ['§8 Landing Authority', 'gate row on the landed tip'],
+  },
+  {
+    path: 'prompts/start_new_backlog_prompt.md',
+    platform: 'Backlog start prompt',
+    needles: ['Land the work on `main` yourself (§8 Landing Authority)', 'reporting the landed SHA'],
+  },
+  {
+    path: 'prompts/resume_backlog_plan_prompt.md',
+    platform: 'Backlog resume prompt',
+    needles: ['Land the work on `main` yourself (§8 Landing Authority)', 'reporting the landed SHA'],
+  },
+];
 
 /** Every file a coding assistant auto-loads instead of reading the source. */
 const AGENT_FILES: readonly AgentFile[] = [
@@ -79,6 +105,13 @@ const INVARIANTS: readonly Invariant[] = [
     needles: ['Landing Authority', 'commit, push and merge to `main`'],
   },
   {
+    // Owner policy 2026-12-01: an owner-only tag rule must not become an owner-only push again, so
+    // the gate row a run ends on is run against the landed tree, never as a pre-landing handoff.
+    id: 'landed-row',
+    label: 'Gates run on the landed tip',
+    needles: ['gate row on the landed tip'],
+  },
+  {
     id: 'logging',
     label: 'Logging destination',
     needles: ['src/domain/improvements/'],
@@ -105,6 +138,18 @@ const STALE: readonly { pattern: RegExp; why: string }[] = [
   {
     pattern: /improvementRegistry\.ts`?\s*(?:and|&|\+)\s*`?IMPROVEMENTS\.md/,
     why: 'logging moved to `src/domain/improvements/`; the ledger is generated, never hand-edited',
+  },
+  {
+    pattern: /Prepare the gate row and hand off/,
+    why: 'retired close-out: landing is the agent’s own move (`AGENTS.md` §8 Landing Authority); prepare the gate row on the landed tip',
+  },
+  {
+    pattern: /gate row on the tip\b/,
+    why: 'retired close-out: “the tip” reads as an unlanded stop; the row runs on the landed tip',
+  },
+  {
+    pattern: /the landing step when the run made commits/,
+    why: 'retired close-out: name the landed SHA instead of an outstanding landing step',
   },
 ];
 
@@ -145,6 +190,23 @@ for (const file of AGENT_FILES) {
   files.set(file.path, text);
 }
 
+// 1b. Close-out coverage: the procedure that wraps up a run must land it, not hand it back.
+const closeout = new Map<string, string>();
+for (const file of CLOSEOUT_FILES) {
+  const text = readIfPresent(file.path);
+  if (text === undefined) {
+    problems.push(`${file.path} is missing (${file.platform} cannot close a run)`);
+    continue;
+  }
+  closeout.set(file.path, text);
+  const missing = file.needles.filter((needle) => !text.includes(needle));
+  if (missing.length > 0) {
+    problems.push(
+      `${file.path} — ${file.platform} close-out hands the landing back (${missing.map((m) => `"${m}"`).join(', ')})`
+    );
+  }
+}
+
 // 1. Invariant coverage: a rule the platform cannot read is a rule that platform will break.
 for (const [filePath, text] of files) {
   for (const invariant of INVARIANTS) {
@@ -159,8 +221,8 @@ for (const [filePath, text] of files) {
   }
 }
 
-// 2. Retired wording.
-for (const [filePath, text] of files) {
+// 2. Retired wording — rule files and close-out procedures together.
+for (const [filePath, text] of [...files, ...closeout]) {
   for (const stale of STALE) {
     if (stale.pattern.test(text)) {
       problems.push(`${filePath} — ${stale.why}`);
@@ -196,7 +258,7 @@ for (const filePath of endingScope) {
 // 3. Citation resolution: every command and path a rule names must still exist.
 const citedScripts = new Set<string>();
 const citedFiles = new Set<string>();
-for (const [filePath, text] of files) {
+for (const [filePath, text] of [...files, ...closeout]) {
   for (const match of text.matchAll(/npm run ([a-z][a-z0-9:-]*)/g)) {
     citedScripts.add(match[1]);
   }
@@ -277,5 +339,5 @@ if (problems.length > 0) {
 
 const agentsBytes = agentsText === undefined ? 0 : Buffer.byteLength(agentsText, 'utf8');
 console.log(
-  `[verify:agent-config] PASS — ${files.size} platform files carry ${INVARIANTS.length} invariants; ${citedScripts.size} cited scripts and ${citedFiles.size} cited script paths resolve; AGENTS.md ${agentsBytes.toLocaleString('en-US')} B (budget ${AGENTS_BUDGET_BYTES.toLocaleString('en-US')} B).`
+  `[verify:agent-config] PASS — ${files.size} platform files carry ${INVARIANTS.length} invariants, ${closeout.size} close-out prompt(s) land their own work; ${citedScripts.size} cited scripts and ${citedFiles.size} cited script paths resolve; AGENTS.md ${agentsBytes.toLocaleString('en-US')} B (budget ${AGENTS_BUDGET_BYTES.toLocaleString('en-US')} B).`
 );
