@@ -656,6 +656,30 @@
       "touched_files": [
         "prompts/preflight/uni/reports/agent-optimization-audit.md"
       ]
+    },
+    {
+      "step_id": "security-setup",
+      "branch": "freebuff/8befbced64eb359a194a0d82",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "98cef44927775aa3faf4d66b425dc853d2ba19e4",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-01T22:44:06Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/security-baseline.md"
+      ]
+    },
+    {
+      "step_id": "security-check",
+      "branch": "freebuff/8befbced64eb359a194a0d82",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "98cef44927775aa3faf4d66b425dc853d2ba19e4",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-01T22:44:06Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/security-check.md"
+      ]
     }
   ],
   "last_error": null
