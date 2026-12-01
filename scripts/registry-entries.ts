@@ -344,8 +344,9 @@ function renderProseReadme(modules: ProseModule[]): string {
     '```',
     '',
     'A new entry is two files — `../entries/imp-<NNN>.ts` for the code side, and `imp-<NNN>.ts` here',
-    'exporting `PROSE_IMP_<NNN>: ImprovementProse` — then `npm run regen:entries`. Frozen legacy',
-    'parts still carry their prose inline until their own slice of the handoff moves it.',
+    'exporting `PROSE_IMP_<NNN>: ImprovementProse` — then `npm run regen:entries`. Every frozen part',
+    'module one level up is prose-free: never add `summary`, `userIntent` or `restorePlaybook` there, and',
+    'move any that come back into a module here, or the data chunk grows again.',
     '',
     '| File | Entry |',
     '| --- | --- |',
@@ -452,7 +453,9 @@ const proseModules = proseFileNames()
   .map(readProseModule)
   .filter((module): module is ProseModule => module !== null);
 const proseNumbers = new Set(proseModules.map((module) => module.number));
-const INLINE_PROSE = /^ {2}(summary|userIntent|restorePlaybook):/m;
+// Indentation-agnostic on purpose: an entry written with four-space keys slipped past the old
+// two-space pattern while still carrying a full copy of the prose its module already held.
+const INLINE_PROSE = /^\s+(summary|userIntent|restorePlaybook):/m;
 
 for (const entry of entries) {
   const text = fs.readFileSync(path.join(ENTRIES_DIR, entry.fileName), 'utf8');
@@ -467,8 +470,11 @@ for (const entry of entries) {
   }
 }
 for (const module of proseModules) {
-  if (!entries.some((entry) => entry.number === module.number)) {
-    problems.push(`prose/${module.fileName} has no matching entries/${module.fileName} — delete it or add the entry`);
+  // A prose module backs either a per-file entry or one entry of a frozen `registry-part-0N.ts`,
+  // which is where the S3/S4 codemod puts the legacy prose.
+  const owned = entries.some((entry) => entry.number === module.number) || frozenNumbers.has(module.number);
+  if (!owned) {
+    problems.push(`prose/${module.fileName} has no entry behind it — delete it or add the entry`);
   }
 }
 

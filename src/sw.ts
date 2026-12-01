@@ -65,10 +65,26 @@ function inboxKey(slot: number): string {
   return shareInboxKey(slot, inboxBaseUrl);
 }
 
+/**
+ * Caps for the share inbox. A `share_target` body arrives before any page code runs, so the worker
+ * is the only place that can refuse it; these mirror the import path's own limits
+ * (`MAX_JSON_BACKUP_BYTES` 150 MB, `MAX_EXTERNAL_IMPORT_TOTAL_BYTES` 300 MB) rather than buffering
+ * whatever the OS hands over into Cache storage.
+ */
+const SHARE_INBOX_MAX_FILE_BYTES = 150 * 1024 * 1024;
+const SHARE_INBOX_MAX_TOTAL_BYTES = 300 * 1024 * 1024;
+
 /** Parks the shared files the browser posted to the manifest's share target action. */
 async function parkSharedFiles(request: Request): Promise<void> {
   const form = await request.formData();
-  const files = form.getAll('files').filter((entry): entry is File => entry instanceof File);
+  let acceptedBytes = 0;
+  const files = form.getAll('files').filter((entry): entry is File => {
+    if (!(entry instanceof File)) return false;
+    if (entry.size > SHARE_INBOX_MAX_FILE_BYTES) return false;
+    if (acceptedBytes + entry.size > SHARE_INBOX_MAX_TOTAL_BYTES) return false;
+    acceptedBytes += entry.size;
+    return true;
+  });
   if (files.length === 0) return;
   const cache = await caches.open(SHARE_INBOX_CACHE);
   await Promise.all(
@@ -139,6 +155,18 @@ registerRoute(
     url.origin === self.location.origin &&
     /\/(?:improvement-registry|rationales)-[\w-]+\.js$/.test(url.pathname),
   new CacheFirst({ cacheName: 'diagnostics-chunks' })
+);
+
+// The OCR engine is deliberately not precached (see `vite.config.ts`): the first scan fetches the
+// worker, core and English data from this origin and this route keeps them, so every later scan works
+// offline. Same-origin only — nothing here may ever match a CDN host.
+registerRoute(
+  ({ url }) =>
+    url.origin === self.location.origin &&
+    /\/ocr\/(?:worker\.min\.js|tesseract-core-[\w.-]+\.wasm\.js|eng\.traineddata\.gz)$/.test(
+      url.pathname
+    ),
+  new CacheFirst({ cacheName: 'ocr-engine' })
 );
 
 // Registering with `registerType: 'prompt'` means the page decides when to activate a new worker.

@@ -960,6 +960,55 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
     commitShaOrTag: '3414a07',
     status: 'active',
   },
+  {
+    id: 'PRM-020',
+    promptFile: 'prompts/master_system_prompt.md',
+    title: 'Releases And Tags Are Owner-Only',
+    category: 'system-governance',
+    lifecycle: 'active',
+    lastEdited: '2026-12-01',
+    intent:
+      'The owner tags and releases through personal procedures of their own. The master prompt said nothing about it, so an agent that had just run the pin-readiness gate row offered to create the `v0.1.0-alpha.3` tag itself.',
+    changeSummary:
+      'Adds one directive to `prompts/master_system_prompt.md` §1: never create or push a release tag (`git tag`, `git push --tags`) and never dispatch the release workflow (`release.yml`, `build-android-apk.yml`); the owner tags and releases personally, and an agent ends at the gate row plus the `Need from you:` handoff and never offers to tag. `AGENTS.md` carries the canonical wording and the platform rule files (`GEMINI.md`, `CLAUDE.md`, Copilot, Cursor, Windsurf, Cline, Roo) each carry it, enforced by the new `release-owner` invariant in `scripts/verify-agent-config.ts`.',
+    trackedFiles: [
+      'prompts/master_system_prompt.md',
+      'AGENTS.md',
+      'GEMINI.md',
+      'CLAUDE.md',
+      '.github/copilot-instructions.md',
+      '.cursor/rules/project.mdc',
+      '.windsurfrules',
+      '.clinerules',
+      '.roorules',
+      'scripts/verify-agent-config.ts',
+      'src/domain/promptRegistry.ts',
+      'PROMPT_CHANGES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'prompts/master_system_prompt.md',
+        requiredSubstrings: ['Releases and Tags Are Owner-Only', 'never dispatch the release workflow'],
+        rationale:
+          'The canonical close-out limit is what stops an agent offering the tag; without it the rule lives only in files some platforms never load.',
+      },
+      {
+        filePath: 'AGENTS.md',
+        requiredSubstrings: ["Releases and tags are the owner's own procedures"],
+        rationale:
+          'Every platform copy defers to this wording, so it is the one line that must survive a rewrite of the section.',
+      },
+    ],
+    restorePlaybook: [
+      'Restore the directive from git; it is prose and changes no runtime behaviour.',
+      'Keep the two halves together: the prohibition (`git tag`, `git push --tags`, the release workflow) and the handoff that replaces it (gate row, `Need from you:`).',
+      'If `release.yml` ever stops listening for tag pushes, revisit only the warning about a pushed tag — the owner-only rule itself does not expire.',
+    ],
+    decidedOn: '2026-12-01',
+    version: '2026-12-01',
+    commitShaOrTag: '2003879',
+    status: 'active',
+  },
 
   {
     id: 'PRM-020',
@@ -1043,6 +1092,59 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
     decidedOn: '2026-11-30',
     version: '2026-11-30c',
     commitShaOrTag: '31a0d7c',
+    status: 'active',
+  },
+  {
+    id: 'PRM-022',
+    promptFile: 'prompts/master_system_prompt.md',
+    title: 'Landing Authority — Any Agent May Commit, Push and Merge to `main`',
+    category: 'system-governance',
+    lifecycle: 'active',
+    lastEdited: '2026-12-01',
+    intent:
+      'Every rule file treated a landing as the owner\'s move: the close-out line had to name `Need from you: push <sha> to main`, so an agent that had already run the gates still stopped and asked. The owner set the standing policy on 2026-12-01 — any agent, on any platform, may land on `main` whenever it judges it appropriate, as long as it applies the guardrails — which makes the ask the defect.',
+    changeSummary:
+      'Adds a Landing Authority rule to `AGENTS.md` §8, `prompts/master_system_prompt.md` §1, `GEMINI.md` and all six platform copies: any agent may commit, push and merge to `main` on its own judgement, without asking first, provided the gates pass (`npm run verify`, plus `npm run build` and `npm run verify:chunks` when imports changed), state is synced by merging `origin/main` rather than force-pushing or rewriting another chat\'s commits, rendered ledgers are regenerated instead of hand-resolved, and `release`, `deploy-pages.yml` and `release.yml` stay untouched. The close-out line now reports the landing instead of asking for it. `scripts/verify-agent-config.ts` gains a `landing` invariant carrying the exact wording, so a platform file that drops the rule fails `npm run verify:agent-config`.',
+    trackedFiles: [
+      'AGENTS.md',
+      'GEMINI.md',
+      'CLAUDE.md',
+      '.github/copilot-instructions.md',
+      '.cursor/rules/project.mdc',
+      '.windsurfrules',
+      '.clinerules',
+      '.roorules',
+      'prompts/master_system_prompt.md',
+      'scripts/verify-agent-config.ts',
+      'src/domain/promptRegistry.ts',
+      'PROMPT_CHANGES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'AGENTS.md',
+        requiredSubstrings: [
+          'Landing Authority',
+          'may commit, push and merge to `main`',
+          'never by force-push',
+        ],
+        rationale:
+          'The grant and its two strongest guardrails: a paraphrase that drops the force-push ban or the merge-in rule is a weaker policy than the owner set.',
+      },
+      {
+        filePath: 'scripts/verify-agent-config.ts',
+        requiredSubstrings: ["id: 'landing'", 'Landing Authority'],
+        rationale:
+          'The gate is what makes the rule real on eight platforms — remove the invariant and six copies can quietly go back to asking for permission.',
+      },
+    ],
+    restorePlaybook: [
+      'Keep the landing authority in `AGENTS.md` §8 before the close-out bullets; every platform file repeats the same sentence and §8 is canonical.',
+      'Keep `release`, `deploy-pages.yml` and `release.yml` out of the grant — the authority covers `main` only, never live hosting.',
+      'Run `npm run verify:agent-config` after editing any rule file; it names the platform file that lost the rule.',
+    ],
+    decidedOn: '2026-12-01',
+    version: '2026-12-01a',
+    commitShaOrTag: '75f719c',
     status: 'active',
   },
 ];

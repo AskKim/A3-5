@@ -1,6 +1,6 @@
 # Agent Instructions: The Free Pedigree Project
 
-**Last-Edited Timestamp:** 2026-11-30
+**Last-Edited Timestamp:** 2026-12-01
 
 <SYSTEM_RULES_DIRECTIVE>
 Before reading code, answering questions, or proposing edits, read and strictly follow all binding rules, token-spend limits, and coding invariants in `prompts/master_system_prompt.md` and `GEMINI.md`.
@@ -190,6 +190,12 @@ conflicting on it — that file is inert until the driver exists, and `scripts/i
 three from the merged registry and sources. **Never hand-resolve a rendered file:** regenerate it, and
 commit the result (amend the rebased commit). `npm run verify` still fails if that render never ran.
 
+- **A plan hold is a pair, and it repairs itself.** `held_by:` in the plan file and
+`docs/plans/claims/<plan>.json` are two files, so a merge can keep one chat's marker and another's
+claim with no conflict to resolve. `scripts/post-git-merge.sh` also runs
+`npm run plans:claim -- reconcile`, which rewrites the marker from the claim's heartbeat (the claim
+is machine-written, so it wins); `verify:plans` names that same command when a pair still disagrees.
+
 - **New entries are new files.** Write `src/domain/improvements/entries/imp-<NNN>.ts` exporting
 `IMP_<NNN>`, then `npm run regen:entries` (also part of `regen:ledgers`) rewrites `entries/index.ts`
 (`NEW_ENTRIES`, spread after the frozen parts) and the folder README. Never edit `entries/index.ts` by
@@ -241,17 +247,21 @@ answer is never mistaken for a finished job.
 - **Fill the three jobs separately:** `STATUS:` (§7) names the current step at the top,
   `Need from you:` names the next owner action at the bottom, and the `PLANS:` line reports plan state —
   never merge or duplicate them.
-- **Land the work before you ask for more.** When the run produced commits, the closing line names the
-  landing step, never the next feature: `Need from you: push <sha> to main` or
-  `merge <branch> into main` — whatever this repo's own process actually needs. A handoff is finished
-  only when its commits are on `main`; a local commit, an unpushed branch or a green local gate run is
-  not a landing. Never offer, claim or start another handoff while this run's work is unlanded: ask
-  for the landing first, and only once `origin/main` contains the work does the line move on to what
-  comes next.
+- **Landing Authority — any agent may commit, push and merge to `main` itself.** The owner set this
+  standing policy on 2026-12-01: no permission is needed to land, on any platform, whenever the agent
+  judges it appropriate. The guardrails are what make that safe, and they apply every time: the gates
+  pass first (`npm run verify`, plus `npm run build` and `npm run verify:chunks` when imports changed);
+  a red tree is never pushed; state is synced by merging `origin/main` in, never by force-push, rebase
+  or rewriting another chat's commits; rendered ledgers are regenerated rather than hand-resolved; a
+  rejected push is merged and re-checked, not forced; and `release`, `deploy-pages.yml`, `release.yml`
+  and the Pages source stay untouched (§11) — the authority covers `main` only. A handoff is finished
+  only when its commits are on `main`: a local commit, an unpushed branch or a green local gate run is
+  not a landing, so land it instead of asking. Never offer, claim or start another handoff while this
+  run's work is unlanded.
 - **Check the landing instead of assuming it.** `git fetch origin main` and confirm the run's commit (or
-  a merge containing it) is the tip or in `origin/main`'s history. A rejected push, a merge left
-  uncommitted, or a "pushed" branch that main does not contain is reported as unlanded — with the exact
-  next step — not as done.
+  a merge containing it) is the tip or in `origin/main`'s history, then report that SHA in the closing
+  line. A rejected push, a merge left uncommitted, or a "pushed" branch that main does not contain is
+  unlanded: merge, re-check and land it, or report the blocker — never call it done.
 - **Omit it only where the other status lines are omitted** (§7, §0).
 
 ---
@@ -408,6 +418,12 @@ branch or dev copy you happen to be in:
   ("update release", "change the Pages source", "edit deploy-pages.yml"). Working in a dev copy is
   never permission to clean up the live path, and a failing live-side check is reported, not fixed
   by weakening or removing it.
+- **Releases and tags are the owner's own procedures.** Never create a release tag (`git tag`), push
+  one (`git push --tags`), or press **Release PWA & Android Bundle → Run workflow** yourself — not
+  even when a plan row or handoff describes the tag as the next step. An agent's last step is the
+  gate row on the landed tip plus the `Need from you:` line — its commits reach `main` under §8
+  Landing Authority before that row runs. The tag and the release workflow are the owner's, run
+  personally through procedures of their own.
 - **Development branches are unrestricted.** Normal development continues here, the improvement
   registry included — no feature or refactor is off limits merely because a live copy predates it.
 - **Nothing here is live.** A commit on this branch reaches users only when the owner republishes the
