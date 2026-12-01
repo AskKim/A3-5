@@ -108,13 +108,40 @@ export async function installImportedSnapshot(
   }
 
   const { mergeWorkspaceSnapshots } = await import('../../domain/syncAndExports');
-  const merged = mergeWorkspaceSnapshots(currentSnapshot, params.incoming);
-  const importedIds = new Set(params.incoming.animals.map((animal) => animal.id));
+  const { partitionIdentifiableImportedAnimals, describeSkippedImportedAnimals } = await import(
+    '../../domain/importedAnimalCompleteness'
+  );
+  const { kept: identifiableAnimals, skipped } = partitionIdentifiableImportedAnimals(
+    params.incoming.animals
+  );
+  const incomingForMerge: WorkspaceSnapshot =
+    skipped.length === 0 ? params.incoming : { ...params.incoming, animals: identifiableAnimals };
+  const merged = mergeWorkspaceSnapshots(currentSnapshot, incomingForMerge);
+  const importedIds = new Set(identifiableAnimals.map((animal) => animal.id));
   const flagRes = applyImportConflictAttentionFlags(merged.snapshot.animals, importedIds);
   const nextSnapshot: WorkspaceSnapshot = { ...merged.snapshot, animals: flagRes.animals };
   await ports.replaceSnapshot(nextSnapshot);
   await ports.reloadFromAdapter();
-  surfaceConflictAlert(flagRes);
+  const skippedMessage = describeSkippedImportedAnimals(skipped.length);
+  if (skippedMessage) {
+    const message = flagRes.alertMessage
+      ? `${flagRes.alertMessage} ${skippedMessage}`
+      : skippedMessage;
+    ports.setImportConflictAlert({
+      message,
+      speciesNames: Array.from(
+        new Set(
+          flagRes.animals
+            .filter((animal) => flagRes.conflictedAnimalIds.includes(animal.id))
+            .map((animal) => animal.species)
+        )
+      ),
+      conflictedCount: flagRes.conflictedAnimalIds.length + skipped.length,
+    });
+    ports.logDiagnosticEvent({ level: 'warn', category: 'storage', message });
+  } else {
+    surfaceConflictAlert(flagRes);
+  }
   return {
     snapshot: nextSnapshot,
     alertMessage: flagRes.alertMessage,

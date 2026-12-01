@@ -225,6 +225,8 @@ export function inspectParsedArchiveBeforeRestorePure(
     encrypted?: boolean;
     defaultWorkspaceName?: string;
     defaultPhotosOnlyName?: string;
+    /** The schema the file itself declared, so the screen reports the file rather than this build. */
+    schemaVersion?: number;
   }
 ): PreRestoreArchiveInspection {
   if (parsed.kind === 'full_snapshot') {
@@ -233,6 +235,7 @@ export function inspectParsedArchiveBeforeRestorePure(
       sourceFormat: parsed.sourceFormat,
       encrypted: options?.encrypted,
       defaultWorkspaceName: options?.defaultWorkspaceName,
+      schemaVersion: options?.schemaVersion ?? parsed.declaredSchemaVersion ?? undefined,
     });
   }
 
@@ -280,7 +283,7 @@ export function inspectParsedArchiveBeforeRestorePure(
     sourceFormat: 'zip',
     isPhotosOnly: true,
     encrypted: Boolean(options?.encrypted),
-    schemaVersion: CURRENT_BACKUP_SCHEMA_VERSION,
+    schemaVersion: options?.schemaVersion ?? CURRENT_BACKUP_SCHEMA_VERSION,
     workspaceName: current?.settings.workspaceName || options?.defaultPhotosOnlyName || 'Photos-Only Archive',
     updatedAtIso: '',
     animalCount: matchedByAnimal,

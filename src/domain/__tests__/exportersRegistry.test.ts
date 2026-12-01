@@ -31,6 +31,18 @@ describe('exporters/registry — extensible non-native format exporters', () => 
     expect(getExternalExporterById('registry-worksheet-csv')?.status).toBe('ready');
   });
 
+  it('gives every exporter a distinct display name, so export buttons cannot share a label', () => {
+    const names = EXTERNAL_EXPORTERS.map((exp) => exp.name.trim());
+    expect(names.every((name) => name.length > 0)).toBe(true);
+    expect(new Set(names).size).toBe(names.length);
+    // The Import/Export hub renders `Export <name> (<ext>)`. Two exporters share the
+    // .CSV extension on purpose; a shared *name* is what would merge them into one button
+    // that reads identically, which is the regression this asserts against.
+    expect(getExternalExporterById('clean-csv')?.name).not.toBe(
+      getExternalExporterById('registry-worksheet-csv')?.name
+    );
+  });
+
   it('executes CSV, Evans .HTM, Breeder Showcase .HTML, Binder .HTM, Report DTO .JSON, .ICS, HerdBoss .ZIP, and Registry Worksheet .CSV in pure TS', () => {
     const snapshot = buildFullPredefinedSampleSnapshot();
     const rabbit = snapshot.animals.find((a) => a.species === 'Rabbit')!;
