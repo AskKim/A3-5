@@ -3,8 +3,8 @@
   "signoffs": {
     "HUM-7": {
       "signed_off_by": "owner",
-      "signed_at": "2026-12-01T18:46:21Z",
-      "note": "Verified via API: both repos' main rulesets require PR (1 approval) + check 'Test, Typecheck & Build' with Repository admin bypass; both release rulesets keep restrict-deletions + block-force-pushes."
+      "signed_at": "2026-12-01T19:15:35Z",
+      "note": "Owner decision 2026-12-01: live repo strict on main (PR + 'Test, Typecheck & Build'), release branches immutability-only, dev repo immutability-only so parallel agent chats land directly. All six rulesets verified via API."
     },
     "HUM-8": {
       "signed_off_by": "owner",
