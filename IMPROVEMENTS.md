@@ -6577,14 +6577,16 @@ Status:     active
 
 ## 2026-12-01 — A Merged Plan Hold Rebuilds Its Marker From the Claim
 Why:        Two chats can be on different handoffs and both land, and the repo already regenerates its rendered ledgers after a merge for exactly that reason.…
-Changed:    `src/domain/planClaims.ts`, `src/domain/__tests__/planClaims.test.ts`, `scripts/plan-claim.ts`, `scripts/verify-plans.ts`, `scripts/post-git-merge.sh`, `AGENTS.md`, `GEMINI.md`, `src/domain/improvements/claims/IMP-389.json`, `src/domain/improvements/entries/imp-389.ts`, `src/domain/improvements/prose/imp-389.ts`, `IMPROVEMENTS.md`
+Changed:    `src/domain/planClaims.ts`, `src/domain/__tests__/planClaims.test.ts`, `src/domain/improvementClaims.ts`, `src/domain/__tests__/improvementClaims.test.ts`, `scripts/improvement-id.ts`, `scripts/registry-entries.ts`, `scripts/plan-claim.ts`, `scripts/verify-plans.ts`, `scripts/post-git-merge.sh`, `AGENTS.md`, `GEMINI.md`, `src/domain/improvements/claims/IMP-389.json`, `src/domain/improvements/entries/imp-389.ts`, `src/domain/improvements/prose/imp-389.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
 - `src/domain/planClaims.ts` must contain `holdMarkerRepair`, `reason: 'stale'` — *The repair is one pure rule, so the CLI, the hook and the gate cannot disagree about which half wins; deleting it makes the marker writable by two chats again.*
 - `scripts/plan-claim.ts` must contain `case 'reconcile'`, `holdMarkerRepair` — *Without the command the only cure for a divergent pair is a hand edit of another chat's marker, which is the collision this removes.*
-- `scripts/post-git-merge.sh` must contain `scripts/plan-claim.ts reconcile` — *The hook is what makes it automatic: a merge that never calls reconcile ships the stale marker and `verify:plans` fails on main for every chat.*
+- `scripts/post-git-merge.sh` must contain `scripts/plan-claim.ts reconcile`, `improvement-id.ts reconcile` — *The hook is what makes it automatic: a merge that never calls reconcile ships the stale marker and `verify:plans` fails on main for every chat.*
 - `scripts/verify-plans.ts` must contain `plans:claim -- reconcile` — *The gate still refuses a divergent pair, but it now names the one command that repairs it instead of asking the reader which side is stale.*
+- `src/domain/improvementClaims.ts` must contain `claimTokenRepair`, `claimReconcilePlan` — *The second pair this entry covers: an id claim and its entry repeat the same token in two files, so the rule that only a mismatch writes — and that the entry wins — has to stay…*
+- `scripts/improvement-id.ts` must contain `case 'reconcile'`, `claimReconcilePlan` — *Without the command the only cure for a drifted token is a hand edit of a claim file, and `verify:entries` names a repair nobody can run.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep the claim authoritative: it is machine-written and carries the heartbeat, so `holdMarkerRepair` rewrites the marker and never the claim JSON.
@@ -6765,39 +6767,19 @@ Status:     active
 
 ## 2026-12-01 — The Owner Queue Has One Page, and a Gate That Keeps It Honest
 Why:        After the site, preflight, test and handoff review, the owner asked for all of the person-only items to be gathered in one place that is easy to work from, reachable from the Admin page, with checkboxes to mark what is already done, and…
-Changed:    `src/domain/humanAttentionRegister.ts`, `src/components/HumanAttentionRegisterPage.tsx`, `src/components/AdminScreen.tsx`, `src/components/__tests__/humanAttentionRegisterPage.render.test.tsx`, `src/components/__tests__/adminScreen.render.test.tsx`, `scripts/verify-human-register.ts`, `package.json`, `.github/workflows/ci.yml`, `src/components/README.md`, `src/domain/README.md`
+Changed:    `src/domain/humanAttentionRegister.ts`, `src/components/HumanAttentionRegisterPage.tsx`, `src/components/AdminScreen.tsx`, `src/components/__tests__/humanAttentionRegisterPage.render.test.tsx`, `src/components/__tests__/adminScreen.render.test.tsx`, `scripts/verify-human-register.ts`, `prompts/preflight/uni/scripts/human-ack.mjs`, `prompts/preflight/uni/scripts/human-ack.d.mts`, `package.json`, `.github/workflows/ci.yml`, `src/components/README.md`, `src/domain/README.md`
 Rejected:   A fourth lazy route for the page: it would need a new module id, an `App.tsx` edit with a boot-SHA re-pin, one more chunk and a chunk-budget re-pin, all for an owner-only surface that is hidden with `admin` anyway. It is rendered in place, with its own "Back to Admin", and the tick state stays a local convenience rather than a record.
 Status:     active
 
 **Automated Invariants Checked:**
-- `scripts/verify-human-register.ts` must contain `HUMAN_REGISTER_OWNER_CHECKS`, `HUM_ITEM_PATTERN`, `OPEN_STEP_PATTERN` — *The three legs are the whole currency contract: owner-check wording, the prompt copy it mirrors, and a tracked plan that still has open work.…*
-- `src/domain/humanAttentionRegister.ts` must contain `HUMAN_REGISTER_REVIEWED_ON`, `HUMAN_REGISTER_OWNER_CHECKS` — *The reviewed date and the owner-check mirror are what the page and the gate agree on; without them the gate has nothing to compare.*
+- `scripts/verify-human-register.ts` must contain `HUMAN_REGISTER_OWNER_CHECKS`, `HUM_ITEM_PATTERN`, `OPEN_STEP_PATTERN`, `renderOwnerChecksRegion` — *The three legs are the whole currency contract: owner-check wording, the prompt copy it mirrors, and a tracked plan that still has open work.…*
+- `src/domain/humanAttentionRegister.ts` must contain `HUMAN_REGISTER_REVIEWED_ON`, `HUMAN_REGISTER_OWNER_CHECKS`, `HUMAN_OWNER_CHECKS_START` — *The reviewed date, the owner-check export and its generated-region markers are what the page reads and the gate re-renders;…*
 - `src/components/AdminScreen.tsx` must contain `HumanAttentionRegisterPage`, `Human attention` — *The entry point is the Admin tool card. Removing it leaves an unreachable page and a dead lazy import in the admin chunk.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep the anchors narrow: an evidence substring that survives a reworded file proves nothing, so rewrite the row when the file changes rather than widening the anchor.
 2. Keep four sections apart: the owner rows, the read-only agent queue, the owner-check mirror and the gate are each edited for a different reason.
 3. When a tracked plan closes, update the row in the same run — the gate is designed to fail there, not to be silenced.
-
-## 2026-12-01 — Loading The Three Binding Rules Is A Step, Not A Hope
-Why:        A full session followed `AGENTS.md` — its §6 edit discipline, its ledger protocol, its boot-lock checksums, its rendered-file rules, its landing authority — for hundreds of tool calls, renumbered a colliding ledger id three times, landed…
-Changed:    `scripts/agent-rules.ts`, `scripts/verify-agent-config.ts`, `package.json`, `AGENTS.md`, `GEMINI.md`
-Status:     active
-
-**Automated Invariants Checked:**
-- `AGENTS.md` must contain `<SYSTEM_RULES_DIRECTIVE>`, `prompts/master_system_prompt.md`, `npm run rules:load` — *This is the file most agents actually receive, so the one sentence that sends them to the other two documents has to name the command that loads them;…*
-- `GEMINI.md` must contain `prompts/master_system_prompt.md`, `npm run rules:load` — *A platform that loads only its own file must still be told the other two exist — and that the load leaves a receipt the gate compares, so skipping it is detectable rather than…*
-- `scripts/verify-agent-config.ts` must contain `RULES_CHAIN`, `RULES_RECEIPT`, `rules receipt ${rulesReceipt}` — *The chain needles and the receipt comparison are the whole gate: dropping either one leaves a check that passes whether or not the rules were ever loaded.*
-- `scripts/agent-rules.ts` must contain `RECEIPT_PATH`, `sha256`, `PROTOCOL`, `--load` — *The receipt must be a digest of the files as loaded, written outside the tree; anything that writes it into the repo turns a per-session receipt into a committed artifact that the…*
-  - Forbidden regression: `process.cwd() + '/tmp`
-- `package.json` must contain `"rules:load": "tsx scripts/agent-rules.ts --load"` — *The three documents cite `npm run rules:load` by name, and `verify:agent-config` resolves every cited script — so removing the command fails the gate instead of leaving the rule…*
-
-**Restoration Playbook if Overwritten:**
-1. Keep the receipt in `/tmp` and out of git: it describes one sandbox's session, and a committed receipt becomes evidence the next session inherits for a load it never performed.
-2. Do not weaken a stale receipt to a warning. The case it exists for is a landed change that moved the rules under a running chat — the session then quotes a retired protocol for the rest of the run, which is exactly how `Complete: [Task Name]` outlived its replacement.
-3. An absent receipt must stay a skip: CI checks out a fresh tree and never runs a session, so failing there would make the gate unrunnable in the one place it must run on every push.
-4. When adding a fourth binding document, add it to `RULES` in `scripts/agent-rules.ts` *and* to `RULES_CHAIN` in `scripts/verify-agent-config.ts`; the gate only checks the pointers it knows, and a document missing from `RULES_CHAIN` is a pointer that can rot silently.
-5. Never raise `AGENTS_BUDGET_BYTES` to fit a sentence: the budget is what keeps the always-loaded file readable in one request. Move detail into `docs/` and leave the pointer.
 
 ## 2026-12-01 — Browser Identity, Install Path and the Per-Platform Option Matrix
 Why:        The device tiers told a user exactly how much their hardware could hold, but browser advice stopped at "older browser version" and an iOS-only install dialog.…
@@ -6814,3 +6796,22 @@ Status:     active
 1. Keep identity separate from compatibility: `assessGenericBrowserCompatibility()` may flag an old engine, but install path and guidance must come from the resolved surface, because the same engine behaves differently on iOS, Android and desktop.
 2. When a browser changes its install flow (Firefox desktop pinning, Safari Add to Dock, Android WebAPK rules), edit the surface profile in `BROWSER_RUNTIME_SURFACES` and its tests together; the card renders that table verbatim.
 3. Never let an installed or native-shell surface offer an install step: `buildBrowserRuntimeReport()` returns `install: null` and an "Already installed" action, and `isInstalled` must include both `display-mode: standalone` and the native bridge probes.
+
+## 2026-12-01 — Loading The Three Binding Rules Is A Step, Not A Hope
+Why:        A full session followed `AGENTS.md` — its §6 edit discipline, its ledger protocol, its boot-lock checksums, its rendered-file rules, its landing authority — for hundreds of tool calls, renumbered a colliding ledger id three times, landed…
+Changed:    `scripts/agent-rules.ts`, `scripts/verify-agent-config.ts`, `package.json`, `AGENTS.md`, `GEMINI.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `AGENTS.md` must contain `<SYSTEM_RULES_DIRECTIVE>`, `prompts/master_system_prompt.md`, `npm run rules:load` — *This is the file most agents actually receive, so the one sentence that sends them to the other two documents has to name the command that loads them;…*
+- `GEMINI.md` must contain `prompts/master_system_prompt.md`, `npm run rules:load` — *A platform that loads only its own file must still be told the other two exist — and that the load leaves a receipt the gate compares, so skipping it is detectable rather than…*
+- `scripts/verify-agent-config.ts` must contain `RULES_CHAIN`, `RULES_RECEIPT`, `rules receipt ${rulesReceipt}` — *The chain needles and the receipt comparison are the whole gate: dropping either one leaves a check that passes whether or not the rules were ever loaded.*
+- `scripts/agent-rules.ts` must contain `RECEIPT_PATH`, `sha256`, `PROTOCOL`, `--load` — *The receipt must be a digest of the files as loaded, written outside the tree; anything that writes it into the repo turns a per-session receipt into a committed artifact that the…*
+- `package.json` must contain `"rules:load": "tsx scripts/agent-rules.ts --load"` — *The three documents cite `npm run rules:load` by name, and `verify:agent-config` resolves every cited script — so removing the command fails the gate instead of leaving the rule…*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the receipt in `/tmp` and out of git: it describes one sandbox's session, and a committed receipt becomes evidence the next session inherits for a load it never performed.
+2. Do not weaken a stale receipt to a warning. The case it exists for is a landed change that moved the rules under a running chat — the session then quotes a retired protocol for the rest of the run, which is exactly how `Complete: [Task Name]` outlived its replacement.
+3. An absent receipt must stay a skip: CI checks out a fresh tree and never runs a session, so failing there would make the gate unrunnable in the one place it must run on every push.
+4. When adding a fourth binding document, add it to `RULES` in `scripts/agent-rules.ts` *and* to `RULES_CHAIN` in `scripts/verify-agent-config.ts`; the gate only checks the pointers it knows, and a document missing from `RULES_CHAIN` is a pointer that can rot silently.
+5. Never raise `AGENTS_BUDGET_BYTES` to fit a sentence: the budget is what keeps the always-loaded file readable in one request. Move detail into `docs/` and leave the pointer.

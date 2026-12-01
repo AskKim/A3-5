@@ -2,11 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
-<<<<<<<< HEAD:src/domain/improvements/prose/imp-408.ts
  * PART 1 — FOR HUMANS: The written explanation for IMP-408, kept out of the boot payload.
-========
- * PART 1 — FOR HUMANS: The written explanation for IMP-407, kept out of the boot payload.
->>>>>>>> f2c7ec68a62371f3320c21b05d33c44b557df1db:src/domain/improvements/prose/imp-407.ts
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Lazily resolved prose for one entry: `loadImprovementsProse()` dynamic-imports the generated
@@ -15,11 +11,7 @@
  */
 import type { ImprovementProse } from '../types';
 
-<<<<<<<< HEAD:src/domain/improvements/prose/imp-408.ts
 export const PROSE_IMP_408: ImprovementProse = {
-========
-export const PROSE_IMP_407: ImprovementProse = {
->>>>>>>> f2c7ec68a62371f3320c21b05d33c44b557df1db:src/domain/improvements/prose/imp-407.ts
   summary:
     '`npm run rules:load` (`scripts/agent-rules.ts`) reads `AGENTS.md`, `GEMINI.md` and `prompts/master_system_prompt.md`, prints each one\'s size and SHA-256 prefix, prints the output protocol the three documents require, and writes `/tmp/pf-rules-receipt.json` with a digest per file; it refuses an empty or missing document instead of reporting a clean load. `--check` (the default) compares that receipt against the tree and fails when a rule file changed after the session loaded it. `scripts/verify-agent-config.ts` gains `RULES_CHAIN`, which fails when any of the three loses a pointer it must keep: the master prompt still carries `<SYSTEM_RULES_DIRECTIVE>`, `BINDING OPERATIONAL RULES`, `/GEMINI.md` and `/AGENTS.md`; `AGENTS.md` and `GEMINI.md` each cite `prompts/master_system_prompt.md`, the third file, and `npm run rules:load`. It also gains the receipt comparison: an incomplete receipt (a rule file never loaded) and a stale one (digest drifted) are failures, while an absent receipt is skipped, because a fresh CI checkout never ran a session. `AGENTS.md`\'s `<SYSTEM_RULES_DIRECTIVE>` block now names the command instead of describing the files, staying inside the 40 KB per-request budget at 40,570 B, and `GEMINI.md` gains the matching bullet. Commands cited by the rule files are already resolved by the gate, so deleting `rules:load` from `package.json` fails rather than leaving dead prose.',
   userIntent:
