@@ -31,7 +31,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (185 Non-Test Files: 35 in `src/engine/`, 150 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (187 Non-Test Files: 35 in `src/engine/`, 152 in `src/domain/`)
 
 ### 1.1 Content-Agnostic Engine Modules (`extractable-engine` — 35 files in `src/engine/`; the two `src/domain/` compatibility shims were retired in IMP-142)
 - `src/engine/index.ts` — `extractable-engine` — Top-level modular engine entry barrel exposing strictly domain-free primitives, codecs, bridge, storage, and sync surfaces.
@@ -91,7 +91,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalised) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 132 files)
+### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 134 files)
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Alternative pedigree certificate templates and layouts.
 - `src/domain/animalConflicts.ts` — `pedigree-domain` — Animal conflict detection and lineage validation rules.
 - `src/domain/backupArchive.ts` — `pedigree-domain` — Pedigree backup ZIP builder and parser.
@@ -170,7 +170,6 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-333.ts` — `pedigree-domain` — The store split ends at the contract: 1,790 lines, with the boundary stated in the slice README; one registry entry per file.
 - `src/domain/improvements/entries/imp-342.ts` — `pedigree-domain` — The four S4 small tools: boot relock, the handoff index, generated inventory counts and sweep hygiene; one registry entry per file.
 - `src/domain/improvements/entries/imp-343.ts` — `pedigree-domain` — Photo hydration needs ids and the vault backup streams instead of stringifying twice.
-- `src/domain/improvements/entries/imp-378.ts` — `pedigree-domain` — The WCAG 2.2 AA remediation: measured contrast tokens, one heading per route, live route titles, dialog inertness and table scopes; one registry entry per file.
 - `src/domain/improvements/entries/imp-330.ts` — `pedigree-domain` — The device-capability engine pinned by tests: tiers, heap caps and workload ceilings.
 - `src/domain/improvements/entries/imp-332.ts` — `pedigree-domain` — Handoff claim files: one registry entry per chat-owned handoff, one file per registry entry.
 - `src/domain/improvements/entries/imp-334.ts` — `pedigree-domain` — Store-split close-out: the split ends at the contract, and one registry entry per file keeps the merge disjoint.
@@ -189,10 +188,13 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-369.ts` — `pedigree-domain` — The Admin operator documents: the pre-release sweep and the agent rules, read in place.
 - `src/domain/improvements/entries/imp-375.ts` — `pedigree-domain` — The preflight scripts folder keeps its lowercase rule, so `preflight:lint` is green again.
 - `src/domain/improvements/entries/imp-376.ts` — `pedigree-domain` — A release is a manual workflow dispatch everywhere: the tag-push copy in the release guides, README and preflight prompts says so and warns against pushing a tag.
+- `src/domain/improvements/entries/imp-377.ts` — `pedigree-domain` — Sweep hygiene warns when the Node running the gate is a different major from `.nvmrc`.
+- `src/domain/improvements/entries/imp-378.ts` — `pedigree-domain` — The WCAG 2.2 AA remediation: measured contrast tokens, one heading per route, live route titles, dialog inertness and table scopes.
 - `src/domain/improvements/entries/imp-373.ts` — `pedigree-domain` — The OPFS recovery half is covered: vault and archive read-back, index rebuild, the salvage dump and namespace diagnostics.
 - `src/domain/improvements/entries/imp-372.ts` — `pedigree-domain` — Agent rule files are gated: drift, a retired close-out and a dead citation each fail `npm run verify:agent-config`.
 - `src/domain/improvements/entries/imp-370.ts` — `pedigree-domain` — `MarkdownLite` renders those pages instead of their source; one registry entry per file.
 - `src/domain/improvements/entries/imp-371.ts` — `pedigree-domain` — The claim-protocol plan's two open checkpoints move to the V4 list, so the plan can be deleted without losing them.
+- `src/domain/improvements/entries/imp-374.ts` — `pedigree-domain` — One suite run per sweep, and a parity gate that fails when the sweep table drops a gate CI runs.
 - `src/domain/judgeNotebook.ts` — `pedigree-domain` — Show judge comments and placement notebook engine.
 - `src/domain/ledgerContract.ts` — `pedigree-domain` — Append-only ledger header contract and new-entry shape validator shared by `IMPROVEMENTS.md` and `PROMPT_CHANGES.md`.
 - `src/domain/mileageTaxLog.ts` — `pedigree-domain` — Agricultural travel mileage and tax deduction calculator.
