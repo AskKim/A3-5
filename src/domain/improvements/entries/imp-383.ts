@@ -30,6 +30,8 @@ export const IMP_383: ImprovementEntry = {
     '.clinerules',
     '.roorules',
     'prompts/master_system_prompt.md',
+    'prompts/start_new_backlog_prompt.md',
+    'prompts/resume_backlog_plan_prompt.md',
     'scripts/verify-agent-config.ts',
     'scripts/README.md',
     'src/domain/promptRegistry.ts',
@@ -55,6 +57,18 @@ export const IMP_383: ImprovementEntry = {
       requiredSubstrings: ['Landing Authority, then the next claim', 'commit, push and merge to `main`'],
       rationale:
         'Claiming a new handoff is the step that used to be blocked on an unlanded run, so the authority has to sit beside the claim rules, not only in the turn-end section.',
+    },
+    {
+      filePath: 'prompts/master_system_prompt.md',
+      requiredSubstrings: ['gate row on the landed tip', '§8 Landing Authority'],
+      rationale:
+        'The release rule used to end at “the gate row on the tip plus the handoff”, which reads as an unlanded stop; the landed-tip wording is what keeps the owner-only tag rule from becoming an owner-only push again.',
+    },
+    {
+      filePath: 'prompts/start_new_backlog_prompt.md',
+      requiredSubstrings: ['Land the work on `main` yourself (§8 Landing Authority)'],
+      rationale:
+        'The backlog prompts are read as the whole procedure by some runs, so their wrap-up has to land the work and report the SHA rather than hand the landing back.',
     },
     {
       filePath: 'scripts/verify-agent-config.ts',
