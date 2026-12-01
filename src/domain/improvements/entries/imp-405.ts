@@ -2,48 +2,63 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: An id is reserved by a claim file and then described by an entry, and both
- * carry the same token. A merge can keep one side of each, which used to end in a renumber by hand;
- * now the claim is rewritten from the landed entry after every merge, and the gate names that fix.
- * PART 2 — FOR AI / DEVELOPERS: IMP-405. `@domain/improvementClaims` holds the pure rule
- * (`claimTokenRepair`, `claimReconcilePlan`), `scripts/improvement-id.ts reconcile` reads and writes
- * the files, `scripts/post-git-merge.sh` runs it beside `plans:claim reconcile`, and
- * `verify:entries` names it when a pair still disagrees. Registered through `./index.ts`; never move
- * it into `registry-part-0N.ts`.
+ * PART 1 — FOR HUMANS: Three documents rule this repo, and each one tells an assistant to read the
+ * other two before touching code. That instruction was only ever a sentence, so a whole session could
+ * follow one of them and never open the others — and every gate stayed green, because the gates check
+ * what was produced, not what was read. Loading the rules is now a command with a receipt.
+ * PART 2 — FOR AI / DEVELOPERS: IMP-405. Registered through `./index.ts`, which is generated; the
+ * prose lives in `../prose/imp-405.ts`.
  */
+
 import type { ImprovementEntry } from '../types';
 
 export const IMP_405: ImprovementEntry = {
   id: 'IMP-405',
-  claimToken: 'a4156e8a-44d3-4031-8d32-0f4cdc62d42e',
-  title: 'An Improvement Claim and Its Entry Repair Themselves After A Merge',
-  category: 'workflow-polish',
+  claimToken: '3c8c0bd0-9602-4db5-9e98-5620f915189e',
+  title: 'Loading The Three Binding Rules Is A Step, Not A Hope',
+  category: 'ci-tooling',
   release: 'post-alpha.3',
   source: 'session',
   decidedOn: '2026-12-01',
+  status: 'active',
   files: [
-    'src/domain/improvementClaims.ts',
-    'src/domain/__tests__/improvementClaims.test.ts',
-    'scripts/improvement-id.ts',
-    'scripts/post-git-merge.sh',
-    'scripts/registry-entries.ts',
-    'src/domain/README.md',
+    'scripts/agent-rules.ts',
+    'scripts/verify-agent-config.ts',
+    'package.json',
     'AGENTS.md',
+    'GEMINI.md',
   ],
   invariants: [
     {
-      filePath: 'src/domain/improvementClaims.ts',
-      requiredSubstrings: ['claimTokenRepair', 'claimReconcilePlan'],
+      filePath: 'AGENTS.md',
+      requiredSubstrings: ['<SYSTEM_RULES_DIRECTIVE>', 'prompts/master_system_prompt.md', 'npm run rules:load'],
       rationale:
-        'These two functions are the whole rule: one pair decides what to write, and the whole tree decides which pairs to write. Losing either turns the reconciler into a script with no tested answer.',
+        'This is the file most agents actually receive, so the one sentence that sends them to the other two documents has to name the command that loads them; without it the load rule survives only in whichever file an agent happens to open.',
     },
     {
-      filePath: 'scripts/post-git-merge.sh',
-      requiredSubstrings: ['improvement-id.ts reconcile'],
+      filePath: 'GEMINI.md',
+      requiredSubstrings: ['prompts/master_system_prompt.md', 'npm run rules:load'],
       rationale:
-        'The claim is only rewritten after a merge if this line runs; without it the pair drifts exactly as it did before, and the gate goes red on a tree nobody edited by hand.',
+        'A platform that loads only its own file must still be told the other two exist — and that the load leaves a receipt the gate compares, so skipping it is detectable rather than deniable.',
+    },
+    {
+      filePath: 'scripts/verify-agent-config.ts',
+      requiredSubstrings: ['RULES_CHAIN', 'RULES_RECEIPT', 'rules receipt ${rulesReceipt}'],
+      rationale:
+        'The chain needles and the receipt comparison are the whole gate: dropping either one leaves a check that passes whether or not the rules were ever loaded.',
+    },
+    {
+      filePath: 'scripts/agent-rules.ts',
+      requiredSubstrings: ['RECEIPT_PATH', 'sha256', 'PROTOCOL', '--load'],
+      forbiddenSubstrings: ['process.cwd() + \'/tmp'],
+      rationale:
+        'The receipt must be a digest of the files as loaded, written outside the tree; anything that writes it into the repo turns a per-session receipt into a committed artifact that the next session inherits as proof it never had.',
+    },
+    {
+      filePath: 'package.json',
+      requiredSubstrings: ['"rules:load": "tsx scripts/agent-rules.ts --load"'],
+      rationale:
+        'The three documents cite `npm run rules:load` by name, and `verify:agent-config` resolves every cited script — so removing the command fails the gate instead of leaving the rule files pointing at nothing.',
     },
   ],
-  rejected:
-    'Making `verify:entries` rewrite the claim itself: a check that writes turns a green gate into a mutation, and CI would repair a tree instead of reporting it. Making the claim token win instead of the entry: the entry is the artifact the ledger and the prose describe, so a claim that wins would describe an id whose explanation no longer matches it.',
 };

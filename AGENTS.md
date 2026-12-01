@@ -3,7 +3,7 @@
 **Last-Edited Timestamp:** 2026-12-01
 
 <SYSTEM_RULES_DIRECTIVE>
-Before reading code, answering questions, or proposing edits, read and strictly follow all binding rules, token-spend limits, and coding invariants in `prompts/master_system_prompt.md` and `GEMINI.md`.
+Before reading code, answering questions, or proposing edits, load all three binding rule sets — this file, `GEMINI.md` and `prompts/master_system_prompt.md` — with `npm run rules:load`, then follow every rule, token-spend limit and coding invariant in them.
 </SYSTEM_RULES_DIRECTIVE>
 
 ---
@@ -190,12 +190,12 @@ conflicting on it — that file is inert until the driver exists, and `scripts/i
 three from the merged registry and sources. **Never hand-resolve a rendered file:** regenerate it, and
 commit the result (amend the rebased commit). `npm run verify` still fails if that render never ran.
 
-- **A claim is a pair, and it repairs itself.** A plan's `held_by:` with
-`docs/plans/claims/<plan>.json`, and an id's `claims/IMP-NNN.json` with its entry's `claimToken`, are
-merged as separate files, so one side can come from another chat. `scripts/post-git-merge.sh` runs
-both reconcilers: `plans:claim reconcile` rewrites the marker from the claim's heartbeat (the claim
-wins) and `improvements:id reconcile` rewrites the claim from the landed entry (the entry wins).
-`verify:plans` and `verify:entries` name each command when a pair still disagrees.
+- **A claim is a pair, and it self-repairs.** A plan's `held_by:` with
+`docs/plans/claims/<plan>.json`, and an id's `claims/IMP-NNN.json` with its entry's `claimToken`,
+merge as separate files, so one side can come from another chat. `scripts/post-git-merge.sh` runs
+both reconcilers: `plans:claim reconcile` rewrites the marker from the claim (the claim wins),
+`improvements:id reconcile` rewrites the claim from the landed entry (the entry wins). Both gates
+name the command on a disagreeing pair.
 
 - **New entries are new files.** Write `src/domain/improvements/entries/imp-<NNN>.ts` exporting
 `IMP_<NNN>`, then `npm run regen:entries` (also part of `regen:ledgers`) rewrites `entries/index.ts`

@@ -6779,20 +6779,25 @@ Status:     active
 2. Keep four sections apart: the owner rows, the read-only agent queue, the owner-check mirror and the gate are each edited for a different reason.
 3. When a tracked plan closes, update the row in the same run — the gate is designed to fail there, not to be silenced.
 
-## 2026-12-01 — An Improvement Claim and Its Entry Repair Themselves After A Merge
-Why:        After landing a green tree over several merges, the same token mismatch kept coming back on different ids, each time needing a manual edit of a claim file; the owner asked for the same self-repairing treatment the plan holds already had.
-Changed:    `src/domain/improvementClaims.ts`, `src/domain/__tests__/improvementClaims.test.ts`, `scripts/improvement-id.ts`, `scripts/post-git-merge.sh`, `scripts/registry-entries.ts`, `src/domain/README.md`, `AGENTS.md`
-Rejected:   Making `verify:entries` rewrite the claim itself: a check that writes turns a green gate into a mutation, and CI would repair a tree instead of reporting it. Making the claim token win instead of the entry: the entry is the artifact the ledger and the prose describe, so a claim that wins would describe an id whose explanation no longer matches it.
+## 2026-12-01 — Loading The Three Binding Rules Is A Step, Not A Hope
+Why:        A full session followed `AGENTS.md` — its §6 edit discipline, its ledger protocol, its boot-lock checksums, its rendered-file rules, its landing authority — for hundreds of tool calls, renumbered a colliding ledger id three times, landed…
+Changed:    `scripts/agent-rules.ts`, `scripts/verify-agent-config.ts`, `package.json`, `AGENTS.md`, `GEMINI.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/domain/improvementClaims.ts` must contain `claimTokenRepair`, `claimReconcilePlan` — *These two functions are the whole rule: one pair decides what to write, and the whole tree decides which pairs to write.…*
-- `scripts/post-git-merge.sh` must contain `improvement-id.ts reconcile` — *The claim is only rewritten after a merge if this line runs; without it the pair drifts exactly as it did before, and the gate goes red on a tree nobody edited by hand.*
+- `AGENTS.md` must contain `<SYSTEM_RULES_DIRECTIVE>`, `prompts/master_system_prompt.md`, `npm run rules:load` — *This is the file most agents actually receive, so the one sentence that sends them to the other two documents has to name the command that loads them;…*
+- `GEMINI.md` must contain `prompts/master_system_prompt.md`, `npm run rules:load` — *A platform that loads only its own file must still be told the other two exist — and that the load leaves a receipt the gate compares, so skipping it is detectable rather than…*
+- `scripts/verify-agent-config.ts` must contain `RULES_CHAIN`, `RULES_RECEIPT`, `rules receipt ${rulesReceipt}` — *The chain needles and the receipt comparison are the whole gate: dropping either one leaves a check that passes whether or not the rules were ever loaded.*
+- `scripts/agent-rules.ts` must contain `RECEIPT_PATH`, `sha256`, `PROTOCOL`, `--load` — *The receipt must be a digest of the files as loaded, written outside the tree; anything that writes it into the repo turns a per-session receipt into a committed artifact that the…*
+  - Forbidden regression: `process.cwd() + '/tmp`
+- `package.json` must contain `"rules:load": "tsx scripts/agent-rules.ts --load"` — *The three documents cite `npm run rules:load` by name, and `verify:agent-config` resolves every cited script — so removing the command fails the gate instead of leaving the rule…*
 
 **Restoration Playbook if Overwritten:**
-1. Keep the direction: the entry wins. Reversing it would let a stale claim rewrite the artifact the ledger renders from.
-2. Keep the writer in the command, not in the gate: `verify:entries` reports and names the reconcile, and only `improvements:id -- reconcile` writes.
-3. When a new claim/carrying file appears (a second prose token, a per-id hash), add it to `claimReconcilePlan` and its test rather than teaching the script another special case.
+1. Keep the receipt in `/tmp` and out of git: it describes one sandbox's session, and a committed receipt becomes evidence the next session inherits for a load it never performed.
+2. Do not weaken a stale receipt to a warning. The case it exists for is a landed change that moved the rules under a running chat — the session then quotes a retired protocol for the rest of the run, which is exactly how `Complete: [Task Name]` outlived its replacement.
+3. An absent receipt must stay a skip: CI checks out a fresh tree and never runs a session, so failing there would make the gate unrunnable in the one place it must run on every push.
+4. When adding a fourth binding document, add it to `RULES` in `scripts/agent-rules.ts` *and* to `RULES_CHAIN` in `scripts/verify-agent-config.ts`; the gate only checks the pointers it knows, and a document missing from `RULES_CHAIN` is a pointer that can rot silently.
+5. Never raise `AGENTS_BUDGET_BYTES` to fit a sentence: the budget is what keeps the always-loaded file readable in one request. Move detail into `docs/` and leave the pointer.
 
 ## 2026-12-01 — Browser Identity, Install Path and the Per-Platform Option Matrix
 Why:        The device tiers told a user exactly how much their hardware could hold, but browser advice stopped at "older browser version" and an iOS-only install dialog.…

@@ -652,7 +652,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 
 
 - `src/domain/improvementClaims.ts` — `pedigree-domain` — An improvement id is reserved by a small claim file and then described by an.
-- `src/domain/improvements/entries/imp-405.ts` — `pedigree-domain` — An id is reserved by a claim file and then described by an entry, and both.
+- `src/domain/improvements/entries/imp-405.ts` — `pedigree-domain` — Three documents rule this repo, and each one tells an assistant to read the.
 - `src/domain/improvements/prose/imp-405.ts` — `pedigree-domain` — The written explanation for IMP-405, kept out of the boot payload.
 
 ## 2. `src/features/` File-by-File Inventory (20 Non-Test Files — All `extractable-feature`)
