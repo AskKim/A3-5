@@ -19,9 +19,13 @@
  *      an explicit shrink policy — `min-w-0`, `min-w-fit`/`min-w-full`, or a `min-w-[<n>px]` floor
  *      of at most `MAX_DECLARED_FLOOR` px. Silence is the bug: it leaves the browser's intrinsic
  *      default in charge, and that default is what overflowed.
- *   2. The route list the sweep covers is pinned. `ROUTE_TITLES` is the app's own list of screens;
- *      when a route is added or renamed the sweep no longer covers what the app ships, so the gate
- *      fails until the sweep is re-run and `SWEPT_ROUTES` is updated in the same change.
+ *   2. The route list the sweep covers is pinned to the screens a `?route=` link can open — `home`
+ *      plus `DEEP_LINKABLE_ROUTE_NAMES` — and held honest in both directions: a route that becomes
+ *      link-openable and is missing from `SWEPT_ROUTES` fails until it is measured, and a
+ *      `SWEPT_ROUTES` entry no link can open fails too, because the browser sweep cannot measure it.
+ *      The app would serve the dashboard for that name, which is a measurement of the dashboard and
+ *      not of the screen claimed. Every other route in `ROUTE_TITLES` is printed as not measured
+ *      instead of being counted as swept.
  *   3. The recorded sweep geometry stays the one that was measured — 320x512 and 640x512 at
  *      devicePixelRatio 2, which is a 1280-wide window at 400% and 200% zoom.
  *
@@ -38,13 +42,15 @@ const ROOT = process.cwd();
 const CONTROL_TAGS = new Set(['input', 'select', 'textarea']);
 const SCAN_ROOTS = ['src/components', 'src/features', 'src/app', 'src/hooks', 'src/utils'];
 const ROUTE_SOURCE = path.join(ROOT, 'src/hooks/workspaceStore/workspaceRoutes.ts');
+const DEEP_LINK_SOURCE = path.join(ROOT, 'src/domain/deepLinkRoutes.ts');
 
 /** A `min-w-[<n>px]` floor above this cannot share a 305px row with a meaningful sibling. */
 const MAX_DECLARED_FLOOR = 200;
 
 /**
- * The screens the reflow sweep measured, in `ROUTE_TITLES` order. Add a route here only after the
- * sweep has run against it at both viewports.
+ * The screens the browser sweep measures, in `ROUTE_TITLES` order: `home` plus every deep-linkable
+ * route. Add a route here — and to `DEEP_LINKABLE_ROUTE_NAMES` — only after the sweep has run against
+ * it at both viewports; the routes this list leaves out are printed as not measured, never claimed.
  */
 const SWEPT_ROUTES = [
   'home',
@@ -53,20 +59,12 @@ const SWEPT_ROUTES = [
   'bench',
   'breeding',
   'pedigree',
-  'feed',
   'economics',
-  'crm',
   'reports',
   'memo',
   'journal',
-  'judge',
   'importExport',
   'settings',
-  'development',
-  'prompts',
-  'suggestions',
-  'admin',
-  'modules',
 ] as const;
 
 /** The geometry the sweep used: a 1280x1024 window at 400% and at 200% browser zoom. */
@@ -221,16 +219,38 @@ const routeSource = fs.existsSync(ROUTE_SOURCE) ? fs.readFileSync(ROUTE_SOURCE, 
 const titlesBlock = /export const ROUTE_TITLES[^=]*=\s*\{([\s\S]*?)\n\};/.exec(routeSource)?.[1] ?? '';
 const shippedRoutes = [...titlesBlock.matchAll(/^\s{2}([A-Za-z][\w]*):/gm)].map((entry) => entry[1]);
 
+const deepLinkSource = fs.existsSync(DEEP_LINK_SOURCE) ? fs.readFileSync(DEEP_LINK_SOURCE, 'utf8') : '';
+const linkableBlock =
+  /export const DEEP_LINKABLE_ROUTE_NAMES\s*=\s*\[([\s\S]*?)\]\s*as const/.exec(deepLinkSource)?.[1] ?? '';
+const deepLinkable = new Set([...linkableBlock.matchAll(/'([^']+)'/g)].map((entry) => entry[1]));
+
+/** Routes the browser sweep does not measure, printed so a screen is never invisible by omission. */
+let notMeasured: string[] = [];
+
 if (shippedRoutes.length === 0) {
   problems.push(`could not read ROUTE_TITLES from ${path.relative(ROOT, ROUTE_SOURCE)} — the sweep coverage cannot be checked`);
+} else if (deepLinkable.size === 0) {
+  problems.push(
+    `could not read DEEP_LINKABLE_ROUTE_NAMES from ${path.relative(ROOT, DEEP_LINK_SOURCE)} — the sweep coverage cannot be checked`
+  );
 } else {
-  const missing = shippedRoutes.filter((route) => !SWEPT_ROUTES.includes(route as never));
+  const measurable = shippedRoutes.filter((route) => route === 'home' || deepLinkable.has(route));
+  notMeasured = shippedRoutes.filter((route) => !measurable.includes(route));
+  const missing = measurable.filter((route) => !SWEPT_ROUTES.includes(route as never));
+  const overclaimed = SWEPT_ROUTES.filter((route) => !measurable.includes(route));
   const gone = SWEPT_ROUTES.filter((route) => !shippedRoutes.includes(route));
   if (missing.length > 0) {
     problems.push(
-      `route(s) ${missing.join(', ')} are in ROUTE_TITLES but not in SWEPT_ROUTES — measure them at ` +
+      `route(s) ${missing.join(', ')} can be opened with a ?route= link but are not in SWEPT_ROUTES — measure them at ` +
         `${SWEEP_VIEWPORTS.map((viewport) => `${viewport.cssWidth}x${viewport.cssHeight}@${viewport.devicePixelRatio}x`).join(' and ')} ` +
         `(a 1280-wide window at ${SWEEP_VIEWPORTS.map((viewport) => `${viewport.zoomPercent}%`).join(' and ')}) before listing them`
+    );
+  }
+  if (overclaimed.length > 0) {
+    problems.push(
+      `SWEPT_ROUTES claims ${overclaimed.join(', ')}, but no ?route= link can open ${overclaimed.length === 1 ? 'it' : 'them'} ` +
+        `without a preselected record: the browser sweep would measure the dashboard instead. Drop ` +
+        `${overclaimed.length === 1 ? 'it' : 'them'} from the sweep list — a screen nobody can link to is printed as not measured, not counted as swept.`
     );
   }
   if (gone.length > 0) {
@@ -247,5 +267,6 @@ if (problems.length > 0) {
 
 console.log(
   `[verify:reflow] PASS — ${scanned} flex-1 form control(s) state a shrink policy, ` +
-    `${SWEPT_ROUTES.length} route(s) swept at ${SWEEP_VIEWPORTS.map((viewport) => `${viewport.cssWidth}x${viewport.cssHeight}@${viewport.devicePixelRatio}x`).join(' / ')}.`
+    `${SWEPT_ROUTES.length} link-openable route(s) swept at ${SWEEP_VIEWPORTS.map((viewport) => `${viewport.cssWidth}x${viewport.cssHeight}@${viewport.devicePixelRatio}x`).join(' / ')}` +
+    `${notMeasured.length === 0 ? '' : `, ${notMeasured.length} route(s) no link can open without a preselected record and the browser sweep does not measure (${notMeasured.join(', ')})`}.`
 );
