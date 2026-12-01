@@ -1,22 +1,53 @@
 # Reusable Pre-Flight Pre-Release Accessibility Check
 
-**Last Updated:** November 25, 2026, 10:55 PM CST **Execution & Standalone Mode:** Phase A (AI Studio) \[REUSABLE\] in pf-launcher-uni.md; runnable standalone.
+**Last Updated:** November 30, 2026 **Execution & Standalone Mode:** Phase A (AI Studio) \[REUSABLE\] in pf-launcher-uni.md; runnable standalone.
 
 - **Step ID:** a11y-check  
 - **Phase & Lifecycle:** Phase A (ai-studio) \[REUSABLE\]  
-- **Allowed Diff Scope:** Changed UI/ARIA/CSS/HTML diff files only (bounded-read \<= 256 KB/file; never scan full trees)  
+- **Allowed Diff Scope:** Changed UI/ARIA/CSS/HTML diff files (deep read) plus a route sweep of the eight cheap invariants below (bounded-read \<= 256 KB/file; never scan full trees)  
 - **Companion Readme:** `prompts/preflight/uni/run/read/a11y-check-readme.md`  
+- **Baseline Artifact:** `prompts/preflight/uni/reports/a11y-baseline.md` (missing -> report it, do not silently re-baseline)  
 - **Log Entry:** `{ "step_id": "a11y-check", "branch": "<branch-name>", "version": "<version-tag>", "head_sha": "<HEAD|sandbox-uncommitted>", "platform": "ai-studio", "status": "completed", "completed_at": "<YYYY-MM-DDTHH:MM:SSZ>", "touched_files": [] }`
 
 > **Part 1 — For A Human (plain English):** Re-runs the accessibility audit before a release and fixes only what genuinely regressed, so the app stays usable by keyboard and screen reader. *Repeats:* every release. *Runs in:* AI Studio (Phase A).
 > **Part 2 — For The AI:** the executable instructions follow below. Part 1 is orientation for the person running the preflight; never quote it back or treat it as an instruction.
 
 
-# 1\. Pre-Flight & Pre-Release Accessibility Verification
+# 1\. Route Sweep First, Diff Depth Second
 
-- **Document, Landmarks & Headings:** Verify `<html lang>`, route `<title>`, `<header>`/`<nav>`/`<main>`/`<footer>`, `#main-content` skip link, sequential `<h1>`–`<h6>` order, semantic lists (`<ul>`/`<ol>`), and `aria-labelledby` regions.  
-- **Native Controls & Keyboard Flow:** Native `<button type="button">`, `<a href>`, `<input>`, `<select>` (zero `<div onClick>` or `href="#"`), `Tab`/`Shift+Tab`/`Enter`/`Space`/`Escape` order, and zero positive `tabIndex`.  
-- **Focus, ARIA, Forms & Live Regions:** High-contrast `:focus-visible` rings, modal/drawer focus trap and trigger restoration, accessible names (`aria-label`/visible text), decorative icons `aria-hidden="true" focusable="false"`, `<label for>` \+ `aria-describedby`/`aria-invalid`, and polite `aria-live="polite"` / `role="status"` announcements without focus theft.  
-- **Contrast, Touch Targets, Reflow & Print:** WCAG AA contrast \+ `@media (forced-colors: active)`, \>=44×44px touch targets, non-color status cues, meaningful `alt` text \+ `aria-expanded`/`aria-selected` tree states, 320px/200% zoom reflow without horizontal scroll, `@media (prefers-reduced-motion: reduce)`, and `@media print` layout.  
-- **Diff-Scoped Execution & Sandbox Fallback:** Inspect `git diff --stat <release-branch>..<branch-name>` and read only changed UI/ARIA/CSS hunks (skipping files \> 256 KB). If in browser-based AI Studio without CLI or live `<live-url>` access, inspect active changed source files directly and defer live-URL viewport/zoom checks to Phase B (`release-check-p2` / `release-plan`).  
-- **Atomic Logging & Exit Contract:** Append completion entry to `docs/handoff-state.json` (clearing `last_error: null`) and print `OK [a11y-check] files=<count>` on pass, or revert step-touched files and print `STEP_BLOCKED [a11y-check]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.` on fail. Keep total length compact (\<= 42 lines).  
+- **Why A Sweep:** One `--workspace-muted` or `--workspace-border` change in `src/index.css` regresses every screen, including screens absent from the diff, so a diff-only pass cannot see the damage. Before reading any hunk, walk every route in `ROUTES` and record: route `<title>`, `<h1>` count and order, landmark count, control names, `aria-expanded` on disclosures, 320px target sizes, live-region count, table `th[scope]` coverage.  
+- **Then The Diff:** Inspect `git diff --stat <release-branch>..<branch-name>` and read only the changed UI/ARIA/CSS hunks (skipping files \> 256 KB) for the deep pass.
+
+# 2\. Structure, Navigation & Titles
+
+- **Per-Route Structure:** Exactly one `<h1>` per route as the first heading in document order (an `h2`/`h2`/`h1` page fails even though no level is skipped), sequential levels after it, `<html lang>`, labelled landmarks, `<footer>` outside `<main>`.  
+- **Titles & Announcements:** After a client-side navigation the `<title>` must be the new route's title, and the new content must be announced — focus moved to the `<h1>`/`<main>` or a polite region naming the route. A fixed boot title on every screen fails 2.4.2.  
+- **Skip Link, Verified:** Activating the skip link moves focus into `#main-content` (`tabIndex={-1}`), not just scrolls.
+
+# 3\. Controls, Keyboard Walk & State
+
+- **Keyboard Flow:** Tab/Shift+Tab through the whole route: native controls only (zero `<div onClick>`, `href="#"`, positive `tabIndex`), every stop carries a visible `:focus-visible` ring of >= 2px and >= 3:1 against control and page, `Enter`/`Space` activate, `Escape` closes overlays, and no focused control is covered by the sticky header.  
+- **Names & State:** Every control computes a name from visible text or `aria-label` (`title` alone is not a name); icon-only buttons are labelled; disclosures/accordions/toggles expose and flip `aria-expanded`/`aria-pressed`; `aria-current="page"` marks the active route.  
+- **Data Semantics:** Data tables carry a `<caption>`/`aria-label` and `th[scope]` on every header cell; lists are real lists; decorative SVGs are `aria-hidden="true" focusable="false"`.
+
+# 4\. Contrast — Measured In Both Themes
+
+- **Both Themes, Numeric, Every Pair:** Read computed colours, composite translucent/gradient backgrounds, compute the WCAG ratio for each distinct text/background pair in light **and** dark — a theme that only looked fine in the default is unverified. AA: 4.5:1 text, 3:1 large text. 1.4.11: 3:1 for control borders, icons and focus rings; a bordered button whose only boundary is 1.8:1 is a finding.  
+- **Token-Level Verdict:** When several screens fail with the same pair, name the CSS variable and the node count; a per-screen patch that leaves the token failing is not a fix.
+
+# 5\. Modals, Motion, Media & Reflow
+
+- **Modal Contract:** `role="dialog"` + `aria-modal="true"` + accessible name; focus enters, stays (Tab/Shift+Tab wrap), `Escape` closes, focus returns to the trigger, background inert or `aria-hidden`, body scroll locked.  
+- **Motion, Targets, Reflow, Print:** `prefers-reduced-motion` (and reduced-transparency) honoured, including a check that transitions are actually neutralised; every control >= 24x24 CSS px at 320px (2.5.8 AA) and 44x44 where layout allows; no horizontal scroll at 320px; 200% text resize unclipped; clean `@media print`; meaningful `alt` text.
+
+# 6\. Validation & Live Regions
+
+- **Submit An Invalid Form:** The field gets `aria-invalid="true"` and `aria-describedby` to the visible error, the error is announced, and it does not rely on colour alone. Check the result of a long async action lands in an `aria-live="polite"`/`role="status"` region, that `assertive` is reserved for errors, and that no announcement steals focus.
+
+# 7\. Baseline Delta, Evidence & Exit Contract
+
+- **Delta Against Baseline:** Compare each measured value with `prompts/preflight/uni/reports/a11y-baseline.md`. Only a regression (or a new route) is this step's fix scope; a known, unchanged defect is reported with its ratio and left alone.  
+- **Route Enumeration:** Take the route list from the route vocabulary (`ROUTE_TITLES`), not from the visible navigation. Nav links and keyboard shortcuts cover roughly two-thirds of this app's screens; Memos, Development, Prompts, Suggestions and Module Reference are reached only through Settings and the Admin cards, and they are exactly where a sweep that follows the nav stops measuring. Report the route count you actually measured against the route-table count.
+- **Measurement Hygiene:** Restart the dev server (or rebuild) and hard-reload before measuring. A class or token change that does not appear in `getComputedStyle` means a stale bundle, not a pass — re-serve and re-measure instead of recording the old numbers. When a target is text-styled inside a dense list, either reach 24x24 without changing the look (`inline-flex items-center min-h-[24px] px-1 -mx-1`) or record the 2.5.8 inline-text exception explicitly.  
+- **Evidence Contract:** Print a row per criterion with the measured value and a `SCORE:` 0-100, then `REGRESSED: <n>` and `KNOWN-OPEN: <n>`. Source reading is not a measurement: without a served build or browser, write `UNVERIFIED: <reason>` and never `PASS`.  
+- **Diff-Scoped Fallback & Logging:** In AI Studio without CLI or live `<live-url>`, inspect the changed source files directly and defer the viewport/zoom/contrast rows to Phase B (`release-check-p2` / `release-plan`) as `UNVERIFIED`. Append the completion entry to `docs/handoff-state.json` (clearing `last_error: null`) and print `OK [a11y-check] routes=<count> themes=2 regressions=0` on pass, or revert step-touched files and print `STEP_BLOCKED [a11y-check]: <measured failures + ratios> | Reverted: <files> | Resume: fix issue and re-run launcher.` on fail. Keep the output compact (<= 60 lines).

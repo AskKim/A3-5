@@ -35,7 +35,7 @@
 - **Build and chunk graph:** `npm run build` then `npm run verify:chunks` - a new circular chunk import is a release blocker, not a warning.
 - **Pages subpath build:** `npm run build -- --base="/<repo-name>/"`, assert `dist/robots.txt`, `dist/sitemap.xml`, `dist/404.html`, and subpath asset/manifest references; then rebuild at root so `dist/` is left in root form.
 - **Bundle sanity:** compare `dist/` size and precache entry count against the previous release; call out any jump above ~10%.
-- **Tag mechanics:** the tag must be exactly `v<package.json version>`; the Android `versionCode` must be greater than the last shipped APK's; a `deploy-pages.yml` failure caused by the target repository having no Pages site configured is a hosting setting, not a code failure.
+- **Tag mechanics:** the tag must be exactly `v<package.json version>` and is created by the release dispatch (`publish_github_release`) — never push it, because `release.yml` also triggers on `v*.*.*` tag pushes; the Android `versionCode` must be greater than the last shipped APK's; a `deploy-pages.yml` failure caused by the target repository having no Pages site configured is a hosting setting, not a code failure.
 - **Post-merge smoke (human-assisted):** fresh incognito load of the live URL, version string visible, zero console errors, offline reload after airplane mode. These are this step's owner checks: they live in the block below, are listed in `docs/HUMAN_ACK.md`, and are signed off there rather than holding this run open.
 
 <!-- HUMAN_ITEMS_START -->

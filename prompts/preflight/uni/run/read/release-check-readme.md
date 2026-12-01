@@ -8,7 +8,7 @@ This readme is **dual-audience**: **Part 1** explains the step in plain English 
 
 **In plain terms:** The release sanity pass: proves the version numbers, notices, docs and build all agree with each other before anything is published.
 
-- **You need this step when:** once per phase, on the exact commit you intend to tag.
+- **You need this step when:** once per phase, on the exact commit you intend to release.
 - **How often:** every release.
 - **Which assistant runs it:** either assistant (both phases).
 - **How you know it worked:** `OK [release-check-p1|release-check-p2] files=0` with a one-line verdict per bullet.
@@ -19,7 +19,7 @@ This readme is **dual-audience**: **Part 1** explains the step in plain English 
 
 - **Prompt:** `prompts/preflight/uni/run/release-check.md`
 - **Step IDs:** release-check-p1 (first half), release-check-p2 (second half) - **Type:** REUSABLE
-- **Run it when:** once per phase, on the exact commit you intend to tag.
+- **Run it when:** once per phase, on the exact commit you intend to release.
 - **Reads:** the four version files, `public/version.json` release notes, `docs/handoff-state.json`, `git diff --stat`.
 - **Writes:** nothing; it is a gate report.
 - **Pass signal:** `OK [release-check-p1|release-check-p2] files=0` with a one-line verdict per bullet.

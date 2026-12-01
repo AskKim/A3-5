@@ -1573,7 +1573,7 @@ export function SpeciesDashboardScreen({
               <button
                 type="button"
                 onClick={onHideSummaryGrid}
-                className="self-end sm:self-center text-[11px] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] underline whitespace-nowrap shrink-0"
+                className="self-end sm:self-center inline-flex items-center min-h-[24px] px-1 -mx-1 text-[11px] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] underline whitespace-nowrap shrink-0"
               >
                 Hide strip
               </button>
@@ -3349,7 +3349,7 @@ export function SpeciesDashboardScreen({
                                               onClick={() => void handleUnassignFromCage(c.id, occ.id)}
                                               aria-label={`Remove ${occ.name} from ${c.label}`}
                                               title={`Remove ${occ.name} from ${c.label}`}
-                                              className="min-h-[22px] min-w-[22px] rounded text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center disabled:opacity-45"
+                                              className="min-h-[24px] min-w-[24px] rounded text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center disabled:opacity-45"
                                             >
                                               <X className="w-3 h-3" aria-hidden="true" />
                                             </button>
@@ -3676,9 +3676,9 @@ export function SpeciesDashboardScreen({
                                 type="button"
                                 onClick={() => onDeleteShow(s.id)}
                                 aria-label={`Remove ${s.name}`}
-                                className="min-h-[34px] min-w-[34px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0"
+                                className="h-[34px] w-[34px] min-h-[24px] min-w-[24px] shrink-0 rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
                               >
-                                <Trash2 className="w-3.5 h-3.5" />
+                                <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                               </button>
                             </div>
                           </div>
@@ -3698,7 +3698,7 @@ export function SpeciesDashboardScreen({
                                       <button
                                         type="button"
                                         onClick={() => onOpenAnimal(animalId)}
-                                        className="font-semibold text-[var(--workspace-ink)] hover:text-[var(--workspace-sage)] underline text-left"
+                                        className="font-semibold text-[var(--workspace-ink)] hover:text-[var(--workspace-sage)] underline text-left inline-flex items-center min-h-[24px] py-0.5 -my-0.5"
                                       >
                                         {animal
                                           ? `${animal.name}${animal.tattoo ? ` (${animal.tattoo})` : ''}`

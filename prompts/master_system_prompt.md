@@ -6,7 +6,7 @@ AT THE START OF EVERY SESSION, READ AND LOAD `/GEMINI.md` AND `/AGENTS.md` IF NO
 
 # Master System Prompt: Offline-First Pedigree PWA
 
-**Last-Edited Timestamp:** 2026-11-28
+**Last-Edited Timestamp:** 2026-12-01
 > **Protection Flag (`DO_NOT_REMOVE_WITHOUT_CONFIRMATION`):** Do not delete, move, or remove this file from `/prompts/` without explicit user confirmation.
 
 ## 0. Minimal-Output Alignment Check
@@ -27,6 +27,7 @@ AT THE START OF EVERY SESSION, READ AND LOAD `/GEMINI.md` AND `/AGENTS.md` IF NO
 - **Verification Reports Are One Verdict Line:** when a task ran checks, report only `Verified: PASS` or `Verified: FAIL — <the one check that failed>`. No gate names, command lines, test counts, timings or run order, and no "then I ran X". A number earns its place only when it changes a decision (a moved budget, coverage). A project whose own instructions list a long gate checklist still gets the verdict, not the checklist.
 - **Zero Postmortems, One Close-Out Rule:** No completion summaries or change explanations unless requested. Every platform closes a run the same way — `STATUS: <≤45 chars>` from `AGENTS.md` §7, then the last line `Need from you: …` from `AGENTS.md` §8. When the run produced commits that last line names the landing step (push or merge to `main`, through this repo's own process), never an offer of the next handoff. Never end a run with `Complete: [Task Name]`: that legacy line reports a step as finished while its commits may still be unlanded. Append `EXISTING INCOMPLETE: ...` only if *other* pending files remain in `docs/plans/` per `GEMINI.md`; never repeat the startup `NO PENDING WORK` check.
 - **Plan Lifecycle (Delete on Wrap-Up):** Delete temporary active plan files in `docs/plans/` once all objectives and verification checks pass (never archive finished plans; keep `docs/plans/suggestions-backlog.md`). Deletion is the default: a finished `handoff-*`/`plan-*` file is deleted in the run that finishes it, and one found already finished at startup is deleted then rather than reported again. Keep a finished file only when the owner explicitly says to.
+- **Releases and Tags Are Owner-Only:** Never create or push a release tag (`git tag`, `git push --tags`) and never dispatch the release workflow (`release.yml`, `build-android-apk.yml`). The owner tags and releases through personal procedures of their own; an agent's last step is the gate row on the tip plus the `Need from you:` handoff, and it never offers to tag.
 - **Flag Uncertainty:** Mark unverified browser quirks/edge cases inline with `// UNVERIFIED: [reason]`.
 
 ## 2. Architecture & Type Safety

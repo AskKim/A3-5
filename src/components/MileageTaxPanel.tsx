@@ -467,13 +467,13 @@ export function MileageTaxPanel({
             Deduction Breakdown by Business Purpose ({summary.yearLabel})
           </h2>
           <div className="overflow-x-auto">
-            <table className="w-full text-xs border-collapse">
+            <table aria-label="Deduction breakdown by business purpose" className="w-full text-xs border-collapse">
               <thead>
                 <tr className="border-b border-[var(--workspace-border)] text-left text-[11px] uppercase text-[var(--workspace-muted)]">
-                  <th className="py-2 pr-3">Purpose</th>
-                  <th className="py-2 px-2 text-right">Trips</th>
-                  <th className="py-2 px-2 text-right">Deductible Miles</th>
-                  <th className="py-2 pl-2 text-right">Estimated Deduction</th>
+                  <th scope="col" className="py-2 pr-3">Purpose</th>
+                  <th scope="col" className="py-2 px-2 text-right">Trips</th>
+                  <th scope="col" className="py-2 px-2 text-right">Deductible Miles</th>
+                  <th scope="col" className="py-2 pl-2 text-right">Estimated Deduction</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--workspace-border)]">

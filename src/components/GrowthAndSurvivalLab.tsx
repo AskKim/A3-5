@@ -1164,7 +1164,7 @@ export function GrowthAndSurvivalLab({
                     type="button"
                     onClick={() => setInspectedPoint(null)}
                     aria-label="Clear chart point inspection"
-                    className="text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
+                    className="text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] inline-flex items-center justify-center min-h-[24px] min-w-[24px]"
                   >
                     <X className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
@@ -1199,15 +1199,15 @@ export function GrowthAndSurvivalLab({
             {/* Comparative ADG Summary Table */}
             {plottedSeries.length > 0 && (
               <div className="overflow-x-auto border border-[var(--workspace-border)] rounded-xl">
-                <table className="w-full text-xs">
+                <table aria-label="Comparative average daily gain summary" className="w-full text-xs">
                   <thead className="bg-[var(--workspace-canvas)] border-b border-[var(--workspace-border)] text-[var(--workspace-muted)]">
                     <tr>
-                      <th className="text-left font-semibold px-3 py-2">Animal</th>
-                      <th className="text-right font-semibold px-3 py-2">Start</th>
-                      <th className="text-right font-semibold px-3 py-2">Latest</th>
-                      <th className="text-right font-semibold px-3 py-2">Overall ADG</th>
-                      <th className="text-right font-semibold px-3 py-2">Peak Segment</th>
-                      <th className="text-right font-semibold px-3 py-2">vs. Goal</th>
+                      <th scope="col" className="text-left font-semibold px-3 py-2">Animal</th>
+                      <th scope="col" className="text-right font-semibold px-3 py-2">Start</th>
+                      <th scope="col" className="text-right font-semibold px-3 py-2">Latest</th>
+                      <th scope="col" className="text-right font-semibold px-3 py-2">Overall ADG</th>
+                      <th scope="col" className="text-right font-semibold px-3 py-2">Peak Segment</th>
+                      <th scope="col" className="text-right font-semibold px-3 py-2">vs. Goal</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--workspace-border)]">
@@ -1599,8 +1599,8 @@ export function GrowthAndSurvivalLab({
                 <button
                   type="button"
                   onClick={() => setInspectedSeason(null)}
-                  aria-label="Clear season readout"
-                  className="text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
+                                      aria-label="Clear season readout"
+                    className="text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] inline-flex items-center justify-center min-h-[24px] min-w-[24px]"
                 >
                   <X className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
@@ -1617,18 +1617,18 @@ export function GrowthAndSurvivalLab({
           ) : (
             <div className="space-y-3">
               <div className="overflow-x-auto border border-[var(--workspace-border)] rounded-xl">
-                <table className="w-full text-xs">
+                <table aria-label="Litter growth by parent" className="w-full text-xs">
                   <thead className="bg-[var(--workspace-canvas)] border-b border-[var(--workspace-border)] text-[var(--workspace-muted)]">
                     <tr>
-                      <th className="text-left font-semibold px-3 py-2">{roleLabel}</th>
-                      <th className="text-right font-semibold px-3 py-2">Litters</th>
-                      <th className="text-right font-semibold px-3 py-2">Live / Weaned</th>
-                      <th className="text-right font-semibold px-3 py-2">Live Birth %</th>
-                      <th className="text-right font-semibold px-3 py-2">Wean Survival %</th>
-                      <th className="text-right font-semibold px-3 py-2">3w Avg</th>
-                      <th className="text-right font-semibold px-3 py-2">6w Avg</th>
-                      <th className="text-right font-semibold px-3 py-2">8w Avg</th>
-                      <th className="text-right font-semibold px-3 py-2">Litter ADG</th>
+                      <th scope="col" className="text-left font-semibold px-3 py-2">{roleLabel}</th>
+                      <th scope="col" className="text-right font-semibold px-3 py-2">Litters</th>
+                      <th scope="col" className="text-right font-semibold px-3 py-2">Live / Weaned</th>
+                      <th scope="col" className="text-right font-semibold px-3 py-2">Live Birth %</th>
+                      <th scope="col" className="text-right font-semibold px-3 py-2">Wean Survival %</th>
+                      <th scope="col" className="text-right font-semibold px-3 py-2">3w Avg</th>
+                      <th scope="col" className="text-right font-semibold px-3 py-2">6w Avg</th>
+                      <th scope="col" className="text-right font-semibold px-3 py-2">8w Avg</th>
+                      <th scope="col" className="text-right font-semibold px-3 py-2">Litter ADG</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--workspace-border)]">
