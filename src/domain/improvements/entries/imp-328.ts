@@ -17,10 +17,6 @@ export const IMP_328: ImprovementEntry = {
   source: 'session',
   decidedOn: '2026-11-30',
   status: 'active',
-  userIntent:
-    'The earlier slice only took the thirteen modules holding eight or more unreachable exports, which left 344 names in 141 modules still advertising themselves as shared API. Finish the measurement rather than leaving a curated third of it done.',
-  summary:
-    'Re-measured on the merged trunk and then finished the sweep. Of 2,732 exports in 298 modules, 587 names appear in no other file; 114 of those sit behind one of the 70 `export *` modules and stay exported because a barrel makes them reachable. The remaining 344 in 141 modules lost the `export` keyword only — 335 keyword removals landed (nine names shared a declaration line with another and went with it), and a follow-up scan confirms no name on the list is exported any more. `tsc --noEmit` is clean, so every removal was a declaration nothing imported; no value was deleted and no behaviour changed. The 57 modules that no test names at all remain untouched and still measured.',
   files: [
     'src/domain/backupVault.ts',
     'src/domain/carrierGenetics.ts',
@@ -45,10 +41,5 @@ export const IMP_328: ImprovementEntry = {
       rationale:
         'A preset table is data this module owns; a public name would let callers mutate the shape of the disclosure feature from outside.',
     },
-  ],
-  restorePlaybook: [
-    'Re-run the measurement before adding an `export`: a name is public API only when another module names it or a barrel re-exports it.',
-    'Keep the declaration when removing the keyword; deleting the value needs separate evidence that nothing reads it.',
-    'When a name really is needed outside again, export it in that change and add the consumer in the same commit so the measurement stays honest.',
   ],
 };

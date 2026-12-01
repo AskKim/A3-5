@@ -14,10 +14,6 @@ export const IMP_326: ImprovementEntry = {
   category: 'ci-tooling',
   release: 'post-alpha.3',
   source: 'session',
-  summary:
-    'Trialled `isolate: false` on the full suite and measured the real answer instead of the suggestion: 126s against 185s (vitest\'s own hint said ~41s), but 16 of 228 files and 98 of 1,987 tests fail on shared module state — fake-indexeddb databases, module-level singletons and timers carried across files — so the setting is pinned back to `isolate: true` with the measurements recorded in the config, and the triage becomes its own handoff. Also measured the registry chunk that S3a would split: prose fields (`summary`, `userIntent`, `restorePlaybook`) are 338 KiB of 1,020 KiB of registry source (33%), invariants only 9%, so splitting prose would cut the data chunk by about a third rather than end it — and the ledger renderer reads those fields synchronously, which is the blocker recorded for the secondary handoff.',
-  userIntent:
-    'Take the two S3 items to a measured decision rather than a half-built change, and leave the numbers where the next run will look.',
   files: [
     'vitest.config.ts',
     'docs/plans/handoff-repo-ergonomics.yaml',
@@ -30,10 +26,6 @@ export const IMP_326: ImprovementEntry = {
       rationale:
         'The trial result has to survive next to the setting, or the next agent re-runs the same 126-second experiment and ships 16 red files.',
     },
-  ],
-  restorePlaybook: [
-    'To retry isolation: flip `isolate: false`, run the full suite, and expect 16 files to fail on shared state; triage them file by file before it can ship — the setting is a 59-second win, not a free one.',
-    'To split registry prose: `summary`, `userIntent` and `restorePlaybook` are a third of the chunk, and the ledger renderer reads them synchronously — that render path is the thing to change first.',
   ],
   decidedOn: '2026-11-30',
   claimToken: 'd59ec05a-0a2e-458a-8a41-63a44c6806ca',

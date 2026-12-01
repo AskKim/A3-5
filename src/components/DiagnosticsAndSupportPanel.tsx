@@ -48,6 +48,7 @@ import type { PhotoStorageFootprintReport } from '../domain/photoMaintenance';
 import type {
   ImprovementCategory,
   ImprovementEntry,
+  ImprovementProseMap,
   ImprovementRelease,
 } from '../domain/improvementRegistry';
 import { WorkspaceSnapshot } from '../domain/models';
@@ -184,6 +185,7 @@ export function DiagnosticsAndSupportPanel({
   >('all');
   const [loadedImprovements, setLoadedImprovements] = useState<{
     entries: ImprovementEntry[];
+    prose: ImprovementProseMap;
     categoryLabels: Record<ImprovementCategory, string>;
     releaseLabels: Record<string, string>;
     getRelease: (entry: { id: string; release?: ImprovementRelease }) => ImprovementRelease;
@@ -197,9 +199,11 @@ export function DiagnosticsAndSupportPanel({
 
   const loadImprovementRegistryModule = useCallback(async () => {
     const mod = await import('../domain/improvementRegistry');
+    const prose = await mod.loadImprovementsProse();
     setLoadedImprovements((prev) =>
       prev ?? {
         entries: mod.IMPROVEMENTS_REGISTRY,
+        prose,
         categoryLabels: mod.IMPROVEMENT_CATEGORY_LABELS,
         releaseLabels: mod.IMPROVEMENT_RELEASE_LABELS,
         getRelease: mod.getImprovementRelease,
@@ -2021,7 +2025,9 @@ export function DiagnosticsAndSupportPanel({
                         </span>
                       </div>
                     </div>
-                    <p className="text-[11px] text-[var(--workspace-muted)]">{entry.summary}</p>
+                    <p className="text-[11px] text-[var(--workspace-muted)]">
+                      {loadedImprovements?.prose[entry.id]?.summary ?? entry.summary ?? ''}
+                    </p>
                   </div>
                 );
               })}

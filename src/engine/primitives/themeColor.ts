@@ -55,6 +55,8 @@ export interface SemanticCssVariableTokenNames {
   surface: string;
   subtle: string;
   border: string;
+  /** WCAG 1.4.11 boundary token for interactive controls (>= 3:1); dividers keep `border`. */
+  controlBorder: string;
   ink: string;
   muted: string;
   primary: string;
@@ -77,6 +79,7 @@ export function buildPrefixedTokenNames(prefix = '--app'): SemanticCssVariableTo
     surface: `${cleanPrefix}-surface`,
     subtle: `${cleanPrefix}-subtle`,
     border: `${cleanPrefix}-border`,
+    controlBorder: `${cleanPrefix}-control-border`,
     ink: `${cleanPrefix}-ink`,
     muted: `${cleanPrefix}-muted`,
     primary: `${cleanPrefix}-primary`,
@@ -207,9 +210,13 @@ export function resolveSemanticThemeCssVariables(
     const surface = merged.darkSurface;
     const isLightCustomCanvas = computeRelativeLuminance(canvas) > 0.45;
     const ink = isLightCustomCanvas ? '#231E18' : '#EFECE4';
-    const muted = mixHexColor(ink, surface, 0.38);
+    // `weight` is the share of `surface`: 0.30 keeps muted text at >= 4.5:1 on every tinted panel
+    // (canvas, surface, subtle, sage/terracotta/slate tints) instead of the 3.8:1 the old 0.38 gave.
+    const muted = mixHexColor(ink, surface, 0.3);
     const subtle = mixHexColor(surface, ink, 0.08);
     const border = mixHexColor(surface, ink, 0.16);
+    // 0.45 lands the control boundary at 3.16:1 on canvas and 3.90:1 on surface.
+    const controlBorder = mixHexColor(surface, ink, 0.45);
     const primary = merged.darkPrimary;
     const accentFill = merged.darkAccent;
     const accentText =
@@ -222,6 +229,7 @@ export function resolveSemanticThemeCssVariables(
       [tokens.surface]: surface,
       [tokens.subtle]: subtle,
       [tokens.border]: border,
+      [tokens.controlBorder]: controlBorder,
       [tokens.ink]: ink,
       [tokens.muted]: muted,
       [tokens.primary]: primary,
@@ -242,9 +250,13 @@ export function resolveSemanticThemeCssVariables(
   const surface = merged.lightSurface;
   const isDarkCustomCanvas = computeRelativeLuminance(canvas) < 0.25;
   const ink = isDarkCustomCanvas ? '#EFECE4' : '#241E18';
-  const muted = mixHexColor(ink, surface, 0.42);
+  // Same rule as dark: 0.30 of the surface keeps muted text at >= 4.5:1 on canvas, surface, subtle
+  // and every tinted panel, where the old 0.42 measured 3.14–4.02:1.
+  const muted = mixHexColor(ink, surface, 0.3);
   const subtle = mixHexColor(canvas, ink, 0.07);
   const border = mixHexColor(canvas, ink, 0.18);
+  // 0.55 lands the control boundary at 3.12:1 on canvas and 3.95:1 on surface.
+  const controlBorder = mixHexColor(canvas, ink, 0.55);
   const primary = merged.lightPrimary;
   const accentFill = merged.lightAccent;
   const accentText =
@@ -257,6 +269,7 @@ export function resolveSemanticThemeCssVariables(
     [tokens.surface]: surface,
     [tokens.subtle]: subtle,
     [tokens.border]: border,
+    [tokens.controlBorder]: controlBorder,
     [tokens.ink]: ink,
     [tokens.muted]: muted,
     [tokens.primary]: primary,
