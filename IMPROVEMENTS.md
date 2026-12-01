@@ -6916,9 +6916,10 @@ Changed:    `src/domain/planClaims.ts`, `src/domain/__tests__/planClaims.test.ts
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/domain/planClaims.ts` must contain `PLAN_ACTIVITY_WINDOW_HOURS`, `planWorkedUnclaimed` — *The window and the predicate are the whole reporting rule; inlining either into a script would put the same number in two places and let the gate and the CLI disagree about what…*
-- `scripts/verify-plans.ts` must contain `WORKED-UNCLAIMED`, `planWorkedUnclaimed`, `has a [WIP] step but no claim` — *Dropping the advisory line returns an unclaimed-but-active plan to looking free, which is the collision this entry exists to stop;…*
-- `scripts/plan-claim.ts` must contain `planWorkedUnclaimed`, `formatTouchedAge` — *`list` must enumerate every open plan rather than only claims, and `claim` must warn before taking a plan edited minutes ago;…*
+- `src/domain/planClaims.ts` must contain `PLAN_ACTIVITY_WINDOW_HOURS`, `planWorkedUnclaimed`, `planWorkedByAnother` — *The window and the predicate are the whole reporting rule; inlining either into a script would put the same number in two places and let the gate and the CLI disagree about what…*
+- `scripts/verify-plans.ts` must contain `WORKED-UNCLAIMED`, `planWorkedByAnother`, `has a [WIP] step but no claim` — *Dropping the advisory line returns an unclaimed-but-active plan to looking free, which is the collision this entry exists to stop;…*
+- `scripts/plan-activity.ts` must contain `--no-merges`, `reflog`, `planTouches` — *One path-filtered log with `--no-merges` plus the reflog is what keeps the report at three git calls and keeps a landing merge from counting as an edit;…*
+- `scripts/plan-claim.ts` must contain `planTouches`, `formatTouchedAge` — *`list` must enumerate every open plan rather than only claims, and `claim` must warn before taking a plan edited minutes ago;…*
 
 **Restoration Playbook if Overwritten:**
 1. Keep the window tied to `PLAN_HOLD_QUIET_HOURS`: two different lengths would make "worked" and "quiet" disagree about the same hold.
