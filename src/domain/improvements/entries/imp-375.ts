@@ -32,7 +32,7 @@ export const IMP_375: ImprovementEntry = {
       filePath: 'scripts/chunk-budget.json',
       requiredSubstrings: ['"dataChunkKiB":'],
       rationale:
-        'The newest entry pins the measured data-chunk ceiling; the rename itself is not data, so the number moves only by the prose logged here.',
+        'The newest entry pins the shape of the data budget, not its number: the ceiling is derived from the registry source size, so no ledger entry has to move this token.',
     },
     {
       filePath: 'prompts/preflight/uni/scripts/readme.md',

@@ -79,9 +79,9 @@ export const IMP_380: ImprovementEntry = {
     },
     {
       filePath: 'scripts/chunk-budget.json',
-      requiredSubstrings: ['"dataChunkKiB": 1008'],
+      requiredSubstrings: ['"dataChunkKiB":'],
       rationale:
-        'This entry is the newest, so it owns the measured data-chunk ceiling the boot closure and the registry prose land in; the next ratchet edits this one place.',
+        'The data chunk is still named and its last measurement recorded, but the ceiling is derived from the registry source size, so this pin is the shape of the budget and not a number the next ratchet has to edit.',
     },
   ],
 };
