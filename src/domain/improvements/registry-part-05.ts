@@ -1886,7 +1886,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         requiredSubstrings: ["label: 'Development'"],
         forbiddenSubstrings: ['The Development'],
         rationale:
-          'The old settings-section title was the page name by accident; keeping it out of the route table is the point of this entry. The route label moved out of the boot shell with IMP-408.',
+          'The old settings-section title was the page name by accident; keeping it out of the route table is the point of this entry. The route label moved out of the boot shell with IMP-410.',
       },
       {
         filePath: 'src/components/DevelopmentScreen.tsx',
@@ -3342,7 +3342,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         requiredSubstrings: ['HomeSpeciesScreen = lazyNamedRoute', "() => import('../HomeSpeciesScreen')"],
         forbiddenSubstrings: ["import { HomeSpeciesScreen } from '../HomeSpeciesScreen';"],
         rationale:
-          'A static home import puts the largest remaining screen back in the entry chunk; the home route keeps its lazy declaration in its own module (moved out of the boot shell by IMP-408).',
+          'A static home import puts the largest remaining screen back in the entry chunk; the home route keeps its lazy declaration in its own module (moved out of the boot shell by IMP-410).',
       },
       {
         filePath: 'src/App.tsx',

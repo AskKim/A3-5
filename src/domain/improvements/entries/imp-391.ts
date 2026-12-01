@@ -47,7 +47,7 @@ export const IMP_391: ImprovementEntry = {
       filePath: 'src/components/routes/settings.tsx',
       requiredSubstrings: ['buildSettingsScreenProps({'],
       rationale:
-        'The settings route keeps one spread and no per-prop mapping; a hand-added attribute beside it is the regression this entry measures. The spread moved out of the boot shell with IMP-408.',
+        'The settings route keeps one spread and no per-prop mapping; a hand-added attribute beside it is the regression this entry measures. The spread moved out of the boot shell with IMP-410.',
     },
     {
       filePath: 'src/components/__tests__/settingsScreenStoreProps.test.tsx',

@@ -3,14 +3,14 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: A refactor entry, in its own file.
- * PART 2 — FOR AI / DEVELOPERS: IMP-408 (one module per route, outside the boot-locked shell).
+ * PART 2 — FOR AI / DEVELOPERS: IMP-410 (one module per route, outside the boot-locked shell).
  * Registered through `./index.ts`; its prose lives in `../prose/imp-408.ts`.
  */
 import type { ImprovementEntry } from '../types';
 
-export const IMP_408: ImprovementEntry = {
-  id: 'IMP-408',
-  claimToken: '8069a70c-c43b-4a69-adce-430081236b85',
+export const IMP_410: ImprovementEntry = {
+  id: 'IMP-410',
+  claimToken: 'be1caaf8-0867-4f30-bdcb-a782362db675',
   title: 'One Module Per Route, Outside The Boot-Locked Shell',
   category: 'stability-pwa',
   release: 'post-alpha.3',

@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The written explanation for IMP-408, kept out of the boot payload.
+ * PART 1 — FOR HUMANS: The written explanation for IMP-410, kept out of the boot payload.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Lazily resolved prose for one entry: `loadImprovementsProse()` dynamic-imports the generated
@@ -11,7 +11,7 @@
  */
 import type { ImprovementProse } from '../types';
 
-export const PROSE_IMP_408: ImprovementProse = {
+export const PROSE_IMP_410: ImprovementProse = {
   summary:
     '`src/App.tsx` carried the whole route table: 23 `lazyNamedRoute` declarations, `ROUTE_LABELS`, `ROUTES` and every route’s JSX inside one 2,475-line shell, so every screen builder edited a boot-locked file and re-pinned `BOOT_ENTRY_LOCK_CHECKSUMS` in the same change. Each route now has a module in `src/components/routes/` — file name is the route id, and it owns the lazy import, the label and the props it renders with — while `routes/index.tsx` holds `ROUTES`, the total `ROUTE_VIEWS` record and `ROUTE_LABELS`, and the shell renders `ROUTE_VIEWS[route].render(routeContext)` inside its one existing error-boundary/Suspense pair. The shell builds a single read-only `RouteRenderContext` (store, snapshot, device capability, hub/health/docs openers, navigation) so a screen cannot reach shell state it does not own. The four app-level modals moved beside the shell in `ShellModals.tsx` because they are chrome, not routes. The hidden-omission parser no longer reads `src/App.tsx`: it reads the route folder, requires each module’s file name to match its declared `id`, and carries the importing module path for the stub rewrite, so a new screen is omittable the moment its module lands. `src/App.tsx` is 1,896 lines and names no screen; adding a route now edits `WorkspaceRoute`, one module and the two index records, and a screen builder never touches the boot lock.',
   userIntent:
