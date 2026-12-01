@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (366)
+## Logged Improvements (367)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6339,7 +6339,7 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `docs/README.md` must contain `prompts/preflight/uni/scripts/readme.md` — *The docs index is the only prose pointer to the script documentation; repointing it is what keeps the rename from leaving a dead link behind.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 1098` — *The newest entry pins the measured data-chunk ceiling; the rename itself is not data, so the number moves only by the prose logged here.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *The newest entry pins the measured data-chunk ceiling; the rename itself is not data, so the number moves only by the prose logged here.*
 - `prompts/preflight/uni/scripts/readme.md` must contain `preflight-lint.mjs`, `No dependencies.` — *The linter name and the zero-dependency rule are what a reader opens this file for; if it loses either it no longer documents the folder it sits in.*
 
 **Restoration Playbook if Overwritten:**
@@ -6375,6 +6375,19 @@ Status:     active
 2. Keep the running-major line a warning: promoting it to a failure blocks every sweep on a host the tree does not control, which is the reason AI Studio boots still work.
 3. `.nvmrc` stays a bare major; `verify:sweep-hygiene` compares majors only, so a patch bump needs no edit.
 
+## 2026-12-01 — The Prune Warning and the Flush Result Are Checked
+Why:        The warning that tells a breeder an old local backup rolled off without an off-device copy is stored as a JSON row in `localStorage`, and nothing tested what happens when that row is unreadable, written by an older version, or accumulated…
+Changed:    `src/storage/__tests__/opfsStoragePruneWarning.test.ts`, `scripts/chunk-budget.json`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/__tests__/opfsStoragePruneWarning.test.ts` must contain `readOpfsPruneSyncWarning`, `flushOpfsBackupsToSyncFolder`, `manualCap: 1` — *The real-prune case is the only one that reaches the writer; a reader-only suite passes while the count-accumulation branch stays dark.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *The newest entry pins the measured data-chunk ceiling; older entries carry the shape token so the next ratchet edits one place.*
+
+**Restoration Playbook if Overwritten:**
+1. Assert the stored row through the public reader, not `localStorage` directly: the reader is what normalises a stranger row, and a direct `getItem` assertion keeps the normalisation untested.
+2. For the prune writer, drive a real save past the cap with `policyOverride`; a hand-written warning row cannot reach the accumulation branch.
+
 ## 2026-12-01 — WCAG 2.2 AA Remediation — Measured Contrast, One Heading Per Route, Live Route Titles
 Why:        The 2026-11-30 accessibility audit scored the live build 66/100 and named six blocking AA defects: a muted-text token failing 4.5:1 in both themes, 1.77:1 control borders, four routes with no h1, one static document title for every route,…
 Changed:    `src/engine/primitives/themeColor.ts`, `src/domain/themePalette.ts`, `src/index.css`, `src/hooks/workspaceStore/workspaceRoutes.ts`, `src/hooks/useRouteChrome.ts`, `src/components/RouteHeading.tsx`, `src/components/HomeSpeciesScreen.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `src/components/ReportsScreen.tsx`, `src/components/DevelopmentScreen.tsx`, `src/components/EconomicsLedgerScreen.tsx`, `src/components/FounderAndHeritabilityPanel.tsx`, `src/components/GrowthAndSurvivalLab.tsx`, `src/components/JudgeNotebookScreen.tsx`, `src/components/MileageTaxPanel.tsx`, `src/components/PairingComparisonMatrix.tsx`, `src/components/ModuleReferenceScreen.tsx`, `src/utils/useAccessibleDialog.ts`, `src/App.tsx`, `src/domain/improvementRegistry.ts`, `src/components/BreedingScreen.tsx`, `src/components/PedigreeScreen.tsx`, `src/components/FounderAndHeritabilityPanel.tsx`, `src/components/SpeciesMemoScreen.tsx`, `scripts/verify-a11y-targets.ts`, `scripts/verify-sweep-parity.ts`, `EXTRACTION_INVENTORY.md`
@@ -6385,6 +6398,7 @@ Status:     active
 - `src/index.css` must contain `--workspace-control-border`, `forced-colors: active`, `.flex-wrap > *:not([class*='min-w-'])`, `label:has(> input[type='checkbox'])` — *The static pre-hydration values and the forced-colors block are the only places a high-contrast or non-JS paint gets a usable boundary;…*
 - `src/components/RouteHeading.tsx` must contain `SHELL_HEADING_ROUTES`, `useRouteChrome` — *The shell heading is what gives five routes an h1 without each screen inventing one; removing it silently restores the 1.3.1 finding.*
 - `src/utils/useAccessibleDialog.ts` must contain `inertBackground`, `bodyEl.style.overflow = 'hidden'` — *aria-modal alone leaves the page behind reachable by pointer and Tab; the inert sweep and scroll lock are the behavioural half of the dialog contract.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 1102` — *This entry is the newest, so it owns the measured data-chunk ceiling the boot closure and the registry prose land in; the next ratchet edits this one place.*
 
 **Restoration Playbook if Overwritten:**
 1. Fix contrast at the token: re-run the measured pair list in both themes before touching a component, or the same defect returns on one screen at a time.

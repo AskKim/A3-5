@@ -81,6 +81,12 @@ export const IMP_379: ImprovementEntry = {
       rationale:
         'aria-modal alone leaves the page behind reachable by pointer and Tab; the inert sweep and scroll lock are the behavioural half of the dialog contract.',
     },
+    {
+      filePath: 'scripts/chunk-budget.json',
+      requiredSubstrings: ['"dataChunkKiB": 1102'],
+      rationale:
+        'This entry is the newest, so it owns the measured data-chunk ceiling the boot closure and the registry prose land in; the next ratchet edits this one place.',
+    },
   ],
   restorePlaybook: [
     'Fix contrast at the token: re-run the measured pair list in both themes before touching a component, or the same defect returns on one screen at a time.',
