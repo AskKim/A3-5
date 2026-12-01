@@ -1,4 +1,5 @@
 # From the 2026-12-01 site evaluation of this branch. Non-feature work only.
+held_by: c8befbc
 # Cut at 16e7bd2; rows 2 and 3 were re-measured on the merged tree at a0571de (140 commits from main).
 target_release: v0.1.0-alpha.4
 goal: "Clear every non-feature finding of the 2026-12-01 evaluation: keep the generated files and the gates honest (main fixed the MODULES.md red gate — row 2 records the proof, and the merged tree's own two red tests are row 3), make plans and preflight state match the tree and its measurements, close the measurement blind spots that remain (coverage wall clock, engine skew, route-chrome tests, stale audits), then finish the crawl surface handoff-crawl-100 already specifies — with every row that needs a secret, a credential or an owner signoff last."
