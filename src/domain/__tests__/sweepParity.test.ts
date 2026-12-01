@@ -54,7 +54,7 @@ jobs:
         run: npm run verify:chunks
       - name: Hidden modules
         run: npm run verify:hidden-omission
-      - name: Reflow in a browser
+      - name: Reflow browser
         run: npm run verify:reflow-browser
       - name: Site identity
         run: npm run verify:site-identity -- --base="/fixture/"
@@ -68,8 +68,8 @@ const TABLE = `| # | Step | Command |
 | 4 | Build | \`npm run build\` |
 | 4b | Chunk graph | \`npm run verify:chunks\` |
 | 4c | Hidden modules | \`npm run verify:hidden-omission\` |
-| 4d | Reflow in a browser | \`npm run verify:reflow-browser\` |
-| 4e | Site identity | \`npm run verify:site-identity -- --base="/fixture/"\` |`;
+| 4d | Site identity | \`npm run verify:site-identity -- --base="/fixture/"\` |
+| 4e | Reflow browser | \`npm run verify:reflow-browser\` |`;
 
 const withoutHiddenModules = (table: string) =>
   table
@@ -108,7 +108,7 @@ describe('sweep-table parity', () => {
   });
 
   it('fails when a command cell runs the bare test script', () => {
-    const res = run(fixture(`${TABLE}\n| 4e | Tests | \`npm test\` (\`vitest run\`) |`));
+    const res = run(fixture(`${TABLE}\n| 4f | Tests | \`npm test\` (\`vitest run\`) |`));
     expect(res.status).toBe(1);
     expect(res.stderr).toContain('runs a bare `npm test`');
   });

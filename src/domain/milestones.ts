@@ -124,7 +124,7 @@ export const ALPHA_4_MILESTONES: ReleaseMilestone = {
         'Publish `src/engine`, `src/features` and `src/utils` as a standalone package once the tree is modular enough that it needs no rewrite after the split.',
       targetRelease: '0.1.0-alpha.4 or later',
       status: 'planned',
-      details: ['V4 or higher: worked in `docs/plans/handoff-engine-extraction.yaml`'],
+      details: ['V4 or higher: worked in `docs/plans/handoff-v4-engine-extraction.yaml`'],
     },
     {
       id: 'claim-safety',

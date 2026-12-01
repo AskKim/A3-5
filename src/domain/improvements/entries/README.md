@@ -108,7 +108,6 @@ renumbered entry needs a fresh claim, and `--fix-ids` never takes a number a liv
 | `imp-403.ts` | `IMP-403` |
 | `imp-404.ts` | `IMP-404` |
 | `imp-406.ts` | `IMP-406` |
-| `imp-407.ts` | `IMP-407` |
 | `imp-408.ts` | `IMP-408` |
 | `imp-409.ts` | `IMP-409` |
 | `imp-410.ts` | `IMP-410` |
