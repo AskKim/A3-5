@@ -237,6 +237,25 @@ describe('backupVault envelopes, schema migration & root validation', () => {
     expect([...stream.chunks()].join('')).toBe(jsonText);
   });
 
+  it('refuses a current-schema vault envelope with its checksum stripped', () => {
+    const snap = makeRichSnapshot();
+    const { envelope } = serializeVaultBackupEnvelope(snap, { kind: 'manual' });
+    expect(() =>
+      migrateAndValidateBackupEnvelope(JSON.stringify({ ...envelope, checksumSha256: '' }))
+    ).toThrow(/missing its SHA-256 checksum/i);
+  });
+
+  it('refuses a vault envelope stamped for a newer schema', () => {
+    const snap = makeRichSnapshot();
+    const { envelope } = serializeVaultBackupEnvelope(snap, { kind: 'manual' });
+    // The checksum covers the snapshot only, so this file is otherwise valid and would restore.
+    expect(() =>
+      migrateAndValidateBackupEnvelope(
+        JSON.stringify({ ...envelope, _schemaVersion: CURRENT_BACKUP_SCHEMA_VERSION + 1 })
+      )
+    ).toThrow(/newer version of the app/i);
+  });
+
   it('rejects tampered vault envelopes and malformed root JSON', () => {
     const snap = makeRichSnapshot();
     const direct = buildVaultBackupEnvelope(snap, { kind: 'manual' });

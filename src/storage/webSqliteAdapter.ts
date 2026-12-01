@@ -397,6 +397,16 @@ export function readSqliteUserVersion(db: Database): number {
   return 0;
 }
 
+/** A database stamped by a newer build has columns this build cannot see; refuse it, intact. */
+function assertSchemaNotFromFuture(db: Database): void {
+  const version = readSqliteUserVersion(db);
+  if (version > SQLITE_SCHEMA_VERSION) {
+    throw new Error(
+      `This database was written by a newer version of the app (schema v${version}; this build reads up to v${SQLITE_SCHEMA_VERSION}). Update the app, then restore it — importing it here would discard the newer fields.`
+    );
+  }
+}
+
 export class WebSqliteAdapter implements StorageAdapter {
   private SQL: SqlJsStatic | null = null;
   private db: Database | null = null;
@@ -2330,6 +2340,7 @@ export class WebSqliteAdapter implements StorageAdapter {
     }
     const tempDb = new this.SQL.Database(bytes);
     try {
+      assertSchemaNotFromFuture(tempDb);
       applySchemaMigrations(tempDb);
       return readSnapshotFromDatabase(tempDb, options, this.snapshotReaderDeps());
     } finally {
@@ -2357,6 +2368,16 @@ export class WebSqliteAdapter implements StorageAdapter {
         throw new Error(headerCheck.error);
       }
       const importedDb = new this.SQL.Database(bytes);
+      try {
+        assertSchemaNotFromFuture(importedDb);
+      } catch (futureErr) {
+        try {
+          importedDb.close();
+        } catch {
+          // Ignore close error on the rejected database
+        }
+        throw futureErr;
+      }
       applySchemaMigrations(importedDb);
       if (this.db) {
         try {
