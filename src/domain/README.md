@@ -14,10 +14,12 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | --- | --- |
 | `models.ts` | The core record shapes — animals, litters, housing, health, settings — and the shared id/date helpers. |
 | `inputSanitization.ts` | Cleaning and refusal of anything arriving from a file or form: oversize payloads, prototype keys, zip-slip paths, CSV/HTML escaping. |
+| `importedAnimalCompleteness.ts` | The gate an imported animal record must pass: a name or a tattoo, so nothing anonymous reaches the herd and shows up as "Unnamed". |
 | `snapshotChecksum.ts` | The snapshot fingerprint a restore uses to prove it brought back exactly what was saved. |
 | `dataHealthCheck.ts` | Database inspection and the safe subset of repair that never destroys good records. |
 | `importedAnimalCompleteness.ts` | Says whether an imported record names itself, so the backup import counts nameless animals as skipped instead of adding "Unnamed" rows. |
 | `moduleCatalog.ts` | Which modules are generic and which are animal-specific; read by the modularity gates. |
+| `improvementClaims.ts` | The rule that reunites an improvement id's two halves: the claim file's token is rewritten from the landed entry's, because the entry is what the gate and the ledger describe. |
 | `namingPolicy.ts` | The retired-brand rule `verify:naming` applies, including its three exemptions; unit-tested so the gate cannot be widened by accident. |
 
 ## Pedigree, genetics and breeding

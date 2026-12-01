@@ -23,6 +23,10 @@ export const IMP_389: ImprovementEntry = {
   files: [
     'src/domain/planClaims.ts',
     'src/domain/__tests__/planClaims.test.ts',
+    'src/domain/improvementClaims.ts',
+    'src/domain/__tests__/improvementClaims.test.ts',
+    'scripts/improvement-id.ts',
+    'scripts/registry-entries.ts',
     'scripts/plan-claim.ts',
     'scripts/verify-plans.ts',
     'scripts/post-git-merge.sh',
@@ -48,7 +52,7 @@ export const IMP_389: ImprovementEntry = {
     },
     {
       filePath: 'scripts/post-git-merge.sh',
-      requiredSubstrings: ['scripts/plan-claim.ts reconcile'],
+      requiredSubstrings: ['scripts/plan-claim.ts reconcile', 'improvement-id.ts reconcile'],
       rationale:
         'The hook is what makes it automatic: a merge that never calls reconcile ships the stale marker and `verify:plans` fails on main for every chat.',
     },
@@ -57,6 +61,18 @@ export const IMP_389: ImprovementEntry = {
       requiredSubstrings: ['plans:claim -- reconcile'],
       rationale:
         'The gate still refuses a divergent pair, but it now names the one command that repairs it instead of asking the reader which side is stale.',
+    },
+    {
+      filePath: 'src/domain/improvementClaims.ts',
+      requiredSubstrings: ['claimTokenRepair', 'claimReconcilePlan'],
+      rationale:
+        'The second pair this entry covers: an id claim and its entry repeat the same token in two files, so the rule that only a mismatch writes — and that the entry wins — has to stay one tested function.',
+    },
+    {
+      filePath: 'scripts/improvement-id.ts',
+      requiredSubstrings: ["case 'reconcile'", 'claimReconcilePlan'],
+      rationale:
+        "Without the command the only cure for a drifted token is a hand edit of a claim file, and `verify:entries` names a repair nobody can run.",
     },
   ],
 };
