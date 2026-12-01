@@ -1147,6 +1147,49 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
     commitShaOrTag: '75f719c',
     status: 'active',
   },
+
+  {
+    id: 'PRM-023',
+    promptFile: 'prompts/master_system_prompt.md',
+    title: 'An Open Plan Is the Next Request, Not "Nothing"',
+    category: 'system-governance',
+    lifecycle: 'active',
+    lastEdited: '2026-12-01',
+    intent:
+      'A run landed one slice of a plan this chat still held and closed with `Need from you: nothing.` — honest about decisions, wrong about the next turn, because the owner then had to ask what to do next while the plan\'s next row was already written. §8 listed `nothing` and "the next request to type" as equals and `GEMINI.md` demonstrated only the first, so the close-out had a rule-sanctioned way to hide an open plan.',
+    changeSummary:
+      'Adds one bullet to `AGENTS.md` §8: while this chat\'s own claim has a row left open, the closing line names the request to type (`continue` starts that row), and `nothing` is reserved for a run that finished, released or deleted its plan. `prompts/master_system_prompt.md` §1 gains the matching exception so "never an offer of the next handoff" stays true, and `GEMINI.md` gains a second worked example beside the finished-run one.',
+    trackedFiles: [
+      'prompts/master_system_prompt.md',
+      'AGENTS.md',
+      'GEMINI.md',
+      'src/domain/promptRegistry.ts',
+      'PROMPT_CHANGES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'prompts/master_system_prompt.md',
+        requiredSubstrings: ['is the next request to type (`continue`), not an offer'],
+        rationale:
+          'The master prompt is what a model reads first; without the exception there it treats the next row of an open plan as an offer it must not make, which is the defect PRM-023 exists to close.',
+      },
+      {
+        filePath: 'AGENTS.md',
+        requiredSubstrings: ['An open plan this chat still holds is the next request.'],
+        rationale:
+          '§8 is canonical for every platform copy; the exception is worthless if only the master prompt carries it.',
+      },
+    ],
+    restorePlaybook: [
+      'Restore both halves: the prohibition on offering a *new* handoff, and the exception for this chat\'s own open plan.',
+      'Keep the `GEMINI.md` example beside the finished-run one; a file that demonstrates only `nothing` teaches the wrong line.',
+      'Run `npm run verify:prompts` (re-renders `PROMPT_CHANGES.md`) and `npm run verify:agent-config` after any edit.',
+    ],
+    decidedOn: '2026-12-01',
+    version: '2026-12-01b',
+    commitShaOrTag: '8a50c82d',
+    status: 'active',
+  },
 ];
 
 /**
