@@ -19,7 +19,6 @@
       "csvCells",
       "deviceCapability",
       "deviceCapabilityDetector",
-      "deviceCapabilityProfile",
       "domain-foundations",
       "encryptedExport",
       "es2018Shims",
