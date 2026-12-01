@@ -1,14 +1,14 @@
 {
   "chunkCount": 119,
   "staticEdges": 653,
-  "largestChunkKiB": 512,
+  "largestChunkKiB": 513,
   "precacheEntries": 136,
-  "precacheKiB": 5689,
+  "precacheKiB": 5690,
   "dataChunks": [
     "improvement-registry",
     "ledger-prose"
   ],
-  "dataChunkKiB": 1252,
+  "dataChunkKiB": 1257,
   "dataPrecacheKiB": 0,
   "boot": {
     "maxChunks": 32,
@@ -19,7 +19,6 @@
       "csvCells",
       "deviceCapability",
       "deviceCapabilityDetector",
-      "deviceCapabilityProfile",
       "domain-foundations",
       "encryptedExport",
       "es2018Shims",

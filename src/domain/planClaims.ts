@@ -203,6 +203,17 @@ export function planWorkedUnclaimed(
 }
 
 /**
+ * True when unclaimed work on a plan should be *reported*: recent, and not made in this working tree.
+ *
+ * A dirty file or a commit this worktree made is the chat looking at its own edit, so warning it about
+ * its own work is noise. An edit another chat landed is reported, because every chat commits under the
+ * same identity and git cannot say which one made it — that is the case the report exists for.
+ */
+export function planWorkedByAnother(hours: number | null, local: boolean): boolean {
+  return !local && planWorkedUnclaimed(hours);
+}
+
+/**
  * Why `touch`/`release` may not act on this hold, or null when `--mine` names its owner or `--force`
  * was passed. Without this, any chat that typed the wrong plan name silently freed a live hold.
  */

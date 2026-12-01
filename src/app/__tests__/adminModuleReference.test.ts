@@ -58,9 +58,12 @@ describe('adminModuleReference — the chart is the registry, described', () => 
     );
 
     const rows = buildAdminModuleChart(withHidden);
+    const hiddenIds = withHidden
+      .filter((module) => module.status === 'hidden')
+      .map((module) => module.id);
     expect(rows.find((row) => row.id === hiddenId)?.status).toBe('hidden');
-    expect(rows.filter((row) => row.status === 'hidden')).toHaveLength(1);
-    expect(summarizeAdminModuleChart(rows).hidden).toBe(1);
+    expect(rows.filter((row) => row.status === 'hidden').map((row) => row.id)).toEqual(hiddenIds);
+    expect(summarizeAdminModuleChart(rows).hidden).toBe(hiddenIds.length);
   });
 
   it('keeps evidence and suite in agreement — tested means a named file', () => {
@@ -92,7 +95,9 @@ describe('adminModuleReference — the chart is the registry, described', () => 
 
     expect(summary.framework).toBe(FRAMEWORK_MODULE_IDS.length);
     expect(summary.content).toBe(CONTENT_MODULE_IDS.length);
-    expect(summary.hidden).toBe(0);
+    expect(summary.hidden).toBe(
+      APP_MODULES.filter((module) => module.status === 'hidden').length
+    );
     expect(summary.inert).toBe(rows.filter((row) => row.hideEffect === 'none').length);
   });
 
