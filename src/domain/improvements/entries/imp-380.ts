@@ -44,6 +44,7 @@ export const IMP_380: ImprovementEntry = {
     'src/components/FounderAndHeritabilityPanel.tsx',
     'src/components/SpeciesMemoScreen.tsx',
     'scripts/verify-a11y-targets.ts',
+    'scripts/verify-reflow.ts',
     'scripts/verify-sweep-parity.ts',
     'EXTRACTION_INVENTORY.md',
   ],
@@ -76,6 +77,12 @@ export const IMP_380: ImprovementEntry = {
       requiredSubstrings: ['inertBackground', "bodyEl.style.overflow = 'hidden'"],
       rationale:
         'aria-modal alone leaves the page behind reachable by pointer and Tab; the inert sweep and scroll lock are the behavioural half of the dialog contract.',
+    },
+    {
+      filePath: 'scripts/verify-reflow.ts',
+      requiredSubstrings: ['SWEPT_ROUTES', 'MAX_DECLARED_FLOOR', 'min-w-0'],
+      rationale:
+        'The reflow sweep needs a rendered layout, so the gate carries the contract it found: a flex-1 form control must state its shrink policy, and the swept route list is pinned against ROUTE_TITLES so a new screen cannot ship unmeasured.',
     },
     {
       filePath: 'src/components/BenchScreen.tsx',

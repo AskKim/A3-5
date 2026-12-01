@@ -10,6 +10,8 @@
 ## Token Discipline (Required)
 Edit existing files with targeted diffs (`str_replace` / patch), never whole-file rewrites. Report `git diff`, not full file contents. Read only the line window you need, batch independent tool calls, keep scratch files in `/tmp`, and never re-save an account skill just to test read-back. Full rules: `AGENTS.md` §6.
 
+- **Load the rules first:** `npm run rules:load` reads `AGENTS.md`, `GEMINI.md` and `prompts/master_system_prompt.md`, prints the output protocol they require, and writes the receipt `npm run verify:agent-config` compares against the files. A receipt whose digests went stale is a failure, not a warning — it means the session is quoting rules that changed under it.
+
 ## Canonical Repository Home
 - `https://github.com/AskKim/Pedigree` is the permanent home of this codebase. A branch of it is the only expected variant; a copy running anywhere else (another repo, a fork, an AI Studio import, an agent sandbox) is a **development copy** — its branch, workflow failures and missing Pages site say nothing about the home repo.
 - This weakens only in part once the shared framework (`@engine/*`, `@features/*`) is split into its own repository; this app's home stays `AskKim/Pedigree`.
@@ -42,6 +44,7 @@ Whenever project rules (`GEMINI.md`, `AGENTS.md`, or `prompts/master_system_prom
 - Label convention: `c` plus the first six hex characters of the chat id (`c76027a`), so two chats are distinguishable without prose; a project-level holder may use a plain kebab slug (`platform-capabilities`). The label is 2–24 chars of `a-z`, `0-9`, `-`.
 - `verify:plans` owns the pair: it fails on a malformed label, on a `held_by:` with no claim file, on a claim and marker naming different chats, on a claim whose plan is finished or gone, on a hold left on a file with no open steps, and on a secondary claim whose parent is not live under the same label. The marker and its claim are two files, so a merge can leave them naming different chats: `npm run plans:claim -- reconcile` rewrites the marker from the claim's heartbeat (the claim wins), and `scripts/post-git-merge.sh` runs it after every merge. A claim is a heartbeat, not a transcript: it shows the hold is current, never what another chat is doing.
 - Example: `ALIGNED` / `PLANS: mine=none held=0 open=0` / `STATUS: agent config gate green` / … / `Landed: 08b1fa2 on main` / `Need from you: nothing.`
+- Example, this chat's own plan still open: `PLANS: mine=<topic> held=<n> open=<n>` / … / `Landed: <sha> on main` / `Need from you: continue — next slice: <row>.`
 
 ## Auto-Handoff for Complex Features & "Write and Build a Handoff"
 Trigger when filesystem write tools are available and asked to build/change a non-trivial feature spanning `>= 3 files` or `>= 3 steps`, OR asked to "write and build a handoff to do X" / "create and build a handoff for X" (skip in read-only/ask/PR-review modes, and skip for trivial single-feature + unit-test pairs unless requested):
