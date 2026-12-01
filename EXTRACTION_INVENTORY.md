@@ -91,7 +91,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalised) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 516 files)
+### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 518 files)
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Alternative pedigree certificate templates and layouts.
 - `src/domain/animalConflicts.ts` — `pedigree-domain` — Animal conflict detection and lineage validation rules.
 - `src/domain/backupArchive.ts` — `pedigree-domain` — Pedigree backup ZIP builder and parser.
@@ -202,6 +202,8 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-382.ts` — `pedigree-domain` — The gates half of `verify` states that the coverage floor has not run, so a green short half cannot be quoted as a full pass.
 - `src/domain/improvements/entries/imp-383.ts` — `pedigree-domain` — Landing authority: any agent may commit, push and merge to `main` on its own judgement, with the gates and the live-hosting lock as the guardrails.
 - `src/domain/improvements/entries/imp-384.ts` — `pedigree-domain` — The registry data ceiling is derived from the registry source size, so a new ledger entry no longer forces a `dataChunkKiB` re-pin.
+- `src/domain/improvements/entries/imp-387.ts` — `pedigree-domain` — One registry entry per file, so two chats adding entries touch disjoint files.
+- `src/domain/improvements/prose/imp-387.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-387.
 - `src/domain/improvements/prose/imp-035.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-035.
 - `src/domain/improvements/prose/imp-036.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-036.
 - `src/domain/improvements/prose/imp-037.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-037.
@@ -686,6 +688,7 @@ All legacy browser/worker storage modules are classified `pedigree-domain` in Ph
 - `src/storage/deviceCapabilityDetector.ts` — `pedigree-domain` — Browser hardware signal probe and capability hook.
 - `src/storage/feedTagOcr.ts` — `pedigree-domain` — Feed tag image OCR runner.
 - `src/storage/localSyncChannels.ts` — `pedigree-domain` — Cross-tab mutex/commit bus facade over `@engine/storage/crossTabSync` and directory handle store.
+- `src/storage/ocrEngineAssets.ts` — `pedigree-domain` — Same-origin `public/ocr/` paths for the tesseract worker, core and English data, replacing the CDN defaults so the scan engine runs on-device.
 - `src/storage/offThreadWorkerClient.ts` — `pedigree-domain` — Main-thread Web Worker RPC client with fallback.
 - `src/storage/opfsStorage.ts` — `pedigree-domain` — OPFS `/tmp`, `/backups`, `/archives` vault manager and IDB rescue dumps.
 - `src/storage/opfsTempStream.ts` — `pedigree-domain` — Streaming OPFS temporary export writer facade over `@engine/storage/opfsStream`.
