@@ -285,7 +285,7 @@ lockfile is stale or a dependency change is intentional.
 | 2 | Typecheck (app) | `npm run lint` (`tsc --noEmit`) |
 | 3 | Typecheck (engine/features/utils) | `npm run verify:engine` |
 | 4 | Invariant gates | every `verify:*` step in the `npm run verify` chain — `verify:sweep-parity` holds CI and this table to the same list, so run step 5 rather than a hand-picked subset |
-| 5 | Aggregate shortcut | `npm run verify` — equals steps 2–4, with the full suite running once inside `verify:coverage`; use it **instead of** them, never in addition, and never run a bare `npm test` beside it |
+| 5 | Aggregate shortcut | `npm run verify` — equals steps 2–4, with the full suite folded into the coverage step so it runs once; use it **instead of** them, never in addition, and never run a bare `npm test` beside it |
 | 6 | Preflight | `npm run preflight:lint`; `node prompts/preflight/uni/scripts/preflight-run-context.mjs --branch "$(git rev-parse --abbrev-ref HEAD)" --version "$(node -p "require('./package.json').version")" --dry-run` |
 | 7 | Release metadata | `package.json` version = `public/version.json` `appVersion` = `CURRENT_APP_VERSION` in `src/domain/upgradeGate.ts` = `versionName` in `android-wrapper/app/build.gradle.kts` |
 | 8 | Build (root) | `npm run build` |

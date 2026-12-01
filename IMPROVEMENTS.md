@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (360)
+## Logged Improvements (361)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6300,3 +6300,19 @@ Status:     active
 1. Re-run `npx tsx scripts/verify-agent-config.ts` after any edit to a rule file: it names the file and the missing rule, so the fix is the printed line, not a rewrite of the file.
 2. Keep the ending check prohibitive-aware: `Never end a run with `Complete:`…` is the fix, an imperative `End tasks with only `Complete:` is the defect.
 3. Raise the `AGENTS.md` budget only with a measured size in the entry, and move detail into `docs/` behind a pointer before raising it again.
+
+## 2026-12-01 — One Suite Run Per Sweep, and a Sweep Table the Parity Gate Can Police
+Why:        The owner asked for row 4 of the sweep table to be folded into the aggregate so nobody runs the test suite twice, and for a check that a CI gate cannot go missing from the sweep table again — `verify:hidden-omission` had been one.
+Changed:    `scripts/verify-sweep-parity.ts`, `AGENTS.md`, `scripts/README.md`, `src/domain/improvements/claims/IMP-374.json`
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/verify-sweep-parity.ts` must contain `Phase 1`, `SWEEP_ONLY`, `the full-sweep table` — *The third leg is only real while it reads the Phase 1 section, can name the one gate the sweep runs that CI does not, and reports drift in the table rather than in a list nobody…*
+- `AGENTS.md` must contain `| 8c | Hidden modules |`, `folded into the coverage step so it runs once` — *The hidden-module gate needs its own row because no aggregate covers it, and the aggregate row must keep saying that the suite runs once inside `verify:coverage` — that sentence…*
+- `scripts/README.md` must contain `never names a gate CI runs` — *The gate table is where a sweep author learns what the check does; it claimed the sweep-document comparison before the code made it, and now has to keep describing it.*
+
+**Restoration Playbook if Overwritten:**
+1. Add a gate to the `verify` chain and to `ci.yml` together, then name it in the Phase 1 table — `npm run verify:sweep-parity` fails from whichever of the three lists is missing it.
+2. A build-only gate is not covered by the aggregate row: `BUILD_ONLY` exempts it from the chain, so it needs its own Phase 1 step, and the sweep-table leg is what refuses the omission.
+3. Never reintroduce a bare `npm test` step, in the table or the chain: `verify:coverage` runs every test file once, and the parity gate now reads the sweep table for the second execution.
+4. `preflight:lint` is the only sweep command CI does not run, because `preflight.yml` owns it; it lives in `SWEEP_ONLY` with that reason rather than in a silent skip.
