@@ -15,6 +15,14 @@
  * (a ratchet, same idea as `layer-allowlist.json`): new cycles fail, and entries that no longer
  * occur must be removed. Keys use chunk base names, so a content hash change does not churn them.
  *
+ * A build with modules hidden is a projection of that graph, not a different one: a dropped screen
+ * takes the chunks only it imported with it, so a frozen cycle can stop being reported and a longer
+ * frozen cycle can collapse into a shorter report of the same violation. Hiding a module therefore
+ * allows a cycle to change only when every one of its members already sits together inside a frozen
+ * entry, and allows an entry to go stale; a cycle naming a chunk the allowlist has never seen fails
+ * in every build. Re-record with `--write-allowlist` from an all-active build once the hidden set
+ * settles.
+ *
  * The same run pins hard budgets in `scripts/chunk-budget.json`, measured from the build in front of
  * it: total chunk count, total static edges, the largest single chunk, the precache set (`dist/sw.js`,
  * entries and on-disk bytes), and the boot closure — everything reachable through static imports from
@@ -156,9 +164,28 @@ const allowlist = new Set<string>(
 const fresh = [...found.keys()].filter((key) => !allowlist.has(key)).sort();
 const stale = [...allowlist].filter((key) => !found.has(key)).sort();
 
-if (fresh.length > 0) {
-  console.error(`[verify:chunks] FAIL — ${fresh.length} new circular static chunk import(s):`);
-  for (const key of fresh) {
+/**
+ * A build with modules hidden is a projection of the all-active graph, not a different design: a
+ * dropped screen removes the chunks only it imported, so a frozen cycle that ran through that screen
+ * is no longer reported, and a longer frozen cycle can collapse into a shorter one that is the same
+ * violation with fewer chunks in it. Boot-chunk removals are softened for exactly that reason.
+ *
+ * So while modules are hidden a cycle change is allowed only when it stays inside a frozen cycle:
+ * every member of a newly reported cycle must already sit together in one allowlisted entry. A cycle
+ * that brings a chunk the allowlist has never seen fails in every build.
+ */
+const hiddenBuild = HIDDEN_MODULE_IDS.length > 0;
+const frozenSets = [...allowlist].map((key) => new Set(key.split(' <-> ')));
+const shrunkIntoFrozen = (key: string): boolean => {
+  const members = key.split(' <-> ');
+  return frozenSets.some((set) => members.every((member) => set.has(member)));
+};
+const hiddenNote = `${HIDDEN_MODULE_IDS.length} module(s) are hidden (${HIDDEN_MODULE_IDS.join(', ')})`;
+
+const freshFailures = hiddenBuild ? fresh.filter((key) => !shrunkIntoFrozen(key)) : fresh;
+if (freshFailures.length > 0) {
+  console.error(`[verify:chunks] FAIL — ${freshFailures.length} new circular static chunk import(s):`);
+  for (const key of freshFailures) {
     console.error(`  + ${key}`);
     console.error(`    path: ${(found.get(key) ?? []).join(' -> ')}`);
   }
@@ -166,11 +193,25 @@ if (fresh.length > 0) {
     '[verify:chunks] Group the cycle members into one chunk (see the `improvement-registry` group in vite.config.ts) rather than allowlisting it.'
   );
 }
-if (stale.length > 0) {
-  console.error(`[verify:chunks] FAIL — ${stale.length} stale allowlist entr(ies); remove them:`);
-  for (const key of stale) console.error(`  - ${key}`);
+for (const key of fresh) {
+  if (freshFailures.includes(key)) continue;
+  console.warn(
+    `[verify:chunks] WARNING — ${key} — a frozen cycle shortened by a hidden build; every member is already inside an allowlisted cycle (${hiddenNote})`
+  );
 }
-const cycleFailures = [...fresh, ...stale].length;
+if (stale.length > 0) {
+  if (hiddenBuild) {
+    for (const key of stale) {
+      console.warn(
+        `[verify:chunks] WARNING — ${key} — stale allowlist entry, allowed because ${hiddenNote}; re-record with --write-allowlist when that set settles`
+      );
+    }
+  } else {
+    console.error(`[verify:chunks] FAIL — ${stale.length} stale allowlist entr(ies); remove them:`);
+    for (const key of stale) console.error(`  - ${key}`);
+  }
+}
+const cycleFailures = freshFailures.length + (hiddenBuild ? 0 : stale.length);
 
 /** ---------- Hard budgets: chunk count, edges, largest chunk, precache, boot closure ---------- */
 
@@ -198,16 +239,16 @@ const toKiB = (bytes: number) => Math.ceil(bytes / 1024);
 
 /**
  * The data-chunk ceiling is derived from the registry source it renders, never re-pinned per entry.
- * Measured 2026-12-01 on the tree with the ledger prose split out: 1,316,244 bytes under
- * `src/domain/improvements` (tests and the lazily loaded `prose/` modules excluded) render as
- * 1,033,294 bytes of `improvement-registry` chunk — a ratio of 0.785, held at a 1,029 KiB ceiling.
- * `prose/` is excluded on purpose: those strings leave in the separate `ledger-prose` chunk, so
- * counting them would inflate a ceiling they no longer feed. The ratio carries the minifier's
- * constant factor; 0.80 leaves room for the wrapper one more entry adds beyond its own bytes. A bundler change or a new registry
+ * Measured 2026-12-01 after the ledger prose split: 785,546 bytes under `src/domain/improvements`
+ * (tests and the lazily loaded `prose/` modules excluded) render as 518,402 bytes of
+ * `improvement-registry` chunk — a ratio of 0.660, held at a 522 KiB ceiling. `prose/` is excluded
+ * on purpose: those strings leave in the separate `ledger-prose` chunk, so counting them would
+ * inflate a ceiling they no longer feed. The ratio carries the minifier's constant factor; 0.68
+ * leaves room for the wrapper one more entry adds beyond its own bytes. A bundler change or a new registry
  * shape is the only reason to re-derive this, and it is one edit here instead of a
  * `chunk-budget.json` raise plus a registry pin on every ledger entry (IMP-384).
  */
-const DATA_CHUNK_SOURCE_RATIO = 0.8;
+const DATA_CHUNK_SOURCE_RATIO = 0.68;
 const REGISTRY_SOURCE_DIR = path.join(ROOT, 'src', 'domain', 'improvements');
 const REGISTRY_PROSE_DIR = path.join(REGISTRY_SOURCE_DIR, 'prose');
 
