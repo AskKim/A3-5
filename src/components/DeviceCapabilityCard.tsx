@@ -19,6 +19,7 @@ import {
   ChevronDown,
   ChevronUp,
   Cpu,
+  Globe,
   Monitor,
   ShieldAlert,
   SlidersHorizontal,
@@ -26,8 +27,9 @@ import {
   Tablet,
   X,
 } from 'lucide-react';
-import { useId, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import {
+  buildBrowserRuntimeReport,
   buildLowMemorySettingsPatch,
   DEVICE_CAPABILITY_TIER_LIST,
   evaluateWorkloadForTier,
@@ -56,10 +58,16 @@ export function DeviceCapabilityCard({
   onOpenSettings,
 }: DeviceCapabilityCardProps) {
   const [showTierMatrix, setShowTierMatrix] = useState(false);
+  const [showBrowserMatrix, setShowBrowserMatrix] = useState(false);
   const tierMatrixId = useId();
+  const browserMatrixId = useId();
 
   const { assessment, browserCompatibility } = controller;
   const { definition, tier, formFactor, signalSummary, confidence } = assessment;
+  const browserReport = useMemo(
+    () => buildBrowserRuntimeReport(browserCompatibility.signals),
+    [browserCompatibility.signals]
+  );
 
   const isVisible = location === 'home' ? controller.homeVisible : controller.settingsVisible;
   const canCloseHere =
@@ -220,6 +228,154 @@ export function DeviceCapabilityCard({
             {workload.guidance || definition.browserReality}
           </p>
         </div>
+      </div>
+
+      {/* Browser Identity, Install Path & Per-Platform Options */}
+      <div className="p-3 rounded-xl bg-[var(--workspace-surface)]/90 border border-[var(--workspace-border)] space-y-2 text-[11px]">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 min-w-0 font-semibold text-[var(--workspace-ink)]">
+            <Globe className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+            <span className="truncate">Browser: {browserReport.identity.signalSummary}</span>
+          </div>
+          <span
+            className={`font-mono text-[10px] px-1.5 py-0.5 rounded border whitespace-nowrap ${
+              browserReport.status === 'ready'
+                ? 'bg-[var(--workspace-sage-tint)] border-[var(--workspace-sage)] text-[var(--workspace-ink)]'
+                : browserReport.status === 'workable'
+                  ? 'bg-[var(--workspace-terracotta-tint)] border-[var(--workspace-terracotta)] text-[var(--workspace-ink)]'
+                  : 'bg-[var(--workspace-terracotta-tint)] border-[var(--workspace-danger)] text-[var(--workspace-ink)]'
+            }`}
+          >
+            {browserReport.statusLabel}
+          </span>
+        </div>
+
+        <p className="text-[var(--workspace-muted)] leading-relaxed">{browserReport.headline}</p>
+
+        {browserReport.limitsNow.length > 0 && (
+          <ul className="space-y-0.5 text-[var(--workspace-muted)] leading-snug">
+            {browserReport.limitsNow.map((limit) => (
+              <li key={limit}>· {limit}</li>
+            ))}
+          </ul>
+        )}
+
+        {browserReport.install && (
+          <div className="space-y-1 pt-0.5">
+            <div className="font-semibold text-[var(--workspace-ink)]">
+              How to install here — {browserReport.install.title}
+            </div>
+            <ol className="list-decimal list-inside space-y-0.5 text-[var(--workspace-muted)] leading-snug">
+              {browserReport.install.steps.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+          </div>
+        )}
+
+        {browserReport.nextActions.length > 0 && (
+          <div className="space-y-0.5">
+            <div className="font-semibold text-[var(--workspace-ink)]">How to proceed</div>
+            <ul className="space-y-0.5 text-[var(--workspace-muted)] leading-snug">
+              {browserReport.nextActions.map((action) => (
+                <li key={action.label}>
+                  <strong className="text-[var(--workspace-ink)]">{action.label}:</strong>{' '}
+                  {action.detail}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {browserReport.platformNote && (
+          <p className="text-[10px] font-mono text-[var(--workspace-muted)] leading-snug">
+            {browserReport.platformNote}
+          </p>
+        )}
+
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+          {browserReport.recommendedSurface ? (
+            <span className="text-[11px] text-[var(--workspace-muted)] leading-snug">
+              Better option here:{' '}
+              <strong className="text-[var(--workspace-ink)]">
+                {browserReport.recommendedSurface.label}
+              </strong>
+              {browserReport.recommendationNote ? ` — ${browserReport.recommendationNote}` : ''}
+            </span>
+          ) : (
+            <span className="text-[11px] text-[var(--workspace-muted)]">
+              This is the strongest browser path on this device.
+            </span>
+          )}
+
+          <button
+            type="button"
+            aria-expanded={showBrowserMatrix}
+            aria-controls={browserMatrixId}
+            onClick={() => setShowBrowserMatrix((prev) => !prev)}
+            className="min-h-[44px] sm:min-h-[34px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap"
+          >
+            {showBrowserMatrix
+              ? 'Hide Browser Options'
+              : `See All ${browserReport.alternatives.length} Browser Paths`}
+            {showBrowserMatrix ? (
+              <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
+            ) : (
+              <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
+            )}
+          </button>
+        </div>
+
+        {/* Expandable per-platform browser matrix, one row per runtime surface */}
+        {showBrowserMatrix && (
+          <div id={browserMatrixId} className="pt-1.5 border-t border-[var(--workspace-border)] space-y-2">
+            <div className="text-[11px] font-semibold text-[var(--workspace-ink)]">
+              How this app runs in each browser on {browserReport.identity.platformLabel}
+            </div>
+            {browserReport.alternatives.map((option) => {
+              const isCurrent = option.id === browserReport.surface.id;
+              return (
+                <div
+                  key={option.id}
+                  className={`p-2.5 rounded-xl border text-[11px] space-y-1 ${
+                    isCurrent
+                      ? 'bg-[var(--workspace-surface)] border-[var(--workspace-sage)] ring-1 ring-[var(--workspace-sage)]'
+                      : 'bg-[var(--workspace-surface)]/75 border-[var(--workspace-border)]'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
+                    <span className="font-semibold text-[var(--workspace-ink)]">{option.label}</span>
+                    <div className="flex items-center gap-1.5">
+                      {isCurrent && (
+                        <span className="font-mono text-[10px] font-semibold px-2 py-0.5 rounded bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]">
+                          This Browser
+                        </span>
+                      )}
+                      <span
+                        className={`font-mono text-[10px] px-1.5 py-0.5 rounded border ${
+                          option.support === 'best' || option.support === 'good'
+                            ? 'bg-[var(--workspace-sage-tint)] border-[var(--workspace-sage)] text-[var(--workspace-ink)]'
+                            : option.support === 'limited'
+                              ? 'bg-[var(--workspace-terracotta-tint)] border-[var(--workspace-terracotta)] text-[var(--workspace-ink)]'
+                              : 'bg-[var(--workspace-surface)] border-[var(--workspace-danger)] text-[var(--workspace-ink)]'
+                        }`}
+                      >
+                        {option.supportLabel}
+                      </span>
+                    </div>
+                  </div>
+                  <p className="text-[var(--workspace-muted)] leading-snug">{option.runsAppAs}</p>
+                  <p className="text-[10px] font-mono text-[var(--workspace-muted)] leading-snug">
+                    Install: {option.installTitle} · Storage: {option.storageDurability}
+                  </p>
+                  <p className="text-[10px] text-[var(--workspace-muted)] leading-snug">
+                    {option.storageNote}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Older Browser / Fallback Compatibility Summary */}

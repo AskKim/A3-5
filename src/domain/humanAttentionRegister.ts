@@ -83,6 +83,26 @@ export const HUMAN_REGISTER_OWNER_CHECKS: readonly HumanOwnerCheck[] = Object.fr
   { id: 'HUM-4', label: 'GitHub About box, branch protection rules, and stale branch cleanup.' },
   { id: 'HUM-5', label: 'Legal/licensing sign-off on THIRD_PARTY_NOTICES.md, and Search Console submission when the sitemap changed.' },
   { id: 'HUM-6', label: 'Final go/no-go on publishing the GitHub Release and updating the live site.' },
+  {
+    id: 'HUM-7',
+    label:
+      'Required checks on main and Release: Settings → Rules → Rulesets → Main → Edit → tick "Require a pull request before merging" (approvals 1, dismiss stale approvals) and "Require status checks to pass" → Add checks → pick "CI" and "Preflight CI" → Save; repeat on the Release ruleset. Done when both rulesets list required_status_checks and pull_request, not just deletion and non_fast_forward.',
+  },
+  {
+    id: 'HUM-8',
+    label:
+      'v* tag rule: Settings → Rules → Rulesets → New ruleset → New tag ruleset → Target tags "v*" → Enforcement Active → tick "Restrict deletions" and "Block force pushes" → Create. Done when a published tag is never moved or deleted, which is what makes it immutable.',
+  },
+  {
+    id: 'HUM-9',
+    label:
+      'Dependabot alerts and security updates: Settings → Code security and analysis → "Dependabot alerts" → Enable; then "Dependabot security updates" → Enable. Done when GET /repos/{owner}/{repo}/dependabot/alerts answers 200 instead of 403 and .github/dependabot.yml can open its first PR.',
+  },
+  {
+    id: 'HUM-10',
+    label:
+      'Private vulnerability reporting: Settings → Code security and analysis → "Private vulnerability reporting" → Enable, then confirm the form appears under Security → Advisories → Report a vulnerability, which is the route SECURITY.md sends a reporter to.',
+  },
 ]);
 
 const RELEASE_PLAN = 'docs/plans/handoff-v3-pin-readiness.yaml';
