@@ -17,7 +17,12 @@
  *   - `handleUnassignFromCage` through the row's remove control;
  *   - a new show saved with one entered animal and no empty result rows;
  *   - `submitShow`'s withdrawal conflict, then Adjust Selection and Save Show Anyway;
- *   - `openEditShowEditor` prefill plus an award toggle reaching `onSaveShow`.
+ *   - `openEditShowEditor` prefill plus an award toggle reaching `onSaveShow`;
+ *   - the cage location editor: a new location with its feed/maintenance links, a refused
+ *     save keeping the form, an in-place edit of label/section/capacity, and the row delete;
+ *   - the species settings section: the pin toggle, the two sample/all-records confirmations
+ *     with their safety-backup reasons, the empty-species removal gate, the printable binder
+ *     (including its hydrated snapshot) and the schedule / bulk-migrate dialogs.
  */
 
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -30,6 +35,7 @@ import type {
   CareLog,
   ShowAnimalResult,
   ShowEvent,
+  SpeciesProfile,
   WorkspaceSnapshot,
 } from '../../domain/models';
 import { todayDateIso } from '../../domain/models';
@@ -177,12 +183,31 @@ type AssignCageFn = (animalId: string, nextCageLabel: string) => void | Promise<
 type SaveShowFn = (
   draft: Omit<ShowEvent, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
 ) => void | Promise<void | boolean>;
+type SaveCageFn = (
+  draft: Omit<CageLocation, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
+) => void | Promise<void | boolean>;
+type DeleteCageFn = (id: string) => void;
+type BackupFn = (speciesName: string, reason?: string) => void | Promise<void>;
+type HydrateFn = (
+  targetSnapshot?: WorkspaceSnapshot,
+  filterSpecies?: string
+) => Promise<WorkspaceSnapshot>;
 
 function renderHub(options?: {
   activeData?: ActiveSpeciesData;
   settings?: WorkspaceSnapshot['settings'];
+  isPinned?: boolean;
+  existingSpeciesNames?: string[];
   onAssignAnimalToCage?: Mock<AssignCageFn>;
   onSaveShow?: Mock<SaveShowFn>;
+  onSaveCage?: Mock<SaveCageFn>;
+  onDeleteCage?: Mock<DeleteCageFn>;
+  onTogglePinSpecies?: Mock<(name: string) => void>;
+  onDeleteSpeciesTestingData?: Mock<(name: string) => void>;
+  onDeleteAllSpeciesRecords?: Mock<(name: string) => void>;
+  onDeleteSpecies?: Mock<(profile: SpeciesProfile) => void>;
+  onDownloadTimestampedSpeciesBackup?: Mock<BackupFn>;
+  onHydrateSnapshotForExport?: Mock<HydrateFn>;
 }) {
   const handlers = {
     onNavigate: vi.fn(),
@@ -202,13 +227,27 @@ function renderHub(options?: {
   const onAssignAnimalToCage =
     options?.onAssignAnimalToCage ?? vi.fn<AssignCageFn>(async () => undefined);
   const onSaveShow = options?.onSaveShow ?? vi.fn<SaveShowFn>(async () => true);
+  const onSaveCage = options?.onSaveCage ?? vi.fn<SaveCageFn>(async () => true);
+  const onDeleteCage = options?.onDeleteCage ?? vi.fn<DeleteCageFn>();
+  const onTogglePinSpecies = options?.onTogglePinSpecies ?? vi.fn<(name: string) => void>();
+  const onDeleteSpeciesTestingData =
+    options?.onDeleteSpeciesTestingData ?? vi.fn<(name: string) => void>();
+  const onDeleteAllSpeciesRecords =
+    options?.onDeleteAllSpeciesRecords ?? vi.fn<(name: string) => void>();
+  const onDeleteSpecies = options?.onDeleteSpecies ?? vi.fn<(profile: SpeciesProfile) => void>();
+  const onDownloadTimestampedSpeciesBackup =
+    options?.onDownloadTimestampedSpeciesBackup ?? vi.fn<BackupFn>();
+  const onHydrateSnapshotForExport =
+    options?.onHydrateSnapshotForExport ?? vi.fn<HydrateFn>(async () => snapshot);
   render(
     <SpeciesDashboardScreen
       snapshot={snapshot}
       activeData={options?.activeData ?? baseActiveData}
       settings={options?.settings ?? snapshot.settings}
-      isPinned={false}
-      existingSpeciesNames={snapshot.speciesProfiles.map((profile) => profile.name)}
+      isPinned={options?.isPinned ?? false}
+      existingSpeciesNames={
+        options?.existingSpeciesNames ?? snapshot.speciesProfiles.map((profile) => profile.name)
+      }
       deviceId="test-device"
       highlightedTaskId={null}
       onNavigate={handlers.onNavigate}
@@ -218,19 +257,19 @@ function renderHub(options?: {
       onRecalculatePostBirthTasks={handlers.onRecalculatePostBirthTasks}
       onSaveTask={handlers.onSaveTask}
       onDeleteTask={handlers.onDeleteTask}
-      onSaveCage={vi.fn()}
-      onDeleteCage={vi.fn()}
+      onSaveCage={onSaveCage}
+      onDeleteCage={onDeleteCage}
       onAssignAnimalToCage={onAssignAnimalToCage}
       onSaveShow={onSaveShow}
       onDeleteShow={vi.fn()}
       onSeedSpeciesSample={handlers.onSeedSpeciesSample}
-      onTogglePinSpecies={vi.fn()}
+      onTogglePinSpecies={onTogglePinSpecies}
       onSaveSpecies={vi.fn()}
-      onDeleteSpecies={vi.fn()}
-      onDeleteSpeciesTestingData={vi.fn()}
+      onDeleteSpecies={onDeleteSpecies}
+      onDeleteSpeciesTestingData={onDeleteSpeciesTestingData}
       onDeleteSpeciesNonTestingData={vi.fn()}
-      onDeleteAllSpeciesRecords={vi.fn()}
-      onDownloadTimestampedSpeciesBackup={vi.fn()}
+      onDeleteAllSpeciesRecords={onDeleteAllSpeciesRecords}
+      onDownloadTimestampedSpeciesBackup={onDownloadTimestampedSpeciesBackup}
       onMigrateAnimalsSpecies={vi.fn()}
       onMoveHubBlock={handlers.onMoveHubBlock}
       onReorderHubBlocks={handlers.onReorderHubBlocks}
@@ -242,7 +281,7 @@ function renderHub(options?: {
       onLocateConflicts={vi.fn()}
       onOpenSettings={vi.fn()}
       onOpenImportExportHub={vi.fn()}
-      onHydrateSnapshotForExport={vi.fn(async () => snapshot)}
+      onHydrateSnapshotForExport={onHydrateSnapshotForExport}
       onRescheduleTask={vi.fn()}
       onApplySmartEscalations={vi.fn()}
       onReconcileOutboxOps={vi.fn()}
@@ -252,7 +291,18 @@ function renderHub(options?: {
       onOpenHealthReference={vi.fn()}
     />
   );
-  return { onAssignAnimalToCage, onSaveShow };
+  return {
+    onAssignAnimalToCage,
+    onSaveShow,
+    onSaveCage,
+    onDeleteCage,
+    onTogglePinSpecies,
+    onDeleteSpeciesTestingData,
+    onDeleteAllSpeciesRecords,
+    onDeleteSpecies,
+    onDownloadTimestampedSpeciesBackup,
+    onHydrateSnapshotForExport,
+  };
 }
 
 function switchToCageList(): void {
@@ -614,5 +664,297 @@ describe('SpeciesDashboardScreen E-Leg certificate vault', () => {
     expect(
       (screen.getByRole('button', { name: 'Save Show' }) as HTMLButtonElement).disabled
     ).toBe(false);
+  });
+});
+
+describe('SpeciesDashboardScreen cage location editor', () => {
+  it('saves a new location with trimmed fields, a clamped capacity and its feed and maintenance links', async () => {
+    const { onSaveCage } = renderHub({ settings: cagesFirstSettings });
+    switchToCageList();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add Location' }));
+    fireEvent.change(screen.getByLabelText('Cage or pen label'), {
+      target: { value: '  Hutch R-09  ' },
+    });
+    fireEvent.change(screen.getByLabelText('Cage capacity'), { target: { value: '0' } });
+    fireEvent.change(screen.getByLabelText('Row or section'), {
+      target: { value: '  Row B  ' },
+    });
+    fireEvent.change(screen.getByLabelText('Housing unit type'), { target: { value: 'hutch' } });
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: '+ Link Feedlot Inventory & Recurring Maintenance (Optional)',
+      })
+    );
+    fireEvent.change(screen.getByLabelText('Feedlot or feed bin name'), {
+      target: { value: '16% Pellet Bin' },
+    });
+    fireEvent.change(screen.getByLabelText('Daily ration note'), {
+      target: { value: '4 oz/head' },
+    });
+    fireEvent.change(screen.getByLabelText('Feed stock remaining'), {
+      target: { value: '12.5' },
+    });
+    fireEvent.change(screen.getByLabelText('Feed stock unit'), { target: { value: ' bales ' } });
+    fireEvent.change(screen.getByLabelText('Low feed warning threshold'), {
+      target: { value: '3' },
+    });
+    fireEvent.change(screen.getByLabelText('Recurring maintenance task label'), {
+      target: { value: 'Sanitize & bedding' },
+    });
+    fireEvent.change(screen.getByLabelText('Maintenance interval in days'), {
+      target: { value: '400' },
+    });
+
+    // The capacity and interval boxes are below/above their own min/max, so the browser would
+    // refuse the click; the submit handler's clamps are what this case is about.
+    const form = screen.getByLabelText('Cage or pen label').closest('form');
+    if (!form) throw new Error('No location form rendered');
+    fireEvent.submit(form);
+
+    await waitFor(() => expect(onSaveCage).toHaveBeenCalledTimes(1));
+    const draft = onSaveCage.mock.calls[0][0];
+    expect(draft).toMatchObject({
+      species: species.name,
+      label: 'Hutch R-09',
+      section: 'Row B',
+      capacity: 1,
+      notes: '',
+      unitType: 'hutch',
+      feedLotName: '16% Pellet Bin',
+      feedStockRemaining: 12.5,
+      feedStockUnit: 'bales',
+      feedLowThreshold: 3,
+      dailyRationNote: '4 oz/head',
+      maintenanceTaskLabel: 'Sanitize & bedding',
+      maintenanceIntervalDays: 365,
+    });
+    expect(draft).not.toHaveProperty('id');
+    await waitFor(() => expect(screen.queryByLabelText('Cage or pen label')).toBeNull());
+  });
+
+  it('keeps the location form and the typed label when the save is refused', async () => {
+    const onSaveCage = vi.fn<SaveCageFn>(async () => false);
+    renderHub({ settings: cagesFirstSettings, onSaveCage });
+    switchToCageList();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add Location' }));
+    fireEvent.change(screen.getByLabelText('Cage or pen label'), {
+      target: { value: 'Hutch Z-1' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Location' }));
+
+    await waitFor(() => expect(onSaveCage).toHaveBeenCalledTimes(1));
+    expect((screen.getByLabelText('Cage or pen label') as HTMLInputElement).value).toBe(
+      'Hutch Z-1'
+    );
+  });
+
+  it('edits a stored location in place and saves its new label, section and capacity', async () => {
+    const cage = cageFixture('Cage C', 2);
+    const { onSaveCage } = renderHub({
+      activeData: { ...baseActiveData, cages: [cage] },
+      settings: cagesFirstSettings,
+    });
+    switchToCageList();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Edit Cage C capacity or section' }));
+    const labelInput = screen.getByLabelText('Edit label for Cage C');
+    fireEvent.change(labelInput, { target: { value: '   ' } });
+    expect((screen.getByRole('button', { name: 'Save' }) as HTMLButtonElement).disabled).toBe(
+      true
+    );
+    expect(onSaveCage).not.toHaveBeenCalled();
+
+    fireEvent.change(labelInput, { target: { value: 'Cage C-2' } });
+    fireEvent.change(screen.getByLabelText('Edit section for Cage C'), {
+      target: { value: 'North Wall' },
+    });
+    fireEvent.change(screen.getByLabelText('Edit capacity for Cage C'), {
+      target: { value: '4' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(onSaveCage).toHaveBeenCalledTimes(1));
+    expect(onSaveCage.mock.calls[0][0]).toMatchObject({
+      id: cage.id,
+      species: species.name,
+      label: 'Cage C-2',
+      section: 'North Wall',
+      capacity: 4,
+      notes: '',
+    });
+    await waitFor(() =>
+      expect(screen.queryByLabelText('Edit label for Cage C')).toBeNull()
+    );
+  });
+
+  it('removes a location from its row and closes the open editor with it', async () => {
+    const cage = cageFixture('Cage D', 1);
+    const { onDeleteCage } = renderHub({
+      activeData: { ...baseActiveData, cages: [cage] },
+      settings: cagesFirstSettings,
+    });
+    switchToCageList();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Edit Cage D capacity or section' }));
+    expect(screen.getByLabelText('Edit label for Cage D')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Remove location Cage D' }));
+
+    expect(onDeleteCage).toHaveBeenCalledWith(cage.id);
+    expect(screen.queryByLabelText('Edit label for Cage D')).toBeNull();
+  });
+});
+
+describe('SpeciesDashboardScreen species settings section', () => {
+  it('pins the species from the settings row and names itself pinned once it is', () => {
+    const { onTogglePinSpecies } = renderHub({});
+
+    fireEvent.click(screen.getByRole('button', { name: `Pin ${species.name} as Startup Page` }));
+    expect(onTogglePinSpecies).toHaveBeenCalledWith(species.name);
+
+    cleanup();
+    renderHub({ isPinned: true });
+    const pinned = screen.getByRole('button', { name: 'Pinned as Startup Page' });
+    expect(pinned.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('asks before deleting sample records and only confirms through the panel button', () => {
+    const { onDeleteSpeciesTestingData } = renderHub({
+      activeData: { ...baseActiveData, testingRecordCount: 4, totalRecordCount: 4 },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Testing Data (4)' }));
+    let panel = screen.getByText(`Delete 4 sample/testing records in ${species.name}?`).parentElement;
+    if (!panel) throw new Error('No delete-testing panel');
+    expect(panel.textContent).toContain(
+      `Real and imported ${species.name} animals, breedings, and photos stay intact.`
+    );
+
+    fireEvent.click(within(panel).getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByText(`Delete 4 sample/testing records in ${species.name}?`)).toBeNull();
+    expect(onDeleteSpeciesTestingData).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Testing Data (4)' }));
+    panel = screen.getByText(`Delete 4 sample/testing records in ${species.name}?`).parentElement;
+    if (!panel) throw new Error('No delete-testing panel');
+    fireEvent.click(
+      within(panel).getByRole('button', { name: `Confirm Delete ${species.name} Testing Data` })
+    );
+    expect(onDeleteSpeciesTestingData).toHaveBeenCalledWith(species.name);
+    expect(screen.queryByText(`Delete 4 sample/testing records in ${species.name}?`)).toBeNull();
+  });
+
+  it('offers the safety backup with its own reason before deleting every record', () => {
+    const { onDeleteAllSpeciesRecords, onDownloadTimestampedSpeciesBackup } = renderHub({
+      activeData: { ...baseActiveData, testingRecordCount: 2, totalRecordCount: 5 },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: `Delete All ${species.name} Records (5)` }));
+    expect(
+      screen.getByText(
+        `Recommend Backing Up Before Deleting All 5 ${species.name} Records`
+      )
+    ).toBeTruthy();
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: `Download Timestamped ${species.name} Safety Backup`,
+      })
+    );
+    expect(onDownloadTimestampedSpeciesBackup).toHaveBeenCalledWith(
+      species.name,
+      'pre-remove-species'
+    );
+
+    fireEvent.click(
+      screen.getByRole('button', { name: `Confirm Delete All ${species.name} Records` })
+    );
+    expect(onDeleteAllSpeciesRecords).toHaveBeenCalledWith(species.name);
+  });
+
+  it('gates removing an empty species on another species surviving beside it', () => {
+    const emptyData: ActiveSpeciesData = {
+      ...baseActiveData,
+      animals: [],
+      activeAnimals: [],
+      archivedAnimals: [],
+      herdById: new Map(),
+      breedings: [],
+      tasks: [],
+      careLogs: [],
+      shows: [],
+      cages: [],
+      testingRecordCount: 0,
+      nonTestingRecordCount: 0,
+      totalRecordCount: 0,
+    };
+    const { onDeleteSpecies } = renderHub({
+      activeData: emptyData,
+      existingSpeciesNames: [species.name, 'Cavy'],
+    });
+
+    const removeButton = screen.getByRole('button', {
+      name: `Remove Empty ${species.name} Species`,
+    });
+    expect((removeButton as HTMLButtonElement).disabled).toBe(false);
+    fireEvent.click(removeButton);
+    expect(
+      screen.getByText(`Remove empty ${species.name} species from your workspace?`)
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: `Confirm Remove ${species.name}` }));
+    expect(onDeleteSpecies).toHaveBeenCalledWith(species);
+    expect(
+      screen.queryByText(`Remove empty ${species.name} species from your workspace?`)
+    ).toBeNull();
+
+    cleanup();
+    renderHub({ activeData: emptyData, existingSpeciesNames: [species.name] });
+    expect(
+      (
+        screen.getByRole('button', {
+          name: `Remove Empty ${species.name} Species`,
+        }) as HTMLButtonElement
+      ).disabled
+    ).toBe(true);
+  });
+
+  it('opens the printable binder on a hydrated snapshot and closes it again', async () => {
+    const { onHydrateSnapshotForExport } = renderHub({});
+
+    fireEvent.click(
+      screen.getByRole('button', { name: `Printable ${species.name} Binder` })
+    );
+    const dialog = await screen.findByRole('dialog', { name: `${species.name} Binder` });
+    await waitFor(() =>
+      expect(onHydrateSnapshotForExport).toHaveBeenCalledWith(snapshot, species.name)
+    );
+
+    fireEvent.click(within(dialog).getAllByRole('button', { name: 'Close preview' })[0]);
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: `${species.name} Binder` })).toBeNull()
+    );
+  });
+
+  it('opens the species schedule editor and the bulk migration dialog and closes each', () => {
+    renderHub({});
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: `Edit ${species.name} Schedule, Weight Unit & Milestones`,
+      })
+    );
+    const configDialog = screen.getByRole('dialog', { name: `Configure ${species.name}` });
+    fireEvent.click(within(configDialog).getByRole('button', { name: 'Close modal' }));
+    expect(screen.queryByRole('dialog', { name: `Configure ${species.name}` })).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: `Migrate All ${species.name} Stock` }));
+    const migrateDialog = screen.getByRole('dialog', {
+      name: `Migrate All ${species.name} (${baseActiveData.animals.length} Animals + All Records)`,
+    });
+    fireEvent.click(within(migrateDialog).getByRole('button', { name: 'Close migration modal' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 });

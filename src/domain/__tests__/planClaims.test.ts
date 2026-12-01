@@ -9,6 +9,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
+  PLAN_ACTIVITY_WINDOW_HOURS,
   PLAN_HOLD_EXPIRY_WARNING_HOURS,
   PLAN_HOLD_QUIET_HOURS,
   childClaimProblem,
@@ -18,6 +19,7 @@ import {
   planHoldAgeHours,
   planHoldExpiryHours,
   planHoldState,
+  planWorkedUnclaimed,
   resolveClaim,
 } from '../planClaims';
 import type { PlanClaim } from '../planClaims';
@@ -253,5 +255,27 @@ describe('planHoldState', () => {
 
   it('flags a claim and marker that name different chats as a mismatch', () => {
     expect(planHoldState('c112233', parsed(), NOW).state).toBe('mismatch');
+  });
+});
+
+describe('planWorkedUnclaimed', () => {
+  // The claim protocol has no way to see a chat that ticks rows without claiming, so the plan
+  // file's own last edit is the evidence. These pin the window and the no-guess rule.
+  it('counts an edit inside the window as someone working the plan', () => {
+    expect(planWorkedUnclaimed(0)).toBe(true);
+    expect(planWorkedUnclaimed(PLAN_ACTIVITY_WINDOW_HOURS - 0.1)).toBe(true);
+  });
+
+  it('stops counting an edit once it falls outside the window', () => {
+    expect(planWorkedUnclaimed(PLAN_ACTIVITY_WINDOW_HOURS + 0.1)).toBe(false);
+  });
+
+  it('never guesses when git cannot date the file', () => {
+    expect(planWorkedUnclaimed(null)).toBe(false);
+  });
+
+  it('takes a caller-supplied window', () => {
+    expect(planWorkedUnclaimed(2, 1)).toBe(false);
+    expect(planWorkedUnclaimed(0.5, 1)).toBe(true);
   });
 });
