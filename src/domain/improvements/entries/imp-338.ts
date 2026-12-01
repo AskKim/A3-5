@@ -17,7 +17,8 @@ export const IMP_338: ImprovementEntry = {
   release: 'alpha-3',
   source: 'session',
   decidedOn: '2026-11-30',
-  status: 'active',
+  status: 'superseded',
+  supersededBy: 'IMP-383',
   files: [
     'AGENTS.md',
     'GEMINI.md',
@@ -29,8 +30,8 @@ export const IMP_338: ImprovementEntry = {
     {
       filePath: 'AGENTS.md',
       requiredSubstrings: [
-        'Land the work before you ask for more',
-        'a local commit, an unpushed branch or a green local gate run is',
+        'Landing Authority',
+        'A handoff is finished',
         'Never offer, claim or start another handoff',
       ],
       rationale:
@@ -39,8 +40,8 @@ export const IMP_338: ImprovementEntry = {
     {
       filePath: 'GEMINI.md',
       requiredSubstrings: [
-        'Landing comes before the next claim',
-        'no new plan is claimed until it is landed',
+        'Landing Authority, then the next claim',
+        'finish that landing before claiming anything new',
       ],
       rationale:
         'Claiming is how a new handoff starts, so the landing rule has to sit next to the claim rules rather than only in the turn-end formatting section.',

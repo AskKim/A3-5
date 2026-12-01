@@ -160,10 +160,12 @@ for (const file of walk(SRC)) {
   const layer = layerOf(rel);
   const text = fs.readFileSync(file, 'utf8');
 
-  // Registry part modules are 85 human-written entries: prose that *mentions* `node:path` or a DOM
-  // global is data, not an import or a call. The same exemption the single registry file always had
-  // is scoped here to these five data files only — import-direction rules below still apply.
-  const isRegistryData = /^src\/domain\/improvements\/(registry-part-\d+|rationales)\.ts$/.test(rel);
+  // Registry entries are human-written data: prose that *mentions* `node:path` or a DOM global is
+  // text, not an import or a call. That covers the frozen part modules, and the lazily loaded prose
+  // modules the same words moved into — import-direction rules below still apply to both.
+  const isRegistryData =
+    /^src\/domain\/improvements\/(registry-part-\d+|rationales)\.ts$/.test(rel) ||
+    /^src\/domain\/improvements\/prose\/imp-\d+\.ts$/.test(rel);
 
   const specs = extractSpecifiers(text);
   for (const spec of specs) {
