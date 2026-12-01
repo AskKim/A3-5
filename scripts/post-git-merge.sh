@@ -21,6 +21,10 @@ fi
 npx tsx scripts/registry-entries.ts --write >/dev/null 2>&1 || true
 npx tsx scripts/regen-ledgers.ts --write >/dev/null 2>&1 || true
 npx tsx scripts/list-modules.ts --write >/dev/null 2>&1 || true
+# A plan hold is a pair (held_by marker + claims/<plan>.json). Git can merge one side from each
+# chat without a conflict, so the marker is rebuilt from the claim's heartbeat, never by hand.
+npx tsx scripts/plan-claim.ts reconcile >/dev/null 2>&1 || true
 
 echo "[merge] Regenerated IMPROVEMENTS.md, PROMPT_CHANGES.md and MODULES.md from the merged registry."
+echo "[merge] Reconciled every held_by marker with its claim file."
 echo "[merge] Commit them (amend the rebased commit) before pushing."
