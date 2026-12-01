@@ -324,7 +324,7 @@ export function FounderAndHeritabilityPanel({
             </p>
           </div>
 
-          <div className="inline-flex p-0.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+          <div className="inline-flex flex-wrap max-w-full p-0.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
             <button
               type="button"
               aria-pressed={ancestorScope === 'founders'}
@@ -496,7 +496,7 @@ export function FounderAndHeritabilityPanel({
           </p>
         </div>
 
-        <div className="inline-flex p-0.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] shrink-0">
+        <div className="inline-flex flex-wrap max-w-full p-0.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] shrink-0">
           <button
             type="button"
             aria-pressed={breedingTab === 'heritability'}
@@ -669,7 +669,7 @@ export function FounderAndHeritabilityPanel({
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="inline-flex p-0.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+            <div className="inline-flex flex-wrap max-w-full p-0.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
               {(
                 [
                   ['all', `All (${founderLossReport.totalFoundersCount})`],

@@ -6,24 +6,32 @@
  * top-level block of it. It tells you the two things that cost this project the most wasted work:
  * whether `origin/main` has moved past your branch (someone else already changed the code you are
  * about to touch), and whether you are carrying commits that never landed (another chat will solve
- * the same thing from scratch because it cannot see them).
+ * the same thing from scratch because it cannot see them). When `origin/main` is ahead, it also runs
+ * `pre-merge:check` on that commit itself before you merge it, so a gate another chat landed red is
+ * named here instead of after the merge.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Read-only sync report (`scripts/handoff-sync.ts`). No file is written, nothing is pushed.
  *
  *   - `behind` (`HEAD..origin/main`) is a FAILURE: merge `origin/main` before the next block, or the
- *     block is written against a tree main no longer has.
+ *     block is written against a tree main no longer has. The comparison uses the commit this run's
+ *     own `fetch` just wrote to `FETCH_HEAD`, because a clone with no tracking ref (or a stale one)
+ *     otherwise reports "0 new" while the push is rejected.
  *   - `ahead` (`origin/main..HEAD`) is a FAILURE at handoff start and at every block boundary, the
  *     same check in both places: unlanded commits are invisible to every other chat, so `AGENTS.md`
  *     §8 makes landing them the first step rather than the last. `--allow-unlanded` is the one
  *     exception, for a mid-block look, and it says so in the output.
  *   - a live plan claim whose `baseSha` is no longer an ancestor of `origin/main` is reported as a
  *     stale hold — that plan was measured against a tree main has moved past.
+ *   - when `origin/main` is ahead (a merge is pending) `pre-merge:check` runs on that commit, with
+ *     `--no-fetch` because this run already fetched. Its exit 2 is this script's exit 2: a gate run
+ *     that could not be evaluated never prints as green, here or upstream.
  *
  * `npm run plans:claim -- claim` runs the same `behind` check and refuses a claim on a stale tree.
- * Exit codes: 0 green, 1 sync needed, 2 origin unreachable (a skip is not a pass).
+ * Exit codes: 0 green, 1 sync needed, 2 origin unreachable or the pre-merge gate run could not be
+ * evaluated (a skip is not a pass).
  */
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { parsePlanClaim } from '../src/domain/planClaims';
@@ -53,6 +61,19 @@ function count(range: string): number {
   return raw === undefined ? 0 : Number.parseInt(raw, 10);
 }
 
+/**
+ * Runs `pre-merge:check` against the commit this sync would merge. `--no-fetch` reuses the fetch
+ * above, and `--ref origin/main` keeps the checker's `FETCH_HEAD` fallback for a clone with no
+ * tracking ref. Output is captured: a green run becomes one line, a red one its failing gates.
+ */
+function preMergeReport(mainSha: string): { status: number; output: string } {
+  const result = spawnSync('npm', ['run', 'pre-merge:check', '--', '--no-fetch', '--ref', mainSha], {
+    cwd: process.cwd(),
+    encoding: 'utf8',
+  });
+  return { status: result.status ?? 1, output: `${result.stdout ?? ''}${result.stderr ?? ''}` };
+}
+
 const branch = tryGit(['rev-parse', '--abbrev-ref', 'HEAD']) ?? 'detached';
 const fetched = tryGit(['fetch', '--quiet', 'origin', 'main']) !== undefined;
 if (!fetched) {
@@ -62,10 +83,21 @@ if (!fetched) {
   process.exit(2);
 }
 
+// `git fetch origin main` writes the fetched commit to `FETCH_HEAD` whether or not this clone keeps
+// a tracking ref, and it is the same fetch the pre-merge check reuses. Reading `origin/main` here
+// instead let a stale ref report "0 new" on the very tree a push just rejected.
+const mainSha = tryGit(['rev-parse', '--verify', '--quiet', 'FETCH_HEAD^{commit}']);
+if (mainSha === undefined || mainSha.length === 0) {
+  console.error(
+    `[handoff:sync] FAIL — cannot resolve the fetched ${BASE_REF} commit; a skipped sync check is not a green one.`
+  );
+  process.exit(2);
+}
+
 const head = git(['rev-parse', '--short', 'HEAD']);
-const base = git(['rev-parse', '--short', BASE_REF]);
-const behind = count(`HEAD..${BASE_REF}`);
-const ahead = count(`${BASE_REF}..HEAD`);
+const base = mainSha.slice(0, 7);
+const behind = count(`HEAD..${mainSha}`);
+const ahead = count(`${mainSha}..HEAD`);
 const dirty = (tryGit(['status', '--porcelain']) ?? '')
   .split('\n')
   .filter((line) => line.trim().length > 0).length;
@@ -74,7 +106,7 @@ const problems: string[] = [];
 const warnings: string[] = [];
 
 if (behind > 0) {
-  const sample = git(['log', '--oneline', `HEAD..${BASE_REF}`])
+  const sample = git(['log', '--oneline', `HEAD..${mainSha}`])
     .split('\n')
     .slice(0, 3)
     .join('; ');
@@ -83,7 +115,7 @@ if (behind > 0) {
   );
 }
 if (ahead > 0) {
-  const sample = git(['log', '--oneline', `${BASE_REF}..HEAD`])
+  const sample = git(['log', '--oneline', `${mainSha}..HEAD`])
     .split('\n')
     .slice(0, 5)
     .join('; ');
@@ -123,13 +155,54 @@ if (fs.existsSync(CLAIMS_DIR)) {
       holds.push({ plan, label: claim.label, baseBehind: 0 });
       continue;
     }
-    const baseBehind = count(`${baseSha}..${BASE_REF}`);
+    const baseBehind = count(`${baseSha}..${mainSha}`);
     holds.push({ plan, label: claim.label, baseBehind });
     if (baseBehind > 0) {
       warnings.push(
         `claim ${plan} (${claim.label}) was taken on ${baseSha.slice(0, 7)}, ${baseBehind} commit(s) behind ${BASE_REF} — its measurements no longer describe main`
       );
     }
+  }
+}
+
+// A pending merge is the only moment the pre-merge gate report is useful, and the only moment it is
+// affordable: with nothing to merge there is no fetched tree to question, so nothing is spawned.
+let preMergeNote = '';
+if (behind > 0) {
+  const preMerge = preMergeReport(mainSha);
+  const rawLines = preMerge.output.split('\n').map((line) => line.replace(/\r$/, ''));
+  const lines = rawLines.map((line) => line.trim());
+  if (preMerge.status !== 0 && preMerge.status !== 1) {
+    console.error(
+      `[handoff:sync] FAIL — pre-merge:check could not evaluate ${BASE_REF} (exit ${preMerge.status}), and an unevaluated gate run is not a green one:`
+    );
+    for (const line of lines.filter((line) => line.startsWith('[pre-merge]'))) {
+      console.error(`  ${line.slice('[pre-merge]'.length).trim()}`);
+    }
+    console.error(
+      '  - Fix the reason above (fetch, node_modules, worktree) and re-run before merging; merging blind is what this step exists to prevent.'
+    );
+    process.exit(2);
+  }
+  if (preMerge.status === 1) {
+    const details = rawLines
+      .map((line) => /^\[pre-merge\] {3}(.+?): (.+)$/.exec(line))
+      .filter((match): match is RegExpExecArray => match !== null)
+      .map((match) => `${match[1]}: ${match[2]}`);
+    for (const detail of details) {
+      warnings.push(`pre-merge: ${BASE_REF} already fails ${detail}`);
+    }
+    warnings.push(
+      `pre-merge: ${BASE_REF} is red before the merge — those gates are inherited, not caused by this branch, and their repair belongs in the merge commit itself`
+    );
+    preMergeNote = `; pre-merge: ${BASE_REF} already red, repair carried by the merge`;
+  } else {
+    const green = /green on all (\d+) gate\(s\)/.exec(preMerge.output);
+    const total = green ? green[1] : 'every';
+    preMergeNote = `; pre-merge: ${BASE_REF} green on all ${total} gate(s)`;
+    console.log(
+      `[handoff:sync] pre-merge: ${BASE_REF} green on all ${total} gate(s) — anything red after the merge is this branch's.`
+    );
   }
 }
 
@@ -146,5 +219,5 @@ if (problems.length > 0) {
 const held = holds.length;
 const stale = holds.filter((hold) => hold.baseBehind > 0).length;
 console.log(
-  `[handoff:sync] PASS — ${branch} at ${head} (${base} has ${ahead} unlanded, ${behind} new, ${dirty} uncommitted file(s)); ${held} live claim(s), ${stale} stale.`
+  `[handoff:sync] PASS — ${branch} at ${head} (${base} has ${ahead} unlanded, ${behind} new, ${dirty} uncommitted file(s)); ${held} live claim(s), ${stale} stale${preMergeNote}.`
 );
