@@ -721,7 +721,7 @@ export function ReportsScreen({
                   ref={reportVirtual.scrollContainerRef}
                   className="max-h-[65vh] overflow-auto"
                 >
-                  <table className="w-full border-collapse text-xs">
+                  <table aria-label="Report results" className="w-full border-collapse text-xs">
                     <thead className="sticky top-0 z-10 bg-[var(--workspace-surface)] shadow-[0_1px_0_var(--workspace-border)]">
                       <tr className="border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/90">
                         {activeReport.columns.map((col) => (

@@ -36,6 +36,7 @@ import type {
   ImprovementCategory,
   ImprovementEntry,
   ImprovementInvariant,
+  ImprovementProse,
   ImprovementProseMap,
   ImprovementRationaleMap,
   ImprovementRelease,
@@ -45,6 +46,8 @@ export type {
   ImprovementCategory,
   ImprovementEntry,
   ImprovementInvariant,
+  ImprovementProse,
+  ImprovementProseMap,
   ImprovementRelease,
 } from './improvements/types';
 
@@ -306,8 +309,8 @@ export function nextFreeImprovementId(ids: Iterable<string>): string {
  */
 export const BOOT_ENTRY_LOCK_CHECKSUMS: Readonly<Record<string, string>> = {
   'src/main.tsx': 'b77239b90e2ab0ca96469ccd8692531d17fddc73267cc9aab3a3638a49a663dc',
-  'src/App.tsx': 'c1838e16382cf70cdc2a0b70d3d2e6c54b1408ef7c2689d1c0ec246e6a94e0f3',
-  'index.html': '6a5f279d2177ecc7e8dbbb642db4b8f7b3ca17eef6c8d65f53919bfef69b5d2c',
+  'src/App.tsx': '4e8ea9976d0857074798d671d3429911a39d22574deb20479f53312cd80cb7e3',
+  'index.html': 'eceb9f3f2107e1764725a8b7401287b34728d3a572a5f66963cf1c78624ecc15',
 };
 
 /**
@@ -334,7 +337,8 @@ export function resolveEntryRationales(
 export function evaluateImprovementInvariants(
   filesByPath: Record<string, string | undefined>,
   entries: ImprovementEntry[] = IMPROVEMENTS_REGISTRY,
-  rationales?: ImprovementRationaleMap
+  rationales?: ImprovementRationaleMap,
+  prose?: ImprovementProseMap
 ): ImprovementDriftReport {
   const normalizedMap = new Map<string, string>();
   for (const [k, v] of Object.entries(filesByPath)) {
@@ -350,6 +354,7 @@ export function evaluateImprovementInvariants(
   for (const entry of entries) {
     let entryPassed = true;
     const why = resolveEntryRationales(entry, rationales);
+    const entryPlaybook = prose?.[entry.id]?.restorePlaybook ?? entry.restorePlaybook ?? [];
 
     for (const [invIdx, inv] of entry.invariants.entries()) {
       const cleanPath = inv.filePath.replace(/^\/+/, '');
@@ -363,7 +368,7 @@ export function evaluateImprovementInvariants(
           title: entry.title,
           filePath: cleanPath,
           issue: `Missing tracked file "${cleanPath}" (${why[invIdx]})`,
-          restorePlaybook: entry.restorePlaybook,
+          restorePlaybook: entryPlaybook,
         });
         continue;
       }
@@ -376,7 +381,7 @@ export function evaluateImprovementInvariants(
             title: entry.title,
             filePath: cleanPath,
             issue: `Missing expected token "${req}" in ${cleanPath} — ${why[invIdx]}`,
-            restorePlaybook: entry.restorePlaybook,
+            restorePlaybook: entryPlaybook,
           });
         }
       }
@@ -389,7 +394,7 @@ export function evaluateImprovementInvariants(
             title: entry.title,
             filePath: cleanPath,
             issue: `Detected regression pattern "${forbidden}" in ${cleanPath} — ${why[invIdx]}`,
-            restorePlaybook: entry.restorePlaybook,
+            restorePlaybook: entryPlaybook,
           });
         }
       }
@@ -496,23 +501,30 @@ function formatChangedPaths(entry: ImprovementEntry): string {
  * Why/Changed/Rejected/Status shape. Legacy entries keep their existing block untouched.
  */
 /**
- * Resolves every entry's prose fields, kept apart from the entry modules so the split in S2–S4 can
- * replace this body with dynamic imports without touching a renderer or a consumer.
+ * Resolves every entry's prose fields from the generated, lazily imported prose index.
  *
- * Today it copies each entry's own fields: S1 of `handoff-registry-prose-split` establishes the async
- * seam and proves a render through it is byte-identical, before any prose moves out of the entries.
+ * S2 of `handoff-registry-prose-split` moved the per-file entries' `summary`, `userIntent` and
+ * `restorePlaybook` into `improvements/prose/`, so this dynamic import is what keeps those strings
+ * out of the data chunk. Frozen legacy parts still carry their prose inline until their own slice
+ * moves it; `inlineProse` is the fallback for them.
  */
 export async function loadImprovementsProse(): Promise<ImprovementProseMap> {
+  const { IMPROVEMENTS_PROSE } = await import('./improvements/prose');
   return Object.fromEntries(
     IMPROVEMENTS_REGISTRY.map((entry) => [
       entry.id,
-      {
-        summary: entry.summary,
-        userIntent: entry.userIntent,
-        restorePlaybook: entry.restorePlaybook,
-      },
+      IMPROVEMENTS_PROSE[entry.id] ?? inlineProse(entry),
     ])
   );
+}
+
+/** The prose an entry still carries inline; empty for a moved entry, whose map record supplies it. */
+function inlineProse(entry: ImprovementEntry): ImprovementProse {
+  return {
+    summary: entry.summary ?? '',
+    userIntent: entry.userIntent ?? '',
+    restorePlaybook: entry.restorePlaybook ?? [],
+  };
 }
 
 /**
@@ -562,7 +574,7 @@ export function formatImprovementsMarkdown(
   ];
 
   for (const entry of entries) {
-    const proseText = prose?.[entry.id] ?? entry;
+    const proseText = prose?.[entry.id] ?? inlineProse(entry);
     if (entry.decidedOn) {
       const status = entry.status ?? 'active';
       lines.push(`## ${entry.decidedOn} — ${entry.title}`);
@@ -629,7 +641,7 @@ export function buildImprovementsRecoveryJson(
     const why = resolveEntryRationales(e, rationales);
     return {
       ...e,
-      ...(prose?.[e.id] ?? {}),
+      ...(prose?.[e.id] ?? inlineProse(e)),
       release: getImprovementRelease(e),
       invariants: e.invariants.map((inv, idx) => ({ ...inv, rationale: why[idx] })),
     };

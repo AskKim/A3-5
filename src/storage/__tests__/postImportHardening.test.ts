@@ -28,7 +28,12 @@ import {
   shareTextFileOrDownload,
   shouldBypassOpfsForIosGesture,
 } from '../../utils/webFileActions';
-import { applySchemaMigrations, readSqliteUserVersion } from '../webSqliteAdapter';
+import {
+  applySchemaMigrations,
+  readSqliteUserVersion,
+  SQLITE_SCHEMA_VERSION,
+  WebSqliteAdapter,
+} from '../webSqliteAdapter';
 
 const ORIGINAL_WINDOW = globalThis.window;
 const ORIGINAL_NAVIGATOR = globalThis.navigator;
@@ -55,6 +60,30 @@ function restoreGlobals() {
 afterEach(() => {
   restoreGlobals();
   vi.restoreAllMocks();
+});
+
+describe('Forward-schema restore guard', () => {
+  it('refuses to inspect a database stamped by a newer build', async () => {
+    const SQL = await initSqlJs({
+      locateFile: () => path.resolve(process.cwd(), 'node_modules/sql.js/dist/sql-wasm.wasm'),
+      useOldExtensionFunctions: false,
+    });
+    const db = new SQL.Database();
+    let bytes: Uint8Array;
+    try {
+      db.run('CREATE TABLE animals (id TEXT PRIMARY KEY, name TEXT);');
+      db.run('CREATE TABLE workspace_settings (id TEXT PRIMARY KEY);');
+      db.run(`PRAGMA user_version = ${SQLITE_SCHEMA_VERSION + 1};`);
+      bytes = db.export();
+    } finally {
+      db.close();
+    }
+
+    const adapter = new WebSqliteAdapter();
+    await expect(adapter.inspectRawSqliteBytes(bytes)).rejects.toThrow(
+      /newer version of the app/i
+    );
+  });
 });
 
 describe('IMP-052 — Atomic version-gated SQLite migrations', () => {

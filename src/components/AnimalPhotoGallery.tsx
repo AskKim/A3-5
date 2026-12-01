@@ -468,7 +468,7 @@ export function AnimalPhotoGallery({
                     type="button"
                     onClick={() => setLightboxOpen(true)}
                     aria-label={`Inspect ${activePhoto.caption || `${animal.name} photo`} full size`}
-                    className="max-h-72 flex items-center justify-center cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
+                    className="max-h-72 min-h-[24px] flex items-center justify-center cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
                   >
                     <img
                       src={activePhotoSrc}

@@ -14,10 +14,6 @@ export const IMP_347: ImprovementEntry = {
   category: 'ci-tooling',
   release: 'post-alpha.3',
   source: 'session',
-  summary:
-    'Adds the seam the lazy registry prose split needs, without moving any prose yet. `ImprovementProse` and `ImprovementProseMap` live in `improvements/types.ts`; `loadImprovementsProse()` resolves every entry\'s `summary`, `userIntent` and `restorePlaybook` asynchronously; and `formatImprovementsMarkdown` and `buildImprovementsRecoveryJson` accept that map as an optional third argument, reading prose from it instead of off the entry. The diagnostics panel\'s three ledger handlers (download Markdown, download recovery JSON, copy Markdown) now await the loader beside the existing rationale import. Scripts keep passing nothing, and a new test asserts the map renders a byte-identical ledger and recovery bundle, plus one prose record per entry — so S2 to S4 can move fields out of the entries and fail loudly if a single character changes.',
-  userIntent:
-    'The synchronous render was the blocker the previous handoff recorded: prose cannot move behind a dynamic import while the ledger renderer reads it off the entry. Establish the contract first, prove it changes nothing, then move data.',
   files: [
     'src/domain/improvements/types.ts',
     'src/domain/improvementRegistry.ts',
@@ -40,7 +36,7 @@ export const IMP_347: ImprovementEntry = {
     },
     {
       filePath: 'src/domain/__tests__/improvementRegistry.test.ts',
-      requiredSubstrings: ['renders a byte-identical ledger from a separately resolved prose map'],
+      requiredSubstrings: ['renders a byte-identical ledger from the lazily resolved prose map'],
       rationale:
         'This is the proof that lets S2–S4 move prose: a render through the map must equal the inline render, character for character.',
     },
@@ -50,11 +46,6 @@ export const IMP_347: ImprovementEntry = {
       rationale:
         'The panel is the only in-app consumer; if it stops awaiting the loader its download silently falls back to the entry fields and the split would ship a stale copy.',
     },
-  ],
-  restorePlaybook: [
-    'Keep the map optional: a synchronous Node caller (regen-ledgers, verify-improvements) passes nothing today, and S2 gives it a disk reader rather than making the renderer async.',
-    'Any new ledger renderer takes the same `ImprovementProseMap`; never read `summary`, `userIntent` or `restorePlaybook` off an entry inside a render path again.',
-    'The byte-identity test is the gate for every later prose move: run it first when a slice relocates fields, because a change in whitespace there is a change in the generated ledger.',
   ],
   decidedOn: '2026-11-30',
   claimToken: '0ea8d854-7075-4d46-b9a7-b1b2cb4f21f6',
