@@ -6110,7 +6110,7 @@ Status:     active
 - `src/storage/__tests__/localSyncChannelsFolderSync.test.ts` must contain `reads only peer deltas and writes its own delta plus the master snapshot`, `stops scanning after the peer-file batch limit`, `skips encrypted peers without a passphrase and decrypts them when it matches` — *These three cases are the whole point of the folder channel: peer-only reads, a bounded scan, and encrypted deltas that stay locked without the passphrase.*
 - `src/storage/__tests__/localSyncChannelsFolderSync.test.ts` must contain `'pedigree-vault-archive:true'`, `Archive sync file handle does not support createWritable().` — *The archive subfolder is where expiring backups are offloaded, and the failed write is the one path that must never look like a successful push.*
 - `src/storage/__tests__/localSyncChannelsFolderSync.test.ts` must contain `resumes a persisted folder sync only while permission is granted`, `reason: 'permission_required', folderName: 'Farm Sync'` — *A resume that ignores a revoked permission would write into a folder the user has taken away; the reason and folder name are what the screen shows.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 510` — *This entry pins the measured data-chunk ceiling; older entries carry the shape token, so the next ratchet edits one place rather than history.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 482` — *This entry pins the measured data-chunk ceiling; older entries carry the shape token, so the next ratchet edits one place rather than history.*
 - `vitest.config.ts` must contain `'src/storage/**': { statements:`, `thresholds: {` — *Shape tokens, not numbers: this entry owns the current floors, so the next ratchet edits one place rather than history.*
 
 **Restoration Playbook if Overwritten:**
@@ -6400,6 +6400,7 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `src/domain/improvementRegistry.ts` must contain `await import('./improvements/prose')`, `IMPROVEMENTS_PROSE[entry.id]` — *The dynamic import is the whole point of the slice: without it the prose rides in the data chunk again, and without the map lookup `loadImprovementsProse()` returns nothing for a…*
+- `scripts/registry-entries.ts` must contain `INLINE_PROSE = /^\s+(summary|userIntent|restorePlaybook):/m` — *Eleven entries written with four-space keys kept a full duplicate of their prose beside the module, because the old pattern only matched two spaces;…*
 - `scripts/registry-entries.ts` must contain `INLINE_PROSE`, `renderProseIndex`, `PROSE_INDEX_FILE` — *These are the three halves of the new gate: it detects a prose field left inline, generates `prose/index.ts`, and fails when that generated index drifts.*
 - `src/domain/improvements/entries/imp-310.ts` must contain `export const IMP_310: ImprovementEntry` — *A per-file entry never carries prose again; the forbidden token is what catches a hand-written entry that skips the prose module.*
   - Forbidden regression: `  summary:`
