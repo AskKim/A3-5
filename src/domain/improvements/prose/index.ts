@@ -12,6 +12,40 @@
  * or a prose module with no entry behind it.
  */
 import type { ImprovementProseMap } from '../types';
+import { PROSE_IMP_001 } from './imp-001';
+import { PROSE_IMP_002 } from './imp-002';
+import { PROSE_IMP_003 } from './imp-003';
+import { PROSE_IMP_004 } from './imp-004';
+import { PROSE_IMP_005 } from './imp-005';
+import { PROSE_IMP_006 } from './imp-006';
+import { PROSE_IMP_007 } from './imp-007';
+import { PROSE_IMP_008 } from './imp-008';
+import { PROSE_IMP_009 } from './imp-009';
+import { PROSE_IMP_010 } from './imp-010';
+import { PROSE_IMP_011 } from './imp-011';
+import { PROSE_IMP_012 } from './imp-012';
+import { PROSE_IMP_013 } from './imp-013';
+import { PROSE_IMP_014 } from './imp-014';
+import { PROSE_IMP_015 } from './imp-015';
+import { PROSE_IMP_016 } from './imp-016';
+import { PROSE_IMP_017 } from './imp-017';
+import { PROSE_IMP_018 } from './imp-018';
+import { PROSE_IMP_019 } from './imp-019';
+import { PROSE_IMP_020 } from './imp-020';
+import { PROSE_IMP_021 } from './imp-021';
+import { PROSE_IMP_022 } from './imp-022';
+import { PROSE_IMP_023 } from './imp-023';
+import { PROSE_IMP_024 } from './imp-024';
+import { PROSE_IMP_025 } from './imp-025';
+import { PROSE_IMP_026 } from './imp-026';
+import { PROSE_IMP_027 } from './imp-027';
+import { PROSE_IMP_028 } from './imp-028';
+import { PROSE_IMP_029 } from './imp-029';
+import { PROSE_IMP_030 } from './imp-030';
+import { PROSE_IMP_031 } from './imp-031';
+import { PROSE_IMP_032 } from './imp-032';
+import { PROSE_IMP_033 } from './imp-033';
+import { PROSE_IMP_034 } from './imp-034';
 import { PROSE_IMP_310 } from './imp-310';
 import { PROSE_IMP_311 } from './imp-311';
 import { PROSE_IMP_312 } from './imp-312';
@@ -75,6 +109,40 @@ import { PROSE_IMP_380 } from './imp-380';
 import { PROSE_IMP_381 } from './imp-381';
 
 export const IMPROVEMENTS_PROSE: ImprovementProseMap = {
+  'IMP-001': PROSE_IMP_001,
+  'IMP-002': PROSE_IMP_002,
+  'IMP-003': PROSE_IMP_003,
+  'IMP-004': PROSE_IMP_004,
+  'IMP-005': PROSE_IMP_005,
+  'IMP-006': PROSE_IMP_006,
+  'IMP-007': PROSE_IMP_007,
+  'IMP-008': PROSE_IMP_008,
+  'IMP-009': PROSE_IMP_009,
+  'IMP-010': PROSE_IMP_010,
+  'IMP-011': PROSE_IMP_011,
+  'IMP-012': PROSE_IMP_012,
+  'IMP-013': PROSE_IMP_013,
+  'IMP-014': PROSE_IMP_014,
+  'IMP-015': PROSE_IMP_015,
+  'IMP-016': PROSE_IMP_016,
+  'IMP-017': PROSE_IMP_017,
+  'IMP-018': PROSE_IMP_018,
+  'IMP-019': PROSE_IMP_019,
+  'IMP-020': PROSE_IMP_020,
+  'IMP-021': PROSE_IMP_021,
+  'IMP-022': PROSE_IMP_022,
+  'IMP-023': PROSE_IMP_023,
+  'IMP-024': PROSE_IMP_024,
+  'IMP-025': PROSE_IMP_025,
+  'IMP-026': PROSE_IMP_026,
+  'IMP-027': PROSE_IMP_027,
+  'IMP-028': PROSE_IMP_028,
+  'IMP-029': PROSE_IMP_029,
+  'IMP-030': PROSE_IMP_030,
+  'IMP-031': PROSE_IMP_031,
+  'IMP-032': PROSE_IMP_032,
+  'IMP-033': PROSE_IMP_033,
+  'IMP-034': PROSE_IMP_034,
   'IMP-310': PROSE_IMP_310,
   'IMP-311': PROSE_IMP_311,
   'IMP-312': PROSE_IMP_312,
