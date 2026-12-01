@@ -1,0 +1,9 @@
+{
+  "id": "IMP-391",
+  "token": "27872650-5b06-47be-b1d4-a499b2be1f76",
+  "branch": "freebuff/7c02a85f943b2eca212bd705",
+  "claimedAt": "2026-12-01T16:18:17.751Z",
+  "baseRef": "FETCH_HEAD",
+  "baseSha": "d3524f9c3c810a66230700bcef7ba477c8fa4953",
+  "note": "Aligned to the IMP-391 entry that landed on main; the earlier claim belonged to a concurrent branch that did not write the entry."
+}

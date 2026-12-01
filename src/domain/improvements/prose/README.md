@@ -392,4 +392,7 @@ move any that come back into a module here, or the data chunk grows again.
 | `imp-385.ts` | `IMP-385` |
 | `imp-386.ts` | `IMP-386` |
 | `imp-387.ts` | `IMP-387` |
+| `imp-388.ts` | `IMP-388` |
 | `imp-389.ts` | `IMP-389` |
+| `imp-390.ts` | `IMP-390` |
+| `imp-391.ts` | `IMP-391` |

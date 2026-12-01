@@ -58,7 +58,7 @@ id: 'IMP-353',
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: ['"dataChunkKiB":'],
         rationale:
-          'The data-chunk ceiling keeps its shape token here; the newest entry pins the measured number, so the next ratchet edits one place rather than history.',
+          'The budget file must keep a data-chunk ceiling of its own; the number is re-measured by `--write-budget`, so pinning the key keeps this invariant true across every ratchet instead of forcing a hand edit.',
       },
       {
         filePath: 'vitest.config.ts',

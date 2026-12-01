@@ -6,6 +6,7 @@
  * PART 2 — FOR AI / DEVELOPERS: Vitest config: @engine/@features/@app/@domain aliases, jsdom environment, coverage provider and per-area thresholds.
  */
 
+import { availableParallelism } from 'node:os';
 import path from 'node:path';
 import { configDefaults, defineConfig } from 'vitest/config';
 
@@ -27,6 +28,14 @@ export default defineConfig({
     // fail on shared module state (see handoff-repo-ergonomics.yaml), so it stays off until that
     // triage is its own slice.
     isolate: true,
+    // Vitest sizes itself from `availableParallelism()`, but this suite leaves a core for the
+    // coverage reporter on the two-core sandbox: the untouched config ran verify:coverage in 275s.
+    // Two forks fill both cores and finish it in 168s (275s -> 168s), so the floor is two workers. The cap of
+    // four is what stops a many-core runner starting a fork per core: every fork carries a jsdom
+    // world, so past a handful the machine swaps and the run gets slower, not faster. The default
+    // forks pool stays — a `--pool=threads` trial was quicker but surfaced an order-dependent
+    // timezone failure in the model date-parsing tests, which is a real defect to fix, not a knob.
+    maxWorkers: Math.min(4, Math.max(2, availableParallelism() - 1)),
     exclude: [...configDefaults.exclude, 'import/**', 'old/**', 'android-wrapper/**'],
     coverage: {
       provider: 'v8',
