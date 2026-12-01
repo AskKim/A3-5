@@ -45,6 +45,7 @@ export const IMP_380: ImprovementEntry = {
     'src/components/SpeciesMemoScreen.tsx',
     'scripts/verify-a11y-targets.ts',
     'scripts/verify-reflow.ts',
+    'scripts/verify-reflow-browser.ts',
     'scripts/verify-sweep-parity.ts',
     'EXTRACTION_INVENTORY.md',
   ],

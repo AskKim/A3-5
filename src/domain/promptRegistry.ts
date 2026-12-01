@@ -1190,6 +1190,59 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
     commitShaOrTag: '8a50c82d',
     status: 'active',
   },
+  {
+    id: 'PRM-024',
+    promptFile: 'AGENTS.md',
+    title: 'Each Half of verify Names the Half It Did Not Run',
+    category: 'system-governance',
+    lifecycle: 'active',
+    lastEdited: '2026-12-01',
+    intent:
+      '`npm run verify` became two halves so a five-minute shell could run it, and each half then looked like a pass on its own: a green `verify:gates` says nothing about tests or the coverage floor, and a green `verify:coverage` says nothing about the gates. The rulebook described the two steps but never said that a half is not the whole.',
+    changeSummary:
+      '`AGENTS.md` §5.3 now says each half closes by naming the half it did not run, so a green half is never the full pass — and the same sentence rides in `GEMINI.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `.cursor/rules/project.mdc`, `.windsurfrules`, `.clinerules` and `.roorules`. `scripts/verify-agent-config.ts` gains an `honest-split` non-negotiable, so a platform file that drops the line fails `npm run verify:agent-config`. Details live in `IMP-382`.',
+    trackedFiles: [
+      'AGENTS.md',
+      'GEMINI.md',
+      'CLAUDE.md',
+      '.github/copilot-instructions.md',
+      '.cursor/rules/project.mdc',
+      '.windsurfrules',
+      '.clinerules',
+      '.roorules',
+      'scripts/verify-agent-config.ts',
+      'src/domain/promptRegistry.ts',
+      'PROMPT_CHANGES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'AGENTS.md',
+        requiredSubstrings: ['each half names the half it did not run'],
+        rationale:
+          '§5.3 is canonical for every platform copy; without the sentence a green half is quoted as the full pass.',
+      },
+      {
+        filePath: 'GEMINI.md',
+        requiredSubstrings: ['each half names the half it did not run'],
+        rationale: 'A Gemini agent reads only this file, so a rule missing here does not exist for it.',
+      },
+      {
+        filePath: 'CLAUDE.md',
+        requiredSubstrings: ['names the half it did not run'],
+        rationale:
+          'Claude Code auto-loads its own rule file; the split is only honest if that copy carries it too.',
+      },
+    ],
+    restorePlaybook: [
+      'Restore the clause in all eight platform files, not just `AGENTS.md`: each assistant loads exactly one of them.',
+      'Keep the wording “names the half it did not run”: `verify-agent-config` matches that phrase, and a synonym does not satisfy it.',
+      'Run `npm run verify:agent-config` and `npm run verify:prompts` after any edit here, then `npm run regen:ledgers` for the rendered ledger.',
+    ],
+    decidedOn: '2026-12-01',
+    version: '2026-12-01c',
+    commitShaOrTag: '49d25400',
+    status: 'active',
+  },
 ];
 
 /**
