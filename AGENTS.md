@@ -190,6 +190,12 @@ conflicting on it — that file is inert until the driver exists, and `scripts/i
 three from the merged registry and sources. **Never hand-resolve a rendered file:** regenerate it, and
 commit the result (amend the rebased commit). `npm run verify` still fails if that render never ran.
 
+- **A plan hold is a pair, and it repairs itself.** `held_by:` in the plan file and
+`docs/plans/claims/<plan>.json` are two files, so a merge can keep one chat's marker and another's
+claim with no conflict to resolve. `scripts/post-git-merge.sh` also runs
+`npm run plans:claim -- reconcile`, which rewrites the marker from the claim's heartbeat (the claim
+is machine-written, so it wins); `verify:plans` names that same command when a pair still disagrees.
+
 - **New entries are new files.** Write `src/domain/improvements/entries/imp-<NNN>.ts` exporting
 `IMP_<NNN>`, then `npm run regen:entries` (also part of `regen:ledgers`) rewrites `entries/index.ts`
 (`NEW_ENTRIES`, spread after the frozen parts) and the folder README. Never edit `entries/index.ts` by
@@ -415,8 +421,9 @@ branch or dev copy you happen to be in:
 - **Releases and tags are the owner's own procedures.** Never create a release tag (`git tag`), push
   one (`git push --tags`), or press **Release PWA & Android Bundle → Run workflow** yourself — not
   even when a plan row or handoff describes the tag as the next step. An agent's last step is the
-  gate row on the tip plus the `Need from you:` line; the owner tags and runs the release workflow
-  personally, through procedures of their own.
+  gate row on the landed tip plus the `Need from you:` line — its commits reach `main` under §8
+  Landing Authority before that row runs. The tag and the release workflow are the owner's, run
+  personally through procedures of their own.
 - **Development branches are unrestricted.** Normal development continues here, the improvement
   registry included — no feature or refactor is off limits merely because a live copy predates it.
 - **Nothing here is live.** A commit on this branch reaches users only when the owner republishes the

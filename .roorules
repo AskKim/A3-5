@@ -9,7 +9,7 @@ Before reading code, answering questions, or proposing edits, read and strictly 
 <<<<<<< HEAD
 - **Landing Authority:** any agent may commit, push and merge to `main` on its own judgement when the gates pass (`npm run verify`, plus `npm run build` and `npm run verify:chunks` when imports changed) — sync by merging `origin/main`, never by force-push, regenerate rendered ledgers, and leave `release`, `deploy-pages.yml` and `release.yml` alone.
 =======
-- **Releases Are Owner-Only:** Never create or push a release tag (`git tag`, `git push --tags`) or press **Release PWA & Android Bundle → Run workflow**; the owner tags and releases through personal procedures of their own. Prepare the gate row and hand off.
+- **Releases Are Owner-Only:** Never create or push a release tag (`git tag`, `git push --tags`) or press **Release PWA & Android Bundle → Run workflow**; the owner tags and releases through personal procedures of their own. Land the work on `main` yourself (see Landing Authority), then prepare the gate row on the landed tip — only the tag and the release dispatch are the owner's.
 >>>>>>> origin/main
 - **React PWA Only:** The web app (`src/`, `index.html`, `vite.config.ts`, `package.json`) MUST stay React + Vite + TypeScript (ES2018). `android-wrapper/` is strictly a thin Kotlin WebView shell—never rewrite the PWA in Kotlin.
 - **Three-Layer Boundaries:** `@engine/*` (`src/engine/` — zero livestock/pedigree terms, zero DOM outside `bridge/` & `storage/`), `@features/*` (`src/features/` — zero sibling imports), `@domain/*` (`src/domain/` — pure TS, zero DOM), `@app/*` (`src/app/` — composition root). Never import from `/import/` or `/old/`.
