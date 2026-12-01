@@ -17,7 +17,7 @@
  *
  *   1. a platform file missing a non-negotiable (React lock, boot lock, layer boundaries, no type
  *      escapes, verify command, `PLANS:`/`STATUS:` protocol, turn-end line, logging destination,
- *      live-hosting lock, canonical pointer);
+ *      live-hosting lock, landing authority, canonical pointer);
  *   2. retired wording (`PENDING: handoff-…`, `HELD: handoff-…`, the old
  *      `improvementRegistry.ts` + `IMPROVEMENTS.md` logging instruction), or a file that still
  *      teaches the retired `Complete: [Task Name]` close-out beside the `Need from you:` ending;
@@ -72,6 +72,12 @@ const INVARIANTS: readonly Invariant[] = [
   { id: 'verify', label: 'Verify command', needles: ['npm run verify'] },
   { id: 'protocol', label: 'PLANS status protocol', needles: ['PLANS: mine='] },
   { id: 'turn-end', label: 'Turn-end line', needles: ['Need from you:'] },
+  {
+    // Owner policy 2026-12-01: landing is the agent's move, not a permission request.
+    id: 'landing',
+    label: 'Landing authority',
+    needles: ['Landing Authority', 'commit, push and merge to `main`'],
+  },
   {
     id: 'logging',
     label: 'Logging destination',

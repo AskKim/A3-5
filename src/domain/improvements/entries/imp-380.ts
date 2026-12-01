@@ -79,7 +79,7 @@ export const IMP_380: ImprovementEntry = {
     },
     {
       filePath: 'scripts/chunk-budget.json',
-      requiredSubstrings: ['"dataChunkKiB": 1008'],
+      requiredSubstrings: ['"dataChunkKiB": 1011'],
       rationale:
         'This entry is the newest, so it owns the measured data-chunk ceiling the boot closure and the registry prose land in; the next ratchet edits this one place.',
     },
