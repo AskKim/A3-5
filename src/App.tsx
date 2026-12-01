@@ -33,6 +33,7 @@ import {
   Home,
   ListFilter,
   Moon,
+  MoreHorizontal,
   RefreshCw,
   Settings,
   ShieldAlert,
@@ -47,9 +48,11 @@ import { getDefaultPedigreeBridge } from '@app/pedigreeAppWiring';
 import { PlatformBridgeProvider } from '@app/PlatformBridgeContext';
 import { buildSpeciesDashboardScreenProps } from './components/speciesDashboardStoreProps';
 import { buildHerdScreenProps } from './components/herdScreenStoreProps';
+import { buildSettingsScreenProps } from './components/settingsScreenStoreProps';
 import { buildDevelopmentScreenProps } from './components/developmentScreenStoreProps';
 import type { IPlatformBridge } from '@engine/bridge';
 import { AsyncErrorToastHost } from './components/AsyncErrorToastHost';
+import { RouteHeading } from './components/RouteHeading';
 import { DevelopmentErrorBoundary } from './components/DevelopmentErrorBoundary';
 import { formatSystemTaskTitle } from './domain/calendarExport';
 import {
@@ -264,6 +267,10 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
   const [showHerdSpeciesPicker, setShowHerdSpeciesPicker] = useState(false);
   const [showShortcutsHelp, setShowShortcutsHelp] = useState(false);
   const [showHelpDocs, setShowHelpDocs] = useState(false);
+  // Narrow phones (< 360px) fold the secondary header actions into this disclosure so the
+  // wordmark keeps its space instead of being squeezed out of the toolbar.
+  const [showHeaderMenu, setShowHeaderMenu] = useState(false);
+  const headerMenuButtonRef = useRef<HTMLButtonElement | null>(null);
   const [dismissedInstallBanner, setDismissedInstallBanner] = useState(false);
   const [dismissedCompatBanner, setDismissedCompatBanner] = useState(false);
   const [dismissedClockDriftBanner, setDismissedClockDriftBanner] = useState(false);
@@ -375,6 +382,17 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
       return true;
     }, 10);
   }, [activeBridge, showHelpDocs]);
+
+  useEffect(() => {
+    if (!showHeaderMenu) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setShowHeaderMenu(false);
+      headerMenuButtonRef.current?.focus();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showHeaderMenu]);
 
   useEffect(() => {
     if (!store.pendingCalendarSync) return;
@@ -779,7 +797,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             event.preventDefault();
             setRoute(ROUTES.home);
           }}
-          className="font-display text-base sm:text-lg font-semibold tracking-tight truncate min-w-0 text-left"
+          className="block shrink-0 whitespace-nowrap font-display text-base sm:text-lg font-semibold tracking-tight text-left"
         >
           Pedigree
         </a>
@@ -859,7 +877,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             }}
             title="Reload app preview (stays in full screen)"
             aria-label="Reload app preview"
-            className="min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center transition-colors text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
+            className="hidden sm:flex min-h-[44px] min-w-[44px] rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] items-center justify-center transition-colors text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
           >
             <RefreshCw className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -896,7 +914,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             onClick={() => setShowHelpDocs(true)}
             title="Documentation & Species Guides"
             aria-label="Open documentation and species guides"
-            className="min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center transition-colors text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
+            className="max-[359.98px]:hidden min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center transition-colors text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
           >
             <BookOpen className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -927,7 +945,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             aria-label={
               route === ROUTES.importExport ? `Back to ${activeSpeciesName}` : 'Import / Export Hub'
             }
-            className={`md:hidden min-h-[44px] min-w-[44px] px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 ${
+            className={`max-[359.98px]:hidden md:hidden min-h-[44px] min-w-[44px] px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 ${
               route === ROUTES.importExport
                 ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
                 : 'border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]'
@@ -963,8 +981,75 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               {route === ROUTES.settings ? `Back to ${activeSpeciesName}` : 'Settings'}
             </span>
           </button>
+
+          <button
+            ref={headerMenuButtonRef}
+            type="button"
+            onClick={() => setShowHeaderMenu((open) => !open)}
+            aria-expanded={showHeaderMenu}
+            aria-controls="header-more-menu"
+            aria-label="More actions"
+            title="More actions"
+            className="flex min-[360px]:hidden min-h-[44px] min-w-[44px] rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] items-center justify-center transition-colors text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
+          >
+            <MoreHorizontal className="w-4 h-4" aria-hidden="true" />
+          </button>
         </div>
       </header>
+
+      {/* Narrow-phone overflow for the header actions that cannot fit beside the wordmark */}
+      {showHeaderMenu && (
+        <>
+          <div
+            aria-hidden="true"
+            onClick={() => setShowHeaderMenu(false)}
+            className="min-[360px]:hidden fixed inset-0 z-40"
+          />
+          <div
+            id="header-more-menu"
+            role="group"
+            aria-label="More actions"
+            className="min-[360px]:hidden fixed top-16 right-3 z-50 w-56 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] shadow-lg p-1.5 space-y-1"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setShowHeaderMenu(false);
+                setShowHelpDocs(true);
+              }}
+              className="w-full min-h-[44px] px-3 rounded-lg text-left text-xs font-medium flex items-center gap-2 hover:bg-[var(--workspace-subtle)]"
+            >
+              <BookOpen className="w-4 h-4 text-[var(--workspace-muted)]" aria-hidden="true" />
+              Documentation &amp; Species Guides
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setShowHeaderMenu(false);
+                setShowShortcutsHelp(true);
+              }}
+              className="w-full min-h-[44px] px-3 rounded-lg text-left text-xs font-medium flex items-center gap-2 hover:bg-[var(--workspace-subtle)]"
+            >
+              <HelpCircle className="w-4 h-4 text-[var(--workspace-muted)]" aria-hidden="true" />
+              Keyboard shortcuts
+            </button>
+            {isAppRouteEnabled(ROUTES.importExport) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setShowHeaderMenu(false);
+                  if (route === ROUTES.importExport) setRoute(ROUTES.dashboard);
+                  else openImportExportHub('all');
+                }}
+                className="w-full min-h-[44px] px-3 rounded-lg text-left text-xs font-medium flex items-center gap-2 hover:bg-[var(--workspace-subtle)]"
+              >
+                <ArrowLeftRight className="w-4 h-4 text-[var(--workspace-muted)]" aria-hidden="true" />
+                {route === ROUTES.importExport ? 'Back to species' : 'Import / Export Hub'}
+              </button>
+            )}
+          </div>
+        </>
+      )}
 
       {/* Main Content Container */}
       <main
@@ -972,6 +1057,12 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         tabIndex={-1}
         className="flex-1 w-full min-w-0 max-w-7xl mx-auto px-3 sm:px-6 pt-5 space-y-5 focus:outline-none"
       >
+        {/* Page-level <h1> + route title/focus chrome for screens with no heading of their own */}
+        <RouteHeading
+          route={route}
+          homeTitle={`${snapshot.settings.workspaceName || 'My workspace'} dashboard`}
+        />
+
         {/* Offline Workspace Mode Banner on Mobile */}
         {!isOnline && (
           <div className="sm:hidden bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-xl px-3.5 py-2 text-xs font-medium flex items-center justify-between gap-2">
@@ -1554,7 +1645,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             <button
               type="button"
               onClick={() => setRoute(ROUTES.home)}
-              className="text-xs text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] underline whitespace-nowrap"
+              className="text-xs text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] underline whitespace-nowrap inline-flex items-center min-h-[24px] px-1 -mx-1"
             >
               Switch Species Home
             </button>
@@ -1937,44 +2028,18 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
 
         {route === ROUTES.settings && (
           <SettingsAndSyncScreen
-            snapshot={snapshot}
-            activeSpeciesName={activeSpeciesName}
-            storageStatus={store.storageStatus}
-            backupStatus={store.backupStatus}
-            openAddSpeciesOnMount={store.openAddSpeciesInSettings}
-            onConsumedOpenAddSpecies={() => store.setOpenAddSpeciesInSettings(false)}
-            recordBackupExport={store.recordBackupExport}
-            onUpdateSettings={(patch, options) => {
-              void store.updateSettings(patch, options);
-            }}
-            onSaveSpecies={(profile) => store.saveSpeciesProfile(profile)}
-            onDeleteSpecies={(profile) => {
-              void store.deleteSpeciesProfile(profile);
-            }}
-            onDownloadTimestampedSpeciesBackup={store.exportTimestampedSpeciesBackup}
-            onExportTasksToCalendar={
-              calendarModuleEnabled ? store.exportTasksToCalendar : undefined
-            }
-            googleAuthConnected={store.googleAuthConnected}
-            googleUserEmail={store.googleUserEmail}
-            googleCalendars={store.googleCalendars}
-            googleSyncBusy={store.googleSyncBusy}
-            onConnectGoogleCalendar={store.connectGoogleCalendar}
-            onDisconnectGoogleCalendar={store.disconnectGoogleCalendar}
-            onRefreshGoogleCalendars={store.refreshGoogleCalendars}
-            deviceCapability={deviceCapability}
-            onHydrateSnapshotForExport={store.hydrateSnapshotForExport}
-            opfsSupported={store.opfsSupported}
-            opfsVaultBackups={store.opfsVaultBackups}
-            rollingBackups={store.rollingBackups}
-            onOpenImportExportHub={openHubDoor}
-            onOpenDevelopment={() => setRoute(ROUTES.development)}
-            onOpenAdmin={() => setRoute(ROUTES.admin)}
-            onOpenHealthReference={openHealthReference}
-            onOpenHelpDocs={() => setShowHelpDocs(true)}
-            cloudSyncState={store.cloudSyncState}
-            cloudSyncBusy={store.cloudSyncBusy}
-            onResetAndRetryCloudSync={store.resetAndRetryCloudSync}
+            {...buildSettingsScreenProps({
+              store,
+              snapshot,
+              activeSpeciesName,
+              deviceCapability,
+              calendarModuleEnabled,
+              openImportExportHub: openHubDoor,
+              openDevelopment: () => setRoute(ROUTES.development),
+              openAdmin: () => setRoute(ROUTES.admin),
+              openHealthReference,
+              openHelpDocs: () => setShowHelpDocs(true),
+            })}
           />
         )}
 

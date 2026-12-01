@@ -945,8 +945,11 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
     const { snapshot } = renderPanel();
 
     fireEvent.click(screen.getByRole('button', { name: /View Tracked Improvements/i }));
-    await waitFor(() =>
-      expect(screen.getByRole('button', { name: /^All \(\d+\)$/ })).toBeTruthy()
+    // The log now resolves its prose from `improvements/prose/` (IMP-373), 53 modules the test
+    // runner transforms on first use; the default 1 s wait races that transform, not the app.
+    await waitFor(
+      () => expect(screen.getByRole('button', { name: /^All \(\d+\)$/ })).toBeTruthy(),
+      { timeout: 10_000 }
     );
     const milestoneRow = screen.getByText(/Milestone:/i).parentElement;
     expect(milestoneRow).toBeTruthy();

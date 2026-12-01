@@ -29,6 +29,7 @@ evictable IndexedDB.
 | `opfsTempStream.ts` | Worker-safe `/tmp` scratchpad and incremental chunk streaming (engine-delegated). |
 | `archiveAndImport.worker.ts` | Off-thread ZIP compression/extraction, large external pedigree parsing, support-bundle packaging. |
 | `offThreadWorkerClient.ts` | Client bridge to that worker, with a main-thread fallback. |
+| `ocrEngineAssets.ts` | Same-origin paths for the OCR worker, WASM core and English data, so tesseract.js never falls back to its jsDelivr defaults. |
 | `backgroundFreezeCoordinator.ts` | Mobile background-freeze pause/resume facade over `@engine/storage/lifecycleCoordinator`. |
 
 ## Sync

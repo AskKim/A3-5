@@ -7,13 +7,51 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
+/* Self-hosted brand faces (SIL OFL 1.1): public/fonts/*.woff2, licence text in public/fonts/OFL.txt.
+   No font CDN is contacted at runtime; the files are precached by the service worker, so the first
+   offline launch renders in the brand faces rather than the fallback stack. The `unicode-range` is
+   the latin subset the files actually contain: without it a Cyrillic or CJK name would be claimed by
+   these faces and render as tofu instead of falling through to Georgia / the platform stack. */
+@font-face {
+  font-family: "Fraunces";
+  font-style: normal;
+  font-weight: 600 700;
+  font-display: swap;
+  src: url("/fonts/fraunces-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/plus-jakarta-sans-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/jetbrains-mono-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
   --workspace-canvas: #f2e9da;
   --workspace-surface: #faf5eb;
   --workspace-subtle: #e6dac6;
   --workspace-border: #cfc0a8;
+  /* SC 1.4.11: interactive boundaries need 3:1; the softer border token stays for dividers. */
+  --workspace-control-border: #81796f;
   --workspace-ink: #241e18;
-  --workspace-muted: #63584a;
+  /* 4.56:1 on canvas, 4.07:1 on the sage/peach tints (SC 1.4.3 AA). */
+  --workspace-muted: #645f57;
   --workspace-sage: #2d5e3f;
   --workspace-on-sage: #fff8f0;
   --workspace-sage-tint: #dcebd9;
@@ -42,8 +80,9 @@
   --workspace-surface: #172219;
   --workspace-subtle: #212f24;
   --workspace-border: #2e4032;
+  --workspace-control-border: #787d74;
   --workspace-ink: #efece4;
-  --workspace-muted: #a7b4a6;
+  --workspace-muted: #aeafa7;
   --workspace-sage: #8dd6a3;
   --workspace-on-sage: #0d2616;
   --workspace-sage-tint: #1f3927;
@@ -78,14 +117,72 @@ body {
   outline-offset: 2px;
 }
 
+/*
+ * WCAG 2.2 SC 1.4.11 — a bordered interactive control is identified by its boundary, so that
+ * boundary needs 3:1. Dividers, cards and panels keep the softer --workspace-border token.
+ * `:not(:hover)` leaves hover styling in charge of its own border colour.
+ * Unlayered on purpose: it must win over the Tailwind utility that set the old token.
+ */
+button[class*='var(--workspace-border)']:not(:hover),
+a[class*='var(--workspace-border)']:not(:hover),
+select[class*='var(--workspace-border)']:not(:hover),
+textarea[class*='var(--workspace-border)']:not(:hover),
+[role='button'][class*='var(--workspace-border)']:not(:hover) {
+  border-color: var(--workspace-control-border);
+}
+
+input[class*='var(--workspace-border)']:not(:focus-visible) {
+  border-color: var(--workspace-control-border);
+}
+
+/*
+ * A checkbox drawn at its native 13–16px is only the visual dot: the real target is the `<label>`
+ * wrapping it, and those labels measured 20px tall — under the 24px floor. One rule raises every
+ * wrapped checkbox target without resizing the box or touching each screen's markup.
+ */
+label:has(> input[type='checkbox']) {
+  min-height: 24px;
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea,
+  [role='button'] {
+    border-color: ButtonText;
+  }
+
+  [aria-current='page'],
+  [aria-selected='true'],
+  [aria-expanded='true'] {
+    outline: 1px solid Highlight;
+  }
+
+  [aria-invalid='true'],
+  [role='alert'] {
+    border-color: Mark;
+  }
+}
+
 @layer utilities {
   /* Prevent 1fr CSS Grid tracks from expanding past narrow viewports or card bounds */
   .grid > *:not([class*='min-w-']) {
     min-width: 0;
   }
 
-  /* Global boundary containment for wrapping flex toolbars, headers, banners, and action groups */
-  .flex-wrap > * {
+  /*
+   * Global boundary containment for wrapping flex toolbars, headers, banners, and action groups.
+   * `:not([class*='min-w-'])` mirrors the `.grid` rule above: a control that declares its own minimum
+   * (an icon-only button's 24–34px hit area) must keep it, or the containment silently shrinks the
+   * target below the WCAG 2.5.8 floor.
+   */
+  .flex-wrap > *:not([class*='min-w-']) {
     max-width: 100%;
     min-width: 0;
   }

@@ -24,7 +24,7 @@ by `npm run verify:prompts`. Whenever a prompt in `/prompts/` is added, refined,
 accidentally overwritten, run the verifier to pinpoint any lost directives or protection flags
 and follow the restoration playbook below.
 
-- **Active Prompt Trackers:** 18
+- **Active Prompt Trackers:** 22
 - **Archived Snapshot Trackers:** 1
 
 ## Quick Verification Commands
@@ -39,7 +39,7 @@ npm run verify
 
 ---
 
-## Logged Prompt Revisions (19)
+## Logged Prompt Revisions (23)
 
 ### PRM-001: Active Master System Prompt Governance, Alignment & Registry Mandates
 
@@ -326,3 +326,63 @@ Status:     active
 1. Restore both files from git; the change is prose and affects no runtime behaviour.
 2. Keep the two limits in the wording: pushback is short and specific, and it never replaces doing the work the owner decided on.
 3. Keep the `AGENTS.md` line pointing at `prompts/master_system_prompt.md` §1 so there is one canonical wording.
+
+## master_system_prompt 2026-12-01 — Releases And Tags Are Owner-Only
+Prompt:     prompts/master_system_prompt.md @ 2003879
+Why:        The owner tags and releases through personal procedures of their own. The master prompt said nothing about it, so an agent that had just run the pin-readiness gate row offered to create the `v0.1.0-alpha.3` tag itself.
+Changed:    Adds one directive to `prompts/master_system_prompt.md` §1: never create or push a release tag (`git tag`, `git push --tags`) and never dispatch the release workflow (`release.yml`, `build-android-apk.yml`);…
+Status:     active
+
+**Protected Invariants:**
+- `prompts/master_system_prompt.md` must contain `Releases and Tags Are Owner-Only`, `never dispatch the release workflow` — *The canonical close-out limit is what stops an agent offering the tag; without it the rule lives only in files some platforms never load.*
+- `AGENTS.md` must contain `Releases and tags are the owner's own procedures` — *Every platform copy defers to this wording, so it is the one line that must survive a rewrite of the section.*
+
+**Recovery Playbook if Broken or Overwritten:**
+1. Restore the directive from git; it is prose and changes no runtime behaviour.
+2. Keep the two halves together: the prohibition (`git tag`, `git push --tags`, the release workflow) and the handoff that replaces it (gate row, `Need from you:`).
+3. If `release.yml` ever stops listening for tag pushes, revisit only the warning about a pushed tag — the owner-only rule itself does not expire.
+
+## a11y 2026-11-30c — Accessibility Setup — Measured, Per Route, Both Themes
+Prompt:     prompts/preflight/uni/run/a11y.md @ 31a0d7c
+Why:        The shipped app scored 66/100 while the setup prompt read as complete: it asked for AA contrast without a measurement, one heading order without requiring an `h1` per route, route titles without checking they change, and 44x44 targets…
+Changed:    Each section now names its own proof. Route titles must change after a client-side navigation and the skip link must move focus, not merely exist. Headings become a per-route contract (exactly one `h1`, first in document order) enumerated from `ROUTES`, because a skip-level check passes an `h2, h2, h1` page.…
+Status:     active
+
+**Protected Invariants:**
+- `prompts/preflight/uni/run/a11y.md` must contain `One `<h1>` Per Route`, `Measure, Never Eyeball`, `a11y-baseline.md`, `UNVERIFIED:` — *The per-route heading contract, the measured contrast rule, the baseline artifact and the unverified escape hatch are what turn the setup step from a checklist into evidence.*
+  - Forbidden regression: `responsive reflow at 320px width or 200% zoom`
+
+**Recovery Playbook if Broken or Overwritten:**
+1. Keep the per-route `h1` rule and the `ROUTES` enumeration; the live app ships four screens with no `h1` and a dashboard whose first two headings are `h2`.
+2. Keep contrast as a measured, both-theme, token-level check with the ratio and node count reported; the two failing tokens are invisible to a stylesheet read.
+3. Keep the 24x24 AA target floor alongside 44x44, and keep `UNVERIFIED:` — a source-only run must never claim a pass.
+
+## a11y-check 2026-11-30c — Accessibility Check — Route Sweep Plus Diff Depth
+Prompt:     prompts/preflight/uni/run/a11y-check.md @ 31a0d7c
+Why:        The check was diff-scoped, so a one-line CSS-token change that regressed every untouched screen would read as clean: the live build fails 4.5:1 on 91 text nodes in both themes, has no `<h1>` on four core routes, keeps one static `<title>`…
+Changed:    The step now sweeps every route in `ROUTES` for the eight cheap invariants (title, `h1` count and order, landmarks, control names, disclosure state, 320px targets, live regions, table scopes) before it reads a single diff hunk, then keeps the diff only for the deep pass.…
+Status:     active
+
+**Protected Invariants:**
+- `prompts/preflight/uni/run/a11y-check.md` must contain `Route Sweep First, Diff Depth Second`, `a11y-baseline.md`, `REGRESSED:`, `UNVERIFIED:`, `Measurement Hygiene`, `Route Enumeration` — *The route sweep is what catches a token-level regression on screens outside the diff; the baseline comparison and the unverified escape hatch keep the receipt honest.*
+  - Forbidden regression: `Changed UI/ARIA/CSS/HTML diff files only`
+
+**Recovery Playbook if Broken or Overwritten:**
+1. Keep the route sweep before the diff read; every contrast defect in the live app comes from a token shared by screens the diff never touches.
+2. Keep the modal, sticky-header focus and invalid-submit checks — the old list verified markup, not behaviour.
+3. Keep the baseline comparison and `UNVERIFIED:` rows; a diff-scoped source-only run must not print `OK` with no measurement.
+
+## master_system_prompt 2026-12-01a — Landing Authority — Any Agent May Commit, Push and Merge to `main`
+Prompt:     prompts/master_system_prompt.md @ 75f719c
+Why:        Every rule file treated a landing as the owner's move: the close-out line had to name `Need from you: push <sha> to main`, so an agent that had already run the gates still stopped and asked.…
+Changed:    Adds a Landing Authority rule to `AGENTS.md` §8, `prompts/master_system_prompt.md` §1, `GEMINI.md` and all six platform copies: any agent may commit, push and merge to `main` on its own judgement, without asking first, provided the gates pass (`npm run verify`, plus `npm run build` and `npm run verify:chunks` when…
+Status:     active
+
+**Protected Invariants:**
+- `AGENTS.md` must contain `Landing Authority`, `may commit, push and merge to `main``, `never by force-push` — *The grant and its two strongest guardrails: a paraphrase that drops the force-push ban or the merge-in rule is a weaker policy than the owner set.*
+- `scripts/verify-agent-config.ts` must contain `id: 'landing'`, `Landing Authority` — *The gate is what makes the rule real on eight platforms — remove the invariant and six copies can quietly go back to asking for permission.*
+
+**Recovery Playbook if Broken or Overwritten:**
+1. Keep the landing authority in `AGENTS.md` §8 before the close-out bullets; every platform file repeats the same sentence and §8 is canonical.
+2. Keep `release`, `deploy-pages.yml` and `release.yml` out of the grant — the authority covers `main` only, never live hosting.
+3. Run `npm run verify:agent-config` after editing any rule file; it names the platform file that lost the rule.

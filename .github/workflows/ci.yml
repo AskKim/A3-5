@@ -12,6 +12,9 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   verify:
     name: Test, Typecheck & Build
@@ -99,6 +102,7 @@ jobs:
           npm run verify:layers
           npm run verify:engine
           npm run verify:extraction
+          npm run verify:a11y-targets
 
       - name: Run TypeScript typecheck (lint)
         run: npm run lint

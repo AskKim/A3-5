@@ -130,7 +130,7 @@ if (!fs.existsSync(PLANS_DIR)) {
     if (!hold) {
       if (claim) {
         problems.push(
-          `claims/${planName}.json claims the plan but ${file} has no held_by: — add \`held_by: ${claim.label}\` or release the claim`
+          `claims/${planName}.json claims the plan but ${file} has no held_by: — run npm run plans:claim -- reconcile, or release the claim`
         );
       }
       continue;
@@ -152,7 +152,7 @@ if (!fs.existsSync(PLANS_DIR)) {
     }
     if (verdict.state === 'mismatch') {
       problems.push(
-        `${file} held_by: ${hold[1]} but claims/${planName}.json names ${claim?.label ?? 'nobody'} — one of the two is stale`
+        `${file} held_by: ${hold[1]} but claims/${planName}.json names ${claim?.label ?? 'nobody'} — one of the two is stale; run npm run plans:claim -- reconcile (the claim's heartbeat wins)`
       );
       continue;
     }

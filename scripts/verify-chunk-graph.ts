@@ -15,6 +15,14 @@
  * (a ratchet, same idea as `layer-allowlist.json`): new cycles fail, and entries that no longer
  * occur must be removed. Keys use chunk base names, so a content hash change does not churn them.
  *
+ * A build with modules hidden is a projection of that graph, not a different one: a dropped screen
+ * takes the chunks only it imported with it, so a frozen cycle can stop being reported and a longer
+ * frozen cycle can collapse into a shorter report of the same violation. Hiding a module therefore
+ * allows a cycle to change only when every one of its members already sits together inside a frozen
+ * entry, and allows an entry to go stale; a cycle naming a chunk the allowlist has never seen fails
+ * in every build. Re-record with `--write-allowlist` from an all-active build once the hidden set
+ * settles.
+ *
  * The same run pins hard budgets in `scripts/chunk-budget.json`, measured from the build in front of
  * it: total chunk count, total static edges, the largest single chunk, the precache set (`dist/sw.js`,
  * entries and on-disk bytes), and the boot closure — everything reachable through static imports from
@@ -27,14 +35,22 @@
  * verify:chunks -- --write-budget` after reading the diff, and test an alternative budget with
  * `--budget <path>`.
  *
- * DATA CHUNKS (`dataChunks` in the budget): the improvement registry carries every ledger entry's
- * prose, so it grows by a few KiB with each recorded fix and is fetched only when the diagnostics
- * panel opens. Counting it as code made the largest-chunk and precache ceilings track ledger prose:
- * every entry needed a measured raise, which turned two guardrails into a rubber stamp. Chunks named
- * there (base names, hash stripped) are excluded from `largestChunkKiB` and `precacheKiB` and get
- * their own ceilings instead — `dataChunkKiB` and `dataPrecacheKiB` — so prose growth is still
- * bounded and visible, but a code regression is what those two budgets now report. They stay
- * precached on purpose: dropping them broke first-offline-open (IMP-088).
+ * DATA CHUNKS (`dataChunks` in the budget): the improvement ledger is generated data, fetched only
+ * when the diagnostics panel opens, so it grows with each recorded fix — two chunks of it,
+ * `improvement-registry` (entry metadata) and `ledger-prose` (the long prose strings). Counting
+ * either as code made the largest-chunk and precache ceilings track ledger content: every entry
+ * needed a measured raise, which turned two guardrails into a rubber stamp. Chunks named there
+ * (base names, hash stripped) are excluded from `largestChunkKiB` and `precacheKiB` and get their
+ * own ceilings instead, so data growth is still bounded and visible while a code regression is what
+ * `largestChunkKiB` and `precacheKiB` report. `dataPrecacheKiB` stays a measured pin; every data
+ * chunk's size ceiling is **derived** from the source that renders into it
+ * (`DATA_CHUNK_SOURCE_RATIOS`, one ratio per chunk because metadata and prose minify at different
+ * factors), because a ceiling that has to be raised by hand for every ledger entry is a rubber
+ * stamp, not a ratchet — `main` went red that way twice before the metadata side was derived, and
+ * again when prose outgrew the code budget. A normal entry grows its source and its chunk together
+ * and edits nothing; only chunk growth with no matching source growth can break a ceiling. The
+ * `dataChunkKiB` value in `chunk-budget.json` is therefore a record of the last measurement, not the
+ * cap. These chunks stay precached on purpose: dropping them broke first-offline-open (IMP-088).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -151,9 +167,28 @@ const allowlist = new Set<string>(
 const fresh = [...found.keys()].filter((key) => !allowlist.has(key)).sort();
 const stale = [...allowlist].filter((key) => !found.has(key)).sort();
 
-if (fresh.length > 0) {
-  console.error(`[verify:chunks] FAIL — ${fresh.length} new circular static chunk import(s):`);
-  for (const key of fresh) {
+/**
+ * A build with modules hidden is a projection of the all-active graph, not a different design: a
+ * dropped screen removes the chunks only it imported, so a frozen cycle that ran through that screen
+ * is no longer reported, and a longer frozen cycle can collapse into a shorter one that is the same
+ * violation with fewer chunks in it. Boot-chunk removals are softened for exactly that reason.
+ *
+ * So while modules are hidden a cycle change is allowed only when it stays inside a frozen cycle:
+ * every member of a newly reported cycle must already sit together in one allowlisted entry. A cycle
+ * that brings a chunk the allowlist has never seen fails in every build.
+ */
+const hiddenBuild = HIDDEN_MODULE_IDS.length > 0;
+const frozenSets = [...allowlist].map((key) => new Set(key.split(' <-> ')));
+const shrunkIntoFrozen = (key: string): boolean => {
+  const members = key.split(' <-> ');
+  return frozenSets.some((set) => members.every((member) => set.has(member)));
+};
+const hiddenNote = `${HIDDEN_MODULE_IDS.length} module(s) are hidden (${HIDDEN_MODULE_IDS.join(', ')})`;
+
+const freshFailures = hiddenBuild ? fresh.filter((key) => !shrunkIntoFrozen(key)) : fresh;
+if (freshFailures.length > 0) {
+  console.error(`[verify:chunks] FAIL — ${freshFailures.length} new circular static chunk import(s):`);
+  for (const key of freshFailures) {
     console.error(`  + ${key}`);
     console.error(`    path: ${(found.get(key) ?? []).join(' -> ')}`);
   }
@@ -161,11 +196,25 @@ if (fresh.length > 0) {
     '[verify:chunks] Group the cycle members into one chunk (see the `improvement-registry` group in vite.config.ts) rather than allowlisting it.'
   );
 }
-if (stale.length > 0) {
-  console.error(`[verify:chunks] FAIL — ${stale.length} stale allowlist entr(ies); remove them:`);
-  for (const key of stale) console.error(`  - ${key}`);
+for (const key of fresh) {
+  if (freshFailures.includes(key)) continue;
+  console.warn(
+    `[verify:chunks] WARNING — ${key} — a frozen cycle shortened by a hidden build; every member is already inside an allowlisted cycle (${hiddenNote})`
+  );
 }
-const cycleFailures = [...fresh, ...stale].length;
+if (stale.length > 0) {
+  if (hiddenBuild) {
+    for (const key of stale) {
+      console.warn(
+        `[verify:chunks] WARNING — ${key} — stale allowlist entry, allowed because ${hiddenNote}; re-record with --write-allowlist when that set settles`
+      );
+    }
+  } else {
+    console.error(`[verify:chunks] FAIL — ${stale.length} stale allowlist entr(ies); remove them:`);
+    for (const key of stale) console.error(`  - ${key}`);
+  }
+}
+const cycleFailures = freshFailures.length + (hiddenBuild ? 0 : stale.length);
 
 /** ---------- Hard budgets: chunk count, edges, largest chunk, precache, boot closure ---------- */
 
@@ -191,11 +240,74 @@ const isDataChunk = (file: string): boolean =>
 
 const toKiB = (bytes: number) => Math.ceil(bytes / 1024);
 
+/**
+ * Every data-chunk ceiling is derived from the source that renders into it, never re-pinned per
+ * entry. The two chunks are measured apart because their sources minify differently: entry
+ * metadata survives at roughly two thirds of its TypeScript (`improvement-registry`, split by
+ * IMP-384), while prose strings keep about three quarters of theirs (`ledger-prose`, split out by
+ * IMP-373). One shared ratio could only be loose for the prose or tight for the metadata, and the
+ * tight one moved on every entry — which is exactly the hand-raised pin both splits removed. Each
+ * ratio keeps a margin over the last measurement, so a normal entry grows source and chunk together
+ * and edits nothing. A bundler change or a new registry shape is the only reason to re-derive one,
+ * and that is one edit here instead of a `chunk-budget.json` raise plus a registry pin on every
+ * ledger entry.
+ */
+const DATA_CHUNK_SOURCE_RATIOS: Record<string, number> = {
+  'improvement-registry': 0.68,
+  'ledger-prose': 0.8,
+};
+const REGISTRY_SOURCE_DIR = path.join(ROOT, 'src', 'domain', 'improvements');
+const REGISTRY_PROSE_DIR = path.join(REGISTRY_SOURCE_DIR, 'prose');
+
+function typescriptSourceBytes(dir: string): number {
+  let total = 0;
+  for (const entry of fs.readdirSync(dir, { recursive: true, withFileTypes: true })) {
+    if (!entry.isFile() || !entry.name.endsWith('.ts') || entry.name.endsWith('.test.ts')) continue;
+    if (entry.parentPath.split(path.sep).includes('__tests__')) continue;
+    total += fs.statSync(path.join(entry.parentPath, entry.name)).size;
+  }
+  return total;
+}
+
+const proseSourceTotal = typescriptSourceBytes(REGISTRY_PROSE_DIR);
+const registrySourceTotal = typescriptSourceBytes(REGISTRY_SOURCE_DIR) - proseSourceTotal;
+
+interface DataChunkCeiling {
+  sourceKiB: number;
+  ceilingKiB: number;
+  ratio: number;
+}
+
+const dataChunkCeilings: Record<string, DataChunkCeiling> = Object.fromEntries(
+  Object.entries(DATA_CHUNK_SOURCE_RATIOS).map(([name, ratio]) => {
+    const sourceTotal = name === 'ledger-prose' ? proseSourceTotal : registrySourceTotal;
+    return [
+      name,
+      {
+        sourceKiB: toKiB(sourceTotal),
+        ceilingKiB: Math.ceil((sourceTotal * ratio) / 1024),
+        ratio,
+      },
+    ];
+  })
+);
+
 const sizes = new Map<string, number>();
 for (const file of files) sizes.set(file, fs.statSync(path.join(ASSETS, file)).size);
-const dataBytes = [...sizes.entries()]
-  .filter(([file]) => isDataChunk(file))
-  .reduce((sum, [, bytes]) => sum + bytes, 0);
+const bytesInChunks = (predicate: (file: string) => boolean): number =>
+  [...sizes.entries()]
+    .filter(([file]) => predicate(file))
+    .reduce((sum, [, bytes]) => sum + bytes, 0);
+const dataBytes = bytesInChunks((file) => isDataChunk(file));
+const dataChunkBytes = (name: string): number => bytesInChunks((file) => baseName(file).startsWith(name));
+const dataChunkSummary = (): string =>
+  dataChunkNames
+    .map((name) => {
+      const ceiling = dataChunkCeilings[name];
+      const cap = ceiling ? `${ceiling.ceilingKiB} KiB derived ceiling` : 'no derived ceiling';
+      return `${name} ${toKiB(dataChunkBytes(name))} KiB of ${cap}`;
+    })
+    .join(', ') || 'none';
 const largest = [...sizes.entries()]
   .filter(([file]) => !isDataChunk(file))
   .sort((a, b) => b[1] - a[1])[0] ?? ['none', 0];
@@ -294,7 +406,8 @@ const BUDGET_KEYS: Record<string, number> = {
   largestChunkKiB: measured.largestChunkKiB,
   precacheEntries: measured.precacheEntries,
   precacheKiB: measured.precacheKiB,
-  dataChunkKiB: measured.dataChunkKiB ?? 0,
+  // `dataChunkKiB` is absent on purpose: its ceiling is derived (DATA_CHUNK_SOURCE_RATIO), so no
+  // registry entry should pin it to a number again.
   dataPrecacheKiB: measured.dataPrecacheKiB ?? 0,
   maxChunks: measured.boot.maxChunks,
   maxKiB: measured.boot.maxKiB,
@@ -331,6 +444,9 @@ function reportPinnedDrift(): void {
 if (process.argv.includes('--write-budget')) {
   fs.writeFileSync(BUDGET, `${JSON.stringify(measured, null, 2)}\n`);
   console.log(`[verify:chunks] Wrote the measured budgets to ${path.relative(ROOT, BUDGET)}`);
+  console.log(
+    `[verify:chunks] Data chunks: ${dataChunkSummary()}; each ceiling is derived from its own source, so a ledger entry edits nothing here`
+  );
   reportPinnedDrift();
   process.exit(cycleFailures > 0 ? 1 : 0);
 }
@@ -374,7 +490,24 @@ if (!fs.existsSync(BUDGET)) {
   );
   ceiling('precache entries', measured.precacheEntries, budget.precacheEntries, '');
   ceiling('precache size', measured.precacheKiB, budget.precacheKiB, 'KiB');
-  ceiling('data chunk size', measured.dataChunkKiB ?? 0, budget.dataChunkKiB ?? 0, 'KiB');
+  // Derived, not pinned: every data chunk sits under a ceiling taken from the source that renders
+  // into it, so a ledger entry edits nothing here — see DATA_CHUNK_SOURCE_RATIOS. A declared data
+  // chunk with no derived ceiling fails rather than slipping back into the code budgets.
+  for (const name of dataChunkNames) {
+    const derived = dataChunkCeilings[name];
+    if (!derived) {
+      budgetFailures.push(
+        `data chunk ${name} has no derived ceiling — declare it in DATA_CHUNK_SOURCE_RATIOS instead of counting it as code`
+      );
+      continue;
+    }
+    const chunkKiB = toKiB(dataChunkBytes(name));
+    if (chunkKiB > derived.ceilingKiB) {
+      budgetFailures.push(
+        `data chunk ${name}: ${chunkKiB}KiB exceeds the ${derived.ceilingKiB}KiB ceiling derived from ${derived.sourceKiB}KiB of source (x${derived.ratio}) — split or lazy-load what grew; raising the ratio is a deliberate script edit, not a per-entry re-pin`
+      );
+    }
+  }
   // A data chunk that is precached gets its own cache ceiling; one cached on first use (the
   // registry, since IMP-243) has nothing to cap here and must not carry a stale budget.
   if ((measured.dataPrecacheKiB ?? 0) > 0) {
@@ -421,8 +554,7 @@ if (!fs.existsSync(BUDGET)) {
 console.log(
   `[verify:chunks] budget — ${measured.chunkCount} chunks, ${measured.staticEdges} static edges, ` +
     `largest code chunk ${measured.largestChunkKiB} KiB (${largest[0]}), precache ${measured.precacheEntries} entries / ` +
-    `${measured.precacheKiB} KiB, data ${dataChunkNames.join(', ') || 'none'} ` +
-    `${measured.dataChunkKiB ?? 0} KiB / ${measured.dataPrecacheKiB ?? 0} KiB precached, ` +
+    `${measured.precacheKiB} KiB, data ${dataChunkSummary()} / ${measured.dataPrecacheKiB ?? 0} KiB precached, ` +
     `boot ${measured.boot.maxChunks} chunks / ${measured.boot.maxKiB} KiB`
 );
 for (const warning of budgetWarnings) console.warn(`[verify:chunks] WARNING — ${warning}`);

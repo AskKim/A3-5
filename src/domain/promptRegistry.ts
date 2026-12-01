@@ -960,7 +960,193 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
     commitShaOrTag: '3414a07',
     status: 'active',
   },
+  {
+    id: 'PRM-020',
+    promptFile: 'prompts/master_system_prompt.md',
+    title: 'Releases And Tags Are Owner-Only',
+    category: 'system-governance',
+    lifecycle: 'active',
+    lastEdited: '2026-12-01',
+    intent:
+      'The owner tags and releases through personal procedures of their own. The master prompt said nothing about it, so an agent that had just run the pin-readiness gate row offered to create the `v0.1.0-alpha.3` tag itself.',
+    changeSummary:
+      'Adds one directive to `prompts/master_system_prompt.md` §1: never create or push a release tag (`git tag`, `git push --tags`) and never dispatch the release workflow (`release.yml`, `build-android-apk.yml`); the owner tags and releases personally, and an agent ends at the gate row plus the `Need from you:` handoff and never offers to tag. `AGENTS.md` carries the canonical wording and the platform rule files (`GEMINI.md`, `CLAUDE.md`, Copilot, Cursor, Windsurf, Cline, Roo) each carry it, enforced by the new `release-owner` invariant in `scripts/verify-agent-config.ts`.',
+    trackedFiles: [
+      'prompts/master_system_prompt.md',
+      'AGENTS.md',
+      'GEMINI.md',
+      'CLAUDE.md',
+      '.github/copilot-instructions.md',
+      '.cursor/rules/project.mdc',
+      '.windsurfrules',
+      '.clinerules',
+      '.roorules',
+      'scripts/verify-agent-config.ts',
+      'src/domain/promptRegistry.ts',
+      'PROMPT_CHANGES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'prompts/master_system_prompt.md',
+        requiredSubstrings: ['Releases and Tags Are Owner-Only', 'never dispatch the release workflow'],
+        rationale:
+          'The canonical close-out limit is what stops an agent offering the tag; without it the rule lives only in files some platforms never load.',
+      },
+      {
+        filePath: 'AGENTS.md',
+        requiredSubstrings: ["Releases and tags are the owner's own procedures"],
+        rationale:
+          'Every platform copy defers to this wording, so it is the one line that must survive a rewrite of the section.',
+      },
+    ],
+    restorePlaybook: [
+      'Restore the directive from git; it is prose and changes no runtime behaviour.',
+      'Keep the two halves together: the prohibition (`git tag`, `git push --tags`, the release workflow) and the handoff that replaces it (gate row, `Need from you:`).',
+      'If `release.yml` ever stops listening for tag pushes, revisit only the warning about a pushed tag — the owner-only rule itself does not expire.',
+    ],
+    decidedOn: '2026-12-01',
+    version: '2026-12-01',
+    commitShaOrTag: '2003879',
+    status: 'active',
+  },
 
+  {
+    id: 'PRM-020',
+    promptFile: 'prompts/preflight/uni/run/a11y.md',
+    title: 'Accessibility Setup — Measured, Per Route, Both Themes',
+    category: 'hygiene-privacy',
+    lifecycle: 'active',
+    lastEdited: '2026-11-30',
+    intent:
+      'The shipped app scored 66/100 while the setup prompt read as complete: it asked for AA contrast without a measurement, one heading order without requiring an `h1` per route, route titles without checking they change, and 44x44 targets while the real AA floor (24x24) and the 10-11px muted token that fails 4.5:1 in both themes went unnamed.',
+    changeSummary:
+      'Each section now names its own proof. Route titles must change after a client-side navigation and the skip link must move focus, not merely exist. Headings become a per-route contract (exactly one `h1`, first in document order) enumerated from `ROUTES`, because a skip-level check passes an `h2, h2, h1` page. Contrast is measured from computed styles in both themes with translucent and gradient backgrounds composited, adds the 1.4.11 3:1 rule for control borders and focus rings, and requires fixing the failing token with the pair, ratio and node count reported. Targets gain the WCAG 2.5.8 24x24 floor under a 320px viewport. New sections cover data-table `th[scope]` + caption, disclosure state, focus obscured by the sticky header, a modal background that must be inert and scroll-locked, and an invalid-submit path that proves `aria-invalid`/`aria-describedby` work. The step now writes `prompts/preflight/uni/reports/a11y-baseline.md` with measured values, a `SCORE:` and `UNVERIFIED:` rows, because source reading is not evidence.',
+    trackedFiles: [
+      'prompts/preflight/uni/run/a11y.md',
+      'prompts/preflight/uni/run/read/a11y-readme.md',
+      'src/domain/promptRegistry.ts',
+      'PROMPT_CHANGES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'prompts/preflight/uni/run/a11y.md',
+        requiredSubstrings: [
+          'One `<h1>` Per Route',
+          'Measure, Never Eyeball',
+          'a11y-baseline.md',
+          'UNVERIFIED:',
+        ],
+        forbiddenSubstrings: ['responsive reflow at 320px width or 200% zoom'],
+        rationale:
+          'The per-route heading contract, the measured contrast rule, the baseline artifact and the unverified escape hatch are what turn the setup step from a checklist into evidence.',
+      },
+    ],
+    restorePlaybook: [
+      'Keep the per-route `h1` rule and the `ROUTES` enumeration; the live app ships four screens with no `h1` and a dashboard whose first two headings are `h2`.',
+      'Keep contrast as a measured, both-theme, token-level check with the ratio and node count reported; the two failing tokens are invisible to a stylesheet read.',
+      'Keep the 24x24 AA target floor alongside 44x44, and keep `UNVERIFIED:` — a source-only run must never claim a pass.',
+    ],
+    decidedOn: '2026-11-30',
+    version: '2026-11-30c',
+    commitShaOrTag: '31a0d7c',
+    status: 'active',
+  },
+  {
+    id: 'PRM-021',
+    promptFile: 'prompts/preflight/uni/run/a11y-check.md',
+    title: 'Accessibility Check — Route Sweep Plus Diff Depth',
+    category: 'hygiene-privacy',
+    lifecycle: 'active',
+    lastEdited: '2026-11-30',
+    intent:
+      'The check was diff-scoped, so a one-line CSS-token change that regressed every untouched screen would read as clean: the live build fails 4.5:1 on 91 text nodes in both themes, has no `<h1>` on four core routes, keeps one static `<title>` for every route, and leaves 81 of 93 table headers without a scope.',
+    changeSummary:
+      'The step now sweeps every route in `ROUTES` for the eight cheap invariants (title, `h1` count and order, landmarks, control names, disclosure state, 320px targets, live regions, table scopes) before it reads a single diff hunk, then keeps the diff only for the deep pass. New checks: the `<title>` after navigation, focus moved to the new route, focus rings measured at >= 2px and >= 3:1, focus not obscured by the sticky header, a modal whose background is inert and scroll-locked, and an invalid-submit path proving `aria-invalid`/`aria-describedby` plus a polite announcement. Contrast is numeric in both themes, including 1.4.11 non-text pairs, and a repeated pair is fixed at the token. The output becomes per-criterion evidence with a `SCORE:`, `REGRESSED:` and `KNOWN-OPEN:` counts and an `UNVERIFIED:` escape hatch, compared against the setup step\'s baseline so a known open defect is reported instead of silently re-fixed. A later pass added *Route Enumeration* — take the route list from `ROUTE_TITLES`, not the navigation, because the nav and its shortcuts reach only about two-thirds of the screens and Memos, Development, Prompts, Suggestions and Module Reference sit behind Settings and Admin cards — and *Measurement Hygiene*: restart the dev server or rebuild and hard-reload before measuring, because a class or token change that never reaches `getComputedStyle` is a stale bundle (the first post-fix run reported unchanged target sizes for that reason), and a text-styled control in a dense list must either reach 24x24 without changing its look or be recorded as the 2.5.8 inline-text exception.',
+    trackedFiles: [
+      'prompts/preflight/uni/run/a11y-check.md',
+      'prompts/preflight/uni/run/read/a11y-check-readme.md',
+      'src/domain/promptRegistry.ts',
+      'PROMPT_CHANGES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'prompts/preflight/uni/run/a11y-check.md',
+        requiredSubstrings: [
+          'Route Sweep First, Diff Depth Second',
+          'a11y-baseline.md',
+          'REGRESSED:',
+          'UNVERIFIED:',
+          'Measurement Hygiene',
+          'Route Enumeration',
+        ],
+        forbiddenSubstrings: ['Changed UI/ARIA/CSS/HTML diff files only'],
+        rationale:
+          'The route sweep is what catches a token-level regression on screens outside the diff; the baseline comparison and the unverified escape hatch keep the receipt honest.',
+      },
+    ],
+    restorePlaybook: [
+      'Keep the route sweep before the diff read; every contrast defect in the live app comes from a token shared by screens the diff never touches.',
+      'Keep the modal, sticky-header focus and invalid-submit checks — the old list verified markup, not behaviour.',
+      'Keep the baseline comparison and `UNVERIFIED:` rows; a diff-scoped source-only run must not print `OK` with no measurement.',
+    ],
+    decidedOn: '2026-11-30',
+    version: '2026-11-30c',
+    commitShaOrTag: '31a0d7c',
+    status: 'active',
+  },
+  {
+    id: 'PRM-022',
+    promptFile: 'prompts/master_system_prompt.md',
+    title: 'Landing Authority — Any Agent May Commit, Push and Merge to `main`',
+    category: 'system-governance',
+    lifecycle: 'active',
+    lastEdited: '2026-12-01',
+    intent:
+      'Every rule file treated a landing as the owner\'s move: the close-out line had to name `Need from you: push <sha> to main`, so an agent that had already run the gates still stopped and asked. The owner set the standing policy on 2026-12-01 — any agent, on any platform, may land on `main` whenever it judges it appropriate, as long as it applies the guardrails — which makes the ask the defect.',
+    changeSummary:
+      'Adds a Landing Authority rule to `AGENTS.md` §8, `prompts/master_system_prompt.md` §1, `GEMINI.md` and all six platform copies: any agent may commit, push and merge to `main` on its own judgement, without asking first, provided the gates pass (`npm run verify`, plus `npm run build` and `npm run verify:chunks` when imports changed), state is synced by merging `origin/main` rather than force-pushing or rewriting another chat\'s commits, rendered ledgers are regenerated instead of hand-resolved, and `release`, `deploy-pages.yml` and `release.yml` stay untouched. The close-out line now reports the landing instead of asking for it. `scripts/verify-agent-config.ts` gains a `landing` invariant carrying the exact wording, so a platform file that drops the rule fails `npm run verify:agent-config`.',
+    trackedFiles: [
+      'AGENTS.md',
+      'GEMINI.md',
+      'CLAUDE.md',
+      '.github/copilot-instructions.md',
+      '.cursor/rules/project.mdc',
+      '.windsurfrules',
+      '.clinerules',
+      '.roorules',
+      'prompts/master_system_prompt.md',
+      'scripts/verify-agent-config.ts',
+      'src/domain/promptRegistry.ts',
+      'PROMPT_CHANGES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'AGENTS.md',
+        requiredSubstrings: [
+          'Landing Authority',
+          'may commit, push and merge to `main`',
+          'never by force-push',
+        ],
+        rationale:
+          'The grant and its two strongest guardrails: a paraphrase that drops the force-push ban or the merge-in rule is a weaker policy than the owner set.',
+      },
+      {
+        filePath: 'scripts/verify-agent-config.ts',
+        requiredSubstrings: ["id: 'landing'", 'Landing Authority'],
+        rationale:
+          'The gate is what makes the rule real on eight platforms — remove the invariant and six copies can quietly go back to asking for permission.',
+      },
+    ],
+    restorePlaybook: [
+      'Keep the landing authority in `AGENTS.md` §8 before the close-out bullets; every platform file repeats the same sentence and §8 is canonical.',
+      'Keep `release`, `deploy-pages.yml` and `release.yml` out of the grant — the authority covers `main` only, never live hosting.',
+      'Run `npm run verify:agent-config` after editing any rule file; it names the platform file that lost the rule.',
+    ],
+    decidedOn: '2026-12-01',
+    version: '2026-12-01a',
+    commitShaOrTag: '75f719c',
+    status: 'active',
+  },
 ];
 
 /**

@@ -22,11 +22,16 @@
  *   3. a chain gate CI never runs;
  *   4. a gate CI runs that the chain does not, unless it is declared build-only below;
  *   5. a build-only declaration that no longer matches anything in CI;
- *   6. a bare `npm test` in the full-sweep table, where it would run the suite a second time beside
- *      the aggregate step;
+ *   6. a bare `npm test` command in the full-sweep table, where it would run the suite a second time
+ *      beside the aggregate step;
  *   7. a gate CI runs that the full-sweep table never names — the aggregate row covers the `verify`
  *      chain, but a build-only gate has no aggregate, so it needs its own step;
  *   8. a gate the full-sweep table promises that CI never runs.
+ *
+ * Legs 6–8 read the table row by row and count only a backticked `npm run` in the **command cell**. An
+ * earlier version scanned the whole section for the command text, so prose satisfied it: a sentence
+ * warning against `npm test`, or a step label naming a gate, read as a step that runs it. A mention is
+ * not a step, so only the command column is evidence.
  *
  * Build-only gates are legitimate: they read `dist/`, which only exists after the build step, so they
  * cannot live inside `verify` (AGENTS.md §5.3). Anything else must be in both lists.
@@ -135,6 +140,37 @@ const SWEEP_ONLY: Readonly<Record<string, string>> = {
   'preflight:lint': 'gated by preflight.yml, not ci.yml',
 };
 
+/**
+ * One Phase 1 row, read as a table row rather than as text: `gates` are the `npm run` commands in the
+ * row's command cell, and `bareSuite` is a command cell that calls the test script directly. Prose in
+ * the step label, the notes beside a command, or a paragraph under the table is not evidence of a step.
+ */
+type SweepRow = { gates: string[]; bareSuite: boolean };
+
+function sweepRows(section: string): SweepRow[] {
+  const rows: SweepRow[] = [];
+  for (const line of section.split(/\r?\n/)) {
+    const trimmed = line.trim();
+    if (!trimmed.startsWith('|')) continue;
+    const cells = trimmed.split('|').map((cell) => cell.trim());
+    while (cells[0] === '') cells.shift();
+    while (cells[cells.length - 1] === '') cells.pop();
+    // `| # | Step | Command |` and its `| --- | --- | --- |` separator carry no command of their own.
+    if (cells.length < 3) continue;
+    if (cells.every((cell) => /^:?-{3,}:?$/.test(cell))) continue;
+    // Only backticked spans in the command column are commands; a bare mention in a note is not.
+    const spans = [...cells[2].matchAll(/`([^`]+)`/g)].map((match) => match[1]);
+    rows.push({
+      gates: spans.flatMap((span) =>
+        [...span.matchAll(/npm run ([\w:.-]+)/g)].map((match) => match[1])
+      ),
+      // Only the row's leading command is a run; a later span is the note beside it.
+      bareSuite: spans.length > 0 && /^npm test\b/.test(spans[0]),
+    });
+  }
+  return rows;
+}
+
 const sweepDoc = fs.existsSync(SWEEP_DOC) ? fs.readFileSync(SWEEP_DOC, 'utf8') : '';
 const phaseOne = /### Phase 1 [^\n]*\n([\s\S]*?)(?=\n### |\n## )/.exec(sweepDoc);
 let sweepGateCount = 0;
@@ -144,13 +180,16 @@ if (!phaseOne) {
     '`AGENTS.md` has no "### Phase 1" section — that table is the gate list a sweep reads, so losing it hides every gate'
   );
 } else {
-  const sweepGates = new Set(
-    [...phaseOne[1].matchAll(/npm run ([\w:.-]+)/g)].map((match) => match[1])
-  );
+  const rows = sweepRows(phaseOne[1]);
+  const sweepGates = new Set(rows.flatMap((row) => row.gates));
   sweepGateCount = sweepGates.size;
 
-  // A cell that leads with the command, so prose warning against the bare suite is not itself a hit.
-  if (/\|\s*`npm test`/.test(phaseOne[1])) {
+  if (rows.length === 0) {
+    problems.push(
+      '`AGENTS.md` Phase 1 has no table rows — the sweep reads that table, so an empty one hides every gate'
+    );
+  }
+  if (rows.some((row) => row.bareSuite)) {
     problems.push(
       'the full-sweep table runs a bare `npm test` — `verify:coverage` already executes every test file, so the suite runs twice'
     );

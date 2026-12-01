@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: Keeps the one-file-per-entry registry honest: rewrites `entries/index.ts` and
- * its README, and refuses a reused id or a missing claim.
+ * its README, and refuses a reused id, a missing claim, or a claim that exists only in the working
+ * tree — the local-only claim a concurrent merge cannot see.
  * PART 2 — FOR AI / DEVELOPERS: `npm run regen:entries` / `npm run verify:entries` / `--fix-ids`.
  *
  * Generated entry index for the registry (`npm run regen:entries` / `npm run verify:entries`).
@@ -17,12 +18,18 @@
  * an import list that does not match the modules is a failure, and `--fix-ids` renumbers and renames
  * the colliding module — the manual rebase step a concurrent merge used to require.
  *
+ * It also owns `improvements/prose/`: one prose module per per-file entry (`summary`, `userIntent`,
+ * `restorePlaybook`), plus the generated `prose/index.ts` that `loadImprovementsProse()` dynamic-imports
+ * so those strings stay out of the data chunk. A prose field left inline in an entry, or a prose
+ * module with no entry behind it, is a failure — the same collision-free shape as the entry modules.
+ *
  * Usage:
- *   npx tsx scripts/registry-entries.ts --write     # rewrite entries/index.ts and entries/README.md
- *   npx tsx scripts/registry-entries.ts --check     # fail on drift, duplicate ids or bad names
+ *   npx tsx scripts/registry-entries.ts --write     # rewrite entries/index.ts, entries/README.md, prose/index.ts
+ *   npx tsx scripts/registry-entries.ts --check     # fail on drift, duplicate ids, bad names or inline prose
  *   npx tsx scripts/registry-entries.ts --fix-ids   # renumber duplicate/out-of-order ids, then write
  */
 
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -31,6 +38,15 @@ const IMPROVEMENTS_DIR = path.join(ROOT, 'src', 'domain', 'improvements');
 const ENTRIES_DIR = path.join(IMPROVEMENTS_DIR, 'entries');
 const INDEX_FILE = path.join(ENTRIES_DIR, 'index.ts');
 const README_FILE = path.join(ENTRIES_DIR, 'README.md');
+const PROSE_DIR = path.join(IMPROVEMENTS_DIR, 'prose');
+const PROSE_INDEX_FILE = path.join(PROSE_DIR, 'index.ts');
+const PROSE_README_FILE = path.join(PROSE_DIR, 'README.md');
+
+/**
+ * The refs a claim can be published on, most authoritative first: a normal clone's remote-tracking
+ * branch, then the ref `cloud_git fetch` and `git fetch` write when no `origin/main` ref exists.
+ */
+const REMOTE_REFS = ['origin/main', 'FETCH_HEAD'] as const;
 
 const FIX_IDS = process.argv.includes('--fix-ids');
 const WRITE = FIX_IDS || process.argv.includes('--write');
@@ -85,6 +101,38 @@ function claimedNumbers(): number[] {
     .map((file) => /^IMP-(\d{3,})\.json$/.exec(file)?.[1])
     .filter((value): value is string => Boolean(value))
     .map(Number);
+}
+
+/**
+ * Whether `id`'s claim file is on a fetched remote tip, so a concurrent chat already sees the
+ * reservation. A claim only protects a number once it is on `main`: while it is untracked, a chat
+ * that claims and pushes the same id first wins, and the later entry has to be renumbered
+ * (IMP-373 and IMP-376 both went that way in one session).
+ *
+ * `null` means no remote ref could be read at all — a shallow CI checkout, or a clone with no
+ * remote — so the claim cannot be checked and the gate says so instead of guessing either way.
+ */
+function claimIsPublished(id: string): boolean | null {
+  const relative = `src/domain/improvements/claims/${id}.json`;
+  let sawRemoteRef = false;
+  for (const ref of REMOTE_REFS) {
+    try {
+      execFileSync('git', ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`], {
+        cwd: ROOT,
+        stdio: 'ignore',
+      });
+      sawRemoteRef = true;
+    } catch {
+      continue;
+    }
+    try {
+      execFileSync('git', ['cat-file', '-e', `${ref}:${relative}`], { cwd: ROOT, stdio: 'ignore' });
+      return true;
+    } catch {
+      // The ref resolves but does not carry this claim.
+    }
+  }
+  return sawRemoteRef ? false : null;
 }
 
 function entryFileNames(): string[] {
@@ -192,6 +240,12 @@ function renderReadme(entries: EntryModule[]): string {
     'npm run verify:entries  # fail on drift, a duplicate id or an id a frozen part holds',
     '```',
     '',
+    'A new entry is two files: this folder\u2019s `imp-<NNN>.ts` (id, title, files, invariants, token) and',
+    '`../prose/imp-<NNN>.ts` exporting `PROSE_IMP_<NNN>: ImprovementProse` with its `summary`,',
+    '`userIntent` and `restorePlaybook`. Prose never lives in the entry module: `loadImprovementsProse()`',
+    'dynamic-imports the generated `../prose/index.ts`, which is what keeps it out of the data chunk,',
+    'and `verify:entries` fails on a prose field left inline here or a prose module with no entry.',
+    '',
     'Reserve the number first with `npm run improvements:id -- claim`, which writes a claim (with a',
     'token) under `../claims/`; push that claim to `main`, then add `imp-<NNN>.ts` exporting',
     '`IMP_<NNN>: ImprovementEntry` **with that token as `claimToken`**, and run',
@@ -204,6 +258,99 @@ function renderReadme(entries: EntryModule[]): string {
     '| File | Entry |',
     '| --- | --- |',
     '| `index.ts` | The generated import list (`NEW_ENTRIES`). |',
+    body,
+    '',
+  ].join('\n');
+}
+
+interface ProseModule {
+  fileName: string;
+  number: number;
+  exportName: string;
+}
+
+function proseFileNames(): string[] {
+  if (!fs.existsSync(PROSE_DIR)) return [];
+  return fs
+    .readdirSync(PROSE_DIR)
+    .filter((file) => file.endsWith('.ts') && file !== 'index.ts')
+    .sort();
+}
+
+function readProseModule(fileName: string): ProseModule | null {
+  const named = FILE_NAME.exec(fileName);
+  if (!named) {
+    problems.push(`${fileName} in prose/ is not named imp-<NNN>.ts — the file name carries the id`);
+    return null;
+  }
+  const number = Number(named[1]);
+  const exportName = `PROSE_IMP_${pad(number)}`;
+  const text = fs.readFileSync(path.join(PROSE_DIR, fileName), 'utf8');
+  if (!new RegExp(`^export const ${exportName}: ImprovementProse = \\{`, 'm').test(text)) {
+    problems.push(
+      `prose/${fileName} must export its prose as \`export const ${exportName}: ImprovementProse = {...}\``
+    );
+    return null;
+  }
+  return { fileName, number, exportName };
+}
+
+function renderProseIndex(modules: ProseModule[]): string {
+  const imports = modules
+    .map((module) => `import { ${module.exportName} } from './${module.fileName.replace(/\.ts$/, '')}';`)
+    .join('\n');
+  const records = modules.map((module) => `  'IMP-${pad(module.number)}': ${module.exportName},`).join('\n');
+
+  return [
+    '/**',
+    ' * @license',
+    ' * SPDX-License-Identifier: AGPL-3.0-or-later',
+    ' *',
+    ' * PART 1 — FOR HUMANS: The written explanations for the per-file entries, in one lazy import.',
+    ' * PART 2 — FOR AI / DEVELOPERS:',
+    ' *',
+    ' * GENERATED by `npm run regen:entries` (`scripts/registry-entries.ts`) from the modules beside',
+    ' * it. Never edit this file: add `prose/imp-<NNN>.ts` exporting `PROSE_IMP_<NNN>`, then re-run the',
+    ' * command. `loadImprovementsProse()` dynamic-imports this module, so the strings stay out of the',
+    ' * data chunk; `npm run verify:entries` fails on a stale index, an inline prose field in an entry,',
+    ' * or a prose module with no entry behind it.',
+    ' */',
+    "import type { ImprovementProseMap } from '../types';",
+    imports,
+    '',
+    'export const IMPROVEMENTS_PROSE: ImprovementProseMap = {',
+    records,
+    '};',
+    '',
+  ]
+    .join('\n')
+    .replace(/\n\n\nexport const/, '\n\nexport const');
+}
+
+function renderProseReadme(modules: ProseModule[]): string {
+  const rows = modules.map((module) => `| \`${module.fileName}\` | \`IMP-${pad(module.number)}\` |`);
+  const body = rows.length > 0 ? rows.join('\n') : '| — | _no prose modules yet_ |';
+
+  return [
+    '# `src/domain/improvements/prose/` — One Prose Module Per Entry',
+    '',
+    '`summary`, `userIntent` and `restorePlaybook` live here, not in the entry modules: the registry',
+    'is loaded at boot, so prose kept in it would ride in the data chunk. `index.ts` and this README',
+    'are generated:',
+    '',
+    '```bash',
+    'npm run regen:entries   # rewrite index.ts and this README from the modules here',
+    'npm run verify:entries  # fail on drift, inline prose or a prose module with no entry',
+    '```',
+    '',
+    'A new entry is two files — `../entries/imp-<NNN>.ts` for the code side, and `imp-<NNN>.ts` here',
+    'exporting `PROSE_IMP_<NNN>: ImprovementProse` — then `npm run regen:entries`. Every frozen part',
+    'module one level up is prose-free: never add `summary`, `userIntent` or `restorePlaybook` there, and',
+    'move any that come back into a module here, or the data chunk grows again.',
+    '',
+    '| File | Entry |',
+    '| --- | --- |',
+    '| `index.ts` | The generated import list (`IMPROVEMENTS_PROSE`). |',
     body,
     '',
   ].join('\n');
@@ -283,6 +430,10 @@ for (const entry of entries) {
     problems.push(
       `${entry.fileName} does not carry the token of claims/${entry.id}.json — the claim that reserved ${entry.id} belongs to another module`
     );
+  } else if (claimIsPublished(entry.id) === false) {
+    problems.push(
+      `${entry.fileName} uses ${entry.id}, whose claim is only in this working tree — push claims/${entry.id}.json to main on its own commit before writing the entry, or the next merge takes the id`
+    );
   }
 }
 
@@ -292,8 +443,45 @@ if (FIX_IDS && problems.length > 0 && problems.every((problem) => /reuses|in ste
 }
 
 
+if (entries.some((entry) => entry.number >= CLAIMED_ID_FLOOR && claimIsPublished(entry.id) === null)) {
+  console.warn(
+    '[registry-entries] WARN — no `origin/main` or `FETCH_HEAD` ref is readable, so a claim cannot be confirmed as published'
+  );
+}
+
+const proseModules = proseFileNames()
+  .map(readProseModule)
+  .filter((module): module is ProseModule => module !== null);
+const proseNumbers = new Set(proseModules.map((module) => module.number));
+// Indentation-agnostic on purpose: an entry written with four-space keys slipped past the old
+// two-space pattern while still carrying a full copy of the prose its module already held.
+const INLINE_PROSE = /^\s+(summary|userIntent|restorePlaybook):/m;
+
+for (const entry of entries) {
+  const text = fs.readFileSync(path.join(ENTRIES_DIR, entry.fileName), 'utf8');
+  if (INLINE_PROSE.test(text)) {
+    problems.push(
+      `${entry.fileName} still carries summary/userIntent/restorePlaybook inline — move them to prose/${entry.fileName}, which ` +
+        '`loadImprovementsProse()` reads lazily'
+    );
+  }
+  if (!proseNumbers.has(entry.number)) {
+    problems.push(`prose/${entry.fileName} is missing — every per-file entry needs a prose module beside it`);
+  }
+}
+for (const module of proseModules) {
+  // A prose module backs either a per-file entry or one entry of a frozen `registry-part-0N.ts`,
+  // which is where the S3/S4 codemod puts the legacy prose.
+  const owned = entries.some((entry) => entry.number === module.number) || frozenNumbers.has(module.number);
+  if (!owned) {
+    problems.push(`prose/${module.fileName} has no entry behind it — delete it or add the entry`);
+  }
+}
+
 const index = renderIndex(entries);
 const readme = renderReadme(entries);
+const proseIndex = renderProseIndex(proseModules);
+const proseReadme = renderProseReadme(proseModules);
 
 if (problems.length > 0) {
   console.error(`[registry-entries] FAIL — ${problems.length} problem(s):`);
@@ -304,6 +492,8 @@ if (problems.length > 0) {
 if (WRITE) {
   writeIfChanged(INDEX_FILE, index);
   writeIfChanged(README_FILE, readme);
+  writeIfChanged(PROSE_INDEX_FILE, proseIndex);
+  writeIfChanged(PROSE_README_FILE, proseReadme);
   console.log(`[registry-entries] ${entries.length} per-file entr${entries.length === 1 ? 'y' : 'ies'}.`);
   process.exit(0);
 }
@@ -311,6 +501,10 @@ if (WRITE) {
 const drifted: string[] = [];
 if (!fs.existsSync(INDEX_FILE) || fs.readFileSync(INDEX_FILE, 'utf8') !== index) drifted.push('index.ts');
 if (!fs.existsSync(README_FILE) || fs.readFileSync(README_FILE, 'utf8') !== readme) drifted.push('README.md');
+if (!fs.existsSync(PROSE_INDEX_FILE) || fs.readFileSync(PROSE_INDEX_FILE, 'utf8') !== proseIndex)
+  drifted.push('prose/index.ts');
+if (!fs.existsSync(PROSE_README_FILE) || fs.readFileSync(PROSE_README_FILE, 'utf8') !== proseReadme)
+  drifted.push('prose/README.md');
 
 if (drifted.length > 0) {
   console.error(
