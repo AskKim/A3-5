@@ -3,7 +3,7 @@
 **Last-Edited Timestamp:** 2026-12-01
 
 <SYSTEM_RULES_DIRECTIVE>
-Before reading code, answering questions, or proposing edits, read and strictly follow all binding rules, token-spend limits, and coding invariants in `prompts/master_system_prompt.md` and `GEMINI.md`.
+Before reading code, answering questions, or proposing edits, load all three binding rule sets — this file, `GEMINI.md` and `prompts/master_system_prompt.md` — with `npm run rules:load`, then follow every rule, token-spend limit and coding invariant in them.
 </SYSTEM_RULES_DIRECTIVE>
 
 ---
