@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (388)
+## Logged Improvements (389)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6727,6 +6727,22 @@ Status:     active
 2. A new host belongs in `connect-src` in `scripts/vite-plugin-csp.ts` **and** in the egress allowlist in `docs/THREAT_MODEL.md` §4 — the two lists are the same claim from two directions.
 3. Never add `unsafe-inline` back to `script-src`: move the code into a module, or let the plugin hash it. The plugin fails the build when it cannot find a hash, which is the guard against a silent regression.
 4. Private vulnerability reporting is still disabled on the repository; `SECURITY.md` tells a reporter to ask for it, and §10 of the threat model names the page.
+
+## 2026-12-01 — An Open Plan Is the Next Request, Not "Nothing"
+Why:        A run ended with `Need from you: nothing.` after landing a slice of this chat's own open plan — accurate about decisions, wrong about the next turn: the owner had to ask why nothing was needed when the plan clearly continued.…
+Changed:    `AGENTS.md`, `GEMINI.md`, `prompts/master_system_prompt.md`, `src/domain/promptRegistry.ts`, `src/domain/improvements/claims/IMP-402.json`, `src/domain/improvements/entries/imp-402.ts`, `src/domain/improvements/prose/imp-402.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`
+Rejected:   Silencing the handoff line entirely while a plan is open: that loses the one place a stale hold, a missing secret or a device test is reported, which is what the line exists for.
+Status:     active
+
+**Automated Invariants Checked:**
+- `AGENTS.md` must contain `An open plan this chat still holds is the next request.`, `never "no next turn needed"` — *This is the sentence an agent reads at close-out; without it §8 offers "nothing" and "the next request to type" as equals and a slice that landed picks the wrong one.*
+- `prompts/master_system_prompt.md` must contain `is the next request to type (`continue`), not an offer` — *The master prompt outranks the platform files, so the exception has to be there too or a model reading it first still treats the next row as an offer it must not make.*
+- `GEMINI.md` must contain `Need from you: continue — next slice:` — *The worked example is what models copy; with only the "nothing" example in the file, the wrong line is the one demonstrated.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the three copies aligned: the rule in `AGENTS.md` §8, the exception in the master prompt, and both worked examples in `GEMINI.md`.
+2. Do not turn this into "always ask whether to continue": an offer of a *new* handoff is still forbidden, and a released plan still closes with `nothing`.
+3. Run `npm run verify:agent-config` and `npm run verify:prompts` after editing any of the three files; the second also re-renders `PROMPT_CHANGES.md`.
 
 ## 2026-12-01 — A Merge Checks Main Before It Lands
 Why:        `main` in this project moves every few minutes, and parallel chats kept landing commits that were red on arrival: a claim token naming a different claim's token, an entry saved under the previous id, a new prompt with stale count pins, a…

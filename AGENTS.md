@@ -247,6 +247,10 @@ answer is never mistaken for a finished job.
 - **Fill the three jobs separately:** `STATUS:` (§7) names the current step at the top,
   `Need from you:` names the next owner action at the bottom, and the `PLANS:` line reports plan state —
   never merge or duplicate them.
+- **An open plan this chat still holds is the next request.** `nothing` answers "no decision
+  needed", never "no next turn needed": while this chat's own claim has a row left open, the line
+  names the request to type (`continue` starts that row) instead of `nothing`. Reserve `nothing` for
+  a run that finished, released or deleted its plan.
 - **Landing Authority — any agent may commit, push and merge to `main` itself.** The owner set this
   standing policy on 2026-12-01: no permission is needed to land, on any platform, whenever the agent
   judges it appropriate. The guardrails are what make that safe, and they apply every time: the gates
