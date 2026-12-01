@@ -34,6 +34,11 @@ import type {
 } from '../../domain/models';
 import { todayDateIso } from '../../domain/models';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+import {
+  resetImageOptimizerPort,
+  setImageOptimizerPort,
+  type ImageOptimizerPort,
+} from '../../app/ports/imageOptimizer';
 
 Object.defineProperty(Element.prototype, 'scrollIntoView', {
   configurable: true,
@@ -263,6 +268,7 @@ function tickAnimalCheckbox(animalName: string): void {
 
 afterEach(() => {
   cleanup();
+  resetImageOptimizerPort();
   vi.clearAllMocks();
 });
 
@@ -449,5 +455,164 @@ describe('SpeciesDashboardScreen show editor', () => {
     expect(payload.id).toBe('show-results');
     expect(payload.results?.[0].awards).toEqual(['BOB', 'BOS']);
     expect(payload.results?.[0].classPlacement).toBe('1st Sr. Doe');
+  });
+});
+
+const ELEG_DATA_URL = 'data:image/png;base64,eleg';
+
+function optimizedFixture(fileName: string) {
+  return {
+    originalFileName: fileName,
+    mimeType: 'image/png',
+    width: 640,
+    height: 480,
+    originalBytes: 2048,
+    storedBytes: 1024,
+    savingsPercent: 50,
+    thumbnailDataUrl: ELEG_DATA_URL,
+    dataUrl: ELEG_DATA_URL,
+  };
+}
+
+function installOptimizer(
+  impl: ImageOptimizerPort['optimizeImageFile']
+): Mock<ImageOptimizerPort['optimizeImageFile']> {
+  const spy = vi.fn(impl);
+  setImageOptimizerPort({
+    optimizeImageFile: spy as unknown as ImageOptimizerPort['optimizeImageFile'],
+    optimizeStagedImporterPhotos: vi.fn() as unknown as ImageOptimizerPort['optimizeStagedImporterPhotos'],
+  });
+  return spy;
+}
+
+function certificateFiles(count: number): File[] {
+  return Array.from(
+    { length: count },
+    (_, index) => new File(['cert'], `cert-${index + 1}.png`, { type: 'image/png' })
+  );
+}
+
+function openShowEditorFor(animalName: string): HTMLElement {
+  fireEvent.click(screen.getByRole('button', { name: 'Add Show' }));
+  const dialog = screen.getByRole('dialog', { name: 'Add Show & Results' });
+  fireEvent.change(within(dialog).getByLabelText('Show Name *'), {
+    target: { value: 'E-Leg Classic' },
+  });
+  tickAnimalCheckbox(animalName);
+  return dialog;
+}
+
+function eLegFileInput(): HTMLInputElement {
+  const input = document.querySelector('input[type="file"]');
+  if (!input) throw new Error('No E-Leg file input rendered');
+  return input as HTMLInputElement;
+}
+
+function attachCertificateFiles(files: File[]): void {
+  fireEvent.change(eLegFileInput(), { target: { files } });
+}
+
+function vaultLabel(): string {
+  return screen.getByText(/E-Leg Certificate Vault \(/).textContent ?? '';
+}
+
+describe('SpeciesDashboardScreen E-Leg certificate vault', () => {
+  const animal = animalFixture('animal-eleg', 'Juniper', '');
+  const activeData: ActiveSpeciesData = {
+    ...baseActiveData,
+    animals: [animal],
+    activeAnimals: [animal],
+    herdById: new Map([[animal.id, animal]]),
+    shows: [],
+  };
+
+  it('attaches an optimized certificate, keeps its caption and saves it with the result', async () => {
+    const optimize = installOptimizer(async (file) => optimizedFixture('optimized.png'));
+    const { onSaveShow } = renderHub({ activeData });
+    const dialog = openShowEditorFor('Juniper');
+
+    attachCertificateFiles(certificateFiles(1));
+
+    await waitFor(() => expect(vaultLabel()).toContain('(1/6)'));
+    expect(optimize).toHaveBeenCalledTimes(1);
+    expect(optimize.mock.calls[0][1]).toBe('balanced');
+    expect(screen.getByAltText('optimized.png').getAttribute('src')).toBe(ELEG_DATA_URL);
+
+    fireEvent.change(within(dialog).getByLabelText('Caption for optimized.png'), {
+      target: { value: 'Sr. Doe e-leg' },
+    });
+    fireEvent.change(within(dialog).getByLabelText('Class placement for Juniper'), {
+      target: { value: '1st Sr. Doe' },
+    });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save Show' }));
+
+    await waitFor(() => expect(onSaveShow).toHaveBeenCalledTimes(1));
+    const payload = onSaveShow.mock.calls[0][0] as { results?: ShowAnimalResult[] };
+    const attachment = payload.results?.[0].eLegAttachments[0];
+    expect(attachment?.fileName).toBe('optimized.png');
+    expect(attachment?.caption).toBe('Sr. Doe e-leg');
+    expect(attachment?.storedBytes).toBe(1024);
+  });
+
+  it('stops the selection at the six-certificate cap and says why', async () => {
+    const optimize = installOptimizer(async (file) => optimizedFixture('optimized.png'));
+    renderHub({ activeData });
+    openShowEditorFor('Juniper');
+
+    attachCertificateFiles(certificateFiles(7));
+
+    await waitFor(() => expect(vaultLabel()).toContain('(6/6)'));
+    expect(optimize).toHaveBeenCalledTimes(6);
+    expect(eLegFileInput().disabled).toBe(true);
+
+    attachCertificateFiles(certificateFiles(1));
+    expect(screen.getByRole('alert').textContent).toContain(
+      'Maximum 6 e-leg certificates per animal per show reached.'
+    );
+    expect(optimize).toHaveBeenCalledTimes(6);
+  });
+
+  it('reports an optimizer failure, attaches nothing and clears the busy state', async () => {
+    installOptimizer(async () => {
+      throw new Error('Canvas unavailable');
+    });
+    renderHub({ activeData });
+    openShowEditorFor('Juniper');
+
+    attachCertificateFiles(certificateFiles(1));
+
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Canvas unavailable'));
+    expect(vaultLabel()).toContain('(0/6)');
+    expect(screen.getByText('Attach E-Leg Photo')).toBeTruthy();
+    expect(
+      (screen.getByRole('button', { name: 'Save Show' }) as HTMLButtonElement).disabled
+    ).toBe(false);
+  });
+
+  it('holds the busy state across an in-flight upload instead of accepting a second one', async () => {
+    let resolveUpload: (value: ReturnType<typeof optimizedFixture>) => void = () => undefined;
+    installOptimizer(
+      () =>
+        new Promise((resolve) => {
+          resolveUpload = resolve;
+        }) as unknown as ReturnType<ImageOptimizerPort['optimizeImageFile']>
+    );
+    renderHub({ activeData });
+    openShowEditorFor('Juniper');
+
+    attachCertificateFiles(certificateFiles(1));
+
+    await waitFor(() => expect(screen.getByText('Compressing...')).toBeTruthy());
+    expect(
+      (screen.getByRole('button', { name: 'Save Show' }) as HTMLButtonElement).disabled
+    ).toBe(true);
+    expect(eLegFileInput().disabled).toBe(true);
+
+    resolveUpload(optimizedFixture('cert-1.png'));
+
+    await waitFor(() => expect(vaultLabel()).toContain('(1/6)'));
+    expect(
+      (screen.getByRole('button', { name: 'Save Show' }) as HTMLButtonElement).disabled
+    ).toBe(false);
   });
 });

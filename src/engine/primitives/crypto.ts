@@ -208,6 +208,8 @@ export function sha256HexTextStream(text: string, maxChunkChars = 64 * 1024): st
  * an unclamped value is a denial-of-service switch (a crafted file pins the device for minutes
  * before the passphrase is judged wrong). Far above every count the app writes, so nothing real hits it. */
 export const MAX_GENERIC_PBKDF2_ITERATIONS = 2_000_000;
+/** Lower bound a real envelope carries; below it the header is damaged, not merely old. */
+export const MIN_GENERIC_PBKDF2_ITERATIONS = 10_000;
 
 export interface GenericEncryptedEnvelope {
   format: string;
@@ -236,8 +238,10 @@ export function isGenericEncryptedEnvelope(
     obj.kdf === 'PBKDF2-SHA256' &&
     typeof obj.iterations === 'number' &&
     Number.isFinite(obj.iterations) &&
-    obj.iterations >= 10_000 &&
-    obj.iterations <= MAX_GENERIC_PBKDF2_ITERATIONS &&
+    Number.isInteger(obj.iterations) &&
+    // Shape only: the bounds are judged while decrypting, so a file outside them gets the precise
+    // message instead of being misread as "not a backup at all".
+    obj.iterations > 0 &&
     typeof obj.saltBase64 === 'string' &&
     obj.saltBase64.length > 0 &&
     typeof obj.ivBase64 === 'string' &&
@@ -406,7 +410,7 @@ export async function encryptBytesWithPassphraseGeneric(
   const baseIterations = options.defaultIterations ?? DEFAULT_GENERIC_PBKDF2_ITERATIONS;
   const iterations = Math.min(
     MAX_GENERIC_PBKDF2_ITERATIONS,
-    Math.max(10_000, Math.round(options.iterations ?? baseIterations))
+    Math.max(MIN_GENERIC_PBKDF2_ITERATIONS, Math.round(options.iterations ?? baseIterations))
   );
   const salt = globalThis.crypto.getRandomValues(new Uint8Array(16));
   const iv = globalThis.crypto.getRandomValues(new Uint8Array(12));
@@ -446,6 +450,12 @@ function assertIterationCountWithinLimit(
   if (!Number.isFinite(iterations) || iterations <= 0) {
     throw new Error(
       options?.corruptedHeaderMessage || 'Encrypted payload header is damaged or incomplete.'
+    );
+  }
+  if (iterations < MIN_GENERIC_PBKDF2_ITERATIONS) {
+    throw new Error(
+      options?.corruptedHeaderMessage ||
+        `Encrypted file asks for only ${Math.round(iterations).toLocaleString('en-US')} key-derivation rounds, below the ${MIN_GENERIC_PBKDF2_ITERATIONS.toLocaleString('en-US')} minimum this app accepts — the header is damaged or the file was not written by this app.`
     );
   }
   if (iterations > MAX_GENERIC_PBKDF2_ITERATIONS) {

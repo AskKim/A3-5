@@ -4,5 +4,6 @@
   "branch": "freebuff/53d7759fbfb57f7da4add7ea",
   "claimedAt": "2026-12-01T16:51:09.259Z",
   "baseRef": "origin/main",
-  "baseSha": "a75e32b738cd0e15b44c2ac5a1a77e3fa01f3100"
+  "baseSha": "a75e32b738cd0e15b44c2ac5a1a77e3fa01f3100",
+  "note": "Aligned to the IMP-399 entry that landed; the earlier claim belonged to a concurrent branch that did not write it."
 }
