@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (363)
+## Logged Improvements (364)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6323,7 +6323,7 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `docs/README.md` must contain `prompts/preflight/uni/scripts/readme.md` — *The docs index is the only prose pointer to the script documentation; repointing it is what keeps the rename from leaving a dead link behind.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 1083` — *The newest entry pins the measured data-chunk ceiling; the rename itself is not data, so the number moves only by the prose logged here.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 1090` — *The newest entry pins the measured data-chunk ceiling; the rename itself is not data, so the number moves only by the prose logged here.*
 - `prompts/preflight/uni/scripts/readme.md` must contain `preflight-lint.mjs`, `No dependencies.` — *The linter name and the zero-dependency rule are what a reader opens this file for; if it loses either it no longer documents the folder it sits in.*
 
 **Restoration Playbook if Overwritten:**
@@ -6344,3 +6344,17 @@ Status:     active
 1. Keep the release path described as one manual press: `workflow_dispatch` with the version in the form, never a local `git tag` + `git push`.
 2. If the tag trigger is ever removed from `release.yml`, drop the "never push a tag" warnings in the same change — a warning about a trigger that no longer exists becomes noise.
 3. Do not describe the release as automatic in any surface: the owner dispatches it, and `docs/HUMAN_ACK.md` rows are ticked at that same press.
+
+## 2026-12-01 — A Hidden Build May Shorten A Cycle, Never Invent One
+Why:        The owner asked for the Module Hider to be stress-tested against real builds. Three flips (an admin cascade, all fifteen content modules, and a route-less framework module) showed `verify:chunks` failing on hidden builds for reasons the…
+Changed:    `scripts/verify-chunk-graph.ts`, `scripts/chunk-budget.json`, `src/domain/improvements/entries/imp-375.ts`, `src/domain/improvements/entries/imp-377.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/verify-chunk-graph.ts` must contain `shrunkIntoFrozen`, `a frozen cycle shortened by a hidden build`, `stale allowlist entry, allowed because` — *The subset rule and the stale-entry warning are one mechanism: deleting either leaves the gate reporting a hidden-build failure it says it allows, and dropping the subset test…*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 1090` — *The data ceiling is measured registry prose; a pin below the measurement reddens `verify:chunks` on every build including all-active, which is how a 3 KiB gap hid two unrelated…*
+
+**Restoration Playbook if Overwritten:**
+1. Re-record with `npm run verify:chunks -- --write-budget` from an all-active build, then run the flips again; a hidden build must never be the tree a ceiling is measured on.
+2. If a hidden build reports a cycle naming a chunk no allowlisted entry contains, that is a real graph change: group the members (see `domain-foundations` in vite.config.ts) and re-check all-active, because grouping moves which simple cycle gets reported.
+3. `--write-allowlist` writes the all-active cycle set only; run it with every module active, never from a subtree that is hiding screens.
