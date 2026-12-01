@@ -5,17 +5,17 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 853
-- **Reusable Framework (non-content-specific):** 67 (7.9%)
+- **Total Non-Test Source Modules:** 854
+- **Reusable Framework (non-content-specific):** 67 (7.8%)
   - Engine Foundation (`src/engine/`): 35
   - Non-Content Features (`src/features/`): 20
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 786 (92.1%)
+- **Content-Specific Modules:** 787 (92.2%)
   - Domain Engines (`src/domain/`): 577
   - App Composition & Configs (`src/app/`): 33
   - Storage Adapters & Workers (`src/storage/`): 31
   - Native Bridge (`src/native/`): 1
-  - State Store Hook (`src/hooks/`): 54
+  - State Store Hook (`src/hooks/`): 55
   - UI Screens & Modals (`src/components/`): 86
   - Root Entry & Styles (`src/`): 4
 
@@ -118,7 +118,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (786)
+## 2. Content-Specific Modules (787)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (577)
 
@@ -782,7 +782,7 @@ npx tsx scripts/list-modules.ts --check
 | --- | --- |
 | `src/native/pedigreeBridge.ts` | Content-specific native Android/iOS WebView container bridge (`pedigreeNative`), consumed via `@engine/bridge` contracts. |
 
-### Content-Specific State Controller Hook (`src/hooks/`) (54)
+### Content-Specific State Controller Hook (`src/hooks/`) (55)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -796,6 +796,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/restoreOrchestrator.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/slicePorts.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/speciesSelectors.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/startupSchemaNotice.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/storeFacades.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/storeNoticeActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/storePorts.ts` | Content-specific application state hook. |

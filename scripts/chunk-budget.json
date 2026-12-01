@@ -8,11 +8,11 @@
     "improvement-registry",
     "ledger-prose"
   ],
-  "dataChunkKiB": 1227,
+  "dataChunkKiB": 1229,
   "dataPrecacheKiB": 0,
   "boot": {
     "maxChunks": 32,
-    "maxKiB": 1261,
+    "maxKiB": 1262,
     "chunks": [
       "capturedIdeasStore",
       "crypto",

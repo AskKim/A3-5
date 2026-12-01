@@ -288,6 +288,7 @@ import {
   createLocateConflictsInHerd,
   createStoreNoticeActions,
 } from './workspaceStore/storeNoticeActions';
+import { resolveBannerMessage } from './workspaceStore/startupSchemaNotice';
 import { useCloudSyncActions } from './workspaceStore/useCloudSyncActions';
 import { useOpfsVaultActions } from './workspaceStore/useOpfsVaultActions';
 import { useSyncConflictDismissal } from './workspaceStore/useSyncConflictDismissal';
@@ -417,6 +418,10 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     useState<PendingGoogleCalendarSync | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  // The newer-database warning sits beside the error rather than inside it: an unrelated error must not
+  // overwrite it out of existence, and dismissing the warning must not clear a real error.
+  const [startupSchemaNotice, setStartupSchemaNotice] = useState<string | null>(null);
+  const [schemaNoticeDismissed, setSchemaNoticeDismissed] = useState(false);
   const [importConflictAlert, setImportConflictAlert] = useState<{
     message: string;
     speciesNames: string[];
@@ -729,6 +734,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     setIsLoading,
     setWipedRecoveryContext,
     setErrorMessage,
+    setStartupSchemaNotice,
     setStatusMessage,
     setPedigreeGenerations,
     setActiveSpeciesName,
@@ -1463,13 +1469,28 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     [snapshot, updateSettings]
   );
 
+  // What the single error/notice banner shows: a live error first, the newer-database warning next,
+  // and nothing once that warning is dismissed for this session.
+  const bannerMessage = resolveBannerMessage({
+    errorMessage,
+    schemaNotice: startupSchemaNotice,
+    schemaNoticeDismissed,
+  });
+
   // =============================================================================================
   // Public surface: the 200-key contract consumed through the store context
   // =============================================================================================
 
   const storeNoticeActions = useMemo(
-    () => createStoreNoticeActions({ setStatusMessage, setErrorMessage, setImportConflictAlert }),
-    [setStatusMessage, setErrorMessage, setImportConflictAlert]
+    () =>
+      createStoreNoticeActions({
+        setStatusMessage,
+        setErrorMessage,
+        setImportConflictAlert,
+        hasVisibleError: Boolean(errorMessage),
+        dismissSchemaNotice: () => setSchemaNoticeDismissed(true),
+      }),
+    [setStatusMessage, setErrorMessage, setImportConflictAlert, errorMessage]
   );
   const locateConflictsInHerd = useMemo(
     () =>
@@ -1504,7 +1525,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     setPedigreeGenerations: handleSetPedigreeGenerations,
     statusMessage,
     clearStatusMessage: storeNoticeActions.clearStatusMessage,
-    errorMessage,
+    errorMessage: bannerMessage,
     clearErrorMessage: storeNoticeActions.clearErrorMessage,
     importConflictAlert,
     dismissImportConflictAlert: storeNoticeActions.dismissImportConflictAlert,
