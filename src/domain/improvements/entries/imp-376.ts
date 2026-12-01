@@ -2,46 +2,64 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: When an old local backup rolls off because storage is full, the app has to say
- * so — once, accurately, and not forever. This proves the warning survives a bad stored row, counts up
- * while the same problem continues, and that "push my backups to the sync folder" reports the truth
- * when no folder is connected instead of claiming success.
- * PART 2 — FOR AI / DEVELOPERS: IMP-376. Registered through `./index.ts`, which is generated; do not
- * move it back into a `registry-part-0N.ts` file.
+ * PART 1 — FOR HUMANS: The owner publishes every release by pressing Run workflow themselves. Several
+ * guides still told a reader that pushing a `v*` tag releases the build, which is the one thing that
+ * can start a release without that press. They all say the same thing now.
+ * PART 2 — FOR AI / DEVELOPERS: IMP-376, allocated from `claims/IMP-376.json` (claimToken below).
+ * Registered through the generated `./index.ts`; do not move this entry into a `registry-part-0N.ts`
+ * file. Documentation, prompt copy and one plan row only — no workflow, script, gate or runtime
+ * behaviour changed.
  */
 
 import type { ImprovementEntry } from '../types';
 
 export const IMP_376: ImprovementEntry = {
   id: 'IMP-376',
-  claimToken: '085c3e13-9a41-4d68-9269-072d39e8740f',
-  title: 'The Prune Warning and the Flush Result Are Checked',
-  category: 'backup-safety',
-  release: 'post-alpha.3',
+  claimToken: '3447c4ed-d6c0-4291-a3e0-7d59459ee46c',
+  title: 'A Release Is A Manual Dispatch, Not A Pushed Tag',
+  category: 'workflow-polish',
+  release: 'alpha-3',
   source: 'session',
   decidedOn: '2026-12-01',
   status: 'active',
   userIntent:
-    'The warning that tells a breeder an old local backup rolled off without an off-device copy is stored as a JSON row in `localStorage`, and nothing tested what happens when that row is unreadable, written by an older version, or accumulated across two prunes. The flush button that is supposed to push those backups to the sync folder had the same gap: its failure answer is what the screen shows.',
+    'The owner releases by opening Actions → Release PWA & Android Bundle → Run workflow and filling the form. Four documents and two preflight prompts still described a release as something that happens when a `v*.*.*` tag is pushed, and the Alpha 3 pin handoff told whoever ran it to tag the commit — a step that would start `release.yml` outside the owner\'s press.',
   summary:
-    'Adds `opfsStoragePruneWarning.test.ts` (5 cases). Reading a warning answers null for a missing key, corrupt JSON, and a row with no `lastFileName`; an unknown `reason` normalises to `not_configured` with `retained: false`, a stored `permission_required` derives `retained: true`, and an explicit `retained: false` is kept over that derivation while `count` defaults to 1 and `kind` to `manual`. Clearing removes the row and is safe to repeat. The prune path is driven for real with `manualCap: 1`: the second save records the roll-off with `retained: false` and the browser sentence (`unsupported`, because jsdom has no directory picker), and a third save adds to the same warning, so the count reads 2 and the message says `2 aging local backup(s)` instead of restarting at one. Finally, `flushOpfsBackupsToSyncFolder` answers `{pushed: 0, failed: 0}` with no backups folder, `pushed: 0, failed: 1, skippedReason: unsupported` with one backup and no connected folder, and `{pushed: 0, failed: 0}` when the index names a file that is gone. `src/storage/opfsStorage.ts` goes 86.58% to 87.64/77.62/89.28/91.03. Storage reaches 73.40/64.30/73.58/75.17 and totals 76.86/65.85/69.05/78.74 over 2,272 tests in 255 files. No floor moved: storage needed a whole point at statements or branches and earned about a third of one, and a floor is not raised in a commit that does not cross an integer. Probing found that the flush reports `unsupported` (not `not_configured`) under jsdom, because the reason is decided by whether the browser can persist a directory handle at all.',
-  files: ['src/storage/__tests__/opfsStoragePruneWarning.test.ts', 'scripts/chunk-budget.json'],
+    '`docs/HOW_TO_CREATE_A_RELEASE.md` now opens with the owner decision that every release is a manual dispatch, attributes the verification, packaging, tag creation and publish to the Run workflow press, and retires its "Option C: trigger via Git Tag" (`git tag` + `git push origin`) in favour of a warning that a pushed tag starts the run with none of the form\'s inputs. `.github/WORKFLOWS_GUIDE.md` and `README.md` list the workflow as manual dispatch only and say never to push a `v*` tag; `docs/WORKFLOW_DEPLOYMENT.md` gained the same line for `release.yml` and stopped claiming that pushing or merging to `release` executes the Pages deployment. The two preflight prompts (`human-review-needed.md` sign-off step 3 and `run/release-plan.md` cut plan) now tell the human to press Run workflow with **Also create an official GitHub Release & tag** ticked instead of pushing a tag. The open Alpha 3 pin row carries the same wording, so the tag it describes is created by the owner\'s dispatch rather than by an agent. `release.yml` still lists `push: tags: v*.*.*`; removing that trigger is a live-workflow edit that needs the owner\'s own go-ahead, so the copy states the risk instead of changing the pipeline.',
+  files: [
+    'docs/HOW_TO_CREATE_A_RELEASE.md',
+    '.github/WORKFLOWS_GUIDE.md',
+    'README.md',
+    'docs/WORKFLOW_DEPLOYMENT.md',
+    'prompts/preflight/uni/human-review-needed.md',
+    'prompts/preflight/uni/run/release-plan.md',
+    'docs/plans/handoff-v3-pin-readiness.yaml',
+    'EXTRACTION_INVENTORY.md',
+    'IMPROVEMENTS.md',
+  ],
   invariants: [
     {
-      filePath: 'src/storage/__tests__/opfsStoragePruneWarning.test.ts',
-      requiredSubstrings: ['readOpfsPruneSyncWarning', 'flushOpfsBackupsToSyncFolder', 'manualCap: 1'],
+      filePath: 'docs/HOW_TO_CREATE_A_RELEASE.md',
+      requiredSubstrings: ['every release is a manual dispatch', 'Never push a `v*.*.*` tag'],
       rationale:
-        'The real-prune case is the only one that reaches the writer; a reader-only suite passes while the count-accumulation branch stays dark.',
+        'This is the guide a future reader opens first; without the owner decision at the top it drifts back into describing a tag push as the way to release.',
     },
     {
-      filePath: 'scripts/chunk-budget.json',
-      requiredSubstrings: ['"dataChunkKiB": 1086'],
+      filePath: 'README.md',
+      requiredSubstrings: ['Manual dispatch only — never push a `v*` tag'],
       rationale:
-        'The newest entry pins the measured data-chunk ceiling; older entries carry the shape token so the next ratchet edits one place.',
+        'The workflow table is what most readers see before they ever open the release guide, and it used to name the tag trigger as a supported path.',
+    },
+    {
+      filePath: 'prompts/preflight/uni/human-review-needed.md',
+      requiredSubstrings: ['Do not push the tag yourself'],
+      rationale:
+        'The sign-off step is the last instruction a human follows before releasing; an instruction to push the tag there is the one place the mistake would actually be made.',
     },
   ],
   restorePlaybook: [
-    'Assert the stored row through the public reader, not `localStorage` directly: the reader is what normalises a stranger row, and a direct `getItem` assertion keeps the normalisation untested.',
-    'For the prune writer, drive a real save past the cap with `policyOverride`; a hand-written warning row cannot reach the accumulation branch.',
+    'Keep the release path described as one manual press: `workflow_dispatch` with the version in the form, never a local `git tag` + `git push`.',
+    'If the tag trigger is ever removed from `release.yml`, drop the "never push a tag" warnings in the same change — a warning about a trigger that no longer exists becomes noise.',
+    'Do not describe the release as automatic in any surface: the owner dispatches it, and `docs/HUMAN_ACK.md` rows are ticked at that same press.',
   ],
 };

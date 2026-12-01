@@ -14,7 +14,9 @@
  * pull request.
  *
  * The gate parses both lists as command lists rather than pinning strings, so a renamed step keeps
- * working and a comment cannot satisfy a check:
+ * working and a comment cannot satisfy a check. A chain step that is itself only `npm run` calls is
+ * a wrapper (`verify` is `verify:gates` beside `verify:coverage` so each half fits a shell timeout)
+ * and is expanded to the gates it stands for, so the comparison stays against real gates:
  *   1. a repeated gate inside the `verify` chain;
  *   2. a bare suite run (`npm test`) anywhere — the coverage gate already runs every test file once;
  *   3. a chain gate CI never runs;
@@ -80,7 +82,19 @@ const pkg = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'package.json'),
 const chainScript = pkg.scripts.verify;
 if (!chainScript) problems.push('package.json has no `verify` script to compare against');
 
-const chain: string[] = chainScript ? chainScript.split('&&').flatMap((step) => npmRuns(step)) : [];
+/** A step whose body is nothing but `npm run` calls stands for those calls, so expand it. */
+function expandWrapper(gate: string, depth = 0): string[] {
+  const body = depth < 3 ? pkg.scripts[gate] : undefined;
+  const inner = body ? npmRuns(body) : [];
+  return inner.length > 0 ? inner.flatMap((next) => expandWrapper(next, depth + 1)) : [gate];
+}
+
+const chain: string[] = chainScript
+  ? chainScript
+      .split('&&')
+      .flatMap((step) => npmRuns(step))
+      .flatMap((gate) => expandWrapper(gate))
+  : [];
 const chainSet = new Set(chain);
 const chainDuplicates = chain.filter((gate, index) => chain.indexOf(gate) !== index);
 
