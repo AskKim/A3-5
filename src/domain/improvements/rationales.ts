@@ -15,6 +15,10 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
+  'IMP-055#src/components/settingsScreenStoreProps.ts#1':
+    'The health reference modal is reached from four screens, and the store-props builder is the single place those openers are threaded through; the prop survives as the guard that the modal still has an opener on the settings path.',
+  'IMP-074#src/components/settingsScreenStoreProps.ts#1':
+    'Same builder, different opener: the admin/About path loses its entry point the moment this prop stops being projected, and the screen would render a button that opens nothing.',
   'IMP-339#src/storage/__tests__/opfsStorage.test.ts#1':
     'These three strings are the boundary rule, the kind that was never exercised and the declared-constant finding; losing any of them turns the block back into a count check.',
   'IMP-338#AGENTS.md#1':
